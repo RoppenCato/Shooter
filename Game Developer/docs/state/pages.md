@@ -22,7 +22,7 @@ when the AI tests.
   `reload`, `use`, and `dev.press('weapon', 'rifle')`)
 - `dev.frames(60)` draws frames now (a hidden pane draws almost none by itself) · `dev.step(60)` steps the game only
 - `dev.paused = true` stops the game's clock · `dev.god = true` keeps the player alive
-- `dev.view.setFinish({ steps: [0, 0.16, 0.4, 0.72, 1], stepLamps: false })` tries the light in steps (look 2) in the
+- `dev.view.setFinish({ steps: [0, 0, 0, 0, 0.16, 0.4, 0.72, 1], stepLamps: false })` tries the light in steps (look 2) in the
   running game; `dev.view.setFinish(null)` is the smooth light again
 - `dev.state()` where the player is, the stats, what the last frame cost · `dev.game()` the whole state
 

@@ -29,6 +29,25 @@ What "modernize it" (Robin, 2026-12-22) could mean beyond what is built. All Wad
 9. **A horse** between places, or a level on a moving train. Big. Chapter 3 or later.
 10. **A gamepad**. Cost: aim help, a second set of prompts.
 
+For "the feel of the gun" (Robin, 2026-12-22: "an artistic dance of music and violence"): idea 2 above and ideas 11
+to 14, all Wade, GD's, none decided.
+
+11. **The guns on the music's beat** (Wade, GD): every time of the guns a whole count of one small step of the
+    level's tempo. At 100 beats a minute a step is 0.15 s, and the guns are nearly there already: fan 0.13 → 0.15,
+    a round into the six-shooter 0.32 → 0.30, a shot 0.40 → 0.45 (or 0.30), the repeater's shot 0.62 → 0.60, the
+    coach gun's reload 1.55 → 1.50. A fight then falls into the music's time by itself, and nothing waits for the
+    beat: the gun fires when the trigger is pulled. Cost: the tempo of each level's music is fixed with Hank, SD
+    before the numbers are; the felt numbers are Robin's.
+12. **A reload in beats** (Wade, GD): each round its own sound and its own small jolt of the hand (it has them), the
+    cylinder's spin and the gate's snap as the last beat, and the reload can be broken off with a shot at any round
+    (it can). New: a press of R in time with the last beat closes the gun a step sooner. Cost: a window, a sound, a
+    mark on the screen.
+13. **The music follows the fight** (Wade, GD): the game gives one number, 0 calm to 1 full fight, from who has
+    seen the player and how lately shots were fired; the music is delivered in layers that come in and fall away
+    with it. Cost: the music in layers of the same length (Hank, SD), a little mixing code.
+14. **A flourish**: a spin of the six-shooter when a fight ends or on a key, for nothing but the look and the sound.
+    Cost: one motion, one sound.
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.

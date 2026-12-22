@@ -49,10 +49,10 @@ reads its gradient map: the first is the light a face takes turned full away fro
 on, the rest evenly between (at most 16). `finish.stepLamps`: true steps the lamps, fires and the flash of a shot
 too; without it the sun alone. Every surface of the world, the men, the doors, the plants and the pickups follow it;
 the gun in the hand does not (its metal is lit another way). `dev.view.setFinish({ steps: [...] })` tries a list in
-the running game. A first try with Virgil, AD's five numbers (0, 0.16, 0.4, 0.72, 1) is in
-`docs/shots/11-steps-of-light-off-on.jpg`: the sunlit dirt and walls come out about twice as bright, because the
-flat ground takes 0.72 of the sun where the smooth light gave it 0.37. The sun's power or the exposure must come down
-with the steps; that is his, in version 2.
+the running game. A try with the list of Virgil, AD's stage (0, 0, 0, 0, 0.16, 0.4, 0.72, 1: four steps for the lit half) is in
+`docs/shots/11-steps-of-light-off-on.jpg`. The picture keeps its brightness (the flat ground at golden hour takes 0.4
+of the sun where the smooth light gave it 0.37). On a town of boxes the change is small: a wall is one flat step.
+The steps will show on round things. The list comes with look version 2.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

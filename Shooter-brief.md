@@ -64,6 +64,11 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **Blood and shooting** (Robin, 2026-12-22, in Virgil, AD's chat): "I want the blood and shooting effects to be
   expressive, impactful and artistic." Big enough for three: Virgil, AD makes three moving takes in the picked look
   (the flash, the powder smoke, the streak, a hit on a man, on wood, on dirt) and Robin picks.
+- **The feel of the gun** (Robin, 2026-12-22, in Virgil, AD's chat): "The reloading and gun handling needs to feel
+  satisfying also. Running around shooting should almost feel like an 'artistic dance of music and violence'."
+  How the studios read it (ours, his to judge): everything the gun does is a beat (the hammer back, the shot, the
+  kick, the cylinder turning, the shells falling, the gate snapping shut), each with one clear pose and one clear
+  sound, so a fight has a rhythm the music can sit on.
 - **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
 - **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
 

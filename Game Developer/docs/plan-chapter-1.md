@@ -28,6 +28,9 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` the direction written from Robin's five paintings; three stills of the look delivered 2026-12-22
      (`Art Director\out\concepts-look\`: 1 the gallery oil, 2 the big sky, 3 the loose brush)
    - `[x]` Robin picked 2, the big sky (Robin, 2026-12-22, in Virgil, AD's chat: "I like the second")
+   - `[ ]` the gun as a beat (Robin, 2026-12-22, in Virgil, AD's chat: "The reloading and gun handling needs to feel
+     satisfying also... an 'artistic dance of music and violence'"): every action of the gun one clear pose; the
+     film of the three takes shows shots, kick and reload on a steady beat
    - `[ ]` blood and shooting effects: three moving takes in the picked look, **Robin picks** (Robin, 2026-12-22, in
      Virgil, AD's chat: "expressive, impactful and artistic"); this goes before the look file's version 2
    - `[ ]` the look file version 2 in that look: the light of the four times of day, the night, a `finish` block
