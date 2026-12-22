@@ -71,6 +71,15 @@ Open:
   stills (`out\concepts-look\`); each still leans the light its own way. That is version 2, with a `finish` block.
 - Night: the blue fill on the yellow dirt comes out olive green in the game (Wade, GD, 2026-12-22). Mine to fix in
   version 2.
+- **Walls in shade are still too dark in the game** (Wade, GD, 2026-12-22, his shot `04-look-1.1-before-after.jpg`):
+  greyer with 1.1, not lighter. So it is the light, not the paint. Two causes, two fixes (mine, 2026-12-22):
+  1. The game dims the whole fill light by how much sky a spot sees (0.38 under a porch). But a roof hides the sky,
+     not the sunlit street: the light the ground throws back still reaches a wall under a porch. My word to Wade, GD:
+     lift that floor from 0.38 to 0.65. It is his number, in his code.
+  2. In version 2 the golden hour gets a brighter, warmer `fill.ground` (about `#ffd9a0`, now `#c9a070`): the bounce
+     off the sunlit street. Tried in the stage: the saloon's front in shade goes from `#31281a` to `#3c311c`, about
+     a fifth lighter, and the teal shadows on the ground do not change at all (the ground looks up and sees only
+     `fill.sky`). Not a stronger `fill.power`: that washes out the teal shadows on the ground.
 - The clouds in the picture are painted strips of mine, laid on the sky dome. They are not in this drop. If the game
   wants them they come as a piece of their own (one long WebP per time of day).
 - Lamp, fire and window light colours for dusk and night are not in yet.
