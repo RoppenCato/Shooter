@@ -1,0 +1,163 @@
+{
+  "about": "The wave-1-guns sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-22T14:57:47.119Z",
+  "sounds": {
+    "revolver_shot": {
+      "files": [
+        "revolver_shot_1.wav",
+        "revolver_shot_2.wav",
+        "revolver_shot_3.wav"
+      ],
+      "seconds": [
+        0.898,
+        0.924,
+        0.87
+      ],
+      "loud_db": -11,
+      "target_db": 0,
+      "use": "shot, weapon revolver, Mouse 1: one shot every 0.4 s",
+      "gain": 1
+    },
+    "revolver_fan": {
+      "files": [
+        "revolver_fan_1.wav",
+        "revolver_fan_2.wav",
+        "revolver_fan_3.wav"
+      ],
+      "seconds": [
+        0.366,
+        0.368,
+        0.366
+      ],
+      "loud_db": -11.2,
+      "target_db": -1.5,
+      "use": "shot with alt, weapon revolver, Mouse 2: the hammer fanned, a shot every 0.13 s",
+      "gain": 0.861
+    },
+    "revolver_near": {
+      "files": [
+        "revolver_near_1.wav",
+        "revolver_near_2.wav",
+        "revolver_near_3.wav"
+      ],
+      "seconds": [
+        0.477,
+        0.497,
+        0.485
+      ],
+      "loud_db": -10.8,
+      "target_db": -3,
+      "use": "enemyShot, weapon revolver, heard from up to about 20 m: placed in the world; the distance takes more",
+      "gain": 0.692
+    },
+    "revolver_far": {
+      "files": [
+        "revolver_far_1.wav",
+        "revolver_far_2.wav",
+        "revolver_far_3.wav"
+      ],
+      "seconds": [
+        1.363,
+        1.174,
+        1.269
+      ],
+      "loud_db": -13.1,
+      "target_db": -14,
+      "use": "enemyShot, weapon revolver, heard from about 60 m and beyond: crossfade from near between 20 and 60 m",
+      "gain": 0.254
+    },
+    "revolver_hammer": {
+      "files": [
+        "revolver_hammer_1.wav"
+      ],
+      "seconds": [
+        0.288
+      ],
+      "loud_db": -17.7,
+      "target_db": -14,
+      "use": "weapon, to revolver: drawn and cocked (0.3 s)",
+      "gain": 0.432
+    },
+    "revolver_cock": {
+      "files": [
+        "revolver_cock_1.wav",
+        "revolver_cock_2.wav",
+        "revolver_cock_3.wav"
+      ],
+      "seconds": [
+        0.148,
+        0.152,
+        0.154
+      ],
+      "loud_db": -16.3,
+      "target_db": -14,
+      "use": "0.2 s after shot without alt, weapon revolver: the hammer thumbed back for the next shot (the full cock is 0.09 s into the file)",
+      "gain": 0.367
+    },
+    "revolver_open": {
+      "files": [
+        "revolver_open_1.wav",
+        "revolver_open_2.wav"
+      ],
+      "seconds": [
+        0.504,
+        0.521
+      ],
+      "loud_db": -12.9,
+      "target_db": -14,
+      "use": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)",
+      "gain": 0.248
+    },
+    "revolver_round": {
+      "files": [
+        "revolver_round_1.wav",
+        "revolver_round_2.wav",
+        "revolver_round_3.wav",
+        "revolver_round_4.wav",
+        "revolver_round_5.wav",
+        "revolver_round_6.wav"
+      ],
+      "seconds": [
+        0.159,
+        0.159,
+        0.159,
+        0.159,
+        0.159,
+        0.159
+      ],
+      "loud_db": -15.6,
+      "target_db": -14,
+      "use": "reloadRound, weapon revolver: a round going in. IN ORDER, not at random: file n for the n-th round in the cylinder (each seats a little higher; the seat is 0.108 s into the file)",
+      "gain": 0.339
+    },
+    "revolver_gate": {
+      "files": [
+        "revolver_gate_1.wav"
+      ],
+      "seconds": [
+        0.092
+      ],
+      "loud_db": -15.1,
+      "target_db": -12,
+      "use": "reloadEnd, weapon revolver: the gate snapped shut, the low end of the reload's phrase",
+      "gain": 0.403
+    },
+    "revolver_dry": {
+      "files": [
+        "revolver_dry_1.wav",
+        "revolver_dry_2.wav"
+      ],
+      "seconds": [
+        0.072,
+        0.072
+      ],
+      "loud_db": -15.6,
+      "target_db": -15,
+      "use": "dry, weapon revolver: the hammer on an empty chamber",
+      "gain": 0.302
+    }
+  }
+}

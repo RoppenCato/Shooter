@@ -1,0 +1,23 @@
+{
+  "name": "revolver_fan",
+  "category": "wave-1-guns",
+  "gain": 0.861,
+  "use": "shot with alt, weapon revolver, Mouse 2: the hammer fanned, a shot every 0.13 s",
+  "variations": [
+    {
+      "file": "revolver_fan_1.wav",
+      "seconds": 0.366,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_fan_2.wav",
+      "seconds": 0.368,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_fan_3.wav",
+      "seconds": 0.366,
+      "peak_dbfs": -1
+    }
+  ]
+}

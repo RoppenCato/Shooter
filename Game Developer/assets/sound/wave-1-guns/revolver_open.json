@@ -1,0 +1,18 @@
+{
+  "name": "revolver_open",
+  "category": "wave-1-guns",
+  "gain": 0.248,
+  "use": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)",
+  "variations": [
+    {
+      "file": "revolver_open_1.wav",
+      "seconds": 0.504,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_open_2.wav",
+      "seconds": 0.521,
+      "peak_dbfs": -1
+    }
+  ]
+}

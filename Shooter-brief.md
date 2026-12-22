@@ -69,6 +69,12 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   How the studios read it (ours, his to judge): everything the gun does is a beat (the hammer back, the shot, the
   kick, the cylinder turning, the shells falling, the gate snapping shut), each with one clear pose and one clear
   sound, so a fight has a rhythm the music can sit on.
+- **The hand and the guns** (Robin, 2026-12-22, in Virgil, AD's chat): "I also want you to work extra hard on the
+  model of the hand and the guns. Make animation look amazing, engaging, smooth and feel snappy. The fire from the
+  gun needs to look nice as well. Get some really good effects on there."
+- **The guns on the music's beat** (Robin, 2026-12-22, asked how it would play, then: "yes build it as a switch so i
+  can feel it"): built as a switch (the B key: off, in time, locked to the drum). A test, not a decision; he judges
+  by playing it.
 - **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
 - **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
 

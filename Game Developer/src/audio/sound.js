@@ -1,16 +1,19 @@
-// The sound, as stand-ins: every sound here is made from noise and tones in the browser by Wade, GD, so the game
-// can be heard from the first day. Hank, SD's real sounds replace them one by one (docs/sound-demands.md has the
-// list, by the same event names). Off altogether with ?mute=1 (how the AI tests).
+// The sound. Hank, SD's files play where they are in (the six-shooter, so far: src/audio/samples.js); everything
+// else is a stand-in made from noise and tones in the browser by Wade, GD, so the game can be heard from the first
+// day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
+// names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
 
-import { BEAT } from '../data/weapons.js';
+import { BEAT, WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
+import { STEP as TICK } from '../sim/game.js';
+import { SAMPLES } from './samples.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 const STEP = BEAT.step;
-const NUDGE = STEP / 2; // a small sound waits at most this long for the drum's step
+const PER = Math.round(STEP / TICK); // steps of the game in one small step of the music
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, beatClock() {} };
+  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
@@ -27,11 +30,13 @@ export function makeSound(opts = {}) {
     }
     master = ctx.createGain();
     master.gain.value = volume;
+    // The last guard against clipping. Hank, SD's shots peak at -1 dBFS, so it sits high and works lightly, or the
+    // shot's own echo would swell back up after it (his warning, 2026-12-22). Mine; for Robin's ear.
     const squash = ctx.createDynamicsCompressor();
-    squash.threshold.value = -14;
-    squash.ratio.value = 6;
-    squash.attack.value = 0.002;
-    squash.release.value = 0.18;
+    squash.threshold.value = -8;
+    squash.ratio.value = 4;
+    squash.attack.value = 0.003;
+    squash.release.value = 0.1;
     master.connect(squash).connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -40,7 +45,53 @@ export function makeSound(opts = {}) {
       s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
       d[i] = s / 2147483648 - 1;
     }
+    load();
     return ctx.state === 'running';
+  }
+
+  // Hank, SD's files, fetched and unpacked once the sound may start. Until a file is in, its stand-in plays.
+  const bank = {};
+  const lastPick = {};
+  function load() {
+    for (const [name, s] of Object.entries(SAMPLES)) {
+      bank[name] = s.files.map(() => null);
+      s.files.forEach((f, i) => {
+        if (!f.url) return;
+        fetch(f.url)
+          .then((r) => r.arrayBuffer())
+          .then((b) => ctx.decodeAudioData(b))
+          .then((buf) => {
+            bank[name][i] = buf;
+          })
+          .catch(() => {});
+      });
+    }
+  }
+
+  /**
+   * Plays one of a sound's files at its own gain: one at random (never the same twice running), or file `index`.
+   * `at` is seconds from now; or `land(peak)` gives it, told where the file's loudest moment is.
+   * Returns what is playing, or null when the file is not in yet (the caller plays the stand-in).
+   */
+  function sample(name, { at = 0, land, gain = 1, pan = 0, index } = {}) {
+    const s = SAMPLES[name];
+    const bufs = bank[name];
+    if (!s || !bufs) return null;
+    let i = index;
+    if (i === undefined) {
+      i = Math.floor(Math.random() * bufs.length);
+      if (bufs.length > 1 && i === lastPick[name]) i = (i + 1) % bufs.length;
+    }
+    i = Math.max(0, Math.min(bufs.length - 1, i));
+    if (!bufs[i]) return null;
+    lastPick[name] = i;
+    const src = ctx.createBufferSource();
+    src.buffer = bufs[i];
+    const g = ctx.createGain();
+    g.gain.value = s.gain * gain;
+    src.connect(g).connect(out(pan));
+    src.start(ctx.currentTime + (land ? land(s.files[i].peak) : at));
+    return src;
   }
 
   function out(pan) {
@@ -109,7 +160,8 @@ export function makeSound(opts = {}) {
   }
 
   /** The game's clock, once a frame while it runs: lays the drum's next hits a little ahead on the sound's clock. */
-  function beatClock(gameT) {
+  function clock(gameT, g) {
+    if (queued && !g.weapons.reload) unqueue(); // the gun was put away in the middle of a reload
     if (!drum.level || !ready()) return;
     const now = ctx.currentTime;
     const zero = now - gameT + LAG;
@@ -126,17 +178,34 @@ export function makeSound(opts = {}) {
   }
 
   /**
-   * When a small sound plays (a hammer, a lever, a round going in), in seconds from now. Off the beat: at its
-   * `usual` time. On the beat: `steps` small steps from now, and if the drum's own step is less than half a step
-   * further on, it waits for it. A shot itself is never moved.
+   * When a small sound starts (a hammer, a lever, a round going in), in seconds from now. Off the beat: at its
+   * `usual` time. On the beat: so that its loudest moment (`peak` seconds into it) lands on the drum's step
+   * nearest to `steps` small steps from now: never more than half a step sooner or later, and never before now.
+   * Counted in the game's own steps, the same way the rules count when the switch is locked, so the two agree to
+   * the step. A shot, an empty click and what the hand starts are never moved.
    */
-  function small(steps, usual = 0) {
+  function small(g, steps, usual = 0, peak = 0) {
     if (!drum.level) return usual;
-    const o = steps * STEP;
-    if (drum.zero === null || ctx.currentTime - drum.seen > 0.25) return o;
-    const k = (ctx.currentTime + o - drum.zero) / STEP;
-    const ahead = (Math.ceil(k) - k) * STEP;
-    return ahead <= NUDGE ? o + ahead : o;
+    if (drum.zero === null || ctx.currentTime - drum.seen > 0.25) return Math.max(0, steps * STEP - peak);
+    const tick = Math.round((g.step + steps * PER) / PER) * PER;
+    return Math.max(0, drum.zero + tick * TICK - peak - ctx.currentTime);
+  }
+
+  // On the beat a round's sound is laid before the round goes in, so that its seat (the file's loudest moment,
+  // 0.11 s in) lands on the round's own step. If the reload stops first, the sound is taken back.
+  let queued = null;
+  function queueRound(g, id, steps) {
+    const src = sample(`${id}_round`, { index: g.weapons.mag[id], land: (peak) => small(g, steps, 0, peak) });
+    queued = src ? { src, weapon: id } : null;
+  }
+  function unqueue() {
+    if (!queued) return;
+    try {
+      queued.src.stop();
+    } catch {
+      // it never started
+    }
+    queued = null;
   }
 
   function gunshot(weapon, k = 1, pan = 0, far = 0, both = false) {
@@ -164,44 +233,85 @@ export function makeSound(opts = {}) {
     const dz = z - p.z;
     const d = Math.hypot(dx, dz);
     const a = Math.atan2(-dx, -dz) - p.yaw;
-    return { pan: -Math.sin(a) * Math.min(1, d / 4), k: 1 / (1 + (d / reach) * (d / reach)), far: Math.min(1, d / 70) };
+    return { d, pan: -Math.sin(a) * Math.min(1, d / 4), k: 1 / (1 + (d / reach) * (d / reach)), far: Math.min(1, d / 70) };
   }
 
   const PLAY = {
     shot: (g, ev) => {
+      if (ev.weapon === 'revolver') {
+        // The player's gun is at the ear: flat, not placed. Its echo is in the file (Hank, SD).
+        if (!sample(ev.alt ? 'revolver_fan' : 'revolver_shot')) gunshot('revolver');
+        // The hammer thumbed back after a careful shot: 0.2 s after it, or on the beat its click two steps after
+        // the shot (Hank, SD, 2026-12-22). Not after a fanned shot: the fan is the hammer.
+        if (!ev.alt && !sample('revolver_cock', { land: (peak) => small(g, 2, 0.2, peak) })) click(small(g, 2, 0.2), 0.12, 2800);
+        return;
+      }
       gunshot(ev.weapon, 1, 0, 0, ev.shells === 2);
       if (ev.weapon === 'rifle') {
-        click(small(1, 0.2), 0.2, 1900);
-        click(small(2, 0.34), 0.24, 2600);
-      } else if (ev.weapon === 'revolver' && !ev.alt) click(small(2, 0.2), 0.12, 2800); // the hammer back, two steps after the shot (Hank, SD, 2026-12-22)
+        click(small(g, 1, 0.2), 0.2, 1900);
+        click(small(g, 2, 0.34), 0.24, 2600);
+      }
     },
     enemyShot: (g, ev) => {
       const w = place(g, ev.from[0], ev.from[2], 26);
-      gunshot(ev.weapon, 0.25 + 0.6 * w.k, w.pan, w.far);
+      let real = false;
+      if (ev.weapon === 'revolver') {
+        // Hank, SD's two files: the near one to 20 m, the far one from 60 m, one fading into the other between.
+        const t = Math.max(0, Math.min(1, (w.d - 20) / 40));
+        if (t < 1) real = !!sample('revolver_near', { gain: Math.cos((t * Math.PI) / 2) * (0.4 + 0.6 * w.k), pan: w.pan }) || real;
+        if (t > 0) real = !!sample('revolver_far', { gain: Math.sin((t * Math.PI) / 2) / (1 + (Math.max(0, w.d - 60) / 120) ** 2), pan: w.pan }) || real;
+      }
+      if (!real) gunshot(ev.weapon, 0.25 + 0.6 * w.k, w.pan, w.far);
       if (!ev.hit) noise({ at: 0.03, dur: 0.12, gain: 0.12, type: 'bandpass', from: 5200, to: 1800, q: 3, pan: -w.pan });
     },
-    dry: () => click(small(0), 0.3, 2200),
+    dry: (g, ev) => {
+      if (ev.weapon === 'revolver' && sample('revolver_dry')) return;
+      click(0, 0.3, 2200);
+    },
     reloadStart: (g, ev) => {
-      click(small(0), 0.2, 1500);
+      const id = ev.weapon;
+      if (id === 'revolver' && sample('revolver_open')) {
+        // The gate, then the empty cases falling. On the beat the first round is laid now, to land on its step.
+        const R = WEAPONS_BEAT[id].reload;
+        if (drum.level) queueRound(g, id, Math.round((R.start + R.round) / STEP));
+        return;
+      }
+      click(0, 0.2, 1500);
       if (ev.style === 'break') {
         // Open, a shell, a shell. On the beat: steps 1, 3 and 5 of the ten; the snap shut is the tenth.
-        click(small(1, 0.16), 0.3, 900);
-        tone({ at: small(3, 0.5), dur: 0.05, gain: 0.12, from: 620, to: 500 });
-        tone({ at: small(5, 0.72), dur: 0.05, gain: 0.12, from: 640, to: 520 });
+        click(small(g, 1, 0.16), 0.3, 900);
+        tone({ at: small(g, 3, 0.5), dur: 0.05, gain: 0.12, from: 620, to: 500 });
+        tone({ at: small(g, 5, 0.72), dur: 0.05, gain: 0.12, from: 640, to: 520 });
       }
     },
-    reloadRound: () => {
-      const at = small(0);
+    reloadRound: (g, ev) => {
+      const id = ev.weapon;
+      if (id === 'revolver') {
+        // Six files in order: file n for the n-th round in the cylinder, each seating a little higher (Hank, SD).
+        const laid = !!queued && queued.weapon === id;
+        queued = null;
+        const more = g.weapons.mag[id] < WEAPONS[id].mag && g.weapons.reserve[id] > 0;
+        if (drum.level && more) queueRound(g, id, Math.round(WEAPONS_BEAT[id].reload.round / STEP));
+        if (laid || sample('revolver_round', { index: g.weapons.mag[id] - 1 })) return;
+      }
+      const at = small(g, 0);
       click(at, 0.22, 2600);
       tone({ at, dur: 0.04, gain: 0.07, from: 1500, to: 1100, type: 'triangle' });
     },
     reloadEnd: (g, ev) => {
+      unqueue();
+      // The gate snapped shut: the low end of the reload's phrase, also when a shot breaks the reload off (Hank, SD).
+      if (ev.weapon === 'revolver' && sample('revolver_gate', { land: (peak) => (ev.broken ? 0 : small(g, 0, 0, peak)) })) return;
       if (ev.broken) return;
-      const at = small(0);
+      const at = small(g, 0);
       click(at, 0.3, 1200);
       click(at + 0.07, 0.22, 2400);
     },
-    weapon: () => noise({ at: small(0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 }),
+    weapon: (g, ev) => {
+      // The six-shooter drawn and cocked: the cock lands as the gun is ready (0.23 s in; on the beat, two steps on).
+      if (ev.weapon === 'revolver' && sample('revolver_hammer', { land: (peak) => small(g, 2, 0, peak) })) return;
+      noise({ at: small(g, 0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 });
+    },
     footstep: (g, ev) => {
       const k = ev.quiet ? 0.25 : 1;
       const wood = WOOD.has(ev.mat);
@@ -281,7 +391,7 @@ export function makeSound(opts = {}) {
       drum.level = level;
       drum.zero = null;
     },
-    beatClock,
+    clock,
     onEvents(g, events) {
       if (!events.length || !ready()) return;
       for (const ev of events) PLAY[ev.type]?.(g, ev);

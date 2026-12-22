@@ -227,7 +227,7 @@ function frame(real) {
       n += 1;
     }
     if (n === 8) acc = 0;
-    sound.beatClock(g.t + acc);
+    sound.clock(g.t + acc, g);
   }
   if (ending && mode === 'playing' && !dev.paused) {
     ending.t -= dt;

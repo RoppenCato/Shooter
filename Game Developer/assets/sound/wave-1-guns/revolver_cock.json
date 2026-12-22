@@ -1,0 +1,23 @@
+{
+  "name": "revolver_cock",
+  "category": "wave-1-guns",
+  "gain": 0.367,
+  "use": "0.2 s after shot without alt, weapon revolver: the hammer thumbed back for the next shot (the full cock is 0.09 s into the file)",
+  "variations": [
+    {
+      "file": "revolver_cock_1.wav",
+      "seconds": 0.148,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_cock_2.wav",
+      "seconds": 0.152,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_cock_3.wav",
+      "seconds": 0.154,
+      "peak_dbfs": -1
+    }
+  ]
+}

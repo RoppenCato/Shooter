@@ -1,0 +1,38 @@
+{
+  "name": "revolver_round",
+  "category": "wave-1-guns",
+  "gain": 0.339,
+  "use": "reloadRound, weapon revolver: a round going in. IN ORDER, not at random: file n for the n-th round in the cylinder (each seats a little higher; the seat is 0.108 s into the file)",
+  "variations": [
+    {
+      "file": "revolver_round_1.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_2.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_3.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_4.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_5.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_6.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    }
+  ]
+}

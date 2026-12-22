@@ -2,11 +2,33 @@
 
 ## In the game from the Sound Director
 
-Nothing yet.
+**The six-shooter** (`assets/sound/wave-1-guns/`, copied 2026-12-22 from `Sound Director\out\wave-1-guns\` whole but
+for the WAV masters, which are the studio's and stay out of the repo). Ten sounds, 27 OGG files, 185 KB, all Hank,
+SD's ("mine" in his notes) and not yet heard by Robin. `src/audio/samples.js` reads the set's own list
+(`game/wave-1-guns.json`: the files, the gain against the shot at 1.0, where each file's loudest moment is);
+`src/audio/sound.js` fetches and unpacks them when the sound may start (the first click), and plays one file of a
+sound at random, never the same twice running. Until a file is in, its stand-in plays.
+
+| Sound | Plays on | How |
+| --- | --- | --- |
+| `revolver_shot` | `shot`, six-shooter, Mouse 1 | at the ear, flat; never moved |
+| `revolver_fan` | `shot`, six-shooter, Mouse 2 | the same |
+| `revolver_cock` | after a careful shot | starts 0.2 s after it; on the beat its click lands two small steps after the shot |
+| `revolver_dry` | `dry` | at once |
+| `revolver_open` | `reloadStart` | at once: the gate, then the cases falling |
+| `revolver_round` | `reloadRound` | six files in order, file n for the n-th round in the cylinder. Off the beat it starts when the round goes in. On the beat it is laid one round ahead, so that its seat (0.11 s into the file) lands on the round's own step; taken back if the reload stops |
+| `revolver_gate` | `reloadEnd` | also when a shot breaks the reload off |
+| `revolver_hammer` | `weapon`, to the six-shooter | drawn and cocked; on the beat the cock lands two steps on, as the gun is ready |
+| `revolver_near`, `revolver_far` | `enemyShot`, six-shooter | placed left or right; near alone to 20 m, far alone from 60 m, one fading into the other between |
+
+The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
+Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.
+Not in yet: the repeater, the coach gun and the bullets (stand-ins), and `wave-1-world` (the feet), which waits for
+Hank, SD's word that it is ready.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
-Every sound is noise and tones made in the browser, one small function per event of the game, by the names in
+Every other sound is noise and tones made in the browser, one small function per event of the game, by the names in
 `docs/sound-demands.md`: the three guns (near; the outlaws' from left or right and duller with distance), dry fire,
 reloads, the gun swap, steps (dirt or planks, quiet when sneaking), jump and land, hurt, the fall, an outlaw hit and
 down, spotted and alert, door, locked, unlocked, pickup, secret, cleared, and a wind for each level. Nobody has
@@ -17,9 +39,10 @@ judged them by ear: the AI tests with `?mute=1`. No music.
 With the beat test on (the B key; `docs/state/rules.md`) a plain drum plays at 100 beats a minute: a low drum on
 beats 1 and 3, a rim on 2 and 4, a soft tick on every small step (0.15 s). It runs on the game's own clock, so a
 pause holds the drum and a step of the game is a step of the drum; its hits are laid 0.14 s ahead on the sound's
-clock. The small sounds of the guns (the hammer, the lever, a round going in, the gate, the gun coming up, the
-empty click) are then moved onto the drum's step when it is less than half a step (0.075 s) ahead; a shot is never
-moved. On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
+clock. The small sounds of the guns (the hammer, the lever, a round going in, the gate, the gun coming up) are then
+laid so that their loudest moment lands on the drum's nearest step: never more than half a step (0.075 s) sooner or
+later, never before now, and counted in the game's own steps so the sound and the rules agree to the step. A shot,
+an empty click and what the hand starts (the gate opening) are never moved (Hank, SD, 2026-12-22). On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
 steps 1 and 2, the coach gun opens on step 1 and takes its shells on steps 3 and 5 of its ten. Checked by the
 numbers (where each sound was laid, with a clock of the test's own); nobody has heard it. Hank, SD's music takes
 the drum's place: his tempo is 100 for the first town and the title, and 100, 100 in half time or 150 after
