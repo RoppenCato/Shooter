@@ -103,6 +103,11 @@ They land in `work\stills\`. The three hands are in `stage\lib\still.js` (`HANDS
 
 Nothing to drop in. After Robin's pick: `out\look\` version 2 with the picked light, and wave 1 in the picked hand.
 
+## The pick
+
+**2, the big sky** (Robin, 2026-12-22: "I like the second"). As it is: bold, clean, no brush marks. My mix with the
+brush of 3 is left out. What it means for everything made is in `docs\direction.md`.
+
 ## Since they were made
 
 The three stills were made with look 1.1. Look 1.2 (2026-12-22) changes the dark end of the tone mapping: the darkest

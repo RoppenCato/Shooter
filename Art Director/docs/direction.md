@@ -1,7 +1,8 @@
 # The direction: the look of Shooter
 
 Written by Virgil, AD, 2026-12-22, from Robin's five paintings in `C:\dev\Shooter\Art Direction\`. Robin's words are
-quoted with the date. Everything else is mine until he has judged it. The budgets and the file forms are the game's:
+quoted with the date. Everything else is mine until he has judged it. He picked the look on 2026-12-22: the big sky
+(under "How painted, how real"). The budgets and the file forms are the game's:
 `..\Game Developer\docs\art-demands.md`.
 
 ## The sentence
@@ -22,7 +23,8 @@ create good lighting so it looks beautiful and historical."
 4. **The clouds are towers.** Cream on the sun's side, blue-grey underneath, a bright rim where the sun catches them.
 5. **One red thing.** A neckerchief, a saddle blanket. Everything else stays quiet round it.
 6. **People carry a rim of light.** A bright edge along the hat, the shoulder, the horse's back.
-7. **It is paint.** You see the brush. Nothing looks like a photo.
+7. **It is paint.** You see the brush. Nothing looks like a photo. (In the game the paint is flat and firm, after
+   Robin's pick: see "How painted, how real".)
 
 ## The colours
 
@@ -63,18 +65,28 @@ No pure black, no pure white.
 
 ## How painted, how real
 
-**Open: Robin picks from three stills** (`out\concepts-look\`, 2026-12-22). The same street, three hands:
+**The big sky** (Robin, 2026-12-22: "I like the second"). He picked it from three stills of the first street
+(`out\concepts-look`); the other two were the gallery oil (soft, fine, a pastel horizon) and the loose brush (thick
+strokes everywhere, a turquoise sky).
 
-1. **The gallery oil.** Fine and real. Soft light, a pastel horizon, careful detail in the wood and the dust.
-2. **The big sky.** Bold and simple. Big flat shapes, hard shadows, a huge cloud. Like an old travel poster.
-3. **The loose brush.** Thick visible strokes everywhere, colour in the shadows, a turquoise sky.
+**Bold and simple, like an old travel poster.** What that means for everything made, mine until he judges it:
 
-Until he picks, things are built in plain shapes with painted colour, so they can go any of the three ways.
+- **The sky is deep teal all the way down to the land**, and one great cloud stands in it, cream on the sun's side
+  with one flat blue shadow underneath. A few small clouds far off. Clear air: little haze.
+- **Big flat shapes.** A wall is one field of colour with a few clean marks: the gaps between the boards, a knot, a
+  mended plank. No grain drawn into every board, no speckle, no dirt for its own sake.
+- **The light falls in a few clean steps**, not a soft slope: lit, half lit, shade, deep shade. Shadows have a firm
+  edge and go dark. The shade keeps its colour: teal on open ground, a warm dark under a roof.
+- **Edges are firm and shapes are plain.** A thing is drawn with as few planes as say what it is. The silhouette
+  does the work.
+- **Colour is a little stronger and the picture has more contrast** than the look file alone gives. Still only the
+  sky and the one red are strong.
+- **No brush marks are laid over the picture.** The paint shows in the flat fields and the firm edges. (I had put
+  forward a mix with the loose brush's strokes; Robin picked the second as it is, so the strokes are left out.)
 
-**Whichever he picks, the brush is on the things, not laid over the screen** (Wade, GD and mine, 2026-12-22). A
-brush filter over the whole picture costs too much on a laptop, swims on thin things when the player walks, and
-smears a far outlaw. So the paint goes into the textures, the sky and the clouds. A faint layer of brush marks over
-the screen is cheap and may stay. So 3 in the game is a little less loose than its still.
+How it is built is in `out\look\NOTES.md` (the light and the finish) and in each delivery's notes. The four
+steps of light go into how surfaces are lit, not into a pass over the screen (Wade, GD and mine, 2026-12-22: a
+filter over the whole picture costs too much on a laptop and swims when the player walks).
 
 ## What "beautiful and historical" means on the screen
 

@@ -10,9 +10,10 @@ order; this file says what exists and how good it is.
 
 ## The first three jobs, by value
 
-1. Robin's pick of the look from the three stills (`out\concepts-look\`). Everything after takes its hand from it.
+1. The look file version 2, in the look Robin picked (the big sky, 2026-12-22): the light of all four times of day
+   leaned to it, the night's fill, the finish, the lamp and fire colours.
 2. The ground and wall paint as textures that tile (wave 1): dirt, road, dry grass, planks, dark wood, plank floor,
-   adobe, stone, shingle roof, rock. In the picked hand.
+   adobe, stone, shingle roof, rock. Bold and flat, as the pick says.
 3. The sky as pieces for the game: the cloud strip and the far-land strip for each time of day, and the lamp and fire
    colours (Wade, GD's ask).
 
@@ -22,7 +23,7 @@ order; this file says what exists and how good it is.
 | --- | --- | --- | --- | --- |
 | The direction | `docs\direction.md` | the look in words: the sentence, the colours, the light, the check | built; mine, not yet judged by Robin | "How painted, how real" is open until he picks |
 | The look file | `out\look\`, the game's `assets\look\` | `look.json`: sun, sky, clouds, fill light, haze, exposure for golden hour, dusk, night, noon; the colours of things | version 1.2 in the game (Wade, GD, 2026-12-22): the light, the colours of things, `tone.js` (dark colours keep their colour) and `fill.roof` (the light under a roof); mine, judged in the game from his pictures | version 2 after the pick: the light leaned to the picked hand; the night fill (olive green on the dirt in the game); a `finish` block (bloom, vignette, grain, the brush at half size, the brush-mark layer, the four flat steps); lamp and fire colours; the stage has no rule for the light under a roof, so shade under a porch is judged in the game (`tools\game-page.js`) |
-| The look, three stills | `out\concepts-look\` | the first street at golden hour in three hands, 1920 by 1080 | concept; waiting for Robin's pick | the sign letters are a stand-in (Georgia); in the game the brush goes into the textures and the sky, not a filter over the screen, so 3 will be a little less loose than its still; made before look 1.2, so their darkest colours are a little stronger than the stage draws now |
+| The look, three stills | `out\concepts-look\` | the first street at golden hour in three hands, 1920 by 1080 | **picked: 2, the big sky** (Robin, 2026-12-22: "I like the second") | the sign letters are a stand-in (Georgia); in the game the brush goes into the textures and the sky, not a filter over the screen, so 3 will be a little less loose than its still; made before look 1.2, so their darkest colours are a little stronger than the stage draws now |
 | The sky's clouds and far land | `stage\lib\clouds.js` | painted strips that wrap once round the compass: towers of cloud, mesas and hills | stage only | deliver as WebP strips per time of day with their wrap and height |
 | Surfaces | `stage\lib\paint.js` | dirt, road, grass, planks, dark wood, floor, adobe, stone, roof, rock, hay, paint; each tiles; three hands | stage only | wave 1: finish in the picked hand, 512 or 1024 px WebP; the roof and the stone are crude, the planks' bleached streaks repeat |
 | The town's dressing | `stage\lib\town.js` | houses from Wade, GD's level data with paint, trim, doors, windows, false fronts, signs, porches; barrel, crate, trough, hitching rail, hay, wagon, well, privy, lamp post, water tower, fence, rock | stage only | becomes the street kit as `.glb` pieces and a `dress.json`; shape to agree with Wade, GD |
