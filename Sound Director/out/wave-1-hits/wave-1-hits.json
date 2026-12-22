@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-22T15:13:35.643Z",
+  "made": "2026-12-22T15:21:46.140Z",
   "sounds": {
     "bullet_ground": {
       "files": [
@@ -40,6 +40,60 @@
       "gain": 0.351,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "bullet_stone": {
+      "files": [
+        "bullet_stone_1.wav",
+        "bullet_stone_2.wav",
+        "bullet_stone_3.wav"
+      ],
+      "seconds": [
+        0.159,
+        0.175,
+        0.174
+      ],
+      "loud_db": -17.4,
+      "target_db": -12,
+      "use": "shot, a hit with mat stone or rock: placed at the hit's point",
+      "gain": 0.544,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "bullet_cloth": {
+      "files": [
+        "bullet_cloth_1.wav",
+        "bullet_cloth_2.wav",
+        "bullet_cloth_3.wav"
+      ],
+      "seconds": [
+        0.132,
+        0.132,
+        0.132
+      ],
+      "loud_db": -15.2,
+      "target_db": -17,
+      "use": "shot, a hit with mat cloth: placed at the hit's point",
+      "gain": 0.237,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "bullet_pass": {
+      "files": [
+        "bullet_pass_1.wav",
+        "bullet_pass_2.wav",
+        "bullet_pass_3.wav"
+      ],
+      "seconds": [
+        0.192,
+        0.213,
+        0.179
+      ],
+      "loud_db": -12.6,
+      "target_db": -9,
+      "use": "enemyShot that misses and passes close to the player: at the ear, to the side it passes; its loudest moment (peak_ms) is when it passes",
+      "gain": 0.442,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
     },
     "outlaw_hurt": {
       "files": [

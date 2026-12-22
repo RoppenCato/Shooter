@@ -1,0 +1,23 @@
+{
+  "name": "bullet_cloth",
+  "category": "wave-1-hits",
+  "gain": 0.237,
+  "use": "shot, a hit with mat cloth: placed at the hit's point",
+  "variations": [
+    {
+      "file": "bullet_cloth_1.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_cloth_2.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_cloth_3.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    }
+  ]
+}

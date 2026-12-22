@@ -62,6 +62,30 @@ const SOUNDS = {
     const splint = K.shape(K.hp(K.head(K.load(REF + 'rubberduck/wood_cracking_0' + [1, 3, 2][v - 1] + '.ogg'), 200, 1, 20), 1500), 2, 40, 150);
     return finish(K.mix([[crack, PRE, 0], [knock, PRE + 0.3, -9], [K.norm(splint, 0), PRE + 14 + 6 * r(), -8]]), 10000);
   } },
+  // A bullet into stone or rock (`shot` hitting mat `stone` or `rock`): a hard chip (a real stone on stone), a
+  // smaller chip flying off, grit. No whine yet: a whine is a tone, and a made tone is what Robin calls cyber.
+  bullet_stone: { count: 3, make(v) {
+    const seed = 600 + v * 3, r = K.rng(seed);
+    const chip = click('stone/stone_' + [1, 2, 5][v - 1] + '.flac', 60, 1.0 + 0.08 * r(), 400);
+    const chip2 = click('stone/stone_' + [3, 5, 1][v - 1] + '.flac', 35, 1.35 + 0.1 * r(), 900);
+    const body = K.hp(K.lp(take('kenney/impactMining_00' + [0, 2, 1][v - 1] + '.ogg', 70, 1.6, 50), 900), 160);
+    const grit = K.shape(K.wobble(K.hp(K.noise(220, 'white', seed + 1), 2500), 0.95, 80, seed + 2), 20, 30, 170);
+    return finish(K.mix([[chip, PRE, 0], [body, PRE + 0.5, -22], [chip2, PRE + 38 + 14 * r(), -9], [K.norm(grit, 0), PRE + 15, -16]]), 11000);
+  } },
+  // A bullet into cloth (`shot` hitting mat `cloth`: an awning, a coat, a sack): a dull slap of cloth, nothing hard.
+  bullet_cloth: { count: 3, make(v) {
+    const seed = 620 + v * 3, r = K.rng(seed);
+    const flap = click('kenney/cloth' + [2, 4, 1][v - 1] + '.ogg', 130, 1.25 + 0.1 * r(), 250);
+    const thump = K.lp(take('kenney/impactSoft_heavy_00' + [1, 3, 0][v - 1] + '.ogg', 90, 1.1, 70), 600);
+    const puff = K.shape(K.bp(K.noise(90, 'white', seed), 1600, 0.7), 0.5, 5, 70);
+    return finish(K.mix([[flap, PRE, 0], [K.norm(puff, 0), PRE, -5], [thump, PRE + 1, -14]]), 7000);
+  } },
+  // A bullet passing close to the player (`enemyShot` that misses): a real arrow's pass played fast. Air, no tone.
+  // Its loudest moment (peak_ms in the manifest) is when it passes the ear.
+  bullet_pass: { count: 3, make(v) {
+    const x = K.rate(K.load(REF + 'pass/pass_' + [2, 3, 4][v - 1] + '.flac'), [2.6, 2.3, 2.8][v - 1]);
+    return finish(K.fade(K.hp(x, 500), 3, 30), 12000);
+  } },
   // A bullet into a man (`enemyHurt`): one sharp moment. A slap, meat, a little wet, and his grunt close behind.
   outlaw_hurt: { count: 3, make(v) {
     const hit = flesh({ slap: ['slap_01', 'slap_06', 'slap_02'][v - 1], meat: ['meat_1', 'meat_5', 'meat_1'][v - 1], meatRate: [1.0, 1.0, 1.12][v - 1], low: ['lowpunch_1', 'lowpunch_2', 'lowpunch_3'][v - 1],

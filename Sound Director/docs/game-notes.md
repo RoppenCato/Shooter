@@ -51,13 +51,15 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `revolver_gate` | `reloadEnd`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
 | `bullet_ground` (3), `bullet_wood` (3) | `shot`, a hit with mat `ground`; with mat `wood` | `out\wave-1-hits` |
+| `bullet_stone` (3), `bullet_cloth` (3) | `shot`, a hit with mat `stone` or `rock`; with mat `cloth` | `out\wave-1-hits` |
+| `bullet_pass` (3) | `enemyShot` that misses and passes close | `out\wave-1-hits` |
 | `outlaw_hurt` (3) | `enemyHurt` | `out\wave-1-hits` |
 | `outlaw_died` (3) | `enemyDied` (instead of `outlaw_hurt`) | `out\wave-1-hits` |
 | `outlaw_fall` (3) | no event yet: the body landing, about 0.6 s after `enemyDied` | `out\wave-1-hits` |
 
 Still to make for wave 1, with their events: the outlaw's repeater and coach gun (`enemyShot`; wave 2 has the
-player's), a bullet passing and into stone (`enemyShot` that misses; `shot` hits; the materials in the game are `wood`, `stone`, `rock`, `hay`,
-`plant`, `cloth`, `ground`; ground and wood are made), `playerHurt`, `died`, a hit on the head (`enemyHurt` with `head`), `spotted`, `alert`, `door`, `locked`, `unlocked`,
+player's), the materials `hay` and `plant` (the game's materials are `wood`, `stone`, `rock`, `hay`,
+`plant`, `cloth`, `ground`), `playerHurt`, `died`, a hit on the head (`enemyHurt` with `head`), `spotted`, `alert`, `door`, `locked`, `unlocked`,
 `pickup` (with `kind`), `secret`, `cleared`, the street's ambience, the first music.
 
 ## How the game plays them
@@ -71,6 +73,14 @@ and `wave-1-world`, copied whole into `assets\sound\<set>\`. The game finds ever
 alone from 60 m, an equal-power fade between. The master guard is threshold -8 dB, 4 to 1. A file not loaded yet
 falls back to his stand-in; the repeater, the coach gun and the bullets are still stand-ins. The B key is his beat
 test for Robin (off, in time, locked): a plain drum at 100 stands in for the music.
+
+**The hits, in the game since b6e4cb7** (Wade, GD, 2026-12-22): `bullet_wood` for wood, planks, floor, roof, post or a door;
+`bullet_ground` for anything else but rock, stone and cloth; one sound a kind of surface a shot; placed at the point,
+the distance taking 0.25 + 0.75 / (1 + (d/14)^2). `outlaw_hurt` once a man a step of the game, `outlaw_died` instead
+of it on the killing shot, placed at the man (0.45 + 0.55 / (1 + (d/30)^2)). Every hit is laid the distance / 250 m/s
+after the shot, at most 0.4 s. `outlaw_fall`'s loudest moment lands 0.45 s after `enemyDied` (the game's outlaw falls
+in 0.45 s; the film's in 0.62). `revolver_shell` is copied but not played. A hit on the head still rings with his
+stand-in on top of the hurt. `bullet_stone`, `bullet_cloth` and `bullet_pass` were delivered after that copy.
 
 ## The places
 

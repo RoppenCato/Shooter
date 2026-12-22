@@ -9,6 +9,21 @@
     "max": 0.25,
     "use": "shot, a hit with mat wood: placed at the hit's point"
   },
+  "bullet_stone": {
+    "target": -12,
+    "max": 0.3,
+    "use": "shot, a hit with mat stone or rock: placed at the hit's point"
+  },
+  "bullet_cloth": {
+    "target": -17,
+    "max": 0.25,
+    "use": "shot, a hit with mat cloth: placed at the hit's point"
+  },
+  "bullet_pass": {
+    "target": -9,
+    "max": 0.35,
+    "use": "enemyShot that misses and passes close to the player: at the ear, to the side it passes; its loudest moment (peak_ms) is when it passes"
+  },
   "outlaw_hurt": {
     "target": -7,
     "max": 0.4,

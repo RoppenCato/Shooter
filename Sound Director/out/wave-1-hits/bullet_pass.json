@@ -1,0 +1,23 @@
+{
+  "name": "bullet_pass",
+  "category": "wave-1-hits",
+  "gain": 0.442,
+  "use": "enemyShot that misses and passes close to the player: at the ear, to the side it passes; its loudest moment (peak_ms) is when it passes",
+  "variations": [
+    {
+      "file": "bullet_pass_1.wav",
+      "seconds": 0.192,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_pass_2.wav",
+      "seconds": 0.213,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_pass_3.wav",
+      "seconds": 0.179,
+      "peak_dbfs": -1
+    }
+  ]
+}
