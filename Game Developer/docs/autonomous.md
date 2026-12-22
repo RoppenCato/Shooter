@@ -19,13 +19,26 @@ away or asleep, asking the Art and Sound Directors for what is needed as he goes
 
 ## The list (kept current; from `plan-chapter-N.md`, the items marked "alone")
 
-- `[ ]` _item from the plan that needs no decision of Robin's, with the test that proves it_
-- `[ ]` _…_
+What Wade, GD may do alone is open question 12 in the brief. Until Robin answers, this is the list he would take
+("mine"), top down:
+
+- `[ ]` Copy in each drop from Virgil, AD and Hank, SD as it lands, replace its stand-in, update `state\art.md` or
+  `state\sound.md`, commit. Proof: the pane's screenshot, the tests.
+- `[ ]` Lantern Gulch is too easy for the bot (cleared in under half a minute): make the bot see as badly at night as
+  an outlaw does, then tune the camp. Proof: the bot's printed balance.
+- `[ ]` A press of Mouse 1 just before the gun is ready should still fire (idea 2). Proof: a test in `weapons.test.js`.
+- `[ ]` A test that the built page stays under the first-load budget. Proof: the test.
+- `[ ]` The outlaws in fewer draw calls (one mesh a figure). Proof: `dev.state().frame.calls` before and after.
+- `[ ]` The frame log Robin can read out after a round (`?fps=1` shows it live today). Proof: the pane.
 
 ## Never alone
 
-- _the things Robin said are his in the brief (felt numbers he named, the look, the music picks)_
+- Robin's keys (2026-12-22): Mouse 1, Mouse 2, R and Mouse 4, E, Space, Shift, Ctrl stay as he gave them.
+- The pick of the look, of the outlaw, of any song; the game's name and the names of its people and places.
+- A felt number set as final: the walk, the mouse, a gun, how deadly an outlaw is. First tries are marked "mine".
+- Publishing anywhere, an install on his PC, anything that costs, anything on his accounts.
 
 ## The last report
 
-_Date, and the report's "waits for Robin" list, so the morning starts from it._
+None yet. The first session (2026-12-22) ended with the setup summary in Robin's chat and the open questions in the
+brief.

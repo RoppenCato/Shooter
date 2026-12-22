@@ -1,0 +1,46 @@
+# Shooter: the game
+
+A first-person western in levels, for a computer's browser. Working title. The design is `..\Shooter-brief.md`; how
+we work is `..\CLAUDE.md` and `CLAUDE.md` here.
+
+## Commands (in this folder)
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | fetches Three.js, Vite and Vitest (once) |
+| `npm run dev` | the game at `http://localhost:5180`, rebuilt as files change |
+| `npm test` | the rules, the levels and the bot through every level (prints the balance) |
+| `npm run bot` | the bot plays from the command line: `npm run bot -- bitter-wells easy 3` |
+| `npm run build` | the page built into `dist\` |
+| `npm run preview` | the built page at `http://localhost:4180` |
+
+## To play
+
+Open `http://localhost:5180`, press Play, pick a level. Mouse 1 fire · Mouse 2 the gun's second way · R or Mouse 4
+reload · E use · Space jump · Shift sneak · Ctrl or C crouch · W A S D walk · 1 2 3 or the wheel for the guns · Esc pause.
+
+## Where things live
+
+```
+index.html            the page: the canvas, the HUD's boxes, the menu's sheet, the styles
+src\main.js           the start and the loop: steps the game 60 times a second, draws between the steps
+src\data\             the game as numbers: guns, outlaws, the player, pickups, props, skies, the levels
+src\sim\              the game as rules, pure (no screen, no clock, no luck of its own): game, player, weapons,
+                      enemies, collide, nav, level (reads and checks a level), bot, progress (the save), rand
+src\view\             the picture, drawn from the state and the events: view (light, camera, passes), world (land,
+                      buildings, plants, mesas), props, figures (outlaws), viewmodel (the gun in hand), fx, things
+                      (pickups), sky, paint (textures made in code), batch
+src\game\             input (mouse and keys into intents), settings, storage
+src\ui\               hud, menu
+src\audio\sound.js    the stand-in sounds, one per event
+assets\look\          Virgil, AD's look file: the light of each time of day and the palette
+test\                 the tests (docs\tests.md)
+tools\bot.mjs         the bot from the command line
+docs\                 platform, chapters and the plan, tests, names, demands on art and sound, state\ per system
+```
+
+## A new level
+
+Copy `src\data\levels\lantern-gulch.js`, change it, add it to `src\data\levels\index.js`. The top of
+`bitter-wells.js` says how a level is written. `npm test` reads it and says in plain words what is wrong (a start
+inside a wall, an outlaw nobody can walk to), then the bot plays it.

@@ -1,0 +1,28 @@
+# What the browser pane can open
+
+The dev server: the launch config `game` (`C:\dev\Shooter\.claude\launch.json`), port 5180. Always with `?mute=1`
+when the AI tests.
+
+| Address | What it is for |
+| --- | --- |
+| `http://localhost:5180/` | the game as Robin plays it |
+| `…/?mute=1` | the same, silent |
+| `…/?mute=1&level=bitter-wells` | straight into a level (ids: `bitter-wells`, `lantern-gulch`) |
+| `…/?mute=1&drive=1&level=<id>&seed=7` | no mouse lock; the game is driven from `window.dev` (below) |
+| `…/?mute=1&bot=1&level=<id>` | the test bot plays in the real picture |
+| add `&q=low` / `medium` / `high` | the picture's setting for this visit |
+| add `&fps=1` | frames a second, draw calls, triangles and sharpness in the corner |
+| add `&all=1` | every level open in the list |
+
+## `window.dev` (with `?drive=1` or `?bot=1`)
+
+- `dev.start('lantern-gulch')` · `dev.sky('dusk')` (the same level under another time of day: golden, dusk, night, noon)
+- `dev.place(x, z, yawDeg, pitchDeg, y?)` stands the player somewhere, looking a way (0 north, 90 west)
+- `dev.held.fwd = 1` (also `strafe`, `crouch`, `sneak`, `fire`, `alt`) · `dev.press('fire')` (also `alt`, `jump`,
+  `reload`, `use`, and `dev.press('weapon', 'rifle')`)
+- `dev.frames(60)` draws frames now (a hidden pane draws almost none by itself) · `dev.step(60)` steps the game only
+- `dev.paused = true` stops the game's clock · `dev.god = true` keeps the player alive
+- `dev.state()` where the player is, the stats, what the last frame cost · `dev.game()` the whole state
+
+The pane cannot take the mouse: a level started from the menu there pauses itself at once. That is the guard working.
+A save made in the pane is not Robin's.

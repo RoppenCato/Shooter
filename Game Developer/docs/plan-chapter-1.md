@@ -2,46 +2,54 @@
 
 The checklist of chapter 1 (`chapters.md`), in the order it is built. Each item: who does it (GD, AD, SD), what it needs
 from the studios, its sub-items, **Built** when it works with its tests, **Checked** when Robin has tried it on his
-device and said so (with the date). A change to a checked item re-opens it. "What's next" reads this list top down.
+PC and said so (with the date). A change to a checked item re-opens it. "What's next" reads this list top down.
 
 Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until a drop lands, so nothing here waits.
 
 ## The list
 
-1. `[ ] Built` `[ ] Checked` · GD · **The shell runs on Robin's device** (the starter, the name, the link)
-   - `[ ]` the starter installed, tests, typecheck and build green
-   - `[ ]` the link opened on Robin's device; the frame log read once
-   - needs: nothing
+1. `[x] Built` `[ ] Checked` · GD · **The game runs on Robin's PC** (`http://localhost:5180`)
+   - `[x]` installed; 83 tests and the build green; first commit pushed (2026-12-22)
+   - `[ ]` Robin opens the link, the mouse is taken, the whole screen works, Esc pauses
+   - `[ ]` the frame rate read on his PC with `?fps=1`, and on the weakest computer (question 4)
 
-2. `[ ] Built` `[ ] Checked` · GD · **The core loop in the rules** (_the verb and its answer_)
-   - `[ ]` the actions and their events in `rules`, with tests (same seed same result; every rejection)
-   - `[ ]` the data file with the first numbers, marked "mine" until felt
-   - needs: nothing
+2. `[x] Built` `[ ] Checked` · GD · **The rules of the gunfight** (`src/sim`, `src/data`)
+   - `[x]` the player's body, the three guns with their Mouse 2, the outlaws, doors, keys, pickups, the goal
+   - `[x]` every number in a data file, marked "mine" until felt
+   - `[ ]` Robin's first round: the walk, the jump, the mouse, each gun, how deadly the outlaws are
 
-3. `[ ] Built` `[ ] Checked` · GD · **The core loop on the screen**
-   - `[ ]` the screen draws from events only; a tap or key answered within a frame
-   - `[ ]` stand-ins for the player, the ground, the first thing to act on
-   - needs: AD wave 1 (the player, the ground), SD wave 1 (the first taps and hit); stand-ins until then
+3. `[x] Built` `[ ] Checked` · GD · **Bitter Wells on the screen**, with stand-ins made in code
+   - `[x]` the town, the land, the sky and Virgil, AD's light; the outlaws; the gun in hand; smoke, dust, holes
+   - `[x]` the HUD, the title, the level list, the pause, the two end cards, the settings
+   - `[ ]` Robin's eye on it at 1920 × 1080
 
 4. `[ ] Built` `[ ] Checked` · AD · **Wave 1 art** (`art-demands.md`)
-   - `[ ]` three stills of the look, Robin picks (big work: three concepts)
-   - `[ ]` the player, the first ground, the first thing, the UI kit, each delivered whole and copied in
-   - needs: the budgets confirmed by the GD
+   - `[x]` the look file, version 1: the light of four times of day and the palette (in the game, 2026-12-22)
+   - `[ ]` the direction written from Robin's five paintings; three stills of the look, **Robin picks**
+   - `[ ]` ground and wall paint; the six-shooter in hand; the outlaw (three concepts, Robin picks); the street kit;
+     plants; the UI kit: each delivered whole into `Art Director\out\` and copied in
 
 5. `[ ] Built` `[ ] Checked` · SD · **Wave 1 sound** (`sound-demands.md`)
-   - `[ ]` the library fetched for what it has; the rest made; three one-minute pieces for the first place, Robin picks
-   - `[ ]` the audio layer in the game with mute and volumes
-   - needs: the budgets confirmed by the GD
+   - `[ ]` the direction; the six-shooter (near, far, dry, reload); steps on dirt and planks; the outlaws' shots
+   - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
+   - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
 
-6. `[ ] Built` `[ ] Checked` · GD · **The save and the settings** (version 1, a migration ready, mute, fewer effects)
+6. `[x] Built` `[ ] Checked` · GD · **The save and the settings** (save version 1 with a migration step ready;
+   mouse speed, width of view, picture, sound, whole screen)
 
-7. `[ ] Built` `[ ] Checked` · GD · **Alpha 1 on the link**, friends invited, their notes into the idea bank
+7. `[ ] Built` `[ ] Checked` · GD · **The feel, after Robin's rounds** (`playtests.md`): each note into a fix, a
+   test, or the idea bank
+
+8. `[ ] Built` `[ ] Checked` · GD · **Alpha 1 on a link** for friends, when Robin says where (question 5)
 
 ## Needs from the studios, in order
 
-1. AD: the look (three stills) → the player → the ground → the first thing → the UI kit.
-2. SD: the budgets agreed → the first taps and the hit → three pieces for the first place → the loop.
+1. AD: three stills of the look → the paint for ground and walls → the six-shooter in hand → the outlaw → the street
+   kit → plants → the UI kit.
+2. SD: the six-shooter → steps → the outlaws' shots → doors and pickups → three pieces for the town.
 
 ## Done when
 
-_Copied from `chapters.md`, so this file stands alone._
+Robin opens the link on his PC, plays Bitter Wells from the stable to "Level cleared" with the real look and sound of
+it and no stand-in in sight; it holds 60 frames a second on his weakest computer; his keys feel right; he wants to
+play it again.

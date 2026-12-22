@@ -1,0 +1,54 @@
+# The platform: where Shooter runs and how it is checked
+
+Wade, GD's choices ("mine", 2026-12-22) from Robin's keys (mouse and keyboard, so a computer). What Robin has not
+answered yet is marked "open" with the brief's question number.
+
+## Where it runs
+
+- **A computer's browser** (Chrome or Edge), mouse and keyboard, the whole screen. Not phones, not a gamepad (ideas).
+- **The stack**: Three.js 0.187 for the picture, Vite 8 to build, Vitest 5 to test, plain JavaScript modules, Node 22.12
+  or newer. No server: the game is a page; the save is in the browser.
+- **A desktop app** round the same build: open (question 3).
+
+## How Robin plays it
+
+- At home on this PC: `http://localhost:5180` while the dev server runs (the launch config `game` in
+  `C:\dev\Shooter\.claude\launch.json`, or `npm run dev` in this folder). Every game has its own port: Shooter is 5180,
+  the built preview 4180.
+- A link for friends: not set up. Where it is published is open (question 5), and publishing is done only on his ask.
+
+## The size it is judged at
+
+- **1920 × 1080, full screen** (mine until question 4 is answered). The browser pane checks at **1280 × 720**.
+- The words on screen are sized for that: the smallest is 12 px (hints), the HUD numbers 54 px.
+
+## What it may cost
+
+| What | Budget | Now |
+| --- | --- | --- |
+| Frame rate | 60 a second on a laptop without its own graphics card, on "Medium" | not measured on Robin's computers |
+| First load | under 15 MB with art and sound | 0.73 MB (0.2 MB zipped): everything is still made in code |
+| Triangles in view | under 1 million on "High" | about 670 000 on level 1 |
+| Draw calls | under 1000 | 420 to 720 on level 1 |
+
+**The picture's three settings** (`QUALITY` in `src/view/view.js`): Low (shadow 1024, no bloom, half the plants),
+Medium (shadow 2048, bloom), High (shadow 4096, sharper edges, plants cast shadows). When the game runs under 42
+frames a second for four seconds it draws 75% of the dots, once (the "sharpness" in the `?fps=1` corner).
+
+## A browser's habits a shooter must stop
+
+- **Mouse 4 is "back"**: refused on the page, and the page keeps one step of history under itself.
+- **Ctrl+S, Ctrl+D, Ctrl+R** (crouch and a key): refused.
+- **Ctrl+W shuts the tab** and a page cannot refuse it. So the game asks for the whole screen and holds the keyboard
+  when a level starts (then Ctrl+W is the game's), asks "leave the page?" as a last guard, and **C crouches too**.
+- **Esc** always gives the mouse back; the game pauses. For about a second after Esc the browser will not hand the
+  mouse over again: the game stays paused until it does.
+
+## How it is tested
+
+- `npm test`: the rules, the levels, a bot through every level (`docs/tests.md`).
+- The page takes these on its address: `?mute=1` (no sound: how the AI tests), `?level=<id>`, `?drive=1` (no mouse
+  lock; driven from `window.dev`), `?bot=1` (the test bot plays in the real picture), `?q=low|medium|high`, `?fps=1`,
+  `?seed=<n>`, `?all=1` (every level open). `docs/state/pages.md` has them with examples.
+- **The browser pane cannot take the mouse**, so the mouse lock, the whole screen and the feel of the mouse are
+  Robin's to check. A hidden pane draws almost no frames by itself: `dev.frames(n)` draws them on demand.

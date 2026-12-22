@@ -9,12 +9,14 @@ earlier games made, so the pane and Robin's device are part of the check.
 1. **The rules, headless** (`npm test`): every action and its events; the same seed gives the same result; every
    rejection with its reason; a save at an old version migrates, a broken one gives nothing. The purity test keeps the
    rules away from the screen, the clock and the network.
-2. **The code** (`npm run typecheck` for TypeScript; the parse and duplicate-name checks for plain scripts): after
-   every change, before every commit.
-3. **The bots** (when the game has them, `tools\sim-*`): a sensible player through the whole game with many seeds;
-   prints walls and numbers; every balance change runs them. When the bots show a wall, check the bot before the game.
-4. **The pane at the judging size** (`docs\platform.md`), shown, with `?mute=1`: a screenshot cropped at full size,
-   the console read for errors, a scripted playthrough for what Node cannot see (the starter's drive mode).
+2. **The code** (`npm run build`: plain JavaScript, so the build is the parse check): after every change to the
+   screen, before every commit.
+3. **The bot** (`test/bot.test.js`, `npm run bot`): a sensible player through every level on several seeds and the
+   three difficulties; prints where it stood and the numbers; every balance change runs it. When the bot shows a
+   wall, check the bot before the game.
+4. **The pane at 1280 × 720** (`docs\platform.md`) with `?mute=1`: a screenshot, the console and the page's own
+   error box read, a scripted playthrough with `?drive=1` for what Node cannot see (`docs\state\pages.md`). The pane
+   cannot take the mouse and a hidden pane draws no frames by itself: `dev.frames(n)`.
 5. **Robin's device**: the link, what to tap, the frame log and error log he can download. His numbered playtest notes
    are the real test; each goes into a fix, a test, or the idea bank.
 
@@ -22,9 +24,18 @@ earlier games made, so the pane and Robin's device are part of the check.
 
 | Test or check | Command | Covers |
 | --- | --- | --- |
-| _the starter's rules tests_ | `npm test` | _new game, same seed same result, rejections, tick, save round trip, migrations_ |
-| _the purity test_ | `npm test` | _no Math.random, Date, timers, DOM, network in the rules_ |
-| _typecheck / parse and dup checks_ | `npm run typecheck` / `npm test` | _the whole_ |
+| `test/collide.test.js` | `npm test` | bodies against boxes: walls, steps up, ceilings, rays, lines of sight |
+| `test/player.test.js` | `npm test` | walk, sneak, crouch (and no standing up under a roof), jump, the forgiving edge, the hurt of a fall |
+| `test/weapons.test.js` | `npm test` | each gun's Mouse 1 and Mouse 2, spread, reloads and breaking one off, switching, dry fire |
+| `test/enemies.test.js` | `npm test` | seeing, hearing, the shout, aiming before a shot, the leash, night sight |
+| `test/game.test.js` | `npm test` | same seed same game, heads and ambushes, doors and keys, pickups, secrets, the goal, the bounty, the save round trip and a broken save |
+| `test/level.test.js` | `npm test` | every level reads clean; a broken level is refused with plain words |
+| `test/bot.test.js` | `npm test` | a bot that cannot fall clears every level on 4 seeds (there is a way through); the honest balance on 6 seeds and 3 difficulties, printed |
+| `test/purity.test.js` | `npm test` | no Math.random, Date, timers, DOM, network or three.js in `src/sim` and `src/data` |
+| the build | `npm run build` | every file parses and links; the size of the page |
+| the pane | `?mute=1&drive=1` | title, level list, a shot, a door, the boss, the cleared card, the save (done 2026-12-22) |
+
+83 tests on 2026-12-22. Not covered by any test: the picture itself, the mouse lock, the sound.
 
 ## Before a commit
 

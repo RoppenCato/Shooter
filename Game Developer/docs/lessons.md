@@ -12,18 +12,37 @@ date. A number he has not judged is marked "pending".
 
 | What | Number | Robin's word | Date |
 | --- | --- | --- | --- |
-| _the walk_ | _units a second; the screen crossed in N s_ | _"works well" / pending_ | _date_ |
-| _the jump_ | _speed, gravity: height in figures, time in the air_ | | |
-| _the camera_ | _lead, lag_ | | |
+| The size of things | a metre is a metre; the player's eye at 1.65 m, an outlaw 1.75 m tall, a door 2.15 m | pending | |
+| The run | 5.4 m/s (sneak 2.2, crouched 2.6) | pending | |
+| The jump | 6.5 m/s up, gravity 20: about 1.05 m, 0.65 s in the air | pending | |
+| The mouse | 0.0022 radians a dot at speed 1; the width of view 95° on a 16:9 screen | pending | |
+| The six-shooter | a shot every 0.4 s, 34 a hit, fan every 0.13 s | pending | |
+| The outlaws | gunman: 0.7 s to notice, 0.6 s of aim before a shot, 7 a hit | pending | |
 
 ## What worked
 
-1. _…_
+1. **The rules first, pure, with a bot.** Two levels were played through by a bot in Node before one frame was
+   drawn. The bot found that a shot pulled every outlaw in the level, that a key carrier's key was never fetched, and
+   that level 1 was too deadly, each in seconds. (Wade, GD, 2026-12-22)
+2. **A level file that is read and checked in plain words** ("the start is inside something solid") made laying out
+   a town by numbers safe.
+3. **The Art Director's light as a data file** in the shape the game reads (`look.json`): it went into the game in
+   minutes, and his notes say how each number is meant.
+4. **`?drive=1` with `dev.place` and `dev.frames`**: the pane cannot take the mouse and a hidden pane draws no
+   frames, so a first-person game is checked by standing the player somewhere and drawing frames on demand.
 
 ## What went wrong, and the rule each left
 
-1. _…_
+1. **The setup ran long before Robin saw a picture.** The rules, the levels and the whole screen were written before
+   the first screenshot. Rule: for a 3D game, get one room on the screen and into the chat in the first hour, then
+   build out. (Wade, GD, 2026-12-22)
+2. **Colours chosen on paper are wrong under a strong sun.** The hand on the gun came out pink: the sun's power is 9,
+   so a mid colour is blown out. Rule: pick a surface's colour dark and judge it in the level's own light.
+3. **A screenshot of a hidden pane showed no gun**: the frames had not been drawn. Rule: draw the frames on demand
+   before a screenshot (`dev.frames`), never trust a wait.
+4. **Shade went black** where the sky's light was cut to a fifth under a roof. Rule: shade is never darker than about
+   0.4 of the open, because the sunlit ground lights it.
 
 ## Harvested
 
-- _date: what moved into the template (the skill `harvest`)_
+- 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).

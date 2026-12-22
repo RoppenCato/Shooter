@@ -1,6 +1,6 @@
 # Shooter: the studios and how we work
 
-Robin's game Shooter, started 2026-12-22, played on (platform to decide). Three sessions share `C:\dev\Shooter`, each a studio in
+Robin's game Shooter, started 2026-12-22, played on a computer in the browser, with mouse and keyboard. Three sessions share `C:\dev\Shooter`, each a studio in
 its own folder with its own `CLAUDE.md`, read with this file every session:
 
 ```

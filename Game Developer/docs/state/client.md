@@ -1,0 +1,51 @@
+# The screen, as it stands
+
+Everything that is not the rules: `src/main.js`, `src/view`, `src/game`, `src/ui`, `src/audio`, `index.html`.
+
+## The loop (`src/main.js`)
+
+The game is stepped 60 times a second with the player's intents; the picture is drawn every frame between the last
+two steps, with the mouse's newest look, so it is smooth on any screen. Modes: `menu` (the camera rides slowly round
+the level), `playing`, `paused` (the mouse was given back), `over` (a card is up). What goes wrong is written in a
+box on the page (`#log`), so a screenshot from any device shows it.
+
+## The picture (`src/view`)
+
+- `view.js`: the renderer, the camera, the passes. The world, then the gun in hand over it (its own small scene, so
+  it never pokes through a wall), then a soft bloom, then the screen's own finish (a light vignette and grain).
+- **The light** is the level's time of day from Virgil, AD's `assets/look/look.json`, read as his notes say: the sun
+  (with shadows in a box of 72 m round the player), a fill from the sky, haze, "neutral" tone mapping. Mine on top:
+  the fill is scaled by how much sky each spot sees (0.38 under a roof, 1 in the open), up to five real lamp lights
+  dealt to the nearest lamps and fires, a flash of light with each shot.
+- `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
+  sage, chamisa and grass that move in the wind, fifteen mesas. `props.js`: every prop built from boxes and tubes.
+  `paint.js`: the textures (planks, adobe, stone, dirt…) painted in code from the look file's palette.
+- `figures.js`: the outlaws, of boxes, with a walk, an aim, a recoil and a fall. `viewmodel.js`: the three guns in
+  hand with kick, the fanning hand, the lever, the break-open reload, the sights. `fx.js`: powder smoke, the streak
+  of a shot, dust, splinters, holes, fire, motes. `things.js`: pickups. `sky.js`: the sky, the clouds, sun, stars.
+- **All of it is a stand-in made in code** until the Art Director's work lands (`docs/art-demands.md`).
+
+## The input (`src/game/input.js`)
+
+Takes the mouse (pointer lock, raw movement where the browser has it) and, when a level starts, the whole screen and
+the keyboard. Robin's keys (2026-12-22) and mine are listed in `README.md`. What a browser would do with Mouse 4 and
+Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of the game has taken them.
+
+## The HUD and the menu (`src/ui`, styles in `index.html`)
+
+- HUD: a crosshair as wide as the gun's spread right now (gone when the repeater is at the shoulder), a hit mark
+  (cream a hit, gold a head, red a kill), red at the edges and an arc towards where a hit came from, a small arc when
+  an outlaw spots the player, health, the gun with its rounds as pips, the goal and how many outlaws are left, what
+  E would do, short words for what was picked up, the wanted man's health once the fight is on.
+- Menu: title, the level list with best time and bounty and locks, the three difficulties, how to play, settings
+  (mouse speed, width of view, sound, picture, mouse up looks down, whole screen), pause, "Level cleared", "You fell".
+
+## The settings and the save (`src/game`)
+
+`settings.js`: kept in the browser under `shooter.settings.v1`. `storage.js`: the save under `shooter.save`
+(what a save is: `src/sim/progress.js`, version 1). The picture setting takes hold when the page is opened again.
+
+## Not checked
+
+The mouse lock, the whole screen and the feel of the mouse (the pane cannot take the mouse); the sound by ear; the
+frame rate on Robin's computers.
