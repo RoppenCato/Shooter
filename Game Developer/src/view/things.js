@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { PALETTE } from '../data/skies.js';
+import { stepLit } from './batch.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
@@ -10,7 +11,7 @@ export function makeThings(scene, glowTexture) {
   const group = new THREE.Group();
   group.name = 'pickups';
   scene.add(group);
-  const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const lam = (c) => stepLit(new THREE.MeshLambertMaterial({ color: c }));
   const M = {
     cream: lam(PALETTE.cream),
     red: lam(PALETTE.red),

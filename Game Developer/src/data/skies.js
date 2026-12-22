@@ -20,3 +20,6 @@ export const PALETTE = look.palette;
 
 /** How the scene's light becomes colour on the screen: the numbers for his assets/look/tone.js, or null. */
 export const TONE = look.tone ?? null;
+
+/** The finish of the look (for now the steps of the light, read in src/view/batch.js), or null. */
+export const LOOK_FINISH = look.finish ?? null;

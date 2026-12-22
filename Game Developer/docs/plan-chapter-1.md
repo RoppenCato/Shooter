@@ -27,7 +27,11 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` the look file, version 1: the light of four times of day and the palette (in the game, 2026-12-22)
    - `[x]` the direction written from Robin's five paintings; three stills of the look delivered 2026-12-22
      (`Art Director\out\concepts-look\`: 1 the gallery oil, 2 the big sky, 3 the loose brush)
-   - `[ ]` **Robin picks** one of the three
+   - `[x]` Robin picked 2, the big sky (Robin, 2026-12-22, in Virgil, AD's chat: "I like the second")
+   - `[ ]` blood and shooting effects: three moving takes in the picked look, **Robin picks** (Robin, 2026-12-22, in
+     Virgil, AD's chat: "expressive, impactful and artistic"); this goes before the look file's version 2
+   - `[ ]` the look file version 2 in that look: the light of the four times of day, the night, a `finish` block
+   - `[ ]` GD: the game reads the `finish` block (the steps of the light are built and wait for his numbers)
    - `[ ]` ground and wall paint; the six-shooter in hand; the outlaw (three concepts, Robin picks); the street kit;
      plants; the UI kit: each delivered whole into `Art Director\out\` and copied in
 

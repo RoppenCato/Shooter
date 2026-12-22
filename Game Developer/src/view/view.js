@@ -12,12 +12,12 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { makeSky, sunVector } from './sky.js';
 import { makePaint, flashTexture, dabTexture } from './paint.js';
 import { buildWorld } from './world.js';
-import { makeSkyProbe, setRoofLight } from './batch.js';
+import { makeSkyProbe, setRoofLight, setSunSteps } from './batch.js';
 import { makeFigures } from './figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
 import { makeThings } from './things.js';
-import { SKIES, TONE } from '../data/skies.js';
+import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
@@ -66,6 +66,8 @@ export function createView(canvas, opts = {}) {
   // colour they had. It changes three.js's shader text, so it is set here, before anything is drawn.
   // It is handed the three things it uses, not the whole of three.js: the whole would add 190 kB to the build.
   installTone({ ShaderChunk: THREE.ShaderChunk, NeutralToneMapping: THREE.NeutralToneMapping, CustomToneMapping: THREE.CustomToneMapping }, renderer, TONE);
+  // The steps of the light, when the look file carries them (look 2, "the big sky").
+  setSunSteps(LOOK_FINISH);
   renderer.info.autoReset = false;
 
   const scene = new THREE.Scene();
@@ -253,6 +255,10 @@ export function createView(canvas, opts = {}) {
     },
     setFovSetting(deg) {
       hfov = deg;
+    },
+    /** The finish of the look, as look.json's "finish" has it. For now: the steps of the light. Works while playing. */
+    setFinish(finish) {
+      setSunSteps(finish);
     },
     /** Draws fewer dots (0.5 to 1 of the screen's own): the one lever that can be pulled while playing. */
     setScale(k) {

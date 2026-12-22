@@ -35,15 +35,24 @@ Still his, for version 2 after Robin's pick: the night's fill (the dirt at night
 ground fill at golden hour.
 
 How the game reads it: `src/data/skies.js` gives `SKIES` and `PALETTE`; `src/view/view.js` sets the light exactly as
-the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. Robin has not picked the
-look yet. The three stills are in `Art Director\out\concepts-look\` since 2026-12-22 (1 the gallery oil, 2 the big
-sky, 3 the loose brush), waiting for his pick.
+the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. 
 
-**What each look costs in the game** (Wade, GD, 2026-12-22; worked out from the shader, not measured: the laptop was
-not here). 2 costs nothing extra. 1 and 3 use a brush filter over the whole screen: 36 and 100 texture reads a pixel,
-too dear on a laptop without a graphics card, and it swims when the player moves. So whichever he picks, the brush
-goes into the painted textures, the sky and the cloud strips; a light filter on a half-size copy of the picture may
-be added on "High" only.
+**The look is picked** (Robin, 2026-12-22, in Virgil, AD's chat, of the three stills in
+`Art Director\out\concepts-look\`: "I like the second"): 2, the big sky. Bold and simple like an old travel poster:
+a deep teal sky down to the land, one great cloud, big flat shapes, the light in a few clean steps, hard dark
+shadows, clear air. No brush marks, so no brush filter over the screen: it costs nothing extra to draw. The game does
+not look like it yet: that is look version 2 (the light, and a `finish` block) and the painted surfaces of wave 1.
+
+**The light in steps** (built by Wade, GD for that look, off until `look.json` carries the numbers; `sunSteps` and
+`stepped` in `src/view/batch.js`). `finish.steps` is a list of numbers read exactly as three.js's MeshToonMaterial
+reads its gradient map: the first is the light a face takes turned full away from the light, the last turned full
+on, the rest evenly between (at most 16). `finish.stepLamps`: true steps the lamps, fires and the flash of a shot
+too; without it the sun alone. Every surface of the world, the men, the doors, the plants and the pickups follow it;
+the gun in the hand does not (its metal is lit another way). `dev.view.setFinish({ steps: [...] })` tries a list in
+the running game. A first try with Virgil, AD's five numbers (0, 0.16, 0.4, 0.72, 1) is in
+`docs/shots/11-steps-of-light-off-on.jpg`: the sunlit dirt and walls come out about twice as bright, because the
+flat ground takes 0.72 of the sun where the smooth light gave it 0.37. The sun's power or the exposure must come down
+with the steps; that is his, in version 2.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

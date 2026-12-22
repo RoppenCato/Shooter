@@ -56,7 +56,14 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   Direction folder, so set that up with what colors, style etc you should use with the Art Director." The five
   paintings are in `Art Direction\` (his own board; they stay on his disk and out of the repo, because they are
   other painters' work). Virgil, AD writes the direction from them in `Art Director\docs\direction.md`.
+- **Which look** (Robin, 2026-12-22, in Virgil, AD's chat, of his three stills: "I like the second"): 2, the big sky.
+  Bold and simple, like an old travel poster: a deep teal sky all the way down to the land with one great cloud, big
+  flat shapes, the light in a few clean steps, hard dark shadows, clear air. No brush marks. The three stills are in
+  `Art Director\out\concepts-look\`; what it means for every piece of art is in `Art Director\docs\direction.md`.
 - **The light** (Robin, 2026-12-22): "make sure to create good lighting so it looks beautiful and historical."
+- **Blood and shooting** (Robin, 2026-12-22, in Virgil, AD's chat): "I want the blood and shooting effects to be
+  expressive, impactful and artistic." Big enough for three: Virgil, AD makes three moving takes in the picked look
+  (the flash, the powder smoke, the streak, a hit on a man, on wood, on dirt) and Robin picks.
 - **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
 - **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
 

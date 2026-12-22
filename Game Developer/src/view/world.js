@@ -3,7 +3,7 @@
 // (src/sim/level.js) made, and it knows no level by name.
 
 import * as THREE from 'three';
-import { Batch, makeSkyProbe, skyLit, rgb } from './batch.js';
+import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
 import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
 import { signTexture, grassTexture } from './paint.js';
 import { blockedAt } from '../sim/collide.js';
@@ -278,7 +278,7 @@ function dressBuilding(batch, b, group, signs) {
     const y = big ? top + b.falseFront / 2 : top + b.falseFront - 0.42;
     const tex = signTexture(b.sign);
     signs.push(tex);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshLambertMaterial({ map: tex }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), stepLit(new THREE.MeshLambertMaterial({ map: tex })));
     const out = 0.035;
     if (b.front === 's') m.position.set(cx, y, z1 + out);
     else if (b.front === 'n') m.position.set(cx, y, z0 - out);
@@ -346,8 +346,9 @@ function windy(material, time, strength) {
         transformed.z += sway * 0.6;
       #endif`,
     );
+    stepped(shader);
   };
-  material.customProgramCacheKey = () => `wind${strength}`;
+  material.customProgramCacheKey = () => `wind${strength}-steps`;
   return material;
 }
 
@@ -488,7 +489,7 @@ function buildMesas(level, group) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+  const mesh = new THREE.Mesh(g, stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })));
   mesh.name = 'mesas';
   group.add(mesh);
 }
@@ -519,7 +520,7 @@ export function buildWorld(level, paint, quality, dark) {
 
   // The lamps and fires: a fitting for each, and the list the lights are dealt from.
   const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85) });
-  const unlit = new THREE.MeshLambertMaterial({ color: '#57503c' });
+  const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
   const lamps = level.view.lights.map((l, i) => {
     const on = l.kind === 'fire' || dark || !!l.inside;
     if (l.kind === 'lamp') {

@@ -30,6 +30,61 @@ export function setRoofLight(fill) {
   roofLight.below.value = fill?.roof?.below ?? 0.7;
 }
 
+/**
+ * The light in steps. The look Robin picked ("the big sky", 2026-12-22) has the light in a few clean steps and not a
+ * smooth turn from light to dark. The steps are a list of numbers, read exactly as three.js's MeshToonMaterial reads
+ * its gradient map: the first is the light a face takes when it is turned full away from the light, the last when
+ * it is turned full on, the rest evenly between. An empty list is three.js's own smooth light. `lamps`: whether the
+ * lamps, the fires and the flash of a shot are stepped too, or the sun alone. The numbers are Virgil, AD's, in
+ * look.json as finish.steps (at most 16) and finish.stepLamps.
+ */
+export const sunSteps = { count: { value: 0 }, ramp: { value: new Float32Array(16) }, lamps: { value: 0 } };
+
+export function setSunSteps(finish) {
+  const list = Array.isArray(finish?.steps) ? finish.steps.slice(0, 16) : [];
+  sunSteps.count.value = list.length;
+  sunSteps.ramp.value.fill(0);
+  list.forEach((v, i) => {
+    sunSteps.ramp.value[i] = Number(v) || 0;
+  });
+  sunSteps.lamps.value = finish?.stepLamps ? 1 : 0;
+}
+
+// The lines of three.js's own shader (r187) the steps hang on. If a later three.js words them otherwise, the steps
+// are left out and the light stays smooth.
+const STEP_SUN = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )';
+const STEP_AFTER = '#if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )';
+const STEP_DOT = 'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );';
+const STEP_PARS = '#include <lights_lambert_pars_fragment>';
+const STEP_BEGIN = '#include <lights_fragment_begin>';
+
+/** Puts the steps into a Lambert material's shader, from inside its onBeforeCompile. False if it could not. */
+export function stepped(shader) {
+  const begin = THREE.ShaderChunk.lights_fragment_begin;
+  const pars = THREE.ShaderChunk.lights_lambert_pars_fragment;
+  const f = shader.fragmentShader;
+  if (!begin.includes(STEP_SUN) || !begin.includes(STEP_AFTER) || !pars.includes(STEP_DOT) || !f.includes(STEP_PARS) || !f.includes(STEP_BEGIN)) return false;
+  shader.uniforms.stepCount = sunSteps.count;
+  shader.uniforms.stepRamp = sunSteps.ramp;
+  shader.uniforms.stepLamps = sunSteps.lamps;
+  const look = `${STEP_DOT}
+	if ( stepCount > 0 && ( stepNow || stepLamps > 0.5 ) ) dotNL = stepRamp[ int( clamp( dot( geometryNormal, directLight.direction ) * 0.5 + 0.5, 0.0, 0.9999 ) * float( stepCount ) ) ];`;
+  const head = 'uniform int stepCount;\nuniform float stepRamp[ 16 ];\nuniform float stepLamps;\nbool stepNow = false;\n';
+  // stepNow is true only while the sun's own light is added, so a lamp stays smooth unless stepLamps says otherwise.
+  const body = begin.replace(STEP_SUN, () => `stepNow = true;\n${STEP_SUN}`).replace(STEP_AFTER, () => `stepNow = false;\n${STEP_AFTER}`);
+  shader.fragmentShader = f.replace(STEP_PARS, () => head + pars.replace(STEP_DOT, () => look)).replace(STEP_BEGIN, () => body);
+  return true;
+}
+
+/** A plain Lambert material that takes the light in steps. */
+export function stepLit(material) {
+  material.onBeforeCompile = (shader) => {
+    stepped(shader);
+  };
+  material.customProgramCacheKey = () => 'steps';
+  return material;
+}
+
 /** How much of the sky a point sees: 0 under a roof, 1 in the open. */
 export function makeSkyProbe(world) {
   const cache = new Map();
@@ -233,8 +288,9 @@ export function skyLit(material, uniform = null) {
         .replace('#include <common>', `#include <common>\nvarying float vSkyVis;\n${ROOF_PARS}`)
         .replace('#include <lights_fragment_begin>', roofFill('vSkyVis'));
     }
+    stepped(shader);
   };
-  material.customProgramCacheKey = () => (uniform ? 'roof-one' : 'roof-corner');
+  material.customProgramCacheKey = () => (uniform ? 'roof-one-steps' : 'roof-corner-steps');
   return material;
 }
 
