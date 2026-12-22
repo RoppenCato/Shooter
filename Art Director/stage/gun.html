@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The six-shooter in the hands: a clip, moment by moment</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// One clip of the gun in the hands as a sheet of moments, in the street under the picked look, from the player's eye.
+//
+//   node tools/shot.js "stage/gun.html?clip=fire"              ten moments across the clip      work\sixgun\clip-fire.jpg
+//   add &n=12 for more of them, &t0=0.1&t1=0.2 for a stretch of it, &crop=700,330,1220,750 for another part of the picture
+//   add &whole=1 for the whole picture of each moment instead of the part round the gun
+//   add &glb=1 for the file the game gets (out\six-shooter\six-shooter.glb) played by three's mixer, in place of the rig;
+//   with it &check=1 measures how far any part of the file strays from the rig, over every clip
+// The moving film is stage/fx.html?rig=1.   Virgil, AD, 2026-12-22.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { CLIPS, poseClip, buildSixgun } from './lib/sixgun.js';
+import { poseGlb } from './lib/sixgun-glb.js';
+
+const q = query();
+const name = q.clip || 'fire', clip = CLIPS[name], n = Number(q.n || 10);
+const t0 = Number(q.t0 ?? 0), t1 = Number(q.t1 ?? clip.len);
+const crop = q.whole ? [0, 0, 1920, 1080] : String(q.crop ?? '700,330,1220,750').split(',').map(Number);
+const look = await loadLook();
+const level = (await import('/game/data/levels/bitter-wells.js')).default;
+const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: { gunlib: q.glb ? 'sixgun-glb' : 'sixgun', glove: '0', brass: q.glb ? '0' : undefined, walnut: q.glb ? '0' : undefined, grip: q.grip, skin: q.skin, fov: q.fov, gx: q.gx, gy: q.gy, gz: q.gz }, size: [1920, 1080] });
+const { scene, cam, renderer, gun } = st;
+log(name, 'triangles', renderer.info.render.triangles);
+
+if (q.glb && q.check) { // every moving part of the file against the same part of the rig, in the gun's own space
+  const rig = buildSixgun({}), names = rig.userData.rig.nodes.map((nd) => nd.name).concat(['muzzle', 'gap', 'gate-mouth']);
+  const where = (root, nm) => { const o = root.getObjectByName(nm); return o ? root.worldToLocal(o.getWorldPosition(new THREE.Vector3())) : null; };
+  const tip = (root, nm) => { const o = root.getObjectByName(nm); return root.worldToLocal(o.localToWorld(new THREE.Vector3(0, 0.01, 0.03))); };
+  for (const nm of Object.keys(CLIPS)) {
+    let worst = 0, who = '', missing = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = (CLIPS[nm].len * i) / 12;
+      poseClip(rig, nm, t); rig.updateMatrixWorld(true); poseGlb(gun, nm, t);
+      for (const part of names) {
+        if (!gun.getObjectByName(part)) { if (!missing.includes(part)) missing.push(part); continue; }
+        const d = Math.max(where(rig, part).distanceTo(where(gun, part)), tip(rig, part).distanceTo(tip(gun, part))) * 1000;
+        if (d > worst) { worst = d; who = `${part} at ${t.toFixed(3)}`; }
+      }
+    }
+    log('check', nm, 'worst', worst.toFixed(3), 'mm', who, missing.length ? 'MISSING ' + missing.join(' ') : '');
+  }
+}
+
+const cols = Number(q.cols || (n > 6 ? 4 : 3)), cw = Math.round(1920 / cols), ch = Math.round((cw * crop[3]) / crop[2]);
+const sheet = document.createElement('canvas'); sheet.width = cw * cols; sheet.height = ch * Math.ceil(n / cols);
+const g = sheet.getContext('2d');
+let tris = 0;
+for (let i = 0; i < n; i++) {
+  const t = n === 1 ? t0 : t0 + ((t1 - t0) * i) / (n - 1);
+  if (q.glb) poseGlb(gun, name, t); else poseClip(gun, name, t);
+  scene.updateMatrixWorld(true);
+  renderer.info.reset?.();
+  renderer.render(scene, cam);
+  tris = renderer.info.render.triangles;
+  if (q.debug) { // where the left hand is, in the eye's own space (x right, y up, -z ahead), in mm
+    const rig = gun.userData.rig, eye = (o, p = new THREE.Vector3()) => cam.worldToLocal(o.localToWorld(p)).multiplyScalar(1000).toArray().map(Math.round).join(' ');
+    const j = rig.L.userData.joints;
+    log(t.toFixed(3), 'L wrist', eye(rig.L), '| middle tip', eye(j.f[1][2], new THREE.Vector3(0, 0, 0.023)), '| thumb tip', eye(j.t[2], new THREE.Vector3(0, 0, 0.028)), '| little knuckle', eye(j.f[3][0]), '| spur', eye(rig.hammer, new THREE.Vector3(0, 0.042, -0.019)), '| muzzle', eye(rig.marks.muzzle));
+  }
+  const c = finishStill(st), x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
+  g.drawImage(c, crop[0], crop[1], crop[2], crop[3], x, y, cw, ch);
+  g.font = '700 22px Georgia, serif'; g.fillStyle = 'rgba(20,14,10,0.8)'; g.fillRect(x, y, 150, 32); g.fillStyle = '#f6ecd2'; g.fillText(`${name} ${t.toFixed(3)}`, x + 8, y + 23);
+}
+await save(sheet, `work/sixgun/clip-${name}${q.tag ? '-' + q.tag : ''}.jpg`, 'image/jpeg', 0.88);
+document.body.appendChild(sheet);
+await done();
+</script>

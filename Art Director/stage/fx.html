@@ -12,6 +12,8 @@
 //   node tools/shot.js "stage/fx.html?take=1&film=1" --wait 600   every frame               work\fx\take1\0001.jpg ...
 //   add &slow=4&from=1&to=2.5 for a stretch of it four times slower     work\fx\take1s\0001.jpg ...
 //   add &big=1 for 1920 by 1080 (default 1280 by 720), &plain=1 for the fight with no effects at all
+//   add &rig=1 for the six-shooter with its real hands and clips (stage/lib/sixgun.js) in place of the stand-in gun,
+//   and &fps=60 for sixty frames a second; its frames go to work\fx\rig1\ ...
 //   then ffmpeg makes the film: see tools\README.md.   Virgil, AD, 2026-12-22.
 import * as THREE from 'three';
 import { log, save, done, query } from './lib/boot.js';
@@ -20,9 +22,11 @@ import { HANDS, setStage, finishStill } from './lib/still.js';
 import { makeFx, TAKES } from './lib/fx.js';
 import { GUN_PARTS } from './lib/gun.js';
 import { buildOutlaw } from './lib/figure.js';
+import { CLIPS, poseClip, grab, put, blend, gunPoints } from './lib/sixgun.js';
 
 const q = query();
-const take = Number(q.take || 1), FPS = 24, SLOW = Number(q.slow || 1), DT = 1 / (FPS * SLOW), B = 0.6; // slow=4: the same fight, four times slower
+const RIG = !!q.rig;
+const take = Number(q.take || 1), FPS = Number(q.fps || 24), SLOW = Number(q.slow || 1), DT = 1 / (FPS * SLOW), B = 0.6; // slow=4: the same fight, four times slower
 const size = q.big ? [1920, 1080] : [1280, 720];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const DEG = Math.PI / 180;
@@ -32,7 +36,7 @@ const back = (x) => { const t = clamp(x) - 1, s = 2.2; return 1 + t * t * ((s + 
 
 const look = await loadLook();
 const level = (await import('/game/data/levels/bitter-wells.js')).default;
-const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: {}, size });
+const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: RIG ? { gunlib: 'sixgun', glove: '0' } : {}, size });
 const { scene, cam, town, hold, gun, renderer } = st;
 scene.updateMatrixWorld(true);
 
@@ -108,6 +112,26 @@ function poseGun(t) {
   hold.rotation.z += 0.09 * twist; hold.position.y -= 0.014 * nudge; hold.rotation.x -= 0.05 * nudge;
 }
 
+// ---- the six-shooter with its own clips: what plays when, each begun where the sound of it falls
+const plan = [{ t: 0, name: 'draw' }];
+for (const s of shots) plan.push({ t: s.t, name: s.fan ? 'alt' : 'fire' });
+plan.push({ t: 6 * B + 0.5, name: 'dry' }, { t: OPEN - 0.17, name: 'reloadStart', fade: 0.05, hold: true });
+for (const r of ROUNDS) plan.push({ t: r - 0.108, name: 'reloadRound', hold: true });
+plan.push({ t: SHUT - 0.06, name: 'reloadEnd' });
+plan.sort((a, b) => a.t - b.t);
+for (let i = plan.length - 1; i >= 0; i--) { // the hold between: when a clip is over and nothing has begun, the gun breathes
+  const it = plan[i], end = it.t + CLIPS[it.name].len, next = plan[i + 1];
+  if (it.name === 'alt') it.fade = i && plan[i - 1].name === 'alt' ? 0 : 0.06;
+  if (!it.hold && (!next || next.t > end + 0.03)) plan.splice(i + 1, 0, { t: end, name: 'idle', fade: 0.1 });
+}
+function poseRig(t) {
+  hold.position.copy(HOLD.p); hold.rotation.set(HOLD.r.x, HOLD.r.y, 0);
+  let i = 0; for (let k = 0; k < plan.length; k++) if (plan[k].t <= t + 1e-9) i = k;
+  const it = plan[i], w = it.fade && i ? (t - it.t) / it.fade : 1;
+  if (w < 1) { poseClip(gun, plan[i - 1].name, t - plan[i - 1].t); const a = grab(gun); poseClip(gun, it.name, t - it.t); put(gun, blend(a, grab(gun), smooth(w))); }
+  else poseClip(gun, it.name, t - it.t);
+}
+
 // ---- the men: a hit jolts, a kill throws him down and his hat off; in the two drawn takes the hit turns him into one
 // flat shape for a moment (cream when he is hit, ink when he is killed), so a hit is read at any distance
 const FLAT = { cream: new THREE.MeshBasicMaterial({ color: '#f6ecd2', fog: false }), ink: new THREE.MeshBasicMaterial({ color: '#1d1410', fog: false }) };
@@ -146,7 +170,8 @@ function hatOff(m, dir) {
 }
 
 // ---- one frame
-const fx = q.plain ? null : makeFx(st, take, { muzzle: () => gun.localToWorld(muzzleLocal.clone()), gap: () => gun.localToWorld(V(0, 0.075, 0.09)) });
+const fx = q.plain ? null : makeFx(st, take, RIG ? { muzzle: () => gunPoints(gun).muzzle, gap: () => gunPoints(gun).gap } : { muzzle: () => gun.localToWorld(muzzleLocal.clone()), gap: () => gun.localToWorld(V(0, 0.075, 0.09)) });
+const OUT = RIG ? 'rig' : 'take', OUT1 = RIG ? 'r' : 't';
 const camR = V(), camU = V();
 let frame = 0;
 function step() {
@@ -155,7 +180,7 @@ function step() {
   cam.position.copy(eye); cam.rotation.y = yaw; cam.rotation.x = pitch + 1.5 * DEG * kickAt(t);
   // the frame of a shot is drawn before the kick: the gun level, the flash at its mouth
   const firing = shots.filter((s) => s.t >= t - 1e-6 && s.t < t + DT - 1e-6);
-  poseGun(firing.length ? firing[0].t - 0.001 : t);
+  if (RIG) poseRig(firing.length ? firing[0].t : t); else poseGun(firing.length ? firing[0].t - 0.001 : t);
   if (firing.length) cam.rotation.x = pitch;
   cam.updateMatrixWorld(true);
   for (const s of firing) {
@@ -170,7 +195,7 @@ function step() {
       log('shot at', s.t.toFixed(2), s.kind, 'landed', h.point.toArray().map((x) => x.toFixed(2)).join(' '), 'facing', h.normal.toArray().map((x) => x.toFixed(1)).join(' '));
     }
   }
-  if (fx) for (const r of ROUNDS) if (r >= t - 1e-6 && r < t + DT - 1e-6) {
+  if (fx && !RIG) for (const r of ROUNDS) if (r >= t - 1e-6 && r < t + DT - 1e-6) {
     camR.setFromMatrixColumn(cam.matrixWorld, 0); camU.setFromMatrixColumn(cam.matrixWorld, 1);
     fx.shell(gun.localToWorld(gateLocal.clone()), camR.clone().multiplyScalar(0.55).addScaledVector(camU, 1.25));
   }
@@ -201,14 +226,14 @@ let last = null;
 if (q.film) {
   const n = Math.round(LAST * FPS * SLOW), from = Number(q.from ?? 0), to = Number(q.to ?? LAST);
   let k = 0;
-  for (let i = 0; i < n; i++) { const t = step(); if (t < from - 1e-6 || t >= to - 1e-6) continue; last = draw(t); await save(last, `work/fx/take${fx ? take : 0}${SLOW > 1 ? 's' : ''}/${String(++k).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); }
+  for (let i = 0; i < n; i++) { const t = step(); if (t < from - 1e-6 || t >= to - 1e-6) continue; last = draw(t); await save(last, `work/fx/${OUT}${fx ? take : 0}${SLOW > 1 ? 's' : ''}/${String(++k).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); }
   log('take', take, n, 'frames in', Math.round((performance.now() - t0) / 1000), 's; most cards at once', fx ? fx.count().peak : 0, 'marks left', fx ? fx.count().marks : 0);
 } else {
   const at = String(q.at ?? '1.25').split(',').map(Number).sort((a, b) => a - b);
   for (const want of at) {
     let t = -1; while (frame * DT <= want + 1e-6) t = step();
     last = draw(t);
-    await save(last, `work/fx/t${fx ? take : 0}-${want.toFixed(2)}.jpg`, 'image/jpeg', 0.9);
+    await save(last, `work/fx/${OUT1}${fx ? take : 0}-${want.toFixed(2)}.jpg`, 'image/jpeg', 0.9);
   }
   log('take', take, 'stills', at.join(' '), 'in', Math.round(performance.now() - t0), 'ms; most cards at once', fx ? fx.count().peak : 0, 'marks', fx ? fx.count().marks : 0);
 }

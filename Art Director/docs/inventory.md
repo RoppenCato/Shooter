@@ -12,7 +12,8 @@ order; this file says what exists and how good it is.
 
 1. Blood and gunfire: Robin picks from three moving takes (`out\concepts-fx\`, 2026-12-22); then the sheet of
    effect pictures and its data for the game.
-2. The hand and the six-shooter, with the extra work Robin asked for (2026-12-22): a real hand with fingers, the gun
+2. The hand and the six-shooter: a first cut is delivered (`out\six-shooter\`, 2026-12-22) and waits for Robin's eye;
+   then the repeater and the coach gun the same way. What was asked (Robin, 2026-12-22): a real hand with fingers, the gun
    with every working part, and the eight clips (`idle`, `fire`, `alt`, `dry`, `draw`, `reloadStart`,
    `reloadRound`, `reloadEnd`: Wade, GD's list), fast into each pose with a small settle.
 3. The look file version 2, in the look Robin picked (the big sky, 2026-12-22): the light of all four times of day
@@ -35,4 +36,4 @@ order; this file says what exists and how good it is.
 | The town's dressing | `stage\lib\town.js` | houses from Wade, GD's level data with paint, trim, doors, windows, false fronts, signs, porches; barrel, crate, trough, hitching rail, hay, wagon, well, privy, lamp post, water tower, fence, rock | stage only | becomes the street kit as `.glb` pieces and a `dress.json`; shape to agree with Wade, GD |
 | Plants | `stage\lib\plants.js` | sage, chamisa, dry grass as three crossed cards | stage only | prickly pear, cactus and a cottonwood are missing |
 | The outlaw | `stage\lib\figure.js` | the gunman as a still: hat, long coat, red neckerchief, a revolver in his hand | concept (for the stills only) | big work: three concepts of his own, then bones and the clips |
-| The six-shooter in the hand | `stage\lib\gun.js` | the gun and the hand at the bottom of the frame, as a still | concept (for the stills only) | the model with its clips (`idle`, `fire`, `alt`, `reload`, `draw`); three concepts if Robin wants to pick |
+| The six-shooter in the hands | `out\six-shooter\`; `stage\lib\gun.js` (the revolver), `hands.js` (the hand), `sixgun.js` (both hands on it, the gate, the rod, the rounds, the clips); `stage\gun.html`, `stage\export.html` | `six-shooter.glb`: 7 958 triangles, 6 things to draw, 627 KB; a right hand that grips and thumbs the hammer, a left hand that fans and loads; eight clips (`idle`, `fire`, `alt`, `dry`, `draw`, `reloadStart`, `reloadRound`, `reloadEnd`) to Wade, GD's beats | **first cut delivered 2026-12-22, shown to Robin, not judged yet; not in the game** | the hand is plain (no creases, flat nails, thick fingers); bare hand or glove is Robin's call; fanning from the hip is mine; in the game the hand needs the steps of light; never tried in the game; the repeater and the coach gun |

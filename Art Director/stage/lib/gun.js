@@ -382,7 +382,8 @@ function buildRevolver(mat, o) {
   ejHead.translate(-14.6, -12.4, 0);
   const pin = turned([[[3.0, 19.5], [3.0, 30.0]], [[3.0, 30.0], [4.1, 30.0]], [[4.1, 30.0], [4.1, 34.4]], [[4.1, 34.4, 0.8], [3.3, 35.4, 0.8]], [[3.3, 35.4], [0, 35.4]]], 10);
   pin.translate(0, CYL_AXIS_Y, 0);
-  steel.push(ej, ejHead, pin);
+  steel.push(ej, pin);
+  if (!o.loose) steel.push(ejHead); // loose: the head of the ejector rod is a part of its own, 'rod', that slides back
 
   // ---- the frame: one plate with the window the cylinder turns in, a grooved top strap, the round recoil shield
   const frame = [
@@ -459,6 +460,15 @@ function buildRevolver(mat, o) {
   cyl.position.set(0, CYL_AXIS_Y * MM, CYL_MID_Z * MM);
   cyl.add(mesh('cylinder-steel', mat.steel, fluted()));
   group.add(cyl);
+
+  if (o.loose) {
+    const rod = new THREE.Group();
+    rod.name = 'rod';
+    const stem = turned([[[1.6, 96], [1.6, 118]]], 6);
+    stem.translate(-14.6, -12.4, 0);
+    rod.add(mesh('rod-steel', mat.steel, [ejHead, stem]));
+    group.add(rod);
+  }
 
   // ---- the hammer, turning about its screw: the body, the curved spur and the ridges that stand for its checkering
   const hammer = new THREE.Group();

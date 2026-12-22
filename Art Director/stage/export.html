@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The six-shooter written as a .glb</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Writes the six-shooter in the hands (stage/lib/sixgun.js) as one .glb for the game, with its eight clips inside.
+//
+//   node tools/shot.js "stage/export.html"        out\six-shooter\six-shooter.glb and six-shooter.json
+//
+// What it does to the rig: every part that moves stays a named part; all the pieces that share a paint are joined
+// into one skin that the parts carry with them (each point belongs to one part only), so the whole gun with both
+// hands is six things to draw and not sixty. The colours are written into the points where a paint has shades
+// (the steel's wear, the nails and knuckles), and that paint is white, so the game can still tint it.
+// Each clip is the rig's own clip written down sixty times a second (the idle twenty).   Virgil, AD, 2026-12-22.
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { log, done, query } from './lib/boot.js';
+import { buildSixgun, CLIPS, poseClip } from './lib/sixgun.js';
+
+const q = query(), OUT = q.out || 'out/six-shooter/six-shooter';
+// the paints as the stage shows them under the picked look (the brass and the walnut quietened, mine)
+const PAINT = {
+  steel: { color: '#2a2f36', roughness: 0.34, metalness: 0.55 }, brass: { color: '#8c7238', roughness: 0.5, metalness: 0.45 }, walnut: { color: '#4a2a1b', roughness: 0.55, metalness: 0 },
+  skin: { color: '#916f5e', roughness: 0.75, metalness: 0 }, cuff: { color: '#d8cfb4', roughness: 0.9, metalness: 0 }, sleeve: { color: '#5d4a36', roughness: 0.95, metalness: 0 },
+};
+
+const root = buildSixgun({});
+poseClip(root, 'idle', 0); // the pose the file rests in
+const rig = root.userData.rig;
+// the round, the empties and the seated round rest shrunk to nothing; their skins are made at full size
+for (const nd of [rig.round, ...rig.cases, rig.seated]) nd.scale.setScalar(1);
+root.updateMatrixWorld(true);
+
+// ---- the skins: one for each paint
+const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+const bones = [...new Set(meshes.map((m) => m.parent))];
+const groups = new Map(), gunBox = new THREE.Box3();
+let trianglesIn = 0;
+for (const m of meshes) {
+  const name = m.material.name, shaded = !!m.material.vertexColors, tint = new THREE.Color(PAINT[name].color); // read as sRGB, held as linear
+  let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+  g.applyMatrix4(m.matrixWorld);
+  const n = g.attributes.position.count;
+  let onGun = false; m.traverseAncestors((a) => { if (a === rig.rev) onGun = true; });
+  if (onGun) { g.computeBoundingBox(); gunBox.union(g.boundingBox); }
+  trianglesIn += n / 3;
+  if (m.matrixWorld.determinant() < 0) { // a mirrored part (the left hand): turn each triangle to face out again
+    for (const key of Object.keys(g.attributes)) { const a = g.attributes[key], k = a.itemSize, arr = a.array; for (let i = 0; i < n; i += 3) for (let c = 0; c < k; c++) { const t = arr[(i + 1) * k + c]; arr[(i + 1) * k + c] = arr[(i + 2) * k + c]; arr[(i + 2) * k + c] = t; } }
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', g.attributes.position); out.setAttribute('normal', g.attributes.normal);
+  if (shaded) { const col = new Float32Array(n * 3), src = g.attributes.color; for (let i = 0; i < n; i++) { col[i * 3] = Math.min(1, tint.r * src.getX(i)); col[i * 3 + 1] = Math.min(1, tint.g * src.getY(i)); col[i * 3 + 2] = Math.min(1, tint.b * src.getZ(i)); } out.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
+  const b = bones.indexOf(m.parent), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; }
+  out.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+  if (!groups.has(name)) groups.set(name, { shaded, list: [] });
+  groups.get(name).list.push(out);
+}
+for (const m of meshes) m.parent.remove(m);
+const skeleton = new THREE.Skeleton(bones);
+const box = new THREE.Box3(), data = { materials: {}, triangles: 0, points: 0 };
+for (const [name, grp] of groups) {
+  const geo = mergeVertices(mergeGeometries(grp.list, false), 1e-5);
+  geo.computeBoundingBox(); geo.computeBoundingSphere();
+  box.union(geo.boundingBox);
+  const p = PAINT[name];
+  const mat = new THREE.MeshStandardMaterial({ name, color: grp.shaded ? '#ffffff' : p.color, roughness: p.roughness, metalness: p.metalness, vertexColors: grp.shaded });
+  const sm = new THREE.SkinnedMesh(geo, mat);
+  sm.name = `skin-${name}`; sm.frustumCulled = false;
+  root.add(sm); sm.bind(skeleton, new THREE.Matrix4());
+  const tris = geo.index.count / 3;
+  data.materials[name] = { triangles: tris, colour: p.color, shadesInThePoints: grp.shaded };
+  data.triangles += tris; data.points += geo.attributes.position.count;
+}
+
+// ---- the clips: the rig's own, written down
+poseClip(root, 'idle', 0); root.updateMatrixWorld(true); // back to the pose the file rests in, the loose brass shrunk away
+const nodes = rig.nodes, rest = nodes.map((nd) => ({ p: nd.position.toArray(), q: nd.quaternion.toArray(), s: nd.scale.toArray() }));
+const same = (a, b, eps) => a.every((v, i) => Math.abs(v - b[i]) <= eps);
+const clips = [];
+data.clips = {};
+for (const name of Object.keys(CLIPS)) {
+  const c = CLIPS[name], fps = name === 'idle' ? 20 : 60, n = Math.max(2, Math.round(c.len * fps)), times = Array.from({ length: n + 1 }, (_, i) => (i * c.len) / n);
+  const rows = nodes.map(() => ({ p: [], q: [], s: [] }));
+  for (const t of times) {
+    poseClip(root, name, c.loop && t >= c.len ? 0 : t);
+    nodes.forEach((nd, k) => {
+      const qn = nd.quaternion.toArray(), r = rows[k], prev = r.q.length ? r.q[r.q.length - 1] : rest[k].q;
+      if (qn[0] * prev[0] + qn[1] * prev[1] + qn[2] * prev[2] + qn[3] * prev[3] < 0) for (let i = 0; i < 4; i++) qn[i] = -qn[i]; // the short way round
+      r.p.push(nd.position.toArray()); r.q.push(qn); r.s.push(nd.scale.toArray());
+    });
+  }
+  const tracks = [];
+  nodes.forEach((nd, k) => {
+    const r = rows[k];
+    for (const [key, Track, eps, bind] of [['p', THREE.VectorKeyframeTrack, 1e-6, rest[k].p], ['q', THREE.QuaternionKeyframeTrack, 1e-6, rest[k].q], ['s', THREE.VectorKeyframeTrack, 1e-6, rest[k].s]]) {
+      const still = r[key].every((v) => same(v, r[key][0], eps));
+      if (still && (same(r[key][0], bind, eps) || same(r[key][0].map((v) => -v), bind, eps))) continue; // it never leaves where the file rests: no need to say so
+      const prop = key === 'p' ? 'position' : key === 'q' ? 'quaternion' : 'scale';
+      const tt = still ? [0, c.len] : times, vv = still ? [r[key][0], r[key][0]] : r[key];
+      tracks.push(new Track(`${nd.uuid}.${prop}`, tt, vv.flat()));
+    }
+  });
+  clips.push(new THREE.AnimationClip(name, c.len, tracks));
+  data.clips[name] = { seconds: c.len, loops: !!c.loop, tracks: tracks.length };
+}
+poseClip(root, 'idle', 0);
+root.updateMatrixWorld(true);
+
+const size = box.getSize(new THREE.Vector3()), gs = gunBox.getSize(new THREE.Vector3());
+const mm = (v) => Math.round(v * 1000);
+const at = (o) => root.worldToLocal(o.getWorldPosition(new THREE.Vector3())).toArray().map((v) => Math.round(v * 10000) / 10000);
+Object.assign(data, {
+  file: 'six-shooter.glb', madeBy: 'Virgil, AD', made: '2026-12-22', units: 'metres, y up, the muzzle towards +z, the origin at the middle of the grip',
+  sizeMm: { gun: [mm(gs.x), mm(gs.y), mm(gs.z)], withHandsAndSleeves: [mm(size.x), mm(size.y), mm(size.z)] },
+  drawCalls: groups.size, parts: bones.length,
+  places: { muzzle: at(rig.marks.muzzle), gap: at(rig.marks.gap), 'gate-mouth': at(rig.marks.mouth) },
+  moving: nodes.map((nd) => nd.name),
+});
+
+const exporter = new GLTFExporter();
+const buf = await new Promise((ok, no) => exporter.parse(root, ok, no, { binary: true, animations: clips, onlyVisible: false }));
+data.bytes = buf.byteLength;
+await fetch('/save?file=' + encodeURIComponent(`${OUT}.glb`), { method: 'POST', body: new Blob([buf]) });
+await fetch('/save?file=' + encodeURIComponent(`${OUT}.json`), { method: 'POST', body: new Blob([JSON.stringify(data, null, 2)]) });
+log('glb', buf.byteLength, 'bytes;', data.triangles, 'triangles (', Math.round(trianglesIn), 'in the stage );', data.points, 'points;', groups.size, 'skins;', bones.length, 'parts;', 'clips', Object.entries(data.clips).map(([k, v]) => `${k} ${v.seconds}s ${v.tracks}`).join(', '));
+document.body.textContent = JSON.stringify(data, null, 1);
+await done();
+</script>
