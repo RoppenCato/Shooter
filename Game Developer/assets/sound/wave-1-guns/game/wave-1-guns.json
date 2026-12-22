@@ -128,6 +128,34 @@
       ],
       "event": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)"
     },
+    "revolver_shell": {
+      "files": [
+        "revolver_shell_1.ogg",
+        "revolver_shell_2.ogg",
+        "revolver_shell_3.ogg",
+        "revolver_shell_4.ogg",
+        "revolver_shell_5.ogg",
+        "revolver_shell_6.ogg"
+      ],
+      "gain": 0.126,
+      "seconds": [
+        0.118,
+        0.117,
+        0.105,
+        0.118,
+        0.113,
+        0.112
+      ],
+      "peak_ms": [
+        1,
+        1,
+        1,
+        13,
+        1,
+        1
+      ],
+      "event": "an extra, no event yet: one empty case landing. IN ORDER: file k for the k-th case, each a little lower. Only if the game lets the brass fall one case a round"
+    },
     "revolver_round": {
       "files": [
         "revolver_round_1.ogg",

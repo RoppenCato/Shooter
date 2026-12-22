@@ -1,0 +1,23 @@
+{
+  "name": "bullet_wood",
+  "category": "wave-1-hits",
+  "gain": 0.351,
+  "use": "shot, a hit with mat wood: placed at the hit's point",
+  "variations": [
+    {
+      "file": "bullet_wood_1.wav",
+      "seconds": 0.128,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_wood_2.wav",
+      "seconds": 0.138,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_wood_3.wav",
+      "seconds": 0.122,
+      "peak_dbfs": -1
+    }
+  ]
+}

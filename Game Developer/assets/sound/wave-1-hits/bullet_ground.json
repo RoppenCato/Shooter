@@ -1,0 +1,23 @@
+{
+  "name": "bullet_ground",
+  "category": "wave-1-hits",
+  "gain": 0.214,
+  "use": "shot, a hit with mat ground: placed at the hit's point",
+  "variations": [
+    {
+      "file": "bullet_ground_1.wav",
+      "seconds": 0.216,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_ground_2.wav",
+      "seconds": 0.235,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_ground_3.wav",
+      "seconds": 0.219,
+      "peak_dbfs": -1
+    }
+  ]
+}

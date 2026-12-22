@@ -1,0 +1,38 @@
+{
+  "name": "revolver_shell",
+  "category": "wave-1-guns",
+  "gain": 0.126,
+  "use": "an extra, no event yet: one empty case landing. IN ORDER: file k for the k-th case, each a little lower. Only if the game lets the brass fall one case a round",
+  "variations": [
+    {
+      "file": "revolver_shell_1.wav",
+      "seconds": 0.118,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shell_2.wav",
+      "seconds": 0.117,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shell_3.wav",
+      "seconds": 0.105,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shell_4.wav",
+      "seconds": 0.118,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shell_5.wav",
+      "seconds": 0.113,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shell_6.wav",
+      "seconds": 0.112,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_died",
+  "category": "wave-1-hits",
+  "gain": 0.617,
+  "use": "enemyDied: the bullet that drops him and his cry, placed at the outlaw; instead of outlaw_hurt, not on top of it",
+  "variations": [
+    {
+      "file": "outlaw_died_1.wav",
+      "seconds": 0.382,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_died_2.wav",
+      "seconds": 0.504,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_died_3.wav",
+      "seconds": 0.414,
+      "peak_dbfs": -1
+    }
+  ]
+}
