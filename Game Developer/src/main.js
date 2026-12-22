@@ -181,7 +181,7 @@ function step() {
   if (dev.god) g.player.health = 100;
   const events = stepGame(g, inp, STEP);
   if (!events.length) return;
-  view.onEvents(events);
+  view.onEvents(events, g);
   hud.onEvents(g, events);
   sound.onEvents(g, events);
   for (const ev of events) {
@@ -246,7 +246,8 @@ function frame(real) {
   const p = g.player;
   const mine = !bot && p.alive && g.status === 'playing';
   const look = !mine ? p : driving ? dev : input;
-  view.render(g, running && !dev.paused ? acc / STEP : 1, running ? dt : 0, t, look);
+  // Held still for a test (dev.paused), the picture's own clocks stand still too: a pose can be looked at.
+  view.render(g, running && !dev.paused ? acc / STEP : 1, running && !dev.paused ? dt : 0, t, look);
   input.setZoom(view.zoom);
   hud.update(g, running ? dt : 0, view.camera.fov, canvas.clientHeight, !!lastInput?.alt);
 

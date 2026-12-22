@@ -4,8 +4,9 @@
 // day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
 // names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
 
-import { BEAT, WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
+import { BEAT } from '../data/weapons.js';
 import { STEP as TICK } from '../sim/game.js';
+import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
@@ -176,8 +177,8 @@ export function makeSound(opts = {}) {
 
   /** The game's clock, once a frame while it runs: lays the drum's next hits a little ahead on the sound's clock. */
   function clock(gameT, g) {
-    if (queued && !g.weapons.reload) unqueue(); // the gun was put away in the middle of a reload
-    if (!drum.level || !ready()) return;
+    if (!ready()) return;
+    // Where the game's own clock stands on the sound's clock. Kept with the drum off too: the reload is laid by it.
     const now = ctx.currentTime;
     const zero = now - gameT + LAG;
     if (drum.zero === null || Math.abs(zero - drum.zero) > 0.04) {
@@ -186,6 +187,8 @@ export function makeSound(opts = {}) {
       drum.next = Math.ceil((now + 0.03 - zero) / STEP);
     } else drum.zero += (zero - drum.zero) * 0.02;
     drum.seen = now;
+    ahead(g);
+    if (!drum.level) return;
     for (; drum.zero + drum.next * STEP < now + 0.14; drum.next += 1) {
       const when = drum.zero + drum.next * STEP;
       if (when > now) hit(drum.next, when);
@@ -206,12 +209,35 @@ export function makeSound(opts = {}) {
     return Math.max(0, drum.zero + tick * TICK - peak - ctx.currentTime);
   }
 
-  // On the beat a round's sound is laid before the round goes in, so that its seat (the file's loudest moment,
-  // 0.11 s in) lands on the round's own step. If the reload stops first, the sound is taken back.
-  let queued = null;
-  function queueRound(g, id, steps) {
-    const src = sample(`${id}_round`, { index: g.weapons.mag[id], land: (peak) => small(g, steps, 0, peak) });
-    queued = src ? { src, weapon: id } : null;
+  // The six-shooter's reload is laid a moment ahead, from the rules' own count, so that what is heard lands with
+  // what is seen (src/view/sixgun.js starts Virgil, AD's clips by the same count):
+  //   a round's seat (the file's loudest moment, 0.11 s in) as the round is counted;
+  //   the gate as the hand knocks it shut, 0.16 s before the reload is over (on the beat: one small step before);
+  //   the hammer's click as the gun is ready.
+  // On the beat each lands on the music's small step. If the reload stops first, the round's sound is taken back.
+  const SHUT = 0.16;
+  let queued = null; // the round laid ahead
+  let ending = null; // the gate and the hammer laid ahead
+  function ahead(g) {
+    const w = g.weapons;
+    const r = w.current === 'revolver' && !w.swap ? w.reload : null;
+    if (!r) {
+      if (queued) unqueue(); // the gun was put away in the middle of a reload
+      ending = null;
+      return;
+    }
+    if (r.phase !== 'round' && r.phase !== 'end') return;
+    // Seconds from now until the count runs out.
+    const left = drum.zero + landsOn(w, g.step, r.t, TICK) * TICK - ctx.currentTime;
+    if (r.phase === 'round' && !queued && left <= 0.18) {
+      // Six files in order: file n for the n-th round in the cylinder, each seating a little higher (Hank, SD).
+      const src = sample('revolver_round', { index: w.mag.revolver, land: (peak) => Math.max(0, left - peak) });
+      if (src) queued = { src };
+    } else if (r.phase === 'end' && !ending) {
+      const gap = w.beat ? STEP : SHUT;
+      const laid = [sample('revolver_gate', { land: (peak) => Math.max(0, left - gap - peak) }), sample('revolver_cock', { land: (peak) => Math.max(0, left - peak) })];
+      if (laid[0] || laid[1]) ending = laid;
+    }
   }
   function unqueue() {
     if (!queued) return;
@@ -334,12 +360,10 @@ export function makeSound(opts = {}) {
     },
     reloadStart: (g, ev) => {
       const id = ev.weapon;
-      if (id === 'revolver' && sample('revolver_open')) {
-        // The gate, then the empty cases falling. On the beat the first round is laid now, to land on its step.
-        const R = WEAPONS_BEAT[id].reload;
-        if (drum.level) queueRound(g, id, Math.round((R.start + R.round) / STEP));
-        return;
-      }
+      ending = null;
+      // The gate (0.17 s in, as in the picture), then the empty cases falling. The rounds, the gate shut and the
+      // hammer are laid from the game's clock (ahead, above).
+      if (id === 'revolver' && sample('revolver_open')) return;
       click(0, 0.2, 1500);
       if (ev.style === 'break') {
         // Open, a shell, a shell. On the beat: steps 1, 3 and 5 of the ten; the snap shut is the tenth.
@@ -351,11 +375,9 @@ export function makeSound(opts = {}) {
     reloadRound: (g, ev) => {
       const id = ev.weapon;
       if (id === 'revolver') {
-        // Six files in order: file n for the n-th round in the cylinder, each seating a little higher (Hank, SD).
-        const laid = !!queued && queued.weapon === id;
+        // Laid a moment ago, to seat now. If it was not (its file came in late, a long frame), it plays from here.
+        const laid = !!queued;
         queued = null;
-        const more = g.weapons.mag[id] < WEAPONS[id].mag && g.weapons.reserve[id] > 0;
-        if (drum.level && more) queueRound(g, id, Math.round(WEAPONS_BEAT[id].reload.round / STEP));
         if (laid || sample('revolver_round', { index: g.weapons.mag[id] - 1 })) return;
       }
       const at = small(g, 0);
@@ -364,8 +386,11 @@ export function makeSound(opts = {}) {
     },
     reloadEnd: (g, ev) => {
       unqueue();
-      // The gate snapped shut: the low end of the reload's phrase, also when a shot breaks the reload off (Hank, SD).
-      if (ev.weapon === 'revolver' && sample('revolver_gate', { land: (peak) => (ev.broken ? 0 : small(g, 0, 0, peak)) })) return;
+      const laid = ending;
+      ending = null;
+      // The gate snapped shut and the hammer drawn back were laid ahead (above). A shot that breaks the reload off
+      // before that knocks the gate shut at once (Hank, SD).
+      if (ev.weapon === 'revolver' && (laid || sample('revolver_gate', { land: (peak) => (ev.broken ? 0 : small(g, 0, 0, peak)) }))) return;
       if (ev.broken) return;
       const at = small(g, 0);
       click(at, 0.3, 1200);

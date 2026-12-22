@@ -5,6 +5,7 @@
 | What | Where | From | Since |
 | --- | --- | --- | --- |
 | The look, version 1.2. `look.json`: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the two numbers for the light under a roof; the numbers for the last step; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…). `tone.js`: the last step, how the scene's light becomes colour on the screen | `assets/look/` (`look.json`, `tone.js`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`, `before-after-1.2.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
+| The six-shooter in two hands, a first cut. `six-shooter.glb`: the revolver with every part that works, a right hand that grips and thumbs the hammer, a left hand that fans and loads; eight clips. 7 958 triangles, 6 things to draw, 627 KB | `assets/models/six-shooter/` (the model, `six-shooter.json`, `NOTES.md`, `sheet.jpg`; his film stays in his folder, it is 9 MB) | `Art Director\out\six-shooter\` | 2026-12-22 |
 
 **The colours** (1.1): planks, floor, stone and sage are greyer than in version 1. The wood reads as weathered boards
 and no longer as brown mud (`docs/shots/04-look-1.1-before-after.jpg`).
@@ -48,16 +49,50 @@ not look like it yet: that is look version 2 (the light, and a `finish` block) a
 reads its gradient map: the first is the light a face takes turned full away from the light, the last turned full
 on, the rest evenly between (at most 16). `finish.stepLamps`: true steps the lamps, fires and the flash of a shot
 too; without it the sun alone. Every surface of the world, the men, the doors, the plants and the pickups follow it;
-the gun in the hand does not (its metal is lit another way). `dev.view.setFinish({ steps: [...] })` tries a list in
+the guns in the hand do not (their metal is lit another way; the hand on the six-shooter has steps of its own, below). `dev.view.setFinish({ steps: [...] })` tries a list in
 the running game. A try with the list of Virgil, AD's stage (0, 0, 0, 0, 0.16, 0.4, 0.72, 1: four steps for the lit half) is in
 `docs/shots/11-steps-of-light-off-on.jpg`. The picture keeps its brightness (the flat ground at golden hour takes 0.4
 of the sun where the smooth light gave it 0.37). On a town of boxes the change is small: a wall is one flat step.
 The steps will show on round things. The list comes with look version 2.
 
+**The six-shooter in the hands** (Virgil, AD's first cut, 2026-12-22; Robin has not judged it. In the game:
+`docs/shots/13-six-shooter-in-game.jpg`). `src/view/sixgun.js` loads the file once and hands it to the gun scene
+(`src/view/viewmodel.js`) in place of the block six-shooter, which shows only until the file is in.
+
+- **Where it sits**: his numbers. In front of the eye at (0.15, -0.172, -0.453), turned (0.04, 0.10, 0), the model
+  itself turned half round, in the gun scene's own camera (54 degrees).
+- **The paints**: the steel, the brass and the walnut as the file has them (the steel's wear is in its points). The
+  skin, the cuff and the sleeve take the light in his eight steps (0, 0, 0, 0, 0.16, 0.4, 0.72, 1), the skin with
+  its shades from the points. The eight numbers stand in `sixgun.js` until the look file carries them.
+- **The clips are started by the rules, and their moments land on the rules' moments.** Hank, SD's sounds are laid
+  by the same count (`docs/state/sound.md`), so the eye and the ear agree.
+
+| Clip | Starts | Its moment |
+| --- | --- | --- |
+| `idle` | 0.1 s after any other clip is done | loops |
+| `fire` | at the shot (Mouse 1), with no fade | the hammer's click 0.30 s in, where the sound has it. On the beat the clip runs a little faster or slower so the click lands on the music's small step |
+| `alt` | at a fanned shot (Mouse 2); the first fades in over 0.06 s, the next ones run on | held 0.12 s after the last, then the hold comes back |
+| `dry` | at the empty click | |
+| `draw` | when the rules say the gun is in the hand (`weapon`), and at a level's start | the hammer's click where the sound of the draw has it (0.23 s in; on the beat two small steps in): the clip runs slower to meet it |
+| `reloadStart` | at `reloadStart`, 0.05 s fade | the gate 0.17 s in, as in the sound. Its last pose is held until the first round |
+| `reloadRound` | 0.108 s **before** the round is counted | the seat lands on the count: the number on the screen, the sound and the hand agree |
+| `reloadEnd` | so that the hammer's click (0.22 s in) lands as the reload is over | the gate is shut 0.16 s before that; on the beat one small step before, the clip a touch faster |
+
+- A shot that breaks a reload off plays `reloadEnd` fast, in the 0.18 s the rules give.
+- The kick, the reload and the draw are his clips alone: my own kick and reload pose do not go on top. The sway of
+  a walk and of the look, the dip of a landing and the camera's kick still do.
+- Put away, it goes straight down (0.13 s) and the next gun comes up at the rules' word.
+- **Mine to tell him**: the first round goes in 0.32 s after his `reloadStart` ends, because the rules count a round
+  at the end of its time. The hand waits with the round up for that long.
+- **Not done**: the fire and smoke from his three named places (`muzzle`, `gap`, `gate-mouth`): only my flash at
+  the muzzle. That comes with the effects, after Robin's pick. The cylinder does not show how many rounds are in.
+- **Not measured**: the frame rate on Robin's PC. The model adds 6 things to draw and 7 958 triangles; the page's
+  code grew by 90 KB (the loader for `.glb` files and the clip player).
+
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
-Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the three guns
-in hand and the hands, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
+Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the repeater
+and the coach gun in hand with their hands, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
 computer has them, Georgia otherwise).
 
 ## Budgets

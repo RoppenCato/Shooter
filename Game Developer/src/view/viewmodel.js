@@ -1,11 +1,13 @@
 // The gun in the player's hands. It is drawn in its own small scene over the world (so it never pokes through a
 // wall), lit by the same sun and sky. Every move is worked out from the game's state and events: the kick of a
 // shot, the thumb on the hammer, the lever, the break of the coach gun, the reload, the sights, the sway of a
-// walk. Built from boxes and tubes in code: Wade, GD's stand-ins until Virgil, AD delivers the real guns.
+// walk. The six-shooter is Virgil, AD's model with its own clips (src/view/sixgun.js). The repeater and the coach
+// gun are built from boxes and tubes in code: Wade, GD's stand-ins until he delivers those too.
 
 import * as THREE from 'three';
 import { WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
 import { roofLight } from './batch.js';
+import { loadSixgun } from './sixgun.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
@@ -203,8 +205,12 @@ export function makeViewmodel(flashTexture) {
   const v = new THREE.Vector3();
   const sunDir = new THREE.Vector3(0, 1, 0);
 
-  function show(id) {
-    if (st.shown) guns[st.shown].group.visible = false;
+  /** Brings a gun up. `game` and `heard`: the rules said so this step, so the sound of the draw plays with it. */
+  function show(id, game = null, heard = false) {
+    if (st.shown) {
+      guns[st.shown].group.visible = false;
+      guns[st.shown].hands?.stop();
+    }
     st.shown = id;
     const g = guns[id];
     g.group.visible = true;
@@ -214,7 +220,25 @@ export function makeViewmodel(flashTexture) {
     st.kickPos = 0;
     st.reloadK = 0;
     st.breakK = 0;
+    st.raise = 0;
+    if (g.hands) {
+      // A gun with clips of its own comes up by its own draw.
+      st.raise = 1;
+      g.hands.draw(game, heard);
+    }
   }
+
+  // Virgil, AD's six-shooter takes the block gun's place as soon as its file is in.
+  loadSixgun((real) => {
+    const was = st.shown === 'revolver';
+    if (was) st.shown = null;
+    guns.revolver.group.visible = false;
+    rig.remove(guns.revolver.group);
+    real.group.visible = false;
+    rig.add(real.group);
+    guns.revolver = real;
+    if (was) show('revolver');
+  });
 
   return {
     scene,
@@ -236,9 +260,20 @@ export function makeViewmodel(flashTexture) {
       st.shown = null;
       st.raise = 0;
       st.lastYaw = null;
-      for (const g of Object.values(guns)) g.group.visible = false;
+      for (const g of Object.values(guns)) {
+        g.group.visible = false;
+        g.hands?.stop();
+      }
     },
-    onEvent(ev) {
+    /** What the rules said this step. `g` is the game as it stands after the step. */
+    onEvent(ev, g) {
+      if (ev.type === 'weapon') {
+        // The gun is in the hand from this step on: it comes up now, with its sound.
+        show(ev.weapon, g, true);
+        return;
+      }
+      const held = st.shown ? guns[st.shown] : null;
+      if (held?.hands && ev.weapon === st.shown) held.hands.event(ev, g);
       if (ev.type === 'shot') {
         const k = ev.kick;
         st.kickRot += k * 0.042;
@@ -270,13 +305,21 @@ export function makeViewmodel(flashTexture) {
         st.raise -= dt / 0.13;
         if (st.raise <= 0) {
           st.raise = 0;
-          if (want) show(want);
+          if (want && w.swap) {
+            // The old gun is down. The new one comes up at the rules' own word (the `weapon` event, above), so
+            // that its draw and the sound of it start together.
+            if (st.shown) guns[st.shown].group.visible = false;
+          } else if (want) show(want);
           else if (st.shown) {
             guns[st.shown].group.visible = false;
+            guns[st.shown].hands?.stop();
             st.shown = null;
           }
         }
-      } else st.raise = Math.min(1, st.raise + dt / 0.22);
+      } else {
+        if (st.shown) guns[st.shown].group.visible = true;
+        st.raise = Math.min(1, st.raise + dt / 0.22);
+      }
 
       // The light, turned into the camera's own space.
       q.copy(mainCamera.quaternion).invert();
@@ -302,7 +345,9 @@ export function makeViewmodel(flashTexture) {
       if (!st.shown) return;
       const G = guns[st.shown];
       const W = (g.weapons.beat ? WEAPONS_BEAT : WEAPONS)[st.shown];
-      flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
+      // A gun with clips of its own carries its kick and its reload in them; mine do not go on top. The sway of
+      // a walk and of the look do.
+      const own = G.hands ? 0 : 1;
 
       // Springs
       st.kickRot *= Math.exp(-dt * 11);
@@ -345,19 +390,26 @@ export function makeViewmodel(flashTexture) {
       const az = G.aim ? rest[2] + (G.aim[2] - rest[2]) * aim : rest[2];
       const up = st.raise * st.raise * (3 - 2 * st.raise);
       const rk = st.reloadK;
+      // Put away, a gun with long sleeves goes straight down; the block guns tip their muzzles down as well.
+      const down = (1 - up) * (G.hands ? 0.5 : 0.3);
+      const tip = (1 - up) * (G.hands ? 0.2 : 0.9);
       rig.position.set(
-        ax + bx + st.swayX * 0.25 + G.reloadPos[0] * rk + st.kickSide * 0.2,
-        ay + by + st.fall - st.dip * 0.03 - p.crouch * 0.008 * loose + G.reloadPos[1] * rk - (1 - up) * 0.3 - st.jolt * 0.008,
-        az + st.kickPos + G.reloadPos[2] * rk + (1 - up) * 0.06,
+        ax + bx + st.swayX * 0.25 + (G.reloadPos[0] * rk + st.kickSide * 0.2) * own,
+        ay + by + st.fall - st.dip * 0.03 - p.crouch * 0.008 * loose + (G.reloadPos[1] * rk - st.jolt * 0.008) * own - down,
+        az + (st.kickPos + G.reloadPos[2] * rk) * own + (1 - up) * 0.06,
       );
       rig.rotation.set(
-        G.turn[0] * (1 - aim) + st.kickRot + st.swayY + G.reloadRot[0] * rk - (1 - up) * 0.9 + st.jolt * 0.04,
-        G.turn[1] * (1 - aim) + st.swayX * loose + st.kickSide + G.reloadRot[1] * rk,
-        G.turn[2] + p.crouch * 0.05 * loose + G.reloadRot[2] * rk - st.swayX * 0.5,
+        G.turn[0] * (1 - aim) + st.swayY + (st.kickRot + G.reloadRot[0] * rk + st.jolt * 0.04) * own - tip,
+        G.turn[1] * (1 - aim) + st.swayX * loose + (st.kickSide + G.reloadRot[1] * rk) * own,
+        G.turn[2] + p.crouch * 0.05 * loose + G.reloadRot[2] * rk * own - st.swayX * 0.5,
       );
 
       // The parts that move on their own.
-      if (st.shown === 'revolver') {
+      if (G.hands) {
+        G.hands.update(g, dt);
+        // The muzzle is asked for this same frame (the flash, the smoke): it must stand where the clip put it.
+        rig.updateMatrixWorld(true);
+      } else if (st.shown === 'revolver') {
         // After a careful shot the thumb draws the hammer back; fanning, the other hand slaps it.
         const cockAt = st.altT < 0.3 ? 0.03 : 0.16;
         const goal = st.shotT > cockAt ? 0.7 : 0;
@@ -387,6 +439,7 @@ export function makeViewmodel(flashTexture) {
         st.breakK += (open - st.breakK) * Math.min(1, dt * 14);
         G.barrels.rotation.x = -0.62 * st.breakK;
       }
+      flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
     },
     /** Where the muzzle is on the screen (-1 to 1 each way), for the smoke and the streak of the shot. */
     muzzleOnScreen(out) {

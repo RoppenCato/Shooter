@@ -1,0 +1,161 @@
+{
+  "materials": {
+    "steel": {
+      "triangles": 3108,
+      "colour": "#2a2f36",
+      "shadesInThePoints": true
+    },
+    "brass": {
+      "triangles": 1330,
+      "colour": "#8c7238",
+      "shadesInThePoints": false
+    },
+    "walnut": {
+      "triangles": 256,
+      "colour": "#4a2a1b",
+      "shadesInThePoints": false
+    },
+    "skin": {
+      "triangles": 2832,
+      "colour": "#916f5e",
+      "shadesInThePoints": true
+    },
+    "cuff": {
+      "triangles": 144,
+      "colour": "#d8cfb4",
+      "shadesInThePoints": false
+    },
+    "sleeve": {
+      "triangles": 288,
+      "colour": "#5d4a36",
+      "shadesInThePoints": false
+    }
+  },
+  "triangles": 7958,
+  "points": 5599,
+  "clips": {
+    "idle": {
+      "seconds": 2.4,
+      "loops": true,
+      "tracks": 10
+    },
+    "fire": {
+      "seconds": 0.4,
+      "loops": false,
+      "tracks": 18
+    },
+    "dry": {
+      "seconds": 0.4,
+      "loops": false,
+      "tracks": 18
+    },
+    "alt": {
+      "seconds": 0.13,
+      "loops": false,
+      "tracks": 34
+    },
+    "draw": {
+      "seconds": 0.3,
+      "loops": false,
+      "tracks": 15
+    },
+    "reloadStart": {
+      "seconds": 0.45,
+      "loops": false,
+      "tracks": 40
+    },
+    "reloadRound": {
+      "seconds": 0.3,
+      "loops": false,
+      "tracks": 35
+    },
+    "reloadEnd": {
+      "seconds": 0.28,
+      "loops": false,
+      "tracks": 36
+    }
+  },
+  "file": "six-shooter.glb",
+  "madeBy": "Virgil, AD",
+  "made": "2026-12-22",
+  "units": "metres, y up, the muzzle towards +z, the origin at the middle of the grip",
+  "sizeMm": {
+    "gun": [
+      46,
+      128,
+      295
+    ],
+    "withHandsAndSleeves": [
+      628,
+      539,
+      714
+    ]
+  },
+  "drawCalls": 6,
+  "parts": 46,
+  "places": {
+    "muzzle": [
+      0.0002,
+      0.079,
+      0.2537
+    ],
+    "gap": [
+      0.0002,
+      0.0778,
+      0.0897
+    ],
+    "gate-mouth": [
+      -0.0134,
+      0.0639,
+      0.0325
+    ]
+  },
+  "moving": [
+    "aim",
+    "hammer",
+    "cylinder",
+    "trigger",
+    "rod",
+    "gate",
+    "seated-arm",
+    "seated",
+    "L_hand",
+    "R_arm",
+    "R_f0a",
+    "R_f0b",
+    "R_f0c",
+    "R_f1a",
+    "R_f1b",
+    "R_f1c",
+    "R_f2a",
+    "R_f2b",
+    "R_f2c",
+    "R_f3a",
+    "R_f3b",
+    "R_f3c",
+    "R_ta",
+    "R_tb",
+    "R_tc",
+    "L_arm",
+    "L_f0a",
+    "L_f0b",
+    "L_f0c",
+    "L_f1a",
+    "L_f1b",
+    "L_f1c",
+    "L_f2a",
+    "L_f2b",
+    "L_f2c",
+    "L_f3a",
+    "L_f3b",
+    "L_f3c",
+    "L_ta",
+    "L_tb",
+    "L_tc",
+    "round",
+    "case0",
+    "case1",
+    "case2"
+  ],
+  "bytes": 626592
+}

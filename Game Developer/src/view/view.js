@@ -282,19 +282,19 @@ export function createView(canvas, opts = {}) {
       return level;
     },
     /** What happened in the steps since the last frame. */
-    onEvents(events) {
+    onEvents(events, g) {
       for (const ev of events) {
         if (ev.type === 'shot') {
-          vm.onEvent(ev);
+          vm.onEvent(ev, g);
           cam.kick += ev.kick * 0.0062;
           cam.flash = 0;
           shots.push(ev);
         } else if (ev.type === 'enemyShot') fx.enemyShot(ev);
         else if (ev.type === 'land') {
-          vm.onEvent(ev);
+          vm.onEvent(ev, g);
           cam.dip = Math.min(0.12, ev.speed * 0.011);
           if (ev.speed > 6.5) fx.thump(camera.position.x, camera.position.y - 1.6, camera.position.z, Math.min(1, ev.speed / 14));
-        } else if (ev.type === 'reloadRound' || ev.type === 'dry') vm.onEvent(ev);
+        } else if (ev.type === 'reloadStart' || ev.type === 'reloadRound' || ev.type === 'reloadEnd' || ev.type === 'dry' || ev.type === 'weapon') vm.onEvent(ev, g);
         else if (ev.type === 'playerHurt') cam.roll += (ev.angle > 0 ? -1 : 1) * Math.min(0.05, 0.012 + ev.amount * 0.002);
       }
     },

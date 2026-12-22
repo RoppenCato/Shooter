@@ -36,7 +36,8 @@ earlier games made, so the pane and Robin's device are part of the check.
 | the pane | `?mute=1&drive=1` | title, level list, a shot, a door, the boss, the cleared card, the save (done 2026-12-22) |
 | the sound's timing | in the pane, by script | `makeSound` run against a silent sound clock of the test's own, every start time read: the drum on every step, a small sound moved onto the step, a shot never moved; Hank, SD's files unpacked and each laid where its row in `docs/state/sound.md` says (done by hand 2026-12-22; no file yet) |
 
-89 tests on 2026-12-22. Not covered by any test: the picture itself, the mouse lock, the sound.
+90 tests on 2026-12-22 (the newest: the picture and the sound can tell ahead on which step a round is counted and a
+reload is over). Not covered by any test: the picture itself, the mouse lock, the sound.
 
 ## Before a commit
 

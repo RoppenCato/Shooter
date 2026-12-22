@@ -14,11 +14,11 @@ stand-in plays.
 | --- | --- | --- |
 | `revolver_shot` | `shot`, six-shooter, Mouse 1 | at the ear, flat; never moved |
 | `revolver_fan` | `shot`, six-shooter, Mouse 2 | the same |
-| `revolver_cock` | after a careful shot | starts 0.2 s after it; on the beat its click lands two small steps after the shot |
+| `revolver_cock` | after a careful shot; and as a reload is over | starts 0.2 s after the shot, so its click is 0.29 s after it, where the hand has the hammer back; on the beat the click lands two small steps after the shot. At the end of a reload its click lands as the gun is ready |
 | `revolver_dry` | `dry` | at once |
 | `revolver_open` | `reloadStart` | at once: the gate, then the cases falling |
-| `revolver_round` | `reloadRound` | six files in order, file n for the n-th round in the cylinder. Off the beat it starts when the round goes in. On the beat it is laid one round ahead, so that its seat (0.11 s into the file) lands on the round's own step; taken back if the reload stops |
-| `revolver_gate` | `reloadEnd` | also when a shot breaks the reload off |
+| `revolver_round` | a moment before `reloadRound` | six files in order, file n for the n-th round in the cylinder. Laid ahead from the rules' own count, so that its seat (0.11 s into the file) lands as the round is counted and as the hand seats it; on the beat that is the round's own small step. Taken back if the reload stops |
+| `revolver_gate` | 0.16 s before a reload is over | as the hand knocks the gate shut; on the beat one small step before the end. At once when a shot breaks the reload off |
 | `revolver_hammer` | `weapon`, to the six-shooter | drawn and cocked; on the beat the cock lands two steps on, as the gun is ready |
 | `revolver_near`, `revolver_far` | `enemyShot`, six-shooter | placed left or right; near alone to 20 m, far alone from 60 m, one fading into the other between |
 
@@ -85,7 +85,10 @@ pause holds the drum and a step of the game is a step of the drum; its hits are 
 clock. The small sounds of the guns (the hammer, the lever, a round going in, the gate, the gun coming up) are then
 laid so that their loudest moment lands on the drum's nearest step: never more than half a step (0.075 s) sooner or
 later, never before now, and counted in the game's own steps so the sound and the rules agree to the step. A shot,
-an empty click and what the hand starts (the gate opening) are never moved (Hank, SD, 2026-12-22). On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
+an empty click and what the hand starts (the gate opening) are never moved (Hank, SD, 2026-12-22). The six-shooter's
+reload is laid ahead with the drum off too (`ahead` in `src/audio/sound.js`, by `landsOn` in `src/sim/weapons.js`):
+the picture starts Virgil, AD's clips by the same count, so a round is seen and heard to seat as it is counted
+(Wade, GD, 2026-12-22, mine; Hank, SD had the gate at the very end). On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
 steps 1 and 2, the coach gun opens on step 1 and takes its shells on steps 3 and 5 of its ten. Checked by the
 numbers (where each sound was laid, with a clock of the test's own); nobody has heard it. Hank, SD's music takes
 the drum's place: his tempo is 100 for the first town and the title, and 100, 100 in half time or 150 after

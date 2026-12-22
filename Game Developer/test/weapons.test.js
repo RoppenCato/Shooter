@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WEAPONS, WEAPONS_BEAT, BEAT, falloff, AMBUSH } from '../src/data/weapons.js';
 import { ENEMIES } from '../src/data/enemies.js';
-import { giveWeapon } from '../src/sim/weapons.js';
+import { giveWeapon, landsOn } from '../src/sim/weapons.js';
 import { yard, game, run, keys, fmt } from './helpers.js';
 
 // A yard with one outlaw standing 8 m north of the player, back turned, so shots at him can be counted.
@@ -206,6 +206,32 @@ describe('the guns on the beat', () => {
       expect(all.length, id).toBe(id === 'shotgun' ? 1 : WEAPONS[id].mag + 1);
       expect(all.every((s) => s % STEPS === 0), `${id}: ${all}`).toBe(true);
       expect(g.weapons.mag[id]).toBe(WEAPONS[id].mag);
+    }
+  });
+
+  it('the picture and the sound can tell ahead on which step a round is counted and a reload is over', () => {
+    // They start a move of the hand and its sound a moment early, so that the round's seat lands on the count.
+    for (const beat of [0, 1, 2]) {
+      const g = game(range());
+      g.weapons.mag.revolver = 0;
+      run(g, 5 / 60, keys({ pitch: 1.2, beat }));
+      let said = []; // what was told, step by step, since the last count
+      let checked = 0;
+      let worst = 0;
+      run(g, 4, (i) => keys({ pitch: 1.2, beat, reload: i === 0 }), (ev) => {
+        if (ev.some((e) => e.type === 'reloadRound' || e.type === 'reloadEnd')) {
+          for (const s of said) worst = Math.max(worst, Math.abs(s - g.step));
+          checked += said.length;
+          said = [];
+        }
+        const r = g.weapons.reload;
+        if (r && (r.phase === 'round' || r.phase === 'end')) said.push(landsOn(g.weapons, g.step, r.t, 1 / 60));
+      });
+      expect(g.weapons.mag.revolver).toBe(6);
+      expect(checked, `beat ${beat}`).toBeGreaterThan(100);
+      // Off the beat and locked it is the very step. In time the sound is laid on the music's small step nearest
+      // to it, at most half a small step away.
+      expect(worst, `beat ${beat}`).toBeLessThanOrEqual(beat === 1 ? Math.floor(STEPS / 2) : 0);
     }
   });
 });

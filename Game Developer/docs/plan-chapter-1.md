@@ -39,8 +39,10 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      Virgil, AD's chat: "expressive, impactful and artistic"); this goes before the look file's version 2
    - `[ ]` the look file version 2 in that look: the light of the four times of day, the night, a `finish` block
    - `[ ]` GD: the game reads the `finish` block (the steps of the light are built and wait for his numbers)
-   - `[ ]` ground and wall paint; the six-shooter in hand; the outlaw (three concepts, Robin picks); the street kit;
-     plants; the UI kit: each delivered whole into `Art Director\out\` and copied in
+   - `[x]` the six-shooter in two hands, a first cut with eight clips: copied in and playing, 2026-12-22
+     (`docs/state/art.md`); **Robin has not judged it**
+   - `[ ]` ground and wall paint; the outlaw (three concepts, Robin picks); the street kit; plants; the UI kit; the
+     repeater and the coach gun in hand: each delivered whole into `Art Director\out\` and copied in
 
 5. `[ ] Built` `[ ] Checked` · SD · **Wave 1 sound** (`sound-demands.md`)
    - `[x]` the direction; the six-shooter and the outlaw's shot near and far, steps: in `Sound Director\out\`

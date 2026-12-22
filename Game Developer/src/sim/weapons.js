@@ -226,6 +226,18 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0) 
   events.push({ type: 'shot', weapon: id, alt, shells, origin, dir: fwd, hits, kick: spec.kick * (shells === 2 || !alt || W.alt.mode !== 'both' ? 1 : 0.5), noise: W.noise });
 }
 
+/**
+ * For the picture and the sound, which start a move of the gun a little before its moment so that the two meet:
+ * the step of the game on which a count with `t` seconds left runs out, seen from step `tick`. With the beat test
+ * on it is the music's small step nearest to that, which is where the small sounds of the gun are laid.
+ */
+export function landsOn(w, tick, t, dt) {
+  const n = tick + Math.max(0, Math.ceil(t / dt - 1e-9));
+  if (!w.beat) return n;
+  const per = Math.round(BEAT.step / dt);
+  return Math.round(n / per) * per;
+}
+
 function startReload(w, W, events) {
   w.reload = W.reload.style === 'break' ? { phase: 'break', t: W.reload.time } : { phase: 'start', t: W.reload.start };
   w.aim = 0;

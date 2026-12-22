@@ -62,6 +62,10 @@ blinded by the dark. To be tuned after Robin's first round, not before.
 An outlaw's `enemyShot` carries `mat`: what his miss struck (null for a hit, or a ball that flew on into the open),
 so the sound and the picture can treat it as they treat the player's own balls.
 
+`landsOn(w, tick, t, dt)` in `src/sim/weapons.js` tells the picture and the sound on which step a count with `t`
+seconds left runs out (with the beat test on: the music's small step nearest to it). They use it to start a move of
+the hand and its sound a moment early, so that a round is seen and heard to seat on the step it is counted.
+
 ## The beat test (a switch, not a decision)
 
 Robin, 2026-12-22, asked how the guns on the music's beat would play, and then: "yes build it as a switch so i can

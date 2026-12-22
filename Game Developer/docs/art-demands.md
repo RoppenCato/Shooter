@@ -18,7 +18,9 @@ textures that tile, and low models, not sprites and atlases.
 - **Textures**: painted, tiling, 512 or 1024 px square, WebP (or PNG where it must be sharp), under 300 KB each.
   Colour only at first; a normal map only where the light needs it. Colours in sRGB.
 - **Motion**: clips inside the `.glb`, named `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`; the gun in the
-  hand: `idle`, `fire`, `alt`, `reload`, `draw`. Until a figure has bones, it may come as a still.
+  hand: `idle`, `fire`, `alt`, `dry`, `draw`, `reloadStart`, `reloadRound`, `reloadEnd` (a gun that loads in one move:
+  `reload`), with the moments inside each clip written down in seconds (the hammer's click, the round's seat): the
+  game lays them on the rules' moments. Until a figure has bones, it may come as a still.
 - **The look file**: `look.json`, one entry per time of day (`golden`, `dusk`, `night`, `noon`) in the shape of
   `src\data\skies.js` (`SKIES`), and the colours of things in the shape of `PALETTE` in the same file.
 - **The first load**: under 15 MB with the sound. Never raw Mixamo files in the repo.
