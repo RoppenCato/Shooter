@@ -69,6 +69,7 @@ node tools/shot.js "stage/street.html?hand=1"       the first street as a still,
 node tools/shot.js "stage/look.html"                the four times of day on plain boxes, into work\look\
 node tools/shot.js "stage/surfaces.html"            every surface, tiled, in the light, into work\surfaces\
 node tools/shot.js "stage/model.html?lib=gun&fn=buildGun&mode=hand"   one model alone and in its place, with its triangle count
+node tools/shot.js "stage/fx.html?take=1&at=1.2,1.8"  a gunfight frame by frame (the blood and the gunfire), into work\fx\
 ```
 
 `stage\street.html` reads Wade, GD's level data, so the street in the picture is his street. `stage\lib\` holds the

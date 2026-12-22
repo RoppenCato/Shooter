@@ -163,7 +163,7 @@ function finish(renderer, f, W, H) {
   if (f.glow) {
     // what is bright spreads a little into what is beside it
     const t = canvas(W, H), h = t.getContext('2d');
-    h.filter = 'brightness(0.72) contrast(2.2) blur(22px)';
+    h.filter = `brightness(0.72) contrast(2.2) blur(${Math.round((22 * W) / 1920)}px)`;
     h.drawImage(out, 0, 0);
     g.globalCompositeOperation = 'screen'; g.globalAlpha = f.glow; g.drawImage(t, 0, 0);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
@@ -192,21 +192,25 @@ async function optional(path, fn, q) {
   try { const m = await import(path); return m[fn](q); } catch (e) { log('not there yet:', path, String(e.message || e)); return null; }
 }
 
-/** Renders the still. Returns a canvas of 1920 by 1080. */
-export async function shoot({ look, level, hand, time, q = {} }) {
-  const W = 1920, H = 1080, P = { ...look.palette, ...(hand.palette ?? {}) };
+/**
+ * Builds the street as the player sees it, lit, with the outlaw and the gun in the hand, ready to be drawn: for a
+ * still (shoot) or for frames of something that moves (stage/fx.html). size is the picture's, 1920 by 1080 for a still.
+ */
+export async function setStage({ look, level, hand, time, q = {}, size = [1920, 1080] }) {
+  const [W, H] = size, P = { ...look.palette, ...(hand.palette ?? {}) };
   const sky = merge(look.skies[time], hand.lean?.[time] ?? hand.lean?.all ?? {});
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false);
   const scene = new THREE.Scene();
-  const kit = makeKit(P, hand.paint);
+  const kit = makeKit(P, hand.paint, { steps: hand.steps });
   const heroes = hand.heroes ?? [[352, 5.5, 50, 24, 2], [40, 6, 34, 15, 1], [298, 7, 36, 17], [120, 8, 40, 22], [215, 8, 36, 20]];
   const lit = applyLook(renderer, scene, sky, {
     clouds: paintClouds(sky, { hand: hand.clouds, heroes, seed: hand.cloudSeed ?? 11, bars: hand.bars ?? 0 }),
     land: paintLand(sky, { rock: P.rock }),
     middle: new THREE.Vector3(1, 0, -10), shadowBox: 56, shadowSize: 8192, shadowSoft: hand.shadowSoft,
   });
-  scene.add(buildTown(level, kit, { sunWay: lit.sunWay }));
+  const town = buildTown(level, kit, { sunWay: lit.sunWay });
+  scene.add(town);
   scene.add(buildPlants(level, kit));
 
   const cam = new THREE.PerspectiveCamera(Number(q.fov ?? 60), W / H, 0.03, 6000);
@@ -216,8 +220,9 @@ export async function shoot({ look, level, hand, time, q = {} }) {
   cam.rotation.x = (Number(q.pitch ?? hand.pitch ?? 4) * Math.PI) / 180;
   scene.add(cam);
 
+  let man = null, gun = null, hold = null;
   if (!q.plain) {
-    const man = await optional('./figure.js', 'buildOutlaw', q);
+    man = await optional('./figure.js', 'buildOutlaw', q);
     if (man) {
       man.position.set(Number(q.ox ?? 4.1), 0, Number(q.oz ?? 22.3));
       man.rotation.y = Number(q.oyaw ?? 0.12);
@@ -225,9 +230,9 @@ export async function shoot({ look, level, hand, time, q = {} }) {
       scene.add(man);
     }
     // 'hand' in the address is the still's hand (0 to 3); the gun's own 'hand' option (0: no hand) is asked for as 'gunhand'
-    const gun = await optional(`./${q.gunlib ?? 'gun'}.js`, 'buildGun', { ...q, hand: q.gunhand });
+    gun = await optional(`./${q.gunlib ?? 'gun'}.js`, 'buildGun', { ...q, hand: q.gunhand });
     if (gun) {
-      const hold = new THREE.Group();
+      hold = new THREE.Group();
       gun.rotation.y = Math.PI;
       hold.add(gun);
       hold.position.set(Number(q.gx ?? 0.15), Number(q.gy ?? -0.172), Number(q.gz ?? -0.40));
@@ -240,7 +245,16 @@ export async function shoot({ look, level, hand, time, q = {} }) {
       cam.add(hold);
     }
   }
-  renderer.render(scene, cam);
-  log('drawn:', renderer.info.render.triangles, 'triangles in', renderer.info.render.calls, 'calls');
-  return finish(renderer, hand.finish, W, H);
+  return { renderer, scene, cam, town, man, gun, hold, lit, sky, P, kit, hand, W, H };
+}
+
+/** The hand's finish over what the renderer has just drawn. Returns a plain canvas. */
+export function finishStill(st) { return finish(st.renderer, st.hand.finish, st.W, st.H); }
+
+/** Renders the still. Returns a canvas of 1920 by 1080. */
+export async function shoot(args) {
+  const st = await setStage(args);
+  st.renderer.render(st.scene, st.cam);
+  log('drawn:', st.renderer.info.render.triangles, 'triangles in', st.renderer.info.render.calls, 'calls');
+  return finishStill(st);
 }

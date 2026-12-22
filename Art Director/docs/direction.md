@@ -88,6 +88,34 @@ How it is built is in `out\look\NOTES.md` (the light and the finish) and in each
 steps of light go into how surfaces are lit, not into a pass over the screen (Wade, GD and mine, 2026-12-22: a
 filter over the whole picture costs too much on a laptop and swims when the player walks).
 
+## Blood and gunfire
+
+Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic." And the same
+day: "The reloading and gun handling needs to feel satisfying also. Running around shooting should almost feel like
+an 'artistic dance of music and violence'." And: "I also want you to work extra hard on the model of the hand and the
+guns. Make animation look amazing, engaging, smooth and feel snappy. The fire from the gun needs to look nice as
+well. Get some really good effects on there."
+
+**Open: Robin picks from three moving takes** (`out\concepts-fx`). The same shots in all three: the six-shooter
+fired from the hand, the powder smoke, the streak of the shot, a hit on a man, on wood and on dirt.
+
+What holds whichever he picks (mine):
+- **Blood is the red.** The one red of the picture belongs to the outlaw's neckerchief and to blood, and to nothing
+  else. That is what makes a hit strike.
+- **It is art, not anatomy.** Shapes, marks and paint: never wounds, never flesh.
+- **A hit is read at once.** Big and clear in its first moment, at the distance of a fight, then gone or settled.
+  What stays on the ground and the walls tells where the fight was.
+- **1880.** Black powder: a great flash and a cloud of white smoke at every shot.
+- **Everything the gun does is a beat.** The hammer back, the shot, the kick, the cylinder turning, six shells
+  falling one by one, the gate snapping shut. Each is one clear pose held for a moment, not a blur, so a fight has
+  a rhythm the music can sit on. The reload is a small performance, never a pause. (The beat itself, and how the
+  music follows it, are Wade, GD's and Hank, SD's; the poses and the marks are mine.)
+- **The hand and the guns are the most looked-at things in the game**, so they get the most work: a real hand
+  with fingers that grip, cock and load; a gun with every working part. Smooth and snappy together means: fast into
+  a pose, a small settle after it, never a slow drift (mine).
+- **The fire from the gun is more than a flash:** a tongue of fire towards the target, fire out of the sides at
+  the cylinder, burning grains of powder flying on, then the smoke (mine; all true to a black powder revolver).
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**

@@ -1,0 +1,217 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Blood and gunfire: the three takes, moving</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// A short gunfight in the picked look, drawn frame by frame, for judging the blood and the gunfire as they move.
+// The same fight in every take: six shots on the beat (dirt, a man hit, a man killed, wood, dirt, a far man hit),
+// the reload (the gate, six shells one by one, the gate), three fanned shots. Beat: 100 to the minute, 0.6 s (mine).
+//
+//   node tools/shot.js "stage/fx.html?take=1&at=1.25,1.9,2.6"     those moments as stills   work\fx\t1-1.25.jpg ...
+//   node tools/shot.js "stage/fx.html?take=1&film=1" --wait 600   every frame               work\fx\take1\0001.jpg ...
+//   add &slow=4&from=1&to=2.5 for a stretch of it four times slower     work\fx\take1s\0001.jpg ...
+//   add &big=1 for 1920 by 1080 (default 1280 by 720), &plain=1 for the fight with no effects at all
+//   then ffmpeg makes the film: see tools\README.md.   Virgil, AD, 2026-12-22.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { makeFx, TAKES } from './lib/fx.js';
+import { GUN_PARTS } from './lib/gun.js';
+import { buildOutlaw } from './lib/figure.js';
+
+const q = query();
+const take = Number(q.take || 1), FPS = 24, SLOW = Number(q.slow || 1), DT = 1 / (FPS * SLOW), B = 0.6; // slow=4: the same fight, four times slower
+const size = q.big ? [1920, 1080] : [1280, 720];
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const DEG = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
+const back = (x) => { const t = clamp(x) - 1, s = 2.2; return 1 + t * t * ((s + 1) * t + s); }; // arrives a little past, settles
+
+const look = await loadLook();
+const level = (await import('/game/data/levels/bitter-wells.js')).default;
+const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: {}, size });
+const { scene, cam, town, hold, gun, renderer } = st;
+scene.updateMatrixWorld(true);
+
+// ---- the two men
+const men = [st.man, buildOutlaw({})].map((obj, i) => {
+  if (i) { obj.position.set(Number(q.m2x ?? 2.2), 0, Number(q.m2z ?? 16.5)); obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); }
+  obj.rotation.order = 'YXZ';
+  const meshes = []; obj.traverse((o) => { if (o.isMesh) meshes.push([o, o.material]); });
+  return { obj, yaw: 0, hits: [], dead: null, side: i ? -1 : 1, hat: null, landed: false, meshes, flat: null };
+});
+const START = V(5.7, 1.65, 29.2), END = V(6.0, 1.65, 26.6), LAST = 10.2;
+for (const m of men) { m.yaw = Math.atan2(START.x - m.obj.position.x, START.z - m.obj.position.z) + (m === men[0] ? 0.1 : -0.2); m.obj.rotation.y = m.yaw; }
+
+// ---- the fight, in seconds
+const ray = new THREE.Raycaster();
+function onTown(from, to) { // where a shot from the eye towards `to` lands on the town, and which way that face looks
+  ray.set(from, to.clone().sub(from).normalize()); ray.far = 200;
+  const h = ray.intersectObject(town, true)[0];
+  if (!h) return { point: to.clone(), normal: V(0, 1, 0) };
+  const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : V(0, 1, 0);
+  if (h.object.isInstancedMesh && h.instanceId !== undefined) { const m = new THREE.Matrix4(); h.object.getMatrixAt(h.instanceId, m); n.copy(h.face.normal).transformDirection(m).transformDirection(h.object.matrixWorld); }
+  return { point: h.point, normal: n };
+}
+const chest = (m, y = 1.3) => m.obj.position.clone().add(V(0, y, 0)).add(V(Math.sin(m.yaw), 0, Math.cos(m.yaw)).multiplyScalar(0.1));
+const shots = [
+  { t: 1 * B, kind: 'dirt', at: V(4.95, 0, 22.7) },
+  { t: 2 * B, kind: 'man', who: 0, y: 1.28 },
+  { t: 3 * B, kind: 'kill', who: 0, y: 1.6 },
+  { t: 4 * B, kind: 'wood', at: V(-2.2, 1.15, 16.6) },
+  { t: 5 * B, kind: 'dirt', at: V(Number(q.m2x ?? 2.2) + 0.8, 0, Number(q.m2z ?? 16.5) + 0.7) },
+  { t: 6 * B, kind: 'man', who: 1, y: 1.3 },
+  { t: 13 * B, kind: 'man', who: 1, y: 1.2, fan: true },
+  { t: 13 * B + 0.15, kind: 'man', who: 1, y: 1.36, fan: true },
+  { t: 13 * B + 0.3, kind: 'kill', who: 1, y: 1.58, fan: true },
+];
+const OPEN = 8 * B, ROUNDS = Array.from({ length: 6 }, (_, i) => 9 * B + i * 0.3), SHUT = 12 * B, RECOCK = 12 * B + 0.3;
+const cocks = shots.filter((s) => !s.fan).map((s) => s.t + 0.3).filter((t) => t < OPEN).concat(RECOCK);
+for (const s of shots) s.to = () => (s.at ? s.at : chest(men[s.who], s.y));
+
+// ---- the eye: walks a little, turns to each target on the half beat, is kicked by each shot
+const eyeAt = (t) => START.clone().lerp(END, smooth(t / LAST)).add(V(0, 0.014 * Math.sin((t / B) * Math.PI * 2), 0));
+const kick = (tau) => (tau < 0 ? 0 : tau < 0.03 ? 0 : tau < 0.07 ? 0.5 : tau < 0.16 ? 1 : Math.exp(-(tau - 0.16) * 12));
+const kickAt = (t) => shots.reduce((k, s) => Math.max(k, kick(t - s.t)), 0);
+function aimAt(t, eye) {
+  const ang = (p) => { const d = p.clone().sub(eye); return [Math.atan2(-d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))]; };
+  let i = shots.findIndex((s) => s.t > t - 1e-6); if (i < 0) i = shots.length - 1;
+  const b = ang(shots[i].to()), a = i ? ang(shots[i - 1].to()) : ang(chest(men[0], 1.2));
+  const turn = shots[i].fan && i && shots[i - 1].fan ? 0.12 : 0.3, w = smooth((t - (shots[i].t - turn - 0.04)) / turn);
+  return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
+}
+
+// ---- the gun in the hand: one clear pose for every beat
+const HOLD = { p: V(0.15, -0.172, -0.40), r: V(0.04, 0.10, 0) }, LOAD = { p: V(0.045, -0.118, -0.37), r: V(0.62, 0.42, 0.6) };
+const hammer = gun.getObjectByName('hammer'), cylinder = gun.getObjectByName('cylinder'), trigger = gun.getObjectByName('trigger');
+const muzzleLocal = V(0, 0.075, 0.253), gateLocal = V(-0.016, 0.068, 0.04);
+const pulse = (tau, len) => (tau < 0 || tau > len ? 0 : Math.sin((tau / len) * Math.PI));
+function poseGun(t) {
+  // between the poses: out to the loading pose when the gate opens, back when it shuts
+  const w = t < OPEN ? 0 : t < SHUT ? back((t - OPEN) / 0.3) : 1 - back((t - SHUT) / 0.24);
+  const k = kickAt(t);
+  hold.position.copy(HOLD.p).lerp(LOAD.p, w); hold.rotation.set(HOLD.r.x + (LOAD.r.x - HOLD.r.x) * w, HOLD.r.y + (LOAD.r.y - HOLD.r.y) * w, (LOAD.r.z - HOLD.r.z) * w);
+  hold.rotation.x += 0.4 * k; hold.position.z += 0.05 * k; hold.position.y += 0.012 * k;
+  let turns = 0, cocked = 1, twist = 0, nudge = 0;
+  for (const s of shots) if (t >= s.t) { cocked = s.fan ? clamp((t - s.t - 0.05) / 0.06) : 0; if (s.fan) turns += smooth((t - s.t - 0.05) / 0.06); }
+  for (const c of cocks) if (t >= c) { const u = (t - c) / 0.085; cocked = clamp(u); turns += back(u); twist += pulse(t - c, 0.17); }
+  for (const r of ROUNDS) if (t >= r) { turns += back((t - r) / 0.085); nudge += pulse(t - r, 0.125); }
+  if (t >= OPEN && t < RECOCK) cocked = t < SHUT ? 0.5 * clamp((t - OPEN) / 0.08) : 0.5 * (1 - clamp((t - SHUT) / 0.06));
+  if (t >= RECOCK) cocked = clamp((t - RECOCK) / 0.085);
+  for (const s of shots) if (s.fan && t >= s.t) cocked = clamp((t - s.t - 0.05) / 0.06);
+  hammer.rotation.x = GUN_PARTS.hammer.cocked * cocked;
+  cylinder.rotation.z = GUN_PARTS.cylinder.step * turns;
+  trigger.rotation.x = GUN_PARTS.trigger.pulled * shots.reduce((a, s) => Math.max(a, t >= s.t && t < s.t + 0.14 ? 1 : 0), 0);
+  hold.rotation.z += 0.09 * twist; hold.position.y -= 0.014 * nudge; hold.rotation.x -= 0.05 * nudge;
+}
+
+// ---- the men: a hit jolts, a kill throws him down and his hat off; in the two drawn takes the hit turns him into one
+// flat shape for a moment (cream when he is hit, ink when he is killed), so a hit is read at any distance
+const FLAT = { cream: new THREE.MeshBasicMaterial({ color: '#f6ecd2', fog: false }), ink: new THREE.MeshBasicMaterial({ color: '#1d1410', fog: false }) };
+const HELD = 2 / 24 - 0.001;
+function flatten(m, t) {
+  let want = null;
+  if (take !== 3 && !q.plain) { for (const h of m.hits) if (t >= h - 1e-6 && t < h + HELD) want = FLAT.cream; if (m.dead !== null && t >= m.dead - 1e-6 && t < m.dead + HELD) want = FLAT.ink; }
+  if (want === m.flat) return;
+  m.flat = want;
+  for (const [o, mat] of m.meshes) o.material = want ?? mat;
+}
+const jolt = (tau) => (tau < 0 ? 0 : tau < 0.085 ? 1 : Math.exp(-(tau - 0.085) * 7));
+function poseMen(t, dt, fx) {
+  for (const m of men) {
+    let lean = 0, twist = 0;
+    for (const h of m.hits) { lean += 0.2 * jolt(t - h); twist += 0.28 * jolt(t - h) * m.side; }
+    if (m.dead !== null) {
+      const tau = Math.max(0, t - m.dead), fall = tau < 0.62 ? (tau / 0.62) ** 2.3 : 1 - 0.045 * pulse(tau - 0.62, 0.2);
+      lean = Math.max(lean * (1 - fall), 0) + (Math.PI / 2) * fall;
+      if (tau >= 0.62 && !m.landed) { m.landed = true; if (fx) fx.thud(m.obj.position.clone().add(V(-Math.sin(m.yaw) * 1.2, 0, -Math.cos(m.yaw) * 1.2))); }
+    }
+    flatten(m, t);
+    m.obj.rotation.set(-lean, m.yaw + twist, 0);
+    m.obj.position.y = 0.12 * Math.sin(Math.min(lean, Math.PI / 2));
+    if (m.hat) {
+      const h = m.hat;
+      if (!h.down) { h.v.y -= 9.8 * dt; h.obj.position.addScaledVector(h.v, dt); h.obj.rotateOnWorldAxis(h.axis, h.spin * dt); if (h.obj.position.y < 0.06 && h.v.y < 0) { h.down = true; h.obj.position.y = 0.05; h.obj.rotation.set(0.12, h.obj.rotation.y, 0.06); } }
+    }
+  }
+}
+function hatOff(m, dir) {
+  const hat = m.obj.getObjectByName('hat'); if (!hat) return;
+  scene.attach(hat);
+  const flat = dir.clone().setY(0).normalize(), across = V(-flat.z, 0, flat.x).multiplyScalar(-m.side);
+  m.hat = { obj: hat, v: flat.multiplyScalar(1.6).addScaledVector(across, 1.5).add(V(0, 4.6, 0)), axis: across.clone().applyAxisAngle(V(0, 1, 0), 0.6).normalize(), spin: 11, down: false };
+}
+
+// ---- one frame
+const fx = q.plain ? null : makeFx(st, take, { muzzle: () => gun.localToWorld(muzzleLocal.clone()), gap: () => gun.localToWorld(V(0, 0.075, 0.09)) });
+const camR = V(), camU = V();
+let frame = 0;
+function step() {
+  const t = frame * DT;
+  const eye = eyeAt(t), [yaw, pitch] = aimAt(t, eye);
+  cam.position.copy(eye); cam.rotation.y = yaw; cam.rotation.x = pitch + 1.5 * DEG * kickAt(t);
+  // the frame of a shot is drawn before the kick: the gun level, the flash at its mouth
+  const firing = shots.filter((s) => s.t >= t - 1e-6 && s.t < t + DT - 1e-6);
+  poseGun(firing.length ? firing[0].t - 0.001 : t);
+  if (firing.length) cam.rotation.x = pitch;
+  cam.updateMatrixWorld(true);
+  for (const s of firing) {
+    const aim = s.to(), from = cam.getWorldPosition(V());
+    if (s.kind === 'man' || s.kind === 'kill') {
+      const m = men[s.who], dir = aim.clone().sub(from).normalize();
+      if (fx) { fx.shot(aim); fx.hitMan(aim, dir, s.kind === 'kill', m.side); }
+      if (s.kind === 'kill') { m.dead = t; hatOff(m, dir); } else m.hits.push(t); // from this very frame: the hit and the shot are one moment
+    } else {
+      const h = onTown(from, aim);
+      if (fx) { fx.shot(h.point); if (h.normal.y > 0.7) fx.hitDirt(h.point); else fx.hitWood(h.point, h.normal); }
+      log('shot at', s.t.toFixed(2), s.kind, 'landed', h.point.toArray().map((x) => x.toFixed(2)).join(' '), 'facing', h.normal.toArray().map((x) => x.toFixed(1)).join(' '));
+    }
+  }
+  if (fx) for (const r of ROUNDS) if (r >= t - 1e-6 && r < t + DT - 1e-6) {
+    camR.setFromMatrixColumn(cam.matrixWorld, 0); camU.setFromMatrixColumn(cam.matrixWorld, 1);
+    fx.shell(gun.localToWorld(gateLocal.clone()), camR.clone().multiplyScalar(0.55).addScaledVector(camU, 1.25));
+  }
+  poseMen(t, DT, fx);
+  if (fx) fx.update(DT);
+  frame++;
+  return t;
+}
+
+function draw(t) {
+  renderer.render(scene, cam);
+  const c = finishStill(st), g = c.getContext('2d'), [W, H] = size, u = W / 1280;
+  // the mark at the middle of the screen, where the shot goes (a stand-in: the interface's look is not made yet)
+  g.strokeStyle = 'rgba(246,236,210,0.85)'; g.lineWidth = 2 * u; g.beginPath();
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(W / 2 + dx * 6 * u, H / 2 + dy * 6 * u); g.lineTo(W / 2 + dx * 13 * u, H / 2 + dy * 13 * u); }
+  g.stroke();
+  if (!q.nolabel) {
+    const name = (fx ? `${take}   ${TAKES[take].name}` : 'No effects') + (SLOW > 1 ? '   (slowed)' : '');
+    g.font = `700 ${Math.round(34 * u)}px Georgia, serif`; g.textBaseline = 'alphabetic';
+    g.fillStyle = 'rgba(29,20,16,0.85)'; g.fillText(name, 34 * u + 2 * u, H - 30 * u + 2 * u);
+    g.fillStyle = '#f6ecd2'; g.fillText(name, 34 * u, H - 30 * u);
+  }
+  return c;
+}
+
+const t0 = performance.now();
+let last = null;
+if (q.film) {
+  const n = Math.round(LAST * FPS * SLOW), from = Number(q.from ?? 0), to = Number(q.to ?? LAST);
+  let k = 0;
+  for (let i = 0; i < n; i++) { const t = step(); if (t < from - 1e-6 || t >= to - 1e-6) continue; last = draw(t); await save(last, `work/fx/take${fx ? take : 0}${SLOW > 1 ? 's' : ''}/${String(++k).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); }
+  log('take', take, n, 'frames in', Math.round((performance.now() - t0) / 1000), 's; most cards at once', fx ? fx.count().peak : 0, 'marks left', fx ? fx.count().marks : 0);
+} else {
+  const at = String(q.at ?? '1.25').split(',').map(Number).sort((a, b) => a - b);
+  for (const want of at) {
+    let t = -1; while (frame * DT <= want + 1e-6) t = step();
+    last = draw(t);
+    await save(last, `work/fx/t${fx ? take : 0}-${want.toFixed(2)}.jpg`, 'image/jpeg', 0.9);
+  }
+  log('take', take, 'stills', at.join(' '), 'in', Math.round(performance.now() - t0), 'ms; most cards at once', fx ? fx.count().peak : 0, 'marks', fx ? fx.count().marks : 0);
+}
+document.body.appendChild(last);
+await done();
+</script>
