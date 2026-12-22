@@ -8,7 +8,14 @@
 
 How the game reads it: `src/data/skies.js` gives `SKIES` and `PALETTE`; `src/view/view.js` sets the light exactly as
 the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. Robin has not picked the
-look yet: the three stills are the Art Director's next delivery.
+look yet. The three stills are in `Art Director\out\concepts-look\` since 2026-12-22 (1 the gallery oil, 2 the big
+sky, 3 the loose brush), waiting for his pick.
+
+**What each look costs in the game** (Wade, GD, 2026-12-22; worked out from the shader, not measured: the laptop was
+not here). 2 costs nothing extra. 1 and 3 use a brush filter over the whole screen: 36 and 100 texture reads a pixel,
+too dear on a laptop without a graphics card, and it swims when the player moves. So whichever he picks, the brush
+goes into the painted textures, the sky and the cloud strips; a light filter on a half-size copy of the picture may
+be added on "High" only.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
