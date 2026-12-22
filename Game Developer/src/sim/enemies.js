@@ -357,6 +357,7 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   const hit = next(g.rng) < chance;
   const from = [e.x - Math.sin(e.yaw) * 0.45, e.y + B.muzzle, e.z - Math.cos(e.yaw) * 0.45];
   let to;
+  let mat = null; // what a miss struck, if anything
   let damage = 0;
   if (hit) {
     to = [p.x, p.y + p.eye - 0.35, p.z];
@@ -372,13 +373,14 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
     const l = Math.hypot(ax, ay, az) || 1;
     const h = raycast(g.world, from[0], from[1], from[2], ax / l, ay / l, az / l, 140);
     const t = h ? h.t : 140;
+    mat = h ? (h.box.mat ?? null) : null;
     to = [from[0] + (ax / l) * t, from[1] + (ay / l) * t, from[2] + (az / l) * t];
   }
   e.shots += 1;
   e.shotT = 0;
   e.aiming = false;
   e.cool = range(g.rng, T.interval[0], T.interval[1]);
-  events.push({ type: 'enemyShot', id: e.id, weapon: T.weapon, from, to, hit, damage });
+  events.push({ type: 'enemyShot', id: e.id, weapon: T.weapon, from, to, hit, damage, mat });
   if (hit) api.hurtPlayer(damage, e.x, e.z);
 }
 

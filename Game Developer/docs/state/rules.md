@@ -59,6 +59,9 @@ Bitter Wells: cleared 6 of 6 on Greenhorn, 2 of 6 on Gunslinger, 1 of 6 on Despe
 person uses cover). Lantern Gulch: 6 of 6 on all three in under half a minute: **too easy**, and the bot is not
 blinded by the dark. To be tuned after Robin's first round, not before.
 
+An outlaw's `enemyShot` carries `mat`: what his miss struck (null for a hit, or a ball that flew on into the open),
+so the sound and the picture can treat it as they treat the player's own balls.
+
 ## The beat test (a switch, not a decision)
 
 Robin, 2026-12-22, asked how the guns on the music's beat would play, and then: "yes build it as a switch so i can

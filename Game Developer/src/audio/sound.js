@@ -9,9 +9,11 @@ import { STEP as TICK } from '../sim/game.js';
 import { SAMPLES } from './samples.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
-// What a bullet strikes. Stone, rock and cloth have no sound yet (Hank, SD, 2026-12-22); the rest is ground.
+// What a bullet strikes (Hank, SD, 2026-12-22). Anything not named is ground: the least wrong for hay and plants.
 const BULLET_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door']);
-const BULLET_NONE = new Set(['rock', 'stone', 'cloth']);
+const BULLET_STONE = new Set(['rock', 'stone']);
+const bulletInto = (mat) => (BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' ? 'bullet_cloth' : 'bullet_ground');
+const PASS = 2; // an outlaw's miss that comes this near the player's head is heard going by, in metres (Hank, SD's guess; mine to set)
 // A hit is heard a moment after the shot, so the ear gets the boom and then the hit: the distance at 250 m a second
 // (Hank, SD: 0.07 s for a man at 15 m in his film), never more than 0.4 s.
 const hitDelay = (d) => Math.min(0.4, d / 250);
@@ -250,8 +252,8 @@ export function makeSound(opts = {}) {
   function impacts(g, ev) {
     const done = {};
     for (const h of ev.hits) {
-      if (h.kind !== 'world' || BULLET_NONE.has(h.mat)) continue;
-      const name = BULLET_WOOD.has(h.mat) ? 'bullet_wood' : 'bullet_ground';
+      if (h.kind !== 'world') continue;
+      const name = bulletInto(h.mat);
       if (done[name]) continue;
       done[name] = true;
       const w = place(g, h.point[0], h.point[2], 14);
@@ -290,7 +292,29 @@ export function makeSound(opts = {}) {
         if (t > 0) real = !!sample('revolver_far', { gain: Math.sin((t * Math.PI) / 2) / (1 + (Math.max(0, w.d - 60) / 120) ** 2), pan: w.pan }) || real;
       }
       if (!real) gunshot(ev.weapon, 0.25 + 0.6 * w.k, w.pan, w.far);
-      if (!ev.hit) noise({ at: 0.03, dur: 0.12, gain: 0.12, type: 'bandpass', from: 5200, to: 1800, q: 3, pan: -w.pan });
+      if (ev.hit) return;
+      // A miss. Where the ball came nearest the player's head on its way, and whether it went by him at all (cover
+      // may have stopped it first).
+      const p = g.player;
+      const s = [ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]];
+      const len = Math.hypot(s[0], s[1], s[2]) || 1;
+      const u = ((p.x - ev.from[0]) * s[0] + (p.y + p.eye - ev.from[1]) * s[1] + (p.z - ev.from[2]) * s[2]) / (len * len);
+      if (u > 0 && u < 1) {
+        const c = [ev.from[0] + s[0] * u, ev.from[1] + s[1] * u, ev.from[2] + s[2] * u];
+        const near = Math.hypot(c[0] - p.x, c[1] - p.y - p.eye, c[2] - p.z);
+        if (near <= PASS) {
+          // At the ear, to the side it passes; the file's loudest moment is the ball beside him (Hank, SD).
+          const side = place(g, c[0], c[2], 1);
+          const pan = (side.pan < 0 ? -1 : 1) * Math.min(1, 0.3 + side.d / 1.5);
+          const beside = hitDelay(len * u);
+          if (!sample('bullet_pass', { land: (peak) => Math.max(0, beside - peak), gain: 1 - 0.35 * (near / PASS), pan })) noise({ at: 0.03, dur: 0.12, gain: 0.12, type: 'bandpass', from: 5200, to: 1800, q: 3, pan });
+        }
+      }
+      // And into whatever it struck, heard from there.
+      if (ev.mat) {
+        const at = place(g, ev.to[0], ev.to[2], 14);
+        sample(bulletInto(ev.mat), { at: hitDelay(len), gain: 0.25 + 0.75 * at.k, pan: at.pan });
+      }
     },
     dry: (g, ev) => {
       if (ev.weapon === 'revolver' && sample('revolver_dry')) return;

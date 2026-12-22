@@ -32,7 +32,7 @@ Four sounds, 13 OGG files. All at the ear, flat, at their event.
 | `jump` | `jump` | |
 | `land` | `land` | scaled by the speed of the fall, full from 10 m/s |
 
-**The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word). Five sounds, 15 OGG
+**The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word). Eight sounds, 24 OGG
 files. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
 the ear gets the boom and then the hit: the distance at 250 m a second, never more than 0.4 s (Hank, SD's film:
 0.07 s for a man at 15 m).
@@ -40,7 +40,11 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 | Sound | Plays on | How |
 | --- | --- | --- |
 | `bullet_wood` | `shot`, a ball into wood, planks, floor, roof, post or a door | one sound a shot, however many balls |
-| `bullet_ground` | `shot`, a ball into anything else but rock, stone and cloth (those are not made yet: silent) | the same |
+| `bullet_stone` | `shot`, a ball into rock or stone | the same |
+| `bullet_cloth` | `shot`, a ball into cloth | the same; quiet on purpose |
+| `bullet_ground` | `shot`, a ball into anything else (the least wrong for hay and plants) | the same |
+| the same four | `enemyShot`, a miss, where the ball struck (the event's `mat`) | placed at that point, after the ball's whole way |
+| `bullet_pass` | `enemyShot`, a miss that goes by within 2 m of the player's head | at the ear, on the side it passes, its loudest moment when the ball is beside him. Not when cover stopped the ball first. The 2 m is mine |
 | `outlaw_hurt` | `enemyHurt` | once a man a step of the game (nine balls are one grunt); the head's ring is still my stand-in, on top |
 | `outlaw_died` | `enemyDied` | instead of the hurt on the killing shot, not on top of it |
 | `outlaw_fall` | 0.45 s after `enemyDied` | the body lands when the fall in the picture ends (`src/view/figures.js`); the time is mine |
@@ -51,8 +55,8 @@ six in order): an extra with no event; the game does not play it.
 
 The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
 Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.
-Not in yet: the repeater and the coach gun (stand-ins); a bullet into stone, rock or cloth, a hit on the head, a
-bullet passing close (an outlaw's miss is still my hiss). An outlaw's steps are not played at all.
+Not in yet: the repeater and the coach gun (stand-ins); a hit on the head (my ring stays until then); hay and
+plants of their own. An outlaw's steps are not played at all.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

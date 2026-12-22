@@ -1,0 +1,23 @@
+{
+  "name": "bullet_stone",
+  "category": "wave-1-hits",
+  "gain": 0.544,
+  "use": "shot, a hit with mat stone or rock: placed at the hit's point",
+  "variations": [
+    {
+      "file": "bullet_stone_1.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_stone_2.wav",
+      "seconds": 0.175,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bullet_stone_3.wav",
+      "seconds": 0.174,
+      "peak_dbfs": -1
+    }
+  ]
+}

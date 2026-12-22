@@ -42,6 +42,63 @@
       ],
       "event": "shot, a hit with mat wood: placed at the hit's point"
     },
+    "bullet_stone": {
+      "files": [
+        "bullet_stone_1.ogg",
+        "bullet_stone_2.ogg",
+        "bullet_stone_3.ogg"
+      ],
+      "gain": 0.544,
+      "seconds": [
+        0.159,
+        0.175,
+        0.174
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "shot, a hit with mat stone or rock: placed at the hit's point"
+    },
+    "bullet_cloth": {
+      "files": [
+        "bullet_cloth_1.ogg",
+        "bullet_cloth_2.ogg",
+        "bullet_cloth_3.ogg"
+      ],
+      "gain": 0.237,
+      "seconds": [
+        0.132,
+        0.132,
+        0.132
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "shot, a hit with mat cloth: placed at the hit's point"
+    },
+    "bullet_pass": {
+      "files": [
+        "bullet_pass_1.ogg",
+        "bullet_pass_2.ogg",
+        "bullet_pass_3.ogg"
+      ],
+      "gain": 0.442,
+      "seconds": [
+        0.192,
+        0.213,
+        0.179
+      ],
+      "peak_ms": [
+        98,
+        120,
+        102
+      ],
+      "event": "enemyShot that misses and passes close to the player: at the ear, to the side it passes; its loudest moment (peak_ms) is when it passes"
+    },
     "outlaw_hurt": {
       "files": [
         "outlaw_hurt_1.ogg",
