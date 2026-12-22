@@ -2,7 +2,7 @@
 // outlaw sees in that light.
 //
 // The look itself is Virgil, AD's: assets/look/look.json, copied whole from his delivery (its NOTES.md says how
-// each number is read; version 1, 2026-12-22, from Robin's five paintings). A new drop of his changes the game's
+// each number is read; from Robin's five paintings, 2026-12-22). A new drop of his changes the game's
 // light and colours without a line of code. What the light does to the rules (how far an outlaw sees) is the
 // game's own and stays here, so an art drop never changes how the game plays.
 //
@@ -17,3 +17,6 @@ export const SKIES = Object.fromEntries(Object.entries(look.skies).map(([id, sky
 
 /** The colours things are painted in. */
 export const PALETTE = look.palette;
+
+/** How the scene's light becomes colour on the screen: the numbers for his assets/look/tone.js, or null. */
+export const TONE = look.tone ?? null;

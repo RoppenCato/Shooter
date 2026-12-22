@@ -4,25 +4,35 @@
 
 | What | Where | From | Since |
 | --- | --- | --- | --- |
-| The look file, version 1.1: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…) | `assets/look/` (`look.json`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
+| The look, version 1.2. `look.json`: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the two numbers for the light under a roof; the numbers for the last step; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…). `tone.js`: the last step, how the scene's light becomes colour on the screen | `assets/look/` (`look.json`, `tone.js`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`, `before-after-1.2.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
 
-Version 1.1 (2026-12-22) changed four lists of the palette only: planks, floor, stone and sage, all greyer. The light
-is untouched. In the game the wood now reads as weathered boards and no longer as brown mud
-(`docs/shots/04-look-1.1-before-after.jpg`). The shaded fronts were still dark: that was the light, not the paint.
+**The colours** (1.1): planks, floor, stone and sage are greyer than in version 1. The wood reads as weathered boards
+and no longer as brown mud (`docs/shots/04-look-1.1-before-after.jpg`).
 
-**The shade under roofs** (2026-12-22, Virgil, AD's rule, in the game's own code, `roofLight` and `skyLit` in
+**The shade under roofs** (Virgil, AD's rule, in the game's own code: `roofLight` and `skyLit` in
 `src/view/batch.js`). A roof hides the sky, not the sunlit street. With c = how much sky a spot sees (0 under a roof,
 1 in the open):
 
-- the light from above = `fill.sky` x c + `fill.ground` x 0.6 x (1 - c)
-- the light from below = `fill.ground` x (0.7 + 0.3 x c)
+- the light from above = `fill.sky` x c + `fill.ground` x above x (1 - c)
+- the light from below = `fill.ground` x (below + (1 - below) x c)
 - a face takes a blend of the two by how far it looks up, times `fill.power`
 
-In the open that is the plain light of `look.json`. Under a porch the boards are a warm brown and no longer the
-sky's blue; a room is a warm dim (`docs/shots/07-roof-rule-porch-before-after.jpg`, the room and the street in `08`).
-The 0.6 and the 0.7 are his; the game reads them from `look.json` as `fill.roof: { above, below }` when a time of
-day carries them. The men, the doors and the gun in the hand follow the same rule. As seen in the game: everything
-under a roof leans yellow now, the room most. His to judge; the ground fill is his to tune in version 2.
+In the open that is the plain light of `look.json`. Under a porch the boards are a warm brown and not the sky's
+blue; a room is a warm dim. `above` 0.6 and `below` 0.7 are his, in `look.json` as `fill.roof` in each time of
+day. The men, the doors and the gun in the hand follow the same rule. A room is as bright as a porch, because both
+see no sky; a number more in the rule if a room ever matters.
+
+**The last step** (1.2, his `tone.js`, set once in `src/view/view.js` with `installTone`). three.js's "Neutral"
+tone mapping takes the same small amount off red, green and blue at its dark end, so every dark colour was pushed as
+far as it could go: mustard boards under a roof, pure blue boards before the rule above, orange houses at night. His
+step is the same tone mapping with the dark end changed: as dark as before, in the colour the scene had. Anything
+brighter comes out as it did. The numbers are `tone.darks { keep, from, to }` in `look.json`. In the game the
+saloon's room is brown wood now and not mustard (`docs/shots/09-look-1.2-room-before-after.jpg`, the porch and the
+street in `10`). Looked at in the dev page and in the built game, both levels, no errors. Not measured: what it
+costs a frame (a few more sums a pixel in a pass that already runs).
+
+Still his, for version 2 after Robin's pick: the night's fill (the dirt at night is olive), a brighter and warmer
+ground fill at golden hour.
 
 How the game reads it: `src/data/skies.js` gives `SKIES` and `PALETTE`; `src/view/view.js` sets the light exactly as
 the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. Robin has not picked the

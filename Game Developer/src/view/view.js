@@ -17,7 +17,8 @@ import { makeFigures } from './figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
 import { makeThings } from './things.js';
-import { SKIES } from '../data/skies.js';
+import { SKIES, TONE } from '../data/skies.js';
+import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
 /** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
@@ -61,7 +62,10 @@ export function createView(canvas, opts = {}) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  // Virgil, AD's last step (assets/look/tone.js): three.js's Neutral tone mapping, with dark colours keeping the
+  // colour they had. It changes three.js's shader text, so it is set here, before anything is drawn.
+  // It is handed the three things it uses, not the whole of three.js: the whole would add 190 kB to the build.
+  installTone({ ShaderChunk: THREE.ShaderChunk, NeutralToneMapping: THREE.NeutralToneMapping, CustomToneMapping: THREE.CustomToneMapping }, renderer, TONE);
   renderer.info.autoReset = false;
 
   const scene = new THREE.Scene();

@@ -1,6 +1,7 @@
 {
   "_note": "The look of Shooter: the light of each time of day and the colours of things. Virgil, AD, 2026-12-22. The shape is the game's src/data/skies.js: 'skies' is SKIES, 'palette' is PALETTE. How each number is meant to be read is in NOTES.md beside this file. sightScale is the game's own rule and is kept as Wade, GD set it.",
-  "version": 1.1,
+  "version": 1.2,
+  "tone": { "map": "neutral", "darks": { "keep": 1.0, "from": 0.06, "to": 0.22 } },
   "skies": {
     "golden": {
       "name": "Golden hour",
@@ -27,7 +28,8 @@
       "fill": {
         "sky": "#8ab4f0",
         "ground": "#c9a070",
-        "power": 2.0
+        "power": 2.0,
+        "roof": { "above": 0.6, "below": 0.7 }
       },
       "haze": {
         "color": "#dcc7a2",
@@ -62,7 +64,8 @@
       "fill": {
         "sky": "#d6c2e0",
         "ground": "#b08f6a",
-        "power": 3.0
+        "power": 3.0,
+        "roof": { "above": 0.6, "below": 0.7 }
       },
       "haze": {
         "color": "#d2b3b6",
@@ -101,7 +104,8 @@
       "fill": {
         "sky": "#7ec0e6",
         "ground": "#3a5a5a",
-        "power": 0.6
+        "power": 0.6,
+        "roof": { "above": 0.6, "below": 0.7 }
       },
       "haze": {
         "color": "#0c4a54",
@@ -140,7 +144,8 @@
       "fill": {
         "sky": "#abcaff",
         "ground": "#d6c08a",
-        "power": 1.6
+        "power": 1.6,
+        "roof": { "above": 0.6, "below": 0.7 }
       },
       "haze": {
         "color": "#b9d0d0",

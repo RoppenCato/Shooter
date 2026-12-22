@@ -1,8 +1,68 @@
 # look  (Virgil, AD, 2026-12-22)
 
 What it is: `look.json`, the light of the four times of day (golden hour, dusk, night, high noon) and the colours
-of things. **Version 1.1.** `four-times.jpg` is the four times of day on a stand-in street of plain boxes the size of
-Bitter Wells; `before-after-1.1.jpg` is the real street before and after the four colours of 1.1.
+of things, and `tone.js`, the last step that turns the scene's light into colour on the screen. **Version 1.2.**
+`four-times.jpg` is the four times of day on a stand-in street of plain boxes the size of Bitter Wells;
+`before-after-1.2.jpg` is the game itself before and after 1.2; `before-after-1.1.jpg` is the stage's street
+before and after the four colours of 1.1.
+
+## Version 1.2 (2026-12-22): dark colours keep their colour, and the light under a roof
+
+Wade, GD, 2026-12-22, after he built my rule for the light under a roof: "the blue boards are gone, but everything
+under a roof leans yellow now", most of all the saloon's room. He asked whether a less yellow `fill.ground` or a
+colour of its own for the light under a roof would mend it.
+
+**It is not the light's colour.** I tried four paler, greyer colours for the light under a roof in the running game,
+and the boards stayed mustard: the blue in them did not move. The cause is the last step of the picture. three.js's
+Neutral tone mapping takes the same small amount off red, green and blue at its dark end. In a dark colour the
+weakest of the three then falls to nothing, and the colour is pushed as far as it can go: warm boards in shade go
+mustard, boards that see the sky go pure blue, and the houses at night go orange-brown.
+
+So 1.2 changes two things, both mine:
+
+1. **`tone.js`, and `"tone"` in `look.json`.** The same Neutral tone mapping with the dark end changed: a dark
+   colour comes out as dark as before, in the colour the scene gave it. A colour brighter than `to` comes out
+   exactly as it does now: the sunlit street, the sky, the clouds and the teal shadows on the ground do not change.
+   `"tone": { "map": "neutral", "darks": { "keep": 1.0, "from": 0.06, "to": 0.22 } }`: `keep` is how much of the
+   change is used (0 is three.js's own, 1 all of it); below the brightness `from` it is all ours, above `to` all
+   three.js's own (linear light, after the exposure). The numbers hold for the whole game, not for one time of day.
+2. **`fill.roof: { "above": 0.6, "below": 0.7 }`** in each time of day: the two numbers of the rule for the light
+   under a roof, which the game already reads. No colour of its own is needed: with the dark end mended,
+   `fill.ground` gives a warm brown under a roof, and the greyer colours I tried looked dead.
+
+The light, the sky and the colours of things are untouched.
+
+Measured in the game at golden hour, before and after (`tools\measure.py` on the game's own pictures):
+
+| Where | Before | After |
+| --- | --- | --- |
+| the saloon's room, the back wall | `#604319` | `#5d4426` |
+| the saloon's room, the floor | `#653b04` | `#5f3c19` |
+| under the porch, the wall | `#2b1701` | `#28180a` |
+| under the porch, the floor boards | `#331f0a` | `#2c211a` |
+| the street's dirt in the sun | `#bb9659` | `#bb9659` |
+
+The brightness holds; the last two figures of each colour (the blue) come back from nearly nothing.
+
+How the game uses it: copy the folder whole. Then one line where the tone mapping is set now
+(`renderer.toneMapping = THREE.NeutralToneMapping` in `src\view\view.js`):
+`installTone(THREE, renderer, look.tone)`, from `tone.js`, once, before the first frame. It changes three.js's own
+shader text for `CustomToneMapping` and sets the renderer to it; the `OutputPass` takes it with no more work.
+With no `tone` in the look file it sets plain Neutral, as now. If you would rather keep the shader in a file of
+your own, Wade, GD, `toneGlsl()` in `tone.js` is the whole of it. The stage uses the same file
+(`stage\lib\look.js`), so the stage and the game draw the same; `?tone=stock` on a stage page gives the old one.
+
+What it costs: a few more sums a pixel in a pass that already runs. Not measured in frames.
+
+How I saw it: the game's own page (`localhost:5180`, `?mute=1&drive=1`) in the browser pane, with `tone.js` and
+`look.json` 1.2 loaded into the running page from this folder; no file of the game was changed. So it is seen in
+the game, but **not built into the game yet**.
+
+Not tested in 1.2: a built game (only the dev page); the frame rate; the menus; Lantern Gulch (night was looked at
+on Bitter Wells); dusk and noon were looked at small; nothing on Robin's screen.
+
+Drop-in: changed: `look.json` (`version`, `tone`, `fill.roof` four times), `four-times.jpg`, this file; new:
+`tone.js`, `before-after-1.2.jpg`.
 
 ## Version 1.1 (2026-12-22): four colours, nothing else
 
@@ -48,8 +108,10 @@ game gets the same picture if it reads them the same way):
 | `sun.azimuth`, `sun.height` | degrees; from north towards east; x east, z south, y up, so the way to the sun is `(sin a · cos h, sin h, -cos a · cos h)` |
 | `sun.color`, `sun.power` | a `DirectionalLight` of that colour with `intensity = power`, casting shadows |
 | `fill.sky`, `fill.ground`, `fill.power` | a `HemisphereLight(sky, ground, power)` |
+| `fill.roof.above`, `fill.roof.below` | the light under a roof (the game only; the stage has no roofs rule yet). With c how much sky a spot sees (0 to 1) and w how far its face looks up (0 to 1): the light from above = `fill.sky` x c + `fill.ground` x `above` x (1 - c); the light from below = `fill.ground` x (`below` + (1 - `below`) x c); the fill = a blend of the two by w, times `fill.power` |
 | `haze.color`, `haze.density` | `FogExp2(color, density)` |
 | `exposure` | `renderer.toneMappingExposure`, with **`NeutralToneMapping`**. Neutral keeps the chosen colours; ACES and AgX shift them, the teal most of all |
+| `tone` | the dark end of that tone mapping, set by `tone.js` (version 1.2, above) |
 | `sky.top`, `mid`, `low`, `horizon` | the sky's colour at 70 degrees up and above, at 28, at 9, and at the land's edge, blended smoothly |
 | `sky.glow` | the colour round the sun: wide and low along the land, tight round the disc |
 | `sky.ground` | the sky dome under the land's edge |
@@ -66,17 +128,30 @@ How the game uses it: copy the whole folder to wherever the game keeps the look 
 the shape of `SKIES`, `palette` the shape of `PALETTE`. Keys the game does not know (`low`, `_note`, `version`) can
 be ignored.
 
+The shade under roofs, settled the same day with Wade, GD: his first rule dimmed the whole fill under a roof
+(down to 0.38, then 0.65 on my word); boards under a porch then went blue, because a floor looks up and took only
+the sky's light. The rule now in the game is the one in the table above: under a roof the light is the street's,
+not the sky's.
+
 Open:
 - The light is still version 1's. It is tuned again on the real street once Robin has picked one of the three
   stills (`out\concepts-look\`); each still leans the light its own way. That is version 2, with a `finish` block.
-- Night: the blue fill on the yellow dirt comes out olive green in the game (Wade, GD, 2026-12-22). Mine to fix in
-  version 2.
+- Night: the blue fill on the yellow dirt comes out olive green in the game (Wade, GD, 2026-12-22). 1.2 takes the
+  orange out of the houses at night but hardly moves the dirt (`#5c542e` to `#5c5435`): it is the night's fill, mine
+  to fix in version 2.
+- A wall in open shade (not under a roof) is a little greyer with 1.2, in the stage most of all: its colour now comes
+  from the fill light alone, as it should. If the shade wants more colour, that is the fill's colours in version 2,
+  never the tone mapping.
+- The game cannot tell a closed room from an open porch (both see no sky above), so a room is as bright as a porch.
+  Good enough now; if rooms should be dimmer, that is a number more in Wade, GD's rule, asked for when a room
+  matters.
+- The stage does not know the rule for the light under a roof: shade under a porch is judged in the game.
 - The clouds in the picture are painted strips of mine, laid on the sky dome. They are not in this drop. If the game
   wants them they come as a piece of their own (one long WebP per time of day).
 - Lamp, fire and window light colours for dusk and night are not in yet.
 
-Not tested: version 1.1 in the game itself (judged in the stage only); at dusk, night and noon on the real street; on a laptop without a graphics card; with real textures; the
-moon's disc at dusk (it is behind the camera in the picture).
+Not tested, all versions: on a laptop without a graphics card; with real textures; the moon's disc at dusk (it is
+behind the camera in the picture).
 
 Origin and licence: all mine, made here. The colours are measured from Robin's five reference paintings, which are a
 board only: nothing of them is copied, and they are not in the repo.

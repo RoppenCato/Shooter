@@ -14,7 +14,7 @@ box on the page (`#log`), so a screenshot from any device shows it.
 - `view.js`: the renderer, the camera, the passes. The world, then the gun in hand over it (its own small scene, so
   it never pokes through a wall), then a soft bloom, then the screen's own finish (a light vignette and grain).
 - **The light** is the level's time of day from Virgil, AD's `assets/look/look.json`, read as his notes say: the sun
-  (with shadows in a box of 72 m round the player), a fill from the sky, haze, "neutral" tone mapping. Mine on top:
+  (with shadows in a box of 72 m round the player), a fill from the sky, haze, and his own last step (`assets/look/tone.js`: "neutral" tone mapping with dark colours keeping their colour). Mine on top:
   the fill changes with how much sky each spot sees (0 under a roof, 1 in the open). Under a roof the light from above
   is the street's and not the sky's: Virgil, AD's rule, 2026-12-22, written out in `docs/state/art.md`, in the code as
   `roofLight` and `skyLit` in `src/view/batch.js`. Also mine: up to five real lamp lights
