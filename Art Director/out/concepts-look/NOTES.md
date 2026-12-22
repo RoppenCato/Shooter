@@ -78,9 +78,9 @@ x 4.1, z 22.3.
 ## How to make them again
 
 ```
-node tools/shot.js "stage/street.html?hand=1&name=f1&gunlib=gun_still"
-node tools/shot.js "stage/street.html?hand=2&name=f2&gunlib=gun_still"
-node tools/shot.js "stage/street.html?hand=3&name=f3&gunlib=gun_still"
+node tools/shot.js "stage/street.html?hand=1&name=f1"
+node tools/shot.js "stage/street.html?hand=2&name=f2"
+node tools/shot.js "stage/street.html?hand=3&name=f3"
 ```
 
 They land in `work\stills\`. The three hands are in `stage\lib\still.js` (`HANDS`).
