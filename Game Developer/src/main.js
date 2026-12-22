@@ -54,6 +54,21 @@ const hud = makeHud(document.getElementById('hud'));
 const sound = makeSound({ muted: params.get('mute') === '1', volume: settings.volume });
 
 let mode = 'menu'; // menu · playing · paused · over
+
+// The beat test (Robin, 2026-12-22: "yes build it as a switch so i can feel it"): 0 off, 1 in time, 2 locked.
+// The B key steps through them while playing; Settings has the same switch; ?beat=0|1|2 sets it for a test.
+const BEATS = ['off', 'in time', 'locked to the drum'];
+let beat = /^[012]$/.test(params.get('beat') ?? '') ? Number(params.get('beat')) : settings.beat;
+function setBeat(n, { tell = true, keep = true } = {}) {
+  beat = n;
+  if (keep && settings.beat !== n) {
+    settings.beat = n;
+    saveSettings(settings);
+  }
+  sound.setBeat(n);
+  hud.beat(`Guns on the beat: ${BEATS[n]}`, n > 0);
+  if (tell && g && mode === 'playing') hud.note(`Guns on the beat: ${BEATS[n]}`);
+}
 let g = null;
 let levelIndex = 0;
 let bot = null;
@@ -92,6 +107,7 @@ const menu = makeMenu(document.getElementById('menu'), {
     saveSettings(settings);
     if (key === 'volume') sound.setVolume(value);
     else if (key === 'fov') view.setFovSetting(value);
+    else if (key === 'beat') setBeat(value, { tell: false });
   },
   click() {
     sound.unlock();
@@ -160,6 +176,8 @@ function devInput() {
 function step() {
   const inp = bot ? botInput(g, bot, STEP) : driving ? devInput() : input.take();
   lastInput = inp;
+  if (inp.toggleBeat) setBeat((beat + 1) % 3);
+  inp.beat = beat;
   if (dev.god) g.player.health = 100;
   const events = stepGame(g, inp, STEP);
   if (!events.length) return;
@@ -209,6 +227,7 @@ function frame(real) {
       n += 1;
     }
     if (n === 8) acc = 0;
+    sound.beatClock(g.t + acc);
   }
   if (ending && mode === 'playing' && !dev.paused) {
     ending.t -= dt;
@@ -270,6 +289,8 @@ if (free) {
     view,
     levels,
     start: (id) => start(Math.max(0, order.indexOf(id))),
+    /** The beat test: 0 off, 1 in time, 2 locked. */
+    beat: (n) => setBeat(n, { keep: false }),
     /** Stands the player somewhere, looking a way (degrees: 0 north, 90 west; up is positive). */
     place(x, z, yawDeg = 0, pitchDeg = 0, y) {
       const p = g.player;
@@ -304,6 +325,7 @@ if (free) {
 
 view.setLevel(levels[Math.max(0, order.findIndex((id, i) => !save.levels[id]?.cleared && unlocked(save, order, i)))] ?? levels[0]);
 view.resize();
+setBeat(beat, { tell: false, keep: false });
 menu.show('title');
 const wanted = params.get('level');
 if (wanted && order.includes(wanted)) start(order.indexOf(wanted));

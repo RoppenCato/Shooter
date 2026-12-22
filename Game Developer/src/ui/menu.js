@@ -16,6 +16,7 @@ const KEYS = [
   ['Ctrl / C', 'Crouch: low, quiet and steady'],
   ['1 2 3 / Wheel', 'Six-shooter, repeater, coach gun'],
   ['Q', 'The gun you held before'],
+  ['B', 'A test: the guns on the beat of a drum. Off, in time, locked'],
   ['Esc', 'Pause'],
 ];
 
@@ -117,6 +118,8 @@ export function makeMenu(root, ctx) {
         ctx.set('quality', quality.value);
         show('settings');
       });
+      const beat = h('select', {}, ['Off', 'In time', 'Locked to the drum'].map((name, i) => h('option', { value: i, selected: s.beat === i }, name)));
+      beat.addEventListener('change', () => ctx.set('beat', Number(beat.value)));
       const [sens, sensVal] = slider('sensitivity', 0.2, 3, 0.05, (v) => v.toFixed(2));
       const [fov, fovVal] = slider('fov', 70, 115, 1, (v) => `${v}°`);
       const [vol, volVal] = slider('volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`);
@@ -132,6 +135,7 @@ export function makeMenu(root, ctx) {
           ...row('Picture', quality, ctx.qualityNow !== s.quality ? 'next start' : ''),
           ...row('Mouse up looks down', check('invertY')),
           ...row('Whole screen while playing', check('fullscreen')),
+          ...row('Guns on the beat (a test)', beat, 'key B'),
         ),
         ctx.qualityNow !== s.quality ? h('p', { class: 'note' }, 'The picture setting takes hold when the game is opened again (F5).') : null,
         button('Back', () => show(back), 'plain small'),

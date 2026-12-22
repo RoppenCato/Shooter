@@ -76,7 +76,7 @@ export function botInput(g, bot, dt) {
     if (W.alt.mode === 'aim' && d > 18) input.alt = true;
     if (off < bot.steady + 0.25 / Math.max(4, d) && !w.swap && bot.seenT > bot.reaction) {
       input.fire = true;
-      input.firePressed = w.cool <= 0;
+      input.firePressed = w.cool <= 0 && !w.snap;
     }
     // Never stand still in a fight: step from side to side.
     bot.strafeT -= dt;

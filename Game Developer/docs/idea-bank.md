@@ -37,7 +37,9 @@ to 14, all Wade, GD's, none decided.
     a round into the six-shooter 0.32 → 0.30, a shot 0.40 → 0.45 (or 0.30), the repeater's shot 0.62 → 0.60, the
     coach gun's reload 1.55 → 1.50. A fight then falls into the music's time by itself, and nothing waits for the
     beat: the gun fires when the trigger is pulled. Cost: the tempo of each level's music is fixed with Hank, SD
-    before the numbers are; the felt numbers are Robin's.
+    before the numbers are; the felt numbers are Robin's. **Built as a switch to feel, 2026-12-22** (Robin: "yes
+    build it as a switch so i can feel it"): the B key, off / in time / locked (`docs/state/rules.md`). Not
+    decided. Hank, SD's tempo is 100 (his choice); he would take 0.45 for the shot over 0.30.
 12. **A reload in beats** (Wade, GD): each round its own sound and its own small jolt of the hand (it has them), the
     cylinder's spin and the gate's snap as the last beat, and the reload can be broken off with a shot at any round
     (it can). New: a press of R in time with the last beat closes the gun a step sooner. Cost: a window, a sound, a

@@ -63,6 +63,7 @@ export function makeInput(canvas, settings, hooks = {}) {
     else if (e.code === 'Digit2') st.weapon = 'rifle';
     else if (e.code === 'Digit3') st.weapon = 'shotgun';
     else if (e.code === 'KeyQ') st.weapon = 'last';
+    else if (e.code === 'KeyB') st.beat = true; // the beat test: the guns on the beat, or as before
   };
   const onKeyUp = (e) => keys.delete(e.code);
   const release = () => {
@@ -113,7 +114,7 @@ export function makeInput(canvas, settings, hooks = {}) {
       if (fullscreen && !document.fullscreenElement) {
         document.documentElement
           .requestFullscreen({ navigationUI: 'hide' })
-          .then(() => navigator.keyboard?.lock?.(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyE', 'KeyC', 'KeyQ', 'KeyF', 'KeyT', 'KeyN', 'Space', 'Tab']))
+          .then(() => navigator.keyboard?.lock?.(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyE', 'KeyC', 'KeyQ', 'KeyB', 'KeyF', 'KeyT', 'KeyN', 'Space', 'Tab']))
           .catch(() => {});
       }
       try {
@@ -148,7 +149,9 @@ export function makeInput(canvas, settings, hooks = {}) {
         use: st.use,
         weapon: st.weapon,
         cycle: st.cycle,
+        toggleBeat: !!st.beat,
       };
+      st.beat = false;
       st.jump = false;
       st.firePressed = false;
       st.altPressed = false;

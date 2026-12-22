@@ -31,6 +31,10 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[ ]` the gun as a beat (Robin, 2026-12-22, in Virgil, AD's chat: "The reloading and gun handling needs to feel
      satisfying also... an 'artistic dance of music and violence'"): every action of the gun one clear pose; the
      film of the three takes shows shots, kick and reload on a steady beat
+   - `[x]` GD: the guns on the music's beat built as a switch to feel (Robin, 2026-12-22: "yes build it as a switch
+     so i can feel it"): the B key steps through off, in time, locked; a plain drum stands in for the music
+     (`docs/state/rules.md`, "The beat test")
+   - `[ ]` Robin plays it on and off and says which it is to be, and how the six-shooter's 0.45 feels
    - `[ ]` blood and shooting effects: three moving takes in the picked look, **Robin picks** (Robin, 2026-12-22, in
      Virgil, AD's chat: "expressive, impactful and artistic"); this goes before the look file's version 2
    - `[ ]` the look file version 2 in that look: the light of the four times of day, the night, a `finish` block

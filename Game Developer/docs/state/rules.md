@@ -59,7 +59,42 @@ Bitter Wells: cleared 6 of 6 on Greenhorn, 2 of 6 on Gunslinger, 1 of 6 on Despe
 person uses cover). Lantern Gulch: 6 of 6 on all three in under half a minute: **too easy**, and the bot is not
 blinded by the dark. To be tuned after Robin's first round, not before.
 
+## The beat test (a switch, not a decision)
+
+Robin, 2026-12-22, asked how the guns on the music's beat would play, and then: "yes build it as a switch so i can
+feel it". The switch is `input.beat`, handed to the rules every step, so it can be flipped in the middle of a fight
+(the B key, Settings, `?beat=`). Every number is Wade, GD's ("mine"), in `BEAT` in `data/weapons.js`.
+
+| Setting | What the rules do |
+| --- | --- |
+| 0 off | the guns as they were |
+| 1 in time | every time of the guns is a whole count of the music's small step (0.15 s at 100 beats a minute); a press up to 0.2 s too early is remembered and fires when the gun is ready |
+| 2 locked | the same, and every time of the gun ends on the music's small step nearest to its own end, never more than 0.07 s sooner or later. The first shot leaves the moment the trigger is pulled; the shots after it while the trigger is held, each round of a reload, its end, and the gun coming up all land on a step |
+
+| Time | Off | On the beat | Small steps |
+| --- | --- | --- | --- |
+| six-shooter, a careful shot | 0.40 (0.417 as played) | 0.45 | 3 |
+| six-shooter, fanned | 0.13 | 0.15 | 1 |
+| six-shooter reload: open, a round, shut | 0.45, 0.32, 0.28 | 0.45, 0.30, 0.30 | 3, 2, 2 |
+| repeater, a shot and the lever | 0.62 | 0.60 | 4 (one beat) |
+| repeater to the shoulder | 0.16 | 0.15 | 1 |
+| repeater reload: open, a round, shut | 0.50, 0.38, 0.32 | 0.45, 0.30, 0.30 | 3, 2, 2 |
+| coach gun, the second barrel | 0.30 (0.317 as played) | 0.30 | 2 |
+| coach gun, after both barrels | 0.55 | 0.60 | 4 |
+| coach gun reload | 1.55 | 1.50 | 10 |
+| a gun coming up | 0.30, 0.42, 0.40 | 0.30, 0.45, 0.45 | 2, 3, 3 |
+
+The music's clock for setting 2 is the count of the game's steps (`g.step`; nine of them to a small step), so the
+rules stay free of the real clock; the drum that stands in for the music follows the same count
+(`docs/state/sound.md`). Nothing but times differs between the settings: damage, spread and kick are the same
+(a test holds it so). Not built, and not to be without Robin's word: any reward for shooting on the beat.
+
 ## Known and open
+
+- Off the beat, a time that divides evenly into the game's steps runs one step (0.017 s) longer than its number,
+  from the rounding of the sums: the six-shooter's 0.40 plays as 0.417, the coach gun's 0.30 as 0.317. Left as it
+  is, so "off" is exactly the game Robin played. On the beat every time is exact.
+- With the beat test on (1 or 2) a press up to 0.2 s too early is remembered; off, it is still lost (next line).
 
 - A click during a gun's cool-down is lost (no memory of the press). Idea 2 in `idea-bank.md`.
 - Outlaws do not jump, climb or open locked doors.

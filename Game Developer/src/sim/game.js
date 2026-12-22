@@ -69,7 +69,7 @@ export function stepGame(g, input, dt = STEP) {
     g.prompt = findUse(g);
     if (input.use && g.prompt) useDoor(g, g.prompt.door, events);
     for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
-    stepWeapons(g.weapons, p, input, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events);
+    stepWeapons(g.weapons, p, input, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step);
     for (const ev of events) {
       if (ev.type !== 'shot') continue;
       g.stats.shots += 1;

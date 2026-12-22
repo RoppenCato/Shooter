@@ -43,6 +43,7 @@ export function makeHud(root) {
     feed: $('#feed'),
     intro: $('#intro'),
     fps: $('#fps'),
+    beat: $('#beat'),
   };
   const st = { gap: 12, hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
 
@@ -224,6 +225,15 @@ export function makeHud(root) {
         st.last.intro = intro;
         el.intro.style.opacity = intro;
       }
+    },
+    /** The beat test's tag: which setting the switch stands at, and its key. */
+    beat(text, on) {
+      el.beat.replaceChildren(Object.assign(document.createElement('b'), { textContent: 'B' }), text);
+      el.beat.classList.toggle('on', !!on);
+    },
+    /** A line in the middle of the screen for a moment. */
+    note(text) {
+      say(text, true, 2.2);
     },
     fps(text) {
       el.fps.hidden = false;

@@ -2,10 +2,15 @@
 // can be heard from the first day. Hank, SD's real sounds replace them one by one (docs/sound-demands.md has the
 // list, by the same event names). Off altogether with ?mute=1 (how the AI tests).
 
+import { BEAT } from '../data/weapons.js';
+
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
+const STEP = BEAT.step;
+const NUDGE = STEP / 2; // a small sound waits at most this long for the drum's step
+const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {} };
+  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, beatClock() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
@@ -47,8 +52,8 @@ export function makeSound(opts = {}) {
   }
 
   /** A burst of noise through a filter that may sweep. */
-  function noise({ at = 0, dur = 0.2, gain = 0.5, type = 'lowpass', from = 2000, to = from, q = 0.8, attack = 0.002, pan = 0 }) {
-    const t = ctx.currentTime + at;
+  function noise({ at = 0, when, dur = 0.2, gain = 0.5, type = 'lowpass', from = 2000, to = from, q = 0.8, attack = 0.002, pan = 0 }) {
+    const t = when ?? ctx.currentTime + at;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
     src.loopStart = 0;
@@ -68,8 +73,8 @@ export function makeSound(opts = {}) {
   }
 
   /** A tone that may slide. */
-  function tone({ at = 0, dur = 0.2, gain = 0.3, type = 'sine', from = 440, to = from, attack = 0.004, pan = 0 }) {
-    const t = ctx.currentTime + at;
+  function tone({ at = 0, when, dur = 0.2, gain = 0.3, type = 'sine', from = 440, to = from, attack = 0.004, pan = 0 }) {
+    const t = when ?? ctx.currentTime + at;
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(from, t);
@@ -84,6 +89,55 @@ export function makeSound(opts = {}) {
   }
 
   const click = (at = 0, gain = 0.25, f = 3200, pan = 0) => noise({ at, dur: 0.03, gain, type: 'bandpass', from: f, q: 2.5, pan });
+
+  // The beat test (Robin, 2026-12-22: "yes build it as a switch so i can feel it"). A plain drum stands in for the
+  // music, at BEAT.bpm. It runs on the game's own clock, so a pause holds the drum too, and a step of the game is
+  // a step of the drum. Hank, SD's music takes its place.
+  const drum = { level: 0, zero: null, next: 0, seen: -9 };
+
+  /** One small step of the drum: a low drum on beats 1 and 3, a rim on 2 and 4, a soft tick on every step. */
+  function hit(k, when) {
+    const s = ((k % 16) + 16) % 16;
+    if (s % 8 === 0) {
+      tone({ when, dur: 0.17, gain: 0.45, from: 118, to: 46 });
+      noise({ when, dur: 0.03, gain: 0.07, from: 900, to: 300 });
+    } else if (s % 8 === 4) {
+      noise({ when, dur: 0.07, gain: 0.2, type: 'bandpass', from: 1700, q: 1.2 });
+      tone({ when, dur: 0.05, gain: 0.1, from: 330, to: 240, type: 'triangle' });
+    }
+    noise({ when, dur: 0.03, gain: s % 2 === 0 ? 0.05 : 0.022, type: 'highpass', from: 7000 });
+  }
+
+  /** The game's clock, once a frame while it runs: lays the drum's next hits a little ahead on the sound's clock. */
+  function beatClock(gameT) {
+    if (!drum.level || !ready()) return;
+    const now = ctx.currentTime;
+    const zero = now - gameT + LAG;
+    if (drum.zero === null || Math.abs(zero - drum.zero) > 0.04) {
+      // A start, or the game stood still a while (a pause, a long frame): pick the drum up on its next step.
+      drum.zero = zero;
+      drum.next = Math.ceil((now + 0.03 - zero) / STEP);
+    } else drum.zero += (zero - drum.zero) * 0.02;
+    drum.seen = now;
+    for (; drum.zero + drum.next * STEP < now + 0.14; drum.next += 1) {
+      const when = drum.zero + drum.next * STEP;
+      if (when > now) hit(drum.next, when);
+    }
+  }
+
+  /**
+   * When a small sound plays (a hammer, a lever, a round going in), in seconds from now. Off the beat: at its
+   * `usual` time. On the beat: `steps` small steps from now, and if the drum's own step is less than half a step
+   * further on, it waits for it. A shot itself is never moved.
+   */
+  function small(steps, usual = 0) {
+    if (!drum.level) return usual;
+    const o = steps * STEP;
+    if (drum.zero === null || ctx.currentTime - drum.seen > 0.25) return o;
+    const k = (ctx.currentTime + o - drum.zero) / STEP;
+    const ahead = (Math.ceil(k) - k) * STEP;
+    return ahead <= NUDGE ? o + ahead : o;
+  }
 
   function gunshot(weapon, k = 1, pan = 0, far = 0, both = false) {
     // `far` 0 (in the hand) to 1 (across the valley): duller and thinner with the distance.
@@ -117,34 +171,37 @@ export function makeSound(opts = {}) {
     shot: (g, ev) => {
       gunshot(ev.weapon, 1, 0, 0, ev.shells === 2);
       if (ev.weapon === 'rifle') {
-        click(0.2, 0.2, 1900);
-        click(0.34, 0.24, 2600);
-      } else if (ev.weapon === 'revolver' && !ev.alt) click(0.2, 0.12, 2800);
+        click(small(1, 0.2), 0.2, 1900);
+        click(small(2, 0.34), 0.24, 2600);
+      } else if (ev.weapon === 'revolver' && !ev.alt) click(small(2, 0.2), 0.12, 2800); // the hammer back, two steps after the shot (Hank, SD, 2026-12-22)
     },
     enemyShot: (g, ev) => {
       const w = place(g, ev.from[0], ev.from[2], 26);
       gunshot(ev.weapon, 0.25 + 0.6 * w.k, w.pan, w.far);
       if (!ev.hit) noise({ at: 0.03, dur: 0.12, gain: 0.12, type: 'bandpass', from: 5200, to: 1800, q: 3, pan: -w.pan });
     },
-    dry: () => click(0, 0.3, 2200),
+    dry: () => click(small(0), 0.3, 2200),
     reloadStart: (g, ev) => {
-      click(0, 0.2, 1500);
+      click(small(0), 0.2, 1500);
       if (ev.style === 'break') {
-        click(0.16, 0.3, 900);
-        tone({ at: 0.5, dur: 0.05, gain: 0.12, from: 620, to: 500 });
-        tone({ at: 0.72, dur: 0.05, gain: 0.12, from: 640, to: 520 });
+        // Open, a shell, a shell. On the beat: steps 1, 3 and 5 of the ten; the snap shut is the tenth.
+        click(small(1, 0.16), 0.3, 900);
+        tone({ at: small(3, 0.5), dur: 0.05, gain: 0.12, from: 620, to: 500 });
+        tone({ at: small(5, 0.72), dur: 0.05, gain: 0.12, from: 640, to: 520 });
       }
     },
     reloadRound: () => {
-      click(0, 0.22, 2600);
-      tone({ dur: 0.04, gain: 0.07, from: 1500, to: 1100, type: 'triangle' });
+      const at = small(0);
+      click(at, 0.22, 2600);
+      tone({ at, dur: 0.04, gain: 0.07, from: 1500, to: 1100, type: 'triangle' });
     },
     reloadEnd: (g, ev) => {
       if (ev.broken) return;
-      click(0, 0.3, 1200);
-      click(0.07, 0.22, 2400);
+      const at = small(0);
+      click(at, 0.3, 1200);
+      click(at + 0.07, 0.22, 2400);
     },
-    weapon: () => noise({ dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 }),
+    weapon: () => noise({ at: small(0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 }),
     footstep: (g, ev) => {
       const k = ev.quiet ? 0.25 : 1;
       const wood = WOOD.has(ev.mat);
@@ -219,6 +276,12 @@ export function makeSound(opts = {}) {
     click() {
       if (ready()) click(0, 0.12, 1800);
     },
+    /** The beat test: 0 no drum; 1 or 2 the drum plays while the game runs. */
+    setBeat(level) {
+      drum.level = level;
+      drum.zero = null;
+    },
+    beatClock,
     onEvents(g, events) {
       if (!events.length || !ready()) return;
       for (const ev of events) PLAY[ev.type]?.(g, ev);

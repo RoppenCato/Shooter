@@ -10,6 +10,7 @@ when the AI tests.
 | `…/?mute=1&level=bitter-wells` | straight into a level (ids: `bitter-wells`, `lantern-gulch`) |
 | `…/?mute=1&drive=1&level=<id>&seed=7` | no mouse lock; the game is driven from `window.dev` (below) |
 | `…/?mute=1&bot=1&level=<id>` | the test bot plays in the real picture |
+| `…&beat=0` · `1` · `2` | the beat test set for this visit: off, in time, locked (not kept; without it the saved setting holds) |
 | add `&q=low` / `medium` / `high` | the picture's setting for this visit |
 | add `&fps=1` | frames a second, draw calls, triangles and sharpness in the corner |
 | add `&all=1` | every level open in the list |
@@ -24,6 +25,7 @@ when the AI tests.
 - `dev.paused = true` stops the game's clock · `dev.god = true` keeps the player alive
 - `dev.view.setFinish({ steps: [0, 0, 0, 0, 0.16, 0.4, 0.72, 1], stepLamps: false })` tries the light in steps (look 2) in the
   running game; `dev.view.setFinish(null)` is the smooth light again
+- `dev.beat(2)` sets the beat test (0 off, 1 in time, 2 locked) without keeping it
 - `dev.state()` where the player is, the stats, what the last frame cost · `dev.game()` the whole state
 
 The pane cannot take the mouse: a level started from the menu there pauses itself at once. That is the guard working.

@@ -68,6 +68,44 @@ export const WEAPONS = {
   },
 };
 
+/**
+ * The beat test (Robin, 2026-12-22: "yes build it as a switch so i can feel it"). With the switch on, every time of
+ * the guns is a whole count of one small step of the music. At 100 beats a minute a small step (a quarter of a
+ * beat) is 0.15 s. The switch has three settings:
+ *   0  off: the guns as they were.
+ *   1  in time: the times below. The gun is in the music's tempo, but starts wherever the trigger was pulled.
+ *   2  locked: the same, and every time of the gun ends on the nearest small step of the music (never more than
+ *      0.07 s sooner or later). The first shot still leaves the moment the trigger is pulled; the shots after it
+ *      while the trigger is held, the rounds of a reload and the gun coming up all land on the drum.
+ * In brackets: the time off the beat. Every number is Wade, GD's ("mine"), Robin's to feel.
+ */
+export const BEAT = {
+  bpm: 100,
+  step: 0.15,
+  remember: 0.2, // a press this long before the gun is ready still fires (off the beat: not at all)
+  holster: 0.15, // putting a gun away (0.16)
+  afterDry: 0.15, // after an empty click (0.2)
+  afterBrokenReload: 0.15, // after a shot broke a reload off (0.18)
+  afterBreakShut: 0.15, // after the coach gun snaps shut (0.12)
+  times: {
+    // six-shooter: a shot every 3 steps (0.40), fanned every step (0.13); a round every 2 steps (0.32)
+    revolver: { primary: 0.45, alt: 0.15, draw: 0.3, reload: { start: 0.45, round: 0.3, end: 0.3 } },
+    // repeater: a shot and the lever is one whole beat (0.62); to the shoulder in a step (0.16); a round every 2 steps (0.38)
+    rifle: { primary: 0.6, aim: 0.15, draw: 0.45, reload: { start: 0.45, round: 0.3, end: 0.3 } },
+    // coach gun: the second barrel 2 steps after the first (0.30); after both, a whole beat (0.55); the reload 10 steps (1.55)
+    shotgun: { primary: 0.3, alt: 0.6, draw: 0.45, reload: { time: 1.5 } },
+  },
+};
+
+/** The same guns with their times on the beat. Nothing but the times differs. */
+export const WEAPONS_BEAT = Object.fromEntries(
+  Object.entries(WEAPONS).map(([id, W]) => {
+    const T = BEAT.times[id];
+    const alt = W.alt.mode === 'aim' ? { ...W.alt, time: T.aim } : { ...W.alt, interval: T.alt };
+    return [id, { ...W, primary: { ...W.primary, interval: T.primary }, alt, reload: { ...W.reload, ...T.reload }, draw: T.draw }];
+  }),
+);
+
 export const WEAPON_ORDER = ['revolver', 'rifle', 'shotgun'];
 
 /** A shot at an outlaw who has not noticed the player does this much more (the reward for sneaking). */

@@ -26,7 +26,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | --- | --- | --- |
 | `test/collide.test.js` | `npm test` | bodies against boxes: walls, steps up, ceilings, rays, lines of sight |
 | `test/player.test.js` | `npm test` | walk, sneak, crouch (and no standing up under a roof), jump, the forgiving edge, the hurt of a fall |
-| `test/weapons.test.js` | `npm test` | each gun's Mouse 1 and Mouse 2, spread, reloads and breaking one off, switching, dry fire |
+| `test/weapons.test.js` | `npm test` | each gun's Mouse 1 and Mouse 2, spread, reloads and breaking one off, switching, dry fire; the beat test: every time a whole count of steps and nothing else changed, the paces in time, a press remembered, locked shots and reload rounds on the music's step |
 | `test/enemies.test.js` | `npm test` | seeing, hearing, the shout, aiming before a shot, the leash, night sight |
 | `test/game.test.js` | `npm test` | same seed same game, heads and ambushes, doors and keys, pickups, secrets, the goal, the bounty, the save round trip and a broken save |
 | `test/level.test.js` | `npm test` | every level reads clean; a broken level is refused with plain words |
@@ -34,8 +34,9 @@ earlier games made, so the pane and Robin's device are part of the check.
 | `test/purity.test.js` | `npm test` | no Math.random, Date, timers, DOM, network or three.js in `src/sim` and `src/data` |
 | the build | `npm run build` | every file parses and links; the size of the page |
 | the pane | `?mute=1&drive=1` | title, level list, a shot, a door, the boss, the cleared card, the save (done 2026-12-22) |
+| the sound's timing | in the pane, by script | `makeSound` run against a silent sound clock of the test's own, every start time read: the drum on every step, a small sound moved onto the step, a shot never moved (done by hand 2026-12-22; no file yet) |
 
-83 tests on 2026-12-22. Not covered by any test: the picture itself, the mouse lock, the sound.
+89 tests on 2026-12-22. Not covered by any test: the picture itself, the mouse lock, the sound.
 
 ## Before a commit
 

@@ -3,7 +3,7 @@
 
 const KEY = 'shooter.settings.v1';
 
-export const DEFAULTS = { sensitivity: 1, invertY: false, fov: 95, quality: 'high', volume: 0.8, difficulty: 'normal', fullscreen: true };
+export const DEFAULTS = { sensitivity: 1, invertY: false, fov: 95, quality: 'high', volume: 0.8, difficulty: 'normal', fullscreen: true, beat: 0 };
 
 const RANGE = { sensitivity: [0.2, 3], fov: [70, 115], volume: [0, 1] };
 
@@ -20,6 +20,7 @@ export function loadSettings() {
   }
   if (!['low', 'medium', 'high'].includes(s.quality)) s.quality = DEFAULTS.quality;
   if (!['easy', 'normal', 'hard'].includes(s.difficulty)) s.difficulty = DEFAULTS.difficulty;
+  if (![0, 1, 2].includes(s.beat)) s.beat = DEFAULTS.beat;
   return s;
 }
 

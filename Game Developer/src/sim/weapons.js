@@ -2,12 +2,12 @@
 // (R or Mouse 4), switching. Pure: it asks the game to shoot a ray and tells what happened as events.
 // The numbers are in src/data/weapons.js.
 
-import { WEAPONS, WEAPON_ORDER } from '../data/weapons.js';
+import { WEAPONS, WEAPONS_BEAT, BEAT, WEAPON_ORDER } from '../data/weapons.js';
 import { next } from './rand.js';
 import { lookDir } from './player.js';
 
 export function makeWeapons() {
-  const w = { current: 'revolver', last: 'revolver', owned: { revolver: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, kickT: 0 };
+  const w = { current: 'revolver', last: 'revolver', owned: { revolver: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0 };
   for (const id of WEAPON_ORDER) {
     w.mag[id] = 0;
     w.reserve[id] = 0;
@@ -53,13 +53,48 @@ export function spreadNow(w, player, alt) {
 
 /**
  * input: { fire, firePressed, alt, altPressed (held and pressed-this-step), reload (pressed), weapon (an id to
- * switch to, or null), cycle (+1 / -1 for the wheel) }.
+ * switch to, or null), cycle (+1 / -1 for the wheel), beat (the beat test: 0 off, 1 the guns' times on the music's
+ * small step and a press remembered, 2 every time also ends on a step; see BEAT in the data) }.
+ * `tick` is the count of the game's steps so far: the music's clock, for setting 2.
  * shoot(origin, dir, weapon, spec) → { kind: 'none'|'world'|'enemy'|'head', point, normal, mat, enemy } is the game's.
  * Events pushed: shot, dry, reloadStart, reloadRound, reloadEnd, weapon.
  */
-export function stepWeapons(w, player, input, dt, rng, shoot, events) {
-  let W = WEAPONS[w.current];
+export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0) {
+  w.beat = input.beat === 2 ? 2 : input.beat ? 1 : 0;
+  const lock = w.beat === 2;
+  const guns = w.beat ? WEAPONS_BEAT : WEAPONS;
+  // On the beat a time must end on its own step. Off the beat the old way is kept to the step: there a time that
+  // divides evenly (0.40 s) runs one step longer than its number, from the rounding of the sums.
+  const done = w.beat ? 1e-9 : 0;
+  // Locked: a time ends on the music's small step nearest to its own end, up to half a step sooner or later.
+  const per = Math.round(BEAT.step / dt);
+  const onStep = tick % per === 0;
+  const half = Math.floor(per / 2) * dt + 1e-9;
+  const over = (t) => (lock ? onStep && t <= half : t <= done);
+  /** The gun rests this long. */
+  const rest = (t) => {
+    w.cool = Math.max(w.cool, t);
+    w.snap = lock;
+  };
+  let W = guns[w.current];
   w.cool = Math.max(0, w.cool - dt);
+  if (lock && w.snap) {
+    if (over(w.cool)) {
+      w.cool = 0;
+      w.snap = false;
+    }
+  } else {
+    if (w.cool <= done) w.cool = 0;
+    w.snap = false;
+  }
+  const resting = w.cool > 0 || w.snap;
+  if (w.beat) {
+    w.want = input.firePressed ? BEAT.remember : Math.max(0, w.want - dt);
+    w.wantAlt = input.altPressed && W.alt.mode !== 'aim' ? BEAT.remember : Math.max(0, w.wantAlt - dt);
+  } else {
+    w.want = 0;
+    w.wantAlt = 0;
+  }
   w.bloom = Math.max(0, w.bloom - W.bloomRecover * dt);
   w.kickT = Math.max(0, w.kickT - dt);
 
@@ -71,19 +106,19 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events) {
     want = have[(at + (input.cycle > 0 ? 1 : have.length - 1)) % have.length];
   }
   if (want && want !== w.current && (!w.swap || w.swap.to !== want)) {
-    w.swap = { to: want, t: 0.16 };
+    w.swap = { to: want, t: w.beat ? BEAT.holster : 0.16 };
     w.reload = null;
   }
   if (w.swap) {
     w.aim = Math.max(0, w.aim - dt / 0.1);
     player.aimSlow = 0;
     w.swap.t -= dt;
-    if (w.swap.t > 0) return;
+    if (!over(w.swap.t)) return;
     w.last = w.current;
     w.current = w.swap.to;
     w.swap = null;
-    W = WEAPONS[w.current];
-    w.cool = Math.max(w.cool, W.draw);
+    W = guns[w.current];
+    rest(W.draw);
     w.bloom = 0;
     events.push({ type: 'weapon', weapon: w.current });
     return;
@@ -100,24 +135,27 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events) {
   const pressed = !!input.firePressed || (!!input.altPressed && W.alt.mode !== 'aim');
 
   // Reloading
-  if (input.reload && !w.reload && w.mag[id] < W.mag && w.reserve[id] > 0) startReload(w, W, events);
+  if (input.reload && !w.reload && w.mag[id] < W.mag && w.reserve[id] > 0) {
+    startReload(w, W, events);
+    if (w.beat) w.reload.t += dt; // on the beat the count starts on the next step, so the first round is whole steps from the sound of the start
+  }
   if (w.reload) {
     const r = w.reload;
     // A shot breaks off a round-by-round reload, if there is a round in.
     if (pressed && W.reload.style === 'rounds' && w.mag[id] > 0 && r.phase !== 'start') {
       w.reload = null;
-      w.cool = Math.max(w.cool, 0.18);
+      rest(w.beat ? BEAT.afterBrokenReload : 0.18);
       events.push({ type: 'reloadEnd', weapon: id, broken: true });
       return;
     }
     r.t -= dt;
-    if (r.t <= 0) {
+    if (over(r.t)) {
       if (W.reload.style === 'break') {
         const take = Math.min(W.mag - w.mag[id], w.reserve[id]);
         w.mag[id] += take;
         w.reserve[id] -= take;
         w.reload = null;
-        w.cool = Math.max(w.cool, 0.12);
+        rest(w.beat ? BEAT.afterBreakShut : 0.12);
         events.push({ type: 'reloadEnd', weapon: id });
       } else if (r.phase === 'start') {
         r.phase = 'round';
@@ -139,16 +177,21 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events) {
   }
 
   // Shooting
-  if (w.cool > 0 || !(input.fire || wantAlt)) return;
+  // A press remembered (the beat test): a click a moment too early still fires, on the step the gun is ready.
+  const remembered = w.want > 0 || w.wantAlt > 0;
+  const altNow = wantAlt || (w.wantAlt > 0 && !input.fire);
+  if (resting || !(input.fire || altNow || remembered)) return;
+  w.want = 0;
+  w.wantAlt = 0;
   if (w.mag[id] <= 0) {
-    if (pressed) {
+    if (pressed || remembered) {
       events.push({ type: 'dry', weapon: id });
-      w.cool = 0.2;
+      rest(w.beat ? BEAT.afterDry : 0.2);
       if (w.reserve[id] > 0) startReload(w, W, events);
     }
     return;
   }
-  const alt = wantAlt;
+  const alt = altNow;
   const spec = alt ? W.alt : W.primary;
   const shells = alt && W.alt.mode === 'both' ? Math.min(2, w.mag[id]) : 1;
   const pellets = spec.pellets * shells;
@@ -177,7 +220,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events) {
     hits.push(shoot(origin, [dx, dy, dz], W, spec));
   }
   w.mag[id] -= shells;
-  w.cool = alt && W.alt.mode === 'both' && shells < 2 ? W.primary.interval : spec.interval;
+  rest(alt && W.alt.mode === 'both' && shells < 2 ? W.primary.interval : spec.interval);
   w.bloom = Math.min(8, w.bloom + spec.bloom);
   w.kickT = 0.12;
   events.push({ type: 'shot', weapon: id, alt, shells, origin, dir: fwd, hits, kick: spec.kick * (shells === 2 || !alt || W.alt.mode !== 'both' ? 1 : 0.5), noise: W.noise });

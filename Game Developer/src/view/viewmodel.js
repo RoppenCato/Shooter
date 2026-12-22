@@ -4,7 +4,7 @@
 // walk. Built from boxes and tubes in code: Wade, GD's stand-ins until Virgil, AD delivers the real guns.
 
 import * as THREE from 'three';
-import { WEAPONS } from '../data/weapons.js';
+import { WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
 import { roofLight } from './batch.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -301,7 +301,7 @@ export function makeViewmodel(flashTexture) {
       flashLight.intensity = st.flashT < 0.07 ? 3.5 : 0;
       if (!st.shown) return;
       const G = guns[st.shown];
-      const W = WEAPONS[st.shown];
+      const W = (g.weapons.beat ? WEAPONS_BEAT : WEAPONS)[st.shown];
       flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
 
       // Springs
