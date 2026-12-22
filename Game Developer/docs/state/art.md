@@ -82,8 +82,12 @@ The steps will show on round things. The list comes with look version 2.
 - The kick, the reload and the draw are his clips alone: my own kick and reload pose do not go on top. The sway of
   a walk and of the look, the dip of a landing and the camera's kick still do.
 - Put away, it goes straight down (0.13 s) and the next gun comes up at the rules' word.
-- **Mine to tell him**: the first round goes in 0.32 s after his `reloadStart` ends, because the rules count a round
-  at the end of its time. The hand waits with the round up for that long.
+- **The wait before the first round is meant** (Virgil, AD, 2026-12-22): the rules count a round at the end of its
+  time, so the hand holds the round up for 0.21 s between the end of `reloadStart` and the start of the first
+  `reloadRound`, as his film has it. If Robin finds it dead, he makes `reloadStart` longer (the hand going to the
+  belt) and says the new length first; the rules' times stay.
+- **Fanned, the gun sits very low** (from the hip: his choice). If Robin wants to see more of the gun there, it is
+  one number in his clip.
 - **Not done**: the fire and smoke from his three named places (`muzzle`, `gap`, `gate-mouth`): only my flash at
   the muzzle. That comes with the effects, after Robin's pick. The cylinder does not show how many rounds are in.
 - **Not measured**: the frame rate on Robin's PC. The model adds 6 things to draw and 7 958 triangles; the page's
