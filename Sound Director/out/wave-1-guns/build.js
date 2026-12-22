@@ -7,7 +7,8 @@
 // first milliseconds), dense noise shaped as a blast (what gun it is), a real low tom and a gliding low tone (the thump),
 // a breath of powder hiss, and the street's echo with a slice of real thunder in its roll.
 // The iron (hammer, gate, rounds) is cut from recordings of real metal: Kenney's light and medium metal impacts, a rat
-// trap's snap, rubberduck's hammer taps, and a leather handle for the holster. Origins and licences: sfx\ref\README.md.
+// trap's snap, rubberduck's hammer taps and small metal hits (the falling brass), and a leather handle for the holster.
+// Origins and licences: sfx\ref\README.md.
 'use strict';
 const K = require('../../tools/sfxkit.js');
 const OUT = 'work/sfx/wave-1-guns';
@@ -58,6 +59,20 @@ function street(dry, o) {
 }
 const jit = (seed, ms) => (K.rng(seed)() * 2 - 1) * ms;
 
+// ---- the iron ------------------------------------------------------------------------------------------------
+const TICKS = ['rubberduck/hammer_03.ogg', 'rubberduck/hammer_02.ogg', 'rubberduck/hammer_04.ogg'];
+const tick = (i, rate) => click(TICKS[i % 3], 13, rate, 1250);          // one small click of the lockwork
+// the hammer at full cock: a snap with steel under it and a short ring
+function fullCock(v, rate) {
+  return K.mix([[click('bsb/bsb_1236.ogg', 34, rate, 400), 0, 0], [click('kenney/impactMetal_medium_00' + [2, 0, 3][(v - 1) % 3] + '.ogg', 60, 1.04 * rate, 220), 0.2, -5],
+    [click('rubberduck/metal_hit_0' + [1, 5, 4][(v - 1) % 3] + '.ogg', 40, 1.3 * rate, 600), 0.4, -13]]);
+}
+// one empty brass case landing: a bright ring and two short bounces
+function shell(seed, file, rate) {
+  const r = K.rng(seed), ting = (rt, len) => click(file, len, rt, 2500), b1 = 44 + 14 * r(), b2 = b1 + 26 + 8 * r();
+  return K.mix([[ting(rate, 80), 0, 0], [ting(rate * 1.07, 50), b1, -8], [ting(rate * 1.12, 32), b2, -15]]);
+}
+
 const SOUNDS = {
   // Mouse 1, one careful shot every 0.4 s: the whole sound, the street's echo rolling off for about a second.
   revolver_shot: { count: 3, make(v) {
@@ -90,37 +105,49 @@ const SOUNDS = {
   // The gun drawn (`weapon`, 0.3 s): leather, then the hammer thumbed back: three small clicks and the full cock.
   revolver_hammer: { count: 1, make() {
     const leather = K.shape(K.head(K.load(REF + 'kenney/handleSmallLeather.ogg'), 150, 2, 20), 8, 60, 160);
-    const tick = (f, rate) => click(f, 14, rate, 1200);
-    const cock = K.mix([[click('bsb/bsb_1236.ogg', 30, 1.0, 500), 0, 0], [click('kenney/impactMetal_medium_002.ogg', 45, 1.1, 300), 0.2, -7]]);
-    return finish(K.mix([[K.norm(leather, 0), PRE, -9], [tick('rubberduck/hammer_03.ogg', 1.5), PRE + 96, -11], [tick('rubberduck/hammer_02.ogg', 1.35), PRE + 142, -9],
-      [tick('rubberduck/hammer_04.ogg', 1.25), PRE + 184, -7], [cock, PRE + 232, 0]]), 9500);
+    return finish(K.mix([[K.norm(leather, 0), PRE, -9], [tick(0, 1.5), PRE + 96, -11], [tick(1, 1.35), PRE + 142, -9], [tick(2, 1.25), PRE + 184, -7], [fullCock(1, 1.0), PRE + 232, 0]]), 9500);
   } },
-  // The reload begun (`reloadStart`, 0.45 s before the first round): the hammer to half cock, the gate flipped open.
-  revolver_open: { count: 1, make() {
+  // The hammer thumbed back after a careful shot (played by the game 0.2 s after `shot` without alt; Robin, 2026-12-22:
+  // "The reloading and gun handling needs to feel satisfying"). The four clicks of a single-action, quick: three small
+  // ones climbing, then the full cock, firm, about 90 ms in. It is the answer to the shot, every time.
+  revolver_cock: { count: 3, make(v) {
+    const r = K.rng(260 + v), a = 29 + 5 * r(), b = a + 27 + 4 * r(), c = b + 29 + 5 * r();
+    return finish(K.mix([[tick(v, 1.52), PRE, -12], [tick(v + 1, 1.4), PRE + a, -9], [tick(v + 2, 1.28), PRE + b, -6], [fullCock(v, 0.97 + 0.06 * r()), PRE + c, 0]]), 9500);
+  } },
+  // The reload begun (`reloadStart`): the hammer to half cock, the gate flipped open, and the empty brass let fall:
+  // three cases ringing as they land, each lower than the one before, like a short run down a scale.
+  revolver_open: { count: 2, make(v) {
+    const seed = 300 + v, S = ['rubberduck/metal_hit_04.ogg', 'rubberduck/metal_hit_05.ogg', 'rubberduck/metal_hit_02.ogg'];
+    const at = v === 1 ? [246, 322, 398] : [258, 318, 410];
+    const shells = at.map((t, i) => [shell(seed + i, S[(i + v) % 3], [0.94, 0.86, 0.78][i] * (v === 1 ? 1 : 1.05)), PRE + t + jit(seed + 9 + i, 8), [-11, -13, -12][i]]);
     return finish(K.mix([[click('rubberduck/hammer_02.ogg', 14, 1.4, 1200), PRE, -8], [click('rubberduck/hammer_04.ogg', 16, 1.2, 1000), PRE + 58, -5],
-      [click('kenney/impactMetal_light_004.ogg', 38, 1.25, 600), PRE + 168, 0], [click('kenney/impactMetal_medium_004.ogg', 40, 1.3, 300), PRE + 168.2, -8]]), 9500);
+      [click('kenney/impactMetal_light_004.ogg', 38, 1.25, 600), PRE + 168, 0], [click('kenney/impactMetal_medium_004.ogg', 40, 1.3, 300), PRE + 168.2, -6], ...shells]), 11000);
   } },
-  // A round going in (`reloadRound`, one every 0.32 s): the cylinder turned a click, brass sliding into the chamber,
-  // the rim seating. The seat is the loudest moment.
-  revolver_round: { count: 3, make(v) {
-    const seed = 200 + v, r = K.rng(seed), f = ['rubberduck/hammer_02.ogg', 'rubberduck/hammer_03.ogg', 'rubberduck/hammer_04.ogg'][v - 1];
-    const slide = K.shape(K.glide(K.hp(K.noise(60, 'white', seed), 1500), 6500, 2600, 'lp', 1.2), 14, 4, 55);
-    const seat = K.mix([[click('kenney/impactMetal_medium_00' + [1, 2, 4][v - 1] + '.ogg', 42, 1.2 + 0.1 * r(), 350), 0, 0], [click('kenney/impactMetal_light_001.ogg', 22, 1.6 + 0.1 * r(), 1500), 0.1, -10]]);
-    const a = 62 + 10 * r();
-    return finish(K.mix([[click(f, 12, 1.45 + 0.1 * r(), 1300), PRE, -9], [K.norm(slide, 0), PRE + a, -15], [seat, PRE + a + 40 + 6 * r(), 0]]), 9500);
+  // A round going in (`reloadRound`): the cylinder turned a click, brass sliding into the chamber, the rim seating.
+  // SIX FILES IN ORDER, not six at random: file n is the n-th round in the cylinder, and each seats a little higher
+  // than the last (5 % a step), so the ear hears the gun fill; the sixth is the top, and the gate answers it low.
+  // The seat is the loudest moment, about 108 ms in.
+  revolver_round: { count: 6, make(v) {
+    const seed = 200 + v, r = K.rng(seed), up = Math.pow(1.05, v - 1);
+    const slide = K.shape(K.glide(K.hp(K.noise(60, 'white', seed), 1500), 6000 * up, 2400 * up, 'lp', 1.2), 14, 4, 55);
+    const seat = K.mix([[click('kenney/impactMetal_medium_001.ogg', 50, up, 300), 0, 0], [click('kenney/impactMetal_medium_004.ogg', 42, 0.95 * up, 220), 0.1, -6],
+      [click('kenney/impactMetal_light_001.ogg', 22, 1.5 * up, 1500), 0.1, -10]]);
+    const a = 62 + 6 * r();
+    return finish(K.mix([[tick(v, 1.45 + 0.1 * r()), PRE, -9], [K.norm(slide, 0), PRE + a, -14], [seat, PRE + 108 - 0.8, 0]]), 9500);
   } },
-  // The gate snapped shut (`reloadEnd`, 0.28 s): one firm snap and a small rattle after it.
+  // The gate snapped shut (`reloadEnd`): the lowest and firmest click the gun has, the end of the phrase: one snap
+  // with the weight of the frame in it, and a small rattle after.
   revolver_gate: { count: 1, make() {
-    return finish(K.mix([[click('bsb/bsb_1235.ogg', 30, 1.1, 500), PRE, 0], [click('kenney/impactMetal_light_001.ogg', 55, 1.15, 500), PRE + 0.2, -7],
-      [click('rubberduck/hammer_03.ogg', 12, 1.5, 1500), PRE + 62, -15]]), 9500);
+    return finish(K.mix([[click('bsb/bsb_1235.ogg', 36, 0.84, 300), PRE, 0], [click('kenney/impactMetal_medium_000.ogg', 90, 0.72, 160), PRE + 0.2, -3],
+      [click('kenney/impactMetal_light_001.ogg', 90, 0.8, 400), PRE + 0.2, -9], [click('rubberduck/hammer_03.ogg', 12, 1.3, 1500), PRE + 66, -15]]), 8000);
   } },
   // The hammer falling on an empty chamber (`dry`): one flat, dull clack. Lower and duller than the gate, so the ear
   // knows at once that nothing fired.
   revolver_dry: { count: 2, make(v) {
-    const snap = click('bsb/bsb_123' + (v === 1 ? 6 : 5) + '.ogg', 28, v === 1 ? 0.88 : 0.93, 300);
+    const snap = click('bsb/bsb_1236.ogg', 28, v === 1 ? 0.88 : 0.82, 300);      // the other snap (1235) is the gate's: the two must not be mistaken
     const steel = click('kenney/impactMetal_medium_00' + (v === 1 ? 0 : 3) + '.ogg', 70, 0.9, 200);
     const spring = K.norm(K.shape(K.head(K.load(REF + 'rubberduck/metal_spring_01.ogg'), 60, 0.5), 2, 5, 70), 0);
-    return finish(K.mix([[snap, PRE, 0], [steel, PRE + 0.2, -4], [spring, PRE + 6, -20]]), 7000);
+    return finish(K.mix([[snap, PRE, 0], [steel, PRE + 0.2, -4], [spring, PRE + 6, -20]]), 5500);
   } },
 };
 

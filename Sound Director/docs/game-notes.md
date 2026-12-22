@@ -44,8 +44,9 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `step_dirt` (4), `step_planks` (4) | `footstep`; boards when `mat` is floor, planks, roof or post, else dirt; `quiet` is the same file at a quarter | `out\wave-1-world` |
 | `jump` (2), `land` (3) | `jump`; `land`, scaled by `speed` | `out\wave-1-world` |
 | `revolver_hammer` | `weapon`, to `revolver` | `out\wave-1-guns` |
-| `revolver_open` | `reloadStart`, weapon `revolver` (an extra, not on the list) | `out\wave-1-guns` |
-| `revolver_round` (3) | `reloadRound`, weapon `revolver` | `out\wave-1-guns` |
+| `revolver_cock` (3) | 0.2 s after `shot` without `alt`, weapon `revolver` (Wade, GD's stand-in plays a click there) | `out\wave-1-guns` |
+| `revolver_open` (2) | `reloadStart`, weapon `revolver`: the gate and the empty brass falling | `out\wave-1-guns` |
+| `revolver_round` (6, **in order**: file n for the n-th round in the cylinder) | `reloadRound`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_gate` | `reloadEnd`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
 
@@ -71,7 +72,17 @@ else placed in the world; near and far shots are two files with a crossfade at a
 
 ## Decided
 
-Nothing by Robin yet for this game's sound (2026-12-22). Open: a song he likes (the brief's question 10), whether the
-outlaws speak (question 11), whether real gun recordings are downloaded. His rules from the earlier games are in
+By Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic." "The reloading
+and gun handling needs to feel satisfying also. Running around shooting should almost feel like an 'artistic dance
+of music and violence'." (in Virgil, AD's chat; in the brief). And in this chat: "Yeah try to find good free gun sounds
+for black powder guns" (the list: `docs\sfx-notes.md`, section 11; each download still waits for his yes).
+
+Not decided, ideas of the studios (2026-12-22): one beat of 100 to the minute for the music and the gun's times
+(Wade, GD's grid: a sixteenth is 0.15 s; fan 0.15, a round 0.30, a shot 0.45 or 0.30, the repeater 0.60, the coach
+gun's reload 1.50); a beat clock the game can start small sounds on; music whose drums come in with the fight (this
+one touches Robin's rule of one mix, so it is his). The manifest's `peak_ms` says where each file's loudest moment
+is, for laying it on a beat.
+
+Open: a song he likes (the brief's question 10), whether the outlaws speak (question 11). His rules from the earlier games are in
 `docs\rules.md`; one of them asked before making ambience beds ("Nah we dont need ambient sound", 2026-11-03, a board
 game). Wade, GD lists the street's ambience in wave 1, so one bed is made, marked mine, for Robin to keep or drop.

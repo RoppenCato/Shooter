@@ -100,7 +100,8 @@ the music and for anything with a tune. The older Sonic Pi way is kept below for
    **The anchor is `out\wave-1-guns\revolver_shot_1.wav` at gain 1.0** (2026-12-22). The guns' own set is levelled
    without `--anchor`: the shot is its top.
 5. **The game's files:** `node tools\sfx-ogg.js out\<set>` writes `out\<set>\game\` (one OGG a sound, and
-   `<set>.json` with files, gains, lengths, events).
+   `<set>.json` with files, gains, lengths, events, and `peak_ms`: where each file's loudest moment is, so the game
+   can lay it on a beat).
 6. **The preview:** `sfx\<set>\_tour.json`, `node tools\sfx-preview.js out\<set> out\<set>\preview.wav
    sfx\<set>\_tour.json`, `node tools\mp3.js out\<set>\preview.wav`; delete the preview's WAV.
 7. **Deliver:** `NOTES.md`, a copy of `build.js`, `ref\README.md`; the MP3 into the chat; the phone page; the docs.

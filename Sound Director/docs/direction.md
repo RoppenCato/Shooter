@@ -13,6 +13,10 @@ hands, with a tune you can whistle.**
 Robin's words it comes from: "Its a western cowboy game, and the weapons, areas, style etc need to go with that"
 and, on the light, "beautiful and historical" (2026-12-22). The same goes for the ear: of the time, of the place.
 
+And on how it should feel (Robin, 2026-12-22, said in Virgil, AD's chat and written in the brief): "I want the blood
+and shooting effects to be expressive, impactful and artistic." "The reloading and gun handling needs to feel
+satisfying also. Running around shooting should almost feel like an 'artistic dance of music and violence'."
+
 ## The guns
 
 The guns are the loudest and most important sounds in the game. They get the most work.
@@ -26,12 +30,27 @@ The guns are the loudest and most important sounds in the game. They get the mos
   ear, made from recordings of real metal and wood.
 - **An outlaw's gun is the same gun, heard from where he stands.** Close, it is hard and dry. Across the town the
   crack is gone: a low thump, and its echo arriving late.
-- **A hit on a man is the sound the player learns to listen for.** A short, dull, meaty thud and his grunt. Not
-  gory. Always the same family, so the ear says "I hit him" before the eye does.
+- **A hit on a man is the sound the player learns to listen for**, and after the shot the most expressive sound in
+  the game (Robin: "expressive, impactful"). A hard, meaty hit and his cry; the shot that drops him has its own,
+  bigger one. Always the same family, so the ear says "I hit him" before the eye does. How far it goes follows
+  Virgil, AD's pictures of the blood. (Mine before his words: "not gory". That is gone.)
 - **A bullet that misses** zips past the ear. Into wood: a crack and splinters. Into dirt: a soft spit. Into stone: a
   hard chip, and now and then a whine.
 - **Nothing cyber, nothing arcade.** No blips, no jingles. A pickup sounds like the thing: brass rounds in a hand, a
   cork and a swallow, a key on its ring, a gun lifted off wood.
+
+## The gun is an instrument
+
+What follows from "an artistic dance of music and violence" and "the gun handling needs to feel satisfying" (mine):
+
+- **Every action of the gun is a note, and together they are a phrase.** The hammer thumbed back answers the shot.
+  When the gun is opened the empty brass falls like a short run down a scale. Each round seats a little higher than
+  the last, so the ear hears the gun fill. The gate snapping shut is the lowest click: the end of the phrase.
+- **The handling is loud enough to enjoy**: 12 to 14 dB under the shot, close at the ear, never hidden.
+- **One beat for the guns and the music** (an idea of the three studios, not decided): the music at 100 to the
+  minute, and the gun's times on the same grid (a sixteenth is 0.15 s), so a reload falls on the music without
+  anyone trying. The felt numbers of the gun are Robin's.
+- **The shot never waits.** It fires on the trigger, always. Only small things (a pickup, a sting) may wait for a beat.
 
 ## The street, at golden hour
 
@@ -56,8 +75,12 @@ A small band, the kind a town of 1880 could put together.
 - **It is the game's own.** No tune, theme or sound from a film or from another game.
 - **The tune first.** Every piece has a hook of two to four bars that can be whistled and comes back. The title's
   hook is the game's; each level has its own key, its own lead voice and its own rhythm.
+- **A pulse you can shoot to.** A level's piece keeps a steady beat from its first bar (the first town: 100 to the
+  minute, mine), carried by boots, claps and a drum, so the gun's clicks have something to fall on.
 - **One mix** (Robin, 2026-10-14, his rule from the earlier games: "the music will just be what it is"). The music
-  does not react to the fight. It sits well under the guns.
+  does not react to the fight. It sits well under the guns. Open again since his words about a dance: Wade, GD can
+  bring the drums in when the fight starts and out when it ends. It stays one mix until Robin says otherwise; the
+  pieces are written so the drums can be lifted out if he does.
 
 ## How loud things are against each other
 
@@ -73,13 +96,13 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 | an outlaw's shot, across the town | about 14 dB under |
 | the player hit; the player fallen | 7 dB under; 6 dB under |
 | a bullet passing close | 9 dB under |
-| a bullet into a man | 10 dB under |
+| a bullet into a man; the one that drops him | 7 dB under; 5 dB under |
 | an outlaw's shout; his fall; his grunt when hit | 9; 11; 13 dB under |
 | a bullet into wood or stone; into dirt | 12; 15 dB under |
 | a hidden place found | 12 dB under |
 | the empty click | 15 dB under (it must be noticed) |
 | a door, a locked door; a pickup | 15; 16 dB under |
-| the hammer, the gate, a round going in | 16 to 19 dB under |
+| the gate shut; the hammer back, a round going in, the gate opened | 12 dB under; 14 dB under |
 | a landing; a step on boards; a step on dirt; a jump | 14; 18; 20; 21 dB under |
 | the music | 12 dB and more under a shot |
 | the street's wind and creaks | the quietest thing, about 30 dB under a shot |
@@ -90,7 +113,10 @@ The six-shooter's shot is the measure; everything else is set against it, as the
    one-minute pieces for the title and the first level; he picks one.
 2. Do the outlaws shout words (open question 11)? Until then: grunts and yells, no words.
 3. The shots are built from recordings already on this PC (a whip's crack, thunder, drums) because his other games
-   have no guns. Real recordings of black-powder guns, free to use, can replace them if he says yes to a download.
+   have no guns. "Yeah try to find good free gun sounds for black powder guns" (Robin, 2026-12-22): found and
+   listed in `docs\sfx-notes.md` (section 11); each download waits for his yes, and one needs his own sign-in.
+4. Should the music stay one mix, or rise with the fight (drums in when the shooting starts)?
+5. One beat of 100 to the minute for the music and the gun's times: the gun's felt numbers are his.
 
 ---
 

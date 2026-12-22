@@ -143,3 +143,21 @@ Morphic, "How to layer sound effects" (the four-layer table, body first, align t
 IRPR sound design guide, "How to add weight to impacts" (booms, cracks and tails; contrast and headroom); the Sonic Pi
 forum's kick drum threads (a click, a pop and a body layered); general game-audio practice (short tails, several
 variations played at random, the player's ear tires of a single file within minutes).
+
+## 11. Free recordings of black powder guns, found 2026-12-22
+
+Robin, 2026-12-22: "Yeah try to find good free gun sounds for black powder guns". Searched the same day. **Nothing
+is downloaded until he says yes to it**; a file from a site that wants a sign-in is his to fetch.
+
+| What | Where | Licence | Size | Sign-in | What I think (mine) |
+| --- | --- | --- | --- | --- | --- |
+| `44_black_powder.wav`, by Jon285: six shots from a Rogers & Spencer .44 cap-and-ball revolver, the hammer cocked before each, a ball hitting wood after each | Freesound, sound 34708 (`freesound.org/s/34708`) | CC0 | 22 s, 48 kHz 16-bit stereo, 4.0 MB | yes, to download | the best find: the right kind of gun, with its own hammer. The shots would become the six-shooter; the cocks the hammer |
+| Musket fire (Minute Man park), a cannon, a battle re-enactment | US National Park Service sound gallery, `nps.gov/subjects/sound/gallery.htm`; files `nri-MusketFireMIMA.mp3`, `nri-cannon.mp3`, `nri-battlesounds.mp3` under `nps.gov/nps-audiovideo/legacy/mp3/nri/avElement/` | public domain (the gallery says so; credit NPS asked for) | 5 s, 95 KB; 2 s, 14 KB; 5 s, 88 KB (MP3) | no | real black powder; short and MP3. The musket for the powder's boom and hiss; the cannon under the coach gun |
+| Shotgun over open land with the echo: 2853, 2854 (one shot each), 0532 (five skeet shots); 0397 a Winchester shotgun; 0438 a .357 revolver | BigSoundBank (Joseph Sardin), `bigsoundbank.com`, files under `/UPLOAD/bwf-en/<number>.wav` (or `/UPLOAD/mp3/`, `/UPLOAD/ogg/`) | CC0 | 2 to 6 s each; 2853 is 168 KB as WAV, 0532 is 558 KB; 0438 only as MP3 (73 KB) | no | modern powder, but real guns outdoors with a real echo: the body and the roll of a shot, and the coach gun |
+| A hammer cocked (1992, 1993) and let down (1994, 1995); brass cases falling on concrete (1355 to 1360) | BigSoundBank, as above | CC0 | about 1 s each; 1992 is 40 KB as WAV, 1355 is 133 KB | no | a real hammer and real brass, to replace the built ones |
+| The Free Firearm Sound Library (Still North Media: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney; Kickstarter 2013): `Prepared SFX Library.7z` | OpenGameArt, `opengameart.org/content/the-free-firearm-sound-library` | CC0, in the makers' own words | 194 MB, one archive | no | real guns outdoors from several distances with loading and cocking; modern guns as far as I know (its list could not be read). Big; only if the others fall short |
+| `Black Powder.wav` in "Gunshots", by kurt | OpenGameArt, `opengameart.org/content/gunshots` | marked CC0 | 1.5 MB | no | not for a public game: the uploader writes that he found the files on his computer and the guns were not his |
+
+Not found: a free recording of a lever-action rifle or of a double-barrel shotgun with black powder. Wikimedia
+Commons' search was down that day; Freesound's searches for musket, Winchester and double barrel were refused (too
+many requests) and are worth another try.

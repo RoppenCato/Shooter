@@ -20,24 +20,29 @@
     "use": "enemyShot, weapon revolver, heard from about 60 m and beyond: crossfade from near between 20 and 60 m"
   },
   "revolver_hammer": {
-    "target": -17,
+    "target": -14,
     "max": 0.32,
     "use": "weapon, to revolver: drawn and cocked (0.3 s)"
   },
+  "revolver_cock": {
+    "target": -14,
+    "max": 0.2,
+    "use": "0.2 s after shot without alt, weapon revolver: the hammer thumbed back for the next shot (the full cock is 0.09 s into the file)"
+  },
   "revolver_open": {
-    "target": -17,
-    "max": 0.3,
-    "use": "reloadStart, weapon revolver: half cock, the gate opened (0.45 s before the first round)"
+    "target": -14,
+    "max": 0.7,
+    "use": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)"
   },
   "revolver_round": {
-    "target": -18,
+    "target": -14,
     "max": 0.25,
-    "use": "reloadRound, weapon revolver: a round going in, one every 0.32 s"
+    "use": "reloadRound, weapon revolver: a round going in. IN ORDER, not at random: file n for the n-th round in the cylinder (each seats a little higher; the seat is 0.108 s into the file)"
   },
   "revolver_gate": {
-    "target": -16,
+    "target": -12,
     "max": 0.2,
-    "use": "reloadEnd, weapon revolver: the gate snapped shut"
+    "use": "reloadEnd, weapon revolver: the gate snapped shut, the low end of the reload's phrase"
   },
   "revolver_dry": {
     "target": -15,

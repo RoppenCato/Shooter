@@ -1,7 +1,7 @@
 {
   "name": "revolver_dry",
   "category": "wave-1-guns",
-  "gain": 0.32,
+  "gain": 0.302,
   "use": "dry, weapon revolver: the hammer on an empty chamber",
   "variations": [
     {
