@@ -1,0 +1,18 @@
+{
+  "name": "pickup_key",
+  "category": "wave-1-world",
+  "gain": 0.119,
+  "use": "pickup, kind key-iron or key-brass",
+  "variations": [
+    {
+      "file": "pickup_key_1.wav",
+      "seconds": 0.33,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pickup_key_2.wav",
+      "seconds": 0.359,
+      "peak_dbfs": -1
+    }
+  ]
+}

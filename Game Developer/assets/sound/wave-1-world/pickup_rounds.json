@@ -1,0 +1,18 @@
+{
+  "name": "pickup_rounds",
+  "category": "wave-1-world",
+  "gain": 0.193,
+  "use": "pickup, kind ammo-revolver, ammo-rifle or ammo-shotgun",
+  "variations": [
+    {
+      "file": "pickup_rounds_1.wav",
+      "seconds": 0.205,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pickup_rounds_2.wav",
+      "seconds": 0.225,
+      "peak_dbfs": -1
+    }
+  ]
+}

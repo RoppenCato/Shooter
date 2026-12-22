@@ -1,5 +1,5 @@
-// The sound. Hank, SD's files play where they are in (the six-shooter, the feet, the bullets' hits and the outlaws, so
-// far: src/audio/samples.js); everything
+// The sound. Hank, SD's files play where they are in (the six-shooter, the feet, the hits, the outlaws' voices, the
+// doors and the pickups, so far: src/audio/samples.js); everything
 // else is a stand-in made from noise and tones in the browser by Wade, GD, so the game can be heard from the first
 // day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
 // names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
@@ -12,7 +12,10 @@ const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 // What a bullet strikes (Hank, SD, 2026-12-22). Anything not named is ground: the least wrong for hay and plants.
 const BULLET_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door']);
 const BULLET_STONE = new Set(['rock', 'stone']);
-const bulletInto = (mat) => (BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' ? 'bullet_cloth' : 'bullet_ground');
+// The unseen wall round a level ('edge') is struck in silence.
+const bulletInto = (mat) => (mat === 'edge' ? null : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' ? 'bullet_cloth' : 'bullet_ground');
+/** Which of Hank, SD's sounds a thing picked up makes; a drink has none yet (the stand-in plays). */
+const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kind.startsWith('ammo-') ? 'pickup_rounds' : kind.startsWith('weapon-') ? 'pickup_gun' : null);
 const PASS = 2; // an outlaw's miss that comes this near the player's head is heard going by, in metres (Hank, SD's guess; mine to set)
 // A hit is heard a moment after the shot, so the ear gets the boom and then the hit: the distance at 250 m a second
 // (Hank, SD: 0.07 s for a man at 15 m in his film), never more than 0.4 s.
@@ -254,7 +257,7 @@ export function makeSound(opts = {}) {
     for (const h of ev.hits) {
       if (h.kind !== 'world') continue;
       const name = bulletInto(h.mat);
-      if (done[name]) continue;
+      if (!name || done[name]) continue;
       done[name] = true;
       const w = place(g, h.point[0], h.point[2], 14);
       sample(name, { at: hitDelay(w.d), gain: 0.25 + 0.75 * w.k, pan: w.pan });
@@ -263,7 +266,15 @@ export function makeSound(opts = {}) {
 
   // What one step of the game brought, for the sounds that must not pile up: a man hit by nine balls is heard once,
   // and the shot that drops him has its own sound instead.
-  const batch = { dead: new Set(), hurt: new Set() };
+  const batch = { dead: new Set(), hurt: new Set(), head: new Set(), unlocked: new Set(), died: false, struck: false };
+
+  /** Where a door is heard from: at the ear when the player works it himself, else from the doorway. */
+  function atDoor(g, ev) {
+    const d = ev.by === undefined ? null : g.doors?.find((o) => o.id === ev.id);
+    if (!d) return { gain: 1, pan: 0 };
+    const w = place(g, (d.x0 + d.x1) / 2, (d.z0 + d.z1) / 2, 12);
+    return { gain: 0.3 + 0.7 * w.k, pan: w.pan };
+  }
 
   const PLAY = {
     shot: (g, ev) => {
@@ -311,9 +322,10 @@ export function makeSound(opts = {}) {
         }
       }
       // And into whatever it struck, heard from there.
-      if (ev.mat) {
+      const into = ev.mat ? bulletInto(ev.mat) : null;
+      if (into) {
         const at = place(g, ev.to[0], ev.to[2], 14);
-        sample(bulletInto(ev.mat), { at: hitDelay(len), gain: 0.25 + 0.75 * at.k, pan: at.pan });
+        sample(into, { at: hitDelay(len), gain: 0.25 + 0.75 * at.k, pan: at.pan });
       }
     },
     dry: (g, ev) => {
@@ -382,10 +394,17 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.12, gain: 0.35 * k, from: 110, to: 45 });
     },
     playerHurt: () => {
+      // At the ear, once a step of the game however many balls; the shot that kills has its own sound (died).
+      if (batch.died || batch.struck) return;
+      batch.struck = true;
+      if (sample('player_hurt')) return;
       tone({ dur: 0.2, gain: 0.5, from: 190, to: 60, type: 'triangle' });
       noise({ dur: 0.1, gain: 0.25, from: 1200, to: 300 });
     },
-    died: () => tone({ dur: 1.4, gain: 0.4, from: 220, to: 40, type: 'triangle', attack: 0.05 }),
+    died: () => {
+      // The hit, the breath going out, the body down at about a second (Hank, SD).
+      if (!sample('player_died')) tone({ dur: 1.4, gain: 0.4, from: 220, to: 40, type: 'triangle', attack: 0.05 });
+    },
     enemyHurt: (g, ev) => {
       if (batch.dead.has(ev.id) || batch.hurt.has(ev.id)) return;
       batch.hurt.add(ev.id);
@@ -394,13 +413,16 @@ export function makeSound(opts = {}) {
       const at = hitDelay(w.d);
       // A bullet into a man and his grunt, from where he stands (Hank, SD). Loud on purpose: it says "you hit him".
       if (!sample('outlaw_hurt', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) noise({ at, dur: 0.08, gain: 0.3 * w.k + 0.05, type: 'bandpass', from: 900, to: 300, q: 1, pan: w.pan });
-      if (ev.head) tone({ at, dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
+      // A ball to the head: on top of the hurt, started with it at the same place, not lined up by their peaks
+      // (Hank, SD: its crack sits just after the hit's own slap, so the two never add up).
+      if (batch.head.has(ev.id) && !sample('outlaw_head', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) tone({ at, dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
     },
     enemyDied: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
       const w = e ? place(g, e.x, e.z, 30) : { d: 0, pan: 0, k: 0.5 };
       // The bullet that drops him and his cry, instead of the hurt, not on top of it (Hank, SD).
       sample('outlaw_died', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
+      if (batch.head.has(ev.id)) sample('outlaw_head', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
       // His body lands when the fall in the picture ends.
       if (sample('outlaw_fall', { land: (peak) => Math.max(0, FALL - peak), gain: 0.35 + 0.65 * w.k, pan: w.pan })) return;
       tone({ at: 0.35, dur: 0.18, gain: 0.4 * w.k + 0.05, from: 120, to: 40, pan: w.pan });
@@ -408,29 +430,41 @@ export function makeSound(opts = {}) {
     },
     spotted: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
-      const w = e ? place(g, e.x, e.z, 30) : { pan: 0 };
+      const w = e ? place(g, e.x, e.z, 30) : { pan: 0, k: 0.5 };
+      // His shout, from where he stands.
+      if (sample('outlaw_spotted', { gain: 0.4 + 0.6 * w.k, pan: w.pan })) return;
       tone({ dur: 0.09, gain: 0.16, from: 520, to: 560, type: 'sawtooth', pan: w.pan });
       tone({ at: 0.1, dur: 0.16, gain: 0.16, from: 700, to: 660, type: 'sawtooth', pan: w.pan });
     },
     alert: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
-      const w = e ? place(g, e.x, e.z, 30) : { pan: 0 };
+      const w = e ? place(g, e.x, e.z, 30) : { pan: 0, k: 0.5 };
+      // A short "huh", quiet, from where he stands.
+      if (sample('outlaw_alert', { gain: 0.4 + 0.6 * w.k, pan: w.pan })) return;
       tone({ dur: 0.16, gain: 0.08, from: 420, to: 470, type: 'triangle', pan: w.pan });
     },
-    door: () => {
-      tone({ dur: 0.34, gain: 0.07, from: 95, to: 150, type: 'sawtooth', attack: 0.05 });
-      noise({ at: 0.28, dur: 0.07, gain: 0.2, from: 700, to: 150 });
+    door: (g, ev) => {
+      // After the key has gone round and the bolt is drawn (about half a second: Hank, SD), when it was locked.
+      const wait = batch.unlocked.has(ev.id) ? 0.5 : 0;
+      const w = atDoor(g, ev);
+      if (sample(ev.open ? 'door_open' : 'door_close', { at: wait, gain: w.gain, pan: w.pan })) return;
+      tone({ at: wait, dur: 0.34, gain: 0.07, from: 95, to: 150, type: 'sawtooth', attack: 0.05 });
+      noise({ at: wait + 0.28, dur: 0.07, gain: 0.2, from: 700, to: 150 });
     },
     locked: () => {
+      if (sample('door_locked')) return;
       click(0, 0.25, 1300);
       click(0.08, 0.2, 1100);
       click(0.16, 0.25, 1300);
     },
     unlocked: () => {
+      if (sample('door_unlocked')) return;
       click(0, 0.3, 1800);
       tone({ at: 0.05, dur: 0.12, gain: 0.12, from: 900, to: 1200, type: 'triangle' });
     },
-    pickup: () => {
+    pickup: (g, ev) => {
+      const name = pickupSound(ev.kind);
+      if (name && sample(name)) return;
       tone({ dur: 0.08, gain: 0.14, from: 660, type: 'triangle' });
       tone({ at: 0.07, dur: 0.14, gain: 0.14, from: 880, type: 'triangle' });
     },
@@ -461,7 +495,16 @@ export function makeSound(opts = {}) {
       if (!events.length || !ready()) return;
       batch.hurt.clear();
       batch.dead.clear();
-      for (const ev of events) if (ev.type === 'enemyDied') batch.dead.add(ev.id);
+      batch.head.clear();
+      batch.unlocked.clear();
+      batch.died = false;
+      batch.struck = false;
+      for (const ev of events) {
+        if (ev.type === 'enemyDied') batch.dead.add(ev.id);
+        if ((ev.type === 'enemyDied' || ev.type === 'enemyHurt') && ev.head) batch.head.add(ev.id);
+        if (ev.type === 'unlocked') batch.unlocked.add(ev.id);
+        if (ev.type === 'died') batch.died = true;
+      }
       for (const ev of events) PLAY[ev.type]?.(g, ev);
     },
     /** The air of the place: wind, lower at night. */

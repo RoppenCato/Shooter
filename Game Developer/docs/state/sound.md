@@ -22,8 +22,9 @@ stand-in plays.
 | `revolver_hammer` | `weapon`, to the six-shooter | drawn and cocked; on the beat the cock lands two steps on, as the gun is ready |
 | `revolver_near`, `revolver_far` | `enemyShot`, six-shooter | placed left or right; near alone to 20 m, far alone from 60 m, one fading into the other between |
 
-**The feet** (`assets/sound/wave-1-world/`, copied 2026-12-22 the same way, on Hank, SD's word that it is ready).
-Four sounds, 13 OGG files. All at the ear, flat, at their event.
+**The feet, the doors and the pickups** (`assets/sound/wave-1-world/`, copied 2026-12-22 the same way, on Hank, SD's
+word that it is ready). Eleven sounds, 27 OGG files. At the ear, flat, at their event, but for a door an outlaw
+works.
 
 | Sound | Plays on | How |
 | --- | --- | --- |
@@ -31,8 +32,12 @@ Four sounds, 13 OGG files. All at the ear, flat, at their event.
 | `step_planks` | `footstep` on floor, planks, roof or post | the same |
 | `jump` | `jump` | |
 | `land` | `land` | scaled by the speed of the fall, full from 10 m/s |
+| `door_open`, `door_close` | `door`, open or shut | at the ear when the player works it; from the doorway when an outlaw does. Half a second late when the door was unlocked in the same moment, so the key is heard first |
+| `door_locked` | `locked` | the player tries a locked door |
+| `door_unlocked` | `unlocked` | the key goes round, the bolt is drawn about 0.47 s in |
+| `pickup_key`, `pickup_rounds`, `pickup_gun` | `pickup`, by its kind (key-, ammo-, weapon-) | a drink (tonic, canteen) has no file yet: my stand-in |
 
-**The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word). Eight sounds, 24 OGG
+**The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word). Thirteen sounds, 36 OGG
 files. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
 the ear gets the boom and then the hit: the distance at 250 m a second, never more than 0.4 s (Hank, SD's film:
 0.07 s for a man at 15 m).
@@ -45,7 +50,11 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 | `bullet_ground` | `shot`, a ball into anything else (the least wrong for hay and plants) | the same |
 | the same four | `enemyShot`, a miss, where the ball struck (the event's `mat`) | placed at that point, after the ball's whole way |
 | `bullet_pass` | `enemyShot`, a miss that goes by within 2 m of the player's head | at the ear, on the side it passes, its loudest moment when the ball is beside him. Not when cover stopped the ball first. The 2 m is mine |
-| `outlaw_hurt` | `enemyHurt` | once a man a step of the game (nine balls are one grunt); the head's ring is still my stand-in, on top |
+| `outlaw_hurt` | `enemyHurt` | once a man a step of the game (nine balls are one grunt) |
+| `outlaw_head` | `enemyHurt` or `enemyDied` with a ball to the head | on top of the hurt or the death, started with it at the same place (their peaks are not lined up: Hank, SD) |
+| `outlaw_spotted`, `outlaw_alert` | `spotted`, `alert` | his shout, and a quiet "huh", from where he stands |
+| `player_hurt` | `playerHurt` | at the ear, once a step of the game; as high as the shot on purpose |
+| `player_died` | `died` | at the ear, instead of the hurt on the shot that kills: the hit, the breath, the body down at about a second |
 | `outlaw_died` | `enemyDied` | instead of the hurt on the killing shot, not on top of it |
 | `outlaw_fall` | 0.45 s after `enemyDied` | the body lands when the fall in the picture ends (`src/view/figures.js`); the time is mine |
 
@@ -55,16 +64,18 @@ six in order): an extra with no event; the game does not play it.
 
 The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
 Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.
-Not in yet: the repeater and the coach gun (stand-ins); a hit on the head (my ring stays until then); hay and
-plants of their own. An outlaw's steps are not played at all.
+Not in yet (Hank, SD, 2026-12-22): the repeater and the coach gun; a drink (he will ask Robin for a recording);
+`secret` and `cleared`, which are small pieces of music and come with the music in its key; the street's air (my
+wind); hay and plants of their own. An outlaw's steps are not played at all. A ball into the unseen wall round a
+level is silent.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
-Every other sound is noise and tones made in the browser, one small function per event of the game, by the names in
-`docs/sound-demands.md`: the three guns (near; the outlaws' from left or right and duller with distance), dry fire,
-reloads, the gun swap, steps (dirt or planks, quiet when sneaking), jump and land, hurt, the fall, an outlaw hit and
-down, spotted and alert, door, locked, unlocked, pickup, secret, cleared, and a wind for each level. Nobody has
-judged them by ear: the AI tests with `?mute=1`. No music.
+Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
+game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is not in or has not loaded. What is
+heard as a stand-in today: the repeater and the coach gun (their shots, levers, reloads and swaps, in the player's
+hand and an outlaw's), a drink, the secret, the cleared tune, and a wind for each level. Nobody has judged them by
+ear: the AI tests with `?mute=1`. No music.
 
 ## The drum of the beat test (a stand-in for the music)
 

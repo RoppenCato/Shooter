@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Wave 1, the world: the feet first (Hank, SD, 2026-12-22; all "mine" until Robin has heard them).
+// Wave 1, the world: the feet, the doors, the key and what is picked up (Hank, SD, 2026-12-22; all "mine" until
+// Robin has heard them).
 //   node sfx\wave-1-world\build.js [name ...]     writes work\sfx\wave-1-world\<name>_<n>.wav (48 kHz 16-bit mono, peak -1 dBFS)
 //
 // A boot on the dirt of the street, a boot on the boards of a walk or a floor, a jump, a landing. Every one leads
@@ -25,6 +26,12 @@ function grit(seed, ms) {
   const grains = [[scuff, 0, 0]];
   for (let i = 0; i < 3; i++) grains.push([K.shape(K.bp(K.noise(14, 'white', seed + 10 + i), 2600 + 1800 * r(), 1.2), 1, 1, 12), ms * (0.35 + 0.3 * i) + 8 * r(), -6 - 3 * i]);
   return K.norm(K.mix(grains), 0);
+}
+// a whole recording, its quiet ends cut off, played at `rate`
+function whole(file, rate) {
+  let x = K.trim(K.load(REF + file), -45, 2, 30);
+  if (rate && rate !== 1) x = K.rate(x, rate);
+  return K.norm(x, 0);
 }
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 45), lpHz || 9000), -55, PRE, 10), -1), 0, 6); }
 
@@ -52,6 +59,52 @@ const SOUNDS = {
     const a = 'kenney/footstep0' + [8, 1, 7][v - 1] + '.ogg', b = 'kenney/footstep0' + [1, 7, 0][v - 1] + '.ogg';
     const weight = K.norm(K.shape(K.head(K.load(REF + 'kenney/impactSoft_heavy_00' + [0, 2, 4][v - 1] + '.ogg'), 220, 0.5), 0, 60, 240), 0);
     return finish(K.mix([[take(a, 200, 0.9), PRE, 0], [take(b, 180, 0.94), PRE + 17 + 4 * v, -3], [weight, PRE, [-5, -9, -9][v - 1]], [grit(360 + v, 110), PRE + 8, -11]]));
+  } },
+  // A door opening (`door`, open): the recorded door leads, a hinge's creak after it, the door's weight under.
+  door_open: { count: 2, make(v) {
+    const door = whole('rubberduck/door_open_01.ogg', [1.0, 0.9][v - 1]);
+    const creak = K.norm(K.shape(K.rate(K.head(K.load(REF + 'kenney/creak' + [3, 1][v - 1] + '.ogg'), 420, 2, 20), [0.8, 0.9][v - 1]), 30, 150, 260), 0);
+    const weight = K.lp(take('kenney/impactWood_medium_00' + [1, 3][v - 1] + '.ogg', 120, 0.8), 700);
+    return finish(K.mix([[door, PRE, 0], [weight, PRE + 30, -12], [creak, PRE + 120, -10]]), 8000);
+  } },
+  // A door shutting (`door`, not open): a real wooden door closing, the latch falling a moment after.
+  door_close: { count: 2, make(v) {
+    const door = whole('rubberduck/wood_close_0' + v + '.ogg', [1.0, 0.95][v - 1]);
+    const latch = K.norm(K.shape(K.hp(K.head(K.load(REF + 'rubberduck/metal_spring_01.ogg'), 70, 1, 20), 900), 0, 20, 50), 0);
+    return finish(K.mix([[door, PRE, 0], [latch, PRE + [70, 85][v - 1], -13]]), 8000);
+  } },
+  // A locked door tried (`locked`): the door knocks twice in its frame and the lock rattles. It does not give.
+  door_locked: { count: 2, make(v) {
+    const knock = (r) => take('rubberduck/wood_close_02.ogg', 90, r);
+    const rattle = K.norm(K.shape(K.hp(K.head(K.load(REF + 'rubberduck/metal_spring_02.ogg'), 200, 1, 20), 700), 0, 60, 140), 0);
+    return finish(K.mix([[knock([1.3, 1.22][v - 1]), PRE, 0], [knock([1.42, 1.34][v - 1]), PRE + [115, 130][v - 1], -3], [rattle, PRE + 8, -7], [K.gain(rattle, -4), PRE + [122, 138][v - 1], -7]]), 9000);
+  } },
+  // A key turning (`unlocked`): the real lock, plain: the key going round and the bolt drawn back.
+  door_unlocked: { count: 2, make(v) {
+    return finish(whole('rubberduck/lock_open_01.ogg', [1.0, 0.92][v - 1]), 10000);
+  } },
+  // A key picked up (`pickup`, kind key-...): real keys, plain, a third of a second.
+  pickup_key: { count: 2, make(v) {
+    const raw = K.load(REF + 'rubberduck/keys_0' + [5, 6][v - 1] + '.ogg');
+    const x = K.rate(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 110), 330), [0.7, 0.78][v - 1]);     // from a moment before its loudest ring
+    return finish(K.shape(x, 8, 260, 170), 9000);
+  } },
+  // Rounds picked up (`pickup`, kind ammo-...): a handful of brass knocking together, and the box they came in.
+  pickup_rounds: { count: 2, make(v) {
+    const r = K.rng(700 + v), layers = [[take('kenney/bookPlace1.ogg', 140, 1.15), PRE, -5]];
+    for (let i = 0; i < 5; i++) {
+      const t = K.norm(K.shape(K.hp(K.rate(K.head(K.load(REF + 'rubberduck/metal_hit_0' + [2, 4, 5][(i + v) % 3] + '.ogg'), 110, 0.5, 20), 1.5 + 0.5 * r()), 1500), 0, 6, 50), 0);
+      layers.push([t, PRE + 20 + i * (34 + 14 * r()), i === 0 ? 0 : -2 - 5 * r()]);
+    }
+    return finish(K.mix(layers), 11000);
+  } },
+  // A gun picked up (`pickup`, kind weapon-...): wood and steel taken up in the hand, the sling's leather. The gun's
+  // own draw follows from the game.
+  pickup_gun: { count: 2, make(v) {
+    const wood = take('kenney/impactWood_medium_00' + [2, 4][v - 1] + '.ogg', 120, 1.15);
+    const steel = K.hp(take('kenney/impactMetal_medium_00' + [1, 3][v - 1] + '.ogg', 110, 1.0), 900);
+    const leather = K.norm(K.shape(K.head(K.load(REF + 'kenney/clothBelt2.ogg'), 260, 2, 24), 20, 90, 170), 0);
+    return finish(K.mix([[wood, PRE, -3], [steel, PRE + 22, 0], [leather, PRE + 4, -9]]), 9000);
   } },
 };
 

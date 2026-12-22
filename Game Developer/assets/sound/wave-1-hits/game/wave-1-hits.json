@@ -155,6 +155,92 @@
         32
       ],
       "event": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw"
+    },
+    "outlaw_head": {
+      "files": [
+        "outlaw_head_1.ogg",
+        "outlaw_head_2.ogg",
+        "outlaw_head_3.ogg"
+      ],
+      "gain": 0.479,
+      "seconds": [
+        0.128,
+        0.096,
+        0.11
+      ],
+      "peak_ms": [
+        11,
+        11,
+        12
+      ],
+      "event": "enemyHurt or enemyDied with head: on top of outlaw_hurt or outlaw_died, started at the same moment and place (instead of the stand-in ring); its crack is 0.01 s into the file, just after the hit's slap"
+    },
+    "player_hurt": {
+      "files": [
+        "player_hurt_1.ogg",
+        "player_hurt_2.ogg",
+        "player_hurt_3.ogg"
+      ],
+      "gain": 0.934,
+      "seconds": [
+        0.303,
+        0.262,
+        0.324
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "playerHurt: at the ear"
+    },
+    "player_died": {
+      "files": [
+        "player_died_1.ogg"
+      ],
+      "gain": 0.759,
+      "seconds": [
+        1.693
+      ],
+      "peak_ms": [
+        3
+      ],
+      "event": "died: at the ear; the hit, the breath going out, the body down at about 1.05 s"
+    },
+    "outlaw_spotted": {
+      "files": [
+        "outlaw_spotted_1.ogg",
+        "outlaw_spotted_2.ogg",
+        "outlaw_spotted_3.ogg"
+      ],
+      "gain": 0.237,
+      "seconds": [
+        0.533,
+        0.46,
+        0.61
+      ],
+      "peak_ms": [
+        301,
+        295,
+        303
+      ],
+      "event": "spotted: placed at the outlaw"
+    },
+    "outlaw_alert": {
+      "files": [
+        "outlaw_alert_1.ogg",
+        "outlaw_alert_2.ogg"
+      ],
+      "gain": 0.107,
+      "seconds": [
+        0.324,
+        0.367
+      ],
+      "peak_ms": [
+        96,
+        86
+      ],
+      "event": "alert: placed at the outlaw"
     }
   }
 }

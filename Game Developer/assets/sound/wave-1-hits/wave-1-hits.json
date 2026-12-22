@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-22T15:21:46.140Z",
+  "made": "2026-12-22T15:29:41.532Z",
   "sounds": {
     "bullet_ground": {
       "files": [
@@ -148,6 +148,90 @@
       "gain": 0.324,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "outlaw_head": {
+      "files": [
+        "outlaw_head_1.wav",
+        "outlaw_head_2.wav",
+        "outlaw_head_3.wav"
+      ],
+      "seconds": [
+        0.128,
+        0.096,
+        0.11
+      ],
+      "loud_db": -14.3,
+      "target_db": -10,
+      "use": "enemyHurt or enemyDied with head: on top of outlaw_hurt or outlaw_died, started at the same moment and place (instead of the stand-in ring); its crack is 0.01 s into the file, just after the hit's slap",
+      "gain": 0.479,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "player_hurt": {
+      "files": [
+        "player_hurt_1.wav",
+        "player_hurt_2.wav",
+        "player_hurt_3.wav"
+      ],
+      "seconds": [
+        0.303,
+        0.262,
+        0.324
+      ],
+      "loud_db": -16.1,
+      "target_db": -6,
+      "use": "playerHurt: at the ear",
+      "gain": 0.934,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "player_died": {
+      "files": [
+        "player_died_1.wav"
+      ],
+      "seconds": [
+        1.693
+      ],
+      "loud_db": -14.3,
+      "target_db": -6,
+      "use": "died: at the ear; the hit, the breath going out, the body down at about 1.05 s",
+      "gain": 0.759,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "outlaw_spotted": {
+      "files": [
+        "outlaw_spotted_1.wav",
+        "outlaw_spotted_2.wav",
+        "outlaw_spotted_3.wav"
+      ],
+      "seconds": [
+        0.533,
+        0.46,
+        0.61
+      ],
+      "loud_db": -8.2,
+      "target_db": -10,
+      "use": "spotted: placed at the outlaw",
+      "gain": 0.237,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "outlaw_alert": {
+      "files": [
+        "outlaw_alert_1.wav",
+        "outlaw_alert_2.wav"
+      ],
+      "seconds": [
+        0.324,
+        0.367
+      ],
+      "loud_db": -8.3,
+      "target_db": -17,
+      "use": "alert: placed at the outlaw",
+      "gain": 0.107,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
     }
   }
 }

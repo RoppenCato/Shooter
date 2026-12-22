@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-22T12:40:51.100Z",
+  "made": "2026-12-22T15:28:50.166Z",
   "sounds": {
     "step_dirt": {
       "files": [
@@ -78,6 +78,118 @@
       "gain": 0.232,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "door_open": {
+      "files": [
+        "door_open_1.wav",
+        "door_open_2.wav"
+      ],
+      "seconds": [
+        0.352,
+        0.467
+      ],
+      "loud_db": -13.6,
+      "target_db": -16,
+      "use": "door with open true: placed at the door (at the ear when the player opens it)",
+      "gain": 0.221,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+    },
+    "door_close": {
+      "files": [
+        "door_close_1.wav",
+        "door_close_2.wav"
+      ],
+      "seconds": [
+        0.328,
+        0.307
+      ],
+      "loud_db": -13.4,
+      "target_db": -14,
+      "use": "door with open false: placed at the door",
+      "gain": 0.272,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "door_locked": {
+      "files": [
+        "door_locked_1.wav",
+        "door_locked_2.wav"
+      ],
+      "seconds": [
+        0.258,
+        0.274
+      ],
+      "loud_db": -12,
+      "target_db": -15,
+      "use": "locked: the player tries a locked door",
+      "gain": 0.207,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "door_unlocked": {
+      "files": [
+        "door_unlocked_1.wav",
+        "door_unlocked_2.wav"
+      ],
+      "seconds": [
+        0.655,
+        0.712
+      ],
+      "loud_db": -11.2,
+      "target_db": -14,
+      "use": "unlocked: the key turning; the door's own sound follows from door",
+      "gain": 0.211,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "pickup_key": {
+      "files": [
+        "pickup_key_1.wav",
+        "pickup_key_2.wav"
+      ],
+      "seconds": [
+        0.33,
+        0.359
+      ],
+      "loud_db": -9.2,
+      "target_db": -17,
+      "use": "pickup, kind key-iron or key-brass",
+      "gain": 0.119,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "pickup_rounds": {
+      "files": [
+        "pickup_rounds_1.wav",
+        "pickup_rounds_2.wav"
+      ],
+      "seconds": [
+        0.205,
+        0.225
+      ],
+      "loud_db": -12.4,
+      "target_db": -16,
+      "use": "pickup, kind ammo-revolver, ammo-rifle or ammo-shotgun",
+      "gain": 0.193,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+    },
+    "pickup_gun": {
+      "files": [
+        "pickup_gun_1.wav",
+        "pickup_gun_2.wav"
+      ],
+      "seconds": [
+        0.214,
+        0.214
+      ],
+      "loud_db": -10.2,
+      "target_db": -15,
+      "use": "pickup, kind weapon-rifle or weapon-shotgun; the gun's own draw follows from the game",
+      "gain": 0.168,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
     }
   }
 }

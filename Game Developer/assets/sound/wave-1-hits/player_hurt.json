@@ -1,0 +1,23 @@
+{
+  "name": "player_hurt",
+  "category": "wave-1-hits",
+  "gain": 0.934,
+  "use": "playerHurt: at the ear",
+  "variations": [
+    {
+      "file": "player_hurt_1.wav",
+      "seconds": 0.303,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "player_hurt_2.wav",
+      "seconds": 0.262,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "player_hurt_3.wav",
+      "seconds": 0.324,
+      "peak_dbfs": -1
+    }
+  ]
+}

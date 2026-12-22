@@ -1,13 +1,14 @@
 # Wave 1, the hits: where a bullet lands, and the man it lands in (Hank, SD, 2026-12-22)
 
-Eight sounds, twenty-four files. Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
+Thirteen sounds, thirty-six files. Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
 the three takes on blood and gunfire was ready, so the film could have its sound (`out\concepts-fx-sound\`).
 
 Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic."
 
 **Listen:** `preview.mp3` (19 s): three bullets into the street, three into wood, three men hit, then three men
 killed, each with his body landing 0.6 s later. From 0:13 three into stone, three into cloth, and from 0:17 three
-bullets passing close.
+bullets passing close. From 0:20 the people: you hit three times, you fallen (0:23), an outlaw hearing something and
+then seeing you (0:25 to 0:30), and from 0:31 three hits on the head (two men hit, one killed).
 
 ## What it is
 
@@ -37,6 +38,17 @@ the plain recording first. Every layer of the hit is a recording his Survival ga
 
 All CC0. Origins: `ref\README.md`.
 
+## The people (added third, the same day)
+
+- **A hit on the head** (`outlaw_head`): a hard dry crack and a little wet, a tenth of a second. It plays on top of
+  the hit or the kill and takes the place of Wade, GD's ring. Bone, not a bell: a ring is a made tone.
+- **You hit** (`player_hurt`): the same hit as an outlaw's, darker and heavier, with your own short grunt, a lower
+  voice than theirs. **You fallen** (`player_died`): the last hit, the breath going out, your body down in the dust.
+- **An outlaw sees you** (`outlaw_spotted`): one man's shout, plain. **He hears something** (`outlaw_alert`): a
+  short "huh", quiet.
+
+All the voices are HaelDB's men (CC0), picked blind by their length and shape, as before.
+
 ## The files, the gains, the events
 
 The game's files are in `game\`: OGG Vorbis quality 4, 48 kHz, mono, each file's peak at -1 dBFS, with
@@ -52,9 +64,14 @@ its gain. The gains are set against the six-shooter's shot at 1.0.
 | `bullet_pass` | 3 | 0.18 to 0.21 s | 0.442 | -9 dB | `enemyShot` that misses and passes close: at the ear, to the side it passes; it passes at `peak_ms` (0.10 to 0.12 s in) |
 | `outlaw_hurt` | 3 | 0.22 to 0.30 s | 0.786 | -7 dB | `enemyHurt`; placed at the outlaw |
 | `outlaw_died` | 3 | 0.38 to 0.50 s | 0.617 | -5 dB | `enemyDied`; placed at the outlaw; **instead of** `outlaw_hurt`, not on top of it |
-| `outlaw_fall` | 3 | 0.32 to 0.34 s | 0.324 | -11 dB | no event yet: the body landing, about 0.6 s after `enemyDied` |
+| `outlaw_fall` | 3 | 0.32 to 0.34 s | 0.324 | -11 dB | the body landing: in the game 0.45 s after `enemyDied` |
+| `outlaw_head` | 3 | 0.10 to 0.13 s | 0.479 | -10 dB | `enemyHurt` or `enemyDied` with `head`: on top of the hurt or the kill, started at the same moment and place. Its crack is 0.011 s into the file, just after the hit's own slap, so the two peaks never add up |
+| `player_hurt` | 3 | 0.26 to 0.32 s | 0.934 | -6 dB | `playerHurt`; at the ear |
+| `player_died` | 1 | 1.69 s | 0.759 | -6 dB | `died`; at the ear. The hit, the breath, the body down at 1.05 s |
+| `outlaw_spotted` | 3 | 0.46 to 0.61 s | 0.237 | -10 dB | `spotted`; placed at the outlaw |
+| `outlaw_alert` | 2 | 0.32 to 0.37 s | 0.107 | -17 dB | `alert`; placed at the outlaw |
 
-Every OGG is between 4 and 8 KB; the twenty-four are 138 KB together.
+Every OGG is between 4 and 17 KB; the thirty-six are 223 KB together.
 
 For Wade, GD:
 
@@ -67,8 +84,11 @@ For Wade, GD:
 - **In the game since your commit b6e4cb7** (the first five): a hit is laid the distance / 250 m/s after the shot,
   `outlaw_fall` 0.45 s after the kill. `bullet_stone`, `bullet_cloth` and `bullet_pass` came after that copy.
 - `bullet_pass` is for a shot that misses the player: start it so that `peak_ms` falls when the ball is beside him.
-- `hay` and `plant` have no sound of their own (`bullet_ground` is the least wrong). `head` on `enemyHurt` has none
-  yet either; a stone's whine is left out on purpose (a made tone).
+- `hay` and `plant` have no sound of their own (`bullet_ground` is the least wrong). A stone's whine is left out on
+  purpose (a made tone).
+- **`player_hurt` is as high as the shot at its peak** (gain 0.934), because being hit must never be missed. If the
+  guard pumps when the player shoots and is shot in the same moment, say so and it comes down.
+- A fallen player's sting (music) comes with the music; `player_died` is the sound of the man.
 
 ## The measurements
 
@@ -96,10 +116,12 @@ Nobody in the studio can hear. Robin judges:
 3. Is it too much, or not enough? (His words were "expressive, impactful"; mine was "not gory" before that.)
 4. Into the street: a bullet in dirt, or a hiss? Into wood: a board hit, or a knock on a door?
 5. Into stone: a chip of stone, or two pebbles? The bullet passing: a ball going by, or an arrow?
+6. The hit on the head: does it tell, on top of the hit? Is it a crack, or a knock on wood?
+7. The shout when he sees you: a man calling out, or a fighting yell? Your own grunt: a man hit, or a man lifting?
 
 ## Not tested
 
-Not heard by anyone. The first five are in the game (Wade, GD, b6e4cb7); stone, cloth and the pass are not yet.
+Not heard by anyone. The first eight are in the game (Wade, GD, b6e4cb7 and 55447ca); the people's five are not yet.
 
 ## How it is made again
 
