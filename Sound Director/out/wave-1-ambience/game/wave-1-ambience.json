@@ -1,0 +1,14 @@
+{
+  "set": "wave-1-ambience",
+  "anchor": "wave-1-guns/revolver_shot at gain 1.0",
+  "sounds": {
+    "street_golden": {
+      "files": ["street_golden.ogg"],
+      "gain": 0.048,
+      "seconds": [40.0],
+      "loop": true,
+      "stereo": true,
+      "event": "the first level (Bitter Wells), looped for as long as the player is on it; not placed in the world"
+    }
+  }
+}

@@ -62,6 +62,7 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `door_open` (2), `door_close` (2) | `door` with `open` true; false | `out\wave-1-world` |
 | `door_locked` (2), `door_unlocked` (2) | `locked`; `unlocked` | `out\wave-1-world` |
 | `pickup_key` (2), `pickup_rounds` (2), `pickup_gun` (2) | `pickup` with kind `key-...`; `ammo-...`; `weapon-...` | `out\wave-1-world` |
+| `street_golden` (1, a stereo loop of 40 s) | the first level's bed, looped, flat | `out\wave-1-ambience` |
 
 Still to make for wave 1, with their events: the outlaw's repeater and coach gun (`enemyShot`; wave 2 has the
 player's), the materials `hay` and `plant` (the game's materials are `wood`, `stone`, `rock`, `hay`,
@@ -94,7 +95,15 @@ the player's head, at the ear, panned to its side, its `peak_ms` laid when the b
 muzzle at 250 m/s), not when cover stopped the ball; its gain times 1.0 at the head down to 0.65 at 2 m. New in his
 rules: `enemyShot` carries `mat`, what the miss struck, and the miss plays its `bullet_...` from that point after
 the ball's whole way, at the same gains as the player's own hits (mine, 2026-12-22: keep them the same; a ball is a
-ball). His hiss on a miss is gone. The people's sounds, the doors and the pickups were delivered after that copy.
+ball). His hiss on a miss is gone.
+
+**The people, the doors and the pickups, in the game since 1768571** (Wade, GD, 2026-12-22; 35 sounds, 96 files play): `outlaw_head`
+with the hurt or the death, started together (his ring is gone); `player_hurt` at the ear, once a step of the game;
+`player_died` instead of it on the shot that kills; `outlaw_spotted` and `outlaw_alert` placed at the man (0.4 +
+0.6 / (1 + (d/30)^2)); `door_open` and `door_close` at the ear when the player works the door, at the doorway when an
+outlaw does, and 0.5 s after `door_unlocked` when the key was turned in the same moment; `door_locked` at the ear;
+the pickups by kind. A ball into the unseen wall round a level is silent. Still his stand-ins: the repeater and the
+coach gun, a drink, the secret, the cleared tune, the wind (the bed `street_golden` was delivered after that copy).
 
 ## The places
 

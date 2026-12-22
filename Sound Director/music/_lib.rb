@@ -159,3 +159,107 @@ end
 define :kick do |amp|
   sample :bd_pure, amp: amp * 0.9, rate: 0.95 if amp > 0
 end
+
+# ==== the western band (docs\direction.md, "The instruments"; Hank, SD, 2026-12-22) =========================
+# What a town of 1880 had in its hands. Levels set by measurement (work\calib): each voice alone, then the mix.
+# No FX inside a voice: a part wraps its own room. `:pluck` plays whole tones only.
+
+# guitar: a plucked string with a little warmth behind it
+GUITAR = lambda do |n, d, amp|
+  next if amp <= 0
+  synth :pluck, note: n.round, coef: 0.34, pluck_decay: 18, noise_amp: 0.7, release: [d * 1.6, 1.0].max, amp: amp * 0.9
+  synth :sine, note: n, attack: 0.004, release: 0.3, amp: amp * 0.1
+end
+# a strum: the chord's notes one after another, 15 ms apart at 100; down (low to high) or up (high to low, lighter)
+define :strum do |notes, d, amp, up = false|
+  ns = up ? notes.reverse.first(3) : notes
+  ns.each_with_index do |n, i|
+    time_warp(i * 0.025) { GUITAR.call(n, d, amp * (up ? 0.75 : 1.0) * (1 - 0.07 * i)) }
+  end
+end
+# the guitar's shape of a chord from sym_chord: bass string, fifth, root, third, fifth (the root folded under G4)
+define :gtr_shape do |c|
+  r = c[:notes][0]
+  r -= 12 if r >= 67
+  [r - 12, r - 5, r, r + (c[:notes][1] - c[:notes][0]), r + (c[:notes][2] - c[:notes][0])]
+end
+
+# banjo: the same string, bright and short
+BANJO = lambda do |n, d, amp|
+  next if amp <= 0
+  synth :pluck, note: n.round, coef: 0.1, pluck_decay: 6, noise_amp: 0.9, release: 0.35, amp: amp * 0.8
+end
+
+# fiddle: the blade with a quick vibrato and a thin saw for the bow's rasp
+FIDDLE = lambda do |n, d, amp|
+  next if amp <= 0
+  sus = [d - 0.12, 0.05].max
+  synth :blade, note: n, attack: 0.06, sustain: sus, release: 0.14, cutoff: 98, vibrato_rate: 5.6, vibrato_depth: 0.14, vibrato_delay: 0.22, amp: amp * 0.5
+  synth :saw, note: n + 0.04, attack: 0.05, sustain: sus, release: 0.1, cutoff: 92, amp: amp * 0.1
+end
+
+# a whistled tune: a sine that scoops up into the note, a late vibrato on long notes, a thin breath
+WHISTLE = lambda do |n, d, amp|
+  next if amp <= 0
+  sus = [d - 0.12, 0.05].max
+  s = synth :sine, note: n - (d >= 1 ? 0.8 : 0.35), note_slide: 0.1, attack: 0.05, sustain: sus, release: 0.16, amp: amp * 0.5
+  control s, note: n
+  synth :noise, attack: 0.03, sustain: [sus, 0.25].min, release: 0.08, cutoff: 124, amp: amp * 0.012
+  if d >= 1.4
+    in_thread do
+      sleep 0.6
+      steps = ((d - 0.75) / 0.17).floor
+      steps.times do |i|
+        control s, note: n + (i.even? ? 0.14 : -0.14), note_slide: 0.17
+        sleep 0.17
+      end
+      control s, note: n
+    end
+  end
+end
+
+# trumpet: two saws a hair apart whose tone opens as the note speaks (a triangle would read as a flute)
+TRUMPET = lambda do |n, d, amp|
+  next if amp <= 0
+  sus = [d - 0.2, 0.06].max
+  co = 86 + [(n - 60) * 0.35, 0].max
+  a = synth :saw, note: n, attack: 0.04, sustain: sus, release: 0.16, cutoff: co - 16, cutoff_slide: 0.14, amp: amp * 0.36
+  b = synth :saw, note: n + 0.08, attack: 0.05, sustain: sus, release: 0.16, cutoff: co - 16, cutoff_slide: 0.14, amp: amp * 0.22
+  control a, cutoff: co
+  control b, cutoff: co
+end
+
+# pump organ: reeds, slow to speak, low and quiet. A pad never leads.
+ORGAN = lambda do |n, d, amp|
+  next if amp <= 0
+  sus = [d - 0.5, 0.1].max
+  synth :pulse, note: n, pulse_width: 0.38, attack: 0.35, sustain: sus, release: 0.6, cutoff: 80, amp: amp * 0.16
+  synth :pulse, note: n + 12, pulse_width: 0.3, attack: 0.4, sustain: sus, release: 0.5, cutoff: 84, amp: amp * 0.06
+end
+
+# ---- the band's rhythm: recordings only (music\samples\README.md), never a drum machine ---------------------
+SMP = 'C:/dev/Shooter/Sound Director/music/samples/'
+define :stomp do |amp, v = 1|             # a boot on boards
+  sample SMP + (v == 1 ? 'stomp1.wav' : 'stomp2.wav'), amp: amp * 0.9 if amp > 0
+end
+define :clap do |amp|                     # hands: two people, a hair apart
+  if amp > 0
+    sample SMP + 'clap1.wav', amp: amp * 0.8
+    time_warp(0.02) { sample SMP + 'clap2.wav', amp: amp * 0.6, rate: 0.94 }
+  end
+end
+define :tamb do |amp|                     # a tambourine's shake (real keys, jingling)
+  sample SMP + 'tamb.wav', amp: amp * 0.3 if amp > 0
+end
+define :snare do |amp|                    # an army snare, played soft
+  sample :drum_snare_soft, amp: amp * 0.5 if amp > 0
+end
+define :bigdrum do |amp|                  # one big drum
+  if amp > 0
+    sample :drum_tom_lo_hard, amp: amp * 0.7, rate: 0.6
+    sample :drum_bass_hard, amp: amp * 0.4, rate: 0.8
+  end
+end
+define :churchbell do |amp|               # a bell a long way off
+  sample :perc_bell, amp: amp * 0.3, rate: 0.5 if amp > 0
+end

@@ -151,7 +151,7 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 - Lengths: a click 40 to 150 ms; a step 80 to 250 ms; a hit under 300 ms; a shot up to 1.3 s with its roll; a voice
   up to 1 s. A file under 60 KB as OGG (Wade, GD's budget).
 
-## The instruments (to be built in `music\_lib.rb` with the first three pieces)
+## The instruments (built in `music\_lib.rb` 2026-12-22; their levels wait for the first render)
 
 | Voice | Studio instrument | How it is built |
 | --- | --- | --- |

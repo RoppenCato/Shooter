@@ -196,6 +196,11 @@ keep time. `npm install` in the studio folder once.
   playback device, the engine logs `Error opening Primary Sound Driver: "No driver"` and renders fail with "the engine
   did not come up". Keep the screen awake; check with `Get-PnpDevice -Class AudioEndpoint` (an output must show `OK`).
   Nothing in the studio can fix it.
+  **Checked again 2026-12-22 with the screens switched off:** `Get-PnpDevice -Class AudioEndpoint -PresentOnly`
+  shows no output, a mouse nudge and a "screens on" message do not bring one back, and the engine's own `--headless`
+  option (a timer instead of a sound card) boots and runs the code but **records an empty file** (its audio clock
+  stands still). So: no music is rendered until Robin switches a screen on or plugs in headphones. The effects, the
+  beds and the films' soundtracks are built offline in Node and do not need it.
 - **Two engines.** Robin's open Sonic Pi app and a studio render fight over the device: use `sonicpi-gui.cmd` while his
   app is open, or wait.
 - **Long tracks and the log.** Sonic Pi logs every synth call; a long track writes more than 1 MB, which was Node's
