@@ -103,6 +103,14 @@ They land in `work\stills\`. The three hands are in `stage\lib\still.js` (`HANDS
 
 Nothing to drop in. After Robin's pick: `out\look\` version 2 with the picked light, and wave 1 in the picked hand.
 
+## Since they were made
+
+The three stills were made with look 1.1. Look 1.2 (2026-12-22) changes the dark end of the tone mapping: the darkest
+colours keep their own colour and no longer go mustard. In the stills that is the saloon's shaded front, the wagon,
+the crate's dark side and the glove: a little calmer, the same pictures otherwise. They are not rendered again, so
+Robin picks from what he was sent. `node tools/shot.js "stage/street.html?hand=2"` draws with 1.2;
+`&tone=stock` gives the stills' own.
+
 ## Not tested
 
 - The frame rate of any of the three in the game.

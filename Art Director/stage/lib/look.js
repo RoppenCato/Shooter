@@ -3,6 +3,11 @@
 // so the game can read it the same way. Virgil, AD, 2026-12-22.
 
 import * as THREE from 'three';
+import { installTone } from '../../out/look/tone.js';
+
+// The look file's "tone" (the dark end of the tone mapping), kept from loadLook for applyLook. ?tone=stock on a
+// page's address draws with three.js's own, for a before.
+let TONE = null;
 
 export const DEG = Math.PI / 180;
 
@@ -132,7 +137,8 @@ export function applyLook(renderer, scene, sky, opts = {}) {
   const { clouds = null, land = null, shadowBox = 70, middle = new THREE.Vector3(0, 0, 0), shadowSize = 4096, shadowSoft = 2.5 } = opts;
   const out = {};
 
-  renderer.toneMapping = opts.tone ?? THREE.NeutralToneMapping;
+  if (opts.tone !== undefined) renderer.toneMapping = opts.tone;
+  else installTone(THREE, renderer, TONE);
   renderer.toneMappingExposure = sky.exposure ?? 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
@@ -207,5 +213,7 @@ export function applyLook(renderer, scene, sky, opts = {}) {
 export async function loadLook(path = '/out/look/look.json') {
   const r = await fetch(path);
   if (!r.ok) throw new Error('no look file at ' + path);
-  return r.json();
+  const look = await r.json();
+  TONE = new URLSearchParams(location.search).get('tone') === 'stock' ? null : (look.tone ?? null);
+  return look;
 }

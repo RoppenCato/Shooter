@@ -9,6 +9,7 @@ says what it does and its command; this is the short list.
 | Tool | What it does | Command |
 | --- | --- | --- |
 | `shot.js` | the camera: opens a stage page in Chrome without a window, lets the page save its pictures under `work\` or `out\`, prints the page's log and errors, closes. Serves the studio folder, the game's three.js at `/three/` and the game's `src` at `/game/`. Two can run at once; with more the graphics card may hand back a black picture (a file of about 40 KB): look at the size it prints and run it again | `node tools/shot.js "stage/street.html?hand=1"`; `--wait 60`; `--serve` for a browser at `http://localhost:4610/stage/...` |
+| `game-page.js` | photographs the game itself and tries `tone.js` and the look file in it, with no file of the game touched: it runs inside the game's dev page, loaded from the stage's server. The steps are at the top of the file | `node tools/shot.js --serve`; open `http://localhost:5180/?mute=1&drive=1&level=bitter-wells` in the browser pane at 1280 by 720; there: `const g = await import('http://localhost:4610/tools/game-page.js'); await g.shot('porch', [-7.9, 9, 0, 0])` into `work\game\` |
 | `measure.py` | the main colours of a picture with their share, or the colour of a box in it: how Robin's board and our renders are compared in numbers | `python tools/measure.py picture.png [--k 8] [--box x0,y0,x1,y1]` (the box as 0..1) |
 | `blender.js` | runs a Blender Python script headless (models, bones, the `.glb`) | `node tools/blender.js build/model.py -- args` |
 | `board.js` | a contact sheet of a folder of pictures (reference boards, screenshots) | `node tools/board.js <dir> board.jpg [columns] [cell px]` |
@@ -32,6 +33,10 @@ dressing), `plants.js` (sage, chamisa, grass as crossed cards), `figure.js` (the
 the hand), `still.js` (the three hands and the finish of a still).
 
 The coordinates are the game's: x east, z south, y up, metres; yaw 0 looks north, 90 west.
+
+Every page draws with the look file's `tone` (`out\look\tone.js`: the dark end of the tone mapping); `tone=stock` on
+a page's address draws with three.js's own, for a before. The stage has no rule for the light under a roof: shade
+under a porch or in a room is judged in the game, with `game-page.js`.
 
 ## What they need
 

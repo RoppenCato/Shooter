@@ -76,6 +76,10 @@ painters: `look.js` (the sky and the light from look.json), `clouds.js` (the clo
 surfaces), `town.js` (the houses and props from the level data), `plants.js`, `figure.js` (the outlaw), `gun.js` (the
 gun in the hand), `still.js` (a whole still with its finish). To look at a picture, use the Read tool on the PNG.
 
+**The game itself can be photographed too**, and a look file tried in it, with no file of the game touched:
+`tools\game-page.js` runs inside the game's dev page in the browser pane (the steps are at its top). The stage is for
+making; what the game does to the light (the shade under roofs, its lamps, its finish) is judged there.
+
 ## How the work goes
 
 **Copy, work, judge, deliver.**

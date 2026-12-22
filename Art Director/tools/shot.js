@@ -68,7 +68,7 @@ function serve(onDone, port = PORT) {
     else if (p.startsWith('/game/')) full = inside(path.join(GAME, 'src'), p.slice(6));
     else full = inside(STUDIO, p.slice(1));
     if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end('not found: ' + p); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(full).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(full).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     fs.createReadStream(full).pipe(res);
   });
   return new Promise((ok, fail) => { server.on('error', fail); server.listen(port, '127.0.0.1', () => ok(server)); });
