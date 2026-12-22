@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shooter</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --cream: #e6dcc0;
+        --gold: #e8cf7e;
+        --ink: #1d1410;
+        --red: #a03a2c;
+        --teal: #0a7c9c;
+        --panel: rgba(29, 20, 16, 0.84);
+        --title: 'Playbill', 'Rockwell Condensed', 'Rockwell', 'Bookman Old Style', Georgia, serif;
+        --text: Georgia, 'Times New Roman', serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: #0b0807; overflow: hidden; color: var(--cream); font-family: var(--text); user-select: none; -webkit-user-select: none; }
+      canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+      [hidden] { display: none !important; }
+
+      /* The HUD: small, at the edges, in the colours of an old poster. */
+      #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 8px rgba(0, 0, 0, 0.5); }
+      #cross { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+      #cross i { position: absolute; background: var(--cream); box-shadow: 0 0 2px rgba(0, 0, 0, 0.9); }
+      #cross .t, #cross .b { width: 2px; height: 9px; left: -1px; }
+      #cross .l, #cross .r { width: 9px; height: 2px; top: -1px; }
+      #cross .dot { width: 2px; height: 2px; left: -1px; top: -1px; opacity: 0.85; }
+      #hit { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; opacity: 0; background: none !important; box-shadow: none !important; }
+      #hit::before, #hit::after { content: ''; position: absolute; left: 13px; top: 0; width: 2px; height: 28px; background: currentColor; box-shadow: 0 0 3px rgba(0, 0, 0, 0.9); }
+      #hit::before { transform: rotate(45deg); }
+      #hit::after { transform: rotate(-45deg); }
+      #hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(120, 10, 0, 0) 42%, rgba(120, 10, 0, 0.75) 100%); }
+      .arc { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+      .arc::before { content: ''; position: absolute; left: -70px; top: -150px; width: 140px; height: 40px; border-top: 7px solid currentColor; border-radius: 50%; filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.7)); }
+      .arc.hurt { color: #d8402c; }
+      .arc.seen { color: var(--cream); }
+      .arc.seen::before { top: -118px; left: -34px; width: 68px; height: 22px; border-top-width: 4px; }
+      #objective { position: absolute; left: 28px; top: 22px; max-width: 46vw; }
+      #objective .place { font: 700 30px/1 var(--title); letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+      #objective .goal { margin-top: 6px; font-size: 16px; }
+      #objective .left { opacity: 0.8; font-size: 14px; margin-top: 2px; }
+      #health { position: absolute; left: 28px; bottom: 24px; }
+      #health .num { font: 700 54px/0.9 var(--title); letter-spacing: 1px; }
+      #health .lab { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.75; margin-left: 8px; }
+      #health .bar { width: 220px; height: 7px; margin-top: 6px; border: 1px solid rgba(230, 220, 192, 0.7); background: rgba(0, 0, 0, 0.35); }
+      #health .bar i { display: block; height: 100%; width: 100%; background: var(--cream); transition: width 0.15s; }
+      #health.low .num { color: #e2553e; }
+      #health.low .bar i { background: #d8402c; }
+      #stance { position: absolute; left: 28px; bottom: 104px; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; }
+      #ammo { position: absolute; right: 28px; bottom: 24px; text-align: right; }
+      #ammo .gun { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.8; }
+      #ammo .count { font: 700 54px/0.95 var(--title); letter-spacing: 1px; }
+      #ammo .count small { font-size: 26px; opacity: 0.75; }
+      #ammo .pips { display: flex; gap: 4px; justify-content: flex-end; margin: 6px 0 2px; }
+      #ammo .pips i { width: 7px; height: 18px; border-radius: 3px 3px 1px 1px; background: var(--gold); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+      #ammo .pips i.spent { background: rgba(230, 220, 192, 0.18); }
+      #ammo .alt { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+      #ammo.empty .count { color: #e2553e; }
+      #keys { position: absolute; right: 28px; bottom: 150px; text-align: right; font-size: 14px; color: var(--gold); }
+      #prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); font-size: 18px; padding: 7px 16px; background: rgba(29, 20, 16, 0.6); border: 1px solid rgba(230, 220, 192, 0.45); white-space: nowrap; }
+      #prompt b { display: inline-block; min-width: 26px; padding: 1px 7px; margin-right: 10px; border: 1px solid var(--cream); text-align: center; font-family: var(--text); }
+      #prompt.no { color: #e9a08f; }
+      #feed { position: absolute; left: 50%; top: 70%; transform: translateX(-50%); text-align: center; font-size: 17px; }
+      #feed div { margin-top: 4px; transition: opacity 0.5s; }
+      #feed .big { font: 700 28px/1.1 var(--title); letter-spacing: 2px; color: var(--gold); text-transform: uppercase; }
+      #boss { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); width: 420px; text-align: center; }
+      #boss span { font: 700 26px/1 var(--title); letter-spacing: 3px; text-transform: uppercase; }
+      #boss div { height: 8px; margin-top: 6px; border: 1px solid rgba(230, 220, 192, 0.7); background: rgba(0, 0, 0, 0.4); }
+      #boss i { display: block; height: 100%; background: var(--red); transition: width 0.15s; }
+      #intro { position: absolute; left: 0; right: 0; top: 24%; text-align: center; opacity: 0; transition: opacity 0.8s; }
+      #intro .when { font-size: 15px; letter-spacing: 6px; text-transform: uppercase; opacity: 0.85; }
+      #intro .name { font: 700 96px/1 var(--title); letter-spacing: 6px; text-transform: uppercase; color: var(--gold); margin: 6px 0 10px; }
+      #intro .brief { font-size: 20px; max-width: 760px; margin: 0 auto; }
+      #fps { position: absolute; right: 10px; top: 8px; font: 12px/1.3 Consolas, monospace; text-align: right; opacity: 0.85; white-space: pre; }
+
+      /* The menu and the cards */
+      #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(11, 8, 7, 0.25) 0%, rgba(11, 8, 7, 0.72) 100%); }
+      #menu.clear { background: none; pointer-events: none; }
+      .sheet { width: min(760px, 92vw); max-height: 92vh; overflow: auto; padding: 30px 40px 28px; background: var(--panel); border: 1px solid rgba(230, 220, 192, 0.55); outline: 1px solid rgba(230, 220, 192, 0.2); outline-offset: 5px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); text-align: center; pointer-events: auto; }
+      .sheet.wide { width: min(980px, 94vw); }
+      .sheet h1 { font: 700 104px/0.95 var(--title); letter-spacing: 8px; margin: 0; color: var(--gold); text-transform: uppercase; }
+      .sheet h2 { font: 700 54px/1 var(--title); letter-spacing: 4px; margin: 0 0 6px; color: var(--gold); text-transform: uppercase; }
+      .sheet .sub { font-size: 15px; letter-spacing: 5px; text-transform: uppercase; opacity: 0.8; margin-bottom: 20px; }
+      .sheet p { font-size: 17px; line-height: 1.45; margin: 8px 0; }
+      .rule { height: 1px; background: rgba(230, 220, 192, 0.4); margin: 16px 40px; position: relative; }
+      .rule::after { content: '✦'; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); background: #2a1e18; padding: 0 12px; font-size: 14px; color: var(--gold); }
+      button { font: 700 26px/1 var(--title); letter-spacing: 3px; text-transform: uppercase; color: var(--cream); background: rgba(160, 58, 44, 0.9); border: 1px solid rgba(230, 220, 192, 0.7); padding: 12px 30px 10px; margin: 6px; cursor: pointer; min-width: 220px; }
+      button:hover, button:focus-visible { background: #b8452f; outline: 2px solid var(--gold); outline-offset: 2px; }
+      button.plain { background: rgba(230, 220, 192, 0.08); }
+      button.plain:hover { background: rgba(230, 220, 192, 0.2); }
+      button.small { font-size: 20px; min-width: 0; padding: 8px 18px 6px; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin: 14px 0 8px; }
+      .level { text-align: left; padding: 16px 18px; border: 1px solid rgba(230, 220, 192, 0.45); background: rgba(230, 220, 192, 0.06); cursor: pointer; }
+      .level:hover { background: rgba(230, 220, 192, 0.16); border-color: var(--gold); }
+      .level.locked { opacity: 0.45; cursor: default; }
+      .level .n { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.75; }
+      .level .t { font: 700 38px/1 var(--title); letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin: 2px 0 6px; }
+      .level .b { font-size: 15px; line-height: 1.35; min-height: 3.9em; }
+      .level .s { font-size: 13px; opacity: 0.85; margin-top: 8px; }
+      .pick { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+      .pick button.on { background: var(--gold); color: var(--ink); }
+      table.keys { margin: 8px auto; border-collapse: collapse; text-align: left; font-size: 16px; }
+      table.keys td { padding: 5px 14px; border-bottom: 1px solid rgba(230, 220, 192, 0.14); }
+      table.keys td:first-child { text-align: right; color: var(--gold); white-space: nowrap; }
+      kbd { display: inline-block; min-width: 26px; padding: 1px 8px; border: 1px solid rgba(230, 220, 192, 0.8); border-radius: 3px; font: 14px var(--text); text-align: center; color: var(--cream); }
+      .set { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 10px 16px; align-items: center; text-align: left; margin: 14px 20px; font-size: 16px; }
+      .set input[type='range'] { width: 100%; accent-color: #e8cf7e; }
+      .set select { font: 16px var(--text); padding: 4px 8px; background: #2a1e18; color: var(--cream); border: 1px solid rgba(230, 220, 192, 0.5); }
+      .set .val { min-width: 54px; text-align: right; opacity: 0.85; }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; margin: 12px auto; max-width: 480px; font-size: 17px; text-align: left; }
+      .stats div:nth-child(even) { text-align: right; color: var(--gold); }
+      .bounty { font: 700 76px/1 var(--title); color: var(--gold); letter-spacing: 3px; margin: 6px 0; }
+      .note { font-size: 13px; opacity: 0.7; margin-top: 12px; }
+      #log { position: fixed; left: 8px; bottom: 8px; max-width: 60vw; max-height: 40vh; overflow: auto; padding: 8px 10px; background: rgba(0, 0, 0, 0.8); font: 12px/1.35 Consolas, monospace; color: #ffd7c8; white-space: pre-wrap; z-index: 9; }
+    </style>
+  </head>
+  <body>
+    <canvas id="view" tabindex="0"></canvas>
+    <div id="hud" hidden>
+      <div id="hurt"></div>
+      <div id="arcs"></div>
+      <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i><i id="hit"></i></div>
+      <div id="objective"><div class="place"></div><div class="goal"></div><div class="left"></div></div>
+      <div id="boss" hidden><span></span><div><i></i></div></div>
+      <div id="stance"></div>
+      <div id="health"><span class="num">100</span><span class="lab">Health</span><div class="bar"><i></i></div></div>
+      <div id="keys"></div>
+      <div id="ammo"><div class="gun"></div><div class="pips"></div><div class="count"></div><div class="alt"></div></div>
+      <div id="prompt" hidden></div>
+      <div id="feed"></div>
+      <div id="intro"><div class="when"></div><div class="name"></div><div class="brief"></div></div>
+      <div id="fps" hidden></div>
+    </div>
+    <div id="menu"></div>
+    <div id="log" hidden></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import { readLevel } from '../src/sim/level.js';
+import { stepGame, bountyOf } from '../src/sim/game.js';
+import { makeBot, botInput } from '../src/sim/bot.js';
+import { newSave, readSave, recordClear, unlocked, SAVE_VERSION } from '../src/sim/progress.js';
+import { LEVELS } from '../src/data/levels/index.js';
+import { yard, game, run, keys, walkTo, fmt } from './helpers.js';
+
+// A hut with a locked door, the key lying outside, an outlaw inside: the whole loop in a small place.
+const HUT = {
+  spawn: { at: [0, 10], yaw: 0 },
+  boxes: [],
+  buildings: [{ id: 'hut', kind: 'adobe', at: [0, -6], size: [6, 6], doors: [{ side: 's', locked: 'iron' }] }],
+  enemies: [{ id: 'inside', type: 'gunman', at: [0, -6], face: 0 }],
+  pickups: [{ kind: 'key-iron', at: [6, 10] }, { kind: 'tonic', at: [-3, 10] }, { kind: 'weapon-shotgun', at: [0, 4] }],
+  goal: { type: 'boss', enemy: 'inside' },
+};
+
+describe('a level, start to cleared', () => {
+  it('the door is locked, E says why, the key opens it, the outlaw falls, the level is cleared', () => {
+    const g = game(yard(HUT));
+    const door = g.doors[0];
+    run(g, 2.6, keys({ fwd: 1 })); // up to the door
+    expect(g.prompt?.text).toMatch(/Locked/);
+    let ev = run(g, 0.05, keys({ use: true }));
+    expect(ev.some((e) => e.type === 'locked')).toBe(true);
+    expect(door.solid).toBe(true);
+    run(g, 0.3, keys({ fwd: 1 }));
+    const zAtDoor = g.player.z;
+    console.log(`game: the locked door stops the player at z = ${fmt(zAtDoor)} (the door is at ${fmt(door.cz)}); E says "${g.prompt.text}"`);
+    expect(zAtDoor).toBeGreaterThan(door.cz + 0.25);
+    // Fetch the key and come back to the door.
+    walkTo(g, 6, 10);
+    expect(g.keys.iron).toBe(true);
+    walkTo(g, 0, 2);
+    run(g, 1.2, keys({ fwd: 1 }));
+    expect(g.prompt?.text).toMatch(/Unlock/);
+    ev = run(g, 0.05, keys({ use: true }));
+    expect(ev.some((e) => e.type === 'unlocked')).toBe(true);
+    expect(door.open).toBe(true);
+    // He has the coach gun from the way up; both barrels through the doorway.
+    expect(g.weapons.current).toBe('shotgun');
+    ev = run(g, 3, (i) => keys({ alt: true, altPressed: i % 40 === 0, pitch: -0.08, fwd: i < 20 ? 1 : 0 }));
+    console.log(`game: unlocked, opened, fired; status "${g.status}", bounty $${g.stats.bounty}, shots ${g.stats.shots}, kills ${g.stats.kills}`);
+    expect(g.status).toBe('cleared');
+    expect(ev.some((e) => e.type === 'cleared')).toBe(true);
+    expect(g.stats.bounty).toBe(bountyOf(g));
+  });
+
+  it('a tonic is left lying at full health and drunk when hurt', () => {
+    const g = game(yard(HUT));
+    walkTo(g, -3, 10);
+    expect(g.pickups.find((p) => p.kind === 'tonic').taken).toBe(false);
+    g.player.health = 40;
+    run(g, 0.1, keys({}));
+    expect(g.player.health).toBe(65);
+  });
+
+  it('the same seed and the same keys play the same game; another seed does not', () => {
+    const play = (seed) => {
+      const g = game(readLevel(LEVELS[0]).level, { seed });
+      const bot = makeBot();
+      for (let i = 0; i < 60 * 40; i++) stepGame(g, botInput(g, bot, 1 / 60));
+      return `${fmt(g.player.x, 4)} ${fmt(g.player.z, 4)} ${g.player.health} ${g.stats.shots} ${g.stats.kills} ${g.rng.a}`;
+    };
+    const a = play(5);
+    const b = play(5);
+    const c = play(6);
+    console.log(`game: 40 s of the bot in level 1, seed 5 twice: "${a}" and "${b}"; seed 6: "${c}"`);
+    expect(a).toBe(b);
+    expect(a).not.toBe(c);
+  });
+
+  it('nothing in a long game is ever not a number', () => {
+    const g = game(readLevel(LEVELS[0]).level, { seed: 3 });
+    const bot = makeBot();
+    let bad = 0;
+    for (let i = 0; i < 60 * 90; i++) {
+      stepGame(g, botInput(g, bot, 1 / 60));
+      const p = g.player;
+      if (![p.x, p.y, p.z, p.vx, p.vy, p.vz, p.health].every(Number.isFinite)) bad += 1;
+      for (const e of g.enemies) if (![e.x, e.y, e.z, e.yaw, e.health].every(Number.isFinite)) bad += 1;
+    }
+    expect(bad).toBe(0);
+  });
+});
+
+describe('the save', () => {
+  it('keeps the best time and bounty, opens the next level, and carries a version', () => {
+    const order = ['one', 'two', 'three'];
+    let s = newSave();
+    expect(unlocked(s, order, 0)).toBe(true);
+    expect(unlocked(s, order, 1)).toBe(false);
+    s = recordClear(s, 'one', { time: 200, bounty: 300 });
+    s = recordClear(s, 'one', { time: 250, bounty: 420 });
+    console.log(`save: version ${s.version}; level one best time ${s.levels.one.bestTime} s, best bounty $${s.levels.one.bestBounty}; level two open: ${unlocked(s, order, 1)}`);
+    expect(s.levels.one).toEqual({ cleared: true, bestTime: 200, bestBounty: 420 });
+    expect(unlocked(s, order, 1)).toBe(true);
+    expect(unlocked(s, order, 2)).toBe(false);
+    expect(readSave(JSON.stringify(s))).toEqual(s);
+  });
+  it('a save that cannot be read gives a new one, never a crash', () => {
+    for (const junk of ['', 'not json', '{"version":"x"}', '[]', 'null', JSON.stringify({ version: SAVE_VERSION + 5, levels: {} }), JSON.stringify({ version: 1, levels: 7 })]) {
+      expect(readSave(junk)).toEqual(newSave());
+    }
+    expect(readSave({ version: 1, levels: { a: { cleared: 1, bestTime: 'x' }, b: null } })).toEqual({ version: 1, levels: { a: { cleared: true, bestTime: null, bestBounty: null } } });
+  });
+});

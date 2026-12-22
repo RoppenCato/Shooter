@@ -1,0 +1,101 @@
+// The outlaws, as numbers. Distances in metres, times in seconds, angles in degrees. Wade, GD's first guess
+// ("mine") until Robin has played against them.
+
+/** The shape a bullet meets: a body and a head, both boxes, measured up from the feet. */
+export const ENEMY_BODY = { r: 0.3, h: 1.75, bodyHalf: 0.27, bodyTop: 1.45, headHalf: 0.15, headTop: 1.76, eye: 1.6, muzzle: 1.35 };
+
+export const ENEMIES = {
+  gunman: {
+    name: 'Gunman',
+    health: 60,
+    weapon: 'revolver',
+    speed: 3.3,
+    sight: 42, // how far he sees in daylight
+    fov: 110,
+    hearing: 1, // times the player's noise distance
+    react: 0.7, // seconds of looking before he knows what he sees
+    aim: 0.6, // seconds he stands and aims before each shot: the player's warning
+    interval: [1.1, 1.8], // between his shots
+    accuracy: 0.42, // the chance of a hit point-blank; it falls with distance
+    range: 45,
+    damage: 7,
+    near: 7, // he backs off inside this
+    far: 16, // and comes closer outside this
+    leash: 28, // he follows the player this far from his post, no farther
+    bounty: 20,
+    drop: 'ammo-revolver',
+  },
+  rifleman: {
+    name: 'Rifleman',
+    health: 50,
+    weapon: 'rifle',
+    speed: 3.0,
+    sight: 70,
+    fov: 120,
+    hearing: 1,
+    react: 0.85,
+    aim: 1.0,
+    interval: [2.2, 3.0],
+    accuracy: 0.5,
+    range: 95,
+    damage: 12,
+    near: 14,
+    far: 45,
+    leash: 12,
+    bounty: 30,
+    drop: 'ammo-rifle',
+  },
+  shotgunner: {
+    name: 'Shotgunner',
+    health: 85,
+    weapon: 'shotgun',
+    speed: 4.0,
+    sight: 36,
+    fov: 110,
+    hearing: 1.2,
+    react: 0.5,
+    aim: 0.45,
+    interval: [1.3, 1.9],
+    accuracy: 0.85,
+    range: 13,
+    damage: 20,
+    near: 3,
+    far: 7,
+    leash: 30,
+    bounty: 35,
+    drop: 'ammo-shotgun',
+  },
+  boss: {
+    name: 'The wanted man',
+    health: 240,
+    weapon: 'revolver',
+    speed: 3.6,
+    sight: 50,
+    fov: 130,
+    hearing: 1.3,
+    react: 0.35,
+    aim: 0.35,
+    interval: [0.45, 0.8],
+    accuracy: 0.55,
+    range: 45,
+    damage: 10,
+    near: 6,
+    far: 14,
+    leash: 14,
+    bounty: 250,
+    drop: 'tonic',
+  },
+};
+
+/** How hard the outlaws hit and how well they shoot. */
+export const DIFFICULTY = {
+  easy: { name: 'Greenhorn', damage: 0.5, accuracy: 0.7 },
+  normal: { name: 'Gunslinger', damage: 1, accuracy: 1 },
+  hard: { name: 'Desperado', damage: 1.5, accuracy: 1.2 },
+};
+
+/** An outlaw who starts a fight is heard by his friends this far away. */
+export const SHOUT = 16;
+
+/** A shot nearer than this is gone and looked at even by a man who did not see the flash. */
+export const GO_LOOK = 20;

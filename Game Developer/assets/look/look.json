@@ -1,0 +1,253 @@
+{
+  "_note": "The look of Shooter: the light of each time of day and the colours of things. Virgil, AD, 2026-12-22. The shape is the game's src/data/skies.js: 'skies' is SKIES, 'palette' is PALETTE. How each number is meant to be read is in NOTES.md beside this file. sightScale is the game's own rule and is kept as Wade, GD set it.",
+  "version": 1,
+  "skies": {
+    "golden": {
+      "name": "Golden hour",
+      "sun": {
+        "azimuth": 248,
+        "height": 22,
+        "color": "#ffe4ae",
+        "power": 9.0
+      },
+      "sky": {
+        "top": "#02465f",
+        "mid": "#0a7c9c",
+        "low": "#7fb9ba",
+        "horizon": "#e8d0a4",
+        "glow": "#ffd89c",
+        "ground": "#8a6b3c"
+      },
+      "clouds": {
+        "cover": 0.5,
+        "lit": "#fff0d2",
+        "shade": "#5f7f8c",
+        "rim": "#ffcf96"
+      },
+      "fill": {
+        "sky": "#8ab4f0",
+        "ground": "#c9a070",
+        "power": 2.0
+      },
+      "haze": {
+        "color": "#dcc7a2",
+        "density": 0.0036
+      },
+      "exposure": 1.0,
+      "stars": 0,
+      "sightScale": 1
+    },
+    "dusk": {
+      "name": "Dusk",
+      "sun": {
+        "azimuth": 285,
+        "height": 7,
+        "color": "#ffb08a",
+        "power": 2.2
+      },
+      "sky": {
+        "top": "#b9cc8f",
+        "mid": "#ecb878",
+        "low": "#dba3a6",
+        "horizon": "#c9bcd3",
+        "glow": "#f8cf8e",
+        "ground": "#5c513a"
+      },
+      "clouds": {
+        "cover": 0.3,
+        "lit": "#ffd9b0",
+        "shade": "#b79aa8",
+        "rim": "#fff0c8"
+      },
+      "fill": {
+        "sky": "#d6c2e0",
+        "ground": "#b08f6a",
+        "power": 3.0
+      },
+      "haze": {
+        "color": "#d2b3b6",
+        "density": 0.0045
+      },
+      "exposure": 1.05,
+      "stars": 0,
+      "moon": {
+        "azimuth": 105,
+        "height": 12
+      },
+      "sightScale": 0.8
+    },
+    "night": {
+      "name": "Night",
+      "sun": {
+        "azimuth": 140,
+        "height": 38,
+        "color": "#a8d6e8",
+        "power": 2.2
+      },
+      "sky": {
+        "top": "#03323e",
+        "mid": "#0a5560",
+        "low": "#1f6a6e",
+        "horizon": "#2f7576",
+        "glow": "#4c9491",
+        "ground": "#1a1f18"
+      },
+      "clouds": {
+        "cover": 0.22,
+        "lit": "#7fb0ac",
+        "shade": "#0d3a44",
+        "rim": "#a9d8d0"
+      },
+      "fill": {
+        "sky": "#7ec0e6",
+        "ground": "#3a5a5a",
+        "power": 0.6
+      },
+      "haze": {
+        "color": "#0c4a54",
+        "density": 0.0075
+      },
+      "exposure": 1.0,
+      "stars": 1,
+      "moon": {
+        "azimuth": 140,
+        "height": 38
+      },
+      "sightScale": 0.5
+    },
+    "noon": {
+      "name": "High noon",
+      "sun": {
+        "azimuth": 200,
+        "height": 58,
+        "color": "#fffaee",
+        "power": 3.9
+      },
+      "sky": {
+        "top": "#03506e",
+        "mid": "#0681a8",
+        "low": "#3d9fba",
+        "horizon": "#8fc4cf",
+        "glow": "#fff6dc",
+        "ground": "#8e6329"
+      },
+      "clouds": {
+        "cover": 0.6,
+        "lit": "#fffaf0",
+        "shade": "#6d8c99",
+        "rim": "#ffffff"
+      },
+      "fill": {
+        "sky": "#abcaff",
+        "ground": "#d6c08a",
+        "power": 1.6
+      },
+      "haze": {
+        "color": "#b9d0d0",
+        "density": 0.0028
+      },
+      "exposure": 0.95,
+      "stars": 0,
+      "sightScale": 1.1
+    }
+  },
+  "palette": {
+    "dirt": [
+      "#b89a6a",
+      "#a6824d",
+      "#c2b07f",
+      "#8e7349"
+    ],
+    "road": [
+      "#c9b48a",
+      "#bda77c",
+      "#d3c19a",
+      "#a89166"
+    ],
+    "grass": [
+      "#c2b07f",
+      "#b0986d",
+      "#a6824d",
+      "#d8c27a"
+    ],
+    "planks": [
+      "#7b6341",
+      "#6b5335",
+      "#8a7048",
+      "#5d4c32",
+      "#94794f"
+    ],
+    "darkWood": [
+      "#4b3327",
+      "#462e1e",
+      "#5d4c32",
+      "#3a2a1e"
+    ],
+    "floor": [
+      "#8a7048",
+      "#7b6341",
+      "#94794f",
+      "#6f5944"
+    ],
+    "adobe": [
+      "#c9a57c",
+      "#bd9468",
+      "#d4b48c",
+      "#b08658"
+    ],
+    "stone": [
+      "#969790",
+      "#868a84",
+      "#a5a59a",
+      "#75786f"
+    ],
+    "roof": [
+      "#5a4a3a",
+      "#4b3d30",
+      "#665444",
+      "#3f342a"
+    ],
+    "rock": [
+      "#a8705a",
+      "#985b4b",
+      "#b98a6a",
+      "#7e5a48"
+    ],
+    "hay": [
+      "#d8c27a",
+      "#c9ae5e",
+      "#e8cf7e"
+    ],
+    "cloth": [
+      "#c7bea0",
+      "#b5ab8c",
+      "#d6cdb0"
+    ],
+    "sage": [
+      "#69716e",
+      "#76939b",
+      "#89a29b",
+      "#5f6660"
+    ],
+    "chamisa": [
+      "#e8cf7e",
+      "#d9b84f",
+      "#c9a63c",
+      "#8a8a4a"
+    ],
+    "cactus": [
+      "#5f7a52",
+      "#4f6a48",
+      "#6f8a5c"
+    ],
+    "leaves": [
+      "#5f7350",
+      "#70845a",
+      "#4c5f43"
+    ],
+    "red": "#a03a2c",
+    "blue": "#2d4c6a",
+    "cream": "#e6dcc0",
+    "ink": "#1d1410"
+  }
+}

@@ -1,0 +1,311 @@
+// The page's own start: it reads the levels, opens the picture, the HUD, the menu, the sound and the input, and
+// runs the loop. The game itself is src/sim (pure): here it is stepped sixty times a second with what the player
+// means, and the picture is drawn between two steps so it is smooth on any screen.
+//
+// For testing (docs/tests.md): ?mute=1 no sound · ?level=<id> straight into a level · ?drive=1 no mouse lock, the
+// game is driven from window.dev · ?bot=1 the test bot plays in the real picture · ?q=low|medium|high · ?fps=1
+// · ?seed=<n> the same luck every time · ?all=1 every level open.
+
+import { LEVELS } from './data/levels/index.js';
+import { SKIES } from './data/skies.js';
+import { readLevel } from './sim/level.js';
+import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
+import { makeBot, botInput } from './sim/bot.js';
+import { recordClear, unlocked } from './sim/progress.js';
+import { createView, QUALITY } from './view/view.js';
+import { makeInput } from './game/input.js';
+import { loadSettings, saveSettings } from './game/settings.js';
+import { loadSave, storeSave } from './game/storage.js';
+import { makeHud } from './ui/hud.js';
+import { makeMenu } from './ui/menu.js';
+import { makeSound } from './audio/sound.js';
+
+const TITLE = 'Shooter'; // the working title (docs/names.md)
+
+const params = new URLSearchParams(location.search);
+const driving = params.get('drive') === '1';
+const botPlays = params.get('bot') === '1';
+const free = driving || botPlays; // the game runs without holding the mouse
+
+// What goes wrong is written on the page, so a screenshot from any device shows it.
+const logEl = document.getElementById('log');
+function report(text) {
+  logEl.hidden = false;
+  logEl.textContent += `${text}\n`;
+}
+window.addEventListener('error', (e) => report(`${e.message}  (${(e.filename ?? '').split('/').pop()}:${e.lineno})`));
+window.addEventListener('unhandledrejection', (e) => report(`${e.reason?.stack ?? e.reason}`));
+
+const levels = [];
+for (const data of LEVELS) {
+  const r = readLevel(data);
+  if (r.ok) levels.push(r.level);
+  else report(`The level "${data.id}" cannot be read:\n  ${r.errors.join('\n  ')}`);
+}
+const order = levels.map((l) => l.id);
+
+const settings = loadSettings();
+let save = loadSave();
+const qualityNow = QUALITY[params.get('q')] ? params.get('q') : settings.quality;
+
+const canvas = document.getElementById('view');
+const view = createView(canvas, { quality: qualityNow, fov: settings.fov });
+const hud = makeHud(document.getElementById('hud'));
+const sound = makeSound({ muted: params.get('mute') === '1', volume: settings.volume });
+
+let mode = 'menu'; // menu · playing · paused · over
+let g = null;
+let levelIndex = 0;
+let bot = null;
+let acc = 0;
+let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
+let unlockedT = 0;
+let lastInput = null;
+
+const dev = { paused: false, god: false, yaw: 0, pitch: 0, held: { fwd: 0, strafe: 0, crouch: false, sneak: false, fire: false, alt: false }, once: {} };
+
+const input = makeInput(canvas, settings, {
+  onLock(locked) {
+    if (!locked && mode === 'playing' && !ending && !free) pause();
+  },
+  onLockError() {
+    if (mode === 'playing' && !free) pause();
+  },
+});
+
+const menu = makeMenu(document.getElementById('menu'), {
+  title: TITLE,
+  levels,
+  settings,
+  qualityNow,
+  save: () => save,
+  unlocked: (i) => params.get('all') === '1' || unlocked(save, order, i),
+  skyName: (level) => SKIES[level.sky]?.name ?? '',
+  levelName: () => g?.level.name ?? '',
+  start,
+  resume,
+  restart: () => start(levelIndex),
+  next: () => start(Math.min(levels.length - 1, levelIndex + 1)),
+  leave,
+  set(key, value) {
+    settings[key] = value;
+    saveSettings(settings);
+    if (key === 'volume') sound.setVolume(value);
+    else if (key === 'fov') view.setFovSetting(value);
+  },
+  click() {
+    sound.unlock();
+    sound.click();
+  },
+});
+
+function start(i) {
+  const level = levels[i];
+  if (!level) return;
+  levelIndex = i;
+  if (view.level !== level) view.setLevel(level);
+  else view.restart();
+  const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
+  g = createGame(level, { seed, difficulty: settings.difficulty });
+  bot = botPlays ? makeBot() : null;
+  acc = 0;
+  ending = null;
+  unlockedT = 0;
+  lastInput = null;
+  dev.yaw = level.spawn.yaw;
+  dev.pitch = 0;
+  dev.once = {};
+  input.setLook(level.spawn.yaw, 0);
+  hud.start(g);
+  hud.show(true);
+  menu.hide();
+  mode = 'playing';
+  sound.unlock();
+  sound.ambience(level.sky);
+  if (!free) input.lock(settings.fullscreen);
+}
+
+function pause() {
+  if (mode !== 'playing') return;
+  mode = 'paused';
+  menu.show('pause');
+}
+
+function resume() {
+  if (mode !== 'paused') return;
+  menu.hide();
+  mode = 'playing';
+  unlockedT = 0;
+  input.lock(settings.fullscreen);
+}
+
+function leave() {
+  mode = 'menu';
+  g = null;
+  ending = null;
+  hud.show(false);
+  sound.hush();
+  input.unlock();
+  view.restart();
+  menu.show('levels');
+}
+
+function devInput() {
+  const o = dev.once;
+  dev.once = {};
+  const h = dev.held;
+  return { fwd: h.fwd, strafe: h.strafe, yaw: dev.yaw, pitch: dev.pitch, jump: !!o.jump, crouch: h.crouch, sneak: h.sneak, fire: h.fire || !!o.fire, firePressed: !!o.fire, alt: h.alt || !!o.alt, altPressed: !!o.alt, reload: !!o.reload, use: !!o.use, weapon: o.weapon ?? null, cycle: o.cycle ?? 0 };
+}
+
+function step() {
+  const inp = bot ? botInput(g, bot, STEP) : driving ? devInput() : input.take();
+  lastInput = inp;
+  if (dev.god) g.player.health = 100;
+  const events = stepGame(g, inp, STEP);
+  if (!events.length) return;
+  view.onEvents(events);
+  hud.onEvents(g, events);
+  sound.onEvents(g, events);
+  for (const ev of events) {
+    if (ev.type === 'cleared') {
+      const level = g.level;
+      const before = save.levels[level.id]?.bestBounty ?? null;
+      save = recordClear(save, level.id, ev.stats);
+      storeSave(save);
+      ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.length, secrets: g.secrets.length, best: before !== null && ev.stats.bounty > before, hasNext: levelIndex + 1 < levels.length } };
+    } else if (ev.type === 'died') {
+      ending = { kind: 'dead', t: 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t } };
+    }
+  }
+}
+
+// The loop
+let last = performance.now();
+let t = 0;
+const meter = { frames: 0, time: 0, slow: 0, shown: 0 };
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  const real = (now - last) / 1000;
+  last = now;
+  frame(real);
+}
+
+function frame(real) {
+  const dt = Math.min(0.1, Math.max(0, real));
+  t += dt;
+
+  if (!g) {
+    view.renderMenu(dt, t);
+    return;
+  }
+  const running = mode === 'playing' || mode === 'over';
+  if (running && !dev.paused) {
+    acc += dt;
+    let n = 0;
+    while (acc >= STEP && n < 8) {
+      step();
+      acc -= STEP;
+      n += 1;
+    }
+    if (n === 8) acc = 0;
+  }
+  if (ending && mode === 'playing' && !dev.paused) {
+    ending.t -= dt;
+    if (ending.t <= 0) {
+      mode = 'over';
+      input.unlock();
+      menu.show(ending.kind, ending.data);
+    }
+  }
+  // A mouse that could not be taken (the browser refuses for a second after Esc) must not leave the game running.
+  if (mode === 'playing' && !free && !ending && !input.locked) {
+    unlockedT += dt;
+    if (unlockedT > 0.7) pause();
+  } else unlockedT = 0;
+
+  const p = g.player;
+  const mine = !bot && p.alive && g.status === 'playing';
+  const look = !mine ? p : driving ? dev : input;
+  view.render(g, running && !dev.paused ? acc / STEP : 1, running ? dt : 0, t, look);
+  input.setZoom(view.zoom);
+  hud.update(g, running ? dt : 0, view.camera.fov, canvas.clientHeight, !!lastInput?.alt);
+
+  // How the picture runs. One step down in sharpness, once, when this computer cannot keep up ("mine").
+  meter.frames += 1;
+  meter.time += real;
+  if (meter.time >= 1) {
+    const fps = meter.frames / meter.time;
+    if (params.get('fps') === '1') {
+      const s = view.stats();
+      hud.fps(`${fps.toFixed(0)} fps\n${s.calls} calls\n${(s.triangles / 1000).toFixed(0)}k triangles\nsharpness ${view.scale}`);
+    }
+    const watching = mode === 'playing' && document.hasFocus() && !document.hidden && !free;
+    meter.slow = watching && fps < 42 ? meter.slow + 1 : 0;
+    if (meter.slow >= 4 && view.scale === 1) view.setScale(0.75);
+    meter.frames = 0;
+    meter.time = 0;
+  }
+}
+
+window.addEventListener('resize', () => view.resize());
+document.addEventListener('fullscreenchange', () => view.resize());
+
+if (!free) {
+  // Mouse 4 is "back" to a browser. The page keeps one step of history under itself so a stray "back" goes nowhere.
+  history.pushState(null, '', location.href);
+  window.addEventListener('popstate', () => history.pushState(null, '', location.href));
+  // Ctrl+W (crouch and walk) shuts a tab; in a tab the browser at least asks first.
+  window.addEventListener('beforeunload', (e) => {
+    if (mode !== 'playing') return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+}
+
+if (free) {
+  // The handles for a test in the browser pane (tools/dev has the ways to use them).
+  window.dev = Object.assign(dev, {
+    game: () => g,
+    view,
+    levels,
+    start: (id) => start(Math.max(0, order.indexOf(id))),
+    /** Stands the player somewhere, looking a way (degrees: 0 north, 90 west; up is positive). */
+    place(x, z, yawDeg = 0, pitchDeg = 0, y) {
+      const p = g.player;
+      p.x = p.px = x;
+      p.z = p.pz = z;
+      if (y !== undefined) p.y = p.py = y;
+      p.vx = p.vy = p.vz = 0;
+      dev.yaw = p.yaw = (yawDeg * Math.PI) / 180;
+      dev.pitch = p.pitch = (pitchDeg * Math.PI) / 180;
+    },
+    press(name, value = true) {
+      dev.once[name] = value;
+    },
+    step(n = 1) {
+      for (let i = 0; i < n; i++) step();
+    },
+    /** Draws frames now, without waiting for the screen (a hidden pane draws almost none on its own). */
+    frames(n = 1, dt = STEP) {
+      for (let i = 0; i < n; i++) frame(dt);
+    },
+    /** The same level under another time of day, to judge the light. */
+    sky(id) {
+      view.setLevel({ ...levels[levelIndex], sky: id });
+    },
+    state() {
+      if (!g) return { mode };
+      const p = g.player;
+      return { mode, status: g.status, t: +g.t.toFixed(2), x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), health: p.health, weapon: g.weapons.current, mag: g.weapons.mag[g.weapons.current], left: outlawsLeft(g), stats: g.stats, frame: view.stats() };
+    },
+  });
+}
+
+view.setLevel(levels[Math.max(0, order.findIndex((id, i) => !save.levels[id]?.cleared && unlocked(save, order, i)))] ?? levels[0]);
+view.resize();
+menu.show('title');
+const wanted = params.get('level');
+if (wanted && order.includes(wanted)) start(order.indexOf(wanted));
+else if (free) start(0);
+requestAnimationFrame(loop);

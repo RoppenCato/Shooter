@@ -1,0 +1,361 @@
+// The picture: one renderer that draws a game's state. It reads the state and the events and writes nothing back.
+// The light is the level's time of day (Virgil, AD's look file through src/data/skies.js): a sun that casts long
+// shadows, a soft fill from the sky that does not reach under roofs, haze over the distance, lamps and fires, and
+// a gentle bloom and vignette to finish. The gun is drawn in a second pass over the world.
+
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeSky, sunVector } from './sky.js';
+import { makePaint, flashTexture, dabTexture } from './paint.js';
+import { buildWorld } from './world.js';
+import { makeSkyProbe } from './batch.js';
+import { makeFigures } from './figures.js';
+import { makeViewmodel } from './viewmodel.js';
+import { makeFx } from './fx.js';
+import { makeThings } from './things.js';
+import { SKIES } from '../data/skies.js';
+import { raycast } from '../sim/collide.js';
+
+/** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
+export const QUALITY = {
+  low: { name: 'Low', shadow: 1024, samples: 0, bloom: false, ratio: 1, scatter: 0.5, bushShadows: false, motes: 0, lights: 3 },
+  medium: { name: 'Medium', shadow: 2048, samples: 2, bloom: true, ratio: 1, scatter: 1, bushShadows: false, motes: 250, lights: 4 },
+  high: { name: 'High', shadow: 4096, samples: 4, bloom: true, ratio: 1.5, scatter: 1, bushShadows: true, motes: 450, lights: 5 },
+};
+
+const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
+
+const FINISH = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.34 }, uGrain: { value: 0.022 } },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float uTime, uVignette, uGrain;
+    varying vec2 vUv;
+    float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    void main() {
+      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec2 d = vUv - 0.5;
+      c *= 1.0 - uVignette * smoothstep(0.1, 0.6, dot(d, d));
+      c += (hash(vUv * vec2(1711.0, 963.0) + fract(uTime) * 91.0) - 0.5) * uGrain;
+      gl_FragColor = vec4(c, 1.0);
+    }
+  `,
+};
+
+function sstep(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+export function createView(canvas, opts = {}) {
+  const quality = QUALITY[opts.quality] ?? QUALITY.high;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.info.autoReset = false;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(70, 16 / 9, 0.08, 2800);
+  camera.rotation.order = 'YXZ';
+  const sky = makeSky();
+  scene.add(sky.mesh);
+
+  const sun = new THREE.DirectionalLight('#ffffff', 1);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(quality.shadow, quality.shadow);
+  Object.assign(sun.shadow.camera, { left: -SHADOW_REACH, right: SHADOW_REACH, top: SHADOW_REACH, bottom: -SHADOW_REACH, near: 1, far: 460 });
+  sun.shadow.bias = -0.0006;
+  sun.shadow.normalBias = 0.05;
+  const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
+  scene.add(sun, sun.target, hemi);
+  const pool = Array.from({ length: quality.lights }, () => new THREE.PointLight('#ffb060', 0, 18, 1.8));
+  const muzzleLight = new THREE.PointLight('#ffc070', 0, 16, 1.8);
+  scene.add(...pool, muzzleLight);
+
+  const paint = makePaint(renderer);
+  const flashTex = flashTexture();
+  const glowTex = dabTexture(0);
+  const figures = makeFigures(scene, flashTex);
+  const things = makeThings(scene, glowTex);
+  const fx = makeFx(scene, quality);
+  const vm = makeViewmodel(flashTex);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+
+  const size = new THREE.Vector2(2, 2);
+  const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: quality.samples });
+  const composer = new EffectComposer(renderer, target);
+  const worldPass = new RenderPass(scene, camera);
+  const gunPass = new RenderPass(vm.scene, vm.camera);
+  gunPass.clear = false;
+  gunPass.clearDepth = true;
+  composer.addPass(worldPass);
+  composer.addPass(gunPass);
+  let bloom = null;
+  if (quality.bloom) {
+    bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.2, 0.45, 1.25);
+    composer.addPass(bloom);
+  }
+  composer.addPass(new OutputPass());
+  const finish = new ShaderPass(FINISH);
+  composer.addPass(finish);
+
+  let world = null;
+  let level = null;
+  let def = SKIES.golden;
+  let probe = null;
+  let envTarget = null;
+  let lampsOn = [];
+  let dark = false;
+  const sunDir = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3();
+  const upv = new THREE.Vector3();
+  const centre = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  const v2 = new THREE.Vector3();
+  const basis = new THREE.Matrix4();
+  const ORIGIN = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
+  const cam = { kick: 0, roll: 0, dip: 0, death: 0, flash: 9 };
+  const shots = [];
+  let hfov = opts.fov ?? 95;
+  let zoomNow = 1;
+  let scale = 1;
+
+  function resize() {
+    const w = Math.max(2, canvas.clientWidth);
+    const h = Math.max(2, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio) * scale);
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(renderer.getPixelRatio());
+    composer.setSize(w, h);
+    renderer.getDrawingBufferSize(size);
+    camera.aspect = w / h;
+    vm.setAspect(w / h);
+  }
+
+  function setFov(zoom) {
+    // The setting is the width of the view on a 16:9 screen; the height of the view is kept on every other shape.
+    const half = Math.atan(Math.tan((hfov * Math.PI) / 360) / (16 / 9));
+    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI;
+    camera.updateProjectionMatrix();
+    vm.setAspect(camera.aspect, 54 - 12 * (1 - zoom) * 2);
+  }
+
+  /** Builds the picture of a level and sets its light. */
+  function setLevel(next) {
+    if (world) {
+      scene.remove(world.group);
+      world.dispose();
+    }
+    level = next;
+    def = SKIES[level.sky] ?? SKIES.golden;
+    dark = !!def.stars || def.sun.height < 12;
+    sky.set(def);
+    sunVector(def.sun.azimuth, def.sun.height, sunDir);
+    sun.color.set(def.sun.color);
+    sun.intensity = def.sun.power;
+    hemi.color.set(def.fill.sky);
+    hemi.groundColor.set(def.fill.ground);
+    hemi.intensity = def.fill.power;
+    scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density);
+    renderer.toneMappingExposure = def.exposure;
+    basis.lookAt(sunDir, ORIGIN, UP);
+    right.setFromMatrixColumn(basis, 0);
+    upv.setFromMatrixColumn(basis, 1);
+
+    world = buildWorld(level, paint, quality, dark);
+    scene.add(world.group);
+    probe = makeSkyProbe(level.world);
+    lampsOn = world.lamps.filter((l) => l.on);
+    figures.reset(probe);
+    things.reset();
+    fx.setLight(def, world.lamps);
+    vm.setLight(def, sunDir);
+    vm.reset();
+    shots.length = 0;
+    Object.assign(cam, { kick: 0, roll: 0, dip: 0, death: 0, flash: 9 });
+
+    // The sky, caught once as the reflection on the gun's metal.
+    const envScene = new THREE.Scene();
+    scene.remove(sky.mesh);
+    envScene.add(sky.mesh);
+    const caught = pmrem.fromScene(envScene, 0, 0.1, 100);
+    scene.add(sky.mesh);
+    vm.setEnvironment(caught.texture);
+    if (envTarget) envTarget.dispose();
+    envTarget = caught;
+    resize();
+  }
+
+  function followSun(x, y, z) {
+    const texel = (2 * SHADOW_REACH) / quality.shadow;
+    v.set(x, y, z);
+    const px = Math.round(v.dot(right) / texel) * texel;
+    const py = Math.round(v.dot(upv) / texel) * texel;
+    const pz = v.dot(sunDir);
+    centre.set(0, 0, 0).addScaledVector(right, px).addScaledVector(upv, py).addScaledVector(sunDir, pz);
+    sun.target.position.copy(centre);
+    sun.position.copy(centre).addScaledVector(sunDir, 210);
+    sun.target.updateMatrixWorld();
+  }
+
+  function lamps(dt, t) {
+    // The few real lights go to the lamps nearest the eye; each fades out before it is dropped, so none pops.
+    for (const l of lampsOn) l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
+    lampsOn.sort((a, b) => a.d - b.d);
+    for (let i = 0; i < pool.length; i++) {
+      const l = lampsOn[i];
+      const light = pool[i];
+      if (!l) {
+        light.intensity = 0;
+        continue;
+      }
+      const fire = l.kind === 'fire';
+      const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
+      light.position.set(l.x, l.y + (fire ? 0.25 : -0.05), l.z);
+      light.intensity = (fire ? 85 : dark ? 30 : 16) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+      light.distance = fire ? 26 : 18;
+    }
+  }
+
+  function draw(dt, t) {
+    renderer.info.reset();
+    world.update(null, dt, t);
+    sky.uniforms.uTime.value = t;
+    finish.uniforms.uTime.value = t;
+    composer.render(dt);
+  }
+
+  return {
+    renderer,
+    scene,
+    camera,
+    quality,
+    setLevel,
+    resize,
+    get zoom() {
+      return zoomNow;
+    },
+    setFovSetting(deg) {
+      hfov = deg;
+    },
+    /** Draws fewer dots (0.5 to 1 of the screen's own): the one lever that can be pulled while playing. */
+    setScale(k) {
+      scale = k;
+      resize();
+    },
+    get scale() {
+      return scale;
+    },
+    /** The same level from the start: the outlaws, the pickups, the smoke and the holes are wiped. */
+    restart() {
+      if (!level) return;
+      figures.reset(probe);
+      things.reset();
+      fx.setLight(def, world.lamps);
+      vm.reset();
+      shots.length = 0;
+      Object.assign(cam, { kick: 0, roll: 0, dip: 0, death: 0, flash: 9 });
+    },
+    get level() {
+      return level;
+    },
+    /** What happened in the steps since the last frame. */
+    onEvents(events) {
+      for (const ev of events) {
+        if (ev.type === 'shot') {
+          vm.onEvent(ev);
+          cam.kick += ev.kick * 0.0062;
+          cam.flash = 0;
+          shots.push(ev);
+        } else if (ev.type === 'enemyShot') fx.enemyShot(ev);
+        else if (ev.type === 'land') {
+          vm.onEvent(ev);
+          cam.dip = Math.min(0.12, ev.speed * 0.011);
+          if (ev.speed > 6.5) fx.thump(camera.position.x, camera.position.y - 1.6, camera.position.z, Math.min(1, ev.speed / 14));
+        } else if (ev.type === 'reloadRound' || ev.type === 'dry') vm.onEvent(ev);
+        else if (ev.type === 'playerHurt') cam.roll += (ev.angle > 0 ? -1 : 1) * Math.min(0.05, 0.012 + ev.amount * 0.002);
+      }
+    },
+    /** One frame of a game: `alpha` is how far between its last two steps, `look` where the player looks now. */
+    render(g, alpha, dt, t, look) {
+      const p = g.player;
+      const ex = p.px + (p.x - p.px) * alpha;
+      const ey = p.py + p.peye + (p.y + p.eye - p.py - p.peye) * alpha;
+      const ez = p.pz + (p.z - p.pz) * alpha;
+      cam.kick *= Math.exp(-dt * 9);
+      cam.roll *= Math.exp(-dt * 7);
+      cam.dip *= Math.exp(-dt * 9);
+      cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
+      cam.flash += dt;
+      camera.position.set(ex, ey - cam.dip, ez);
+      camera.rotation.set(look.pitch + cam.kick - cam.death * 0.25, look.yaw, cam.roll + cam.death * 0.6);
+      zoomNow = vm.zoom(g);
+      setFov(zoomNow);
+      camera.updateMatrixWorld();
+
+      followSun(ex, ey, ez);
+      lamps(dt, t);
+      world.update(g, dt, t);
+      figures.sync(g, alpha, dt, t);
+      things.sync(g, t);
+
+      // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
+      const hit = raycast(level.world, ex, ey, ez, sunDir.x, sunDir.y, sunDir.z, 140);
+      const lit = hit && hit.box.mat !== 'edge' ? 0 : 1;
+      gunPass.enabled = true;
+      const open = probe(ex, ey, ez);
+      vm.update(g, dt, t, camera, lit, open);
+
+      if (shots.length) {
+        // The smoke and the streak start at the muzzle as it is seen on the screen.
+        vm.muzzleOnScreen(v);
+        v2.set(v.x, v.y, 0.5).unproject(camera).sub(camera.position).normalize();
+        v.copy(camera.position).addScaledVector(v2, 0.8);
+        // Smoke in a dark room is not as white as smoke in the sun.
+        for (const ev of shots) fx.shot(ev, v, lit ? 1 : 0.2 + 0.5 * open);
+        shots.length = 0;
+        muzzleLight.position.copy(v);
+      }
+      muzzleLight.intensity = cam.flash < 0.06 ? 70 : 0;
+      fx.update(dt, t, camera, size.y);
+      sky.uniforms.uTime.value = t;
+      finish.uniforms.uTime.value = t;
+      renderer.info.reset();
+      composer.render(dt);
+    },
+    /** The picture behind the menu: a slow ride round the level. */
+    renderMenu(dt, t) {
+      if (!level) return;
+      const b = level.bounds;
+      const cx = (b[0] + b[2]) / 2;
+      const cz = (b[1] + b[3]) / 2 + 6;
+      const a = t * 0.035 + 1.9;
+      const r = Math.min(b[2] - b[0], b[3] - b[1]) * 0.42;
+      camera.position.set(cx + Math.cos(a) * r, 5.2 + Math.sin(t * 0.11) * 1.2, cz + Math.sin(a) * r);
+      camera.lookAt(cx, 3.2, cz);
+      zoomNow = 1;
+      setFov(0.78);
+      camera.updateMatrixWorld();
+      followSun(camera.position.x, 0, camera.position.z);
+      lamps(dt, t);
+      gunPass.enabled = false;
+      fx.update(dt, t, camera, size.y);
+      draw(dt, t);
+    },
+    /** For the tests in the browser pane: what the frame cost. */
+    stats() {
+      return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries };
+    },
+  };
+}

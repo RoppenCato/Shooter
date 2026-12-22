@@ -1,0 +1,95 @@
+# Shooter: the brief
+
+Robin's decisions on the game, each with his name and the date, in his words. The studios read this first every
+session. What is not decided is under "Open questions" or in `Game Developer\docs\idea-bank.md`, never here as if it
+were decided. Started 2026-12-22 from the template at `C:\dev\2D game template`.
+
+"Shooter" is the working title (the folder's and the repo's name). The real name is open question 1.
+
+## In one line
+
+(Robin, 2026-12-22): "I wanna create a shooter game, kinda like LucasArts Outlaws from the 90s. I want there to be
+levels you clear like in Outlaws. But we should modernize it to make it more interesting."
+
+(Robin, 2026-12-22): "Its a western cowboy game, and the weapons, areas, style etc need to go with that."
+
+**It is its own game.** Outlaws is the likeness for the kind of game (a first-person western shooter with levels to
+clear), not something to copy: this game has its own name, people, places, levels, art and music, and takes nothing of
+Outlaws'. (Wade, GD, mine, 2026-12-22; a rule of the house, not a taste.)
+
+## Where it is played
+
+- On a computer, with a mouse and a keyboard (Robin, 2026-12-22, from the keys he gave).
+- In the browser, in 3D, full screen: Three.js, the same family as MrDriver (Wade, GD, mine, 2026-12-22; a desktop
+  app round the same build can come later, see open question 3).
+- The device he judges on, the weakest it must run on, where it is published: open questions 4 and 5.
+
+## Alone or with friends
+
+Not asked yet: open question 2. The shell is solo, with the rules as a pure step so that co-op needs no rewrite.
+
+## How it plays
+
+- **The view** (Robin, 2026-12-22, from "shooter... like Outlaws"): first person. In full 3D with a free look (Wade,
+  GD, mine).
+- **The input** (Robin, 2026-12-22): "normal shooting with mouse1, secondary shooting with mouse 2 (some special
+  behavior that makes it different from using mouse1), reloading on mouse4 and R. Use on E. Jump on space, sneak on
+  shift, crouch on ctrl." Nothing of this is changed. Added by Wade, GD (mine): W A S D to move, the mouse to look,
+  1 2 3 and the wheel for the guns, Escape for the pause, C as a second crouch key.
+- **Mouse 2 on each gun** (Wade, GD, mine, 2026-12-22, to be played and judged): the six-shooter fans its hammer
+  (three times as fast, far wilder); the repeater comes up to the shoulder (sights: steady and far, slow on the
+  feet); the coach gun fires both barrels at once.
+- **Sneak and crouch** (Robin's keys; what they do is Wade, GD's, mine): Shift walks slowly and is not heard; Ctrl
+  is low, quieter and steadier. An outlaw who has not noticed the player takes half as much again from a shot.
+- **The world** (Robin, 2026-12-22): "levels you clear". Hand-laid levels, each with a goal (Wade, GD, mine): bring
+  down a wanted man, or clear the outlaws out; doors, keys and hidden places on the way.
+- **The setting** (Robin, 2026-12-22): a western, "the weapons, areas, style etc need to go with that". The American
+  Southwest about 1880 (Wade, GD, mine, from his five paintings: sage, chamisa, mesas). Guns of the time: a
+  single-action six-shooter, a lever-action repeater, a double-barrelled coach gun; more in the idea bank.
+- **Getting stronger, and losing; the save; how the player is guided; day and night**: not asked yet (open questions
+  6 to 9). The shell: guns found in the level, a fall puts him back at the level's start, a save of which levels are
+  cleared with the best time and bounty, each level its own time of day.
+
+## The look and the sound
+
+- **The look** (Robin, 2026-12-22): "For art direction, I want to make it inspiration from the files in the Art
+  Direction folder, so set that up with what colors, style etc you should use with the Art Director." The five
+  paintings are in `Art Direction\` (his own board; they stay on his disk and out of the repo, because they are
+  other painters' work). Virgil, AD writes the direction from them in `Art Director\docs\direction.md`.
+- **The light** (Robin, 2026-12-22): "make sure to create good lighting so it looks beautiful and historical."
+- **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
+- **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
+
+## The work
+
+- **Chapter 1** (Wade, GD, mine, until Robin says otherwise): one level played from its start to "cleared" with the
+  three guns, the real look and the real sound. The chapters are in `Game Developer\docs\chapters.md`.
+- **What the Game Developer may do alone**: open question 12; the list is `Game Developer\docs\autonomous.md`.
+- **The studios** (Robin, 2026-12-22: "For the Directors and Developers, use classic american male names."):
+  Wade, GD; Virgil, AD; Hank, SD (named 2026-12-22).
+- **The studios work at the same time** (Robin, 2026-12-22: "Shouldnt you be splitting into Game developer, Art
+  Director, Sound Director so you can work more efficiently and in paralllell?").
+
+## Decisions since the start
+
+A line each, newest at the bottom: the date, the decision, Robin's words.
+
+- 2026-12-22: the game set up from the template; the answers above.
+
+## Open questions
+
+Numbered, so Robin can answer any of them whenever he likes. Each with who asked and when. Answered ones move up into
+their section with the date.
+
+1. The game's real name (Wade, GD, 2026-12-22). "Shooter" is the working title.
+2. Alone only, or with friends later (Wade, GD, 2026-12-22).
+3. Browser only, or a desktop app as well later (Wade, GD, 2026-12-22).
+4. The screen he judges on, and the weakest computer it must run on (Wade, GD, 2026-12-22).
+5. Where it is published, and when friends play (Wade, GD, 2026-12-22).
+6. Do guns and rounds carry over from one level to the next, or does each level start with its own (Wade, GD).
+7. What a fall costs: the level again from its start, or from a checkpoint (Wade, GD).
+8. How the player is guided: a line of text for the goal as now, or more, or less (Wade, GD).
+9. Every level its own time of day, as now, or one day that passes through the game (Wade, GD).
+10. The music: a reference he names, or three one-minute pieces from Hank, SD to pick from (Wade, GD).
+11. People and words: do the outlaws shout, is there a story between the levels (Wade, GD).
+12. What Wade, GD may do alone in a long session (Wade, GD).

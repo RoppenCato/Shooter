@@ -1,0 +1,233 @@
+// What is written over the picture while playing: the crosshair (as wide as the gun's spread right now), health,
+// rounds, what is to be done, what E would do, and short words for what just happened. It reads the game's state
+// and events and never changes them. Words on screen are stand-ins (docs/names.md).
+
+import { WEAPONS } from '../data/weapons.js';
+import { ENEMIES } from '../data/enemies.js';
+import { PLAYER } from '../data/player.js';
+import { SKIES } from '../data/skies.js';
+import { spreadNow } from '../sim/weapons.js';
+import { outlawsLeft } from '../sim/game.js';
+
+const ALT_HINT = { fan: 'Mouse 2: fan the hammer', aim: 'Mouse 2: hold to aim', both: 'Mouse 2: both barrels' };
+
+export function makeHud(root) {
+  const $ = (sel) => root.querySelector(sel);
+  const el = {
+    cross: $('#cross'),
+    t: $('#cross .t'),
+    b: $('#cross .b'),
+    l: $('#cross .l'),
+    r: $('#cross .r'),
+    dot: $('#cross .dot'),
+    hit: $('#hit'),
+    hurt: $('#hurt'),
+    arcs: $('#arcs'),
+    place: $('#objective .place'),
+    goal: $('#objective .goal'),
+    left: $('#objective .left'),
+    boss: $('#boss'),
+    bossName: $('#boss span'),
+    bossBar: $('#boss i'),
+    stance: $('#stance'),
+    health: $('#health'),
+    healthNum: $('#health .num'),
+    healthBar: $('#health .bar i'),
+    keys: $('#keys'),
+    ammo: $('#ammo'),
+    gun: $('#ammo .gun'),
+    pips: $('#ammo .pips'),
+    count: $('#ammo .count'),
+    alt: $('#ammo .alt'),
+    prompt: $('#prompt'),
+    feed: $('#feed'),
+    intro: $('#intro'),
+    fps: $('#fps'),
+  };
+  const st = { gap: 12, hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
+
+  /** Writes a text only when it changed (the page is not touched sixty times a second for nothing). */
+  const put = (key, node, text) => {
+    if (st.last[key] === text) return;
+    st.last[key] = text;
+    node.textContent = text;
+  };
+  const say = (text, big = false, hold = 2.6) => {
+    const div = document.createElement('div');
+    div.textContent = text;
+    if (big) div.className = 'big';
+    el.feed.appendChild(div);
+    st.feed.push({ div, t: hold });
+    while (st.feed.length > 4) st.feed.shift().div.remove();
+  };
+  const arc = (kind, angle, hold) => {
+    const div = document.createElement('div');
+    div.className = `arc ${kind}`;
+    div.style.transform = `rotate(${angle}rad)`;
+    el.arcs.appendChild(div);
+    st.arcs.push({ div, t: hold, hold });
+  };
+
+  return {
+    show(on) {
+      root.hidden = !on;
+    },
+    /** A new level: its name on the screen for a moment, everything else wiped. */
+    start(g) {
+      const level = g.level;
+      st.last = {};
+      st.hitT = 9;
+      st.hurtA = 0;
+      st.introT = 0;
+      st.bossId = level.goal.type === 'boss' ? level.goal.enemy : null;
+      for (const a of st.arcs) a.div.remove();
+      for (const f of st.feed) f.div.remove();
+      st.arcs = [];
+      st.feed = [];
+      el.place.textContent = level.name;
+      const boss = st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null;
+      el.goal.textContent = boss ? `Bring down ${boss.name}` : 'Clear out the outlaws';
+      el.intro.querySelector('.when').textContent = SKIES[level.sky]?.name ?? '';
+      el.intro.querySelector('.name').textContent = level.name;
+      el.intro.querySelector('.brief').textContent = level.brief;
+      el.boss.hidden = true;
+    },
+    onEvents(g, events) {
+      for (const ev of events) {
+        if (ev.type === 'shot') {
+          let best = 0;
+          for (const h of ev.hits) {
+            if (h.kind !== 'enemy' && h.kind !== 'head') continue;
+            best = Math.max(best, h.killed ? 3 : h.kind === 'head' ? 2 : 1);
+          }
+          if (best) {
+            st.hitT = 0;
+            el.hit.style.color = best === 3 ? '#e2553e' : best === 2 ? '#e8cf7e' : '#e6dcc0';
+          }
+        } else if (ev.type === 'playerHurt') {
+          st.hurtA = Math.min(1, st.hurtA + 0.25 + ev.amount * 0.025);
+          arc('hurt', ev.angle, 1.1);
+        } else if (ev.type === 'spotted' || ev.type === 'alert') {
+          const e = g.enemies.find((o) => o.id === ev.id);
+          const p = g.player;
+          if (e && ev.type === 'spotted') arc('seen', -(Math.atan2(-(e.x - p.x), -(e.z - p.z)) - p.yaw), 0.9);
+        } else if (ev.type === 'pickup') say(ev.text);
+        else if (ev.type === 'secret') say(`A secret: ${ev.name}`, true, 3.4);
+        else if (ev.type === 'locked') say(`Locked. It needs the ${ev.key} key.`);
+        else if (ev.type === 'unlocked') say('Unlocked.');
+        else if (ev.type === 'enemyDied' && ENEMIES[g.enemies.find((o) => o.id === ev.id)?.type]?.name !== ev.name) say(`${ev.name} is down.`, true, 3);
+      }
+    },
+    /** One frame. `vfov` is the height of the view in degrees, `height` the screen's in pixels. */
+    update(g, dt, vfov, height, altHeld) {
+      const p = g.player;
+      const w = g.weapons;
+      const W = WEAPONS[w.current];
+
+      // The crosshair opens as far as the shot may stray.
+      const spread = spreadNow(w, p, altHeld && W.alt.mode !== 'aim');
+      const px = (Math.tan((spread * Math.PI) / 180) / Math.tan((vfov * Math.PI) / 360)) * (height / 2);
+      const gap = Math.max(4, Math.min(height * 0.2, px + 3));
+      st.gap += (gap - st.gap) * Math.min(1, dt * 18);
+      const aimed = W.alt.mode === 'aim' && w.aim > 0.55;
+      const hide = aimed || !p.alive || !!w.swap;
+      el.t.style.transform = `translateY(${-st.gap - 9}px)`;
+      el.b.style.transform = `translateY(${st.gap}px)`;
+      el.l.style.transform = `translateX(${-st.gap - 9}px)`;
+      el.r.style.transform = `translateX(${st.gap}px)`;
+      const lines = hide ? '0' : w.reload ? '0.35' : '0.9';
+      if (st.last.lines !== lines) {
+        st.last.lines = lines;
+        for (const n of [el.t, el.b, el.l, el.r]) n.style.opacity = lines;
+        el.dot.style.opacity = hide ? '0' : '0.85';
+      }
+      st.hitT += dt;
+      el.hit.style.opacity = String(Math.max(0, 1 - st.hitT / 0.22));
+      el.hit.style.transform = `scale(${1 + Math.max(0, 0.5 - st.hitT * 3)})`;
+
+      // Hurt: red at the edges, and an arc towards where it came from.
+      st.hurtA = Math.max(0, st.hurtA - dt * 0.9);
+      const lowBlood = p.alive ? Math.max(0, 0.3 - p.health / PLAYER.health) * 1.2 : 0.9;
+      el.hurt.style.opacity = String(Math.min(1, st.hurtA + lowBlood));
+      for (let i = st.arcs.length - 1; i >= 0; i--) {
+        const a = st.arcs[i];
+        a.t -= dt;
+        if (a.t <= 0) {
+          a.div.remove();
+          st.arcs.splice(i, 1);
+        } else a.div.style.opacity = String(Math.min(1, (a.t / a.hold) * 1.6));
+      }
+      for (let i = st.feed.length - 1; i >= 0; i--) {
+        const f = st.feed[i];
+        f.t -= dt;
+        if (f.t <= 0) {
+          f.div.remove();
+          st.feed.splice(i, 1);
+        } else if (f.t < 0.5) f.div.style.opacity = '0';
+      }
+
+      // The corners
+      const health = Math.ceil(p.health);
+      put('health', el.healthNum, String(health));
+      if (st.last.healthW !== health) {
+        st.last.healthW = health;
+        el.healthBar.style.width = `${(100 * health) / PLAYER.health}%`;
+        el.health.classList.toggle('low', health <= 30);
+      }
+      put('stance', el.stance, p.sneaking ? 'Sneaking' : p.crouching ? 'Crouched' : '');
+      put('gun', el.gun, W.name);
+      const mag = w.mag[w.current];
+      const reserve = w.reserve[W.ammo];
+      const key = `${w.current}:${mag}:${reserve}`;
+      if (st.last.ammo !== key) {
+        st.last.ammo = key;
+        el.count.innerHTML = `${mag} <small>/ ${reserve}</small>`;
+        el.ammo.classList.toggle('empty', mag === 0);
+        let pips = '';
+        for (let i = 0; i < W.mag; i++) pips += i < mag ? '<i></i>' : '<i class="spent"></i>';
+        el.pips.innerHTML = pips;
+      }
+      put('alt', el.alt, mag === 0 && reserve > 0 && !w.reload ? 'R or Mouse 4: reload' : ALT_HINT[W.alt.mode]);
+      put('left', el.left, g.status === 'cleared' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'} left`);
+      put('keys', el.keys, Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(' · '));
+
+      // What E would do
+      const pr = g.prompt;
+      const text = pr ? pr.text : '';
+      if (st.last.prompt !== text) {
+        st.last.prompt = text;
+        el.prompt.hidden = !pr;
+        if (pr) {
+          el.prompt.innerHTML = '<b>E</b>';
+          el.prompt.append(text);
+          el.prompt.classList.toggle('no', !pr.can);
+        }
+      }
+
+      // The wanted man's health, once the fight with him is on.
+      const boss = st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null;
+      const showBoss = !!boss && boss.alive && boss.state === 'combat';
+      if (el.boss.hidden === showBoss) el.boss.hidden = !showBoss;
+      if (showBoss) {
+        put('bossName', el.bossName, boss.name);
+        const k = Math.round((100 * Math.max(0, boss.health)) / ENEMIES[boss.type].health);
+        if (st.last.bossW !== k) {
+          st.last.bossW = k;
+          el.bossBar.style.width = `${k}%`;
+        }
+      }
+
+      // The level's name at the start
+      st.introT += dt;
+      const intro = st.introT < 4.2 ? '1' : '0';
+      if (st.last.intro !== intro) {
+        st.last.intro = intro;
+        el.intro.style.opacity = intro;
+      }
+    },
+    fps(text) {
+      el.fps.hidden = false;
+      el.fps.textContent = text;
+    },
+  };
+}

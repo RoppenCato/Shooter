@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dev-dist/
+.vite/
+# Pictures and logs the headless check writes
+tools/dev/out/

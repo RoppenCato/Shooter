@@ -1,0 +1,123 @@
+// What lies about to be picked up, as it is seen: a box of rounds, a bottle of tonic, a canteen, a gun, a key.
+// Each turns slowly and bobs a little over a soft glow, so it reads from across a room. Stand-ins made in code.
+
+import * as THREE from 'three';
+import { PALETTE } from '../data/skies.js';
+
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+
+export function makeThings(scene, glowTexture) {
+  const group = new THREE.Group();
+  group.name = 'pickups';
+  scene.add(group);
+  const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const M = {
+    cream: lam(PALETTE.cream),
+    red: lam(PALETTE.red),
+    blue: lam(PALETTE.blue),
+    brass: lam('#c49a3c'),
+    amber: lam('#8a4f1a'),
+    green: lam('#48693f'),
+    cork: lam('#b08a5a'),
+    cloth: lam(PALETTE.cloth[1]),
+    steel: lam('#4a4c54'),
+    walnut: lam('#5a341c'),
+    iron: lam('#55524c'),
+  };
+  const box = (parent, material, w, h, d, x = 0, y = 0, z = 0) => {
+    const m = new THREE.Mesh(BOX, material);
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    parent.add(m);
+    return m;
+  };
+  const drum = (parent, material, r0, r1, h, x = 0, y = 0, z = 0, rx = 0) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 10), material);
+    m.position.set(x, y, z);
+    m.rotation.x = rx;
+    m.castShadow = true;
+    parent.add(m);
+    return m;
+  };
+  const rounds = (band) => (g) => {
+    box(g, M.cream, 0.18, 0.09, 0.12);
+    box(g, band, 0.184, 0.035, 0.124);
+    box(g, M.brass, 0.05, 0.012, 0.05, 0, 0.05, 0);
+  };
+  const key = (metal) => (g) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 12), metal);
+    ring.position.set(0, 0.09, 0);
+    g.add(ring);
+    box(g, metal, 0.018, 0.14, 0.018, 0, -0.02, 0);
+    box(g, metal, 0.05, 0.018, 0.018, 0.03, -0.07, 0);
+    box(g, metal, 0.035, 0.018, 0.018, 0.022, -0.035, 0);
+    g.scale.setScalar(1.5);
+  };
+  const MAKE = {
+    'ammo-revolver': rounds(M.red),
+    'ammo-rifle': rounds(M.blue),
+    'ammo-shotgun': (g) => {
+      box(g, M.red, 0.18, 0.1, 0.12);
+      for (const x of [-0.05, 0, 0.05]) drum(g, M.brass, 0.018, 0.018, 0.03, x, 0.06, 0);
+    },
+    tonic: (g) => {
+      drum(g, M.amber, 0.045, 0.045, 0.16);
+      drum(g, M.amber, 0.045, 0.018, 0.04, 0, 0.1, 0);
+      drum(g, M.amber, 0.018, 0.018, 0.05, 0, 0.14, 0);
+      drum(g, M.cork, 0.016, 0.016, 0.025, 0, 0.175, 0);
+      box(g, M.cream, 0.065, 0.06, 0.065, 0, -0.01, 0);
+    },
+    canteen: (g) => {
+      drum(g, M.cloth, 0.11, 0.11, 0.06, 0, 0, 0, Math.PI / 2);
+      drum(g, M.iron, 0.02, 0.02, 0.05, 0, 0.125, 0);
+    },
+    'weapon-rifle': (g) => {
+      box(g, M.steel, 0.022, 0.022, 0.62, 0, 0.02, -0.25);
+      box(g, M.brass, 0.032, 0.055, 0.15, 0, 0.005, 0.1);
+      box(g, M.walnut, 0.032, 0.07, 0.3, 0, -0.02, 0.32);
+      g.rotation.x = 0.35;
+    },
+    'weapon-shotgun': (g) => {
+      box(g, M.steel, 0.05, 0.024, 0.5, 0, 0.02, -0.2);
+      box(g, M.steel, 0.05, 0.055, 0.09, 0, 0.005, 0.08);
+      box(g, M.walnut, 0.04, 0.07, 0.3, 0, -0.02, 0.27);
+      g.rotation.x = 0.35;
+    },
+    'key-iron': key(M.iron),
+    'key-brass': key(M.brass),
+  };
+  let items = new Map();
+
+  return {
+    reset() {
+      for (const it of items.values()) {
+        group.remove(it.root);
+        it.halo.material.dispose();
+      }
+      items = new Map();
+    },
+    sync(g, t) {
+      for (const k of g.pickups) {
+        let it = items.get(k.id);
+        if (!it) {
+          const root = new THREE.Group();
+          const spin = new THREE.Group();
+          root.add(spin);
+          (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
+          const important = k.kind.startsWith('key') || k.kind.startsWith('weapon');
+          const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
+          halo.scale.setScalar(important ? 0.95 : 0.6);
+          root.add(halo);
+          it = { root, spin, halo, phase: items.size * 1.3 };
+          items.set(k.id, it);
+          group.add(root);
+        }
+        it.root.visible = !k.taken;
+        if (k.taken) continue;
+        it.root.position.set(k.x, k.y + 0.36 + Math.sin(t * 2 + it.phase) * 0.045, k.z);
+        it.spin.rotation.y = t * 1.2 + it.phase;
+      }
+    },
+  };
+}

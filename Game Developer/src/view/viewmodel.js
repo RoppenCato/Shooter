@@ -1,0 +1,397 @@
+// The gun in the player's hands. It is drawn in its own small scene over the world (so it never pokes through a
+// wall), lit by the same sun and sky. Every move is worked out from the game's state and events: the kick of a
+// shot, the thumb on the hammer, the lever, the break of the coach gun, the reload, the sights, the sway of a
+// walk. Built from boxes and tubes in code: Wade, GD's stand-ins until Virgil, AD delivers the real guns.
+
+import * as THREE from 'three';
+import { WEAPONS } from '../data/weapons.js';
+
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+
+function box(parent, material, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
+  const m = new THREE.Mesh(BOX, material);
+  m.scale.set(w, h, d);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, rz);
+  parent.add(m);
+  return m;
+}
+
+/** A tube lying along z (the way the gun points). */
+function tube(parent, material, r, len, x, y, z, seg = 12) {
+  const g = new THREE.CylinderGeometry(r, r, len, seg);
+  g.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(g, material);
+  m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+}
+
+function hand(parent, M, x, y, z, rx, ry, rz, left = false) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.set(rx, ry, rz);
+  parent.add(g);
+  // The back of the hand, the fingers round the wood, the thumb over the top.
+  box(g, M.skin, 0.05, 0.062, 0.046, 0, 0, 0.004);
+  box(g, M.skin, 0.056, 0.05, 0.022, 0, -0.006, -0.03);
+  box(g, M.skin, 0.016, 0.018, 0.05, left ? 0.03 : -0.03, 0.034, -0.012);
+  // The cuff and the sleeve run back out of the picture.
+  box(g, M.cuff, 0.058, 0.064, 0.04, 0, -0.002, 0.046);
+  box(g, M.sleeve, 0.066, 0.07, 0.36, 0, -0.006, 0.245);
+  return g;
+}
+
+function buildRevolver(M) {
+  const g = new THREE.Group();
+  box(g, M.steel, 0.022, 0.044, 0.078, 0, 0.03, -0.02);
+  const cyl = new THREE.Group();
+  cyl.position.set(0, 0.034, -0.034);
+  g.add(cyl);
+  tube(cyl, M.blued, 0.021, 0.042, 0, 0, 0);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    box(cyl, M.steel, 0.007, 0.004, 0.028, Math.cos(a) * 0.0205, Math.sin(a) * 0.0205, -0.004, 0, 0, a + Math.PI / 2);
+  }
+  tube(g, M.blued, 0.0085, 0.175, 0, 0.041, -0.145);
+  tube(g, M.steel, 0.005, 0.11, 0.009, 0.027, -0.115, 8);
+  box(g, M.steel, 0.003, 0.011, 0.012, 0, 0.054, -0.222);
+  const hammer = new THREE.Group();
+  hammer.position.set(0, 0.046, 0.014);
+  g.add(hammer);
+  box(hammer, M.steel, 0.007, 0.022, 0.008, 0, 0.01, 0.002);
+  box(hammer, M.steel, 0.01, 0.005, 0.013, 0, 0.022, 0.007);
+  box(g, M.blued, 0.018, 0.007, 0.07, 0, 0.058, -0.03);
+  box(g, M.brass, 0.027, 0.012, 0.04, 0, -0.078, 0.048, -0.36);
+  box(g, M.steel, 0.008, 0.003, 0.042, 0, -0.004, -0.014);
+  box(g, M.steel, 0.008, 0.022, 0.003, 0, 0.006, -0.034);
+  box(g, M.steel, 0.004, 0.014, 0.004, 0, 0.004, -0.012, 0.3);
+  box(g, M.walnut, 0.026, 0.09, 0.038, 0, -0.032, 0.032, -0.36);
+  hand(g, M, 0.004, -0.034, 0.038, 0.42, 0.3, 0);
+  // The left hand that fans the hammer: it comes over the top only for Mouse 2.
+  const fan = new THREE.Group();
+  g.add(fan);
+  box(fan, M.skin, 0.085, 0.03, 0.08, 0, 0, 0);
+  box(fan, M.cuff, 0.09, 0.07, 0.05, -0.07, -0.01, 0.03, 0, 0, 0.4);
+  box(fan, M.sleeve, 0.36, 0.085, 0.09, -0.27, -0.06, 0.07, 0, 0.2, 0.35);
+  fan.visible = false;
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.041, -0.24);
+  g.add(muzzle);
+  return { group: g, muzzle, cyl, hammer, fan, rest: [0.135, -0.128, -0.36], turn: [0.02, 0.06, 0], flash: 0.3, reloadPos: [-0.05, 0.035, 0.04], reloadRot: [0.6, 0.3, 0.75] };
+}
+
+function buildRifle(M) {
+  const g = new THREE.Group();
+  box(g, M.brass, 0.032, 0.058, 0.15, 0, 0.03, -0.04);
+  tube(g, M.blued, 0.009, 0.6, 0, 0.046, -0.41);
+  tube(g, M.blued, 0.0075, 0.55, 0, 0.027, -0.39, 8);
+  box(g, M.walnut, 0.034, 0.036, 0.25, 0, 0.03, -0.235);
+  box(g, M.steel, 0.037, 0.05, 0.012, 0, 0.036, -0.365);
+  box(g, M.steel, 0.022, 0.036, 0.01, 0, 0.037, -0.66);
+  box(g, M.walnut, 0.034, 0.072, 0.36, 0, -0.012, 0.2, 0.14);
+  box(g, M.steel, 0.008, 0.016, 0.014, 0, 0.066, 0.03);
+  // The sights: a notch at the back, a blade at the front. They line up on the middle of the screen when aimed.
+  box(g, M.steel, 0.005, 0.009, 0.005, -0.006, 0.0635, -0.1);
+  box(g, M.steel, 0.005, 0.009, 0.005, 0.006, 0.0635, -0.1);
+  box(g, M.steel, 0.018, 0.004, 0.006, 0, 0.0585, -0.1);
+  box(g, M.steel, 0.0026, 0.011, 0.01, 0, 0.0605, -0.695);
+  const lever = new THREE.Group();
+  lever.position.set(0, 0.002, -0.05);
+  g.add(lever);
+  box(lever, M.steel, 0.008, 0.05, 0.008, 0, -0.025, 0.0);
+  box(lever, M.steel, 0.008, 0.008, 0.115, 0, -0.05, 0.055);
+  box(lever, M.steel, 0.008, 0.04, 0.008, 0, -0.033, 0.11);
+  hand(g, M, 0.004, -0.028, 0.045, 0.4, 0.3, 0);
+  hand(g, M, -0.004, 0.0, -0.25, 0.45, -0.6, 0, true);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.046, -0.72);
+  g.add(muzzle);
+  return { group: g, muzzle, lever, rest: [0.15, -0.165, -0.31], turn: [0.01, 0.045, 0], aim: [0, -0.0655, -0.2], flash: 0.36, reloadPos: [-0.03, -0.01, 0.04], reloadRot: [0.28, 0.3, -0.5] };
+}
+
+function buildShotgun(M) {
+  const g = new THREE.Group();
+  box(g, M.steel, 0.05, 0.055, 0.09, 0, 0.03, -0.06);
+  box(g, M.steel, 0.008, 0.018, 0.012, -0.014, 0.064, -0.012);
+  box(g, M.steel, 0.008, 0.018, 0.012, 0.014, 0.064, -0.012);
+  box(g, M.steel, 0.008, 0.003, 0.05, 0, -0.004, -0.02);
+  box(g, M.walnut, 0.04, 0.07, 0.34, 0, -0.01, 0.19, 0.16);
+  // The barrels hinge down at the breech when the gun is broken open.
+  const barrels = new THREE.Group();
+  barrels.position.set(0, 0.016, -0.105);
+  g.add(barrels);
+  tube(barrels, M.blued, 0.0118, 0.5, -0.0125, 0.026, -0.25);
+  tube(barrels, M.blued, 0.0118, 0.5, 0.0125, 0.026, -0.25);
+  box(barrels, M.blued, 0.006, 0.006, 0.5, 0, 0.036, -0.25);
+  box(barrels, M.walnut, 0.046, 0.03, 0.2, 0, 0.004, -0.14);
+  box(barrels, M.brass, 0.004, 0.004, 0.004, 0, 0.041, -0.495);
+  const shells = new THREE.Group();
+  barrels.add(shells);
+  tube(shells, M.brass, 0.0095, 0.05, -0.0125, 0.026, 0.012, 8);
+  tube(shells, M.brass, 0.0095, 0.05, 0.0125, 0.026, 0.012, 8);
+  shells.visible = false;
+  hand(g, M, 0.004, -0.028, 0.04, 0.4, 0.3, 0);
+  const left = hand(barrels, M, -0.004, -0.02, -0.15, 0.45, -0.6, 0, true);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.026, -0.51);
+  barrels.add(muzzle);
+  return { group: g, muzzle, barrels, shells, left, rest: [0.15, -0.17, -0.3], turn: [0.01, 0.05, 0], flash: 0.5, reloadPos: [-0.03, 0.005, 0.03], reloadRot: [0.12, 0.36, 0.3] };
+}
+
+export function makeViewmodel(flashTexture) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(54, 16 / 9, 0.01, 12);
+  const sun = new THREE.DirectionalLight('#ffffff', 1);
+  const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
+  const flashLight = new THREE.PointLight('#ffb060', 0, 2.5, 1.6);
+  scene.add(sun, sun.target, hemi, flashLight);
+
+  const M = {
+    steel: new THREE.MeshStandardMaterial({ color: '#8b8d92', metalness: 0.7, roughness: 0.42 }),
+    blued: new THREE.MeshStandardMaterial({ color: '#4a4f5c', metalness: 0.7, roughness: 0.4 }),
+    brass: new THREE.MeshStandardMaterial({ color: '#b48a3a', metalness: 0.9, roughness: 0.34 }),
+    walnut: new THREE.MeshStandardMaterial({ color: '#4a2812', metalness: 0, roughness: 0.6 }),
+    // Dark on paper: the sun here is strong, and these come out as tanned skin, leather and a brown coat.
+    skin: new THREE.MeshStandardMaterial({ color: '#7d5239', metalness: 0, roughness: 0.85 }),
+    cuff: new THREE.MeshStandardMaterial({ color: '#3d2a1a', metalness: 0, roughness: 0.9 }),
+    sleeve: new THREE.MeshStandardMaterial({ color: '#2c2118', metalness: 0, roughness: 1 }),
+  };
+  const rig = new THREE.Group();
+  rig.rotation.order = 'YXZ';
+  scene.add(rig);
+  const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M) };
+  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture, color: new THREE.Color(5, 3.6, 1.8), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true }));
+  flash.visible = false;
+  for (const g of Object.values(guns)) {
+    g.group.visible = false;
+    rig.add(g.group);
+  }
+
+  const st = {
+    shown: null,
+    raise: 0,
+    kickRot: 0,
+    kickPos: 0,
+    kickSide: 0,
+    swayX: 0,
+    swayY: 0,
+    bob: 0,
+    fall: 0,
+    dip: 0,
+    reloadK: 0,
+    jolt: 0,
+    flashT: 1,
+    shotT: 9,
+    altT: 9,
+    cylGoal: 0,
+    cyl: 0,
+    hammer: 0.7,
+    breakK: 0,
+    lastYaw: null,
+    lastPitch: 0,
+    shade: 1,
+    sky: 1,
+  };
+  const sunBase = new THREE.Color();
+  let sunPower = 1;
+  let fillPower = 1;
+  const q = new THREE.Quaternion();
+  const v = new THREE.Vector3();
+  const sunDir = new THREE.Vector3(0, 1, 0);
+
+  function show(id) {
+    if (st.shown) guns[st.shown].group.visible = false;
+    st.shown = id;
+    const g = guns[id];
+    g.group.visible = true;
+    g.muzzle.add(flash);
+    flash.scale.setScalar(g.flash);
+    st.kickRot = 0;
+    st.kickPos = 0;
+    st.reloadK = 0;
+    st.breakK = 0;
+  }
+
+  return {
+    scene,
+    camera,
+    /** The light of the level, from its time of day. */
+    setLight(def, dir) {
+      sunBase.set(def.sun.color);
+      sunPower = def.sun.power;
+      fillPower = def.fill.power;
+      hemi.color.set(def.fill.sky);
+      hemi.groundColor.set(def.fill.ground);
+      sunDir.copy(dir);
+    },
+    setEnvironment(texture) {
+      scene.environment = texture;
+      scene.environmentIntensity = 0.55;
+    },
+    reset() {
+      st.shown = null;
+      st.raise = 0;
+      st.lastYaw = null;
+      for (const g of Object.values(guns)) g.group.visible = false;
+    },
+    onEvent(ev) {
+      if (ev.type === 'shot') {
+        const k = ev.kick;
+        st.kickRot += k * 0.042;
+        st.kickPos += k * 0.011;
+        st.kickSide = (((ev.origin[0] * 31 + ev.origin[2] * 17 + st.cylGoal) % 1) - 0.5) * k * 0.012;
+        st.flashT = 0;
+        st.shotT = 0;
+        flash.material.rotation = (st.cylGoal * 2.3 + ev.origin[0]) % 6.28;
+        if (ev.weapon === 'revolver') {
+          st.hammer = 0;
+          st.cylGoal += Math.PI / 3;
+          st.altT = ev.alt ? 0 : 9;
+        }
+      } else if (ev.type === 'reloadRound') {
+        st.jolt = 1;
+        if (ev.weapon === 'revolver') st.cylGoal += Math.PI / 3;
+      } else if (ev.type === 'dry') st.jolt = 0.6;
+      else if (ev.type === 'land') st.dip = Math.min(1, ev.speed / 9);
+    },
+    /**
+     * One frame. mainCamera: the world's camera this frame (for the light's direction); lit: 0 in shadow to 1 in
+     * the sun; sky: how much sky is overhead.
+     */
+    update(g, dt, t, mainCamera, lit, sky) {
+      const w = g.weapons;
+      const p = g.player;
+      const want = !p.alive ? null : w.swap ? w.swap.to : w.current;
+      if (want !== st.shown) {
+        st.raise -= dt / 0.13;
+        if (st.raise <= 0) {
+          st.raise = 0;
+          if (want) show(want);
+          else if (st.shown) {
+            guns[st.shown].group.visible = false;
+            st.shown = null;
+          }
+        }
+      } else st.raise = Math.min(1, st.raise + dt / 0.22);
+
+      // The light, turned into the camera's own space.
+      q.copy(mainCamera.quaternion).invert();
+      st.shade += (lit - st.shade) * Math.min(1, dt * 8);
+      st.sky += (sky - st.sky) * Math.min(1, dt * 5);
+      sun.position.copy(v.copy(sunDir).applyQuaternion(q).multiplyScalar(4));
+      sun.color.copy(sunBase);
+      sun.intensity = sunPower * st.shade;
+      hemi.position.copy(v.set(0, 1, 0).applyQuaternion(q));
+      hemi.intensity = fillPower * st.sky;
+      scene.environmentIntensity = 0.25 + 0.4 * st.sky;
+      scene.environmentRotation.setFromQuaternion(q);
+      st.flashT += dt;
+      flash.visible = st.flashT < 0.05;
+      flashLight.intensity = st.flashT < 0.07 ? 3.5 : 0;
+      if (!st.shown) return;
+      const G = guns[st.shown];
+      const W = WEAPONS[st.shown];
+      flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
+
+      // Springs
+      st.kickRot *= Math.exp(-dt * 11);
+      st.kickPos *= Math.exp(-dt * 13);
+      st.kickSide *= Math.exp(-dt * 10);
+      st.jolt *= Math.exp(-dt * 12);
+      st.dip *= Math.exp(-dt * 7);
+      st.shotT += dt;
+      st.altT += dt;
+      const reloading = !!w.reload && w.current === st.shown;
+      st.reloadK += ((reloading ? 1 : 0) - st.reloadK) * Math.min(1, dt * 9);
+
+      // The lag behind the look, the bob of a walk, the lift of a fall.
+      if (st.lastYaw === null) {
+        st.lastYaw = p.yaw;
+        st.lastPitch = p.pitch;
+      }
+      let dyaw = p.yaw - st.lastYaw;
+      if (dyaw > Math.PI) dyaw -= Math.PI * 2;
+      if (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      const dpitch = p.pitch - st.lastPitch;
+      st.lastYaw = p.yaw;
+      st.lastPitch = p.pitch;
+      const rate = dt > 0 ? 1 / dt : 0;
+      const sx = Math.max(-0.06, Math.min(0.06, -dyaw * rate * 0.011));
+      const sy = Math.max(-0.05, Math.min(0.05, dpitch * rate * 0.011));
+      st.swayX += (sx - st.swayX) * Math.min(1, dt * 9);
+      st.swayY += (sy - st.swayY) * Math.min(1, dt * 9);
+      const go = p.onGround ? Math.min(1, p.speed / 5) : 0;
+      st.bob += p.speed * dt;
+      st.fall += (Math.max(-0.03, Math.min(0.03, -p.vy * 0.004)) - st.fall) * Math.min(1, dt * 8);
+      const aim = W.alt.mode === 'aim' ? w.aim : 0;
+      const loose = 1 - 0.85 * aim;
+      const bx = Math.sin(st.bob * 2.9) * 0.005 * go * loose;
+      const by = -Math.abs(Math.sin(st.bob * 2.9)) * 0.006 * go * loose + Math.sin(t * 1.6) * 0.0012 * loose;
+
+      const rest = G.rest;
+      const ax = G.aim ? rest[0] + (G.aim[0] - rest[0]) * aim : rest[0];
+      const ay = G.aim ? rest[1] + (G.aim[1] - rest[1]) * aim : rest[1];
+      const az = G.aim ? rest[2] + (G.aim[2] - rest[2]) * aim : rest[2];
+      const up = st.raise * st.raise * (3 - 2 * st.raise);
+      const rk = st.reloadK;
+      rig.position.set(
+        ax + bx + st.swayX * 0.25 + G.reloadPos[0] * rk + st.kickSide * 0.2,
+        ay + by + st.fall - st.dip * 0.03 - p.crouch * 0.008 * loose + G.reloadPos[1] * rk - (1 - up) * 0.3 - st.jolt * 0.008,
+        az + st.kickPos + G.reloadPos[2] * rk + (1 - up) * 0.06,
+      );
+      rig.rotation.set(
+        G.turn[0] * (1 - aim) + st.kickRot + st.swayY + G.reloadRot[0] * rk - (1 - up) * 0.9 + st.jolt * 0.04,
+        G.turn[1] * (1 - aim) + st.swayX * loose + st.kickSide + G.reloadRot[1] * rk,
+        G.turn[2] + p.crouch * 0.05 * loose + G.reloadRot[2] * rk - st.swayX * 0.5,
+      );
+
+      // The parts that move on their own.
+      if (st.shown === 'revolver') {
+        // After a careful shot the thumb draws the hammer back; fanning, the other hand slaps it.
+        const cockAt = st.altT < 0.3 ? 0.03 : 0.16;
+        const goal = st.shotT > cockAt ? 0.7 : 0;
+        st.hammer += (goal - st.hammer) * Math.min(1, dt * 22);
+        G.hammer.rotation.x = st.hammer;
+        st.cyl += (st.cylGoal - st.cyl) * Math.min(1, dt * 16);
+        G.cyl.rotation.z = st.cyl;
+        const fanning = st.altT < 0.28;
+        G.fan.visible = fanning;
+        if (fanning) {
+          const slap = Math.sin(Math.min(1, st.altT / 0.13) * Math.PI);
+          G.fan.position.set(-0.01, 0.085 - slap * 0.02, 0.03 + slap * 0.035);
+          G.fan.rotation.set(0.2, 0.1, 0.1);
+        }
+      } else if (st.shown === 'rifle') {
+        const a = Math.sin(Math.max(0, Math.min(1, (st.shotT - 0.12) / 0.36)) * Math.PI);
+        G.lever.rotation.x = -0.95 * a;
+        rig.rotation.x -= 0.035 * a * loose;
+        rig.rotation.z += 0.05 * a * loose;
+      } else {
+        let open = 0;
+        if (reloading && w.reload.phase === 'break') {
+          const k = 1 - w.reload.t / W.reload.time;
+          open = k > 0.1 && k < 0.82 ? 1 : 0;
+          G.shells.visible = k > 0.42;
+        } else G.shells.visible = false;
+        st.breakK += (open - st.breakK) * Math.min(1, dt * 14);
+        G.barrels.rotation.x = -0.62 * st.breakK;
+      }
+    },
+    /** Where the muzzle is on the screen (-1 to 1 each way), for the smoke and the streak of the shot. */
+    muzzleOnScreen(out) {
+      if (!st.shown) return out.set(0.3, -0.4, 0.5);
+      return out.setFromMatrixPosition(guns[st.shown].muzzle.matrixWorld).project(camera);
+    },
+    /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
+    zoom(g) {
+      const W = WEAPONS[g.weapons.current];
+      return W.alt.mode === 'aim' ? 1 + (W.alt.zoom - 1) * g.weapons.aim : 1;
+    },
+    setAspect(aspect, fov = 54) {
+      camera.aspect = aspect;
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    },
+  };
+}

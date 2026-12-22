@@ -1,0 +1,53 @@
+# What sound the game needs, in what order, for Hank, SD
+
+The Game Developer's list of what to make, in waves, each wave tagged with its chapter; the budgets at the top are the
+Game Developer's to set and confirm (Robin, 2026-11-01 in Zite: "the GD needs to confirm what sizes sounds and music
+can be"). How the game plays them is in `docs\state\sound.md`. The studio looks in the common library first
+(`..\..\Sound Director\library\INDEX.md`) and makes new only what it lacks.
+
+The game is a first-person western shooter on a computer, in the browser. Sounds have a place in the world: an
+outlaw's shot comes from where he stands.
+
+## The budgets (Wade, GD, 2026-12-22; mine until felt)
+
+- **Format**: OGG Vorbis, 48 kHz. Effects mono (the game places them in the world), music and ambience stereo.
+- **Effects**: one file a sound, under 60 KB each, two to four variations of anything heard often (shots, steps,
+  hits). A far version of each gun for a shot heard across the town.
+- **Music**: a loop of whole bars, seamless; a level's piece two to three minutes and under 2.5 MB; the title's
+  under 2 MB. Ambience loops of 30 to 60 seconds under 600 KB.
+- **The first load**: under 15 MB with the art; the music comes after the game has started.
+- **Levels**: peak under -1 dBFS, the mix around -18 to -24 dBFS RMS; the guns are the loudest thing in the game.
+- **The speaker**: a computer's speakers or headphones.
+
+## Wave 1 (chapter 1): the six-shooter, the feet, the street
+
+| Sound | Plays when (the game's event) | Kind | Three versions? |
+| --- | --- | --- | --- |
+| Six-shooter: shot | `shot` with weapon `revolver` | effect, 3 variations | no |
+| Six-shooter: fanned shot | `shot` with `alt` (Mouse 2, fast and wild) | effect, 3 variations | no |
+| Six-shooter: a round in, the gate shut, the hammer | `reloadRound`, `reloadEnd`, `weapon` | effects | no |
+| The empty click | `dry` | effect | no |
+| An outlaw's shot, near and far | `enemyShot` | effect, placed in the world | no |
+| A bullet passing close, a bullet into wood, dirt, stone, a man | `enemyShot` that misses; `shot` hits | effects, 2 to 3 each | no |
+| Steps on dirt and on planks, a jump, a landing | `footstep`, `jump`, `land` | effects, 4 each | no |
+| The player hit, the player fallen | `playerHurt`, `died` | effects | no |
+| An outlaw hit, fallen, and his shout when he sees the player | `enemyHurt`, `enemyDied`, `spotted`, `alert` | effects, 3 each | no |
+| A door, a locked door, a key turning | `door`, `locked`, `unlocked` | effects | no |
+| Rounds picked up, a tonic drunk, a key, a gun, a hidden place found | `pickup`, `secret` | effects | no |
+| The street at golden hour | on the level, looped | ambience: wind, a sign creaking, far birds | no |
+| The level cleared; fallen | `cleared`, `died` | stings | no |
+| The first piece of music | the title and the first level | music | yes: three one-minute pieces, Robin picks |
+
+What plays now, as stand-ins made in code: short synthesized noises for each of these. A drop replaces a stand-in;
+the game never waits for one.
+
+## Wave 2 (chapter 2): the repeater, the coach gun, the night camp
+
+The repeater (shot, lever, a round in) and the coach gun (one barrel, both barrels, broken open, shells in, snapped
+shut); the gulch at night (crickets, a fire, wind in rock); the second level's piece.
+
+## Rules for every piece
+
+Delivered whole into `out\<name>\` with the OGG, the gains, the loop points, a NOTES.md and an MP3 into the chat; on
+Robin's sound board page; inside the budgets or asked first; any song as three versions first. Western, of the time
+and the place (the Southwest about 1880), and the game's own: no tune, theme or sound from a film or another game.
