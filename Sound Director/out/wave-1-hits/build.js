@@ -110,6 +110,41 @@ const SOUNDS = {
     const dust = K.shape(K.wobble(K.hp(K.noise(380, 'pink', seed), 1400), 0.8, 45, seed + 1), 40, 60, 260);
     return finish(K.mix([[body, PRE, 0], [K.norm(dust, 0), PRE + 30, -17]]), 7000);
   } },
+  // A hit on the head (`enemyHurt` or `enemyDied` with `head`): played ON TOP of the hurt or the kill, in place of
+  // Wade, GD's ring. A hard dry crack and a little wet: bone, not a bell. Very short, bright, so it tells through.
+  outlaw_head: { count: 3, make(v) {
+    const crack = click('rubberduck/wood_hit_0' + [4, 7, 4][v - 1] + '.ogg', 38, [1.7, 1.85, 1.55][v - 1], 1200);
+    const snap = click('flesh/punch_' + [2468, 2465, 2463][v - 1] + '.flac', 30, 1.35, 1500);
+    const wet = K.hp(K.shape(K.head(K.load(REF + 'flesh/splat_' + [3, 6, 1][v - 1] + '.flac'), 120, 0.5, 14), 1, 20, 90), 1500);
+    // 8 ms of quiet first: the crack lands just after the hit's own slap, so the two peaks never add up
+    return K.mix([[finish(K.mix([[crack, PRE, 0], [snap, PRE + 0.3, -3], [K.norm(wet, 0), PRE + 6, -12]]), 12000), 8, 0]]);
+  } },
+  // The player hit (`playerHurt`): at the ear, in his own body. The same hit as an outlaw's, darker and with more
+  // weight (it is felt, not seen), and his own short grunt: a lower voice than the outlaws'.
+  player_hurt: { count: 3, make(v) {
+    const hit = flesh({ slap: ['slap_02', 'slap_05', 'slap_03'][v - 1], meat: ['meat_3', 'meat_1', 'meat_5'][v - 1], meatRate: 0.9, low: ['lowpunch_3', 'lowpunch_1', 'lowpunch_2'][v - 1],
+      splat: ['splat_3', 'splat_1', 'splat_6'][v - 1], smackRate: [0.82, 0.86, 0.78][v - 1], meatDb: -9, wetDb: -15, lowDb: -9 });
+    const grunt = take('yell/' + ['1yell2', '1yell9', '1yell7'][v - 1] + '.flac', [330, 300, 340][v - 1], 0.94, 190);
+    return finish(K.mix([[K.lp(hit, 6500), 0, 0], [K.lp(grunt, 4500), PRE + 30 + jit(660 + v, 6), -10]]), 8000);
+  } },
+  // The player fallen (`died`): the last hit, the breath going out of him, his body down in the dust. One file.
+  player_died: { count: 1, make() {
+    const hit = flesh({ slap: 'slap_01', meat: 'meat_2', meatRate: 0.86, low: 'lowpunch_2', splat: 'splat_3', smackRate: 0.8, meatDb: -6, wetDb: -10, lowDb: -6 });
+    let groan = K.rate(K.head(K.load(REF + 'yell/2yell6.flac'), 1650, 2, 30), 0.9);
+    groan = K.norm(K.shape(groan, 30, 1250, 520), 0);
+    const raw = K.load(REF + 'bsb/bsb_2454.flac');
+    const body = K.norm(K.shape(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 30), 460), 4, 190, 260), 0);
+    const dust = K.shape(K.wobble(K.hp(K.noise(420, 'pink', 681), 1400), 0.8, 45, 682), 40, 70, 300);
+    return finish(K.mix([[K.lp(hit, 6500), 0, 0], [K.lp(groan, 4500), PRE + 60, -7], [K.hp(body, 90), PRE + 1050, -5], [K.norm(dust, 0), PRE + 1090, -19]]), 7000);
+  } },
+  // An outlaw sees the player (`spotted`): his shout, from where he stands. One man's yell, plain.
+  outlaw_spotted: { count: 3, make(v) {
+    return finish(K.hp(take('yell/' + ['yell7', 'yell13', '3yell12'][v - 1] + '.flac', [620, 600, 700][v - 1], 1.0, 300), 180), 7000);
+  } },
+  // An outlaw hears something (`alert`): a short "huh", quieter.
+  outlaw_alert: { count: 2, make(v) {
+    return finish(K.hp(take('yell/' + ['3grunt5', '1yell6'][v - 1] + '.flac', [330, 420][v - 1], 1.0, 220), 180), 6000);
+  } },
 };
 
 const want = process.argv.slice(2);

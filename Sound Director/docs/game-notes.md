@@ -55,12 +55,18 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `bullet_pass` (3) | `enemyShot` that misses and passes close | `out\wave-1-hits` |
 | `outlaw_hurt` (3) | `enemyHurt` | `out\wave-1-hits` |
 | `outlaw_died` (3) | `enemyDied` (instead of `outlaw_hurt`) | `out\wave-1-hits` |
-| `outlaw_fall` (3) | no event yet: the body landing, about 0.6 s after `enemyDied` | `out\wave-1-hits` |
+| `outlaw_fall` (3) | the body landing: 0.45 s after `enemyDied` in the game | `out\wave-1-hits` |
+| `outlaw_head` (3) | `enemyHurt` or `enemyDied` with `head`, on top of the hurt or the kill | `out\wave-1-hits` |
+| `player_hurt` (3), `player_died` (1) | `playerHurt`; `died` | `out\wave-1-hits` |
+| `outlaw_spotted` (3), `outlaw_alert` (2) | `spotted`; `alert` | `out\wave-1-hits` |
+| `door_open` (2), `door_close` (2) | `door` with `open` true; false | `out\wave-1-world` |
+| `door_locked` (2), `door_unlocked` (2) | `locked`; `unlocked` | `out\wave-1-world` |
+| `pickup_key` (2), `pickup_rounds` (2), `pickup_gun` (2) | `pickup` with kind `key-...`; `ammo-...`; `weapon-...` | `out\wave-1-world` |
 
 Still to make for wave 1, with their events: the outlaw's repeater and coach gun (`enemyShot`; wave 2 has the
 player's), the materials `hay` and `plant` (the game's materials are `wood`, `stone`, `rock`, `hay`,
-`plant`, `cloth`, `ground`), `playerHurt`, `died`, a hit on the head (`enemyHurt` with `head`), `spotted`, `alert`, `door`, `locked`, `unlocked`,
-`pickup` (with `kind`), `secret`, `cleared`, the street's ambience, the first music.
+`plant`, `cloth`, `ground`), a drink (`pickup` with kind `tonic` or `canteen`: no recording of a cork or a swallow in
+the studio), the street's ambience, and with the music its small pieces: `secret`, `cleared`, the fallen player's sting.
 
 ## How the game plays them
 
@@ -80,7 +86,15 @@ the distance taking 0.25 + 0.75 / (1 + (d/14)^2). `outlaw_hurt` once a man a ste
 of it on the killing shot, placed at the man (0.45 + 0.55 / (1 + (d/30)^2)). Every hit is laid the distance / 250 m/s
 after the shot, at most 0.4 s. `outlaw_fall`'s loudest moment lands 0.45 s after `enemyDied` (the game's outlaw falls
 in 0.45 s; the film's in 0.62). `revolver_shell` is copied but not played. A hit on the head still rings with his
-stand-in on top of the hurt. `bullet_stone`, `bullet_cloth` and `bullet_pass` were delivered after that copy.
+stand-in on top of the hurt.
+
+**Stone, cloth and the pass, in the game since 55447ca** (Wade, GD, 2026-12-22): `bullet_stone` for rock or stone, `bullet_cloth`
+for cloth, nothing silent (hay and plants play ground). `bullet_pass` for an outlaw's miss that goes by within 2 m of
+the player's head, at the ear, panned to its side, its `peak_ms` laid when the ball is beside him (the way from the
+muzzle at 250 m/s), not when cover stopped the ball; its gain times 1.0 at the head down to 0.65 at 2 m. New in his
+rules: `enemyShot` carries `mat`, what the miss struck, and the miss plays its `bullet_...` from that point after
+the ball's whole way, at the same gains as the player's own hits (mine, 2026-12-22: keep them the same; a ball is a
+ball). His hiss on a miss is gone. The people's sounds, the doors and the pickups were delivered after that copy.
 
 ## The places
 

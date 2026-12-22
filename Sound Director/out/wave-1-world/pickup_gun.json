@@ -1,0 +1,18 @@
+{
+  "name": "pickup_gun",
+  "category": "wave-1-world",
+  "gain": 0.168,
+  "use": "pickup, kind weapon-rifle or weapon-shotgun; the gun's own draw follows from the game",
+  "variations": [
+    {
+      "file": "pickup_gun_1.wav",
+      "seconds": 0.214,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pickup_gun_2.wav",
+      "seconds": 0.214,
+      "peak_dbfs": -1
+    }
+  ]
+}

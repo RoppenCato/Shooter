@@ -1,0 +1,13 @@
+{
+  "name": "player_died",
+  "category": "wave-1-hits",
+  "gain": 0.759,
+  "use": "died: at the ear; the hit, the breath going out, the body down at about 1.05 s",
+  "variations": [
+    {
+      "file": "player_died_1.wav",
+      "seconds": 1.693,
+      "peak_dbfs": -1
+    }
+  ]
+}

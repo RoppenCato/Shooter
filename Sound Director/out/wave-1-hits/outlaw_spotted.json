@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_spotted",
+  "category": "wave-1-hits",
+  "gain": 0.237,
+  "use": "spotted: placed at the outlaw",
+  "variations": [
+    {
+      "file": "outlaw_spotted_1.wav",
+      "seconds": 0.533,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_spotted_2.wav",
+      "seconds": 0.46,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_spotted_3.wav",
+      "seconds": 0.61,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "about": "The wave-1-world sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it.",
+  "about": "The wave-1-world sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
   "format": "ogg vorbis q4",
   "sample_rate": 48000,
   "channels": 1,
@@ -18,6 +18,12 @@
         0.138,
         0.172
       ],
+      "peak_ms": [
+        3,
+        4,
+        4,
+        7
+      ],
       "event": "footstep, any mat that is not wood (the street): the game turns a quiet step down itself"
     },
     "step_planks": {
@@ -34,6 +40,12 @@
         0.133,
         0.133
       ],
+      "peak_ms": [
+        4,
+        4,
+        6,
+        4
+      ],
       "event": "footstep, mat floor, planks, roof or post (boards)"
     },
     "jump": {
@@ -45,6 +57,10 @@
       "seconds": [
         0.197,
         0.197
+      ],
+      "peak_ms": [
+        6,
+        6
       ],
       "event": "jump"
     },
@@ -60,7 +76,124 @@
         0.192,
         0.197
       ],
+      "peak_ms": [
+        12,
+        4,
+        4
+      ],
       "event": "land: the game scales it by the fall's speed"
+    },
+    "door_open": {
+      "files": [
+        "door_open_1.ogg",
+        "door_open_2.ogg"
+      ],
+      "gain": 0.221,
+      "seconds": [
+        0.352,
+        0.467
+      ],
+      "peak_ms": [
+        48,
+        53
+      ],
+      "event": "door with open true: placed at the door (at the ear when the player opens it)"
+    },
+    "door_close": {
+      "files": [
+        "door_close_1.ogg",
+        "door_close_2.ogg"
+      ],
+      "gain": 0.272,
+      "seconds": [
+        0.328,
+        0.307
+      ],
+      "peak_ms": [
+        6,
+        6
+      ],
+      "event": "door with open false: placed at the door"
+    },
+    "door_locked": {
+      "files": [
+        "door_locked_1.ogg",
+        "door_locked_2.ogg"
+      ],
+      "gain": 0.207,
+      "seconds": [
+        0.258,
+        0.274
+      ],
+      "peak_ms": [
+        5,
+        5
+      ],
+      "event": "locked: the player tries a locked door"
+    },
+    "door_unlocked": {
+      "files": [
+        "door_unlocked_1.ogg",
+        "door_unlocked_2.ogg"
+      ],
+      "gain": 0.211,
+      "seconds": [
+        0.655,
+        0.712
+      ],
+      "peak_ms": [
+        461,
+        501
+      ],
+      "event": "unlocked: the key turning; the door's own sound follows from door"
+    },
+    "pickup_key": {
+      "files": [
+        "pickup_key_1.ogg",
+        "pickup_key_2.ogg"
+      ],
+      "gain": 0.119,
+      "seconds": [
+        0.33,
+        0.359
+      ],
+      "peak_ms": [
+        156,
+        141
+      ],
+      "event": "pickup, kind key-iron or key-brass"
+    },
+    "pickup_rounds": {
+      "files": [
+        "pickup_rounds_1.ogg",
+        "pickup_rounds_2.ogg"
+      ],
+      "gain": 0.193,
+      "seconds": [
+        0.205,
+        0.225
+      ],
+      "peak_ms": [
+        24,
+        23
+      ],
+      "event": "pickup, kind ammo-revolver, ammo-rifle or ammo-shotgun"
+    },
+    "pickup_gun": {
+      "files": [
+        "pickup_gun_1.ogg",
+        "pickup_gun_2.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        0.214,
+        0.214
+      ],
+      "peak_ms": [
+        25,
+        25
+      ],
+      "event": "pickup, kind weapon-rifle or weapon-shotgun; the gun's own draw follows from the game"
     }
   }
 }

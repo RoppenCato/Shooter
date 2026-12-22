@@ -1,0 +1,18 @@
+{
+  "name": "door_close",
+  "category": "wave-1-world",
+  "gain": 0.272,
+  "use": "door with open false: placed at the door",
+  "variations": [
+    {
+      "file": "door_close_1.wav",
+      "seconds": 0.328,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "door_close_2.wav",
+      "seconds": 0.307,
+      "peak_dbfs": -1
+    }
+  ]
+}

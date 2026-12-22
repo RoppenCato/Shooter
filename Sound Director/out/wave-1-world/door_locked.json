@@ -1,0 +1,18 @@
+{
+  "name": "door_locked",
+  "category": "wave-1-world",
+  "gain": 0.207,
+  "use": "locked: the player tries a locked door",
+  "variations": [
+    {
+      "file": "door_locked_1.wav",
+      "seconds": 0.258,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "door_locked_2.wav",
+      "seconds": 0.274,
+      "peak_dbfs": -1
+    }
+  ]
+}

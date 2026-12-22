@@ -38,5 +38,30 @@
     "target": -11,
     "max": 0.45,
     "use": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw"
+  },
+  "outlaw_head": {
+    "target": -10,
+    "max": 0.3,
+    "use": "enemyHurt or enemyDied with head: on top of outlaw_hurt or outlaw_died, started at the same moment and place (instead of the stand-in ring); its crack is 0.01 s into the file, just after the hit's slap"
+  },
+  "player_hurt": {
+    "target": -6,
+    "max": 0.45,
+    "use": "playerHurt: at the ear"
+  },
+  "player_died": {
+    "target": -6,
+    "max": 2.1,
+    "use": "died: at the ear; the hit, the breath going out, the body down at about 1.05 s"
+  },
+  "outlaw_spotted": {
+    "target": -10,
+    "max": 0.8,
+    "use": "spotted: placed at the outlaw"
+  },
+  "outlaw_alert": {
+    "target": -17,
+    "max": 0.5,
+    "use": "alert: placed at the outlaw"
   }
 }

@@ -18,5 +18,40 @@
     "target": -14,
     "max": 0.25,
     "use": "land: the game scales it by the fall's speed"
+  },
+  "door_open": {
+    "target": -16,
+    "max": 0.7,
+    "use": "door with open true: placed at the door (at the ear when the player opens it)"
+  },
+  "door_close": {
+    "target": -14,
+    "max": 0.55,
+    "use": "door with open false: placed at the door"
+  },
+  "door_locked": {
+    "target": -15,
+    "max": 0.4,
+    "use": "locked: the player tries a locked door"
+  },
+  "door_unlocked": {
+    "target": -14,
+    "max": 0.85,
+    "use": "unlocked: the key turning; the door's own sound follows from door"
+  },
+  "pickup_key": {
+    "target": -17,
+    "max": 0.45,
+    "use": "pickup, kind key-iron or key-brass"
+  },
+  "pickup_rounds": {
+    "target": -16,
+    "max": 0.35,
+    "use": "pickup, kind ammo-revolver, ammo-rifle or ammo-shotgun"
+  },
+  "pickup_gun": {
+    "target": -15,
+    "max": 0.35,
+    "use": "pickup, kind weapon-rifle or weapon-shotgun; the gun's own draw follows from the game"
   }
 }

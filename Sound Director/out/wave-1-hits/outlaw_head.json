@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_head",
+  "category": "wave-1-hits",
+  "gain": 0.479,
+  "use": "enemyHurt or enemyDied with head: on top of outlaw_hurt or outlaw_died, started at the same moment and place (instead of the stand-in ring); its crack is 0.01 s into the file, just after the hit's slap",
+  "variations": [
+    {
+      "file": "outlaw_head_1.wav",
+      "seconds": 0.128,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_2.wav",
+      "seconds": 0.096,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_3.wav",
+      "seconds": 0.11,
+      "peak_dbfs": -1
+    }
+  ]
+}
