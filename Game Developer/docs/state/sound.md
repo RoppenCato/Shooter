@@ -96,7 +96,9 @@ later, never before now, and counted in the game's own steps so the sound and th
 an empty click and what the hand starts (the gate opening) are never moved (Hank, SD, 2026-12-22). The six-shooter's
 reload is laid ahead with the drum off too (`ahead` in `src/audio/sound.js`, by `landsOn` in `src/sim/weapons.js`):
 the picture starts Virgil, AD's clips by the same count, so a round is seen and heard to seat as it is counted
-(Wade, GD, 2026-12-22, mine; Hank, SD had the gate at the very end). On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
+(Wade, GD, 2026-12-22; Hank, SD agrees the same day: the seat is the sound, and `revolver_cock` always means
+"ready", after a shot and after a reload). Not made: a sound for the left hand on the hammer, 0.07 s after each
+fanned shot; Hank, SD makes it only if Robin misses it. On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
 steps 1 and 2, the coach gun opens on step 1 and takes its shells on steps 3 and 5 of its ten. Checked by the
 numbers (where each sound was laid, with a clock of the test's own); nobody has heard it. Hank, SD's music takes
 the drum's place: his tempo is 100 for the first town and the title, and 100, 100 in half time or 150 after
