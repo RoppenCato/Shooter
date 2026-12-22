@@ -10,17 +10,10 @@ import { makeKit, buildTown } from './town.js';
 import { buildPlants } from './plants.js';
 import { canvas } from './paint.js';
 
-// The palette of look.json, bettered on the real street (mine; folded into look.json at its next version): boards
-// sun-bleached towards grey instead of orange-brown, and a warm buff sandstone instead of grey-green stone.
-const PALETTE_NOW = {
-  planks: ['#857560', '#6f6352', '#93846c', '#5f5546', '#a09179'],
-  floor: ['#8f8068', '#7d705b', '#9a8b72', '#6f6452'],
-  stone: ['#a89c86', '#9a8e79', '#b4a993', '#8c8170'],
-  sage: ['#6c746a', '#7a8f88', '#8fa193', '#5f6660'], // greyer and greener: under the blue fill light the first sage went blue
-};
-
 /** The three hands. `lean` is laid over the time of day from look.json: each hand leans the light its own way. */
 export const HANDS = {
+  // 0. The look file as it is, nothing leaned: what the game shows with plain shading. For judging look.json itself.
+  0: { name: 'The look file as it is', paint: 'soft', clouds: 'soft', shadowSoft: 2, cloudSeed: 11, finish: { glow: 0.2, vignette: 0.15, grain: 0.02 } },
   // 1. Fine and real, after the first and fifth paintings: soft light, warm dusty air, a pale peach and green horizon,
   //    lavender in the clouds' undersides, careful detail.
   1: {
@@ -201,7 +194,7 @@ async function optional(path, fn, q) {
 
 /** Renders the still. Returns a canvas of 1920 by 1080. */
 export async function shoot({ look, level, hand, time, q = {} }) {
-  const W = 1920, H = 1080, P = { ...look.palette, ...PALETTE_NOW, ...(hand.palette ?? {}) };
+  const W = 1920, H = 1080, P = { ...look.palette, ...(hand.palette ?? {}) };
   const sky = merge(look.skies[time], hand.lean?.[time] ?? hand.lean?.all ?? {});
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false);
@@ -231,7 +224,8 @@ export async function shoot({ look, level, hand, time, q = {} }) {
       man.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       scene.add(man);
     }
-    const gun = await optional(`./${q.gunlib ?? 'gun'}.js`, 'buildGun', q);
+    // 'hand' in the address is the still's hand (0 to 3); the gun's own 'hand' option (0: no hand) is asked for as 'gunhand'
+    const gun = await optional(`./${q.gunlib ?? 'gun'}.js`, 'buildGun', { ...q, hand: q.gunhand });
     if (gun) {
       const hold = new THREE.Group();
       gun.rotation.y = Math.PI;

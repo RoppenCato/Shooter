@@ -14,7 +14,7 @@ import { loadLook } from './lib/look.js';
 import { HANDS, shoot } from './lib/still.js';
 
 const q = query();
-const look = await loadLook();
+const look = await loadLook(q.look ? '/' + q.look : undefined); // look=work/x/look.json to judge another look file
 const level = (await import(`/game/data/levels/${q.level || 'bitter-wells'}.js`)).default;
 const hand = HANDS[q.hand || '1'];
 const t0 = performance.now();

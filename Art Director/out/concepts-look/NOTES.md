@@ -43,9 +43,23 @@ street, which a shooter needs. Robin decides.
 | 2 | hard shadows, clear air, surfaces shaded in four flat steps, no filter | the cheapest: nothing extra |
 | 3 | a strong brush filter over the whole picture, a layer of brush marks, rougher painted surfaces | one extra pass over the whole screen every frame (heavy: about three times the work of 1's) |
 
-Not measured in the game. These were drawn on Robin's PC with its graphics card; the budget is a laptop without one.
-Wade, GD measures. If the brush filter costs too much, the brush goes into the painted textures and the sky
-instead, and the filter is dropped or run at half size: 3 would then look a little less loose than here.
+**Wade, GD's answer, 2026-12-22 (his sum, not a measurement: the laptop is not here): the brush filter is not
+run over the whole screen at full size, whichever is picked.** At 1920 by 1080 the filter of 1 is 75 million texture
+reads a frame and the filter of 3 is 207 million; on a laptop without a graphics card he expects 1's to take a
+third to a half of a frame's time and 3's more than all of it. It also swims on thin things when the player
+walks, and smears a far outlaw's hat and gun. I agree: silhouette first.
+
+**So in the game, whichever is picked:**
+
+- The brush goes into the painted textures, the sky and the clouds. It costs nothing a frame and holds still when
+  the player moves.
+- The layer of brush marks over the screen stays (cheap), on the middle and high settings.
+- On the high setting only, a light brush filter may be laid over a half-size copy of the picture and mixed back, so
+  edges and the crosshair stay clean. If it swims in motion it goes.
+- 2's flat shading in four steps costs nothing.
+
+**What that means for the pick: 2 will look in the game as it does here. 1 will look nearly as here. 3 will look a
+little less loose than its still:** the paint will be on the things, not laid over the whole picture.
 
 ## What is a stand-in in all three
 
@@ -68,9 +82,9 @@ The light of each still is `look.json`'s golden hour, leaned its own way. The le
 | 2 | `#ffe9bc`, 10.2 | `#01384f` `#015f77` `#0a7f97` `#6fb7b9` | `#3f6f86` | `#6fa6e0`, 1.75 | `#c9c3a6`, 0.0022 |
 | 3 | `#fff0c4`, 9.2 | `#04507c` `#0580a7` `#0b9ab4` `#9fd6cf` | `#7f93c4` | `#9a9ff2`, 2.35 | `#cfd6c0`, 0.0032 |
 
-Found on the real street, and going into `look.json` version 2 whatever he picks: the planks greyer (sun-bleached, not
-orange-brown), the stone a warm buff sandstone instead of grey-green, the sage greyer and greener (the blue fill light
-turned the first sage blue).
+Found on the real street while making these, and in `look.json` since version 1.1: the planks greyer (sun-bleached,
+not orange-brown), the stone a warm buff sandstone instead of grey-green, the sage greyer and greener (the blue fill
+light turned the first sage blue).
 
 The view: the eye at x 4.4, z 30.2, 1.65 m up, looking north and 5 degrees west, 60 degrees tall. The outlaw at
 x 4.1, z 22.3.

@@ -71,6 +71,11 @@ No pure black, no pure white.
 
 Until he picks, things are built in plain shapes with painted colour, so they can go any of the three ways.
 
+**Whichever he picks, the brush is on the things, not laid over the screen** (Wade, GD and mine, 2026-12-22). A
+brush filter over the whole picture costs too much on a laptop, swims on thin things when the player walks, and
+smears a far outlaw. So the paint goes into the textures, the sky and the clouds. A faint layer of brush marks over
+the screen is cheap and may stay. So 3 in the game is a little less loose than its still.
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**
