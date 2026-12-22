@@ -15,7 +15,7 @@ box on the page (`#log`), so a screenshot from any device shows it.
   it never pokes through a wall), then a soft bloom, then the screen's own finish (a light vignette and grain).
 - **The light** is the level's time of day from Virgil, AD's `assets/look/look.json`, read as his notes say: the sun
   (with shadows in a box of 72 m round the player), a fill from the sky, haze, "neutral" tone mapping. Mine on top:
-  the fill is scaled by how much sky each spot sees (0.38 under a roof, 1 in the open), up to five real lamp lights
+  the fill is scaled by how much sky each spot sees (0.65 under a roof, 1 in the open; the 0.65 is Virgil, AD's call, 2026-12-22, `SKY_FLOOR` in `src/view/batch.js`), up to five real lamp lights
   dealt to the nearest lamps and fires, a flash of light with each shot.
 - `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
   sage, chamisa and grass that move in the wind, fifteen mesas. `props.js`: every prop built from boxes and tubes.

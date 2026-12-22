@@ -8,8 +8,12 @@
 
 Version 1.1 (2026-12-22) changed four lists of the palette only: planks, floor, stone and sage, all greyer. The light
 is untouched. In the game the wood now reads as weathered boards and no longer as brown mud
-(`docs/shots/04-look-1.1-before-after.jpg`). The shaded fronts are still dark: that is the fill light, and it waits
-for version 2 and Robin's pick.
+(`docs/shots/04-look-1.1-before-after.jpg`). The shaded fronts were still dark: that was the light, not the paint.
+
+**The shade under roofs** (2026-12-22, Virgil, AD's call, in the game's own code): a spot under a roof now keeps 0.65
+of the fill light, where it kept 0.38 (`SKY_FLOOR` in `src/view/batch.js`). A roof hides the sky, not the sunlit
+street. Porches and shaded fronts show their boards now (`docs/shots/05-shade-lifted-before-after.jpg`; a room and a
+porch in `06`). Still his for version 2, after Robin's pick: a brighter, warmer ground fill at golden hour.
 
 How the game reads it: `src/data/skies.js` gives `SKIES` and `PALETTE`; `src/view/view.js` sets the light exactly as
 the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. Robin has not picked the

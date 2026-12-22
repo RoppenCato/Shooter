@@ -12,7 +12,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { makeSky, sunVector } from './sky.js';
 import { makePaint, flashTexture, dabTexture } from './paint.js';
 import { buildWorld } from './world.js';
-import { makeSkyProbe } from './batch.js';
+import { makeSkyProbe, SKY_FLOOR } from './batch.js';
 import { makeFigures } from './figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
@@ -323,7 +323,9 @@ export function createView(canvas, opts = {}) {
         v2.set(v.x, v.y, 0.5).unproject(camera).sub(camera.position).normalize();
         v.copy(camera.position).addScaledVector(v2, 0.8);
         // Smoke in a dark room is not as white as smoke in the sun.
-        for (const ev of shots) fx.shot(ev, v, lit ? 1 : 0.2 + 0.5 * open);
+        // 0.39 under a roof, 0.7 in open shade: the smoke's own numbers, whatever the floor of the fill is.
+        const shade = 0.39 + 0.31 * ((open - SKY_FLOOR) / (1 - SKY_FLOOR));
+        for (const ev of shots) fx.shot(ev, v, lit ? 1 : shade);
         shots.length = 0;
         muzzleLight.position.copy(v);
       }

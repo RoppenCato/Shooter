@@ -13,7 +13,15 @@ const UP = [
   [0, 0.78, -0.62],
 ];
 
-/** How much of the sky a point sees: about 0.2 under a roof, 1 in the open. */
+/**
+ * The least of the fill light a spot keeps under a roof. A roof hides the sky, not the sunlit street: the light the
+ * ground throws back still reaches a wall under a porch. 0.65 is Virgil, AD's call for his light (2026-12-22); it
+ * was 0.38, and the shaded fronts went near black. The better rule, one day: the cover dims what comes from above
+ * and leaves what comes from the ground whole.
+ */
+export const SKY_FLOOR = 0.65;
+
+/** How much of the fill light a point gets: SKY_FLOOR under a roof, 1 in the open. */
 export function makeSkyProbe(world) {
   const cache = new Map();
   return (x, y, z) => {
@@ -26,7 +34,7 @@ export function makeSkyProbe(world) {
         if (!h || h.box.mat === 'edge') open += 1;
       }
       // Never black: the sunlit ground throws light back up under a porch and in through a door.
-      v = 0.38 + 0.62 * (open / UP.length);
+      v = SKY_FLOOR + (1 - SKY_FLOOR) * (open / UP.length);
       cache.set(key, v);
     }
     return v;
