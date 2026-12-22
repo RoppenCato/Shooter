@@ -4,10 +4,11 @@
 
 **The six-shooter** (`assets/sound/wave-1-guns/`, copied 2026-12-22 from `Sound Director\out\wave-1-guns\` whole but
 for the WAV masters, which are the studio's and stay out of the repo). Ten sounds, 27 OGG files, 185 KB, all Hank,
-SD's ("mine" in his notes) and not yet heard by Robin. `src/audio/samples.js` reads the set's own list
-(`game/wave-1-guns.json`: the files, the gain against the shot at 1.0, where each file's loudest moment is);
-`src/audio/sound.js` fetches and unpacks them when the sound may start (the first click), and plays one file of a
-sound at random, never the same twice running. Until a file is in, its stand-in plays.
+SD's ("mine" in his notes) and not yet heard by Robin. `src/audio/samples.js` finds every set in `assets/sound/` by
+itself and reads its own list (`game/<set>.json`: the files, the gain against the shot at 1.0, and where it has it,
+where each file's loudest moment is); `src/audio/sound.js` fetches and unpacks them when the sound may start (the
+first click), and plays one file of a sound at random, never the same twice running. Until a file is in, its
+stand-in plays.
 
 | Sound | Plays on | How |
 | --- | --- | --- |
@@ -21,10 +22,20 @@ sound at random, never the same twice running. Until a file is in, its stand-in 
 | `revolver_hammer` | `weapon`, to the six-shooter | drawn and cocked; on the beat the cock lands two steps on, as the gun is ready |
 | `revolver_near`, `revolver_far` | `enemyShot`, six-shooter | placed left or right; near alone to 20 m, far alone from 60 m, one fading into the other between |
 
+**The feet** (`assets/sound/wave-1-world/`, copied 2026-12-22 the same way, on Hank, SD's word that it is ready).
+Four sounds, 13 OGG files. All at the ear, flat, at their event.
+
+| Sound | Plays on | How |
+| --- | --- | --- |
+| `step_dirt` | `footstep`, any ground that is not wood | a sneaking step is the same file at a quarter |
+| `step_planks` | `footstep` on floor, planks, roof or post | the same |
+| `jump` | `jump` | |
+| `land` | `land` | scaled by the speed of the fall, full from 10 m/s |
+
 The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
 Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.
-Not in yet: the repeater, the coach gun and the bullets (stand-ins), and `wave-1-world` (the feet), which waits for
-Hank, SD's word that it is ready.
+Not in yet: the repeater, the coach gun and the bullets (stand-ins); Hank, SD's next set is `wave-1-hits` (a bullet
+into ground and wood, an outlaw hurt and killed, his body landing). An outlaw's steps are not played at all.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

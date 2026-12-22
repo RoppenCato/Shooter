@@ -1,4 +1,4 @@
-// The sound. Hank, SD's files play where they are in (the six-shooter, so far: src/audio/samples.js); everything
+// The sound. Hank, SD's files play where they are in (the six-shooter and the feet, so far: src/audio/samples.js); everything
 // else is a stand-in made from noise and tones in the browser by Wade, GD, so the game can be heard from the first
 // day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
 // names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
@@ -79,8 +79,10 @@ export function makeSound(opts = {}) {
     if (!s || !bufs) return null;
     let i = index;
     if (i === undefined) {
-      i = Math.floor(Math.random() * bufs.length);
-      if (bufs.length > 1 && i === lastPick[name]) i = (i + 1) % bufs.length;
+      // Any file but the one played last.
+      const last = lastPick[name] ?? -1;
+      i = Math.floor(Math.random() * (last < 0 ? bufs.length : Math.max(1, bufs.length - 1)));
+      if (last >= 0 && bufs.length > 1 && i >= last) i += 1;
     }
     i = Math.max(0, Math.min(bufs.length - 1, i));
     if (!bufs[i]) return null;
@@ -313,14 +315,19 @@ export function makeSound(opts = {}) {
       noise({ at: small(g, 0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 });
     },
     footstep: (g, ev) => {
+      // The player's feet are at the ear: flat, not placed. A sneaking step is the same file at a quarter (Hank, SD).
       const k = ev.quiet ? 0.25 : 1;
       const wood = WOOD.has(ev.mat);
+      if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
       if (wood) tone({ dur: 0.07, gain: 0.14 * k, from: 150, to: 80 });
     },
-    jump: () => noise({ dur: 0.08, gain: 0.08, from: 700, to: 300 }),
+    jump: () => {
+      if (!sample('jump')) noise({ dur: 0.08, gain: 0.08, from: 700, to: 300 });
+    },
     land: (g, ev) => {
       const k = Math.min(1, ev.speed / 10);
+      if (sample('land', { gain: k })) return;
       noise({ dur: 0.12, gain: 0.3 * k, from: 600, to: 120 });
       tone({ dur: 0.12, gain: 0.35 * k, from: 110, to: 45 });
     },

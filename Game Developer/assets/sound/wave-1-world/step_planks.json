@@ -1,0 +1,28 @@
+{
+  "name": "step_planks",
+  "category": "wave-1-world",
+  "gain": 0.16,
+  "use": "footstep, mat floor, planks, roof or post (boards)",
+  "variations": [
+    {
+      "file": "step_planks_1.wav",
+      "seconds": 0.13,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_planks_2.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_planks_3.wav",
+      "seconds": 0.133,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_planks_4.wav",
+      "seconds": 0.133,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -46,7 +46,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` the direction; the six-shooter and the outlaw's shot near and far, steps: in `Sound Director\out\`
      (`wave-1-guns`, `wave-1-world`), 2026-12-22
    - `[x]` GD: the six-shooter (`wave-1-guns`) copied in and wired to its events, 2026-12-22 (`docs/state/sound.md`)
-   - `[ ]` GD copies the rest in when Hank, SD says each is ready (`wave-1-world` waits for his word), and wires them
+   - `[x]` GD: the feet (`wave-1-world`: steps on dirt and boards, jump, landing) copied in and wired, 2026-12-22
+   - `[ ]` GD copies the rest in when Hank, SD says each is ready (`wave-1-hits` is next), and wires them
    - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
    - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
 

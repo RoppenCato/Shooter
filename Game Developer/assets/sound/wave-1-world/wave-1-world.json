@@ -1,0 +1,83 @@
+{
+  "about": "The wave-1-world sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-22T12:40:51.100Z",
+  "sounds": {
+    "step_dirt": {
+      "files": [
+        "step_dirt_1.wav",
+        "step_dirt_2.wav",
+        "step_dirt_3.wav",
+        "step_dirt_4.wav"
+      ],
+      "seconds": [
+        0.158,
+        0.17,
+        0.138,
+        0.172
+      ],
+      "loud_db": -15.3,
+      "target_db": -20,
+      "use": "footstep, any mat that is not wood (the street): the game turns a quiet step down itself",
+      "gain": 0.17,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "step_planks": {
+      "files": [
+        "step_planks_1.wav",
+        "step_planks_2.wav",
+        "step_planks_3.wav",
+        "step_planks_4.wav"
+      ],
+      "seconds": [
+        0.13,
+        0.132,
+        0.133,
+        0.133
+      ],
+      "loud_db": -12.8,
+      "target_db": -18,
+      "use": "footstep, mat floor, planks, roof or post (boards)",
+      "gain": 0.16,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+    },
+    "jump": {
+      "files": [
+        "jump_1.wav",
+        "jump_2.wav"
+      ],
+      "seconds": [
+        0.197,
+        0.197
+      ],
+      "loud_db": -16.2,
+      "target_db": -21,
+      "use": "jump",
+      "gain": 0.168,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    },
+    "land": {
+      "files": [
+        "land_1.wav",
+        "land_2.wav",
+        "land_3.wav"
+      ],
+      "seconds": [
+        0.192,
+        0.192,
+        0.197
+      ],
+      "loud_db": -12,
+      "target_db": -14,
+      "use": "land: the game scales it by the fall's speed",
+      "gain": 0.232,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    }
+  }
+}
