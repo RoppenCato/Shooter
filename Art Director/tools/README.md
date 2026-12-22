@@ -8,7 +8,7 @@ says what it does and its command; this is the short list.
 
 | Tool | What it does | Command |
 | --- | --- | --- |
-| `shot.js` | the camera: opens a stage page in Chrome without a window, lets the page save its pictures under `work\` or `out\`, prints the page's log and errors, closes. Serves the studio folder, the game's three.js at `/three/` and the game's `src` at `/game/`. Several can run at once | `node tools/shot.js "stage/street.html?hand=1"`; `--wait 60`; `--serve` for a browser at `http://localhost:4610/stage/...` |
+| `shot.js` | the camera: opens a stage page in Chrome without a window, lets the page save its pictures under `work\` or `out\`, prints the page's log and errors, closes. Serves the studio folder, the game's three.js at `/three/` and the game's `src` at `/game/`. Two can run at once; with more the graphics card may hand back a black picture (a file of about 40 KB): look at the size it prints and run it again | `node tools/shot.js "stage/street.html?hand=1"`; `--wait 60`; `--serve` for a browser at `http://localhost:4610/stage/...` |
 | `measure.py` | the main colours of a picture with their share, or the colour of a box in it: how Robin's board and our renders are compared in numbers | `python tools/measure.py picture.png [--k 8] [--box x0,y0,x1,y1]` (the box as 0..1) |
 | `blender.js` | runs a Blender Python script headless (models, bones, the `.glb`) | `node tools/blender.js build/model.py -- args` |
 | `board.js` | a contact sheet of a folder of pictures (reference boards, screenshots) | `node tools/board.js <dir> board.jpg [columns] [cell px]` |
