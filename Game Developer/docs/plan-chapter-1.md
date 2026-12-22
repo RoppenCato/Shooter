@@ -25,12 +25,16 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
 
 4. `[ ] Built` `[ ] Checked` · AD · **Wave 1 art** (`art-demands.md`)
    - `[x]` the look file, version 1: the light of four times of day and the palette (in the game, 2026-12-22)
-   - `[ ]` the direction written from Robin's five paintings; three stills of the look, **Robin picks**
+   - `[x]` the direction written from Robin's five paintings; three stills of the look delivered 2026-12-22
+     (`Art Director\out\concepts-look\`: 1 the gallery oil, 2 the big sky, 3 the loose brush)
+   - `[ ]` **Robin picks** one of the three
    - `[ ]` ground and wall paint; the six-shooter in hand; the outlaw (three concepts, Robin picks); the street kit;
      plants; the UI kit: each delivered whole into `Art Director\out\` and copied in
 
 5. `[ ] Built` `[ ] Checked` · SD · **Wave 1 sound** (`sound-demands.md`)
-   - `[ ]` the direction; the six-shooter (near, far, dry, reload); steps on dirt and planks; the outlaws' shots
+   - `[x]` the direction; the six-shooter and the outlaw's shot near and far, steps: in `Sound Director\out\`
+     (`wave-1-guns`, `wave-1-world`), 2026-12-22
+   - `[ ]` GD copies them in when Hank, SD says each is ready, and wires them to their events
    - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
    - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
 
