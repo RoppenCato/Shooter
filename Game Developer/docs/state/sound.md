@@ -64,9 +64,17 @@ six in order): an extra with no event; the game does not play it.
 
 The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
 Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.
+**The street's air** (`assets/sound/wave-1-ambience/`, copied 2026-12-22 the same way, on Hank, SD's word). One
+file, `street_golden`: 40 s, stereo, 450 KB, a dry wind that comes and goes, a sign creaking, a crow far off. It is
+the air of a level at golden hour (Bitter Wells): played flat, looped end to start with no fade, from the level's
+start, under everything, at his gain 0.048 (its loudest moment 32 dB under the shot). My wind plays for the moment
+until its file is in, and on a level whose time of day has no bed (Lantern Gulch at night). The rule "the bed
+`street_<time of day>` if there is one" is mine. **Hank, SD's own, not asked of Robin first** (Robin's rule in the
+earlier games was to ask before making beds): it comes out if Robin does not want it.
+
 Not in yet (Hank, SD, 2026-12-22): the repeater and the coach gun; a drink (he will ask Robin for a recording);
-`secret` and `cleared`, which are small pieces of music and come with the music in its key; the street's air (my
-wind); hay and plants of their own. An outlaw's steps are not played at all. A ball into the unseen wall round a
+`secret` and `cleared`, which are small pieces of music and come with the music in its key; the gulch's air at
+night; hay and plants of their own. An outlaw's steps are not played at all. A ball into the unseen wall round a
 level is silent.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
@@ -74,7 +82,7 @@ level is silent.
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
 game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is not in or has not loaded. What is
 heard as a stand-in today: the repeater and the coach gun (their shots, levers, reloads and swaps, in the player's
-hand and an outlaw's), a drink, the secret, the cleared tune, and a wind for each level. Nobody has judged them by
+hand and an outlaw's), a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by
 ear: the AI tests with `?mute=1`. No music.
 
 ## The drum of the beat test (a stand-in for the music)

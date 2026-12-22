@@ -1,19 +1,21 @@
 // The sounds from Hank, SD's studio, as the game finds them. A set is a folder copied whole from
 // `Sound Director\out\<set>\` into `assets/sound/<set>/` (but for the WAV masters, which are the studio's). Its
 // `game\<set>.json` lists every sound by name: its files (OGG, mono), the gain that levels it against the
-// six-shooter's shot (1.0), and `peak_ms` where it has it: where each file's loudest moment is. Every set in the
-// folder is found by itself; only what is in `game\` goes into the build.
+// six-shooter's shot (1.0), and `peak_ms` where it has it: where each file's loudest moment is. A place's air
+// (`"loop": true`, stereo) is one file that runs end to start. Every set in the folder is found by itself; only
+// what is in `game\` goes into the build.
 
 const lists = import.meta.glob('../../assets/sound/*/game/*.json', { eager: true, import: 'default' });
 const urls = import.meta.glob('../../assets/sound/*/game/*.ogg', { eager: true, query: '?url', import: 'default' });
 
-/** Every sound by its name: { gain, files: [{ url, peak (seconds into the file) }] }. */
+/** Every sound by its name: { gain, loop, files: [{ url, peak (seconds into the file) }] }. */
 export const SAMPLES = {};
 for (const [path, list] of Object.entries(lists)) {
   const folder = path.slice(0, path.lastIndexOf('/') + 1);
   for (const [name, s] of Object.entries(list.sounds ?? {})) {
     SAMPLES[name] = {
       gain: s.gain,
+      loop: !!s.loop,
       files: s.files.map((file, i) => ({ url: urls[folder + file], peak: (s.peak_ms?.[i] ?? 0) / 1000 })),
     };
   }

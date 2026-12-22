@@ -33,6 +33,7 @@ export function makeSound(opts = {}) {
   let master = null;
   let noiseBuf = null;
   let wind = null;
+  let air = null; // the time of day whose air is wanted now, or null
   let volume = opts.volume ?? 0.8;
 
   function ready() {
@@ -76,6 +77,8 @@ export function makeSound(opts = {}) {
           .then((b) => ctx.decodeAudioData(b))
           .then((buf) => {
             bank[name][i] = buf;
+            // The air of the place came in after the level began: it takes the stand-in wind's place.
+            if (air && name === `street_${air}`) api.ambience(air);
           })
           .catch(() => {});
       });
@@ -497,7 +500,7 @@ export function makeSound(opts = {}) {
     cleared: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone({ at: 0.5 + i * 0.16, dur: i === 4 ? 0.9 : 0.24, gain: 0.16, from: f, type: 'triangle' })),
   };
 
-  return {
+  const api = {
     /** A browser only lets sound start from a click or a key. */
     unlock() {
       ready();
@@ -532,10 +535,28 @@ export function makeSound(opts = {}) {
       }
       for (const ev of events) PLAY[ev.type]?.(g, ev);
     },
-    /** The air of the place: wind, lower at night. */
+    /**
+     * The air of the place. Hank, SD's bed for the time of day where there is one (`street_golden`: one file,
+     * stereo, played flat and looped end to start with no fade, under everything); else my wind, lower at night.
+     */
     ambience(sky) {
       if (!ready()) return;
       this.hush();
+      air = sky;
+      const bed = SAMPLES[`street_${sky}`];
+      const buf = bed ? bank[`street_${sky}`]?.[0] : null;
+      if (buf) {
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        g.gain.setTargetAtTime(bed.gain, ctx.currentTime, 0.5);
+        src.connect(g).connect(master);
+        src.start();
+        wind = { src, lfo: null, g };
+        return;
+      }
       const src = ctx.createBufferSource();
       src.buffer = noiseBuf;
       src.loop = true;
@@ -557,6 +578,7 @@ export function makeSound(opts = {}) {
       wind = { src, lfo, g };
     },
     hush() {
+      air = null;
       if (!wind) return;
       const w = wind;
       wind = null;
@@ -564,11 +586,12 @@ export function makeSound(opts = {}) {
       setTimeout(() => {
         try {
           w.src.stop();
-          w.lfo.stop();
+          w.lfo?.stop();
         } catch {
           // already stopped
         }
       }, 1500);
     },
   };
+  return api;
 }

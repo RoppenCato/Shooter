@@ -53,6 +53,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      outlaw hurt, killed and his body landing) copied in and wired, 2026-12-22
    - `[x]` GD: the headshot, the player hurt and dying, the outlaws' shout and "huh", the doors and the pickups
      copied in and wired, 2026-12-22 (35 sounds, 96 files in the game now)
+   - `[x]` GD: the street's air at golden hour (`wave-1-ambience`) copied in and looped under the first level,
+     2026-12-22; it comes out if Robin does not want a bed
    - `[ ]` GD copies the rest in when Hank, SD says each is ready (the repeater, the coach gun, a drink), and wires them
    - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
    - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
