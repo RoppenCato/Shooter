@@ -293,8 +293,10 @@ function dressBuilding(batch, b, group, signs) {
 
 /** The doors that swing: one leaf, or two for a wide doorway. */
 function buildDoors(level, group, paint) {
-  const wood = skyLit(new THREE.MeshLambertMaterial({ map: paint.door }), { value: 0.6 });
-  const iron = skyLit(new THREE.MeshLambertMaterial({ color: '#2c2824' }), { value: 0.6 });
+  // A door sits in a wall and mostly under a porch: it sees little sky.
+  const cover = { value: 0.2 };
+  const wood = skyLit(new THREE.MeshLambertMaterial({ map: paint.door }), cover);
+  const iron = skyLit(new THREE.MeshLambertMaterial({ color: '#2c2824' }), cover);
   return level.doors.map((d) => {
     const double = d.width >= 1.7;
     const lw = double ? d.width / 2 : d.width;

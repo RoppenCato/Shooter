@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { WEAPONS } from '../data/weapons.js';
+import { roofLight } from './batch.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
@@ -196,6 +197,8 @@ export function makeViewmodel(flashTexture) {
   const sunBase = new THREE.Color();
   let sunPower = 1;
   let fillPower = 1;
+  const fillSky = new THREE.Color();
+  const fillGround = new THREE.Color();
   const q = new THREE.Quaternion();
   const v = new THREE.Vector3();
   const sunDir = new THREE.Vector3(0, 1, 0);
@@ -221,8 +224,8 @@ export function makeViewmodel(flashTexture) {
       sunBase.set(def.sun.color);
       sunPower = def.sun.power;
       fillPower = def.fill.power;
-      hemi.color.set(def.fill.sky);
-      hemi.groundColor.set(def.fill.ground);
+      fillSky.set(def.fill.sky);
+      fillGround.set(def.fill.ground);
       sunDir.copy(dir);
     },
     setEnvironment(texture) {
@@ -283,8 +286,15 @@ export function makeViewmodel(flashTexture) {
       sun.color.copy(sunBase);
       sun.intensity = sunPower * st.shade;
       hemi.position.copy(v.set(0, 1, 0).applyQuaternion(q));
-      hemi.intensity = fillPower * st.sky;
-      scene.environmentIntensity = 0.25 + 0.4 * st.sky;
+      // The fill by the same rule as the world's (roofLight in batch.js): under a roof the light from above is
+      // the street's, not the sky's.
+      const c = st.sky;
+      const ka = roofLight.above.value * (1 - c);
+      const kb = roofLight.below.value + (1 - roofLight.below.value) * c;
+      hemi.color.setRGB(fillSky.r * c + fillGround.r * ka, fillSky.g * c + fillGround.g * ka, fillSky.b * c + fillGround.b * ka);
+      hemi.groundColor.setRGB(fillGround.r * kb, fillGround.g * kb, fillGround.b * kb);
+      hemi.intensity = fillPower;
+      scene.environmentIntensity = 0.51 + 0.14 * c;
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;
       flash.visible = st.flashT < 0.05;

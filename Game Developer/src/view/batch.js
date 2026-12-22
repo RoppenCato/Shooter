@@ -14,14 +14,23 @@ const UP = [
 ];
 
 /**
- * The least of the fill light a spot keeps under a roof. A roof hides the sky, not the sunlit street: the light the
- * ground throws back still reaches a wall under a porch. 0.65 is Virgil, AD's call for his light (2026-12-22); it
- * was 0.38, and the shaded fronts went near black. The better rule, one day: the cover dims what comes from above
- * and leaves what comes from the ground whole.
+ * The fill light under a roof: Virgil, AD's rule (2026-12-22). A roof hides the sky, not the sunlit street. With
+ * c = how much sky a spot sees (0 under a roof, 1 in the open):
+ *   the light from above = the sky's colour x c + the ground's colour x above x (1 - c)
+ *   the light from below = the ground's colour x (below + (1 - below) x c)
+ * and a face takes a blend of the two by how far it looks up. In the open that is the plain light of look.json.
+ * Under a porch the floor goes a warm grey and no longer the sky's blue, the wall keeps its brightness, and a room
+ * is a warm dim. above 0.6 and below 0.7 are his; look.json may carry them as fill.roof { above, below }.
  */
-export const SKY_FLOOR = 0.65;
+export const roofLight = { above: { value: 0.6 }, below: { value: 0.7 } };
 
-/** How much of the fill light a point gets: SKY_FLOOR under a roof, 1 in the open. */
+/** Takes the two numbers from a time of day's fill, when Virgil, AD's file carries them. */
+export function setRoofLight(fill) {
+  roofLight.above.value = fill?.roof?.above ?? 0.6;
+  roofLight.below.value = fill?.roof?.below ?? 0.7;
+}
+
+/** How much of the sky a point sees: 0 under a roof, 1 in the open. */
 export function makeSkyProbe(world) {
   const cache = new Map();
   return (x, y, z) => {
@@ -33,8 +42,7 @@ export function makeSkyProbe(world) {
         const h = raycast(world, x, y, z, d[0], d[1], d[2], 28);
         if (!h || h.box.mat === 'edge') open += 1;
       }
-      // Never black: the sunlit ground throws light back up under a porch and in through a door.
-      v = SKY_FLOOR + (1 - SKY_FLOOR) * (open / UP.length);
+      v = open / UP.length;
       cache.set(key, v);
     }
     return v;
@@ -190,27 +198,43 @@ export class Batch {
   }
 }
 
+const ROOF_PARS = 'uniform float roofAbove;\nuniform float roofBelow;';
+
+/** three.js's own fill light, then the rule above in its place. c: the name of the number that says how much sky. */
+const roofFill = (c) => `#include <lights_fragment_begin>
+#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )
+{
+  float skyC = clamp( ${c}, 0.0, 1.0 );
+  float hemiW = 0.5 * dot( geometryNormal, hemisphereLights[ 0 ].direction ) + 0.5;
+  vec3 fromAbove = hemisphereLights[ 0 ].skyColor * skyC + hemisphereLights[ 0 ].groundColor * roofAbove * ( 1.0 - skyC );
+  vec3 fromBelow = hemisphereLights[ 0 ].groundColor * ( roofBelow + ( 1.0 - roofBelow ) * skyC );
+  irradiance += mix( fromBelow, fromAbove, hemiW ) - getHemisphereLightIrradiance( hemisphereLights[ 0 ], geometryNormal );
+}
+#endif`;
+
 /**
- * Makes a material take the light of the sky only as far as it sees the sky. With no uniform, each corner's own
- * number is used (the batches above); with a uniform { value }, one number for the whole thing (a man, a gun).
+ * Makes a material take the fill light by the rule above. With no uniform, each corner's own number is used (the
+ * batches above); with a uniform { value }, one number for the whole thing (a man, a door).
  */
 export function skyLit(material, uniform = null) {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.roofAbove = roofLight.above;
+    shader.uniforms.roofBelow = roofLight.below;
     if (uniform) {
       shader.uniforms.skyVisAll = uniform;
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float skyVisAll;')
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= skyVisAll;');
+        .replace('#include <common>', `#include <common>\nuniform float skyVisAll;\n${ROOF_PARS}`)
+        .replace('#include <lights_fragment_begin>', roofFill('skyVisAll'));
     } else {
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nattribute float skyVis;\nvarying float vSkyVis;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyVis = skyVis;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vSkyVis;')
-        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vSkyVis;');
+        .replace('#include <common>', `#include <common>\nvarying float vSkyVis;\n${ROOF_PARS}`)
+        .replace('#include <lights_fragment_begin>', roofFill('vSkyVis'));
     }
   };
-  material.customProgramCacheKey = () => (uniform ? 'sky-one' : 'sky-corner');
+  material.customProgramCacheKey = () => (uniform ? 'roof-one' : 'roof-corner');
   return material;
 }
 

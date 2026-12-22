@@ -10,10 +10,19 @@ Version 1.1 (2026-12-22) changed four lists of the palette only: planks, floor, 
 is untouched. In the game the wood now reads as weathered boards and no longer as brown mud
 (`docs/shots/04-look-1.1-before-after.jpg`). The shaded fronts were still dark: that was the light, not the paint.
 
-**The shade under roofs** (2026-12-22, Virgil, AD's call, in the game's own code): a spot under a roof now keeps 0.65
-of the fill light, where it kept 0.38 (`SKY_FLOOR` in `src/view/batch.js`). A roof hides the sky, not the sunlit
-street. Porches and shaded fronts show their boards now (`docs/shots/05-shade-lifted-before-after.jpg`; a room and a
-porch in `06`). Still his for version 2, after Robin's pick: a brighter, warmer ground fill at golden hour.
+**The shade under roofs** (2026-12-22, Virgil, AD's rule, in the game's own code, `roofLight` and `skyLit` in
+`src/view/batch.js`). A roof hides the sky, not the sunlit street. With c = how much sky a spot sees (0 under a roof,
+1 in the open):
+
+- the light from above = `fill.sky` x c + `fill.ground` x 0.6 x (1 - c)
+- the light from below = `fill.ground` x (0.7 + 0.3 x c)
+- a face takes a blend of the two by how far it looks up, times `fill.power`
+
+In the open that is the plain light of `look.json`. Under a porch the boards are a warm brown and no longer the
+sky's blue; a room is a warm dim (`docs/shots/07-roof-rule-porch-before-after.jpg`, the room and the street in `08`).
+The 0.6 and the 0.7 are his; the game reads them from `look.json` as `fill.roof: { above, below }` when a time of
+day carries them. The men, the doors and the gun in the hand follow the same rule. As seen in the game: everything
+under a roof leans yellow now, the room most. His to judge; the ground fill is his to tune in version 2.
 
 How the game reads it: `src/data/skies.js` gives `SKIES` and `PALETTE`; `src/view/view.js` sets the light exactly as
 the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. Robin has not picked the
