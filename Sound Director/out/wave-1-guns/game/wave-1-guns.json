@@ -32,6 +32,34 @@
       ],
       "event": "shot with alt, weapon revolver, Mouse 2: the hammer fanned, a shot every 0.13 s"
     },
+    "revolver_near": {
+      "files": [
+        "revolver_near_1.ogg",
+        "revolver_near_2.ogg",
+        "revolver_near_3.ogg"
+      ],
+      "gain": 0.692,
+      "seconds": [
+        0.477,
+        0.497,
+        0.485
+      ],
+      "event": "enemyShot, weapon revolver, heard from up to about 20 m: placed in the world; the distance takes more"
+    },
+    "revolver_far": {
+      "files": [
+        "revolver_far_1.ogg",
+        "revolver_far_2.ogg",
+        "revolver_far_3.ogg"
+      ],
+      "gain": 0.254,
+      "seconds": [
+        1.363,
+        1.174,
+        1.269
+      ],
+      "event": "enemyShot, weapon revolver, heard from about 60 m and beyond: crossfade from near between 20 and 60 m"
+    },
     "revolver_hammer": {
       "files": [
         "revolver_hammer_1.ogg"

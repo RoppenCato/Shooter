@@ -1,0 +1,23 @@
+{
+  "name": "revolver_far",
+  "category": "wave-1-guns",
+  "gain": 0.254,
+  "use": "enemyShot, weapon revolver, heard from about 60 m and beyond: crossfade from near between 20 and 60 m",
+  "variations": [
+    {
+      "file": "revolver_far_1.wav",
+      "seconds": 1.363,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_far_2.wav",
+      "seconds": 1.174,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_far_3.wav",
+      "seconds": 1.269,
+      "peak_dbfs": -1
+    }
+  ]
+}

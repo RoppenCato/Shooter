@@ -40,21 +40,25 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | --- | --- | --- |
 | `revolver_shot` (3) | `shot`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_fan` (3) | `shot`, weapon `revolver`, `alt` | `out\wave-1-guns` |
+| `revolver_near` (3), `revolver_far` (3) | `enemyShot`, weapon `revolver`: near to 20 m, a fade from 20 to 60 m, far beyond | `out\wave-1-guns` |
+| `step_dirt` (4), `step_planks` (4) | `footstep`; boards when `mat` is floor, planks, roof or post, else dirt; `quiet` is the same file at a quarter | `out\wave-1-world` |
+| `jump` (2), `land` (3) | `jump`; `land`, scaled by `speed` | `out\wave-1-world` |
 | `revolver_hammer` | `weapon`, to `revolver` | `out\wave-1-guns` |
 | `revolver_open` | `reloadStart`, weapon `revolver` (an extra, not on the list) | `out\wave-1-guns` |
 | `revolver_round` (3) | `reloadRound`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_gate` | `reloadEnd`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
 
-Still to make for wave 1, with their events: `enemyShot` (near and far), a bullet passing and into wood, dirt, stone
-and a man (`enemyShot` that misses; `shot` hits; the materials in the game are `wood`, `stone`, `rock`, `hay`,
-`plant`, `cloth`, `ground`), `footstep` (with `mat` and `quiet`), `jump`, `land` (with `speed` and `hurt`),
-`playerHurt`, `died`, `enemyHurt` (with `head`), `enemyDied`, `spotted`, `alert`, `door`, `locked`, `unlocked`,
+Still to make for wave 1, with their events: the outlaw's repeater and coach gun (`enemyShot`; wave 2 has the
+player's), a bullet passing and into wood, dirt, stone and a man (`enemyShot` that misses; `shot` hits; the materials in the game are `wood`, `stone`, `rock`, `hay`,
+`plant`, `cloth`, `ground`), `playerHurt`, `died`, `enemyHurt` (with `head`), `enemyDied`, `spotted`, `alert`, `door`, `locked`, `unlocked`,
 `pickup` (with `kind`), `secret`, `cleared`, the street's ambience, the first music.
 
 ## How the game plays them
 
-Not wired yet. Agreed in the notes of the first drop (2026-12-22, mine, for Wade, GD to confirm): one of a sound's
+The game plays stand-ins made in code (`Game Developer\src\audio\sound.js`, one function per event; a placed sound
+is panned and turned down by `place()`, with `far` from 0 to 1 over 70 m; a master squash at -14 dB, ratio 6; a wind
+loop per level). Our files are not wired yet. Agreed in the notes of the first drop (2026-12-22, mine, for Wade, GD to confirm): one of a sound's
 files at random, multiplied by its gain from `game\<set>.json`; the player's own gun flat at the ear, everything
 else placed in the world; near and far shots are two files with a crossfade at about 25 m.
 

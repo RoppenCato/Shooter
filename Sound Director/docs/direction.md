@@ -80,7 +80,7 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 | the empty click | 15 dB under (it must be noticed) |
 | a door, a locked door; a pickup | 15; 16 dB under |
 | the hammer, the gate, a round going in | 16 to 19 dB under |
-| a landing; a step on boards; a step on dirt; a jump | 17; 21; 24; 24 dB under |
+| a landing; a step on boards; a step on dirt; a jump | 14; 18; 20; 21 dB under |
 | the music | 12 dB and more under a shot |
 | the street's wind and creaks | the quietest thing, about 30 dB under a shot |
 
@@ -104,7 +104,8 @@ The six-shooter's shot is the measure; everything else is set against it, as the
   room of its own yet. If Wade, GD adds one, the tails here get shorter.
 - **A placed sound is dry and short.** The distance and the walls are the game's.
 - **Near and far are two files**, not one file turned down. Far has no crack, less top, and the echo is most of it.
-  The game plays near up to about 25 m and far beyond (Wade, GD sets the distance and the crossfade).
+  The game plays near up to about 20 m, fades from near to far between 20 and 60 m, and far alone beyond (Wade, GD
+  sets the distances).
 - **The speaker is a computer's speakers or headphones** (Wade, GD, 2026-12-22). There is room below 250 Hz, so a
   gun may have a real thump. Check that a laptop still gets the crack: no sound has all its energy under 250 Hz.
 

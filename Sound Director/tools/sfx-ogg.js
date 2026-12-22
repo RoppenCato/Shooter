@@ -19,7 +19,7 @@ let total = 0, over = 0;
 for (const [sound, s] of Object.entries(set.sounds)) {
   const files = [];
   for (const wav of s.files) { const ogg = wav.replace(/\.wav$/, '.ogg'), dst = path.join(game, ogg);
-    const r = spawnSync(FFMPEG, ['-v', 'error', '-y', '-i', path.join(dir, wav), '-ac', '1', '-ar', '48000', '-c:a', 'libvorbis', '-q:a', q, dst]);
+    const r = spawnSync(FFMPEG, ['-v', 'error', '-y', '-i', path.join(dir, wav), '-ac', '1', '-ar', '48000', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis', '-q:a', q, dst]);   // bit-exact: an unchanged sound gives an unchanged file
     if (r.status !== 0) { console.error(String(r.stderr)); process.exit(1); }
     const size = fs.statSync(dst).size; total += size; if (size > BUDGET) over++;
     files.push(ogg); console.log(ogg.padEnd(28) + (size / 1024).toFixed(1).padStart(7) + ' KB' + (size > BUDGET ? '   OVER 60 KB' : '')); }

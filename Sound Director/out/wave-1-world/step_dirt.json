@@ -1,0 +1,28 @@
+{
+  "name": "step_dirt",
+  "category": "wave-1-world",
+  "gain": 0.17,
+  "use": "footstep, any mat that is not wood (the street): the game turns a quiet step down itself",
+  "variations": [
+    {
+      "file": "step_dirt_1.wav",
+      "seconds": 0.158,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_dirt_2.wav",
+      "seconds": 0.17,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_dirt_3.wav",
+      "seconds": 0.138,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_dirt_4.wav",
+      "seconds": 0.172,
+      "peak_dbfs": -1
+    }
+  ]
+}

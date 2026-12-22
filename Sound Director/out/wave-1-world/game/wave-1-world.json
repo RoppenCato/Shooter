@@ -1,0 +1,66 @@
+{
+  "about": "The wave-1-world sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "step_dirt": {
+      "files": [
+        "step_dirt_1.ogg",
+        "step_dirt_2.ogg",
+        "step_dirt_3.ogg",
+        "step_dirt_4.ogg"
+      ],
+      "gain": 0.17,
+      "seconds": [
+        0.158,
+        0.17,
+        0.138,
+        0.172
+      ],
+      "event": "footstep, any mat that is not wood (the street): the game turns a quiet step down itself"
+    },
+    "step_planks": {
+      "files": [
+        "step_planks_1.ogg",
+        "step_planks_2.ogg",
+        "step_planks_3.ogg",
+        "step_planks_4.ogg"
+      ],
+      "gain": 0.16,
+      "seconds": [
+        0.13,
+        0.132,
+        0.133,
+        0.133
+      ],
+      "event": "footstep, mat floor, planks, roof or post (boards)"
+    },
+    "jump": {
+      "files": [
+        "jump_1.ogg",
+        "jump_2.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        0.197,
+        0.197
+      ],
+      "event": "jump"
+    },
+    "land": {
+      "files": [
+        "land_1.ogg",
+        "land_2.ogg",
+        "land_3.ogg"
+      ],
+      "gain": 0.232,
+      "seconds": [
+        0.192,
+        0.192,
+        0.197
+      ],
+      "event": "land: the game scales it by the fall's speed"
+    }
+  }
+}

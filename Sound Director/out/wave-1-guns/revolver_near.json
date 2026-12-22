@@ -1,0 +1,23 @@
+{
+  "name": "revolver_near",
+  "category": "wave-1-guns",
+  "gain": 0.692,
+  "use": "enemyShot, weapon revolver, heard from up to about 20 m: placed in the world; the distance takes more",
+  "variations": [
+    {
+      "file": "revolver_near_1.wav",
+      "seconds": 0.477,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_near_2.wav",
+      "seconds": 0.497,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_near_3.wav",
+      "seconds": 0.485,
+      "peak_dbfs": -1
+    }
+  ]
+}

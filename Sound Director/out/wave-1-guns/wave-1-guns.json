@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-22T12:09:13.962Z",
+  "made": "2026-12-22T12:40:29.962Z",
   "sounds": {
     "revolver_shot": {
       "files": [
@@ -36,6 +36,38 @@
       "target_db": -1.5,
       "use": "shot with alt, weapon revolver, Mouse 2: the hammer fanned, a shot every 0.13 s",
       "gain": 0.861
+    },
+    "revolver_near": {
+      "files": [
+        "revolver_near_1.wav",
+        "revolver_near_2.wav",
+        "revolver_near_3.wav"
+      ],
+      "seconds": [
+        0.477,
+        0.497,
+        0.485
+      ],
+      "loud_db": -10.8,
+      "target_db": -3,
+      "use": "enemyShot, weapon revolver, heard from up to about 20 m: placed in the world; the distance takes more",
+      "gain": 0.692
+    },
+    "revolver_far": {
+      "files": [
+        "revolver_far_1.wav",
+        "revolver_far_2.wav",
+        "revolver_far_3.wav"
+      ],
+      "seconds": [
+        1.363,
+        1.174,
+        1.269
+      ],
+      "loud_db": -13.1,
+      "target_db": -14,
+      "use": "enemyShot, weapon revolver, heard from about 60 m and beyond: crossfade from near between 20 and 60 m",
+      "gain": 0.254
     },
     "revolver_hammer": {
       "files": [

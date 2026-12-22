@@ -1,0 +1,22 @@
+{
+  "step_dirt": {
+    "target": -20,
+    "max": 0.25,
+    "use": "footstep, any mat that is not wood (the street): the game turns a quiet step down itself"
+  },
+  "step_planks": {
+    "target": -18,
+    "max": 0.2,
+    "use": "footstep, mat floor, planks, roof or post (boards)"
+  },
+  "jump": {
+    "target": -21,
+    "max": 0.25,
+    "use": "jump"
+  },
+  "land": {
+    "target": -14,
+    "max": 0.25,
+    "use": "land: the game scales it by the fall's speed"
+  }
+}

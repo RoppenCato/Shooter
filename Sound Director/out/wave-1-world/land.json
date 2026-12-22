@@ -1,0 +1,23 @@
+{
+  "name": "land",
+  "category": "wave-1-world",
+  "gain": 0.232,
+  "use": "land: the game scales it by the fall's speed",
+  "variations": [
+    {
+      "file": "land_1.wav",
+      "seconds": 0.192,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "land_2.wav",
+      "seconds": 0.192,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "land_3.wav",
+      "seconds": 0.197,
+      "peak_dbfs": -1
+    }
+  ]
+}

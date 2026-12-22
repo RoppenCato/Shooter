@@ -23,6 +23,15 @@ anyway.
 | the gate shut | `bsb\bsb_1235.ogg`, `kenney\impactMetal_light_001.ogg`, `rubberduck\hammer_03.ogg` |
 | the empty click | `bsb\bsb_1235.ogg`, `1236.ogg`, `kenney\impactMetal_medium_000.ogg`, `003.ogg`, `rubberduck\metal_spring_01.ogg` |
 
+## What the feet use (wave 1, the world)
+
+| Sound | Recordings |
+| --- | --- |
+| a step on dirt | `kenney\footstep00`, `01`, `05`, `07.ogg`; the grit is noise |
+| a step on boards | `rubberduck\wood_hit_07.ogg`, `wood_hammer_01.ogg`, `kenney\footstep_wood_000`, `002`, `003`, `004.ogg`, `kenney\impactWood_medium_000` to `004.ogg`, `kenney\footstep00`, `01`, `06`, `07.ogg` |
+| a jump | `kenney\footstep05`, `06.ogg`, `kenney\cloth2`, `cloth4.ogg` |
+| a landing | `kenney\footstep00`, `01`, `07`, `08.ogg`, `kenney\impactSoft_heavy_000`, `002`, `004.ogg` |
+
 Still in the Survival game's studio and not copied yet (for the world set): men's yells and grunts (HaelDB,
 OpenGameArt, CC0), punches and wet impacts (qubodup, Independent.nu, CC0), wood cracks (Independent.nu, CC0), arrows
 passing (Still North Media, CC0), wind and steps (BigSoundBank, CC0), a tree's creak (AntumDeluge, CC0).

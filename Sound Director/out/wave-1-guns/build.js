@@ -51,7 +51,7 @@ function gun(o) {
 // slice of real thunder under it so the roll is not even.
 function street(dry, o) {
   const src = K.hp(dry, 170);
-  const wet = K.echo(src, { seed: o.seed, returns: o.returns, tail: { startMs: 28, fallMs: o.rollMs, db: o.rollDb, fromHz: 4500, toHz: 480, wobble: 0.55, riseMs: 45 } });
+  const wet = K.echo(src, { seed: o.seed, returns: o.returns, tail: { startMs: 28, fallMs: o.rollMs, db: o.rollDb, fromHz: o.fromHz || 4500, toHz: o.toHz || 480, wobble: 0.55, riseMs: 45 } });
   const th = K.load(REF + 'bsb/bsb_3180.flac'), at = 2000 + 900 * (o.seed % 5);
   const thunder = K.norm(K.shape(K.lp(K.hp(K.cut(th, at, o.rollMs), 70), 520), 70, 60, o.rollMs * 0.85), 0);
   return K.mix([[wet, 0, 0], [thunder, 35, o.rollDb - 5]]);
@@ -71,6 +71,21 @@ const SOUNDS = {
     const seed = 90 + v * 5, dry = gun({ seed, bark: [540, 510, 560][v - 1], bodyMs: 80, crackDb: [0, -0.5, 0][v - 1], thumpDb: -13.5, hissDb: -20 });
     const wet = street(dry, { seed, rollMs: 420, rollDb: -25, returns: [[52 + jit(seed, 6), -17, 3400], [95 + jit(seed + 1, 8), -22, 2400]] });
     return finish(K.sat(K.mix([[dry, 0, 0], [wet, 0, 0]]), 1.15));
+  } },
+  // An outlaw's six-shooter, close (`enemyShot`, weapon revolver, up to about 20 m): the same gun, not at the ear. A
+  // little less crack and thump, and a short echo: the game places it and the distance takes the rest.
+  revolver_near: { count: 3, make(v) {
+    const seed = 140 + v * 3, dry = gun({ seed, bark: [530, 500, 555][v - 1], bodyMs: 90, crackDb: -2, thumpDb: -16, hissDb: -22 });
+    const wet = street(dry, { seed, rollMs: 600, rollDb: -24, returns: [[41 + jit(seed, 6), -16, 3600], [88 + jit(seed + 1, 8), -20, 2600], [150 + jit(seed + 2, 10), -24, 1800]] });
+    return finish(K.sat(K.mix([[dry, 0, 0], [wet, 0, 0]]), 1.1), 9000);
+  } },
+  // The same gun across the town (from about 60 m): the crack is gone. A dull thump, then the echoes off the
+  // buildings, which are now most of the sound, and a long dark roll.
+  revolver_far: { count: 3, make(v) {
+    const seed = 170 + v * 3, raw = gun({ seed, bark: [520, 490, 545][v - 1], bodyMs: 110, crackDb: -14, thumpDb: -9, hissDb: -40 });
+    const dry = K.shape(K.lp(K.lp(K.hp(raw, 70), 1300), 1700), 3, 400, 200);        // the top lost to the air, the front softened
+    const wet = street(dry, { seed, rollMs: 1500, rollDb: -15, fromHz: 1400, toHz: 320, returns: [[95 + jit(seed, 12), -9, 1500], [178 + jit(seed + 1, 16), -11.5, 1200], [305 + jit(seed + 2, 20), -14, 950], [470 + jit(seed + 3, 25), -18, 750]] });
+    return finish(K.lp(K.mix([[dry, 0, 0], [wet, 0, 0]]), 2200), 5000);
   } },
   // The gun drawn (`weapon`, 0.3 s): leather, then the hammer thumbed back: three small clicks and the full cock.
   revolver_hammer: { count: 1, make() {

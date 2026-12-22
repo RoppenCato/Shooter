@@ -159,7 +159,7 @@ out\music\<name>\     full.mp3 (to listen), <name>.ogg (the game's file), manife
                       loop_frames, sample_rate, peak, rms), <name>.rb (the source), NOTES.md; intro.* for a ramp
 out\<set>\           <name>_1.wav ... (the masters, not in git), <set>.json (every sound, its files, lengths, gain),
                       preview.mp3, NOTES.md, build.js, game\<name>_<n>.ogg + game\<set>.json, ref\README.md (licences)
-                      (sets so far: wave-1-guns; next wave-1-world)
+                      (sets so far: wave-1-guns, wave-1-world)
 ```
 
 `NOTES.md` says what it is, what changed and why in Robin's words, the measurements (peak, RMS or LUFS, the seam, the
@@ -172,7 +172,7 @@ names. Wade, GD copies the folder whole into the game.
 
 **The phone page** is `viewer\listen.html`, published as a claude.ai artifact (the Artifact tool: this file as
 `file_path`, the audio as `files`). Its JSON block lists the tabs and the rows; the comment at its top says how to publish
-and update. The page: **https://claude.ai/artifact/DegxcqccYV3JHyhPf1Ydmt** (made 2026-12-22; slug `6670cf18-fc76-4516-b60c-b94eddf57d53`; private to Robin). It is updated with the artifact tool `publish_files`: `index.html` from `viewer\listen.html`, each audio file under the path its row names, the slug and the last version. **The page gets MP3s, not OGGs** (a phone may not play OGG): `work\page\<set>\` holds an MP3 of every variation, made with ffmpeg from the masters. Republish the same file with the audio under
+and update. The page: **https://claude.ai/artifact/DegxcqccYV3JHyhPf1Ydmt** (made 2026-12-22; slug `6670cf18-fc76-4516-b60c-b94eddf57d53`; private to Robin; read its live version with `get_artifact` before an update). It is updated with the artifact tool `publish_files`: `index.html` from `viewer\listen.html`, each audio file under the path its row names, the slug and the last version. **The page gets MP3s, not OGGs** (a phone may not play OGG): `work\page\<set>\` holds an MP3 of every variation, made with ffmpeg from the masters. Republish the same file with the audio under
 `files` to update it; files passed are added or replaced, files left out are kept, `null` removes one.
 
 **The local viewer** (`tools\viewer.cmd`, http://localhost:8778/ or the port in `tools\paths.json`) serves
