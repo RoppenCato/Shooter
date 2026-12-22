@@ -75,11 +75,21 @@ Open:
   greyer with 1.1, not lighter. So it is the light, not the paint. Two causes, two fixes (mine, 2026-12-22):
   1. The game dims the whole fill light by how much sky a spot sees (0.38 under a porch). But a roof hides the sky,
      not the sunlit street: the light the ground throws back still reaches a wall under a porch. My word to Wade, GD:
-     lift that floor from 0.38 to 0.65. It is his number, in his code.
+     lift that floor from 0.38 to 0.65. It is his number, in his code. **Done by Wade, GD the same day and judged
+     from his shots** (`05-shade-lifted-before-after.jpg`, `06-shade-lifted-room-and-porch.jpg`): the shaded fronts
+     show their boards, nothing goes black, the saloon's room is still dimmer than the street and its lamp is
+     still the warm thing in it. 0.65 stays.
   2. In version 2 the golden hour gets a brighter, warmer `fill.ground` (about `#ffd9a0`, now `#c9a070`): the bounce
      off the sunlit street. Tried in the stage: the saloon's front in shade goes from `#31281a` to `#3c311c`, about
      a fifth lighter, and the teal shadows on the ground do not change at all (the ground looks up and sees only
      `fill.sky`). Not a stronger `fill.power`: that washes out the teal shadows on the ground.
+- **A floor under a roof goes blue in the game** (the porch boards in his shot 06): it looks up, so it takes only
+  `fill.sky`, though under a roof it cannot see the sky. Teal shade belongs to ground under the open sky; under a
+  roof the shade is a warm dark. Asked of Wade, GD (mine, 2026-12-22, not urgent): the cover changes the colour, not
+  only the strength. With c how much sky a spot sees (0 to 1) and w how far its face looks up (0 to 1):
+  the light from above = `fill.sky` x c + `fill.ground` x 0.6 x (1 - c); the light from below = `fill.ground` x
+  (0.7 + 0.3 x c); the fill = a blend of the two by w. No floor is needed then. The 0.6 and the 0.7 are mine and
+  not seen in the game yet; they move into `look.json` in version 2 if he wants them there.
 - The clouds in the picture are painted strips of mine, laid on the sky dome. They are not in this drop. If the game
   wants them they come as a piece of their own (one long WebP per time of day).
 - Lamp, fire and window light colours for dusk and night are not in yet.
