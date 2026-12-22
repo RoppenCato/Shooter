@@ -94,7 +94,8 @@ making; what the game does to the light (the shade under roofs, its lamps, its f
 4. **Deliver.** `out\<name>\` with the files, their data (metres per tile; the triangle count, the size in metres, the
    clip names and lengths, the material names; for a strip how it wraps and how high it sits), a picture from the
    stage and a `NOTES.md`: what it is and why, in plain words, the numbers, how the game uses it, what is open, what
-   was not tested, the origin of anything from outside. **Every delivery is a picture sent into the chat**
+   was not tested, the origin of anything from outside. A sheet of pictures in `out\` stays under about 300 KB (Wade, GD,
+   2026-12-22: it lands twice in the repo). **Every delivery is a picture sent into the chat**
    (SendUserFile), never only a path: Robin follows from his phone too. **Anything that moves gets a moving page** he
    can open (a small three.js page published as an artifact, or a short MP4 made with ffmpeg); a GIF shows as a still
    on his phone. Never describe a change you cannot show. Add a line to `docs\log.md`, update `docs\inventory.md`,

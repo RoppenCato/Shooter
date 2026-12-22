@@ -54,12 +54,20 @@ your own, Wade, GD, `toneGlsl()` in `tone.js` is the whole of it. The stage uses
 
 What it costs: a few more sums a pixel in a pass that already runs. Not measured in frames.
 
-How I saw it: the game's own page (`localhost:5180`, `?mute=1&drive=1`) in the browser pane, with `tone.js` and
-`look.json` 1.2 loaded into the running page from this folder; no file of the game was changed. So it is seen in
-the game, but **not built into the game yet**.
+**In the game since 2026-12-22** (Wade, GD), and judged from his pictures `09-look-1.2-room-before-after.jpg` and
+`10-look-1.2-porch-and-street.jpg`: the saloon's room is brown wood with the lamp the warm thing in it; under the
+porch the wall and the boards are one family, no blue and no mustard; the shaded fronts read as wood; the sunlit
+dirt, the sky and the teal on the ground did not move. It stays.
 
-Not tested in 1.2: a built game (only the dev page); the frame rate; the menus; Lantern Gulch (night was looked at
-on Bitter Wells); dusk and noon were looked at small; nothing on Robin's screen.
+He hands `installTone` only `{ ShaderChunk, NeutralToneMapping, CustomToneMapping }`, not the whole of three.js:
+handing over all of it made the built game 190 kB bigger. The function reads only those three.
+
+Tested by Wade, GD: a built game (both levels, the same picture as the dev page, no errors); Lantern Gulch at
+night (the ground a grey-green, less olive than it was). The menus are drawn by the page over the picture, so the
+tone step does not touch them. Before it was built I saw it in the game's dev page with `tools\game-page.js`.
+
+Not tested in 1.2: the frame rate (it waits for Robin's `?fps=1`); dusk and noon were looked at small; nothing on
+Robin's screen.
 
 Drop-in: changed: `look.json` (`version`, `tone`, `fill.roof` four times), `four-times.jpg`, this file; new:
 `tone.js`, `before-after-1.2.jpg`.
