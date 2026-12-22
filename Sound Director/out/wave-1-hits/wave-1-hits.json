@@ -1,0 +1,99 @@
+{
+  "about": "The wave-1-hits sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-22T15:13:35.643Z",
+  "sounds": {
+    "bullet_ground": {
+      "files": [
+        "bullet_ground_1.wav",
+        "bullet_ground_2.wav",
+        "bullet_ground_3.wav"
+      ],
+      "seconds": [
+        0.216,
+        0.235,
+        0.219
+      ],
+      "loud_db": -12.3,
+      "target_db": -15,
+      "use": "shot, a hit with mat ground: placed at the hit's point",
+      "gain": 0.214,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "bullet_wood": {
+      "files": [
+        "bullet_wood_1.wav",
+        "bullet_wood_2.wav",
+        "bullet_wood_3.wav"
+      ],
+      "seconds": [
+        0.128,
+        0.138,
+        0.122
+      ],
+      "loud_db": -13.6,
+      "target_db": -12,
+      "use": "shot, a hit with mat wood: placed at the hit's point",
+      "gain": 0.351,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "outlaw_hurt": {
+      "files": [
+        "outlaw_hurt_1.wav",
+        "outlaw_hurt_2.wav",
+        "outlaw_hurt_3.wav"
+      ],
+      "seconds": [
+        0.22,
+        0.279,
+        0.301
+      ],
+      "loud_db": -15.6,
+      "target_db": -7,
+      "use": "enemyHurt: a bullet into a man and his grunt, placed at the outlaw",
+      "gain": 0.786,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "outlaw_died": {
+      "files": [
+        "outlaw_died_1.wav",
+        "outlaw_died_2.wav",
+        "outlaw_died_3.wav"
+      ],
+      "seconds": [
+        0.382,
+        0.504,
+        0.414
+      ],
+      "loud_db": -11.5,
+      "target_db": -5,
+      "use": "enemyDied: the bullet that drops him and his cry, placed at the outlaw; instead of outlaw_hurt, not on top of it",
+      "gain": 0.617,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "outlaw_fall": {
+      "files": [
+        "outlaw_fall_1.wav",
+        "outlaw_fall_2.wav",
+        "outlaw_fall_3.wav"
+      ],
+      "seconds": [
+        0.339,
+        0.316,
+        0.317
+      ],
+      "loud_db": -11.9,
+      "target_db": -11,
+      "use": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw",
+      "gain": 0.324,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    }
+  }
+}

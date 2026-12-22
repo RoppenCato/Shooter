@@ -1,8 +1,8 @@
 # Wave 1, the guns: the six-shooter (Hank, SD, 2026-12-22)
 
 Chapter 1's first sound: every sound of the single-action six-shooter, and the same gun in an outlaw's hand, close
-and across the town. Ten sounds, twenty-seven files. Everything here is **mine** until Robin has heard it; nothing is
-his decision yet. The bullets (passing, into wood, dirt, stone, a man) come into this same folder next.
+and across the town. Eleven sounds, thirty-three files. Everything here is **mine** until Robin has heard it; nothing
+is his decision yet. The bullets and the hits are their own set, `out\wave-1-hits`.
 
 **Changed 2026-12-22, the handling.** Robin: "The reloading and gun handling needs to feel satisfying also. Running
 around shooting should almost feel like an 'artistic dance of music and violence'." So the gun's own actions are now
@@ -59,11 +59,12 @@ played in order.** The six-shooter's shot at gain 1.0 is the measure for every l
 | `revolver_hammer` | 1 | 0.29 s | 0.432 | -14 dB | `weapon`, to `revolver` (drawn and cocked; the full cock lands at 0.23 s, the draw is 0.3 s) |
 | `revolver_cock` | 3 | 0.15 s | 0.367 | -14 dB | 0.2 s after `shot` without `alt`, weapon `revolver` (new 2026-12-22; the full cock is 0.09 s into the file) |
 | `revolver_open` | 2 | 0.50, 0.52 s | 0.248 | -14 dB | `reloadStart`, weapon `revolver` (half cock, the gate at 0.17 s, the brass from 0.25 to 0.5 s) |
+| `revolver_shell` | 6, in order | 0.11 s | 0.126 | -17 dB | no event yet, an extra (added later on 2026-12-22): one empty case landing, file k for the k-th case, each a little lower. Made for the film, where the brass falls one case a round |
 | `revolver_round` | 6, in order | 0.16 s | 0.339 | -14 dB | `reloadRound`, weapon `revolver`: file n for the n-th round in the cylinder (the seat is 0.11 s in) |
 | `revolver_gate` | 1 | 0.09 s | 0.403 | -12 dB | `reloadEnd`, weapon `revolver` (also when a shot breaks the reload off) |
 | `revolver_dry` | 2 | 0.07 s | 0.302 | -15 dB | `dry`, weapon `revolver` |
 
-Every OGG is between 4 and 12 KB (the budget is 60 KB); the twenty-seven are 185 KB together.
+Every OGG is between 4 and 12 KB (the budget is 60 KB); the thirty-three are 213 KB together.
 
 **Near and far (an outlaw's shot).** They are two files, not one turned down. `revolver_near` is the same gun with a
 little less crack and thump and a short echo. `revolver_far` has no crack at all: a dull thump (nothing above
@@ -79,6 +80,9 @@ For Wade, GD:
   the climb.
 - **`revolver_round` plays at the event**, when the round is in: the click, the slide and the seat take 0.16 s after
   it. If the seat should land on the event (or on a beat), start the file `peak_ms` early: 0.11 s.
+- **`revolver_shell` is an extra and changes nothing you copied.** Use it only if the game lets the brass fall one
+  case a round, as Virgil, AD's film does (a case 0.15 s after each round); tell me, and `revolver_open` then loses its
+  own three cases. It is not in the preview; hear it in `out\concepts-fx-sound`.
 - **`revolver_cock`** is for the click the stand-in plays 0.2 s after a careful shot. Its full cock is 0.09 s into
   the file, so today it lands 0.29 s after the shot. Not after a fanned shot: the fan is the hammer.
 - **`revolver_open` now runs 0.5 s**, a little into the first round (the reload's start is 0.45 s). That is meant: the

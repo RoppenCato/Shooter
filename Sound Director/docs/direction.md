@@ -103,6 +103,7 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 | the empty click | 15 dB under (it must be noticed) |
 | a door, a locked door; a pickup | 15; 16 dB under |
 | the gate shut; the hammer back, a round going in, the gate opened | 12 dB under; 14 dB under |
+| an empty case landing | 17 dB under |
 | a landing; a step on boards; a step on dirt; a jump | 14; 18; 20; 21 dB under |
 | the music | 12 dB and more under a shot |
 | the street's wind and creaks | the quietest thing, about 30 dB under a shot |

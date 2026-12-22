@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_fall",
+  "category": "wave-1-hits",
+  "gain": 0.324,
+  "use": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw",
+  "variations": [
+    {
+      "file": "outlaw_fall_1.wav",
+      "seconds": 0.339,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_fall_2.wav",
+      "seconds": 0.316,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_fall_3.wav",
+      "seconds": 0.317,
+      "peak_dbfs": -1
+    }
+  ]
+}

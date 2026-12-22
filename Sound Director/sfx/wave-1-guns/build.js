@@ -123,6 +123,12 @@ const SOUNDS = {
     return finish(K.mix([[click('rubberduck/hammer_02.ogg', 14, 1.4, 1200), PRE, -8], [click('rubberduck/hammer_04.ogg', 16, 1.2, 1000), PRE + 58, -5],
       [click('kenney/impactMetal_light_004.ogg', 38, 1.25, 600), PRE + 168, 0], [click('kenney/impactMetal_medium_004.ogg', 40, 1.3, 300), PRE + 168.2, -6], ...shells]), 11000);
   } },
+  // One empty case landing, alone (an extra, made for Virgil, AD's film, where the brass falls one case a round; for
+  // the game only if it does the same, and then `revolver_open` loses its three). SIX IN ORDER, each a little lower
+  // than the last (4 % a step): a run down, while the rounds' seats run up.
+  revolver_shell: { count: 6, make(v) {
+    return finish(shell(330 + v, 'rubberduck/metal_hit_04.ogg', 0.98 * Math.pow(0.96, v - 1)), 11000);
+  } },
   // A round going in (`reloadRound`): the cylinder turned a click, brass sliding into the chamber, the rim seating.
   // SIX FILES IN ORDER, not six at random: file n is the n-th round in the cylinder, and each seats a little higher
   // than the last (5 % a step), so the ear hears the gun fill; the sixth is the top, and the gate answers it low.

@@ -97,6 +97,8 @@ the music and for anything with a tune. The older Sonic Pi way is kept below for
 4. **Level:** copy the WAVs to `out\<set>\`, write `sfx\<set>\_levels.json` (targets in dB against the
    six-shooter's shot, from the ladder in `docs\direction.md`) and run
    `node tools\sfx-level.js out\<set> sfx\<set>\_levels.json --weighted --anchor out\wave-1-guns\revolver_shot_1.wav:1.0`.
+   **Copy the masters fresh from `work\sfx\<set>\` every time before levelling** (2026-12-22): levelling a file a
+   second time trims and fades it again, and then every OGG of the set changes though no sound did.
    **The anchor is `out\wave-1-guns\revolver_shot_1.wav` at gain 1.0** (2026-12-22). The guns' own set is levelled
    without `--anchor`: the shot is its top.
 5. **The game's files:** `node tools\sfx-ogg.js out\<set>` writes `out\<set>\game\` (one OGG a sound, and

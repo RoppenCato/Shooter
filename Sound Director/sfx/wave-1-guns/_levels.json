@@ -34,6 +34,11 @@
     "max": 0.7,
     "use": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)"
   },
+  "revolver_shell": {
+    "target": -17,
+    "max": 0.3,
+    "use": "an extra, no event yet: one empty case landing. IN ORDER: file k for the k-th case, each a little lower. Only if the game lets the brass fall one case a round"
+  },
   "revolver_round": {
     "target": -14,
     "max": 0.25,

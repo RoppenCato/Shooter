@@ -1,0 +1,103 @@
+{
+  "about": "The wave-1-hits sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "bullet_ground": {
+      "files": [
+        "bullet_ground_1.ogg",
+        "bullet_ground_2.ogg",
+        "bullet_ground_3.ogg"
+      ],
+      "gain": 0.214,
+      "seconds": [
+        0.216,
+        0.235,
+        0.219
+      ],
+      "peak_ms": [
+        4,
+        10,
+        3
+      ],
+      "event": "shot, a hit with mat ground: placed at the hit's point"
+    },
+    "bullet_wood": {
+      "files": [
+        "bullet_wood_1.ogg",
+        "bullet_wood_2.ogg",
+        "bullet_wood_3.ogg"
+      ],
+      "gain": 0.351,
+      "seconds": [
+        0.128,
+        0.138,
+        0.122
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "shot, a hit with mat wood: placed at the hit's point"
+    },
+    "outlaw_hurt": {
+      "files": [
+        "outlaw_hurt_1.ogg",
+        "outlaw_hurt_2.ogg",
+        "outlaw_hurt_3.ogg"
+      ],
+      "gain": 0.786,
+      "seconds": [
+        0.22,
+        0.279,
+        0.301
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "enemyHurt: a bullet into a man and his grunt, placed at the outlaw"
+    },
+    "outlaw_died": {
+      "files": [
+        "outlaw_died_1.ogg",
+        "outlaw_died_2.ogg",
+        "outlaw_died_3.ogg"
+      ],
+      "gain": 0.617,
+      "seconds": [
+        0.382,
+        0.504,
+        0.414
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "enemyDied: the bullet that drops him and his cry, placed at the outlaw; instead of outlaw_hurt, not on top of it"
+    },
+    "outlaw_fall": {
+      "files": [
+        "outlaw_fall_1.ogg",
+        "outlaw_fall_2.ogg",
+        "outlaw_fall_3.ogg"
+      ],
+      "gain": 0.324,
+      "seconds": [
+        0.339,
+        0.316,
+        0.317
+      ],
+      "peak_ms": [
+        30,
+        33,
+        32
+      ],
+      "event": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw"
+    }
+  }
+}

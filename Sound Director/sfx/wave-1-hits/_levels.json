@@ -1,0 +1,27 @@
+{
+  "bullet_ground": {
+    "target": -15,
+    "max": 0.3,
+    "use": "shot, a hit with mat ground: placed at the hit's point"
+  },
+  "bullet_wood": {
+    "target": -12,
+    "max": 0.25,
+    "use": "shot, a hit with mat wood: placed at the hit's point"
+  },
+  "outlaw_hurt": {
+    "target": -7,
+    "max": 0.4,
+    "use": "enemyHurt: a bullet into a man and his grunt, placed at the outlaw"
+  },
+  "outlaw_died": {
+    "target": -5,
+    "max": 0.6,
+    "use": "enemyDied: the bullet that drops him and his cry, placed at the outlaw; instead of outlaw_hurt, not on top of it"
+  },
+  "outlaw_fall": {
+    "target": -11,
+    "max": 0.45,
+    "use": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw"
+  }
+}

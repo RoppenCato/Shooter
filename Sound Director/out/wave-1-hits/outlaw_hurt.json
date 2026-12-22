@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_hurt",
+  "category": "wave-1-hits",
+  "gain": 0.786,
+  "use": "enemyHurt: a bullet into a man and his grunt, placed at the outlaw",
+  "variations": [
+    {
+      "file": "outlaw_hurt_1.wav",
+      "seconds": 0.22,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_hurt_2.wav",
+      "seconds": 0.279,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_hurt_3.wav",
+      "seconds": 0.301,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -46,22 +46,31 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `revolver_hammer` | `weapon`, to `revolver` | `out\wave-1-guns` |
 | `revolver_cock` (3) | 0.2 s after `shot` without `alt`, weapon `revolver` (Wade, GD's stand-in plays a click there) | `out\wave-1-guns` |
 | `revolver_open` (2) | `reloadStart`, weapon `revolver`: the gate and the empty brass falling | `out\wave-1-guns` |
+| `revolver_shell` (6, **in order**: file k for the k-th case, each lower) | no event yet: an extra, for brass falling one case a round | `out\wave-1-guns` |
 | `revolver_round` (6, **in order**: file n for the n-th round in the cylinder) | `reloadRound`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_gate` | `reloadEnd`, weapon `revolver` | `out\wave-1-guns` |
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
+| `bullet_ground` (3), `bullet_wood` (3) | `shot`, a hit with mat `ground`; with mat `wood` | `out\wave-1-hits` |
+| `outlaw_hurt` (3) | `enemyHurt` | `out\wave-1-hits` |
+| `outlaw_died` (3) | `enemyDied` (instead of `outlaw_hurt`) | `out\wave-1-hits` |
+| `outlaw_fall` (3) | no event yet: the body landing, about 0.6 s after `enemyDied` | `out\wave-1-hits` |
 
 Still to make for wave 1, with their events: the outlaw's repeater and coach gun (`enemyShot`; wave 2 has the
-player's), a bullet passing and into wood, dirt, stone and a man (`enemyShot` that misses; `shot` hits; the materials in the game are `wood`, `stone`, `rock`, `hay`,
-`plant`, `cloth`, `ground`), `playerHurt`, `died`, `enemyHurt` (with `head`), `enemyDied`, `spotted`, `alert`, `door`, `locked`, `unlocked`,
+player's), a bullet passing and into stone (`enemyShot` that misses; `shot` hits; the materials in the game are `wood`, `stone`, `rock`, `hay`,
+`plant`, `cloth`, `ground`; ground and wood are made), `playerHurt`, `died`, a hit on the head (`enemyHurt` with `head`), `spotted`, `alert`, `door`, `locked`, `unlocked`,
 `pickup` (with `kind`), `secret`, `cleared`, the street's ambience, the first music.
 
 ## How the game plays them
 
 The game plays stand-ins made in code (`Game Developer\src\audio\sound.js`, one function per event; a placed sound
 is panned and turned down by `place()`, with `far` from 0 to 1 over 70 m; a master squash at -14 dB, ratio 6; a wind
-loop per level). Our files are not wired yet. Agreed in the notes of the first drop (2026-12-22, mine, for Wade, GD to confirm): one of a sound's
-files at random, multiplied by its gain from `game\<set>.json`; the player's own gun flat at the ear, everything
-else placed in the world; near and far shots are two files with a crossfade at about 25 m.
+loop per level). **In the game since 2026-12-22** (Wade, GD, commits 3d28a84 and 66bab8e; his `docs\state\sound.md` has the table): `wave-1-guns`
+and `wave-1-world`, copied whole into `assets\sound\<set>\`. The game finds every set there by itself and reads
+`game\<set>.json` (files, gain, `peak_ms`): one of a sound's files at random, never the same twice running;
+`revolver_round` in order; the player's gun and feet flat at the ear; an outlaw's shot placed, near alone to 20 m, far
+alone from 60 m, an equal-power fade between. The master guard is threshold -8 dB, 4 to 1. A file not loaded yet
+falls back to his stand-in; the repeater, the coach gun and the bullets are still stand-ins. The B key is his beat
+test for Robin (off, in time, locked): a plain drum at 100 stands in for the music.
 
 ## The places
 
