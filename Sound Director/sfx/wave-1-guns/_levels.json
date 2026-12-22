@@ -1,0 +1,9 @@
+{
+  "revolver_shot":   { "target": 0,     "max": 1.3,  "use": "shot, weapon revolver, Mouse 1: one shot every 0.4 s" },
+  "revolver_fan":    { "target": -1.5,  "max": 0.5,  "use": "shot with alt, weapon revolver, Mouse 2: the hammer fanned, a shot every 0.13 s" },
+  "revolver_hammer": { "target": -17,   "max": 0.32, "use": "weapon, to revolver: drawn and cocked (0.3 s)" },
+  "revolver_open":   { "target": -17,   "max": 0.3,  "use": "reloadStart, weapon revolver: half cock, the gate opened (0.45 s before the first round)" },
+  "revolver_round":  { "target": -18,   "max": 0.25, "use": "reloadRound, weapon revolver: a round going in, one every 0.32 s" },
+  "revolver_gate":   { "target": -16,   "max": 0.2,  "use": "reloadEnd, weapon revolver: the gate snapped shut" },
+  "revolver_dry":    { "target": -15,   "max": 0.2,  "use": "dry, weapon revolver: the hammer on an empty chamber" }
+}

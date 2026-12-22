@@ -1,0 +1,161 @@
+# Sound direction
+
+What Shooter sounds like. Everything here is Hank, SD's ("mine", 2026-12-22) until Robin says yes or no; his
+decisions are written in with his name and the date. The first part is for Robin to read; the second is the studio's
+own working rules.
+
+## The sentence
+
+**The West as it was heard in 1880: big, slow black-powder guns that boom and roll away down the street, a town so
+quiet between shots that you hear leather, iron, boards and wind, and music played on what people there had in their
+hands, with a tune you can whistle.**
+
+Robin's words it comes from: "Its a western cowboy game, and the weapons, areas, style etc need to go with that"
+and, on the light, "beautiful and historical" (2026-12-22). The same goes for the ear: of the time, of the place.
+
+## The guns
+
+The guns are the loudest and most important sounds in the game. They get the most work.
+
+- **Black powder.** A boom with a crack on its front, not the thin snap of a modern gun. Low and wide, then the echo
+  comes back off the buildings and rolls away in about a second.
+- **Each gun has its own voice**, told apart with the eyes shut. The six-shooter is a round bark. The repeater is
+  sharper and longer, with the lever's two clicks after it. The coach gun is the widest and lowest; both barrels is
+  one bigger sound, not two.
+- **The iron is close and real.** The hammer's clicks, the gate, each round going in: small, dry sounds right at the
+  ear, made from recordings of real metal and wood.
+- **An outlaw's gun is the same gun, heard from where he stands.** Close, it is hard and dry. Across the town the
+  crack is gone: a low thump, and its echo arriving late.
+- **A hit on a man is the sound the player learns to listen for.** A short, dull, meaty thud and his grunt. Not
+  gory. Always the same family, so the ear says "I hit him" before the eye does.
+- **A bullet that misses** zips past the ear. Into wood: a crack and splinters. Into dirt: a soft spit. Into stone: a
+  hard chip, and now and then a whine.
+- **Nothing cyber, nothing arcade.** No blips, no jingles. A pickup sounds like the thing: brass rounds in a hand, a
+  cork and a swallow, a key on its ring, a gun lifted off wood.
+
+## The street, at golden hour
+
+Quiet. A dry wind that comes and goes, a sign creaking on its chains, a bird far off now and then. The bed is so low
+that a step on a board is clearly heard, and so a shot is a shock. Dirt scuffs; boards knock. Nobody talks: the
+outlaws grunt, yell and fall, with no words, until Robin decides whether they speak (open question 11).
+
+## The night (the gulch, chapter 2)
+
+Crickets, a fire, wind in the rock, a coyote a long way off. Everything else is smaller at night, so the guns sound
+bigger.
+
+## The music
+
+A small band, the kind a town of 1880 could put together.
+
+- **It may use:** a guitar (picked and strummed), a fiddle, a harmonica, a banjo, a saloon piano a little out of
+  tune, a trumpet far off (the border is near), a pump organ low under everything, a bowed bass, a whistled tune, a
+  jaw harp. For rhythm: boots on boards, hand claps, a tambourine, an army snare drum, one big drum, a church bell.
+- **It never uses:** an electric guitar, any synthesizer sound, a drum machine or a rock drum kit, a big film
+  orchestra, anything from after about 1900.
+- **It is the game's own.** No tune, theme or sound from a film or from another game.
+- **The tune first.** Every piece has a hook of two to four bars that can be whistled and comes back. The title's
+  hook is the game's; each level has its own key, its own lead voice and its own rhythm.
+- **One mix** (Robin, 2026-10-14, his rule from the earlier games: "the music will just be what it is"). The music
+  does not react to the fight. It sits well under the guns.
+
+## How loud things are against each other
+
+The six-shooter's shot is the measure; everything else is set against it, as the ear hears it.
+
+| Sound | Against the six-shooter's shot |
+| --- | --- |
+| the six-shooter's shot | 0 dB, the measure |
+| the coach gun, one barrel; both barrels | +2 dB; +4 dB, the loudest sound in the game |
+| the repeater | +1 dB |
+| the fanned shot | 1.5 dB under (seven a second: shorter, so they do not pile up) |
+| an outlaw's shot, close | 3 dB under, before the distance takes more |
+| an outlaw's shot, across the town | about 14 dB under |
+| the player hit; the player fallen | 7 dB under; 6 dB under |
+| a bullet passing close | 9 dB under |
+| a bullet into a man | 10 dB under |
+| an outlaw's shout; his fall; his grunt when hit | 9; 11; 13 dB under |
+| a bullet into wood or stone; into dirt | 12; 15 dB under |
+| a hidden place found | 12 dB under |
+| the empty click | 15 dB under (it must be noticed) |
+| a door, a locked door; a pickup | 15; 16 dB under |
+| the hammer, the gate, a round going in | 16 to 19 dB under |
+| a landing; a step on boards; a step on dirt; a jump | 17; 21; 24; 24 dB under |
+| the music | 12 dB and more under a shot |
+| the street's wind and creaks | the quietest thing, about 30 dB under a shot |
+
+## What is open, for Robin
+
+1. A song or two he likes for this game (the brief's open question 10). The first music is three different
+   one-minute pieces for the title and the first level; he picks one.
+2. Do the outlaws shout words (open question 11)? Until then: grunts and yells, no words.
+3. The shots are built from recordings already on this PC (a whip's crack, thunder, drums) because his other games
+   have no guns. Real recordings of black-powder guns, free to use, can replace them if he says yes to a download.
+
+---
+
+# For the studio
+
+## The world places the sound
+
+- The game is first person and 3D. **Effects are mono**; the game puts them where they happen. Music and the
+  ambience bed are stereo.
+- **The player's own gun is at the ear**: not placed. Its echo off the street is in the file, since the game has no
+  room of its own yet. If Wade, GD adds one, the tails here get shorter.
+- **A placed sound is dry and short.** The distance and the walls are the game's.
+- **Near and far are two files**, not one file turned down. Far has no crack, less top, and the echo is most of it.
+  The game plays near up to about 25 m and far beyond (Wade, GD sets the distance and the crossfade).
+- **The speaker is a computer's speakers or headphones** (Wade, GD, 2026-12-22). There is room below 250 Hz, so a
+  gun may have a real thump. Check that a laptop still gets the crack: no sound has all its energy under 250 Hz.
+
+## Sound effects: how they are made
+
+- The common library and the recordings on this PC first (`library\INDEX.md`, the Survival game's `ref\` packs:
+  all CC0). A real recording leads; layers only fix what one recording cannot do. Not cyber: no tone that the ear
+  can name a pitch for, except a bell that is a bell.
+- A shot is four parts: the **crack** (the first 3 ms, bright), the **blast** (what gun it is, 300 Hz to 2 kHz, 40 to
+  90 ms), the **thump** (under 120 Hz, its own layer), the **roll** (the street's echo, darker as it dies). The crack
+  is the loudest moment. A fanned shot has a third of the roll.
+- Built offline with `tools\sfx-build.js` from a spec per sound in `sfx\<set>\`; measured with `tools\sfx-measure.js`;
+  levelled with `tools\sfx-level.js --weighted` against the anchor, **the six-shooter's shot**
+  (`out\wave-1-guns\revolver_shot_1.wav` at 1.0).
+- Three variations of anything heard often (shots, steps, hits, a round going in); one of anything rare.
+- Lengths: a click 40 to 150 ms; a step 80 to 250 ms; a hit under 300 ms; a shot up to 1.3 s with its roll; a voice
+  up to 1 s. A file under 60 KB as OGG (Wade, GD's budget).
+
+## The instruments (to be built in `music\_lib.rb` with the first three pieces)
+
+| Voice | Studio instrument | How it is built |
+| --- | --- | --- |
+| guitar | `GUITAR` | `:pluck`, `coef` 0.3 to 0.4, a low-pass for the body; a strum is the chord's notes 12 to 18 ms apart |
+| banjo | `BANJO` | `:pluck`, `coef` 0.1, short, a high-pass at 300 Hz |
+| fiddle | `FIDDLE` | `:blade` with a slow vibrato, attack 0.06, a low-pass near 95; double stops on the open fifths |
+| harmonica | `MOUTHHARP` | a narrow `:pulse` and a detuned `:saw` through a band filter near 1.2 kHz, a breath of noise, a swell on long notes |
+| whistle | `WHISTLE` | `:sine` with a late vibrato and a thin breath; scoops into long notes |
+| saloon piano | `PIANO` | `:piano` twice, the second 8 to 12 cents off, `hard` 0.5 to 0.7 |
+| trumpet | `TRUMPET` | saws through a low-pass that opens with the note (a triangle reads as a flute, Robin, 2026-10-15) |
+| pump organ | `ORGAN` | stacked `:pulse` an octave apart, slow attack, quiet; a pad never leads |
+| bass | `BASS` | bowed or plucked upright: `:fm` low depth, a `:sine` an octave up at 0.3; under C3 |
+| boots, claps, tambourine, snare, big drum, bell | `stomp`, `clap`, `tamb`, `snare`, `bigdrum`, `bell` | recorded samples only; never a drum machine |
+
+One lead at a time; every part in its own register; nothing doubled for thickness.
+
+## Composing and mixing
+
+- Tempos: a town 88 to 108, a fight or a chase 112 to 132, the night 66 to 84. One key per level; the title's key is
+  the game's home.
+- Full from the first sixteen bars; never calm by emptying; the hook back late in another voice (`docs\rules.md`).
+- Energy named in numbers before any note: the tempo, the notes per bar in the busiest part, what moves under a
+  long note, which bars have rhythm.
+- A loop of whole bars, seamless, rendered as two passes with the second cut out. A level's piece two to three
+  minutes and under 2.5 MB; the title's under 2 MB (Wade, GD's budget).
+- Peak under -1 dBFS; the mix -24 to -18 dBFS RMS (Wade, GD's number). No limiter work.
+
+## The check, before a delivery
+
+1. Effects: is the crack or the knock the loudest moment, and is the attack under 5 ms where it should be?
+2. Is each file inside its length and its 60 KB, mono, peak -1 dBFS, with its gain in the set's JSON?
+3. Does the set's ladder match the table above, measured, not guessed?
+4. Music: can the hook be hummed from the written notes, and does it come back?
+5. Does the loop seam pass; are peak and RMS inside the numbers?
+6. Did Robin get it in the chat as an MP3, with exactly how to hear it, and does `NOTES.md` say what is his to judge?

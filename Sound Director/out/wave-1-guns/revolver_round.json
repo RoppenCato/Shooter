@@ -1,0 +1,23 @@
+{
+  "name": "revolver_round",
+  "category": "wave-1-guns",
+  "gain": 0.219,
+  "use": "reloadRound, weapon revolver: a round going in, one every 0.32 s",
+  "variations": [
+    {
+      "file": "revolver_round_1.wav",
+      "seconds": 0.152,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_2.wav",
+      "seconds": 0.156,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_round_3.wav",
+      "seconds": 0.151,
+      "peak_dbfs": -1
+    }
+  ]
+}

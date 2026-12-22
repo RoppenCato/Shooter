@@ -1,0 +1,13 @@
+{
+  "name": "revolver_hammer",
+  "category": "wave-1-guns",
+  "gain": 0.302,
+  "use": "weapon, to revolver: drawn and cocked (0.3 s)",
+  "variations": [
+    {
+      "file": "revolver_hammer_1.wav",
+      "seconds": 0.279,
+      "peak_dbfs": -1
+    }
+  ]
+}

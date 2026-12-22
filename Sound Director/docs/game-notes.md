@@ -1,0 +1,73 @@
+# The game: its places and states, and how it plays our files
+
+What the studio needs to know about Shooter to write for it, kept current. The brief is `C:\dev\Shooter\Shooter-brief.md`;
+the game's list of every sound it needs, in waves, is its `docs\sound-demands.md`; how the game plays audio is its
+`docs\state\sound.md` (not written yet, 2026-12-22: the screen is being built). Everything here is copied from those
+or decided with Wade, GD, with the date.
+
+## The game
+
+A first-person western shooter with levels to clear, in the browser on a computer (Three.js, mouse and keyboard). The
+American Southwest about 1880. Three guns: a single-action six-shooter (`revolver`; Mouse 2 fans the hammer), a
+lever-action repeater (`rifle`; Mouse 2 brings up the sights), a double-barrelled coach gun (`shotgun`; Mouse 2 fires
+both barrels). The outlaws carry the same three. The guns' numbers are in the game's `src\data\weapons.js`.
+
+## The budgets (Wade, GD, 2026-12-22; "mine until felt")
+
+- **Format:** OGG Vorbis, 48 kHz. Effects mono (the game places them in the world); music and ambience stereo.
+- **Effects:** one file a sound, under 60 KB each; two to four variations of anything heard often; a far version of
+  each gun.
+- **Music:** a loop of whole bars, seamless; a level's piece two to three minutes and under 2.5 MB; the title's under
+  2 MB. Ambience loops of 30 to 60 seconds, under 600 KB.
+- **The first load:** under 15 MB with the art; the music comes after the game has started.
+- **Levels:** peak under -1 dBFS; the mix around -18 to -24 dBFS RMS; the guns are the loudest thing in the game.
+- **The speaker:** a computer's speakers or headphones.
+- The WAV masters stay out of git (`.gitignore`); the game needs only a set's `game\` folder.
+
+## The times that matter to a sound (from `src\data\weapons.js`, 2026-12-22)
+
+| Gun | A shot every | Mouse 2 | The reload |
+| --- | --- | --- | --- |
+| six-shooter | 0.4 s | fanned: every 0.13 s | 0.45 s to open, a round every 0.32 s, 0.28 s to shut; a shot breaks it off |
+| repeater | 0.62 s | the sights (0.16 s up) | 0.5 s, a round every 0.38 s, 0.32 s |
+| coach gun | 0.3 s | both barrels (0.55 s) | broken open, both shells, shut: 1.55 s in one |
+
+Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A shot is heard by outlaws 45 to 55 m off.
+
+## The names: a sound, and the game's event that plays it
+
+| Sound | The game's event | Set |
+| --- | --- | --- |
+| `revolver_shot` (3) | `shot`, weapon `revolver` | `out\wave-1-guns` |
+| `revolver_fan` (3) | `shot`, weapon `revolver`, `alt` | `out\wave-1-guns` |
+| `revolver_hammer` | `weapon`, to `revolver` | `out\wave-1-guns` |
+| `revolver_open` | `reloadStart`, weapon `revolver` (an extra, not on the list) | `out\wave-1-guns` |
+| `revolver_round` (3) | `reloadRound`, weapon `revolver` | `out\wave-1-guns` |
+| `revolver_gate` | `reloadEnd`, weapon `revolver` | `out\wave-1-guns` |
+| `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
+
+Still to make for wave 1, with their events: `enemyShot` (near and far), a bullet passing and into wood, dirt, stone
+and a man (`enemyShot` that misses; `shot` hits; the materials in the game are `wood`, `stone`, `rock`, `hay`,
+`plant`, `cloth`, `ground`), `footstep` (with `mat` and `quiet`), `jump`, `land` (with `speed` and `hurt`),
+`playerHurt`, `died`, `enemyHurt` (with `head`), `enemyDied`, `spotted`, `alert`, `door`, `locked`, `unlocked`,
+`pickup` (with `kind`), `secret`, `cleared`, the street's ambience, the first music.
+
+## How the game plays them
+
+Not wired yet. Agreed in the notes of the first drop (2026-12-22, mine, for Wade, GD to confirm): one of a sound's
+files at random, multiplied by its gain from `game\<set>.json`; the player's own gun flat at the ear, everything
+else placed in the world; near and far shots are two files with a crossfade at about 25 m.
+
+## The places
+
+- **The first level: a dusty town at golden hour** (`bitter-wells` in the game's data). Dirt street, board walks, a
+  saloon. Quiet under wind.
+- **The second: a gulch at night** (`lantern-gulch`), chapter 2. Crickets, a fire, wind in rock.
+- **The title.**
+
+## Decided
+
+Nothing by Robin yet for this game's sound (2026-12-22). Open: a song he likes (the brief's question 10), whether the
+outlaws speak (question 11), whether real gun recordings are downloaded. His rules from the earlier games are in
+`docs\rules.md`; one of them asked before making ambience beds ("Nah we dont need ambient sound", 2026-11-03, a board
+game). Wade, GD lists the street's ambience in wave 1, so one bed is made, marked mine, for Robin to keep or drop.

@@ -1,0 +1,92 @@
+{
+  "about": "The wave-1-guns sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "revolver_shot": {
+      "files": [
+        "revolver_shot_1.ogg",
+        "revolver_shot_2.ogg",
+        "revolver_shot_3.ogg"
+      ],
+      "gain": 1,
+      "seconds": [
+        0.898,
+        0.924,
+        0.87
+      ],
+      "event": "shot, weapon revolver, Mouse 1: one shot every 0.4 s"
+    },
+    "revolver_fan": {
+      "files": [
+        "revolver_fan_1.ogg",
+        "revolver_fan_2.ogg",
+        "revolver_fan_3.ogg"
+      ],
+      "gain": 0.861,
+      "seconds": [
+        0.366,
+        0.368,
+        0.366
+      ],
+      "event": "shot with alt, weapon revolver, Mouse 2: the hammer fanned, a shot every 0.13 s"
+    },
+    "revolver_hammer": {
+      "files": [
+        "revolver_hammer_1.ogg"
+      ],
+      "gain": 0.302,
+      "seconds": [
+        0.279
+      ],
+      "event": "weapon, to revolver: drawn and cocked (0.3 s)"
+    },
+    "revolver_open": {
+      "files": [
+        "revolver_open_1.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        0.21
+      ],
+      "event": "reloadStart, weapon revolver: half cock, the gate opened (0.45 s before the first round)"
+    },
+    "revolver_round": {
+      "files": [
+        "revolver_round_1.ogg",
+        "revolver_round_2.ogg",
+        "revolver_round_3.ogg"
+      ],
+      "gain": 0.219,
+      "seconds": [
+        0.152,
+        0.156,
+        0.151
+      ],
+      "event": "reloadRound, weapon revolver: a round going in, one every 0.32 s"
+    },
+    "revolver_gate": {
+      "files": [
+        "revolver_gate_1.ogg"
+      ],
+      "gain": 0.285,
+      "seconds": [
+        0.076
+      ],
+      "event": "reloadEnd, weapon revolver: the gate snapped shut"
+    },
+    "revolver_dry": {
+      "files": [
+        "revolver_dry_1.ogg",
+        "revolver_dry_2.ogg"
+      ],
+      "gain": 0.32,
+      "seconds": [
+        0.072,
+        0.072
+      ],
+      "event": "dry, weapon revolver: the hammer on an empty chamber"
+    }
+  }
+}

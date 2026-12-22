@@ -1,0 +1,23 @@
+{
+  "name": "revolver_shot",
+  "category": "wave-1-guns",
+  "gain": 1,
+  "use": "shot, weapon revolver, Mouse 1: one shot every 0.4 s",
+  "variations": [
+    {
+      "file": "revolver_shot_1.wav",
+      "seconds": 0.898,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shot_2.wav",
+      "seconds": 0.924,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_shot_3.wav",
+      "seconds": 0.87,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "revolver_gate",
+  "category": "wave-1-guns",
+  "gain": 0.285,
+  "use": "reloadEnd, weapon revolver: the gate snapped shut",
+  "variations": [
+    {
+      "file": "revolver_gate_1.wav",
+      "seconds": 0.076,
+      "peak_dbfs": -1
+    }
+  ]
+}
