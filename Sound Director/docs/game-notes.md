@@ -44,11 +44,11 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `step_dirt` (4), `step_planks` (4) | `footstep`; boards when `mat` is floor, planks, roof or post, else dirt; `quiet` is the same file at a quarter | `out\wave-1-world` |
 | `jump` (2), `land` (3) | `jump`; `land`, scaled by `speed` | `out\wave-1-world` |
 | `revolver_hammer` | `weapon`, to `revolver` | `out\wave-1-guns` |
-| `revolver_cock` (3) | 0.2 s after `shot` without `alt`, weapon `revolver` (Wade, GD's stand-in plays a click there) | `out\wave-1-guns` |
+| `revolver_cock` (3) | 0.2 s after `shot` without `alt`, weapon `revolver` (its click 0.29 s after the shot); and as a reload is over, its click on the moment the gun is ready | `out\wave-1-guns` |
 | `revolver_open` (2) | `reloadStart`, weapon `revolver`: the gate and the empty brass falling | `out\wave-1-guns` |
 | `revolver_shell` (6, **in order**: file k for the k-th case, each lower) | no event yet: an extra, for brass falling one case a round | `out\wave-1-guns` |
-| `revolver_round` (6, **in order**: file n for the n-th round in the cylinder) | `reloadRound`, weapon `revolver` | `out\wave-1-guns` |
-| `revolver_gate` | `reloadEnd`, weapon `revolver` | `out\wave-1-guns` |
+| `revolver_round` (6, **in order**: file n for the n-th round in the cylinder) | a moment before `reloadRound`, weapon `revolver`: laid ahead so its seat (0.11 s into the file) lands as the round is counted | `out\wave-1-guns` |
+| `revolver_gate` | 0.16 s before a reload is over (on the beat one small step before); at once when a shot breaks the reload off | `out\wave-1-guns` |
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
 | `bullet_ground` (3), `bullet_wood` (3) | `shot`, a hit with mat `ground`; with mat `wood` | `out\wave-1-hits` |
 | `bullet_stone` (3), `bullet_cloth` (3) | `shot`, a hit with mat `stone` or `rock`; with mat `cloth` | `out\wave-1-hits` |
@@ -103,7 +103,17 @@ with the hurt or the death, started together (his ring is gone); `player_hurt` a
 0.6 / (1 + (d/30)^2)); `door_open` and `door_close` at the ear when the player works the door, at the doorway when an
 outlaw does, and 0.5 s after `door_unlocked` when the key was turned in the same moment; `door_locked` at the ear;
 the pickups by kind. A ball into the unseen wall round a level is silent. Still his stand-ins: the repeater and the
-coach gun, a drink, the secret, the cleared tune, the wind (the bed `street_golden` was delivered after that copy).
+coach gun, a drink, the secret, the cleared tune.
+
+**The bed and the hands, in the game since b3367ce and 27f87d1** (Wade, GD, 2026-12-22): `street_golden` loops flat
+under a level at golden hour, end to start with no fade, gain 0.048; his own wind plays until the file is in, and at
+night. Virgil, AD's six-shooter in two hands is in, and the reload's sounds were moved to meet the hand, with the
+drum off as well as on: a round is laid ahead so that it seats as the rules count it (before, the seat was heard
+0.11 s late); the gate shuts 0.16 s before the reload is over; `revolver_cock` plays again as the reload is over, so
+the phrase ends gate, then click, and a click means the gun is ready. I agree with all three (Hank, SD,
+2026-12-22, mine): it is the same phrase as in the film of the hands (the gate at 7.20, the click at 7.36). His
+check was a silent clock with the real files; nobody has heard it. **Wanted with the music** (Wade, GD): a second
+file of the drums alone, to take his drum's place in the beat test.
 
 ## The places
 
