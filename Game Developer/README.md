@@ -8,7 +8,7 @@ we work is `..\CLAUDE.md` and `CLAUDE.md` here.
 | Command | What it does |
 | --- | --- |
 | `npm install` | fetches Three.js, Vite and Vitest (once) |
-| `npm run dev` | the game at `http://localhost:5180`, rebuilt as files change |
+| `npm run dev` | the game at `http://localhost:5180`; a change shows after F5, the page never reloads itself |
 | `npm test` | the rules, the levels and the bot through every level (prints the balance) |
 | `npm run bot` | the bot plays from the command line: `npm run bot -- bitter-wells easy 3` |
 | `npm run build` | the page built into `dist\` |

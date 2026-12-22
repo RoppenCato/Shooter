@@ -4,7 +4,12 @@
 
 | What | Where | From | Since |
 | --- | --- | --- | --- |
-| The look file, version 1: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…) | `assets/look/` (`look.json`, `NOTES.md`, `four-times.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
+| The look file, version 1.1: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…) | `assets/look/` (`look.json`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
+
+Version 1.1 (2026-12-22) changed four lists of the palette only: planks, floor, stone and sage, all greyer. The light
+is untouched. In the game the wood now reads as weathered boards and no longer as brown mud
+(`docs/shots/04-look-1.1-before-after.jpg`). The shaded fronts are still dark: that is the fill light, and it waits
+for version 2 and Robin's pick.
 
 How the game reads it: `src/data/skies.js` gives `SKIES` and `PALETTE`; `src/view/view.js` sets the light exactly as
 the table in his `NOTES.md` says; `src/view/paint.js` paints every texture from the palette. Robin has not picked the

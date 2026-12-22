@@ -1,6 +1,6 @@
 {
   "_note": "The look of Shooter: the light of each time of day and the colours of things. Virgil, AD, 2026-12-22. The shape is the game's src/data/skies.js: 'skies' is SKIES, 'palette' is PALETTE. How each number is meant to be read is in NOTES.md beside this file. sightScale is the game's own rule and is kept as Wade, GD set it.",
-  "version": 1,
+  "version": 1.1,
   "skies": {
     "golden": {
       "name": "Golden hour",
@@ -170,37 +170,21 @@
       "#a6824d",
       "#d8c27a"
     ],
-    "planks": [
-      "#7b6341",
-      "#6b5335",
-      "#8a7048",
-      "#5d4c32",
-      "#94794f"
-    ],
+    "planks": ["#857560", "#6f6352", "#93846c", "#5f5546", "#a09179"],
     "darkWood": [
       "#4b3327",
       "#462e1e",
       "#5d4c32",
       "#3a2a1e"
     ],
-    "floor": [
-      "#8a7048",
-      "#7b6341",
-      "#94794f",
-      "#6f5944"
-    ],
+    "floor": ["#8f8068", "#7d705b", "#9a8b72", "#6f6452"],
     "adobe": [
       "#c9a57c",
       "#bd9468",
       "#d4b48c",
       "#b08658"
     ],
-    "stone": [
-      "#969790",
-      "#868a84",
-      "#a5a59a",
-      "#75786f"
-    ],
+    "stone": ["#a89c86", "#9a8e79", "#b4a993", "#8c8170"],
     "roof": [
       "#5a4a3a",
       "#4b3d30",
@@ -223,12 +207,7 @@
       "#b5ab8c",
       "#d6cdb0"
     ],
-    "sage": [
-      "#69716e",
-      "#76939b",
-      "#89a29b",
-      "#5f6660"
-    ],
+    "sage": ["#6c746a", "#7a8f88", "#8fa193", "#5f6660"],
     "chamisa": [
       "#e8cf7e",
       "#d9b84f",
