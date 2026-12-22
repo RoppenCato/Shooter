@@ -1,0 +1,123 @@
+# The direction: the look of Shooter
+
+Written by Virgil, AD, 2026-12-22, from Robin's five paintings in `C:\dev\Shooter\Art Direction\`. Robin's words are
+quoted with the date. Everything else is mine until he has judged it. The budgets and the file forms are the game's:
+`..\Game Developer\docs\art-demands.md`.
+
+## The sentence
+
+**A painting of the Southwest in 1880 that you can walk into: a deep teal sky with towering cream clouds over warm
+golden land, a low sun, long shadows, and one red thing.** (mine)
+
+Robin, 2026-12-22: "I want to make it inspiration from the files in the Art Direction folder" and "make sure to
+create good lighting so it looks beautiful and historical."
+
+## What the five paintings say
+
+1. **The sky is the strongest colour in the picture.** Deep teal, never baby blue. It is twice as strong as anything
+   on the ground.
+2. **The land is warm and soft.** Golden grass, tan dirt, blue-grey sage, yellow chamisa. Never grey.
+3. **The light is low and comes from the side.** Lit sides go cream and gold. Shadows go teal, or a warm near-black.
+   A shadow is never grey, and never the same colour made darker.
+4. **The clouds are towers.** Cream on the sun's side, blue-grey underneath, a bright rim where the sun catches them.
+5. **One red thing.** A neckerchief, a saddle blanket. Everything else stays quiet round it.
+6. **People carry a rim of light.** A bright edge along the hat, the shoulder, the horse's back.
+7. **It is paint.** You see the brush. Nothing looks like a photo.
+
+## The colours
+
+Measured from the paintings (`tools\measure.py`). These are the game's colours. The full lists are in
+`out\look\look.json`.
+
+| What | Colours |
+| --- | --- |
+| Sky by day | deep teal `#02465f`, teal `#0a7c9c`, turquoise `#0b97b2` |
+| Clouds | cream `#fff0d2`, warm cream `#c7bea0`, underside `#5f7f8c`, rim `#ffcf96` |
+| Sunset sky | green-yellow `#b9cc8f`, peach `#ecb878`, rose `#dba3a6`, lavender `#c9bcd3` |
+| Night sky | `#03323e`, `#0a5560`, `#2f7576`; moonlight `#b7dcd2` |
+| Dirt and road | `#b89a6a`, `#a6824d`, `#c9b48a`; in sunlight up to `#e8cf7e` |
+| Dry grass | `#c2b07f`, `#d8c27a`, `#a6824d` |
+| Sage | `#69716e`, `#76939b`, `#89a29b` |
+| Chamisa | yellow `#e8cf7e`, `#d9b84f`, its green `#8a8a4a` |
+| Wood | `#7b6341`, `#5d4c32`, dark `#462e1e`; sun-bleached `#9f9f96` |
+| Adobe | `#c9a57c`, `#bd9468`, `#d4b48c` |
+| Red rock and mesas | `#a8705a`, `#985b4b`; far away they go purple `#7d6f8e` |
+| Shadow | teal `#567176`, cool `#242b37`, warm dark `#2a1815`. The darkest thing allowed is `#120708` |
+| The one red | `#a03a2c` |
+| Steel, brass, walnut | `#2a2f36`, `#b08a3e`, `#5a3320` |
+
+How strong: the sky is about 90 in 100 saturated. The land sits at 25 to 50. Only the sky and the one red go higher.
+No pure black, no pure white.
+
+## The light at each time of day
+
+- **Golden hour** (the first level). The sun is low in the west, gold. Shadows are long and teal and cross the whole
+  street. Sunlit walls go cream and gold. Dust in the air glows peach towards the sun. Hats and shoulders carry a rim
+  of light. This is the game's signature hour.
+- **Dusk.** The sun is down. The sky is the lamp: green-yellow on top, then peach, then rose, then lavender at the
+  land. Light is soft, shadows are faint. The mesas are purple. A pale moon is up. Windows and lamps begin to glow.
+- **Night.** Teal, never black. The moon is the light, cool and pale. The sky is full of stars. The only warm things
+  are lamps, fires and lit windows, and they pull the eye.
+- **High noon.** A white sun high up. Short, dark shadows under porches and hat brims. The deepest teal sky and the
+  tallest clouds. Colours at their plainest and brightest.
+
+## How painted, how real
+
+**Open: Robin picks from three stills** (`out\concepts-look\`, 2026-12-22). The same street, three hands:
+
+1. **The gallery oil.** Fine and real. Soft light, a pastel horizon, careful detail in the wood and the dust.
+2. **The big sky.** Bold and simple. Big flat shapes, hard shadows, a huge cloud. Like an old travel poster.
+3. **The loose brush.** Thick visible strokes everywhere, colour in the shadows, a turquoise sky.
+
+Until he picks, things are built in plain shapes with painted colour, so they can go any of the three ways.
+
+## What "beautiful and historical" means on the screen
+
+**Beautiful: the light does the work.**
+- Every view has a lit side, a shadow side and a piece of sky.
+- The sun stays low wherever the level allows. Low sun gives long shadows and warm walls.
+- Distance comes in layers: the street sharp and warm, the land behind paler, the mesas purple, then the sky.
+- Something bright sits behind something dark. An outlaw stands against a lit wall or the sky, never lost in shadow.
+
+**Historical: 1880, and nothing newer.**
+- Sawn planks, square nails, adobe, tin, canvas, rope, leather, iron. Hand-painted signs in the letters of the time.
+- Oil lamps and fires. No electric light.
+- Dyes of the time, faded by sun: indigo blue, madder red, butternut, black gone brown.
+- Guns of the time: blued steel, brass, walnut. Worn bright at the edges.
+- Everything is used. Sun-bleached, dusty, mended. Nothing is new and nothing is perfectly straight.
+
+## What the game never looks like
+
+- Never a grey or brown shooter. Never a baby-blue sky.
+- Never pure black shadows or pure white light.
+- Never neon, plastic or chrome. No lens flares. No orange filter over everything.
+- Never a photo. No photo textures.
+- Never cartoon-cute: no big heads, no toy guns.
+- Nothing from another game or a film. Everything is ours.
+
+## The form the art takes
+
+The game is 3D and first person (Three.js). So:
+
+- **The look** is `look.json`: the sky, the sun, the haze and the fill light for golden hour, dusk, night and noon,
+  and the colours of things. The game reads it straight in.
+- **Surfaces** are painted textures that tile: 512 or 1024 px, WebP, under 300 KB.
+- **Things** are low models as `.glb`: metres, y up, front towards +z, origin on the ground. A prop under 1 500
+  triangles, a figure under 6 000, a gun in the hand under 8 000, a building piece under 2 000.
+- **Figures and guns** carry their clips inside the `.glb`: `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`;
+  the gun in the hand `idle`, `fire`, `alt`, `reload`, `draw`.
+- **Wade, GD lays out the levels. Virgil, AD decides how everything looks and dresses the levels.**
+
+**The judging size is 1920 by 1080**, a computer screen. Everything is judged in the stage (`stage\`, drawn with the
+game's own three.js) under the game's light at golden hour, at the distance it is seen from in the game.
+
+## Before anything is shown
+
+1. It reads as one shape at a quarter size, in grey.
+2. It has a lit side and a shadow side. The shadow is teal or warm dark, never grey.
+3. Nothing is strong in colour but the sky and the one red.
+4. It was judged at 1920 by 1080 in the stage, under the golden light, at the game's distance, beside a figure.
+5. A texture tiled 3 by 3 shows no seam and no stamp.
+6. Nothing in it is newer than 1880.
+7. It is inside the budget, and its `NOTES.md` says what was not tested.
+8. It is ours: nothing copied.

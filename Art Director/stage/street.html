@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The street: a still</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// A still of a level's street as the player sees it, at 1920 by 1080, in one of the three hands.
+//   node tools/shot.js "stage/street.html?hand=1"          work\stills\1.png   (1 the gallery oil, 2 the big sky, 3 the loose brush)
+//   add &time=dusk (golden, dusk, night, noon), &level=bitter-wells, &plain=1 (no gun, no outlaw), &name=test
+//   the camera: &cx=1&cz=23&yaw=0&pitch=3&fov=60   (yaw as the game has it: 0 looks north, 90 west)
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, shoot } from './lib/still.js';
+
+const q = query();
+const look = await loadLook();
+const level = (await import(`/game/data/levels/${q.level || 'bitter-wells'}.js`)).default;
+const hand = HANDS[q.hand || '1'];
+const t0 = performance.now();
+const picture = await shoot({ look, level, hand, time: q.time || level.sky || 'golden', q });
+log('hand', q.hand || '1', hand.name, 'in', Math.round(performance.now() - t0), 'ms');
+await save(picture, `work/stills/${q.name || (q.hand || '1')}.png`);
+document.body.appendChild(picture);
+await done();
+</script>

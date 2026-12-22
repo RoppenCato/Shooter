@@ -1,0 +1,31 @@
+# Inventory
+
+Every asset of Shooter, its state, and what needs work. Kept up to date by Virgil, AD at every delivery and
+every review (`art-review`). The game's `..\Game Developer\docs\art-demands.md` says what is still to be made, in
+order; this file says what exists and how good it is.
+
+**State** is one of: *concept* (a still, nothing built), *built* (in `out\`, not yet in the game), *in the game*
+(copied in by Wade, GD; say the commit), *judged by Robin* (his words and the date), *scrapped*.
+**Designs are marked "mine" until Robin has judged them.**
+
+## The first three jobs, by value
+
+1. Robin's pick of the look from the three stills (`out\concepts-look\`). Everything after takes its hand from it.
+2. The ground and wall paint as textures that tile (wave 1): dirt, road, dry grass, planks, dark wood, plank floor,
+   adobe, stone, shingle roof, rock. In the picked hand.
+3. The sky as pieces for the game: the cloud strip and the far-land strip for each time of day, and the lamp and fire
+   colours (Wade, GD's ask).
+
+## Assets
+
+| Asset | Where | What it is | State | What needs work |
+| --- | --- | --- | --- | --- |
+| The direction | `docs\direction.md` | the look in words: the sentence, the colours, the light, the check | built; mine, not yet judged by Robin | "How painted, how real" is open until he picks |
+| The look file | `out\look\`, the game's `assets\look\` | `look.json`: sun, sky, clouds, fill light, haze, exposure for golden hour, dusk, night, noon; the colours of things | in the game (copied by Wade, GD, 2026-12-22; no commit yet); mine | version 2 after the pick: the light leaned to the picked hand; greyer planks, buff sandstone and greyer sage (found on the real street); a `finish` block (bloom, vignette, grain); lamp and fire colours |
+| The look, three stills | `out\concepts-look\` | the first street at golden hour in three hands, 1920 by 1080 | concept; waiting for Robin's pick | the sign letters are a stand-in (Georgia); the brush filter of 1 and 3 is a full-screen pass, not measured in the game |
+| The sky's clouds and far land | `stage\lib\clouds.js` | painted strips that wrap once round the compass: towers of cloud, mesas and hills | stage only | deliver as WebP strips per time of day with their wrap and height |
+| Surfaces | `stage\lib\paint.js` | dirt, road, grass, planks, dark wood, floor, adobe, stone, roof, rock, hay, paint; each tiles; three hands | stage only | wave 1: finish in the picked hand, 512 or 1024 px WebP; the roof and the stone are crude, the planks' bleached streaks repeat |
+| The town's dressing | `stage\lib\town.js` | houses from Wade, GD's level data with paint, trim, doors, windows, false fronts, signs, porches; barrel, crate, trough, hitching rail, hay, wagon, well, privy, lamp post, water tower, fence, rock | stage only | becomes the street kit as `.glb` pieces and a `dress.json`; shape to agree with Wade, GD |
+| Plants | `stage\lib\plants.js` | sage, chamisa, dry grass as three crossed cards | stage only | prickly pear, cactus and a cottonwood are missing |
+| The outlaw | `stage\lib\figure.js` | the gunman as a still: hat, long coat, red neckerchief, a revolver in his hand | concept (for the stills only) | big work: three concepts of his own, then bones and the clips |
+| The six-shooter in the hand | `stage\lib\gun.js` | the gun and the hand at the bottom of the frame, as a still | concept (for the stills only) | the model with its clips (`idle`, `fire`, `alt`, `reload`, `draw`); three concepts if Robin wants to pick |

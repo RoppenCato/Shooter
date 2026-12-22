@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A model under the game's light</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// One model, judged the way the game shows it: at 1920 by 1080, under the golden hour light of out\look\look.json.
+//
+//   node tools/shot.js "stage/model.html?lib=gun&fn=buildGun&mode=hand"
+//       work\gun\view.png    the gun in the hand as the player sees it (the camera's eye, 60 degrees up and down)
+//       work\gun\sheet.png   four close views: left side, right side, from behind and above, from the front
+//   node tools/shot.js "stage/model.html?lib=figure&fn=buildOutlaw&mode=figure"
+//       work\figure\view.png   the figure 10 m away in the street, as the player sees it, with a 3x inset
+//       work\figure\sheet.png  four close views: front, three-quarter, side, back
+//   add &time=noon (or dusk, night) for another light; &dist=18 for another distance (figure).
+//
+// The library is stage\lib\<lib>.js and must export the function named in fn. It returns a THREE.Group:
+// metres, y up, the front towards +z, the origin on the ground between the feet (a figure) or at the grip (a gun).
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { applyLook, loadLook } from './lib/look.js';
+import { paintClouds, paintLand } from './lib/clouds.js';
+
+const q = query();
+const lib = q.lib, fn = q.fn, mode = q.mode || 'figure', time = q.time || 'golden';
+const look = await loadLook();
+const sky = look.skies[time], P = look.palette;
+const W = 1920, H = 1080;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+const scene = new THREE.Scene();
+applyLook(renderer, scene, sky, { clouds: paintClouds(sky, { width: 4096, heroes: [[352, 8, 46, 30, 2]] }), land: paintLand(sky, { width: 4096 }), shadowBox: 30 });
+const lam = (hex) => new THREE.MeshLambertMaterial({ color: hex });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), lam(P.road[0]));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const box = (x, z, w, h, d, hex) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(hex)); m.position.set(x, h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); };
+box(-15, -14, 12, 5.6, 16, P.planks[2]); box(15, -13, 11, 4.8, 12, P.stone[0]); box(15, -33, 11, 7.6, 12, P.planks[4]); box(0, -64, 22, 6.4, 14, P.darkWood[2]);
+
+const mod = await import(`./lib/${lib}.js`);
+const model = mod[fn](q);
+model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+let tris = 0, meshes = 0;
+model.traverse((o) => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+log(lib, 'triangles', Math.round(tris), 'meshes', meshes);
+
+const cam = new THREE.PerspectiveCamera(60, W / H, 0.02, 5000);
+const sheet = document.createElement('canvas'); sheet.width = W; sheet.height = H;
+const g = sheet.getContext('2d');
+const label = (text, x, y) => { g.font = '600 24px Georgia'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x, y, g.measureText(text).width + 24, 36); g.fillStyle = '#fff'; g.fillText(text, x + 12, y + 26); };
+
+if (mode === 'hand') {
+  // The player's eye, looking north down the street; the gun rides with the camera, low and to the right.
+  cam.position.set(0.5, 1.65, 12); cam.lookAt(0.5, 1.6, -40);
+  scene.add(cam);
+  const hold = new THREE.Group();
+  hold.add(model);
+  model.rotation.y = Math.PI; // the model's front is +z; the camera looks down -z
+  hold.position.set(Number(q.x ?? 0.17), Number(q.y ?? -0.19), Number(q.z ?? -0.46));
+  hold.rotation.set(Number(q.rx ?? 0.03), Number(q.ry ?? 0.07), 0);
+  cam.add(hold);
+  renderer.render(scene, cam);
+  await save(renderer.domElement, `work/${lib}/view.png`);
+  cam.remove(hold); scene.add(model);
+  model.rotation.y = 0; model.position.set(0, 1.3, 0);
+  const views = [['left side', [-0.55, 1.36, 0.06]], ['right side', [0.55, 1.36, 0.06]], ['from behind and above', [-0.16, 1.62, -0.42]], ['from the front', [0.2, 1.38, 0.62]]];
+  cam.fov = 32; cam.updateProjectionMatrix();
+  views.forEach(([name, at], i) => {
+    cam.position.set(...at); cam.lookAt(0, 1.31, 0.06);
+    renderer.render(scene, cam);
+    g.drawImage(renderer.domElement, (i % 2) * W / 2, Math.floor(i / 2) * H / 2, W / 2, H / 2);
+    label(name, (i % 2) * W / 2 + 12, Math.floor(i / 2) * H / 2 + 12);
+  });
+  await save(sheet, `work/${lib}/sheet.png`);
+} else {
+  const dist = Number(q.dist ?? 10);
+  model.position.set(0.5, 0, 12 - dist);
+  model.rotation.y = 0; // it faces +z, towards the player
+  scene.add(model);
+  cam.position.set(0.5, 1.65, 12); cam.lookAt(0.5, 1.45, -40);
+  renderer.render(scene, cam);
+  const view = document.createElement('canvas'); view.width = W; view.height = H;
+  const v = view.getContext('2d');
+  v.drawImage(renderer.domElement, 0, 0);
+  const sx = W / 2 - 110, sy = H / 2 - 150, sw = 220, sh = 250; // the figure, three times as large, in the corner
+  v.imageSmoothingEnabled = false;
+  v.drawImage(renderer.domElement, sx, sy, sw, sh, W - sw * 3 - 20, 20, sw * 3, sh * 3);
+  v.strokeStyle = '#fff'; v.lineWidth = 2; v.strokeRect(W - sw * 3 - 20, 20, sw * 3, sh * 3);
+  await save(view, `work/${lib}/view.png`);
+  model.position.set(0, 0, 0);
+  const views = [['front', [0, 1.05, 4.3]], ['three-quarter', [-3.0, 1.2, 3.1]], ['side', [-4.3, 1.05, 0]], ['back', [0.6, 1.2, -4.3]]];
+  cam.fov = 30; cam.updateProjectionMatrix();
+  views.forEach(([name, at], i) => {
+    cam.position.set(...at); cam.lookAt(0, 0.98, 0);
+    renderer.render(scene, cam);
+    g.drawImage(renderer.domElement, W / 4, 0, W / 2, H, (i % 4) * W / 4, 0, W / 4, H / 2);
+    label(name, (i % 4) * W / 4 + 12, 12);
+  });
+  // the same four in grey at a quarter size: does it read as one shape?
+  g.filter = 'grayscale(1)';
+  g.drawImage(sheet, 0, 0, W, H / 2, 0, H / 2 + 40, W / 4, H / 8);
+  g.filter = 'none';
+  label('in grey at a quarter size', 12, H / 2 + 40 + H / 8 + 8);
+  await save(sheet, `work/${lib}/sheet.png`);
+}
+await done();
+</script>

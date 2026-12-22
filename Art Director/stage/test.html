@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>stage test</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { log, save, done } from './lib/boot.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1920, 1080, false);
+document.body.appendChild(renderer.domElement);
+const gl = renderer.getContext();
+const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+log('three', THREE.REVISION, 'gpu', dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown', 'max texture', gl.getParameter(gl.MAX_TEXTURE_SIZE));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0b83a6');
+const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
+cam.position.set(2, 2, 4); cam.lookAt(0, 0.5, 0);
+const sun = new THREE.DirectionalLight('#ffc98a', 3); sun.position.set(-4, 2, 1); sun.castShadow = true; scene.add(sun);
+scene.add(new THREE.HemisphereLight('#7fb6c6', '#b0854a', 0.8));
+renderer.shadowMap.enabled = true;
+const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#7b6341' }));
+box.position.y = 0.5; box.castShadow = true; scene.add(box);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: '#b89a6a' }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+renderer.render(scene, cam);
+await save(renderer.domElement, 'work/test/test.png');
+await done();
+</script>

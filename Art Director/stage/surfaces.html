@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The painted surfaces</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="module">
+// Every painted surface, tiled 2 by 2, in one hand or in all three.
+//   node tools/shot.js "stage/surfaces.html"              work\surfaces\soft.png, bold.png, brush.png
+//   node tools/shot.js "stage/surfaces.html?hand=brush"   one hand
+import { log, save, done, query } from './lib/boot.js';
+import { paintSurface } from './lib/paint.js';
+
+const q = query();
+const look = await (await fetch('/out/look/look.json')).json();
+const kinds = ['dirt', 'road', 'grass', 'planks', 'darkWood', 'floor', 'adobe', 'stone', 'roof', 'rock'];
+const hands = q.hand ? [q.hand] : ['soft', 'bold', 'brush'];
+const cell = 384;
+for (const hand of hands) {
+  const sheet = document.createElement('canvas');
+  sheet.width = cell * 5; sheet.height = cell * 2;
+  const g = sheet.getContext('2d');
+  const t0 = performance.now();
+  kinds.forEach((kind, i) => {
+    const c = paintSurface(kind, look.palette, hand, 1024);
+    const x = (i % 5) * cell, y = Math.floor(i / 5) * cell;
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) g.drawImage(c, x + a * cell / 2, y + b * cell / 2, cell / 2, cell / 2);
+    g.font = '600 20px Georgia'; g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x + 6, y + 6, g.measureText(kind).width + 16, 28);
+    g.fillStyle = '#fff'; g.fillText(kind, x + 14, y + 27);
+  });
+  log(hand, 'painted in', Math.round(performance.now() - t0), 'ms');
+  await save(sheet, `work/surfaces/${hand}.png`);
+  document.body.appendChild(sheet);
+}
+await done();
+</script>

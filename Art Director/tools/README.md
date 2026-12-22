@@ -1,0 +1,53 @@
+# The studio's tools
+
+Shooter is 3D and first person, so the studio's eye is **the stage**: pages under `stage\` that draw with the game's
+own three.js under `look.json`, photographed by `shot.js`. Run everything from the studio folder. Every script's header
+says what it does and its command; this is the short list.
+
+## The tools this game uses
+
+| Tool | What it does | Command |
+| --- | --- | --- |
+| `shot.js` | the camera: opens a stage page in Chrome without a window, lets the page save its pictures under `work\` or `out\`, prints the page's log and errors, closes. Serves the studio folder, the game's three.js at `/three/` and the game's `src` at `/game/`. Several can run at once | `node tools/shot.js "stage/street.html?hand=1"`; `--wait 60`; `--serve` for a browser at `http://localhost:4610/stage/...` |
+| `measure.py` | the main colours of a picture with their share, or the colour of a box in it: how Robin's board and our renders are compared in numbers | `python tools/measure.py picture.png [--k 8] [--box x0,y0,x1,y1]` (the box as 0..1) |
+| `blender.js` | runs a Blender Python script headless (models, bones, the `.glb`) | `node tools/blender.js build/model.py -- args` |
+| `board.js` | a contact sheet of a folder of pictures (reference boards, screenshots) | `node tools/board.js <dir> board.jpg [columns] [cell px]` |
+| `concepts.js` | two to four stills side by side with a big number and a label each, as one picture | `node tools/concepts.js pick.png --labels "a\|b\|c" 1.png 2.png 3.png` |
+| `shrink.py` | every PNG of a folder to a palette PNG, about a third the size; not for soft gradients | `python tools/shrink.py out/<name> [--skip glow] [--dry]` |
+| ffmpeg | scales, stacks and converts pictures (PNG to JPEG or WebP), makes a short MP4 of frames | `C:\dev\ffmpeg\bin\ffmpeg.exe -i a.png -vf scale=1440:-1 a.jpg` |
+
+## The stage
+
+| Page | What it shows | Saves to |
+| --- | --- | --- |
+| `stage\street.html` | a level of the game as a still at 1920 by 1080, from the player's eye, with the outlaw and the gun in the hand. `hand=1..3` (the three hands of the look), `time=golden\|dusk\|night\|noon`, `level=`, `name=` (the file's name), `plain=1` (no outlaw, no gun), the camera `cx, cy, cz, yaw, pitch, fov`, the outlaw `ox, oz, oyaw`, the gun `gx, gy, gz, grx, gry` | `work\stills\` |
+| `stage\look.html` | the four times of day of `out\look\look.json` on plain boxes, and all four on one picture | `work\look\` |
+| `stage\surfaces.html` | every painted surface, tiled, in the light, per hand | `work\surfaces\` |
+| `stage\model.html` | one model alone and in its place, with its triangle count: `lib=` a file of `stage\lib\`, `fn=` its builder, `mode=hand\|figure` | `work\<lib>\` |
+
+`stage\lib\`: `boot.js` (log, save, done, the query, a seeded random), `look.js` (the sky dome and the lights from one
+entry of look.json), `clouds.js` (the cloud strip and the far-land strip, painted on a canvas), `paint.js` (the
+surfaces, each a canvas that tiles), `town.js` (houses and props built from the game's level data, and their
+dressing), `plants.js` (sage, chamisa, grass as crossed cards), `figure.js` (the outlaw), `gun.js` (the six-shooter in
+the hand), `still.js` (the three hands and the finish of a still).
+
+The coordinates are the game's: x east, z south, y up, metres; yaw 0 looks north, 90 west.
+
+## What they need
+
+- **Node** (24 on Robin's PC) and **Chrome** (found under Program Files, or `CHROME` in the environment) for `shot.js`.
+  Three.js comes from the game's `node_modules`; nothing is installed in the studio.
+- **Python 3 with PIL and numpy** for `measure.py` and `shrink.py` (Robin's PC has Python 3.14 with both).
+- **Blender** for models: `blender.js` finds the newest install under `C:\Program Files\Blender Foundation` (5.2 on
+  Robin's PC), or `BLENDER` in the environment, or `"blender"` in `paths.json`.
+- **`@napi-rs/canvas`** for `board.js` and `concepts.js`: `"canvas"` in `paths.json` points at a copy on Robin's PC.
+- To look at a picture, use the Read tool on the PNG or JPEG. The Read tool cannot open WebP: convert it with ffmpeg
+  into the scratch folder first.
+
+## From the template, not used here
+
+The template's sprite tools came with the studio and stay for the lessons in them: `rig.js`, `pack.js`, `sheet.js`,
+`compare.js`, `look.js`, `player.js`, `chrome.js`, `paint.js`, `anim_gif.js`, `gif.py`, `sprites.js`. They make 2D
+atlases; Shooter has none. The template's pages in `viewer\`: `pick.html` (numbered pictures to pick from on a phone; copy it beside the
+pictures, fill its JSON block, publish the folder as an artifact) is of use; `moving.html` plays sprite atlases and
+is not. `blender\` holds an earlier game's Blender scripts for sprites; its Mixamo binding is the part worth reading.

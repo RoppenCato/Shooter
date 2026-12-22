@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The four times of day</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The look file on a plain stand-in street of boxes, at 1920 by 1080, one picture per time of day and one sheet of
+// all four. This is how out\look\look.json is judged before it goes to the game.
+//   node tools/shot.js "stage/look.html"            all four, into work\look\
+//   node tools/shot.js "stage/look.html?time=dusk"  one
+import * as THREE from 'three';
+import { log, save, done, query, rng } from './lib/boot.js';
+import { applyLook, loadLook } from './lib/look.js';
+import { paintClouds, paintLand } from './lib/clouds.js';
+
+const q = query();
+const look = await loadLook(q.look || '/out/look/look.json');
+const P = look.palette;
+const times = q.time ? [q.time] : ['golden', 'dusk', 'night', 'noon'];
+const W = 1920, H = 1080;
+
+function build(time) {
+  const sky = look.skies[time];
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H, false);
+  const scene = new THREE.Scene();
+  const R = rng(4);
+  const heroes = [[352, 8, 46, 30, 2], [110, 9, 36, 22], [230, 9, 34, 20]];
+  applyLook(renderer, scene, sky, { clouds: paintClouds(sky, { heroes }), land: paintLand(sky, { rock: P.rock }) });
+
+  const mat = (hex) => new THREE.MeshLambertMaterial({ color: hex });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), mat(P.dirt[0]));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(13, 90), mat(P.road[0]));
+  road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, 3); road.receiveShadow = true; scene.add(road);
+  const box = (x, z, w, h, d, hex) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(hex));
+    m.position.set(x, h / 2, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+  };
+  // The street of Bitter Wells as plain boxes: the sizes are the level's.
+  box(-15, 22, 12, 4.7, 10, P.planks[0]); box(-15, 2, 12, 5.6, 16, P.planks[2]); box(-14, -18, 8, 4.2, 8, P.planks[1]);
+  box(15, 22, 10, 3.7, 9, P.adobe[0]); box(15, 3, 11, 4.8, 12, P.stone[0]); box(15, -17, 11, 7.6, 12, P.planks[4]);
+  box(0, -48, 22, 6.4, 14, P.darkWood[2]);
+  box(2, 13, 0.55, 1.75, 0.35, P.ink); box(2, 13, 0.34, 0.12, 0.34, P.red).position.y = 1.42; // a man, and his one red thing
+  box(-2.5, 16.5, 3.4, 1.5, 1.7, P.planks[3]); box(3, 26, 0.66, 0.95, 0.66, P.darkWood[0]); box(0, -8, 1.7, 0.9, 1.7, P.stone[1]);
+  for (let i = 0; i < 260; i++) {
+    const x = R.range(-140, 140), z = R.range(-160, 80);
+    if (Math.abs(x) < 24 && z > -58) continue;
+    const s = R.range(0.5, 1.2), c = R() < 0.5 ? R.pick(P.sage) : R() < 0.5 ? R.pick(P.chamisa) : R.pick(P.grass);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(s, 8, 6), mat(c));
+    m.position.set(x, s * 0.45, z); m.scale.y = 0.7; m.castShadow = true; scene.add(m);
+  }
+  const cam = new THREE.PerspectiveCamera(60, W / H, 0.1, 5000);
+  cam.position.set(1.2, 1.65, 26);
+  cam.lookAt(0.6, 2.6, -20);
+  renderer.render(scene, cam);
+  return renderer.domElement;
+}
+
+const sheet = document.createElement('canvas');
+sheet.width = W; sheet.height = H;
+const g = sheet.getContext('2d');
+let i = 0;
+for (const t of times) {
+  const c = build(t);
+  await save(c, `work/look/${t}.png`);
+  g.drawImage(c, (i % 2) * W / 2, Math.floor(i / 2) * H / 2, W / 2, H / 2);
+  g.font = '600 26px Georgia'; g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect((i % 2) * W / 2 + 14, Math.floor(i / 2) * H / 2 + 14, 190, 40);
+  g.fillStyle = '#fff'; g.fillText(look.skies[t].name, (i % 2) * W / 2 + 26, Math.floor(i / 2) * H / 2 + 42);
+  i++;
+}
+if (times.length > 1) await save(sheet, 'work/look/four.png');
+document.body.appendChild(sheet);
+await done();
+</script>
