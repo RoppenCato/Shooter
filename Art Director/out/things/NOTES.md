@@ -1,0 +1,94 @@
+# The things you can handle
+
+Virgil, AD, 2026-12-23, asked for by Wade, GD. For Bitter Wells, chapter 1. Robin, 2026-12-23: "I want the enviroment to
+feel interactable" (the whole of it is in the brief, "A place you can handle"). What it looks like is all mine until
+Robin has judged it.
+
+`before-after.jpg`: the running game with the stand-ins, and with these, from the same places. `sheet.jpg`: the stage.
+
+## The idea
+
+- **What you can handle is paler than what you cannot.** New pine in a dark nailed frame, oak with black hoops, cream
+  canvas, against the grey-brown of the houses. After a minute the player knows what will move without being told.
+- **Bold and simple**, as Robin picked: flat boards with firm edges, one knot, one mended plank.
+- **Nothing stamped.** A crate has four different sides (a freight company's stencil, 24 tins of peaches, two braced), so
+  one model turned a quarter at a time makes a pile that looks like many crates.
+- **No red bottles.** The stand-ins had many. The one red stays the outlaw's scarf.
+- The freight company, the peaches and the labels are made up here.
+
+## The files
+
+| File | What |
+| --- | --- |
+| `things.glb` | 17 shapes by name, two paints (`things`, `glass`) with their pictures inside (WebP), 262 KB |
+| `things.json` | every number below, for the game to read |
+| `glass.js` | how glass takes the light: a few lines to add to the game's own material |
+| `panes.webp` | window glass, 768 by 256: whole, cracked, teeth |
+| `marks.webp` | marks of a ball, 512 by 256, eight squares: wood 0 1, wall 2 3, dirt 4 5, iron 6 7 |
+| `shards.webp` | what flies, 256 by 64, white for the game to tint: shard, long shard, splinter, crumb |
+
+| Shape | Triangles | Budget | Box in metres |
+| --- | --- | --- | --- |
+| `crate` | 184 | 300 | 0.9, 0.9, 0.9 |
+| `barrel` | 388 | 400 | 0.66, 0.95, 0.66 |
+| `chair` | 204 | 300 | 0.44, 0.95, 0.44, its back at -z |
+| `cart` and two `cart-wheel` | 352 + 2 x 244 = 840 | 1500 | 2.4 long, 1.25 high, 1.3 wide with its wheels |
+| `bottle-rye`, `bottle-tall`, `bottle-gin` | 102, 102, 79 | 120 | 0.09, 0.30, 0.09 (the tall one 0.074 wide) |
+| `glass` | 47 | 60 | 0.08, 0.11, 0.08, a finger of whiskey in it |
+| `piece-plank`, `-frame`, `-stave`, `-hoop`, `-leg`, `-slat` | 23 to 36 | 40 | 0.3 to 0.65 long, about their own middle |
+| `piece-foot`, `piece-neck` (glass) | 33, 36 | 40 | what is left of a bottle |
+
+Every shape carries `position`, `normal`, `uv` and `color`; `skyVis` is the game's to add.
+
+## How the game uses it
+
+1. **Paint.** `things` is one picture for all the wood, iron and canvas: a Lambert material like the level's others (steps,
+   sky), `vertexColors` on. One draw for each kind, one more for the cart's wheels, three for the bottles.
+2. **Turn them by their seed.** A crate by a whole quarter turn (0 to 3), a barrel by any angle, a bottle by up to a third
+   of a radian either way so that its label shows. This is where the variety comes from.
+3. **Glass.** Same material, then `glassy(shader)` last in `onBeforeCompile`, and a `customProgramCacheKey` of its own. It is
+   solid paint, not see-through: nothing to sort. It glows where the sun comes through from behind, goes deep at the edges and
+   carries one strip of light. The colour comes per copy (`instanceColor`): `bottles.colours`, picked as `bottles.often`
+   says; the label and the cork keep their own.
+4. **The cart's wheels turn** if you want them to: two copies of `cart-wheel` at `cart.at`, about their own z, by the metres
+   rolled divided by 0.56. The four legs stop 5 cm above the ground, so nothing drags. The canvas is level at 1.25, so what
+   stands on the cart stands on something.
+5. **Window glass** goes where yours is: same three squares, same order. The crack sits up and to the right, clear of the
+   window's cross; turning a pane round by its seed puts it on the other side.
+6. **Marks: one dab instead of two**, in white times the day's light: the hole and what is round it are in one picture, so 640
+   dabs are 640 marks. A square is 0.26 m on wood and walls, 0.3 in dirt, 0.11 on iron, times 0.85 to 1.2. On wood, up in
+   the picture lies along the grain; in dirt, up is the way the ball flew.
+7. **Breaking.** `breaksInto` says which pieces and how many; each 0.8 to 1.15 of its size.
+
+## When glass goes (mine, yours to build if it is cheap)
+
+- **A bottle:** 14 shards as now, and 8 drops in the bottle's own colour thrown the way the ball went; one glint as big as
+  a hand for 0.06 s. The jagged foot stays standing where the bottle stood, and the neck flies. That one is worth the work: a
+  shelf after a gunfight is a row of broken feet.
+- **A window:** the first ball only cracks it, with 5 or 6 shards. The second drops the sheet: 34 shards, falling more than
+  flying, most of them away from the shooter.
+
+## What is open
+
+- The table, the bar, the shelf and the big wagon are still stand-ins, and stand beside these now. They come with the
+  street's own pieces.
+- The splash, the glint and the wheels' turning are proposals; nothing of them has been seen moving.
+
+## What was not tested
+
+- Seen in the running game at 1920 by 1080, golden hour, and one picture at night: crates, barrels, chairs, the cart,
+  bottles, glasses, window glass whole and cracked. They were laid over the game's own at rest, no file of the game touched
+  (`tools\game-shot.js`).
+- **Only in the stage:** the marks, the shards, the broken pieces, the teeth left in a window.
+- Not seen moving: carried, thrown, tumbling, rolling. Not measured: the frame rate. All 262 things of the level are about
+  32 000 triangles.
+
+## Where it comes from
+
+All of it is drawn and built in this studio, in code (`stage\lib\things.js`, `stage\lib\thingspaint.js`). Nothing from outside.
+
+```
+node tools/shot.js "stage/things.html?mode=export"      the files of this folder
+node tools/shot.js "stage/things.html?view=street"      the stage's pictures (street, row, bar, marks, dirt, pieces)
+node tools/game-shot.js "await g.things(); await g.shot('bar', [-17.75, 3.6, 78, -10])" --size 1920x1080      in the game
+```

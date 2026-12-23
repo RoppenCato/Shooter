@@ -74,6 +74,8 @@ node tools/shot.js "stage/gun.html?clip=fire"         one clip of the gun in the
 node tools/shot.js "stage/hand.html?step=2"            the hand painted from its sculpt, into stage\assets\ (step=1 sculpts it; tools\hand-thin.py thins it)
 node tools/shot.js "stage/grip.html?solve=1"           the fingers closed on the grip and the thumb on the hammer, by measuring, into work\hand\
 node tools/shot.js "stage/export.html"                the six-shooter written as a .glb with its clips, into out\six-shooter\
+node tools/shot.js "stage/things.html?view=street"    the things that can be handled, in the street (also row, bar, marks, dirt, pieces; mode=export writes them)
+node tools/game-shot.js "await g.shot('porch', [-7.9, 9, 0, 0])"   the running game itself, from the command line, into work\game\
 ```
 
 `stage\street.html` reads Wade, GD's level data, so the street in the picture is his street. `stage\lib\` holds the
@@ -83,7 +85,7 @@ revolver), `hands.js` (the hand), `sixgun.js` (both hands on it and every clip),
 the look's paint for the hands and the gun), `still.js` (a whole still with its finish). To look at a picture, use the Read tool on the PNG.
 
 **The game itself can be photographed too**, and a look file tried in it, with no file of the game touched:
-`tools\game-page.js` runs inside the game's dev page in the browser pane (the steps are at its top). The stage is for
+`tools\game-shot.js` does it from the command line; `tools\game-page.js` is what runs inside the game's page. The stage is for
 making; what the game does to the light (the shade under roofs, its lamps, its finish) is judged there.
 
 ## How the work goes

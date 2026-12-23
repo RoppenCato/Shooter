@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The things that can be handled</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The things that can be handled (crate, barrel, chair, cart, bottles, glasses, their pieces, window glass, the marks
+// of a ball), judged in the first street under the picked look, and written out for the game. Virgil, AD, 2026-12-23.
+//
+//   node tools/shot.js "stage/things.html?mode=paint"            the four pictures on one sheet, into work\things\
+//   node tools/shot.js "stage/things.html?view=street"           the things standing in the street (yard, bar, panes, marks, close)
+//   node tools/game-shot.js "await g.things(); ..."                the same things in the running game itself
+//   node tools/shot.js "stage/things.html?mode=export"           things.glb, the pictures and things.json, into out\things\
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { canvas } from './lib/paint.js';
+import * as TP from './lib/thingspaint.js';
+import { THINGS, GLASSES, PIECES, GLASSPIECES, WHEEL } from './lib/things.js';
+import { glassy } from './lib/glass.js';
+
+const q = query(), view = q.view ?? 'street', V = (x, y, z) => new THREE.Vector3(x, y, z);
+const TINT = { amber: '#8a5a1e', olive: '#5d6e2e', aqua: '#6fa59c', straw: '#b3a273', smoke: '#5c3824' };
+const GLASSTINT = '#a4c6c4';
+
+if (q.mode === 'paint') {
+  const c = canvas(1600, 1400), g = c.getContext('2d'); g.fillStyle = '#8d7a5e'; g.fillRect(0, 0, 1600, 1400);
+  g.drawImage(TP.paintThings(2048), 0, 0, 1024, 1024); g.imageSmoothingEnabled = false; g.drawImage(TP.paintGlass(512), 1040, 0, 512, 512); g.imageSmoothingEnabled = true;
+  g.fillStyle = '#3c5a60'; g.fillRect(0, 1034, 1024, 350); g.drawImage(TP.paintPanes(256), 10, 1040, 1008, 336);
+  g.fillStyle = '#6f6352'; g.fillRect(1040, 520, 280, 280); g.fillStyle = '#c9a57c'; g.fillRect(1320, 520, 280, 280); g.fillStyle = '#b89a6a'; g.fillRect(1040, 800, 280, 280); g.fillStyle = '#34363a'; g.fillRect(1320, 800, 280, 280);
+  g.drawImage(TP.paintMarks(256), 1040, 520, 560, 280); g.drawImage(TP.paintMarks(256), 0, 256, 1024, 256, 1040, 800, 560, 140);
+  g.fillStyle = '#333'; g.fillRect(1040, 1100, 560, 140); g.drawImage(TP.paintShards(128), 1040, 1100, 560, 140);
+  await save(c, 'work/things/paint.png'); await done();
+} else if (q.mode === 'export') { const { exportThings } = await import('./lib/things-out.js'); await exportThings({ TINT, GLASSTINT }); await done(); } else {
+  const look = await loadLook(), level = structuredClone((await import('/game/data/levels/bitter-wells.js')).default);
+  const mine = level.props.filter((p) => ['crate', 'barrel', 'cart', 'chair'].includes(p.kind));
+  level.props = level.props.filter((p) => !mine.includes(p));
+  const CAM = {
+    street: { cx: 4.6, cz: 30.0, yaw: 3, pitch: -3 }, close: { cx: 4.7, cz: 28.3, cy: 1.5, yaw: 12, pitch: -14 }, bar: { cx: 3.0, cz: 29.2, yaw: 0, pitch: -7 },
+    marks: { cx: 3, cz: 28.6, yaw: 0, pitch: 0, plain: 1 }, dirt: { cx: 3, cz: 27.6, yaw: 0, pitch: -40, plain: 1 }, row: { cx: 4.4, cz: 29.4, cy: 1.35, yaw: 0, pitch: -8, plain: 1, fov: 46 }, pieces: { cx: 4.4, cz: 28.2, cy: 1.5, yaw: 0, pitch: -38, plain: 1, fov: 50 },
+  }[view];
+  const st = await setStage({ look, level, hand: HANDS['2'], time: q.time ?? 'golden', q: { gunlib: 'sixgun', glove: '0', brass: '0', walnut: '0', ox: 3.4, oz: 21.5, ...CAM, ...q } });
+  const { scene, kit = null } = st, P = look.palette;
+  const { makeKit } = await import('./lib/town.js'), K = makeKit(P, 'bold');
+  // ---- the things, by name
+  const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; };
+  const wood = K.make({ map: tex(TP.paintThings(2048)), vertexColors: true }); wood.name = 'things';
+  const bottleMat = K.make({ map: tex(TP.paintGlass(512)), vertexColors: true }); bottleMat.name = 'glass';
+  bottleMat.onBeforeCompile = (s) => { if (!glassy(s)) log('glassy did not fit'); }; bottleMat.customProgramCacheKey = () => 'glassy';
+  const geos = {};
+  const shapeOf = (kind) => (geos[kind] ??= (THINGS[kind] ?? GLASSES[kind] ?? PIECES[kind] ?? GLASSPIECES[kind])());
+  const shade = [1, 0.93, 1.08, 0.97, 1.04, 0.9];
+  let nth = 0;
+  function put(kind, x, y, z, ry = 0, o = {}) {
+    let G;
+    {
+      G = new THREE.Group(); const isGlass = GLASSES[kind] || GLASSPIECES[kind], mat = (isGlass ? bottleMat : wood).clone();
+      mat.onBeforeCompile = (isGlass ? bottleMat : wood).onBeforeCompile; mat.customProgramCacheKey = (isGlass ? bottleMat : wood).customProgramCacheKey;
+      if (isGlass) { // the game gives the colour per copy: here a copy of the mesh with its own
+        const g = shapeOf(kind), im = new THREE.InstancedMesh(g, mat, 1); im.setMatrixAt(0, new THREE.Matrix4()); im.setColorAt(0, new THREE.Color(kind === 'glass' ? GLASSTINT : TINT[o.tint ?? Object.keys(TINT)[nth % 5]])); im.castShadow = im.receiveShadow = true; G.add(im);
+      } else { mat.color.setScalar(shade[nth % 6]); G.add(new THREE.Mesh(shapeOf(kind), mat)); }
+      if (kind === 'cart') for (const at of WHEEL.at) { const w = new THREE.Mesh(shapeOf('cart-wheel'), mat); w.position.set(...at); w.rotation.z = o.roll ?? 0.2; G.add(w); }
+    }
+    nth++; G.position.set(x, y, z); G.rotation.set(o.rx ?? 0, ry, o.rz ?? 0, 'YXZ'); if (o.scale) G.scale.setScalar(o.scale);
+    G.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); scene.add(G); return G;
+  }
+  const quarter = (i) => (i * Math.PI) / 2;
+  const slab = (mat, x0, y0, z0, x1, y1, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
+  const boards = (w, h, tint) => { const t = K.tex('planks').clone(); t.repeat.set(w / 2, h / 2); return K.make({ map: t, color: tint ?? '#fff' }); };
+  // ---- window glass and marks
+  const flat = (c, n, cols, rows) => { const t = tex(c); t.generateMipmaps = true; return (i) => { const g = new THREE.PlaneGeometry(1, 1), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, ((i % cols) + uv.getX(k)) / cols, (Math.floor(i / cols) + 1 - uv.getY(k)) / rows); return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); }; };
+  const pane = flat(TP.paintPanes(256), 3, 3, 1), mark = flat(TP.paintMarks(128), 8, 4, 2);
+  const mk = (i, size, x, y, z, turn = 0, face = 0) => { const m = mark(i); m.scale.setScalar(size); m.position.set(x, y, z); m.rotation.set(face === 'up' ? -Math.PI / 2 : 0, typeof face === 'number' ? face : 0, turn, 'YXZ'); m.renderOrder = 3; scene.add(m); return m; };
+
+  if (view === 'street' || view === 'close') {
+    mine.forEach((p, i) => { if (p.kind !== 'cart' && !(p.at[1] > 24 && p.at[0] > 2 && p.at[0] < 5)) put(p.kind, p.at[0], p.y ?? 0, p.at[1], p.kind === 'crate' ? quarter(i) : i * 1.3); });
+    put('cart', 0.9, 0, 24.6, -0.42); put('crate', 2.95, 0, 26.7, quarter(0) + 0.06); put('barrel', 3.85, 0, 26.0, 0.4); put('bottle-rye', 2.75, 0.9, 26.95, 0.6, { tint: 'amber' }); put('bottle-gin', 2.98, 0.9, 26.88, 0.35, { tint: 'aqua' }); put('glass', 3.17, 0.9, 27.0); put('bottle-tall', 3.8, 0.95, 26.1, 0.5, { tint: 'olive' });
+    put('crate', 5.95, 0, 25.0, quarter(1) - 0.05); put('crate', 6.9, 0, 24.85, quarter(2) + 0.04); put('crate', 6.3, 0.9, 24.95, quarter(3) + 0.02); put('crate', 6.35, 1.8, 24.92, quarter(0) + 0.1); put('chair', 5.0, 0, 26.2, 0.7);
+    if (view === 'close') { put('chair', 4.3, 0, 26.7, -0.6); }
+  } else if (view === 'row') {
+    put('crate', 2.9, 0, 26.2, 0.5); put('crate', 4.0, 0, 25.6, quarter(1) + 0.35); put('barrel', 4.95, 0, 26.2, 0.2); put('chair', 5.75, 0, 26.6, 0.5); put('chair', 6.3, 0, 26.0, 2.6); put('cart', 3.4, 0, 23.4, 0.3); put('barrel', 6.1, 0.33, 24.4, 0.5, { rx: Math.PI / 2 }).position.y = 0.86;
+  } else if (view === 'bar') { // a bar and its shelf under a roof, with a window each side that the street shows through
+    const dark = K.mat('darkWood'), B = (a, b) => boards(a, b);
+    slab(boards(5, 1), 0.4, 0, 26.75, 5.6, 0.99, 27.25); slab(dark, 0.3, 0.99, 26.65, 5.7, 1.05, 27.4); slab(boards(3.2, 3), 1.4, 0, 25.0, 4.6, 3, 25.2);
+    for (const y of [1.05, 1.5, 1.95]) slab(dark, 1.5, y - 0.04, 25.2, 4.5, y, 25.5);
+    slab(dark, -2.2, 2.9, 24.8, 8.2, 3.05, 27.0);
+    const kinds = ['bottle-rye', 'bottle-tall', 'bottle-gin']; let i = 0;
+    for (const y of [1.05, 1.5, 1.95]) for (let x = 1.68; x < 4.4; x += 0.155 + (i % 3) * 0.018, i++) if (i % 7 !== 5) put(kinds[(i * 5 + (i >> 2)) % 3], x, y, 25.37 + (i % 2) * 0.03, (i * 1.7) % 0.9 - 0.3, { tint: ['amber', 'aqua', 'amber', 'olive', 'smoke', 'straw', 'amber', 'olive'][(i * 3) % 8] }); else put('glass', x, y, 25.36);
+    [['bottle-rye', 2.3, 0.3, 'amber'], ['glass', 2.5], ['glass', 2.66], ['bottle-gin', 3.5, 0.2, 'aqua'], ['bottle-tall', 3.72, 0.4, 'olive'], ['glass', 3.95], ['bottle-rye', 1.2, -0.2, 'straw'], ['glass', 1.42], ['bottle-tall', 4.8, 0, 'smoke']].forEach(([k, x, r = 0, tint]) => put(k, x, 1.05, 27.12, r, { tint }));
+    [[-0.4, 0], [5.3, 1], [6.8, 2]].forEach(([x, c]) => { for (const [a, b, d, e] of [[-0.64, -0.55, 0.0, 1.28], [0.55, 0.64, 0, 1.28], [-0.7, 0.7, -0.08, 0], [-0.64, 0.64, 1.1, 1.2]]) slab(dark, x + a, 0.95 + d, 25.0, x + b, 0.95 + e, 25.2); slab(dark, x - 0.018, 0.95, 25.05, x + 0.018, 2.05, 25.09); slab(dark, x - 0.55, 1.48, 25.05, x + 0.55, 1.516, 25.09); { const m = pane(c); m.scale.set(1.1, 1.1, 1); m.position.set(x, 1.5, 25.1); m.renderOrder = 2; scene.add(m); } });
+  } else if (view === 'marks' || view === 'dirt') { // four grounds, each with its marks at their true size, from two metres
+    if (view === 'marks') { slab(boards(1.2, 2.4), 1.6, 0, 26.4, 2.8, 2.4, 26.6); const ad = K.tex('adobe').clone(); ad.repeat.set(0.4, 0.8); slab(K.make({ map: ad }), 2.85, 0, 26.4, 4.0, 2.4, 26.6); slab(K.make({ color: '#3a3d42' }), 4.05, 0.9, 26.4, 4.7, 2.4, 26.6); put('crate', 1.0, 0, 26.7, 0.2); }
+    const Z = 26.612; if (view === 'marks') { [[0, 1.9, 1.9, 0.02], [1, 2.4, 1.5, -0.04], [0, 2.1, 1.15, 3.1], [1, 2.55, 2.0, 3.2]].forEach(([i, x, y, t]) => mk(i, 0.26, x, y, Z, t)); [[2, 3.15, 1.9, 0], [3, 3.6, 1.5, 1], [2, 3.3, 1.15, 2.2], [3, 3.75, 2.05, 4]].forEach(([i, x, y, t]) => mk(i, 0.26 + 0.04 * (i - 2), x, y, Z, t)); [[6, 4.3, 1.9, 0], [7, 4.5, 1.6, 1.4], [6, 4.25, 1.4, 3]].forEach(([i, x, y, t]) => mk(i, 0.11, x, y, Z, t)); } [[4, 2.2, 25.6, 0], [5, 2.7, 25.9, 1.2], [4, 3.3, 25.7, 2.5], [5, 3.9, 25.9, 4]].forEach(([i, x, z, t]) => mk(i, 0.3, x, 0.012, z, t, 'up'));
+  } else if (view === 'pieces') {
+    let x = 3.4; for (const k of Object.keys(PIECES)) { put(k, x, 0.05, 27.0, 0.5, { rx: -1.3 }); put(k, x + 0.1, 0.05, 26.5, 1.9, { rx: 1.4 }); x += 0.42; }
+    put('foot', 3.7, 0, 27.4, 0, { tint: 'amber' }); put('neck', 4.0, 0.03, 27.4, 0, { tint: 'amber', rz: 1.5 }); put('foot', 4.3, 0, 27.4, 0, { tint: 'aqua' }); put('neck', 4.6, 0.03, 27.45, 0.4, { tint: 'olive', rz: 1.5 }); put('bottle-gin', 4.9, 0, 27.4, 0.3, { tint: 'aqua' }); put('glass', 5.1, 0, 27.4);
+  }
+  st.renderer.render(scene, st.cam);
+  await save(finishStill(st), `work/things/${view}${q.tag ?? ''}.png`);
+  log(Object.entries({ ...THINGS, ...GLASSES, ...PIECES, ...GLASSPIECES }).map(([k, f]) => { const g = f(), b = g.boundingBox; return `${k} ${g.attributes.position.count / 3} (${['x', 'y', 'z'].map((a) => (b.max[a] - b.min[a]).toFixed(3)).join(' ')}; foot ${b.min.y.toFixed(3)})`; }).join('\n'));
+  await done();
+}
+</script>
