@@ -10,11 +10,12 @@
 // comforting sound"), a thing set down or landing is his picked log's thud (`logthud_v`), the cart's creak his picked
 // hull creak (`creak_b`), the air of a throw his picked swings (`swing_e`, `swing_f`). Around them: Independent.nu's
 // wood cracks, rubberduck's and Kenney's wood (all CC0), the player's own voice (HaelDB's man number one).
-// THE GLASS IS A FIRST CUT: one recording of glass breaking is on this PC (a Christmas ball, BigSoundBank, CC0). The
-// bottle, the drinking glass, the window's crack and the window are all cut from it, slower for thicker glass. Real
-// bottles and a real pane are listed for Robin to say yes to; these are rebuilt when they are in.
-// THE CART'S ROLL IS BUILT, not recorded: shaped noise over a recording of stone grinding. No recording of a wheel on
-// dirt is on this PC either.
+// THE GLASS IS REAL GLASS since 2026-12-23, later (Robin's yes to the download the same day): bottles thrown into a
+// glass bin, a champagne glass, a drinking glass bursting on a floor, a pane, a mirror, a bottle set on a table and
+// bottles clinking, all Joseph Sardin's recordings (BigSoundBank, CC0). Each sound is a plain cut from one of them;
+// only the window is laid from more than one. The first cut (everything from one Christmas ball) is in the git history.
+// THE CART'S ROLL IS TWO RECORDINGS: a wheelbarrow rolling (the weight, the wheel's bumps, a squeak of the axle) and a
+// hand truck on a path (the grit), the same man's, CC0. The first cut was shaped noise.
 'use strict';
 const K = require('../../tools/sfxkit.js');
 const OUT = 'work/sfx/wave-1-things', REF = 'sfx/ref/';
@@ -42,71 +43,74 @@ function grit(seed, ms) {
 function finish(x, lpHz, hpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, hpHz || 45), lpHz || 9000), -55, PRE, 10), -1), 0, 6); }
 const pick = (list, v) => list[(v - 1) % list.length];
 
-// ---- the glass: everything from one break ------------------------------------------------------------------
-const GLASS = K.load(REF + 'glass/bsb_1121.ogg');
-const G0 = K.peakOf(GLASS).ms - 16;                 // where the break begins (its loudest moment is about 14 ms in)
-// the break itself at `rate` (lower is thicker glass), lenMs long
-function brk(rate, lenMs) {
-  const x = K.rate(K.cut(GLASS, Math.max(0, G0), lenMs * rate + 8), rate);
-  return K.norm(K.shape(K.cut(x, 0, lenMs), 0, lenMs * 0.4, lenMs), 0);
+// ---- the glass: real recordings, cut plain ------------------------------------------------------------------
+const cache = {};
+const rec = (file) => cache[file] || (cache[file] = K.load(REF + file));
+// one event out of a long recording: it begins near `atS` seconds (its first sound is found from 5 ms before), runs
+// lenMs at `rate` (lower is bigger, thicker glass) and falls away over fallMs at its end
+function ev(file, atS, lenMs, rate, fallMs) {
+  rate = rate || 1;
+  const x = K.head(K.cut(rec(file), Math.max(0, atS * 1000 - 5), lenMs * rate + 60), lenMs * rate + 8, 0.5, 20);
+  return K.norm(K.fade(K.cut(rate === 1 ? x : K.rate(x, rate), 0, lenMs), 0.3, fallMs || lenMs * 0.35), 0);
 }
-// one piece: a short slice out of the break's own falling pieces
-function piece(r, rate, lenMs) {
-  const x = K.rate(K.cut(GLASS, G0 + 70 + 330 * r(), lenMs * rate + 4), rate);
-  return K.norm(K.shape(K.hp(K.cut(x, 0, lenMs), 1800), 0.4, 2, lenMs), 0);
-}
-// pieces falling between fromMs and toMs, growing quieter
-function pieces(seed, n, fromMs, toMs, db, rateLo, rateHi) {
-  const r = K.rng(seed), L = [];
-  for (let i = 0; i < n; i++) { const t = fromMs + (toMs - fromMs) * Math.pow((i + r()) / n, 1.3); L.push([piece(r, rateLo + (rateHi - rateLo) * r(), 22 + 30 * r()), t, db - 12 * i / n - 4 * r()]); }
-  return L;
-}
+const BIN = 'glass/bsb_0649.ogg', PANE = 'glass/bsb_0771.wav', CLINK = 'glass/bsb_0487.ogg', TABLE = 'glass/bsb_0214.ogg';
 
 // ---- the cart's roll: a loop of LEN ms, its tail folded under its head --------------------------------------
-const LEN = 3200, FOLD = 500;
+const LEN = 4800, FOLD = 600;
 function fold(w) {
   const y = new Float32Array(K.n(LEN)), f = K.n(FOLD), N = K.n(LEN);
   for (let i = 0; i < N; i++) y[i] = i < f ? w[i] * Math.sin(Math.PI / 2 * i / f) + w[N + i] * Math.cos(Math.PI / 2 * i / f) : w[i];
   return y;
 }
+// the loudest knocks pulled down toward the rest (over thrDb, by `ratio`), so that no single knock sticks out of a
+// loop and is heard coming round again
+function squash(x, thrDb, ratio, relMs) {
+  const y = new Float32Array(x.length), thr = K.lin(thrDb), rel = Math.exp(-1 / K.n(relMs)); let e = 0;
+  for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); e = v > e ? v : e * rel + v * (1 - rel); y[i] = x[i] * (e > thr ? Math.pow(e / thr, 1 / ratio - 1) : 1); }
+  return y;
+}
 function cartRoll() {
-  const ms = LEN + FOLD, s = 900;
-  const rumble = K.wobble(K.lp(K.hp(K.noise(ms, 'pink', s), 45), 150), 0.45, 3.3, s + 1);                     // the weight on the ground
-  const crunch = K.wobble(K.wobble(K.bp(K.noise(ms, 'pink', s + 2), 1300, 0.5), 0.75, 11, s + 3), 0.4, 27, s + 4);   // iron tyres on packed dirt
-  const boards = K.wobble(K.bp(K.noise(ms, 'white', s + 5), 480, 2.2), 0.9, 14, s + 6);                       // the bed of the cart rattling
-  const stone = K.norm(K.hp(K.cut(K.load(REF + 'stone/grind_1.wav'), 250, ms), 90), 0);                       // a real grind, for the grain of it
-  const w = K.mix([[K.norm(rumble, 0), 0, -11], [K.norm(crunch, 0), 0, -5], [K.norm(boards, 0), 0, -8], [stone, 0, -6]], ms);
+  const ms = LEN + FOLD;
+  const even = (x, db) => K.gain(x, db - K.toDb(K.rms(x)));                                                  // by its average level, not its one loudest knock
+  const barrow = squash(K.norm(K.hp(K.cut(rec('cart/bsb_2516.ogg'), BARROW_AT, ms), 70), 0), -12, 3, 60);     // a wheelbarrow rolling: the weight, the wheel's bumps, the axle
+  const truck = squash(K.norm(K.lp(K.rate(K.cut(rec('cart/bsb_1317.ogg'), TRUCK_AT, ms * TRUCK_RATE + 10), TRUCK_RATE), 4500), 0), -20, 5, 60);   // a hand truck on a path, slower, its rattles pulled down: the grit under iron tyres
+  const w = K.mix([[even(barrow, -24 + BARROW_DB), 0, 0], [even(truck, -24 + TRUCK_DB), 0, 0]], ms);
   return K.norm(fold(K.lp(w, 6000)), -1);          // the low-pass before the fold, so the end runs into the start
 }
+const BARROW_AT = 2750, TRUCK_AT = 6300, TRUCK_RATE = 0.8, BARROW_DB = -2, TRUCK_DB = 0;   // measured: a third of it under 250 Hz, two fifths 250 Hz to 1 kHz, a quarter above (a laptop keeps it)
 
 const SOUNDS = {
   // ---- glass (`smash` with kind bottle, glass, pane; `crack`) ----
-  // A bottle shot or thrown: thick glass, so the break is slowed (lower), with its own low half under it, and a few
-  // pieces after. Short: six may go in a second along a shelf.
+  // A bottle shot or thrown: a real bottle breaking among others (three throws into a glass bin), cut plain from its
+  // first sound, half a second with its own pieces. The bin's thump is taken off below 220 Hz.
   smash_bottle: { count: 3, make(v) {
-    const rate = pick([0.78, 0.84, 0.72], v);
-    return finish(K.mix([[brk(rate, 300), PRE, 0], [K.lp(brk(rate * 0.5, 180), 1700), PRE, -7], ...pieces(700 + v, 4, 110, 300, -11, 0.75, 1.2)]), 13000, 250);
+    const [at, len] = pick([[44.085, 480], [22.965, 460], [7.915, 480]], v);   // the three throws that measure most like a break (noise-like, pieces after), not the ones that ring whole
+    return finish(ev(BIN, at, len), 14000, 220);
   } },
-  // A drinking glass: thinner and smaller, so higher and shorter.
+  // A drinking glass: thinner, higher, shorter. A champagne glass breaking; a glass bursting on a floor, a third
+  // slower and made to fall away as a break does (the recording goes on scattering); a small bottle's break out of the
+  // bin, a quarter faster, so smaller.
   smash_glass: { count: 3, make(v) {
-    const rate = pick([1.12, 1.24, 1.04], v);
-    return finish(K.mix([[brk(rate, 220), PRE, 0], ...pieces(720 + v, 3, 80, 210, -12, 1.0, 1.5)]), 14000, 400);
+    const x = v === 1 ? ev('glass/bsb_1591.flac', 0.085, 380) : v === 2 ? K.shape(ev('glass/bsb_0148.wav', 0, 330, 0.7), 0, 70, 420) : ev(BIN, 51.96, 320, 1.25);
+    return finish(x, 13000, 350);
   } },
-  // A window's first ball: the glass cracks and stays. The first instant of the break, a dry crackle running through
-  // the pane (a twig's crack with its low end taken off), two small ticks. Nothing falls.
+  // A window's first ball: the glass cracks and stays. The first tick of a real pane giving, and the small ticks that
+  // follow it in the recording. Nothing falls.
   crack_pane: { count: 2, make(v) {
-    const snap = K.norm(K.shape(K.cut(brk(pick([0.9, 1.0], v), 60), 0, 40), 0, 12, 30), 0);
-    const run = K.hp(take('rubberduck/wood_cracking_0' + pick([1, 3], v) + '.ogg', 150, 1.25), 3000);
-    const r = K.rng(740 + v);
-    return finish(K.mix([[snap, PRE, 0], [K.norm(run, 0), PRE + 8, -8], [piece(r, 1.3, 20), PRE + 62, -14], [piece(r, 1.5, 16), PRE + 118, -17]]), 14000, 500);
+    const [at, len] = pick([[6.245, 190], [3.88, 170]], v);
+    return finish(ev(PANE, at, len, 1, 60), 14000, 500);
   } },
-  // A window breaking: three breaks on top of each other, the lowest first (a pane is big), then the glass falling
-  // out of the frame for most of a second, and the frame's own knock.
+  // A window breaking, most of a second. The first is a mirror bursting, whole (its pieces land with some weight). The
+  // other two are a pane's breaks laid on each other, slowed (a window is bigger than the pane recorded), with real
+  // pieces falling after: a glass's pieces scattering over a floor, a bottle's settling in a bin. The frame's knock under all.
   smash_pane: { count: 3, make(v) {
-    const lo = pick([0.6, 0.66, 0.56], v);
     const frame = take('kenney/impactWood_medium_00' + pick([0, 2, 4], v) + '.ogg', 110, 0.8);
-    return finish(K.mix([[brk(lo, 520), PRE, 0], [brk(lo * 1.32, 400), PRE + 34, -3], [brk(lo * 1.7, 300), PRE + 85, -6], [frame, PRE, -12],
-      ...pieces(760 + v, 14, 160, 900, -9, 0.7, 1.4)]), 13000, 200);
+    const scatter = K.norm(K.fade(K.cut(rec('glass/bsb_0148.wav'), 800, 800), 20, 350), 0);
+    const land = K.norm(K.fade(K.cut(rec('glass/bsb_0387.wav'), 560, 420), 3, 200), 0);         // the mirror's own pieces landing: the weight under the other two
+    const L = v === 1 ? [[ev('glass/bsb_0387.wav', 0.05, 980, 1, 300), PRE, 0]]
+      : v === 2 ? [[ev(PANE, 1.965, 520, 0.8), PRE, 0], [ev(PANE, 0.18, 300, 0.7), PRE + 30, -4], [scatter, 140, -9], [land, 380, -7]]
+        : [[ev(PANE, 3.88, 420, 0.72), PRE, 0], [ev(PANE, 1.965, 520, 0.9), PRE + 45, -2], [ev(BIN, 38.13, 760, 1.1), 120, -8], [land, 300, -8]];
+    return finish(K.mix([...L, [frame, PRE, v === 1 ? -12 : -6]]), 13000, 180);
   } },
 
   // ---- wood breaking (`smash` with kind crate, barrel, chair) ----
@@ -148,19 +152,19 @@ const SOUNDS = {
     if (v < 3) L.push([K.norm(K.fade(K.lp(K.cut(whole('yell/1yell' + pick([15, 14], v) + '.flac', 0.96, -30), 0, 330), 2400), 4, 90), 0), 70, -5]);   // the third is cloth and wood alone, so the grunt is not there every time
     return finish(K.mix(L), 6000);
   } },
-  // A bottle or a glass taken up: one small tick of glass leaving wood, a breath of cloth.
+  // A bottle or a glass taken up: a small clink of the glass, a breath of cloth.
   lift_bottle: { count: 2, make(v) {
-    const r = K.rng(860 + v);
-    return finish(K.mix([[piece(r, pick([0.7, 0.8], v), 34), PRE, 0], [take('kenney/impactPlank_medium_00' + pick([3, 1], v) + '.ogg', 40, 1.8), PRE, -9], [take('kenney/cloth' + pick([1, 3], v) + '.ogg', 120, 1.3), PRE + 10, -10]]), 8000, 300);
+    const clink = ev(CLINK, pick([1.425, 9.245], v), 110, pick([0.9, 0.85], v), 70);
+    return finish(K.mix([[clink, PRE + 30, -3], [take('kenney/cloth' + pick([1, 3], v) + '.ogg', 140, 1.3), PRE, -6]]), 9000, 300);
   } },
   // A crate or a barrel set down: Robin's picked log's thud, lower, with a heavy knock under it.
   putdown_wood: { count: 3, make(v) {
     return finish(K.mix([[whole('library/logthud_v_' + v + '.wav', 0.85), PRE, 0], [take('kenney/impactWood_heavy_00' + pick([0, 2, 3], v) + '.ogg', 150, 0.7), PRE, -6]]), 6000);
   } },
-  // A bottle set down: glass on wood, small.
+  // A bottle set down: a real bottle on a real table, and a little of its glass.
   putdown_bottle: { count: 2, make(v) {
-    const r = K.rng(870 + v);
-    return finish(K.mix([[piece(r, pick([0.8, 0.9], v), 40), PRE, 0], [take('kenney/impactPlank_medium_00' + pick([2, 4], v) + '.ogg', 60, 1.6), PRE, -6]]), 11000, 200);
+    const down = ev(TABLE, pick([5.575, 13.925], v), 140, 1, 60), clink = ev(CLINK, pick([3.895, 15.525], v), 90, 0.9, 50);
+    return finish(K.mix([[down, PRE, 0], [clink, PRE + 1, -6]]), 9000, 160);
   } },
   // A thing thrown: the man's effort, then the air (Robin's picked swings: the heavy one, the light one).
   throw: { count: 3, make(v) {
@@ -190,10 +194,10 @@ const SOUNDS = {
       [take('kenney/impactSoft_heavy_00' + pick([2, 4], v) + '.ogg', 140, 0.8), PRE, -7]]), 6000);
   } },
 
-  // A bottle or a glass landing whole (`thud` with mat glass): a small dull clink.
+  // A bottle or a glass landing whole (`thud` with mat glass): the clink of it, and the bump of a bottle on wood.
   thud_glass: { count: 2, make(v) {
-    const r = K.rng(890 + v);
-    return finish(K.mix([[piece(r, pick([0.7, 0.8], v), 50), PRE, 0], [take('kenney/impactSoft_heavy_00' + pick([1, 3], v) + '.ogg', 70, 1.2), PRE, -4]]), 9000, 150);
+    const clink = ev(CLINK, pick([0.16, 4.715], v), 120, 0.85, 60), bump = ev(TABLE, pick([8.235, 21.505], v), 120, 1.1, 60);
+    return finish(K.mix([[clink, PRE, -3], [bump, PRE, 0]]), 9000, 130);
   } },
 
   // ---- the hand cart ----

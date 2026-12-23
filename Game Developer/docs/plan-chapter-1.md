@@ -75,8 +75,9 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      after an empty click) copied in and wired, 2026-12-23; the cylinder's spin waits for Robin's word
    - `[ ]` GD copies the rest in when Hank, SD says each is ready (the repeater, the coach gun, a drink), and wires them
    - `[x]` the things that can be handled (asked and delivered 2026-12-23, wired the same day): 21 sounds, glass
-     and wood breaking, a window cracking, a thing lifted, set down, thrown and landing, the cart. Hank, SD wants
-     better glass and a real wheel: thirteen free recordings to download, **Robin's yes**
+     and wood breaking, a window cracking, a thing lifted, set down, thrown and landing, the cart. The glass and
+     the cart's roll rebuilt from thirteen free recordings (Robin's yes in Hank, SD's chat, 2026-12-23: "Yeah"),
+     copied in the same day
    - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
    - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
 

@@ -44,7 +44,8 @@ the game never waits for one.
 ### The things that can be handled (Robin, 2026-12-23; asked the same day)
 
 **Delivered 2026-12-23** by Hank, SD (`assets/sound/wave-1-things/`, 21 sounds) and wired the same day:
-`docs\state\sound.md`. Open: better glass and a real wheel, which need a download Robin has not yet said yes to.
+`docs\state\sound.md`. The glass and the cart's roll were rebuilt the same day from real recordings (BigSoundBank,
+CC0; Robin's yes in Hank, SD's chat) and copied in.
 
 His words are in the brief ("A place you can handle"); how each works is in `docs\state\rules.md`. Every one is
 placed in the world where it happens. None needs three versions.

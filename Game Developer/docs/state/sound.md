@@ -82,11 +82,20 @@ night; hay and plants of their own. An outlaw's steps are not played at all. A b
 level is silent.
 
 **The things that can be handled** (`assets/sound/wave-1-things/`, copied 2026-12-23 from
-`Sound Director\out\wave-1-things\` whole but for the WAV masters, on Hank, SD's word; his commit 2ecfd63).
-Robin, 2026-12-23: "I want the enviroment to feel interactable". Twenty-one sounds, 53 OGG files, 393 KB; his
-`NOTES.md` and `preview.mp3` (60 s) are in the folder. All **his choice** until Robin has heard it. He names two
-as weaker than the rest: every glass sound is cut from one recording of a glass ball, and the cart's rolling is
-built from noise over stone grinding; better recordings wait for Robin's yes to a download.
+`Sound Director\out\wave-1-things\` whole but for the WAV masters, on Hank, SD's word; his commit 2ecfd63, and
+again the same day after his second drop, 5ecc160).
+Robin, 2026-12-23: "I want the enviroment to feel interactable". Twenty-one sounds, 53 OGG files, 419 KB; his
+`NOTES.md` and `preview.mp3` (65 s) are in the folder. All **his choice** until Robin has heard it.
+
+**The glass is real glass and the cart a real wheel** (his second drop). The first cut had all its glass from one
+recording of a glass ball and a cart made of noise. Eight sounds are rebuilt from thirteen free recordings
+(BigSoundBank, Joseph Sardin, CC0; Robin said yes to the download in Hank, SD's chat, 2026-12-23: "Yeah"; the
+recordings themselves stay in his `sfx\ref`, the list is in the folder's `ref\README.md`): a bottle and a
+drinking glass breaking, a window cracking and breaking, a bottle taken up, set down and landing whole, and the
+cart's roll. The names and the number of files are the same, so no code changed; the gains in his json are new,
+and each sound plays as loud against the shot as before. A bottle's break is 0.45 to 0.48 s now (it was 0.27 s),
+so three lie over each other when six go in a second along a shelf. He picked the takes of glass by measure, not
+by ear, and says so: if one of the three bottles sounds like a clank, Robin names it and he swaps it.
 
 | The game's event | Sound (files) | How it is played |
 | --- | --- | --- |
@@ -99,11 +108,13 @@ built from noise over stone grinding; better recordings wait for Robin's yes to 
 | `thud` | `thud_man` (2) on an outlaw; `thud_glass` (2) for a bottle landing whole; `thud_dirt` (3) on the ground, rock, stone and hay; `thud_boards` (3) on everything else | placed (14 m), louder the faster: min(1, 0.35 + speed / 9) |
 | `thud` of a cart | `cart_stop` (2) | placed, at its full weight whatever the speed (the rules send it only above 0.8 m/s) |
 | `cartStart` | `cart_start` (2) | placed at the cart |
-| while a cart rolls | `cart_roll`, one file that runs end to start (3.2 s) | its gain times speed / 2.6; its speed of playing 0.8 at a crawl to 1.15 at full speed; fades of a tenth of a second; stopped half a second after no cart moves |
-| each 0.85 m a cart rolls | `cart_knock` (3) | placed at the cart |
+| while a cart rolls | `cart_roll`, one file that runs end to start (4.8 s; a wheelbarrow and a hand truck laid together) | its gain times speed / 2.6; its speed of playing 0.8 at a crawl to 1.15 at full speed; fades of a tenth of a second; stopped half a second after no cart moves |
+| each 0.85 m a cart rolls | `cart_knock` (3) | placed at the cart. Hank, SD offered one each 1.7 m if the new roll and the knocks are too busy together. Kept at 0.85 m (mine, by measure, not by ear): the loop has no bump of its own more than 6 dB over its level, and my knocks play 8 dB over its loudest bumps, so the knocks still carry the wheel's beat |
 
 Run once in the browser with the sound on and its volume at nothing (2026-12-23): all 53 files load, every event
-above and a cart starting, rolling, stopping and starting again: no errors. **Not heard by anyone.**
+above and a cart starting, rolling, stopping and starting again: no errors. Run again after the second drop: the
+eight rebuilt sounds load at their new gains, the cart's loop is 4.8 s, their events and a rolling cart run with
+no errors. **Not heard by anyone.**
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
