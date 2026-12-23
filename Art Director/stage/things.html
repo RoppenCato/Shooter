@@ -22,7 +22,7 @@ import { glassy } from './lib/glass.js';
 
 const q = query(), view = q.view ?? 'street', V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TINT = { amber: '#8a5a1e', olive: '#5d6e2e', aqua: '#6fa59c', straw: '#b3a273', smoke: '#5c3824' };
-const GLASSTINT = '#a4c6c4';
+const GLASSTINT = '#c6e6f0';
 
 if (q.mode === 'paint') {
   const c = canvas(1600, 1400), g = c.getContext('2d'); g.fillStyle = '#8d7a5e'; g.fillRect(0, 0, 1600, 1400);

@@ -229,7 +229,7 @@
       "smoke": 1,
       "straw": 1
     },
-    "glass": "#a4c6c4"
+    "glass": "#c6e6f0"
   },
   "glassLight": {
     "through": 1.15,
@@ -304,7 +304,32 @@
       0.85,
       1.2
     ],
-    "up": "wood: up in the picture lies along the grain, or half a turn from it; ground: up is the way the ball flew; the rest: any turn"
+    "up": "wood: up in the picture lies along the grain, or half a turn from it; ground: up is the way the ball flew; the rest: any turn",
+    "grain": {
+      "frame": "the way the boards run, in the axes of the shape itself, before the game turns it",
+      "crate": {
+        "sides": "y",
+        "top": "z"
+      },
+      "barrel": {
+        "sides": "y",
+        "top": "x"
+      },
+      "chair": {
+        "sides": "y",
+        "top": "y"
+      },
+      "cart": {
+        "long": "x",
+        "ends": "z"
+      }
+    },
+    "canvas": {
+      "on": "cart",
+      "above": 1.1,
+      "squares": "iron",
+      "turn": "any"
+    }
   },
   "shards": {
     "file": "shards.webp",
@@ -317,5 +342,5 @@
     ],
     "tint": "white: the game gives the colour"
   },
-  "bytes": 261772
+  "bytes": 261852
 }

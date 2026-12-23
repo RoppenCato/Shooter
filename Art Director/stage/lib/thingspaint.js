@@ -96,16 +96,18 @@ export function paintThings(size = 2048) {
 }
 
 // ---- the glass picture, 256 square: the upper half is what takes the bottle's own colour, the lower half keeps its own
-export const GLASSAREA = { body: [4, 4, 252, 124], rye: [0, 132, 84, 192], bitters: [86, 132, 170, 192], gin: [172, 132, 256, 192], whiskey: [0, 200, 60, 256], cork: [68, 200, 124, 256], jag: [132, 200, 252, 256] };
+export const GLASSAREA = { body: [4, 4, 252, 56], tumbler: [4, 68, 252, 124], rye: [0, 132, 84, 192], bitters: [86, 132, 170, 192], gin: [172, 132, 256, 192], whiskey: [0, 200, 60, 256], cork: [68, 200, 124, 256], jag: [132, 200, 252, 256] };
 export function paintGlass(size = 256) {
   const c = canvas(size), g = c.getContext('2d'); g.scale(size / 256, size / 256);
   g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#cfc2a0'; g.fillRect(0, 128, 256, 128);
+  { const [x0, y0, x1, y1] = GLASSAREA.tumbler; g.fillStyle = '#7c7c7c'; g.fillRect(0, y0 - 4, 256, y1 - y0 + 8); g.fillStyle = '#fff'; g.fillRect(0, y0 - 4, 256, 13); } // a drinking glass: clear, so darker than its bright rim
   const label = ([x0, y0, x1, y1], paper, ink, top, low) => {
     g.fillStyle = css(paper); g.fillRect(x0, y0 - 2, x1 - x0, y1 - y0 + 4); g.strokeStyle = css(ink); g.lineWidth = 2.5; g.strokeRect(x0 + 4, y0 + 4, x1 - x0 - 8, y1 - y0 - 8);
     letters(g, top, (x0 + x1) / 2, y0 + 25, 25, { colour: ink, a: 1, max: 66 }); letters(g, low, (x0 + x1) / 2, y0 + 45, 11, { colour: ink, a: 1, max: 62 });
   };
   label(GLASSAREA.rye, '#e2d5b0', '#33201a', 'RYE', 'BITTER WELLS'); label(GLASSAREA.bitters, '#d9c592', '#233c4a', 'BITTERS', 'FOR THE NERVES'); label(GLASSAREA.gin, '#e6dcc0', '#2c4636', 'GIN', 'HOLLAND STYLE');
-  g.fillStyle = '#9a5a1c'; g.fillRect(0, 196, 64, 60); g.fillStyle = '#7d5534'; g.fillRect(64, 196, 64, 60); g.fillStyle = '#e4eee6'; g.fillRect(128, 196, 128, 60);
+  g.fillStyle = '#a06a22'; g.fillRect(0, 196, 64, 60); g.fillStyle = '#e2b45c'; g.fillRect(0, 196, 64, 12); // the whiskey, and the light along the top of it
+  g.fillStyle = '#7d5534'; g.fillRect(64, 196, 64, 60); g.fillStyle = '#e4eee6'; g.fillRect(128, 196, 128, 60);
   return c;
 }
 

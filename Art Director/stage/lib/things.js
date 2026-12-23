@@ -210,9 +210,9 @@ export function bottleGin() { // a case bottle: four flat sides, wider at the sh
   turned(s, [[0.0165, 0.236], [0.0155, 0.272, 'body'], [0.022, 0.276, 'body'], [0.021, 0.3, 'body']], 7); lid(s, 0.021, 0.3, 7, 'cork'); return fit(s.geometry(), 0.09, 0.3, 0.09);
 }
 export function glass() { // a short tumbler with a finger of whiskey in it
-  const s = new Shape(256), n = 7, y = 0.045; turned(s, [[0.032, 0], [0.0345, y, 'whiskey'], [0.04, 0.11, 'body']], n);
+  const s = new Shape(256), n = 7, y = 0.045; turned(s, [[0.032, 0], [0.0345, y, 'whiskey'], [0.04, 0.11, 'tumbler']], n);
   const g2 = new Shape(256); turned(g2, [[0.04, 0.11], [0.032, y, 'body']], n); // the inside, seen over the rim
-  s.p.push(...g2.p); s.n.push(...g2.n); s.t.push(...g2.t); s.c.push(...g2.c.map(() => 0.66));
+  s.p.push(...g2.p); s.n.push(...g2.n); s.t.push(...g2.t); s.c.push(...g2.c.map(() => 0.42));
   lid(s, 0.032, y, n, 'whiskey', true, 1.5); return fit(s.geometry(), 0.08, 0.11, 0.08);
 }
 
