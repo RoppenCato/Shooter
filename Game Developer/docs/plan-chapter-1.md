@@ -47,7 +47,12 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[ ]` the look file version 2 in that look: the light of the four times of day, the night, a `finish` block
    - `[ ]` GD: the game reads the `finish` block (the steps of the light are built and wait for his numbers)
    - `[x]` the six-shooter in two hands, a first cut with eight clips: copied in and playing, 2026-12-22
-     (`docs/state/art.md`); **Robin has not judged it**
+     (`docs/state/art.md`)
+   - `[x]` the six-shooter made anew after an outside review (Robin, 2026-12-23, in Virgil, AD's chat: "Pull in a
+     new agent to look at the animations and graphics of the hands and weapons... Make those improvements."):
+     copied in and playing with his paint, eleven clips and the right number of empties, 2026-12-23;
+     **Robin has not judged it in the game**
+   - `[ ]` Robin says whether the reload ends with the cylinder spun (about 0.13 s longer) or the quick way
    - `[ ]` ground and wall paint; the outlaw (three concepts, Robin picks); the street kit; plants; the UI kit; the
      repeater and the coach gun in hand: each delivered whole into `Art Director\out\` and copied in
    - `[ ]` the things that can be handled (asked 2026-12-23): the hand cart, bottles and a glass, window glass
@@ -64,6 +69,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      copied in and wired, 2026-12-22 (35 sounds, 96 files in the game now)
    - `[x]` GD: the street's air at golden hour (`wave-1-ambience`) copied in and looped under the first level,
      2026-12-22; it comes out if Robin does not want a bed
+   - `[x]` GD: the six-shooter's sounds laid on the new clips (the empties by count, the fanning hand, the hammer
+     after an empty click) copied in and wired, 2026-12-23; the cylinder's spin waits for Robin's word
    - `[ ]` GD copies the rest in when Hank, SD says each is ready (the repeater, the coach gun, a drink), and wires them
    - `[ ]` the things that can be handled (asked 2026-12-23): glass and wood breaking, a window cracking, a thing
      lifted, set down, thrown and landing, the cart rolling

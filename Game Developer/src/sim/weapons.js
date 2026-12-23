@@ -7,10 +7,11 @@ import { next } from './rand.js';
 import { lookDir } from './player.js';
 
 export function makeWeapons() {
-  const w = { current: 'revolver', last: 'revolver', owned: { revolver: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0 };
+  const w = { current: 'revolver', last: 'revolver', owned: { revolver: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, spent: {} };
   for (const id of WEAPON_ORDER) {
     w.mag[id] = 0;
     w.reserve[id] = 0;
+    w.spent[id] = 0; // fired cases still in the gun: they leave it when the next reload begins
   }
   w.mag.revolver = WEAPONS.revolver.mag;
   w.reserve.revolver = WEAPONS.revolver.startReserve;
@@ -220,6 +221,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0) 
     hits.push(shoot(origin, [dx, dy, dz], W, spec));
   }
   w.mag[id] -= shells;
+  w.spent[id] = Math.min(W.mag, w.spent[id] + shells);
   rest(alt && W.alt.mode === 'both' && shells < 2 ? W.primary.interval : spec.interval);
   w.bloom = Math.min(8, w.bloom + spec.bloom);
   w.kickT = 0.12;
@@ -241,5 +243,7 @@ export function landsOn(w, tick, t, dt) {
 function startReload(w, W, events) {
   w.reload = W.reload.style === 'break' ? { phase: 'break', t: W.reload.time } : { phase: 'start', t: W.reload.start };
   w.aim = 0;
-  events.push({ type: 'reloadStart', weapon: W.id, style: W.reload.style });
+  // `empties`: how many fired cases leave the gun now, so the picture and the sound show the same number.
+  events.push({ type: 'reloadStart', weapon: W.id, style: W.reload.style, empties: w.spent[W.id] });
+  w.spent[W.id] = 0;
 }

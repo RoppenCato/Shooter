@@ -11,7 +11,8 @@ and returns the events of that step. The screen and the sound read `g` and the e
 
 - **Input** is what the player means, never a result: `fwd, strafe, yaw, pitch` (where he looks, radians), held
   `crouch, sneak, fire, alt`, and pressed-this-step `jump, reload, use, firePressed, altPressed, weapon, cycle`.
-- **Events**: `shot` (with every ball's hit: none, world, enemy, head), `dry`, `reloadStart`, `reloadRound`,
+- **Events**: `shot` (with every ball's hit: none, world, enemy, head), `dry`, `reloadStart` (with `empties`: how
+  many fired cases leave the gun, the shots since its last reload began), `reloadRound`,
   `reloadEnd`, `weapon`, `jump`, `land`, `footstep`, `pickup`, `secret`, `alert`, `spotted`, `aim`, `enemyShot`,
   `enemyHurt`, `enemyDied`, `playerHurt` (with the angle it came from), `died`, `door`, `locked`, `unlocked`,
   `cleared` (with the stats); and from the things that can be handled: `lift`, `putDown`, `throw`, `noRoom`,

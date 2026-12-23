@@ -2,9 +2,10 @@
 
 ## In the game from the Sound Director
 
-**The six-shooter** (`assets/sound/wave-1-guns/`, copied 2026-12-22 from `Sound Director\out\wave-1-guns\` whole but
-for the WAV masters, which are the studio's and stay out of the repo). Ten sounds, 27 OGG files, 185 KB, all Hank,
-SD's ("mine" in his notes) and not yet heard by Robin. `src/audio/samples.js` finds every set in `assets/sound/` by
+**The six-shooter** (`assets/sound/wave-1-guns/`, copied from `Sound Director\out\wave-1-guns\` whole but
+for the WAV masters, which are the studio's and stay out of the repo; first 2026-12-22, again 2026-12-23 from his
+commit 6d4e69d, laid on Virgil, AD's new clips). Thirteen sounds, 42 OGG files, 272 KB, all Hank, SD's ("mine" in
+his notes) and not yet heard by Robin. `src/audio/samples.js` finds every set in `assets/sound/` by
 itself and reads its own list (`game/<set>.json`: the files, the gain against the shot at 1.0, and where it has it,
 where each file's loudest moment is); `src/audio/sound.js` fetches and unpacks them when the sound may start (the
 first click), and plays one file of a sound at random, never the same twice running. Until a file is in, its
@@ -14,9 +15,10 @@ stand-in plays.
 | --- | --- | --- |
 | `revolver_shot` | `shot`, six-shooter, Mouse 1 | at the ear, flat; never moved |
 | `revolver_fan` | `shot`, six-shooter, Mouse 2 | the same |
-| `revolver_cock` | after a careful shot; and as a reload is over | starts 0.2 s after the shot, so its click is 0.29 s after it, where the hand has the hammer back; on the beat the click lands two small steps after the shot. At the end of a reload its click lands as the gun is ready |
+| `revolver_slap` | 0.066 s after a fanned shot | the fanning hand: its loudest moment, the hammer back, 0.126 s after the shot, as in the clip. A small tick between fanned shots; after the last it says the gun is cocked. Never moved to the beat (Hank, SD) |
+| `revolver_cock` | after a careful shot; after an empty click; and as a reload is over | starts 0.2 s after the shot, so its click is 0.29 s after it, where the hand has the hammer back; on the beat the click lands two small steps after the shot. After an empty click its click lands 0.30 s on, where the clip draws the hammer back again (Hank, SD's word, 2026-12-23). At the end of a reload its click lands as the gun is ready. Taken back if a reload or another gun comes first |
 | `revolver_dry` | `dry` | at once |
-| `revolver_open` | `reloadStart` | at once: the gate, then the cases falling |
+| `revolver_open` | `reloadStart` | at once: the gate, then the empties knocked out. Six files by count: file k for k cases, k being the rules' own count of fired cases in the gun (`empties` on the event; at least one), the same number the picture throws |
 | `revolver_round` | a moment before `reloadRound` | six files in order, file n for the n-th round in the cylinder. Laid ahead from the rules' own count, so that its seat (0.11 s into the file) lands as the round is counted and as the hand seats it; on the beat that is the round's own small step. Taken back if the reload stops |
 | `revolver_gate` | 0.16 s before a reload is over | as the hand knocks the gate shut; on the beat one small step before the end. At once when a shot breaks the reload off |
 | `revolver_hammer` | `weapon`, to the six-shooter | drawn and cocked; on the beat the cock lands two steps on, as the gun is ready |
@@ -59,8 +61,10 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 | `outlaw_fall` | 0.45 s after `enemyDied` | the body lands when the fall in the picture ends (`src/view/figures.js`); the time is mine |
 
 The hits are loud on purpose (Hank, SD: 7 dB under the shot, a kill 5 dB under). If the guard pumps on them he
-lowers them: for Robin's ear. In the six-shooter's folder there is also `revolver_shell` (one empty case landing,
-six in order): an extra with no event; the game does not play it.
+lowers them: for Robin's ear. In the six-shooter's folder there are also `revolver_shell` (one empty case landing,
+six in order: an extra with no event) and `revolver_spin` (the cylinder spun after the last round, for the clip
+`reloadLast`): the game plays neither. The spin waits for Robin's word on the longer reload (Hank, SD and Virgil,
+AD both asked him, 2026-12-23); its place is 0.176 s after the last round's seat.
 
 The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
 Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.

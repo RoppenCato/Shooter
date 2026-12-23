@@ -5,7 +5,7 @@
 | What | Where | From | Since |
 | --- | --- | --- | --- |
 | The look, version 1.2. `look.json`: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the two numbers for the light under a roof; the numbers for the last step; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…). `tone.js`: the last step, how the scene's light becomes colour on the screen | `assets/look/` (`look.json`, `tone.js`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`, `before-after-1.2.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
-| The six-shooter in two hands, a first cut. `six-shooter.glb`: the revolver with every part that works, a right hand that grips and thumbs the hammer, a left hand that fans and loads; eight clips. 7 958 triangles, 6 things to draw, 627 KB | `assets/models/six-shooter/` (the model, `six-shooter.json`, `NOTES.md`, `sheet.jpg`; his film stays in his folder, it is 9 MB) | `Art Director\out\six-shooter\` | 2026-12-22 |
+| The six-shooter in two hands, made anew after an outside review (Robin asked Virgil, AD for it, 2026-12-23). `six-shooter.glb`: a hand of one skin, sculpted and painted, that holds the gun; a painted gun; eleven clips; `steppaint.js`, his paint. 11 988 triangles, 6 things to draw, 1.25 MB. (The first cut, in the game from 2026-12-22, was 7 958 triangles and 627 KB.) | `assets/models/six-shooter/` (the model, `six-shooter.json`, `steppaint.js`, `NOTES.md`, `REVIEW.md`, `sheet.jpg`, `before-after.jpg`; his three films stay in his folder, they are 26 MB) | `Art Director\out\six-shooter\`, his commit 2c3b6ce | 2026-12-23 |
 
 **The colours** (1.1): planks, floor, stone and sage are greyer than in version 1. The wood reads as weathered boards
 and no longer as brown mud (`docs/shots/04-look-1.1-before-after.jpg`).
@@ -55,21 +55,22 @@ the running game. A try with the list of Virgil, AD's stage (0, 0, 0, 0, 0.16, 0
 of the sun where the smooth light gave it 0.37). On a town of boxes the change is small: a wall is one flat step.
 The steps will show on round things. The list comes with look version 2.
 
-**The six-shooter in the hands** (Virgil, AD's first cut, 2026-12-22; Robin has not judged it. In the game:
-`docs/shots/13-six-shooter-in-game.jpg`). `src/view/sixgun.js` loads the file once and hands it to the gun scene
+**The six-shooter in the hands** (Virgil, AD's second cut, 2026-12-23, made anew after the outside review Robin
+asked him for; Robin has not judged it in the game. In the game: `docs/shots/15-six-shooter-second-cut.jpg`; the
+first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the gun scene
 (`src/view/viewmodel.js`) in place of the block six-shooter, which shows only until the file is in.
 
-- **Where it sits**: his numbers. In front of the eye at (0.15, -0.172, -0.453), turned (0.04, 0.10, 0), the model
-  itself turned half round, in the gun scene's own camera (54 degrees). A new cut brings its own place: the game
-  reads `hold.at` and `hold.turn` from `six-shooter.json` where the file has them.
-- **The paints**: the steel, the brass and the walnut as the file has them (the steel's wear is in its points). The
-  skin, the cuff and the sleeve take the light in his eight steps (0, 0, 0, 0, 0.16, 0.4, 0.72, 1), the skin with
-  its shades from the points. A new cut brings its own steps: `light.<paint>` in `six-shooter.json` names each
-  paint that takes the light in steps, with its steps; such a paint keeps the file's colour, its painted picture
-  and its shades from the points, and has no shine. Without `light`, the eight numbers in `sixgun.js`.
-- **A second cut is on its way** (Virgil, AD, 2026-12-23, after Robin asked him in his chat for an outside review
-  of the hands and the guns): the same file name, clip names, lengths and moments. Its budget is raised to 12 000
-  triangles with two painted pictures inside the file (`docs/art-demands.md`, mine).
+- **Where it sits**: his numbers, read from `six-shooter.json` (`hold.at`, `hold.turn`). In front of the eye at
+  (0.125, -0.152, -0.385), turned (0.055, 0.17, 0.02), the model itself turned half round, in the gun scene's own
+  camera (54 degrees).
+- **The paints**: his own paint, `steppaint.js`, copied in beside the model and used as it is, for all six (steel,
+  brass, walnut, skin, cuff, sleeve). A step of light is a colour and not a number: the shade on skin is plum, on
+  steel blue, and the metals carry one flat glint. The steps and the glint are in `six-shooter.json` under
+  `paint`; each paint keeps the file's colour, its painted picture and its shades from the points. It answers the
+  gun scene's sun, its fill and the flash of a shot. A file without `paint` is read the older way (`light`: steps
+  as numbers; else the eight numbers in `sixgun.js`). His paint does not take the sky's mirror picture the old
+  steel did: in a dark room and at night the gun and the hand are dark (told to him, 2026-12-23).
+- **Its budget** is 12 000 triangles with two painted pictures inside the file (`docs/art-demands.md`, mine).
 - **The clips are started by the rules, and their moments land on the rules' moments.** Hank, SD's sounds are laid
   by the same count (`docs/state/sound.md`), so the eye and the ear agree.
 
@@ -77,11 +78,13 @@ The steps will show on round things. The list comes with look version 2.
 | --- | --- | --- |
 | `idle` | 0.1 s after any other clip is done | loops |
 | `fire` | at the shot (Mouse 1), with no fade | the hammer's click 0.30 s in, where the sound has it. On the beat the clip runs a little faster or slower so the click lands on the music's small step |
-| `alt` | at a fanned shot (Mouse 2); the first fades in over 0.06 s, the next ones run on | held 0.12 s after the last, then the hold comes back |
+| `alt` | at a fanned shot (Mouse 2); the first fades in over 0.03 s (his, 2026-12-23; it was 0.06), the next ones run on | held 0.12 s after the last, then the hold comes back |
 | `dry` | at the empty click | |
 | `draw` | when the rules say the gun is in the hand (`weapon`), and at a level's start | the hammer's click where the sound of the draw has it (0.23 s in; on the beat two small steps in): the clip runs slower to meet it |
-| `reloadStart` | at `reloadStart`, 0.05 s fade | the gate 0.17 s in, as in the sound. Its last pose is held until the first round |
-| `reloadRound` | 0.108 s **before** the round is counted | the seat lands on the count: the number on the screen, the sound and the hand agree |
+| `reloadStart` | at `reloadStart`, 0.05 s fade | the gate 0.17 s in, as in the sound. As many empties fall as the rules say were fired (`empties` on the event); one always does, the one that sticks. The clip runs on to 0.64 s, the left hand up with the first round, until the first round's clip |
+| `reloadRound`, `reloadRoundB` | 0.108 s **before** the round is counted, turn about (the gun leans one way, then the other) | the seat lands on the count: the number on the screen, the sound and the hand agree |
+| `reloadLastQuick` | the same, for the round that fills the cylinder or is the last he has | no spin: it fits the 0.28 s (0.30 on the beat) the rules give after the last round |
+| `reloadLast` | **not played** | the thumb spins the cylinder once round; it needs 0.19 s or more between the last seat and `reloadEnd`, so the reload would be about 0.13 s longer (0.15 on the beat). Robin's to say: Virgil, AD asked him 2026-12-23 with a film of both |
 | `reloadEnd` | so that the hammer's click (0.22 s in) lands as the reload is over | the gate is shut 0.16 s before that; on the beat one small step before, the clip a touch faster |
 
 - A shot that breaks a reload off plays `reloadEnd` fast, in the 0.18 s the rules give.
@@ -96,8 +99,12 @@ The steps will show on round things. The list comes with look version 2.
   one number in his clip.
 - **Not done**: the fire and smoke from his three named places (`muzzle`, `gap`, `gate-mouth`): only my flash at
   the muzzle. That comes with the effects, after Robin's pick. The cylinder does not show how many rounds are in.
-- **Not measured**: the frame rate on Robin's PC. The model adds 6 things to draw and 7 958 triangles; the page's
-  code grew by 90 KB (the loader for `.glb` files and the clip player).
+- **Not measured**: the frame rate on Robin's PC. The model adds 6 things to draw and 11 988 triangles; the page's
+  code grew by 90 KB (the loader for `.glb` files and the clip player). The model file is 1.25 MB of the first
+  load (it was 0.63).
+- **Seen in the game, 2026-12-23** (the browser pane, 1280 by 720, sound off): the hold, a careful shot, fanning,
+  the empty click, a reload after four shots (four empties) and to the full, in the sun, under a porch, in a room
+  and at night; no errors. Stills only: nobody has judged it moving.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

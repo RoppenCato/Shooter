@@ -1,0 +1,18 @@
+{
+  "name": "revolver_spin",
+  "category": "wave-1-guns",
+  "gain": 0.299,
+  "use": "after the last round of a reload (Virgil, AD's reloadLast): the cylinder spun once round, six clicks; the last and loudest, as it comes to rest, is 0.089 s into the file and belongs 0.176 s after the round's seat",
+  "variations": [
+    {
+      "file": "revolver_spin_1.wav",
+      "seconds": 0.14,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_spin_2.wav",
+      "seconds": 0.138,
+      "peak_dbfs": -1
+    }
+  ]
+}

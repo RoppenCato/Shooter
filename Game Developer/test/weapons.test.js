@@ -53,6 +53,31 @@ describe('the guns', () => {
     expect(cut.some((e) => e.type === 'shot')).toBe(true);
   });
 
+  it('a reload says how many fired cases leave the gun: the shots since the last one', () => {
+    const g = game(range());
+    const starts = [];
+    const note = (ev) => starts.push(...ev.filter((e) => e.type === 'reloadStart'));
+    // Two careful shots into the sky, then R: two empties.
+    run(g, 0.6, keys({ fire: true, firePressed: true, pitch: 1.2 }), note);
+    expect(g.weapons.mag.revolver).toBe(4);
+    run(g, 0.05, keys({ reload: true, pitch: 1.2 }), note);
+    expect(starts.map((e) => e.empties)).toEqual([2]);
+    // One round in, a shot breaks the reload off, and R again: only that one case is in the gun.
+    run(g, 0.9, keys({ pitch: 1.2 }), note);
+    expect(g.weapons.mag.revolver).toBe(5);
+    run(g, 0.3, keys({ fire: true, firePressed: true, pitch: 1.2 }), note);
+    expect(g.weapons.reload).toBe(null);
+    expect(g.weapons.mag.revolver).toBe(4);
+    run(g, 0.5, keys({ pitch: 1.2 }), note);
+    run(g, 0.05, keys({ reload: true, pitch: 1.2 }), note);
+    expect(starts.map((e) => e.empties)).toEqual([2, 1]);
+    // All six fired: six, never more.
+    const h = game(range());
+    const all = [];
+    run(h, 4, keys({ fire: true, firePressed: true, pitch: 1.2 }), (ev) => all.push(...ev.filter((e) => e.type === 'reloadStart')));
+    expect(all[0].empties).toBe(6);
+  });
+
   it('Mouse 2 on the repeater shoulders it: slower on the feet, far steadier', () => {
     const level = range();
     const g = game(level);

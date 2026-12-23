@@ -115,18 +115,30 @@
     "revolver_open": {
       "files": [
         "revolver_open_1.ogg",
-        "revolver_open_2.ogg"
+        "revolver_open_2.ogg",
+        "revolver_open_3.ogg",
+        "revolver_open_4.ogg",
+        "revolver_open_5.ogg",
+        "revolver_open_6.ogg"
       ],
       "gain": 0.248,
       "seconds": [
-        0.504,
-        0.521
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46,
+        0.46
       ],
       "peak_ms": [
         171,
+        171,
+        171,
+        171,
+        171,
         171
       ],
-      "event": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)"
+      "event": "reloadStart, weapon revolver: the gun rolled over, half cock, the gate opened (0.17 s in), the empties knocked out (from 0.20 s; the one that sticks at 0.34 s). BY COUNT, not at random: file k for k empty cases"
     },
     "revolver_shell": {
       "files": [
@@ -167,12 +179,12 @@
       ],
       "gain": 0.339,
       "seconds": [
-        0.159,
-        0.159,
-        0.159,
-        0.159,
-        0.159,
-        0.159
+        0.18,
+        0.18,
+        0.18,
+        0.18,
+        0.18,
+        0.18
       ],
       "peak_ms": [
         110,
@@ -182,7 +194,42 @@
         110,
         110
       ],
-      "event": "reloadRound, weapon revolver: a round going in. IN ORDER, not at random: file n for the n-th round in the cylinder (each seats a little higher; the seat is 0.108 s into the file)"
+      "event": "reloadRound, weapon revolver: a round going in. IN ORDER, not at random: file n for the n-th round in the cylinder (each seats a little higher; the seat is 0.108 s into the file, the cylinder's click 0.165 s)"
+    },
+    "revolver_spin": {
+      "files": [
+        "revolver_spin_1.ogg",
+        "revolver_spin_2.ogg"
+      ],
+      "gain": 0.299,
+      "seconds": [
+        0.14,
+        0.138
+      ],
+      "peak_ms": [
+        91,
+        91
+      ],
+      "event": "after the last round of a reload (Virgil, AD's reloadLast): the cylinder spun once round, six clicks; the last and loudest, as it comes to rest, is 0.089 s into the file and belongs 0.176 s after the round's seat"
+    },
+    "revolver_slap": {
+      "files": [
+        "revolver_slap_1.ogg",
+        "revolver_slap_2.ogg",
+        "revolver_slap_3.ogg"
+      ],
+      "gain": 0.248,
+      "seconds": [
+        0.091,
+        0.091,
+        0.091
+      ],
+      "peak_ms": [
+        60,
+        60,
+        60
+      ],
+      "event": "after a shot with alt (Virgil, AD's alt): the fanning hand on the hammer; the file begins 0.069 s after the shot, the hammer is back 0.057 s into the file (0.126 s after the shot)"
     },
     "revolver_gate": {
       "files": [

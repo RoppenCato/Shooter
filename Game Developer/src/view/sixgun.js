@@ -1,5 +1,5 @@
-// Virgil, AD's six-shooter in two hands (assets/models/six-shooter, 2026-12-22): the model, its paints, its eight
-// clips, and when each clip plays. The file is loaded once; until it is in, Wade, GD's block gun holds its place.
+// Virgil, AD's six-shooter in two hands (assets/models/six-shooter; made anew 2026-12-23): the model, its paints,
+// its clips, and when each clip plays. The file is loaded once; until it is in, Wade, GD's block gun holds its place.
 //
 // The rules say when a thing happens: the shot, the round counted, the gun ready. Each clip has the moment that
 // goes with it, written down by Virgil, AD: the hammer's click, the round's seat. A clip is started, and now and
@@ -12,6 +12,7 @@ import { BEAT, WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
 import { landsOn } from '../sim/weapons.js';
 import file from '../../assets/models/six-shooter/six-shooter.glb?url';
 import data from '../../assets/models/six-shooter/six-shooter.json';
+import { stepPaint } from '../../assets/models/six-shooter/steppaint.js';
 
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
 
@@ -24,17 +25,27 @@ const AT = {
   ready: 0.22, // reloadEnd: the hammer drawn to full
 };
 // How one clip runs into the next, in seconds (his film's own): none where no number stands.
-const FADE = { alt: 0.06, reloadStart: 0.05, idle: 0.1 };
+// Into the first fanned shot 0.03 (his, 2026-12-23: the left hand is at the hammer sooner; it was 0.06).
+const FADE = { alt: 0.03, reloadStart: 0.05, idle: 0.1 };
+// A round going in: two clips turn about (the gun leans one way, then the other), and one for the last round.
+// `reloadLastQuick` fits the time the rules give after the last round. `reloadLast` spins the cylinder and needs
+// 0.19 s or more between the last seat and the start of `reloadEnd`: not played until Robin has said whether the
+// reload is to be that much longer (Virgil, AD asked him, 2026-12-23).
+const ROUNDS = new Set(['reloadRound', 'reloadRoundB', 'reloadLast', 'reloadLastQuick']);
+const CHAMBERS = 6;
 // Hank, SD's sound of the draw has its cock this far in; off the beat the draw is played to meet it.
 const DRAW_HEARD = 0.234;
 // Virgil, AD's numbers, read from his data file where it has them, so a new cut of the gun brings its own; else the
 // first cut's. `hold`: where the gun is held in the game's own gun camera (54 degrees), `at` in metres, and how it
-// is turned, `turn`. `light`: for each paint that takes the light in steps, its steps from the dark to the light;
-// a paint not named there keeps the file's own paint, with its shine.
+// is turned, `turn`. `paint`: for each paint its steps of light as colours (the shade on skin is plum, on steel
+// blue) and the metals' one glint, for his own `stepPaint` (steppaint.js, beside the model). A file without `paint`
+// is read the older way, `light`: for each paint that takes the light in steps, its steps from the dark to the
+// light as numbers; a paint not named there keeps the file's own paint, with its shine.
 const REST = data.hold?.at ?? [0.15, -0.172, -0.453];
 const TURN = data.hold?.turn ?? [0.04, 0.1, 0];
 const HAND = [0, 0, 0, 0, 0.16, 0.4, 0.72, 1];
 const LIGHT = data.light ?? { skin: HAND, cuff: HAND, sleeve: HAND };
+const PAINT = data.paint ?? {};
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -60,6 +71,17 @@ function makeHands(root, clips) {
   let back = Infinity; // seconds until the hold (idle) comes back
   let fresh = false; // a clip was started this frame: it is shown from where it was started
   const laid = { round: false, end: false };
+  let rounds = 0; // rounds put in since this reload began
+  let hide = 0; // how many of the six empties do not fall in this reload
+  // The six empties of `reloadStart`. The lowest numbers are left out first; the last one sticks and is flicked out.
+  const cases = Array.from({ length: CHAMBERS }, (_, i) => root.getObjectByName('case' + i)).filter(Boolean);
+
+  /** The clip of the round that goes in next. `last`: it fills the cylinder, or it is the last one he has. */
+  function round(last) {
+    const name = last && acts.reloadLastQuick ? 'reloadLastQuick' : rounds % 2 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound';
+    rounds++;
+    return name;
+  }
 
   /**
    * Starts a clip. fade: seconds to run in from the clip before (0: at once); speed: 1 is its own;
@@ -103,6 +125,8 @@ function makeHands(root, clips) {
       back = Infinity;
       laid.round = false;
       laid.end = false;
+      rounds = 0;
+      hide = 0;
     },
     /** What the rules said this step about the six-shooter. */
     event(ev, g) {
@@ -120,10 +144,14 @@ function makeHands(root, clips) {
       else if (ev.type === 'reloadStart') {
         laid.round = false;
         laid.end = false;
+        rounds = 0;
+        // As many empties fall as the rules say were fired (`empties`); one always does, the one that sticks.
+        hide = Math.min(cases.length - 1, Math.max(0, CHAMBERS - (ev.empties ?? CHAMBERS)));
         play('reloadStart', { fade: FADE.reloadStart, rest: Infinity });
       } else if (ev.type === 'reloadRound') {
         // Its clip was started a moment before, to seat the round now. If it was not (a long frame), from the seat.
-        if (!laid.round) play('reloadRound', { at: AT.seat, rest: Infinity });
+        // The rules have counted it: if it was the last, they are at the reload's end already.
+        if (!laid.round) play(round(w.reload?.phase === 'end'), { at: AT.seat, rest: Infinity });
         laid.round = false;
       } else if (ev.type === 'reloadEnd') {
         if (now !== 'reloadEnd') {
@@ -144,7 +172,8 @@ function makeHands(root, clips) {
         // The round is counted when this count runs out: the clip starts so that it seats then.
         const ahead = until(g, r.t);
         if (ahead <= AT.seat) {
-          play('reloadRound', { at: AT.seat - ahead, rest: Infinity });
+          const last = w.mag.revolver + 1 >= WEAPONS.revolver.mag || w.reserve.revolver <= 1;
+          play(round(last), { at: AT.seat - ahead, rest: Infinity });
           laid.round = true;
         }
       } else if (r && r.phase === 'end' && !laid.end) {
@@ -157,11 +186,14 @@ function makeHands(root, clips) {
         }
       }
       // A reload dropped without a word (the gun was put away): no pose is left hanging.
-      if (!r && (now === 'reloadStart' || now === 'reloadRound')) back = 0;
+      if (!r && (now === 'reloadStart' || ROUNDS.has(now))) back = 0;
       if (!fresh) back -= dt;
       if (back <= 0 && now !== 'idle') play('idle', { fade: FADE.idle });
       mixer.update(fresh ? 0 : dt);
       fresh = false;
+      // The clip throws all six; the ones that were never fired are made too small to see, after the clip has
+      // placed them (his way, in his notes).
+      if (hide && now === 'reloadStart') for (let i = 0; i < hide; i++) cases[i].scale.setScalar(0.001);
     },
   };
 }
@@ -176,12 +208,18 @@ export function loadSixgun(done) {
     (gltf) => {
       const model = gltf.scene;
       const ramps = {};
+      const paints = {};
       model.traverse((o) => {
         if (!o.isMesh) return;
         // A skinned thing's own box is its rest pose's; the hands move far from it, and they are always in view.
         o.frustumCulled = false;
         const m = o.material;
-        if (LIGHT[m.name]) {
+        const P = PAINT[m.name];
+        if (P) {
+          // His own paint: the file's colour, its painted picture and its shades from the points, lit in his steps.
+          paints[m.name] ??= stepPaint({ name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors, steps: P.steps, shine: P.shine });
+          o.material = paints[m.name];
+        } else if (LIGHT[m.name]) {
           // The file can only carry plain paints. A stepped paint keeps the file's colour, its painted picture if
           // it has one, and its shades from the points.
           ramps[m.name] ??= ramp(LIGHT[m.name]);

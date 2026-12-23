@@ -243,6 +243,23 @@ export function makeSound(opts = {}) {
       if (laid[0] || laid[1]) ending = laid;
     }
   }
+  // The hammer's click laid after a careful shot or an empty click. If the hand does something else before it
+  // (a reload, another gun), the picture never shows the hammer drawn, so the click is taken back.
+  let cocking = null;
+  function cock(land) {
+    const src = sample('revolver_cock', { land });
+    if (src) cocking = src;
+    return src;
+  }
+  function uncock() {
+    if (!cocking) return;
+    try {
+      cocking.stop();
+    } catch {
+      // it never started
+    }
+    cocking = null;
+  }
   function unqueue() {
     if (!queued) return;
     try {
@@ -410,7 +427,10 @@ export function makeSound(opts = {}) {
         if (!sample(ev.alt ? 'revolver_fan' : 'revolver_shot')) gunshot('revolver');
         // The hammer thumbed back after a careful shot: 0.2 s after it, or on the beat its click two steps after
         // the shot (Hank, SD, 2026-12-22). Not after a fanned shot: the fan is the hammer.
-        if (!ev.alt && !sample('revolver_cock', { land: (peak) => small(g, 2, 0.2, peak) })) click(small(g, 2, 0.2), 0.12, 2800);
+        if (!ev.alt && !cock((peak) => small(g, 2, 0.2, peak))) click(small(g, 2, 0.2), 0.12, 2800);
+        // The fanning hand: its fingers have the hammer back 0.126 s after a fanned shot (Hank, SD, 2026-12-23).
+        // Between shots it is a small tick; after the last it says the gun is cocked. Never moved to the beat.
+        if (ev.alt) sample('revolver_slap', { land: (peak) => Math.max(0, 0.126 - peak) });
         return;
       }
       gunshot(ev.weapon, 1, 0, 0, ev.shells === 2);
@@ -455,15 +475,23 @@ export function makeSound(opts = {}) {
       }
     },
     dry: (g, ev) => {
-      if (ev.weapon === 'revolver' && sample('revolver_dry')) return;
+      if (ev.weapon === 'revolver' && sample('revolver_dry')) {
+        // In Virgil, AD's clip the gun is looked at and the hammer drawn back again 0.30 s after the empty click:
+        // that click is the hammer's own (Hank, SD, 2026-12-23).
+        uncock();
+        cock((peak) => Math.max(0, 0.3 - peak));
+        return;
+      }
       click(0, 0.3, 2200);
     },
     reloadStart: (g, ev) => {
       const id = ev.weapon;
       ending = null;
-      // The gate (0.17 s in, as in the picture), then the empty cases falling. The rounds, the gate shut and the
-      // hammer are laid from the game's clock (ahead, above).
-      if (id === 'revolver' && sample('revolver_open')) return;
+      uncock();
+      // The gate (0.17 s in, as in the picture), then the empty cases knocked out: six files by count, file k for
+      // k cases (Hank, SD, 2026-12-23). The rules say how many (`empties`); one always falls, the one that sticks,
+      // as in the picture. The rounds, the gate shut and the hammer are laid from the game's clock (ahead, above).
+      if (id === 'revolver' && sample('revolver_open', { index: Math.max(1, Math.min(6, ev.empties ?? 6)) - 1 })) return;
       click(0, 0.2, 1500);
       if (ev.style === 'break') {
         // Open, a shell, a shell. On the beat: steps 1, 3 and 5 of the ten; the snap shut is the tenth.
@@ -497,6 +525,7 @@ export function makeSound(opts = {}) {
       click(at + 0.07, 0.22, 2400);
     },
     weapon: (g, ev) => {
+      uncock();
       // The six-shooter drawn and cocked: the cock lands as the gun is ready (0.23 s in; on the beat, two steps on).
       if (ev.weapon === 'revolver' && sample('revolver_hammer', { land: (peak) => small(g, 2, 0, peak) })) return;
       noise({ at: small(g, 0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 });
