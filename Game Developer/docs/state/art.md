@@ -118,7 +118,8 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
 
 Robin, 2026-12-23: "I want the enviroment to feel interactable". Copied whole from `Art Director\out\things\`
 (his commit 0c19b41) the same day, and again after his second cut (4430ae3: the drinking glass painted anew, the
-grain of each shape); his `NOTES.md`, `sheet.jpg`, `before-after.jpg` and `second-cut.jpg` are in the folder. All
+grain of each shape) and his edge rules (28f51e5); his `NOTES.md`, `sheet.jpg`, `before-after.jpg`,
+`second-cut.jpg` and `edges.jpg` are in the folder. All
 of it is **his choice** until Robin has seen it. Picture from the game: `docs/shots/16-things-as-painted.jpg`.
 
 | File | What | How the game uses it |
@@ -158,6 +159,14 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
   shape's own axes, so it turns with the thing: up a crate's sides and along its lid, up a barrel's staves, along
   the cart's long sides and across its ends. The cart's canvas (above 1.1 m) takes the small iron mark at any
   turn, and so do its wheels (the wheels are my call). The rules are not changed: the ball still stops at the box.
+- **A wood mark is cut where the wood ends** (his third word, commit 28f51e5, `edges.jpg`): near an edge the
+  26 cm mark stuck out into the air. `marks.edges` gives where each shape's wood ends, in its own axes (a crate on
+  all sides, a barrel at the top and the bottom, the cart's boards). The mark lies along those axes, so its
+  square and its piece of the picture are trimmed on up to four sides, nothing turned or squeezed (`room` from
+  `strike`, used by `dab` in `fx.js`). What is too narrow for the wood mark takes the small iron one at any
+  turn (`marks.small`): a barrel's rim on top, more than 0.24 m from its middle, and the cart's bar and its arms.
+  I read "the bar and its arms" as everything of the cart outside its boards, so its legs take the small mark
+  too (mine). Picture from the game: `docs/shots/18-marks-cut-at-the-edge.jpg`.
 - **Until a file is in** (or if it does not load): the stand-ins of 2026-12-23 for the shapes and the window
   glass; no marks and no flecks.
 - **Still my stand-ins**: the table, the bar, the shelf and the big wagon.

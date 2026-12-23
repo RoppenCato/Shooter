@@ -47,6 +47,12 @@ const MI = new THREE.Matrix4();
 const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const GRAIN = KIT.marks.grain ?? {};
 const CANVAS = KIT.marks.canvas ?? null;
+const EDGES = KIT.marks.edges ?? {}; // where the wood ends, in the shape's own axes: a wood mark is cut there
+const XYZ = ['x', 'y', 'z'];
+// Too narrow for the wood mark (his `marks.small`): a barrel's rim on top, this far from its middle; and what of
+// a cart lies outside its boards: the bar and its arms, the legs.
+const RIM = 0.24;
+const OUTSIDE = 0.02;
 
 /** A shape as plain triangles, nine numbers each, made once: what a ball's line is sent against. */
 const soups = new WeakMap();
@@ -603,6 +609,9 @@ export function makeLoose(scene) {
       // Each part of it as it is drawn at this moment: the body, and a cart's two wheels.
       let best = -1;
       let wheel = false;
+      let narrow = false;
+      const at = [0, 0, 0]; // where it struck, in the shape's own measure
+      const ex = [0, 0, 0, 0, 0, 0, 0, 0, 0]; // the shape's own three axes, as they point in the world
       const nrm = [0, 0, 0];
       const local = [0, 0, 0];
       const top = [0, 0, 0];
@@ -623,6 +632,14 @@ export function makeLoose(scene) {
         local[1] = RN.y;
         local[2] = RN.z;
         top[1] = RO.y + RD.y * t; // how high on the shape, in its own measure
+        at[0] = RO.x + RD.x * t;
+        at[1] = top[1];
+        at[2] = RO.z + RD.z * t;
+        for (let j = 0; j < 9; j++) ex[j] = M.elements[j + (j > 5 ? 2 : j > 2 ? 1 : 0)];
+        const lim = EDGES[kind];
+        narrow =
+          (kind === 'barrel' && RN.y > 0.7 && Math.hypot(at[0], at[2]) > RIM) ||
+          (kind === 'cart' && !!lim && XYZ.some((a, j) => lim[a] && (at[j] < lim[a][0] - OUTSIDE || at[j] > lim[a][1] + OUTSIDE) && !(j === 1 && at[1] > lim.y[1])));
         RN.transformDirection(M);
         nrm[0] = RN.x;
         nrm[1] = RN.y;
@@ -646,8 +663,23 @@ export function makeLoose(scene) {
       if (best < 0) return null;
       // A cart's canvas and its wheels take the small mark at any turn: the wood one looks like splintered cloth.
       const cloth = kind === 'cart' && CANVAS && !wheel && top[1] > CANVAS.above;
-      const small = cloth || wheel;
+      const small = cloth || wheel || narrow;
+      const lim = EDGES[kind];
+      /** How far the wood goes on from where it struck, the way (ax, ay, az) in the world. */
+      const room = (ax, ay, az) => {
+        if (!lim) return Infinity;
+        let far = Infinity;
+        for (let j = 0; j < 3; j++) {
+          const range = lim[XYZ[j]];
+          if (!range) continue;
+          const c = ax * ex[j * 3] + ay * ex[j * 3 + 1] + az * ex[j * 3 + 2];
+          if (Math.abs(c) < 0.9) continue; // the mark does not lie along this axis
+          far = Math.min(far, c > 0 ? range[1] - at[j] : at[j] - range[0]);
+        }
+        return Math.max(0, far);
+      };
       return {
+        room,
         point: [from[0] + (dx / len) * best, from[1] + (dy / len) * best, from[2] + (dz / len) * best],
         normal: nrm,
         square: small ? (CANVAS?.squares ?? 'iron') : 'wood',

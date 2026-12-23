@@ -305,7 +305,7 @@ export function makeFx(scene, quality) {
    * One dab. `square`: which of the picture's squares. `size`: half its side in metres. `turn`: its angle, or
    * `along`: the way (x, y, z) the picture's up shall lie on the surface. `out`: how far off the surface.
    */
-  const dab = (p, normal, size, c, a, owner, out = 0.012, long = 1, turn = 0, square = 0, along = null) => {
+  const dab = (p, normal, size, c, a, owner, out = 0.012, long = 1, turn = 0, square = 0, along = null, room = null) => {
     n.fromArray(normal);
     u.set(Math.abs(n.y) > 0.9 ? 1 : 0, Math.abs(n.y) > 0.9 ? 0 : 1, 0).cross(n).normalize();
     w.crossVectors(n, u).normalize();
@@ -323,23 +323,33 @@ export function makeFx(scene, quality) {
       w.set(w.x * cs - u.x * sn, w.y * cs - u.y * sn, w.z * cs - u.z * sn);
       u.set(ux, uy, uz);
     }
-    u.multiplyScalar(size * long);
-    w.multiplyScalar(size);
+    // How far it reaches from its middle: left, right, down, up. Where the wood ends sooner (`room`, on a crate,
+    // a barrel, a cart), it is cut there, and so is its piece of the picture; nothing is turned or squeezed.
+    const hu = size * long;
+    let a0 = -hu;
+    let a1 = hu;
+    let b0 = -size;
+    let b1 = size;
+    if (room) {
+      a0 = Math.max(a0, -room(-u.x, -u.y, -u.z));
+      a1 = Math.min(a1, room(u.x, u.y, u.z));
+      b0 = Math.max(b0, -room(-w.x, -w.y, -w.z));
+      b1 = Math.min(b1, room(w.x, w.y, w.z));
+      if (a1 - a0 < 0.01 || b1 - b0 < 0.01) return; // nothing of it is on the wood
+    }
     const cx = p[0] + n.x * out;
     const cy = p[1] + n.y * out;
     const cz = p[2] + n.z * out;
-    const q = [
-      [cx - u.x - w.x, cy - u.y - w.y, cz - u.z - w.z],
-      [cx + u.x - w.x, cy + u.y - w.y, cz + u.z - w.z],
-      [cx + u.x + w.x, cy + u.y + w.y, cz + u.z + w.z],
-      [cx - u.x + w.x, cy - u.y + w.y, cz - u.z + w.z],
-    ];
+    const at = (s, t) => [cx + u.x * s + w.x * t, cy + u.y * s + w.y * t, cz + u.z * s + w.z * t];
+    const q = [at(a0, b0), at(a1, b0), at(a1, b1), at(a0, b1)];
     dPos.set([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]], dHead * 18);
     // Its square of the picture: the squares run left to right, the first row on top.
-    const u0 = (square % MARKS.columns) / MARKS.columns;
-    const u1 = u0 + 1 / MARKS.columns;
-    const v1 = 1 - Math.floor(square / MARKS.columns) / MARKS.rows;
-    const v0 = v1 - 1 / MARKS.rows;
+    const left = (square % MARKS.columns) / MARKS.columns;
+    const low = 1 - Math.floor(square / MARKS.columns) / MARKS.rows - 1 / MARKS.rows;
+    const u0 = left + ((a0 + hu) / (2 * hu)) / MARKS.columns;
+    const u1 = left + ((a1 + hu) / (2 * hu)) / MARKS.columns;
+    const v0 = low + ((b0 + size) / (2 * size)) / MARKS.rows;
+    const v1 = low + ((b1 + size) / (2 * size)) / MARKS.rows;
     dUv.set([u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1], dHead * 12);
     const sky = probe ? probe(p[0] + n.x * 0.25, p[1] + n.y * 0.25, p[2] + n.z * 0.25) : 1;
     for (let v = 0; v < 6; v++) {
@@ -433,7 +443,7 @@ export function makeFx(scene, quality) {
         // On wood along the grain of that side of the thing, or half a turn from it; the small mark at any turn.
         const size = (MARKS.metres[shaped.square] / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
         const along = shaped.along && rnd() < 0.5 ? [-shaped.along[0], -shaped.along[1], -shaped.along[2]] : shaped.along;
-        dab(p, nrm, size, WHITE, 1, h.on, 0.012, 1, r2(0, Math.PI * 2), MARKS.squares[shaped.square][rnd() < 0.5 ? 0 : 1], along);
+        dab(p, nrm, size, WHITE, 1, h.on, 0.012, 1, r2(0, Math.PI * 2), MARKS.squares[shaped.square][rnd() < 0.5 ? 0 : 1], along, along ? shaped.room : null);
         return;
       }
       if (h.mat === 'ground') {

@@ -329,6 +329,48 @@
       "above": 1.1,
       "squares": "iron",
       "turn": "any"
+    },
+    "edges": {
+      "what": "where the wood ends, in the axes of the shape itself: a wood mark is cut there",
+      "crate": {
+        "x": [
+          -0.45,
+          0.45
+        ],
+        "y": [
+          0,
+          0.9
+        ],
+        "z": [
+          -0.45,
+          0.45
+        ]
+      },
+      "barrel": {
+        "y": [
+          0,
+          0.95
+        ]
+      },
+      "cart": {
+        "x": [
+          -0.98,
+          0.98
+        ],
+        "y": [
+          0.5,
+          1.235
+        ],
+        "z": [
+          -0.51,
+          0.51
+        ]
+      }
+    },
+    "small": {
+      "what": "too narrow for the wood mark: the iron one, any turn",
+      "cart": "the wheels; the bar and its arms, |x| above 1.0",
+      "barrel": "the rim on top, more than 0.24 from the middle"
     }
   },
   "shards": {
