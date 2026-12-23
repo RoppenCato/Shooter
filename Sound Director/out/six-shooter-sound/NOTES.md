@@ -7,6 +7,12 @@ Robin, 2026-12-22: "The reloading and gun handling needs to feel satisfying also
 
 - `six-shooter.mp4` (17.6 s): his film of 2026-12-23 (the hands made anew) with sound. Not in git (14 MB); made again below.
 - `sound.mp3`: the sound alone.
+- `reload-ends.mp3` (15 s, 2026-12-23): the reload's two endings, to choose by ear. At 0:00 and 0:04 the quick
+  ending, as the game is today: three rounds, the gate 0.12 s after the last seat, the hammer's click at 0.28 s, a
+  shot. At 0:07.5 and 0:11 the same with the cylinder spun: at rest 0.176 s after the last seat, the gate at 0.252 s,
+  the click at 0.412 s. So the spin makes a reload 0.13 s longer (0.15 s on the beat). Virgil, AD has the same two
+  as a silent film, `Art Director\out\six-shooter\reload-ends.mp4`. His film here shows the spin, with 0.16 s
+  more at the end of the reload than the game has today.
 
 ## What you hear, on his times
 
@@ -35,7 +41,8 @@ cylinder from 6.98 to 7.08, the hand over the hammer at 7.87 and 7.93): the pict
 
 1. Do the clicks land with the hands: the hammer under the thumb, each round under the fingers, the gate?
 2. Is the reload a pleasure to hear: the brass, the six rounds climbing, the spin, the gate, the click?
-3. The spin: a flourish, or one sound too many before the gate?
+3. The spin: a flourish, or one sound too many before the gate? It makes every reload 0.13 s longer; hear both in
+   `reload-ends.mp3`.
 4. The fanning hand: a small tick between the shots. Wanted, or in the way?
 5. The slow parts with sound (the shots become long low booms), or silent?
 
@@ -45,6 +52,7 @@ Not heard by anyone in the studio. A phone's speaker loses the shot's boom and m
 
 ## Made again
 
-`node sfx\concepts-fx\film.js hands` writes `work\film\six-shooter.wav`. Then `ffmpeg -i "..\Art Director\out\six-shooter\six-shooter.mp4"
+`node tools\sfx-preview.js out\wave-1-guns work\film\reload-ends.wav sfx\wave-1-guns\_tour-ends.json` makes the two
+endings. `node sfx\concepts-fx\film.js hands` writes `work\film\six-shooter.wav`. Then `ffmpeg -i "..\Art Director\out\six-shooter\six-shooter.mp4"
 -i work\film\six-shooter.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart
 out\six-shooter-sound\six-shooter.mp4` (the picture is copied, not encoded again).

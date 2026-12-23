@@ -151,9 +151,14 @@ hammer (`alt`, `revolver_slap`); and the cylinder's click after a round's seat, 
 (`revolver_round`). `node tools\clip-moments.js "..\Art Director\out\six-shooter\six-shooter.glb"` prints every
 clip's moments from his model; the sounds are laid on those.
 
-**Open with Wade, GD:** the spin does not fit the rules' reload. In the clips' own time the gate shuts 0.252 s and the
-hammer clicks 0.412 s after the last seat; the rules give 0.30 s. My suggestion: on the beat, three small steps for
-the end where it has two. His and Robin's to decide. Also his `dry` clip draws the hammer back with a click at
+**The spin waits for Robin's choice.** It does not fit the rules' reload: in the clips' own time the gate shuts
+0.252 s and the hammer clicks 0.412 s after the last seat; the rules give the end 0.28 s (0.30 on the beat). Virgil,
+AD made a second last round the same day, `reloadLastQuick` (his commit 2c3b6ce): no spin, the thumb on the gate by
+0.165 s, and no new sound. He asked Wade, GD to use that one and to leave the rule alone until Robin has chosen.
+If Robin wants the spin, the reload ends one small step later and `revolver_spin` goes in. Robin has both as a
+silent film in Virgil, AD's chat and as sound in mine (`out\six-shooter-sound\reload-ends.mp3`: quick twice, then
+with the spin twice). In the quick clip the cylinder does not turn after the last seat; the click 0.165 s into
+`revolver_round` then falls as the thumb reaches the gate, which reads well enough (mine). Also his `dry` clip draws the hammer back with a click at
 0.30 s; the game plays no sound there.
 
 **The place can be handled** (Robin, 2026-12-23, in the brief): "pushing on a cart to have it rolling to use as
