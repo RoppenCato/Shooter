@@ -72,7 +72,7 @@ const shots = [
   { t: 13 * B + 0.15, kind: 'man', who: 1, y: 1.36, fan: true },
   { t: 13 * B + 0.3, kind: 'kill', who: 1, y: 1.58, fan: true },
 ];
-const OPEN = 8 * B, ROUNDS = Array.from({ length: 6 }, (_, i) => 9 * B + i * 0.3), SHUT = 12 * B, RECOCK = 12 * B + 0.3;
+const OPEN = 8 * B, ROUNDS = Array.from({ length: 6 }, (_, i) => 9 * B + i * 0.3), QUICK = q.end === 'quick', SHUT = QUICK ? ROUNDS[5] + 0.15 : 12 * B, RECOCK = SHUT + 0.3; // end=quick: the end of the reload as the game's rules time it (the gate 0.15 s after the last seat); else with room for the spun cylinder (0.30 s)
 const cocks = shots.filter((s) => !s.fan).map((s) => s.t + 0.3).filter((t) => t < OPEN).concat(RECOCK);
 for (const s of shots) s.to = () => (s.at ? s.at : chest(men[s.who], s.y));
 
@@ -116,7 +116,7 @@ function poseGun(t) {
 const plan = [{ t: 0, name: 'draw' }];
 for (const s of shots) plan.push({ t: s.t, name: s.fan ? 'alt' : 'fire' });
 plan.push({ t: 6 * B + 0.5, name: 'dry' }, { t: OPEN - 0.17, name: 'reloadStart', fade: 0.05, hold: true });
-ROUNDS.forEach((r, i) => plan.push({ t: r - 0.108, name: i === 5 ? 'reloadLast' : i % 2 ? 'reloadRoundB' : 'reloadRound', hold: true }));
+ROUNDS.forEach((r, i) => plan.push({ t: r - 0.108, name: i === 5 ? (QUICK ? 'reloadLastQuick' : 'reloadLast') : i % 2 ? 'reloadRoundB' : 'reloadRound', hold: true }));
 plan.push({ t: SHUT - 0.06, name: 'reloadEnd' });
 plan.sort((a, b) => a.t - b.t);
 for (let i = plan.length - 1; i >= 0; i--) { // the hold between: when a clip is over and nothing has begun, the gun breathes

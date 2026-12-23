@@ -419,6 +419,11 @@
       "loops": false,
       "tracks": 32
     },
+    "reloadLastQuick": {
+      "seconds": 0.3,
+      "loops": false,
+      "tracks": 31
+    },
     "reloadEnd": {
       "seconds": 0.28,
       "loops": false,
@@ -524,5 +529,5 @@
     "case4",
     "case5"
   ],
-  "bytes": 1214780
+  "bytes": 1249212
 }

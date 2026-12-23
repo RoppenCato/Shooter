@@ -12,7 +12,8 @@
 //
 // The clips and what they take in the game (Wade, GD's beats): idle (loops), fire 0.40, alt 0.13 (fanned), dry 0.40,
 // draw 0.30, reloadStart 0.45 (it goes on to 0.64, into the wait before the first round), reloadRound 0.30 (one round,
-// repeats), reloadRoundB (the same, leaning the other way), reloadLast (the last round), reloadEnd 0.28.
+// repeats), reloadRoundB (the same, leaning the other way), reloadLast (the last round, then the cylinder
+// spun round), reloadLastQuick (the last round alone), reloadEnd 0.28.
 // Virgil, AD, 2026-12-22; made anew 2026-12-23 after a review by an outside art designer that Robin asked for.
 import * as THREE from 'three';
 import { buildGun as buildBare, GUN_PARTS } from './gun.js';
@@ -254,6 +255,23 @@ const roundClip = (lean) => ({ len: 0.3, fn(s, t) {
   s.elbR = [0, -0.012 * hit, 0.004 * hit];
 } });
 
+const lastClip = (spin) => ({ len: 0.3, fn(s, t) {
+  toLoad(s, 1);
+  s.hammer = 0.5; s.gate = 1; s.spares = 1; // the rounds left over go back to the belt with the hand
+  const seat = 0.108, hit = K(t, [[0.03, 0], [seat, 1, 'in3'], [0.165, 0, 'smooth']]);
+  s.left = [[0, { kind: 'gate', go: K(t, [[0, 0], [0.04, -0.009, 'smooth'], [0.088, SEATED_GO, 'in2'], [0.125, SEATED_GO]]), lift: 0, pose: mixPose(LEFT.hold, LEFT.push, K(t, [[0.045, 0], [0.085, 0.55, 'smooth'], [seat, 1, 'in2']])) }], [0.12, { kind: 'gate', go: SEATED_GO, lift: 0, pose: LEFT.push }, 'lin'],
+    ...(spin ? [[0.168, { kind: 'spin', w: 0 }, 'smooth'], [0.2, { kind: 'spin', w: 1 }, 'in2'], [0.232, { kind: 'spin', w: 1.35 }, 'out'], [0.3, { kind: 'shut', w: 0 }, 'smooth']] : [[0.165, { kind: 'shut', w: 0 }, 'smooth']])];
+  s.round = t < seat ? { at: K(t, [[0.05, 0], [seat, PINCH.far, 'in2']]) } : null;
+  s.seat = t < seat ? 0 : 1; s.cyl = 0.5;
+  if (spin) { // the thumb runs down the side of the cylinder and sends it once round, six clicks, before the gate is shut
+    const spun = K(t, [[0.176, 0], [0.2, 1.5, 'in2'], [0.29, 6, 'out']]), send = K(t, [[0.176, 0], [0.2, 1, 'out'], [0.3, 0, 'smooth']]);
+    if (t >= seat) s.seat = K(t, [[0.176, 1], [0.19, 0, 'lin'], [0.27, 0], [0.29, 1, 'lin']]);
+    s.seatTurn = spun < 3 ? Math.min(0.7, spun) : Math.max(-0.7, spun - 6);
+    s.cyl += spun; s.roll += 5 * send; s.yaw += 1.5 * send;
+  }
+  s.gp = add3(s.gp, [-0.006 * hit, -0.009 * hit, 0.014 * hit]); s.pitch -= 4.5 * hit; s.roll -= 3 * hit; s.elbR = [0, -0.02 * hit, 0.006 * hit];
+} });
+
 export const CLIPS = {
   // The hold: the hammer back, the gun breathing in a slow figure of eight; once a round the fingers take a fresh hold,
   // one after another. 2.4 s is four beats at 100 to the minute.
@@ -341,19 +359,10 @@ export const CLIPS = {
   // on, the next round rolls up from the palm into the fingers. It ends as it began, so it repeats; B leans the other way.
   reloadRound: roundClip(1),
   reloadRoundB: roundClip(-1),
-  // The round that fills it: pushed harder, no other after it; by 0.165 s the thumb lies ready to press the gate shut.
-  reloadLast: { len: 0.3, fn(s, t) {
-    toLoad(s, 1);
-    s.hammer = 0.5; s.gate = 1; s.spares = 1; // the rounds left over go back to the belt with the hand
-    const seat = 0.108, hit = K(t, [[0.03, 0], [seat, 1, 'in3'], [0.165, 0, 'smooth']]);
-    s.left = [[0, { kind: 'gate', go: K(t, [[0, 0], [0.04, -0.009, 'smooth'], [0.088, SEATED_GO, 'in2'], [0.125, SEATED_GO]]), lift: 0, pose: mixPose(LEFT.hold, LEFT.push, K(t, [[0.045, 0], [0.085, 0.55, 'smooth'], [seat, 1, 'in2']])) }], [0.12, { kind: 'gate', go: SEATED_GO, lift: 0, pose: LEFT.push }, 'lin'], [0.168, { kind: 'spin', w: 0 }, 'smooth'], [0.2, { kind: 'spin', w: 1 }, 'in2'], [0.232, { kind: 'spin', w: 1.35 }, 'out'], [0.3, { kind: 'shut', w: 0 }, 'smooth']];
-    s.round = t < seat ? { at: K(t, [[0.05, 0], [seat, PINCH.far, 'in2']]) } : null;
-    // the thumb runs down the side of the cylinder and sends it once round, six clicks, before the gate is shut
-    const spun = K(t, [[0.176, 0], [0.2, 1.5, 'in2'], [0.29, 6, 'out']]), send = K(t, [[0.176, 0], [0.2, 1, 'out'], [0.3, 0, 'smooth']]);
-    s.seat = t < seat ? 0 : K(t, [[0.176, 1], [0.19, 0, 'lin'], [0.27, 0], [0.29, 1, 'lin']]); s.seatTurn = spun < 3 ? Math.min(0.7, spun) : Math.max(-0.7, spun - 6);
-    s.cyl = 0.5 + spun; s.roll += 5 * send; s.yaw += 1.5 * send;
-    s.gp = add3(s.gp, [-0.006 * hit, -0.009 * hit, 0.014 * hit]); s.pitch -= 4.5 * hit; s.roll -= 3 * hit; s.elbR = [0, -0.02 * hit, 0.006 * hit];
-  } },
+  // The round that fills it, no other after it. Quick: pushed home, and by 0.165 s the thumb lies on the open gate, ready to
+  // press it shut; for a reload that ends 0.30 s after the last seat. The other spins the cylinder first and needs 0.41 s.
+  reloadLast: lastClip(true),
+  reloadLastQuick: lastClip(false),
   // The gate is pressed shut by the thumb (its click 0.06 s in) and the left hand is gone, down and to the left, before the gun rolls
   // back over; the cylinder is left spinning; the thumb draws the hammer to full as it comes level (0.22 s).
   reloadEnd: { len: 0.28, fn(s, t) {

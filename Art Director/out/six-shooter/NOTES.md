@@ -17,11 +17,12 @@ it said, its marks and what became of each point: `REVIEW.md`.
 
 | File | What |
 | --- | --- |
-| `six-shooter.glb` | the model, its two painted pictures and its ten clips |
+| `six-shooter.glb` | the model, its two painted pictures and its eleven clips |
 | `six-shooter.json` | its numbers: where to hold it, the steps of light, triangles, sizes, clips, the names of the parts, the places on it |
 | `steppaint.js` | the paint of the look: light in coloured steps, and one flat glint on metal. For the game to take as it is |
 | `before-after.jpg` | the first cut on the left, this one on the right: four moments |
 | `sheet.jpg` | six moments in the street at golden hour |
+| `reload-ends.mp4` | the two ways the reload can end, one above the other. Not in git |
 | `six-shooter.mp4`, `before-after.mp4` | the film: the gunfight at full speed (60 frames a second), then the reload and the fanning four times slower; and the same with the first cut above it. Not in git (films are heavy); made again as below |
 
 ## What is new since the first cut
@@ -40,7 +41,7 @@ it said, its marks and what became of each point: `REVIEW.md`.
 
 ## The numbers
 
-- `six-shooter.glb`: 1 214 780 bytes. 11 988 triangles and 9 461 points for the gun and both hands (the limit is 12 000),
+- `six-shooter.glb`: 1 249 212 bytes. 11 988 triangles and 9 461 points for the gun and both hands (the limit is 12 000),
   6 things to draw, 50 parts.
 - Two pictures inside it, 1024 by 1024, JPEG, colour only: the gun and the hand, each under 300 KB.
 - The gun is 281 mm long and 134 mm high. Metres, y up, the muzzle towards +z, the origin at the middle of the grip.
@@ -62,7 +63,8 @@ Times in seconds from the start of the clip. Lengths and moments are the first c
 | `reloadStart` | 0.45 for the rules; the clip runs on to **0.64** | the gun rolls over in about six frames, a little past and back; the **gate snaps open at 0.17**; six empties leave between 0.20 and 0.27, the last one sticks and is flicked out at 0.335; the left hand is up with the first round at 0.47, and moves a little while it waits |
 | `reloadRound` | 0.30 | one round: it **seats at 0.108**, pushed home by the thumb; the cylinder clicks on at 0.16; the next round rolls up out of the palm by 0.26. It ends as it starts |
 | `reloadRoundB` | 0.30 | the same round, the gun leaning the other way. For every second round |
-| `reloadLast` | 0.30 | the last round: **seats at 0.108**, pushed harder; then the thumb runs down the cylinder and sends it **once round, six clicks, from 0.18 to 0.29**, fast and slowing; it ends over the gate |
+| `reloadLast` | 0.30 | the last round: **seats at 0.108**, pushed harder; then the thumb runs down the cylinder and sends it **once round, six clicks, from 0.18 to 0.29**, fast and slowing; it ends over the gate. **Needs 0.41 s from the last seat to the hammer's click** |
+| `reloadLastQuick` | 0.30 | the last round without the spin: **seats at 0.108**, and by 0.165 the thumb lies over the open gate. **For the rules as they are** (0.30 s from the last seat to ready, 2026-12-23) |
 | `reloadEnd` | 0.28 | the thumb presses the **gate shut at 0.06**; the left hand is gone before the gun rolls back; the hammer drawn to full, **click at 0.22** |
 
 ## How the game uses it
@@ -78,8 +80,12 @@ Times in seconds from the start of the clip. Lengths and moments are the first c
   materials (`vertexColors` as the material has it). It is three's own toon paint with two lines of its shader changed;
   it answers every light in the scene, the flash of the shot too. All pictures and the film here use it. **The steel's
   blue comes from these steps:** without them the low sun turns it yellow.
-- **Two more clips for the reload:** play `reloadRound` and `reloadRoundB` turn about, and `reloadLast` for the round
-  that fills the cylinder (or the last one he has). Without them the first works for all, as before.
+- **Two more clips for the reload:** play `reloadRound` and `reloadRoundB` turn about, and a last clip for the round
+  that fills the cylinder (or the last one he has). Which one goes by the time the rules give: `reloadLastQuick` when
+  `reloadEnd` begins about 0.09 s after the last seat, as it does now; `reloadLast` only when it begins 0.19 s after it or
+  later (one more small step of the beat gives that). Under the rules as they are `reloadLast` is cut off in the middle
+  of the spin and the hand jumps. Hank, SD found it, 2026-12-23. The films `six-shooter.mp4` and `before-after.mp4` show
+  the spin, with 0.16 s more at the end of the reload than the game has.
 - **Six empties** fall, `case0` to `case5`. If fewer were fired, the game may shrink the rest to nothing after the mixer
   has run (`scale` 0.001): the lowest numbers first, and keep `case5`, the one that sticks.
 - Fades as before: none into `fire`, `dry`, `draw`, the rounds and `reloadEnd`; 0.06 into the first `alt` (0.03 would
@@ -101,7 +107,7 @@ Times in seconds from the start of the clip. Lengths and moments are the first c
 - Nothing in the game itself yet: not its light, its camera, its mixer or the frame rate on the laptop.
 - The film blends the clips with the stage's own blend, not three's mixer.
 - The file was measured against the model: at the moments it is written down it is the same to a thousandth of a
-  millimetre in seven clips. Between two of them, in the very fastest moves, a part strays for less than a hundredth
+  millimetre in eight clips. Between two of them, in the very fastest moves, a part strays for less than a hundredth
   of a second: 3.5 mm in `alt`, 15 mm in `reloadStart`, 16 mm in `reloadEnd`.
 - The outside designer did not see the last round of changes; its marks are for the version before.
 - Nobody here sees as Robin does: frames were judged, not the feel of it in the hand.
@@ -121,5 +127,5 @@ node tools/shot.js "stage/grip.html?ky=-77&yaw=-14&kz=-76&rake=17&l1=0&l2=1&l3=5
 node tools/shot.js "stage/pinch.html?wy=80&wp=0"                how a round is held, measured
 node tools/shot.js "stage/export.html"                          the .glb and the .json
 node tools/shot.js "stage/gun.html?clip=reloadRound"            one clip as a sheet of moments (&glb=1 for the file itself, &check=1 to measure it)
-node tools/shot.js "stage/fx.html?take=1&rig=1&fps=60&film=1&nolabel=1" --wait 600     the frames of the film; &slow=4&from=4.6&to=5.75 for a slow stretch
+node tools/shot.js "stage/fx.html?take=1&rig=1&fps=60&film=1&nolabel=1" --wait 600     the frames of the film; &slow=4&from=4.6&to=5.75 for a slow stretch; &end=quick for the quick last round
 ```
