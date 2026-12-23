@@ -26,6 +26,18 @@ Robin has judged it.
 - **No red bottles.** The stand-ins had many. The one red stays the outlaw's scarf.
 - The freight company, the peaches and the labels are made up here.
 
+## Marks at an edge (2026-12-23, after his commit c26032a)
+
+The marks lie on the wood now. Near an edge the 26 cm wood mark still stuck out into the air (`edges.jpg`). Three small rules:
+
+- **Cut it where the wood ends**: `marks.edges`, in the shape's own axes. The mark lies along those axes, so it is a cut of the
+  square and of its picture on up to four sides, nothing turned. The wobble of the turn must be 0 on these.
+- **The cart's bar and its arms** (own x beyond 1.0 either way) are 6 cm thick: the small iron mark, as on the wheels.
+- **The barrel's rim on top** (more than 0.24 m from the middle): the small iron mark.
+
+The cut was seen in the running game on a crate, a barrel and the cart, laid there by hand. The small mark on the bar and the
+rim was not tried. A crate thrown so that it lies on its side was shot in the game: the mark follows its boards.
+
 ## The files
 
 | File | What |

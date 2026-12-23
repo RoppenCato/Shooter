@@ -24,7 +24,9 @@ export async function exportThings({ TINT, GLASSTINT, OUT = 'out/things' }) {
     pieceSize: [0.8, 1.15],
     panes: { file: 'panes.webp', squares: 3, order: ['whole', 'cracked', 'teeth'] },
     marks: { file: 'marks.webp', columns: 4, rows: 2, squares: { wood: TP.MARKS.wood, wall: TP.MARKS.wall, ground: TP.MARKS.ground, iron: TP.MARKS.iron }, metres: TP.MARKS.metres, varies: [0.85, 1.2], up: 'wood: up in the picture lies along the grain, or half a turn from it; ground: up is the way the ball flew; the rest: any turn',
-      grain: { frame: 'the way the boards run, in the axes of the shape itself, before the game turns it', crate: { sides: 'y', top: 'z' }, barrel: { sides: 'y', top: 'x' }, chair: { sides: 'y', top: 'y' }, cart: { long: 'x', ends: 'z' } }, canvas: { on: 'cart', above: 1.1, squares: 'iron', turn: 'any' } },
+      grain: { frame: 'the way the boards run, in the axes of the shape itself, before the game turns it', crate: { sides: 'y', top: 'z' }, barrel: { sides: 'y', top: 'x' }, chair: { sides: 'y', top: 'y' }, cart: { long: 'x', ends: 'z' } }, canvas: { on: 'cart', above: 1.1, squares: 'iron', turn: 'any' },
+      edges: { what: 'where the wood ends, in the axes of the shape itself: a wood mark is cut there', crate: { x: [-0.45, 0.45], y: [0, 0.9], z: [-0.45, 0.45] }, barrel: { y: [0, 0.95] }, cart: { x: [-0.98, 0.98], y: [0.5, 1.235], z: [-0.51, 0.51] } },
+      small: { what: 'too narrow for the wood mark: the iron one, any turn', cart: 'the wheels; the bar and its arms, |x| above 1.0', barrel: 'the rim on top, more than 0.24 from the middle' } },
     shards: { file: 'shards.webp', squares: 4, order: ['shard', 'long shard', 'splinter', 'crumb'], tint: 'white: the game gives the colour' },
   });
   const buf = await new Promise((ok, no) => new GLTFExporter().parse(root, ok, no, { binary: true }));
