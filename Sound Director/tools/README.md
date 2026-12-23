@@ -19,6 +19,7 @@ One line and the command for each. `tools\paths.json` says where Sonic Pi and ff
 | `sfx-ogg.js` | a levelled set as the game's files: one mono OGG a sound in `out\<set>\game\` with `<set>.json` (files, gain, lengths, event); says if a file is over 60 KB | `node tools\sfx-ogg.js out\<set>` |
 | `sfx-preview.js` | lays a set's sounds on a timeline at their gains, for listening | `node tools\sfx-preview.js out\sfx\<set> out\sfx\<set>\preview.wav sfx\<set>\_tour.json` |
 | `mp3.js` | WAV to MP3 for listening (ffmpeg when lamejs is not installed) | `node tools\mp3.js IN.wav [OUT.mp3] [KBPS=160]` |
+| `clip-moments.js` | reads the moments a sound must land on out of Virgil, AD's model: when a cylinder passes each sixth of a turn, a hammer or a gate is home, an empty case is first seen | `node tools\clip-moments.js "..\Art Director\out\six-shooter\six-shooter.glb"` |
 | `sprite.js` | packs a wave's levelled sounds into one OGG audio sprite with a spritemap JSON, plus every sound as a loose OGG | `node tools\sprite.js sfx\<set>\_sprite.json out\sfx\<set>\game` |
 | `serve.js`, `viewer.cmd` | the local viewer on http://localhost:<port>/ (serves `viewer\index.html` and `out\`) | `tools\viewer.cmd` or `node tools\serve.js [PORT]` |
 | `transcribe.js` | an inspiration track to notes (Basic Pitch on the CPU, about two minutes a song; needs `npm install`) | `node tools\transcribe.js "Inspiration\<file>.mp3"` |

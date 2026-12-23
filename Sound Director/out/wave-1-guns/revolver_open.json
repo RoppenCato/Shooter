@@ -2,16 +2,36 @@
   "name": "revolver_open",
   "category": "wave-1-guns",
   "gain": 0.248,
-  "use": "reloadStart, weapon revolver: half cock, the gate opened (0.17 s in), three empty cases falling (0.25 to 0.5 s)",
+  "use": "reloadStart, weapon revolver: the gun rolled over, half cock, the gate opened (0.17 s in), the empties knocked out (from 0.20 s; the one that sticks at 0.34 s). BY COUNT, not at random: file k for k empty cases",
   "variations": [
     {
       "file": "revolver_open_1.wav",
-      "seconds": 0.504,
+      "seconds": 0.46,
       "peak_dbfs": -1
     },
     {
       "file": "revolver_open_2.wav",
-      "seconds": 0.521,
+      "seconds": 0.46,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_open_3.wav",
+      "seconds": 0.46,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_open_4.wav",
+      "seconds": 0.46,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_open_5.wav",
+      "seconds": 0.46,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_open_6.wav",
+      "seconds": 0.46,
       "peak_dbfs": -1
     }
   ]

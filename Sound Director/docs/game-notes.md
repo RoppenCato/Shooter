@@ -45,8 +45,10 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `jump` (2), `land` (3) | `jump`; `land`, scaled by `speed` | `out\wave-1-world` |
 | `revolver_hammer` | `weapon`, to `revolver` | `out\wave-1-guns` |
 | `revolver_cock` (3) | 0.2 s after `shot` without `alt`, weapon `revolver` (its click 0.29 s after the shot); and as a reload is over, its click on the moment the gun is ready | `out\wave-1-guns` |
-| `revolver_open` (2) | `reloadStart`, weapon `revolver`: the gate and the empty brass falling | `out\wave-1-guns` |
-| `revolver_shell` (6, **in order**: file k for the k-th case, each lower) | no event yet: an extra, for brass falling one case a round | `out\wave-1-guns` |
+| `revolver_open` (6, **by count**: file k for k empty cases; since 2026-12-23) | `reloadStart`, weapon `revolver`: the gun rolled over, the gate, the empties knocked out | `out\wave-1-guns` |
+| `revolver_shell` (6, **in order**: file k for the k-th case, each lower) | none: an extra from the first film, plays nowhere | `out\wave-1-guns` |
+| `revolver_spin` (2; new 2026-12-23) | no event yet: after the last round of a reload (the clip `reloadLast`), its loudest moment 0.176 s after that round's seat | `out\wave-1-guns` |
+| `revolver_slap` (3; new 2026-12-23) | no event yet: after every `shot` with `alt`, its loudest moment 0.126 s after the shot | `out\wave-1-guns` |
 | `revolver_round` (6, **in order**: file n for the n-th round in the cylinder) | a moment before `reloadRound`, weapon `revolver`: laid ahead so its seat (0.11 s into the file) lands as the round is counted | `out\wave-1-guns` |
 | `revolver_gate` | 0.16 s before a reload is over (on the beat one small step before); at once when a shot breaks the reload off | `out\wave-1-guns` |
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
@@ -138,3 +140,26 @@ is, for laying it on a beat.
 Open: a song he likes (the brief's question 10), whether the outlaws speak (question 11). His rules from the earlier games are in
 `docs\rules.md`; one of them asked before making ambience beds ("Nah we dont need ambient sound", 2026-11-03, a board
 game). Wade, GD lists the street's ambience in wave 1, so one bed is made, marked mine, for Robin to keep or drop.
+
+## 2026-12-23: the hands made anew, and a place that can be handled
+
+**Virgil, AD's clips of the six-shooter were made again** (his commit 4f118b3; Robin, 2026-12-23, asked him for an
+outside designer's eye on the hands and the guns). Every click a sound was laid on is where it was. New to hear, and
+made the same day (`out\wave-1-guns`, mine): the cylinder spun after the last round (`reloadLast`, `revolver_spin`);
+six empties, five knocked out and one that sticks (`revolver_open`, six files by count); the fanning hand on the
+hammer (`alt`, `revolver_slap`); and the cylinder's click after a round's seat, where it was before it
+(`revolver_round`). `node tools\clip-moments.js "..\Art Director\out\six-shooter\six-shooter.glb"` prints every
+clip's moments from his model; the sounds are laid on those.
+
+**Open with Wade, GD:** the spin does not fit the rules' reload. In the clips' own time the gate shuts 0.252 s and the
+hammer clicks 0.412 s after the last seat; the rules give 0.30 s. My suggestion: on the beat, three small steps for
+the end where it has two. His and Robin's to decide. Also his `dry` clip draws the hammer back with a click at
+0.30 s; the game plays no sound there.
+
+**The place can be handled** (Robin, 2026-12-23, in the brief): "pushing on a cart to have it rolling to use as
+cover; windows to shoot/crack/break; objects to break; bottles/glasses to shoot on tables/bars etc; objects you can
+pick up and throw; barrels/boxes etc you can pick up and place". Wade, GD has not asked for the sounds yet. They will
+be: glass cracked and broken, a bottle shot, a cart's wheels on dirt, a thing thrown and landing, a box set down,
+wood broken. For wood there are recordings here (rubberduck's breaking and cracking wood). **There is no recording
+of glass on this PC** but one cut in the Survival game (`runes\ref\cut\glass_1.wav`): glass needs a download
+(Kenney's Impact Sounds, CC0, has glass) and Robin's yes.

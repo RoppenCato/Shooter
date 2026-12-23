@@ -1,8 +1,24 @@
-# Wave 1, the guns: the six-shooter (Hank, SD, 2026-12-22)
+# Wave 1, the guns: the six-shooter (Hank, SD, 2026-12-22; changed 2026-12-23)
 
 Chapter 1's first sound: every sound of the single-action six-shooter, and the same gun in an outlaw's hand, close
-and across the town. Eleven sounds, thirty-three files. Everything here is **mine** until Robin has heard it; nothing
+and across the town. Thirteen sounds, forty-two files. Everything here is **mine** until Robin has heard it; nothing
 is his decision yet. The bullets and the hits are their own set, `out\wave-1-hits`.
+
+**Changed 2026-12-23, to Virgil, AD's new clips of the hands.** Robin, 2026-12-22: "The reloading and gun handling
+needs to feel satisfying also." Virgil, AD made every clip again and told me three things had no sound. I read the
+moments out of his model (`work\clips\moments.js`) and laid each sound on them:
+
+- `revolver_spin`, new: after the last round the thumb sends the cylinder once round. Five clicks in 0.04 s, fast and
+  slowing, and a sixth alone as it comes to rest.
+- `revolver_slap`, new: the fanning hand. Its fingers land on the hammer 0.068 s after a fanned shot and have it back
+  at 0.126 s. In a burst it is a small tick between the shots; after the last shot it is heard alone and says the
+  gun is cocked.
+- `revolver_open`: **six files by count** now, not two at random. File k is for k empty cases. The last case always
+  sticks and is flicked out alone; the others are knocked out before it. Fire two, and two cases ring and two rounds
+  go in. The gun rolling over in the hand has a little leather.
+- `revolver_round`: the cylinder's click now comes after the seat (0.165 s into the file), where his hand turns it.
+  Before, it came first, 0.14 s away from the picture's. The seat has not moved (0.11 s into the file).
+- Nothing else changed: every other file is the same, byte for byte, and no gain moved.
 
 **Changed 2026-12-22, the handling.** Robin: "The reloading and gun handling needs to feel satisfying also. Running
 around shooting should almost feel like an 'artistic dance of music and violence'." So the gun's own actions are now
@@ -16,10 +32,12 @@ a phrase, and louder:
 - All of it is 3 to 4 dB louder than before: 12 to 14 dB under the shot.
 
 **Listen:** `preview.mp3` (34 s). First the gun as the game would play it: drawn and cocked; three careful shots,
-the hammer back after each; six fanned; two empty clicks; the reload (the gate opened and the brass falling, six
-rounds climbing, the gate shut); one more shot. From 0:11 every sound alone: three shots with the hammer after
-each, the three fanned shots, the draw, and at 0:20 the reload again, slower. From 0:26 an outlaw's six-shooter:
-three close, then from 0:29 three from across the town, as quiet as they sit.
+the hammer back after each; six fanned, the hand between them; two empty clicks; at 0:06.6 the reload (the gate
+opened, six empties, six rounds climbing, the cylinder spun, the gate shut, the hammer back); one more shot. From
+0:11 every sound alone: three shots with the hammer after each, the three fanned shots each with its hand, the
+draw. At 0:19.6 a reload after three shots: three empties, rounds four to six, the spin, the gate, the hammer. At
+0:22.4 the spin alone, twice; at 0:23.6 the fanning hand alone, twice; then two empty clicks. From 0:26 an outlaw's
+six-shooter: three close, then from 0:29 three from across the town, as quiet as they sit.
 
 ## What it is
 
@@ -47,8 +65,8 @@ pile up into a roar. The last one's short roll is the burst's tail.
 
 The game's files are in `game\`: OGG Vorbis quality 4, 48 kHz, mono, each file's peak at -1 dBFS, with
 `game\wave-1-guns.json` (every sound, its files, its gain, its lengths, its event, and `peak_ms`: where in each file
-its loudest moment is). **Play one of a sound's files at random, multiplied by its gain; only `revolver_round` is
-played in order.** The six-shooter's shot at gain 1.0 is the measure for every later set.
+its loudest moment is). **Play one of a sound's files at random, multiplied by its gain; `revolver_round` is
+played in order and `revolver_open` by count.** The six-shooter's shot at gain 1.0 is the measure for every later set.
 
 | Sound | Files | Length | Gain | Against the shot | The game's event |
 | --- | --- | --- | --- | --- | --- |
@@ -58,13 +76,15 @@ played in order.** The six-shooter's shot at gain 1.0 is the measure for every l
 | `revolver_far` | 3 | 1.17 to 1.36 s | 0.254 | -14 dB | `enemyShot`, weapon `revolver`, from about 60 m (added 2026-12-22) |
 | `revolver_hammer` | 1 | 0.29 s | 0.432 | -14 dB | `weapon`, to `revolver` (drawn and cocked; the full cock lands at 0.23 s, the draw is 0.3 s) |
 | `revolver_cock` | 3 | 0.15 s | 0.367 | -14 dB | 0.2 s after `shot` without `alt`, weapon `revolver` (new 2026-12-22; the full cock is 0.09 s into the file) |
-| `revolver_open` | 2 | 0.50, 0.52 s | 0.248 | -14 dB | `reloadStart`, weapon `revolver` (half cock, the gate at 0.17 s, the brass from 0.25 to 0.5 s) |
+| `revolver_open` | 6, by count | 0.46 s | 0.248 | -14 dB | `reloadStart`, weapon `revolver`: file k for k empty cases (changed 2026-12-23). File time is the clip's time: half cock at 0.07 and 0.095 s, the gate at 0.17 s, the cases from 0.20 s, the one that sticks at 0.34 s |
 | `revolver_shell` | 6, in order | 0.11 s | 0.126 | -17 dB | no event yet, an extra (added later on 2026-12-22): one empty case landing, file k for the k-th case, each a little lower. Made for the film, where the brass falls one case a round |
-| `revolver_round` | 6, in order | 0.16 s | 0.339 | -14 dB | `reloadRound`, weapon `revolver`: file n for the n-th round in the cylinder (the seat is 0.11 s in) |
+| `revolver_round` | 6, in order | 0.18 s | 0.339 | -14 dB | `reloadRound`, weapon `revolver`: file n for the n-th round in the cylinder (the seat is 0.11 s in; the cylinder's click 0.165 s in, changed 2026-12-23) |
+| `revolver_spin` | 2 | 0.14 s | 0.299 | -16.5 dB | new 2026-12-23, no event yet: after the last round of a reload (Virgil, AD's `reloadLast`). Its loudest moment, the cylinder coming to rest, is 0.09 s into the file and belongs 0.176 s after that round's seat |
+| `revolver_slap` | 3 | 0.09 s | 0.248 | -18 dB | new 2026-12-23, no event yet: after every `shot` with `alt`. Its loudest moment, the hammer back, is 0.06 s into the file and belongs 0.126 s after the shot (the file begins 0.066 s after it) |
 | `revolver_gate` | 1 | 0.09 s | 0.403 | -12 dB | `reloadEnd`, weapon `revolver` (also when a shot breaks the reload off) |
 | `revolver_dry` | 2 | 0.07 s | 0.302 | -15 dB | `dry`, weapon `revolver` |
 
-Every OGG is between 4 and 12 KB (the budget is 60 KB); the thirty-three are 213 KB together.
+Every OGG is between 4 and 12 KB (the budget is 60 KB); the forty-two are 272 KB together.
 
 **Near and far (an outlaw's shot).** They are two files, not one turned down. `revolver_near` is the same gun with a
 little less crack and thump and a short echo. `revolver_far` has no crack at all: a dull thump (nothing above
@@ -80,13 +100,21 @@ For Wade, GD:
   the climb.
 - **`revolver_round` plays at the event**, when the round is in: the click, the slide and the seat take 0.16 s after
   it. If the seat should land on the event (or on a beat), start the file `peak_ms` early: 0.11 s.
-- **`revolver_shell` is an extra and changes nothing you copied.** Use it only if the game lets the brass fall one
-  case a round, as Virgil, AD's film does (a case 0.15 s after each round); tell me, and `revolver_open` then loses its
-  own three cases. It is not in the preview; hear it in `out\concepts-fx-sound`.
+- **`revolver_shell` is an extra and plays nowhere.** It was made for the first film, where one case fell after each
+  round. The clips knock the empties out together now, so nothing uses it; drop it from the game's copy if you like.
 - **`revolver_cock`** is for the click the stand-in plays 0.2 s after a careful shot. Its full cock is 0.09 s into
   the file, so today it lands 0.29 s after the shot. Not after a fanned shot: the fan is the hammer.
-- **`revolver_open` now runs 0.5 s**, a little into the first round (the reload's start is 0.45 s). That is meant: the
-  last case lands as the first round goes in.
+- **`revolver_open` is six files by count** (2026-12-23). Play `files[k - 1]` where k is how many empty cases leave
+  the gun: the chambers to be filled, 1 to 6. Played at random it still works; it only shows the wrong number of
+  cases. Start it with the clip, as now: it runs 0.46 s and ends as the first round's file begins.
+- **`revolver_spin`** (2026-12-23) is for the clip `reloadLast`. Lay its loudest moment (`peak_ms`, 0.09 s) 0.176 s
+  after the last round's seat. In the clips' own time the gate then shuts 0.252 s and the hammer clicks 0.412 s
+  after that seat. The rules give the end of a reload 0.30 s today, so the spin does not fit unless the end grows.
+  My suggestion, yours and Robin's to decide: on the beat give the end three small steps where it has two. Then the
+  seat, the cylinder at rest, the gate and the hammer fall on four small steps in a row.
+- **`revolver_slap`** (2026-12-23) after every fanned shot, its loudest moment 0.126 s after the shot. With the next
+  shot 0.13 s on it is all but covered; after the last shot of a burst it is the click that says "ready". Do not
+  move it to the beat: it belongs to the shot.
 - **On your three offers** (the 100 beat, the beat clock, music that rises with the fight): answered in a message,
   2026-12-22. Short: the first town and the title are written at 100 to the minute; `peak_ms` is there for the grid.
 - **The master squash** in `src\audio\sound.js` (threshold -14 dB, ratio 6) will work hard on these: a shot peaks at
@@ -131,6 +159,8 @@ Nobody in the studio can hear. These are measured, not listened to. Robin judges
 5. **The hammer back after a shot**: firm, and not in the way when shots come fast?
 6. **The far shot** (0:29 in the preview): does it sound like a gun a long way off in a town, or like a door
    shutting? It is meant to be quiet.
+7. **The cylinder's spin** after the last round (0:08.9, and alone at 0:22.4): a flourish, or too much?
+8. **The fanning hand** (alone at 0:23.6): a small tick between fanned shots. Wanted, or in the way?
 
 Real recordings of black-powder guns would beat the built shot. Robin, 2026-12-22: "Yeah try to find good free gun
 sounds for black powder guns". Found the same day and listed in the studio's `docs\sfx-notes.md`, section 11: a real
@@ -140,7 +170,8 @@ downloaded until he says yes; when they are in, the shot and the hammer are rebu
 
 ## Not tested
 
-Not heard by anyone. Not played in the game yet (the game still has its stand-ins made in code). Not checked on a
+Not heard by anyone. In the game since 2026-12-22 (Wade, GD, commit 3d28a84), all but `revolver_shell`; the sounds
+of 2026-12-23 are not in the game yet, and its reload has no room for the spin until its end is made longer. Not checked on a
 laptop's small speakers; by the numbers the shot keeps a third of its energy between 1 and 4 kHz, so the crack
 should survive them.
 

@@ -1,0 +1,23 @@
+{
+  "name": "revolver_slap",
+  "category": "wave-1-guns",
+  "gain": 0.248,
+  "use": "after a shot with alt (Virgil, AD's alt): the fanning hand on the hammer; the file begins 0.069 s after the shot, the hammer is back 0.057 s into the file (0.126 s after the shot)",
+  "variations": [
+    {
+      "file": "revolver_slap_1.wav",
+      "seconds": 0.091,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_slap_2.wav",
+      "seconds": 0.091,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "revolver_slap_3.wav",
+      "seconds": 0.091,
+      "peak_dbfs": -1
+    }
+  ]
+}

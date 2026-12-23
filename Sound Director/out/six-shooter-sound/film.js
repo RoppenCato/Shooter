@@ -58,8 +58,10 @@ function take(wet) {
 
 // ---- the second film: Virgil, AD's six-shooter in the hands (Art Director\out\six-shooter\six-shooter.mp4, 17.6 s) ----
 // The same fight to 10.2 s, with what is new in it: the draw (the hammer's click at 0.20 s), an empty pull at 4.10
-// and the hammer back at 4.40, the three empties knocked out together right after the gate (so `revolver_open` plays
-// whole, with its own three cases, and no case rings after each round), the hammer after the gate at 7.36. Then the
+// and the hammer back at 4.40, the empties knocked out right after the gate (`revolver_open`, the file for six), the
+// hammer after the gate at 7.36. On his clips of 2026-12-23 also: the cylinder's click after each round's seat (in
+// `revolver_round` itself), the cylinder spun after the last round (`revolver_spin`), the fanning hand on the hammer
+// (`revolver_slap`). Then the
 // reload (4.6 to 5.75 s) and the fanning (7.7 to 8.4 s) again, four times slower: the same stretches of this mix at
 // a quarter of their speed.
 function hands() {
@@ -71,10 +73,11 @@ function hands() {
   L.push(S('h', 'outlaw_died', 1, 1800 + NEAR), S('h', 'outlaw_fall', 1, 2420));
   L.push(S('h', 'bullet_wood', 2, 2400 + FAR, { far: 1 }), S('h', 'bullet_ground', 3, 3000 + FAR, { far: 1 }), S('h', 'outlaw_hurt', 3, 3600 + FAR, { far: 1 }));
   L.push(S('g', 'revolver_dry', 1, 4100), S('g', 'revolver_cock', 3, 4400));          // the hammer falls on nothing; drawn back
-  L.push(S('g', 'revolver_open', 1, 4800));                                           // the gate, and the three empties after it
+  L.push(S('g', 'revolver_open', 6, 4800));                                           // the gate, and six empties: five knocked out, the one that sticks
   for (let k = 1; k <= 6; k++) L.push(S('g', 'revolver_round', k, 5400 + 300 * (k - 1)));
+  L.push(S('g', 'revolver_spin', 1, 6900 + 176));                                     // the cylinder spun: it comes to rest 0.176 s after the last seat
   L.push(S('g', 'revolver_gate', 1, 7200), S('g', 'revolver_cock', 2, 7360));
-  [7800, 7950, 8100].forEach((t, i) => L.push(S('g', 'revolver_fan', i + 1, t)));
+  [7800, 7950, 8100].forEach((t, i) => L.push(S('g', 'revolver_fan', i + 1, t), S('g', 'revolver_slap', i + 1, t + 126)));   // the fanning hand has the hammer back 0.126 s after each
   L.push(S('h', 'outlaw_died', 3, 8100 + FAR, { far: 1 }), S('h', 'outlaw_fall', 3, 8720, { far: 1 }));
   let mix = K.mix(L, LEN2);
   const slow = (fromMs, lenMs) => K.fade(K.lp(K.rate(K.cut(mix, fromMs, lenMs), 0.25), 5000), 15, 200);
