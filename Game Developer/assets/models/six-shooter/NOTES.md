@@ -103,6 +103,10 @@ the running game (`room-light.jpg`):
 - its colour is the fill's colour of that moment, 0.35 of the way to white;
 - its power is `P * (1 - min(1, sun / 8))`, with `sun` the power the gun's sun has at that moment: P = 5 by day, 3.2 at
   night. In full sun it is gone, so what Robin has seen outdoors does not change.
+- **By day, not 8 but that hour's own full sun** (found by Wade, GD, 2026-12-23): `P * (1 - min(1, sun / full))` with `full` the
+  smaller of 8 and the look's `sun.power` (golden 8, noon 3.9, dusk 2.2). With 8 the light stayed half on in the noon sun
+  and washed the steps out of the hand. At night `full` stays 8: the moon alone leaves the hand black. Tried at all four times
+  of day in the running game; `..\things\second-cut.jpg` has noon.
 
 At night in a lamplit room its colour could lean half way to `#ffd9b0`; not tried.
 
@@ -112,7 +116,6 @@ At night in a lamplit room its colour could lean half way to `#ffd9b0`; not trie
 - A bare hand, six notches, the look he gives the gun when it is empty, the spun cylinder: mine, his to change.
 - No shadow falls from the hand on the gun (the game draws none); a little shade is painted on the wood under the
   fingers, and stays there when they lift.
-- The skin goes dark at night and in rooms until the room light above is built.
 - The repeater and the coach gun come next, with this same hand and its picture.
 
 ## What was not tested

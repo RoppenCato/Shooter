@@ -205,6 +205,7 @@ export function makeViewmodel(flashTexture) {
   const sunBase = new THREE.Color();
   let sunPower = 1;
   let roomPower = 5;
+  let roomFull = 8;
   let fillPower = 1;
   const fillSky = new THREE.Color();
   const fillGround = new THREE.Color();
@@ -255,6 +256,9 @@ export function makeViewmodel(flashTexture) {
       sunBase.set(def.sun.color);
       sunPower = def.sun.power;
       roomPower = def.stars ? 3.2 : 5; // his numbers: 5 by day, 3.2 at night
+      // The sun at which it is gone: by day that hour's own full sun (so it is gone in the noon sun too), never
+      // more than 8; at night 8, for the moon alone leaves the hand black.
+      roomFull = def.stars ? 8 : Math.min(8, def.sun.power);
       fillPower = def.fill.power;
       fillSky.set(def.fill.sky);
       fillGround.set(def.fill.ground);
@@ -347,7 +351,7 @@ export function makeViewmodel(flashTexture) {
       hemi.groundColor.setRGB(fillGround.r * kb, fillGround.g * kb, fillGround.b * kb);
       hemi.intensity = fillPower;
       room.color.copy(hemi.color).lerp(WHITE, 0.35);
-      room.intensity = roomPower * (1 - Math.min(1, sun.intensity / 8));
+      room.intensity = roomPower * (1 - Math.min(1, sun.intensity / roomFull));
       scene.environmentIntensity = 0.51 + 0.14 * c;
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;

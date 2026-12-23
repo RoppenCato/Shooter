@@ -246,6 +246,7 @@ export function makeFx(scene, quality) {
   const warm = new THREE.Color(1, 0.75, 0.4);
   const shard = new THREE.Color();
   let probe = null; // how much sky a spot sees, for the light on a mark under a roof
+  let strike = null; // where a ball's line meets a thing's own shape (loose.js), not the rules' box
   let seed = 1;
   const rnd = () => {
     // The view's own cheap luck: it decides nothing in the game.
@@ -410,12 +411,31 @@ export function makeFx(scene, quality) {
     }
   };
 
-  /** Where a shot lands: what flies off, and the mark that stays (none on a thing the shot broke). `fly`: its way. */
-  function impact(h, fly = null) {
+  /**
+   * Where a shot lands: what flies off, and the mark that stays (none on a thing the shot broke). `fly`: its way.
+   * `from`: where the ball came from, so a hit on a crate, a barrel or a cart is laid on the thing itself.
+   */
+  function impact(h, fly = null, from = null) {
     if (h.kind === 'world') {
-      const nrm = h.normal;
-      const p = h.point;
+      let nrm = h.normal;
+      let p = h.point;
       const stays = !h.broke;
+      const shaped = h.on && strike && from && stays ? strike(h.on, from, h.point) : undefined;
+      if (shaped === null) return; // the ball went between its parts: nothing to see
+      if (shaped) {
+        p = shaped.point;
+        nrm = shaped.normal;
+        if (shaped.cloth) dust(p, nrm, MAT_DUST.cloth, 2, 0.8, 0.25);
+        else {
+          dust(p, nrm, SPLINTER, 2, 1.0, 0.3);
+          chips(p, nrm, SPLINTER, 5, SPLINTER_CELL);
+        }
+        // On wood along the grain of that side of the thing, or half a turn from it; the small mark at any turn.
+        const size = (MARKS.metres[shaped.square] / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
+        const along = shaped.along && rnd() < 0.5 ? [-shaped.along[0], -shaped.along[1], -shaped.along[2]] : shaped.along;
+        dab(p, nrm, size, WHITE, 1, h.on, 0.012, 1, r2(0, Math.PI * 2), MARKS.squares[shaped.square][rnd() < 0.5 ? 0 : 1], along);
+        return;
+      }
       if (h.mat === 'ground') {
         dust(p, nrm, DUST, 4, 1.4, 0.5);
         chips(p, nrm, DUST, 3);
@@ -513,7 +533,7 @@ export function makeFx(scene, quality) {
       powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], ev.weapon === 'shotgun' ? 9 : 6, big, shade);
       for (const h of ev.hits) {
         streak(from.x, from.y, from.z, h.point[0], h.point[1], h.point[2]);
-        impact(h, ev.dir);
+        impact(h, ev.dir, ev.origin);
       }
     },
     /** An outlaw's shot: the same, from where he stands. */
@@ -525,10 +545,14 @@ export function makeFx(scene, quality) {
       powder(ev.from[0], ev.from[1], ev.from[2], dx / l, dy / l, dz / l, 4, 1);
       streak(ev.from[0], ev.from[1], ev.from[2], ev.to[0], ev.to[1], ev.to[2]);
       // His miss marks the place as the player's shots do.
-      if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on }, [dx / l, dy / l, dz / l]);
+      if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on }, [dx / l, dy / l, dz / l], ev.from);
       else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
     },
     forget,
+    /** Gives the marks a way to find a thing's own shape: `fn(id, from, to)` (loose.js `strike`). */
+    setStrike(fn) {
+      strike = fn;
+    },
     /** A thing broke. `tint`: the colour of a bottle's glass. `fly`: the way the ball went, if a ball did it. */
     smash(ev, tint, fly = null) {
       forget(ev.id);

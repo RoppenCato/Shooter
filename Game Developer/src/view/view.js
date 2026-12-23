@@ -96,6 +96,7 @@ export function createView(canvas, opts = {}) {
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
   const loose = makeLoose(scene);
+  fx.setStrike(loose.strike);
   const vm = makeViewmodel(flashTex);
   const pmrem = new THREE.PMREMGenerator(renderer);
 

@@ -5,6 +5,16 @@ feel interactable" (the whole of it is in the brief, "A place you can handle"). 
 Robin has judged it.
 
 `before-after.jpg`: the running game with the stand-ins, and with these, from the same places. `sheet.jpg`: the stage.
+`second-cut.jpg`: what changed after Wade, GD had it in the game (below).
+
+## The second cut (2026-12-23, after his commit e45db08)
+
+- **The drinking glass** read as a painted cup with a red foot. New paint: a bright rim, a clear body darker than the rim,
+  golden whiskey with a light along its top. `things.glb`, and `bottles.glass` in `things.json` (now `#c6e6f0`).
+- **Marks on things** hung in the air: the game puts them on the thing's box, and the shapes do not fill their boxes (the
+  cart's boards stand 22 cm inside at the ends and 16 cm at the sides; a barrel is round). They also lay across the cart's
+  boards, and its canvas splintered like wood. The rule for it is point 6 below; seen in the running game, laid there by
+  hand. The game's own code does not do it yet.
 
 ## The idea
 
@@ -56,8 +66,11 @@ Every shape carries `position`, `normal`, `uv` and `color`; `skyVis` is the game
 5. **Window glass** goes where yours is: same three squares, same order. The crack sits up and to the right, clear of the
    window's cross; turning a pane round by its seed puts it on the other side.
 6. **Marks: one dab instead of two**, in white times the day's light: the hole and what is round it are in one picture, so 640
-   dabs are 640 marks. A square is 0.26 m on wood and walls, 0.3 in dirt, 0.11 on iron, times 0.85 to 1.2. On wood, up in
-   the picture lies along the grain; in dirt, up is the way the ball flew.
+   dabs are 640 marks. A square is 0.26 m on wood and walls, 0.3 in dirt, 0.11 on iron, times 0.85 to 1.2. In dirt,
+   up in the picture is the way the ball flew. **On a crate, a barrel, a chair or a cart:** send the ball's line once against the
+   shape itself (it has 184 to 388 triangles) and put the mark where it meets it, flat on that triangle. If it meets nothing
+   (between a chair's legs, over the cart's bar), no mark. The grain is `marks.grain`, in the shape's own axes, so it turns with
+   the thing. On the cart's canvas (above 1.1 m, `marks.canvas`): the small iron mark, any turn.
 7. **Breaking.** `breaksInto` says which pieces and how many; each 0.8 to 1.15 of its size.
 
 ## When glass goes (mine, yours to build if it is cheap)
@@ -79,7 +92,8 @@ Every shape carries `position`, `normal`, `uv` and `color`; `skyVis` is the game
 - Seen in the running game at 1920 by 1080, golden hour, and one picture at night: crates, barrels, chairs, the cart,
   bottles, glasses, window glass whole and cracked. They were laid over the game's own at rest, no file of the game touched
   (`tools\game-shot.js`).
-- **Only in the stage:** the marks, the shards, the broken pieces, the teeth left in a window.
+- The marks were seen in the running game on the cart, a barrel and a crate. The shards, the broken pieces and the teeth left in a
+  window were seen by me in Wade, GD's pictures and in the stage.
 - Not seen moving: carried, thrown, tumbling, rolling. Not measured: the frame rate. All 262 things of the level are about
   32 000 triangles.
 

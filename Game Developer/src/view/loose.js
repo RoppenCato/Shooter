@@ -40,6 +40,70 @@ const UP = new THREE.Vector3(0, 1, 0);
 const ZED = new THREE.Vector3(0, 0, 1);
 const E = new THREE.Euler();
 const C = new THREE.Color();
+const RO = new THREE.Vector3();
+const RD = new THREE.Vector3();
+const RN = new THREE.Vector3();
+const MI = new THREE.Matrix4();
+const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+const GRAIN = KIT.marks.grain ?? {};
+const CANVAS = KIT.marks.canvas ?? null;
+
+/** A shape as plain triangles, nine numbers each, made once: what a ball's line is sent against. */
+const soups = new WeakMap();
+function soup(geometry) {
+  let s = soups.get(geometry);
+  if (!s) {
+    const p = geometry.attributes.position;
+    const ix = geometry.index;
+    const n = ix ? ix.count : p.count;
+    s = new Float32Array(n * 3);
+    for (let k = 0; k < n; k++) {
+      const v = ix ? ix.getX(k) : k;
+      s[k * 3] = p.getX(v);
+      s[k * 3 + 1] = p.getY(v);
+      s[k * 3 + 2] = p.getZ(v);
+    }
+    soups.set(geometry, s);
+  }
+  return s;
+}
+
+/**
+ * Where a line first meets a shape's triangles: from (ox, oy, oz) along (dx, dy, dz), no nearer than `near` and
+ * no farther than `far`. Writes the triangle's own normal into `out` and returns the distance, or -1.
+ */
+function meet(tri, ox, oy, oz, dx, dy, dz, near, far, out) {
+  let best = -1;
+  for (let i = 0; i < tri.length; i += 9) {
+    const e1x = tri[i + 3] - tri[i];
+    const e1y = tri[i + 4] - tri[i + 1];
+    const e1z = tri[i + 5] - tri[i + 2];
+    const e2x = tri[i + 6] - tri[i];
+    const e2y = tri[i + 7] - tri[i + 1];
+    const e2z = tri[i + 8] - tri[i + 2];
+    const px = dy * e2z - dz * e2y;
+    const py = dz * e2x - dx * e2z;
+    const pz = dx * e2y - dy * e2x;
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (det > -1e-9 && det < 1e-9) continue;
+    const inv = 1 / det;
+    const tx = ox - tri[i];
+    const ty = oy - tri[i + 1];
+    const tz = oz - tri[i + 2];
+    const u = (tx * px + ty * py + tz * pz) * inv;
+    if (u < 0 || u > 1) continue;
+    const qx = ty * e1z - tz * e1y;
+    const qy = tz * e1x - tx * e1z;
+    const qz = tx * e1y - ty * e1x;
+    const v = (dx * qx + dy * qy + dz * qz) * inv;
+    if (v < 0 || u + v > 1) continue;
+    const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+    if (t < near || t > far || (best >= 0 && t >= best)) continue;
+    best = t;
+    out.set(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x);
+  }
+  return best;
+}
 const H3 = [0, 0, 0];
 const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -513,6 +577,83 @@ export function makeLoose(scene) {
         for (const n of feet.at.values()) feet.mesh.setMatrixAt(n, HIDE);
         feet.mesh.instanceMatrix.needsUpdate = true;
       }
+    },
+
+    /**
+     * Where a ball's line meets the thing itself, not the box the rules use for it (Virgil, AD, 2026-12-23: his
+     * shapes do not fill their boxes, so a mark on the box hung in the air before a cart's boards and a barrel's
+     * round side). `from`: where the ball came from; `to`: where the rules stopped it, on the box.
+     * Returns undefined for a thing with no shape of his (the caller marks the box as before), null when the line
+     * meets nothing of it (between a cart's legs: no mark), or { point, normal, square, along }: the place and the
+     * way the surface faces, which of the marks' squares to use, and the way the grain runs there.
+     */
+    strike(id, from, to) {
+      if (!kit || !st) return undefined;
+      const i = Number(String(id).slice(1));
+      const w = where[i];
+      const s = st[i];
+      if (!w || !s || !s.shown || Number.isNaN(s.x)) return undefined;
+      const kind = w.set.kind;
+      if (kind !== 'crate' && kind !== 'barrel' && kind !== 'cart' && kind !== 'chair') return undefined;
+      const dx = to[0] - from[0];
+      const dy = to[1] - from[1];
+      const dz = to[2] - from[2];
+      const len = Math.hypot(dx, dy, dz);
+      if (len < 1e-6) return undefined;
+      // Each part of it as it is drawn at this moment: the body, and a cart's two wheels.
+      let best = -1;
+      let wheel = false;
+      const nrm = [0, 0, 0];
+      const local = [0, 0, 0];
+      const top = [0, 0, 0];
+      const parts = [[w.set.meshes[0], w.n]];
+      if (w.set.wheels) parts.push([w.set.wheels.mesh, w.n * 2], [w.set.wheels.mesh, w.n * 2 + 1]);
+      parts.forEach(([mesh, n], k) => {
+        mesh.getMatrixAt(n, M);
+        MI.copy(M).invert();
+        RO.set(from[0], from[1], from[2]).applyMatrix4(MI);
+        RD.set(dx / len, dy / len, dz / len).transformDirection(MI);
+        const t = meet(soup(mesh.geometry), RO.x, RO.y, RO.z, RD.x, RD.y, RD.z, len - 0.08, len + 4, RN);
+        if (t < 0 || (best >= 0 && t >= best)) return;
+        best = t;
+        wheel = k > 0;
+        RN.normalize();
+        if (RN.dot(RD) > 0) RN.negate(); // it faces the one who shot
+        local[0] = RN.x;
+        local[1] = RN.y;
+        local[2] = RN.z;
+        top[1] = RO.y + RD.y * t; // how high on the shape, in its own measure
+        RN.transformDirection(M);
+        nrm[0] = RN.x;
+        nrm[1] = RN.y;
+        nrm[2] = RN.z;
+        // The grain there, in the shape's own axes, turned as the thing is turned.
+        const g = GRAIN[kind];
+        let axis = null;
+        if (g && !wheel) {
+          if (kind === 'cart') axis = Math.abs(local[0]) > Math.abs(local[2]) && Math.abs(local[0]) > Math.abs(local[1]) ? g.ends : g.long;
+          else axis = Math.abs(local[1]) > 0.7 ? g.top : g.sides;
+        }
+        const a = AXES[axis];
+        if (a) {
+          RN.set(a[0], a[1], a[2]).transformDirection(M);
+          top[0] = 1;
+          local[0] = RN.x;
+          local[1] = RN.y;
+          local[2] = RN.z;
+        } else top[0] = 0;
+      });
+      if (best < 0) return null;
+      // A cart's canvas and its wheels take the small mark at any turn: the wood one looks like splintered cloth.
+      const cloth = kind === 'cart' && CANVAS && !wheel && top[1] > CANVAS.above;
+      const small = cloth || wheel;
+      return {
+        point: [from[0] + (dx / len) * best, from[1] + (dy / len) * best, from[2] + (dz / len) * best],
+        normal: nrm,
+        square: small ? (CANVAS?.squares ?? 'iron') : 'wood',
+        along: !small && top[0] ? [local[0], local[1], local[2]] : null,
+        cloth,
+      };
     },
 
     /** The colour of a bottle or a glass, for its shards. */

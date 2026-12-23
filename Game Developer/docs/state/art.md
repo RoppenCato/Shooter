@@ -108,16 +108,18 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
 - **The room light** (Virgil, AD, 2026-12-23, on my word that the hand went nearly black in a room and at night):
   one more light in the gun's own scene (`src/view/viewmodel.js`), fixed to the eye from the upper left and a
   little behind, (-0.55, 0.75, 0.5), in the fill's colour 0.35 of the way to white. Its power is
-  P x (1 - min(1, sun / 8)), with `sun` the power the gun's sun has at that moment; P is 5 by day and 3.2 at night.
-  At golden hour in full sun (9) it is gone. At noon the sun is 3.9, so there it would add half its power even in
-  the sun: no level is at noon yet, and it is his to look at when one is. His picture: `room-light.jpg` beside the
-  model.
+  P x (1 - min(1, sun / full)), with `sun` the power the gun's sun has at that moment; P is 5 by day and 3.2 at
+  night. `full` is that hour's own full sun by day, never more than 8 (golden 8, noon 3.9, dusk 2.2), so the light
+  is gone in full sun at every hour; at night it is 8, for the moon alone leaves the hand black (his second word
+  the same day, after I found it stayed half on in the noon sun). His pictures: `room-light.jpg` beside the
+  model, and the noon hand in the things' `second-cut.jpg`.
 
 ## The things that can be handled, as painted (`assets/models/things/`, Virgil, AD, 2026-12-23)
 
 Robin, 2026-12-23: "I want the enviroment to feel interactable". Copied whole from `Art Director\out\things\`
-(his commit 0c19b41) the same day; his `NOTES.md`, `sheet.jpg` and `before-after.jpg` are in the folder. All of
-it is **his choice** until Robin has seen it. Picture from the game: `docs/shots/16-things-as-painted.jpg`.
+(his commit 0c19b41) the same day, and again after his second cut (4430ae3: the drinking glass painted anew, the
+grain of each shape); his `NOTES.md`, `sheet.jpg`, `before-after.jpg` and `second-cut.jpg` are in the folder. All
+of it is **his choice** until Robin has seen it. Picture from the game: `docs/shots/16-things-as-painted.jpg`.
 
 | File | What | How the game uses it |
 | --- | --- | --- |
@@ -148,6 +150,14 @@ it is **his choice** until Robin has seen it. Picture from the game: `docs/shots
   shade under a roof, the lamps, the shadows), not by one colour for the whole level. A square is 0.26 m on wood
   and walls, 0.3 m in dirt, 0.11 m on iron, times 0.85 to 1.2. On wood the mark lies along the grain (across on
   clapboard, up on the other boards; shingles and cactus at any turn); in dirt it points the way the ball flew.
+- **A mark on a crate, a barrel or a cart lies on the thing itself**, not on the box the rules use for it (his
+  second cut: the shapes do not fill their boxes, so marks hung in the air before a cart's boards and a barrel's
+  round side). The ball's line is sent once against the shape's own triangles as it is drawn at that moment
+  (`strike` in `loose.js`), the cart's two wheels too, and the mark is laid flat on the triangle it meets. Where
+  it meets nothing (between a cart's legs), there is no mark and no dust. The grain is `marks.grain` in the
+  shape's own axes, so it turns with the thing: up a crate's sides and along its lid, up a barrel's staves, along
+  the cart's long sides and across its ends. The cart's canvas (above 1.1 m) takes the small iron mark at any
+  turn, and so do its wheels (the wheels are my call). The rules are not changed: the ball still stops at the box.
 - **Until a file is in** (or if it does not load): the stand-ins of 2026-12-23 for the shapes and the window
   glass; no marks and no flecks.
 - **Still my stand-ins**: the table, the bar, the shelf and the big wagon.
