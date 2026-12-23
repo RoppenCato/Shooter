@@ -1,0 +1,23 @@
+{
+  "name": "throw",
+  "category": "wave-1-things",
+  "gain": 0.172,
+  "use": "throw: the effort and the air, at the ear",
+  "variations": [
+    {
+      "file": "throw_1.wav",
+      "seconds": 0.5,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "throw_2.wav",
+      "seconds": 0.5,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "throw_3.wav",
+      "seconds": 0.5,
+      "peak_dbfs": -1
+    }
+  ]
+}

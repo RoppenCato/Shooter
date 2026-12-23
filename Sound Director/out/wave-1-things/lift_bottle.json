@@ -1,0 +1,18 @@
+{
+  "name": "lift_bottle",
+  "category": "wave-1-things",
+  "gain": 0.216,
+  "use": "lift with kind bottle or glass: at the ear",
+  "variations": [
+    {
+      "file": "lift_bottle_1.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lift_bottle_2.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    }
+  ]
+}

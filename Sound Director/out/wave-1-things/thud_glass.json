@@ -1,0 +1,18 @@
+{
+  "name": "thud_glass",
+  "category": "wave-1-things",
+  "gain": 0.422,
+  "use": "thud with mat glass: a bottle or a glass landing whole; placed",
+  "variations": [
+    {
+      "file": "thud_glass_1.wav",
+      "seconds": 0.072,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_glass_2.wav",
+      "seconds": 0.072,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -26,6 +26,7 @@ for (const [sound, s] of Object.entries(set.sounds)) {
     const size = fs.statSync(dst).size; total += size; if (size > BUDGET) over++;
     files.push(ogg); peaks.push(Math.round(K.peakOf(K.load(path.resolve(dir, wav))).ms)); console.log(ogg.padEnd(28) + (size / 1024).toFixed(1).padStart(7) + ' KB' + (size > BUDGET ? '   OVER 60 KB' : '')); }
   out.sounds[sound] = { files, gain: s.gain, seconds: s.seconds, peak_ms: peaks, event: s.use };
+  if (s.loop) out.sounds[sound].loop = true;                 // a loop: play it end to start, never one-shot
 }
 fs.writeFileSync(path.join(game, name + '.json'), JSON.stringify(out, null, 2) + '\n');
 console.log(`${Object.keys(out.sounds).length} sounds, ${(total / 1024).toFixed(0)} KB in all` + (over ? `, ${over} over the budget` : ', all inside 60 KB'));

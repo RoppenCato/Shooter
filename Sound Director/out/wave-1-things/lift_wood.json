@@ -1,0 +1,23 @@
+{
+  "name": "lift_wood",
+  "category": "wave-1-things",
+  "gain": 0.13,
+  "use": "lift, any kind but bottle and glass: at the ear; two of the three files have the grunt",
+  "variations": [
+    {
+      "file": "lift_wood_1.wav",
+      "seconds": 0.384,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lift_wood_2.wav",
+      "seconds": 0.4,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lift_wood_3.wav",
+      "seconds": 0.302,
+      "peak_dbfs": -1
+    }
+  ]
+}

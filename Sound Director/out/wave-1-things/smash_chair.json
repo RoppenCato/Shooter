@@ -1,0 +1,23 @@
+{
+  "name": "smash_chair",
+  "category": "wave-1-things",
+  "gain": 0.376,
+  "use": "smash with kind chair; placed",
+  "variations": [
+    {
+      "file": "smash_chair_1.wav",
+      "seconds": 0.635,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_chair_2.wav",
+      "seconds": 0.602,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_chair_3.wav",
+      "seconds": 0.589,
+      "peak_dbfs": -1
+    }
+  ]
+}

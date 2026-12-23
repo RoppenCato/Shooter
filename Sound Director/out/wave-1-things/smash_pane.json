@@ -1,0 +1,23 @@
+{
+  "name": "smash_pane",
+  "category": "wave-1-things",
+  "gain": 0.684,
+  "use": "smash with kind pane: a window breaking and the glass falling; placed",
+  "variations": [
+    {
+      "file": "smash_pane_1.wav",
+      "seconds": 0.923,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pane_2.wav",
+      "seconds": 0.882,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pane_3.wav",
+      "seconds": 0.913,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "smash_crate",
+  "category": "wave-1-things",
+  "gain": 0.55,
+  "use": "smash with kind crate: the boards landing are in the file; placed",
+  "variations": [
+    {
+      "file": "smash_crate_1.wav",
+      "seconds": 0.738,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_crate_2.wav",
+      "seconds": 0.742,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_crate_3.wav",
+      "seconds": 0.719,
+      "peak_dbfs": -1
+    }
+  ]
+}

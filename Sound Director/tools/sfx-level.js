@@ -3,6 +3,8 @@
 // sounds against each other with a suggested gain per sound (2026-10-15, for the combat set).
 //   node tools/sfx-level.js out/sfx/combat sfx/combat/_levels.json
 // The spec: { "<name>": { "target": dB relative (the hit = 0), "max": seconds, "use": "what the game plays it for" } }.
+// Two more, when wanted (Hank, SD, 2026-12-23): "loop": true for a loop (never cut or faded; the game's json says "loop"),
+// "even": true to bring a sound's files to the loudness of its quietest one (their peaks are then at or under -1 dBFS).
 // Loudness of a file = the loudest 50 ms of it (RMS), the right measure for short strikes. Gains: every sound's played
 // loudness (its measured loudness plus its gain) lands on its target; the loudest target gets gain 1.0.
 // Writes the WAVs back (16-bit mono), each <name>.json, and <set>.json with every sound, its files, lengths and gain.
@@ -76,25 +78,34 @@ for (const [name, sp] of Object.entries(spec)) {
   if (only && !only.has(name)) {
     if (!before[name]) { missing.push(name); continue; }
     out[name] = { files: before[name].files, seconds: before[name].seconds, loud_db: before[name].loud_db, target_db: sp.target, use: sp.use };
+    if (before[name].loop) out[name].loop = true;
     continue;
   }
   const files = fs.readdirSync(dir).filter(f => new RegExp('^' + name + '_\\d+\\.wav$').test(f)).sort();
   if (!files.length) { missing.push(name); continue; }
-  const lens = [], louds = [];
+  const lens = [], louds = [], kept = [];
   let sr = 48000;
   for (const f of files) {
     const w = readWav(path.join(dir, f)); sr = w.sr; let x = w.x;
-    const max = Math.round(sp.max * sr);
-    if (x.length > max) x = x.slice(0, max);
-    const fin = Math.min(Math.round(sr * 0.001), x.length), fout = Math.min(Math.round(sr * (x.length >= max ? 0.03 : 0.008)), x.length);
-    for (let i = 0; i < fin; i++) x[i] *= i / fin;                                  // no click in, no click out
-    for (let i = 0; i < fout; i++) x[x.length - 1 - i] *= i / fout;
+    if (!sp.loop) {                                                                 // a loop ("loop": true) is never cut or faded: its end runs into its start
+      const max = Math.round(sp.max * sr);
+      if (x.length > max) x = x.slice(0, max);
+      const fin = Math.min(Math.round(sr * 0.001), x.length), fout = Math.min(Math.round(sr * (x.length >= max ? 0.03 : 0.008)), x.length);
+      for (let i = 0; i < fin; i++) x[i] *= i / fin;                                // no click in, no click out
+      for (let i = 0; i < fout; i++) x[x.length - 1 - i] *= i / fout;
+    }
     let pk = 0; for (const v of x) pk = Math.max(pk, Math.abs(v));
     const g = pk > 0 ? PEAK / pk : 1; for (let i = 0; i < x.length; i++) x[i] *= g;
-    writeWav(path.join(dir, f), sr, x);
+    kept.push([path.join(dir, f), sr, x]);
     lens.push(+(x.length / sr).toFixed(3)); louds.push(loudest(x, sr));
   }
+  if (sp.even) {                                                                    // "even": true: every file as loud as the sound's quietest one (peaks then at or under -1 dBFS)
+    const low = Math.min(...louds);
+    kept.forEach((k, i) => { const g = Math.pow(10, (low - louds[i]) / 20); for (let j = 0; j < k[2].length; j++) k[2][j] *= g; louds[i] = low; });
+  }
+  for (const k of kept) writeWav(...k);
   out[name] = { files, seconds: lens, loud_db: +(louds.reduce((a, b) => a + b, 0) / louds.length).toFixed(1), target_db: sp.target, use: sp.use };
+  if (sp.loop) out[name].loop = true;
 }
 if (anchorArg) {                                // gains against a reference the game already plays
   const [af, ag] = [anchorArg.slice(0, anchorArg.lastIndexOf(':')), +anchorArg.slice(anchorArg.lastIndexOf(':') + 1)];

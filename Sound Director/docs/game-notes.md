@@ -163,8 +163,26 @@ with the spin twice). In the quick clip the cylinder does not turn after the las
 
 **The place can be handled** (Robin, 2026-12-23, in the brief): "pushing on a cart to have it rolling to use as
 cover; windows to shoot/crack/break; objects to break; bottles/glasses to shoot on tables/bars etc; objects you can
-pick up and throw; barrels/boxes etc you can pick up and place". Wade, GD has not asked for the sounds yet. They will
-be: glass cracked and broken, a bottle shot, a cart's wheels on dirt, a thing thrown and landing, a box set down,
-wood broken. For wood there are recordings here (rubberduck's breaking and cracking wood). **There is no recording
-of glass on this PC** but one cut in the Survival game (`runes\ref\cut\glass_1.wav`): glass needs a download
-(Kenney's Impact Sounds, CC0, has glass) and Robin's yes.
+pick up and throw; barrels/boxes etc you can pick up and place". Wade, GD asked for the sounds the same day
+(`sound-demands.md`, "The things that can be handled") and they are made: `out\wave-1-things\`, 21 sounds. His
+stand-ins play until he has wired them. The events, from his `src\audio\sound.js`:
+
+| The game's event | What it carries | My sound |
+| --- | --- | --- |
+| `smash` | `kind` bottle, glass, pane, crate, barrel, chair; `mat`; `by` (`shot`: laid by the hit's delay); `x`, `z`; placed with a reach of 16 | `smash_bottle`, `smash_glass`, `smash_pane`, `smash_crate`, `smash_barrel`, `smash_chair` |
+| `crack` | `x`, `z`; `by` | `crack_pane` |
+| `lift`, `putDown` | `kind`; at the ear | `lift_bottle`, `putdown_bottle` for bottle and glass; `lift_wood`, `putdown_wood` for the rest |
+| `throw`, `noRoom` | at the ear | `throw`, `no_room` |
+| `thud` | `speed` (0 to about 16 m/s; his factor is `min(1, 0.35 + speed / 9)`), `on` (ground, wall, a floor, outlaw), `kind` (cart), `mat` (glass); placed with a reach of 14 | `thud_dirt`, `thud_boards`, `thud_man`, `thud_glass`, `cart_stop` |
+| `cartStart` | `id` | `cart_start` |
+| a cart rolling (no event: the game reads its speed, 0 to 2.6 m/s) | a loop, and a knock each 0.85 m rolled; placed with a reach of 10 | `cart_roll` (gain by speed / 2.6, rate 0.8 to 1.15), `cart_knock` |
+
+An outlaw hears a bottle at 14 m, a window at 16, a crate at 12 (the rules'). **One recording of glass breaking is on
+this PC** (a Christmas ball, BigSoundBank 1121, in `sfx\ref\glass\`); all the glass is cut from it. **No recording
+of a wheel on dirt** is here; the cart's roll is built. Both wait for a download and Robin's yes (the list is in
+`out\wave-1-things\NOTES.md`).
+
+**`wave-1-guns` of 2026-12-23 is in the game** (Wade, GD's commit 3ce0252): `revolver_open` by count (`files[k - 1]`,
+k from `reloadStart`'s `empties`), `revolver_slap` with its peak 0.126 s after a fanned shot, `revolver_cock` with its
+peak 0.30 s after an empty click, the quick ending (the gate 0.12 s and the hammer 0.28 s after the last seat).
+`revolver_spin` and `revolver_shell` are in his folder and play nowhere.

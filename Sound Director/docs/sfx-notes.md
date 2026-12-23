@@ -161,3 +161,22 @@ is downloaded until he says yes to it**; a file from a site that wants a sign-in
 Not found: a free recording of a lever-action rifle or of a double-barrel shotgun with black powder. Wikimedia
 Commons' search was down that day; Freesound's searches for musket, Winchester and double barrel were refused (too
 many requests) and are worth another try.
+
+## 12. A loop, and things that break (learnt 2026-12-23, the handled things)
+
+- **A loop is folded, then left alone.** Build it a little longer than its length, cross-fade the extra under its
+  first half second, and do every filter BEFORE the fold: a filter starts from nothing, so one run after the fold
+  pulls the first samples toward zero and leaves a step at the seam (measured: four times a usual step; gone with the
+  filter first). In `_levels.json` a loop says `"loop": true`, so the levelling never cuts or fades it. Check the
+  OGG: it must decode to the same count of samples, and the step from its last sample to its first must be no larger
+  than any other.
+- **A knock slowed too far is lost on a laptop.** Kenney's wood impacts at 0.6 to 0.7 of their speed put 85 % of
+  their energy under 250 Hz. At 0.85 to 1.0, with a wood hit on top, 60 to 70 % is down there and the knock still
+  reads as heavy.
+- **Things that break are a break and then pieces landing**: the break at the file's start (a shot lands on it), the
+  pieces 0.25 to 0.6 s after, each quieter. A crate's boards, a barrel's staves and a hoop, a chair's sticks.
+- **Glass from one recording**: slower for thicker glass (a bottle 0.72 to 0.84, a pane 0.56 to 0.66 with two more
+  on top, a drinking glass 1.04 to 1.24), and the pieces are short slices of the same break's tail. It is still one
+  glass ball. A real bottle and a real pane are the answer.
+- **`"even": true`** in `_levels.json` brings a sound's files to the loudness of its quietest one. Without it two
+  versions of one sound were up to 4 dB apart, because each file's peak is set, not its loudness.

@@ -1,0 +1,13 @@
+{
+  "name": "cart_roll",
+  "category": "wave-1-things",
+  "gain": 0.104,
+  "use": "the hand cart rolling: a loop of 3.2 s, at this gain at full speed (2.6 m/s); gain and rate by its speed; placed",
+  "variations": [
+    {
+      "file": "cart_roll_1.wav",
+      "seconds": 3.2,
+      "peak_dbfs": -1
+    }
+  ]
+}

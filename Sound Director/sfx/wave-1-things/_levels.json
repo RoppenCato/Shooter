@@ -1,0 +1,128 @@
+{
+  "smash_bottle": {
+    "target": -10,
+    "max": 0.3,
+    "use": "smash with kind bottle: a bottle shot or thrown; placed; six may go in a second along a shelf",
+    "even": true
+  },
+  "smash_glass": {
+    "target": -13,
+    "max": 0.25,
+    "use": "smash with kind glass: a drinking glass; placed",
+    "even": true
+  },
+  "crack_pane": {
+    "target": -12,
+    "max": 0.15,
+    "use": "crack: a window's first ball, the glass cracks and stays; placed",
+    "even": true
+  },
+  "smash_pane": {
+    "target": -7,
+    "max": 1,
+    "use": "smash with kind pane: a window breaking and the glass falling; placed",
+    "even": true
+  },
+  "smash_crate": {
+    "target": -8,
+    "max": 0.8,
+    "use": "smash with kind crate: the boards landing are in the file; placed",
+    "even": true
+  },
+  "smash_barrel": {
+    "target": -7,
+    "max": 0.85,
+    "use": "smash with kind barrel: the staves and a hoop landing are in the file; placed",
+    "even": true
+  },
+  "smash_chair": {
+    "target": -10,
+    "max": 0.7,
+    "use": "smash with kind chair; placed",
+    "even": true
+  },
+  "lift_wood": {
+    "target": -19,
+    "max": 0.45,
+    "use": "lift, any kind but bottle and glass: at the ear; two of the three files have the grunt",
+    "even": true
+  },
+  "lift_bottle": {
+    "target": -22,
+    "max": 0.15,
+    "use": "lift with kind bottle or glass: at the ear",
+    "even": true
+  },
+  "putdown_wood": {
+    "target": -15,
+    "max": 0.35,
+    "use": "putDown, any kind but bottle and glass: at the ear",
+    "even": true
+  },
+  "putdown_bottle": {
+    "target": -20,
+    "max": 0.1,
+    "use": "putDown with kind bottle or glass: at the ear",
+    "even": true
+  },
+  "throw": {
+    "target": -16,
+    "max": 0.5,
+    "use": "throw: the effort and the air, at the ear",
+    "even": true
+  },
+  "no_room": {
+    "target": -17,
+    "max": 0.12,
+    "use": "noRoom: no room to set the thing down",
+    "even": true
+  },
+  "thud_dirt": {
+    "target": -11,
+    "max": 0.35,
+    "use": "thud on ground: a thing of wood landing on the street; the game's own speed factor on top; placed",
+    "even": true
+  },
+  "thud_boards": {
+    "target": -10,
+    "max": 0.22,
+    "use": "thud on a wall, a floor of boards, a roof or a porch; the game's speed factor on top; placed",
+    "even": true
+  },
+  "thud_man": {
+    "target": -9,
+    "max": 0.2,
+    "use": "thud on outlaw: a thrown thing striking a man; his cry is enemyHurt; placed",
+    "even": true
+  },
+  "thud_glass": {
+    "target": -15,
+    "max": 0.12,
+    "use": "thud with mat glass: a bottle or a glass landing whole; placed",
+    "even": true
+  },
+  "cart_roll": {
+    "target": -19,
+    "max": 3.2,
+    "use": "the hand cart rolling: a loop of 3.2 s, at this gain at full speed (2.6 m/s); gain and rate by its speed; placed",
+    "loop": true
+  },
+  "cart_knock": {
+    "target": -15,
+    "max": 0.14,
+    "use": "the knock of a wheel while the cart rolls (every 0.85 m today); placed",
+    "even": true
+  },
+  "cart_start": {
+    "target": -15,
+    "max": 0.8,
+    "use": "cartStart: the cart taking the weight, a creak; placed",
+    "even": true
+  },
+  "cart_stop": {
+    "target": -11,
+    "max": 0.36,
+    "use": "thud with kind cart: the cart stopping against something; placed",
+    "even": true
+  }
+}

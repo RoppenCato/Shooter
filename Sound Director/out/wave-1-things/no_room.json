@@ -1,0 +1,18 @@
+{
+  "name": "no_room",
+  "category": "wave-1-things",
+  "gain": 0.207,
+  "use": "noRoom: no room to set the thing down",
+  "variations": [
+    {
+      "file": "no_room_1.wav",
+      "seconds": 0.103,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "no_room_2.wav",
+      "seconds": 0.099,
+      "peak_dbfs": -1
+    }
+  ]
+}

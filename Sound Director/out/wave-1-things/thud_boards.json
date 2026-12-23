@@ -1,0 +1,23 @@
+{
+  "name": "thud_boards",
+  "category": "wave-1-things",
+  "gain": 0.463,
+  "use": "thud on a wall, a floor of boards, a roof or a porch; the game's speed factor on top; placed",
+  "variations": [
+    {
+      "file": "thud_boards_1.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_boards_2.wav",
+      "seconds": 0.191,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_boards_3.wav",
+      "seconds": 0.178,
+      "peak_dbfs": -1
+    }
+  ]
+}

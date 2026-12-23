@@ -1,0 +1,23 @@
+{
+  "name": "smash_glass",
+  "category": "wave-1-things",
+  "gain": 0.502,
+  "use": "smash with kind glass: a drinking glass; placed",
+  "variations": [
+    {
+      "file": "smash_glass_1.wav",
+      "seconds": 0.207,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_glass_2.wav",
+      "seconds": 0.226,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_glass_3.wav",
+      "seconds": 0.194,
+      "peak_dbfs": -1
+    }
+  ]
+}
