@@ -106,7 +106,7 @@ the running game (`room-light.jpg`):
 - **By day, not 8 but that hour's own full sun** (found by Wade, GD, 2026-12-23): `P * (1 - min(1, sun / full))` with `full` the
   smaller of 8 and the look's `sun.power` (golden 8, noon 3.9, dusk 2.2). With 8 the light stayed half on in the noon sun
   and washed the steps out of the hand. At night `full` stays 8: the moon alone leaves the hand black. Tried at all four times
-  of day in the running game; `..\\things\\second-cut.jpg` has noon.
+  of day in the running game; `..\things\second-cut.jpg` has noon.
 
 At night in a lamplit room its colour could lean half way to `#ffd9b0`; not tried.
 
