@@ -164,8 +164,13 @@ with the spin twice). In the quick clip the cylinder does not turn after the las
 **The place can be handled** (Robin, 2026-12-23, in the brief): "pushing on a cart to have it rolling to use as
 cover; windows to shoot/crack/break; objects to break; bottles/glasses to shoot on tables/bars etc; objects you can
 pick up and throw; barrels/boxes etc you can pick up and place". Wade, GD asked for the sounds the same day
-(`sound-demands.md`, "The things that can be handled") and they are made: `out\wave-1-things\`, 21 sounds. His
-stand-ins play until he has wired them. The events, from his `src\audio\sound.js`:
+(`sound-demands.md`, "The things that can be handled") and they are made: `out\wave-1-things\`, 21 sounds, **in the
+game since his commit e45db08** (his `docs\state\sound.md` has the table). As wired: `thud_dirt` on ground, rock,
+stone and hay, `thud_boards` on everything else (walls too); `putdown_*` with its loudest moment 0.06 s after the key;
+`cart_stop` at its full weight (the rules send it only above 0.8 m/s); `cart_roll` stopped half a second after no cart
+moves; his stand-ins stay under each file and are heard only while it has not loaded. **A folder copied in while his
+dev server runs is not seen until the server is started again**: if Robin hears stand-ins after a new drop, tell
+Wade, GD. To try them: Bitter Wells: shoot a bottle on a bar or a shelf; shoot a window twice (the first ball cracks it, the second breaks it); three balls into a crate; E on a crate takes it up, E again sets it down, Mouse 1 throws it; walk into either end of a hand cart to push it. The events, from his `src\audio\sound.js`:
 
 | The game's event | What it carries | My sound |
 | --- | --- | --- |

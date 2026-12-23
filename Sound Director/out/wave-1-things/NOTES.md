@@ -6,7 +6,11 @@ can pick up and throw; barrels/boxes etc you can pick up and place to jump on to
 
 Wade, GD asked the same day for what those things sound like (`Game Developer\docs\sound-demands.md`, "The things
 that can be handled"). This is all of it: **21 sounds, 53 files, 393 KB.** Everything here is **mine** until Robin has
-heard it. Nobody in the studio has heard any of it.
+heard it. Nobody in the studio has heard any of it. **In the game since Wade, GD's commit e45db08** (2026-12-23).
+
+**To try it in the game** (on the computer, `http://localhost:5180`, Play, Bitter Wells): shoot a bottle on a bar or
+a shelf; shoot a window twice (the first ball cracks it, the second breaks it); three balls into a crate; E on a crate
+takes it up, E again sets it down, Mouse 1 throws it; walk into either end of a hand cart to push it.
 
 **Two things are weaker than the rest, and I say so plainly:**
 
@@ -154,8 +158,8 @@ Thirteen files, 4.4 MB for the ten whose size the site shows and about 1.2 MB mo
 ## Not tested
 
 - Nobody has heard any of it. Lengths, levels, the loop's seam and the balance between low and high are measured.
-- Not played in the game. The names and the events are from `Game Developer\src\audio\sound.js` as it stood on
-  2026-12-23; the stand-ins there hold the place until Wade, GD wires these.
+- In the game it has run once with the volume at nothing (Wade, GD, 2026-12-23): all 53 files load, every event and
+  a cart starting, rolling, stopping and starting again, no errors. Not heard there by anyone.
 - The preview's cart is two loops laid end to end, so the seam is in it at 0:51. In the game the rate and the gain
   move with the speed; the preview does not show that.
 
