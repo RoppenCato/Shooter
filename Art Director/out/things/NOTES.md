@@ -35,8 +35,8 @@ The marks lie on the wood now. Near an edge the 26 cm wood mark still stuck out 
 - **The cart's bar and its arms** (own x beyond 1.0 either way) are 6 cm thick: the small iron mark, as on the wheels.
 - **The barrel's rim on top** (more than 0.24 m from the middle): the small iron mark.
 
-The cut was seen in the running game on a crate, a barrel and the cart, laid there by hand. The small mark on the bar and the
-rim was not tried. A crate thrown so that it lies on its side was shot in the game: the mark follows its boards.
+All three are in the game since his commit 9f116c0, seen in his picture. The cart's legs take the small mark too (his call, good).
+Not tried: the foot of a barrel, the cart's legs and arms, a cut mark on a crate lying on its side. A crate thrown so that it lies on its side was shot in the game: the mark follows its boards.
 
 ## The files
 
