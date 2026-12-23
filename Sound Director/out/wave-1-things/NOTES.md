@@ -29,8 +29,8 @@ same files as before, to the byte.
 
 **To try it in the game** (on the computer, `http://localhost:5180`, Play, Bitter Wells): shoot a bottle on a bar or
 a shelf; shoot a window twice (the first ball cracks it, the second breaks it); three balls into a crate; E on a crate
-takes it up, E again sets it down, Mouse 1 throws it; walk into either end of a hand cart to push it. The new glass
-and the new cart are there once Wade, GD has copied this folder and started his server again.
+takes it up, E again sets it down, Mouse 1 throws it; walk into either end of a hand cart to push it. **The new glass
+and the new cart are in the game since Wade, GD's commit 40e04d1** (2026-12-23; his copy is mine file for file).
 
 **What is still weak, said plainly:**
 
@@ -157,7 +157,9 @@ drinking glass is); the windows 15/37/23/25, 9/20/38/34, 6/15/52/27; the cart's 
   speed / 2.6. Rate: 0.8 at a crawl to 1.15 at full speed** (`playbackRate = 0.8 + 0.35 * speed / 2.6`), so a fast cart
   is higher as well as louder. No filter is needed.
 - **`cart_knock`** as you play it: one each 0.85 m rolled, placed at the cart. The roll now has the wheelbarrow's own
-  small bumps in it; if the two together are too busy, the knock can go to one each 1.7 m.
+  small bumps in it. Wade, GD keeps 0.85 m (his call, 2026-12-23, by measure: at full speed the loop's loudest bumps
+  play about 8 dB under his knocks, so the knocks still carry the wheel's beat). If Robin finds the cart too busy,
+  1.7 m is one number to change.
 - **`cart_stop`** needs no speed factor below 1 m/s: a cart that only nudges a wall can skip it.
 
 ## For Robin's ear
@@ -202,9 +204,10 @@ the WAV I had counted.
 - Nobody has heard any of it. Lengths, levels, the loop's seam and the balance between low and high are measured.
 - **Which throws break and which only ring is a measure's guess** (how noise-like the sound is, how long pieces go on
   falling). An ear would know at once.
-- The first cut ran in the game once with the volume at nothing (Wade, GD, 2026-12-23): all 53 files load, every
-  event and a cart starting, rolling, stopping and starting again, no errors. This drop has the same names and the
-  same number of files; it has not run in the game yet.
+- In the game it has run with the volume at nothing (Wade, GD, 2026-12-23, both drops): all 53 files load, the
+  eight rebuilt ones at their new gains and at the lengths the json says, the loop is 4.8 s and loops; a bottle, a
+  glass and a pane breaking, a crack, a bottle taken up, set down and landing whole, a cart starting, rolling and
+  stopping: no errors. Not heard there by anyone.
 - The preview's cart is two loops laid end to end, so the seam is in it at 0:53. In the game the rate and the gain
   move with the speed; the preview does not show that.
 - A loop of 4.8 s made from a recording has its own events coming round (the squeak, the bumps). They are evened by

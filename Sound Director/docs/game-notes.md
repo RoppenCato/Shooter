@@ -186,7 +186,9 @@ An outlaw hears a bottle at 14 m, a window at 16, a crate at 12 (the rules'). **
 real recordings since 2026-12-23, later** (Robin, 2026-12-23, to the download: "Yeah"): eleven recordings of glass in
 `sfx\ref\glass\`, three of small wheels in `sfx\ref\cart\`, all BigSoundBank, CC0. Eight sounds were rebuilt from
 them under the same names; `cart_roll` is now a loop of 4.8 s (the game loops whatever length the file has). The
-gains of those eight changed in the json; the game reads them from it.
+gains of those eight changed in the json; the game reads them from it. **In the game since Wade, GD's commit 40e04d1**
+(his copy is mine file for file). He keeps the wheel's knock at one each 0.85 m (his call, by measure: the loop's own
+bumps play about 8 dB under his knocks at full speed); if Robin finds the cart too busy, 1.7 m is the one number.
 
 **`wave-1-guns` of 2026-12-23 is in the game** (Wade, GD's commit 3ce0252): `revolver_open` by count (`files[k - 1]`,
 k from `reloadStart`'s `empties`), `revolver_slap` with its peak 0.126 s after a fanned shot, `revolver_cock` with its
