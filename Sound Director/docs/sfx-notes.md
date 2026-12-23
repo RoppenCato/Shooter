@@ -175,8 +175,22 @@ many requests) and are worth another try.
   reads as heavy.
 - **Things that break are a break and then pieces landing**: the break at the file's start (a shot lands on it), the
   pieces 0.25 to 0.6 s after, each quieter. A crate's boards, a barrel's staves and a hoop, a chair's sticks.
-- **Glass from one recording**: slower for thicker glass (a bottle 0.72 to 0.84, a pane 0.56 to 0.66 with two more
-  on top, a drinking glass 1.04 to 1.24), and the pieces are short slices of the same break's tail. It is still one
-  glass ball. A real bottle and a real pane are the answer.
+- **Glass from one recording** was the first cut: slower for thicker glass, the pieces short slices of the same
+  break's tail. It was still one glass ball. A real bottle and a real pane were the answer (below).
+- **Glass from real recordings (2026-12-23, later).** A long recording of many throws (bottles into a bin) holds
+  breaks and whole bottles that only ring. Without an ear, tell them apart by measure: a break is **noise-like**
+  (spectral flatness between 1 and 10 kHz of 0.15 or more through its first 125 ms), keeps a level for half a second while
+  pieces fall, and has several small clicks after it; a whole bottle ringing is a few narrow modes (flatness under
+  0.08) around 2 to 3.7 kHz. `tools\sfx-events.js` lists a recording's events, `tools\sfx-detail.js` gives flatness,
+  clicks and modes, `tools\sfx-shape.js` the level over time. It is still a guess: say so and let Robin's ear swap one.
+- **Cut plain.** One event from its first sound, its last third faded: that is the sound. Bottle glass sits at 1 to
+  4 kHz (54 to 68 % of it); a drinking glass and a thin ball above 4 kHz (74 to 82 %); a recording too bright can
+  be slowed to 0.7 before it stops being glass.
+- **A recording that goes on scattering is not a break's shape.** A glass bursting on a floor holds its level for
+  0.3 s; cut for a shot glass it measured as a hiss. Give it a break's fall (`K.shape(x, 0, 70, 420)`).
+- **A loop from a recording**: a recording of rolling is knocks, 25 dB over its own average; in a short loop each
+  knock is heard coming round. Pull the loudest down (`squash` in the things' build: over a threshold, by a ratio),
+  mix by average level and not by peak, make the loop longer (4.8 s still encodes to 42 KB), and check that every
+  0.4 s of it is within 3 dB of every other. A wheel does come round, so one squeak a round is in character.
 - **`"even": true`** in `_levels.json` brings a sound's files to the loudness of its quietest one. Without it two
   versions of one sound were up to 4 dB apart, because each file's peak is set, not its loudness.

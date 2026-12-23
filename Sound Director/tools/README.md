@@ -27,6 +27,10 @@ One line and the command for each. `tools\paths.json` says where Sonic Pi and ff
 | `recreate.js` | a study's notes played with the studio's own voices, to hear a transcription | `node tools\recreate.js work\study\<slug>` |
 | `transcribe-all.cmd` | transcribes and studies every track in `Inspiration\` not yet done | `tools\transcribe-all.cmd` |
 | `test-hello.rb` | four bell notes: the smallest test that the engine works | `tools\sonicpi-play.cmd tools\test-hello.rb 3` |
+| `sfx-events.js` | lists the events in a long recording (many throws, many clinks): where each starts, its peak, how long it rings, where its energy is | `node tools\sfx-events.js FILE [dB under the peak=22] [least gap ms=90]` |
+| `sfx-detail.js` | a closer look at chosen events: noise-like (a break) or a few ringing modes (a clank), the clicks after it, its level over 0.8 s | `node tools\sfx-detail.js FILE t1 t2 ...` (seconds) |
+| `sfx-shape.js`, `sfx-profile.js` | the level of an event in steps from a time; the level and the band shares of a whole recording in steps (is there a steady stretch to loop?) | `node tools\sfx-shape.js FILE STEP_MS LEN_MS t1 ...`; `node tools\sfx-profile.js FILE [STEP_MS=250]` |
+| `sfx-seam.js` | a loop's seam in the game's own OGG: the decoded length, the jump from the last sample to the first against a typical step | `node tools\sfx-seam.js out\<set>\game\<loop>.ogg` |
 | `fetch-common-sounds.mjs` | fetches sounds from the common library (`library\INDEX.md`); written by Clive, GD | see its header |
 
 Not in this folder: `work\queue.sh` (made per game, `docs\pipeline.md`) runs renders one after another, since only one engine can run at a time.

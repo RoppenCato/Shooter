@@ -1,17 +1,17 @@
 {
   "name": "crack_pane",
   "category": "wave-1-things",
-  "gain": 0.742,
+  "gain": 0.324,
   "use": "crack: a window's first ball, the glass cracks and stays; placed",
   "variations": [
     {
       "file": "crack_pane_1.wav",
-      "seconds": 0.131,
+      "seconds": 0.17,
       "peak_dbfs": -1
     },
     {
       "file": "crack_pane_2.wav",
-      "seconds": 0.131,
+      "seconds": 0.155,
       "peak_dbfs": -1
     }
   ]

@@ -1,22 +1,22 @@
 {
   "name": "smash_bottle",
   "category": "wave-1-things",
-  "gain": 0.563,
-  "use": "smash with kind bottle: a bottle shot or thrown; placed; six may go in a second along a shelf",
+  "gain": 0.427,
+  "use": "smash with kind bottle: a bottle shot or thrown, half a second with its pieces; placed; six may go in a second along a shelf, one over the other",
   "variations": [
     {
       "file": "smash_bottle_1.wav",
-      "seconds": 0.256,
+      "seconds": 0.48,
       "peak_dbfs": -1
     },
     {
       "file": "smash_bottle_2.wav",
-      "seconds": 0.264,
+      "seconds": 0.452,
       "peak_dbfs": -1
     },
     {
       "file": "smash_bottle_3.wav",
-      "seconds": 0.276,
+      "seconds": 0.48,
       "peak_dbfs": -1
     }
   ]

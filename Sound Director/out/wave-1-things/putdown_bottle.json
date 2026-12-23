@@ -1,17 +1,17 @@
 {
   "name": "putdown_bottle",
   "category": "wave-1-things",
-  "gain": 0.246,
+  "gain": 0.13,
   "use": "putDown with kind bottle or glass: at the ear",
   "variations": [
     {
       "file": "putdown_bottle_1.wav",
-      "seconds": 0.062,
+      "seconds": 0.142,
       "peak_dbfs": -1
     },
     {
       "file": "putdown_bottle_2.wav",
-      "seconds": 0.062,
+      "seconds": 0.142,
       "peak_dbfs": -1
     }
   ]
