@@ -14,7 +14,12 @@ textures that tile, and low models, not sprites and atlases.
   Robin: open question 4 of the brief).
 - **Models**: `.glb` (glTF binary), in metres, y up, the front towards +z, the origin on the ground under the middle
   (a figure: between the feet; a gun in the hand: at the grip). One material where it can be.
-  A figure under 6 000 triangles; a prop under 1 500; a gun seen in the hand under 8 000; a building piece under 2 000.
+  A figure under 6 000 triangles; a prop under 1 500; a building piece under 2 000. **A gun seen in the hand, with
+  both hands: under 12 000** (Wade, GD, 2026-12-23, on Virgil, AD's ask; it was 8 000): it is the nearest thing on
+  the screen and there is one of it. It may carry two painted pictures inside its file (one for the skin, one for
+  the gun), each at most 1024 px square and 300 KB, colour only; the whole file under 1.5 MB, at most 8 draws. Its
+  data file may say where it is held (`hold.at`, `hold.turn`) and the steps of light for each paint
+  (`light.<paint>`): the game reads them.
 - **Textures**: painted, tiling, 512 or 1024 px square, WebP (or PNG where it must be sharp), under 300 KB each.
   Colour only at first; a normal map only where the light needs it. Colours in sRGB.
 - **Motion**: clips inside the `.glb`, named `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`; the gun in the

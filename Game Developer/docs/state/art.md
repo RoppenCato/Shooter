@@ -60,10 +60,16 @@ The steps will show on round things. The list comes with look version 2.
 (`src/view/viewmodel.js`) in place of the block six-shooter, which shows only until the file is in.
 
 - **Where it sits**: his numbers. In front of the eye at (0.15, -0.172, -0.453), turned (0.04, 0.10, 0), the model
-  itself turned half round, in the gun scene's own camera (54 degrees).
+  itself turned half round, in the gun scene's own camera (54 degrees). A new cut brings its own place: the game
+  reads `hold.at` and `hold.turn` from `six-shooter.json` where the file has them.
 - **The paints**: the steel, the brass and the walnut as the file has them (the steel's wear is in its points). The
   skin, the cuff and the sleeve take the light in his eight steps (0, 0, 0, 0, 0.16, 0.4, 0.72, 1), the skin with
-  its shades from the points. The eight numbers stand in `sixgun.js` until the look file carries them.
+  its shades from the points. A new cut brings its own steps: `light.<paint>` in `six-shooter.json` names each
+  paint that takes the light in steps, with its steps; such a paint keeps the file's colour, its painted picture
+  and its shades from the points, and has no shine. Without `light`, the eight numbers in `sixgun.js`.
+- **A second cut is on its way** (Virgil, AD, 2026-12-23, after Robin asked him in his chat for an outside review
+  of the hands and the guns): the same file name, clip names, lengths and moments. Its budget is raised to 12 000
+  triangles with two painted pictures inside the file (`docs/art-demands.md`, mine).
 - **The clips are started by the rules, and their moments land on the rules' moments.** Hank, SD's sounds are laid
   by the same count (`docs/state/sound.md`), so the eye and the ear agree.
 

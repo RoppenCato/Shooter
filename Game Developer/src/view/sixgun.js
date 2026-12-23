@@ -11,6 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { BEAT, WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
 import { landsOn } from '../sim/weapons.js';
 import file from '../../assets/models/six-shooter/six-shooter.glb?url';
+import data from '../../assets/models/six-shooter/six-shooter.json';
 
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
 
@@ -26,11 +27,14 @@ const AT = {
 const FADE = { alt: 0.06, reloadStart: 0.05, idle: 0.1 };
 // Hank, SD's sound of the draw has its cock this far in; off the beat the draw is played to meet it.
 const DRAW_HEARD = 0.234;
-// Where the stage holds the gun in the game's own gun camera (54 degrees), and how it is turned.
-const REST = [0.15, -0.172, -0.453];
-const TURN = [0.04, 0.1, 0];
-// The light on the hand in steps (Virgil, AD: skin, cuff and sleeve; not the steel, the brass or the walnut).
-const STEPS = [0, 0, 0, 0, 0.16, 0.4, 0.72, 1];
+// Virgil, AD's numbers, read from his data file where it has them, so a new cut of the gun brings its own; else the
+// first cut's. `hold`: where the gun is held in the game's own gun camera (54 degrees), `at` in metres, and how it
+// is turned, `turn`. `light`: for each paint that takes the light in steps, its steps from the dark to the light;
+// a paint not named there keeps the file's own paint, with its shine.
+const REST = data.hold?.at ?? [0.15, -0.172, -0.453];
+const TURN = data.hold?.turn ?? [0.04, 0.1, 0];
+const HAND = [0, 0, 0, 0, 0.16, 0.4, 0.72, 1];
+const LIGHT = data.light ?? { skin: HAND, cuff: HAND, sleeve: HAND };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -171,15 +175,23 @@ export function loadSixgun(done) {
     file,
     (gltf) => {
       const model = gltf.scene;
-      const steps = ramp(STEPS);
+      const ramps = {};
       model.traverse((o) => {
         if (!o.isMesh) return;
         // A skinned thing's own box is its rest pose's; the hands move far from it, and they are always in view.
         o.frustumCulled = false;
         const m = o.material;
-        if (m.name === 'skin' || m.name === 'cuff' || m.name === 'sleeve') {
-          // The file can only carry plain paints. The steel and the skin keep their shades from the points.
-          o.material = new THREE.MeshToonMaterial({ name: m.name, color: m.color, gradientMap: steps, vertexColors: m.vertexColors });
+        if (LIGHT[m.name]) {
+          // The file can only carry plain paints. A stepped paint keeps the file's colour, its painted picture if
+          // it has one, and its shades from the points.
+          ramps[m.name] ??= ramp(LIGHT[m.name]);
+          o.material = new THREE.MeshToonMaterial({
+            name: m.name,
+            color: m.color,
+            map: m.map,
+            gradientMap: ramps[m.name],
+            vertexColors: m.vertexColors,
+          });
         }
       });
       // The model points at +z and the eye looks along -z.
