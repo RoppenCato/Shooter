@@ -5,6 +5,9 @@
 //   x is east, z is south, in metres. "at" is [x, z]: the middle of the thing on the ground.
 //   face and yaw are in degrees: 0 looks north, 90 west, 180 south, 270 east.
 //   A thing with no "y" stands on the floor under it (the ground, a raised floor, a porch).
+//   Crates, barrels, chairs, bottles, glasses and carts can be handled (src/data/things.js): carried, stacked,
+//   thrown, broken, pushed. A crate may say what it "holds". Every window has glass; every table, bar and shelf
+//   has its bottles and glasses without being told. A cart rolls along its length: "rot": 90 is north and south.
 // Every name in here is a stand-in until Robin names it (docs/names.md). The layout is Wade, GD's ("mine").
 
 export default {
@@ -80,6 +83,9 @@ export default {
     { kind: 'well', at: [0, -8] },
     { kind: 'wagon', at: [-2.5, 16.5] },
     { kind: 'wagon', at: [4, -30], rot: 90 },
+    // Two hand carts to roll up the street as cover (Robin, 2026-12-23): each stops at the wagon ahead of it
+    { kind: 'cart', at: [-2.2, 31.5], rot: 90 },
+    { kind: 'cart', at: [2.6, -13.5], rot: 90 },
     { kind: 'barrel', at: [-6.1, 14.6] },
     { kind: 'barrel', at: [-6.0, 15.4] },
     { kind: 'barrel', at: [6.6, 10.4] },
@@ -87,14 +93,18 @@ export default {
     { kind: 'barrel', at: [-7.2, -11.2] },
     { kind: 'barrel', at: [3.0, 26.0] },
     { kind: 'barrel', at: [3.8, 26.4] },
-    { kind: 'crate', at: [3.3, 27.4] },
+    { kind: 'crate', at: [3.3, 27.4], holds: 'ammo-revolver' },
+    // By the sheriff's porch: two crates as a step, a third to carry and set on top, and the porch roof is in reach
+    { kind: 'crate', at: [9, 27.0] },
+    { kind: 'crate', at: [9, 27.95] },
+    { kind: 'crate', at: [7.3, 28.6] },
     { kind: 'crate', at: [5.5, 2.0] },
     { kind: 'crate', at: [5.5, 2.95] },
     { kind: 'crate', at: [6.45, 2.4] },
-    { kind: 'crate', at: [5.5, 2.5], y: 0.9 },
+    { kind: 'crate', at: [5.5, 2.5], y: 0.9, holds: 'ammo-revolver' },
     { kind: 'crate', at: [-2.0, -24.0] },
     { kind: 'crate', at: [-1.05, -24.2] },
-    { kind: 'crate', at: [-1.5, -24.1], y: 0.9 },
+    { kind: 'crate', at: [-1.5, -24.1], y: 0.9, holds: 'ammo-rifle' },
     { kind: 'trough', at: [-5.9, 6], rot: 90 },
     { kind: 'trough', at: [6.2, -17], rot: 90 },
     { kind: 'hitch', at: [-6.1, -2], rot: 90 },
@@ -112,6 +122,14 @@ export default {
     { kind: 'fence', at: [9, 42], size: [0.12, 1.1, 6] },
     { kind: 'trough', at: [15, 40] },
     { kind: 'hay', at: [18.5, 36] },
+    // Bottles on the corral's top rail and on the well's rim, to shoot at
+    { kind: 'bottle', at: [11.0, 34], y: 1.1 },
+    { kind: 'bottle', at: [12.3, 34], y: 1.1 },
+    { kind: 'bottle', at: [13.5, 34], y: 1.1 },
+    { kind: 'bottle', at: [14.9, 34], y: 1.1 },
+    { kind: 'bottle', at: [16.2, 34], y: 1.1 },
+    { kind: 'bottle', at: [0.62, -8.55], y: 0.9 },
+    { kind: 'bottle', at: [-0.58, -7.45], y: 0.9 },
     // Behind the store: a way up to the roof for those who look (the hidden place)
     { kind: 'crate', at: [-21.9, 21.85] },
     { kind: 'crate', at: [-21.9, 20.9] },
@@ -128,18 +146,28 @@ export default {
     { kind: 'privy', at: [-25, -3] },
     // Inside the store
     { kind: 'bar', at: [-16.5, 19.6], size: [6, 1.05, 0.8] },
-    { kind: 'shelf', at: [-15, 17.6], size: [8, 2.0, 0.5] },
+    { kind: 'shelf', at: [-15, 17.6], size: [8, 2.0, 0.5], back: 'n' },
     { kind: 'barrel', at: [-10.2, 26.0] },
     // Inside the saloon
     { kind: 'bar', at: [-19, 3], size: [1.0, 1.1, 9] },
+    { kind: 'shelf', at: [-20.53, 3.5], size: [0.5, 2.0, 7], back: 'w' },
     { kind: 'table', at: [-13, 6] },
     { kind: 'table', at: [-13, -1] },
     { kind: 'table', at: [-15.6, -3.6] },
     { kind: 'piano', at: [-11, 8.8] },
-    { kind: 'chair', at: [-13.9, 6.6] },
-    { kind: 'chair', at: [-12.1, -1.6] },
+    { kind: 'chair', at: [-13.9, 6.6], rot: 60 },
+    { kind: 'chair', at: [-13.0, 5.15] },
+    { kind: 'chair', at: [-12.0, 6.5], rot: 250 },
+    { kind: 'chair', at: [-12.1, -1.6], rot: 300 },
+    { kind: 'chair', at: [-13.9, -0.7], rot: 100 },
+    { kind: 'chair', at: [-13.1, -1.95], rot: 180 },
+    { kind: 'chair', at: [-16.6, -3.4], rot: 90 },
+    { kind: 'chair', at: [-15.5, -2.75], rot: 170 },
     // Inside the sheriff's office, the bank, the hotel
     { kind: 'table', at: [17, 20] },
+    { kind: 'chair', at: [18.0, 20.2], rot: 270 },
+    { kind: 'chair', at: [15.0, -16.7], rot: 80 },
+    { kind: 'chair', at: [2.4, -51.75] },
     { kind: 'shelf', at: [19.4, 24], size: [0.5, 2.0, 3] },
     { kind: 'bar', at: [15, 3], size: [0.8, 1.1, 7] },
     { kind: 'table', at: [16, -17] },
@@ -153,7 +181,7 @@ export default {
     { kind: 'crate', at: [-4, -46] },
     { kind: 'crate', at: [-4.95, -46] },
     { kind: 'crate', at: [-4.5, -46], y: 0.9 },
-    { kind: 'crate', at: [5, -50] },
+    { kind: 'crate', at: [5, -50], holds: 'ammo-shotgun' },
     { kind: 'crate', at: [5.95, -50.2] },
     { kind: 'crate', at: [1.5, -44.6] },
     { kind: 'barrel', at: [-8.5, -43] },
@@ -212,6 +240,7 @@ export default {
     { kind: 'ammo-revolver', at: [-19.5, 25] },
     { kind: 'weapon-rifle', at: [17, 21.4] },
     { kind: 'ammo-rifle', at: [18.3, 25.5] },
+    { kind: 'ammo-rifle', at: [9, 23.5], y: 2.72 }, // on the sheriff's porch roof: stack the crates to get up
     { kind: 'weapon-shotgun', at: [-20.1, 3] },
     { kind: 'ammo-shotgun', at: [-20.1, 5.5] },
     { kind: 'tonic', at: [-11, -4.6] },

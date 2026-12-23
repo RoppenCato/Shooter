@@ -17,6 +17,7 @@ import { makeFigures } from './figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
 import { makeThings } from './things.js';
+import { makeLoose } from './loose.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
@@ -94,6 +95,7 @@ export function createView(canvas, opts = {}) {
   const figures = makeFigures(scene, flashTex);
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
+  const loose = makeLoose(scene);
   const vm = makeViewmodel(flashTex);
   const pmrem = new THREE.PMREMGenerator(renderer);
 
@@ -187,6 +189,7 @@ export function createView(canvas, opts = {}) {
     figures.reset(probe);
     things.reset();
     fx.setLight(def, world.lamps);
+    loose.set(level, world.mats, probe, fx.light);
     vm.setLight(def, sunDir);
     vm.reset();
     shots.length = 0;
@@ -273,6 +276,7 @@ export function createView(canvas, opts = {}) {
       if (!level) return;
       figures.reset(probe);
       things.reset();
+      loose.reset();
       fx.setLight(def, world.lamps);
       vm.reset();
       shots.length = 0;
@@ -296,6 +300,13 @@ export function createView(canvas, opts = {}) {
           if (ev.speed > 6.5) fx.thump(camera.position.x, camera.position.y - 1.6, camera.position.z, Math.min(1, ev.speed / 14));
         } else if (ev.type === 'reloadStart' || ev.type === 'reloadRound' || ev.type === 'reloadEnd' || ev.type === 'dry' || ev.type === 'weapon') vm.onEvent(ev, g);
         else if (ev.type === 'playerHurt') cam.roll += (ev.angle > 0 ? -1 : 1) * Math.min(0.05, 0.012 + ev.amount * 0.002);
+        else if (ev.type === 'smash') {
+          fx.smash(ev, loose.tint(ev.id));
+          loose.smash(ev, fx.rnd);
+        } else if (ev.type === 'crack') fx.crack(ev);
+        else if (ev.type === 'thud') fx.thud(ev);
+        else if (ev.type === 'door') fx.forget(ev.id);
+        else if (ev.type === 'throw') cam.kick -= 0.012;
       }
     },
     /** One frame of a game: `alpha` is how far between its last two steps, `look` where the player looks now. */
@@ -320,6 +331,7 @@ export function createView(canvas, opts = {}) {
       world.update(g, dt, t);
       figures.sync(g, alpha, dt, t);
       things.sync(g, t);
+      loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
 
       // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
       const hit = raycast(level.world, ex, ey, ez, sunDir.x, sunDir.y, sunDir.z, 140);

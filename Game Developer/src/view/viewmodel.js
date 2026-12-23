@@ -300,7 +300,8 @@ export function makeViewmodel(flashTexture) {
     update(g, dt, t, mainCamera, lit, sky) {
       const w = g.weapons;
       const p = g.player;
-      const want = !p.alive ? null : w.swap ? w.swap.to : w.current;
+      // With a thing in his arms the gun is put away.
+      const want = !p.alive || g.carry !== null ? null : w.swap ? w.swap.to : w.current;
       if (want !== st.shown) {
         st.raise -= dt / 0.13;
         if (st.raise <= 0) {

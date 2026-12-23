@@ -85,6 +85,15 @@ heard as a stand-in today: the repeater and the coach gun (their shots, levers, 
 hand and an outlaw's), a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by
 ear: the AI tests with `?mute=1`. No music.
 
+**The things that can be handled** (Robin, 2026-12-23) have stand-ins only, asked of Hank, SD the same day
+(`sound-demands.md`, "The things that can be handled"). By event: `smash` of glass (a bright burst and the pieces
+falling; longer for a window), `smash` of wood (Hank, SD's bullet into wood under a crack, a thump and planks
+landing), `crack` (a window's first ball), `lift`, `putDown`, `throw` (a rush of air), `thud` (a thing landing
+or striking, louder the faster), `noRoom` (two dull knocks), `cartStart` (a creak), and while a cart rolls a low
+rumble as loud as it is fast with a knock of the wheels every 0.85 m. Each is placed in the world where it
+happens, and one a shot caused is heard a moment after the shot, as the hits are. Run once in the browser with the
+sound on and its volume at nothing: no errors. Not heard by anyone.
+
 ## The drum of the beat test (a stand-in for the music)
 
 With the beat test on (the B key; `docs/state/rules.md`) a plain drum plays at 100 beats a minute: a low drum on

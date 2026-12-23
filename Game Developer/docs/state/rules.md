@@ -14,7 +14,9 @@ and returns the events of that step. The screen and the sound read `g` and the e
 - **Events**: `shot` (with every ball's hit: none, world, enemy, head), `dry`, `reloadStart`, `reloadRound`,
   `reloadEnd`, `weapon`, `jump`, `land`, `footstep`, `pickup`, `secret`, `alert`, `spotted`, `aim`, `enemyShot`,
   `enemyHurt`, `enemyDied`, `playerHurt` (with the angle it came from), `died`, `door`, `locked`, `unlocked`,
-  `cleared` (with the stats).
+  `cleared` (with the stats); and from the things that can be handled: `lift`, `putDown`, `throw`, `noRoom`,
+  `thud` (with its speed and what it struck), `crack` (a window's first ball), `smash` (a thing broke: its kind,
+  what it is made of, its box, and who did it: shot, outlaw, throw, fall), `cartStart`, `cartStop`.
 - **Axes**: x east, y up, z south, metres. Yaw 0 looks north; in a level file `face` and `yaw` are degrees
   (0 north, 90 west, 180 south, 270 east).
 
@@ -26,12 +28,13 @@ and returns the events of that step. The screen and the sound read `g` and the e
 | `sim/player.js` | the body: walk, sneak, crouch, jump (with a little forgiveness before and after an edge), fall |
 | `sim/weapons.js` | fire, each gun's Mouse 2, spread and bloom, reloading (a shot breaks off a round-by-round reload), switching |
 | `sim/enemies.js` | an outlaw: idle at his post, alert (goes to look), combat (keeps his distance, aims, shoots), his leash |
-| `sim/collide.js` | the world as boxes: moving a body with steps up, rays, lines of sight |
+| `sim/things.js` | the things that can be handled: breaking, glass a ball goes through, carrying, stacking, throwing, the cart |
+| `sim/collide.js` | the world as boxes: moving a body with steps up, rays, lines of sight; what opens or moves is in `world.dyn` |
 | `sim/nav.js` | a grid of where a man can walk, and the path through it (doors that are locked block it) |
 | `sim/level.js` | reads a level file, builds its boxes, and says in plain words what is wrong with it |
 | `sim/bot.js` | a player made of rules, for the tests: only presses what a player can press |
 | `sim/progress.js` | the save: version 1, levels cleared with best time and bounty; a broken save gives a new one |
-| `data/*.js` | the numbers: `player`, `weapons`, `enemies` (and the three difficulties), `pickups`, `props`, `skies` |
+| `data/*.js` | the numbers: `player`, `weapons`, `enemies` (and the three difficulties), `pickups`, `props`, `things`, `skies` |
 | `data/levels/*.js` | the levels, as plain data; `index.js` is their order |
 
 ## The numbers that are felt (all "mine" until Robin has played them)
@@ -46,21 +49,50 @@ and returns the events of that step. The screen and the sound read `g` and the e
 - **Difficulty**: Greenhorn (half the damage, 0.7 of the aim), Gunslinger, Desperado (1.5 and 1.2).
 - **Night**: an outlaw sees half as far (`sightScale` in `data/skies.js`, the game's own rule).
 
+## A place you can handle (Robin, 2026-12-23)
+
+His words: "I want the enviroment to feel interactable, thinga like: pushing on a cart to have it rolling to use as
+cover; windows to shoot/crack/break; objects to break; bottles/glasses to shoot on tables/bars etc; objects you can
+pick up and throw; barrels/boxes etc you can pick up and place to jump on to reach places like roofs/balconies etc.;
+ammo around you can pick up (automatically when nearby) and also from dead enemies; shooting at things and walls
+should leave marks". How each works, and every number, is Wade, GD's ("mine") until he has played it. The numbers
+are in `data/things.js`; the rules in `sim/things.js`; 15 tests in `test/things.test.js`.
+
+| His wish | How it works now |
+| --- | --- |
+| A cart to push as cover | A hand cart (2.4 m long, 1.25 high: over a crouched man's head, under a standing man's eye). Walk into either end and it rolls along its length at 2.6 m/s; let go and it rolls on about 2.6 m. It stops at a wall, a thing, an outlaw. It cannot be pushed from its side or broken, and it stops every ball. What stands on it rides along |
+| Windows | Every window has glass. A man cannot go through it; a ball and a look can. The first ball cracks it, the second breaks it; a thrown thing breaks it at once. An outlaw's ball does the same |
+| Things that break | A crate takes 90 (three balls of the six-shooter), a barrel 130, a chair 30. The outlaws' misses wear them down too, so cover does not last. What stood on a broken thing falls. A crate may hold rounds (the level says which) |
+| Bottles and glasses | Every table, bar and shelf is set with real ones, by luck from the level's own seed. One ball breaks one; the ball flies on. A shelf is its back and its boards, so a ball goes between the boards |
+| Pick up and throw | E on the thing looked at, within 2.4 m: a crate or a barrel in both arms (30% slower), a chair, a bottle or a glass in one hand. The gun is put away meanwhile. Mouse 1 throws it where he looks. A thrown crate does 40 to an outlaw it strikes, a barrel 45, a chair 22, a bottle 14. Glass breaks where it lands, and an outlaw who hears it goes there to look (a bottle is heard at 14 m) |
+| Stack to reach a roof | E again sets it down where it is held: look up to hold it high, down to hold it low. Set down half onto another crate or barrel, it is squared up on it. A crate is 0.9 m and the jump 1.05 m: one crate and a pile of two beside it reach a porch roof |
+| Rounds by walking, and from the dead | Everything that can be picked up is taken from 1.4 m (it was 0.95). Every dead outlaw leaves rounds for his own gun: 6 for a six-shooter, 4 for a repeater, 2 shells. The wanted man leaves his tonic as well |
+| Marks | Every ball into the world leaves one, the player's and the outlaws'; the picture keeps the newest 640 (`docs/state/client.md`) |
+
+Things an outlaw does with all this today: he walks round what stands in his way, is stopped by a cart, is hurt by
+what is thrown at him, hears glass and wood break and comes to look. He does not push, carry, throw or hide behind
+anything on purpose.
+
 ## The levels
 
 - **Bitter Wells** (golden hour): a street of eight buildings, 15 outlaws, the wanted man Josiah Crane behind an
   iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter;
-  the repeater and the coach gun lie in the level.
+  the repeater and the coach gun lie in the level. 282 things to handle: 20 windows, 29 crates (four hold rounds),
+  13 barrels, 11 chairs, 170 bottles, 37 glasses, 2 hand carts (one by the start to roll north up the street, one
+  before the freight yard). By the sheriff's porch two crates stand as a step and a third lies near: set it on top
+  and the porch roof is in reach, with rifle rounds on it.
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with all three guns.
 
-## The balance, as the bot plays it (2026-12-22)
+## The balance, as the bot plays it (2026-12-23)
 
-Bitter Wells: cleared 6 of 6 on Greenhorn, 2 of 6 on Gunslinger, 1 of 6 on Desperado (the bot stands in the open; a
-person uses cover). Lantern Gulch: 6 of 6 on all three in under half a minute: **too easy**, and the bot is not
+Bitter Wells: cleared 6 of 6 on Greenhorn, 3 of 6 on Gunslinger, 0 of 6 on Desperado (the bot stands in the open; a
+person uses cover; it handles nothing, and its luck fell differently now that every dead outlaw leaves rounds). Lantern Gulch: 6 of 6 on all three in under half a minute: **too easy**, and the bot is not
 blinded by the dark. To be tuned after Robin's first round, not before.
 
 An outlaw's `enemyShot` carries `mat`: what his miss struck (null for a hit, or a ball that flew on into the open),
-so the sound and the picture can treat it as they treat the player's own balls.
+with `normal` (which way the face it struck looks) and `on` (the door or thing it struck, if any), so the sound and
+the picture can treat it as they treat the player's own balls. A ball of the player's that ends in the world
+carries `on` and `broke` the same way.
 
 `landsOn(w, tick, t, dt)` in `src/sim/weapons.js` tells the picture and the sound on which step a count with `t`
 seconds left runs out (with the beat test on: the music's small step nearest to it). They use it to start a move of
@@ -104,4 +136,9 @@ rules stay free of the real clock; the drum that stands in for the music follows
 - With the beat test on (1 or 2) a press up to 0.2 s too early is remembered; off, it is still lost (next line).
 
 - A click during a gun's cool-down is lost (no memory of the press). Idea 2 in `idea-bank.md`.
+- A thing rests on whatever its foot touches, however little: a crate can hang most of the way off another. It
+  does not tip, roll or slide off, and a pile does not fall when it is struck, only when what is under it breaks.
+- A carried crate goes through a wall it is walked into (it cannot be set down there); it does not block the way.
+- A cart rolls only along its length and never turns. Nothing rolls downhill: the levels are flat.
+- What a broken crate held lies where the crate stood; it does not fall again if what is under it goes.
 - Outlaws do not jump, climb or open locked doors.

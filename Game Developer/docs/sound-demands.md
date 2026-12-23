@@ -41,6 +41,28 @@ outlaw's shot comes from where he stands.
 What plays now, as stand-ins made in code: short synthesized noises for each of these. A drop replaces a stand-in;
 the game never waits for one.
 
+### The things that can be handled (Robin, 2026-12-23; asked the same day)
+
+His words are in the brief ("A place you can handle"); how each works is in `docs\state\rules.md`. Every one is
+placed in the world where it happens. None needs three versions.
+
+| Sound | Plays when (the game's event) | Kind |
+| --- | --- | --- |
+| A bottle breaking; a drinking glass breaking | `smash` with kind `bottle`, `glass` | effects, 3 each; up to six in a second when a shelf is shot along |
+| A window's first ball: it cracks | `crack` | effect, 2 |
+| A window breaking, the glass falling | `smash` with kind `pane` | effect, 2 to 3, about a second |
+| A crate breaking; a barrel; a chair | `smash` with kind `crate`, `barrel`, `chair` | effects, 2 to 3 each, with the planks landing |
+| A crate or barrel lifted; a bottle taken up | `lift` | effects, quiet, at the ear |
+| A crate or barrel set down; a bottle set down | `putDown` | effects, at the ear |
+| A thing thrown | `throw` | effect: the effort and the air, at the ear |
+| A thing landing or striking | `thud`, with its speed (0 to about 16 m/s) and what it struck (`ground`, `wall`, a wooden floor, `outlaw`) | effects: wood on dirt, wood on boards, wood on a man |
+| The hand cart rolling | while a cart's speed is above nothing (the game knows its speed, 0 to 2.6 m/s) | a loop that can be played louder and higher with speed, and the knock of a wheel now and then |
+| The cart taking the weight; the cart stopping against something | `cartStart`; `thud` with kind `cart` | effects |
+| No room to set a thing down | `noRoom` | effect, dull and short |
+
+An outlaw hears glass and wood break and comes to look, so these should carry: a bottle is heard at 14 m, a window
+at 16, a crate at 12.
+
 ## Wave 2 (chapter 2): the repeater, the coach gun, the night camp
 
 The repeater (shot, lever, a round in) and the coach gun (one barrel, both barrels, broken open, shells in, snapped

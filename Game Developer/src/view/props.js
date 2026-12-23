@@ -88,7 +88,8 @@ export function rockGeometry(w, h, d, seed, grain = 1.4, rough = 0.22) {
 const SAGE = PALETTE.sage.map((c) => rgb(c));
 const LEAVES = PALETTE.leaves.map((c) => rgb(c));
 const CACTUS = PALETTE.cactus.map((c) => rgb(c));
-const GLASS = [rgb('#7a4a1c'), rgb('#3f5c3a'), rgb('#2d4c6a'), rgb('#8a2f22'), rgb('#c7bea0')];
+/** The colours bottles come in: brown, green, blue, red, and the pale of a drinking glass last. */
+export const GLASS = [rgb('#7a4a1c'), rgb('#3f5c3a'), rgb('#2d4c6a'), rgb('#8a2f22'), rgb('#c7bea0')];
 
 const BUILD = {
   barrel(k) {
@@ -162,43 +163,58 @@ const BUILD = {
     k.box('roof', 0, 2.2, 0, 1.6, 0.07, 1.7, { rx: 0.16 });
     k.box('door', 0, 0.05, 0.66, 0.7, 1.85, 0.04, { k: 0.85 });
   },
+  // The bottles and glasses on a table, a bar and a shelf are things of their own (src/view/loose.js).
   table(k) {
     k.box('planks', 0, 0.72, 0, 1.3, 0.06, 0.9, { scale: 1.2 });
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box('darkWood', sx * 0.56, 0, sz * 0.37, 0.07, 0.72, 0.07);
-    k.cyl('glass', 0.2, 0.78, 0.1, 0.035, 0.035, 0.2, { seg: 6, tint: GLASS[0] });
-    k.cyl('glass', -0.3, 0.78, -0.15, 0.04, 0.035, 0.09, { seg: 6, tint: GLASS[4] });
+  },
+  bottle(k) {
+    k.cyl('glass', 0, 0, 0, 0.04, 0.04, 0.17, { seg: 7 });
+    k.cyl('glass', 0, 0.17, 0, 0.04, 0.016, 0.05, { seg: 7 });
+    k.cyl('glass', 0, 0.22, 0, 0.016, 0.016, 0.07, { seg: 7 });
+    k.cyl('glass', 0, 0.285, 0, 0.021, 0.021, 0.015, { seg: 7 });
+  },
+  glass(k) {
+    k.cyl('glass', 0, 0, 0, 0.03, 0.038, 0.11, { seg: 7 });
+  },
+  // A hand cart: a deep box on two wheels, with two shafts to push it by. It rolls along its length (x).
+  cart(k) {
+    k.box('planks', 0, 0.5, 0, 2.0, 0.07, 1.0, { scale: 1.3 });
+    k.box('planks', 0, 0.57, -0.47, 2.0, 0.68, 0.06, { scale: 1.3 });
+    k.box('planks', 0, 0.57, 0.47, 2.0, 0.68, 0.06, { scale: 1.3 });
+    k.box('planks', -0.97, 0.57, 0, 0.06, 0.68, 1.0, { scale: 1.3 });
+    k.box('planks', 0.97, 0.57, 0, 0.06, 0.68, 1.0, { scale: 1.3 });
+    for (const x of [-0.7, 0.7]) for (const z of [-0.515, 0.515]) k.box('darkWood', x, 0.5, z, 0.08, 0.75, 0.03);
+    // Two big spoked wheels that stand clear of the box.
+    for (const z of [-0.6, 0.6]) {
+      k.cyl('iron', 0, 0.56 - 0.04, z, 0.56, 0.56, 0.08, { rx: Math.PI / 2, seg: 16, open: true });
+      k.cyl('darkWood', 0, 0.56 - 0.035, z, 0.53, 0.53, 0.07, { rx: Math.PI / 2, seg: 16, open: true, k: 0.8 });
+      for (let i = 0; i < 4; i++) k.box('darkWood', 0, 0.56 - 0.035, z, 1.06, 0.07, 0.045, { rz: (i / 4) * Math.PI });
+      k.cyl('iron', 0, 0.56 - 0.07, z, 0.09, 0.09, 0.14, { rx: Math.PI / 2, seg: 8 });
+    }
+    k.cyl('darkWood', 0, 0.56 - 0.62, 0, 0.04, 0.04, 1.24, { rx: Math.PI / 2, seg: 6 });
+    // The shafts it is pushed by, out past each end, and the legs it stands on.
+    for (const z of [-0.4, 0.4]) k.box('darkWood', 0, 0.86, z, 2.4, 0.06, 0.06);
+    for (const x of [-1.17, 1.17]) k.box('darkWood', x, 0.86, 0, 0.06, 0.06, 0.86);
+    for (const x of [-0.85, 0.85]) for (const z of [-0.4, 0.4]) k.box('darkWood', x, 0, z, 0.07, 0.5, 0.07);
+    k.box('cloth', 0.3, 0.57, 0.05, 0.9, 0.34, 0.6, { scale: 1 }); // what is left of its load
   },
   bar(k, p) {
     const [w, h, d] = p.size ?? [1, 1.1, 1];
     k.box('darkWood', 0, 0, 0, w, h - 0.06, d, { scale: 1.6 });
     k.box('planks', 0, h - 0.06, 0, w + 0.1, 0.06, d + 0.1, { scale: 1.5, k: 1.15 });
-    const along = w > d ? w : d;
-    for (let u = -along / 2 + 0.5; u < along / 2 - 0.3; u += 1.3) {
-      const tint = GLASS[Math.abs(Math.round(u * 7)) % 4];
-      if (w > d) k.cyl('glass', u, h, 0.05, 0.035, 0.03, 0.24, { seg: 6, tint });
-      else k.cyl('glass', 0.05, h, u, 0.035, 0.03, 0.24, { seg: 6, tint });
-    }
   },
-  shelf(k, p, rng) {
+  shelf(k, p) {
     const [w, h, d] = p.size ?? [0.5, 2, 1];
     const alongX = w > d;
     const len = alongX ? w : d;
     const deep = alongX ? d : w;
     const put = (u, y, v, a, b, c, mat, o) => (alongX ? k.box(mat, u, y, v, a, b, c, o) : k.box(mat, v, y, u, c, b, a, o));
-    put(0, 0, deep / 2 - 0.03, len, h, 0.05, 'darkWood', { scale: 1.6 });
+    const s = p.flip ? -1 : 1; // which side its back is on
+    put(0, 0, s * (deep / 2 - 0.03), len, h, 0.05, 'darkWood', { scale: 1.6 });
     put(-len / 2 + 0.03, 0, 0, 0.06, h, deep, 'darkWood');
     put(len / 2 - 0.03, 0, 0, 0.06, h, deep, 'darkWood');
-    for (let y = 0.08; y < h; y += 0.48) {
-      put(0, y, 0, len, 0.04, deep, 'planks', { scale: 1.3 });
-      if (y + 0.3 > h) break;
-      for (let u = -len / 2 + 0.2; u < len / 2 - 0.15; u += range(rng, 0.14, 0.3)) {
-        if (next(rng) < 0.25) continue;
-        const tint = GLASS[Math.floor(next(rng) * GLASS.length)];
-        const bh = range(rng, 0.16, 0.3);
-        if (alongX) k.cyl('glass', u, y + 0.04, -0.05, 0.035, 0.028, bh, { seg: 6, tint });
-        else k.cyl('glass', -0.05, y + 0.04, u, 0.035, 0.028, bh, { seg: 6, tint });
-      }
-    }
+    for (let y = 0.08; y < h; y += 0.48) put(0, y, 0, len, 0.04, deep, 'planks', { scale: 1.3 });
   },
   piano(k) {
     k.box('darkWood', 0, 0, -0.08, 1.5, 1.28, 0.5, { scale: 1.7, k: 0.8 });
@@ -328,6 +344,11 @@ const BUILD = {
     }
   },
 };
+
+/** One kind of thing alone, about its own middle on the ground, for the things that move (src/view/loose.js). */
+export function buildKind(batch, kind) {
+  BUILD[kind](new Kit(batch, new THREE.Matrix4(), 1, 1), { seed: 0, shape: [] }, makeRng(hash(`kind:${kind}`)));
+}
 
 /** Puts one thing of the level into the batch. Returns false for a kind that is drawn another way (the bushes). */
 export function buildProp(batch, p) {

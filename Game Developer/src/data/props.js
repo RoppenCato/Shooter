@@ -1,11 +1,16 @@
 // The things that stand about in a level, as the body and the bullet feel them: boxes, measured from the thing's
 // own middle on the ground (w along x, h up, d along z; ox, oz, y move a box off the middle). The picture of each
 // is the view's (src/view/props.js); a thing with solid: false is only seen. `size: true` takes its box from the
-// level's own "size".
+// level's own "size". A thing with `thing` can be handled (broken, carried, pushed): its size and its rules are in
+// src/data/things.js, and the level may say what a crate holds ("holds": a kind of pickup).
 
 export const PROPS = {
-  barrel: { boxes: [{ w: 0.66, h: 0.95, d: 0.66 }], mat: 'wood' },
-  crate: { boxes: [{ w: 0.9, h: 0.9, d: 0.9 }], mat: 'wood' },
+  barrel: { thing: 'barrel' },
+  crate: { thing: 'crate' },
+  cart: { thing: 'cart' },
+  bottle: { thing: 'bottle' },
+  glass: { thing: 'glass' },
+  chair: { thing: 'chair' },
   trough: { boxes: [{ w: 2.0, h: 0.55, d: 0.7 }], mat: 'wood' },
   hitch: { boxes: [{ w: 2.6, h: 1.0, d: 0.14 }], mat: 'wood' },
   hay: { boxes: [{ w: 1.3, h: 0.8, d: 0.8 }], mat: 'hay' },
@@ -40,6 +45,5 @@ export const PROPS = {
   chamisa: { solid: false },
   grass: { solid: false },
   pricklypear: { solid: false },
-  chair: { solid: false },
   bedroll: { solid: false },
 };

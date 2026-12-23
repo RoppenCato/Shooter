@@ -47,6 +47,28 @@ textures that tile, and low models, not sprites and atlases.
 What stands there now, as stand-ins made in code: boxes with painted-in-code textures, figures built from boxes, the
 colours from `src\data\skies.js`. A drop replaces a stand-in; the game never waits for one.
 
+### The things that can be handled (Robin, 2026-12-23; asked the same day)
+
+His words are in the brief ("A place you can handle"); how each works is in `docs\state\rules.md`. These move, so
+each kind is one model drawn many times, and each must fill the box the rules use for it (`src\data\things.js`):
+what is seen is what stops a ball. Origin on the ground under the middle. None is big work.
+
+| Piece | The box it fills (wide, high, deep, metres) | Budget | Notes |
+| --- | --- | --- | --- |
+| Crate | 0.9, 0.9, 0.9 | under 300 triangles, one material | about 30 in a level; must look the same turned a quarter turn, and good piled three high |
+| Barrel | 0.66, 0.95, 0.66 | under 400, one material | about 13; a man stands on its top |
+| Chair | 0.44, 0.95, 0.44 | under 300, one material | about 11; thrown, it tumbles |
+| Bottle | 0.09, 0.30, 0.09 | under 120, one material, the colour of the glass set by the game | about 170 in a level; two or three shapes are welcome |
+| Drinking glass | 0.08, 0.11, 0.08 | under 60 | about 40 |
+| Hand cart | 2.4, 1.25, 1.3, rolling along its length | under 1500, two materials at most | its sides are cover: nothing seen above 1.25 m; pushed from either end |
+| Window glass | one flat sheet per window, about 1.1 by 1.1 | one picture of three squares side by side, 768 by 256, with see-through: whole, cracked (one ball), the teeth left in the frame | the game lays it in the wall's middle; the crack may sit anywhere |
+| The marks of a ball | a flat dab laid on the face struck, 4 to 20 cm | one small picture of squares, with see-through | in wood, in adobe and stone, in the dirt, on iron; up to 640 on screen |
+| What a broken thing leaves | planks of a crate, staves and hoops of a barrel, legs of a chair | under 40 triangles a piece, up to 48 pieces on screen | they fly, fall, lie nine seconds and go |
+| Shards of glass | small bright pieces in the air for under a second | the game's own dots today; a picture of a few shards if you want them shaped | 6 to 34 at a time |
+
+Also yours to say: how the glass takes the light (today a pale sheet with one streak of shine), and whether a bottle
+or a window should throw anything more when it goes (a splash, a glint).
+
 ## Wave 2 (chapter 2): the repeater, the coach gun, the other outlaws, the night camp
 
 The repeater and the coach gun in the hand; the rifleman, the shotgunner and the wanted man; the rock, the cliff, the

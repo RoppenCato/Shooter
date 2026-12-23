@@ -24,7 +24,20 @@ box on the page (`#log`), so a screenshot from any device shows it.
   `paint.js`: the textures (planks, adobe, stone, dirt…) painted in code from the look file's palette.
 - `figures.js`: the outlaws, of boxes, with a walk, an aim, a recoil and a fall. `viewmodel.js`: the three guns in
   hand with kick, the fanning hand, the lever, the break-open reload, the sights. `fx.js`: powder smoke, the streak
-  of a shot, dust, splinters, holes, fire, motes. `things.js`: pickups. `sky.js`: the sky, the clouds, sun, stars.
+  of a shot, dust, splinters, fire, motes, the shards of glass and the chips of a broken thing. `things.js`:
+  pickups. `sky.js`: the sky, the clouds, sun, stars.
+- `loose.js`: the things that can be handled (`docs/state/rules.md`). They move, so they are not in the level's one
+  still mesh: each kind (crate, barrel, chair, cart, bottle, glass) is one shape drawn many times, each with its
+  own shade or colour of glass and its own share of the sky's light. Between two steps of the rules a thing is
+  drawn where it is on the way; a carried thing is drawn where the player holds it at this very frame, square to
+  him; a thrown one tumbles. The windows' glass is one flat sheet each with three pictures: whole, cracked, and the
+  teeth left in the frame. A broken crate, barrel or chair leaves up to ten planks that fly, fall, lie nine
+  seconds and go. About 14 more draws and their shadows; 400 to 420 draws on the street of level 1 (the budget is
+  1000).
+- **The marks** (`fx.js`): every ball into the world leaves one, the player's and the outlaws': a dark hole in a
+  pale splinter on wood, in a pale bite on adobe and stone, a pock of turned earth in the ground, a bright scuff
+  on iron. The newest 640 stay (two dabs a mark). A mark on a door or a thing goes when that swings, is moved or
+  breaks.
 - **All of it is a stand-in made in code** until the Art Director's work lands (`docs/art-demands.md`).
 
 ## The input (`src/game/input.js`)

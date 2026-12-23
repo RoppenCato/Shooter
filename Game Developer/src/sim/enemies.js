@@ -71,7 +71,10 @@ export function makeEnemy(spec, i) {
   };
 }
 
-/** api: { hurtPlayer(amount, x, z), openDoorAt(x, z, body), shout(enemy) } is the game's. */
+/**
+ * api: { hurtPlayer(amount, x, z), openDoorAt(x, z, body), soft(ox, oy, oz, dx, dy, dz, maxT, damage) (what a ball
+ * goes through: glass, bottles), hitThing(thing, damage) (the thing it stops in) } is the game's.
+ */
 export function stepEnemy(g, e, dt, events, api) {
   e.px = e.x;
   e.py = e.y;
@@ -358,10 +361,17 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   const from = [e.x - Math.sin(e.yaw) * 0.45, e.y + B.muzzle, e.z - Math.cos(e.yaw) * 0.45];
   let to;
   let mat = null; // what a miss struck, if anything
+  let normal = null;
+  let on = null;
   let damage = 0;
   if (hit) {
     to = [p.x, p.y + p.eye - 0.35, p.z];
     damage = Math.max(1, Math.round(T.damage * diff.damage * range(g.rng, 0.8, 1.2)));
+    const ax = to[0] - from[0];
+    const ay = to[1] - from[1];
+    const az = to[2] - from[2];
+    const l = Math.hypot(ax, ay, az) || 1;
+    api.soft?.(from[0], from[1], from[2], ax / l, ay / l, az / l, l, T.damage);
   } else {
     // A miss goes close by and on into whatever is behind.
     const side = (next(g.rng) < 0.5 ? -1 : 1) * range(g.rng, 0.5, 1.5);
@@ -375,12 +385,19 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
     const t = h ? h.t : 140;
     mat = h ? (h.box.mat ?? null) : null;
     to = [from[0] + (ax / l) * t, from[1] + (ay / l) * t, from[2] + (az / l) * t];
+    api.soft?.(from[0], from[1], from[2], ax / l, ay / l, az / l, t, T.damage);
+    if (h) {
+      // The mark it leaves, and the thing it wears away: cover does not last for ever.
+      normal = [h.nx, h.ny, h.nz];
+      on = h.box.id ?? null;
+      if (h.box.thing && api.hitThing?.(h.box, T.damage)) on = null;
+    }
   }
   e.shots += 1;
   e.shotT = 0;
   e.aiming = false;
   e.cool = range(g.rng, T.interval[0], T.interval[1]);
-  events.push({ type: 'enemyShot', id: e.id, weapon: T.weapon, from, to, hit, damage, mat });
+  events.push({ type: 'enemyShot', id: e.id, weapon: T.weapon, from, to, hit, damage, mat, normal, on });
   if (hit) api.hurtPlayer(damage, e.x, e.z);
 }
 

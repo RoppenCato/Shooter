@@ -43,6 +43,15 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   is low, quieter and steadier. An outlaw who has not noticed the player takes half as much again from a shot.
 - **The world** (Robin, 2026-12-22): "levels you clear". Hand-laid levels, each with a goal (Wade, GD, mine): bring
   down a wanted man, or clear the outlaws out; doors, keys and hidden places on the way.
+- **The first level** (Robin, 2026-12-23): "The first level you play should be a village, like you seem to have
+  made." Bitter Wells stays the first level.
+- **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
+  pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
+  bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up
+  and place to jump on to reach places like roofs/balconies etc.; ammo around you can pick up (automatically when
+  nearby) and also from dead enemies; shooting at things and walls should leave marks." How each of them works
+  (which key, how heavy, how much a thing takes before it breaks) is Wade, GD's, mine, to be played and judged:
+  `Game Developer\docs\state\rules.md`.
 - **The setting** (Robin, 2026-12-22): a western, "the weapons, areas, style etc need to go with that". The American
   Southwest about 1880 (Wade, GD, mine, from his five paintings: sage, chamisa, mesas). Guns of the time: a
   single-action six-shooter, a lever-action repeater, a double-barrelled coach gun; more in the idea bank.
@@ -93,6 +102,9 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 A line each, newest at the bottom: the date, the decision, Robin's words.
 
 - 2026-12-22: the game set up from the template; the answers above.
+- 2026-12-23: the first level is a village; the place can be handled: a cart to push, glass and things to break,
+  things to carry, stack and throw, rounds picked up by walking and from the dead, marks where a ball strikes
+  (Robin's words under "How it plays").
 
 ## Open questions
 

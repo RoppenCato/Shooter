@@ -545,6 +545,7 @@ export function buildWorld(level, paint, quality, dark) {
     group,
     lamps,
     time,
+    mats,
     /** Swings the doors towards what the game says, and lets the wind blow. */
     update(g, dt, t) {
       time.value = t;

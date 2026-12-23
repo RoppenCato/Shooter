@@ -1,6 +1,7 @@
 // What a gunfight throws into the air: black-powder smoke, the streak of a shot, dust and splinters where it lands,
-// the holes it leaves, the fire of a camp, the glow of a lamp, and the motes that drift in the light. All of it is
-// drawn from the game's events; none of it changes the game.
+// the marks it leaves (Robin, 2026-12-23: "shooting at things and walls should leave marks"), the shards of a
+// bottle, the fire of a camp, the glow of a lamp, and the motes that drift in the light. All of it is drawn from
+// the game's events; none of it changes the game.
 
 import * as THREE from 'three';
 import { dabTexture } from './paint.js';
@@ -153,6 +154,11 @@ const DUST = new THREE.Color(PALETTE.dirt[0]);
 const SPLINTER = new THREE.Color(PALETTE.planks[2]);
 const MAT_DUST = { adobe: new THREE.Color(PALETTE.adobe[0]), stone: new THREE.Color(PALETTE.stone[0]), rock: new THREE.Color(PALETTE.rock[2]), hay: new THREE.Color(PALETTE.hay[0]), cloth: new THREE.Color(PALETTE.cloth[0]) };
 const WOODEN = new Set(['planks', 'floor', 'roof', 'post', 'door', 'wood', 'darkWood', 'plant']);
+const FRESH = new THREE.Color('#d9b98a'); // wood under its weathered face
+const HOLE = new THREE.Color('#120c08');
+const SCUFF = new THREE.Color('#4a3524'); // turned earth
+const BARE = new THREE.Color('#b9b4a8'); // iron struck bright
+const SHARD = new THREE.Color('#cfe4e2');
 
 export function makeFx(scene, quality) {
   const soft = dabTexture(0);
@@ -163,6 +169,9 @@ export function makeFx(scene, quality) {
   scene.add(smoke.points, bits.points, glow.points);
   const lit = new THREE.Color(1, 1, 1);
   const warm = new THREE.Color(1, 0.75, 0.4);
+  const wall = new THREE.Color();
+  const shard = new THREE.Color();
+  const PALE = new THREE.Color('#efe6d6');
   let seed = 1;
   const rnd = () => {
     // The view's own cheap luck: it decides nothing in the game.
@@ -190,15 +199,19 @@ export function makeFx(scene, quality) {
     tPos.set([ax, ay, az, bx, by, bz], i);
   };
 
-  // The holes shots leave: small dark dabs laid flat on whatever was hit.
-  const D = 90;
+  // The marks shots leave: dabs laid flat on whatever was hit, the newest 640 of them. A mark knows what it is on
+  // (a door, a crate), so it goes when that swings, is carried off or breaks.
+  const D = 640;
   const dPos = new Float32Array(D * 18);
   const dUv = new Float32Array(D * 12);
+  const dCol = new Float32Array(D * 24);
+  const dOwner = new Array(D).fill(null);
   for (let i = 0; i < D; i++) dUv.set([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], i * 12);
   const dGeo = new THREE.BufferGeometry();
   dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3).setUsage(THREE.DynamicDrawUsage));
   dGeo.setAttribute('uv', new THREE.BufferAttribute(dUv, 2));
-  const decals = new THREE.Mesh(dGeo, new THREE.MeshBasicMaterial({ map: hard, color: '#120c08', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 4).setUsage(THREE.DynamicDrawUsage));
+  const decals = new THREE.Mesh(dGeo, new THREE.MeshBasicMaterial({ map: hard, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
   decals.frustumCulled = false;
   decals.renderOrder = 2;
   scene.add(decals);
@@ -206,22 +219,50 @@ export function makeFx(scene, quality) {
   const n = new THREE.Vector3();
   const u = new THREE.Vector3();
   const w = new THREE.Vector3();
-  const hole = (p, normal, size) => {
+  /** One dab: `out` how far off the surface (a later dab lies over an earlier), `a` how strong, `turn` its angle. */
+  const dab = (p, normal, size, c, a, owner, out = 0.012, long = 1, turn = 0) => {
     n.fromArray(normal);
-    u.set(Math.abs(n.y) > 0.9 ? 1 : 0, Math.abs(n.y) > 0.9 ? 0 : 1, 0).cross(n).normalize().multiplyScalar(size);
-    w.crossVectors(n, u).normalize().multiplyScalar(size);
-    const cx = p[0] + n.x * 0.012;
-    const cy = p[1] + n.y * 0.012;
-    const cz = p[2] + n.z * 0.012;
-    const c = [
+    u.set(Math.abs(n.y) > 0.9 ? 1 : 0, Math.abs(n.y) > 0.9 ? 0 : 1, 0).cross(n).normalize();
+    w.crossVectors(n, u).normalize();
+    if (turn) {
+      const cs = Math.cos(turn);
+      const sn = Math.sin(turn);
+      const ux = u.x * cs + w.x * sn;
+      const uy = u.y * cs + w.y * sn;
+      const uz = u.z * cs + w.z * sn;
+      w.set(w.x * cs - u.x * sn, w.y * cs - u.y * sn, w.z * cs - u.z * sn);
+      u.set(ux, uy, uz);
+    }
+    u.multiplyScalar(size * long);
+    w.multiplyScalar(size);
+    const cx = p[0] + n.x * out;
+    const cy = p[1] + n.y * out;
+    const cz = p[2] + n.z * out;
+    const q = [
       [cx - u.x - w.x, cy - u.y - w.y, cz - u.z - w.z],
       [cx + u.x - w.x, cy + u.y - w.y, cz + u.z - w.z],
       [cx + u.x + w.x, cy + u.y + w.y, cz + u.z + w.z],
       [cx - u.x + w.x, cy - u.y + w.y, cz - u.z + w.z],
     ];
-    dPos.set([...c[0], ...c[1], ...c[2], ...c[0], ...c[2], ...c[3]], dHead * 18);
+    dPos.set([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]], dHead * 18);
+    // Lit as the day is, so a pale mark is not a lamp in a dark room.
+    const k = Math.min(1, Math.max(lit.r, lit.g, lit.b));
+    for (let v = 0; v < 6; v++) dCol.set([c.r * k, c.g * k, c.b * k, a], dHead * 24 + v * 4);
+    dOwner[dHead] = owner ?? null;
     dHead = (dHead + 1) % D;
     dGeo.attributes.position.needsUpdate = true;
+    dGeo.attributes.color.needsUpdate = true;
+  };
+  /** The marks on a thing go with it. */
+  const forget = (id) => {
+    let any = false;
+    for (let i = 0; i < D; i++) {
+      if (dOwner[i] !== id) continue;
+      dOwner[i] = null;
+      dPos.fill(0, i * 18, i * 18 + 18);
+      any = true;
+    }
+    if (any) dGeo.attributes.position.needsUpdate = true;
   };
 
   // The motes that drift in the light.
@@ -256,29 +297,58 @@ export function makeFx(scene, quality) {
     }
   };
 
-  /** Where a shot lands. */
+  /** Where a shot lands: what flies off, and the mark that stays (none on a thing the shot broke). */
   function impact(h) {
     if (h.kind === 'world') {
       const nrm = h.normal;
+      const p = h.point;
+      const mark = !h.broke;
       if (h.mat === 'ground') {
-        dust(h.point, nrm, DUST, 4, 1.4, 0.5);
-        chips(h.point, nrm, DUST, 3);
+        dust(p, nrm, DUST, 4, 1.4, 0.5);
+        chips(p, nrm, DUST, 3);
+        // A pock in the dirt: turned earth, and the dark of the hole.
+        if (mark) {
+          dab(p, nrm, r2(0.07, 0.1), SCUFF, 0.5, h.on, 0.012, r2(1, 1.5), r2(0, 3.1));
+          dab(p, nrm, r2(0.022, 0.03), HOLE, 0.8, h.on, 0.016);
+        }
       } else if (WOODEN.has(h.mat)) {
-        dust(h.point, nrm, SPLINTER, 2, 1.0, 0.3);
-        chips(h.point, nrm, SPLINTER, 6);
-        hole(h.point, nrm, r2(0.03, 0.045));
+        dust(p, nrm, SPLINTER, 2, 1.0, 0.3);
+        chips(p, nrm, SPLINTER, 6);
+        // Splintered wood, pale and long with the grain, round a dark hole.
+        if (mark) {
+          dab(p, nrm, r2(0.035, 0.05), FRESH, 0.75, h.on, 0.012, r2(1.5, 2.3), Math.abs(nrm[1]) > 0.9 ? r2(0, 3.1) : Math.PI / 2 + r2(-0.12, 0.12));
+          dab(p, nrm, r2(0.02, 0.027), HOLE, 0.95, h.on, 0.016);
+        }
       } else {
         const c = MAT_DUST[h.mat] ?? MAT_DUST.stone;
-        dust(h.point, nrm, c, 4, 1.6, 0.45);
-        chips(h.point, nrm, c, 3);
-        if (h.mat === 'stone' || h.mat === 'iron' || h.mat === 'rock') {
-          for (let i = 0; i < 4; i++) glow.spawn(h.point[0], h.point[1], h.point[2], nrm[0] * r2(1, 5) + r2(-2, 2), nrm[1] * r2(1, 5) + r2(0, 3), nrm[2] * r2(1, 5) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2, 0.8, 1, 0.5, 6);
+        dust(p, nrm, c, 4, 1.6, 0.45);
+        chips(p, nrm, c, 3);
+        const hardStuff = h.mat === 'stone' || h.mat === 'iron' || h.mat === 'rock';
+        if (hardStuff) {
+          for (let i = 0; i < 4; i++) glow.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 5) + r2(-2, 2), nrm[1] * r2(1, 5) + r2(0, 3), nrm[2] * r2(1, 5) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2, 0.8, 1, 0.5, 6);
         }
-        hole(h.point, nrm, r2(0.035, 0.06));
+        if (mark && h.mat === 'iron') dab(p, nrm, r2(0.03, 0.04), BARE, 0.85, h.on, 0.012, r2(1, 1.6), r2(0, 3.1));
+        else if (mark && h.mat !== 'glass') {
+          // A bite out of the wall: the pale stuff under its face, then the dark of the hole.
+          wall.copy(c).lerp(PALE, 0.45);
+          dab(p, nrm, r2(0.06, 0.09), wall, 0.7, h.on, 0.012, r2(1, 1.3), r2(0, 3.1));
+          dab(p, nrm, r2(0.022, 0.034), HOLE, 0.85, h.on, 0.016);
+        }
       }
     } else if (h.kind === 'enemy' || h.kind === 'head') {
       for (let i = 0; i < 5; i++) smoke.spawn(h.point[0], h.point[1], h.point[2], r2(-0.8, 0.8), r2(-0.2, 0.9), r2(-0.8, 0.8), r2(0.25, 0.45), 0.06, r2(0.25, 0.45), 0.32 * lit.r, 0.03 * lit.g, 0.02 * lit.b, 0.6, 3, 0.5);
       for (let i = 0; i < 5; i++) bits.spawn(h.point[0], h.point[1], h.point[2], r2(-1.5, 1.5), r2(0.2, 2.4), r2(-1.5, 1.5), r2(0.3, 0.6), 0.035, 0.015, 0.3 * lit.r, 0.02 * lit.g, 0.02 * lit.b, 1, 0.8, 9.8);
+    }
+  }
+
+  /** Glass in pieces: shards that fall, and a glint as they go. `box`: [w, h, d] they come from, about (x, y, z) at its foot. */
+  function shards(x, y, z, box, c, count, speed) {
+    for (let i = 0; i < count; i++) {
+      const k = r2(0.75, 1.25);
+      bits.spawn(x + r2(-0.5, 0.5) * box[0], y + rnd() * box[1], z + r2(-0.5, 0.5) * box[2], r2(-1, 1) * speed, r2(-0.2, 1.3) * speed, r2(-1, 1) * speed, r2(0.5, 1.0), r2(0.025, 0.05), 0.014, c.r * k * lit.r, c.g * k * lit.g, c.b * k * lit.b, 0.95, 0.5, 9.8);
+    }
+    for (let i = 0; i < Math.ceil(count / 4); i++) {
+      glow.spawn(x + r2(-0.5, 0.5) * box[0], y + rnd() * box[1], z + r2(-0.5, 0.5) * box[2], r2(-1, 1) * speed, r2(0, 1.5) * speed, r2(-1, 1) * speed, r2(0.12, 0.3), 0.05, 0.012, 1.6 * lit.r, 1.6 * lit.g, 1.5 * lit.b, 1, 0.6, 7);
     }
   }
 
@@ -292,6 +362,10 @@ export function makeFx(scene, quality) {
   }
 
   return {
+    /** The colour of the day on smoke, dust and glass. */
+    get light() {
+      return lit;
+    },
     /** The level's light: what colour smoke and dust are in it, and where the fires and lamps are. */
     setLight(def, lamps) {
       const sun = new THREE.Color(def.sun.color).multiplyScalar(def.sun.power / Math.PI);
@@ -306,6 +380,7 @@ export function makeFx(scene, quality) {
       }
       tAge.fill(9);
       dPos.fill(0);
+      dOwner.fill(null);
       dGeo.attributes.position.needsUpdate = true;
       moteU.uColor.value.set(def.sun.color).multiplyScalar(def.stars ? 0.25 : 0.6);
       while (halos.children.length) {
@@ -339,8 +414,40 @@ export function makeFx(scene, quality) {
       const l = Math.hypot(dx, dy, dz) || 1;
       powder(ev.from[0], ev.from[1], ev.from[2], dx / l, dy / l, dz / l, 4, 1);
       streak(ev.from[0], ev.from[1], ev.from[2], ev.to[0], ev.to[1], ev.to[2]);
-      if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
+      // His miss marks the place as the player's shots do.
+      if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on });
+      else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
     },
+    forget,
+    /** A thing broke. `tint`: the colour of a bottle's glass. */
+    smash(ev, tint) {
+      forget(ev.id);
+      const mid = [ev.x, ev.y + ev.h / 2, ev.z];
+      if (ev.mat === 'glass') {
+        if (ev.kind === 'pane') shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], SHARD, 34, 1.3);
+        else {
+          shard.setRGB(tint ? tint[0] : SHARD.r, tint ? tint[1] : SHARD.g, tint ? tint[2] : SHARD.b).lerp(SHARD, 0.35);
+          shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], shard, ev.kind === 'bottle' ? 14 : 8, 2.4);
+          // What was in it.
+          if (ev.kind === 'bottle') for (let i = 0; i < 3; i++) smoke.spawn(mid[0], mid[1], mid[2], r2(-0.8, 0.8), r2(0.2, 1.2), r2(-0.8, 0.8), r2(0.3, 0.55), 0.06, r2(0.25, 0.4), 0.5 * lit.r, 0.36 * lit.g, 0.2 * lit.b, 0.4, 3, 1.5);
+        }
+      } else {
+        dust(mid, [0, 0.5, 0], SPLINTER, 7, 1.6, ev.w * 0.9);
+        for (let i = 0; i < 4; i++) chips([ev.x + r2(-0.4, 0.4) * ev.w, ev.y + rnd() * ev.h, ev.z + r2(-0.4, 0.4) * ev.d], [r2(-0.6, 0.6), 0.6, r2(-0.6, 0.6)], SPLINTER, 6);
+      }
+    },
+    /** A window took its first ball. */
+    crack(ev) {
+      shards(ev.x, ev.y, ev.z, [0.08, 0.08, 0.08], SHARD, 6, 1.6);
+    },
+    /** Something heavy came down, or struck. */
+    thud(ev) {
+      if (ev.on === 'outlaw') return;
+      const k = Math.min(1, ev.speed / 9);
+      dust([ev.x, ev.y + 0.04, ev.z], [0, 0.3, 0], DUST, Math.round(2 + k * 5), 0.9, 0.35 + k * 0.3);
+    },
+    /** The view's own cheap luck, for the pieces a broken thing leaves. */
+    rnd,
     /** Dust from a landing. */
     thump(x, y, z, k) {
       dust([x, y + 0.05, z], [0, 0.3, 0], DUST, Math.round(3 + k * 5), 0.8, 0.5);

@@ -1,0 +1,45 @@
+// The things of a level that can be handled (Robin, 2026-12-23: "I want the enviroment to feel interactable"):
+// broken, shot through, carried, stacked, thrown, pushed. Sizes in metres (w along x, h up, d along z), times in
+// seconds. What each kind is and every number is Wade, GD's first guess ("mine") until Robin has played it.
+//
+//   solid    a body and a ball stop at it (a crate is cover and can be stood on)
+//   see      a body stops at it, a ball and a look go through (window glass)
+//   carry    E picks it up: 'heavy' with both arms and slower on the feet, 'light' in one hand
+//   health   what it takes before it breaks, in the guns' own damage (a six-shooter's ball is 34)
+//   brittle  it breaks when it lands or strikes
+//   thrown   what it does to an outlaw it strikes at full speed
+//   noise    how far away its breaking is heard: an outlaw who hears it goes to look
+//   push     walking into its end rolls it
+
+export const THINGS = {
+  crate: { name: 'crate', w: 0.9, h: 0.9, d: 0.9, mat: 'wood', solid: true, carry: 'heavy', health: 90, thrown: 40, noise: 12 },
+  barrel: { name: 'barrel', w: 0.66, h: 0.95, d: 0.66, mat: 'wood', solid: true, carry: 'heavy', health: 130, thrown: 45, noise: 12 },
+  chair: { name: 'chair', w: 0.44, h: 0.95, d: 0.44, mat: 'wood', solid: false, carry: 'light', health: 30, thrown: 22, noise: 9 },
+  bottle: { name: 'bottle', w: 0.09, h: 0.3, d: 0.09, mat: 'glass', solid: false, carry: 'light', health: 1, thrown: 14, brittle: true, noise: 14 },
+  glass: { name: 'glass', w: 0.08, h: 0.11, d: 0.08, mat: 'glass', solid: false, carry: 'light', health: 1, thrown: 6, brittle: true, noise: 10 },
+  // The glass of a window, as big as its window: the first ball cracks it, the second breaks it.
+  pane: { name: 'window', mat: 'glass', solid: true, see: true, health: 2, noise: 16 },
+  // A hand cart with high sides: lower than a standing man's eye, higher than a crouching one.
+  cart: { name: 'cart', w: 2.4, h: 1.25, d: 1.3, mat: 'wood', solid: true, push: true },
+};
+
+/** How a thing is carried, thrown and pushed. */
+export const HANDLE = {
+  heavy: { slow: 0.3, out: 0.32, side: 0, drop: 0.75, lift: 1.3, highest: 1.95, speed: 7.5, up: 2.2 },
+  light: { slow: 0, out: 0.4, side: 0.22, drop: 0.42, lift: 0.5, highest: 1.9, speed: 15, up: 2.5 },
+  reach: 2.4, // how far away a thing can be picked up
+  setDown: 1.3, // a brittle thing is set down, not dropped, onto anything this near under the hand
+  after: 0.3, // the gun rests this long after his hands are free again
+  slide: 14, // how fast a thing on the ground loses its speed, m/s²
+  breakSpeed: 3, // a brittle thing that lands or strikes faster than this breaks
+  hurtSpeed: 3.5, // a thing slower than this hurts nobody
+  cartSpeed: 2.6, // how fast a cart is pushed
+  cartPush: 6, // how fast it gets there, m/s²
+  cartRoll: 1.3, // how fast it loses its speed when let go, m/s²: it rolls on about 2.6 m
+};
+
+/** Rounds and the like are taken from this near. */
+export const PICKUP_REACH = 1.4;
+
+/** What a dead outlaw leaves of the rounds for his gun (a box found in the level holds more). */
+export const LEFT_BY_DEAD = { 'ammo-revolver': 6, 'ammo-rifle': 4, 'ammo-shotgun': 2 };

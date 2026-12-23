@@ -116,6 +116,7 @@ export function makeHud(root) {
         else if (ev.type === 'secret') say(`A secret: ${ev.name}`, true, 3.4);
         else if (ev.type === 'locked') say(`Locked. It needs the ${ev.key} key.`);
         else if (ev.type === 'unlocked') say('Unlocked.');
+        else if (ev.type === 'noRoom') say('No room for it here.');
         else if (ev.type === 'enemyDied' && ENEMIES[g.enemies.find((o) => o.id === ev.id)?.type]?.name !== ev.name) say(`${ev.name} is down.`, true, 3);
       }
     },

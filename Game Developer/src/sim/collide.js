@@ -4,7 +4,11 @@
 
 const E = 1e-4;
 
-/** boxes: [{ x0, y0, z0, x1, y1, z1, mat, ... }]. Doors and other things that open are in world.dyn. */
+/**
+ * boxes: [{ x0, y0, z0, x1, y1, z1, mat, ... }]. What opens or moves (the doors, the crates, the carts, the
+ * windows' glass) is in world.dyn, each a box of its own with `solid`; one with `see` stops a body and lets a ball
+ * and a look through (glass).
+ */
 export function makeWorld(boxes, cell = 4) {
   let minX = Infinity;
   let minZ = Infinity;
@@ -68,11 +72,14 @@ export function gather(world, x0, z0, x1, z1, out) {
       }
     }
   }
-  for (let k = 0; k < world.dyn.length; k++) if (world.dyn[k].solid) out.push(world.dyn[k]);
+  for (let k = 0; k < world.dyn.length; k++) {
+    const d = world.dyn[k];
+    if (d.solid && d.x1 > x0 && d.x0 < x1 && d.z1 > z0 && d.z0 < z1) out.push(d);
+  }
   return out;
 }
 
-function hits(b, x0, y0, z0, x1, y1, z1) {
+export function hits(b, x0, y0, z0, x1, y1, z1) {
   return x0 < b.x1 - E && x1 > b.x0 + E && y0 < b.y1 - E && y1 > b.y0 + E && z0 < b.z1 - E && z1 > b.z0 + E;
 }
 
@@ -299,7 +306,7 @@ export function raycast(world, ox, oy, oz, dx, dy, dz, maxT) {
   let bestAxis = -1;
   for (let k = 0; k < world.dyn.length; k++) {
     const b = world.dyn[k];
-    if (!b.solid) continue;
+    if (!b.solid || b.see) continue;
     const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, HIT);
     if (t >= 0 && t < best) {
       best = t;
@@ -362,7 +369,7 @@ export function raycastSlow(world, ox, oy, oz, dx, dy, dz, maxT) {
     }
   }
   for (const b of world.dyn) {
-    if (!b.solid) continue;
+    if (!b.solid || b.see) continue;
     const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;

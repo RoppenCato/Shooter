@@ -105,6 +105,16 @@ Buildings and their trim, signs, every prop, the plants, the mesas, the ground, 
 and the coach gun in hand with their hands, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
 computer has them, Georgia otherwise).
 
+**The things that can be handled** (Robin, 2026-12-23; `docs/state/rules.md`), all stand-ins of mine in
+`src/view/loose.js`, `src/view/props.js` and `src/view/fx.js`, asked of Virgil, AD the same day (`art-demands.md`,
+"The things that can be handled"): the hand cart, the bottle (four colours of glass) and the drinking glass; the
+window glass as three pictures side by side in one square-celled strip (whole, cracked, the teeth left in the
+frame); the shards (bright dots), the planks a broken crate leaves (plain boxes), the marks of a ball (round dabs
+in two colours). The crate, the barrel and the chair are the old stand-ins, now each one shape drawn many times.
+What the rules need of any model that replaces one: it fills the box the rules use (the sizes in
+`src/data/things.js`), its origin is on the ground under its middle, and a crate looks the same turned a quarter.
+Picture: `docs/shots/14-a-place-you-can-handle.jpg`.
+
 ## Budgets
 
 In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 6000 triangles, prop

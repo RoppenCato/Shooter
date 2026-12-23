@@ -23,6 +23,13 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` the HUD, the title, the level list, the pause, the two end cards, the settings
    - `[ ]` Robin's eye on it at 1920 × 1080
 
+   - `[x]` **a place you can handle** (Robin, 2026-12-23: "I want the enviroment to feel interactable"): a cart to
+     push as cover, windows that crack and break, crates, barrels and chairs that break, bottles and glasses on
+     every table, bar and shelf, things to carry, throw and stack up to a roof, rounds taken from a step away and
+     left by every dead outlaw, a mark where every ball strikes (`docs/state/rules.md`); built 2026-12-23 with
+     stand-ins for the picture and the sound
+   - `[ ]` Robin tries each of them and says how it feels (the list of what to try is in the chat, 2026-12-23)
+
 4. `[ ] Built` `[ ] Checked` · AD · **Wave 1 art** (`art-demands.md`)
    - `[x]` the look file, version 1: the light of four times of day and the palette (in the game, 2026-12-22)
    - `[x]` the direction written from Robin's five paintings; three stills of the look delivered 2026-12-22
@@ -43,6 +50,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      (`docs/state/art.md`); **Robin has not judged it**
    - `[ ]` ground and wall paint; the outlaw (three concepts, Robin picks); the street kit; plants; the UI kit; the
      repeater and the coach gun in hand: each delivered whole into `Art Director\out\` and copied in
+   - `[ ]` the things that can be handled (asked 2026-12-23): the hand cart, bottles and a glass, window glass
+     whole, cracked and broken, shards, the planks of a broken crate, the marks of a ball
 
 5. `[ ] Built` `[ ] Checked` · SD · **Wave 1 sound** (`sound-demands.md`)
    - `[x]` the direction; the six-shooter and the outlaw's shot near and far, steps: in `Sound Director\out\`
@@ -56,6 +65,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` GD: the street's air at golden hour (`wave-1-ambience`) copied in and looped under the first level,
      2026-12-22; it comes out if Robin does not want a bed
    - `[ ]` GD copies the rest in when Hank, SD says each is ready (the repeater, the coach gun, a drink), and wires them
+   - `[ ]` the things that can be handled (asked 2026-12-23): glass and wood breaking, a window cracking, a thing
+     lifted, set down, thrown and landing, the cart rolling
    - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
    - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
 

@@ -10,6 +10,8 @@ import { makeRng, next } from './rand.js';
 import { makePlayer, stepPlayer, lookDir } from './player.js';
 import { makeWeapons, stepWeapons, giveAmmo, giveWeapon } from './weapons.js';
 import { makeEnemy, stepEnemy, startCombat, startle } from './enemies.js';
+import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
+import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
 import { AMBUSH, WEAPONS, falloff } from '../data/weapons.js';
 import { ENEMIES, ENEMY_BODY as B } from '../data/enemies.js';
@@ -33,6 +35,8 @@ export function createGame(level, opts = {}) {
     weapons: makeWeapons(),
     enemies: level.enemies.map((e, i) => makeEnemy(e, i)),
     doors: level.doors.map((d) => ({ ...d })),
+    things: makeThings(level),
+    carry: null, // the number of the thing in his arms, or null
     pickups: level.pickups.map((p) => ({ ...p, taken: false })),
     secrets: level.secrets.map((s) => ({ ...s, found: false })),
     keys: {},
@@ -41,20 +45,28 @@ export function createGame(level, opts = {}) {
     drops: 0,
     stats: { time: 0, shots: 0, hits: 0, kills: 0, headshots: 0, damageTaken: 0, secrets: 0, bounty: 0 },
   };
-  g.world.dyn = g.doors;
+  // What opens or moves, as the body and the ball feel it: the doors, then the things.
+  g.dyn = [...g.doors, ...g.things];
+  g.world.dyn = g.dyn;
+  settle(g);
   for (const id of level.loadout ?? []) if (WEAPONS[id]) giveWeapon(g.weapons, id);
   return g;
 }
 
 export function stepGame(g, input, dt = STEP) {
   const events = [];
-  g.world.dyn = g.doors;
+  g.world.dyn = g.dyn;
   g.step += 1;
   g.t += dt;
   const p = g.player;
   const api = {
     hurtPlayer: (amount, x, z) => hurtPlayer(g, amount, x, z, events),
     openDoorAt: (x, z, body) => openDoorAt(g, x, z, body, events),
+    drop: (kind, x, y, z) => drop(g, kind, x, y, z),
+    hurtEnemy: (e, damage) => hurtEnemy(g, e, damage, false, events, api),
+    // An outlaw's ball: what it goes through, and the thing it stops in.
+    soft: (ox, oy, oz, dx, dy, dz, maxT, damage) => shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw'),
+    hitThing: (t, damage) => damageThing(g, t, damage, events, api, 'outlaw'),
   };
 
   const before = events.length;
@@ -67,9 +79,17 @@ export function stepGame(g, input, dt = STEP) {
     takePickups(g, events);
     findSecrets(g, events);
     g.prompt = findUse(g);
-    if (input.use && g.prompt) useDoor(g, g.prompt.door, events);
+    // With a thing in his arms the gun is down: E puts it down, Mouse 1 throws it.
+    const full = g.carry !== null;
+    if (full && input.firePressed) throwIt(g, events);
+    else if (input.use && g.prompt) {
+      if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
+      else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
+      else putDown(g, events);
+    }
     for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
-    stepWeapons(g.weapons, p, input, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step);
+    const hands = full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
+    stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step);
     for (const ev of events) {
       if (ev.type !== 'shot') continue;
       g.stats.shots += 1;
@@ -78,6 +98,7 @@ export function stepGame(g, input, dt = STEP) {
     }
   } else g.prompt = null;
 
+  stepThings(g, input, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
 
   if (g.status === 'playing') {
@@ -144,13 +165,21 @@ function shoot(g, origin, dir, W, spec, events, api) {
     }
   }
   const point = [ox + dx * best, oy + dy * best, oz + dz * best];
+  const strength = spec.damage * falloff(W, best);
+  // Glass, a bottle, a chair in the way: struck, and the ball flies on.
+  shootSoft(g, ox, oy, oz, dx, dy, dz, best, strength, events, api, 'shot');
   if (who) {
     let damage = spec.damage * falloff(W, best) * (head ? W.head : 1);
     if (who.wasUnaware) damage *= AMBUSH;
     const killed = hurtEnemy(g, who, damage, head, events, api);
     return { kind: head ? 'head' : 'enemy', point, enemy: who.id, killed, damage };
   }
-  if (wall) return { kind: 'world', point, normal: [wall.nx, wall.ny, wall.nz], mat: wall.box.mat };
+  if (wall) {
+    // `on`: the door or the thing it struck, so the mark it leaves goes when that moves. `broke`: the thing is in pieces.
+    const b = wall.box;
+    const broke = b.thing ? damageThing(g, b, strength, events, api, 'shot', point) : false;
+    return { kind: 'world', point, normal: [wall.nx, wall.ny, wall.nz], mat: b.mat, on: b.id ?? null, broke };
+  }
   return { kind: 'none', point };
 }
 
@@ -172,16 +201,19 @@ function hurtEnemy(g, e, damage, head, events, api) {
   if (head) g.stats.headshots += 1;
   const T = ENEMIES[e.type];
   if (e.carries) drop(g, e.carries, e.x, e.y, e.z);
-  if (T.drop && (e.type === 'boss' || next(g.rng) < 0.7)) drop(g, T.drop, e.x + 0.5, e.y, e.z + 0.3);
+  // Every dead man leaves the rounds he had for his gun (Robin, 2026-12-23), and the wanted man his tonic.
+  const rounds = `ammo-${T.weapon}`;
+  if (PICKUPS[rounds]) drop(g, rounds, e.x + 0.5, e.y, e.z + 0.3, LEFT_BY_DEAD[rounds]);
+  if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
   events.push({ type: 'enemyDied', id: e.id, head, name: e.name });
   // The ones near him know now.
   for (const o of g.enemies) if (o.alive && o.state !== 'combat' && Math.hypot(o.x - e.x, o.z - e.z) < 10) startle(g, o, events);
   return true;
 }
 
-function drop(g, kind, x, y, z) {
+function drop(g, kind, x, y, z, amount) {
   g.drops += 1;
-  g.pickups.push({ id: `d${g.drops}`, kind, x, y, z, taken: false, dropped: true });
+  g.pickups.push({ id: `d${g.drops}`, kind, x, y, z, taken: false, dropped: true, amount });
 }
 
 function hurtPlayer(g, amount, x, z, events) {
@@ -205,10 +237,15 @@ function takePickups(g, events) {
   const w = g.weapons;
   for (const k of g.pickups) {
     if (k.taken) continue;
-    if (Math.hypot(p.x - k.x, p.z - k.z) > 0.95 || p.y > k.y + 1.6 || p.y + p.h < k.y - 0.2) continue;
+    if (Math.hypot(p.x - k.x, p.z - k.z) > PICKUP_REACH || p.y > k.y + 1.6 || p.y + p.h < k.y - 0.2) continue;
     const def = PICKUPS[k.kind];
     let took = false;
-    if (def.ammo) took = giveAmmo(w, def.ammo, def.amount) > 0;
+    let text = def.text;
+    if (def.ammo) {
+      const n = giveAmmo(w, def.ammo, k.amount ?? def.amount);
+      took = n > 0;
+      text = `${def.text} +${n}`;
+    }
     else if (def.health) {
       if (p.health < P.health) {
         p.health = Math.min(P.health, p.health + def.health);
@@ -226,7 +263,7 @@ function takePickups(g, events) {
     }
     if (took) {
       k.taken = true;
-      events.push({ type: 'pickup', id: k.id, kind: k.kind, text: def.text });
+      events.push({ type: 'pickup', id: k.id, kind: k.kind, text });
     }
   }
 }
@@ -241,10 +278,18 @@ function findSecrets(g, events) {
   }
 }
 
-/** The door E would work right now: the nearest one within reach that the player is turned towards. */
+/**
+ * What E would do right now. With a thing in his arms: put it down. Else the thing he looks at, if it can be
+ * carried, or the nearest door within reach that he is turned towards: whichever is nearer.
+ */
 function findUse(g) {
   const p = g.player;
   if (!p.alive) return null;
+  if (g.carry !== null) {
+    const t = g.things[g.carry];
+    return { kind: 'put', id: t.id, text: `Put the ${THINGS[t.kind].name} down  ·  Mouse 1: throw it`, can: true };
+  }
+  const seen = lookedAt(g);
   const f = lookDir(p.yaw, 0);
   let best = null;
   let bestScore = Infinity;
@@ -261,6 +306,7 @@ function findUse(g) {
       best = d;
     }
   }
+  if (seen && (!best || seen.dist < Math.hypot(best.cx - p.x, best.cz - p.z))) return { kind: 'thing', thing: seen.thing, id: seen.thing.id, text: `Pick up the ${THINGS[seen.thing.kind].name}`, can: true };
   if (!best) return null;
   let text = best.open ? 'Close the door' : 'Open the door';
   let can = true;
@@ -282,8 +328,9 @@ function useDoor(g, d, events) {
     events.push({ type: 'unlocked', id: d.id });
   }
   if (d.open) {
-    // Shut only when nobody stands in the doorway.
+    // Shut only when nobody and nothing stands in the doorway.
     if (inDoorway(d, g.player) || g.enemies.some((e) => e.alive && inDoorway(d, e))) return;
+    if (g.things.some((t) => t.alive && t.solid && !t.see && !t.held && t.x1 > d.x0 && t.x0 < d.x1 && t.z1 > d.z0 && t.z0 < d.z1 && t.y0 < d.y1 && t.y1 > d.y0)) return;
     d.open = false;
   } else d.open = true;
   d.solid = !d.open;

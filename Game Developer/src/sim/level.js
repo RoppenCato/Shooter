@@ -10,6 +10,8 @@ import { ENEMIES, ENEMY_BODY } from '../data/enemies.js';
 import { PICKUPS } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
 import { PLAYER } from '../data/player.js';
+import { THINGS } from '../data/things.js';
+import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
 const DOOR_H = 2.15;
@@ -47,6 +49,8 @@ export function readLevel(data) {
   const lights = [];
   const buildings = [];
   const props = [];
+  const loose = []; // what can be handled: crates, barrels, bottles, the windows' glass, the carts
+  const panes = [];
   const inside = (x, z) => x > bx0 && x < bx1 && z > bz0 && z < bz1;
 
   for (const [n, b] of (data.boxes ?? []).entries()) {
@@ -110,10 +114,22 @@ export function readLevel(data) {
       wall: raw.kind === 'adobe' ? 'adobe' : raw.kind === 'stone' ? 'stone' : 'planks',
     };
     for (const o of [...b.doors, ...b.windows]) if (!SIDES.includes(o.side)) say(`A door or window of "${bid}" needs "side": n, s, w or e.`);
-    expandBuilding(b, add, doors, lights);
+    expandBuilding(b, add, doors, lights, panes);
     buildings.push(b);
   }
+  // Every window has its glass.
+  for (const o of panes) loose.push({ kind: 'pane', x: o.alongX ? o.c : o.m, y: o.y0, z: o.alongX ? o.m : o.c, w: o.alongX ? o.w : 0.04, h: o.y1 - o.y0, d: o.alongX ? 0.04 : o.w, alongX: o.alongX, seed: loose.length });
 
+  // A thing with no height of its own stands on the floor under it: a house's raised floor, its porch, the ground.
+  const floorUnder = (x, z) => {
+    for (const b of buildings) {
+      if (!(b.floor > 0)) continue;
+      if (Math.abs(x - b.at[0]) < b.size[0] / 2 && Math.abs(z - b.at[1]) < b.size[1] / 2) return b.floor;
+      const r = b.porch?.rect;
+      if (r && x > r[0] && x < r[2] && z > r[1] && z < r[3]) return b.floor;
+    }
+    return 0;
+  };
   for (const [n, p] of (data.props ?? []).entries()) {
     const def = PROPS[p.kind];
     const at = twoNumbers(p.at);
@@ -125,12 +141,58 @@ export function readLevel(data) {
       say(`The ${p.kind} number ${n + 1} needs "at": [x, z].`);
       continue;
     }
-    const y = num(p.y, 0);
+    const y = num(p.y, floorUnder(at[0], at[1]));
     const turned = p.rot === 90 || p.rot === 270;
+    if (def.thing) {
+      const T = THINGS[def.thing];
+      if (p.holds && !PICKUPS[p.holds]) say(`The ${p.kind} at (${at[0]}, ${at[1]}) holds "${p.holds}", which the game does not know.`);
+      loose.push({ kind: def.thing, x: at[0], y: Number.isFinite(p.y) ? p.y : null, z: at[1], w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[p.holds] ? p.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot: num(p.rot, 0), seed: n });
+      continue;
+    }
     const own = def.size ? threeNumbers(p.size) : null;
     if (def.size && p.size && !own) say(`The ${p.kind} at (${at[0]}, ${at[1]}) has a "size" that is not [wide, high, deep].`);
     const shape = [];
-    if (def.solid !== false) {
+    // The bottles and glasses on a table, along a bar and in a shelf: each one a thing of its own.
+    const rng = makeRng(hash(`dress:${p.kind}:${n}`));
+    const stand = (kind, lx, ly, lz, extra) => {
+      const T = THINGS[kind];
+      loose.push({ kind, x: at[0] + lx, y: y + ly, z: at[1] + lz, w: T.w, h: T.h, d: T.d, seed: loose.length, ...extra });
+    };
+    // A shelf's back is to the south or the east unless the level says "back": "n" or "w".
+    const flip = p.kind === 'shelf' && (p.back === 'n' || p.back === 'w');
+    if (p.kind === 'shelf' && own) {
+      // A shelf is its back, its ends and its boards, so a ball goes between the boards to the bottles.
+      const [w, h, d] = own;
+      const alongX = w > d;
+      const len = alongX ? w : d;
+      const deep = alongX ? d : w;
+      const s = flip ? -1 : 1;
+      const slab = (u0, u1, v0, v1, y0, y1) => {
+        const a = Math.min(v0 * s, v1 * s);
+        const b = Math.max(v0 * s, v1 * s);
+        if (alongX) add(at[0] + u0, y + y0, at[1] + a, at[0] + u1, y + y1, at[1] + b, def.mat, { draw: false, prop: p.kind });
+        else add(at[0] + a, y + y0, at[1] + u0, at[0] + b, y + y1, at[1] + u1, def.mat, { draw: false, prop: p.kind });
+      };
+      slab(-len / 2, len / 2, deep / 2 - 0.055, deep / 2, 0, h);
+      slab(-len / 2, -len / 2 + 0.06, -deep / 2, deep / 2, 0, h);
+      slab(len / 2 - 0.06, len / 2, -deep / 2, deep / 2, 0, h);
+      const boards = [];
+      for (let by = 0.08; by < h; by += 0.48) {
+        slab(-len / 2, len / 2, -deep / 2, deep / 2, by, by + 0.04);
+        if (by + 0.36 <= h) boards.push(by);
+      }
+      // Bottles from the top board down (the low boards are behind the counter), 40 to a shelf at most.
+      let count = 0;
+      for (const by of boards.reverse()) {
+        for (let u = -len / 2 + 0.22; u < len / 2 - 0.18 && count < 40; u += range(rng, 0.2, 0.42)) {
+          if (next(rng) < 0.3) continue;
+          count += 1;
+          if (alongX) stand('bottle', u, by + 0.04, -0.05 * s, { shelved: true });
+          else stand('bottle', -0.05 * s, by + 0.04, u, { shelved: true });
+        }
+      }
+      shape.push({ w, h, d, ox: 0, oz: 0, y: 0 });
+    } else if (def.solid !== false) {
       for (const box of def.boxes) {
         let w = own ? own[0] : box.w;
         const h = own ? own[1] : box.h;
@@ -146,11 +208,31 @@ export function readLevel(data) {
         shape.push({ w, h, d, ox, oz, y: box.y ?? 0 });
       }
     }
+    if (p.kind === 'table') {
+      const a = (num(p.rot, 0) * Math.PI) / 180;
+      const on = (kind, lx, lz) => stand(kind, lx * Math.cos(a) + lz * Math.sin(a), 0.78, -lx * Math.sin(a) + lz * Math.cos(a));
+      on('bottle', 0.2, 0.1);
+      on('glass', -0.3, -0.15);
+      on('glass', 0.38, -0.2);
+    } else if (p.kind === 'bar' && own) {
+      const alongX = own[0] > own[2];
+      const len = alongX ? own[0] : own[2];
+      const deep = alongX ? own[2] : own[0];
+      for (let u = -len / 2 + 0.4; u < len / 2 - 0.3; u += range(rng, 0.45, 0.85)) {
+        const kind = next(rng) < 0.4 ? 'bottle' : 'glass';
+        const v = range(rng, -0.5, 0.5) * Math.max(0, deep - 0.4);
+        if (alongX) stand(kind, u, own[1], v);
+        else stand(kind, v, own[1], u);
+      }
+    }
     if (def.light) lights.push({ x: at[0], y: y + def.light.y, z: at[1], kind: def.light.kind });
-    props.push({ kind: p.kind, x: at[0], y, z: at[1], rot: num(p.rot, 0), size: own, shape, seed: n });
+    props.push({ kind: p.kind, x: at[0], y, z: at[1], rot: num(p.rot, 0), size: own, shape, seed: n, flip });
   }
 
   const world = makeWorld(boxes, 4);
+  // A thing with no height of its own stands on the floor under it.
+  for (const t of loose) if (t.y === null) t.y = floorAt(world, t.x, t.z, Math.min(t.w, t.d) / 2);
+  const inThing = (x, y, z, r, h) => loose.some((t) => THINGS[t.kind].solid && !THINGS[t.kind].see && x + r > t.x - t.w / 2 && x - r < t.x + t.w / 2 && z + r > t.z - t.d / 2 && z - r < t.z + t.d / 2 && y < t.y + t.h && y + h > t.y);
   const nav = makeNav(boxes, bounds, 0.5, ENEMY_BODY.r + 0.02);
   // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its squares then).
   for (const d of doors) {
@@ -165,7 +247,7 @@ export function readLevel(data) {
   spawn.y = num(sp.y, floorAt(world, spawn.x, spawn.z, PLAYER.radius));
   if (!spawnAt) say('The level needs "spawn": { "at": [x, z] }: where the player starts.');
   else if (!inside(spawn.x, spawn.z)) say(`The start (${spawn.x}, ${spawn.z}) is outside the level's bounds.`);
-  else if (blockedAt(world, spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight)) say(`The start (${spawn.x}, ${spawn.z}) is inside something solid.`);
+  else if (blockedAt(world, spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight) || inThing(spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight)) say(`The start (${spawn.x}, ${spawn.z}) is inside something solid.`);
 
   // The outlaws
   const enemies = [];
@@ -185,7 +267,7 @@ export function readLevel(data) {
     enemyIds.add(eid);
     const y = num(e.y, floorAt(world, at[0], at[1], ENEMY_BODY.r));
     if (!inside(at[0], at[1])) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
-    else if (blockedAt(world, at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) stands inside something solid.`);
+    else if (blockedAt(world, at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h) || inThing(at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) stands inside something solid.`);
     else if (!blockedAt(world, at[0], y - 0.3, at[1], ENEMY_BODY.r, 0.25)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) has nothing under his feet at height ${y}.`);
     const patrol = (e.patrol ?? []).map(twoNumbers).filter(Boolean);
     if (e.carries && !PICKUPS[e.carries]) say(`The outlaw "${eid}" carries "${e.carries}", which the game does not know.`);
@@ -261,6 +343,7 @@ export function readLevel(data) {
     world,
     nav,
     doors,
+    things: loose,
     enemies,
     pickups,
     secrets,
@@ -271,7 +354,7 @@ export function readLevel(data) {
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
 }
 
-function expandBuilding(b, add, doors, lights) {
+function expandBuilding(b, add, doors, lights, panes) {
   const [cx, cz] = b.at;
   const [w, d] = b.size;
   const x0 = cx - w / 2;
@@ -304,7 +387,11 @@ function expandBuilding(b, add, doors, lights) {
       else Object.assign(door, { x0: m - 0.04, x1: m + 0.04, z0: c - o.width / 2, z1: c + o.width / 2, cx: m, cz: c });
       doors.push(door);
     });
-    for (const o of b.windows) if (o.side === side) holes.push({ c: mid + o.offset, half: o.width / 2, bottom: b.floor + o.sill, top: b.floor + o.top });
+    for (const o of b.windows) {
+      if (o.side !== side) continue;
+      holes.push({ c: mid + o.offset, half: o.width / 2, bottom: b.floor + o.sill, top: b.floor + o.top });
+      panes.push({ alongX, c: mid + o.offset, m: (f0 + f1) / 2, w: o.width, y0: b.floor + o.sill, y1: b.floor + o.top });
+    }
     holes.sort((p, q) => p.c - q.c);
     let u = a0;
     for (const o of holes) {

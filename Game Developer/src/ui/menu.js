@@ -7,10 +7,11 @@ import { DIFFICULTY } from '../data/enemies.js';
 const KEYS = [
   ['W A S D', 'Walk'],
   ['Mouse', 'Look'],
-  ['Mouse 1', 'Fire'],
+  ['Mouse 1', 'Fire. With a thing in your arms: throw it'],
   ['Mouse 2', "The gun's second way: fan the hammer, aim the rifle, both barrels"],
   ['R / Mouse 4', 'Reload'],
-  ['E', 'Use: open, shut and unlock doors'],
+  ['E', 'Use: doors. Pick up and put down a crate, a barrel, a chair, a bottle'],
+  ['W into a cart', 'Push it: it rolls along its length and stops a ball'],
   ['Space', 'Jump'],
   ['Shift', 'Sneak: slow and silent'],
   ['Ctrl / C', 'Crouch: low, quiet and steady'],

@@ -35,6 +35,7 @@ export function makePlayer(spawn) {
     alive: true,
     aim: 0, // 0 to 1: the rifle at the shoulder slows the feet
     aimSlow: 0,
+    burden: 0, // 0 to 1: what he carries slows his feet
   };
 }
 
@@ -79,7 +80,7 @@ export function stepPlayer(world, p, input, dt, events) {
     s /= len;
   }
   let top = p.crouching ? P.crouchSpeed : p.sneaking ? P.sneakSpeed : P.runSpeed;
-  top *= 1 - p.aimSlow;
+  top *= (1 - p.aimSlow) * (1 - p.burden);
   const sin = Math.sin(p.yaw);
   const cos = Math.cos(p.yaw);
   const wx = (-sin * f + cos * s) * top;
