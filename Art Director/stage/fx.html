@@ -36,7 +36,7 @@ const back = (x) => { const t = clamp(x) - 1, s = 2.2; return 1 + t * t * ((s + 
 
 const look = await loadLook();
 const level = (await import('/game/data/levels/bitter-wells.js')).default;
-const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: RIG ? { gunlib: 'sixgun', glove: '0' } : {}, size });
+const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: RIG ? { gunlib: q.glb ? 'sixgun-glb' : 'sixgun', glove: '0', brass: '0', walnut: '0' } : {}, size });
 const { scene, cam, town, hold, gun, renderer } = st;
 scene.updateMatrixWorld(true);
 
@@ -116,7 +116,7 @@ function poseGun(t) {
 const plan = [{ t: 0, name: 'draw' }];
 for (const s of shots) plan.push({ t: s.t, name: s.fan ? 'alt' : 'fire' });
 plan.push({ t: 6 * B + 0.5, name: 'dry' }, { t: OPEN - 0.17, name: 'reloadStart', fade: 0.05, hold: true });
-for (const r of ROUNDS) plan.push({ t: r - 0.108, name: 'reloadRound', hold: true });
+ROUNDS.forEach((r, i) => plan.push({ t: r - 0.108, name: i === 5 ? 'reloadLast' : i % 2 ? 'reloadRoundB' : 'reloadRound', hold: true }));
 plan.push({ t: SHUT - 0.06, name: 'reloadEnd' });
 plan.sort((a, b) => a.t - b.t);
 for (let i = plan.length - 1; i >= 0; i--) { // the hold between: when a clip is over and nothing has begun, the gun breathes
@@ -125,7 +125,6 @@ for (let i = plan.length - 1; i >= 0; i--) { // the hold between: when a clip is
   if (!it.hold && (!next || next.t > end + 0.03)) plan.splice(i + 1, 0, { t: end, name: 'idle', fade: 0.1 });
 }
 function poseRig(t) {
-  hold.position.copy(HOLD.p); hold.rotation.set(HOLD.r.x, HOLD.r.y, 0);
   let i = 0; for (let k = 0; k < plan.length; k++) if (plan[k].t <= t + 1e-9) i = k;
   const it = plan[i], w = it.fade && i ? (t - it.t) / it.fade : 1;
   if (w < 1) { poseClip(gun, plan[i - 1].name, t - plan[i - 1].t); const a = grab(gun); poseClip(gun, it.name, t - it.t); put(gun, blend(a, grab(gun), smooth(w))); }
@@ -226,7 +225,7 @@ let last = null;
 if (q.film) {
   const n = Math.round(LAST * FPS * SLOW), from = Number(q.from ?? 0), to = Number(q.to ?? LAST);
   let k = 0;
-  for (let i = 0; i < n; i++) { const t = step(); if (t < from - 1e-6 || t >= to - 1e-6) continue; last = draw(t); await save(last, `work/fx/${OUT}${fx ? take : 0}${SLOW > 1 ? 's' : ''}/${String(++k).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); }
+  for (let i = 0; i < n; i++) { const t = step(); if (t < from - 1e-6 || t >= to - 1e-6) continue; last = draw(t); await save(last, `work/fx/${q.dir ?? OUT + (fx ? take : 0) + (SLOW > 1 ? 's' : '')}/${String(++k).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); }
   log('take', take, n, 'frames in', Math.round((performance.now() - t0) / 1000), 's; most cards at once', fx ? fx.count().peak : 0, 'marks left', fx ? fx.count().marks : 0);
 } else {
   const at = String(q.at ?? '1.25').split(',').map(Number).sort((a, b) => a - b);

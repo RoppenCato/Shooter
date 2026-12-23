@@ -71,13 +71,16 @@ node tools/shot.js "stage/surfaces.html"            every surface, tiled, in the
 node tools/shot.js "stage/model.html?lib=gun&fn=buildGun&mode=hand"   one model alone and in its place, with its triangle count
 node tools/shot.js "stage/fx.html?take=1&at=1.2,1.8"  a gunfight frame by frame (the blood and the gunfire), into work\fx\
 node tools/shot.js "stage/gun.html?clip=fire"         one clip of the gun in the hands as a sheet of moments, into work\sixgun\
+node tools/shot.js "stage/hand.html?step=2"            the hand painted from its sculpt, into stage\assets\ (step=1 sculpts it; tools\hand-thin.py thins it)
+node tools/shot.js "stage/grip.html?solve=1"           the fingers closed on the grip and the thumb on the hammer, by measuring, into work\hand\
 node tools/shot.js "stage/export.html"                the six-shooter written as a .glb with its clips, into out\six-shooter\
 ```
 
 `stage\street.html` reads Wade, GD's level data, so the street in the picture is his street. `stage\lib\` holds the
 painters: `look.js` (the sky and the light from look.json), `clouds.js` (the cloud and land strips), `paint.js` (the
 surfaces), `town.js` (the houses and props from the level data), `plants.js`, `figure.js` (the outlaw), `gun.js` (the
-gun in the hand), `still.js` (a whole still with its finish). To look at a picture, use the Read tool on the PNG.
+revolver), `hands.js` (the hand), `sixgun.js` (both hands on it and every clip), `steppaint.js` (light in coloured steps,
+the look's paint for the hands and the gun), `still.js` (a whole still with its finish). To look at a picture, use the Read tool on the PNG.
 
 **The game itself can be photographed too**, and a look file tried in it, with no file of the game touched:
 `tools\game-page.js` runs inside the game's dev page in the browser pane (the steps are at its top). The stage is for

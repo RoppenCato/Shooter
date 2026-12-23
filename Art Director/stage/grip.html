@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The grip: fingers closed onto the gun until they touch</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Finds how the right hand holds the gun: the palm is pushed onto the grip until the flesh gives a little, then every
+// finger is closed joint by joint until it touches. Prints the numbers for GRIP in stage/lib/sixgun.js.
+//   node tools/shot.js "stage/grip.html?kz=-104&ky=-74&yaw=-14&rake=17&roll=0"      work\hand\grip.jpg
+//   &only=1: the numbers alone. &f0=..,..,..,.. &t=..: a finger or the thumb set by hand.   Virgil, AD, 2026-12-23.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { buildGun } from './lib/gun.js';
+import { buildHand, poseHand, aimArm } from './lib/hands.js';
+import { FINGERS, THUMB } from './lib/handbones.js';
+import * as S from './lib/handsculpt.js';
+
+const q = query(), N = (k, d) => (q[k] === undefined ? d : Number(q[k])), DEG = Math.PI / 180, V = (...a) => new THREE.Vector3(...a);
+const gun = buildGun({ hand: '0', loose: 1, cock: Number(q.cock ?? 1) }), rev = gun.getObjectByName('revolver'); rev.position.set(0, 0, 0); gun.updateMatrixWorld(true);
+// the gun's triangles in its own space, mm
+const T = []; rev.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position, v = V(); for (let i = 0; i < p.count; i += 3) { const t = []; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(p, i + k).applyMatrix4(m.matrixWorld); t.push(v.clone().multiplyScalar(1000)); } if (t[0].z < 20) T.push(new THREE.Triangle(...t)); } });
+const near = V(), dist = (p) => { let b = 1e9; for (const t of T) { t.closestPointToPoint(p, near); const d = near.distanceToSquared(p); if (d < b) b = d; } return Math.sqrt(b); };
+
+function frame(o) { // as gripFrame in sixgun.js
+  const r = o.rake * DEG, x = V(0, Math.cos(r), Math.sin(r)), z = V(0, -Math.sin(r), Math.cos(r)), y = V(-1, 0, 0);
+  const Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  Q.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), o.yaw * DEG)); Q.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), o.roll * DEG));
+  return { q: Q, wrist: V(...o.k).sub(V(-1, 0, 98).applyQuaternion(Q)) };
+}
+const o = { k: [N('kx', -40), N('ky', -74), N('kz', -104)], yaw: N('yaw', -14), rake: N('rake', 17), roll: N('roll', 0) };
+// the palm onto the grip
+const G = T.filter((t) => Math.min(t.a.y, t.b.y, t.c.y) < -30 && Math.min(t.a.z, t.b.z, t.c.z) < -57); // the grip and the guard's back
+const distG = (p) => { let b = 1e9; for (const t of G) { t.closestPointToPoint(p, near); const d = near.distanceToSquared(p); if (d < b) b = d; } return Math.sqrt(b); };
+const pts = []; for (const t of T) for (const c of [t.a, t.b, t.c]) if (c.y < -8 && c.z < -40) pts.push(c, t.a.clone().add(t.b).add(t.c).multiplyScalar(1 / 3));
+const hand = buildHand('R'), world = new THREE.Group(); world.add(hand);
+const J = hand.userData.joints, names = ['first', 'middle', 'ring', 'little'], lean = [6, 1, -3, -6];
+const pose = { f: [[8, 78, 18, 8], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], t: [24, -7, -100, 10, 12] };
+const touch = (j, len, r0, r1, from, D = dist) => { let b = 1e9; for (const u of from) { const p = j.localToWorld(V(0, 0, len * u * 0.001)).multiplyScalar(1000); b = Math.min(b, D(p) - (r0 + (r1 - r0) * u) * 0.9); } return b; };
+function depth() { const f = frame(o), inv = f.q.clone().invert(); let d = 1e9, at = null; for (const p of pts) { const h = p.clone().sub(f.wrist).applyQuaternion(inv); if (h.z > 100) continue; const s = S.palm([h.x, h.y, h.z]); if (s < d) { d = s; at = h; } } return [d, at]; }
+/** Lays the palm on, closes the three fingers all at once: a bone that touches stops itself and the ones before it. */
+function settle() {
+  o.k[0] = N('kx', -60);
+  if (q.kx === undefined) for (let i = 0; i < 90; i++) { const [d] = depth(); if (d < -N('give', 3)) break; o.k[0] += Math.max(0.5, Math.min(4, d * 0.6)); }
+  const F = frame(o); hand.quaternion.copy(F.q); hand.position.copy(F.wrist.clone().multiplyScalar(0.001));
+  let score = 0; const lim = [88, 108, 70], pace = [1, 1.25, 0.65];
+  for (let i = 1; i < 4; i++) {
+    const f = pose.f[i], Fg = FINGERS[i], end = [0, 0, 0], held = [0, 0, 0]; f[0] = 8; f[1] = 10; f[2] = 6; f[3] = N('l' + i, lean[i]);
+    for (let n = 0; n < 130 && !(held[0] && held[1] && held[2]); n++) {
+      for (let k = 0; k < 3; k++) if (!held[k]) { f[k] += pace[k] * 1.4; if (f[k] >= lim[k]) { f[k] = lim[k]; held[k] = 1; } }
+      poseHand(hand, pose); world.updateMatrixWorld(true);
+      for (let k = 0; k < 3; k++) { end[k] = touch(J.f[i][k], Fg.len[k], Fg.r[k], Fg.r[k + 1], k === 2 ? [0.3, 0.6, 0.9] : k === 1 ? [0.4, 0.8] : [0.75, 1], distG); if (end[k] < -0.6) for (let m = 0; m <= k; m++) held[m] = 1; }
+    }
+    const tip = J.f[i][2].localToWorld(V(0, 0, 0.012)).multiplyScalar(1000);
+    score += Math.max(0, end[2]) * 2 + Math.max(0, end[1]) + Math.max(0, end[0]) * 0.3 + (tip.x < 12 ? (12 - tip.x) : 0) + Math.max(0, tip.z + 74) + Math.max(0, Math.abs(f[0] - 60) - 25) * 0.3 + Math.max(0, 40 - f[1]) * 0.5;
+    f[0] = Math.round(f[0]); f[1] = Math.round(f[1]); f[2] = Math.round(f[2]); f.gap = end.map((v) => v.toFixed(1)).join('/'); f.tip = tip.toArray().map((v) => v.toFixed(0)).join(' ');
+  }
+  return score;
+}
+if (q.search) {
+  const all = [], list = (t) => t.split(',').map(Number), y0 = o.k[1];
+  for (const yaw of list(q.yaws ?? '-20,-5,10,25,40')) for (const kz of list(q.kzs ?? '-120,-112,-104,-96,-88')) for (const rake of list(q.rakes ?? '17')) { o.yaw = yaw; o.k[2] = kz; o.k[1] = y0; o.rake = rake; const s = settle(); all.push([s, `yaw ${yaw} kz ${kz} rake ${rake} kx ${o.k[0].toFixed(1)} : ` + pose.f.slice(1).map((f) => f.slice(0, 3).join('/') + ' gap ' + f.gap + ' tip ' + f.tip).join('  |  ')]); }
+  all.sort((a, b) => a[0] - b[0]); for (const [s, t] of all.slice(0, 7)) log(s.toFixed(1), t);
+  await done(); throw new Error('searched');
+}
+settle();
+const [dp, at] = depth(); log('palm presses', (-dp).toFixed(1), 'mm at', at.toArray().map((v) => v.toFixed(0)).join(' '), 'k', o.k.map((v) => v.toFixed(1)).join(' '));
+for (let i = 1; i < 4; i++) log(names[i], pose.f[i].join(' '), 'gaps', pose.f[i].gap, 'tip', pose.f[i].tip);
+if (q.solve) { // the trigger finger onto the trigger, the thumb onto the frame and onto the hammer's spur
+  const near2 = T.filter((t) => Math.min(t.a.z, t.b.z, t.c.z) < 5), D2 = (p) => { let b = 1e9; for (const t of near2) { t.closestPointToPoint(p, near); const d = near.distanceToSquared(p); if (d < b) b = d; } return Math.sqrt(b); };
+  const world3 = (j, v) => j.localToWorld(v.multiplyScalar(0.001)).multiplyScalar(1000), way = (j, v) => v.applyQuaternion(j.getWorldQuaternion(new THREE.Quaternion()));
+  function search(natural, span, cost, rounds = 260) { // small random steps, kept when they help
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
+    let best = natural.slice(), c = cost(best); for (let i = 0; i < rounds; i++) { const k = 1 - i / rounds, p = best.map((v, j) => Math.min(natural[j] + span[j], Math.max(natural[j] - span[j], v + rnd() * span[j] * 1.3 * k * (rnd() > 0 ? 1 : 0.15)))), e = cost(p); if (e < c) { c = e; best = p; } } return [best.map((v) => Math.round(v * 10) / 10), c]; }
+  const bump = (j, len, r0, r1, us) => { let c = 0; for (const u of us) { const d = D2(world3(j, V(0, 0, len * u))), r = (r0 + (r1 - r0) * u) * 0.86; if (d < r) c += (r - d) ** 2; } return c; };
+  const first = (p) => { pose.f[0] = p; poseHand(hand, pose); world.updateMatrixWorld(true); };
+  const Fg = FINGERS[0], j0 = J.f[0], trig = V(...(q.trig ?? '3,-55,-38').split(',').map(Number));
+  const [f0, c0] = search([24, 60, 30, 8], [30, 40, 22, 12], (p) => { first(p); const pad = world3(j0[2], V(0, -6.5, 11)); return pad.distanceToSquared(trig) + 1.5 * bump(j0[0], Fg.len[0], Fg.r[0], Fg.r[1], [0.5, 0.8, 1]) + 1.5 * bump(j0[1], Fg.len[1], Fg.r[1], Fg.r[2], [0.4, 0.8]) + 0.3 * bump(j0[2], Fg.len[2], Fg.r[2], Fg.r[3], [0.6, 1]) + 0.01 * (p[2] - 30) ** 2; });
+  first(f0); log('first finger', f0.join(' '), 'cost', c0.toFixed(1), 'pad', world3(j0[2], V(0, -6.5, 11)).toArray().map((v) => v.toFixed(1)).join(' '));
+  // to be cocked the gun rolls up in the palm and settles a little into it, which brings the hammer to the thumb
+  const ham = gun.getObjectByName('hammer'), ROLL = N('roll2', 13) * DEG, DROP = N('drop', 9), PIV = V(0, -52, -90);
+  const inPalm = (p) => p.sub(PIV).applyAxisAngle(V(1, 0, 0), -ROLL).add(PIV).add(V(0, -DROP, 0));
+  const spurAt = (h) => { ham.rotation.x = -0.78 * h; gun.updateMatrixWorld(true); const p = ham.localToWorld(V(0, 0.0405, -0.0145)).multiplyScalar(1000), n = V(0, 0.9, -0.42).normalize().applyQuaternion(ham.getWorldQuaternion(new THREE.Quaternion())); return [inPalm(p), n.applyAxisAngle(V(1, 0, 0), -ROLL)]; };
+  const setT = (t) => { pose.t = t; poseHand(hand, pose); world.updateMatrixWorld(true); };
+  const jobs = [['rest', V(...(q.rest ?? '9.5,-36,-52').split(',').map(Number)), V(1, 0.15, 0).normalize(), [16, 0, -60, 14, 14], [30, 26, 70, 30, 30]], ['over', spurAt(0)[0].add(V(4, 15, -6)), V(0, 0.9, -0.4), [-16, 22, -50, 4, 12], [34, 30, 80, 14, 16]], ['reach', ...spurAt(0), [-8, 14, -40, 10, 26], [40, 34, 90, 16, 20]], ['half', ...spurAt(0.5), [-8, 12, -40, 14, 30], [40, 34, 90, 18, 20]], ['pulled', ...spurAt(1), [-6, 8, -40, 18, 34], [44, 34, 90, 18, 18]]];
+  for (const [name, at, up, nat, span] of jobs) {
+    const [t, c] = search(nat, span, (p) => { setT(p); const pad = world3(J.t[2], V(0, -8, name === 'pulled' ? 8 : 12)), nn = way(J.t[2], V(0, 1, 0)); return pad.distanceToSquared(at) + (name === 'rest' ? 60 : 26) * (1 - nn.dot(up)) + (name === 'rest' ? 0.6 * bump(J.t[1], THUMB.len[1], THUMB.r[1], THUMB.r[2], [0.3, 0.8]) + 0.6 * bump(J.t[2], THUMB.len[2], THUMB.r[2], THUMB.r[3], [0.4, 0.9]) : 0) + p.reduce((s, v, i) => s + ((v - nat[i]) / span[i]) ** 2, 0) * 2; }, 700);
+    setT(t); const pad = world3(J.t[2], V(0, -8, 14)); log('thumb', name, t.join(' '), 'cost', c.toFixed(1), 'pad', pad.toArray().map((v) => v.toFixed(1)).join(' '), 'wants', at.toArray().map((v) => v.toFixed(1)).join(' '));
+    if ((q.show ?? 'rest') === name) q.t = t.join(',');
+  }
+  spurAt({ rest: 1, over: 0, reach: 0, half: 0.5, pulled: 1 }[q.show ?? 'rest']);
+  if ((q.show ?? 'rest') !== 'rest') { gun.position.multiplyScalar(1000); gun.position.copy(inPalm(gun.position)).multiplyScalar(0.001); gun.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -ROLL)); }
+}
+if (q.f0) pose.f[0] = q.f0.split(',').map(Number);
+if (q.t) pose.t = q.t.split(',').map(Number);
+poseHand(hand, pose); world.updateMatrixWorld(true);
+const tipAt = (j, y, z) => j.localToWorld(V(0, y * 0.001, z * 0.001)).multiplyScalar(1000).toArray().map((v) => v.toFixed(0)).join(' ');
+log('first finger tip at', tipAt(J.f[0][2], -6, 12), '(the trigger is at 0 -54 -45)   thumb tip at', tipAt(J.t[2], -8, 14), '  gap', touch(J.t[2], THUMB.len[2], THUMB.r[2], THUMB.r[3], [0.3, 0.6]).toFixed(1));
+log('GRIP', JSON.stringify({ k: o.k.map((v) => Math.round(v * 10) / 10), yaw: o.yaw, rake: o.rake, roll: o.roll, f: pose.f, t: pose.t }));
+if (q.only) await done(); else {
+  const W = 960, H = 640, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping;
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#5d8f98'); sc.add(rev, world); aimArm(hand, V(-0.10, -0.29, -0.45));
+  const sun = new THREE.DirectionalLight('#ffe9bc', 7); sc.add(sun, new THREE.HemisphereLight('#6fa6e0', '#9a6a44', 1.75));
+  const cam = new THREE.PerspectiveCamera(24, W / H, 0.01, 50), sheet = document.createElement('canvas'); sheet.width = W * 2; sheet.height = H * 2; const c = sheet.getContext('2d');
+  [[0.75, 0.05, -0.05], [-0.75, 0.0, -0.05], [0.28, 0.42, -0.62], [0.35, -0.05, 0.7]].forEach((p, i) => { cam.position.set(...p); cam.lookAt(0, -0.045, -0.06); sun.position.copy(cam.position).add(V(p[2] > 0 ? 0.4 : -0.5, 0.7, -0.1)); r.render(sc, cam); c.drawImage(r.domElement, (i % 2) * W, (i >> 1) * H); });
+  await save(sheet, `work/hand/grip${q.tag ?? ''}.jpg`, 'image/jpeg', 0.9);
+  await done();
+}
+</script>

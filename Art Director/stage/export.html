@@ -3,27 +3,25 @@
 <title>The six-shooter written as a .glb</title>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 <script type="module">
-// Writes the six-shooter in the hands (stage/lib/sixgun.js) as one .glb for the game, with its eight clips inside.
+// Writes the six-shooter in the hands (stage/lib/sixgun.js) as one .glb for the game, with its clips inside.
 //
 //   node tools/shot.js "stage/export.html"        out\six-shooter\six-shooter.glb and six-shooter.json
 //
 // What it does to the rig: every part that moves stays a named part; all the pieces that share a paint are joined
-// into one skin that the parts carry with them (each point belongs to one part only), so the whole gun with both
-// hands is six things to draw and not sixty. The colours are written into the points where a paint has shades
-// (the steel's wear, the nails and knuckles), and that paint is white, so the game can still tint it.
-// Each clip is the rig's own clip written down sixty times a second (the idle twenty).   Virgil, AD, 2026-12-22.
+// into one skin, so the whole gun with both hands is six things to draw. A piece of the gun belongs to one part; the
+// skin of the hands bends smoothly between its joints. Two pictures lie inside: the skin's and the gun's.
+// Each clip is the rig's own clip written down 120 times a second (the idle twenty).
+// Virgil, AD, 2026-12-22; the bending skin and the pictures 2026-12-23.
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { log, done, query } from './lib/boot.js';
-import { buildSixgun, CLIPS, poseClip } from './lib/sixgun.js';
+import { buildSixgun, CLIPS, poseClip, REST } from './lib/sixgun.js';
+import { stepRamp } from './lib/steppaint.js';
 
 const q = query(), OUT = q.out || 'out/six-shooter/six-shooter';
-// the paints as the stage shows them under the picked look (the brass and the walnut quietened, mine)
-const PAINT = {
-  steel: { color: '#2a2f36', roughness: 0.34, metalness: 0.55 }, brass: { color: '#8c7238', roughness: 0.5, metalness: 0.45 }, walnut: { color: '#4a2a1b', roughness: 0.55, metalness: 0 },
-  skin: { color: '#916f5e', roughness: 0.75, metalness: 0 }, cuff: { color: '#d8cfb4', roughness: 0.9, metalness: 0 }, sleeve: { color: '#5d4a36', roughness: 0.95, metalness: 0 },
-};
+// for a game without the stepped paints: how rough and how much metal
+const PAINT = { steel: [0.34, 0.55], brass: [0.5, 0.45], walnut: [0.55, 0], skin: [0.75, 0], cuff: [0.9, 0], sleeve: [0.95, 0] };
 
 const root = buildSixgun({});
 poseClip(root, 'idle', 0); // the pose the file rests in
@@ -34,43 +32,61 @@ root.updateMatrixWorld(true);
 
 // ---- the skins: one for each paint
 const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
-const bones = [...new Set(meshes.map((m) => m.parent))];
-const groups = new Map(), gunBox = new THREE.Box3();
+const stiff = meshes.filter((m) => !m.isSkinnedMesh), soft = meshes.filter((m) => m.isSkinnedMesh);
+const bones = [...new Set(stiff.map((m) => m.parent))];
+const groups = new Map(), gunBox = new THREE.Box3(), box = new THREE.Box3();
+const paints = {}; for (const m of meshes) paints[m.material.name] ??= m.material;
 let trianglesIn = 0;
-for (const m of meshes) {
-  const name = m.material.name, shaded = !!m.material.vertexColors, tint = new THREE.Color(PAINT[name].color); // read as sRGB, held as linear
-  let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
-  g.applyMatrix4(m.matrixWorld);
-  const n = g.attributes.position.count;
+/** A mirrored part (the left hand): turn each triangle to face out again. */
+function turnOut(g) { const n = g.attributes.position.count; for (const a of Object.values(g.attributes)) { const k = a.itemSize, arr = a.array; for (let i = 0; i < n; i += 3) for (let c = 0; c < k; c++) { const t = arr[(i + 1) * k + c]; arr[(i + 1) * k + c] = arr[(i + 2) * k + c]; arr[(i + 2) * k + c] = t; } } }
+function piece(g, picture) {
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', g.attributes.position); out.setAttribute('normal', g.attributes.normal);
+  if (picture) out.setAttribute('uv', g.attributes.uv);
+  return out;
+}
+const put1 = (name, g) => { if (!groups.has(name)) groups.set(name, []); groups.get(name).push(g); };
+for (const m of stiff) {
+  const name = m.material.name, g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrixWorld);
+  const n = g.attributes.position.count, out = piece(g, !!m.material.map);
   let onGun = false; m.traverseAncestors((a) => { if (a === rig.rev) onGun = true; });
   if (onGun) { g.computeBoundingBox(); gunBox.union(g.boundingBox); }
   trianglesIn += n / 3;
-  if (m.matrixWorld.determinant() < 0) { // a mirrored part (the left hand): turn each triangle to face out again
-    for (const key of Object.keys(g.attributes)) { const a = g.attributes[key], k = a.itemSize, arr = a.array; for (let i = 0; i < n; i += 3) for (let c = 0; c < k; c++) { const t = arr[(i + 1) * k + c]; arr[(i + 1) * k + c] = arr[(i + 2) * k + c]; arr[(i + 2) * k + c] = t; } }
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', g.attributes.position); out.setAttribute('normal', g.attributes.normal);
-  if (shaded) { const col = new Float32Array(n * 3), src = g.attributes.color; for (let i = 0; i < n; i++) { col[i * 3] = Math.min(1, tint.r * src.getX(i)); col[i * 3 + 1] = Math.min(1, tint.g * src.getY(i)); col[i * 3 + 2] = Math.min(1, tint.b * src.getZ(i)); } out.setAttribute('color', new THREE.BufferAttribute(col, 3)); }
   const b = bones.indexOf(m.parent), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; }
   out.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-  if (!groups.has(name)) groups.set(name, { shaded, list: [] });
-  groups.get(name).list.push(out);
+  if (m.matrixWorld.determinant() < 0) turnOut(out);
+  put1(name, out);
 }
+// the skin of the hands keeps the points as they were sculpted, and the joints as they stood then
+const softBones = [], softInverses = [];
+for (const m of soft) {
+  const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), n = g.attributes.position.count, out = piece(g, true), from = softBones.length;
+  trianglesIn += n / 3;
+  softBones.push(...m.skeleton.bones); softInverses.push(...m.skeleton.boneInverses.map((x) => x.clone().multiply(m.bindMatrix)));
+  const si = new Uint16Array(n * 4); for (let i = 0; i < n * 4; i++) si[i] = g.attributes.skinWeight.array[i] > 0 ? g.attributes.skinIndex.array[i] + from : 0;
+  out.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(new Float32Array(g.attributes.skinWeight.array), 4));
+  if (m.matrixWorld.determinant() < 0) turnOut(out);
+  put1(m.material.name, out);
+  box.expandByObject(m, true);
+}
+const skeleton = new THREE.Skeleton(bones), softSkeleton = new THREE.Skeleton(softBones, softInverses);
 for (const m of meshes) m.parent.remove(m);
-const skeleton = new THREE.Skeleton(bones);
-const box = new THREE.Box3(), data = { materials: {}, triangles: 0, points: 0 };
-for (const [name, grp] of groups) {
-  const geo = mergeVertices(mergeGeometries(grp.list, false), 1e-5);
-  geo.computeBoundingBox(); geo.computeBoundingSphere();
-  box.union(geo.boundingBox);
-  const p = PAINT[name];
-  const mat = new THREE.MeshStandardMaterial({ name, color: grp.shaded ? '#ffffff' : p.color, roughness: p.roughness, metalness: p.metalness, vertexColors: grp.shaded });
+// ---- the light: each paint's steps as the stage has them, coloured (paint), and the same in plain light and dark (light)
+const data = { materials: {}, triangles: 0, points: 0, light: {}, paint: {} };
+const plain = (steps) => { const t = stepRamp(steps, 0.012, 64).image.data; return Array.from({ length: 64 }, (_, i) => { const [r, g, b] = [0, 1, 2].map((k) => (t[i * 4 + k] / 255) ** 2); return Math.round((0.35 * r + 0.5 * g + 0.15 * b) * 1000) / 1000; }); };
+const pictures = new Map();
+/** A picture as the file carries it: no bigger than it must be, colour only. */
+function picture(tex) { if (!pictures.has(tex)) { const t = tex.clone(); t.userData = { mimeType: 'image/jpeg' }; pictures.set(tex, t); } return pictures.get(tex); }
+for (const [name, list] of groups) {
+  const geo = mergeVertices(mergeGeometries(list, false), 1e-5), from = paints[name], isSoft = name === 'skin';
+  geo.computeBoundingSphere(); if (!isSoft) { geo.computeBoundingBox(); box.union(geo.boundingBox); }
+  const mat = new THREE.MeshStandardMaterial({ name, color: from.color.clone(), map: from.map ? picture(from.map) : null, roughness: PAINT[name][0], metalness: PAINT[name][1] });
   const sm = new THREE.SkinnedMesh(geo, mat);
   sm.name = `skin-${name}`; sm.frustumCulled = false;
-  root.add(sm); sm.bind(skeleton, new THREE.Matrix4());
-  const tris = geo.index.count / 3;
-  data.materials[name] = { triangles: tris, colour: p.color, shadesInThePoints: grp.shaded };
+  root.add(sm); sm.bind(isSoft ? softSkeleton : skeleton, new THREE.Matrix4());
+  const tris = geo.index.count / 3, L = from.userData.light;
+  data.materials[name] = { triangles: tris, colour: '#' + from.color.getHexString(), picture: from.map ? (isSoft ? 'the hand' : 'the gun') : null };
+  data.paint[name] = L; if (!L.shine) data.light[name] = plain(L.steps);
   data.triangles += tris; data.points += geo.attributes.position.count;
 }
 
@@ -81,7 +97,7 @@ const same = (a, b, eps) => a.every((v, i) => Math.abs(v - b[i]) <= eps);
 const clips = [];
 data.clips = {};
 for (const name of Object.keys(CLIPS)) {
-  const c = CLIPS[name], fps = name === 'idle' ? 20 : 60, n = Math.max(2, Math.round(c.len * fps)), times = Array.from({ length: n + 1 }, (_, i) => (i * c.len) / n);
+  const c = CLIPS[name], fps = name === 'idle' ? 20 : 120, n = Math.max(2, Math.round(c.len * fps)), times = Array.from({ length: n + 1 }, (_, i) => (i * c.len) / n);
   const rows = nodes.map(() => ({ p: [], q: [], s: [] }));
   for (const t of times) {
     poseClip(root, name, c.loop && t >= c.len ? 0 : t);
@@ -112,19 +128,21 @@ const size = box.getSize(new THREE.Vector3()), gs = gunBox.getSize(new THREE.Vec
 const mm = (v) => Math.round(v * 1000);
 const at = (o) => root.worldToLocal(o.getWorldPosition(new THREE.Vector3())).toArray().map((v) => Math.round(v * 10000) / 10000);
 Object.assign(data, {
-  file: 'six-shooter.glb', madeBy: 'Virgil, AD', made: '2026-12-22', units: 'metres, y up, the muzzle towards +z, the origin at the middle of the grip',
+  file: 'six-shooter.glb', madeBy: 'Virgil, AD', made: '2026-12-23', units: 'metres, y up, the muzzle towards +z, the origin at the middle of the grip',
   sizeMm: { gun: [mm(gs.x), mm(gs.y), mm(gs.z)], withHandsAndSleeves: [mm(size.x), mm(size.y), mm(size.z)] },
-  drawCalls: groups.size, parts: bones.length,
+  drawCalls: groups.size, parts: new Set([...bones, ...softBones]).size,
+  hold: { at: REST.at, turn: REST.turn },
   places: { muzzle: at(rig.marks.muzzle), gap: at(rig.marks.gap), 'gate-mouth': at(rig.marks.mouth) },
   moving: nodes.map((nd) => nd.name),
 });
 
+root.traverse((o) => { o.userData = {}; }); // the stage's own notes stay in the stage
 const exporter = new GLTFExporter();
 const buf = await new Promise((ok, no) => exporter.parse(root, ok, no, { binary: true, animations: clips, onlyVisible: false }));
 data.bytes = buf.byteLength;
 await fetch('/save?file=' + encodeURIComponent(`${OUT}.glb`), { method: 'POST', body: new Blob([buf]) });
 await fetch('/save?file=' + encodeURIComponent(`${OUT}.json`), { method: 'POST', body: new Blob([JSON.stringify(data, null, 2)]) });
-log('glb', buf.byteLength, 'bytes;', data.triangles, 'triangles (', Math.round(trianglesIn), 'in the stage );', data.points, 'points;', groups.size, 'skins;', bones.length, 'parts;', 'clips', Object.entries(data.clips).map(([k, v]) => `${k} ${v.seconds}s ${v.tracks}`).join(', '));
+log('glb', buf.byteLength, 'bytes;', data.triangles, 'triangles (', Math.round(trianglesIn), 'in the stage );', data.points, 'points;', groups.size, 'skins;', data.parts, 'parts;', 'clips', Object.entries(data.clips).map(([k, v]) => `${k} ${v.seconds}s ${v.tracks}`).join(', '));
 document.body.textContent = JSON.stringify(data, null, 1);
 await done();
 </script>

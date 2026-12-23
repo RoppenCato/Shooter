@@ -235,14 +235,20 @@ export async function setStage({ look, level, hand, time, q = {}, size = [1920, 
       hold = new THREE.Group();
       gun.rotation.y = Math.PI;
       hold.add(gun);
-      hold.position.set(Number(q.gx ?? 0.15), Number(q.gy ?? -0.172), Number(q.gz ?? -0.40));
-      hold.rotation.set(Number(q.grx ?? 0.04), Number(q.gry ?? 0.10), 0);
+      const own = gun.userData.rest; // a gun that says itself where it is held (sixgun.js), in the game's gun camera
+      hold.position.set(Number(q.gx ?? own?.at[0] ?? 0.15), Number(q.gy ?? own?.at[1] ?? -0.172), Number(q.gz ?? own?.at[2] ?? -0.40));
+      hold.rotation.set(Number(q.grx ?? own?.turn[0] ?? 0.04), Number(q.gry ?? own?.turn[1] ?? 0.10), Number(q.grz ?? own?.turn[2] ?? 0));
       // for the stills the hand wears a leather glove (mine): the smooth stand-in hand reads as a glove, and bare skin
       // went orange in the low sun; the brass and the walnut are quietened the same way
       const tint = { skin: q.glove ?? '#4a372a', brass: q.brass ?? '#8c7238', walnut: q.walnut ?? '#4a2a1b' };
       gun.traverse((o) => { const n = o.material?.name; if (n && tint[n] && tint[n] !== '0') o.material.color.set(tint[n]); });
-      gun.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      cam.add(hold);
+      if (own) { // as the game draws it: through a camera of 54 degrees of its own, and with no shadows on it or from it
+        const lens = new THREE.Group(), k = Math.tan((cam.fov * Math.PI) / 360) / Math.tan((54 * Math.PI) / 360);
+        lens.scale.set(k, k, 1); lens.add(hold); cam.add(lens);
+      } else {
+        gun.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        cam.add(hold);
+      }
     }
   }
   return { renderer, scene, cam, town, man, gun, hold, lit, sky, P, kit, hand, W, H };

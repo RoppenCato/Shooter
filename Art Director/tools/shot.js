@@ -10,7 +10,7 @@
 //   /...            the studio folder (C:\dev\Shooter\Art Director), read only
 //   /three/...      three.js from the game's node_modules (the same version the game runs)
 //   /game/...       the game's src\ folder, read only (the levels and the look as data)
-//   POST /save?file=work/x/y.png   the body is written to that file; only under work\ or out\
+//   POST /save?file=work/x/y.png   the body is written to that file; only under work\, out\ or stage\assets\
 //   POST /log       a line for this terminal (the page's errors come here)
 //   POST /done      the page is finished; Chrome is closed
 //
@@ -48,7 +48,7 @@ function serve(onDone, port = PORT) {
         if (p === '/save') {
           const rel = (url.searchParams.get('file') || '').replace(/\\/g, '/');
           const full = inside(STUDIO, rel);
-          if (!full || !/^(work|out)\//.test(rel)) { res.writeHead(403); res.end('only under work/ or out/'); return; }
+          if (!full || !/^(work|out|stage\/assets)\//.test(rel)) { res.writeHead(403); res.end('only under work/, out/ or stage/assets/'); return; }
           fs.mkdirSync(path.dirname(full), { recursive: true });
           fs.writeFileSync(full, body);
           console.log('saved', rel, body.length, 'bytes');

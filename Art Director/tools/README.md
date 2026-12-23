@@ -12,6 +12,7 @@ says what it does and its command; this is the short list.
 | `game-page.js` | photographs the game itself and tries `tone.js` and the look file in it, with no file of the game touched: it runs inside the game's dev page, loaded from the stage's server. The steps are at the top of the file | `node tools/shot.js --serve`; open `http://localhost:5180/?mute=1&drive=1&level=bitter-wells` in the browser pane at 1280 by 720; there: `const g = await import('http://localhost:4610/tools/game-page.js'); await g.shot('porch', [-7.9, 9, 0, 0])` into `work\game\` |
 | `measure.py` | the main colours of a picture with their share, or the colour of a box in it: how Robin's board and our renders are compared in numbers | `python tools/measure.py picture.png [--k 8] [--box x0,y0,x1,y1]` (the box as 0..1) |
 | `blender.js` | runs a Blender Python script headless (models, bones, the `.glb`) | `node tools/blender.js build/model.py -- args` |
+| `hand-thin.py` | thins the sculpted hand to so many triangles and lays it flat for its picture (in Blender) | `node tools/blender.js tools/hand-thin.py -- 2440`, between `stage/hand.html?step=1` and `?step=2` |
 | `board.js` | a contact sheet of a folder of pictures (reference boards, screenshots) | `node tools/board.js <dir> board.jpg [columns] [cell px]` |
 | `concepts.js` | two to four stills side by side with a big number and a label each, as one picture | `node tools/concepts.js pick.png --labels "a\|b\|c" 1.png 2.png 3.png` |
 | `shrink.py` | every PNG of a folder to a palette PNG, about a third the size; not for soft gradients | `python tools/shrink.py out/<name> [--skip glow] [--dry]` |
@@ -25,6 +26,12 @@ says what it does and its command; this is the short list.
 | `stage\look.html` | the four times of day of `out\look\look.json` on plain boxes, and all four on one picture | `work\look\` |
 | `stage\surfaces.html` | every painted surface, tiled, in the light, per hand | `work\surfaces\` |
 | `stage\model.html` | one model alone and in its place, with its triangle count: `lib=` a file of `stage\lib\`, `fn=` its builder, `mode=hand\|figure` | `work\<lib>\` |
+| `stage\gun.html` | one clip of the gun in the hands as a sheet of moments: `clip=`, `n=`, `cols=`, `t0=` (one moment), `whole=1` (the whole picture), `time=`, `load=yaw,pitch,roll,x,y,z` (another loading pose); `glb=1` draws the file itself, `check=1` measures it against the model | `work\sixgun\` |
+| `stage\hand.html` | the hand: `step=1` sculpts it, `step=2` paints it | `stage\assets\` |
+| `stage\grip.html` | closes the fingers on the grip and finds the thumb's places on the hammer, by measuring: `solve=1`, `show=rest\|over\|reach\|half\|pulled` | `work\hand\` |
+| `stage\pinch.html` | finds how a cartridge is held between thumb and finger and pushed home | `work\hand\` |
+| `stage\fx.html` | a gunfight frame by frame with the blood and the gunfire: `take=`, `at=`, `film=1`, `slow=`, `from=`, `to=`, `rig=1` (the hands with their clips) | `work\fx\` |
+| `stage\export.html` | writes the six-shooter's `.glb` and `.json`; `out=` for a trial elsewhere | `out\six-shooter\` |
 
 `stage\lib\`: `boot.js` (log, save, done, the query, a seeded random), `look.js` (the sky dome and the lights from one
 entry of look.json), `clouds.js` (the cloud strip and the far-land strip, painted on a canvas), `paint.js` (the

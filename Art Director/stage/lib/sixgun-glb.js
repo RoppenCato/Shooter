@@ -2,16 +2,24 @@
 // that the file moves as the rig of sixgun.js does.   stage/gun.html?glb=1&clip=fire     Virgil, AD, 2026-12-22.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { stepPaint } from './steppaint.js';
 
 export async function buildGun(o = {}) {
-  const gltf = await new GLTFLoader().loadAsync(o.glb ?? '/out/six-shooter/six-shooter.glb');
+  const file = o.glb ?? new URLSearchParams(location.search).get('file') ?? '/out/six-shooter/six-shooter.glb';
+  const gltf = await new GLTFLoader().loadAsync(file), data = await (await fetch(file.replace(/glb$/, 'json'))).json();
   const root = gltf.scene, mixer = new THREE.AnimationMixer(root), actions = {};
   for (const c of gltf.animations) {
     const a = mixer.clipAction(c);
     a.setLoop(c.name === 'idle' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
     actions[c.name] = a;
   }
-  root.traverse((n) => { if (n.isSkinnedMesh) n.frustumCulled = false; });
+  root.traverse((n) => {
+    if (!n.isSkinnedMesh) return;
+    n.frustumCulled = false;
+    const m = n.material, p = data.paint[m.name]; // the coloured steps and the glint, from the data beside the file
+    n.material = stepPaint({ name: m.name, color: m.color, map: m.map, steps: p.steps, shine: p.shine });
+  });
+  root.userData.rest = data.hold;
   root.userData.glb = { mixer, actions, clips: gltf.animations };
   return root;
 }

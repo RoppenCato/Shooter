@@ -7,7 +7,7 @@
 // One clip of the gun in the hands as a sheet of moments, in the street under the picked look, from the player's eye.
 //
 //   node tools/shot.js "stage/gun.html?clip=fire"              ten moments across the clip      work\sixgun\clip-fire.jpg
-//   add &n=12 for more of them, &t0=0.1&t1=0.2 for a stretch of it, &crop=700,330,1220,750 for another part of the picture
+//   add &n=12 for more of them, &t0=0.1&t1=0.2 for a stretch of it, &crop=620,300,1240,780 for another part of the picture
 //   add &whole=1 for the whole picture of each moment instead of the part round the gun
 //   add &glb=1 for the file the game gets (out\six-shooter\six-shooter.glb) played by three's mixer, in place of the rig;
 //   with it &check=1 measures how far any part of the file strays from the rig, over every clip
@@ -16,16 +16,18 @@ import * as THREE from 'three';
 import { log, save, done, query } from './lib/boot.js';
 import { loadLook } from './lib/look.js';
 import { HANDS, setStage, finishStill } from './lib/still.js';
-import { CLIPS, poseClip, buildSixgun } from './lib/sixgun.js';
+import { CLIPS, poseClip, buildSixgun, LOAD, AT_GATE } from './lib/sixgun.js';
 import { poseGlb } from './lib/sixgun-glb.js';
 
 const q = query();
+if (q.load) { const [y, p, r, a = 0.055, b = 0, c = 0] = q.load.split(',').map(Number); Object.assign(LOAD, { yaw: y, pitch: p, roll: r, gp: [a, b, c] }); } // to try another loading pose
+if (q.spin) AT_GATE.spin = Number(q.spin);
 const name = q.clip || 'fire', clip = CLIPS[name], n = Number(q.n || 10);
 const t0 = Number(q.t0 ?? 0), t1 = Number(q.t1 ?? clip.len);
-const crop = q.whole ? [0, 0, 1920, 1080] : String(q.crop ?? '700,330,1220,750').split(',').map(Number);
+const crop = q.whole ? [0, 0, 1920, 1080] : String(q.crop ?? '620,300,1240,780').split(',').map(Number);
 const look = await loadLook();
 const level = (await import('/game/data/levels/bitter-wells.js')).default;
-const st = await setStage({ look, level, hand: HANDS['2'], time: 'golden', q: { gunlib: q.glb ? 'sixgun-glb' : 'sixgun', glove: '0', brass: q.glb ? '0' : undefined, walnut: q.glb ? '0' : undefined, grip: q.grip, skin: q.skin, fov: q.fov, gx: q.gx, gy: q.gy, gz: q.gz }, size: [1920, 1080] });
+const st = await setStage({ look, level, hand: HANDS['2'], time: q.time || 'golden', q: { gunlib: q.glb ? 'sixgun-glb' : 'sixgun', glove: '0', brass: '0', walnut: '0', fov: q.fov, gx: q.gx, gy: q.gy, gz: q.gz, grx: q.grx, gry: q.gry, grz: q.grz, cz: q.cz, yaw: q.yaw }, size: [1920, 1080] });
 const { scene, cam, renderer, gun } = st;
 log(name, 'triangles', renderer.info.render.triangles);
 

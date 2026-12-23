@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The hand: sculpted, thinned, painted</title>
+<style>html,body{margin:0;background:#2b2b2b}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Makes the hand, in three steps:
+//   node tools/shot.js "stage/hand.html?step=1"                    the sculpt as a fine mesh       work\hand\fine.json
+//   node tools/blender.js tools/hand-thin.py -- 3000               thinned, laid out for paint     work\hand\thin.json
+//   node tools/shot.js "stage/hand.html?step=2"                    weights and paint               stage\assets\hand.json, hand.png
+// and a picture of the fine sculpt from four sides at any time: &look=1  (work\hand\sculpt.jpg).   Virgil, AD, 2026-12-23.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import * as S from './lib/handsculpt.js';
+const q = query();
+const put = (file, data) => fetch('/save?file=' + encodeURIComponent(file), { method: 'POST', body: new Blob([data]) });
+const t0 = performance.now();
+
+if ((q.step ?? '1') === '1') {
+  const m = S.mesh(Number(q.size ?? 1.6));
+  log('fine mesh', m.pos.length / 3, 'points', m.tri.length, 'triangles', Math.round(performance.now() - t0), 'ms');
+  await put('work/hand/fine.json', JSON.stringify({ pos: m.pos.map((v) => Math.round(v * 1000) / 1000), tri: m.tri }));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3)); g.setIndex(m.tri.flat());
+  const nor = []; for (let i = 0; i < m.pos.length; i += 3) nor.push(...S.normal([m.pos[i], m.pos[i + 1], m.pos[i + 2]]));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  await look(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#c98f6a', roughness: 0.7 })), 'work/hand/sculpt.jpg');
+} else {
+  const { finishHand } = await import('./lib/handpaint.js');
+  const thin = await (await fetch('/work/hand/thin.json')).json();
+  await finishHand(thin, { log, put, save, size: Number(q.size ?? 1024) });
+  log('painted in', Math.round(performance.now() - t0), 'ms');
+}
+await done();
+
+async function look(obj, file) {
+  const W = 960, H = 600, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false);
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#3b4a50'); sc.add(obj);
+  const sun = new THREE.DirectionalLight('#ffe9bc', 3); sun.position.set(120, 200, 60); sc.add(sun, new THREE.HemisphereLight('#6fa6e0', '#9a6a44', 1.1));
+  const cam = new THREE.PerspectiveCamera(26, W / H, 1, 5000), sheet = document.createElement('canvas'); sheet.width = W * 2; sheet.height = H * 2; const c = sheet.getContext('2d');
+  [[60, 420, 120], [420, 120, 60], [-60, -400, 120], [130, 160, 420]].forEach((p, i) => { cam.position.set(p[0], p[1], p[2]).sub(new THREE.Vector3(0, 0, 0)); cam.up.set(0, i === 0 || i === 2 ? 0 : 1, i === 0 || i === 2 ? 1 : 0); cam.lookAt(12, -12, 62); sun.position.copy(cam.position).add(new THREE.Vector3(-200, 160, 60)); r.render(sc, cam); c.drawImage(r.domElement, (i % 2) * W, (i >> 1) * H); });
+  await save(sheet, file, 'image/jpeg', 0.9);
+}
+</script>

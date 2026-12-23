@@ -16,6 +16,8 @@
 
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { gunPicture, pictureUV, steelUV } from './gunpicture.js';
+import { stepPaint } from './steppaint.js';
 
 const MM = 0.001;
 const TAU = Math.PI * 2;
@@ -124,8 +126,26 @@ function finish(geo) {
   return g;
 }
 
+/** Lays a part on the gun's picture (gunpicture.js). A steel part's wear, held in its colours, picks its spot on the strip of plain steel. */
+function onPicture(g) {
+  const part = g.userData.part, uv = g.attributes.uv, col = g.attributes.color, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count, folds = part === 'frame' || part === 'brass';
+  for (let i = 0; i < n; i++) {
+    const c = col.getX(i), w = c >= 1 ? (c - 1) / (WEAR[0] - 1) : c - 1;
+    if (part && part !== 'steel' && !(part === 'frame' && w > 0.3) && !(part === 'barrel' && Math.abs(w) > 0.3)) {
+      // seen from the side; over the top and round the ends the drawing folds on, so it never smears into stripes
+      const x = pos.getX(i), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i)), side = !folds || Math.abs(nor.getX(i)) >= Math.max(ny, nz);
+      uv.setXY(i, ...pictureUV(part, pos.getZ(i) + (!side && nz > ny ? x : 0), pos.getY(i) + (!side && ny >= nz ? x : 0)));
+    }
+    else uv.setXY(i, ...steelUV(w));
+    col.setXYZ(i, 1, 1, 1);
+  }
+  return g;
+}
+/** Says which drawing of the picture a shape wears. */
+const wears = (part, g) => { g.userData.part = part; return g; };
+
 function mesh(name, material, geos, pivot = [0, 0, 0]) {
-  const list = (Array.isArray(geos) ? geos.flat() : [geos]).map(finish);
+  const list = (Array.isArray(geos) ? geos.flat() : [geos]).map((g) => { const f = finish(g); f.userData.part ??= g.userData.part ?? { brass: 'brass', walnut: 'walnut' }[material.name]; return onPicture(f); });
   const g = list.length > 1 ? mergeGeometries(list, false) : list[0];
   g.translate(-pivot[0], -pivot[1], -pivot[2]);
   g.scale(MM, MM, MM);
@@ -309,9 +329,10 @@ function tube(pts, radii, up, o = {}) {
 // ------------------------------------------------------------------------------------------------ the lines of the grip
 
 // The back strap from the frame down to the heel and the front strap from the trigger guard down to the toe, as [Z, Y].
-const BACK = [[-69.5, -13.0], [-78.0, -24.5], [-86.5, -38.5], [-94.5, -54.0], [-104.0, -70.0], [-115.5, -85.0], [-125.0, -95.5], [-131.0, -102.0]];
-const FRONT = [[-60.0, -49.5], [-62.6, -56.5], [-65.6, -64.5], [-68.8, -73.5], [-72.0, -83.0], [-75.0, -92.5], [-77.6, -102.0], [-78.8, -110.5]];
-const GRIP_HALF = [9.3, 10.7, 12.1, 13.2, 14.0, 14.5, 14.8, 14.6]; // half the grip's thickness at each pair of points
+const BACK = [[-69.5, -13.0], [-79.5, -23.0], [-88.5, -36.5], [-94.5, -52.0], [-99.5, -68.0], [-105.5, -84.0], [-113.0, -98.0], [-117.5, -105.0]];
+const FRONT = [[-60.0, -49.5], [-64.6, -56.5], [-68.4, -64.5], [-70.8, -74.0], [-71.6, -84.0], [-70.4, -94.5], [-67.0, -105.0], [-64.4, -112.0]];
+const BUTT = [[-113.0, -109.5], [-103.0, -112.6], [-90.0, -114.6], [-77.0, -115.0], [-68.0, -114.2]]; // the heel round, the toe forward
+const GRIP_HALF = [9.3, 10.4, 11.5, 12.2, 12.8, 13.8, 15.4, 16.2]; // half the grip's thickness at each pair of points
 
 // ------------------------------------------------------------------------------------------------------- the revolver
 
@@ -368,13 +389,13 @@ function buildRevolver(mat, o) {
   const steel = [], brass = [];
 
   // ---- the barrel, its front sight, the ejector rod housing on the right, the base pin under it
-  steel.push(turned([
+  steel.push(wears('barrel', turned([
     [[9.4, 1.2], [8.85, 156], [8.8, 163.6, 0.6]],
     [[8.8, 163.6, 1], [8.0, 165.0, 1]],
     [[8.0, 165.0, 0.3], [5.75, 165.0, 0.2]],
     [[5.75, 165.0, -0.6], [5.75, 148, -0.95]],
     [[5.75, 148, -0.95], [0, 148, -0.95]],
-  ], 20));
+  ], 20)));
   steel.push(side([[143.5, 8.3], [144.4, 12.6], [146.4, 15.0], [149.4, 16.3], [152.8, 16.1], [156.2, 14.4], [159.2, 11.6], [161.2, 8.3]], 2.4, { bevel: 0.35, wear: 0.7, crease: 40 }));
   const ej = turned([[[4.9, 19.0], [4.9, 120], [4.9, 123.5], [4.4, 126.2], [3.0, 128.2], [0, 129.0]]], 12);
   ej.translate(-9.6, -9.0, 0);
@@ -382,7 +403,7 @@ function buildRevolver(mat, o) {
   ejHead.translate(-14.6, -12.4, 0);
   const pin = turned([[[3.0, 19.5], [3.0, 30.0]], [[3.0, 30.0], [4.1, 30.0]], [[4.1, 30.0], [4.1, 34.4]], [[4.1, 34.4, 0.8], [3.3, 35.4, 0.8]], [[3.3, 35.4], [0, 35.4]]], 10);
   pin.translate(0, CYL_AXIS_Y, 0);
-  steel.push(ej, pin);
+  steel.push(wears('barrel', ej), pin);
   if (!o.loose) steel.push(ejHead); // loose: the head of the ejector rod is a part of its own, 'rod', that slides back
 
   // ---- the frame: one plate with the window the cylinder turns in, a grooved top strap, the round recoil shield
@@ -394,10 +415,10 @@ function buildRevolver(mat, o) {
     [20.0, 10.8], [19.4, 12.0],
   ];
   const window_ = [[-42.2, -35.6], [1.0, -35.6], [1.0, 8.3], [-42.2, 8.3]];
-  steel.push(side(frame, 16.5, { holes: [window_], bevel: 0.6, wear: 0.8 }));
+  steel.push(wears('frame', side(frame, 16.5, { holes: [window_], bevel: 0.6, wear: 0.8 })));
   const strap = extrude([[-7.9, 12.0], [-7.9, 13.0], [-6.4, 13.9], [-1.7, 14.2], [-0.9, 13.0], [0.9, 13.0], [1.7, 14.2], [6.4, 13.9], [7.9, 13.0], [7.9, 12.0]], 68.8, { bevel: 0, crease: 20 });
   strap.translate(0, 0, -15.6);
-  steel.push(paint(strap, (p) => (p.y > 13.8 ? 0.35 : 0)));
+  steel.push(wears('frame', paint(strap, (p) => (p.y > 13.8 ? 0.25 : 0))));
   const shield = turned([
     [[8.0, -56.5], [12.5, -55.2], [16.5, -52.6], [19.3, -49.4], [20.6, -46.0, 0.3]],
     [[20.6, -46.0, 0.3], [20.6, -43.6, 0.5]],
@@ -405,7 +426,7 @@ function buildRevolver(mat, o) {
     [[20.0, -43.0], [0, -43.0]],
   ], 24);
   shield.translate(0, CYL_AXIS_Y, 0);
-  steel.push(shield);
+  steel.push(wears('frame', shield));
 
   // ---- screw heads on both sides of the frame
   const screw = (Z, Y, r, sgn, half) => {
@@ -427,7 +448,7 @@ function buildRevolver(mat, o) {
   const bow = (k) => [[-55.0 - k, -48.6 + k * 0.6], ...arc(-39.5, -54.0, 15.5 + k, 17.6 + k, 180, 360, 14), [-24.0 + k, -48.6 + k * 0.6]];
   brass.push(side(bow(3.1), 12.0, { holes: [bow(0)], bevel: 1.1, crease: 60 }));
   const back = spline([[-68.2, -9.5], ...BACK], 2), front = spline([...FRONT].reverse().concat([[-58.6, -46.6]]), 2);
-  const ringOut = [...back, ...front];
+  const ringOut = [...back, ...BUTT, ...front];
   brass.push(side(ringOut, 12.7, { holes: [inset(ringOut, 2.6)], bevel: 0.8, crease: 60 }));
   brass.push(side([
     [-62.6, 2.8], [-64.6, -0.6], [-66.4, -4.4], [-68.2, -8.8], [-69.5, -13.0], [-70.6, -15.0],
@@ -496,7 +517,7 @@ function buildRevolver(mat, o) {
   }
   const ridges = side([...teeth, ...under], 7.2, { bevel: 0, crease: 10 });
   paint(ridges, (p, n) => (n.y > 0.3 ? 0.55 : -0.3));
-  hammer.add(mesh('hammer-steel', mat.steel, [side(hammerLine, 8.8, { bevel: 0.55, wear: 0.85, crease: 38 }), ridges], HAMMER_PIVOT));
+  hammer.add(mesh('hammer-steel', mat.steel, [wears('barrel', side(hammerLine, 8.8, { bevel: 0.55, wear: 0.85, crease: 38 })), ridges], HAMMER_PIVOT));
   group.add(hammer);
 
   // ---- the trigger, turning about its screw
@@ -639,12 +660,18 @@ function buildArm(mat) {
 
 // ----------------------------------------------------------------------------------------------------- the materials
 
+// The light on the gun in flat steps, each with its colour (steppaint.js); the metals with one flat glint.
+export const LIGHT = {
+  steel: { steps: [['#66768e', -1], ['#7084a0', -0.3], ['#90a2ba', 0.12], ['#b4c4dc', 0.5]], shine: { color: '#2e2c2a', from: 0.988, second: 0.965 } }, // the lit step is cooled against the low sun: blue steel stays blue whichever way it is turned
+  brass: { steps: [['#665460', -1], ['#766468', -0.3], ['#a0949a', 0.1], ['#d8d4dc', 0.45]], shine: { color: '#5a4c34', from: 0.988, second: 0.96 } },
+  walnut: { steps: [['#54445a', -1], ['#5f4c58', -0.3], ['#9d8478', 0.08], ['#ffffff', 0.45]], shine: { color: '#2a1a10', from: 0.975, second: 0.9 } },
+};
+
 function materials(given = {}) {
   const make = (name, color, roughness, metalness, more = {}) => given[name] ?? Object.assign(new THREE.MeshStandardMaterial({ color, roughness, metalness, ...more }), { name });
+  const step = (name) => given[name] ?? stepPaint({ name, map: gunPicture(), vertexColors: true, ...LIGHT[name] });
   return {
-    steel: make('steel', '#2a2f36', 0.34, 0.55, { vertexColors: true }),
-    brass: make('brass', '#b08a3e', 0.5, 0.45),
-    walnut: make('walnut', '#5a3320', 0.55, 0),
+    steel: step('steel'), brass: step('brass'), walnut: step('walnut'),
     skin: make('skin', '#b9865f', 0.62, 0),
     sleeve: make('sleeve', '#6b5236', 0.95, 0),
     cuff: make('cuff', '#d6cdb0', 0.9, 0),
