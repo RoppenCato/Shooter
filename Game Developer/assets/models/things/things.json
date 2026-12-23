@@ -1,0 +1,321 @@
+{
+  "file": "things.glb",
+  "madeBy": "Virgil, AD",
+  "made": "2026-12-23",
+  "units": "metres, y up, the front towards +z, the origin on the ground under the middle (a piece and the wheel: about their own middle)",
+  "models": {
+    "crate": {
+      "triangles": 184,
+      "points": 376,
+      "box": [
+        0.9,
+        0.9,
+        0.9
+      ],
+      "foot": 0,
+      "material": "things"
+    },
+    "barrel": {
+      "triangles": 388,
+      "points": 756,
+      "box": [
+        0.66,
+        0.95,
+        0.66
+      ],
+      "foot": 0,
+      "material": "things"
+    },
+    "chair": {
+      "triangles": 204,
+      "points": 414,
+      "box": [
+        0.44,
+        0.95,
+        0.44
+      ],
+      "foot": 0,
+      "material": "things"
+    },
+    "cart": {
+      "triangles": 352,
+      "points": 778,
+      "box": [
+        2.4,
+        1.197,
+        1.24
+      ],
+      "foot": 0.053,
+      "material": "things"
+    },
+    "cart-wheel": {
+      "triangles": 244,
+      "points": 490,
+      "box": [
+        1.12,
+        1.103,
+        0.09
+      ],
+      "foot": -0.551,
+      "material": "things"
+    },
+    "bottle-rye": {
+      "triangles": 102,
+      "points": 125,
+      "box": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "foot": 0,
+      "material": "glass"
+    },
+    "bottle-tall": {
+      "triangles": 102,
+      "points": 125,
+      "box": [
+        0.074,
+        0.3,
+        0.074
+      ],
+      "foot": 0,
+      "material": "glass"
+    },
+    "bottle-gin": {
+      "triangles": 79,
+      "points": 123,
+      "box": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "foot": 0,
+      "material": "glass"
+    },
+    "glass": {
+      "triangles": 47,
+      "points": 59,
+      "box": [
+        0.08,
+        0.11,
+        0.08
+      ],
+      "foot": 0,
+      "material": "glass"
+    },
+    "piece-plank": {
+      "triangles": 24,
+      "points": 42,
+      "box": [
+        0.42,
+        0.13,
+        0.024
+      ],
+      "foot": -0.065,
+      "material": "things"
+    },
+    "piece-frame": {
+      "triangles": 24,
+      "points": 42,
+      "box": [
+        0.5,
+        0.085,
+        0.034
+      ],
+      "foot": -0.043,
+      "material": "things"
+    },
+    "piece-stave": {
+      "triangles": 24,
+      "points": 48,
+      "box": [
+        0.6,
+        0.124,
+        0.064
+      ],
+      "foot": -0.062,
+      "material": "things"
+    },
+    "piece-hoop": {
+      "triangles": 36,
+      "points": 72,
+      "box": [
+        0.65,
+        0.567,
+        0.044
+      ],
+      "foot": -0.287,
+      "material": "things"
+    },
+    "piece-leg": {
+      "triangles": 23,
+      "points": 47,
+      "box": [
+        0.431,
+        0.06,
+        0.051
+      ],
+      "foot": -0.022,
+      "material": "things"
+    },
+    "piece-slat": {
+      "triangles": 24,
+      "points": 42,
+      "box": [
+        0.3,
+        0.09,
+        0.018
+      ],
+      "foot": -0.045,
+      "material": "things"
+    },
+    "piece-foot": {
+      "triangles": 33,
+      "points": 69,
+      "box": [
+        0.09,
+        0.08,
+        0.088
+      ],
+      "foot": 0,
+      "material": "glass"
+    },
+    "piece-neck": {
+      "triangles": 36,
+      "points": 64,
+      "box": [
+        0.068,
+        0.145,
+        0.068
+      ],
+      "foot": -0.075,
+      "material": "glass"
+    }
+  },
+  "cart": {
+    "wheel": "cart-wheel",
+    "at": [
+      [
+        0,
+        0.56,
+        0.605
+      ],
+      [
+        0,
+        0.56,
+        -0.605
+      ]
+    ],
+    "radius": 0.56,
+    "roll": "turn it about its own z by -(metres the cart has moved along its own x) / radius"
+  },
+  "bottles": {
+    "shapes": [
+      "bottle-rye",
+      "bottle-tall",
+      "bottle-gin"
+    ],
+    "colours": {
+      "amber": "#8a5a1e",
+      "olive": "#5d6e2e",
+      "aqua": "#6fa59c",
+      "straw": "#b3a273",
+      "smoke": "#5c3824"
+    },
+    "often": {
+      "amber": 4,
+      "olive": 2,
+      "aqua": 2,
+      "smoke": 1,
+      "straw": 1
+    },
+    "glass": "#a4c6c4"
+  },
+  "glassLight": {
+    "through": 1.15,
+    "edge": 0.5,
+    "strip": 0.5,
+    "glint": 2.6
+  },
+  "breaksInto": {
+    "crate": {
+      "piece-plank": 7,
+      "piece-frame": 4
+    },
+    "barrel": {
+      "piece-stave": 7,
+      "piece-hoop": 2,
+      "piece-plank": 1
+    },
+    "chair": {
+      "piece-leg": 3,
+      "piece-slat": 3
+    },
+    "bottle": {
+      "piece-foot": 1,
+      "piece-neck": 1
+    },
+    "glass": {
+      "piece-foot": 1
+    }
+  },
+  "pieceSize": [
+    0.8,
+    1.15
+  ],
+  "panes": {
+    "file": "panes.webp",
+    "squares": 3,
+    "order": [
+      "whole",
+      "cracked",
+      "teeth"
+    ]
+  },
+  "marks": {
+    "file": "marks.webp",
+    "columns": 4,
+    "rows": 2,
+    "squares": {
+      "wood": [
+        0,
+        1
+      ],
+      "wall": [
+        2,
+        3
+      ],
+      "ground": [
+        4,
+        5
+      ],
+      "iron": [
+        6,
+        7
+      ]
+    },
+    "metres": {
+      "wood": 0.26,
+      "wall": 0.26,
+      "ground": 0.3,
+      "iron": 0.11
+    },
+    "varies": [
+      0.85,
+      1.2
+    ],
+    "up": "wood: up in the picture lies along the grain, or half a turn from it; ground: up is the way the ball flew; the rest: any turn"
+  },
+  "shards": {
+    "file": "shards.webp",
+    "squares": 4,
+    "order": [
+      "shard",
+      "long shard",
+      "splinter",
+      "crumb"
+    ],
+    "tint": "white: the game gives the colour"
+  },
+  "bytes": 261772
+}

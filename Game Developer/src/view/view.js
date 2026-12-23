@@ -188,7 +188,7 @@ export function createView(canvas, opts = {}) {
     lampsOn = world.lamps.filter((l) => l.on);
     figures.reset(probe);
     things.reset();
-    fx.setLight(def, world.lamps);
+    fx.setLight(def, world.lamps, probe);
     loose.set(level, world.mats, probe, fx.light);
     vm.setLight(def, sunDir);
     vm.reset();
@@ -287,6 +287,16 @@ export function createView(canvas, opts = {}) {
     },
     /** What happened in the steps since the last frame. */
     onEvents(events, g) {
+      // The way a ball flew that broke something in this step: its pieces go that way.
+      let ball = null;
+      let his = null;
+      for (const ev of events) {
+        if (ev.type === 'shot') ball = ev.dir;
+        else if (ev.type === 'enemyShot') {
+          const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
+          his = [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l];
+        }
+      }
       for (const ev of events) {
         if (ev.type === 'shot') {
           vm.onEvent(ev, g);
@@ -301,8 +311,9 @@ export function createView(canvas, opts = {}) {
         } else if (ev.type === 'reloadStart' || ev.type === 'reloadRound' || ev.type === 'reloadEnd' || ev.type === 'dry' || ev.type === 'weapon') vm.onEvent(ev, g);
         else if (ev.type === 'playerHurt') cam.roll += (ev.angle > 0 ? -1 : 1) * Math.min(0.05, 0.012 + ev.amount * 0.002);
         else if (ev.type === 'smash') {
-          fx.smash(ev, loose.tint(ev.id));
-          loose.smash(ev, fx.rnd);
+          const fly = ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null;
+          fx.smash(ev, loose.tint(ev.id), fly);
+          loose.smash(ev, fx.rnd, fly);
         } else if (ev.type === 'crack') fx.crack(ev);
         else if (ev.type === 'thud') fx.thud(ev);
         else if (ev.type === 'door') fx.forget(ev.id);

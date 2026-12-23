@@ -135,6 +135,8 @@ function overlaps(t, x0, y0, z0, x1, y1, z1) {
 /** api: { drop(kind, x, y, z), hurtEnemy(enemy, damage) } is the game's. Returns true: the thing broke. */
 export function breakThing(g, t, events, api, by) {
   if (!t.alive) return false;
+  // Did it stand still on something that does not move? Then what is left of it can stay where it stood.
+  const stood = !t.held && (t.shelved || (t.onGround && Math.abs(t.vx) + Math.abs(t.vy) + Math.abs(t.vz) < 0.5)) && !(t.ground && t.ground.thing);
   t.alive = false;
   t.solid = false;
   if (t.held) {
@@ -144,7 +146,7 @@ export function breakThing(g, t, events, api, by) {
   }
   open(g, t);
   wake(g, t.x, t.z);
-  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: t.x, y: t.y, z: t.z, w: t.w, h: t.h, d: t.d, alongX: t.alongX, by });
+  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: t.x, y: t.y, z: t.z, w: t.w, h: t.h, d: t.d, alongX: t.alongX, by, stood });
   if (t.holds) {
     // What was in it lies on whatever was under it.
     const under = raycast(g.world, t.x, t.y + 0.05, t.z, 0, -1, 0, 12);

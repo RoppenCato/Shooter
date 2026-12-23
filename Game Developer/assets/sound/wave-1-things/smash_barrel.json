@@ -1,0 +1,23 @@
+{
+  "name": "smash_barrel",
+  "category": "wave-1-things",
+  "gain": 0.447,
+  "use": "smash with kind barrel: the staves and a hoop landing are in the file; placed",
+  "variations": [
+    {
+      "file": "smash_barrel_1.wav",
+      "seconds": 0.777,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_barrel_2.wav",
+      "seconds": 0.793,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_barrel_3.wav",
+      "seconds": 0.751,
+      "peak_dbfs": -1
+    }
+  ]
+}

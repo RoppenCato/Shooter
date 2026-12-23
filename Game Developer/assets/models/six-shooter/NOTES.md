@@ -93,18 +93,32 @@ Times in seconds from the start of the clip. Lengths and moments are the first c
 - The left hand rests just under the picture now, so that it is there at once. If the game moves the gun up by more than
   about 4 cm, look whether its fingers show.
 
+## In a dark room: one more light (2026-12-23, asked by Wade, GD)
+
+He is right: in a room and at night the hand goes flat and nearly black. The paint works in steps of a light with a
+direction, and in the shade there is none, only the fill. So the gun's own scene needs one: **a room light**. Tried in
+the running game (`room-light.jpg`):
+
+- a `DirectionalLight` in the gun's scene, fixed to the eye, from the upper left and a little behind: (-0.55, 0.75, 0.5);
+- its colour is the fill's colour of that moment, 0.35 of the way to white;
+- its power is `P * (1 - min(1, sun / 8))`, with `sun` the power the gun's sun has at that moment: P = 5 by day, 3.2 at
+  night. In full sun it is gone, so what Robin has seen outdoors does not change.
+
+At night in a lamplit room its colour could lean half way to `#ffd9b0`; not tried.
+
 ## What is open
 
 - Robin has not said yet how the handling feels, nor picked a take of blood and gunfire; the film uses take 1.
 - A bare hand, six notches, the look he gives the gun when it is empty, the spun cylinder: mine, his to change.
 - No shadow falls from the hand on the gun (the game draws none); a little shade is painted on the wood under the
   fingers, and stays there when they lift.
-- The skin still goes rather dark at night.
+- The skin goes dark at night and in rooms until the room light above is built.
 - The repeater and the coach gun come next, with this same hand and its picture.
 
 ## What was not tested
 
-- Nothing in the game itself yet: not its light, its camera, its mixer or the frame rate on the laptop.
+- In the game since Wade, GD's commit 3ce0252; seen there in stills only. Not judged: the mixer's moves to a person's eye,
+  the frame rate on the laptop.
 - The film blends the clips with the stage's own blend, not three's mixer.
 - The file was measured against the model: at the moments it is written down it is the same to a thousandth of a
   millimetre in eight clips. Between two of them, in the very fastest moves, a part strays for less than a hundredth

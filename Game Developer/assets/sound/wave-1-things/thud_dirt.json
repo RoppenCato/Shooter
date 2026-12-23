@@ -1,0 +1,23 @@
+{
+  "name": "thud_dirt",
+  "category": "wave-1-things",
+  "gain": 0.422,
+  "use": "thud on ground: a thing of wood landing on the street; the game's own speed factor on top; placed",
+  "variations": [
+    {
+      "file": "thud_dirt_1.wav",
+      "seconds": 0.29,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_dirt_2.wav",
+      "seconds": 0.297,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_dirt_3.wav",
+      "seconds": 0.296,
+      "peak_dbfs": -1
+    }
+  ]
+}

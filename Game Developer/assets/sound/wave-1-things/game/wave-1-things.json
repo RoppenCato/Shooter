@@ -1,0 +1,378 @@
+{
+  "about": "The wave-1-things sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "smash_bottle": {
+      "files": [
+        "smash_bottle_1.ogg",
+        "smash_bottle_2.ogg",
+        "smash_bottle_3.ogg"
+      ],
+      "gain": 0.563,
+      "seconds": [
+        0.256,
+        0.264,
+        0.276
+      ],
+      "peak_ms": [
+        4,
+        4,
+        4
+      ],
+      "event": "smash with kind bottle: a bottle shot or thrown; placed; six may go in a second along a shelf"
+    },
+    "smash_glass": {
+      "files": [
+        "smash_glass_1.ogg",
+        "smash_glass_2.ogg",
+        "smash_glass_3.ogg"
+      ],
+      "gain": 0.502,
+      "seconds": [
+        0.207,
+        0.226,
+        0.194
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "smash with kind glass: a drinking glass; placed"
+    },
+    "crack_pane": {
+      "files": [
+        "crack_pane_1.ogg",
+        "crack_pane_2.ogg"
+      ],
+      "gain": 0.742,
+      "seconds": [
+        0.131,
+        0.131
+      ],
+      "peak_ms": [
+        11,
+        10
+      ],
+      "event": "crack: a window's first ball, the glass cracks and stays; placed"
+    },
+    "smash_pane": {
+      "files": [
+        "smash_pane_1.ogg",
+        "smash_pane_2.ogg",
+        "smash_pane_3.ogg"
+      ],
+      "gain": 0.684,
+      "seconds": [
+        0.923,
+        0.882,
+        0.913
+      ],
+      "peak_ms": [
+        28,
+        26,
+        30
+      ],
+      "event": "smash with kind pane: a window breaking and the glass falling; placed"
+    },
+    "smash_crate": {
+      "files": [
+        "smash_crate_1.ogg",
+        "smash_crate_2.ogg",
+        "smash_crate_3.ogg"
+      ],
+      "gain": 0.55,
+      "seconds": [
+        0.738,
+        0.742,
+        0.719
+      ],
+      "peak_ms": [
+        45,
+        8,
+        25
+      ],
+      "event": "smash with kind crate: the boards landing are in the file; placed"
+    },
+    "smash_barrel": {
+      "files": [
+        "smash_barrel_1.ogg",
+        "smash_barrel_2.ogg",
+        "smash_barrel_3.ogg"
+      ],
+      "gain": 0.447,
+      "seconds": [
+        0.777,
+        0.793,
+        0.751
+      ],
+      "peak_ms": [
+        208,
+        265,
+        58
+      ],
+      "event": "smash with kind barrel: the staves and a hoop landing are in the file; placed"
+    },
+    "smash_chair": {
+      "files": [
+        "smash_chair_1.ogg",
+        "smash_chair_2.ogg",
+        "smash_chair_3.ogg"
+      ],
+      "gain": 0.376,
+      "seconds": [
+        0.635,
+        0.602,
+        0.589
+      ],
+      "peak_ms": [
+        27,
+        5,
+        24
+      ],
+      "event": "smash with kind chair; placed"
+    },
+    "lift_wood": {
+      "files": [
+        "lift_wood_1.ogg",
+        "lift_wood_2.ogg",
+        "lift_wood_3.ogg"
+      ],
+      "gain": 0.13,
+      "seconds": [
+        0.384,
+        0.4,
+        0.302
+      ],
+      "peak_ms": [
+        50,
+        236,
+        147
+      ],
+      "event": "lift, any kind but bottle and glass: at the ear; two of the three files have the grunt"
+    },
+    "lift_bottle": {
+      "files": [
+        "lift_bottle_1.ogg",
+        "lift_bottle_2.ogg"
+      ],
+      "gain": 0.216,
+      "seconds": [
+        0.132,
+        0.132
+      ],
+      "peak_ms": [
+        3,
+        3
+      ],
+      "event": "lift with kind bottle or glass: at the ear"
+    },
+    "putdown_wood": {
+      "files": [
+        "putdown_wood_1.ogg",
+        "putdown_wood_2.ogg",
+        "putdown_wood_3.ogg"
+      ],
+      "gain": 0.368,
+      "seconds": [
+        0.306,
+        0.3,
+        0.308
+      ],
+      "peak_ms": [
+        10,
+        20,
+        8
+      ],
+      "event": "putDown, any kind but bottle and glass: at the ear"
+    },
+    "putdown_bottle": {
+      "files": [
+        "putdown_bottle_1.ogg",
+        "putdown_bottle_2.ogg"
+      ],
+      "gain": 0.246,
+      "seconds": [
+        0.062,
+        0.062
+      ],
+      "peak_ms": [
+        4,
+        3
+      ],
+      "event": "putDown with kind bottle or glass: at the ear"
+    },
+    "throw": {
+      "files": [
+        "throw_1.ogg",
+        "throw_2.ogg",
+        "throw_3.ogg"
+      ],
+      "gain": 0.172,
+      "seconds": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "peak_ms": [
+        150,
+        114,
+        139
+      ],
+      "event": "throw: the effort and the air, at the ear"
+    },
+    "no_room": {
+      "files": [
+        "no_room_1.ogg",
+        "no_room_2.ogg"
+      ],
+      "gain": 0.207,
+      "seconds": [
+        0.103,
+        0.099
+      ],
+      "peak_ms": [
+        16,
+        13
+      ],
+      "event": "noRoom: no room to set the thing down"
+    },
+    "thud_dirt": {
+      "files": [
+        "thud_dirt_1.ogg",
+        "thud_dirt_2.ogg",
+        "thud_dirt_3.ogg"
+      ],
+      "gain": 0.422,
+      "seconds": [
+        0.29,
+        0.297,
+        0.296
+      ],
+      "peak_ms": [
+        19,
+        13,
+        10
+      ],
+      "event": "thud on ground: a thing of wood landing on the street; the game's own speed factor on top; placed"
+    },
+    "thud_boards": {
+      "files": [
+        "thud_boards_1.ogg",
+        "thud_boards_2.ogg",
+        "thud_boards_3.ogg"
+      ],
+      "gain": 0.463,
+      "seconds": [
+        0.19,
+        0.191,
+        0.178
+      ],
+      "peak_ms": [
+        10,
+        9,
+        20
+      ],
+      "event": "thud on a wall, a floor of boards, a roof or a porch; the game's speed factor on top; placed"
+    },
+    "thud_man": {
+      "files": [
+        "thud_man_1.ogg",
+        "thud_man_2.ogg"
+      ],
+      "gain": 0.442,
+      "seconds": [
+        0.172,
+        0.172
+      ],
+      "peak_ms": [
+        26,
+        38
+      ],
+      "event": "thud on outlaw: a thrown thing striking a man; his cry is enemyHurt; placed"
+    },
+    "thud_glass": {
+      "files": [
+        "thud_glass_1.ogg",
+        "thud_glass_2.ogg"
+      ],
+      "gain": 0.422,
+      "seconds": [
+        0.072,
+        0.072
+      ],
+      "peak_ms": [
+        4,
+        3
+      ],
+      "event": "thud with mat glass: a bottle or a glass landing whole; placed"
+    },
+    "cart_roll": {
+      "files": [
+        "cart_roll_1.ogg"
+      ],
+      "gain": 0.104,
+      "seconds": [
+        3.2
+      ],
+      "peak_ms": [
+        427
+      ],
+      "event": "the hand cart rolling: a loop of 3.2 s, at this gain at full speed (2.6 m/s); gain and rate by its speed; placed",
+      "loop": true
+    },
+    "cart_knock": {
+      "files": [
+        "cart_knock_1.ogg",
+        "cart_knock_2.ogg",
+        "cart_knock_3.ogg"
+      ],
+      "gain": 0.272,
+      "seconds": [
+        0.118,
+        0.118,
+        0.118
+      ],
+      "peak_ms": [
+        6,
+        4,
+        5
+      ],
+      "event": "the knock of a wheel while the cart rolls (every 0.85 m today); placed"
+    },
+    "cart_start": {
+      "files": [
+        "cart_start_1.ogg",
+        "cart_start_2.ogg"
+      ],
+      "gain": 0.389,
+      "seconds": [
+        0.737,
+        0.726
+      ],
+      "peak_ms": [
+        320,
+        375
+      ],
+      "event": "cartStart: the cart taking the weight, a creak; placed"
+    },
+    "cart_stop": {
+      "files": [
+        "cart_stop_1.ogg",
+        "cart_stop_2.ogg"
+      ],
+      "gain": 0.417,
+      "seconds": [
+        0.33,
+        0.33
+      ],
+      "peak_ms": [
+        19,
+        11
+      ],
+      "event": "thud with kind cart: the cart stopping against something; placed"
+    }
+  }
+}

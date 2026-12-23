@@ -10,6 +10,7 @@ import { roofLight } from './batch.js';
 import { loadSixgun } from './sixgun.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
+const WHITE = new THREE.Color(1, 1, 1);
 
 function box(parent, material, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(BOX, material);
@@ -148,7 +149,12 @@ export function makeViewmodel(flashTexture) {
   const sun = new THREE.DirectionalLight('#ffffff', 1);
   const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
   const flashLight = new THREE.PointLight('#ffb060', 0, 2.5, 1.6);
-  scene.add(sun, sun.target, hemi, flashLight);
+  // The room light (Virgil, AD, 2026-12-23): the hands' paint works in steps of a light with a direction, and in the
+  // shade there is none, so in a room and at night they went flat and nearly black. One light fixed to the eye, from
+  // the upper left and a little behind, in the fill's colour; it is gone in full sun.
+  const room = new THREE.DirectionalLight('#ffffff', 0);
+  room.position.set(-0.55, 0.75, 0.5);
+  scene.add(sun, sun.target, hemi, flashLight, room, room.target);
 
   const M = {
     steel: new THREE.MeshStandardMaterial({ color: '#8b8d92', metalness: 0.7, roughness: 0.42 }),
@@ -198,6 +204,7 @@ export function makeViewmodel(flashTexture) {
   };
   const sunBase = new THREE.Color();
   let sunPower = 1;
+  let roomPower = 5;
   let fillPower = 1;
   const fillSky = new THREE.Color();
   const fillGround = new THREE.Color();
@@ -247,6 +254,7 @@ export function makeViewmodel(flashTexture) {
     setLight(def, dir) {
       sunBase.set(def.sun.color);
       sunPower = def.sun.power;
+      roomPower = def.stars ? 3.2 : 5; // his numbers: 5 by day, 3.2 at night
       fillPower = def.fill.power;
       fillSky.set(def.fill.sky);
       fillGround.set(def.fill.ground);
@@ -338,6 +346,8 @@ export function makeViewmodel(flashTexture) {
       hemi.color.setRGB(fillSky.r * c + fillGround.r * ka, fillSky.g * c + fillGround.g * ka, fillSky.b * c + fillGround.b * ka);
       hemi.groundColor.setRGB(fillGround.r * kb, fillGround.g * kb, fillGround.b * kb);
       hemi.intensity = fillPower;
+      room.color.copy(hemi.color).lerp(WHITE, 0.35);
+      room.intensity = roomPower * (1 - Math.min(1, sun.intensity / 8));
       scene.environmentIntensity = 0.51 + 0.14 * c;
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;

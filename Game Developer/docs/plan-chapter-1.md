@@ -55,8 +55,10 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[ ]` Robin says whether the reload ends with the cylinder spun (about 0.13 s longer) or the quick way
    - `[ ]` ground and wall paint; the outlaw (three concepts, Robin picks); the street kit; plants; the UI kit; the
      repeater and the coach gun in hand: each delivered whole into `Art Director\out\` and copied in
-   - `[ ]` the things that can be handled (asked 2026-12-23): the hand cart, bottles and a glass, window glass
-     whole, cracked and broken, shards, the planks of a broken crate, the marks of a ball
+   - `[x]` the things that can be handled (asked and delivered 2026-12-23, in the game the same day): the crate,
+     the barrel, the chair, the hand cart with turning wheels, three bottles in five colours and a glass, window
+     glass whole, cracked and broken, shards, the pieces of a broken thing, the marks of a ball; and one more
+     light on the gun for rooms and the night. Still stand-ins: the table, the bar, the shelf, the big wagon
 
 5. `[ ] Built` `[ ] Checked` · SD · **Wave 1 sound** (`sound-demands.md`)
    - `[x]` the direction; the six-shooter and the outlaw's shot near and far, steps: in `Sound Director\out\`
@@ -72,8 +74,9 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` GD: the six-shooter's sounds laid on the new clips (the empties by count, the fanning hand, the hammer
      after an empty click) copied in and wired, 2026-12-23; the cylinder's spin waits for Robin's word
    - `[ ]` GD copies the rest in when Hank, SD says each is ready (the repeater, the coach gun, a drink), and wires them
-   - `[ ]` the things that can be handled (asked 2026-12-23): glass and wood breaking, a window cracking, a thing
-     lifted, set down, thrown and landing, the cart rolling
+   - `[x]` the things that can be handled (asked and delivered 2026-12-23, wired the same day): 21 sounds, glass
+     and wood breaking, a window cracking, a thing lifted, set down, thrown and landing, the cart. Hank, SD wants
+     better glass and a real wheel: thirteen free recordings to download, **Robin's yes**
    - `[ ]` three one-minute pieces for the town, **Robin picks**; then the pick finished as a loop
    - `[x]` the sound layer in the game with a volume and `?mute=1` (stand-ins play until the drops land)
 

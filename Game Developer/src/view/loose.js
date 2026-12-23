@@ -1,31 +1,83 @@
 // The things of a level that can be handled, as they are seen: the crates, barrels and chairs, the bottles and
-// glasses, the carts, the glass in the windows, and the planks a broken thing leaves. They move, so they are not in
-// the level's one still mesh: each kind is one shape drawn many times. Shapes and paint are Wade, GD's stand-ins
-// until Virgil, AD delivers. It reads the game and writes nothing back.
+// glasses, the carts, the glass in the windows, and the pieces a broken thing leaves. They move, so they are not in
+// the level's one still mesh: each shape is drawn many times. The shapes, their paint and the window glass are
+// Virgil, AD's (assets/models/things, 2026-12-23); until his files are in, Wade, GD's stand-ins hold their place.
+// It reads the game and writes nothing back.
 
 import * as THREE from 'three';
-import { Batch } from './batch.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Batch, skyLit } from './batch.js';
 import { buildKind, GLASS } from './props.js';
 import { holdAt } from '../sim/things.js';
+import KIT from '../../assets/models/things/things.json';
+import kitFile from '../../assets/models/things/things.glb?url';
+import panesFile from '../../assets/models/things/panes.webp?url';
+import { glassy } from '../../assets/models/things/glass.js';
 
 const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass'];
-/** After how much of a turn a tumbling thing looks the same again, so it can come to rest the short way. */
-const SAME = { crate: Math.PI / 2, barrel: Math.PI, chair: Math.PI * 2, cart: Math.PI * 2, bottle: Math.PI * 2, glass: Math.PI * 2 };
+const QUARTER = Math.PI / 2;
+const TAU = Math.PI * 2;
+/** After how much of a turn a tumbling thing stands in its box again: there it comes to rest, the short way. */
+const SAME = { crate: QUARTER, barrel: Math.PI, chair: TAU, cart: TAU, bottle: TAU, glass: TAU };
 const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0 };
-const PIECES = 48;
+/** How many of each broken piece can lie about at once (three broken things of a kind), and for how long. */
+const POOL = { 'piece-plank': 24, 'piece-frame': 12, 'piece-stave': 21, 'piece-hoop': 6, 'piece-leg': 9, 'piece-slat': 9, 'piece-neck': 24 };
+const BOXES = 48; // the stand-in's planks
+const LIES = 9;
+/** Which colour of glass a bottle is: the names as often as Virgil, AD's list says. */
+const OFTEN = Object.entries(KIT.bottles.often).flatMap(([name, n]) => Array(n).fill(name));
 
 const M = new THREE.Matrix4();
+const M2 = new THREE.Matrix4();
 const P = new THREE.Vector3();
 const Q = new THREE.Quaternion();
 const Q2 = new THREE.Quaternion();
+const Q3 = new THREE.Quaternion();
 const S = new THREE.Vector3();
 const ONE = new THREE.Vector3(1, 1, 1);
 const AXIS = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
+const ZED = new THREE.Vector3(0, 0, 1);
 const E = new THREE.Euler();
 const C = new THREE.Color();
 const H3 = [0, 0, 0];
 const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
+
+/** A thing's own luck from its seed, 0 to 1: `k` picks which (its turn, its colour, its shape). */
+const luck = (seed, k) => (Math.imul((seed | 0) * 7 + k, 2654435761) >>> 0) / 4294967296;
+const rad = (deg) => ((deg ?? 0) * Math.PI) / 180;
+
+/** Virgil, AD's shapes by name and his two paints, lit as the level's own paints are. */
+function loadKit(done) {
+  new GLTFLoader().load(
+    kitFile,
+    (gltf) => {
+      const shapes = {};
+      const maps = {};
+      gltf.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        shapes[o.userData.name ?? o.name] = o.geometry;
+        maps[o.material.name] = o.material.map;
+      });
+      if (!shapes.crate || !maps.things || !maps.glass) {
+        console.warn('The things file is not as its notes say; the stand-ins stay.');
+        return;
+      }
+      const things = skyLit(new THREE.MeshLambertMaterial({ map: maps.things, vertexColors: true }));
+      // Glass: the same paint, then his own few lines last (how a bottle takes the light). Solid, nothing to sort.
+      const glass = skyLit(new THREE.MeshLambertMaterial({ map: maps.glass, vertexColors: true }));
+      const lay = glass.onBeforeCompile;
+      glass.onBeforeCompile = (shader, renderer) => {
+        lay(shader, renderer);
+        if (!glassy(shader, KIT.glassLight)) console.warn('The glass could not be lit his way; it is plain paint.');
+      };
+      glass.customProgramCacheKey = () => 'roof-corner-steps-glass';
+      done({ shapes, things, glass });
+    },
+    undefined,
+    (err) => console.warn('The things did not load; the stand-ins stay.', err),
+  );
+}
 
 /** Clean glass, cracked glass, and what is left in the frame: three squares side by side. */
 function glassTexture() {
@@ -151,22 +203,36 @@ export function makeLoose(scene) {
   const group = new THREE.Group();
   group.name = 'things';
   scene.add(group);
-  const glassTex = glassTexture();
-  const glassMat = new THREE.MeshBasicMaterial({ map: glassTex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  const standIn = glassTexture();
+  const glassMat = new THREE.MeshBasicMaterial({ map: standIn, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   glassMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float paneCell;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv.x = ( vMapUv.x + paneCell ) / 3.0;\n#endif');
   };
   glassMat.customProgramCacheKey = () => 'pane';
+  // His window glass: the same three squares in the same order (whole, cracked, the teeth left in the frame).
+  new THREE.TextureLoader().load(panesFile, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    glassMat.map = tex;
+    glassMat.needsUpdate = true;
+  });
 
-  let sets = []; // one per kind: { kind, list (things' numbers), meshes, sky }
+  let kit = null;
+  let last = null; // what the level gave: its things, its paints, the sky's probe
+  let sets = []; // one per shape: { name, list (things' numbers), meshes, sky, half, wheels }
   let where = []; // for each thing: { set, n } or null
   let panes = null;
   let pieces = null;
+  let feet = null; // what is left standing of a bottle
   let probe = null;
   let st = null; // per thing: what was last drawn
   const tints = [];
+
+  loadKit((k) => {
+    kit = k;
+    if (last) build();
+  });
 
   function clear() {
     for (const o of [...group.children]) {
@@ -177,17 +243,159 @@ export function makeLoose(scene) {
     where = [];
     panes = null;
     pieces = null;
+    feet = null;
   }
 
-  function place(i, x, y, z, yaw, spin, ax, az) {
+  /** Which shape a thing is drawn with. */
+  const shapeOf = (t) => (kit && t.kind === 'bottle' ? KIT.bottles.shapes[Math.floor(luck(t.seed, 3) * KIT.bottles.shapes.length)] : t.kind);
+
+  function instanced(geometry, material, count, sky, name, shadow) {
+    geometry.setAttribute('skyVis', sky);
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    mesh.name = name;
+    for (let n = 0; n < count; n++) {
+      mesh.setMatrixAt(n, HIDE);
+      mesh.setColorAt(n, C.setRGB(1, 1, 1));
+    }
+    group.add(mesh);
+    return mesh;
+  }
+  const skyOf = (count) => {
+    const a = new THREE.InstancedBufferAttribute(new Float32Array(count).fill(1), 1);
+    a.setUsage(THREE.DynamicDrawUsage);
+    return a;
+  };
+
+  /** Builds everything of the level anew, from his shapes if they are in. What was drawn is kept (`st`). */
+  function build() {
+    clear();
+    const { level, mats, light3 } = last;
+    const things = level.things ?? [];
+    tints.length = 0;
+    glassMat.color.copy(light3);
+    const by = new Map();
+    things.forEach((t, i) => {
+      if (!KINDS.includes(t.kind)) return;
+      const name = shapeOf(t);
+      if (!by.has(name)) by.set(name, []);
+      by.get(name).push(i);
+    });
+    for (const [name, list] of by) {
+      const kind = things[list[0]].kind;
+      const small = kind === 'bottle' || kind === 'glass';
+      const sky = skyOf(list.length);
+      const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
+      if (kit) {
+        const glass = KIT.models[name].material === 'glass';
+        set.meshes.push(instanced(kit.shapes[name].clone(), glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
+        if (kind === 'cart' && kit.shapes[KIT.cart.wheel]) {
+          const wsky = skyOf(list.length * 2);
+          set.wheels = { mesh: instanced(kit.shapes[KIT.cart.wheel].clone(), kit.things, list.length * 2, wsky, 'things:cart-wheel', true), sky: wsky };
+        }
+      } else {
+        const batch = new Batch(() => 1);
+        buildKind(batch, kind);
+        for (const [mat, p] of batch.parts) {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3));
+          g.setAttribute('normal', new THREE.Float32BufferAttribute(p.nor, 3));
+          g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2));
+          g.setAttribute('color', new THREE.Float32BufferAttribute(p.col, 3));
+          set.meshes.push(instanced(g, mats[mat] ?? mats.planks, list.length, sky, `things:${kind}:${mat}`, !small));
+        }
+      }
+      list.forEach((i, n) => {
+        const t = things[i];
+        // A bottle has its own colour of glass; his painted things keep their paint; a stand-in its own shade.
+        if (kind === 'bottle' && kit) C.set(KIT.bottles.colours[OFTEN[Math.floor(luck(t.seed, 11) * OFTEN.length)]]);
+        else if (kind === 'glass' && kit) C.set(KIT.bottles.glass);
+        else if (kind === 'bottle') {
+          const c = GLASS[Math.floor(luck(t.seed, 11) * 4)];
+          C.setRGB(c[0] * 1.5, c[1] * 1.5, c[2] * 1.5);
+        } else if (kind === 'glass') C.setRGB(GLASS[4][0], GLASS[4][1], GLASS[4][2]);
+        else if (kit) C.setRGB(1, 1, 1);
+        else C.setScalar(0.86 + 0.26 * luck(t.seed, 0));
+        if (small) tints[i] = [C.r, C.g, C.b];
+        for (const m of set.meshes) m.setColorAt(n, C);
+        where[i] = { set, n };
+      });
+      for (const m of set.meshes) m.instanceColor.needsUpdate = true;
+      sets.push(set);
+    }
+
+    // The glass in the windows: one flat sheet each. Every second one is turned round, so the crack is not always
+    // on the same side.
+    const list = [];
+    things.forEach((t, i) => {
+      if (t.kind === 'pane') list.push(i);
+    });
+    if (list.length) {
+      const g = new THREE.PlaneGeometry(1, 1);
+      const cell = new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1);
+      cell.setUsage(THREE.DynamicDrawUsage);
+      g.setAttribute('paneCell', cell);
+      const mesh = new THREE.InstancedMesh(g, glassMat, list.length);
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 3;
+      mesh.name = 'things:panes';
+      list.forEach((i, n) => {
+        const t = things[i];
+        Q.setFromAxisAngle(UP, (t.alongX ? 0 : QUARTER) + (luck(t.seed, 4) < 0.5 ? Math.PI : 0));
+        M.compose(P.set(t.x, t.y + t.h / 2, t.z), Q, S.set(t.alongX ? t.w : t.d, t.h, 1));
+        mesh.setMatrixAt(n, M);
+        if (st) st[i].cell = -1;
+      });
+      group.add(mesh);
+      panes = { mesh, list, cell };
+    }
+
+    // What a broken thing leaves: his pieces, each kind in a pool of its own; else the stand-in's planks.
+    const pools = {};
+    const all = [];
+    const pool = (name, geometry, material, count) => {
+      const sky = skyOf(count);
+      const mesh = instanced(geometry, material, count, sky, `things:${name}`, true);
+      const p = { name, mesh, sky, head: 0, d: [] };
+      for (let n = 0; n < count; n++) p.d.push({ pool: p, n, on: false, still: false, age: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0, sx: 1, sy: 1, sz: 1, flat: 0, lift: 0.03, floor: 0 });
+      all.push(...p.d);
+      pools[name] = p;
+    };
+    if (kit) {
+      for (const [name, count] of Object.entries(POOL)) if (kit.shapes[name]) pool(name, kit.shapes[name].clone(), KIT.models[name].material === 'glass' ? kit.glass : kit.things, count);
+    } else {
+      const pg = new THREE.BoxGeometry(1, 1, 1);
+      pg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pg.attributes.position.count * 3).fill(1), 3));
+      pool('box', pg, mats.planks, BOXES);
+    }
+    pieces = { pools, all, live: 0 };
+
+    // The jagged foot of a bottle or a glass, left standing where it stood: one for each, shown when it breaks.
+    if (kit && kit.shapes['piece-foot']) {
+      const small = [];
+      things.forEach((t, i) => {
+        if (t.kind === 'bottle' || t.kind === 'glass') small.push(i);
+      });
+      if (small.length) {
+        const sky = skyOf(small.length);
+        feet = { mesh: instanced(kit.shapes['piece-foot'].clone(), kit.glass, small.length, sky, 'things:piece-foot', false), sky, at: new Map(small.map((i, n) => [i, n])) };
+      }
+    }
+    if (st) for (const s of st) Object.assign(s, { x: NaN, shown: true, moving: false });
+  }
+
+  function place(i, x, y, z, s) {
     const w = where[i];
     if (!w) return;
-    Q.setFromAxisAngle(UP, yaw);
+    Q.setFromAxisAngle(UP, s.yaw).multiply(s.base);
     P.set(x, y, z);
-    if (spin) {
+    if (s.spin) {
       // It turns about its own middle, not about its foot.
       const half = w.set.half;
-      Q2.setFromAxisAngle(AXIS.set(ax, 0, az), spin);
+      Q2.setFromAxisAngle(AXIS.set(s.ax, 0, s.az), s.spin);
       S.set(0, -half, 0).applyQuaternion(Q2);
       P.set(x + S.x, y + half + S.y, z + S.z);
       Q.premultiply(Q2);
@@ -196,6 +404,19 @@ export function makeLoose(scene) {
     for (const m of w.set.meshes) {
       m.setMatrixAt(w.n, M);
       m.instanceMatrix.needsUpdate = true;
+    }
+    const wh = w.set.wheels;
+    if (wh) {
+      // The wheels turn as the cart rolls: about their own axle, by the metres rolled over their radius.
+      Q2.setFromAxisAngle(ZED, -s.roll / KIT.cart.radius);
+      Q3.copy(Q).multiply(Q2);
+      for (let k = 0; k < 2; k++) {
+        const at = KIT.cart.at[k];
+        S.set(at[0], at[1], at[2]).applyQuaternion(Q).add(P);
+        M2.compose(S, Q3, ONE);
+        wh.mesh.setMatrixAt(w.n * 2 + k, M2);
+      }
+      wh.mesh.instanceMatrix.needsUpdate = true;
     }
   }
 
@@ -206,129 +427,91 @@ export function makeLoose(scene) {
       m.setMatrixAt(w.n, HIDE);
       m.instanceMatrix.needsUpdate = true;
     }
+    if (w.set.wheels) {
+      w.set.wheels.mesh.setMatrixAt(w.n * 2, HIDE);
+      w.set.wheels.mesh.setMatrixAt(w.n * 2 + 1, HIDE);
+      w.set.wheels.mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   function light(i, x, y, z) {
     const w = where[i];
     if (!w || !probe) return;
-    w.set.sky.setX(w.n, probe(x, y + 0.2, z));
+    const v = probe(x, y + 0.2, z);
+    w.set.sky.setX(w.n, v);
     w.set.sky.needsUpdate = true;
+    if (w.set.wheels) {
+      w.set.wheels.sky.setX(w.n * 2, v);
+      w.set.wheels.sky.setX(w.n * 2 + 1, v);
+      w.set.wheels.sky.needsUpdate = true;
+    }
+  }
+
+  /** One piece thrown out of a broken thing. `dir`: the way the ball flew, if a ball did it. */
+  function toss(p, ev, rnd, dir, sky) {
+    const a = rnd() * TAU;
+    const sp = 1 + rnd() * 2.6;
+    const push = dir ? 1.2 + rnd() * 1.2 : 0;
+    Object.assign(p, {
+      on: true,
+      still: false,
+      age: 0,
+      x: ev.x + (rnd() - 0.5) * ev.w * 0.7,
+      y: ev.y + ev.h * (0.2 + rnd() * 0.7),
+      z: ev.z + (rnd() - 0.5) * ev.d * 0.7,
+      vx: Math.cos(a) * sp + (dir ? dir[0] * push : 0),
+      vy: 1.5 + rnd() * 3.2,
+      vz: Math.sin(a) * sp + (dir ? dir[2] * push : 0),
+      rx: rnd() * 6,
+      ry: rnd() * 6,
+      rz: rnd() * 6,
+      wx: (rnd() - 0.5) * 14,
+      wy: (rnd() - 0.5) * 8,
+      wz: (rnd() - 0.5) * 14,
+      floor: ev.y,
+    });
+    p.pool.sky.setX(p.n, sky);
+    p.pool.sky.needsUpdate = true;
+    p.pool.mesh.instanceColor.needsUpdate = true;
   }
 
   return {
     /** Builds the things of a level. `mats`: the level's own paints. `light`: the colour of the day on glass. */
     set(level, mats, skyProbe, light3) {
-      clear();
       probe = skyProbe;
-      const things = level.things ?? [];
-      st = things.map((t) => ({ x: NaN, y: 0, z: 0, spin: 0, ax: 1, az: 0, yaw: t.kind === 'cart' ? (t.axis === 'z' ? Math.PI / 2 : 0) : t.kind === 'chair' ? ((t.rot ?? 0) * Math.PI) / 180 : 0, yaw0: 0, moving: false, shown: true, cell: -1 }));
-      for (const s of st) s.yaw0 = s.yaw;
-      tints.length = 0;
-      glassMat.color.copy(light3);
-      for (const kind of KINDS) {
-        const list = [];
-        things.forEach((t, i) => {
-          if (t.kind === kind) list.push(i);
-        });
-        if (!list.length) continue;
-        const batch = new Batch(() => 1);
-        buildKind(batch, kind);
-        const sky = new THREE.InstancedBufferAttribute(new Float32Array(list.length).fill(1), 1);
-        sky.setUsage(THREE.DynamicDrawUsage);
-        const set = { kind, list, meshes: [], sky, half: things[list[0]].h / 2 };
-        const small = kind === 'bottle' || kind === 'glass';
-        for (const [mat, p] of batch.parts) {
-          const g = new THREE.BufferGeometry();
-          g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3));
-          g.setAttribute('normal', new THREE.Float32BufferAttribute(p.nor, 3));
-          g.setAttribute('uv', new THREE.Float32BufferAttribute(p.uv, 2));
-          g.setAttribute('color', new THREE.Float32BufferAttribute(p.col, 3));
-          g.setAttribute('skyVis', sky);
-          const mesh = new THREE.InstancedMesh(g, mats[mat] ?? mats.planks, list.length);
-          mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-          mesh.castShadow = !small;
-          mesh.receiveShadow = true;
-          mesh.frustumCulled = false;
-          mesh.name = `things:${kind}:${mat}`;
-          list.forEach((i, n) => {
-            const t = things[i];
-            // Each has its own shade; a bottle its own colour of glass.
-            const k = 0.86 + 0.26 * (((t.seed * 2654435761) >>> 0) / 4294967296);
-            if (kind === 'bottle') {
-              const c = GLASS[((Math.imul(t.seed + 11, 2654435761) >>> 0) >>> 9) % 4];
-              C.setRGB(c[0] * 1.5, c[1] * 1.5, c[2] * 1.5);
-              tints[i] = [C.r, C.g, C.b];
-            } else if (kind === 'glass') {
-              C.setRGB(GLASS[4][0], GLASS[4][1], GLASS[4][2]);
-              tints[i] = [C.r, C.g, C.b];
-            } else C.setRGB(k, k, k);
-            mesh.setColorAt(n, C);
-          });
-          mesh.instanceColor.needsUpdate = true;
-          group.add(mesh);
-          set.meshes.push(mesh);
-        }
-        list.forEach((i, n) => {
-          where[i] = { set, n };
-        });
-        sets.push(set);
-      }
-
-      // The glass in the windows: one flat sheet each.
-      const list = [];
-      things.forEach((t, i) => {
-        if (t.kind === 'pane') list.push(i);
+      last = { level, mats, light3 };
+      st = (level.things ?? []).map((t) => {
+        const yaw =
+          t.kind === 'cart' ? (t.axis === 'z' ? QUARTER : 0)
+          : t.kind === 'chair' ? rad(t.rot)
+          : t.kind === 'crate' ? Math.floor(luck(t.seed, 1) * 4) * QUARTER // its four sides differ: a whole quarter turn
+          : t.kind === 'barrel' ? luck(t.seed, 2) * TAU
+          : t.kind === 'bottle' ? (t.shelved ? rad(t.rot) + (luck(t.seed, 5) - 0.5) * 0.66 : luck(t.seed, 5) * TAU) // in a shelf its label shows, a little turned
+          : t.kind === 'glass' ? luck(t.seed, 6) * TAU
+          : 0;
+        return { x: NaN, y: 0, z: 0, x0: t.x, z0: t.z, roll: 0, spin: 0, ax: 1, az: 0, yaw, yaw0: yaw, base: new THREE.Quaternion(), moving: false, shown: true, cell: -1 };
       });
-      if (list.length) {
-        const g = new THREE.PlaneGeometry(1, 1);
-        const cell = new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1);
-        cell.setUsage(THREE.DynamicDrawUsage);
-        g.setAttribute('paneCell', cell);
-        const mesh = new THREE.InstancedMesh(g, glassMat, list.length);
-        mesh.frustumCulled = false;
-        mesh.renderOrder = 3;
-        mesh.name = 'things:panes';
-        list.forEach((i, n) => {
-          const t = things[i];
-          Q.setFromAxisAngle(UP, t.alongX ? 0 : Math.PI / 2);
-          M.compose(P.set(t.x, t.y + t.h / 2, t.z), Q, S.set(t.alongX ? t.w : t.d, t.h, 1));
-          mesh.setMatrixAt(n, M);
-        });
-        group.add(mesh);
-        panes = { mesh, list, cell };
-      }
-
-      // The planks a broken thing leaves.
-      const pg = new THREE.BoxGeometry(1, 1, 1);
-      const psky = new THREE.InstancedBufferAttribute(new Float32Array(PIECES).fill(1), 1);
-      psky.setUsage(THREE.DynamicDrawUsage);
-      pg.setAttribute('skyVis', psky);
-      pg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pg.attributes.position.count * 3).fill(1), 3));
-      const pm = new THREE.InstancedMesh(pg, mats.planks, PIECES);
-      pm.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      pm.castShadow = true;
-      pm.receiveShadow = true;
-      pm.frustumCulled = false;
-      pm.name = 'things:pieces';
-      for (let n = 0; n < PIECES; n++) {
-        pm.setMatrixAt(n, HIDE);
-        pm.setColorAt(n, C.setRGB(1, 1, 1));
-      }
-      group.add(pm);
-      pieces = { mesh: pm, sky: psky, head: 0, live: 0, d: Array.from({ length: PIECES }, () => ({ on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, ry: 0, rz: 0, wx: 0, wy: 0, wz: 0, w: 0, h: 0, d: 0, age: 0, floor: 0, still: false })) };
+      build();
     },
 
     /** The same level from the start: everything stands whole again. */
     reset() {
       if (!st) return;
-      for (const s of st) Object.assign(s, { x: NaN, spin: 0, yaw: s.yaw0, moving: false, shown: true, cell: -1 });
+      for (const s of st) {
+        Object.assign(s, { x: NaN, spin: 0, roll: 0, yaw: s.yaw0, moving: false, shown: true, cell: -1 });
+        s.base.identity();
+      }
       if (pieces) {
-        for (let n = 0; n < PIECES; n++) {
-          pieces.d[n].on = false;
-          pieces.mesh.setMatrixAt(n, HIDE);
+        for (const p of pieces.all) {
+          p.on = false;
+          p.pool.mesh.setMatrixAt(p.n, HIDE);
+          p.pool.mesh.instanceMatrix.needsUpdate = true;
         }
-        pieces.mesh.instanceMatrix.needsUpdate = true;
         pieces.live = 0;
+      }
+      if (feet) {
+        for (const n of feet.at.values()) feet.mesh.setMatrixAt(n, HIDE);
+        feet.mesh.instanceMatrix.needsUpdate = true;
       }
     },
 
@@ -337,47 +520,67 @@ export function makeLoose(scene) {
       return tints[Number(String(id).slice(1))] ?? null;
     },
 
-    /** A thing broke: wood leaves planks that fly, fall and lie a while. */
-    smash(ev, rnd) {
-      if (!pieces || ev.mat !== 'wood') return;
-      const count = ev.kind === 'chair' ? 5 : 10;
-      const dark = ev.kind === 'barrel' ? 0.55 : ev.kind === 'chair' ? 0.75 : 1;
+    /**
+     * A thing broke: its pieces fly, fall and lie a while (Virgil, AD's list says which and how many). A bottle
+     * that stood still leaves its jagged foot standing. `dir`: the way the ball flew, if a ball did it.
+     */
+    smash(ev, rnd, dir) {
+      if (!pieces) return;
+      const i = Number(String(ev.id).slice(1));
       const sky = probe ? probe(ev.x, ev.y + ev.h + 0.2, ev.z) : 1;
-      for (let k = 0; k < count; k++) {
-        const n = pieces.head;
-        pieces.head = (pieces.head + 1) % PIECES;
-        const p = pieces.d[n];
-        const a = rnd() * Math.PI * 2;
-        const sp = 1 + rnd() * 2.6;
-        const long = ev.kind === 'barrel' ? ev.h * (0.5 + rnd() * 0.4) : Math.max(ev.w, ev.d) * (0.45 + rnd() * 0.5);
-        Object.assign(p, {
-          on: true,
-          still: false,
-          age: 0,
-          x: ev.x + (rnd() - 0.5) * ev.w * 0.7,
-          y: ev.y + ev.h * (0.2 + rnd() * 0.7),
-          z: ev.z + (rnd() - 0.5) * ev.d * 0.7,
-          vx: Math.cos(a) * sp,
-          vy: 1.5 + rnd() * 3.2,
-          vz: Math.sin(a) * sp,
-          rx: rnd() * 6,
-          ry: rnd() * 6,
-          rz: rnd() * 6,
-          wx: (rnd() - 0.5) * 14,
-          wy: (rnd() - 0.5) * 8,
-          wz: (rnd() - 0.5) * 14,
-          w: long,
-          h: 0.02 + rnd() * 0.015,
-          d: 0.07 + rnd() * 0.07,
-          floor: ev.y,
-        });
-        const c = dark * (0.8 + rnd() * 0.35);
-        pieces.mesh.setColorAt(n, C.setRGB(c, c, c));
-        pieces.sky.setX(n, sky);
+      if (!kit) {
+        // The stand-in: plain planks.
+        if (ev.mat !== 'wood') return;
+        const dark = ev.kind === 'barrel' ? 0.55 : ev.kind === 'chair' ? 0.75 : 1;
+        for (let k = 0; k < (ev.kind === 'chair' ? 5 : 10); k++) {
+          const box = pieces.pools.box;
+          const p = box.d[box.head];
+          box.head = (box.head + 1) % box.d.length;
+          p.sx = ev.kind === 'barrel' ? ev.h * (0.5 + rnd() * 0.4) : Math.max(ev.w, ev.d) * (0.45 + rnd() * 0.5);
+          p.sy = 0.02 + rnd() * 0.015;
+          p.sz = 0.07 + rnd() * 0.07;
+          p.flat = 0;
+          p.lift = 0.03;
+          box.mesh.setColorAt(p.n, C.setScalar(dark * (0.8 + rnd() * 0.35)));
+          toss(p, ev, rnd, dir, sky);
+        }
+        pieces.live = 1;
+        return;
       }
-      pieces.mesh.instanceColor.needsUpdate = true;
-      pieces.sky.needsUpdate = true;
-      pieces.live = PIECES;
+      const into = KIT.breaksInto[ev.kind];
+      if (!into) return;
+      const tint = tints[i];
+      for (const [name, count] of Object.entries(into)) {
+        if (name === 'piece-foot') {
+          // Left where it stood, for the rest of the level: a shelf after a gunfight is a row of broken feet.
+          const n = feet?.at.get(i);
+          if (n === undefined || !ev.stood) continue;
+          const k = ev.kind === 'glass' ? 0.85 : 1;
+          M.compose(P.set(ev.x, ev.y, ev.z), Q.setFromAxisAngle(UP, st[i].yaw), S.set(k, k, k));
+          feet.mesh.setMatrixAt(n, M);
+          feet.mesh.setColorAt(n, tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.set(KIT.bottles.glass));
+          feet.sky.setX(n, sky);
+          feet.sky.needsUpdate = true;
+          feet.mesh.instanceMatrix.needsUpdate = true;
+          feet.mesh.instanceColor.needsUpdate = true;
+          continue;
+        }
+        const pl = pieces.pools[name];
+        if (!pl) continue;
+        const [lo, hi] = KIT.pieceSize;
+        for (let k = 0; k < count; k++) {
+          const p = pl.d[pl.head];
+          pl.head = (pl.head + 1) % pl.d.length;
+          const size = lo + (hi - lo) * rnd();
+          p.sx = p.sy = p.sz = size;
+          // At rest it lies on its broad side: its thin way (z in his shapes; a neck's width) is up.
+          p.flat = QUARTER;
+          p.lift = (KIT.models[name].box[2] * size) / 2;
+          pl.mesh.setColorAt(p.n, KIT.models[name].material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
+          toss(p, ev, rnd, dir, sky);
+        }
+      }
+      pieces.live = 1;
     },
 
     /**
@@ -408,12 +611,6 @@ export function makeLoose(scene) {
           z = H3[2];
           s.yaw = look.yaw; // carried square to him
         } else {
-          if (t.kind === 'crate' && s.yaw) {
-            // Set down, a crate stands square to the world: it turns the short way home.
-            s.yaw -= Math.round(s.yaw / (Math.PI / 2)) * (Math.PI / 2);
-            s.yaw *= Math.exp(-dt * 20);
-            if (Math.abs(s.yaw) < 0.004) s.yaw = 0;
-          }
           x = t.px + (t.x - t.px) * alpha;
           y = t.py + (t.y - t.py) * alpha;
           z = t.pz + (t.z - t.pz) * alpha;
@@ -422,16 +619,34 @@ export function makeLoose(scene) {
         if (flying) {
           const sp = Math.hypot(t.vx, t.vz);
           if (sp > 0.6) {
-            s.ax = t.vz / sp;
-            s.az = -t.vx / sp;
+            // It tumbles forward, about one axle for the whole flight.
+            if (!s.spin) {
+              s.ax = t.vz / sp;
+              s.az = -t.vx / sp;
+            }
             s.spin += dt * TUMBLE[t.kind] * Math.min(1.5, sp / 5);
           }
         } else if (s.spin) {
-          // Home the short way to how it stands.
+          // It comes to rest the short way, and lies as it landed: a crate may end on its side, a barrel on its head.
           const same = SAME[t.kind];
-          s.spin -= Math.round(s.spin / same) * same;
-          s.spin *= Math.exp(-dt * 22);
-          if (Math.abs(s.spin) < 0.004) s.spin = 0;
+          const home = Math.round(s.spin / same) * same;
+          s.spin = home + (s.spin - home) * Math.exp(-dt * 22);
+          if (Math.abs(s.spin - home) < 0.004) {
+            if (Math.abs(home % TAU) > 0.01) {
+              Q.setFromAxisAngle(UP, s.yaw);
+              Q2.setFromAxisAngle(AXIS.set(s.ax, 0, s.az), home);
+              Q3.copy(Q).invert().multiply(Q2).multiply(Q).multiply(s.base);
+              s.base.copy(Q3).normalize();
+            }
+            s.spin = 0;
+          }
+        } else if (t.kind === 'crate' && !t.held) {
+          // Set down, a crate stands square to the world: it turns the short way to the nearest quarter.
+          const home = Math.round(s.yaw / QUARTER) * QUARTER;
+          if (s.yaw !== home) {
+            s.yaw = home + (s.yaw - home) * Math.exp(-dt * 20);
+            if (Math.abs(s.yaw - home) < 0.004) s.yaw = home;
+          }
         }
         const moved = !s.shown || !(Math.abs(x - s.x) + Math.abs(y - s.y) + Math.abs(z - s.z) < 1e-5) || s.spin !== s.lastSpin || s.yaw !== s.lastYaw;
         if (!moved) {
@@ -450,7 +665,9 @@ export function makeLoose(scene) {
         s.z = z;
         s.lastSpin = s.spin;
         s.lastYaw = s.yaw;
-        place(i, x, y, z, s.yaw, s.spin, s.ax, s.az);
+        // How far a cart has rolled along its own length, for its wheels.
+        if (t.kind === 'cart') s.roll = (x - s.x0) * Math.cos(s.yaw) - (z - s.z0) * Math.sin(s.yaw);
+        place(i, x, y, z, s);
         if (first) light(i, x, y + t.h, z);
       }
 
@@ -469,8 +686,7 @@ export function makeLoose(scene) {
 
       if (pieces && pieces.live > 0) {
         let live = 0;
-        for (let n = 0; n < PIECES; n++) {
-          const p = pieces.d[n];
+        for (const p of pieces.all) {
           if (!p.on) continue;
           live += 1;
           p.age += dt;
@@ -482,7 +698,7 @@ export function makeLoose(scene) {
             p.rx += p.wx * dt;
             p.ry += p.wy * dt;
             p.rz += p.wz * dt;
-            const low = p.floor + 0.03;
+            const low = p.floor + p.lift;
             if (p.y < low) {
               p.y = low;
               if (p.vy < -2) {
@@ -495,22 +711,23 @@ export function makeLoose(scene) {
               } else {
                 // It lies flat where it stopped.
                 p.still = true;
-                p.rx = 0;
+                p.rx = p.flat;
                 p.rz = 0;
               }
             }
           }
-          const k = p.age > 9 ? Math.max(0, 1 - (p.age - 9) / 0.8) : 1;
+          const mesh = p.pool.mesh;
+          const k = p.age > LIES ? Math.max(0, 1 - (p.age - LIES) / 0.8) : 1;
           if (k <= 0) {
             p.on = false;
-            pieces.mesh.setMatrixAt(n, HIDE);
-            continue;
+            mesh.setMatrixAt(p.n, HIDE);
+          } else {
+            M.compose(P.set(p.x, p.y, p.z), Q.setFromEuler(E.set(p.rx, p.ry, p.rz, 'YXZ')), S.set(p.sx * k, p.sy * k, p.sz * k));
+            mesh.setMatrixAt(p.n, M);
           }
-          M.compose(P.set(p.x, p.y, p.z), Q.setFromEuler(E.set(p.rx, p.ry, p.rz)), S.set(p.w * k, p.h, p.d * k));
-          pieces.mesh.setMatrixAt(n, M);
+          mesh.instanceMatrix.needsUpdate = true;
         }
         pieces.live = live;
-        pieces.mesh.instanceMatrix.needsUpdate = true;
       }
     },
   };

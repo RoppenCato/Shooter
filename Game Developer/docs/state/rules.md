@@ -17,7 +17,8 @@ and returns the events of that step. The screen and the sound read `g` and the e
   `enemyHurt`, `enemyDied`, `playerHurt` (with the angle it came from), `died`, `door`, `locked`, `unlocked`,
   `cleared` (with the stats); and from the things that can be handled: `lift`, `putDown`, `throw`, `noRoom`,
   `thud` (with its speed and what it struck), `crack` (a window's first ball), `smash` (a thing broke: its kind,
-  what it is made of, its box, and who did it: shot, outlaw, throw, fall), `cartStart`, `cartStop`.
+  what it is made of, its box, who did it: shot, outlaw, throw, fall, and `stood`: it stood still on something
+  that does not move, so the picture may leave its foot there), `cartStart`, `cartStop`.
 - **Axes**: x east, y up, z south, metres. Yaw 0 looks north; in a level file `face` and `yaw` are degrees
   (0 north, 90 west, 180 south, 270 east).
 

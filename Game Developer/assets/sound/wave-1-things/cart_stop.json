@@ -1,0 +1,18 @@
+{
+  "name": "cart_stop",
+  "category": "wave-1-things",
+  "gain": 0.417,
+  "use": "thud with kind cart: the cart stopping against something; placed",
+  "variations": [
+    {
+      "file": "cart_stop_1.wav",
+      "seconds": 0.33,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "cart_stop_2.wav",
+      "seconds": 0.33,
+      "peak_dbfs": -1
+    }
+  ]
+}

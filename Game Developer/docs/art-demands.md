@@ -49,6 +49,9 @@ colours from `src\data\skies.js`. A drop replaces a stand-in; the game never wai
 
 ### The things that can be handled (Robin, 2026-12-23; asked the same day)
 
+**Delivered 2026-12-23** by Virgil, AD (`assets/models/things/`) and in the game the same day: `docs\state\art.md`. Still
+asked for: the table, the bar, the shelf and the big wagon.
+
 His words are in the brief ("A place you can handle"); how each works is in `docs\state\rules.md`. These move, so
 each kind is one model drawn many times, and each must fill the box the rules use for it (`src\data\things.js`):
 what is seen is what stops a ball. Origin on the ground under the middle. None is big work.

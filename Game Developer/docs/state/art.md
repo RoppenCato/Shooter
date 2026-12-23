@@ -105,6 +105,56 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
 - **Seen in the game, 2026-12-23** (the browser pane, 1280 by 720, sound off): the hold, a careful shot, fanning,
   the empty click, a reload after four shots (four empties) and to the full, in the sun, under a porch, in a room
   and at night; no errors. Stills only: nobody has judged it moving.
+- **The room light** (Virgil, AD, 2026-12-23, on my word that the hand went nearly black in a room and at night):
+  one more light in the gun's own scene (`src/view/viewmodel.js`), fixed to the eye from the upper left and a
+  little behind, (-0.55, 0.75, 0.5), in the fill's colour 0.35 of the way to white. Its power is
+  P x (1 - min(1, sun / 8)), with `sun` the power the gun's sun has at that moment; P is 5 by day and 3.2 at night.
+  At golden hour in full sun (9) it is gone. At noon the sun is 3.9, so there it would add half its power even in
+  the sun: no level is at noon yet, and it is his to look at when one is. His picture: `room-light.jpg` beside the
+  model.
+
+## The things that can be handled, as painted (`assets/models/things/`, Virgil, AD, 2026-12-23)
+
+Robin, 2026-12-23: "I want the enviroment to feel interactable". Copied whole from `Art Director\out\things\`
+(his commit 0c19b41) the same day; his `NOTES.md`, `sheet.jpg` and `before-after.jpg` are in the folder. All of
+it is **his choice** until Robin has seen it. Picture from the game: `docs/shots/16-things-as-painted.jpg`.
+
+| File | What | How the game uses it |
+| --- | --- | --- |
+| `things.glb` (262 KB) | 17 shapes by name, two paints (`things`, `glass`) with their pictures inside | `src/view/loose.js` loads it once; each shape is drawn many times in one draw |
+| `things.json` | the sizes, the cart's wheels, the bottles' colours, what breaks into what, the marks' squares | read by `loose.js` and `fx.js` |
+| `glass.js` | his few shader lines: how a bottle takes the light, solid, no sorting | laid last on the glass paint, after the game's steps and roof shade |
+| `panes.webp` | window glass: whole, cracked, the teeth left in the frame | the windows' sheets; every second one turned round by its seed |
+| `marks.webp` | eight marks of a ball: wood, wall, dirt, iron, two of each | `fx.js`: one dab a mark |
+| `shards.webp` | four white flecks: shard, long shard, splinter, crumb | `fx.js`: what flies, coloured by the game, turning |
+
+- **The shapes**: `crate`, `barrel`, `chair`, `cart` with two `cart-wheel`, `bottle-rye`, `bottle-tall`,
+  `bottle-gin`, `glass`. A crate is turned a whole quarter by its seed (its four sides differ), a barrel by any
+  angle; a bottle in a shelf shows its label the way the shelf is open, up to a third of a radian off; elsewhere
+  it stands at any angle. Which of the three bottle shapes and which of the five colours of glass (amber most
+  often, then olive and aqua, then smoke and straw: his list) come from the seed too.
+- **The cart's wheels turn** as it rolls: by the metres rolled over their radius (0.56 m).
+- **A thing thrown** tumbles and lies as it lands: a crate may end on its side, a barrel on its head (the rules'
+  box is the same either way). Set down, a crate turns the short way to stand square.
+- **Breaking** (`breaksInto`): a crate leaves seven planks and four frame pieces, a barrel seven staves, two
+  hoops and a plank, a chair three legs and three slats, each 0.8 to 1.15 of its size; they fly, fall, lie flat
+  nine seconds and go (pools for three broken things of a kind at once). **A bottle or a glass that stood still
+  leaves its jagged foot standing where it stood** for the rest of the level, and a bottle's neck flies; one
+  that broke in flight or on a cart leaves no foot (the rules' `smash` says `stood`).
+- **When glass goes** (his proposals, built): a bottle throws 14 shards and 8 drops in its own colour the way the
+  ball went, with one glint as big as a hand for 0.06 s; a window's first ball cracks it with six shards, the
+  second drops the sheet in 34 shards that fall more than they fly, most of them away from the shooter.
+- **The marks**: one dab a mark, so the newest 640 marks stay. They are lit as the wall they are on (the sun, the
+  shade under a roof, the lamps, the shadows), not by one colour for the whole level. A square is 0.26 m on wood
+  and walls, 0.3 m in dirt, 0.11 m on iron, times 0.85 to 1.2. On wood the mark lies along the grain (across on
+  clapboard, up on the other boards; shingles and cactus at any turn); in dirt it points the way the ball flew.
+- **Until a file is in** (or if it does not load): the stand-ins of 2026-12-23 for the shapes and the window
+  glass; no marks and no flecks.
+- **Still my stand-ins**: the table, the bar, the shelf and the big wagon.
+- **Measured in the pane** (2026-12-23, his shapes in): 318 to 363 draws on the street of level 1 and 217 in the
+  saloon (the budget is 1000; with the stand-ins it was 400 to 420). All his shapes together, every pool shown,
+  are 41 800 triangles. The first load grew by 0.33 MB.
+- **Not checked**: the frame rate on Robin's PC; a bottle thrown, seen on screen; anything moving, by a person.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
@@ -112,15 +162,9 @@ Buildings and their trim, signs, every prop, the plants, the mesas, the ground, 
 and the coach gun in hand with their hands, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
 computer has them, Georgia otherwise).
 
-**The things that can be handled** (Robin, 2026-12-23; `docs/state/rules.md`), all stand-ins of mine in
-`src/view/loose.js`, `src/view/props.js` and `src/view/fx.js`, asked of Virgil, AD the same day (`art-demands.md`,
-"The things that can be handled"): the hand cart, the bottle (four colours of glass) and the drinking glass; the
-window glass as three pictures side by side in one square-celled strip (whole, cracked, the teeth left in the
-frame); the shards (bright dots), the planks a broken crate leaves (plain boxes), the marks of a ball (round dabs
-in two colours). The crate, the barrel and the chair are the old stand-ins, now each one shape drawn many times.
-What the rules need of any model that replaces one: it fills the box the rules use (the sizes in
-`src/data/things.js`), its origin is on the ground under its middle, and a crate looks the same turned a quarter.
-Picture: `docs/shots/14-a-place-you-can-handle.jpg`.
+**The things that can be handled** have Virgil, AD's shapes and pictures since 2026-12-23 (above). My stand-ins
+of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
+and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.
 
 ## Budgets
 

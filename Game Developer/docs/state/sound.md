@@ -81,6 +81,30 @@ Not in yet (Hank, SD, 2026-12-22): the repeater and the coach gun; a drink (he w
 night; hay and plants of their own. An outlaw's steps are not played at all. A ball into the unseen wall round a
 level is silent.
 
+**The things that can be handled** (`assets/sound/wave-1-things/`, copied 2026-12-23 from
+`Sound Director\out\wave-1-things\` whole but for the WAV masters, on Hank, SD's word; his commit 2ecfd63).
+Robin, 2026-12-23: "I want the enviroment to feel interactable". Twenty-one sounds, 53 OGG files, 393 KB; his
+`NOTES.md` and `preview.mp3` (60 s) are in the folder. All **his choice** until Robin has heard it. He names two
+as weaker than the rest: every glass sound is cut from one recording of a glass ball, and the cart's rolling is
+built from noise over stone grinding; better recordings wait for Robin's yes to a download.
+
+| The game's event | Sound (files) | How it is played |
+| --- | --- | --- |
+| `smash` of a bottle, a glass, a pane, a crate, a barrel, a chair | `smash_bottle` (3), `smash_glass` (3), `smash_pane` (3), `smash_crate` (3), `smash_barrel` (3), `smash_chair` (3) | placed where it happens (a reach of 16 m); after a shot, a moment later, as the hits are; the pieces landing are in the file |
+| `crack` | `crack_pane` (2) | the same |
+| `lift` | `lift_bottle` (2) for a bottle or a glass, `lift_wood` (3) for the rest | at the ear; two of the three for wood have the man's grunt (if Robin finds it too much: play only the third) |
+| `putDown` | `putdown_bottle` (2), `putdown_wood` (3) | at the ear; its loudest moment 0.06 s after the key |
+| `throw` | `throw` (3) | at the ear: the effort, then the air |
+| `noRoom` | `no_room` (2) | at the ear |
+| `thud` | `thud_man` (2) on an outlaw; `thud_glass` (2) for a bottle landing whole; `thud_dirt` (3) on the ground, rock, stone and hay; `thud_boards` (3) on everything else | placed (14 m), louder the faster: min(1, 0.35 + speed / 9) |
+| `thud` of a cart | `cart_stop` (2) | placed, at its full weight whatever the speed (the rules send it only above 0.8 m/s) |
+| `cartStart` | `cart_start` (2) | placed at the cart |
+| while a cart rolls | `cart_roll`, one file that runs end to start (3.2 s) | its gain times speed / 2.6; its speed of playing 0.8 at a crawl to 1.15 at full speed; fades of a tenth of a second; stopped half a second after no cart moves |
+| each 0.85 m a cart rolls | `cart_knock` (3) | placed at the cart |
+
+Run once in the browser with the sound on and its volume at nothing (2026-12-23): all 53 files load, every event
+above and a cart starting, rolling, stopping and starting again: no errors. **Not heard by anyone.**
+
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
@@ -89,14 +113,8 @@ heard as a stand-in today: the repeater and the coach gun (their shots, levers, 
 hand and an outlaw's), a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by
 ear: the AI tests with `?mute=1`. No music.
 
-**The things that can be handled** (Robin, 2026-12-23) have stand-ins only, asked of Hank, SD the same day
-(`sound-demands.md`, "The things that can be handled"). By event: `smash` of glass (a bright burst and the pieces
-falling; longer for a window), `smash` of wood (Hank, SD's bullet into wood under a crack, a thump and planks
-landing), `crack` (a window's first ball), `lift`, `putDown`, `throw` (a rush of air), `thud` (a thing landing
-or striking, louder the faster), `noRoom` (two dull knocks), `cartStart` (a creak), and while a cart rolls a low
-rumble as loud as it is fast with a knock of the wheels every 0.85 m. Each is placed in the world where it
-happens, and one a shot caused is heard a moment after the shot, as the hits are. Run once in the browser with the
-sound on and its volume at nothing: no errors. Not heard by anyone.
+**The things that can be handled** keep their stand-ins of 2026-12-23 under Hank, SD's files (above), one per
+event; each is heard only while his file has not loaded.
 
 ## The drum of the beat test (a stand-in for the music)
 

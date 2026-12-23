@@ -330,45 +330,71 @@ export function makeSound(opts = {}) {
     return luck / 4294967296;
   };
 
-  // A cart that rolls: a low rumble as loud as it is fast, and the knock of its wheels. Stand-in (Wade, GD).
+  // A cart that rolls: Hank, SD's wheels on the street (`cart_roll`, one file that runs end to start), louder and
+  // higher the faster it goes, and the knock of a wheel each 0.85 m. It starts when a cart moves and stops when none
+  // does, fading over a tenth of a second both ways. Until his file is in: a low rumble of noise (Wade, GD).
   let rumble = null;
   let knocked = 0;
   function carts(g) {
     let cart = null;
     for (const t of g.things ?? []) if (t.kind === 'cart' && (!cart || Math.abs(t.v) > Math.abs(cart.v))) cart = t;
     const v = cart ? Math.abs(cart.v) : 0;
+    const now = ctx.currentTime;
     if (!rumble) {
       if (v < 0.05) return;
+      const roll = bank.cart_roll?.[0] ?? null;
       const src = ctx.createBufferSource();
-      src.buffer = noiseBuf;
+      src.buffer = roll ?? noiseBuf;
       src.loop = true;
-      const f = ctx.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.value = 170;
       const gn = ctx.createGain();
       gn.gain.value = 0;
       const pn = ctx.createStereoPanner();
-      src.connect(f).connect(gn).connect(pn).connect(master);
+      let f = null;
+      if (roll) src.connect(gn).connect(pn).connect(master);
+      else {
+        f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 170;
+        src.connect(f).connect(gn).connect(pn).connect(master);
+      }
       src.start();
-      rumble = { src, f, gn, pn };
+      rumble = { src, f, gn, pn, real: !!roll, quiet: 0 };
     }
     const w = cart ? place(g, cart.x, cart.z, 10) : { k: 0, pan: 0 };
-    rumble.gn.gain.setTargetAtTime(0.5 * Math.min(1, v / 2.6) * w.k, ctx.currentTime, 0.06);
-    rumble.f.frequency.setTargetAtTime(120 + 90 * Math.min(1, v / 2.6), ctx.currentTime, 0.1);
-    rumble.pn.pan.setTargetAtTime(w.pan, ctx.currentTime, 0.05);
+    const k = Math.min(1, v / 2.6);
+    if (rumble.real) {
+      rumble.gn.gain.setTargetAtTime(SAMPLES.cart_roll.gain * k * (0.3 + 0.7 * w.k), now, 0.033);
+      rumble.src.playbackRate.setTargetAtTime(0.8 + 0.35 * k, now, 0.08);
+    } else {
+      rumble.gn.gain.setTargetAtTime(0.5 * k * w.k, now, 0.06);
+      rumble.f.frequency.setTargetAtTime(120 + 90 * k, now, 0.1);
+    }
+    rumble.pn.pan.setTargetAtTime(w.pan, now, 0.05);
     if (cart && v > 0.2 && Math.abs(cart.rolled - knocked) > 0.85) {
       knocked = cart.rolled;
-      noise({ dur: 0.05, gain: 0.16 * w.k, type: 'bandpass', from: 380 + rnd() * 160, q: 1.4, pan: w.pan });
+      if (!sample('cart_knock', { gain: 0.3 + 0.7 * w.k, pan: w.pan })) noise({ dur: 0.05, gain: 0.16 * w.k, type: 'bandpass', from: 380 + rnd() * 160, q: 1.4, pan: w.pan });
     }
+    // No cart has moved for half a second: the loop is stopped, and the next roll starts a new one.
+    if (v < 0.05) {
+      if (!rumble.quiet) rumble.quiet = now;
+      else if (now - rumble.quiet > 0.5) {
+        rumble.src.stop();
+        rumble.pn.disconnect();
+        rumble = null;
+      }
+    } else rumble.quiet = 0;
   }
 
   const PLAY = {
-    // The place can be handled (Robin, 2026-12-23). Every sound here is a stand-in made in code (Wade, GD) until
-    // Hank, SD's are in: breaking glass and wood, a window cracking, a thing lifted, set down, thrown, landing.
+    // The place can be handled (Robin, 2026-12-23). Hank, SD's sounds (assets/sound/wave-1-things): breaking glass
+    // and wood, a window cracking, a thing lifted, set down, thrown, landing, the cart. Under each is the stand-in
+    // made in code (Wade, GD), heard only while his file is not in.
     smash: (g, ev) => {
       const w = place(g, ev.x, ev.z, 16);
       const at = ev.by === 'shot' ? hitDelay(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
+      // A bottle, a glass, a pane, a crate, a barrel, a chair: each its own (the pieces landing are in the file).
+      if (sample(`smash_${ev.kind}`, { at, gain: k, pan: w.pan })) return;
       if (ev.mat === 'glass') {
         const big = ev.kind === 'pane';
         noise({ at, dur: big ? 0.16 : 0.08, gain: (big ? 0.5 : 0.36) * k, type: 'highpass', from: 3200, pan: w.pan });
@@ -387,10 +413,13 @@ export function makeSound(opts = {}) {
       const w = place(g, ev.x, ev.z, 16);
       const at = ev.by === 'shot' ? hitDelay(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
+      if (sample('crack_pane', { at, gain: k, pan: w.pan })) return;
       noise({ at, dur: 0.04, gain: 0.34 * k, type: 'highpass', from: 4200, pan: w.pan });
       for (let i = 0; i < 4; i++) click(at + 0.01 + rnd() * 0.12, (0.08 + rnd() * 0.1) * k, 5200 + rnd() * 3800, w.pan);
     },
     lift: (g, ev) => {
+      // Two of the three files for wood have the man's grunt; the third has none, so it is not there every time.
+      if (sample(ev.kind === 'bottle' || ev.kind === 'glass' ? 'lift_bottle' : 'lift_wood')) return;
       if (ev.kind === 'bottle' || ev.kind === 'glass') click(0, 0.1, 3000);
       else {
         noise({ dur: 0.1, gain: 0.14, type: 'bandpass', from: 380, to: 760, q: 0.8, attack: 0.03 });
@@ -398,18 +427,28 @@ export function makeSound(opts = {}) {
       }
     },
     putDown: (g, ev) => {
+      // It lands a moment after the key, as the hands come down.
+      if (sample(ev.kind === 'bottle' || ev.kind === 'glass' ? 'putdown_bottle' : 'putdown_wood', { land: (peak) => Math.max(0, 0.06 - peak) })) return;
       if (ev.kind === 'bottle' || ev.kind === 'glass') return click(0.05, 0.14, 2600);
       tone({ at: 0.06, dur: 0.1, gain: 0.3, from: 120, to: 55 });
       noise({ at: 0.06, dur: 0.06, gain: 0.2, type: 'bandpass', from: 700, to: 250, q: 0.9 });
     },
-    throw: () => noise({ dur: 0.24, gain: 0.16, type: 'bandpass', from: 420, to: 1500, q: 0.9, attack: 0.07 }),
+    throw: () => {
+      if (!sample('throw')) noise({ dur: 0.24, gain: 0.16, type: 'bandpass', from: 420, to: 1500, q: 0.9, attack: 0.07 });
+    },
     noRoom: () => {
+      if (sample('no_room')) return;
       click(0, 0.12, 520);
       click(0.09, 0.1, 440);
     },
     thud: (g, ev) => {
       const w = place(g, ev.x, ev.z, 14);
       const k = (0.2 + 0.8 * w.k) * Math.min(1, 0.35 + ev.speed / 9);
+      // The cart stopping against something (at its full weight whatever its speed); a thing striking a man; a
+      // bottle landing whole; a thing of wood landing on the street, or on boards and walls.
+      const soft = ev.on === 'ground' || ev.on === 'rock' || ev.on === 'stone' || ev.on === 'hay';
+      const name = ev.kind === 'cart' ? 'cart_stop' : ev.on === 'outlaw' ? 'thud_man' : ev.mat === 'glass' ? 'thud_glass' : soft ? 'thud_dirt' : 'thud_boards';
+      if (sample(name, { gain: ev.kind === 'cart' ? 0.2 + 0.8 * w.k : k, pan: w.pan })) return;
       tone({ dur: 0.13, gain: 0.42 * k, from: ev.kind === 'cart' ? 90 : 115, to: 45, pan: w.pan });
       noise({ dur: 0.08, gain: 0.3 * k, type: 'bandpass', from: ev.on === 'outlaw' ? 420 : 800, to: 200, q: 0.8, pan: w.pan });
       if (ev.mat === 'glass') click(0, 0.12 * k, 3400, w.pan);
@@ -418,6 +457,7 @@ export function makeSound(opts = {}) {
       // The axle's creak as it takes the weight.
       const t = g.things?.find((o) => o.id === ev.id);
       const w = t ? place(g, t.x, t.z, 10) : { k: 1, pan: 0 };
+      if (sample('cart_start', { gain: 0.3 + 0.7 * w.k, pan: w.pan })) return;
       tone({ dur: 0.22, gain: 0.05 * w.k, from: 190, to: 260, type: 'sawtooth', attack: 0.05, pan: w.pan });
     },
     shot: (g, ev) => {
@@ -705,7 +745,7 @@ export function makeSound(opts = {}) {
     },
     hush() {
       air = null;
-      if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+      if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.033);
       if (!wind) return;
       const w = wind;
       wind = null;

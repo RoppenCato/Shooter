@@ -5,7 +5,11 @@
 
 import * as THREE from 'three';
 import { dabTexture } from './paint.js';
+import { skyLit } from './batch.js';
 import { PALETTE } from '../data/skies.js';
+import KIT from '../../assets/models/things/things.json';
+import marksFile from '../../assets/models/things/marks.webp?url';
+import shardsFile from '../../assets/models/things/shards.webp?url';
 
 const P_VERT = /* glsl */ `
 attribute float size;
@@ -37,9 +41,54 @@ void main() {
 }
 `;
 
-/** A pool of soft dabs that are born, drift, swell and fade. */
+// A fleck is a small painted shape that turns as it flies: a shard of glass, a splinter, a crumb of wall. The picture
+// (Virgil, AD's shards.webp) has four of them side by side, white, for the game to colour.
+const F_VERT = /* glsl */ `
+attribute float size;
+attribute vec4 tint;
+attribute float cell;
+attribute float turn;
+uniform float uScale;
+varying vec4 vTint;
+varying float vDepth;
+varying float vCell;
+varying vec2 vTurn;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = size * 1.42 * uScale / max(0.05, -mv.z);
+  vTint = tint;
+  vDepth = -mv.z;
+  vCell = cell;
+  vTurn = vec2(cos(turn), sin(turn));
+}
+`;
+const F_FRAG = /* glsl */ `
+uniform sampler2D uMap;
+uniform vec3 uFog;
+uniform float uDensity;
+varying vec4 vTint;
+varying float vDepth;
+varying float vCell;
+varying vec2 vTurn;
+void main() {
+  vec2 p = (gl_PointCoord - 0.5) * 1.42;
+  p = vec2(p.x * vTurn.x - p.y * vTurn.y, p.x * vTurn.y + p.y * vTurn.x) + 0.5;
+  if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) discard;
+  vec4 t = texture2D(uMap, vec2((clamp(p.x, 0.03, 0.97) + vCell) * 0.25, 1.0 - p.y));
+  float a = t.a * vTint.a;
+  if (a < 0.02) discard;
+  float f = 1.0 - exp(-uDensity * uDensity * vDepth * vDepth);
+  gl_FragColor = vec4(mix(t.rgb * vTint.rgb, uFog, f), a);
+}
+`;
+const SHARD_CELL = 0; // then the long shard
+const SPLINTER_CELL = 2;
+const CRUMB_CELL = 3;
+
+/** A pool of soft dabs that are born, drift, swell and fade. With `cells`: flecks from a picture, turning. */
 class Puffs {
-  constructor(max, additive, map) {
+  constructor(max, additive, map, cells = false) {
     this.max = max;
     this.head = 0;
     this.d = new Float32Array(max * 16); // x y z vx vy vz age life s0 s1 r g b a drag grav
@@ -51,11 +100,18 @@ class Puffs {
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('size', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('tint', new THREE.BufferAttribute(this.tint, 4).setUsage(THREE.DynamicDrawUsage));
+    if (cells) {
+      this.cell = new Float32Array(max);
+      this.turn = new Float32Array(max);
+      this.spin = new Float32Array(max);
+      g.setAttribute('cell', new THREE.BufferAttribute(this.cell, 1).setUsage(THREE.DynamicDrawUsage));
+      g.setAttribute('turn', new THREE.BufferAttribute(this.turn, 1).setUsage(THREE.DynamicDrawUsage));
+    }
     this.uniforms = { uMap: { value: map }, uScale: { value: 800 }, uFog: { value: new THREE.Color() }, uDensity: { value: 0.004 }, uAdd: { value: additive ? 1 : 0 } };
     const material = new THREE.ShaderMaterial({
       uniforms: this.uniforms,
-      vertexShader: P_VERT,
-      fragmentShader: P_FRAG,
+      vertexShader: cells ? F_VERT : P_VERT,
+      fragmentShader: cells ? F_FRAG : P_FRAG,
       transparent: true,
       depthWrite: false,
       blending: additive ? THREE.CustomBlending : THREE.NormalBlending,
@@ -65,6 +121,14 @@ class Puffs {
     this.points = new THREE.Points(g, material);
     this.points.frustumCulled = false;
     this.points.renderOrder = additive ? 6 : 5;
+  }
+
+  /** A fleck: which square of the picture, and how fast it turns. The rest as `spawn`. */
+  fleck(cell, spin, ...rest) {
+    this.cell[this.head] = cell;
+    this.turn[this.head] = spin * 3.7;
+    this.spin[this.head] = spin;
+    this.spawn(...rest);
   }
 
   spawn(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, drag = 1.5, grav = 0) {
@@ -111,6 +175,7 @@ class Puffs {
       this.pos[n * 3 + 1] = d[i + 1];
       this.pos[n * 3 + 2] = d[i + 2];
       const grow = 1 - (1 - k) * (1 - k);
+      if (this.turn) this.turn[n] += this.spin[n] * dt;
       this.size[n] = d[i + 8] + (d[i + 9] - d[i + 8]) * grow;
       this.tint[n * 4] = d[i + 10];
       this.tint[n * 4 + 1] = d[i + 11];
@@ -121,6 +186,10 @@ class Puffs {
     a.position.needsUpdate = true;
     a.size.needsUpdate = true;
     a.tint.needsUpdate = true;
+    if (this.turn) {
+      a.turn.needsUpdate = true;
+      a.cell.needsUpdate = true;
+    }
   }
 }
 
@@ -154,11 +223,11 @@ const DUST = new THREE.Color(PALETTE.dirt[0]);
 const SPLINTER = new THREE.Color(PALETTE.planks[2]);
 const MAT_DUST = { adobe: new THREE.Color(PALETTE.adobe[0]), stone: new THREE.Color(PALETTE.stone[0]), rock: new THREE.Color(PALETTE.rock[2]), hay: new THREE.Color(PALETTE.hay[0]), cloth: new THREE.Color(PALETTE.cloth[0]) };
 const WOODEN = new Set(['planks', 'floor', 'roof', 'post', 'door', 'wood', 'darkWood', 'plant']);
-const FRESH = new THREE.Color('#d9b98a'); // wood under its weathered face
-const HOLE = new THREE.Color('#120c08');
-const SCUFF = new THREE.Color('#4a3524'); // turned earth
-const BARE = new THREE.Color('#b9b4a8'); // iron struck bright
+/** Wood whose boards have no one way (shingles, a cactus): a mark on it may lie at any turn. */
+const NO_GRAIN = new Set(['roof', 'plant']);
 const SHARD = new THREE.Color('#cfe4e2');
+const WHITE = new THREE.Color(1, 1, 1);
+const MARKS = KIT.marks;
 
 export function makeFx(scene, quality) {
   const soft = dabTexture(0);
@@ -166,12 +235,17 @@ export function makeFx(scene, quality) {
   const smoke = new Puffs(420, false, soft);
   const bits = new Puffs(260, false, hard);
   const glow = new Puffs(220, true, soft);
-  scene.add(smoke.points, bits.points, glow.points);
+  // What flies: Virgil, AD's shards, splinters and crumbs (nothing shows until his picture is in).
+  const shardMap = new THREE.TextureLoader().load(shardsFile);
+  shardMap.colorSpace = THREE.SRGBColorSpace;
+  shardMap.generateMipmaps = false;
+  shardMap.minFilter = THREE.LinearFilter;
+  const flecks = new Puffs(360, false, shardMap, true);
+  scene.add(smoke.points, bits.points, flecks.points, glow.points);
   const lit = new THREE.Color(1, 1, 1);
   const warm = new THREE.Color(1, 0.75, 0.4);
-  const wall = new THREE.Color();
   const shard = new THREE.Color();
-  const PALE = new THREE.Color('#efe6d6');
+  let probe = null; // how much sky a spot sees, for the light on a mark under a roof
   let seed = 1;
   const rnd = () => {
     // The view's own cheap luck: it decides nothing in the game.
@@ -199,31 +273,46 @@ export function makeFx(scene, quality) {
     tPos.set([ax, ay, az, bx, by, bz], i);
   };
 
-  // The marks shots leave: dabs laid flat on whatever was hit, the newest 640 of them. A mark knows what it is on
-  // (a door, a crate), so it goes when that swings, is carried off or breaks.
+  // The marks shots leave: the newest 640 of them, each one dab of Virgil, AD's picture (marks.webp: the hole and
+  // what is round it in one square), laid flat on whatever was hit and lit as that is: by the sun, the shade and the
+  // lamps. A mark knows what it is on (a door, a crate), so it goes when that swings, is carried off or breaks.
   const D = 640;
   const dPos = new Float32Array(D * 18);
+  const dNor = new Float32Array(D * 18);
   const dUv = new Float32Array(D * 12);
   const dCol = new Float32Array(D * 24);
+  const dSky = new Float32Array(D * 6).fill(1);
   const dOwner = new Array(D).fill(null);
-  for (let i = 0; i < D; i++) dUv.set([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], i * 12);
   const dGeo = new THREE.BufferGeometry();
   dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3).setUsage(THREE.DynamicDrawUsage));
-  dGeo.setAttribute('uv', new THREE.BufferAttribute(dUv, 2));
+  dGeo.setAttribute('normal', new THREE.BufferAttribute(dNor, 3).setUsage(THREE.DynamicDrawUsage));
+  dGeo.setAttribute('uv', new THREE.BufferAttribute(dUv, 2).setUsage(THREE.DynamicDrawUsage));
   dGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 4).setUsage(THREE.DynamicDrawUsage));
-  const decals = new THREE.Mesh(dGeo, new THREE.MeshBasicMaterial({ map: hard, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
+  dGeo.setAttribute('skyVis', new THREE.BufferAttribute(dSky, 1).setUsage(THREE.DynamicDrawUsage));
+  const markMap = new THREE.TextureLoader().load(marksFile);
+  markMap.colorSpace = THREE.SRGBColorSpace;
+  const decals = new THREE.Mesh(dGeo, skyLit(new THREE.MeshLambertMaterial({ map: markMap, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })));
   decals.frustumCulled = false;
+  decals.receiveShadow = true;
   decals.renderOrder = 2;
   scene.add(decals);
   let dHead = 0;
   const n = new THREE.Vector3();
   const u = new THREE.Vector3();
   const w = new THREE.Vector3();
-  /** One dab: `out` how far off the surface (a later dab lies over an earlier), `a` how strong, `turn` its angle. */
-  const dab = (p, normal, size, c, a, owner, out = 0.012, long = 1, turn = 0) => {
+  /**
+   * One dab. `square`: which of the picture's squares. `size`: half its side in metres. `turn`: its angle, or
+   * `along`: the way (x, y, z) the picture's up shall lie on the surface. `out`: how far off the surface.
+   */
+  const dab = (p, normal, size, c, a, owner, out = 0.012, long = 1, turn = 0, square = 0, along = null) => {
     n.fromArray(normal);
     u.set(Math.abs(n.y) > 0.9 ? 1 : 0, Math.abs(n.y) > 0.9 ? 0 : 1, 0).cross(n).normalize();
     w.crossVectors(n, u).normalize();
+    if (along) {
+      const au = along[0] * u.x + along[1] * u.y + along[2] * u.z;
+      const aw = along[0] * w.x + along[1] * w.y + along[2] * w.z;
+      if (Math.abs(au) + Math.abs(aw) > 1e-4) turn = Math.atan2(-au, aw);
+    }
     if (turn) {
       const cs = Math.cos(turn);
       const sn = Math.sin(turn);
@@ -245,13 +334,36 @@ export function makeFx(scene, quality) {
       [cx - u.x + w.x, cy - u.y + w.y, cz - u.z + w.z],
     ];
     dPos.set([...q[0], ...q[1], ...q[2], ...q[0], ...q[2], ...q[3]], dHead * 18);
-    // Lit as the day is, so a pale mark is not a lamp in a dark room.
-    const k = Math.min(1, Math.max(lit.r, lit.g, lit.b));
-    for (let v = 0; v < 6; v++) dCol.set([c.r * k, c.g * k, c.b * k, a], dHead * 24 + v * 4);
+    // Its square of the picture: the squares run left to right, the first row on top.
+    const u0 = (square % MARKS.columns) / MARKS.columns;
+    const u1 = u0 + 1 / MARKS.columns;
+    const v1 = 1 - Math.floor(square / MARKS.columns) / MARKS.rows;
+    const v0 = v1 - 1 / MARKS.rows;
+    dUv.set([u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1], dHead * 12);
+    const sky = probe ? probe(p[0] + n.x * 0.25, p[1] + n.y * 0.25, p[2] + n.z * 0.25) : 1;
+    for (let v = 0; v < 6; v++) {
+      dNor.set([n.x, n.y, n.z], dHead * 18 + v * 3);
+      dCol.set([c.r, c.g, c.b, a], dHead * 24 + v * 4);
+      dSky[dHead * 6 + v] = sky;
+    }
     dOwner[dHead] = owner ?? null;
     dHead = (dHead + 1) % D;
-    dGeo.attributes.position.needsUpdate = true;
-    dGeo.attributes.color.needsUpdate = true;
+    for (const name of ['position', 'normal', 'uv', 'color', 'skyVis']) dGeo.attributes[name].needsUpdate = true;
+  };
+  /** The mark of a ball on wood, a wall, the ground or iron. `fly`: the way the ball flew. */
+  const mark = (kind, mat, p, nrm, owner, fly) => {
+    const size = (MARKS.metres[kind] / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
+    const square = MARKS.squares[kind][rnd() < 0.5 ? 0 : 1];
+    const flat = Math.abs(nrm[1]) > 0.9;
+    let turn = r2(0, Math.PI * 2);
+    let along = null;
+    if (kind === 'wood' && !NO_GRAIN.has(mat)) {
+      // Up in the picture lies along the grain, or half a turn from it. Clapboard lies across a wall; the other
+      // boards stand up it. On a floor the same paints run along x and along z.
+      const across = mat === 'planks';
+      turn = (across !== flat ? Math.PI / 2 : 0) + (rnd() < 0.5 ? Math.PI : 0) + r2(-0.05, 0.05);
+    } else if (kind === 'ground' && fly) along = fly; // in the dirt, up is the way the ball flew
+    dab(p, nrm, size, WHITE, 1, owner, 0.012, 1, turn, square, along);
   };
   /** The marks on a thing go with it. */
   const forget = (id) => {
@@ -290,35 +402,30 @@ export function makeFx(scene, quality) {
       smoke.spawn(p[0], p[1], p[2], nrm[0] * speed * r2(0.3, 1) + r2(-0.5, 0.5), nrm[1] * speed * r2(0.3, 1) + r2(0.1, 0.7), nrm[2] * speed * r2(0.3, 1) + r2(-0.5, 0.5), r2(0.5, 1.1), size * 0.3, size * r2(0.8, 1.5), c.r * lit.r, c.g * lit.g, c.b * lit.b, 0.5, 2.6, -0.15);
     }
   };
-  const chips = (p, nrm, c, count) => {
+  const chips = (p, nrm, c, count, cell = CRUMB_CELL) => {
     for (let i = 0; i < count; i++) {
-      const k = r2(0.5, 0.9);
-      bits.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 3.5) + r2(-1.4, 1.4), nrm[1] * r2(1, 3.5) + r2(0.5, 2.6), nrm[2] * r2(1, 3.5) + r2(-1.4, 1.4), r2(0.4, 0.8), r2(0.02, 0.045), 0.012, c.r * k * lit.r, c.g * k * lit.g, c.b * k * lit.b, 1, 0.6, 9.8);
+      const k = r2(0.6, 1);
+      const s = cell === SPLINTER_CELL ? r2(0.05, 0.1) : r2(0.025, 0.05);
+      flecks.fleck(cell, r2(-16, 16), p[0], p[1], p[2], nrm[0] * r2(1, 3.5) + r2(-1.4, 1.4), nrm[1] * r2(1, 3.5) + r2(0.5, 2.6), nrm[2] * r2(1, 3.5) + r2(-1.4, 1.4), r2(0.4, 0.8), s, s * 0.7, c.r * k * lit.r, c.g * k * lit.g, c.b * k * lit.b, 1, 0.6, 9.8);
     }
   };
 
-  /** Where a shot lands: what flies off, and the mark that stays (none on a thing the shot broke). */
-  function impact(h) {
+  /** Where a shot lands: what flies off, and the mark that stays (none on a thing the shot broke). `fly`: its way. */
+  function impact(h, fly = null) {
     if (h.kind === 'world') {
       const nrm = h.normal;
       const p = h.point;
-      const mark = !h.broke;
+      const stays = !h.broke;
       if (h.mat === 'ground') {
         dust(p, nrm, DUST, 4, 1.4, 0.5);
         chips(p, nrm, DUST, 3);
-        // A pock in the dirt: turned earth, and the dark of the hole.
-        if (mark) {
-          dab(p, nrm, r2(0.07, 0.1), SCUFF, 0.5, h.on, 0.012, r2(1, 1.5), r2(0, 3.1));
-          dab(p, nrm, r2(0.022, 0.03), HOLE, 0.8, h.on, 0.016);
-        }
+        // A scoop out of the dirt, thrown on the way the ball went.
+        if (stays) mark('ground', h.mat, p, nrm, h.on, fly);
       } else if (WOODEN.has(h.mat)) {
         dust(p, nrm, SPLINTER, 2, 1.0, 0.3);
-        chips(p, nrm, SPLINTER, 6);
+        chips(p, nrm, SPLINTER, 5, SPLINTER_CELL);
         // Splintered wood, pale and long with the grain, round a dark hole.
-        if (mark) {
-          dab(p, nrm, r2(0.035, 0.05), FRESH, 0.75, h.on, 0.012, r2(1.5, 2.3), Math.abs(nrm[1]) > 0.9 ? r2(0, 3.1) : Math.PI / 2 + r2(-0.12, 0.12));
-          dab(p, nrm, r2(0.02, 0.027), HOLE, 0.95, h.on, 0.016);
-        }
+        if (stays) mark('wood', h.mat, p, nrm, h.on, fly);
       } else {
         const c = MAT_DUST[h.mat] ?? MAT_DUST.stone;
         dust(p, nrm, c, 4, 1.6, 0.45);
@@ -327,13 +434,9 @@ export function makeFx(scene, quality) {
         if (hardStuff) {
           for (let i = 0; i < 4; i++) glow.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 5) + r2(-2, 2), nrm[1] * r2(1, 5) + r2(0, 3), nrm[2] * r2(1, 5) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2, 0.8, 1, 0.5, 6);
         }
-        if (mark && h.mat === 'iron') dab(p, nrm, r2(0.03, 0.04), BARE, 0.85, h.on, 0.012, r2(1, 1.6), r2(0, 3.1));
-        else if (mark && h.mat !== 'glass') {
-          // A bite out of the wall: the pale stuff under its face, then the dark of the hole.
-          wall.copy(c).lerp(PALE, 0.45);
-          dab(p, nrm, r2(0.06, 0.09), wall, 0.7, h.on, 0.012, r2(1, 1.3), r2(0, 3.1));
-          dab(p, nrm, r2(0.022, 0.034), HOLE, 0.85, h.on, 0.016);
-        }
+        // Iron struck bright; a bite out of a wall, the pale stuff under its face round the dark of the hole.
+        if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly);
+        else if (stays && h.mat !== 'glass') mark('wall', h.mat, p, nrm, h.on, fly);
       }
     } else if (h.kind === 'enemy' || h.kind === 'head') {
       for (let i = 0; i < 5; i++) smoke.spawn(h.point[0], h.point[1], h.point[2], r2(-0.8, 0.8), r2(-0.2, 0.9), r2(-0.8, 0.8), r2(0.25, 0.45), 0.06, r2(0.25, 0.45), 0.32 * lit.r, 0.03 * lit.g, 0.02 * lit.b, 0.6, 3, 0.5);
@@ -341,11 +444,17 @@ export function makeFx(scene, quality) {
     }
   }
 
-  /** Glass in pieces: shards that fall, and a glint as they go. `box`: [w, h, d] they come from, about (x, y, z) at its foot. */
-  function shards(x, y, z, box, c, count, speed) {
+  /**
+   * Glass in pieces: shards that turn as they fall, and a glint as they go. `box`: [w, h, d] they come from, about
+   * (x, y, z) at its foot. `fly`: the way the ball went, and `push` how hard that carries them. `up`: how much they
+   * leap (a bottle bursts; a window's sheet drops).
+   */
+  function shards(x, y, z, box, c, count, speed, big = 1, fly = null, push = 0, up = 1) {
     for (let i = 0; i < count; i++) {
       const k = r2(0.75, 1.25);
-      bits.spawn(x + r2(-0.5, 0.5) * box[0], y + rnd() * box[1], z + r2(-0.5, 0.5) * box[2], r2(-1, 1) * speed, r2(-0.2, 1.3) * speed, r2(-1, 1) * speed, r2(0.5, 1.0), r2(0.025, 0.05), 0.014, c.r * k * lit.r, c.g * k * lit.g, c.b * k * lit.b, 0.95, 0.5, 9.8);
+      const s = r2(0.05, 0.1) * big;
+      const f = fly ? push * r2(0.3, 1.2) : 0;
+      flecks.fleck(SHARD_CELL + (rnd() < 0.4 ? 1 : 0), r2(-14, 14), x + r2(-0.5, 0.5) * box[0], y + rnd() * box[1], z + r2(-0.5, 0.5) * box[2], r2(-1, 1) * speed + (fly ? fly[0] * f : 0), (r2(-0.2, 1.3) * up + (up - 1) * 0.4) * speed, r2(-1, 1) * speed + (fly ? fly[2] * f : 0), r2(0.55, 1.05), s, s * 0.8, c.r * k * lit.r, c.g * k * lit.g, c.b * k * lit.b, 0.95, 0.5, 9.8);
     }
     for (let i = 0; i < Math.ceil(count / 4); i++) {
       glow.spawn(x + r2(-0.5, 0.5) * box[0], y + rnd() * box[1], z + r2(-0.5, 0.5) * box[2], r2(-1, 1) * speed, r2(0, 1.5) * speed, r2(-1, 1) * speed, r2(0.12, 0.3), 0.05, 0.012, 1.6 * lit.r, 1.6 * lit.g, 1.5 * lit.b, 1, 0.6, 7);
@@ -366,14 +475,15 @@ export function makeFx(scene, quality) {
     get light() {
       return lit;
     },
-    /** The level's light: what colour smoke and dust are in it, and where the fires and lamps are. */
-    setLight(def, lamps) {
+    /** The level's light: what colour smoke and dust are in it, and where the fires and lamps are. `skyProbe`: its shade. */
+    setLight(def, lamps, skyProbe = probe) {
+      probe = skyProbe;
       const sun = new THREE.Color(def.sun.color).multiplyScalar(def.sun.power / Math.PI);
       const fill = new THREE.Color(def.fill.sky).multiplyScalar(def.fill.power / Math.PI);
       lit.copy(sun).multiplyScalar(0.55).add(fill);
       const top = Math.max(lit.r, lit.g, lit.b);
       if (top > 1.5) lit.multiplyScalar(1.5 / top);
-      for (const p of [smoke, bits, glow]) {
+      for (const p of [smoke, bits, flecks, glow]) {
         p.uniforms.uFog.value.set(def.haze.color);
         p.uniforms.uDensity.value = def.haze.density;
         p.d.fill(0);
@@ -403,7 +513,7 @@ export function makeFx(scene, quality) {
       powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], ev.weapon === 'shotgun' ? 9 : 6, big, shade);
       for (const h of ev.hits) {
         streak(from.x, from.y, from.z, h.point[0], h.point[1], h.point[2]);
-        impact(h);
+        impact(h, ev.dir);
       }
     },
     /** An outlaw's shot: the same, from where he stands. */
@@ -415,30 +525,39 @@ export function makeFx(scene, quality) {
       powder(ev.from[0], ev.from[1], ev.from[2], dx / l, dy / l, dz / l, 4, 1);
       streak(ev.from[0], ev.from[1], ev.from[2], ev.to[0], ev.to[1], ev.to[2]);
       // His miss marks the place as the player's shots do.
-      if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on });
+      if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on }, [dx / l, dy / l, dz / l]);
       else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
     },
     forget,
-    /** A thing broke. `tint`: the colour of a bottle's glass. */
-    smash(ev, tint) {
+    /** A thing broke. `tint`: the colour of a bottle's glass. `fly`: the way the ball went, if a ball did it. */
+    smash(ev, tint, fly = null) {
       forget(ev.id);
       const mid = [ev.x, ev.y + ev.h / 2, ev.z];
       if (ev.mat === 'glass') {
-        if (ev.kind === 'pane') shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], SHARD, 34, 1.3);
+        // A window's sheet drops: its shards fall more than they fly, most of them away from the shooter.
+        if (ev.kind === 'pane') shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], SHARD, 34, 0.7, 1.25, fly, 1.5, 0.45);
         else {
           shard.setRGB(tint ? tint[0] : SHARD.r, tint ? tint[1] : SHARD.g, tint ? tint[2] : SHARD.b).lerp(SHARD, 0.35);
-          shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], shard, ev.kind === 'bottle' ? 14 : 8, 2.4);
-          // What was in it.
-          if (ev.kind === 'bottle') for (let i = 0; i < 3; i++) smoke.spawn(mid[0], mid[1], mid[2], r2(-0.8, 0.8), r2(0.2, 1.2), r2(-0.8, 0.8), r2(0.3, 0.55), 0.06, r2(0.25, 0.4), 0.5 * lit.r, 0.36 * lit.g, 0.2 * lit.b, 0.4, 3, 1.5);
+          shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], shard, ev.kind === 'bottle' ? 14 : 8, 2.2, 0.8, fly, 1.6);
+          // One glint as big as a hand, for a blink.
+          glow.spawn(mid[0], mid[1], mid[2], 0, 0, 0, 0.06, 0.2, 0.22, 1.7 * lit.r, 1.7 * lit.g, 1.6 * lit.b, 1, 0, 0);
+          // What was in it: drops in the bottle's own colour, thrown the way the ball went.
+          if (ev.kind === 'bottle') {
+            const c = tint ?? [0.5, 0.36, 0.2];
+            for (let i = 0; i < 8; i++) {
+              const f = fly ? r2(1.5, 4.5) : 0;
+              bits.spawn(mid[0], mid[1], mid[2], r2(-0.9, 0.9) + (fly ? fly[0] * f : 0), r2(0.2, 1.8), r2(-0.9, 0.9) + (fly ? fly[2] * f : 0), r2(0.35, 0.6), r2(0.03, 0.05), 0.016, c[0] * 1.2 * lit.r, c[1] * 1.2 * lit.g, c[2] * 1.2 * lit.b, 0.9, 0.7, 9.8);
+            }
+          }
         }
       } else {
         dust(mid, [0, 0.5, 0], SPLINTER, 7, 1.6, ev.w * 0.9);
-        for (let i = 0; i < 4; i++) chips([ev.x + r2(-0.4, 0.4) * ev.w, ev.y + rnd() * ev.h, ev.z + r2(-0.4, 0.4) * ev.d], [r2(-0.6, 0.6), 0.6, r2(-0.6, 0.6)], SPLINTER, 6);
+        for (let i = 0; i < 4; i++) chips([ev.x + r2(-0.4, 0.4) * ev.w, ev.y + rnd() * ev.h, ev.z + r2(-0.4, 0.4) * ev.d], [r2(-0.6, 0.6), 0.6, r2(-0.6, 0.6)], SPLINTER, 5, SPLINTER_CELL);
       }
     },
-    /** A window took its first ball. */
+    /** A window took its first ball: it cracks and stays, and a few shards leave it. */
     crack(ev) {
-      shards(ev.x, ev.y, ev.z, [0.08, 0.08, 0.08], SHARD, 6, 1.6);
+      shards(ev.x, ev.y, ev.z, [0.08, 0.08, 0.08], SHARD, 6, 1.4, 0.7);
     },
     /** Something heavy came down, or struck. */
     thud(ev) {
@@ -454,7 +573,7 @@ export function makeFx(scene, quality) {
     },
     update(dt, t, camera, heightPx) {
       const scale = heightPx / (2 * Math.tan((camera.fov * Math.PI) / 360));
-      for (const p of [smoke, bits, glow]) {
+      for (const p of [smoke, bits, flecks, glow]) {
         p.uniforms.uScale.value = scale;
         p.update(dt);
       }

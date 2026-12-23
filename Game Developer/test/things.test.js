@@ -52,6 +52,8 @@ describe('glass', () => {
     const look = aim(g, bottle.x, bottle.y + 0.15, bottle.z);
     const ev = run(g, 0.1, (i) => keys({ ...look, fire: i === 0, firePressed: i === 0 }));
     expect(ev.some((e) => e.type === 'smash' && e.id === bottle.id && e.by === 'shot')).toBe(true);
+    // It stood still on something that does not move: the picture may leave its foot standing there.
+    expect(ev.find((e) => e.type === 'smash' && e.id === bottle.id).stood).toBe(true);
     expect(bottle.alive).toBe(false);
     expect(ev.find((e) => e.type === 'shot').hits[0].point[2]).toBeLessThan(24);
   });
@@ -159,6 +161,7 @@ describe('carrying, stacking, throwing', () => {
     const smash = ev.find((e) => e.type === 'smash' && e.id === bottle.id);
     expect(smash).toBeTruthy();
     expect(smash.by).toBe('throw');
+    expect(smash.stood).toBe(false); // it broke in flight: nothing is left standing
     expect(smash.x).toBeGreaterThan(7);
     expect(goal).toBeTruthy();
     expect(Math.hypot(goal[0] - smash.x, goal[1] - smash.z)).toBeLessThan(0.5);

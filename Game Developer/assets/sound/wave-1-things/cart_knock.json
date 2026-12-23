@@ -1,0 +1,23 @@
+{
+  "name": "cart_knock",
+  "category": "wave-1-things",
+  "gain": 0.272,
+  "use": "the knock of a wheel while the cart rolls (every 0.85 m today); placed",
+  "variations": [
+    {
+      "file": "cart_knock_1.wav",
+      "seconds": 0.118,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "cart_knock_2.wav",
+      "seconds": 0.118,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "cart_knock_3.wav",
+      "seconds": 0.118,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -167,6 +167,8 @@ export function readLevel(data) {
       const len = alongX ? w : d;
       const deep = alongX ? d : w;
       const s = flip ? -1 : 1;
+      // Which way the shelf is open, for the picture: a bottle's label shows that way (0 south, 90 east, 180 north, 270 west).
+      const open = alongX ? (flip ? 0 : 180) : flip ? 90 : 270;
       const slab = (u0, u1, v0, v1, y0, y1) => {
         const a = Math.min(v0 * s, v1 * s);
         const b = Math.max(v0 * s, v1 * s);
@@ -187,8 +189,8 @@ export function readLevel(data) {
         for (let u = -len / 2 + 0.22; u < len / 2 - 0.18 && count < 40; u += range(rng, 0.2, 0.42)) {
           if (next(rng) < 0.3) continue;
           count += 1;
-          if (alongX) stand('bottle', u, by + 0.04, -0.05 * s, { shelved: true });
-          else stand('bottle', -0.05 * s, by + 0.04, u, { shelved: true });
+          if (alongX) stand('bottle', u, by + 0.04, -0.05 * s, { shelved: true, rot: open });
+          else stand('bottle', -0.05 * s, by + 0.04, u, { shelved: true, rot: open });
         }
       }
       shape.push({ w, h, d, ox: 0, oz: 0, y: 0 });
