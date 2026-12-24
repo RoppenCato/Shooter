@@ -116,6 +116,8 @@ played). Robin has not heard them. Each sound comes from the horse's own place.
 | He nods and blows; louder in a fright | `snort`, strength 0.4, or how near the shot was | `horse_snort` | effect, 3 variations, under 1 s; **not made**: it needs a recording of a horse, and the download waits for Robin's yes in Hank, SD's chat |
 | The rope and the rail take his weight as he pulls back | `pull`, how near the shot was | `horse_pull` | effect, 3 variations; in the game |
 
+| He starts to chew at the hay, or to drink at the trough (Virgil, AD's two new moments, 2026-12-24) | `chew`, `drink` | `horse_chew`, `horse_drink` | not asked; his to say if they want a sound. Silent now |
+
 His to say: whether a ball into a horse wants a sound of its own (now it sounds as cloth; whether a horse can be
 hurt is Robin's, the brief's question 14), and whether a frightened horse wants a voice (a whinny).
 

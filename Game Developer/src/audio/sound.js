@@ -454,18 +454,22 @@ export function makeSound(opts = {}) {
   // and the shot that drops him has its own sound instead.
   const stepLast = new Map(); // which file of his step an outlaw had last, by his id
   // The horses' own moments, from Virgil, AD's herd: a forefoot stamped or pawing, a hoof set down, a snort,
-  // the rope and the rail taking his weight. How they are played is Hank, SD's (assets/sound/wave-1-horses):
-  // each from the horse's own place, faded as an outlaw's step; a hoof and pawing to nothing at 25 m, a stamp,
-  // the rope and a snort at 35 m. One shot frightens the whole street, so the moments are gathered for a frame
-  // and the rope and the snort are played for the nearest two horses only (Virgil, AD's word). The feet of the
-  // others play; at most four of a kind in one frame is mine. A fright's rope and snort start 0.3 s after
-  // they are told: they are told at the shot itself, where the gun covers them.
+  // the rope and the rail taking his weight, a bout of chewing at the hay or drinking at the trough. How they
+  // are played is Hank, SD's (assets/sound/wave-1-horses): each from the horse's own place, faded as an
+  // outlaw's step; a hoof and pawing to nothing at 25 m, a stamp, the rope and a snort at 35 m. One shot
+  // frightens the whole street, so the rope and the snort are played for the two horses nearest the player
+  // only (Virgil, AD's word; for the rope the two nearest tied ones). The feet of the others play; at most
+  // four of a kind in one frame is mine. Each moment is told when it is seen, so none is made to wait.
+  // Chewing and drinking are quiet and near (12 m, mine) and have no file yet.
   const HORSE = {
-    step: { file: () => 'horse_step', end: 25, most: 4, gain: (k) => 0.5 + 0.5 * k },
-    stamp: { file: (k) => (k > 0.75 ? 'horse_stamp' : 'horse_paw'), end: (k) => (k > 0.75 ? 35 : 25), most: 4, gain: () => 1 },
-    pull: { file: () => 'horse_pull', end: 35, most: 2, gain: (k) => k, wait: () => 0.3 },
-    snort: { file: () => 'horse_snort', end: 35, most: 2, gain: (k) => k, wait: (k) => (k > 0.45 ? 0.3 : 0) },
+    step: { file: () => 'horse_step', end: 25, gain: (k) => 0.5 + 0.5 * k },
+    stamp: { file: (k) => (k > 0.75 ? 'horse_stamp' : 'horse_paw'), end: (k) => (k > 0.75 ? 35 : 25), gain: () => 1 },
+    pull: { file: () => 'horse_pull', end: 35, nearest: 2, tied: true, gain: (k) => k },
+    snort: { file: () => 'horse_snort', end: 35, nearest: 2, gain: (k) => k },
+    chew: { file: () => 'horse_chew', end: 12, gain: (k) => k },
+    drink: { file: () => 'horse_drink', end: 12, gain: (k) => k },
   };
+  const HORSE_MOST = 4;
   let horseWait = [];
   function horses() {
     if (!horseWait.length) return;
@@ -475,9 +479,8 @@ export function makeSound(opts = {}) {
     for (const h of all) {
       const H = HORSE[h.what];
       played[h.what] = (played[h.what] ?? 0) + 1;
-      if (played[h.what] > H.most) continue;
-      const at = H.wait?.(h.k) ?? 0;
-      if (sample(H.file(h.k), { at, gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
+      if (played[h.what] > HORSE_MOST) continue;
+      if (sample(H.file(h.k), { gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
       // Without his file (the snort is not made yet; the others while they load): a hoof is a low thud, the
       // rest is silent.
       if (h.what !== 'stamp' && h.what !== 'step') continue;
@@ -1008,14 +1011,27 @@ export function makeSound(opts = {}) {
      * the player's, with a spur. Only the nearest few walking men are heard, a walk quieter than a run, and never
      * one file twice in a row for one man.
      */
-    /** A moment of a horse's own (Virgil, AD's herd.on): 'stamp', 'step', 'snort' or 'pull' at [x, y, z], how strong (0 to 1). */
-    horse(g, what, at, strength = 1) {
+    /**
+     * A moment of a horse's own (Virgil, AD's herd.on): 'stamp', 'step', 'snort', 'pull', 'chew' or 'drink' at
+     * [x, y, z], how strong (0 to 1), and which horse.
+     */
+    horse(g, what, at, strength = 1, id = null) {
       const H = HORSE[what];
       if (!ready() || !H || horseWait.length >= 48) return;
       const k = Math.max(0, Math.min(1, strength));
       const w = place(g, at[0], at[2], SMALL_NEAR);
       const loud = smallGain(w, typeof H.end === 'function' ? H.end(k) : H.end);
-      if (loud > 0) horseWait.push({ what, w, loud, k });
+      if (loud <= 0) return;
+      if (H.nearest) {
+        // Only for the horses nearest the player: how many others of the level stand nearer than this one.
+        let nearer = 0;
+        for (const o of g.level.view.horses ?? []) {
+          if (o.id === id || (H.tied && !o.tied)) continue;
+          if (Math.hypot(o.x - g.player.x, o.z - g.player.z) < w.d - 0.01) nearer += 1;
+        }
+        if (nearer >= H.nearest) return;
+      }
+      horseWait.push({ what, w, loud, k });
     },
     land(g, what, at, speed = 0, id = null) {
       if (!ready()) return;

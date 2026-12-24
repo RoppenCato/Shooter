@@ -103,8 +103,8 @@ view.ready.then(
 view.onLand = (what, at, speed, id) => {
   if (g) sound.land(g, what, at, speed, id);
 };
-view.onHorse = (what, at, strength) => {
-  if (g) sound.horse(g, what, at, strength);
+view.onHorse = (what, at, strength, id) => {
+  if (g) sound.horse(g, what, at, strength, id);
 };
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;

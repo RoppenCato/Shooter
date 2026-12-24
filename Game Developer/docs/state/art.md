@@ -351,7 +351,8 @@ the hay, looks at who comes near, and starts at a shot.
   `docs/state/rules.md`, "Horses"); every frame `herd.update(game, dt, t, eye)`. The player's shots it hears
   from `game.noise` itself; an outlaw's shot the view tells it (`herd.heard`); a ball that struck a horse, the
   player's or an outlaw's, the view tells it with the way the ball flew (`herd.struck`).
-- **Its moments for the ear**: `herd.on` says a stamp, a hoof set down, a snort, a pull on the rope; the view
+- **Its moments for the ear**: `herd.on` says a stamp, a hoof set down, a snort, a pull on the rope, a bout of
+  chewing or drinking, each when it is seen (his commit 747dbb3: no two horses start on the same frame); the view
   hands them on (`view.onHorse`) and the sound plays them (`docs/state/sound.md`).
 - **What it costs**, measured in Bitter Wells at 1280 by 720 on Robin's PC with the herd shown and hidden:
   15 to 22 draws and 29 000 to 42 000 triangles for all twelve with their shadows (the budget: 30 draws). A

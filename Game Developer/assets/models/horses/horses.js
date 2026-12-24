@@ -5,7 +5,7 @@
 //     herd.group     herd.update(game, dt, t, eye)     herd.dispose()
 //     herd.struck(id, dir)       a ball in that horse (he starts; whether he can be hurt is not said here)
 //     herd.heard(x, y, z, r)     a shot that game.noise does not tell of (an outlaw's): r, how far it is heard
-//     herd.on = (what, at, strength, id) => {}         'stamp', 'step', 'snort', 'pull', for the ear
+//     herd.on = (what, at, strength, id) => {}         'stamp', 'step', 'snort', 'pull', 'chew', 'drink', for the ear
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
