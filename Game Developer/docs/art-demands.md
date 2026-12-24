@@ -108,7 +108,8 @@ comes near, a start at a shot), at the rails and in the corral. Budget, mine: un
 with their shadows. Its door as the houses': `makeHorses({ dress })`, `build(level)`, `update(game, dt, t, eye)`,
 `dispose()`. What it may read: `g.player`, `g.noise` (the loudest thing heard this step) and
 `level.view.horses`; a ball that struck one is in the shot's hits with `mat: 'horse'` and `on` its id. The form
-is in `src/data/horses.js`. Until it lands a horse is a plain wooden shape.
+is in `src/data/horses.js`. **In the game since 2026-12-24** (his commit 6fb579d; `docs/state/art.md`): 3 664 to
+3 988 triangles dressed, 15 to 22 draws for twelve.
 
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 

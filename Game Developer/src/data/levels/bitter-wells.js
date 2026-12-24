@@ -44,6 +44,23 @@ export default {
     { id: 'ranch', plan: 'ranch', at: [40, 23.5], front: 'n' }, // the last house to the east
   ],
 
+  // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
+  // One before a trough drinks, one before the hay eats. A tied one is saddled, a loose one is not.
+  horses: [
+    { id: 'saloon1', at: [-4.42, -2.55], deg: 86, tied: [-6.1, 0.88, -2.5] },
+    { id: 'saloon2', at: [-4.35, -1.15], deg: 95, tied: [-6.1, 0.88, -1.3] },
+    { id: 'saloon3', at: [-4.02, 5.7], deg: 92 }, // at the trough before the porch
+    { id: 'store1', at: [-4.35, 20.35], deg: 84, tied: [-6.1, 0.88, 20.4] },
+    { id: 'store2', at: [-4.42, 21.75], deg: 97, tied: [-6.1, 0.88, 21.6] },
+    { id: 'bank1', at: [6.98, 5.35], deg: 266, tied: [8.7, 0.88, 5.3] },
+    { id: 'hotel1', at: [5.75, -3.88], deg: 4, tied: [5.8, 0.88, -5.6] },
+    { id: 'hotel2', at: [7.2, -3.82], deg: 355, tied: [7.0, 0.88, -5.6] },
+    { id: 'livery', at: [-12.75, 35.75], deg: 96 }, // the first thing you see
+    { id: 'corral1', at: [15.1, 38.05], deg: 180 }, // drinks
+    { id: 'corral2', at: [18.45, 37.9], deg: 2 }, // at the hay
+    { id: 'freight1', at: [-10.6, -38.1], deg: 3, tied: [-10.7, 0.88, -39.85] },
+  ],
+
   buildings: [
     // West side of the street, fronts to the east
     {
@@ -120,6 +137,7 @@ export default {
     // Before the hotel, one rail on each side of its steps
     { kind: 'hitch', at: [-6.4, -5.6] },
     { kind: 'hitch', at: [6.4, -5.6] },
+    { kind: 'hitch', at: [-10.8, -39.85] }, // by the freight office
     { kind: 'lamppost', at: [7.4, 15.9] },
     { kind: 'lamppost', at: [-7.4, 11.3] },
     { kind: 'lamppost', at: [3.6, -5.4] },

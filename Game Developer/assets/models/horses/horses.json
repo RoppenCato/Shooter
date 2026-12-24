@@ -1,0 +1,134 @@
+{
+ "file": "horses.glb",
+ "madeBy": "Virgil, AD",
+ "made": "2026-12-24",
+ "units": "metres, y up, he faces +z, the origin on the ground under his middle; his left is +x",
+ "size": {
+  "withers": 1.5,
+  "long": 2.3,
+  "wide": 0.6,
+  "poll": 1.8
+ },
+ "bones": [
+  "body",
+  "hips",
+  "chest",
+  "neck",
+  "nape",
+  "head",
+  "earL",
+  "earR",
+  "dock",
+  "tail",
+  "tuft",
+  "armL",
+  "shinL",
+  "hoofFL",
+  "armR",
+  "shinR",
+  "hoofFR",
+  "thighL",
+  "gaskinL",
+  "cannonL",
+  "hoofHL",
+  "thighR",
+  "gaskinR",
+  "cannonR",
+  "hoofHR"
+ ],
+ "slots": [
+  "hide",
+  "hoof",
+  "hair",
+  "dark",
+  "eye",
+  "glint",
+  "inner",
+  "stroke",
+  "leather",
+  "leather2",
+  "cloth",
+  "stripe",
+  "stripe2",
+  "iron",
+  "brass",
+  "rope",
+  "wood",
+  "canvas"
+ ],
+ "coats": [
+  "bay",
+  "darkbay",
+  "chestnut",
+  "sorrel",
+  "black",
+  "buckskin",
+  "palomino",
+  "grey",
+  "dun"
+ ],
+ "farFrom": 28,
+ "triangles": {
+  "horse": [
+   1892,
+   648
+  ],
+  "mane": [
+   360,
+   24
+  ],
+  "mane-left": [
+   360,
+   24
+  ],
+  "mane-long": [
+   360,
+   24
+  ],
+  "mane-roached": [
+   360,
+   24
+  ],
+  "tail": [
+   204,
+   104
+  ],
+  "blanket": [
+   212,
+   40
+  ],
+  "saddle": [
+   602,
+   98
+  ],
+  "bridle": [
+   296,
+   0
+  ],
+  "halter": [
+   240,
+   0
+  ],
+  "bedroll": [
+   164,
+   80
+  ],
+  "bags": [
+   192,
+   168
+  ],
+  "rifle": [
+   132,
+   132
+  ],
+  "lariat": [
+   160,
+   0
+  ],
+  "canteen": [
+   72,
+   0
+  ]
+ },
+ "bytes": 418240
+}

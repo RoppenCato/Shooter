@@ -29,6 +29,8 @@ import { makeHouses } from '../../assets/models/houses/houses.js';
 import housePaint from '../../assets/models/houses/surfaces.webp?url';
 import houseLight from '../../assets/models/houses/light.bin?url';
 import { HOUSES } from '../data/houses.js';
+import { makeHorses } from '../../assets/models/horses/horses.js';
+import horseFile from '../../assets/models/horses/horses.glb?url';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
@@ -141,6 +143,7 @@ export function createView(canvas, opts = {}) {
   // Told when an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at [x, y, z], and at each boot
   // that comes down while he walks or runs ('step', with his speed in metres a second).
   let onLand = null;
+  let onHorse = null;
   figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
   let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
@@ -148,6 +151,8 @@ export function createView(canvas, opts = {}) {
   // Virgil, AD's houses with rooms (assets/models/houses).
   const houses = makeHouses({ plans: HOUSES, map: housePaint, light: houseLight, dress: skyLit, anisotropy: 8 });
   const loose = makeLoose(scene, houses.furniture);
+  // Virgil, AD's horses (assets/models/horses).
+  const horses = makeHorses({ file: horseFile });
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
   const vm = makeViewmodel();
@@ -172,6 +177,7 @@ export function createView(canvas, opts = {}) {
   composer.addPass(finish);
 
   let town = null;
+  let herd = null;
   let world = null;
   let level = null;
   let def = SKIES.golden;
@@ -262,6 +268,7 @@ export function createView(canvas, opts = {}) {
       scene.remove(world.group);
       world.dispose();
       if (town) { scene.remove(town.group); town.dispose(); }
+      if (herd) herd.dispose();
     }
     level = next;
     def = SKIES[level.sky] ?? SKIES.golden;
@@ -286,6 +293,9 @@ export function createView(canvas, opts = {}) {
     town = houses.build(level);
     scene.add(town.group);
     probe = makeSkyProbe(level.world);
+    herd = horses.build(level, { sky: probe });
+    herd.on = (what, at, strength, id) => onHorse?.(what, at, strength, id);
+    scene.add(herd.group);
     lampsOn = world.lamps.filter((l) => l.on);
     figures.reset(probe, dealt);
     things.reset();
@@ -422,6 +432,13 @@ export function createView(canvas, opts = {}) {
       onLand = fn;
     },
     /**
+     * `fn(what, at, strength, id)`: a horse stamps ('stamp'), sets a hoof down ('step'), snorts ('snort') or pulls
+     * on its rope ('pull') at [x, y, z]; `strength` 0 to 1; `id`: which horse. For the sound.
+     */
+    set onHorse(fn) {
+      onHorse = fn;
+    },
+    /**
      * What happened in the steps since the last frame. Gives back how many seconds the game itself is to hold
      * still for it (a kill, a hit on the head: src/data/feel.js); 0 for none.
      */
@@ -452,6 +469,11 @@ export function createView(canvas, opts = {}) {
           const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
           his = [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l];
         }
+      }
+      // A horse that is struck starts, and an outlaw's shot frightens those near it (his own the horses hear from g.noise).
+      for (const ev of events) {
+        if (ev.type === 'enemyShot') herd?.heard(ev.from[0], ev.from[1], ev.from[2]);
+        for (const h of ev.hits ?? []) if (h.mat === 'horse' && h.on) herd?.struck(h.on, ball ?? his);
       }
       for (const ev of events) {
         if (ev.type === 'shot') {
@@ -534,6 +556,7 @@ export function createView(canvas, opts = {}) {
       lamps(dt, t);
       world.update(g, dt, t);
       town.update(g, dt, t, camera.position);
+      herd.update(g, dt, t, camera.position);
       figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);

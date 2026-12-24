@@ -336,6 +336,32 @@ storeys high in the middle of the town, a jail with prisoners behind bars. All o
   town, no error. Not seen: every room, every door by hand, dusk and noon. The pictures of it in the running game: `docs/shots/38-bitter-wells-houses.jpg` (the new town), and
 `docs/shots/37-houses-trial.jpg` (the trial town with my stand-ins, before his picture landed).
 
+## The horses (`assets/models/horses/`, Virgil, AD, copied 2026-12-24 from his `out\horses`, his commit 6fb579d)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Make horses that can stand a little bit of everywhere it makes sense,
+outside salons etc." Everything seen of a horse is his: the coats dealt so no two side by side are alike, the
+saddle and bridle on a tied one, the halter on a loose one, how it breathes, shifts, drinks at a trough, eats at
+the hay, looks at who comes near, and starts at a shot.
+
+- **The files**: `horses.glb` (418 KB: the shapes near and far, no picture in it), `horses.json`, `horses.js`
+  (the door), `coat.js`, `rig.js`, `motion.js`, his `NOTES.md` and `horses.jpg`. Left out: his film and his
+  patch, which is laid on.
+- **How the game uses it** (`src/view/view.js`): `makeHorses({ file })` once; for a level
+  `herd = horses.build(level, { sky })`, which reads `level.view.horses` (the rules' list:
+  `docs/state/rules.md`, "Horses"); every frame `herd.update(game, dt, t, eye)`. The player's shots it hears
+  from `game.noise` itself; an outlaw's shot the view tells it (`herd.heard`); a ball that struck a horse, the
+  player's or an outlaw's, the view tells it with the way the ball flew (`herd.struck`).
+- **Its moments for the ear**: `herd.on` says a stamp, a hoof set down, a snort, a pull on the rope; the view
+  hands them on (`view.onHorse`) and the sound plays them (`docs/state/sound.md`).
+- **What it costs**, measured in Bitter Wells at 1280 by 720 on Robin's PC with the herd shown and hidden:
+  15 to 22 draws and 29 000 to 42 000 triangles for all twelve with their shadows (the budget: 30 draws). A
+  frame's work is 1.8 ms. The first load grew by 0.42 MB to 12.65 MB. **Not measured on the weak laptop.**
+- Seen in the pane: at the saloon, the store, the hotel and in the corral by day; at the saloon by night; a
+  shot beside two of them (they throw their heads up and pull on the rope); to Lantern Gulch and back (one herd
+  in the scene, no error). The picture: `docs/shots/39-horses.jpg`. Not seen: the one in the livery, dusk and
+  noon, a horse struck by an outlaw's ball.
+- My stand-in (a plain wooden shape) is in `archive/view/props-horse.js`.
+
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
 Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the guns as

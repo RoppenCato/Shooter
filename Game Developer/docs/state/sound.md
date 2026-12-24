@@ -179,6 +179,18 @@ plank wall, a cut on the ground, a knife thrown into wood and taken back, and a 
 with `outlaw_died_quiet`, each its own file; a sound laid ahead is stopped when the knife is put away or a reload
 starts (counted in the pane). **Not heard by anyone.**
 
+## The horses' own sounds (asked of Hank, SD on 2026-12-24; stand-ins until then)
+
+Virgil, AD's horses say their own moments (`view.onHorse`, from his `herd.on`): `stamp` (a forefoot put down
+hard), `step` (a hoof set down), `snort`, `pull` (the rope and the rail take his weight), each with where
+and how strong (0 to 1). `sound.horse` gathers them for a frame and plays **of each kind only the nearest two**
+(one shot frightens the whole street), as small sounds from their place: a stamp and a step out to 25 m, a snort
+to 34 m, a pull to 28 m (mine). The files it looks for: `horse_stamp`, `horse_step`, `horse_snort`,
+`horse_pull`. Until they land a stamp and a step are a low thud of noise, and a snort and a pull are silent.
+A ball into a horse sounds as a ball into cloth. Measured with `?vol=0`: a calm herd of twelve says 19 moments
+in 15 s; one shot beside a tied horse brings a snort, a pull and 17 steps over 6 s, their strength falling from
+0.9 to 0.36. Nobody has heard any of it.
+
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the

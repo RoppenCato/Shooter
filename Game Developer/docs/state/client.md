@@ -80,7 +80,8 @@ box on the page (`#log`), so a screenshot from any device shows it.
   lands on the porch or the street; and the game's seed at every start of a level, so the gang is other men each
   time and the same men with `?seed=`. No step of a level runs before their file is read (`view.ready`; if it
   cannot be read the game runs without them and says so in the console). They tell the view when a body, a hat
-  or a gun meets the ground and when a boot comes down (`view.onLand`), which the sound uses. A man hit on the
+  or a gun meets the ground and when a boot comes down (`view.onLand`), which the sound uses; and when a horse
+  stamps, sets a hoof down, snorts or pulls on its rope (`view.onHorse`). A man hit on the
   head stands dark and still for the hold and falls after it, also with the guns on the beat. My men of boxes
   are in `archive/view/figures-boxes.js`. `viewmodel.js`: the three guns in
   hand with kick, the fanning hand, the lever, the break-open reload, the sights. `fx.js`: powder smoke, the streak

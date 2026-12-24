@@ -195,8 +195,12 @@ outside salons etc." How they look and where they stand is Virgil, AD's; the rul
   alike. **Stand-in rule, mine, until Robin says** (the brief's open question 14): the ball stops with a puff of
   dust, no blood, no mark, and the horse stands. A thrown knife drops off it.
 - A level where a horse shuts off a place that must be walked to is refused, as for any other wall.
-- No level has a horse yet: Virgil, AD drafts where they stand. Until his model lands a horse is drawn as a
-  plain wooden shape. Tried through `dev.play` with four at two rails: seen, shot at, no error.
+- **Bitter Wells has twelve** (Virgil, AD's places, taken as made): two at the saloon's rail and one at its
+  trough, two at the store, one at the bank, two before the hotel, one in the livery, two loose in the corral,
+  one at a new rail by the freight office. With them in, every test passes and the bot clears the town on all
+  three difficulties as before. Lantern Gulch has none.
+- How a horse looks and moves is Virgil, AD's (`docs/state/art.md`). In a hard fright his picture leans up to
+  0.2 m out of the body the rules know; left so (his call, and mine).
 
 ## The levels
 

@@ -53,7 +53,7 @@ const PER = Math.round(STEP / TICK); // steps of the game in one small step of t
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {} };
+  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
@@ -210,6 +210,7 @@ export function makeSound(opts = {}) {
   /** The game's clock, once a frame while it runs: lays the drum's next hits a little ahead on the sound's clock. */
   function clock(gameT, g) {
     if (!ready()) return;
+    horses();
     // Where the game's own clock stands on the sound's clock. Kept with the drum off too: the reload is laid by it.
     const now = ctx.currentTime;
     const zero = now - gameT + LAG;
@@ -452,6 +453,27 @@ export function makeSound(opts = {}) {
   // What one step of the game brought, for the sounds that must not pile up: a man hit by nine balls is heard once,
   // and the shot that drops him has its own sound instead.
   const stepLast = new Map(); // which file of his step an outlaw had last, by his id
+  // The horses' own moments, from Virgil, AD's herd: a forefoot stamped, a hoof set down, a snort, the rope
+  // taking his weight. One shot frightens the whole street, so they are gathered for a frame and of each kind
+  // only the nearest two are played (his advice). How far each is heard, in metres, is mine.
+  const HORSE_END = { stamp: 25, step: 25, snort: 34, pull: 28 };
+  const HORSE_MOST = 2;
+  let horseWait = [];
+  function horses() {
+    if (!horseWait.length) return;
+    const all = horseWait.sort((a, b) => a.w.d - b.w.d);
+    horseWait = [];
+    const played = {};
+    for (const h of all) {
+      played[h.what] = (played[h.what] ?? 0) + 1;
+      if (played[h.what] > HORSE_MOST) continue;
+      if (sample(`horse_${h.what}`, { gain: h.loud, pan: h.w.pan })) continue;
+      // Stand-ins until Hank, SD's files land: a hoof is a low thud. A snort and the rope are silent till then.
+      if (h.what !== 'stamp' && h.what !== 'step') continue;
+      noise({ dur: 0.07, gain: 0.22 * h.loud, from: 260, to: 70, pan: h.w.pan });
+      opts.heard?.push(`horse_${h.what} stand-in`);
+    }
+  }
   const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false };
 
   /** Where a door is heard from: at the ear when the player works it himself, else from the doorway. */
@@ -975,6 +997,13 @@ export function makeSound(opts = {}) {
      * the player's, with a spur. Only the nearest few walking men are heard, a walk quieter than a run, and never
      * one file twice in a row for one man.
      */
+    /** A moment of a horse's own (Virgil, AD's herd.on): 'stamp', 'step', 'snort' or 'pull' at [x, y, z], how strong (0 to 1). */
+    horse(g, what, at, strength = 1) {
+      if (!ready() || !HORSE_END[what] || horseWait.length >= 24) return;
+      const w = place(g, at[0], at[2], SMALL_NEAR);
+      const loud = smallGain(w, HORSE_END[what]) * Math.max(0.25, Math.min(1, strength));
+      if (loud > 0) horseWait.push({ what, w, loud });
+    },
     land(g, what, at, speed = 0, id = null) {
       if (!ready()) return;
       if (what !== 'down' && what !== 'gun' && what !== 'hat' && what !== 'step') return;
@@ -1090,6 +1119,7 @@ export function makeSound(opts = {}) {
     },
     hush() {
       air = null;
+      horseWait = [];
       if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.033);
       if (!wind) return;
       const w = wind;

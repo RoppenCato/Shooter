@@ -571,8 +571,6 @@ export function buildWorld(level, paint, quality, dark) {
     return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
   });
 
-  // The horses, plain, until Virgil, AD's own picture of them lands.
-  (level.view.horses ?? []).forEach((h, n) => buildProp(batch, { kind: 'horse', x: h.x, y: h.y, z: h.z, rot: h.deg, shape: [], seed: 700 + n }));
   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
   for (const l of level.ladders ?? []) {
     if (l.drawn) continue;
