@@ -131,7 +131,7 @@ heard them in the game.
 | What | The game says | Files the game looks for | Form |
 | --- | --- | --- | --- |
 | A board on its iron moving in the wind, or swinging after a hit | `creak`, strength 0 to 1, only within 9 m, at most once in 1.6 s a sign | `sign_creak` | effect, 4 variations (it is heard often), under 0.6 s, quiet |
-| The player's ball strikes a hanging sign | `clang`, strength 0.1 to 1 | `sign_clang` | effect, 3 variations, under 0.8 s |
+| The player's ball strikes a hanging sign | `clang`, strength 0.1 to 1 | `sign_clang` | effect, 3 variations, under 0.8 s (0.65 to 0.71 s: it must outlast the gun) |
 
 One clang serves every board: they are all painted wood on an iron strap (his call). One creak for the wind and
 for the swing after a hit; the strength makes the difference (his call).

@@ -51,6 +51,12 @@ date. A number he has not judged is marked "pending".
    and the sound tell that step ahead, and a test caught them a step apart. Rule: a time in the rules is never an
    exact number of steps (0.44, not 0.45), or the count is kept in whole steps. (Wade, GD, 2026-12-24)
 
+6. **A sound started at the player's own shot is heard only by what is left of it a third of a second later.**
+   A sign's hit of 0.35 s, played as the ball struck, was 15 to 30 dB under the shot's body and gone before the
+   gun was: only the gun was left. Rule: what answers the player's own shot (a hit on iron, a bell, a bottle)
+   rings for half a second or more, or starts after the shot. Measure it laid beside the shot, never alone.
+   (Hank, SD, 2026-12-24)
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).

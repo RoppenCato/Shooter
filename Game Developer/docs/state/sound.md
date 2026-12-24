@@ -221,9 +221,12 @@ them from the sign's place:
 | The moment | The file | How |
 | --- | --- | --- |
 | `creak` | `sign_creak` (4, gain 0.101) | its gain times (0.3 + 0.7 × strength), his, so the wind's lightest is not lost; to nothing at 14 m (mine); never the same file twice running |
-| `clang` | `sign_clang` (3, gain 0.282) | its gain times (0.4 + 0.6 × strength); started a moment after the shot, as a bullet's hit (his: the gun covers it at the shot itself); to nothing at 45 m (mine) |
+| `clang` | `sign_clang` (3, gain 0.324, 0.65 to 0.71 s) | its gain times (0.4 + 0.6 × strength); started a moment after the shot, as a bullet's hit (his: the gun covers it at the shot itself); to nothing at 45 m (mine) |
 
-7 files, 49 KB. One clang serves every board and one creak the wind and the swing (his calls). The street's bed
+7 files, 56 KB. The clang was made again the same day (his commit 3959050): laid on the film beside the
+player's own shot, the first one was covered by the gun and gone after a third of a second; this one keeps the
+knock and lets the iron ring for two thirds of a second. One clang serves every board and one creak the wind
+and the swing (his calls). The street's bed
 has a far sign creaking in it three times in its 40 s; he keeps it as the sign down the street and takes it
 out if Robin hears a creak where no sign moves. While a file has not loaded a clang is a short ring of two
 tones and a creak a quiet hinge of one, made in the browser. Counted with `?vol=0`: one ball into the
