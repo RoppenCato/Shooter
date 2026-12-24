@@ -541,18 +541,21 @@ export function makeViewmodel(flashTexture) {
           G.fan.rotation.set(0.2, 0.1, 0.1);
         }
       } else if (G.lever) {
-        const a = Math.sin(Math.max(0, Math.min(1, (st.shotT - 0.12) / 0.36)) * Math.PI);
+        // The lever: at the bottom of its swing 0.15 s after the shot, home at 0.36 (Virgil, AD's moments, which
+        // Hank, SD's lever sounds are laid on).
+        const a = st.shotT < 0.15 ? ease((st.shotT - 0.05) / 0.1) : 1 - ease((st.shotT - 0.15) / 0.21);
         G.lever.rotation.x = -0.95 * a;
         rig.rotation.x -= 0.035 * a * loose;
         rig.rotation.z += 0.05 * a * loose;
       } else if (G.block) {
         // The buffalo rifle: the lever drops the block, the case is out, a round goes in, the lever shuts it.
         const k = reloading && w.reload.phase === 'break' ? 1 - w.reload.t / W.reload.time : 0;
-        st.breakK += ((k > 0.08 && k < 0.8 ? 1 : 0) - st.breakK) * Math.min(1, dt * 14);
+        // The block falls at 0.13 of the reload, the round is in at 0.5, the lever is up at 0.7 (the sounds' moments).
+        st.breakK += ((k > 0.09 && k < 0.66 ? 1 : 0) - st.breakK) * Math.min(1, dt * 14);
         G.block.rotation.x = -0.9 * st.breakK;
-        G.round.visible = k > 0.36 && k < 0.64;
+        G.round.visible = k > 0.3 && k < 0.5;
         if (G.round.visible) {
-          const u = ease((k - 0.36) / 0.28);
+          const u = ease((k - 0.3) / 0.2);
           G.round.position.set(0.03 * (1 - u), 0.07 + 0.04 * (1 - u), 0.1 - 0.09 * u);
         }
       } else if (G.blade) {
@@ -598,8 +601,9 @@ export function makeViewmodel(flashTexture) {
         let open = 0;
         if (reloading && w.reload.phase === 'break') {
           const k = 1 - w.reload.t / W.reload.time;
-          open = k > 0.1 && k < 0.82 ? 1 : 0;
-          G.shells.visible = k > 0.42;
+          // Open at 0.1 of the reload, the shells in at 0.5, shut at 0.73 (the sounds' moments).
+          open = k > 0.06 && k < 0.7 ? 1 : 0;
+          G.shells.visible = k > 0.46;
         } else G.shells.visible = false;
         st.breakK += (open - st.breakK) * Math.min(1, dt * 14);
         G.barrels.rotation.x = -0.62 * st.breakK;

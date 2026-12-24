@@ -1,0 +1,18 @@
+{
+  "name": "sniper_far",
+  "category": "wave-2-guns",
+  "gain": 0.359,
+  "use": "enemyShot, the buffalo rifle, from about 60 m: a thump and a long roll",
+  "variations": [
+    {
+      "file": "sniper_far_1.wav",
+      "seconds": 2.778,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sniper_far_2.wav",
+      "seconds": 2.858,
+      "peak_dbfs": -1
+    }
+  ]
+}

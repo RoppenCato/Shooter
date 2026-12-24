@@ -1,0 +1,18 @@
+{
+  "name": "shotgun_shut",
+  "category": "wave-2-guns",
+  "gain": 0.507,
+  "use": "the coach gun snapped shut (1.10 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first",
+  "variations": [
+    {
+      "file": "shotgun_shut_1.wav",
+      "seconds": 0.162,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_shut_2.wav",
+      "seconds": 0.162,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -67,10 +67,15 @@ placed in the world where it happens. None needs three versions.
 An outlaw hears glass and wood break and comes to look, so these should carry: a bottle is heard at 14 m, a window
 at 16, a crate at 12.
 
-## More guns (Robin, 2026-12-24; asked of Hank, SD the same day)
+## More guns (Robin, 2026-12-24)
 
-Robin's words are in the brief. Stand-ins of noise and tones play until the files land. In the player's hand, flat
-at the ear, as the six-shooter is.
+**Landed 2026-12-24 as `wave-2-guns`** (Hank, SD made it ahead of the ask, from Robin's words as Virgil, AD
+relayed them): 46 sounds, 102 files, 825 KB, in the game the same day (`docs/state/sound.md` has every sound and
+how it is played). A first cut, heard by nobody yet. **Still wanted**: the knife's cut on wood and on stone, the
+knife into the dirt, the knife taken back, and a quiet end for a man who never saw the knife (he cries out as a
+man shot does). What was asked, for the record:
+
+Robin's words are in the brief. In the player's hand, flat at the ear, as the six-shooter is.
 
 - **Sawn-off**: one barrel, both barrels (a sharper, harder bark than the coach gun's), broken open with the
   empties out (1 or 2), two shells in, snapped shut (the whole reload 1.20 s), the draw (0.30 s), the dry click.
@@ -81,12 +86,12 @@ at the ear, as the six-shooter is.
   never saw it: not the cry of a man shot), the cut on wood and on stone, the throw (it leaves the hand at
   0.15 s), the knife into wood (the thunk and the handle's hum), off stone or iron (a ring), down in the dust, into
   a man, taken back (out of wood; off the ground), the draw (0.30 s).
-- Still on stand-ins from wave 2 and wanted with these: the repeater and the coach gun.
+- The repeater and the coach gun came with them.
 
-## Wave 2 (chapter 2): the repeater, the coach gun, the night camp
+## Wave 2 (chapter 2): the night camp
 
-The repeater (shot, lever, a round in) and the coach gun (one barrel, both barrels, broken open, shells in, snapped
-shut); the gulch at night (crickets, a fire, wind in rock); the second level's piece.
+The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);
+the second level's piece.
 
 ## Rules for every piece
 

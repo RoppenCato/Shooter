@@ -1,0 +1,13 @@
+{
+  "name": "sniper_aim",
+  "category": "wave-2-guns",
+  "gain": 0.108,
+  "use": "Mouse 2 pressed, the buffalo rifle: to the eye; quiet",
+  "variations": [
+    {
+      "file": "sniper_aim_1.wav",
+      "seconds": 0.218,
+      "peak_dbfs": -1
+    }
+  ]
+}

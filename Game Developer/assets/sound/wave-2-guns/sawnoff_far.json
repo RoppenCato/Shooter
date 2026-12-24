@@ -1,0 +1,23 @@
+{
+  "name": "sawnoff_far",
+  "category": "wave-2-guns",
+  "gain": 0.328,
+  "use": "enemyShot, the sawn-off, from about 60 m",
+  "variations": [
+    {
+      "file": "sawnoff_far_1.wav",
+      "seconds": 1.067,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_far_2.wav",
+      "seconds": 1.111,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_far_3.wav",
+      "seconds": 1.166,
+      "peak_dbfs": -1
+    }
+  ]
+}

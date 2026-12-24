@@ -1,0 +1,13 @@
+{
+  "name": "rifle_start",
+  "category": "wave-2-guns",
+  "gain": 0.227,
+  "use": "reloadStart, weapon rifle: the rifle rolled over in the hands; at once",
+  "variations": [
+    {
+      "file": "rifle_start_1.wav",
+      "seconds": 0.205,
+      "peak_dbfs": -1
+    }
+  ]
+}

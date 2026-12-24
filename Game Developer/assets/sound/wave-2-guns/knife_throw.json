@@ -1,0 +1,23 @@
+{
+  "name": "knife_throw",
+  "category": "wave-2-guns",
+  "gain": 0.316,
+  "use": "Mouse 2, the knife thrown: at the ear. Its loudest moment (peak_ms, the hand's swing) belongs where the knife leaves the hand, 0.15 s into the clip; the knife turning away is in the file",
+  "variations": [
+    {
+      "file": "knife_throw_1.wav",
+      "seconds": 0.466,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_throw_2.wav",
+      "seconds": 0.435,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_throw_3.wav",
+      "seconds": 0.497,
+      "peak_dbfs": -1
+    }
+  ]
+}

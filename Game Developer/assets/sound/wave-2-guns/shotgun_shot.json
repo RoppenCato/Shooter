@@ -1,0 +1,23 @@
+{
+  "name": "shotgun_shot",
+  "category": "wave-2-guns",
+  "gain": 0.989,
+  "use": "shot, weapon shotgun, one barrel: at the ear, flat",
+  "variations": [
+    {
+      "file": "shotgun_shot_1.wav",
+      "seconds": 1.072,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_shot_2.wav",
+      "seconds": 1.063,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_shot_3.wav",
+      "seconds": 1.048,
+      "peak_dbfs": -1
+    }
+  ]
+}

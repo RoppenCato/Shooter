@@ -1,0 +1,23 @@
+{
+  "name": "shotgun_near",
+  "category": "wave-2-guns",
+  "gain": 0.768,
+  "use": "enemyShot, weapon shotgun, to about 20 m: placed",
+  "variations": [
+    {
+      "file": "shotgun_near_1.wav",
+      "seconds": 0.615,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_near_2.wav",
+      "seconds": 0.622,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_near_3.wav",
+      "seconds": 0.537,
+      "peak_dbfs": -1
+    }
+  ]
+}

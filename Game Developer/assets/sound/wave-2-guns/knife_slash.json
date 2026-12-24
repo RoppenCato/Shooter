@@ -1,0 +1,23 @@
+{
+  "name": "knife_slash",
+  "category": "wave-2-guns",
+  "gain": 0.176,
+  "use": "the knife swung, forehand or backhand: at the ear. Its loudest moment (peak_ms, about 0.05 s in) belongs where the blade passes, 0.12 s into Virgil, AD's clip",
+  "variations": [
+    {
+      "file": "knife_slash_1.wav",
+      "seconds": 0.418,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_slash_2.wav",
+      "seconds": 0.406,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_slash_3.wav",
+      "seconds": 0.369,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "rifle_draw",
+  "category": "wave-2-guns",
+  "gain": 0.355,
+  "use": "weapon, to the rifle: cloth, a hand on the wood, the hammer back at peak_ms (0.31 s in)",
+  "variations": [
+    {
+      "file": "rifle_draw_1.wav",
+      "seconds": 0.371,
+      "peak_dbfs": -1
+    }
+  ]
+}

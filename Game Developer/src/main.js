@@ -52,7 +52,10 @@ const qualityNow = QUALITY[params.get('q')] ? params.get('q') : settings.quality
 const canvas = document.getElementById('view');
 const view = createView(canvas, { quality: qualityNow, fov: settings.fov });
 const hud = makeHud(document.getElementById('hud'));
-const sound = makeSound({ muted: params.get('mute') === '1', volume: settings.volume });
+// ?vol=0: the sound runs and nothing is heard (the AI's check that the sound's own code holds; docs/tests.md).
+// With ?drive=1 every file the sound starts is written down by name in `dev.heard`, with when it starts.
+const heard = params.get('drive') === '1' ? [] : null;
+const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, heard });
 
 let mode = 'menu'; // menu · playing · paused · over
 
@@ -288,6 +291,7 @@ if (!free) {
 if (free) {
   // The handles for a test in the browser pane (tools/dev has the ways to use them).
   window.dev = Object.assign(dev, {
+    heard,
     game: () => g,
     view,
     levels,

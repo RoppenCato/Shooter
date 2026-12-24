@@ -1,0 +1,18 @@
+{
+  "name": "sniper_breath",
+  "category": "wave-2-guns",
+  "gain": 0.068,
+  "use": "a moment after sniper_aim, if wanted: a breath drawn in and held. An extra: leave it out and nothing is missing",
+  "variations": [
+    {
+      "file": "sniper_breath_1.wav",
+      "seconds": 0.718,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sniper_breath_2.wav",
+      "seconds": 0.722,
+      "peak_dbfs": -1
+    }
+  ]
+}

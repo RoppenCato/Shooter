@@ -1,0 +1,18 @@
+{
+  "name": "shotgun_open",
+  "category": "wave-2-guns",
+  "gain": 0.457,
+  "use": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells. The barrels on their stop is peak_ms (0.15 s in, as in Virgil, AD's clip); the shells leave 0.10 s after it",
+  "variations": [
+    {
+      "file": "shotgun_open_1.wav",
+      "seconds": 0.297,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_open_2.wav",
+      "seconds": 0.331,
+      "peak_dbfs": -1
+    }
+  ]
+}

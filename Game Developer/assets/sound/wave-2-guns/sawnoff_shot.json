@@ -1,0 +1,23 @@
+{
+  "name": "sawnoff_shot",
+  "category": "wave-2-guns",
+  "gain": 0.978,
+  "use": "shot, the sawn-off, one barrel: at the ear, flat",
+  "variations": [
+    {
+      "file": "sawnoff_shot_1.wav",
+      "seconds": 0.811,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_shot_2.wav",
+      "seconds": 0.761,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_shot_3.wav",
+      "seconds": 0.855,
+      "peak_dbfs": -1
+    }
+  ]
+}

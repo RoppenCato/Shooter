@@ -1,0 +1,23 @@
+{
+  "name": "rifle_far",
+  "category": "wave-2-guns",
+  "gain": 0.351,
+  "use": "enemyShot, weapon rifle, from about 60 m: fade from near between 20 and 60 m",
+  "variations": [
+    {
+      "file": "rifle_far_1.wav",
+      "seconds": 1.634,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_far_2.wav",
+      "seconds": 1.542,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_far_3.wav",
+      "seconds": 1.732,
+      "peak_dbfs": -1
+    }
+  ]
+}
