@@ -365,7 +365,7 @@ function useDoor(g, d, events) {
     d.open = false;
   } else d.open = true;
   d.solid = !d.open;
-  events.push({ type: 'door', id: d.id, open: d.open });
+  events.push({ type: 'door', id: d.id, open: d.open, kind: d.kind });
 }
 
 function inDoorway(d, b) {
@@ -379,7 +379,7 @@ function openDoorAt(g, x, z, body, events) {
     if (Math.hypot(d.cx - x, d.cz - z) > 1.3 || body.y > d.y1 || body.y + body.h < d.y0) continue;
     d.open = true;
     d.solid = false;
-    events.push({ type: 'door', id: d.id, open: true, by: body.id });
+    events.push({ type: 'door', id: d.id, open: true, by: body.id, kind: d.kind });
     return true;
   }
   return false;

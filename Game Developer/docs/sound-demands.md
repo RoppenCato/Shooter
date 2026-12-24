@@ -88,6 +88,19 @@ Robin's words are in the brief. In the player's hand, flat at the ear, as the si
   a man, taken back (out of wood; off the ground), the draw (0.30 s).
 - The repeater and the coach gun came with them.
 
+## Houses with rooms (Robin, 2026-12-24)
+
+Asked of Hank, SD on 2026-12-24. Until they land a ladder's rung is a soft knock made in code, and a cell's door
+and a hatch sound as a door.
+
+| What | The game says | Files the game looks for | Form |
+| --- | --- | --- | --- |
+| A hand and a boot on a ladder's rung | `rung`, every 0.32 m climbed (7 a second going up) | `ladder_rung` | effect, 4 variations, under 0.2 s, quiet |
+| A cell's door of iron bars, opened and shut | `door` with `kind: 'bars'` | `cell_open`, `cell_close` | effects, 2 each |
+| A hatch in a roof, lifted and dropped | `door` with `kind: 'hatch'` | `hatch_open`, `hatch_close` | effects, 2 each |
+
+Not asked yet: furniture breaking (it breaks as a crate does), a prisoner's voice, a room's own tone.
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

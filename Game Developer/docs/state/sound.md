@@ -175,6 +175,11 @@ game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is 
 heard as a stand-in today: a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by ear: the AI tests with `?mute=1`, or with `?vol=0`
 when the sound's own code is to run. No music.
 
+**The houses with rooms** (2026-12-24): a ladder's rung is a soft knock made in code (`rung`), a cell's door and a
+hatch sound as a door; each plays Hank, SD's own file when there is one (`ladder_rung`, `cell_open`, `cell_close`,
+`hatch_open`, `hatch_close`: asked 2026-12-24, `docs/sound-demands.md`). Checked with `?vol=0`: a ladder
+climbed, a hatch and a cell door opened, nothing thrown. Furniture breaks with a crate's sound.
+
 **The things that can be handled** keep their stand-ins of 2026-12-23 under Hank, SD's files (above), one per
 event; each is heard only while his file has not loaded.
 

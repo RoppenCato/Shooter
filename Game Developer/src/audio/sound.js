@@ -909,9 +909,18 @@ export function makeSound(opts = {}) {
       // After the key has gone round and the bolt is drawn (about half a second: Hank, SD), when it was locked.
       const wait = batch.unlocked.has(ev.id) ? 0.5 : 0;
       const w = atDoor(g, ev);
+      // A cell's door of iron bars and a hatch in a roof have sounds of their own when Hank, SD has made them
+      // (cell_open, cell_close, hatch_open, hatch_close); until then they sound as a door.
+      const own = ev.kind === 'bars' ? 'cell' : ev.kind === 'hatch' ? 'hatch' : null;
+      if (own && sample(ev.open ? `${own}_open` : `${own}_close`, { at: wait, gain: w.gain, pan: w.pan })) return;
       if (sample(ev.open ? 'door_open' : 'door_close', { at: wait, gain: w.gain, pan: w.pan })) return;
       tone({ at: wait, dur: 0.34, gain: 0.07, from: 95, to: 150, type: 'sawtooth', attack: 0.05 });
       noise({ at: wait + 0.28, dur: 0.07, gain: 0.2, from: 700, to: 150 });
+    },
+    // A hand and a boot on a ladder's rung, every 0.32 m climbed (a stand-in knock until Hank, SD's ladder_rung).
+    rung: () => {
+      if (sample('ladder_rung', { gain: 0.6 })) return;
+      noise({ dur: 0.05, gain: 0.1, from: 520, to: 170 });
     },
     locked: () => {
       if (sample('door_locked')) return;
