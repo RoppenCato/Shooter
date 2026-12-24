@@ -48,12 +48,23 @@ const H = (at, fingers = [0, -1, 0.2], back = [1, 0, 0.3]) => ({ at, fingers, ba
 const flat = (s, x, y, z) => H([s * x, y, z], [s * 0.7, 0.25, 0.1], [0, -0.2, 1]);
 export const FALLS = {
   // struck in the chest: thrown off his feet and onto his back, the boots last
-  back: { drop: 0.16, down: 0.45, keys: [
+  back: { drop: 0.16, down: 0.45, air: 0.26, keys: [ // air: from here he falls freely when he goes over an edge
     { t: 0.10, hips: [0, 0.89, -0.10, 0, -14, 0], chest: [4, -34, 3], head: [0, 12, 0], footL: [0.12, 0.04, 14, 0, 0], footR: [-0.14, 0.10, -20, 0.05, -14], R: H([-0.34, 0.16, 0.34], [-0.2, 0.5, 1], [-0.6, 0.7, 0]), L: H([0.36, 0.10, 0.36], [0.2, 0.4, 1], [0.6, 0.7, 0]) },
     { t: 0.26, hips: [0, 0.60, -0.36, 2, -48, 2], chest: [6, -62, 4], head: [2, -30, 0], footL: [0.13, 0.12, 16, 0.05, -28], footR: [-0.17, 0.34, -24, 0.24, -40], R: H([-0.42, 0.30, 0.26], [-0.4, 0.8, 0.5], [-0.6, 0.5, 0.5]), L: H([0.44, 0.24, 0.26], [0.4, 0.8, 0.5], [0.6, 0.5, 0.5]) },
     { t: 0.45, hips: [0.01, 0.15, -0.56, 3, -86, 0], chest: [7, -92, 0], head: [6, -84, 4], footL: [0.17, 0.27, 24, 0.24, -52], footR: [-0.21, 0.34, -30, 0.42, -66], R: flat(-1, 0.44, 0.34, -0.02), L: flat(1, 0.50, 0.20, -0.02) },
     { t: 0.60, hips: [0.01, 0.17, -0.58, 3, -84, 0], chest: [8, -83, 2], head: [12, -70, 8], footL: [0.19, 0.32, 30, 0.10, -66], footR: [-0.24, 0.22, -36, 0.16, -40], R: flat(-1, 0.47, 0.32, 0.03), L: flat(1, 0.52, 0.16, 0.03) },
     { t: 0.85, hips: [0.01, 0.12, -0.59, 4, -89, 0], chest: [8, -90, 0], head: [30, -86, 12], footL: [0.21, 0.345, 48, 0.03, -78], footR: [-0.28, 0.10, -40, 0, 0], R: flat(-1, 0.47, 0.32, -0.07), L: flat(1, 0.52, 0.14, -0.07) },
+  ] },
+  // over the edge of a roof: one step out, folded over the shot, then nothing under him; he lands flat on his face. Between
+  // `air` and `down` the time is stretched to the height he falls
+  over: { drop: 0.24, down: 0.80, air: 0.44, keys: [
+    { t: 0.12, hips: [0, 0.88, -0.07, 0, 6, 0], chest: [-4, 20, -3], head: [0, -14, 0], footL: [0.11, 0.05, 10, 0.04, 0], footR: [-0.12, -0.05, -12, 0, 0], R: H([-0.14, -0.22, 0.26], [0.6, -0.2, 0.2], [0, 0.2, 1]), L: H([0.12, -0.20, 0.26], [-0.6, -0.1, 0.2], [0, 0.2, 1]) },
+    { t: 0.28, hips: [0, 0.80, 0.14, 2, 24, 3], chest: [-4, 46, -4], head: [0, 40, 0], footL: [0.11, 0.30, 8, 0, 0], footR: [-0.12, -0.10, -12, 0.06, 42], R: H([-0.24, -0.10, 0.34], [0.1, 0.2, 0.9], [-0.4, 0.6, 0.3]), L: H([0.22, -0.16, 0.30], [-0.4, 0, 0.6], [0.2, 0.4, 0.8]) },
+    { t: 0.44, hips: [0, 0.67, 0.50, 2, 52, 3], chest: [-6, 68, -4], head: [0, 44, 0], footL: [0.12, 0.22, 8, 0.07, 48], footR: [-0.13, -0.10, -12, 0.24, 84], R: H([-0.42, 0.26, 0.32], [-0.4, 0.8, 0.5], [-0.6, 0.5, -0.4]), L: H([0.44, 0.10, 0.36], [0.5, 0.5, 0.7], [0.6, 0.5, -0.3]) },
+    { t: 0.62, hips: [0, 0.60, 0.62, 3, 78, 5], chest: [-8, 70, -7], head: [4, 34, 0], footL: [0.17, -0.14, 10, 0.66, 118], footR: [-0.19, 0.02, -14, 0.92, 96], R: H([-0.50, 0.36, 0.06], [-0.8, 0.6, 0], [0, 0.3, -1]), L: H([0.48, 0.32, 0.20], [0.7, 0.7, 0.2], [0, 0.3, -1]) },
+    { t: 0.80, hips: [0, 0.17, 0.62, 5, 85, 3], chest: [-8, 93, -2], head: [30, 78, 6], footL: [0.16, -0.22, 16, 0.30, 118], footR: [-0.19, -0.20, -18, 0.40, 112], R: H([-0.42, 0.34, 0.06], [-0.1, 1, 0.1], [0, 0.1, -1]), L: H([0.44, 0.20, 0.06], [0.4, 0.8, 0.1], [0, 0.1, -1]) },
+    { t: 0.92, hips: [0.01, 0.20, 0.63, 6, 82, 2], chest: [-8, 85, -1], head: [44, 70, 8], footL: [0.17, -0.22, 18, 0.16, 140], footR: [-0.20, -0.23, -20, 0.18, 142], R: H([-0.42, 0.35, 0.08], [-0.1, 1, 0.1], [0, 0.1, -1]), L: H([0.44, 0.21, 0.08], [0.4, 0.8, 0.1], [0, 0.1, -1]) },
+    { t: 1.12, hips: [0.02, 0.13, 0.64, 6, 88, 1], chest: [-8, 91, 0], head: [58, 82, 8], footL: [0.18, -0.24, 22, 0.13, 160], footR: [-0.21, -0.23, -24, 0.13, 160], R: H([-0.42, 0.35, 0.05], [-0.1, 1, 0.1], [0, 0.1, -1]), L: H([0.44, 0.21, 0.05], [0.4, 0.8, 0.1], [0, 0.1, -1]) },
   ] },
   // struck low: folds over the shot, onto his knees, onto his face
   front: { drop: 0.30, down: 0.55, keys: [
@@ -124,11 +135,15 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
   }
 
   return {
-    get dead() { return dead?.t ?? null; }, hold: G, aim: A,
+    get dead() { return dead?.t ?? null; },
+    /** How far his own speed will carry him as he falls, his own way round [x, z]. */
+    get carried() { return [vs * 0.14, vf * 0.14]; },
+    hold: G, aim: A,
     /** The feet that came down in this step(): 'footL', 'footR'. None while he stands or falls. */
     get trod() { return trod; },
     fire() { shot = 0; }, hurt(o = {}) { hit = 0; hurt = { side: 1, head: false, ...o }; },
-    die({ how = 'back', side = 1 } = {}) { if (!dead) dead = { t: 0, how, side, from: last, drift: [vs, vf] }; return FALLS[how]; },
+    /** until: the second he meets the ground when he goes over an edge. */
+    die({ how = 'back', side = 1, until = 0 } = {}) { if (!dead) dead = { t: 0, how, side, from: last, until, drift: until ? [0, 0] : [vs, vf] }; return FALLS[how]; },
     step(dt, s = {}) {
       time += dt; shot += dt; hit += dt; trod = [];
       if (dead) { dead.t += dt; return falling(dt); }
@@ -172,7 +187,7 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
     p.skirt = skirt.map((q, i) => { [q[0], q[1]] = spring(q[0], q[1], to[i] + (i === 1 || i === 2 ? -1 : 1) * jerk * -1, 95, 8.5, dt); [q[2], q[3]] = spring(q[2], q[3], clamp(-vs * 5 + wind, -20, 20) * (i === 1 || i === 2 ? -1 : 1), 60, 7, dt); return [clamp(q[0], -8, 60), q[2], clamp(q[1] * 0.10, -14, 18) + 3]; });
   }
   function falling(dt) {
-    const F = FALLS[dead.how], m = dead.side, t = dead.t, f = readFall(F, t), blendIn = smooth(t, 0, 0.09), from = dead.from ?? f, slide = (1 - Math.exp(-t * 5)) / 5, dx = dead.drift[0] * slide * 0.7, dz = dead.drift[1] * slide * 0.7;
+    const F = FALLS[dead.how], m = dead.side, a = F.air, t = !dead.until || dead.t < a ? dead.t : dead.t < dead.until ? a + ((dead.t - a) * (F.down - a)) / (dead.until - a) : F.down + dead.t - dead.until, f = readFall(F, t), blendIn = smooth(t, 0, 0.09), from = dead.from ?? f, slide = (1 - Math.exp(-t * 5)) / 5, dx = dead.drift[0] * slide * 0.7, dz = dead.drift[1] * slide * 0.7;
     // the fall seen in a mirror when he goes the other way
     const mir = (a) => (m > 0 ? a : a.map((v, i) => (i === 0 || i === 3 || i === 5 ? -v : v))), turn3 = (a) => (m > 0 ? a : [-a[0], a[1], -a[2]]), foot = (a) => (m > 0 ? a : [-a[0], a[1], -a[2], a[3], a[4], -(a[5] ?? 0)]), hand = (h) => (m > 0 ? h : { at: [-h.at[0], h.at[1], h.at[2]], fingers: [-h.fingers[0], h.fingers[1], h.fingers[2]], back: [-h.back[0], h.back[1], h.back[2]], on: 'chest' });
     const q = { hips: mir(f.hips), chest: turn3(f.chest), head: turn3(f.head), footL: foot(m > 0 ? f.footL : f.footR), footR: foot(m > 0 ? f.footR : f.footL), R: hand(m > 0 ? f.R : f.L), L: hand(m > 0 ? f.L : f.R) };

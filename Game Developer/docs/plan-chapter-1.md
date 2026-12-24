@@ -113,7 +113,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      2026-12-24 (`docs/state/art.md`, "The outlaws")
    - `[x]` SD, GD: the body, the gun and the hat landing, on dirt and on boards; their steps; the head hit a man
      lives through (`docs/state/sound.md`)
-   - `[ ]` AD: a man who falls forward over a roof's edge lies half in the air
+   - `[x]` AD: a man shot at a roof's edge goes over it and down to the street (it was: half in the air);
+     in the game 2026-12-24
    - `[ ]` the frame rate on the weak laptop with ten of them
 
 ## Needs from the studios, in order

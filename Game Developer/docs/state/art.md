@@ -270,7 +270,7 @@ more blood if its a headshot, and give an extra effect that you can really see a
 - His second pass (commit b1f59f9): a head hit the man lives through has a smaller paint and feel (`headHit`),
   and the smoke stops growing past a size of 1.5, so both barrels do not hide the man.
 
-## The outlaws (`assets/models/outlaws/`, Virgil, AD, copied 2026-12-24, his commits b1f59f9 and ce6b117)
+## The outlaws (`assets/models/outlaws/`, Virgil, AD, copied 2026-12-24, his commits b1f59f9, ce6b117 and dc8f0af)
 
 Robin's pick (2026-12-24, in Virgil, AD's chat): "1 and 2 as you said. Make some variations to them so they dont
 all look the same when spawned random". Still 1 is the gang, still 2 the wanted man.
@@ -286,12 +286,14 @@ all look the same when spawned random". Still 1 is the gang, still 2 the wanted 
 - Sizes (his): a man of the gang 3 700 to 4 450 triangles near and about 2 000 past 24 m, a wanted man about
   7 500, 27 bones, two draws a man. Ten men cost about 0.3 ms a frame on Robin's PC (his measure). Every face
   lies inside the rules' head zone (1.45 to 1.76 m); if that zone changes, he must know.
+- **Where a dead man comes to lie** (his `gang-lie.js`, with the `ground` the game gives): near a drop of more
+  than 1.2 m he goes over it and down (from the hotel's porch roof he is in the street 1.13 s after the shot,
+  `docs/shots/36-roof-fall.jpg`); where his fall would end in a wall, over a low edge or on a step, he turns,
+  staggers a little or falls another way. `ground` does not see crates and barrels that can be moved.
 - **Seen in the game, 1280 by 720:** day and night, the gang standing, aiming and shooting, body kills and
-  headshots, the wanted man hit on the head and standing, a fall on a porch (right), a fall across a porch's
-  edge and a roof's edge (below), the guns on the beat, both barrels, the built game.
-- **Open:** a man who falls forward over an edge lies stiff at the height of his feet, half in the air: a hand's
-  width wrong off a porch, plainly wrong off the hotel's roof (told Virgil, AD). Not seen: a man on a stair;
-  dusk and noon; the weak laptop.
+  headshots, the wanted man hit on the head and standing, a fall on a porch, at a porch's edge (he turns and
+  lies along the boards) and off the hotel's roof, the guns on the beat, both barrels, the built game.
+- **Not seen:** a man on a stair; edges at night; a body on a crate or barrel; dusk and noon; the weak laptop.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

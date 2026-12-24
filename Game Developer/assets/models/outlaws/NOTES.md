@@ -13,7 +13,7 @@ number 2 (the portrait) is the wanted man. What the variations are, and how they
 - `figures.js`: **made to be laid over `src\view\figures.js`**. The same doors (`reset`, `lies`, `struck`, `sync`), and two
   new ones (`muzzle`, `on`). It reads the enemies as the rules have them and changes nothing in them.
 - `outlaws.js` (reads the file, makes the men), `gang-dress.js` (who wears what, and the paint), `gang-motion.js` (walk,
-  aim, shoot, flinch, fall), `gang-rig.js` (the bones), `gang-frame.js` (small sums they share). Only three.js is needed.
+  aim, shoot, flinch, fall), `gang-lie.js` (where he comes to lie), `gang-rig.js` (the bones), `gang-frame.js` (small sums they share). Only three.js is needed.
 - `outlaws.json`: bones, colours by place, kinds, falls, triangles.
 - `gang.jpg` (two gangs, dealt at random), `in-the-game.jpg` (the running game: by day, on a porch, in a room, dusk,
   night, and a headshot). `outlaws.mp4`: the film Robin has. Not in git.
@@ -41,7 +41,7 @@ falls are their own: 0.56 and 0.66 s.
 
 ## How the game uses it
 
-1. Copy the six `.js` files and `outlaws.glb` side by side. `figures.js` asks for `./outlaws.glb` by
+1. Copy the seven `.js` files and `outlaws.glb` side by side. `figures.js` asks for `./outlaws.glb` by
    `new URL('./outlaws.glb', import.meta.url)`; change that one line if the file lives elsewhere.
 2. Wait for `ready` (a promise) before the level opens. Until then nobody is drawn.
 3. `makeFigures(scene, null, { ground })`. **`ground(x, y, z)`: the height of what lies under that place, or null.** Your
@@ -58,6 +58,27 @@ falls are their own: 0.56 and 0.66 s.
    fourth word, `speed` (metres a second): `(what, at, id, speed)`. Nobody standing or falling makes one. Only
    `gang-motion.js`, `outlaws.js` and `figures.js` changed, and nothing in the picture.
 7. A hit on the head that does not kill also goes through `struck`: he flinches with the head and stays up.
+
+## Where a dead man lies (added the same day, after Wade, GD's try at the edges)
+
+Before he falls he looks round with the same `ground` the hats use; nothing new is asked of the game.
+
+- **Near a high edge** (a drop of more than 1.2 m within a metre of him: a roof, a balcony) **he goes over it, down to the
+  street**: a step, folded over the shot, then nothing under him. Always when he has no room to lie where he is; else
+  most times (17 in 20) when the edge is close. Mine. From the hotel's porch roof (3 m) he is down after 1.14 s.
+- **Else he finds room**: if the fall he would take ends in a wall, over a low edge or on a step, he turns, staggers up to
+  0.7 m or falls another way, whichever is nearest to the fall he had. On a slope or a stair he lies along it.
+- His hat and his gun fly from where he was struck, whatever becomes of him, and no longer through a wall.
+- `lies(e)` gives the place he fell to, also when that is the street. `figures.on('down', at, id, speed)`: only after a
+  fall over an edge there is a `speed`, metres a second as he meets the ground (7.7 from that roof).
+- `late` in `struck`: you were right, it counted the hold twice. Now the dark is counted in; true or false gives the same.
+- Two faults of mine put right with it: a hat fallen lower than the man was pressed flat at the height of his feet (the
+  ring on the wall in your picture 35), and the lower half of a dropped gun too.
+
+**Measured**, 3 000 deaths at random places in both levels, on the ground, porches and roofs: bodies floating or sunk by
+more than 0.22 m, 69 before, 0 after; a part of him in a wall, 87 before, 2 after. The looking takes 0.05 ms for a death,
+1.2 ms at the longest. On open ground every fall is as it was, to the moment. `roof-fall.jpg`; `roof-fall.mp4` is the
+film Robin has, from the running game: two at full speed, the third four times slower. Not in git.
 
 ## The numbers
 
@@ -101,8 +122,10 @@ A boot comes down every 0.44 s at a walk (1.4 m a second), every 0.31 s at 3 m a
   noticing, aiming, a headshot that kills, a headshot on the wanted man that does not, day, noon, dusk and night, a porch,
   a room; the first three men of Lantern Gulch at night, one of them killed. No errors on the page.
 - In the stage: all five falls, walk, run, all three guns, and the film's nine scenes from the very `outlaws.glb` delivered here.
-- **Not tested:** a fall on a porch, a stair or a roof's edge; a man killed while he runs; a man on a stair; the guns on
-  the beat (`late`); a built game; the weakest laptop.
+- In the running game with real shots: three men shot at the hotel roof's edge, one at a run; and put there by hand, men
+  dying at a porch's edge and by a wall.
+- **Not tested:** a man on a stair by eye (only in the count above); the edges at night; a body meeting a thing that can be
+  moved (a crate, a barrel: `ground` does not see those); the weakest laptop.
 
 Everything is made by our own code. Nothing from outside.
 
