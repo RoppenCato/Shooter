@@ -77,7 +77,15 @@ Before he falls he looks round with the same `ground` the hats use; nothing new 
 
 **Measured**, 3 000 deaths at random places in both levels, on the ground, porches and roofs: bodies floating or sunk by
 more than 0.22 m, 69 before, 0 after; a part of him in a wall, 87 before, 2 after. The looking takes 0.05 ms for a death,
-1.2 ms at the longest. On open ground every fall is as it was, to the moment. `roof-fall.jpg`; `roof-fall.mp4` is the
+1.2 ms at the longest. On open ground every fall is as it was, to the moment.
+
+**A fault in the first copy (dc8f0af), mended the same day in `gang-lie.js`:** a man killed at a run in a tight corner could
+stop the picture with an error: the search passed on a place with no numbers in it. Rare, but every
+frame after it failed too. Counted at tight places in both levels: at 3 metres a second none in 66 420 deaths, at 4 it was
+216 (the fastest man runs 3.4), at 5 it was 3 137. After the mending none at any speed. And in 2.1 million deaths at random
+places: no error, 1 in 1 200 with a part of him in a wall.
+
+ `roof-fall.jpg`; `roof-fall.mp4` is the
 film Robin has, from the running game: two at full speed, the third four times slower. Not in git.
 
 ## The numbers
@@ -124,7 +132,8 @@ A boot comes down every 0.44 s at a walk (1.4 m a second), every 0.31 s at 3 m a
 - In the stage: all five falls, walk, run, all three guns, and the film's nine scenes from the very `outlaws.glb` delivered here.
 - In the running game with real shots: three men shot at the hotel roof's edge, one at a run; and put there by hand, men
   dying at a porch's edge and by a wall.
-- **Not tested:** a man on a stair by eye (only in the count above); the edges at night; a body meeting a thing that can be
+- At night in Lantern Gulch: four men put at the ledges' edges, all over and down.
+- **Not tested:** a stair (the levels have none yet); a body meeting a thing that can be
   moved (a crate, a barrel: `ground` does not see those); the weakest laptop.
 
 Everything is made by our own code. Nothing from outside.

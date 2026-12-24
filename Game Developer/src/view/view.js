@@ -128,6 +128,8 @@ export function createView(canvas, opts = {}) {
   // lands on the porch, the step or the street: only what never moves counts, and not the walls nobody sees.
   const figures = makeFigures(scene, null, {
     ground: (x, y, z) => {
+      // A place that is no number has no ground: the ray would throw on it, and an error here stops the picture.
+      if (!Number.isFinite(x + y + z)) return null;
       const h = raycast(level.world, x, y, z, 0, -1, 0, 30, true);
       return h && h.box.mat !== 'edge' ? y - h.t : null;
     },

@@ -270,7 +270,7 @@ more blood if its a headshot, and give an extra effect that you can really see a
 - His second pass (commit b1f59f9): a head hit the man lives through has a smaller paint and feel (`headHit`),
   and the smoke stops growing past a size of 1.5, so both barrels do not hide the man.
 
-## The outlaws (`assets/models/outlaws/`, Virgil, AD, copied 2026-12-24, his commits b1f59f9, ce6b117 and dc8f0af)
+## The outlaws (`assets/models/outlaws/`, Virgil, AD, copied 2026-12-24, his commits b1f59f9, ce6b117, dc8f0af and e3b63d8)
 
 Robin's pick (2026-12-24, in Virgil, AD's chat): "1 and 2 as you said. Make some variations to them so they dont
 all look the same when spawned random". Still 1 is the gang, still 2 the wanted man.
@@ -289,7 +289,9 @@ all look the same when spawned random". Still 1 is the gang, still 2 the wanted 
 - **Where a dead man comes to lie** (his `gang-lie.js`, with the `ground` the game gives): near a drop of more
   than 1.2 m he goes over it and down (from the hotel's porch roof he is in the street 1.13 s after the shot,
   `docs/shots/36-roof-fall.jpg`); where his fall would end in a wall, over a low edge or on a step, he turns,
-  staggers a little or falls another way. `ground` does not see crates and barrels that can be moved.
+  staggers a little or falls another way. `ground` does not see crates and barrels that can be moved, and
+  answers "no ground" for a place that is no number (mine: his first `gang-lie.js` could ask that for a man
+  killed at a run in a tight corner, and the error stopped the picture; mended in his e3b63d8).
 - **Seen in the game, 1280 by 720:** day and night, the gang standing, aiming and shooting, body kills and
   headshots, the wanted man hit on the head and standing, a fall on a porch, at a porch's edge (he turns and
   lies along the boards) and off the hotel's roof, the guns on the beat, both barrels, the built game.
