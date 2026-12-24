@@ -7,8 +7,8 @@ This is the **second cut** of the sound of all five, made the same day as the fi
 918 KB**, every file inside 60 KB (the largest is 20.4 KB). Everything here is **mine** until Robin has heard it.
 Nobody in the studio has heard any of it.
 
-**What the second cut changed** (it is in the game, Wade, GD's commit 1264f99, but for the last three sounds: the
-gate's snap in `rifle_end` and the two tried levers, which he has been told of):
+**What the second cut changed** (all of it is in the game: Wade, GD's commits 1264f99 and, for the gate's snap in
+`rifle_end` and the two tried levers, 9333147):
 
 - **The handling is laid on Virgil, AD's finished hands** (the `moments` in his `out\<gun>\<gun>.json`). Ten files
   were built again: `rifle_start`, `rifle_end`, `rifle_draw`, `shotgun_cock` (2), `shotgun_draw`, `sawnoff_open`
@@ -219,8 +219,11 @@ Nothing was heard by anyone. The second cut is in the game (Wade, GD's commit 12
 on the moment in Virgil, AD's JSON, read from his files, and he measured it there (the lever 0.17 and 0.32 s after a
 shot; the coach gun's reload 0.15, 0.61, 0.77, 1.07, 1.28 s, stretched by 1.033 because the game's reload is 1.55 s;
 the sawn-off's 0.15, 0.44, 0.59, 0.77, 0.94; the buffalo rifle's 0.20, 0.74, 1.04, 1.31). He ran it with the volume
-at nothing. Not in the game yet: the gate's snap in `rifle_end` and the two tried levers (he plays the full lever
-and the hammer after an empty click until he copies again). Not played: `sniper_breath`, and the sawn-off's and the
+at nothing. The gate's snap in `rifle_end` and the two tried levers came in with his 9333147: the tried lever's
+loudest moment is 0.30 s after the click, and the gate's snap falls 0.14 s before the hand. **The tried lever is
+heard only when he has no rounds left at all**: with rounds in the belt an empty click starts the reload in the same
+moment, and `rifle_start` (or the buffalo rifle's reload) is heard instead. `knife_draw` has its loudest moment
+0.09 s after the draw starts; after a throw with a knife left, 0.39 s after the knife leaves the hand. Not played: `sniper_breath`, and the sawn-off's and the
 buffalo rifle's `_near` and `_far` (no outlaw carries those guns). A cut on the ground, hay or cloth plays
 `knife_stuck_dirt` at 0.6 of its gain (his; right by me). `outlaw_died_quiet` plays on `enemyDied` with his mark
 `unseen`. The handling is laid on the numbers

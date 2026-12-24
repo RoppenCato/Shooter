@@ -226,6 +226,9 @@ files are `sniper_*`; he maps them in one line), `knife`; keys 4, 5, 6; all at o
 is in the game (his 1264f99, on Virgil, AD's models, fd7db2b): every handling sound lands on the moment in Virgil,
 AD's JSON, read from the files themselves (`src\data\arms.js`); the coach gun's reload is 1.55 s in the game, so
 his clip and my sounds are stretched by 1.033. `outlaw_died_quiet` plays on `enemyDied` with the mark `unseen`; a
-cut on the ground plays `knife_stuck_dirt` at 0.6 of its gain. The buffalo rifle reloads by itself 0.45 s after the shot. Outlaws carry the six-shooter, the
+cut on the ground plays `knife_stuck_dirt` at 0.6 of its gain. With his 9333147 the tried levers and the gate's snap
+are in too. **An empty click with rounds in the belt starts the reload in the same moment**, so the tried lever
+(`rifle_dry_lever`, `sniper_dry_lever`) is heard only when no rounds are left at all. After a throw with a knife
+left, `knife_draw`'s loudest moment is 0.39 s after the knife leaves the hand. The buffalo rifle reloads by itself 0.45 s after the shot. Outlaws carry the six-shooter, the
 repeater and the coach gun only. `?vol=0` runs the sound with nothing heard, and with `?drive=1` the page lists
 every file it starts in `dev.heard`. The sawn-off shares the coach gun's shells, hammers and empty click.
