@@ -392,7 +392,15 @@ saloon's mug: two creaks in 30 s. Virgil, AD's `film-moments.json` in his `out\s
 creaks and clangs (`at`, `what`, `strength`, `metres`). Laid on the film, the first clang was covered by the
 player's own shot (the revolver's body lasts 0.4 s at the ear), so `sign_clang` now rings for two thirds of a
 second. **A lesson for every sound told at the player's own shot:** it is heard only by what is left of it 0.3 s
-later. His count: one ball into the saloon's mug gives one clang
+later. The new clang is in the game since Wade, GD's 472cc74.
+
+**The other hits under the player's gun** (measured with `tools\under-shot.js`; `out\under-the-gun\NOTES.md`):
+the game starts a ball's hit `hitDelay(d)` = d/250 s after the shot, 32 ms at 8 m. So a ball into wood, stone,
+the ground or cloth is lost under the six-shooter out to about 40 m; a cracked pane, a drinking glass and a head
+he lives through nearly; a bottle, a pane, a crate, a barrel, a chair, a man hit or killed, a head burst and the
+sign are heard. The head's sounds (`headHit`) start at the shot itself, the hurt and the death `hitDelay` later.
+Asked of Wade, GD (mine, for Robin's ear): everything the player's own ball causes starts no sooner than 0.15 s
+after his shot, the head's sounds with the hurt; an outlaw's ball as now. His count: one ball into the saloon's mug gives one clang
 and five creaks in the next 10 s. Mine: one clang serves every board (they are all painted wood on iron), and one
 creak serves the wind and the swing after a hit (the strength makes the difference).
 

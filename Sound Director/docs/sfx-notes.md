@@ -247,5 +247,12 @@ above 1 kHz -36 and -44. A hit told at the shot (a ball into a sign, a bottle, a
 at 12 to 16 dB under the shot's level, so **its knock is under the gun, whatever it is made of**. What the player
 hears of it is what is left 0.3 s after the shot. A short knock (a bullet in wood, 0.13 s) is heard only from an
 outlaw's gun or far off. A sound that must be heard after the player's own shot needs something that lasts: a
-ring, pieces falling, a creak that follows. Measure it with the shot beside it, window by window, above 1 kHz
-(`work\signs\under-shot.js` is the pattern).
+ring, pieces falling, a creak that follows. Measure it with the shot beside it: `node tools\under-shot.js out\<set>
+[names] --metres 8` lays each file beside the six-shooter as the game plays it and prints when it is first heard
+and for how long.
+
+What it found on 2026-12-24, at 8 m: a ball into wood, stone, the ground (heard for 0.025 s of 0.12 to 0.23 s)
+and cloth (nothing) are lost out to about 40 m; a cracked pane, a glass and a head he lives through nearly; what
+has pieces falling, a voice or a ring is heard. Held back to 0.15 s after the shot, all of them are heard for most
+of their length; 0.2 s gains nothing more. The rifle covers for 0.7 s, the buffalo rifle for 1.2 s. An outlaw's
+ball beside the player has no gun at the ear and needs none of this.

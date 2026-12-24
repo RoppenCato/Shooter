@@ -9,7 +9,7 @@ swinging. They tell two moments (`Art Director\out\signs\NOTES.md`, his 051713c)
 **In the game** since Wade, GD's 0442580. To try it, with the sound on: in Bitter Wells stand under the saloon's
 hanging mug and wait for the wind (about two creaks in half a minute), then put a ball through it: the hit, and
 the sign creaking as it swings on. **With the sound on it:** `out\signs-film\signs.mp4`, Virgil, AD's film of the
-signs. (The hit was made again after the film was laid, below: Wade, GD's 0442580 has the first one.)
+signs. (The hit was made again after the film was laid, below; the game has the new one since Wade, GD's 472cc74.)
 
 **Listen:** `preview.mp3` (23 s), played about 10 dB louder than the game would. 0:00.6 the wind moves a sign beside
 you: four creaks, as far as the wind swings it. 0:08 a shot through a sign: the ball through the board and its iron
