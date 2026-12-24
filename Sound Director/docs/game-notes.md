@@ -326,3 +326,28 @@ tells me the swing time if it is another. The `locked` event now says the kind, 
 `cell_locked` before `door_locked`; no cell is locked today, in the jail or in the trial town. `cell_locked` is in
 the game since his 84c3276 (tried by him on a jail set down for the test with one cell locked). The cell's hinge
 (a wooden squeak slowed) stands in his `docs\state\sound.md` as open and mine.
+
+## 2026-12-24: the horses
+
+**Robin ordered horses** (Robin, 2026-12-24, in Virgil, AD's chat): "Make horses that can stand a little bit of
+everywhere it makes sense, outside salons etc." Twelve stand in Bitter Wells (`Art Director\out\horses\`, his
+6fb579d): two at the saloon's rail and one at its trough, two at the store, one at the bank, two before the hotel,
+one inside the livery, two in the corral (one drinking, one at the hay), one by the freight office. A horse never
+walks. Whether a horse can be hurt is open (the brief's question 14): no cry of pain.
+
+**What they tell** (`herd.on(what, [x, y, z], strength, id)`, at the moment itself; `motion.js`):
+
+| what | when | strength |
+| --- | --- | --- |
+| `stamp` | a forefoot put down hard, 0.48 s into the stamp; or each time a pawing hoof touches down (every 1.1 s for 2.2 s), the hoof then drawn back | 1; 0.5 |
+| `step` | a hoof set down when his feet follow his body (0.42 s a step calm, 0.19 s frightened); the forefeet landing from a fright, 0.84 and 0.92 s after the shot | 0.35 + 0.65 × his fright; 1 |
+| `snort` | 0.3 s into a nod; or at the shot itself when it frightens him by more than half | 0.4; how near the shot was |
+| `pull` | a tied horse, at the shot itself, when it frightens him by more than half | how near the shot was |
+
+A calm horse does one small thing every 7 to 22 s (a third of them a stamp, a sixth pawing, a quarter a nod with a
+snort, the rest a shake that tells nothing). A shot frightens every horse within its reach at once: the nearest one
+or two only for the snort and the pull. The fright's snort and pull are told **at the shot**, under the gun: I play
+them 0.3 s later (mine), when his head is up and the rope tight in the picture.
+
+**My sounds** (`out\wave-1-horses`, a first try): `horse_step` (4), `horse_stamp` (3), `horse_paw` (3, for a stamp
+of 0.5), `horse_pull` (3). No snort: no recording of a horse is on this PC.

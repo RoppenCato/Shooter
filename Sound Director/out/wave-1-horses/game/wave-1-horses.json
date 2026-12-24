@@ -1,0 +1,87 @@
+{
+  "about": "The wave-1-horses sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "horse_step": {
+      "files": [
+        "horse_step_1.ogg",
+        "horse_step_2.ogg",
+        "horse_step_3.ogg",
+        "horse_step_4.ogg"
+      ],
+      "gain": 0.202,
+      "seconds": [
+        0.147,
+        0.155,
+        0.144,
+        0.152
+      ],
+      "peak_ms": [
+        7,
+        9,
+        7,
+        6
+      ],
+      "event": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain by strength (0.35 to 1)"
+    },
+    "horse_stamp": {
+      "files": [
+        "horse_stamp_1.ogg",
+        "horse_stamp_2.ogg",
+        "horse_stamp_3.ogg"
+      ],
+      "gain": 0.372,
+      "seconds": [
+        0.19,
+        0.198,
+        0.183
+      ],
+      "peak_ms": [
+        7,
+        15,
+        7
+      ],
+      "event": "herd.on 'stamp' with strength 1: a forefoot put down hard. Placed at the horse"
+    },
+    "horse_paw": {
+      "files": [
+        "horse_paw_1.ogg",
+        "horse_paw_2.ogg",
+        "horse_paw_3.ogg"
+      ],
+      "gain": 0.248,
+      "seconds": [
+        0.466,
+        0.461,
+        0.467
+      ],
+      "peak_ms": [
+        9,
+        7,
+        6
+      ],
+      "event": "herd.on 'stamp' with strength 0.5: pawing, the hoof put down and drawn back through the dirt. Placed at the horse"
+    },
+    "horse_pull": {
+      "files": [
+        "horse_pull_1.ogg",
+        "horse_pull_2.ogg",
+        "horse_pull_3.ogg"
+      ],
+      "gain": 0.403,
+      "seconds": [
+        0.537,
+        0.605,
+        0.567
+      ],
+      "peak_ms": [
+        144,
+        171,
+        292
+      ],
+      "event": "herd.on 'pull': the rope and the rail take a frightened horse's weight. Placed at the horse, 0.3 s after it is told (it is told at the shot); gain by strength"
+    }
+  }
+}

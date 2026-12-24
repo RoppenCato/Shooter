@@ -158,3 +158,15 @@ Nothing was downloaded for this set. All CC0, all from the folders above.
 | a locked cell tried (`cell_locked`) | `kenney\impactMetal_medium_001`, `002`, `004.ogg`, `rubberduck\metal_spring_02.ogg`, `metal_hit_03.ogg`, `metal_slam_01.ogg` |
 | a roof hatch lifted (`hatch_open`) | `library\creak_b_3`, `4.wav` (Robin's pick in the Survival game: a hull creaking, also a chest's lid and a wooden door), `rubberduck\wood_hammer_02`, `wood_hit_04.ogg`, `metal_hit_01.ogg`, `wood_close_02`, `01.ogg`, `kenney\impactWood_medium_002`, `004.ogg` |
 | a roof hatch dropped (`hatch_close`) | `library\creak_b_4`, `3.wav`, `rubberduck\wood_slam_01`, `02.ogg`, `kenney\impactWood_heavy_003`, `000.ogg`, `rubberduck\wood_hit_08.ogg` |
+
+## What the horses use (wave 1, the horses)
+
+Nothing was downloaded for this set, and there is no recording of a horse in it: the hooves are stand-ins. All CC0,
+all from the folders above. The recordings of a real horse that were found (BigSoundBank 0285, 0286, 0287, 1543,
+0284, 1541, 1542, 1854, 0497) are listed in `out\wave-1-horses\NOTES.md` and wait for Robin's yes.
+
+| Sound | Recordings |
+| --- | --- |
+| a hoof set down (`horse_step`), a stamp (`horse_stamp`) | `library\logthud_v_1` to `3.wav` (Robin's pick in the Survival game: a log's thud), `kenney\footstep07`, `01`, `08`, `00.ogg`, `kenney\impactSoft_heavy_001`, `003`, `000`, `004.ogg`; the stamp's grit is `cart\bsb_1317.ogg` (from 6.9, 7.6, 8.3 s) |
+| pawing (`horse_paw`) | the hoof as above, `stone\grind_1.wav` (0.43 s from 0.3, 0.9, 1.5 s), `cart\bsb_1317.ogg` |
+| the rope and the rail (`horse_pull`) | `kenney\cloth1`, `cloth3.ogg`, `rubberduck\wood_hit_08.ogg`, `library\creak_b_2`, `1`, `3.wav` (Robin's pick: a hull creaking), `kenney\clothBelt2.ogg` |

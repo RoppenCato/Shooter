@@ -1,0 +1,28 @@
+{
+  "name": "horse_step",
+  "category": "wave-1-horses",
+  "gain": 0.202,
+  "use": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain by strength (0.35 to 1)",
+  "variations": [
+    {
+      "file": "horse_step_1.wav",
+      "seconds": 0.147,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_step_2.wav",
+      "seconds": 0.155,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_step_3.wav",
+      "seconds": 0.144,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_step_4.wav",
+      "seconds": 0.152,
+      "peak_dbfs": -1
+    }
+  ]
+}

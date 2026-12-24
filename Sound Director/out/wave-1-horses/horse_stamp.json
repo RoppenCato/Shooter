@@ -1,0 +1,23 @@
+{
+  "name": "horse_stamp",
+  "category": "wave-1-horses",
+  "gain": 0.372,
+  "use": "herd.on 'stamp' with strength 1: a forefoot put down hard. Placed at the horse",
+  "variations": [
+    {
+      "file": "horse_stamp_1.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_stamp_2.wav",
+      "seconds": 0.198,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_stamp_3.wav",
+      "seconds": 0.183,
+      "peak_dbfs": -1
+    }
+  ]
+}
