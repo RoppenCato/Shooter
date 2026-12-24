@@ -256,3 +256,22 @@ and cloth (nothing) are lost out to about 40 m; a cracked pane, a glass and a he
 has pieces falling, a voice or a ring is heard. Held back to 0.15 s after the shot, all of them are heard for most
 of their length; 0.2 s gains nothing more. The rifle covers for 0.7 s, the buffalo rifle for 1.2 s. An outlaw's
 ball beside the player has no gun at the ear and needs none of this.
+
+## A two-sided file reads 3 dB high in the kit (found 2026-12-24)
+
+`sfxkit.js` loads every file through ffmpeg as one channel of floats. For a file with two sides ffmpeg then adds
+the sides at 0.707 each and does not bring the sum back down, so the same signal on both sides comes out 3 dB
+louder than it is. A mono file is read right, and every master and every file of the game is mono: no gain, no
+level and no `under-shot` number is touched. What it did touch: the peaks I wrote for the first three films with
+sound (the horses, the signs, the town), each 3 dB too high; their notes are put right. The films themselves are
+alike, with the shot at about -4.5 dBFS.
+
+- **To measure a film or a preview, decode it first** with ffmpeg to 16-bit mono (`-ac 1 -c:a pcm_s16le`), or take
+  one side (`-af "pan=mono|c0=c0"`), and measure that file.
+- The kit's `load` is left as it is (mine): a recording with two sides that a build uses without `norm` would
+  come out 3 dB lower after a fix, and the balance inside sounds already in the game would move on their next
+  build. A source's own level does not matter where the build brings it to full scale, which nearly all do.
+- **A small sound against the bed:** the street's bed at the game's gain (0.048) sits at about -56 dBFS between 250
+  and 1000 Hz and -62 between 1 and 4 kHz (one ear, a fifth of a second at a time). A small sound whose loudest
+  fifth of a second is not above that is not heard. The mill in a weak wind at 24 m is 2 to 4 dB over it: the
+  quietest thing in the set that is still there.

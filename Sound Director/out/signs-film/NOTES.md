@@ -39,3 +39,6 @@ Not in the film's sound: the street's wind, the shots' own echo off the building
       -af "volume=-3.5dB,apad" -c:a aac -b:a 192k -shortest -movflags +faststart out\signs-film\signs.mp4
 
 Checked by measure: the first shot's peak is at 2.470 s, -1.5 dBFS; the creaks peak at -26, -29 and -23 dBFS.
+
+**Put right, 2026-12-24:** every dBFS number in "Checked by measure" above is 3 dB too high. My check had read the
+film's two sides as one. The first shot's true peak is -4.5 dBFS; the film is as it was, and as loud as the other films.

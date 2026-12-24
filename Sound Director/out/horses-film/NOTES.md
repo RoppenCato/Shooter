@@ -39,3 +39,6 @@ made, the film is laid again.
 
 Checked by measure: the shot's peak is at 7.736 s, -1.7 dBFS; the rope 8.0 to 8.7 s peaks at -9 dBFS, the stamp
 beside you at -11, the far stamp at -13, the pawing at -15.
+
+**Put right, 2026-12-24:** every dBFS number in "Checked by measure" above is 3 dB too high. My check had read the
+film's two sides as one. The shot's true peak is -4.7 dBFS; the film is as it was, and as loud as the other films.

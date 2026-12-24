@@ -28,5 +28,32 @@ player's own shot; the washing's gain times (0.3 + 0.7 × strength), faded as a 
     ffmpeg -i "..\Art Director\out\land\town.mp4" -i work\film-land\sound.wav -map 0:v -map 1:a -c:v copy
       -af "volume=-3.5dB,apad" -c:a aac -b:a 192k -shortest -movflags +faststart out\land-film\town.mp4
 
-Checked by measure: the shots peak at -1.4 dBFS; the first pot's pieces peak at -11 dBFS after the gun, the sheet
-at -18, the pumpkin's at -20.
+Checked by measure: the shots peak at -4.4 dBFS; the first pot's pieces peak at -14 dBFS after the gun, the sheet
+at -21, the pumpkin's at -27. (My first note said 3 dB more for each: the check had read the film's two sides
+as one. The film is as it was.)
+
+## The second film: the jar, a bush, the windmill
+
+`jar-bush-mill.mp4` (12.5 s, not in git: 4.6 MB) is Virgil, AD's `Art Director\out\land\jar-bush-mill.mp4` (his
+1d34269) with my sounds laid from his `jar-bush-mill-moments.json`. **Played as the game plays them** (Wade, GD's
+44dc191), at the game's own loudness, and as loud as the first film.
+
+| In the film | At | Sound |
+| --- | --- | --- |
+| a shot breaks the water jar (3 m) | 0.6 s; the jar heard from 0.75 s | the six-shooter's shot; `smash_jar` |
+| a shot shakes a big chamisa (4 m) | 2.967 s; the bush from 3.12 s | the shot; `bush_shake` |
+| he runs through that chamisa and the sage behind it | 4.6 s and 4.833 s | `bush_shake` once: the second moment comes 0.233 s after the first, and the game plays no bush twice within a quarter second |
+| the windmill turns in a good wind (18 m) | 6.0 s | `mill_creak`, quiet |
+| the windmill again, the wind dropped (16 m) | 9.967 s | `mill_creak`, very quiet |
+
+Checked by measure: the shots peak at -4.5 dBFS; the jar's shards after the gun at -15, its water at -24; the bush
+by the ball at -15, the run at -20; the mill at -26 in the good wind and -33 in the weak one.
+
+**Is the mill heard at all?** Against the street's bed at the game's gain (one ear, band by band, the mill's
+loudest fifth of a second against the bed's middle): 12 to 15 dB over the bed in the good wind at 18 m, 7 to 10 dB
+over it in the weak wind at 16 m, 2 to 4 dB over it in a weak wind at 24 m, which is only just. Near the mill
+(5 m) 11 to 20 dB over. The film has no bed in it, so there the mill stands alone. A phone's speaker will not show
+the weak turn.
+
+Made again: `node sfx\wave-1-land\_film-land.js jar-bush-mill-moments.json _tour-film-more.json`, then the same two
+commands as above with `_tour-film-more.json`, `sound-more.wav` and `jar-bush-mill.mp4`.
