@@ -34,13 +34,16 @@ hotel's porch roof go over the edge into the street; then one four times slower,
 | --- | --- | --- |
 | the first shot | 0.40 s | the six-shooter's shot, `outlaw_died` |
 | he lands | 1.54 s | `outlaw_fall_hard`, its loudest moment on the landing |
-| his gun, his hat | about 2.05 and 2.10 s | `outlaw_gun_land`, `outlaw_hat_land` |
+| his rifle touches the street | 1.77 s | `outlaw_gun_land` |
+| his hat lands, behind him | 2.02 s | `outlaw_hat_land` |
+| the rifle comes down again after its bounce | about 2.2 s | `outlaw_gun_land`, at half |
 | the second shot | 3.017 s | the shot, `outlaw_died` |
 | he lands | 4.157 s | `outlaw_fall_hard` |
-| his gun, his hat | about 4.38 and 4.57 s | `outlaw_gun_land`, `outlaw_hat_land` |
+| his gun, his hat | 4.37 and 4.60 s | `outlaw_gun_land`, `outlaw_hat_land` |
 
 The shots are found by the frames' brightness; the landing is 1.14 s after (Virgil, AD's number); the gun and the
-hat have no list and are read by eye from stills, to about a tenth of a second. The whole is 5.5 dB down. Made
+hat have no list: Virgil, AD read them from the single frames, to about 0.05 s (my first reading by eye had the
+rifle 0.28 s late in the first fall). The whole is 5.5 dB down. Made
 again: `node tools\sfx-preview.js out\wave-1-hits work\film-roof\sound.wav sfx\wave-1-hits\_tour-roof.json`, then
 the same ffmpeg line as below with `roof-fall.mp4`.
 

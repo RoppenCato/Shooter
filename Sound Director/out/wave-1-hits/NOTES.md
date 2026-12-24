@@ -255,8 +255,8 @@ a straight line between; on boards with `outlaw_fall_wood` under it. Off the hot
 after the shot, the gun 1.23 s, the hat 1.57 s. Not checked by him: a hard landing on boards (no roof over boards
 was at hand) and the lowest drop. In the film with sound the two shots are
 found by the frames' brightness and the landing laid 1.14 s after each (checked by measure: its loudest moment at
-1.540 and 4.157 s); the gun and the hat have no list there and are laid by eye from stills, to about a tenth of a
-second. The 68 older files in `game\` are as they were, to the byte. The set is now 71 OGG files, 438 KB, the
+1.540 and 4.157 s); the gun and the hat have no list there and are laid as Virgil, AD read them from the single frames,
+to about 0.05 s. The 68 older files in `game\` are as they were, to the byte. The set is now 71 OGG files, 438 KB, the
 largest 16.6 KB.
 
 ## How it is made again
