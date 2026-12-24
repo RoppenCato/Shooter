@@ -22,12 +22,13 @@ export function makeMotion({ seed = 1, tied = true, does = null } = {}) {
   const S = {}; if (does && R() < 0.8) firstDown = true; const to = (n, want, hard, dt, damp = 1) => { const s = (S[n] ??= { x: want, v: 0 }), w = hard; s.v += (w * w * (want - s.x) - 2 * damp * w * s.v) * dt; s.x += s.v * dt; return s.x; };
   // easing: a value that follows and never jumps, at any frame rate
   const E = {}, ease = (n, want, quick, dt) => (E[n] = n in E ? E[n] + (want - E[n]) * (1 - exp(-dt * quick)) : want);
-  let t = between(0, 40), pose = firstDown ? DOWN[does] : pick(), poseT = between(0, 6), side = R() < 0.5 ? -1 : 1, rest = R() < 0.7 ? (R() < 0.5 ? -1 : 1) : 0, restT = between(3, 12), swish = -9, swishT = between(1, 5), swishK = 1, fright = 0, shy = 0, away = 0, watched = 0, act = null, actT = between(3, 14), nearT = 0, bored = 0, rear = 9, rearK = 0, scare = 0, scareT = 0, scareP = 0, bout = false, due = null, RL = 0.95;
+  let t = between(0, 40), pose = firstDown ? DOWN[does] : pick(), poseT = between(0, 6), side = R() < 0.5 ? -1 : 1, rest = R() < 0.7 ? (R() < 0.5 ? -1 : 1) : 0, restT = between(3, 12), swish = -9, swishT = between(1, 5), swishK = 1, fright = 0, shy = 0, away = 0, watched = 0, act = null, actT = between(3, 14), nearT = 0, bored = 0, rear = 9, rearK = 0, scare = 0, scareT = 0, scareP = 0, bout = false, due = null, RL = 0.95, toldStep = -9, toldPull = -9, reared = 0;
   const flick = { L: -9, R: -9 }, feet = Object.fromEntries(['FL', 'FR', 'HL', 'HR'].map((n) => [n, { x: 0, z: 0, up: 0, k: 1, from: [0, 0], to: [0, 0], high: 0 }]));
-  const M = { on: null, get fright() { return fright; }, say(w, k = 1) { M.on?.(w, k); } };
+  const M = { on: null, get fright() { return fright; }, say(w, k = 1) { // in a long fight a frightened horse does not tell every hoof, nor pull at every shot
+    if (w === 'step' && k < 1) { if (t - toldStep < (fright > 0.2 ? 0.9 : 0.25)) return; toldStep = t; } if (w === 'pull') { if (t - toldPull < 4) return; toldPull = t; } M.on?.(w, k); } };
   // each horse has his own nerve: how long before he starts, how fast he comes up, and whether he comes up at all
   M.startle = (k = 1, from = 0) => { if (k >= 0.06 && !(due && due.k >= k)) due = { k, from, t: due ? due.t : between(0.02, 0.17) }; };
-  const start = ({ k, from }) => { const fresh = k > fright + 0.12; fright = Math.max(fright, clamp(k)); shy = Math.max(shy, 0.4 + 1.6 * k); if (fresh) { away = from ? -sign(from) : R() < 0.5 ? -1 : 1; if (act) act.left ??= 1; if (k > 0.5) { scare = k; scareT = 0; scareP = tied ? k : 0; } swish = t; swishK = 0.6 + k; if (rear > 1.2 && R() < (k - 0.62) * 5) { rear = 0; RL = between(0.84, 1.10); rearK = 0.55 + 0.55 * k * between(0.8, 1.1); } } };
+  const start = ({ k, from }) => { const fresh = k > fright + 0.12; fright = Math.max(fright, clamp(k)); shy = Math.max(shy, 0.4 + 1.6 * k); if (fresh) { away = from ? -sign(from) : R() < 0.5 ? -1 : 1; if (act) act.left ??= 1; if (k > 0.5) { scare = k; scareT = 0; scareP = tied ? k : 0; } swish = t; swishK = 0.6 + k; if (rear > 1.2 && R() < (k - 0.62) * 5) { rear = 0; RL = between(0.84, 1.10); reared = k; rearK = 0.55 + 0.55 * k * between(0.8, 1.1); } } };
   M.step = (dt, { yaw = 0, far = 99 } = {}) => {
     dt = Math.min(dt, 0.05); t += dt; fright *= exp(-dt * (fright > 0.5 ? 0.55 : 0.8)); if (fright < 0.01) fright = 0; shy = Math.max(0, shy - dt * 0.12);
     if (due && (due.t -= dt) <= 0) { start(due); due = null; }
@@ -55,6 +56,7 @@ export function makeMotion({ seed = 1, tied = true, does = null } = {}) {
     const breath = sin(t * (1.45 + 1.8 * f)) * (1 + f), bz = to('bz', -0.21 * f, f > 0.3 ? 7 : 1.6, dt, 0.85), bx = to('bx', away * 0.10 * f + 0.022 * (rr - rl), f > 0.3 ? 7 : 2.4, dt, 0.85), by = to('by', -0.035 * f, 8, dt);
     // told when it is seen: the snort as his head comes up, the pull as his weight comes on the rope
     if (scare && (scareT += dt) > 0.16) { M.say('snort', scare); scare = 0; } if (scareP && S.bz.x < -0.11 * scareP) { M.say('pull', scareP); scareP = 0; }
+    if (reared && rear > 0.10) { M.say('rear', reared); reared = 0; }
     if (!bout && chew > 0.6) { bout = true; M.say(does === 'drink' ? 'drink' : 'chew', 1); } else if (bout && chew < 0.3) bout = false;
     // the feet follow the body when it has gone too far from over them; two never leave the ground side by side
     const busy = Object.values(feet).filter((o) => o.k < 1).length;

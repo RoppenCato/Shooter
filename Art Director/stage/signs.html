@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>signs</title><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+// The sign shop. ?view=letters (the alphabets) | sheet (every sign on the one picture) . Pictures into work\signs\.  Virgil, AD.
+import { FACES, text, lay } from './lib/signs/letters.js';
+import { SIGNS, make } from './lib/signs/town.js';
+import { log, save, done } from './lib/boot.js';
+const q = new URLSearchParams(location.search), c = document.getElementById('c'), x = c.getContext('2d'), view = q.get('view') ?? 'sheet';
+if (view === 'letters') {
+  c.width = 2000; c.height = 1300; x.fillStyle = '#d9c9a2'; x.fillRect(0, 0, 2000, 1300); x.fillStyle = '#2a211f'; let y = 24;
+  for (const F of Object.values(FACES)) for (const s of ['ABCDEFGHIJKLMNOPQRS', 'TUVWXYZ&0123456789.,\'-\u00b7!$\u00a2']) { const t = text(s, F), h = Math.min(74, 1950 / t.w); x.fill(lay(t.polys, (a, b) => [20 + a * h, y + b * h])); y += 104; }
+  await save(c, 'work/signs/letters.png'); log('letters');
+} else if (view === 'atlas') {
+  // the one sheet the game reads, and where each sign lies on it: out\signs\signs.png (made a .webp by tools\signs-pack.py) and signs.json
+  const W = 2048, gap = 6, all = SIGNS.map((s) => ({ ...s, c: make(s).canvas, cut: !!s.o.cut })).sort((a, b) => b.c.height - a.c.height || b.c.width - a.c.width), rows = []; // shelves, each sign on the shelf where it wastes least
+  let foot = gap; for (const o of all) { let best = null; for (const r of rows) if (r.x + o.c.width + gap <= W && o.c.height <= r.h && (!best || r.h < best.h)) best = r; if (!best || best.h > o.c.height * 1.9) { const r = { x: gap, y: foot, h: o.c.height }; if (foot + r.h + gap <= W) { rows.push(r); foot += r.h + gap; best = r; } } o.at = [best.x, best.y]; best.x += o.c.width + gap; }
+  c.width = c.height = W; x.clearRect(0, 0, W, W); const sw = { wood: '#4a382b', plank: '#6b5139', pale: '#85694a', iron: '#2c2d35' }; const signs = {}, swatches = {};
+  for (const o of all) { const [X, Y] = o.at, w = o.c.width, h = o.c.height; if (!o.cut) for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2], [-1, 0], [1, 0], [0, 1], [0, -1]]) x.drawImage(o.c, X + dx, Y + dy); x.clearRect(X, Y, o.cut ? w : 0, o.cut ? h : 0); x.drawImage(o.c, X, Y); const S = o.o.shape ?? [[-o.w / 2, -o.h / 2], [o.w / 2, -o.h / 2], [o.w / 2, o.h / 2], [-o.w / 2, o.h / 2]]; signs[o.id] = { px: [X, Y, w, h], size: [o.w, o.h], ...(o.cut ? { cut: true } : {}), shape: S.map((p) => p.map((v) => +v.toFixed(3))) }; }
+  Object.entries(sw).forEach(([n, col], i) => { const X = 8 + i * 20, Y = W - 20; x.fillStyle = col; x.fillRect(X, Y, 16, 16); swatches[n] = [X + 8, Y + 8]; }); log('foot of the sheet', foot, 'of', W, all.length, 'signs');
+  await save(c, 'work/signs/atlas.png'); await fetch('/save?file=out/signs/signs.json', { method: 'POST', body: JSON.stringify({ file: 'signs.webp', madeBy: 'Virgil, AD', made: '2026-12-24', sheet: [W, W], swatches, signs }) });
+} else {
+  // every sign on a grey-brown wall, as big as it is made; ?only=SALOON,BANK
+  const only = q.get('only')?.split(','), t0 = performance.now(), all = SIGNS.filter((s) => !only || only.some((o) => s.id.startsWith(o))).map((s) => ({ ...s, c: make(s).canvas })); log(all.length, 'signs in', Math.round(performance.now() - t0), 'ms, points', all.reduce((s, o) => s + o.c.width * o.c.height, 0));
+  const W = Number(q.get('wide') ?? 2000); let X = 12, Y = 12, H = 0; const at = all.map((o) => { if (X + o.c.width > W - 12) { X = 12; Y += H + 12; H = 0; } const p = [X, Y]; X += o.c.width + 12; H = Math.max(H, o.c.height); return p; }); c.width = W; c.height = Y + H + 12; x.fillStyle = '#6a5644'; x.fillRect(0, 0, W, c.height); all.forEach((o, i) => x.drawImage(o.c, ...at[i])); await save(c, `work/signs/${q.get('name') ?? 'sheet'}.png`);
+}
+done();
+</script>

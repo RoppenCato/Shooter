@@ -72,3 +72,5 @@ The template's sprite tools came with the studio and stay for the lessons in the
 atlases; Shooter has none. The template's pages in `viewer\`: `pick.html` (numbered pictures to pick from on a phone; copy it beside the
 pictures, fill its JSON block, publish the folder as an artifact) is of use; `moving.html` plays sprite atlases and
 is not. `blender\` holds an earlier game's Blender scripts for sprites; its Mixamo binding is the part worth reading.
+
+`signs-pack.py`: the signs' sheet made small for the game: `node tools/shot.js "stage/signs.html?view=atlas"`, then `python tools/signs-pack.py`.

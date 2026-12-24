@@ -63,12 +63,14 @@ All of this is mine, for Robin to judge.
 | `step` | a hoof set down: shifting his feet, or landing from his fright | 0.35 to 1 |
 | `snort` | he nods and blows; or a fright, as his head comes up (0.2 to 0.35 s after the shot) | 0.4, or how near the shot was |
 | `pull` | his weight comes on the rope and the rail (0.25 to 0.4 s after the shot) | how near the shot was |
+| `rear` | he comes up off his forefeet (not every frightened horse does) | how near the shot was |
 | `chew` | he starts a bout at the hay | 1 |
 | `drink` | he starts a bout at the trough | 1 |
 
 `film-moments.json` has every moment of `horses.mp4`, in seconds from its start.
 
-One shot frightens the whole street, so up to twelve horses snort in the same moment. Play the nearest one or two only.
+One shot frightens the whole street, so up to twelve horses snort in the same moment. Play the nearest one or two only. A frightened horse tells at most one hoof in 0.9 s,
+and the rope once in 4 s.
 
 ## The places in Bitter Wells
 

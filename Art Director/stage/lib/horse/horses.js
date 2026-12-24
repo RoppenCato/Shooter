@@ -5,7 +5,7 @@
 //     herd.group     herd.update(game, dt, t, eye)     herd.dispose()
 //     herd.struck(id, dir)       a ball in that horse (he starts; whether he can be hurt is not said here)
 //     herd.heard(x, y, z, r)     a shot that game.noise does not tell of (an outlaw's): r, how far it is heard
-//     herd.on = (what, at, strength, id) => {}         'stamp', 'step', 'snort', 'pull', 'chew', 'drink', for the ear
+//     herd.on = (what, at, strength, id) => {}         'stamp', 'step', 'snort', 'pull', 'rear', 'chew', 'drink', for the ear
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -30,7 +30,8 @@ export function readHorses(gltf) {
 
 export function makeHorses({ file, pieces = null } = {}) {
   let kit = pieces; const herds = new Set();
-  const ready = kit ? Promise.resolve() : new GLTFLoader().loadAsync(file).then((g) => { kit = readHorses(g); for (const h of herds) h.fill(); });
+  const open = (more) => new GLTFLoader().loadAsync(file).catch((err) => { if (!more) throw err; return new Promise((ok) => setTimeout(ok, 1500)).then(() => open(more - 1)); }); // twice more, then said
+  const ready = kit ? Promise.resolve() : open(2).then((g) => { kit = readHorses(g); for (const h of herds) h.fill(); }, (err) => { console.error('horses: the shapes could not be read, no horse is drawn', err); });
   function build(level, { sky = null, seed = level.id ?? level.name ?? 1 } = {}) {
     const group = new THREE.Group(), list = level.view?.horses ?? [], all = [], deal = makeDeal(seed); group.name = 'horses'; let rope = null, frame = 0, lastNoise = -1, gone = false;
     const wants = list.map((h, i) => deal(h.id ?? 'horse' + i, { saddled: h.saddled ?? !!h.tied }));
