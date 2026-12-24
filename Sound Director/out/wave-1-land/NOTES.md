@@ -83,7 +83,8 @@ The names follow the game's `smash_` family. Wade, GD took `smash_pot`, `smash_p
 - **`jar`**: `smash_jar`, as the pot (its strength of 1.2 kept as it is).
 - **`tin`**: `tin_over`, as a small thing that breaks, at 0.7 of its gain as he has it.
 - **`bush`**: `bush_shake`, placed at the bush, faded as a small sound to nothing at 25 m, its gain times
-  (0.3 + 0.7 × strength). Under the hold when `by` is 'shot'; at once when the player goes through it.
+  (0.3 + 0.7 × strength). Under the hold when `by` is 'shot'; at once when the player goes through it. The game plays no bush
+  twice within 0.2 s (Wade, GD's), so a run through a thicket is a row of them.
 - **`mill`**: `mill_creak`, placed at the wheel, faded as a small sound to nothing at 35 m (it is told within 25),
   its gain times (0.3 + 0.7 × strength).
 - **`hens`**: nothing yet. Look for `hens_scatter` and stay silent without it.

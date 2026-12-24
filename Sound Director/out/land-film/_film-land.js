@@ -5,11 +5,11 @@
 //   node sfx/wave-1-land/_film-land.js jar-bush-mill-moments.json _tour-film-more.json       his second film
 // His list has the seconds of the shots, and each moment with its second (at), its strength, its metres from the
 // ear and, in the later list, who did it (by: 'shot' for the player's own ball). Laid as the game plays them
-// (Wade, GD's sound.small, his ac61b00 and 44dc191): a pot, a pumpkin and the jar faded as the other things that
+// (Wade, GD's sound.small, his ac61b00, 44dc191 and 770596f): a pot, a pumpkin and the jar faded as the other things that
 // break (all of it near, a quarter far off), the pot's gain times its strength (kept between 0.6 and 1.2), the jar
 // at 1.2; the washing, a bush and the mill as small sounds to nothing at 20, 25 and 35 m, their gain times
 // (0.3 + 0.7 x strength); what the player's own ball did no sooner than 0.15 s after his shot; a bush not twice
-// within a quarter second (the second is dropped, as the game drops it). The hens are silent: not made. The shots
+// within 0.2 s (a second one sooner is dropped, as the game drops it; Virgil, AD never tells two closer than 0.22 s). The hens are silent: not made. The shots
 // are the six-shooter's, at the ear.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -23,7 +23,7 @@ const small = (d, end) => d >= end ? 0 : d <= 14 ? 0.25 + 0.75 / (1 + (d / 14) *
 // (a list without `by` is the first film's: there every pot and pumpkin was shot)
 const held = (m) => { if ('by' in m && m.by !== 'shot') return m.at; const s = film.shots.filter((x) => x <= m.at && m.at - x < 0.1).pop(); return s === undefined ? m.at : Math.max(m.at, s + Math.max(HOLD, m.metres / 250)); };
 const out = [], next = {}, silent = {}, last = {};
-const AGAIN = { bush: 0.25, hens: 1.5 };      // the game's own limits: not twice within these seconds
+const AGAIN = { bush: 0.2, hens: 1.5 };      // the game's own limits: not twice within these seconds
 const k1 = (m) => 0.3 + 0.7 * Math.min(1, Math.max(0, m.strength));
 const pick = (name) => (next[name] = ((next[name] || 0) % set[name].files.length) + 1);     // the files in turn
 for (const s of film.shots) out.push([s, 'out/wave-1-guns/revolver_shot_1.wav', 1, 1.0]);

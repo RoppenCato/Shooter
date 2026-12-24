@@ -36,18 +36,18 @@ as one. The film is as it was.)
 
 `jar-bush-mill.mp4` (12.5 s, not in git: 4.6 MB) is Virgil, AD's `Art Director\out\land\jar-bush-mill.mp4` (his
 1d34269) with my sounds laid from his `jar-bush-mill-moments.json`. **Played as the game plays them** (Wade, GD's
-44dc191), at the game's own loudness, and as loud as the first film.
+44dc191 and 770596f), at the game's own loudness, and as loud as the first film.
 
 | In the film | At | Sound |
 | --- | --- | --- |
 | a shot breaks the water jar (3 m) | 0.6 s; the jar heard from 0.75 s | the six-shooter's shot; `smash_jar` |
 | a shot shakes a big chamisa (4 m) | 2.967 s; the bush from 3.12 s | the shot; `bush_shake` |
-| he runs through that chamisa and the sage behind it | 4.6 s and 4.833 s | `bush_shake` once: the second moment comes 0.233 s after the first, and the game plays no bush twice within a quarter second |
+| he runs through that chamisa and the sage behind it | 4.6 s and 4.833 s | `bush_shake` twice, 0.233 s apart. (The first laying had one: the game then played no bush twice within a quarter second. Wade, GD made it 0.2 s, his 770596f, and the film was laid again) |
 | the windmill turns in a good wind (18 m) | 6.0 s | `mill_creak`, quiet |
 | the windmill again, the wind dropped (16 m) | 9.967 s | `mill_creak`, very quiet |
 
 Checked by measure: the shots peak at -4.5 dBFS; the jar's shards after the gun at -15, its water at -24; the bush
-by the ball at -15, the run at -20; the mill at -26 in the good wind and -33 in the weak one.
+by the ball at -15, the run's two at -20 and -22; the mill at -26 in the good wind and -33 in the weak one.
 
 **Is the mill heard at all?** Against the street's bed at the game's gain (one ear, band by band, the mill's
 loudest fifth of a second against the bed's middle): 12 to 15 dB over the bed in the good wind at 18 m, 7 to 10 dB

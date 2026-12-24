@@ -447,7 +447,8 @@ nothing at 20 m times (0.3 + 0.7 × strength), the nearest two lines only. By th
 (`Math.max(0.15, hitDelay(d))`); run into, or an outlaw's ball, at once. The hens: looks for `hens_scatter`,
 silent without it, not twice within 1.5 s. The later four (his 44dc191): the jar as the pot at strength 1.2, under the hold when the player's own ball
 broke it; the bush a small sound to nothing at 25 m times (0.3 + 0.7 × strength), under the hold when `by` is
-'shot', at once when he walks through, not twice within a quarter second (his); the mill to nothing at 35 m times
+'shot', at once when he walks through, not twice within 0.2 s (his; a quarter second at first, which dropped the second
+bush of a run told 0.233 s after the first; changed in his 770596f); the mill to nothing at 35 m times
 (0.3 + 0.7 × strength), started at the moment; the can as a thing that breaks at 0.7, none standing. His count at no volume: a pot shot from 4 m starts 0.15 s
 after the shot, two pots run into start at once; beside a washing line five flaps in 20 s, the four files in
 turn; walking through the brush `bush_shake` three times in 4 s, at once; a shot into the brush 0.15 s after the shot;
