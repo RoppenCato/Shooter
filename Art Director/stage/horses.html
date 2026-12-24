@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The horses</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The horses in the first street at golden hour, straight from the sculpt (work/horse/thin.json).
+//   node tools/shot.js "stage/horses.html"                 a row of them            work\horse\row.png
+//   ...&i=2&view=round   one from four sides;  &view=head  his head near;  &seed=3 &n=6 &bare=1 &which=far &flat=1 &coat=grey
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { cutHorse } from './lib/horse/parts.js';
+import { makeDeal, dressHorse, horsePaint, setMarks } from './lib/horse/coat.js';
+import { makeBones, undo, stand, place } from './lib/horse/rig.js';
+const q = query(), view = q.view ?? 'row', look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = Number(q.w ?? 1920), H = Number(q.h ?? 1080);
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: Number(q.fov ?? 40), ...q, plain: 1 } });
+st.renderer.debug.onShaderError = (gl, p, v, f) => { log('SHADER', gl.getShaderInfoLog(v) ?? '', gl.getShaderInfoLog(f) ?? ''); };
+const t0 = performance.now(), pieces = cutHorse(await (await fetch('/work/horse/thin.json')).json()); log('cut in', Math.round(performance.now() - t0), 'ms');
+if (q.count) for (const [k, p] of Object.entries(pieces)) log(k.padEnd(14), p.near.attributes.position.count / 3, (p.far?.attributes.position.count ?? 0) / 3);
+const draw = () => { st.renderer.render(st.scene, st.cam); return finishStill(st); };
+const n = Number(q.n ?? 5), deal = makeDeal(q.seed ?? 1), only = q.i !== undefined ? Number(q.i) : null, all = [];
+for (let i = 0; i < n; i++) {
+  const w = deal('h' + i, { saddled: q.bare ? false : i % 5 !== 4, coat: q.coat, pinto: q.pinto === undefined ? undefined : Number(q.pinto) }); if (only !== null && i !== only) continue;
+  const g = dressHorse(pieces, w, q.which ?? 'near'); if (q.flat) g.computeVertexNormals(); const m = setMarks(horsePaint(), w), bones = makeBones(), mesh = new THREE.SkinnedMesh(g, m), root = new THREE.Group(); root.add(mesh, ...bones); mesh.bind(new THREE.Skeleton(bones, undo()), new THREE.Matrix4()); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  place(bones, stand(q.pose ? JSON.parse(q.pose) : {})); root.scale.setScalar(w.build); st.scene.add(root); all.push({ root, w, i }); log(i, w.coat, w.marks.blaze, w.wears.join(' '), g.attributes.position.count / 3, 'triangles');
+}
+all.forEach((h, k) => { const f = all.length === 1 ? 0 : k / (all.length - 1) - 0.5; h.root.position.set(only !== null ? 3.2 : 3.6 + f * Number(q.wide ?? 9.5), 0, only !== null ? 19 : 14.2 + (k % 2) * 1.4); h.root.rotation.y = ((Number(q.turn ?? 0)) + (only === null ? 62 + (k * 47) % 60 - 30 : 0)) * Math.PI / 180; });
+if (only !== null) {
+  const o = document.createElement('canvas'); o.width = W; o.height = H; const c = o.getContext('2d'), P = all[0].root.position, A = view === 'head' ? [[90, 0], [15, 0], [-60, 0], [150, 0]] : view === 'one' ? [[Number(q.yaw ?? 60), 0]] : [[90, 0], [28, 0], [-58, 0], [205, 0]], D = Number(q.d ?? (view === 'head' ? 2.1 : 4.6)), at = view === 'head' ? [0, 1.50, 1.15] : [0, 0.95, 0.15];
+  for (let i = 0; i < A.length; i++) { all[0].root.rotation.y = 0; const a = A[i][0] * Math.PI / 180, s = A.length === 1 ? 1 : 2, turn = -a; all[0].root.rotation.y = turn; const p = new THREE.Vector3(...at).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn).add(P); st.cam.position.set(p.x, view === 'head' ? 1.62 : 1.65, p.z + D); st.cam.lookAt(p); st.cam.updateMatrixWorld(); const cv = draw(); c.drawImage(cv, (i % s) * W / s, Math.floor(i / s) * H / s, W / s, H / s); }
+  await save(o, `work/horse/${q.name ?? view}.png`);
+} else await save(draw(), `work/horse/${q.name ?? view}.png`);
+done();
+</script>

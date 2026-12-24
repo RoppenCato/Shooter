@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A horse</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The horse as he is being made.
+//   node tools/shot.js "stage/horse.html"                  the sculpt from the side, ahead, behind and aslant    work\horse\sculpt.png
+//   ...&size=0.012   how fine;  &view=head   the head near
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { net, facing } from './lib/horse/sculpt.js';
+const q = query(), W = 1920, H = 1080, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.append(r.domElement);
+const t0 = performance.now(), n = net(Number(q.size ?? 0.016)); log(n.tri.length, 'triangles in', Math.round(performance.now() - t0), 'ms');
+const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(n.pos, 3)); g.setIndex(n.tri.flat()); const N = []; for (let i = 0; i < n.pos.length; i += 3) N.push(...facing(n.pos[i], n.pos[i + 1], n.pos[i + 2])); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#8a7a5c'); scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#a8683c' }))); scene.add(new THREE.HemisphereLight('#9fc0d8', '#6a5a40', 1.1));
+const sun = new THREE.DirectionalLight('#fff0d8', 2.6); scene.add(sun, sun.target); const grid = new THREE.GridHelper(4, 40, '#444', '#6a5e48'); scene.add(grid);
+const cam = new THREE.PerspectiveCamera(20, 1, 0.05, 60), views = q.view === 'head' ? [[90, 2, 1.4], [20, 2, 1.4], [140, 2, 1.4], [50, 25, 1.4]] : [[90, 3, 0], [0, 3, 0], [180, 3, 0], [48, 12, 0]];
+r.setScissorTest(true);
+views.forEach(([yaw, pitch], i) => { const x = (i % 2) * W / 2, y = (1 - (i >> 1)) * H / 2, D = q.view === 'head' ? 3.0 : 6.0, a = yaw * Math.PI / 180, b = pitch * Math.PI / 180, at = q.view === 'head' ? [0, 1.52, 1.18] : [0, 0.92, yaw === 90 ? 0.28 : 0.1]; r.setViewport(x, y, W / 2, H / 2); r.setScissor(x, y, W / 2, H / 2); cam.aspect = W / H; cam.position.set(at[0] + Math.sin(a) * Math.cos(b) * D, at[1] + Math.sin(b) * D, at[2] + Math.cos(a) * Math.cos(b) * D); cam.lookAt(...at); cam.updateProjectionMatrix(); sun.position.copy(cam.position).add(new THREE.Vector3(Math.cos(a) * -5, 6, Math.sin(a) * 5)); r.render(scene, cam); });
+await save(r.domElement, 'work/horse/sculpt.png'); done();
+</script>

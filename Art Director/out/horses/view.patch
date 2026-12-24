@@ -1,0 +1,113 @@
+diff -ru a/src/data/levels/bitter-wells.js b/src/data/levels/bitter-wells.js
+--- a/src/data/levels/bitter-wells.js
++++ b/src/data/levels/bitter-wells.js
+@@ -44,6 +44,23 @@
+     { id: 'ranch', plan: 'ranch', at: [40, 23.5], front: 'n' }, // the last house to the east
+   ],
+ 
++  // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
++  // One before a trough drinks, one before the hay eats. A tied one is saddled, a loose one is not.
++  horses: [
++    { id: 'saloon1', at: [-4.42, -2.55], deg: 86, tied: [-6.1, 0.88, -2.5] },
++    { id: 'saloon2', at: [-4.35, -1.15], deg: 95, tied: [-6.1, 0.88, -1.3] },
++    { id: 'saloon3', at: [-4.02, 5.7], deg: 92 }, // at the trough before the porch
++    { id: 'store1', at: [-4.35, 20.35], deg: 84, tied: [-6.1, 0.88, 20.4] },
++    { id: 'store2', at: [-4.42, 21.75], deg: 97, tied: [-6.1, 0.88, 21.6] },
++    { id: 'bank1', at: [6.98, 5.35], deg: 266, tied: [8.7, 0.88, 5.3] },
++    { id: 'hotel1', at: [5.75, -3.88], deg: 4, tied: [5.8, 0.88, -5.6] },
++    { id: 'hotel2', at: [7.2, -3.82], deg: 355, tied: [7.0, 0.88, -5.6] },
++    { id: 'livery', at: [-12.75, 35.75], deg: 96 }, // the first thing you see
++    { id: 'corral1', at: [15.1, 38.05], deg: 180 }, // drinks
++    { id: 'corral2', at: [18.45, 37.9], deg: 2 }, // at the hay
++    { id: 'freight1', at: [-10.6, -38.1], deg: 3, tied: [-10.7, 0.88, -39.85] },
++  ],
++
+   buildings: [
+     // West side of the street, fronts to the east
+     {
+@@ -120,6 +137,7 @@
+     // Before the hotel, one rail on each side of its steps
+     { kind: 'hitch', at: [-6.4, -5.6] },
+     { kind: 'hitch', at: [6.4, -5.6] },
++    { kind: 'hitch', at: [-10.8, -39.85] }, // by the freight office
+     { kind: 'lamppost', at: [7.4, 15.9] },
+     { kind: 'lamppost', at: [-7.4, 11.3] },
+     { kind: 'lamppost', at: [3.6, -5.4] },
+diff -ru a/src/view/view.js b/src/view/view.js
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -29,6 +29,8 @@
+ import housePaint from '../../assets/models/houses/surfaces.webp?url';
+ import houseLight from '../../assets/models/houses/light.bin?url';
+ import { HOUSES } from '../data/houses.js';
++import { makeHorses } from '../../assets/models/horses/horses.js';
++import horseFile from '../../assets/models/horses/horses.glb?url';
+ import { installTone } from '../../assets/look/tone.js';
+ import { raycast } from '../sim/collide.js';
+ 
+@@ -148,6 +150,8 @@
+   // Virgil, AD's houses with rooms (assets/models/houses).
+   const houses = makeHouses({ plans: HOUSES, map: housePaint, light: houseLight, dress: skyLit, anisotropy: 8 });
+   const loose = makeLoose(scene, houses.furniture);
++  // Virgil, AD's horses (assets/models/horses).
++  const horses = makeHorses({ file: horseFile });
+   fx.setStrike(loose.strike);
+   const knives = makeKnives(scene, glowTex);
+   const vm = makeViewmodel();
+@@ -172,6 +176,7 @@
+   composer.addPass(finish);
+ 
+   let town = null;
++  let herd = null;
+   let world = null;
+   let level = null;
+   let def = SKIES.golden;
+@@ -262,6 +267,7 @@
+       scene.remove(world.group);
+       world.dispose();
+       if (town) { scene.remove(town.group); town.dispose(); }
++      if (herd) herd.dispose();
+     }
+     level = next;
+     def = SKIES[level.sky] ?? SKIES.golden;
+@@ -286,6 +292,8 @@
+     town = houses.build(level);
+     scene.add(town.group);
+     probe = makeSkyProbe(level.world);
++    herd = horses.build(level, { sky: probe });
++    scene.add(herd.group);
+     lampsOn = world.lamps.filter((l) => l.on);
+     figures.reset(probe, dealt);
+     things.reset();
+@@ -453,6 +461,11 @@
+           his = [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l];
+         }
+       }
++      // A horse that is struck starts, and an outlaw's shot frightens those near it (his own the horses hear from g.noise).
++      for (const ev of events) {
++        if (ev.type === 'enemyShot') herd?.heard(ev.from[0], ev.from[1], ev.from[2]);
++        for (const h of ev.hits ?? []) if (h.mat === 'horse' && h.on) herd?.struck(h.on, ball ?? his);
++      }
+       for (const ev of events) {
+         if (ev.type === 'shot') {
+           vm.onEvent(ev, g);
+@@ -534,6 +547,7 @@
+       lamps(dt, t);
+       world.update(g, dt, t);
+       town.update(g, dt, t, camera.position);
++      herd.update(g, dt, t, camera.position);
+       figures.sync(g, alpha, dt, t, camera);
+       things.sync(g, t);
+       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
+diff -ru a/src/view/world.js b/src/view/world.js
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -571,8 +571,6 @@
+     return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
+   });
+ 
+-  // The horses, plain, until Virgil, AD's own picture of them lands.
+-  (level.view.horses ?? []).forEach((h, n) => buildProp(batch, { kind: 'horse', x: h.x, y: h.y, z: h.z, rot: h.deg, shape: [], seed: 700 + n }));
+   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
+   for (const l of level.ladders ?? []) {
+     if (l.drawn) continue;

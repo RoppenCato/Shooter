@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The horses, written for the game</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Writes out\horses\horses.glb: every piece of a horse and his load, near and far, with bones and colours by slot; and horses.json.
+//   node tools/shot.js "stage/horses-export.html"          Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { log, done } from './lib/boot.js';
+import { cutHorse, TIE } from './lib/horse/parts.js';
+import { SLOTS, COATS } from './lib/horse/coat.js';
+import { JOINT } from './lib/horse/rig.js';
+import { FAR } from './lib/horse/horses.js';
+const kit = cutHorse(await (await fetch('/work/horse/thin.json')).json()), scene = new THREE.Scene(), SIZE = 2, plain = new THREE.MeshStandardMaterial({ name: 'horse', roughness: 1, metalness: 0, vertexColors: true }); scene.name = 'horses'; scene.userData.tie = TIE;
+const pack = (g) => { const o = new THREE.BufferGeometry(), n = g.attributes.position.count, put = (name, A, size, max, div = 1) => { const a = g.attributes[name], arr = new A(n * size); for (let i = 0; i < n; i++) for (let j = 0; j < size; j++) arr[i * size + j] = Math.round((a.getComponent(i, j) / div) * max); o.setAttribute(name, new THREE.BufferAttribute(arr, size, max > 1)); }; put('position', Int16Array, 3, 32767, SIZE); put('normal', Int8Array, 3, 127); put('color', Uint8Array, 4, 255); put('skinIndex', Uint8Array, 4, 1);
+  const W = g.attributes.skinWeight, arr = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < 4; j++) s += arr[i * 4 + j] = Math.round(W.getComponent(i, j) * 255); arr[i * 4] += 255 - s; } o.setAttribute('skinWeight', new THREE.BufferAttribute(arr, 4, true)); return mergeVertices(o, 1e-9); };
+const data = { file: 'horses.glb', madeBy: 'Virgil, AD', made: '2026-12-24', units: 'metres, y up, he faces +z, the origin on the ground under his middle; his left is +x', size: { withers: 1.5, long: 2.3, wide: 0.6, poll: 1.8 }, bones: Object.keys(JOINT), slots: SLOTS, coats: Object.keys(COATS), farFrom: FAR, triangles: {} };
+for (const [name, p] of Object.entries(kit)) { data.triangles[name] = []; for (const which of ['near', 'far']) { if (!p[which]) { data.triangles[name].push(0); continue; } const m = new THREE.Mesh(pack(p[which]), plain); m.scale.setScalar(SIZE); m.name = name + '_' + which; m.userData = { piece: name, which }; scene.add(m); data.triangles[name].push(m.geometry.index.count / 3); } }
+const buf = await new Promise((ok, no) => new GLTFExporter().parse(scene, ok, no, { binary: true })); data.bytes = buf.byteLength;
+await fetch('/save?file=out/horses/horses.glb', { method: 'POST', body: new Blob([buf]) }); await fetch('/save?file=out/horses/horses.json', { method: 'POST', body: new Blob([JSON.stringify(data, null, 1)]) }); log(JSON.stringify(data.triangles), data.bytes); await done();
+</script>
