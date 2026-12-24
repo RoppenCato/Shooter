@@ -5,7 +5,8 @@ outside salons etc." Virgil, AD's twelve horses stand in Bitter Wells and tell f
 (`Art Director\out\horses\NOTES.md`): `herd.on(what, [x, y, z], strength, id)` with `stamp`, `step`, `snort`, `pull`.
 Four sounds, thirteen files. Everything here is **mine**; nobody has heard it.
 
-**In the game** since Wade, GD's 5b247a9, played as written below (with the wait of 0.3 s, which is now to go).
+**In the game** since Wade, GD's 5b247a9, and since his aa299df with my limits and no wait, played as written
+below.
 In Bitter Wells, with the sound on: stand by the horses at the saloon's rail and wait for a stamp, or fire a shot
 beside them and hear the rope and their feet. **With the sound on it:** `out\horses-film\horses.mp4`, Virgil, AD's
 film of the horses.
@@ -67,15 +68,19 @@ knock raised.
 - **`stamp`**: `horse_stamp` when the strength is 1, `horse_paw` when it is 0.5.
 - **`pull`**: `horse_pull`, its gain times the strength, **at its moment, no wait**. Virgil, AD's first motion told
   it at the shot itself, under the gun, and I asked for a wait of 0.3 s; his new one tells it as the weight comes on
-  the rope, 0.25 to 0.4 s after the shot, each horse with his own nerve. The wait goes when Wade, GD copies it.
+  the rope, 0.25 to 0.4 s after the shot, each horse with his own nerve. No wait in the game since Wade, GD's aa299df (he
+read the rope 0.35 and 0.38 s after a shot beside four tied horses).
 - **A fright in the whole street**: the nearest two horses only (Virgil, AD's word), for the pull and later the snort.
   The feet of the others may play: they are short and come at different moments.
 - **`snort`**: nothing yet. When it is made: at its moment, calm or frightened (told as the head comes up, 0.2 to
   0.35 s after the shot).
 - **Not too many** (asked of Wade, GD after his count of an outlaw shooting by the saloon for 10 s: 173 hooves and
   the rope 10 times): the feet of the nearest three horses only; a horse's rope and his snort not again within 5 s.
+  In the game since his aa299df: the same fight now gives 88 hooves and the rope 4 times. That is still about nine
+  hooves a second from three frightened horses; whether it is a horse dancing or a rattle is for Robin's ear.
 - **`chew`, `drink`** (new moments, once when he starts a bout at the hay or the trough): nothing yet; they need
-  recordings.
+  recordings. The game looks for `horse_chew`, `horse_drink`, `horse_snort` and `horse_cry` (on `rear`) and is
+  silent without them; chewing and drinking to nothing at 12 m, the cry as the snort (Wade, GD's, until I say).
 - **A ball into a horse** sounds as a ball into cloth: left so until Robin says whether a horse can be hurt.
 
 ## The recordings of a real horse (found, not downloaded)
@@ -111,6 +116,7 @@ recordings. Nine files, 3.9 MB together.
 1. **The hooves**: a horse's foot, or a man's boot? (They are made without a horse.)
 2. **The pawing**: a hoof drawn through dirt, or a stone dragged?
 3. **The rope and the rail**: a horse pulling at a rail, or a chair creaking?
+4. **In a gunfight by the horses**: their feet under the shots, a horse dancing or a rattle? Too many?
 
 ## Not tested
 

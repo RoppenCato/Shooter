@@ -361,7 +361,12 @@ gain times (0.5 + 0.5 × strength), to nothing at 25 m; a stamp over 0.75 is `ho
 is told; `horse_snort` looked for and silent without it; at most four of a kind in one frame; a ball into a horse
 sounds as a ball into cloth. His count of an outlaw shooting by the saloon for 10 s: 173 hooves and the rope 10
 times. Asked of him: the feet of the nearest three horses only, a horse's rope and snort not again within 5 s, no
-wait.
+wait. **All in since his aa299df**, with Virgil, AD's new files: the feet (step, stamp, pawing) of the three horses
+nearest the player; the rope for the two nearest tied horses and the snort for the nearest two, the same horse not
+again within 5 s; every moment when it is told (the rope 0.35 and 0.38 s after a shot beside four tied horses).
+The same fight now: 88 hooves and the rope 4 times in 10 s. The game looks for `horse_snort`, `horse_chew`,
+`horse_drink` and `horse_cry` (when he tells `rear`) and is silent without them; chewing and drinking to nothing at
+12 m, the cry as the snort.
 
 **My sounds** (`out\wave-1-horses`, a first try): `horse_step` (4), `horse_stamp` (3), `horse_paw` (3, for a stamp
 of 0.5), `horse_pull` (3). No snort: no recording of a horse is on this PC.
