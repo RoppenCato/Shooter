@@ -86,6 +86,9 @@ box on the page (`#log`), so a screenshot from any device shows it.
   hand with kick, the fanning hand, the lever, the break-open reload, the sights. `fx.js`: powder smoke, the streak
   of a shot, dust, splinters, fire, motes, the shards of glass and the chips of a broken thing. `things.js`:
   pickups. `sky.js`: the sky, the clouds, sun, stars.
+- The houses with rooms are drawn by Virgil, AD's own file (`assets/models/houses/houses.js`): `view.js` makes it
+  once, builds a level's houses beside the world, and tells it each frame where the eye is; `loose.js` takes its
+  furniture from it; `docs/state/art.md` has the whole of it.
 - `loose.js`: the things that can be handled (`docs/state/rules.md`). They move, so they are not in the level's one
   still mesh: each shape of Virgil, AD's `things.glb` (crate, barrel, chair, cart and its wheels, three bottles,
   the glass) is drawn many times in one draw, each copy with its own turn, colour of glass and share of the sky's

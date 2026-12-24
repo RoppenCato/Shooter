@@ -4,6 +4,7 @@
 //   s: { fwd, side     how fast he goes, metres a second, towards his front and to his left
 //        ready, aiming  in a fight; the gun raised at the player
 //        pitch          how far up or down he aims, degrees, up positive
+//        near, fear     only a man with no gun (gun: null): somebody stands before him; it is loud
 //        look           where he looks when he is wary: degrees to his left, or null }
 //   m.fire()   m.hurt({ side, head })   m.die({ how, side })   m.dead: seconds since;  FALLS: the ways to go down
 // Angles in degrees, metres, seconds; he faces +z, his left is +x.   Virgil, AD, 2026-12-24.
@@ -40,6 +41,20 @@ const HOLD = {
     aims: [{ gun: { at: [-0.145, 1.20, 0.36], aim: [0, 0, 0] }, left: { at: [0.035, -0.045, 0.125], fingers: [-0.7, 0.45, 0.5], back: [0.5, -0.85, 0], on: 'gun' }, elbowR: [-1, -0.2, -0.7], elbowL: [1, -0.5, 0], chest: [-12, 9, 0], hips: [-10, 3], feet: [[0.17, 0.19, 10], [-0.18, -0.18, -36]], drop: 0.055 }],
     kick: { aim: -36, back: 0.13, up: 0.07, chest: -12, twist: -8, len: 7 },
   },
+};
+
+// ---- a man with no gun: how his hands rest, one way each man; open and up when somebody armed stands before him; over his
+// head when it is loud. All from the chest.
+const pair = (at, fingers, back, elbow) => ({ L: { at, fingers, back, on: 'chest' }, R: { at: [-at[0], at[1], at[2]], fingers: [-fingers[0], fingers[1], fingers[2]], back: [-back[0], back[1], back[2]], on: 'chest' }, eL: elbow, eR: [-elbow[0], elbow[1], elbow[2]] });
+const EMPTY = {
+  rest: [
+    pair([0.27, -0.42, 0.05], [-0.06, -1, 0.18], [0.85, 0, 0.5], [0.5, -0.2, -0.9]),
+    { L: { at: [-0.115, -0.115, 0.175], fingers: [-1, 0.12, -0.05], back: [0, 0.2, 1], on: 'chest' }, R: { at: [0.105, -0.075, 0.205], fingers: [1, 0.10, -0.15], back: [0, 0.2, 1], on: 'chest' }, eL: [0.8, -0.7, 0], eR: [-0.8, -0.7, 0] }, // folded
+    pair([0.115, -0.375, 0.185], [-0.45, -0.85, 0.05], [0.25, 0.1, 1], [0.9, -0.3, -0.4]), // thumbs in the waist
+    pair([0.13, -0.35, -0.13], [-0.8, -0.5, 0], [0.1, 0.1, -1], [0.9, -0.2, -0.6]), // behind his back
+  ],
+  open: pair([0.29, 0.04, 0.27], [0.16, 1, 0.10], [0.05, 0.1, -1], [0.7, -0.9, -0.1]),
+  duck: pair([0.10, 0.36, 0.05], [-0.75, 0.45, -0.45], [0.35, 0.8, 0.45], [0.9, 0.1, 0.5]),
 };
 
 // ---- going down. Each line: the second; hips x y z yaw pitch roll; chest; head; the feet x z yaw up pitch; the hands from the chest.
@@ -119,8 +134,8 @@ const spring = (x, v, to, k, c, dt) => { const n = Math.max(1, Math.ceil(dt / 0.
 const jolt = (t, up, len, wave) => (t < 0 ? 0 : t < up ? t / up : Math.exp(-(t - up) * len) * Math.cos((t - up) * wave));
 
 export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = false } = {}) {
-  const R = random('move' + seed), G = HOLD[gun], A = G.aims[boss ? 0 : Math.floor(R() * G.aims.length)], own = { rate: 0.85 + R() * 0.3, lag: R() * 10, stance: R() < 0.5 ? 1 : -1, wide: 0.105 + R() * 0.03 + (girth - 1) * 0.12, slump: R() * 7, gait: 0.94 + R() * 0.14 };
-  let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0, trod = [];
+  const R = random('move' + seed), bare = !gun, G = HOLD[gun ?? 'six-shooter'], rest = EMPTY.rest[Math.floor(R() * EMPTY.rest.length)], A = G.aims[boss ? 0 : Math.floor(R() * G.aims.length)], own = { rate: 0.85 + R() * 0.3, lag: R() * 10, stance: R() < 0.5 ? 1 : -1, wide: 0.105 + R() * 0.03 + (girth - 1) * 0.12, slump: R() * 7, gait: 0.94 + R() * 0.14 };
+  let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0, trod = [], wo = 0, wd = 0;
   const skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
   const toward = (x, to, rate, dt) => x + (to - x) * (1 - Math.exp(-rate * dt));
 
@@ -176,6 +191,12 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
       const wR = smooth(wr), wA = smooth(wa), p = { grip: G.grip, hips, chest, head, footL: feet[0], footR: feet[1], kneeL: [0.16 + 0.3 * Math.sin(hipYaw * DEG), 0, 1], kneeR: [-0.16 + 0.3 * Math.sin(hipYaw * DEG), 0, 1],
         gun: [[1, low.gun], [wR, rd.gun], [wA, am.gun]], handL: [[1, low.left], [wR, rd.left], [wA, am.left]], elbowR: mix(mix(low.elbowR, rd.elbowR, wR), am.elbowR, wA), elbowL: mix(mix(low.elbowL, rd.elbowL, wR), am.elbowL, wA) };
       if (pistol && ow.w > 0.02) p.handL.push([clamp(ow.w * 0.9), { at: [0.06, -0.06, 0.24], fingers: [-0.8, 0.3, 0.1], back: [0.3, 0, 1], on: 'chest' }]); // the free hand goes to the wound
+      if (bare) { // no gun: open hands, and he goes down behind them when it is loud
+        wo = toward(wo, s.near && !s.fear ? 1 : 0, 5, dt); wd = toward(wd, s.fear ? 1 : 0, s.fear ? 13 : 3, dt); const o = smooth(wo), d = smooth(wd), shake = d * 0.004 * Math.sin(time * 31), of = (n) => [[1, rest[n]], [o, EMPTY.open[n]], [d, EMPTY.duck[n]]];
+        delete p.gun; p.handL = of('L'); p.handR = of('R'); p.elbowL = mix(mix(rest.eL, EMPTY.open.eL, o), EMPTY.duck.eL, d); p.elbowR = mix(mix(rest.eR, EMPTY.open.eR, o), EMPTY.duck.eR, d);
+        p.hips = add(p.hips, [shake, -0.40 * d, -0.10 * d, 0, 12 * d, 0]); p.chest = add(p.chest, [0, 34 * d - 3 * o, 0]); p.head = add(p.head, [0, 30 * d - 4 * o, 0]); p.footL = add(p.footL, [0.05 * d, 0.10 * d, 6 * d]); p.footR = add(p.footR, [-0.05 * d, -0.12 * d, -8 * d]);
+        if (ow.w > 0.02) p.handR.push([clamp(ow.w * 0.9), { at: [-0.06, -0.06, 0.24], fingers: [0.8, 0.3, 0.1], back: [-0.3, 0, 1], on: 'chest' }]);
+      }
       cloth(p, dt, v); last = p; return p;
     },
   };
@@ -193,7 +214,7 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
     const q = { hips: mir(f.hips), chest: turn3(f.chest), head: turn3(f.head), footL: foot(m > 0 ? f.footL : f.footR), footR: foot(m > 0 ? f.footR : f.footL), R: hand(m > 0 ? f.R : f.L), L: hand(m > 0 ? f.L : f.R) };
     q.hips = add(q.hips, [dx, 0, dz]); for (const n of ['footL', 'footR']) q[n] = add(q[n], [dx * 1.0, dz * 1.0]);
     const lying = smooth(t, F.down * 0.5, F.down), side = Math.abs(f.hips[5]) > 40 ? smooth(Math.abs(f.hips[5]), 40, 80) : 0, up = 0.9 * lying * (1 - side), out = { grip: G.grip, spin: (f.spin ?? 0) * m, hips: mix(from.hips, q.hips, blendIn), chest: mix(from.chest, q.chest, blendIn), head: mix(from.head, q.head, blendIn), footL: mix([...from.footL, 0].slice(0, 6), q.footL, blendIn), footR: mix([...from.footR, 0].slice(0, 6), q.footR, blendIn), kneeL: mix(from.kneeL ?? [0.1, 0, 1], [0.35, up, 1 - 0.5 * lying * (1 - side)], blendIn), kneeR: mix(from.kneeR ?? [-0.1, 0, 1], [-0.35, up, 1 - 0.5 * lying * (1 - side)], blendIn),
-      gun: from.gun, handR: [[smooth(t, 0, 0.12), q.R]], handL: [...(from.handL ?? []), [smooth(t, 0, 0.12), q.L]], elbowR: mix(from.elbowR ?? [-0.5, -0.5, -0.5], [-0.8, -0.3, -0.3], blendIn), elbowL: mix(from.elbowL ?? [0.5, -0.5, -0.5], [0.8, -0.3, -0.3], blendIn) };
+      gun: from.gun, handR: [...(from.handR ?? []), [smooth(t, 0, 0.12), q.R]], handL: [...(from.handL ?? []), [smooth(t, 0, 0.12), q.L]], elbowR: mix(from.elbowR ?? [-0.5, -0.5, -0.5], [-0.8, -0.3, -0.3], blendIn), elbowL: mix(from.elbowL ?? [0.5, -0.5, -0.5], [0.8, -0.3, -0.3], blendIn) };
     const onBack = out.hips[4] < -40, to = onBack ? [-6, -22, -22, -6] : out.hips[4] > 40 ? [-22, -6, -6, -22] : [4, 4, 4, 4], fly = 34 * Math.sin(Math.PI * clamp(t / (F.down * 1.1)));
     out.skirt = skirt.map((s, i) => { [s[0], s[1]] = spring(s[0], s[1], lerp(to[i], i === 0 || i === 3 ? fly : -fly * 0.4, 1 - lying) + (lying < 1 ? fly * 0.5 : 0), 120, 13, dt); [s[2], s[3]] = spring(s[2], s[3], 0, 60, 7, dt); return [s[0], s[2], 0]; });
     return out;

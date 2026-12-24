@@ -144,8 +144,12 @@ His words are in the brief. The plans are Virgil, AD's; the rules below are mine
   `"houses": [{ "id", "plan", "at": [x, z], "front": "s" | "w" | "n" | "e" }]` and the door every level comes
   through (`src/sim/level.js`) turns the plan in quarter turns and sets it down: its boxes, doors at any height,
   hatches, ladders, windows, lamps, furniture, posts and rooms. An outlaw may say `"post": "<house id>/<post name>"`;
-  an outlaw, a thing or a pickup may say `"in": "<house id>"` with its place in the house's own metres. No level
-  of the game uses a house yet: the new Bitter Wells with the hotel in its middle is next.
+  an outlaw, a thing or a pickup may say `"in": "<house id>"` with its place in the house's own metres. **Bitter
+  Wells is built of them since 2026-12-24** ("The levels", below).
+- **A chair drawn in under a table**: Virgil, AD's plans set chairs a hand's width in under their tables. In the
+  rules a chair stands free, or it would jump back the first time something touched it, so the door every level
+  comes through slides each one straight out until it touches nothing (0.1 m; 52 in Bitter Wells). One with no
+  room behind it is left out, and the level lists it in `tucked` (one in the hotel's restaurant, by the west wall).
 - **The trial town** (`src/data/levels/trial-houses.js`, mine): all seven plans round a street, six outlaws at
   posts in them, three prisoners in the jail. It is no level of the game and on no card of the menu; its own link
   opens it: `http://localhost:5180/?level=trial-houses`. 1 547 boxes, 554 things, 91 doors, 6 ladders, read in
@@ -179,21 +183,33 @@ His words are in the brief. The plans are Virgil, AD's; the rules below are mine
 
 ## The levels
 
-- **Bitter Wells** (golden hour): a street of eight buildings, 10 outlaws (15 until 2026-12-24: one walks the
-  street, two in the saloon, one in the bank, two at the hotel end, two in the yard, two in the freight office),
-  the wanted man Josiah Crane behind an iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter and three knives;
-  the repeater and the coach gun lie in the level, and since 2026-12-24 the buffalo rifle (on the sheriff's porch
-  roof, with rounds beside it and more in the store-roof secret), the sawn-off (behind the hotel's desk) and two
-  spare knives (the saloon, the freight yard). 282 things to handle: 20 windows, 29 crates (four hold rounds),
-  13 barrels, 11 chairs, 170 bottles, 37 glasses, 2 hand carts (one by the start to roll north up the street, one
-  before the freight yard). By the sheriff's porch two crates stand as a step and a third lies near: set it on top
-  and the porch roof is in reach, with rifle rounds on it.
+- **Bitter Wells** (golden hour), **built round the new houses since 2026-12-24** (Robin, 2026-12-24, in Virgil,
+  AD's chat: "a massive hotel in the middle of the town"). The layout is Virgil, AD's draft, taken as made; the
+  outlaws' count and places are mine. The hotel of four storeys stands in the middle at the head of the street
+  from the start, its big door to the south, the well before it; the street goes round it on both sides to the
+  freight office. The jail with the sheriff's office stands where the sheriff's was. The five homes stand round
+  them: the family's house east of the hotel, the balcony house west of it, the cabin and the adobe house on the
+  cross road to the west, the ranch house last to the east. The store, the saloon, the bank, the livery and the
+  freight office stand where they stood; the assay office moved west. The town is 8 m wider on both sides.
+  **10 outlaws, the same ten** (one walks the street, two in the saloon, one in the bank, one in the hotel's lobby,
+  a rifleman on the hotel's west balcony who does not see the start, two in the yard, two in the freight office),
+  and four prisoners in the jail's cells, who are not counted. The wanted man Josiah Crane is behind an
+  iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter
+  and three knives. The repeater is in the sheriff's office; the buffalo rifle on the jail's roof (up the ladder
+  at the back, or up the one between the cells and out of the hatch), with rounds beside it; the sawn-off behind
+  the hotel's desk; a tonic in its kitchen; rifle rounds in its suite; buffalo rounds on its roof for those who
+  climb all the way; two spare knives (the saloon, the freight yard). 1 745 boxes, 99 doors, 784 things to
+  handle: 155 windows, 34 crates, 24 barrels, 80 chairs, 163 bottles, 55 glasses, 2 hand carts and the furniture.
+  It was, until that day: a street of eight plain buildings, 282 things, the hotel a box of two storeys.
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-Bitter Wells: cleared 6 of 6 on Greenhorn, 6 of 6 on Gunslinger, 3 of 6 on Desperado, in about two minutes (before:
-6, 3 and 0; the bot stands in the open, a person uses cover, and it handles nothing). Lantern Gulch: 6 of 6 on all
+Bitter Wells, **the new town of 2026-12-24**: cleared 6 of 6 on Greenhorn, Gunslinger and Desperado, in 61 to 78
+seconds, with 61 to 100 health left, 8 to 10 of the ten down. That is easier than the old town for the bot (it was
+6, 6 and 3 of 6 in about two minutes): the hotel stands between the men, so fewer see him at once, and the way to
+the wanted man is shorter. Whether it is too easy for a person is Robin's to feel; nothing was changed to make it
+harder. (The bot stands in the open, a person uses cover, and it handles nothing.) Lantern Gulch: 6 of 6 on all
 three in under half a minute: **too easy**, and the bot is not blinded by the dark; not touched, Robin has not
 played it.
 

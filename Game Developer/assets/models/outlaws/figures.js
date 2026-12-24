@@ -32,7 +32,7 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
         if (e.hurtT > k.hurt + 1e-6 && e.alive && !k.head) m.struck({ dir: k.way }); k.hurt = Math.max(0, e.hurtT);
         if (!e.alive && !m.dead) m.die({ dir: k.way, head: k.head, late: k.late }); k.head = false;
         const fight = e.state === 'combat';
-        m.update(dt, { x, y, z, yaw: e.yaw, ready: fight, aiming: e.aiming || (fight && e.shotT < 0.3), pitch: (Math.atan2(eye.y - y - 1.42, far) * 180) / Math.PI, look: e.state === 'alert' ? Math.sin(t * 1.4 + e.i) * 42 : 0, shots: e.shots, alive: true }, eye);
+        m.update(dt, { x, y, z, yaw: e.yaw, ready: fight, aiming: e.aiming || (fight && e.shotT < 0.3), pitch: (Math.atan2(eye.y - y - 1.42, far) * 180) / Math.PI, look: e.state === 'alert' ? Math.sin(t * 1.4 + e.i) * 42 : 0, shots: e.shots, alive: true, near: !!e.peaceful && far < 6.5, fear: e.fear > 0 }, eye);
       }
     },
   });

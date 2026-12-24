@@ -25,6 +25,10 @@ import { DARK, headshots } from '../data/feel.js';
 import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
 import EFFECTS from '../../assets/effects/effects.json';
 import paintFile from '../../assets/effects/paint.webp?url';
+import { makeHouses } from '../../assets/models/houses/houses.js';
+import housePaint from '../../assets/models/houses/surfaces.webp?url';
+import houseLight from '../../assets/models/houses/light.bin?url';
+import { HOUSES } from '../data/houses.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
@@ -141,7 +145,9 @@ export function createView(canvas, opts = {}) {
   let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
-  const loose = makeLoose(scene);
+  // Virgil, AD's houses with rooms (assets/models/houses).
+  const houses = makeHouses({ plans: HOUSES, map: housePaint, light: houseLight, dress: skyLit, anisotropy: 8 });
+  const loose = makeLoose(scene, houses.furniture);
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
   const vm = makeViewmodel();
@@ -165,6 +171,7 @@ export function createView(canvas, opts = {}) {
   const finish = new ShaderPass(FINISH);
   composer.addPass(finish);
 
+  let town = null;
   let world = null;
   let level = null;
   let def = SKIES.golden;
@@ -254,10 +261,12 @@ export function createView(canvas, opts = {}) {
     if (world) {
       scene.remove(world.group);
       world.dispose();
+      if (town) { scene.remove(town.group); town.dispose(); }
     }
     level = next;
     def = SKIES[level.sky] ?? SKIES.golden;
     dark = !!def.stars || def.sun.height < 12;
+    houses.night(dark);
     sky.set(def);
     sunVector(def.sun.azimuth, def.sun.height, sunDir);
     sun.color.set(def.sun.color);
@@ -274,6 +283,8 @@ export function createView(canvas, opts = {}) {
 
     world = buildWorld(level, paint, quality, dark);
     scene.add(world.group);
+    town = houses.build(level);
+    scene.add(town.group);
     probe = makeSkyProbe(level.world);
     lampsOn = world.lamps.filter((l) => l.on);
     figures.reset(probe, dealt);
@@ -315,8 +326,17 @@ export function createView(canvas, opts = {}) {
 
   function lamps(dt, t) {
     // The few real lights go to the lamps nearest the eye; each fades out before it is dropped, so none pops.
-    for (const l of lampsOn) l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
-    lampsOn.sort((a, b) => a.d - b.d);
+    // A lamp in one of Virgil, AD's houses lights the men and the things only while the eye is in that house, and
+    // those of the storey first: his walls carry its light in their paint, and a real light would shine through them.
+    const here = town?.here;
+    fx.glows(camera.position, here?.house ?? null);
+    for (const l of lampsOn) {
+      l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
+      const on = !l.house || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
+      l.k = (l.k ?? 0) + ((on ? 1 : 0) - (l.k ?? 0)) * Math.min(1, dt * 6);
+      l.sort = l.d + (l.k < 0.02 ? 1000 : 0);
+    }
+    lampsOn.sort((a, b) => a.sort - b.sort);
     for (let i = 0; i < pool.length; i++) {
       const l = lampsOn[i];
       const light = pool[i];
@@ -327,7 +347,7 @@ export function createView(canvas, opts = {}) {
       const fire = l.kind === 'fire';
       const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
       light.position.set(l.x, l.y + (fire ? 0.25 : -0.05), l.z);
-      light.intensity = (fire ? 85 : dark ? 30 : 16) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+      light.intensity = (fire ? (l.house ? 34 : 85) : dark ? 30 : 16) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
       light.distance = fire ? 26 : 18;
     }
     // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
@@ -343,6 +363,7 @@ export function createView(canvas, opts = {}) {
   function draw(dt, t) {
     renderer.info.reset();
     world.update(null, dt, t);
+    town?.update(null, dt, t, camera.position);
     sky.uniforms.uTime.value = t;
     finish.uniforms.uTime.value = t;
     composer.render(dt);
@@ -512,6 +533,7 @@ export function createView(canvas, opts = {}) {
       followSun(ex, ey, ez);
       lamps(dt, t);
       world.update(g, dt, t);
+      town.update(g, dt, t, camera.position);
       figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);

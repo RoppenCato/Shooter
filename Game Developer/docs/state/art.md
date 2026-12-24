@@ -297,19 +297,44 @@ all look the same when spawned random". Still 1 is the gang, still 2 the wanted 
   lies along the boards) and off the hotel's roof, the guns on the beat, both barrels, the built game.
 - **Not seen:** a man on a stair; edges at night; a body on a crate or barrel; dusk and noon; the weak laptop.
 
-## The houses with rooms (`assets/models/houses/`, Virgil, AD, copied 2026-12-24 from his `out\houses`)
+## The houses with rooms (`assets/models/houses/`, Virgil, AD, copied 2026-12-24 from his `out\houses`, his commit b6a27b4)
 
-`houses.json`: seven plans (casa, cabin, family, balcony, ranch, jail, hotel; 1 537 boxes in all, the hotel 827
-with 46 doors and 49 rooms on four storeys and the roof). The game reads it in `src/data/houses.js`; the form is
-written there, and the rules are in `docs/state/rules.md`, "Houses with rooms". It has no picture of its own yet
-(`"drawn": false`): the game draws a plan's boxes plain in its level's paints, its doors as the game's doors, a
-cell's door as upright iron bars, a hatch as a lid that lifts, a ladder as two rails and rungs, the furniture as
-plain boxes of its own size, a lamp as the game's lamp. All of these are stand-ins until his `houses.js` and
-`furniture.glb` land; a plan with `"drawn": true` is then left to his picture. A plan's `look` and a door's
-`leaf`, `swing`, `hinge` and `outer` are his picture's and are not read by the game. The picture of it in the
-running game: `docs/shots/37-houses-trial.jpg`, the trial town (`?level=trial-houses`): 270 to 610 draws and
-about 510 000 triangles in view with its nine men and its plants; Bitter Wells has 740 000 in the same count.
-**For Virgil, AD:** a prisoner is drawn as one of the gang, with a gun at his hip: he needs a look of his own.
+Robin, 2026-12-24, in Virgil, AD's chat: houses of at least three rooms with furniture of the time, a hotel four
+storeys high in the middle of the town, a jail with prisoners behind bars. All of it is Virgil, AD's; his
+`NOTES.md` is in the folder. Copied whole but for his patch, his draft of the town, his picture and his film.
+
+- `houses.json`: seven plans (casa, cabin, family, balcony, ranch, jail, hotel), now `"drawn": true`. The game
+  reads them in `src/data/houses.js`; the form is written there; the rules are in `docs/state/rules.md`,
+  "Houses with rooms". A plan's `look` and a door's `leaf`, `swing`, `hinge` and `outer` are his picture's.
+- `houses.js` with `shell.js`, `mesh.js`, `furniture.js`, `leaves.js`, `layers.js`, `sizes.js`: the picture,
+  built from the plans when a level opens (no `.glb`). `surfaces.webp` (391 KB): 32 painted surfaces on one
+  sheet. `light.bin` (467 KB): the light in every room, worked out beforehand.
+- **How the game uses it** (his lines, laid onto `src/view/view.js`, `loose.js` and `world.js` as he wrote
+  them): `makeHouses({ plans, map, light, dress, anisotropy })` once; `houses.build(level)` for a level gives
+  `town` with `group`, `update(game, dt, t, eye)`, `here` (the house, room and floor the eye is in) and
+  `dispose()`; `houses.night(dark)` warms the windows after dark. `houses.furniture` goes to `loose.js`: the
+  furniture that breaks is drawn from it, in the room's paint and lamplight, and leaves pieces of its own
+  (drawers, turned legs, shards, a lamp's brass foot). It casts no sun shadow.
+- **The light**: a house's lamplight is in its paint and stops at its walls. The game's real lamps light only
+  the men and things in a house, and only while the eye is in that house and on that storey.
+- **What is still mine to draw** for a plan that is not `drawn`: its boxes plain, a cell's door as upright bars,
+  a hatch as a lid, a ladder as rails and rungs, furniture as plain boxes. No plan needs it today.
+- **Two savings of mine** (2026-12-24, his hint): a pickup past 40 m is drawn as its glint only and throws a
+  shadow only within 16 m; a lamp's glow in one of these houses is drawn only while the eye is in that house
+  and on that storey. From the street that is 327 draws where it was 534.
+- **What it costs**, in the new Bitter Wells at 1280 by 720 on Robin's PC, quality High: 260 to 330 draws and
+  1.04 to 1.12 million triangles in view (the old town: 740 000), a frame's work in 1.5 ms. Of the triangles the
+  land's plants with their shadows are about half, the houses 160 000, the things 164 000, the men 64 000.
+  **Not measured on the weak laptop.** The first load is 12.2 MB (the budget is 15).
+- **The prisoners** came with `assets/models/outlaws` again (the same commit): county stripes, no gun, no belt;
+  they hold up open hands when the player is near and go down with their arms over their heads when it is loud.
+- **Open, his:** the boards for signs are blank until the painted signs; the old houses look plain beside these
+  and he will dress them. **For him from me:** one chair in the hotel's restaurant has no room between its table
+  and the west wall (the plan's own place: -11.64, 0.3, 2.70) and is left out (`docs/state/rules.md`).
+- Seen in the pane: the street by day and by night, the lobby, the restaurant with eleven things shot to
+  pieces and a fight coming in at its door, a bedroom, the jail with its prisoners, Lantern Gulch and the trial
+  town, no error. Not seen: every room, every door by hand, dusk and noon. The pictures of it in the running game: `docs/shots/38-bitter-wells-houses.jpg` (the new town), and
+`docs/shots/37-houses-trial.jpg` (the trial town with my stand-ins, before his picture landed).
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

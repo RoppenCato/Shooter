@@ -3,6 +3,7 @@ import { yard, game, keys, run } from './helpers.js';
 import { readLevel } from '../src/sim/level.js';
 import { stepGame } from '../src/sim/game.js';
 import { LEVELS } from '../src/data/levels/index.js';
+import { HOUSES } from '../src/data/houses.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../src/data/things.js';
 
 // The place can be handled (Robin, 2026-12-23): glass and things break, things are carried, stacked and thrown, a
@@ -246,7 +247,8 @@ describe('the levels', () => {
     const r = readLevel(data);
     expect(r.errors).toEqual([]);
     const count = (kind) => r.level.things.filter((t) => t.kind === kind).length;
-    const windows = data.buildings.reduce((n, b) => n + (b.windows?.length ?? 0), 0);
+    // The windows of the plain buildings and of the houses built to a plan.
+    const windows = data.buildings.reduce((n, b) => n + (b.windows?.length ?? 0), 0) + (data.houses ?? []).reduce((n, h) => n + (HOUSES[h.plan].panes?.length ?? 0), 0);
     expect(count('pane')).toBe(windows);
     expect(count('cart')).toBe(2);
     expect(count('crate')).toBeGreaterThan(20);

@@ -3,7 +3,7 @@
 //
 //   const gang = makeOutlaws(scene, { pieces, guns, bosses, seed, ground, skyLight })
 //     pieces, guns, bosses   from readOutlaws(gltf) (outlaws.glb)        ground(x, y, z)   the height under a place, or null
-//   const m = gang.man(id, kind)            made when first asked for; kind: gunman, rifleman, shotgunner, boss
+//   const m = gang.man(id, kind)            made when first asked for; kind: gunman, rifleman, shotgunner, boss, prisoner
 //   m.update(dt, s, eye)                    each frame. s: { x, y, z, yaw (the game's: 0 looks along -z), ready, aiming, pitch, look,
 //                                           shots (a count: one more is a shot), alive }; eye: where the camera is
 //   m.struck({ dir, head, dark })           a ball in him: which way it flew [x, y, z]; dark: seconds he stands as one dark shape
@@ -67,7 +67,7 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
 
   function make(id, kind) {
     const boss = kind === 'boss' && bosses.length ? bosses[Math.floor(random('boss' + seed + id)() * bosses.length)] : null, w = boss ? { kind, gun: 'six-shooter', tall: 1.015, girth: 1.05, name: boss.name } : bag.wear(kind), n = count++, R = random('man' + seed + id);
-    const sky = { value: 1 }, paint = outlawPaint({ sky, map: boss?.map ?? null }), metal = boss ? outlawPaint({ sky }) : paint, bones = makeBones(), skeleton = new THREE.Skeleton(bones), root = new THREE.Group(), near = new THREE.SkinnedMesh(boss ? boss.near : dress(pieces, w, 'near'), paint), far = new THREE.SkinnedMesh(boss ? boss.far : dress(pieces, w, 'far'), paint), gun = new THREE.Mesh(guns[w.gun].g, metal);
+    const sky = { value: 1 }, paint = outlawPaint({ sky, map: boss?.map ?? null }), metal = boss ? outlawPaint({ sky }) : paint, bones = makeBones(), skeleton = new THREE.Skeleton(bones), root = new THREE.Group(), near = new THREE.SkinnedMesh(boss ? boss.near : dress(pieces, w, 'near'), paint), far = new THREE.SkinnedMesh(boss ? boss.far : dress(pieces, w, 'far'), paint), gun = w.gun ? new THREE.Mesh(guns[w.gun].g, metal) : new THREE.Object3D(); // a prisoner has none
     root.name = 'outlaw ' + id; root.scale.setScalar(w.tall); root.add(bones[0]); for (const m of [near, far]) { root.add(m); m.bind(skeleton, new THREE.Matrix4()); m.bindMode = 'attached'; m.boundingSphere = BOX; } bones[BONE.gun].add(gun); gun.frustumCulled = false; for (const m of [near, far, gun]) { m.castShadow = true; m.receiveShadow = true; } far.visible = false; group.add(root);
     const mats = metal === paint ? [paint] : [paint, metal], uDark = (v, ink) => mats.forEach((m) => { m.userData.dark.value = v; if (ink) m.userData.ink.value.set(ink); }), floor = (v) => mats.forEach((m) => { m.userData.floor.value = v; });
     const mv = makeMotion({ gun: w.gun, seed: seed + '/' + id, girth: w.girth, boss: !!boss });
@@ -92,12 +92,12 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
         if (shots !== null && (s.shots ?? 0) > shots && !dead) mv.fire(); shots = s.shots ?? 0;
         if (s.alive === false && !dead) M.die({});
         if (wait > 0) { wait -= dt; if (wait > 0) return; }
-        const p = mv.step(dt, { fwd: v.z / w.tall, side: v.x / w.tall, ready: s.ready, aiming: s.aiming, pitch: s.pitch, look: s.look }); J = turned(standing(p), p.spin ?? 0);
+        const p = mv.step(dt, { fwd: v.z / w.tall, side: v.x / w.tall, ready: s.ready, aiming: s.aiming, pitch: s.pitch, look: s.look, near: s.near, fear: s.fear }); J = turned(standing(p), p.spin ?? 0);
         if (M.on) for (const f of mv.trod) M.on('step', world(J.F[f].o), Math.hypot(v.x, v.z));
         if (dead) {
           const t = mv.dead, F = FALLS[fall.how]; follow(plan, t, from, face, root); root.updateMatrixWorld();
-          if (!hat && t >= (fall.head ? 0 : plan.over ? F.air + 0.12 : F.down - 0.06)) { const a = R() * TAU, k = fall.head; hat = loose(swap(J.F.hat, root, home), k ? local(lastDir).setY(0).multiplyScalar(1.7).add(V(Math.sin(a) * 1.1, 5.4 + R() * 0.8, Math.cos(a) * 0.5)) : V(Math.sin(a) * 0.9, 1.5, -0.8 * Math.sign(J.F.head.o.z ? -J.F.head.o.z : 1)), V(-7 - R() * 6, 3 * (R() - 0.5), 5 * (R() - 0.5)).multiplyScalar(k ? 1 : 0.5), hatFlat, under, 0.012); }
-          if (!arm && t >= F.drop) { const b = R() < 0.5 ? -1 : 1; arm = loose(swap(J.F.gun, root, home), V(-0.7 * R() - 0.3, 1.4 + R(), 0.5 * b).add(plan.over ? local(plan.over.way).multiplyScalar(2) : V()), V(4 * b, 5 * (R() - 0.5), 6 * (R() - 0.5)), gunFlat, under, 0.02); }
+          if (!hat && w.hat !== false && t >= (fall.head ? 0 : plan.over ? F.air + 0.12 : F.down - 0.06)) { const a = R() * TAU, k = fall.head; hat = loose(swap(J.F.hat, root, home), k ? local(lastDir).setY(0).multiplyScalar(1.7).add(V(Math.sin(a) * 1.1, 5.4 + R() * 0.8, Math.cos(a) * 0.5)) : V(Math.sin(a) * 0.9, 1.5, -0.8 * Math.sign(J.F.head.o.z ? -J.F.head.o.z : 1)), V(-7 - R() * 6, 3 * (R() - 0.5), 5 * (R() - 0.5)).multiplyScalar(k ? 1 : 0.5), hatFlat, under, 0.012); }
+          if (!arm && w.gun && t >= F.drop) { const b = R() < 0.5 ? -1 : 1; arm = loose(swap(J.F.gun, root, home), V(-0.7 * R() - 0.3, 1.4 + R(), 0.5 * b).add(plan.over ? local(plan.over.way).multiplyScalar(2) : V()), V(4 * b, 5 * (R() - 0.5), 6 * (R() - 0.5)), gunFlat, under, 0.02); }
           for (const [o, what] of [[hat, 'hat'], [arm, 'gun']]) if (o) { const at = o.step(dt); if (at && M.on) M.on(what, home.localToWorld(at).toArray()); }
           for (const [o, f] of [[hat, J.F.hat], [arm, J.F.gun]]) if (o) { const n = swap(o.f, home, root); f.o.copy(n.o); f.q.copy(n.q); }
           if (!told && t >= plan.down) { told = true; if (M.on) M.on('down', world(J.F.chest.o), plan.over ? 0.9 + 9.8 * plan.over.t : undefined); }
@@ -113,7 +113,7 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
         plan = wayDown({ how, side, at: from.toArray(), yaw: face, tall: w.tall, drift: mv.carried, others: asked ? [] : head ? ['post', 'strings'].filter((x) => x !== how) : ['back', 'front', 'spin'].filter((x) => x !== how), ground, R, mayGo: !asked });
         fall = { how: plan.how, head }; mv.die({ how: plan.how, side: plan.side, until: plan.over ? plan.down : 0 }); floor(0); for (const m of [near, far]) m.boundingSphere = WIDE; return plan.how;
       },
-      muzzle() { return bones[BONE.gun].localToWorld(V(0, 0, guns[w.gun].muzzle)); },
+      muzzle() { if (!w.gun) return root.localToWorld(V(0, 1.2, 0.3)); return bones[BONE.gun].localToWorld(V(0, 0, guns[w.gun].muzzle)); },
       dispose() { group.remove(root); if (!boss) { near.geometry.dispose(); far.geometry.dispose(); } for (const m of mats) m.dispose(); skeleton.dispose(); },
     };
     return M;

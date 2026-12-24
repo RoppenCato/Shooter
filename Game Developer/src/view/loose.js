@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Batch, skyLit } from './batch.js';
 import { buildKind, GLASS } from './props.js';
 import { holdAt } from '../sim/things.js';
+import { raycast } from '../sim/collide.js';
 import { THINGS } from '../data/things.js';
 import KIT from '../../assets/models/things/things.json';
 import kitFile from '../../assets/models/things/things.glb?url';
@@ -26,6 +27,7 @@ const SAME = { crate: QUARTER, barrel: Math.PI, chair: TAU, cart: TAU, bottle: T
 const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0 };
 /** How many of each broken piece can lie about at once (three broken things of a kind), and for how long. */
 const POOL = { 'piece-plank': 24, 'piece-frame': 12, 'piece-stave': 21, 'piece-hoop': 6, 'piece-leg': 9, 'piece-slat': 9, 'piece-neck': 24 };
+const HOUSE_POOL = { 'piece-top': 16, 'piece-board': 24, 'piece-field': 9, 'piece-drawer': 9, 'piece-turned': 12, 'piece-cloth': 6, 'piece-shard': 24, 'piece-blue': 12, 'piece-mirror': 15, 'piece-brass': 6 };
 const BOXES = 48; // the stand-in's planks
 const LIES = 9;
 /** Which colour of glass a bottle is: the names as often as Virgil, AD's list says. */
@@ -273,7 +275,7 @@ function glassTexture() {
   return t;
 }
 
-export function makeLoose(scene) {
+export function makeLoose(scene, furniture = null) {
   const group = new THREE.Group();
   group.name = 'things';
   scene.add(group);
@@ -338,6 +340,8 @@ export function makeLoose(scene) {
     group.add(mesh);
     return mesh;
   }
+  // Virgil, AD's furniture (assets/models/houses/houses.js) takes the lamps' light by number: walls stop it.
+  const lampLight = (x, y, z) => (furniture && last ? furniture.lampAt(last.level.view.lights.filter((l) => l.drawn), x, y, z, (ox, oy, oz, dx, dy, dz, far) => !!raycast(last.level.world, ox, oy, oz, dx, dy, dz, far, true)) : 0);
   const skyOf = (count) => {
     const a = new THREE.InstancedBufferAttribute(new Float32Array(count).fill(1), 1);
     a.setUsage(THREE.DynamicDrawUsage);
@@ -363,7 +367,13 @@ export function makeLoose(scene) {
       const small = kind === 'bottle' || kind === 'glass';
       const sky = skyOf(list.length);
       const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
-      if (kit && KIT.models[name]) {
+      const own = furniture?.shape(name);
+      if (own) {
+        const g = own.clone();
+        set.lamp = skyOf(list.length);
+        g.setAttribute('lampVis', set.lamp);
+        set.meshes.push(instanced(g, furniture.material, list.length, sky, `things:${name}`, false)); // indoors: its shade is in its paint
+      } else if (kit && KIT.models[name]) {
         const glass = KIT.models[name].material === 'glass';
         set.meshes.push(instanced(kit.shapes[name].clone(), glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
         if (kind === 'cart' && kit.shapes[KIT.cart.wheel]) {
@@ -439,6 +449,15 @@ export function makeLoose(scene) {
       all.push(...p.d);
       pools[name] = p;
     };
+    if (furniture) {
+      for (const [name, count] of Object.entries(furniture.pieces ? HOUSE_POOL : {})) {
+        const g = furniture.shape(name).clone();
+        const lamp = skyOf(count);
+        g.setAttribute('lampVis', lamp);
+        pool(name, g, furniture.material, count);
+        pools[name].lamp = lamp;
+      }
+    }
     if (kit) {
       for (const [name, count] of Object.entries(POOL)) if (kit.shapes[name]) pool(name, kit.shapes[name].clone(), KIT.models[name].material === 'glass' ? kit.glass : kit.things, count);
     } else {
@@ -515,6 +534,10 @@ export function makeLoose(scene) {
     const v = probe(x, y + 0.2, z);
     w.set.sky.setX(w.n, v);
     w.set.sky.needsUpdate = true;
+    if (w.set.lamp) {
+      w.set.lamp.setX(w.n, lampLight(x, y + w.set.half * 2 + 0.1, z));
+      w.set.lamp.needsUpdate = true;
+    }
     if (w.set.wheels) {
       w.set.wheels.sky.setX(w.n * 2, v);
       w.set.wheels.sky.setX(w.n * 2 + 1, v);
@@ -547,6 +570,10 @@ export function makeLoose(scene) {
     });
     p.pool.sky.setX(p.n, sky);
     p.pool.sky.needsUpdate = true;
+    if (p.pool.lamp) {
+      p.pool.lamp.setX(p.n, lampLight(ev.x, ev.y + ev.h + 0.2, ev.z));
+      p.pool.lamp.needsUpdate = true;
+    }
     p.pool.mesh.instanceColor.needsUpdate = true;
   }
 
@@ -726,7 +753,7 @@ export function makeLoose(scene) {
         return;
       }
       // Furniture breaks into a crate's planks until it has pieces of its own.
-      const into = KIT.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
+      const into = KIT.breaksInto[ev.kind] ?? furniture?.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
       if (!into) return;
       const tint = tints[i];
       for (const [name, count] of Object.entries(into)) {
@@ -754,8 +781,8 @@ export function makeLoose(scene) {
           p.sx = p.sy = p.sz = size;
           // At rest it lies on its broad side: its thin way (z in his shapes; a neck's width) is up.
           p.flat = QUARTER;
-          p.lift = (KIT.models[name].box[2] * size) / 2;
-          pl.mesh.setColorAt(p.n, KIT.models[name].material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
+          p.lift = ((KIT.models[name] ?? { box: furniture.pieces[name] }).box[2] * size) / 2;
+          pl.mesh.setColorAt(p.n, KIT.models[name]?.material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
           toss(p, ev, rnd, dir, sky);
         }
       }

@@ -136,12 +136,23 @@ export function makeThings(scene, glowTexture) {
           const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
           halo.scale.setScalar(important ? 0.95 : 0.6);
           root.add(halo);
-          it = { root, spin, halo, phase: items.size * 1.3 };
+          const parts = [];
+          spin.traverse((m) => m.isMesh && parts.push(m));
+          it = { root, spin, halo, parts, shade: true, phase: items.size * 1.3 };
           items.set(k.id, it);
           group.add(root);
         }
         it.root.visible = !k.taken;
         if (k.taken) continue;
+        // A town of houses has many of them, each of several small parts: far off only its glint is drawn
+        // (past 40 m it is a few points on the screen), and only a near one throws a shadow (within 16 m).
+        const far = Math.hypot(k.x - g.player.x, k.y - g.player.y, k.z - g.player.z);
+        it.spin.visible = far < 40;
+        const shade = far < 16;
+        if (shade !== it.shade) {
+          it.shade = shade;
+          for (const m of it.parts) m.castShadow = shade;
+        }
         it.root.position.set(k.x, k.y + 0.36 + Math.sin(t * 2 + it.phase) * 0.045, k.z);
         it.spin.rotation.y = t * 1.2 + it.phase;
       }

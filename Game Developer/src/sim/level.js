@@ -406,6 +406,28 @@ export function readLevel(data, plans = HOUSES) {
   }
   // A thing with no height of its own stands on the floor under it.
   for (const t of loose) if (t.y === null) t.y = floorAt(world, t.x, t.z, Math.min(t.w, t.d) / 2);
+  // A chair or a stool drawn in under a table (a plan sets them so, a hand's width) stands free in the rules, or
+  // it would jump back the first time something touched it: it is slid straight out until it touches nothing.
+  // One with no room behind it (a wall) is left out, and the level says how many in `tucked`.
+  const tucked = { slid: 0, out: [] };
+  const meets = (t, o) => o !== t && THINGS[o.kind].solid && !THINGS[o.kind].see && Math.abs(t.x - o.x) < (t.w + o.w) / 2 - 0.001 && Math.abs(t.z - o.z) < (t.d + o.d) / 2 - 0.001 && t.y < o.y + o.h - 0.001 && t.y + t.h > o.y + 0.001;
+  for (let i = loose.length - 1; i >= 0; i--) {
+    const t = loose[i];
+    if (t.kind !== 'chair' && t.kind !== 'stool') continue;
+    const o = loose.find((q) => meets(t, q));
+    if (!o) continue;
+    const px = (t.w + o.w) / 2 - Math.abs(t.x - o.x);
+    const pz = (t.d + o.d) / 2 - Math.abs(t.z - o.z);
+    const was = [t.x, t.z];
+    if (px < pz) t.x += (t.x < o.x ? -1 : 1) * (px + 0.01);
+    else t.z += (t.z < o.z ? -1 : 1) * (pz + 0.01);
+    const free = Math.min(px, pz) < 0.3 && !loose.some((q) => meets(t, q)) && !blockedAt(world, t.x, t.y + 0.06, t.z, Math.min(t.w, t.d) / 2 - 0.01, t.h - 0.12);
+    if (free) tucked.slid += 1;
+    else {
+      tucked.out.push(`${t.kind} at (${was[0].toFixed(2)}, ${t.y.toFixed(2)}, ${was[1].toFixed(2)})`);
+      loose.splice(i, 1);
+    }
+  }
   const inThing = (x, y, z, r, h) => loose.some((t) => THINGS[t.kind].solid && !THINGS[t.kind].see && x + r > t.x - t.w / 2 && x - r < t.x + t.w / 2 && z + r > t.z - t.d / 2 && z - r < t.z + t.d / 2 && y < t.y + t.h && y + h > t.y);
   const nav = makeNav(world, bounds, 0.5, ENEMY_BODY.r + 0.02, ENEMY_BODY.h);
   // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its places then).
@@ -529,6 +551,7 @@ export function readLevel(data, plans = HOUSES) {
     ladders,
     doors,
     things: loose,
+    tucked,
     enemies,
     pickups,
     secrets,

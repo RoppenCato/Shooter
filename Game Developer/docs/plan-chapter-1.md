@@ -116,19 +116,22 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` AD: a man shot at a roof's edge goes over it and down to the street (it was: half in the air);
      in the game 2026-12-24
    - `[ ]` the frame rate on the weak laptop with ten of them
-11. `[ ] Built` `[ ] Checked` · AD, GD · **Houses with rooms, a hotel four storeys high and a jail** (Robin,
+11. `[x] Built` `[ ] Checked` · AD, GD · **Houses with rooms, a hotel four storeys high and a jail** (Robin,
     2026-12-24, in Virgil, AD's chat): houses of three rooms and more with furniture that is cover and breaks,
     many ways in (a back door, a window, a hatch in the roof, a balcony with its stair)
    - `[x]` AD: seven plans as data (`out\houses\houses.json`), 2026-12-24
    - `[x]` GD: the rules for them, 2026-12-24: plans read and turned, doors at any height, ladders, hatches,
      cell doors, furniture kinds, prisoners, outlaws on the stairs and never over an edge
      (`docs/state/rules.md`, "Houses with rooms"); a trial town of all seven at `?level=trial-houses`
-   - `[ ]` AD: the picture of the houses and the furniture (`houses.js`, `furniture.glb`); a prisoner's own look
-   - `[ ]` AD, GD: the new Bitter Wells with the hotel in its middle (his draft, my outlaws and cover)
+   - `[x]` AD, GD: the picture of the houses and the furniture, and a prisoner's own look, in the game 2026-12-24
+     (`docs/state/art.md`)
+   - `[x]` AD, GD: the new Bitter Wells with the hotel in its middle (his draft; the same ten outlaws, two moved),
+     2026-12-24
+   - `[ ]` AD: the painted signs, the old houses dressed, horses at the rails (Robin, 2026-12-24, in his chat)
    - `[ ]` Robin: what it means to shoot a prisoner (the brief's open question 13)
    - `[x]` SD, GD: a hand and a boot on a ladder's rung, a hatch, a cell door (`assets/sound/wave-1-houses`), in the
      game 2026-12-24
-   - `[ ]` the frame rate on the weak laptop inside the hotel
+   - `[ ]` the frame rate on the weak laptop in the new town (1.1 million triangles in view; the old one 740 000)
 
 ## Needs from the studios, in order
 

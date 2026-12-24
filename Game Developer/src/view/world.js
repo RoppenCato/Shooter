@@ -568,7 +568,7 @@ export function buildWorld(level, paint, quality, dark) {
         batch.box('iron', l.x - 0.08, l.y - 0.14, l.z - 0.08, l.x + 0.08, l.y - 0.11, l.z + 0.08, { sky: 0.4 });
       }
     }
-    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7 };
+    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
   });
 
   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.

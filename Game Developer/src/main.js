@@ -231,7 +231,7 @@ function step() {
       const before = save.levels[level.id]?.bestBounty ?? null;
       save = recordClear(save, level.id, ev.stats);
       storeSave(save);
-      ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.length, secrets: g.secrets.length, best: before !== null && ev.stats.bounty > before, hasNext: levelIndex + 1 < levels.length } };
+      ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, best: before !== null && ev.stats.bounty > before, hasNext: levelIndex + 1 < levels.length } };
     } else if (ev.type === 'died') {
       ending = { kind: 'dead', t: 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t } };
     }
