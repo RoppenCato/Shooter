@@ -116,6 +116,8 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
   `assets/models/armoury/night-light.jpg`. Seen in the game in Lantern Gulch: `docs/shots/28` (the coach gun
   by a lamp: warm hands, the cuff not burnt out, the barrels read) and `29` (the six-shooter under the moon: the
   skin brown, not grey); by a fire too. By day the rule does not run; Bitter Wells looked as before.
+  Virgil, AD saw it in the game the same day (the saloon at night with both shotguns and both rifles, the street
+  at night, the saloon by day unchanged) and closed it.
 - **The room light** (Virgil, AD, 2026-12-23, on my word that the hand went nearly black in a room and at night):
   one more light in the gun's own scene (`src/view/viewmodel.js`), fixed to the eye from the upper left and a
   little behind, (-0.55, 0.75, 0.5), in the fill's colour 0.35 of the way to white. Its power is
