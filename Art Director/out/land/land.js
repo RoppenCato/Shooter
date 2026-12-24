@@ -3,6 +3,7 @@
 //   const land = makeLand({ stepped })                  stepped: the game's own light in steps (src/view/batch.js), or left out
 //   const plants = land.build(level, { places, quality, more })   places(count, outside, clear) -> [[x, y, z]] as the game strews them
 //     plants.group   plants.update(dt, t, eye, feet)   plants.struck(from, dir, far)   plants.dispose()
+//     plants.on = (what, [x, y, z], strength) => {}    'bush' a ball or he goes through one
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
 import { grow } from './plants.js';
@@ -31,6 +32,8 @@ const STREW = [
 const ROOM = { washing: 2.6, 'stick-fence': 1.25, coop: 1.5, wreck: 2.4, corn: 1.3, beans: 0.9, tower: 3.6, horno: 1.5, barrow: 1.4, bench: 1.1, firewood: 1.1, 'pumpkin-vine': 1.1, chopping: 1.2, cross: 1.3, headboard: 1.3 };
 function taken(level) { const d = DRESSING[level.id], list = [...(d?.things ?? []).filter((o) => !(o[4] > 1.2)).map(([k, x, z]) => [x, z, ROOM[k] ?? 0.6]), ...(level.view.dressing ?? []).map((o) => [o.x, o.z, ROOM[o.kind] ?? 0.8])], yards = (d?.life?.hens ?? []).map((h) => h.yard); return (x, z) => list.some((o) => (o[0] - x) ** 2 + (o[1] - z) ** 2 < o[2] ** 2) || yards.some((y) => x > y[0] - 0.4 && x < y[2] + 0.4 && z > y[1] - 0.4 && z < y[3] + 0.4); }
 const SLICE = { tiny: 24, far: 96, shade: 72, near: 144 }; // corners: a plant is drawn in slices of this many, so a small one costs no more than it is
+// The plants that rustle: how much there is of one (0 to 1), and how far from its middle he brushes it (none: only a ball does).
+const BUSH = { sage: [0.7, 0.45], chamisa: [0.8, 0.5], juniper: [1, 0.8], yucca: [0.55, 0.4], ocotillo: [0.45, 0.3], cottonwood: [1, 0] };
 export function makeLand({ stepped = null, skyLit = null } = {}) {
   const paint = crowdPaint({ stepped, skyLit }), book = new Shapes(), shapes = new Map(), dark = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); dark.name = 'plants:shade'; let made = 0;
   const shape = (name, seed, bloom, box) => { const k = `${name}/${seed}${box ?? ''}`; let s = shapes.get(k); if (!s) { const p = grow(name, seed, false, { bloom, box }), f = name === 'cottonwood' ? p : grow(name, seed, true, { bloom, box }); s = { near: book.add(p) }; s.far = f === p ? s.near : book.add(f); s.shade = f.core.length ? book.add(f, true) : null; shapes.set(k, s); } return s; };
@@ -51,9 +54,14 @@ export function makeLand({ stepped = null, skyLit = null } = {}) {
     const last = new THREE.Vector3(1e9, 0, 0), reach = paint.u.uNear.value, T = { group, all };
     /** The plants round him in full: dealt again when he has gone two metres. */
     const deal = (eye) => { last.copy(eye); const near = []; for (const p of all) { const d = (p.x - eye.x) ** 2 + (p.z - eye.z) ** 2; if (d < reach * reach) near.push([d, p]); } near.sort((a, b) => a[0] - b[0]); close.mesh.count = 0; let edge = reach; for (const [d, p] of near) if (close.put(p.s.near, p.m, p.c, p.sky) < 0) { edge = Math.sqrt(d); break; } paint.u.uEye.value.copy(eye); paint.u.uNear.value = edge; close.mesh.visible = close.mesh.count > 0; close.sent(); T.near = [close.mesh.count, near.length, +edge.toFixed(1)]; };
-    T.update = (dt, t, eye, feet) => { paint.u.uT.value = t; if (feet) paint.u.uFeet.value.set(feet.x, feet.y, feet.z); if (eye && (eye.x - last.x) ** 2 + (eye.z - last.z) ** 2 > 4) deal(eye); };
+    // the bushes he can brush through, by two-metre squares: he goes into one and it tells, once, until he is out of it again
+    const beds = new Map(), bed = (x, z) => `${Math.floor(x / 2)},${Math.floor(z / 2)}`; for (const p of all) if (BUSH[p.name]?.[1]) { const c = bed(p.x, p.z); beds.get(c)?.push(p) ?? beds.set(c, [p]); }
+    const was = { x: 0, z: 0, quiet: 0, inside: new Set() };
+    const brushed = (dt, f) => { const v = Math.hypot(f.x - was.x, f.z - was.z) / Math.max(dt, 1e-3); was.x = f.x; was.z = f.z; was.quiet -= dt; const off = (p) => Math.hypot(p.x - f.x, p.z - f.z) - BUSH[p.name][1] * p.k; for (const p of was.inside) if (off(p) > 0.25) was.inside.delete(p); if (v < 0.6 || v > 20) return;
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of beds.get(bed(f.x + i * 2, f.z + j * 2)) ?? []) { if (was.inside.has(p) || off(p) > 0 || Math.abs(p.y - f.y) > 1) continue; was.inside.add(p); if (was.quiet > 0) continue; was.quiet = 0.22; T.on?.('bush', [p.x, p.y + 0.4, p.z], Math.min(1, BUSH[p.name][0] * Math.min(1.2, p.k) * Math.min(1, 0.15 + v / 7))); } };
+    T.update = (dt, t, eye, feet) => { paint.u.uT.value = t; if (feet) { brushed(dt, feet); paint.u.uFeet.value.set(feet.x, feet.y, feet.z); } if (eye && (eye.x - last.x) ** 2 + (eye.z - last.z) ** 2 > 4) deal(eye); };
     /** A ball through a plant shakes it. Gives its name and place, or null. */
-    T.struck = (from, dir, far = 200) => { let best = null, b = far; for (const p of all) { const h = p.name === 'cottonwood' ? 4.4 : 0.35, x = p.x - from[0], y = p.y + h - from[1], z = p.z - from[2], a = x * dir[0] + y * dir[1] + z * dir[2]; if (a < 0.5 || a > b) continue; const e = (x - dir[0] * a) ** 2 + (y - dir[1] * a) ** 2 + (z - dir[2] * a) ** 2; if (e < (h > 1 ? 4 : 0.2 * p.k)) { b = a; best = p; } } if (best) paint.u.uHit.value.set(best.x, best.y, best.z, paint.u.uT.value); return best && { name: best.name, at: [best.x, best.y, best.z] }; };
+    T.struck = (from, dir, far = 200) => { let best = null, b = far, mid = 0; for (const p of all) { const h = p.name === 'cottonwood' ? 4.4 : 0.35, x = p.x - from[0], y = p.y + h - from[1], z = p.z - from[2], a = x * dir[0] + y * dir[1] + z * dir[2]; if (a < 0.5 || a > b) continue; const e = (x - dir[0] * a) ** 2 + (y - dir[1] * a) ** 2 + (z - dir[2] * a) ** 2; const wide = h > 1 ? 4 : 0.2 * p.k; if (e < wide) { b = a; best = p; mid = 1 - e / wide; } } if (best) paint.u.uHit.value.set(best.x, best.y, best.z, paint.u.uT.value); if (best && BUSH[best.name]) T.on?.('bush', [0, 1, 2].map((i) => from[i] + dir[i] * b), Math.min(1, BUSH[best.name][0] * Math.min(1.2, best.k) * (0.6 + 0.4 * mid))); return best && { name: best.name, at: [best.x, best.y, best.z] }; };
     T.dispose = () => { for (const d of draws) d.dispose(); group.removeFromParent(); }; T.triangles = () => ({ far: all.reduce((k, p) => k + p.s.far[1] / 3, 0), shade: all.reduce((k, p) => k + (p.s.shade?.[1] ?? 0) / 3, 0), near: T.near?.slice(), count: all.length });
     return T;
   }

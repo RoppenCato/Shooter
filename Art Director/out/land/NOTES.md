@@ -33,6 +33,7 @@ Everything is mine, for Robin to judge. No red: that is the neckerchief and bloo
 | `dress.js`, `kit.js`, `crowd.js` | the small things: `makeDress({ stepped, skyLit })`, `build(level, { data, sky, ground, dark })` |
 | `dressing.js` | where the things that stop nobody stand; written by `tools/land-places.mjs`, so ask me rather than edit it |
 | `coats.js` | a coat of paint for a building, by level and building; a building without one looks as before |
+| `moments.patch` | three more moments for sound, on top of `view.patch` (see below) |
 | `view.patch` | the wiring, laid dry on 59ced56, clean: a new `src/data/dressing.js`, and `level.js`, `bitter-wells.js`, `view.js`, `world.js` |
 
 ## How the game uses it
@@ -54,9 +55,15 @@ Everything is mine, for Robin to judge. No red: that is the neckerchief and bloo
 | `pumpkin` | a pumpkin bursts | about 1 |
 | `flap` | a sheet snaps in the wind, only within 14 m, every 2.5 to 7 seconds | 0 to 1 |
 | `hens` | hens scatter | about 1 |
+| `jar` | the one water jar (by the adobe house's door) breaks: shards and water, no earth | 1.2 |
+| `bush` | a ball of the player's goes through a bush, or he does; once until he is out of it again | 0 to 1: how much bush, how well struck, how fast he goes |
+| `mill` | the windmill has turned once, only when he is within 25 m; every 3 to 6 seconds | 0.2 to 1 by the wind |
 | `tin` | a can of flowers goes over; none stands in the town yet | about 1 |
 
-`world.plants.struck(from, dir, far)` returns the bush a ball shook and where; the patch does not pass that on yet.
+`jar`, `bush` and `mill` came after the first delivery (Hank, SD asked for them): `land.js`, `dress.js` and `kit.js` are new, and
+`moments.patch` lies on `view.js` as it is with `view.patch` in it. It passes the plants' moment on and lets a shot bush say `shot`.
+A bush is sage, chamisa or yucca; a cottonwood, ocotillo or juniper only tells of a ball where he cannot get at it. Grass and
+flowers move but tell nothing. An outlaw's ball does not shake a bush.
 
 ## The numbers
 
@@ -76,13 +83,13 @@ Measured in my copy of the game on Robin's PC, 1920 by 1080, one frame, shadows 
 
 ## Tested, in my copy of the game
 
-160 of 160 tests pass. Seen by day, noon, dusk and night. Pots shot and run into, a pumpkin, hens, washing, a tumbleweed.
+160 of 160 tests pass, with the later moments too. Seen by day, noon, dusk and night. Pots shot and run into, a pumpkin, hens, washing, a tumbleweed.
 
 ## Not tested, open
 
 - **The weak laptop.** The triangles are the risk there, not this PC. If it is too much, tell me: fewer far plants is the first cut.
 - The outlaws were moved away for the pictures and the film. One outlaw's ball, sent by hand, broke its pot; not seen in a real fight.
 - Whether an outlaw walks well round every new solid thing was checked by the game's own tests only.
-- No smoke from the chimneys. Hank, SD has no sound for any of this yet.
+- No smoke from the chimneys. Hank, SD has made the pot, the pumpkin and the washing (dd33524); hens, jar, bush and mill have none yet.
 
 Everything is drawn by code in `stage/lib/land/`; nothing from outside.

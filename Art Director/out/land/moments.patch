@@ -1,0 +1,30 @@
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -324,6 +324,7 @@
+       if (what === 'pot' || what === 'pumpkin') fx.thump(at[0], at[1] - 0.1, at[2], 0.35 * strength);
+       onSmall?.(what, at, strength, smallBy);
+     };
++    if (world.plants) world.plants.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
+     scene.add(small.group);
+     lampsOn = world.lamps.filter((l) => l.on);
+     figures.reset(probe, dealt);
+@@ -469,7 +470,8 @@
+       onHorse = fn;
+     },
+     /**
+-     * The town's small things tell what happens to them: 'pot', 'pumpkin', 'tin' (broken), 'flap' (washing), 'hens',
++     * The town's small things tell what happens to them: 'pot', 'pumpkin', 'tin', 'jar' (broken), 'flap' (washing), 'hens',
++     * 'bush' (a ball or he goes through one), 'mill' (the windmill has turned once, near him),
+      * at [x, y, z], how hard, and by whom: 'shot' the player's own ball, 'outlaw' an outlaw's, null (he ran into it,
+      * the wind, his coming near).
+      */
+@@ -537,8 +539,8 @@
+           cam.flash = 0;
+           shots.push(ev);
+           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
++          smallBy = 'shot';
+           world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
+-          smallBy = 'shot';
+           for (const h of ev.hits) shotAt(ev.origin, h.point);
+           if (!ev.hits.length) small?.struck(ev.origin, ev.dir, 200);
+           smallBy = null;
