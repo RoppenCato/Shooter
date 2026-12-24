@@ -1,0 +1,23 @@
+{
+  "name": "rifle_lever_up",
+  "category": "wave-2-guns",
+  "gain": 0.507,
+  "use": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment belongs 0.36 s after the shot in Virgil, AD's clip",
+  "variations": [
+    {
+      "file": "rifle_lever_up_1.wav",
+      "seconds": 0.161,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_lever_up_2.wav",
+      "seconds": 0.145,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_lever_up_3.wav",
+      "seconds": 0.161,
+      "peak_dbfs": -1
+    }
+  ]
+}

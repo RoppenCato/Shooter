@@ -1,0 +1,18 @@
+{
+  "name": "shotgun_shell",
+  "category": "wave-2-guns",
+  "gain": 0.437,
+  "use": "a shell into a barrel. IN ORDER: file 1 the first, file 2 the second (a little higher). Its seat is peak_ms (0.06 s in). Both in one move: file 1 and, 0.07 s after it, file 2. The sawn-off's too",
+  "variations": [
+    {
+      "file": "shotgun_shell_1.wav",
+      "seconds": 0.121,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_shell_2.wav",
+      "seconds": 0.121,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "rifle_shot",
+  "category": "wave-2-guns",
+  "gain": 1,
+  "use": "shot, weapon rifle: at the ear, flat; the echo is in the file",
+  "variations": [
+    {
+      "file": "rifle_shot_1.wav",
+      "seconds": 1.237,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_shot_2.wav",
+      "seconds": 1.257,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_shot_3.wav",
+      "seconds": 1.117,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "sniper_cock",
+  "category": "wave-2-guns",
+  "gain": 0.422,
+  "use": "after sniper_shut, as the reload ends: the big hammer drawn back; full cock at peak_ms (0.13 s in) is 'ready'",
+  "variations": [
+    {
+      "file": "sniper_cock_1.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sniper_cock_2.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    }
+  ]
+}

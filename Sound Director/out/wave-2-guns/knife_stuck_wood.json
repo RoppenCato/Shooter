@@ -1,0 +1,23 @@
+{
+  "name": "knife_stuck_wood",
+  "category": "wave-2-guns",
+  "gain": 0.479,
+  "use": "a thrown knife into wood: placed",
+  "variations": [
+    {
+      "file": "knife_stuck_wood_1.wav",
+      "seconds": 0.308,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_stuck_wood_2.wav",
+      "seconds": 0.309,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_stuck_wood_3.wav",
+      "seconds": 0.303,
+      "peak_dbfs": -1
+    }
+  ]
+}

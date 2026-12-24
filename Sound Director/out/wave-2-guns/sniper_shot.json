@@ -1,0 +1,23 @@
+{
+  "name": "sniper_shot",
+  "category": "wave-2-guns",
+  "gain": 1,
+  "use": "shot, the buffalo rifle: at the ear, flat; the long roll from the hills is in the file",
+  "variations": [
+    {
+      "file": "sniper_shot_1.wav",
+      "seconds": 2.281,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sniper_shot_2.wav",
+      "seconds": 2.239,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sniper_shot_3.wav",
+      "seconds": 2.13,
+      "peak_dbfs": -1
+    }
+  ]
+}

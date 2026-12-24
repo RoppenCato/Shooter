@@ -194,3 +194,23 @@ many requests) and are worth another try.
   0.4 s of it is within 3 dB of every other. A wheel does come round, so one squeak a round is in character.
 - **`"even": true`** in `_levels.json` brings a sound's files to the loudness of its quietest one. Without it two
   versions of one sound were up to 4 dB apart, because each file's peak is set, not its loudness.
+
+## 13. A family of guns from one recipe (learnt 2026-12-24, the five new weapons)
+
+- **What to turn so two built guns are two guns**: how high the blast barks (290 Hz the buffalo rifle, 350 the coach
+  gun, 455 the sawn-off, 520 the six-shooter, 760 the repeater), how long the blast lasts (78 to 210 ms), how much
+  thump, how hard it is pushed, and above all **the echo**: how soon the first return, how many, how long the roll.
+  Two guns can measure alike in colour and still be told apart by length (the coach gun is within 20 dB of its peak
+  for 0.34 s, the buffalo rifle for 1.18 s).
+- **A gain cannot pass 1.0, so a louder gun is a denser one.** Every file peaks at -1 dBFS; a gun that must sit
+  above the anchor needs more level under the same peak: the blast nearer the crack, pushed harder.
+- **Noise is luck.** The same shot from four rolls of noise differs by 2 dB in loudness. Build four, keep the
+  fullest, and set the variations to the same loudness (`"even": true`).
+- **Two barrels at once are two shots a hundredth of a second apart**, the second crack 4 dB under the first so the
+  front stays one.
+- **Handling: one file a moment.** A lever down and a lever home, a shell, a snap shut, the hammers: each its own
+  file with its loudest moment in `peak_ms`. The picture's moments move; the files do not have to.
+- **A sound of cloth and a soft thump is all low** (94 % under 250 Hz with the thump on top): let the cloth lead
+  and high-pass the thump, or a laptop plays nothing.
+- **The library covered a whole weapon**: a knife from a seax's swish, a thrown axe, an axe on wood and a slap,
+  each played a little faster for a lighter blade.

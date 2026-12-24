@@ -1,0 +1,13 @@
+{
+  "name": "sniper_open",
+  "category": "wave-2-guns",
+  "gain": 0.339,
+  "use": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms (0.13 s in; 0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it and lands",
+  "variations": [
+    {
+      "file": "sniper_open_1.wav",
+      "seconds": 0.546,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "sawnoff_near",
+  "category": "wave-2-guns",
+  "gain": 0.934,
+  "use": "enemyShot, the sawn-off, to about 20 m: placed",
+  "variations": [
+    {
+      "file": "sawnoff_near_1.wav",
+      "seconds": 0.414,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_near_2.wav",
+      "seconds": 0.438,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_near_3.wav",
+      "seconds": 0.476,
+      "peak_dbfs": -1
+    }
+  ]
+}

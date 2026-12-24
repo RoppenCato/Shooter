@@ -1,0 +1,23 @@
+{
+  "name": "shotgun_far",
+  "category": "wave-2-guns",
+  "gain": 0.306,
+  "use": "enemyShot, weapon shotgun, from about 60 m",
+  "variations": [
+    {
+      "file": "shotgun_far_1.wav",
+      "seconds": 1.377,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_far_2.wav",
+      "seconds": 1.468,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_far_3.wav",
+      "seconds": 1.377,
+      "peak_dbfs": -1
+    }
+  ]
+}

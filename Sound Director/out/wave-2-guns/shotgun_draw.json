@@ -1,0 +1,13 @@
+{
+  "name": "shotgun_draw",
+  "category": "wave-2-guns",
+  "gain": 0.351,
+  "use": "weapon, to the shotgun: cloth, a hand on the fore-end, the two hammers (0.26 s and peak_ms, 0.345 s in)",
+  "variations": [
+    {
+      "file": "shotgun_draw_1.wav",
+      "seconds": 0.406,
+      "peak_dbfs": -1
+    }
+  ]
+}

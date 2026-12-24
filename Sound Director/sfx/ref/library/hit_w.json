@@ -1,0 +1,28 @@
+{
+  "name": "hit_w",
+  "category": "flesh",
+  "gain": 0.657,
+  "use": "a blow on a beast or a man, the slap: skin first (Robin, 2026-10-20: \"we still need to find good sounds of enemies getting hit\"); dB relative to the current hit at its game gain",
+  "variations": [
+    {
+      "file": "hit_w_1.wav",
+      "seconds": 0.138,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hit_w_2.wav",
+      "seconds": 0.13,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hit_w_3.wav",
+      "seconds": 0.136,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hit_w_4.wav",
+      "seconds": 0.122,
+      "peak_dbfs": -1
+    }
+  ]
+}

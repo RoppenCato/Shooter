@@ -1,0 +1,23 @@
+{
+  "name": "rifle_lever_down",
+  "category": "wave-2-guns",
+  "gain": 0.447,
+  "use": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) belongs 0.15 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it",
+  "variations": [
+    {
+      "file": "rifle_lever_down_1.wav",
+      "seconds": 0.162,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_lever_down_2.wav",
+      "seconds": 0.158,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_lever_down_3.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    }
+  ]
+}

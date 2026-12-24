@@ -1,0 +1,23 @@
+{
+  "name": "knife_cut",
+  "category": "wave-2-guns",
+  "gain": 0.661,
+  "use": "a slash that lands on a man: placed, with the game's own hurt or death on top",
+  "variations": [
+    {
+      "file": "knife_cut_1.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_cut_2.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_cut_3.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    }
+  ]
+}

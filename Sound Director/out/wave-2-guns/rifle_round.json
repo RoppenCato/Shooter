@@ -1,0 +1,28 @@
+{
+  "name": "rifle_round",
+  "category": "wave-2-guns",
+  "gain": 0.417,
+  "use": "reloadRound, weapon rifle: a round through the gate; the seat is peak_ms (0.11 s in), as the six-shooter's round. Four at random",
+  "variations": [
+    {
+      "file": "rifle_round_1.wav",
+      "seconds": 0.156,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_round_2.wav",
+      "seconds": 0.156,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_round_3.wav",
+      "seconds": 0.156,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_round_4.wav",
+      "seconds": 0.156,
+      "peak_dbfs": -1
+    }
+  ]
+}

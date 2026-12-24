@@ -1,0 +1,23 @@
+{
+  "name": "knife_clatter",
+  "category": "wave-2-guns",
+  "gain": 0.408,
+  "use": "a thrown knife onto stone, rock or the ground: placed",
+  "variations": [
+    {
+      "file": "knife_clatter_1.wav",
+      "seconds": 0.265,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_clatter_2.wav",
+      "seconds": 0.261,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_clatter_3.wav",
+      "seconds": 0.258,
+      "peak_dbfs": -1
+    }
+  ]
+}

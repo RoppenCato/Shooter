@@ -1,0 +1,23 @@
+{
+  "name": "swish_seax",
+  "category": "combat",
+  "gain": 0.206,
+  "use": "the seax's swing (from Robin's pick E): dB relative to E",
+  "variations": [
+    {
+      "file": "swish_seax_1.wav",
+      "seconds": 0.418,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swish_seax_2.wav",
+      "seconds": 0.406,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swish_seax_3.wav",
+      "seconds": 0.395,
+      "peak_dbfs": -1
+    }
+  ]
+}

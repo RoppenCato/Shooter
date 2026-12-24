@@ -1,0 +1,18 @@
+{
+  "name": "sniper_near",
+  "category": "wave-2-guns",
+  "gain": 0.882,
+  "use": "enemyShot, the buffalo rifle, to about 20 m: placed",
+  "variations": [
+    {
+      "file": "sniper_near_1.wav",
+      "seconds": 1.116,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sniper_near_2.wav",
+      "seconds": 1.163,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -194,3 +194,23 @@ bumps play about 8 dB under his knocks at full speed); if Robin finds the cart t
 k from `reloadStart`'s `empties`), `revolver_slap` with its peak 0.126 s after a fanned shot, `revolver_cock` with its
 peak 0.30 s after an empty click, the quick ending (the gate 0.12 s and the hammer 0.28 s after the last seat).
 `revolver_spin` and `revolver_shell` are in his folder and play nowhere.
+
+## 2026-12-24: five more weapons
+
+Robin, 2026-12-24, in Virgil, AD's chat: "add more guns, like * shotgun * sawn off shotgun * rifle * sniper (aim with
+right click) * knife (throw with right click)". Wade, GD's rules decide how each plays; none was written when the
+sound was made. Virgil, AD draws: the repeater (a lever rifle), the coach gun (a long double barrel), the sawn-off
+(the same gun cut short, one hand), the sniper (a single-shot falling-block buffalo rifle with a brass telescope),
+the knife (a bowie). His clips' first moments, which may move (seconds from a clip's start):
+
+| Weapon | Moments |
+| --- | --- |
+| the repeater | shot 0, lever down 0.15, lever home 0.36; a round seats at 0.108 |
+| the coach gun | shot 0; reload 1.50: opens 0.15, two shells out 0.25, two in 0.75, snaps shut 1.10 |
+| the sawn-off | reload 1.20, opened and shut with a flick of the wrist |
+| the buffalo rifle | reload 1.50: lever down 0.20, the case rings out 0.25, round in 0.75, lever up 1.05; perhaps a breath through the glass |
+| the knife | slash 0.12 into the clip, backhand the same; thrown: leaves the hand at 0.15; then stuck in wood, in a man, or a clatter on stone |
+
+**My set is `out\wave-2-guns`** (46 sounds; the table of names, gains and loudest moments is in its `NOTES.md`).
+The game's own names are `rifle` and `shotgun`; **`sawnoff`, `sniper` and `knife` are my guesses** until Wade, GD
+names them. Not in the game yet. The sawn-off shares the coach gun's shells, hammers and empty click.

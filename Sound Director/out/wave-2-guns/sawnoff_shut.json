@@ -1,0 +1,18 @@
+{
+  "name": "sawnoff_shut",
+  "category": "wave-2-guns",
+  "gain": 0.49,
+  "use": "the sawn-off flicked shut: the snap is peak_ms (0.08 s in)",
+  "variations": [
+    {
+      "file": "sawnoff_shut_1.wav",
+      "seconds": 0.169,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sawnoff_shut_2.wav",
+      "seconds": 0.169,
+      "peak_dbfs": -1
+    }
+  ]
+}

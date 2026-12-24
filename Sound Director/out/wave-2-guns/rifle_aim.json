@@ -1,0 +1,18 @@
+{
+  "name": "rifle_aim",
+  "category": "wave-2-guns",
+  "gain": 0.138,
+  "use": "Mouse 2 pressed, weapon rifle: to the shoulder; quiet, it is pressed often",
+  "variations": [
+    {
+      "file": "rifle_aim_1.wav",
+      "seconds": 0.196,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_aim_2.wav",
+      "seconds": 0.189,
+      "peak_dbfs": -1
+    }
+  ]
+}

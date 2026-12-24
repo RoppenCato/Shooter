@@ -1,0 +1,23 @@
+{
+  "name": "knife_stuck_man",
+  "category": "wave-2-guns",
+  "gain": 0.823,
+  "use": "a thrown knife into a man: placed, with the game's own hurt or death on top",
+  "variations": [
+    {
+      "file": "knife_stuck_man_1.wav",
+      "seconds": 0.344,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_stuck_man_2.wav",
+      "seconds": 0.334,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_stuck_man_3.wav",
+      "seconds": 0.338,
+      "peak_dbfs": -1
+    }
+  ]
+}

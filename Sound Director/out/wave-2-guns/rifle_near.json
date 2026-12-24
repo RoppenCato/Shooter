@@ -1,0 +1,23 @@
+{
+  "name": "rifle_near",
+  "category": "wave-2-guns",
+  "gain": 0.892,
+  "use": "enemyShot, weapon rifle, to about 20 m: placed; the distance takes more",
+  "variations": [
+    {
+      "file": "rifle_near_1.wav",
+      "seconds": 0.589,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_near_2.wav",
+      "seconds": 0.607,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_near_3.wav",
+      "seconds": 0.639,
+      "peak_dbfs": -1
+    }
+  ]
+}

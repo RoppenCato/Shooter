@@ -1,0 +1,18 @@
+{
+  "name": "shotgun_dry",
+  "category": "wave-2-guns",
+  "gain": 0.316,
+  "use": "dry, weapon shotgun: a hammer on an empty barrel. The sawn-off's too",
+  "variations": [
+    {
+      "file": "shotgun_dry_1.wav",
+      "seconds": 0.092,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "shotgun_dry_2.wav",
+      "seconds": 0.092,
+      "peak_dbfs": -1
+    }
+  ]
+}

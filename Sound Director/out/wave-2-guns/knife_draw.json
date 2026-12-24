@@ -1,0 +1,13 @@
+{
+  "name": "knife_draw",
+  "category": "wave-2-guns",
+  "gain": 0.269,
+  "use": "weapon, to the knife: out of its leather",
+  "variations": [
+    {
+      "file": "knife_draw_1.wav",
+      "seconds": 0.222,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "rifle_shot": {
+    "target": 0.3,
+    "max": 1.4,
+    "use": "shot, weapon rifle: at the ear, flat; the echo is in the file",
+    "even": true
+  },
+  "rifle_near": {
+    "target": -2.5,
+    "max": 0.7,
+    "use": "enemyShot, weapon rifle, to about 20 m: placed; the distance takes more",
+    "even": true
+  },
+  "rifle_far": {
+    "target": -13,
+    "max": 1.9,
+    "use": "enemyShot, weapon rifle, from about 60 m: fade from near between 20 and 60 m",
+    "even": true
+  },
+  "rifle_lever_down": {
+    "target": -13,
+    "max": 0.2,
+    "use": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) belongs 0.15 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it",
+    "even": true
+  },
+  "rifle_lever_up": {
+    "target": -12,
+    "max": 0.2,
+    "use": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment belongs 0.36 s after the shot in Virgil, AD's clip",
+    "even": true
+  },
+  "rifle_start": {
+    "target": -17,
+    "max": 0.25,
+    "use": "reloadStart, weapon rifle: the rifle rolled over in the hands; at once"
+  },
+  "rifle_round": {
+    "target": -14.5,
+    "max": 0.2,
+    "use": "reloadRound, weapon rifle: a round through the gate; the seat is peak_ms (0.11 s in), as the six-shooter's round. Four at random",
+    "even": true
+  },
+  "rifle_end": {
+    "target": -12,
+    "max": 0.35,
+    "use": "reloadEnd, weapon rifle: the lever worked once, quick: down 0.064 s in, home at peak_ms (0.22 s in), which is 'ready'"
+  },
+  "rifle_draw": {
+    "target": -14,
+    "max": 0.42,
+    "use": "weapon, to the rifle: cloth, a hand on the wood, the hammer back at peak_ms (0.31 s in)"
+  },
+  "rifle_dry": {
+    "target": -15,
+    "max": 0.12,
+    "use": "dry, weapon rifle: the hammer on an empty chamber",
+    "even": true
+  },
+  "rifle_aim": {
+    "target": -22,
+    "max": 0.22,
+    "use": "Mouse 2 pressed, weapon rifle: to the shoulder; quiet, it is pressed often",
+    "even": true
+  },
+  "shotgun_shot": {
+    "target": 1,
+    "max": 1.2,
+    "use": "shot, weapon shotgun, one barrel: at the ear, flat",
+    "even": true
+  },
+  "shotgun_both": {
+    "target": 2.5,
+    "max": 1.5,
+    "use": "shot, weapon shotgun, both barrels at once (shells 2): at the ear, flat. Instead of shotgun_shot, not on top of it",
+    "even": true
+  },
+  "shotgun_near": {
+    "target": -2,
+    "max": 0.7,
+    "use": "enemyShot, weapon shotgun, to about 20 m: placed",
+    "even": true
+  },
+  "shotgun_far": {
+    "target": -12.5,
+    "max": 1.6,
+    "use": "enemyShot, weapon shotgun, from about 60 m",
+    "even": true
+  },
+  "shotgun_open": {
+    "target": -12,
+    "max": 0.36,
+    "use": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells. The barrels on their stop is peak_ms (0.15 s in, as in Virgil, AD's clip); the shells leave 0.10 s after it",
+    "even": true
+  },
+  "shotgun_shell": {
+    "target": -14,
+    "max": 0.15,
+    "use": "a shell into a barrel. IN ORDER: file 1 the first, file 2 the second (a little higher). Its seat is peak_ms (0.06 s in). Both in one move: file 1 and, 0.07 s after it, file 2. The sawn-off's too",
+    "even": true
+  },
+  "shotgun_shut": {
+    "target": -10.5,
+    "max": 0.2,
+    "use": "the coach gun snapped shut (1.10 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first",
+    "even": true
+  },
+  "shotgun_cock": {
+    "target": -13,
+    "max": 0.24,
+    "use": "after shotgun_shut, as the reload ends: the two hammers thumbed back; the second, at peak_ms, is 'ready'. The sawn-off's too",
+    "even": true
+  },
+  "shotgun_draw": {
+    "target": -13.5,
+    "max": 0.45,
+    "use": "weapon, to the shotgun: cloth, a hand on the fore-end, the two hammers (0.26 s and peak_ms, 0.345 s in)"
+  },
+  "shotgun_dry": {
+    "target": -14,
+    "max": 0.12,
+    "use": "dry, weapon shotgun: a hammer on an empty barrel. The sawn-off's too",
+    "even": true
+  },
+  "sawnoff_shot": {
+    "target": 1.5,
+    "max": 0.95,
+    "use": "shot, the sawn-off, one barrel: at the ear, flat",
+    "even": true
+  },
+  "sawnoff_both": {
+    "target": 2.5,
+    "max": 1.15,
+    "use": "shot, the sawn-off, both barrels at once: instead of sawnoff_shot",
+    "even": true
+  },
+  "sawnoff_near": {
+    "target": -1.5,
+    "max": 0.55,
+    "use": "enemyShot, the sawn-off, to about 20 m: placed",
+    "even": true
+  },
+  "sawnoff_far": {
+    "target": -12.5,
+    "max": 1.3,
+    "use": "enemyShot, the sawn-off, from about 60 m",
+    "even": true
+  },
+  "sawnoff_open": {
+    "target": -12,
+    "max": 0.22,
+    "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells. The barrels dropping is peak_ms (0.10 s in); the shells fly 0.03 s after",
+    "even": true
+  },
+  "sawnoff_shut": {
+    "target": -11,
+    "max": 0.2,
+    "use": "the sawn-off flicked shut: the snap is peak_ms (0.08 s in)",
+    "even": true
+  },
+  "sawnoff_draw": {
+    "target": -14,
+    "max": 0.36,
+    "use": "weapon, to the sawn-off: leather, the two hammers quick (0.205 s and peak_ms, 0.265 s in)"
+  },
+  "sniper_shot": {
+    "target": 2,
+    "max": 2.4,
+    "use": "shot, the buffalo rifle: at the ear, flat; the long roll from the hills is in the file",
+    "even": true
+  },
+  "sniper_near": {
+    "target": -1,
+    "max": 1.3,
+    "use": "enemyShot, the buffalo rifle, to about 20 m: placed",
+    "even": true
+  },
+  "sniper_far": {
+    "target": -11,
+    "max": 3,
+    "use": "enemyShot, the buffalo rifle, from about 60 m: a thump and a long roll",
+    "even": true
+  },
+  "sniper_open": {
+    "target": -11.5,
+    "max": 0.6,
+    "use": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms (0.13 s in; 0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it and lands"
+  },
+  "sniper_round": {
+    "target": -14,
+    "max": 0.24,
+    "use": "the long round in (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
+    "even": true
+  },
+  "sniper_shut": {
+    "target": -11,
+    "max": 0.2,
+    "use": "the lever up (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
+    "even": true
+  },
+  "sniper_cock": {
+    "target": -13,
+    "max": 0.22,
+    "use": "after sniper_shut, as the reload ends: the big hammer drawn back; full cock at peak_ms (0.13 s in) is 'ready'",
+    "even": true
+  },
+  "sniper_aim": {
+    "target": -21,
+    "max": 0.25,
+    "use": "Mouse 2 pressed, the buffalo rifle: to the eye; quiet"
+  },
+  "sniper_breath": {
+    "target": -24,
+    "max": 0.75,
+    "use": "a moment after sniper_aim, if wanted: a breath drawn in and held. An extra: leave it out and nothing is missing",
+    "even": true
+  },
+  "sniper_draw": {
+    "target": -13.5,
+    "max": 0.42,
+    "use": "weapon, to the buffalo rifle: cloth, a hand on the wood, the hammer at peak_ms (0.33 s in)"
+  },
+  "sniper_dry": {
+    "target": -13.5,
+    "max": 0.12,
+    "use": "dry, the buffalo rifle"
+  },
+  "knife_slash": {
+    "target": -17,
+    "max": 0.42,
+    "use": "the knife swung, forehand or backhand: at the ear. Its loudest moment (peak_ms, about 0.05 s in) belongs where the blade passes, 0.12 s into Virgil, AD's clip",
+    "even": true
+  },
+  "knife_cut": {
+    "target": -9,
+    "max": 0.2,
+    "use": "a slash that lands on a man: placed, with the game's own hurt or death on top",
+    "even": true
+  },
+  "knife_throw": {
+    "target": -15,
+    "max": 0.52,
+    "use": "Mouse 2, the knife thrown: at the ear. Its loudest moment (peak_ms, the hand's swing) belongs where the knife leaves the hand, 0.15 s into the clip; the knife turning away is in the file",
+    "even": true
+  },
+  "knife_stuck_wood": {
+    "target": -11,
+    "max": 0.32,
+    "use": "a thrown knife into wood: placed",
+    "even": true
+  },
+  "knife_stuck_man": {
+    "target": -8,
+    "max": 0.36,
+    "use": "a thrown knife into a man: placed, with the game's own hurt or death on top",
+    "even": true
+  },
+  "knife_clatter": {
+    "target": -12,
+    "max": 0.3,
+    "use": "a thrown knife onto stone, rock or the ground: placed",
+    "even": true
+  },
+  "knife_draw": {
+    "target": -17,
+    "max": 0.25,
+    "use": "weapon, to the knife: out of its leather"
+  }
+}
