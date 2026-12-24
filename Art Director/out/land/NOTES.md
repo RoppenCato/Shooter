@@ -62,8 +62,8 @@ Everything is mine, for Robin to judge. No red: that is the neckerchief and bloo
 
 `jar`, `bush` and `mill` came after the first delivery (Hank, SD asked for them): `land.js`, `dress.js` and `kit.js` are new, and
 `moments.patch` lies on `view.js` as it is with `view.patch` in it. It passes the plants' moment on and lets a shot bush say `shot`.
-A bush is sage, chamisa or yucca; a cottonwood, ocotillo or juniper only tells of a ball where he cannot get at it. Grass and
-flowers move but tell nothing. An outlaw's ball does not shake a bush.
+Sage, chamisa, yucca, ocotillo and juniper tell of both; a cottonwood tells only of a ball. Grass and flowers move but tell
+nothing. An outlaw's ball does not shake a bush.
 
 ## The numbers
 
