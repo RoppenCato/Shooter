@@ -20,10 +20,6 @@ import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
 
 const FILES = { rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile };
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
-// The fire of a shot at the muzzle, against the six-shooter's 0.3 (Virgil, AD, 2026-12-24: one barrel of the coach
-// gun 1.5 times it, the sawn-off 1.65, both barrels a third more again). The two rifles' are mine.
-const FLASH = { rifle: 0.34, shotgun: 0.45, sawnoff: 0.5, longrifle: 0.5, knife: 0.1 };
-const BOTH = 1.33;
 const FADE = 0.1; // back into the hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -176,7 +172,7 @@ function makeHands(id, root, clips, group) {
 
 /**
  * Loads the five guns one after another and hands each over as it is in, in the shape the gun scene keeps its guns
- * in: done(id, { group, muzzle, rest, turn, aim, flash, both, barrel, reloadPos, reloadRot, hands }). A gun whose
+ * in: done(id, { group, muzzle, rest, turn, aim, barrel, reloadPos, reloadRot, hands }). A gun whose
  * file fails keeps its stand-in.
  */
 export function loadArms(done) {
@@ -205,8 +201,6 @@ export function loadArms(done) {
           rest: A.hold.at,
           turn: [0, 0, 0],
           aim: A.hold.aim?.at,
-          flash: FLASH[id] ?? 0.3,
-          both: BOTH,
           /** Which muzzle a shot leaves by: the right barrel first, then the left, the middle for both. */
           barrel: barrels[0] && barrels[1] ? (ev, g) => (ev.shells === 2 ? muzzle : g.weapons.mag[id] + 1 >= 2 ? barrels[0] : barrels[1]) : null,
           reloadPos: [0, 0, 0],

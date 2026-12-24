@@ -28,22 +28,42 @@ box on the page (`#log`), so a screenshot from any device shows it.
 - `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
   sage, chamisa and grass that move in the wind, fifteen mesas. `props.js`: every prop built from boxes and tubes.
   `paint.js`: the textures (planks, adobe, stone, dirt…) painted in code from the look file's palette.
-- **A hit on the head, seen and felt** (Robin, 2026-12-24, in Virgil, AD's chat: "Also add more blood if its a
-  headshot, and give an extra effect that you can really see and feel the impact"). The numbers are in
-  `src/data/feel.js`. On every hit on the head, also one that does not kill:
-  - **the whole game holds still for 0.07 s** (4 steps): the loop in `main.js` lets no step run. The picture's own
-    things go on (the smoke, the gun in the hand), and so does the sound. No second hold sooner than 0.25 s
-    after one began, so a fanned gun does not slow the game down (mine).
-  - **with the guns on the beat the game never holds** (the drum goes by the game's steps and would stumble):
-    only the struck man holds, and if it killed him his fall begins 0.07 s later in the picture (Virgil, AD).
-  - **the picture closes in by 2 degrees**, stays so through the hold, and lets go (half of it in 0.12 s, mine).
-    The world's lens only, not the gun's.
-  - **the struck man is one dark shape** while it holds (`figures.js`, `struck`), as he was standing.
-  The hold and the punch are Virgil, AD's numbers; all of it is a stand-in for what his thrown paint will hand
-  over (`paint.struck` gives the hold, the punch and the rest). **Robin has not felt it.** Seen in the pane: the
-  steps stand for 4 frames, the lens goes from 63.1 to 61.4 degrees and comes back, the dark shape
-  (`docs/shots/32`); a kill falls after the hold. With the guns locked to the beat: the steps run on, the man
-  stands dark, and his fall begins 0.07 s late.
+- **Blood and gunfire as thrown paint, and the headshot** (Robin, 2026-12-24, in Virgil, AD's chat: "Thrown paint i
+  think"; "Also add more blood if its a headshot, and give an extra effect that you can really see and feel the
+  impact"). Virgil, AD's module `assets/effects/thrownpaint.js` draws it, two draws in all; `view.js` feeds it:
+  - **a shot** (`paint.shot`): the fire, the smoke and one streak, from the gun's mouth as it is seen on the
+    screen; the fire follows the mouth while it lasts. Through the telescope a wisp only. How big, a gun
+    (`FIRE` in `view.js`): six-shooter 1, repeater 1.15, coach gun 1.5, sawn-off and buffalo rifle 1.65, both
+    barrels a third more (the coach gun and the sawn-off are Virgil, AD's, the rest mine).
+  - **a man struck**, by a ball, a cut or a thrown knife (`paint.struck`): the paint off him, more for a kill, far
+    more for the head; what lands stays as marks on the ground and on a wall behind him (only on what never
+    moves: `raycast(..., still)`). When he has come to lie (`figures.lies`), the pool grows under him.
+  - **what the game feels of it** comes back from `paint.struck` (the numbers: `effects.json`, "feel", read in
+    `src/data/feel.js`; all Virgil, AD's):
+
+    | | hold | the picture closes in | shake | the man dark |
+    | --- | --- | --- | --- | --- |
+    | a hit | none | 0.25 degrees | none | no |
+    | a kill | 0.035 s | 0.8 | 0.25 degrees | no |
+    | the head, also when he lives | 0.07 s | 2.4 | 0.7 | 0.07 s, `#1d1210` |
+
+    **The hold**: the loop in `main.js` lets no step of the game run; the paint, the gun in the hand and the sound
+    go on. No second hold sooner than 0.25 s after one began, so a fanned gun does not slow the game (mine).
+    **With the guns on the beat the game never holds** (the drum goes by its steps): only the struck man holds,
+    and a man killed so begins his fall 0.07 s later. The closing-in is the world's lens only, kept through the
+    hold, then let go. None of it touches the look or the ball's line.
+  - **a headshot with a scattergun** is one when half the balls in him struck the head, or a ball in the head
+    killed him (`headshots` in `src/data/feel.js`, the same count as in the module, so the paint, the sound and
+    the dark shape agree).
+  - **what is still the game's own** (`fx.js`): holes, chips and dust where a ball meets wood, dirt, stone and
+    iron; glass; the outlaws' own shots (my smoke and streak, until his outlaws come).
+  - **Low** keeps fewer pieces: 260 in the air and 96 marks, against 420 and 160 (mine).
+  **Robin has not seen or felt it in the game.** Seen in the pane at 1280 by 720 (`docs/shots/33`): the
+  six-shooter by day (a hit, a kill, the head), both barrels of the coach gun, the buffalo rifle through its
+  glass at 30 m, a thrown knife to the head, the night level with the guns on the beat, the saloon with the
+  splash on the shelves behind the bar. No errors. **The cost, on this computer only** (it has a graphics card):
+  1.1 ms a frame in the quiet street, 1.2 to 1.4 with both barrels in a head at 3 m (157 pieces in the air), the
+  worst single frame 2.7 ms. Not measured on the weak laptop: that is `?fps=1` on Robin's own.
 - **The punch of a shot** (Robin, 2026-12-24: "there should be a light recoil when shooting (more with shotgun) so
   you feel the shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth"): `RECOIL` in
   `view.js`. On every `shot` the camera jumps up by 0.0125 radians a point of the gun's `kick` (six-shooter 1.6

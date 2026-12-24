@@ -200,18 +200,56 @@
         "outlaw_head_rain_2.ogg",
         "outlaw_head_rain_3.ogg"
       ],
-      "gain": 0.216,
+      "gain": 0.229,
       "seconds": [
-        0.571,
-        0.558,
-        0.587
+        0.742,
+        0.749,
+        0.729
       ],
       "peak_ms": [
-        321,
-        328,
-        327
+        432,
+        430,
+        431
       ],
-      "event": "after outlaw_head_burst: the paint landing in the dust. Start it as the picture moves again (0.07 s after the hit); its loudest moment, where most of the paint lands, is peak_ms. Placed at the man"
+      "event": "after outlaw_head_burst: the paint landing in the dust. The file begins with the first drop, 0.42 s after the hit; its loudest moment (peak_ms), where most of the paint lands, belongs 0.85 s after the hit; the last drop 1.08 s after. Placed at the man"
+    },
+    "outlaw_head_wall": {
+      "files": [
+        "outlaw_head_wall_1.ogg",
+        "outlaw_head_wall_2.ogg",
+        "outlaw_head_wall_3.ogg"
+      ],
+      "gain": 0.335,
+      "seconds": [
+        0.411,
+        0.406,
+        0.386
+      ],
+      "peak_ms": [
+        27,
+        32,
+        14
+      ],
+      "event": "a ball to the head with a wall within 6 m behind him: one wet slap as the paint reaches the wall (0.02 s after the hit and a little more by distance; 0.27 s at 4 m). Placed at the wall"
+    },
+    "outlaw_hat_land": {
+      "files": [
+        "outlaw_hat_land_1.ogg",
+        "outlaw_hat_land_2.ogg",
+        "outlaw_hat_land_3.ogg"
+      ],
+      "gain": 0.289,
+      "seconds": [
+        0.215,
+        0.241,
+        0.222
+      ],
+      "peak_ms": [
+        58,
+        37,
+        40
+      ],
+      "event": "his hat coming down after a ball to the head, about 1.6 s after the hit: the moment it touches the ground. Placed where it lands. No event yet: it comes with the outlaw's model"
     },
     "player_hurt": {
       "files": [

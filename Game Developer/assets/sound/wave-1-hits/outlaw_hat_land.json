@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_hat_land",
+  "category": "wave-1-hits",
+  "gain": 0.289,
+  "use": "his hat coming down after a ball to the head, about 1.6 s after the hit: the moment it touches the ground. Placed where it lands. No event yet: it comes with the outlaw's model",
+  "variations": [
+    {
+      "file": "outlaw_hat_land_1.wav",
+      "seconds": 0.215,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_hat_land_2.wav",
+      "seconds": 0.241,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_hat_land_3.wav",
+      "seconds": 0.222,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_head_wall",
+  "category": "wave-1-hits",
+  "gain": 0.335,
+  "use": "a ball to the head with a wall within 6 m behind him: one wet slap as the paint reaches the wall (0.02 s after the hit and a little more by distance; 0.27 s at 4 m). Placed at the wall",
+  "variations": [
+    {
+      "file": "outlaw_head_wall_1.wav",
+      "seconds": 0.411,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_wall_2.wav",
+      "seconds": 0.406,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_wall_3.wav",
+      "seconds": 0.386,
+      "peak_dbfs": -1
+    }
+  ]
+}

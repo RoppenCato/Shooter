@@ -1,22 +1,22 @@
 {
   "name": "outlaw_head_rain",
   "category": "wave-1-hits",
-  "gain": 0.216,
-  "use": "after outlaw_head_burst: the paint landing in the dust. Start it as the picture moves again (0.07 s after the hit); its loudest moment, where most of the paint lands, is peak_ms. Placed at the man",
+  "gain": 0.229,
+  "use": "after outlaw_head_burst: the paint landing in the dust. The file begins with the first drop, 0.42 s after the hit; its loudest moment (peak_ms), where most of the paint lands, belongs 0.85 s after the hit; the last drop 1.08 s after. Placed at the man",
   "variations": [
     {
       "file": "outlaw_head_rain_1.wav",
-      "seconds": 0.571,
+      "seconds": 0.742,
       "peak_dbfs": -1
     },
     {
       "file": "outlaw_head_rain_2.wav",
-      "seconds": 0.558,
+      "seconds": 0.749,
       "peak_dbfs": -1
     },
     {
       "file": "outlaw_head_rain_3.wav",
-      "seconds": 0.587,
+      "seconds": 0.729,
       "peak_dbfs": -1
     }
   ]

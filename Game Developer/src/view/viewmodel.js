@@ -85,7 +85,7 @@ function buildRevolver(M) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.041, -0.24);
   g.add(muzzle);
-  return { group: g, muzzle, cyl, hammer, fan, rest: [0.135, -0.128, -0.36], turn: [0.02, 0.06, 0], flash: 0.3, reloadPos: [-0.05, 0.035, 0.04], reloadRot: [0.6, 0.3, 0.75] };
+  return { group: g, muzzle, cyl, hammer, fan, rest: [0.135, -0.128, -0.36], turn: [0.02, 0.06, 0], reloadPos: [-0.05, 0.035, 0.04], reloadRot: [0.6, 0.3, 0.75] };
 }
 
 function buildRifle(M) {
@@ -114,7 +114,7 @@ function buildRifle(M) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.046, -0.72);
   g.add(muzzle);
-  return { group: g, muzzle, lever, rest: [0.15, -0.165, -0.31], turn: [0.01, 0.045, 0], aim: [0, -0.0655, -0.2], flash: 0.36, reloadPos: [-0.03, -0.01, 0.04], reloadRot: [0.28, 0.3, -0.5] };
+  return { group: g, muzzle, lever, rest: [0.15, -0.165, -0.31], turn: [0.01, 0.045, 0], aim: [0, -0.0655, -0.2], reloadPos: [-0.03, -0.01, 0.04], reloadRot: [0.28, 0.3, -0.5] };
 }
 
 function buildShotgun(M) {
@@ -143,7 +143,7 @@ function buildShotgun(M) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.026, -0.51);
   barrels.add(muzzle);
-  return { group: g, muzzle, barrels, shells, left, rest: [0.15, -0.17, -0.3], turn: [0.01, 0.05, 0], flash: 0.5, reloadPos: [-0.03, 0.005, 0.03], reloadRot: [0.12, 0.36, 0.3] };
+  return { group: g, muzzle, barrels, shells, left, rest: [0.15, -0.17, -0.3], turn: [0.01, 0.05, 0], reloadPos: [-0.03, 0.005, 0.03], reloadRot: [0.12, 0.36, 0.3] };
 }
 
 /** The coach gun cut short: one hand, a stock sawn to a grip. It breaks open as the long one does. */
@@ -170,7 +170,7 @@ function buildSawnoff(M) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.026, -0.24);
   barrels.add(muzzle);
-  return { group: g, muzzle, barrels, shells, rest: [0.14, -0.135, -0.37], turn: [0.02, 0.06, 0], flash: 0.58, reloadPos: [-0.04, 0.03, 0.04], reloadRot: [0.3, 0.34, 0.45] };
+  return { group: g, muzzle, barrels, shells, rest: [0.14, -0.135, -0.37], turn: [0.02, 0.06, 0], reloadPos: [-0.04, 0.03, 0.04], reloadRot: [0.3, 0.34, 0.45] };
 }
 
 /** The buffalo rifle: a heavy barrel, a falling block worked by the lever, and a brass telescope as long as the barrel. */
@@ -201,7 +201,7 @@ function buildLongrifle(M) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.046, -0.9);
   g.add(muzzle);
-  return { group: g, muzzle, block, round, rest: [0.15, -0.172, -0.28], turn: [0.01, 0.045, 0], aim: [0, -0.09, -0.07], flash: 0.62, reloadPos: [-0.05, 0.02, 0.07], reloadRot: [0.22, 0.42, -0.35] };
+  return { group: g, muzzle, block, round, rest: [0.15, -0.172, -0.28], turn: [0.01, 0.045, 0], aim: [0, -0.09, -0.07], reloadPos: [-0.05, 0.02, 0.07], reloadRot: [0.22, 0.42, -0.35] };
 }
 
 /** The bowie knife in the fist, the edge down, the point forward. */
@@ -226,7 +226,7 @@ function buildKnife(M) {
   const muzzle = new THREE.Object3D();
   muzzle.position.set(0, 0.01, -0.28);
   g.add(muzzle);
-  return { group: g, muzzle, blade, rest: [0.17, -0.15, -0.34], turn: [0.3, 0.42, -0.2], flash: 0.1, reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
+  return { group: g, muzzle, blade, rest: [0.17, -0.15, -0.34], turn: [0.3, 0.42, -0.2], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
 }
 
 const ease = (x) => {
@@ -234,7 +234,7 @@ const ease = (x) => {
   return c * c * (3 - 2 * c);
 };
 
-export function makeViewmodel(flashTexture) {
+export function makeViewmodel() {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(54, 16 / 9, 0.01, 12);
   const sun = new THREE.DirectionalLight('#ffffff', 1);
@@ -261,8 +261,6 @@ export function makeViewmodel(flashTexture) {
   rig.rotation.order = 'YXZ';
   scene.add(rig);
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
-  const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture, color: new THREE.Color(5, 3.6, 1.8), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true }));
-  flash.visible = false;
   for (const g of Object.values(guns)) {
     g.group.visible = false;
     rig.add(g.group);
@@ -318,8 +316,6 @@ export function makeViewmodel(flashTexture) {
     st.shown = id;
     const g = guns[id];
     g.group.visible = true;
-    g.muzzle.add(flash);
-    flash.scale.setScalar(g.flash);
     st.kickRot = 0;
     st.kickPos = 0;
     st.reloadK = 0;
@@ -396,13 +392,9 @@ export function makeViewmodel(flashTexture) {
         st.kickSide = (((ev.origin[0] * 31 + ev.origin[2] * 17 + st.cylGoal) % 1) - 0.5) * k * 0.012;
         st.flashT = 0;
         st.shotT = 0;
-        flash.material.rotation = (st.cylGoal * 2.3 + ev.origin[0]) % 6.28;
-        if (held?.barrel && ev.weapon === st.shown) {
-          // A gun with two barrels: the fire leaves by the one that was shot, and both give a third more of it.
-          held.muzzle = held.barrel(ev, g);
-          held.muzzle.add(flash);
-          flash.scale.setScalar(held.flash * (ev.shells === 2 ? held.both : 1));
-        }
+        // A gun with two barrels: the fire leaves by the one that was shot. The fire itself is Virgil, AD's thrown
+        // paint, drawn in the world (view.js); here only its light on the hands.
+        if (held?.barrel && ev.weapon === st.shown) held.muzzle = held.barrel(ev, g);
         if (ev.weapon === 'revolver') {
           st.hammer = 0;
           st.cylGoal += Math.PI / 3;
@@ -481,7 +473,6 @@ export function makeViewmodel(flashTexture) {
       scene.environmentIntensity = 0.51 + 0.14 * c;
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;
-      flash.visible = st.flashT < 0.05;
       flashLight.intensity = st.flashT < 0.07 ? 3.5 : 0;
       if (!st.shown) return;
       const G = guns[st.shown];

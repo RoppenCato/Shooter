@@ -165,7 +165,7 @@ rifle with a brass telescope, a bowie knife.
 - **Not done**: his pale streak behind the flying knife; his "as much more smoke" for the shotguns (the smoke is
   as it was); the three marks in the glass mean nothing (a ball does not drop). The repeater's `reloadEnd`
   does not work the lever; Hank, SD's sound for that moment is a hand home on the wood since his second cut.
-- **The weight**: 3.8 MB for the five (the first load is 8.7 MB of the 15), 7 more pictures of 1024 by 1024 in
+- **The weight**: 3.8 MB for the five (the first load was 8.7 MB of the 15 then; 9.1 with the thrown paint), 7 more pictures of 1024 by 1024 in
   memory. **The hand's painted picture is kept once**, in the six-shooter's file (Virgil, AD, 2026-12-24, his
   commit 7f7c131): the `skin` of the other five carries none and borrows it in `dress()`
   (`src/view/sixgun.js`), so the six-shooter is always painted first. Seen in the pane: the hands on the
@@ -249,14 +249,28 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
   are 41 800 triangles. The first load grew by 0.33 MB.
 - **Not checked**: the frame rate on Robin's PC; a bottle thrown, seen on screen; anything moving, by a person.
 
+## Blood and gunfire as thrown paint (`assets/effects/`, Virgil, AD, copied 2026-12-24, his commit 8ecaff5)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Thrown paint i think" (his pick of three moving takes), and "Also add
+more blood if its a headshot, and give an extra effect that you can really see and feel the impact".
+
+- `thrownpaint.js` (the module, imports only three.js; the game takes the file as it is), `paint.webp` (one sheet
+  of painted pictures, 2048 by 1024, 385 KB), `effects.json` (where each picture lies, and the numbers `feel` and
+  `much`), `NOTES.md`, `headshot.jpg`. His film `headshot.mp4` is left out (4.7 MB).
+- Everything in the air is one draw, everything that stays (splashes, the splash with drips on a wall, the pool)
+  a second. The marks are lit as the game's own marks are (`skyLit`).
+- How the game feeds it and what it feels of a hit: `docs/state/client.md`, "Blood and gunfire as thrown paint".
+- **Over the budget, on a headshot only** (Virgil, AD asked; allowed until measured, mine): 6 soft clouds for one
+  hit against 4, and 72 small pieces against 24. If the weak laptop chokes, `mist` in his `MUCH.head` comes down
+  first.
+- Taken out of the game for it: my powder smoke, streak and flash sprite for the player's shot, and my red puffs
+  when a man was hit.
+- Not his yet: the outlaws' own shots, which keep my smoke and streak.
+
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
-**What is coming from Virgil, AD on Robin's picks of 2026-12-24** (the brief has his words): the outlaws (still 1
-for the gang, 2 for the wanted man, parts and colours put together from a seed so no two are alike); the blood
-and the gunfire as thrown paint, one file `thrownpaint.js` with `paint.webp` and `effects.json`, two draws in
-all, which takes over the fire and smoke of a shot and what a hit on a man does (holes, chips and dust in wood
-and dirt stay the game's). On a head hit it also hands over what the game is to feel; until then the game does
-that itself (`docs/state/client.md`, "A hit on the head").
+**What is coming from Virgil, AD on Robin's pick of 2026-12-24** (the brief has his words): the outlaws (still 1
+for the gang, 2 for the wanted man, parts and colours put together from a seed so no two are alike).
 
 Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the guns as
 they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where

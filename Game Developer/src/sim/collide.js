@@ -299,12 +299,13 @@ const HIT = { axis: -1 };
 /**
  * The first box a ray meets within maxT, walking the grid cell by cell so a long shot looks at few boxes.
  * Returns { t, box, nx, ny, nz } (the side's normal) or null. The direction should be a unit.
+ * `still`: only what never moves (the ground, the walls), not the doors and the things.
  */
-export function raycast(world, ox, oy, oz, dx, dy, dz, maxT) {
+export function raycast(world, ox, oy, oz, dx, dy, dz, maxT, still = false) {
   let best = maxT;
   let bestBox = null;
   let bestAxis = -1;
-  for (let k = 0; k < world.dyn.length; k++) {
+  for (let k = 0; !still && k < world.dyn.length; k++) {
     const b = world.dyn[k];
     if (!b.solid || b.see) continue;
     const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, HIT);

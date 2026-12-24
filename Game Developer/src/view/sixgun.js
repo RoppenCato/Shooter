@@ -244,7 +244,7 @@ export function dress(model, paint = PAINT, light = LIGHT) {
 
 /**
  * Loads the six-shooter and hands it over in the shape the gun scene keeps its guns in:
- * { group, muzzle, rest, turn, flash, reloadPos, reloadRot, hands }. Nothing is handed over if the file fails.
+ * { group, muzzle, rest, turn, reloadPos, reloadRot, hands }. Nothing is handed over if the file fails.
  */
 export function loadSixgun(done) {
   new GLTFLoader().load(
@@ -258,7 +258,7 @@ export function loadSixgun(done) {
       group.rotation.set(TURN[0], TURN[1], TURN[2]);
       group.add(model);
       const muzzle = model.getObjectByName('muzzle') ?? group;
-      done({ group, muzzle, rest: REST, turn: [0, 0, 0], flash: 0.3, reloadPos: [0, 0, 0], reloadRot: [0, 0, 0], hands: makeHands(model, gltf.animations) });
+      done({ group, muzzle, rest: REST, turn: [0, 0, 0], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0], hands: makeHands(model, gltf.animations) });
     },
     undefined,
     (err) => console.warn('The six-shooter did not load; the stand-in stays.', err),

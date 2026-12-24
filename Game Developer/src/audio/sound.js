@@ -6,8 +6,9 @@
 
 import { ARMS, breakMoments } from '../data/arms.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
-import { HEAD_HIT } from '../data/feel.js';
+import { FEEL, headshots } from '../data/feel.js';
 import { STEP as TICK } from '../sim/game.js';
+import { raycast } from '../sim/collide.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
 
@@ -343,14 +344,32 @@ export function makeSound(opts = {}) {
   /**
    * A ball to the head, to be felt (Robin, 2026-12-24; Hank, SD's sounds of the same day). Two beats in one file:
    * the hard hit, and 0.07 s on the burst, as the picture moves again after its hold (src/data/feel.js; the sound
-   * runs on while the picture holds). Never under half its gain however far the man is: a head hit across the
-   * street is the one he is proudest of (Hank, SD). Then the paint landing in the dust, at the man.
+   * runs on while the picture holds). All of it goes by the picture's clock, with no wait for the distance: it is
+   * the one hit that is meant to be felt (Hank, SD). Never under half its gain however far the man is: a head hit
+   * across the street is the one he is proudest of (Hank, SD).
+   * Then Virgil, AD's thrown paint coming down: on a wall within 6 m behind him one wet slap as the paint reaches
+   * it, heard from the wall; and in the dust round him, the loudest moment of that file laid where most of the
+   * paint lands (0.85 s after the hit; the first drop at 0.42).
+   * `head`: { point, dir } of the ball that struck him.
    */
-  const RAIN = 0.16; // the paint's sound starts this long after the hit; most of it lands 0.48 s after the hit
-  function headHit(w, at) {
+  const RAIN = 0.85;
+  function headHit(g, w, head) {
     const near = 0.45 + 0.55 * w.k;
-    const hit = sample('outlaw_head_burst', { at, gain: Math.max(0.5, near), pan: w.pan }) || sample('outlaw_head', { at, gain: near, pan: w.pan });
-    sample('outlaw_head_rain', { at: at + RAIN, gain: 0.3 + 0.7 * w.k, pan: w.pan });
+    const hit = sample('outlaw_head_burst', { gain: Math.max(0.5, near), pan: w.pan }) || sample('outlaw_head', { gain: near, pan: w.pan });
+    sample('outlaw_head_rain', { land: (peak) => Math.max(0, RAIN - peak), gain: 0.3 + 0.7 * w.k, pan: w.pan });
+    if (head) {
+      // The same question the paint asks (thrownpaint.js, `blood`): a standing wall, only of what never moves.
+      const [x, y, z] = head.point;
+      const l = Math.hypot(head.dir[0], head.dir[1], head.dir[2]) || 1;
+      const dx = head.dir[0] / l;
+      const dy = head.dir[1] / l;
+      const dz = head.dir[2] / l;
+      const wall = raycast(g.world, x, y, z, dx, dy, dz, 6, true);
+      if (wall && wall.box.mat !== 'edge' && Math.abs(wall.ny) < 0.5) {
+        const s = place(g, x + dx * wall.t, z + dz * wall.t, 14);
+        sample('outlaw_head_wall', { at: 0.02 + wall.t / 16, gain: 0.25 + 0.75 * s.k, pan: s.pan });
+      }
+    }
     return hit;
   }
 
@@ -407,7 +426,7 @@ export function makeSound(opts = {}) {
 
   // What one step of the game brought, for the sounds that must not pile up: a man hit by nine balls is heard once,
   // and the shot that drops him has its own sound instead.
-  const batch = { dead: new Set(), hurt: new Set(), head: new Set(), unlocked: new Set(), died: false, struck: false, rang: false };
+  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), shot: new Set(), unlocked: new Set(), died: false, struck: false, rang: false };
 
   /** Where a door is heard from: at the ear when the player works it himself, else from the doorway. */
   function atDoor(g, ev) {
@@ -834,7 +853,7 @@ export function makeSound(opts = {}) {
       if (!sample('outlaw_hurt', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) noise({ at, dur: 0.08, gain: 0.3 * w.k + 0.05, type: 'bandpass', from: 900, to: 300, q: 1, pan: w.pan });
       // A ball to the head: on top of the hurt, started with it at the same place, not lined up by their peaks
       // (Hank, SD: its crack sits just after the hit's own slap, so the two never add up).
-      if (batch.head.has(ev.id) && !headHit(w, at)) tone({ at, dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
+      if (batch.head.has(ev.id) && !headHit(g, w, batch.head.get(ev.id))) tone({ dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
     },
     enemyDied: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
@@ -842,10 +861,11 @@ export function makeSound(opts = {}) {
       // The bullet that drops him and his cry, instead of the hurt, not on top of it (Hank, SD). A man the knife
       // ended before he noticed has no cry: a grunt stopped short and his breath going out.
       if (!(ev.unseen && sample('outlaw_died_quiet', { gain: 0.45 + 0.55 * w.k, pan: w.pan }))) sample('outlaw_died', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
-      if (batch.head.has(ev.id)) headHit(w, hitDelay(w.d));
+      if (batch.head.has(ev.id)) headHit(g, w, batch.head.get(ev.id));
       // His body lands when the fall in the picture ends.
-      // A hit on the head holds him a blink first (src/data/feel.js): his body lands that much later.
-      const lands = FALL + (ev.head ? HEAD_HIT.hold : 0);
+      // A hit on the head holds him a blink first, and a kill holds the whole game a shorter one, when the guns
+      // are not on the beat (src/data/feel.js): his body lands that much later.
+      const lands = FALL + (batch.head.has(ev.id) ? FEEL.head.hold : batch.shot.has(ev.id) && !g.weapons.beat ? FEEL.kill.hold : 0);
       if (sample('outlaw_fall', { land: (peak) => Math.max(0, lands - peak), gain: 0.35 + 0.65 * w.k, pan: w.pan })) return;
       tone({ at: 0.35, dur: 0.18, gain: 0.4 * w.k + 0.05, from: 120, to: 40, pan: w.pan });
       noise({ at: 0.35, dur: 0.14, gain: 0.25 * w.k, from: 500, to: 100, pan: w.pan });
@@ -918,13 +938,20 @@ export function makeSound(opts = {}) {
       batch.hurt.clear();
       batch.dead.clear();
       batch.head.clear();
+      batch.shot.clear();
       batch.unlocked.clear();
       batch.died = false;
       batch.struck = false;
       batch.rang = false;
       for (const ev of events) {
         if (ev.type === 'enemyDied') batch.dead.add(ev.id);
-        if ((ev.type === 'enemyDied' || ev.type === 'enemyHurt') && ev.head) batch.head.add(ev.id);
+        // Who took it in the head, counted as the paint counts it (src/data/feel.js), and who a ball or the knife
+        // killed.
+        const hits = ev.type === 'shot' ? ev.hits : ev.type === 'slash' ? [ev.hit] : ev.type === 'knifeHit' ? [ev] : null;
+        if (hits) {
+          for (const id of headshots(hits)) batch.head.set(id, { point: hits.find((h) => h.enemy === id && h.kind === 'head').point, dir: ev.dir });
+          for (const h of hits) if (h.killed) batch.shot.add(h.enemy);
+        }
         if (ev.type === 'unlocked') batch.unlocked.add(ev.id);
         if (ev.type === 'died') batch.died = true;
       }

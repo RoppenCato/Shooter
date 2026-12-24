@@ -116,6 +116,16 @@ export function makeFigures(scene, flashTexture) {
       probe = newProbe;
     },
     /**
+     * Where a dead man has come to lie (the middle of him, on the ground he stood on), once his fall is over;
+     * nothing until then.
+     */
+    lies(e) {
+      const f = figs.get(e.id);
+      if (!f || e.alive || e.deadT - (f.late ?? 0) < 0.45) return null;
+      const way = f.fallsBack ? 0.9 : -0.9;
+      return [e.x + Math.sin(e.yaw) * way, e.y, e.z + Math.cos(e.yaw) * way];
+    },
+    /**
      * A hit on the head: he stands as one dark shape for `hold` seconds, as he was. `late`: the game itself
      * does not hold (the guns are on the beat), so his fall begins that much later in the picture.
      */

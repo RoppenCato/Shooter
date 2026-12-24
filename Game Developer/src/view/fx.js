@@ -468,10 +468,8 @@ export function makeFx(scene, quality) {
         if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly);
         else if (stays && h.mat !== 'glass') mark('wall', h.mat, p, nrm, h.on, fly);
       }
-    } else if (h.kind === 'enemy' || h.kind === 'head') {
-      for (let i = 0; i < 5; i++) smoke.spawn(h.point[0], h.point[1], h.point[2], r2(-0.8, 0.8), r2(-0.2, 0.9), r2(-0.8, 0.8), r2(0.25, 0.45), 0.06, r2(0.25, 0.45), 0.32 * lit.r, 0.03 * lit.g, 0.02 * lit.b, 0.6, 3, 0.5);
-      for (let i = 0; i < 5; i++) bits.spawn(h.point[0], h.point[1], h.point[2], r2(-1.5, 1.5), r2(0.2, 2.4), r2(-1.5, 1.5), r2(0.3, 0.6), 0.035, 0.015, 0.3 * lit.r, 0.02 * lit.g, 0.02 * lit.b, 1, 0.8, 9.8);
     }
+    // A hit on a man is Virgil, AD's thrown paint (view.js).
   }
 
   /**
@@ -538,18 +536,11 @@ export function makeFx(scene, quality) {
       }
     },
     /**
-     * The player's shot: smoke at the muzzle, a streak and a mark for each ball. `thin`: seen through a
-     * telescope, where the same smoke would fill the whole glass and hide the hit: a wisp at its lower edge.
+     * The player's shot, where its balls landed in wood, dirt and stone: what flies off, and the mark that
+     * stays. Its fire, smoke and streak, and the paint off a man, are Virgil, AD's thrown paint (view.js).
      */
-    shot(ev, from, shade = 1, thin = false) {
-      const scatter = ev.weapon === 'shotgun' || ev.weapon === 'sawnoff';
-      const big = scatter ? (ev.shells === 2 ? 1.7 : 1.3) * (ev.weapon === 'sawnoff' ? 1.08 : 1) : ev.weapon === 'longrifle' ? 1.6 : ev.weapon === 'rifle' ? 1.15 : 1;
-      if (thin) powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], 3, big * 0.3, shade);
-      else powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], scatter || ev.weapon === 'longrifle' ? 9 : 6, big, shade);
-      for (const h of ev.hits) {
-        streak(from.x, from.y, from.z, h.point[0], h.point[1], h.point[2]);
-        impact(h, ev.dir, ev.origin);
-      }
+    shot(ev) {
+      for (const h of ev.hits) impact(h, ev.dir, ev.origin);
     },
     /** An outlaw's shot: the same, from where he stands. */
     enemyShot(ev) {
@@ -599,14 +590,11 @@ export function makeFx(scene, quality) {
       shards(ev.x, ev.y, ev.z, [0.08, 0.08, 0.08], SHARD, 6, 1.4, 0.7);
     },
     /**
-     * The knife, cut or thrown: `h` has kind, point, normal and mat as a ball's hit has. In a man, blood. In the
-     * world a nick: a little dust and a chip, a spark off stone and iron, and no hole (the knife itself stands there).
+     * The knife, cut or thrown: `h` has kind, point, normal and mat as a ball's hit has. In the world a nick: a
+     * little dust and a chip, a spark off stone and iron, and no hole (the knife itself stands there). In a man:
+     * Virgil, AD's thrown paint (view.js).
      */
     blade(h) {
-      if (h.kind === 'enemy' || h.kind === 'head') {
-        impact(h);
-        return;
-      }
       if (h.kind !== 'world' || !h.normal) return;
       const p = h.point;
       const nrm = h.normal;

@@ -44,8 +44,12 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      so i can feel it"): the B key steps through off, in time, locked; a plain drum stands in for the music
      (`docs/state/rules.md`, "The beat test")
    - `[ ]` Robin plays it on and off and says which it is to be, and how the six-shooter's 0.45 feels
-   - `[ ]` blood and shooting effects: three moving takes in the picked look, **Robin picks** (Robin, 2026-12-22, in
-     Virgil, AD's chat: "expressive, impactful and artistic"); this goes before the look file's version 2
+   - `[x]` blood and shooting effects: three moving takes in the picked look, **Robin picked** (Robin, 2026-12-22, in
+     Virgil, AD's chat: "expressive, impactful and artistic"; 2026-12-24: "Thrown paint i think", and more blood
+     and an effect to see and feel on a headshot); this goes before the look file's version 2
+   - `[x]` GD: the thrown paint is in the game, with the headshot's hold, punch and dark shape and Hank, SD's
+     sounds for it (`docs/state/client.md`). Built 2026-12-24. **Checked by Robin: not yet.** The frame rate on
+     the weak laptop is not measured
    - `[ ]` the look file version 2 in that look: the light of the four times of day, the night, a `finish` block
    - `[ ]` GD: the game reads the `finish` block (the steps of the light are built and wait for his numbers)
    - `[x]` the six-shooter in two hands, a first cut with eight clips: copied in and playing, 2026-12-22

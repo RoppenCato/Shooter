@@ -40,8 +40,8 @@ works.
 | `pickup_key`, `pickup_rounds`, `pickup_gun` | `pickup`, by its kind (key-, ammo-, weapon-) | a drink (tonic, canteen) has no file yet: my stand-in |
 
 **The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word, and again
-2026-12-24 with the head hit's two new sounds, his commit 3d91c5a). Fifteen sounds, 42 OGG
-files; `headshot.mp3` in the folder is the 13 seconds to listen to. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
+2026-12-24 twice with the headshot's sounds, his commits 3d91c5a, 7a8d26d and 4433248). Seventeen sounds, 48 OGG
+files, 312 KB; `headshot.mp3` in the folder is the one to listen to. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
 the ear gets the boom and then the hit: the distance at 250 m a second, never more than 0.4 s (Hank, SD's film:
 0.07 s for a man at 15 m).
 
@@ -54,9 +54,11 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 | the same four | `enemyShot`, a miss, where the ball struck (the event's `mat`) | placed at that point, after the ball's whole way |
 | `bullet_pass` | `enemyShot`, a miss that goes by within 2 m of the player's head | at the ear, on the side it passes, its loudest moment when the ball is beside him. Not when cover stopped the ball first. The 2 m is mine |
 | `outlaw_hurt` | `enemyHurt` | once a man a step of the game (nine balls are one grunt) |
-| `outlaw_head_burst` (3) | `enemyHurt` or `enemyDied` with a ball to the head (Robin, 2026-12-24: an effect "you can really see and feel") | instead of `outlaw_head` (kept in the folder, played only if the burst's file is not in). On top of the hurt or the death, started with it at the same place. Two beats in one file: the hard hit, and 0.07 s on the burst, as the picture moves again after its hold; the sound runs on while the picture holds. **Never under half its gain, however far the man** (Hank, SD: a head hit across the street is the one he is proudest of) |
-| `outlaw_head_rain` (3) | with the burst | the paint landing in the dust, at the man: started 0.16 s after the hit, most of it lands 0.48 s after. To be laid on Virgil, AD's paint when it is in |
-| `outlaw_fall` after a head hit | | 0.07 s later than after any other kill: he holds first |
+| `outlaw_head_burst` (3) | a ball, a cut or a thrown knife to the head (Robin, 2026-12-24: an effect "you can really see and feel"); with a scattergun counted as the paint counts it (`headshots` in `src/data/feel.js`) | instead of `outlaw_head` (kept in the folder, played only if the burst's file is not in). On top of the hurt or the death. **By the picture's clock, with no wait for the distance** (Hank, SD): the hard hit, and 0.07 s on the burst, as the picture moves again after its hold; the sound runs on while the picture holds. **Never under half its gain, however far the man** (Hank, SD) |
+| `outlaw_head_rain` (3) | with the burst | Virgil, AD's paint landing in the dust, at the man: the file's loudest moment laid 0.85 s after the hit, where most of the paint lands (the first drop 0.42 s after) |
+| `outlaw_head_wall` (3) | with the burst, when a standing wall is within 6 m behind him (the same question the paint asks) | one wet slap as the paint reaches the wall, heard from the wall: 0.02 s after the hit and a sixteenth of a second a metre more |
+| `outlaw_hat_land` (3) | not played yet | his hat coming down: it comes with the outlaw's model |
+| `outlaw_fall` | | when his fall in the picture ends: 0.45 s after the kill, 0.07 s later after a head hit (he holds first), 0.035 s later after any other kill by a ball or the knife when the guns are not on the beat (the game holds) |
 | `outlaw_spotted`, `outlaw_alert` | `spotted`, `alert` | his shout, and a quiet "huh", from where he stands |
 | `player_hurt` | `playerHurt` | at the ear, once a step of the game; as high as the shot on purpose |
 | `player_died` | `died` | at the ear, instead of the hurt on the shot that kills: the hit, the breath, the body down at about a second |

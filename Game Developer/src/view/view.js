@@ -12,7 +12,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { makeSky, sunVector } from './sky.js';
 import { makePaint, flashTexture, dabTexture } from './paint.js';
 import { buildWorld } from './world.js';
-import { makeSkyProbe, setRoofLight, setSunSteps } from './batch.js';
+import { makeSkyProbe, setRoofLight, setSunSteps, skyLit } from './batch.js';
 import { makeFigures } from './figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
@@ -21,16 +21,27 @@ import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
 import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
-import { HEAD_HIT } from '../data/feel.js';
+import { DARK, headshots } from '../data/feel.js';
+import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
+import EFFECTS from '../../assets/effects/effects.json';
+import paintFile from '../../assets/effects/paint.webp?url';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
 /** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
 export const QUALITY = {
-  low: { name: 'Low', shadow: 1024, samples: 0, bloom: false, ratio: 1, scatter: 0.5, bushShadows: false, motes: 0, lights: 3 },
-  medium: { name: 'Medium', shadow: 2048, samples: 2, bloom: true, ratio: 1, scatter: 1, bushShadows: false, motes: 250, lights: 4 },
-  high: { name: 'High', shadow: 4096, samples: 4, bloom: true, ratio: 1.5, scatter: 1, bushShadows: true, motes: 450, lights: 5 },
+  low: { name: 'Low', shadow: 1024, samples: 0, bloom: false, ratio: 1, scatter: 0.5, bushShadows: false, motes: 0, lights: 3, paint: [260, 96] },
+  medium: { name: 'Medium', shadow: 2048, samples: 2, bloom: true, ratio: 1, scatter: 1, bushShadows: false, motes: 250, lights: 4, paint: [420, 160] },
+  high: { name: 'High', shadow: 4096, samples: 4, bloom: true, ratio: 1.5, scatter: 1, bushShadows: true, motes: 450, lights: 5, paint: [420, 160] },
 };
+// paint: how many pieces of Virgil, AD's thrown paint may be in the air at once, and how many marks of it stay.
+
+/**
+ * How big each gun's fire and smoke are, against the six-shooter's (Virgil, AD, 2026-12-24: one barrel of the coach
+ * gun 1.5 times it, the sawn-off 1.65, both barrels a third more again). The two rifles' are Wade, GD's.
+ */
+const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65 };
+const BOTH = 1.33;
 
 const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
 
@@ -118,7 +129,7 @@ export function createView(canvas, opts = {}) {
   const loose = makeLoose(scene);
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
-  const vm = makeViewmodel(flashTex);
+  const vm = makeViewmodel();
   const pmrem = new THREE.PMREMGenerator(renderer);
 
   const size = new THREE.Vector2(2, 2);
@@ -156,9 +167,48 @@ export function createView(canvas, opts = {}) {
   const basis = new THREE.Matrix4();
   const ORIGIN = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0);
-  // punch: degrees the picture is closed in by a hit on the head; hold: seconds it stays so before it lets go.
-  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0 };
+  // What a hit does to the picture (src/data/feel.js). punch: degrees it is closed in; hold: seconds it stays so
+  // before it lets go; back: how fast it lets go; shake: degrees.
+  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0 };
+  const jolt = [0, 0, 0];
   const shots = [];
+  const falls = []; // the dead men still on their way down: the pool grows when one has come to lie
+
+  // Virgil, AD's thrown paint (assets/effects): the fire, smoke and streak of the player's shot, the paint off a man
+  // who is hit, and what of it stays on the ground and the walls. Two draws.
+  const paintMap = new THREE.TextureLoader().load(paintFile);
+  paintMap.colorSpace = THREE.SRGBColorSpace;
+  paintMap.anisotropy = 4;
+  const thrown = makeThrownPaint(scene, {
+    map: paintMap,
+    cells: EFFECTS.sheet,
+    dress: skyLit,
+    max: quality.paint[0],
+    marks: quality.paint[1],
+    // Where the paint lands: only on what never moves (the ground, the walls), and not on the walls nobody sees.
+    ray: (from, dir, far) => {
+      const h = raycast(level.world, from[0], from[1], from[2], dir[0], dir[1], dir[2], far, true);
+      if (!h || h.box.mat === 'edge') return null;
+      return { point: [from[0] + dir[0] * h.t, from[1] + dir[1] * h.t, from[2] + dir[2] * h.t], normal: [h.nx, h.ny, h.nz] };
+    },
+    // How bright a pale thing is at a place, read as it is asked: the day's colour on smoke, less of it out of the
+    // sun (0.39 under a roof, 0.7 in open shade).
+    light: (x, y, z) => {
+      const c = fx.light;
+      const shaded = raycast(level.world, x, y, z, sunDir.x, sunDir.y, sunDir.z, 140);
+      const k = shaded && shaded.box.mat !== 'edge' ? 0.39 + 0.31 * probe(x, y, z) : 1;
+      return [c.r * k, c.g * k, c.b * k];
+    },
+  });
+  const muzzle = new THREE.Vector3();
+  const camRight = new THREE.Vector3();
+  const camUp = new THREE.Vector3();
+  /** Where the gun's mouth is in the world now, as it is seen on the screen. */
+  const muzzleNow = () => {
+    vm.muzzleOnScreen(muzzle);
+    v2.set(muzzle.x, muzzle.y, 0.5).unproject(camera).sub(camera.position).normalize();
+    return muzzle.copy(camera.position).addScaledVector(v2, 0.8);
+  };
   let hfov = opts.fov ?? 95;
   let zoomNow = 1;
   let scale = 1;
@@ -213,12 +263,15 @@ export function createView(canvas, opts = {}) {
     figures.reset(probe);
     things.reset();
     fx.setLight(def, world.lamps, probe);
+    thrown.clear();
+    thrown.setAir(def.haze.color, def.haze.density, probe);
+    falls.length = 0;
     loose.set(level, world.mats, probe, fx.light);
     knives.reset();
     vm.setLight(def, sunDir);
     vm.reset();
     shots.length = 0;
-    Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0 });
+    Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0 });
 
     // The sky, caught once as the reflection on the gun's metal.
     const envScene = new THREE.Scene();
@@ -312,19 +365,35 @@ export function createView(canvas, opts = {}) {
       loose.reset();
       knives.reset();
       fx.setLight(def, world.lamps);
+      thrown.clear();
+      falls.length = 0;
       vm.reset();
       shots.length = 0;
-      Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0 });
+      Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0 });
     },
     get level() {
       return level;
     },
     /**
-     * What happened in the steps since the last frame. Gives back what the game itself is to feel of it: for a
-     * hit on the head, the numbers of src/data/feel.js (the loop holds the game still for `hold`); else nothing.
+     * What happened in the steps since the last frame. Gives back how many seconds the game itself is to hold
+     * still for it (a kill, a hit on the head: src/data/feel.js); 0 for none.
      */
     onEvents(events, g) {
-      let feel = null;
+      let hold = 0;
+      // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
+      // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
+      // the impact"). On the beat the game does not hold, so a man killed so begins his fall that much later.
+      const felt = (feel, hits) => {
+        if (!feel) return;
+        hold = Math.max(hold, feel.hold);
+        if (feel.punch >= cam.punch) {
+          cam.punch = feel.punch;
+          cam.back = feel.back;
+        }
+        cam.hold = Math.max(cam.hold, feel.hold);
+        cam.shake = Math.max(cam.shake, feel.shake);
+        if (feel.dark > 0) for (const id of headshots(hits)) figures.struck(id, feel.dark, DARK, !!g.weapons.beat && hits.some((h) => h.enemy === id && h.killed));
+      };
       // The way a ball flew that broke something in this step: its pieces go that way.
       let ball = null;
       let his = null;
@@ -349,6 +418,7 @@ export function createView(canvas, opts = {}) {
           cam.open = Math.min(4.5, cam.open + ev.kick * RECOIL.open);
           cam.flash = 0;
           shots.push(ev);
+          felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
         } else if (ev.type === 'enemyShot') fx.enemyShot(ev);
         else if (ev.type === 'land') {
           vm.onEvent(ev, g);
@@ -368,22 +438,20 @@ export function createView(canvas, opts = {}) {
         else if (ev.type === 'slash') {
           vm.onEvent(ev, g);
           fx.blade(ev.hit);
+          felt(thrown.struck([ev.hit], ev.dir, ev.origin), [ev.hit]);
           // The blade meeting something is felt: a small tilt the way of the cut.
           if (ev.hit.kind !== 'none') cam.roll += (ev.back ? -1 : 1) * 0.014;
         } else if (ev.type === 'knifeThrown') cam.kick -= 0.008;
-        else if (ev.type === 'knifeHit') fx.blade(ev);
-        else if (ev.type === 'knifeFell') fx.thump(ev.x, ev.y, ev.z, 0);
-        else if ((ev.type === 'enemyHurt' || ev.type === 'enemyDied') && ev.head) {
-          // A hit on the head is seen and felt (Robin, 2026-12-24): the picture closes in and lets go, and the
-          // man stands as one dark shape for a blink. On the beat his fall begins that much later, for there the
-          // game does not hold.
-          feel = HEAD_HIT;
-          cam.punch = HEAD_HIT.punch;
-          cam.hold = HEAD_HIT.hold;
-          figures.struck(ev.id, HEAD_HIT.hold, HEAD_HIT.dark, !!g.weapons.beat && ev.type === 'enemyDied');
+        else if (ev.type === 'knifeHit') {
+          fx.blade(ev);
+          felt(thrown.struck([ev], ev.dir, camera.position), [ev]);
+        } else if (ev.type === 'knifeFell') fx.thump(ev.x, ev.y, ev.z, 0);
+        else if (ev.type === 'enemyDied') {
+          const e = g.enemies.find((o) => o.id === ev.id);
+          if (e) falls.push(e);
         }
       }
-      return feel;
+      return hold;
     },
     /** One frame of a game: `alpha` is how far between its last two steps, `look` where the player looks now. */
     render(g, alpha, dt, t, look) {
@@ -397,11 +465,13 @@ export function createView(canvas, opts = {}) {
       cam.roll *= Math.exp(-dt * 7);
       cam.dip *= Math.exp(-dt * 9);
       if (cam.hold > 0) cam.hold -= dt;
-      else cam.punch *= Math.exp((-dt * Math.LN2) / HEAD_HIT.back);
+      else cam.punch *= Math.exp((-dt * 3.4) / cam.back);
+      cam.shake *= Math.exp(-dt * 16);
+      if (dt > 0) for (let i = 0; i < 3; i++) jolt[i] = cam.shake > 0.02 ? (fx.rnd() * 2 - 1) * cam.shake * (Math.PI / 180) : 0;
       cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
       cam.flash += dt;
       camera.position.set(ex, ey - cam.dip, ez);
-      camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25, look.yaw + cam.side, cam.roll + cam.death * 0.6);
+      camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2]);
       zoomNow = vm.zoom(g);
       setFov(zoomNow);
       camera.updateMatrixWorld();
@@ -423,22 +493,39 @@ export function createView(canvas, opts = {}) {
       vm.update(g, dt, t, camera, lit, open, lampAtEye);
 
       if (shots.length) {
-        // The smoke and the streak start at the muzzle as it is seen on the screen.
-        vm.muzzleOnScreen(v);
-        v2.set(v.x, v.y, 0.5).unproject(camera).sub(camera.position).normalize();
-        v.copy(camera.position).addScaledVector(v2, 0.8);
-        // Smoke in a dark room is not as white as smoke in the sun.
-        // 0.39 under a roof, 0.7 in open shade.
-        const shade = 0.39 + 0.31 * open;
-        // Through the glass the muzzle is out in front and under the line of the eye.
+        // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.
+        v.copy(muzzleNow());
+        // Through the glass the muzzle is out in front and under the line of the eye, and the same smoke would
+        // fill the whole glass and hide the hit: a wisp at its lower edge, no fire.
         const glass = !gunPass.enabled;
         if (glass) v.copy(camera.position).addScaledVector(v2.set(0, 0, -1).applyQuaternion(camera.quaternion), 2.2).addScaledVector(v2.set(0, -1, 0).applyQuaternion(camera.quaternion), 0.2);
-        for (const ev of shots) fx.shot(ev, v, lit ? 1 : shade, glass);
+        camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+        camUp.setFromMatrixColumn(camera.matrixWorld, 1);
+        for (const ev of shots) {
+          fx.shot(ev);
+          // One streak: to where the ball struck; of a scattergun down the middle, as far as its first ball went.
+          const first = ev.hits[0]?.point;
+          let to = first ?? null;
+          if (first && ev.hits.length > 1) {
+            const far = Math.hypot(first[0] - ev.origin[0], first[1] - ev.origin[1], first[2] - ev.origin[2]);
+            to = [ev.origin[0] + ev.dir[0] * far, ev.origin[1] + ev.dir[1] * far, ev.origin[2] + ev.dir[2] * far];
+          }
+          thrown.shot({ from: v, dir: ev.dir, to, right: camRight, up: camUp, big: (FIRE[ev.weapon] ?? 1) * (ev.shells === 2 ? BOTH : 1), thin: glass, follow: glass ? null : muzzleNow });
+        }
         shots.length = 0;
         muzzleLight.position.copy(v);
       }
       muzzleLight.intensity = cam.flash < 0.06 ? 70 : 0;
+      // The pool under a dead man, when he has come to lie.
+      for (let i = falls.length - 1; i >= 0; i--) {
+        const at = figures.lies(falls[i]);
+        if (!at) continue;
+        thrown.fell(at[0], at[1], at[2]);
+        falls.splice(i, 1);
+      }
       fx.update(dt, t, camera, size.y);
+      // The paint flies on in real time, also while the game holds still.
+      thrown.update(dt, camera);
       sky.uniforms.uTime.value = t;
       finish.uniforms.uTime.value = t;
       renderer.info.reset();

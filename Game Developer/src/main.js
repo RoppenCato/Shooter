@@ -8,6 +8,7 @@
 
 import { LEVELS } from './data/levels/index.js';
 import { SKIES } from './data/skies.js';
+import { HOLD_AGAIN } from './data/feel.js';
 import { readLevel } from './sim/level.js';
 import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
 import { WEAPON_ORDER } from './data/weapons.js';
@@ -77,7 +78,7 @@ let g = null;
 let levelIndex = 0;
 let bot = null;
 let acc = 0;
-let held = 0; // seconds the game still holds still: a hit on the head (src/data/feel.js)
+let held = 0; // seconds the game still holds still: a kill, a hit on the head (src/data/feel.js)
 let heldAgo = 9; // seconds since such a hold began
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;
@@ -190,11 +191,12 @@ function step() {
   if (dev.god) g.player.health = 100;
   const events = stepGame(g, inp, STEP);
   if (!events.length) return;
-  // A hit on the head holds the whole game still for a blink. Not with the guns on the beat: the drum goes by
-  // the game's steps and would stumble, so there only the struck man holds (the picture does that).
-  const feel = view.onEvents(events, g);
-  if (feel?.hold && !beat && heldAgo >= feel.again) {
-    held = feel.hold;
+  // A kill, and most of all a hit on the head, holds the whole game still for a blink. Not with the guns on the
+  // beat: the drum goes by the game's steps and would stumble, so there only the struck man holds (the picture
+  // does that).
+  const hold = view.onEvents(events, g);
+  if (hold > 0 && !beat && heldAgo >= HOLD_AGAIN) {
+    held = hold;
     heldAgo = 0;
   }
   hud.onEvents(g, events);
