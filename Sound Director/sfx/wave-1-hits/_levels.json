@@ -37,7 +37,12 @@
   "outlaw_fall": {
     "target": -11,
     "max": 0.45,
-    "use": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw"
+    "use": "the body landing on the street: when he is down (the outlaws' figures.on('down', at); 0.45 to 0.72 s after the shot), placed at the outlaw"
+  },
+  "outlaw_fall_wood": {
+    "target": -11,
+    "max": 0.45,
+    "use": "the same on boards (a porch, a floor, a stair): instead of outlaw_fall when the place he lands on is wood"
   },
   "outlaw_head": {
     "target": -10,
@@ -48,6 +53,12 @@
     "target": -5,
     "max": 0.42,
     "use": "enemyHurt or enemyDied with head, the big one (2026-12-24): INSTEAD of outlaw_head, on top of outlaw_hurt or outlaw_died, started at the same moment. Two beats: the hard hit 0.01 s in (the first frame), and the burst 0.07 s in, as the picture moves again after its hold",
+    "even": true
+  },
+  "outlaw_head_hurt": {
+    "target": -8,
+    "max": 0.25,
+    "use": "enemyHurt with head, a ball to the head he lives through (smaller paint, the hold 0.05 s): INSTEAD of outlaw_head_burst, on top of outlaw_hurt, by the picture's clock. The hard hit 0.01 s in, the small spray 0.05 s in",
     "even": true
   },
   "outlaw_head_rain": {
@@ -65,7 +76,19 @@
   "outlaw_hat_land": {
     "target": -17,
     "max": 0.4,
-    "use": "his hat coming down after a ball to the head, about 1.6 s after the hit: the moment it touches the ground. Placed where it lands. No event yet: it comes with the outlaw's model",
+    "use": "his hat touching the ground after any kill (the outlaws' figures.on('hat', at); 0.87 to 1.47 s after the shot). Placed where it lands. On dirt or boards alike",
+    "even": true
+  },
+  "outlaw_gun_land": {
+    "target": -16,
+    "max": 0.25,
+    "use": "his gun meeting the ground after any kill (the outlaws' figures.on('gun', at); 0.73 to 1.0 s after the shot), on dirt. Placed where it lands",
+    "even": true
+  },
+  "outlaw_gun_land_wood": {
+    "target": -14,
+    "max": 0.3,
+    "use": "the same on boards: instead of outlaw_gun_land when the place it lands on is wood",
     "even": true
   },
   "player_hurt": {

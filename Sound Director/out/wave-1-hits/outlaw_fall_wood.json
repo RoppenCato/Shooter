@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_fall_wood",
+  "category": "wave-1-hits",
+  "gain": 0.339,
+  "use": "the same on boards (a porch, a floor, a stair): instead of outlaw_fall when the place he lands on is wood",
+  "variations": [
+    {
+      "file": "outlaw_fall_wood_1.wav",
+      "seconds": 0.336,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_fall_wood_2.wav",
+      "seconds": 0.293,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_fall_wood_3.wav",
+      "seconds": 0.297,
+      "peak_dbfs": -1
+    }
+  ]
+}

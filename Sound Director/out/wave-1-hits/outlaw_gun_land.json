@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_gun_land",
+  "category": "wave-1-hits",
+  "gain": 0.186,
+  "use": "his gun meeting the ground after any kill (the outlaws' figures.on('gun', at); 0.73 to 1.0 s after the shot), on dirt. Placed where it lands",
+  "variations": [
+    {
+      "file": "outlaw_gun_land_1.wav",
+      "seconds": 0.132,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_gun_land_2.wav",
+      "seconds": 0.13,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_gun_land_3.wav",
+      "seconds": 0.13,
+      "peak_dbfs": -1
+    }
+  ]
+}

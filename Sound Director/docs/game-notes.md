@@ -261,6 +261,15 @@ bullet's hit (0.25 to 1, half at 14 m); a shelf board's top looks up and is no w
 yet. `outlaw_fall` is 0.07 s later after a head kill, and 0.035 s later after any other kill by a ball or the knife
 when the guns are not on the beat (the game holds that long). The voice still waits for the distance.
 
+**The new outlaws** (Virgil, AD, `Art Director\out\outlaws\`, 2026-12-24; delivered, not in the game yet): the men
+move by code, and `figures.on(what, at, id)` tells the game the true moment and the place when his `'hat'`, his
+`'gun'` or he himself (`'down'`) meets the ground. The hat comes off at every kill. Seconds after the shot, the hold
+not counted (add 0.07 for a headshot that kills, 0.035 for a kill in the body): in the chest down 0.45, gun 0.90,
+hat 0.87; low 0.53, 0.83, 0.95; in the shoulder 0.52, 0.83, 0.95; in the head like a post 0.62, 1.00, 1.40; in the
+head with his strings cut 0.72, 0.73, 1.47. A head hit that does not kill has a smaller paint and a hold of 0.05 s.
+My sounds for these: `outlaw_fall` / `outlaw_fall_wood`, `outlaw_gun_land` / `outlaw_gun_land_wood`,
+`outlaw_hat_land`, `outlaw_head_hurt`. The outlaws have no steps of their own yet.
+
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
 seat now (it was 0.28).

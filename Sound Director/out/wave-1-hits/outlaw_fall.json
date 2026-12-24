@@ -2,7 +2,7 @@
   "name": "outlaw_fall",
   "category": "wave-1-hits",
   "gain": 0.324,
-  "use": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw",
+  "use": "the body landing on the street: when he is down (the outlaws' figures.on('down', at); 0.45 to 0.72 s after the shot), placed at the outlaw",
   "variations": [
     {
       "file": "outlaw_fall_1.wav",
