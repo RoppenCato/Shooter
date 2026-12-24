@@ -1,0 +1,32 @@
+// Virgil, AD's numbers for his five guns of 2026-12-24 (assets/models/<gun>/<gun>.json): how long each clip is and
+// the moments inside it (the lever down, a shell in, the gun shut, the hammers back), where the gun is held, and
+// its paints. The picture (src/view/arms.js) and the sound (src/audio/sound.js) both read the moments here, so the
+// eye and the ear agree, and a new cut of a gun brings its own numbers. Nothing here is a rule of the game.
+
+import rifle from '../../assets/models/rifle/rifle.json';
+import shotgun from '../../assets/models/shotgun/shotgun.json';
+import sawnoff from '../../assets/models/sawnoff/sawnoff.json';
+import longrifle from '../../assets/models/longrifle/longrifle.json';
+import knife from '../../assets/models/knife/knife.json';
+
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife };
+
+/**
+ * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle): which clip plays for `empties` fired
+ * cases, and when each thing in it happens, in seconds, when the whole reload takes `time`.
+ * → { clip, speed, open, in: [a shell or the round, and the second shell], shut, cocked }
+ */
+export function breakMoments(id, empties, time) {
+  const A = ARMS[id];
+  const clip = empties === 1 && A.clips.reloadOne ? 'reloadOne' : 'reload';
+  const m = A.moments[clip];
+  const k = time / A.clips[clip].seconds;
+  return {
+    clip,
+    speed: 1 / k,
+    open: (m.open ?? m.lever) * k,
+    in: [m.in, m.in2].filter((t) => t !== undefined).map((t) => t * k),
+    shut: (m.shut ?? m.home) * k,
+    cocked: m.cocked * k,
+  };
+}

@@ -95,9 +95,10 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    with its telescope, the bowie knife
    - `[x]` the rules, 13 tests, keys 4 5 6, where they lie in Bitter Wells, `?guns=1`
    - `[x]` stand-ins in the hand, the round glass, the knife in the world, stand-in sounds
-   - `[ ]` **Robin plays them** and says how each feels (every number is mine)
-   - `[ ]` AD: the five guns as folders (`docs/art-demands.md`); one loader for all of them when the first lands
-   - `[ ]` SD: their sounds (`docs/sound-demands.md`)
+   - `[x]` AD: the five guns as folders, in the game 2026-12-24 (`src/view/arms.js`, `docs/state/art.md`)
+   - `[x]` SD: their sounds, a first cut, in the game 2026-12-24 (`docs/state/sound.md`)
+   - `[ ]` **Robin plays them** and says how each feels and sounds (every number is mine)
+   - `[ ]` open between the studios: the repeater's lever at the end of its reload; the hand's picture kept once
 
 10. `[ ] Built` `[ ] Checked` · AD, GD · **The outlaws in detail** (Robin, 2026-12-24): three stills, **Robin
     picks**, then the figure with bones (9 000 triangles near, 2 000 far) in place of the boxes

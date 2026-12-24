@@ -199,6 +199,39 @@ function makeHands(root, clips) {
 }
 
 /**
+ * Paints a model of Virgil, AD's in his own steps of light: `paint` is his data file's (for each paint its steps as
+ * colours and the metals' glint), `light` the older way (steps as numbers). His five guns of 2026-12-24 are
+ * painted by the same (src/view/arms.js).
+ */
+export function dress(model, paint = PAINT, light = LIGHT) {
+  const ramps = {};
+  const paints = {};
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    // A skinned thing's own box is its rest pose's; the hands move far from it, and they are always in view.
+    o.frustumCulled = false;
+    const m = o.material;
+    const P = paint[m.name];
+    if (P) {
+      // His own paint: the file's colour, its painted picture and its shades from the points, lit in his steps.
+      paints[m.name] ??= stepPaint({ name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors, steps: P.steps, shine: P.shine });
+      o.material = paints[m.name];
+    } else if (light[m.name]) {
+      // The file can only carry plain paints. A stepped paint keeps the file's colour, its painted picture if
+      // it has one, and its shades from the points.
+      ramps[m.name] ??= ramp(light[m.name]);
+      o.material = new THREE.MeshToonMaterial({
+        name: m.name,
+        color: m.color,
+        map: m.map,
+        gradientMap: ramps[m.name],
+        vertexColors: m.vertexColors,
+      });
+    }
+  });
+}
+
+/**
  * Loads the six-shooter and hands it over in the shape the gun scene keeps its guns in:
  * { group, muzzle, rest, turn, flash, reloadPos, reloadRot, hands }. Nothing is handed over if the file fails.
  */
@@ -207,31 +240,7 @@ export function loadSixgun(done) {
     file,
     (gltf) => {
       const model = gltf.scene;
-      const ramps = {};
-      const paints = {};
-      model.traverse((o) => {
-        if (!o.isMesh) return;
-        // A skinned thing's own box is its rest pose's; the hands move far from it, and they are always in view.
-        o.frustumCulled = false;
-        const m = o.material;
-        const P = PAINT[m.name];
-        if (P) {
-          // His own paint: the file's colour, its painted picture and its shades from the points, lit in his steps.
-          paints[m.name] ??= stepPaint({ name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors, steps: P.steps, shine: P.shine });
-          o.material = paints[m.name];
-        } else if (LIGHT[m.name]) {
-          // The file can only carry plain paints. A stepped paint keeps the file's colour, its painted picture if
-          // it has one, and its shades from the points.
-          ramps[m.name] ??= ramp(LIGHT[m.name]);
-          o.material = new THREE.MeshToonMaterial({
-            name: m.name,
-            color: m.color,
-            map: m.map,
-            gradientMap: ramps[m.name],
-            vertexColors: m.vertexColors,
-          });
-        }
-      });
+      dress(model);
       // The model points at +z and the eye looks along -z.
       model.rotation.y = Math.PI;
       const group = new THREE.Group();

@@ -4,6 +4,7 @@
 // day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
 // names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
 
+import { ARMS, breakMoments } from '../data/arms.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
 import { STEP as TICK } from '../sim/game.js';
 import { landsOn } from '../sim/weapons.js';
@@ -20,16 +21,17 @@ const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kin
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
 const GUN = { revolver: 'revolver', rifle: 'rifle', shotgun: 'shotgun', sawnoff: 'sawnoff', longrifle: 'sniper', knife: 'knife' };
 /**
- * A gun that loads in one move (the coach gun, the sawn-off, the buffalo rifle): where in its reload each sound's
- * loudest moment belongs, as a share of the reload's time. Virgil, AD's first moments for a reload of 1.50 s
- * (Hank, SD's notes): the coach gun open 0.15, shells 0.75, shut 1.10, the second hammer 1.28; the buffalo rifle
- * the block 0.20, the round 0.75, the lever up 1.05, the hammer 1.32. The stand-in pictures move by the same.
+ * A gun that loads in one move (the coach gun, the sawn-off, the buffalo rifle): the sounds of its reload. Where
+ * each one's loudest moment belongs is read from Virgil, AD's clip of that reload (`breakMoments` in
+ * src/data/arms.js): open, the shells or the round in, shut, the hammers back. The picture plays that same clip.
  */
 const BREAK = {
-  shotgun: { open: ['shotgun_open', 0.1], shell: ['shotgun_shell', 0.5], shut: ['shotgun_shut', 0.733], cock: ['shotgun_cock', 0.853] },
-  sawnoff: { open: ['sawnoff_open', 0.1], shell: ['shotgun_shell', 0.5], shut: ['sawnoff_shut', 0.733], cock: ['shotgun_cock', 0.853] },
-  longrifle: { open: ['sniper_open', 0.133], shell: ['sniper_round', 0.5], shut: ['sniper_shut', 0.7], cock: ['sniper_cock', 0.88] },
+  shotgun: { open: 'shotgun_open', shell: 'shotgun_shell', shut: 'shotgun_shut', cock: 'shotgun_cock' },
+  sawnoff: { open: 'sawnoff_open', shell: 'shotgun_shell', shut: 'sawnoff_shut', cock: 'shotgun_cock' },
+  longrifle: { open: 'sniper_open', shell: 'sniper_round', shut: 'sniper_shut', cock: 'sniper_cock' },
 };
+// The repeater's lever after a shot: at the bottom of its swing, and home (his clip `fire`: 0.165 and 0.315 s).
+const LEVER = ARMS.rifle.moments.fire;
 const KNIFE_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door', 'darkWood', 'plant']);
 const PASS = 2; // an outlaw's miss that comes this near the player's head is heard going by, in metres (Hank, SD's guess; mine to set)
 // A hit is heard a moment after the shot, so the ear gets the boom and then the hit: the distance at 250 m a second
@@ -524,9 +526,9 @@ export function makeSound(opts = {}) {
         const both = ev.shells === 2;
         if (!((both && sample(`${name}_both`)) || sample(`${name}_shot`))) gunshot(ev.weapon, 1, 0, 0, both);
         if (ev.weapon === 'rifle') {
-          // The lever after every shot: at the bottom of its swing 0.15 s after it, home at 0.36 (Virgil, AD's clip).
-          if (!sample('rifle_lever_down', { land: (peak) => small(g, 1, Math.max(0, 0.15 - peak), peak) })) click(small(g, 1, 0.2), 0.2, 1900);
-          if (!sample('rifle_lever_up', { land: (peak) => small(g, 2, Math.max(0, 0.36 - peak), peak) })) click(small(g, 2, 0.34), 0.24, 2600);
+          // The lever after every shot, on the clip's own two moments (on the beat: the first and second small step).
+          if (!sample('rifle_lever_down', { land: (peak) => small(g, 1, Math.max(0, LEVER.lever - peak), peak) })) click(small(g, 1, 0.2), 0.2, 1900);
+          if (!sample('rifle_lever_up', { land: (peak) => small(g, 2, Math.max(0, LEVER.home - peak), peak) })) click(small(g, 2, 0.34), 0.24, 2600);
         }
         return;
       }
@@ -606,21 +608,21 @@ export function makeSound(opts = {}) {
       // The repeater rolled over in the hands; its rounds and its lever are laid from the game's clock (ahead).
       if (id === 'rifle' && sample('rifle_start')) return;
       const B = BREAK[id];
-      if (B && SAMPLES[B.open[0]]) {
+      if (B && SAMPLES[B.open]) {
         // Open (file k for k empty cases), the shells or the round in, shut, the hammers: each on its moment.
         unlay();
         const w = g.weapons;
-        const T = w.reload?.t ?? WEAPONS[id].reload.time;
+        const m = breakMoments(id, ev.empties, w.reload?.t ?? WEAPONS[id].reload.time);
         const take = Math.min(WEAPONS[id].mag - w.mag[id], w.reserve[WEAPONS[id].ammo]);
         const put = (src) => {
           if (src) laid.push(src);
         };
-        put(sample(B.open[0], { index: Math.max(1, Math.min(2, ev.empties || 1)) - 1, land: land(g, B.open[1] * T) }));
-        // Two shells go in in one move: the first, and the second 0.07 s after it, a little higher.
-        put(sample(B.shell[0], { index: id === 'longrifle' ? undefined : 0, land: land(g, B.shell[1] * T) }));
-        if (take >= 2) put(sample(B.shell[0], { index: 1, land: land(g, B.shell[1] * T + 0.07) }));
-        put(sample(B.shut[0], { land: land(g, B.shut[1] * T) }));
-        put(sample(B.cock[0], { land: land(g, B.cock[1] * T) }));
+        put(sample(B.open, { index: Math.max(1, Math.min(2, ev.empties || 1)) - 1, land: land(g, m.open) }));
+        // The shotguns' shells are two files in order, the second a little higher; the long round is any of its own.
+        put(sample(B.shell, { index: id === 'longrifle' ? undefined : 0, land: land(g, m.in[0]) }));
+        if (m.in.length > 1 && take >= 2) put(sample(B.shell, { index: 1, land: land(g, m.in[1]) }));
+        put(sample(B.shut, { land: land(g, m.shut) }));
+        put(sample(B.cock, { land: land(g, m.cocked) }));
         return;
       }
       click(0, 0.2, 1500);

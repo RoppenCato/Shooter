@@ -126,23 +126,27 @@ copied 2026-12-24 from `Sound Director\out\wave-2-guns\` whole but for the WAV m
 | Event of the game | His sound | How it is played |
 | --- | --- | --- |
 | `shot` | `rifle_shot`, `shotgun_shot`, `sawnoff_shot`, `sniper_shot` (3 each); both barrels `shotgun_both`, `sawnoff_both` (2 each) instead of the one barrel's | flat at the ear, the echo in the file |
-| after a repeater's shot | `rifle_lever_down`, `rifle_lever_up` (3 each) | their loudest moments 0.15 s and 0.36 s after the shot (on the beat: the first and the second small step); the stand-in lever in the picture swings on the same two moments |
+| after a repeater's shot | `rifle_lever_down`, `rifle_lever_up` (3 each) | their loudest moments on the two moments of Virgil, AD's clip `fire`: 0.165 s and 0.315 s after the shot (on the beat: the first and the second small step) |
 | `enemyShot` | `<gun>_near`, `<gun>_far` | as the six-shooter's: near alone to 20 m, far alone from 60 m, one into the other between. Outlaws carry the six-shooter, the repeater and the coach gun |
 | `dry` | `rifle_dry`, `shotgun_dry`, `sniper_dry`; the sawn-off's is the coach gun's | at once |
 | `weapon` | `rifle_draw`, `shotgun_draw`, `sawnoff_draw`, `sniper_draw`, `knife_draw` | started as the gun comes up; its hammers are in the file |
 | Mouse 2 pressed on a rifle | `rifle_aim` (2), `sniper_aim` | as the sights or the glass begin to come up. `sniper_breath` is not played (mine: an extra, left until Robin has heard the rest) |
 | the repeater's reload | `rifle_start` at `reloadStart`; `rifle_round` (any of 4) for each round; `rifle_end` | the round's seat as the round is counted and the lever home as the rifle is ready, laid ahead from the rules' own count as the six-shooter's are |
-| a reload in one move (`reloadStart` of the coach gun, the sawn-off, the buffalo rifle) | open: `shotgun_open`, `sawnoff_open` (file k for k empties), `sniper_open`; in: `shotgun_shell` (file 1, and file 2 0.07 s after it when two go in), `sniper_round`; shut: `shotgun_shut`, `sawnoff_shut`, `sniper_shut`; the hammers: `shotgun_cock`, `sniper_cock` | laid whole when the reload starts, each sound's loudest moment at its share of the reload's time (`BREAK` in `src/audio/sound.js`): open 0.10 (the buffalo rifle's block 0.133), in 0.50, shut 0.733 (0.70), hammers 0.853 (0.88). These are Virgil, AD's first moments for a reload of 1.50 s. If the gun is put away first, what has not sounded is taken back |
+| a reload in one move (`reloadStart` of the coach gun, the sawn-off, the buffalo rifle) | open: `shotgun_open`, `sawnoff_open` (file k for k empties), `sniper_open`; in: `shotgun_shell` (file 1, and file 2 0.07 s after it when two go in), `sniper_round`; shut: `shotgun_shut`, `sawnoff_shut`, `sniper_shut`; the hammers: `shotgun_cock`, `sniper_cock` | laid whole when the reload starts, each sound's loudest moment on the moment of Virgil, AD's clip of that reload (`breakMoments` in `src/data/arms.js`, read from his data files; the picture plays the same clip): the coach gun open 0.15, shells 0.60 and 0.75 (one shell: 0.75), shut 1.05, hammers 1.25 of 1.50; the sawn-off 0.15, 0.45 and 0.60 (one: 0.60), 0.78, 0.95 of 1.20; the buffalo rifle 0.20, 0.75, 1.05, 1.32 of 1.50. If the gun is put away first, what has not sounded is taken back |
 | `swing` | `knife_slash` (3), `knife_throw` (3) | flat; the loudest moment where the blade passes (0.12 s after the press) or leaves the hand (0.15 s) |
 | `slash` that lands on a man | `knife_cut` (3) | placed (12 m), with his own hurt or end on top |
 | `knifeHit` | `knife_stuck_man` (3); `knife_stuck_wood` (3) in wood, a door, a plant; `knife_clatter` (3) when it does not stick | placed (12 m) |
 | `knifeFell` | `knife_clatter` at half its gain | placed (10 m); not when its ring off a wall was just heard; as the body lands when it drops out of a man going down |
 | `pickup` of a knife | `pickup_gun` | as a gun's |
 
-Measured in the pane (2026-12-24, `?vol=0&drive=1`, by `dev.heard`): the coach gun's reload sounds at 0.15, 0.77
-(and 0.84), 1.12 and 1.31 s of its 1.50; the sawn-off's at 0.12, 0.59 (0.66), 0.87 and 1.01 of its 1.20; the buffalo
-rifle's at 0.20, 0.74, 1.04 and 1.31 of its 1.50; every draw, shot, both barrels, empty click, aim, cut and throw
-plays its own file; no errors. **Not heard by anyone.**
+Measured in the pane (2026-12-24, `?vol=0&drive=1`, by `dev.heard`, with his models in): the repeater's lever at
+0.17 and 0.32 s; the coach gun's reload sounds at 0.15, 0.61, 0.77, 1.07 and 1.28 s (its reload is 1.55 s off the
+beat); the sawn-off's at 0.15, 0.44, 0.59, 0.77 and 0.94; the buffalo rifle's at 0.20, 0.74, 1.04 and 1.31; every
+draw, shot, both barrels, empty click, aim, cut and throw plays its own file; no errors. **Not heard by anyone.**
+
+**Open between the studios**: `rifle_end` is a lever worked once, and Virgil, AD's `reloadEnd` does not work the
+lever. The sound is played all the same, for the "ready" it gives (mine). The draws' hammers sit a little apart
+too (the repeater's sound has its hammer at 0.31 s; the clip has the lever at 0.16 and 0.27).
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

@@ -114,6 +114,54 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
   the same day, after I found it stayed half on in the noon sun). His pictures: `room-light.jpg` beside the
   model, and the noon hand in the things' `second-cut.jpg`.
 
+## The five other guns in the hands (`assets/models/rifle`, `shotgun`, `sawnoff`, `longrifle`, `knife`; Virgil, AD, 2026-12-24)
+
+Robin, 2026-12-24: "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with right click), knife
+(throw with right click)". Copied whole from `Art Director\out\<gun>\` (his commit fbaf825) but for the films;
+`assets/models/armoury/` has his notes for all five and his sheet. **All his own choices, for Robin to judge**: a
+brass-framed lever repeater, a coach gun with two tall hammers, the same gun sawn short in one hand, a buffalo
+rifle with a brass telescope, a bowie knife.
+
+- **How they are shown**: `src/view/arms.js` loads the five one after another once the six-shooter is in, paints
+  them with the six-shooter's own step paint (`steppaint.js`, unchanged; the steps from each gun's data file) and
+  puts each in place of my block gun as its file comes in. Held at his `hold.at`, turned by `hold.turn`.
+- **The clips, and when each plays** (the moments are read from his data files in `src/data/arms.js`, and
+  Hank, SD's sounds are laid on the same numbers):
+  - Repeater: `fire` at a shot (the lever down at 0.165 s, home at 0.315), `dry`, `draw`; the reload as the
+    six-shooter's: `reloadStart`, then `reloadRound` and `reloadRoundB` in turn, each started so that its seat
+    (0.108 s in) lands as the rules count the round, then `reloadEnd` so the hand is home as the rifle is ready.
+    Mouse 2: the gun moves to his `hold.aim` (a little under the eye, the bead on the middle of the picture).
+  - Coach gun and sawn-off: `fire` (the right barrel, by `muzzle0`), `fireB` (the left, `muzzle1`), `alt` (both);
+    the fire of the shot leaves by the barrel that was shot. The hold shows the shots: `idle`, `idle1` or
+    `idle0` by the shells left, a fired hammer stays down. `reload`, or `reloadOne` when one was fired, played
+    as long as the rules' reload (the coach gun's is 1.55 s for his 1.50).
+  - Buffalo rifle: `fire`, and 0.45 s after it `reload` by itself (the lever down 0.20, the round in 0.75, the
+    lever home 1.05, the hammer 1.32). Mouse 2: to his `hold.aim`, the telescope at the eye; from four fifths of
+    the way the picture is the glass and the gun is not drawn.
+  - Knife: `fire` and `fireB` in turn (the blade passes at 0.12 s, where the rules land the cut), `alt` the
+    throw (it leaves the hand at 0.15 s), then `draw` for the next knife, or the empty hand stays out of the
+    picture when there is none.
+- **The telescope's picture** is his `scope.png` (1080 square, the clear hole 0.86 of the height, three marks
+  under the crossing): as high as the screen, in the middle, the sides filled with `rgb(13, 11, 16)`
+  (`index.html`, `src/ui/hud.js`).
+- **The knife out of the hand** is his `knife-thrown.glb` (162 triangles, the point at the origin), painted in
+  the same steps, in `src/view/knives.js`: in the air 1.4 times its size and rolled on its side so the flat of
+  the blade shows as it turns (his, from his film), a soft glow when it can be taken back.
+- **The fire at the muzzle**, against the six-shooter's: the coach gun 1.5 times, the sawn-off 1.65, both barrels
+  a third more again (his numbers); the two rifles' are mine.
+- **Not done**: his pale streak behind the flying knife; his "as much more smoke" for the shotguns (the smoke is
+  as it was); the three marks in the glass mean nothing (a ball does not drop). **The repeater's `reloadEnd`
+  does not work the lever, and Hank, SD's sound for that moment is a lever**: told to both, theirs to settle.
+- **The weight**: 4.2 MB for the five (the first load is 9.7 MB of the 15), 12 more pictures of 1024 by 1024 in
+  memory. The hand's picture is the same in all six guns; Virgil, AD offered to take it out of five so the game
+  keeps one. Asked for, not pressing.
+- **Seen in the game, 2026-12-24** (the pane, 1280 by 720): each gun held, shot, reloaded; the repeater at the
+  eye with the lever working; one barrel, the hold with one hammer down, both barrels; the sawn-off flicked
+  open; the buffalo rifle's round going in; the glass on an outlaw 22 m off; the slash, the backhand, the throw,
+  the next knife drawn, a knife standing in a wall; no errors. Pictures: `docs/shots/23` to `27`.
+  **Stills only: nobody has judged them moving, and no frame rate is measured with them.** At night and in a
+  room they were not looked at (he saw the hands go greyish at night in his stage).
+
 ## The things that can be handled, as painted (`assets/models/things/`, Virgil, AD, 2026-12-23)
 
 Robin, 2026-12-23: "I want the enviroment to feel interactable". Copied whole from `Art Director\out\things\`
@@ -177,10 +225,10 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
-Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the repeater,
-the coach gun, the sawn-off, the buffalo rifle and the knife in hand with their hands, the knife out of the hand,
-the telescope's round glass (a ring of black with two wires, in `index.html`), pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
-computer has them, Georgia otherwise).
+Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the guns as
+they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where
+the computer has them, Georgia otherwise). My block guns in the hand and my knife of three boxes are still in the
+code and are seen only while his files load.
 
 **The things that can be handled** have Virgil, AD's shapes and pictures since 2026-12-23 (above). My stand-ins
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code

@@ -78,9 +78,12 @@ or a window should throw anything more when it goes (a splash, a glint).
 
 ## More guns and the outlaws in detail (Robin, 2026-12-24; Virgil, AD has them)
 
+**The five guns landed 2026-12-24** and are in the game the same day (`docs/state/art.md` has how each is shown and
+what is not done). The outlaws wait for Robin's pick of three stills. What was asked, for the record:
+
 Robin's words are in the brief. Each gun comes as a folder in the form of `out\six-shooter\`: the `.glb` with both
 hands and its clips, and a data file with `hold.at`, `hold.turn`, the steps of light, and **the moments inside each
-clip in seconds** (`moments`), so one loader reads every gun. The stand-ins hold the place until then.
+clip in seconds** (`moments`), so one loader reads every gun.
 
 | Gun (id) | Clips | The game's times it must fit | Also |
 | --- | --- | --- | --- |
@@ -93,9 +96,9 @@ clip in seconds** (`moments`), so one loader reads every gun. The stand-ins hold
 **The outlaws**: big work, so three stills first and Robin picks. Then the figure by the budget above, with the
 clips `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`. The shotgunner may carry the sawn-off (the picture only).
 
-## Wave 2 (chapter 2): the repeater, the coach gun, the other outlaws, the night camp
+## Wave 2 (chapter 2): the other outlaws, the night camp
 
-The repeater and the coach gun in the hand; the rifleman, the shotgunner and the wanted man; the rock, the cliff, the
+The repeater and the coach gun in the hand are in (above). Still to come: the rifleman, the shotgunner and the wanted man; the rock, the cliff, the
 tent, the campfire and the bedroll of the gulch; the title screen (big work: three concepts).
 
 ## Rules for every piece

@@ -1,13 +1,14 @@
 // The gun in the player's hands. It is drawn in its own small scene over the world (so it never pokes through a
 // wall), lit by the same sun and sky. Every move is worked out from the game's state and events: the kick of a
 // shot, the thumb on the hammer, the lever, the break of the coach gun, the reload, the sights, the sway of a
-// walk. The six-shooter is Virgil, AD's model with its own clips (src/view/sixgun.js). The repeater, the coach
-// gun, the sawn-off, the buffalo rifle and the knife are built from boxes and tubes in code: Wade, GD's stand-ins
-// until he delivers those too.
+// walk. The guns are Virgil, AD's models with their own clips: the six-shooter (src/view/sixgun.js) and the
+// repeater, the coach gun, the sawn-off, the buffalo rifle and the knife (src/view/arms.js). The guns built here
+// from boxes and tubes are Wade, GD's stand-ins: each shows only until its file is in.
 
 import * as THREE from 'three';
 import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
 import { roofLight } from './batch.js';
+import { loadArms } from './arms.js';
 import { loadSixgun } from './sixgun.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -329,16 +330,21 @@ export function makeViewmodel(flashTexture) {
     }
   }
 
-  // Virgil, AD's six-shooter takes the block gun's place as soon as its file is in.
-  loadSixgun((real) => {
-    const was = st.shown === 'revolver';
+  // Virgil, AD's guns take the block guns' places, each as soon as its file is in: the six-shooter first, then
+  // the other five one after another.
+  function swapIn(id, real) {
+    const was = st.shown === id;
     if (was) st.shown = null;
-    guns.revolver.group.visible = false;
-    rig.remove(guns.revolver.group);
+    guns[id].group.visible = false;
+    rig.remove(guns[id].group);
     real.group.visible = false;
     rig.add(real.group);
-    guns.revolver = real;
-    if (was) show('revolver');
+    guns[id] = real;
+    if (was) show(id);
+  }
+  loadSixgun((real) => {
+    swapIn('revolver', real);
+    loadArms(swapIn);
   });
 
   return {
@@ -387,6 +393,12 @@ export function makeViewmodel(flashTexture) {
         st.flashT = 0;
         st.shotT = 0;
         flash.material.rotation = (st.cylGoal * 2.3 + ev.origin[0]) % 6.28;
+        if (held?.barrel && ev.weapon === st.shown) {
+          // A gun with two barrels: the fire leaves by the one that was shot, and both give a third more of it.
+          held.muzzle = held.barrel(ev, g);
+          held.muzzle.add(flash);
+          flash.scale.setScalar(held.flash * (ev.shells === 2 ? held.both : 1));
+        }
         if (ev.weapon === 'revolver') {
           st.hammer = 0;
           st.cylGoal += Math.PI / 3;
@@ -522,7 +534,7 @@ export function makeViewmodel(flashTexture) {
 
       // The parts that move on their own.
       if (G.hands) {
-        G.hands.update(g, dt);
+        G.hands.update(g, dt, aim);
         // The muzzle is asked for this same frame (the flash, the smoke): it must stand where the clip put it.
         rig.updateMatrixWorld(true);
       } else if (G.cyl) {

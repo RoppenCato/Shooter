@@ -8,11 +8,13 @@ import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
 import { spreadNow } from '../sim/weapons.js';
 import { outlawsLeft } from '../sim/game.js';
+import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'Mouse 2: fan the hammer', aim: 'Mouse 2: hold to aim', both: 'Mouse 2: both barrels', throw: 'Mouse 2: throw it', glass: 'Mouse 2: hold to look through the glass' };
 
 export function makeHud(root) {
   const $ = (sel) => root.querySelector(sel);
+  $('#scope b').style.backgroundImage = `url(${scopePicture})`;
   const el = {
     cross: $('#cross'),
     scope: $('#scope'),

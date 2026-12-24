@@ -19,6 +19,12 @@ box on the page (`#log`), so a screenshot from any device shows it.
   is the street's and not the sky's: Virgil, AD's rule, 2026-12-22, written out in `docs/state/art.md`, in the code as
   `roofLight` and `skyLit` in `src/view/batch.js`. Also mine: up to five real lamp lights
   dealt to the nearest lamps and fires, a flash of light with each shot.
+- **The guns in the hands**: `viewmodel.js` is the gun's own small scene (its light, the sway of a walk and of
+  the look, the lift of a gun at the eye, the fire at the muzzle) and my block guns, which show only until
+  Virgil, AD's files are in. `sixgun.js` loads his six-shooter and plays its clips; `arms.js` does the same for
+  the repeater, the coach gun, the sawn-off, the buffalo rifle and the knife (one after another, after the
+  six-shooter), with every clip's moments read from his data files in `src/data/arms.js`. `knives.js`: the
+  knives out of the hand, his model.
 - `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
   sage, chamisa and grass that move in the wind, fifteen mesas. `props.js`: every prop built from boxes and tubes.
   `paint.js`: the textures (planks, adobe, stone, dirt…) painted in code from the look file's palette.
@@ -69,7 +75,7 @@ Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of th
 ## The HUD and the menu (`src/ui`, styles in `index.html`)
 
 - HUD: a crosshair as wide as the gun's spread right now (gone when a rifle is at the shoulder or the eye), the
-  telescope's round glass, the knives left as a plain number, a hit mark
+  telescope's glass (Virgil, AD's `scope.png`, as high as the screen, its sides filled dark), the knives left as a plain number, a hit mark
   (cream a hit, gold a head, red a kill), red at the edges and an arc towards where a hit came from, a small arc when
   an outlaw spots the player, health, the gun with its rounds as pips, the goal and how many outlaws are left, what
   E would do, short words for what was picked up, the wanted man's health once the fight is on.
