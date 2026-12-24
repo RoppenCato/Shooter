@@ -78,7 +78,9 @@ node tools/shot.js "stage/arms.html?gun=rifle&clip=fire"  a new gun (rifle, shot
 node tools/shot.js "stage/arms-bend.html?hand=L"       how hard each wrist bends, in every clip of every gun (keep it under 1.3)
 node tools/shot.js "stage/outlaw.html?man=1"           the three outlaws to pick from, into work\outlaw\
 node tools/shot.js "stage/things.html?view=street"    the things that can be handled, in the street (also row, bar, marks, dirt, pieces; mode=export writes them)
-node tools/game-shot.js "await g.shot('porch', [-7.9, 9, 0, 0])"   the running game itself, from the command line, into work\game\
+node tools/shot.js "stage/gang-live.html"             the outlaws alive in the street (gang.html: one pose or the row; outlaws-export.html writes the file)
+node tools/shot.js "stage/gang-film.html?scene=5&at=0.46,0.6"  moments of a fall (scenes 0 to 8; film=1 every frame), into work\gang\
+node tools/game-shot.js "await g.shot('porch', [-7.9, 9, 0, 0])"   the running game itself, from the command line, into work\game\ (--men: with out\outlaws in it)
 ```
 
 `stage\street.html` reads Wade, GD's level data, so the street in the picture is his street. `stage\lib\` holds the

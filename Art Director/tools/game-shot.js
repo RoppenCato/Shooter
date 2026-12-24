@@ -4,6 +4,7 @@
 //
 //   node tools/game-shot.js "await g.things(); await g.shot('bar', [-15.6, 3.5, 90, -6])" [--level bitter-wells] [--size 1920x1080]
 //   --port 5199: a game served on another port
+//   --men: with the outlaws of out\outlaws in place of the game's own figures.js, and the paint of out\effects, only in this page
 //   --try: with the guns as they lie in out\ (their .glb files), in place of the ones the game has
 //
 // The pictures land in work\game\. What the lines return is printed.
@@ -26,6 +27,15 @@ const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
     let n = 0; const waiting = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
     const send = (method, params = {}) => new Promise((ok) => { waiting.set(++n, ok); ws.send(JSON.stringify({ id: n, method, params })); });
+    if (args.includes('--men')) { // out\outlaws laid over the game's figures.js as the page asks for it
+      const own = path.join(__dirname, '..', 'out', 'outlaws'), before = ws.onmessage, game = await (await fetch(`http://localhost:${PORT}/src/view/figures.js`)).text(), three = /from "([^"]*\/deps\/three\.js[^"]*)"/.exec(game)[1], loader = /from "([^"]*GLTFLoader[^"]*)"/.exec(await (await fetch(`http://localhost:${PORT}/src/view/arms.js`)).text())[1], given = new Set();
+      ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.method !== 'Fetch.requestPaused') return before(m);
+        const name = path.basename(new URL(d.params.request.url).pathname), file = name === 'thrownpaint.js' ? path.join(own, '..', 'effects', name) : path.join(own, name), requestId = d.params.requestId; if (!fs.existsSync(file)) return send('Fetch.continueRequest', { requestId }); given.add(name);
+        const js = name.endsWith('.js'), body = js ? Buffer.from(fs.readFileSync(file, 'utf8').replaceAll("'three/addons/loaders/GLTFLoader.js'", `'${loader}'`).replaceAll("from 'three'", `from '${three}'`)) : fs.readFileSync(file);
+        send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: js ? 'text/javascript' : 'model/gltf-binary' }], body: body.toString('base64') }); };
+      await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true }); await send('Fetch.enable', { patterns: ['figures', 'outlaws', 'gang-rig', 'gang-motion', 'gang-dress', 'gang-frame', 'thrownpaint'].map((n) => ({ urlPattern: `*/${n}*`, requestStage: 'Request' })) });
+      await send('Page.enable'); await send('Page.reload', { ignoreCache: true }); await nap(1500); process.on('exit', () => console.log('laid over the game:', [...given].join(', ') || 'NOTHING'));
+    }
     if (args.includes('--try')) { // the guns' files from out\ in place of the game's own, only in this page
       const given = new Set(), before = ws.onmessage;
       ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.method !== 'Fetch.requestPaused') return before(m);

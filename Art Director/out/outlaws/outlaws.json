@@ -1,0 +1,457 @@
+{
+ "file": "outlaws.glb",
+ "madeBy": "Virgil, AD",
+ "made": "2026-12-24",
+ "units": "metres, y up, he faces +z, the origin on the ground between his feet; his left is +x",
+ "bones": [
+  {
+   "name": "root",
+   "on": null
+  },
+  {
+   "name": "hips",
+   "on": "root"
+  },
+  {
+   "name": "chest",
+   "on": "hips"
+  },
+  {
+   "name": "neck",
+   "on": "chest"
+  },
+  {
+   "name": "head",
+   "on": "neck"
+  },
+  {
+   "name": "hat",
+   "on": "head"
+  },
+  {
+   "name": "upperL",
+   "on": "chest"
+  },
+  {
+   "name": "foreL",
+   "on": "upperL"
+  },
+  {
+   "name": "handL",
+   "on": "foreL"
+  },
+  {
+   "name": "upperR",
+   "on": "chest"
+  },
+  {
+   "name": "foreR",
+   "on": "upperR"
+  },
+  {
+   "name": "handR",
+   "on": "foreR"
+  },
+  {
+   "name": "gun",
+   "on": "handR"
+  },
+  {
+   "name": "thighL",
+   "on": "hips"
+  },
+  {
+   "name": "shinL",
+   "on": "thighL"
+  },
+  {
+   "name": "footL",
+   "on": "shinL"
+  },
+  {
+   "name": "thighR",
+   "on": "hips"
+  },
+  {
+   "name": "shinR",
+   "on": "thighR"
+  },
+  {
+   "name": "footR",
+   "on": "shinR"
+  },
+  {
+   "name": "coat0",
+   "on": "hips"
+  },
+  {
+   "name": "hem0",
+   "on": "coat0"
+  },
+  {
+   "name": "coat1",
+   "on": "hips"
+  },
+  {
+   "name": "hem1",
+   "on": "coat1"
+  },
+  {
+   "name": "coat2",
+   "on": "hips"
+  },
+  {
+   "name": "hem2",
+   "on": "coat2"
+  },
+  {
+   "name": "coat3",
+   "on": "hips"
+  },
+  {
+   "name": "hem3",
+   "on": "coat3"
+  }
+ ],
+ "slots": [
+  "skin",
+  "hair",
+  "white",
+  "iris",
+  "ink",
+  "socket",
+  "coat",
+  "lapel",
+  "lining",
+  "shirt",
+  "vest",
+  "trousers",
+  "leather",
+  "dark",
+  "boot",
+  "brass",
+  "steel",
+  "hat",
+  "band",
+  "scarf",
+  "blanket",
+  "stripe",
+  "lip",
+  "wood"
+ ],
+ "kinds": {
+  "gunman": {
+   "gun": "six-shooter",
+   "tall": [
+    0.97,
+    1.02
+   ],
+   "girth": [
+    0.95,
+    1.05
+   ],
+   "belly": [
+    0,
+    0.2
+   ],
+   "over": [
+    "duster",
+    "jacket",
+    "duster",
+    "vest",
+    "duster",
+    "jacket"
+   ],
+   "hats": [
+    "wide",
+    "slouch",
+    "tall",
+    "wide",
+    "bowler",
+    "slouch"
+   ],
+   "legs": [
+    "boots",
+    "boots",
+    "long"
+   ],
+   "face": [
+    "mask",
+    "mask",
+    "moustache",
+    "mask",
+    "bare",
+    "mask",
+    "beard"
+   ],
+   "extra": []
+  },
+  "rifleman": {
+   "gun": "rifle",
+   "tall": [
+    1,
+    1.025
+   ],
+   "girth": [
+    0.88,
+    0.95
+   ],
+   "belly": [
+    0,
+    0
+   ],
+   "over": [
+    "vest",
+    "shirt",
+    "jacket",
+    "vest",
+    "shirt"
+   ],
+   "hats": [
+    "peak",
+    "tall",
+    "wide",
+    "peak",
+    "slouch"
+   ],
+   "legs": [
+    "boots",
+    "long",
+    "boots"
+   ],
+   "face": [
+    "bare",
+    "mask",
+    "moustache",
+    "mask",
+    "beard"
+   ],
+   "extra": [
+    "bandolier"
+   ]
+  },
+  "shotgunner": {
+   "gun": "sawn-off",
+   "tall": [
+    0.985,
+    1.01
+   ],
+   "girth": [
+    1.12,
+    1.2
+   ],
+   "belly": [
+    0.5,
+    1
+   ],
+   "over": [
+    "poncho",
+    "jacket",
+    "poncho",
+    "vest"
+   ],
+   "hats": [
+    "bowler",
+    "slouch",
+    "wide",
+    "bowler",
+    "tall"
+   ],
+   "legs": [
+    "long",
+    "boots"
+   ],
+   "face": [
+    "beard",
+    "mask",
+    "moustache",
+    "beard",
+    "mask"
+   ],
+   "extra": [
+    "chaps",
+    null,
+    "chaps"
+   ]
+  }
+ },
+ "falls": {
+  "back": {
+   "down": 0.45,
+   "gunLeavesHand": 0.16,
+   "forHeadshots": false
+  },
+  "front": {
+   "down": 0.55,
+   "gunLeavesHand": 0.3,
+   "forHeadshots": false
+  },
+  "spin": {
+   "down": 0.52,
+   "gunLeavesHand": 0.12,
+   "forHeadshots": false
+  },
+  "post": {
+   "down": 0.56,
+   "gunLeavesHand": 0.22,
+   "forHeadshots": true
+  },
+  "strings": {
+   "down": 0.66,
+   "gunLeavesHand": 0.1,
+   "forHeadshots": true
+  }
+ },
+ "triangles": {
+  "pieces": {
+   "legs-boots": [
+    932,
+    565
+   ],
+   "legs-long": [
+    700,
+    530
+   ],
+   "chaps": [
+    164,
+    128
+   ],
+   "belt": [
+    280,
+    50
+   ],
+   "holster": [
+    96,
+    39
+   ],
+   "bandolier": [
+    304,
+    82
+   ],
+   "front": [
+    178,
+    46
+   ],
+   "vest": [
+    356,
+    194
+   ],
+   "shirt": [
+    496,
+    287
+   ],
+   "neck": [
+    54,
+    49
+   ],
+   "duster": [
+    786,
+    615
+   ],
+   "jacket": [
+    618,
+    411
+   ],
+   "poncho": [
+    832,
+    616
+   ],
+   "sleeves-coat": [
+    392,
+    310
+   ],
+   "sleeves-shirt": [
+    336,
+    264
+   ],
+   "sleeves-rolled": [
+    364,
+    288
+   ],
+   "hand-gun": [
+    330,
+    111
+   ],
+   "hand-loose": [
+    330,
+    109
+   ],
+   "hand-grip": [
+    330,
+    111
+   ],
+   "face-broad": [
+    481,
+    124
+   ],
+   "face-lean": [
+    481,
+    118
+   ],
+   "mask": [
+    282,
+    150
+   ],
+   "scarf": [
+    192,
+    102
+   ],
+   "moustache": [
+    16,
+    16
+   ],
+   "beard": [
+    70,
+    33
+   ],
+   "hair-short": [
+    24,
+    22
+   ],
+   "hair-long": [
+    36,
+    36
+   ],
+   "hat-wide": [
+    276,
+    154
+   ],
+   "hat-tall": [
+    276,
+    162
+   ],
+   "hat-bowler": [
+    276,
+    104
+   ],
+   "hat-slouch": [
+    276,
+    146
+   ],
+   "hat-peak": [
+    276,
+    160
+   ]
+  },
+  "guns": {
+   "six-shooter": 482,
+   "rifle": 392,
+   "sawn-off": 310
+  },
+  "wanted": {
+   "moustache": [
+    7374,
+    2261
+   ],
+   "grey": [
+    7374,
+    2284
+   ],
+   "ginger": [
+    7570,
+    2286
+   ]
+  }
+ },
+ "bytes": 1615896
+}

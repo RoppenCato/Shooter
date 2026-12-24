@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The outlaws, moving</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The outlaws alive in the street (stage/lib/outlaws.js) with the thrown paint on them: they walk in, fight, go down.
+//   node tools/shot.js "stage/gang-film.html?film=1" --wait 400        every frame at 60 a second, into work\gang\film\0001.jpg ...
+//   node tools/shot.js "stage/gang-film.html?scene=3&at=0.4,0.6"       moments of one scene, into work\gang\film-3-0.40.jpg
+//   &scene=5 with film=1: that scene alone;  &part=1&of=3: a third of the scenes, so parts can run side by side
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeOutlaws, readOutlaws } from './lib/outlaws.js';
+import { makeThrownPaint } from './lib/thrownpaint.js';
+import { paintSheet, CELLS, SHEET } from './lib/effects-paint.js';
+
+const q = query(), size = q.big ? [1920, 1080] : [1280, 720], look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default;
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size, q: { cx: 3.4, cz: 21, plain: 1 } }), { scene, cam, renderer, town } = st; scene.updateMatrixWorld(true);
+const kit = readOutlaws(await new GLTFLoader().loadAsync('/out/outlaws/outlaws.glb')); // the very file the game gets
+{ const u = st.lit.sun, c = u.shadow.camera, way = u.position.clone().sub(u.target.position); u.target.position.set(3.2, 0.5, 13.5); u.position.copy(u.target.position).add(way); u.target.updateMatrixWorld(); c.left = c.bottom = -9; c.right = c.top = 9; c.updateProjectionMatrix(); }
+const rc = new THREE.Raycaster(), solid = [town]; scene.traverse((o) => { if (o.isMesh && /ground|dirt|road/i.test(o.name)) solid.push(o); });
+const ray = (from, dir, far) => { rc.set(V(...from), V(...dir).normalize()); rc.far = far; const h = rc.intersectObjects(solid, true).find((x) => x.face); if (!h) return dir[1] < -0.9 && from[1] < far + 0.01 && from[1] >= 0 ? { point: [from[0], 0, from[2]], normal: [0, 1, 0] } : null; const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.dot(rc.ray.direction) > 0) n.negate(); return { point: h.point.toArray(), normal: n.toArray() }; };
+const sheet = new THREE.CanvasTexture(paintSheet(3)); sheet.colorSpace = THREE.SRGBColorSpace; sheet.anisotropy = 4;
+const paint = makeThrownPaint(scene, { map: sheet, cells: { size: SHEET, at: Object.fromEntries(Object.entries(CELLS).map(([k, c]) => [k, c.at])) }, ray, light: () => [1, 0.97, 0.9], seed: 5 });
+
+// ---- the scenes. A man: [kind, who (a seed), his way: [t, x, z] ..., what he does]
+const walk = (kind, who, x, z, v, o = {}) => ({ kind, who, at: (t) => [x + (o.dx ?? 0) * t, z + v * t], ...o });
+const run = (kind, who, pts, o = {}) => ({ kind, who, at: (t) => { let i = 0; while (i < pts.length - 2 && pts[i + 1][0] < t) i++; const [a, b] = [pts[i], pts[i + 1]], u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))), w = u < 0.15 ? (u * u) / 0.3 : u > 0.85 ? 1 - ((1 - u) ** 2) / 0.3 : u - 0.075, e = Math.min(1, Math.max(0, w / 0.85 * (u > 0.85 ? 0.85 : 1))); return [lerp(a[1], b[1], e), lerp(a[2], b[2], e)]; }, ...o });
+const still = (kind, who, x, z, o = {}) => ({ kind, who, at: () => [x, z], ready: 0, aim: 0, ...o });
+const one = (kind, who, name, o, len = 1.9, slow = 1) => ({ len, slow, name, cam: () => [[3.9, 1.62, 18.9], [3.0, 1.0, 13.6], 34], men: [still(kind, who, 3.1, 13.8, { boss: o.boss, hit: { t: 0.45, ...o } })] });
+const S = [
+  { len: 3.6, cam: (t) => [[3.3, 1.25, 20.2 + t * 0.9], [3.3, 1.12, 10], 40], men: [walk('boss', 'a', 3.3, 12.9, 1.45, { boss: 0 }), walk('gunman', 'b', 1.75, 12.2, 1.5), walk('rifleman', 'c', 4.8, 12.3, 1.42), walk('shotgunner', 'd', 0.4, 11.4, 1.46), walk('gunman', 'e', 6.1, 11.6, 1.52), walk('gunman', 'f', 2.5, 10.7, 1.44), walk('rifleman', 'g', 4.1, 10.5, 1.5)] },
+  { len: 4.0, cam: (t) => [[3.5 - t * 0.12, 1.55, 21.2], [2.9, 1.05, 12], 35], men: [
+    run('gunman', 'b', [[0, 7.0, 15.5], [1.35, 2.9, 15.2], [9, 2.9, 15.2]], { ready: 0, aim: 1.35, shots: [2.2, 3.4], face: 'way' }), run('rifleman', 'c', [[0, 5.9, 11.4], [9, 5.9, 11.4]], { ready: 0, aim: 0.1, shots: [1.3] }),
+    run('shotgunner', 'd', [[0, -0.4, 10], [1.8, 0.9, 15.0], [9, 0.9, 15.0]], { ready: 0, aim: 1.8, shots: [2.6] }), run('gunman', 'f', [[0, 1.6, 12.4], [1.0, 1.6, 12.4], [3.4, 4.6, 12.0]], { ready: 0, aim: 0.0, until: 0.95, shots: [0.75], again: 3.4 }), run('boss', 'a', [[0, 4.6, 13.6], [2.2, 4.6, 13.6], [4, 5.6, 14.4]], { boss: 0, ready: 0, aim: 0, until: 2.2, shots: [0.55, 1.75] })] },
+  one('gunman', 'h', 'Shot in the chest', { how: 'back' }), one('rifleman', 'c', 'Shot low', { how: 'front' }), one('shotgunner', 'd', 'Shot in the shoulder', { how: 'spin' }),
+  one('gunman', 'e', 'Shot in the head', { how: 'post', head: true }, 2.6), one('gunman', 'e', 'Shot in the head, slowed', { how: 'post', head: true }, 1.3, 4), one('shotgunner', 'k', 'Shot in the head, another way down', { how: 'strings', head: true }, 2.6), one('boss', 'z', 'The wanted man takes more than one', { how: 'back', boss: 1, first: 0.45, firstHead: true, t: 1.6 }, 3.6),
+];
+
+const gangs = {}; let feel = null, felt = 9, said = [];
+function play(si, want) { // want(T, draw) is called at each frame
+  const s = { slow: 1, ...S[si] }, gang = makeOutlaws(scene, { ...kit, seed: 'film' }), DT = 1 / 60 / s.slow; paint.clear(); feel = null; felt = 9;
+  const men = s.men.map((d) => { const g = d.boss !== undefined ? makeOutlaws(scene, { ...kit, bosses: [kit.bosses[d.boss]], seed: 'film' }) : (gangs[d.kind + d.who] ??= null, makeOutlaws(scene, { ...kit, seed: d.kind + d.who })); const m = g.man(d.who, d.kind); m.on = (what, at) => said.push(`${s.name ?? si}: ${what} at ${t.toFixed(2)} s, ${(t - (d.hit?.t ?? 0)).toFixed(2)} after`); return { ...d, g, m, n: 0, yaw: null, last: null }; }); gang.clear(); scene.remove(gang.group);
+  let t = 0, hold = 0; const eyeOf = (u) => { const [e, l, f] = s.cam(u); cam.position.set(...e); cam.fov = f; cam.lookAt(...l); };
+  const act = (d, u, dt) => {
+    const [x, z] = d.at(u), [e] = s.cam(u), way = d.last ? [x - d.last[0], z - d.last[1]] : [0, 1], sp = dt > 0 ? Math.hypot(...way) / dt : 0; d.last = [x, z]; const toCam = Math.atan2(e[0] - x, e[2] - z), to = (d.face === 'way' && sp > 1) ? Math.atan2(...way) * 0.8 + toCam * 0.2 : d.ready === undefined ? 0 : toCam;
+    d.yaw = d.yaw === null ? to : d.yaw + Math.atan2(Math.sin(to - d.yaw), Math.cos(to - d.yaw)) * (1 - Math.exp(-9 * dt)); const aiming = d.aim !== undefined && u >= d.aim && (d.until === undefined || u < d.until || u > (d.again ?? 99)), n = (d.shots ?? []).filter((k) => u >= k).length;
+    d.m.update(dt, { x, y: 0, z, yaw: d.yaw + Math.PI, ready: d.ready !== undefined, aiming, pitch: 0, shots: n, alive: true }, null);
+    if (n > d.n) { d.n = n; d.m.root.updateMatrixWorld(true); const from = d.m.muzzle(), dir = cam.position.clone().add(V(0.5 * (d.n % 2 ? 1 : -1), -0.35, 0)).sub(from).normalize(), R = V(0, 1, 0).cross(dir).normalize(); paint.shot({ from, dir, to: from.clone().addScaledVector(dir, 12), right: R, up: V(0, 1, 0), big: d.kind === 'shotgunner' ? 1.3 : d.kind === 'rifleman' ? 1.1 : 0.85, follow: () => d.m.muzzle() }); }
+  };
+  eyeOf(0); for (const d of men) for (let k = 0; k < 50; k++) { const u = -0.83 + k / 60; act(d, d.ready === undefined || d.face ? u : 0, 1 / 60); d.n = 0; }
+  let T = 0; while (T < s.len * s.slow - 1e-6) {
+    eyeOf(t); const run = hold > 1e-9 ? 0 : DT; hold -= DT;
+    for (const d of men) {
+      const h = d.hit; if (h) for (const [at, kill] of [[h.first, false], [h.t, true]]) if (at !== undefined && !d['done' + kill] && t >= at - 1e-6) {
+        d['done' + kill] = true; const head = kill ? !!h.head : !!h.firstHead; d.m.root.updateMatrixWorld(true); const [x, z] = d.at(t), p = V(x, head ? 1.63 : h.how === 'front' ? 1.12 : 1.32, z + 0.1), dir = p.clone().sub(cam.position).normalize();
+        feel = paint.struck([{ kind: head ? 'head' : 'enemy', enemy: d.who, point: p.toArray(), killed: kill }], dir, cam.position.clone()); felt = 0; hold = feel.hold; d.m.struck({ dir: dir.toArray(), head, dark: feel.dark }); if (kill) d.m.die({ dir: dir.toArray(), head: !!h.head, how: h.how }); }
+      act(d, t, run);
+    }
+    const r = feel ? feel.shake * Math.exp(-felt * 16) : 0, D = Math.PI / 180, p = feel ? feel.punch * Math.exp(-(Math.max(0, felt - feel.hold) / feel.back) * 3.4) : 0; cam.rotation.x += r * D * Math.sin(felt * 95); cam.rotation.z += r * D * 0.8 * Math.sin(felt * 60); cam.fov -= p; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
+    paint.update(DT, cam); want(t, () => { renderer.render(scene, cam); const c = finishStill(st), g = c.getContext('2d'); if (s.name) { g.font = '700 28px Georgia, serif'; g.fillStyle = 'rgba(29,20,16,0.85)'; g.fillText(s.name, 36, size[1] - 28); g.fillStyle = '#f6ecd2'; g.fillText(s.name, 34, size[1] - 30); } return c; });
+    T += 1 / 60; t += run; felt += DT;
+  }
+  for (const d of men) { d.g.clear(); scene.remove(d.g.group); }
+}
+const jobs = [], t0 = performance.now(); let last = null;
+if (q.film) {
+  const list = q.scene !== undefined ? q.scene.split(',').map(Number) : S.map((_, i) => i); let n = 0;
+  for (const i of list) { let k = 0; const frames = []; const s = S[i]; void s; await (async () => { const out = []; play(i, (t, draw) => { const c = draw(), d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); out.push(new Promise((ok) => d.toBlob((b) => ok(b), 'image/jpeg', 0.93))); }); for (const b of out) frames.push(await b); })(); for (const b of frames) { k++; n++; jobs.push(fetch(`/save?file=${encodeURIComponent(`work/gang/film/${i}-${String(k).padStart(4, '0')}.jpg`)}`, { method: 'POST', body: b })); if (jobs.length > 40) await Promise.all(jobs.splice(0)); } }
+  await Promise.all(jobs); log(n, 'frames in', Math.round((performance.now() - t0) / 1000), 's');
+} else { const i = Number(q.scene ?? 0), ats = q.at.split(',').map(Number); const pics = []; play(i, (t, draw) => { if (ats.length && t >= ats[0] - 1e-6) { const a = ats.shift(); const c = draw(), d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); pics.push([a, d]); } }); for (const [a, c] of pics) await save(c, `work/gang/film-${i}-${a.toFixed(2)}.jpg`, 'image/jpeg', 0.9); }
+if (said.length) log(said.join('; '));
+await done();
+</script>

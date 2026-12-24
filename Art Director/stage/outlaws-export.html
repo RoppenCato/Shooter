@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The outlaws, written for the game</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Writes out\outlaws\outlaws.glb: the wardrobe's pieces (near and light), the three guns, the wanted men with a picture each.
+// The bones and the motion are code (gang-rig.js, gang-motion.js), so the file holds shapes only. Its data in outlaws.json.
+//   node tools/shot.js "stage/outlaws-export.html"          Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { log, done } from './lib/boot.js';
+import { wardrobe } from './lib/gang-out.js';
+import { TREE } from './lib/gang-rig.js';
+import { SLOTS, KINDS } from './lib/gang-dress.js';
+import { FALLS } from './lib/gang-motion.js';
+
+const kit = wardrobe(), scene = new THREE.Scene(), SIZE = 2, plain = new THREE.MeshStandardMaterial({ name: 'outlaw', roughness: 1, metalness: 0, vertexColors: true }); scene.name = 'outlaws';
+const pack = (g, { normal = false, uv = false, fine = false } = {}) => { // small whole numbers for the file
+  const o = new THREE.BufferGeometry(), n = g.attributes.position.count, put = (name, A, size, norm) => { const a = g.attributes[name], max = A === Int16Array ? 32767 : A === Int8Array ? 127 : A === Uint16Array ? 65535 : 255, arr = new A(n * size); for (let i = 0; i < n; i++) for (let j = 0; j < size; j++) arr[i * size + j] = Math.round((name === 'position' ? a.getComponent(i, j) / SIZE : a.getComponent(i, j)) * (norm ? max : 1)); o.setAttribute(name, new THREE.BufferAttribute(arr, size, norm)); };
+  put('position', Int16Array, 3, true); if (normal) put('normal', Int8Array, 3, true); if (uv) put('uv', Uint16Array, 2, true); put('color', fine ? Uint16Array : Uint8Array, 4, true);
+  if (g.attributes.skinIndex) { put('skinIndex', Uint8Array, 4, false); const W = g.attributes.skinWeight, arr = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < 4; j++) s += arr[i * 4 + j] = Math.round(W.getComponent(i, j) * 255); arr[i * 4] += 255 - s; } o.setAttribute('skinWeight', new THREE.BufferAttribute(arr, 4, true)); }
+  if (g.index) { o.setIndex(g.index); return o; } return mergeVertices(o, 1e-9);
+};
+const add = (g, extras, mat = plain) => { const m = new THREE.Mesh(g, mat); m.scale.setScalar(SIZE); m.name = Object.values(extras).slice(0, 2).join('_'); m.userData = extras; scene.add(m); return g.index.count / 3; };
+const data = { file: 'outlaws.glb', madeBy: 'Virgil, AD', made: '2026-12-24', units: 'metres, y up, he faces +z, the origin on the ground between his feet; his left is +x', bones: TREE.map(([n, up]) => ({ name: n, on: up })), slots: SLOTS, kinds: KINDS, falls: Object.fromEntries(Object.entries(FALLS).map(([k, f]) => [k, { down: f.down, gunLeavesHand: f.drop, forHeadshots: !!f.head }])), triangles: { pieces: {}, guns: {}, wanted: {} } };
+for (const [name, p] of Object.entries(kit.pieces)) data.triangles.pieces[name] = [add(pack(p.near), { piece: name, which: 'near' }), add(pack(p.far), { piece: name, which: 'far' })];
+for (const [name, g] of Object.entries(kit.guns)) data.triangles.guns[name] = add(pack(g.g, { fine: true }), { gun: name, muzzle: g.muzzle });
+kit.bosses.forEach((b, i) => { b.map.userData = { mimeType: 'image/webp' }; const mat = new THREE.MeshStandardMaterial({ name: 'wanted-' + b.name, map: b.map, roughness: 1, metalness: 0, vertexColors: true }); data.triangles.wanted[b.name] = [add(pack(b.near, { normal: true, uv: true, fine: true }), { wanted: b.name, which: 'near', order: i }, mat), add(pack(b.far, { uv: true, fine: true }), { wanted: b.name, which: 'far', order: i }, mat)]; });
+const buf = await new Promise((ok, no) => new GLTFExporter().parse(scene, ok, no, { binary: true })); data.bytes = buf.byteLength;
+await fetch('/save?file=out/outlaws/outlaws.glb', { method: 'POST', body: new Blob([buf]) }); await fetch('/save?file=out/outlaws/outlaws.json', { method: 'POST', body: new Blob([JSON.stringify(data, null, 1)]) });
+log(JSON.stringify(data.triangles)); await done();
+</script>

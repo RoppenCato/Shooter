@@ -1,0 +1,38 @@
+// The outlaws in the game: the same doors as the game's own figures.js (reset, lies, struck, sync), with the real men
+// behind them. It reads the enemies as the rules have them and changes nothing. Made to be laid over that file.
+//   ready            a promise: the men's file is read. Until then nobody is drawn.
+//   figures.muzzle(id)         where the end of his barrel is now, [x, y, z], for the fire and the smoke of his shot
+//   figures.on = (what, at, id) => {}   his hat, his gun or he himself meets the ground ('hat', 'gun', 'down')
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeOutlaws, readOutlaws } from './outlaws.js';
+
+const FILE = new URL('./outlaws.glb', import.meta.url).href;
+let kit = null;
+export const ready = new GLTFLoader().loadAsync(FILE).then((g) => { kit = readOutlaws(g); return kit; });
+
+/** ground(x, y, z): the height of what lies under a place, or null: a hat lands on a porch as well as on the street. */
+export function makeFigures(scene, flashTexture = null, { ground = null, seed = 1 } = {}) {
+  let gang = null, probe = null, known = new Map(), deal = seed; const eye = new THREE.Vector3(), out = { on: null };
+  const start = () => { gang ??= makeOutlaws(scene, { ...kit, seed: deal, ground }); };
+  return Object.assign(out, {
+    /** A new level: the old men go, a new gang is dealt. `level`: a name or a number, so a level always has the same men. */
+    reset(newProbe, level = null) { if (gang) { gang.clear(); scene.remove(gang.group); gang = null; } known = new Map(); probe = newProbe; deal = level ?? seed; },
+    lies(e) { const m = gang?.men.get(e.id); if (!m || e.alive || !m.down) return null; const p = m.mesh.skeleton.bones[1].getWorldPosition(new THREE.Vector3()); return [p.x, e.y, p.z]; },
+    struck(id, hold, colour, late) { const m = gang?.men.get(id), k = known.get(id); if (!m || !k) return; k.head = true; k.late = late ? hold : 0; m.struck({ dir: k.way, head: true, dark: hold, ink: colour }); },
+    muzzle(id) { const m = gang?.men.get(id); return m && !m.dead ? m.muzzle().toArray() : null; },
+    sync(g, alpha, dt, t, camera = null) {
+      if (!kit) return; start(); const p = g.player; eye.set(p.x, p.y + (p.eye ?? 1.65), p.z); void camera;
+      for (const e of g.enemies) {
+        let k = known.get(e.id), m = gang.men.get(e.id); if (!m) { m = gang.man(e.id, e.type); known.set(e.id, (k = { head: false, late: 0, way: [0, 0, 1], hurt: 0, sky: 0 })); m.on = (what, at) => { if (what === 'down') m.down = true; if (out.on) out.on(what, at, e.id); }; if (probe) { m.shade(probe(e.x, e.y + 1.1, e.z)); m.sky.value = probe(e.x, e.y + 1.1, e.z); } }
+        const x = e.px + (e.x - e.px) * alpha, y = e.py + (e.y - e.py) * alpha, z = e.pz + (e.z - e.pz) * alpha, dx = x - eye.x, dz = z - eye.z, far = Math.hypot(dx, dz) || 1;
+        k.way = [dx / far, 0, dz / far]; if ((k.sky -= dt) <= 0 && probe) { k.sky = 0.2 + (e.i % 5) * 0.03; m.shade(probe(x, y + 1.1, z)); }
+        if (e.hurtT > k.hurt + 1e-6 && e.alive && !k.head) m.struck({ dir: k.way }); k.hurt = Math.max(0, e.hurtT);
+        if (!e.alive && !m.dead) m.die({ dir: k.way, head: k.head, late: k.late }); k.head = false;
+        const fight = e.state === 'combat';
+        m.update(dt, { x, y, z, yaw: e.yaw, ready: fight, aiming: e.aiming || (fight && e.shotT < 0.3), pitch: (Math.atan2(eye.y - y - 1.42, far) * 180) / Math.PI, look: e.state === 'alert' ? Math.sin(t * 1.4 + e.i) * 42 : 0, shots: e.shots, alive: true }, eye);
+      }
+    },
+  });
+}

@@ -8,11 +8,9 @@ import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/u
 import { BIND, BONES, makeJoints, poseJoints } from './handbones.js';
 import * as SCULPT from './handsculpt.js';
 
-export const DEG = Math.PI / 180, TAU = Math.PI * 2, MM = 0.001;
-export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-export const smooth = (x, a = 0, b = 1) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const lerp = (a, b, t) => a + (b - a) * t;
+import { DEG, TAU, V, clamp, smooth, lerp, Frame } from './gang-frame.js';
+export { DEG, TAU, V, clamp, smooth, lerp, Frame };
+export const MM = 0.001;
 const spow = (x, e) => Math.sign(x) * Math.abs(x) ** e;
 
 /** Reads a table of rows by its first column, smoothly. */
@@ -30,16 +28,6 @@ export function table(rows, x) {
 }
 
 // ------------------------------------------------------------------------------------------------ places and turns
-
-export class Frame {
-  constructor(o, q = new THREE.Quaternion()) { this.o = o; this.q = q; }
-  static turned(o, yaw = 0, pitch = 0, roll = 0) { return new Frame(o, new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch * DEG, yaw * DEG, roll * DEG, 'YXZ'))); }
-  /** y and z ways given; x follows. */
-  static ways(o, z, y) { const Z = z.clone().normalize(), X = y.clone().cross(Z).normalize(), Y = Z.clone().cross(X); return new Frame(o, new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z))); }
-  at(x, y, z) { return V(x, y, z).applyQuaternion(this.q).add(this.o); }
-  dir(x, y, z) { return V(x, y, z).applyQuaternion(this.q); }
-  matrix(s = 1) { return new THREE.Matrix4().compose(this.o, this.q, V(s, s, s)); }
-}
 
 /** Two bones from a to c, the joint between them pushed towards `hint`. */
 function ik(a, c, l1, l2, hint) {

@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The gang</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The outlaws dressed at random, in the first street at golden hour.
+//   node tools/shot.js "stage/gang.html"                      eight of them in a row                 work\gang\row.png
+//   ...&kinds=gunman,rifleman  &seed=3  &n=8  &which=far      which, dealt from another bag, the light ones
+//   ...&view=round&i=2        one of them from four sides;  &view=face&i=2  his face near
+//   ...&pose=bind             as he is built;  &pose=aim&t=0.3  a moment: idle, ready, aim, walk, run, back, side, fire, hurt, die-back ...
+//   ...&view=strip&i=0&pose=run&ts=0,0.1,0.2   one of them, a motion as moments;  &from=90  seen from his left;  &gun=rifle,  &aim=1  his way of aiming
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { cutAll, cutGuns } from './lib/gang-parts.js';
+import { makeMotion, FALLS } from './lib/gang-motion.js';
+import { makeBag, dress, outlawPaint } from './lib/gang-dress.js';
+import { makeBones, standing, place, BIND_P } from './lib/gang-rig.js';
+
+const q = query(), view = q.view ?? 'row', look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = Number(q.w ?? 1920), H = Number(q.h ?? 1080);
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: Number(q.fov ?? 40), ...q, plain: 1 } });
+const t0 = performance.now(), wardrobe = cutAll(); log('cut in', Math.round(performance.now() - t0), 'ms');
+if (q.count) { let a = 0, b = 0; for (const [k, p] of Object.entries(wardrobe)) { const n = p.near.attributes.position.count / 3, f = (p.far?.attributes.position.count ?? 0) / 3; a += n; b += f; log(k.padEnd(16), n, f); } log('all', a, b); }
+const kinds = (q.kinds ?? 'gunman,rifleman,shotgunner,gunman,gunman,shotgunner,rifleman,gunman').split(','), n = Number(q.n ?? 8), bag = makeBag(q.seed ?? 1), only = q.i !== undefined ? Number(q.i) : null;
+const men = [], guns = cutGuns();
+for (let i = 0; i < n; i++) {
+  const w = bag.wear(kinds[i % kinds.length]); if (only !== null && i !== only) continue;
+  const g = dress(wardrobe, w, q.which ?? 'near'), bones = makeBones(), mesh = new THREE.SkinnedMesh(g, outlawPaint()), root = new THREE.Group(); root.add(mesh); mesh.add(bones[0]); mesh.bind(new THREE.Skeleton(bones)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  const gm = new THREE.Mesh(guns[w.gun].g, outlawPaint()); gm.castShadow = true; bones[12].add(gm); root.scale.setScalar(w.tall); st.scene.add(root); men.push({ root, mesh, bones, w, i }); log(i, w.kind, w.name, g.attributes.position.count / 3, 'triangles');
+}
+const toEye = (x, z) => Math.atan2(st.cam.position.x - x, st.cam.position.z - z);
+men.forEach((m, i) => { const k = men.length === 1 ? 0 : i / (men.length - 1) - 0.5, x = only !== null ? Number(q.px ?? (view === 'strip' ? 2.2 : 3.48)) : 3.7 + k * Number(q.wide ?? 7.6), z = view === 'strip' ? Number(q.pz ?? 13) : 19.0 - (i % 2) * 0.5; m.root.position.set(x, 0, z); m.root.rotation.y = toEye(x, z) + (Number(q.turn ?? 0) + (only === null ? (i * 37) % 50 - 25 : 0)) * Math.PI / 180; });
+const STATE = { idle: {}, look: { look: 40 }, ready: { ready: true }, aim: { ready: true, aiming: true, pitch: Number(q.pitch ?? 0) }, walk: { fwd: 1.4 }, run: { fwd: 3.2, ready: true }, back: { fwd: -2, ready: true }, side: { side: 1.6, ready: true }, right: { side: -1.6, ready: true }, slant: { fwd: 1.8, side: 1.8, ready: true } };
+/** Lets a man do a thing for t seconds and leaves him as he is then. */
+function act(m, pose, t) {
+  const mv = makeMotion({ gun: m.w.gun, seed: 'x' + (q.mseed ?? m.i), girth: m.w.girth, boss: false }); if (q.aim) Object.assign(mv.aim, {}); let p; const [name, extra] = pose.split('-'), before = { fire: 'aim', hurt: q.while ?? 'ready', die: q.while ?? 'ready' }[name] ?? name;
+  for (let k = 0; k < 90; k++) p = mv.step(1 / 60, STATE[before]);
+  if (name === 'fire') mv.fire(); if (name === 'hurt') mv.hurt({ side: 1 }); if (name === 'die') { mv.die({ how: extra, side: Number(q.side ?? 1) }); }
+  const N = Math.round(t * 120); for (let k = 0; k < N; k++) p = mv.step(1 / 120, STATE[before]);
+  place(m.bones, standing(p)); m.mesh.rotation.y = (p.spin ?? 0) * Math.PI / 180; m.root.updateMatrixWorld(true);
+}
+if (q.pose && q.pose !== 'bind' && view !== 'strip') men.forEach((m) => act(m, q.pose, Number(q.t ?? 0)));
+men.forEach((m) => m.root.updateMatrixWorld(true));
+{ const u = st.lit.sun, c = u.shadow.camera, b = Number(q.shadow ?? 9), way = u.position.clone().sub(u.target.position); u.target.position.set(view === 'strip' ? 2.2 : 3.5, 0.5, view === 'strip' ? 13 : 19); u.position.copy(u.target.position).add(way); u.target.updateMatrixWorld(); c.left = c.bottom = -b; c.right = c.top = b; c.updateProjectionMatrix(); }
+const draw = () => { st.renderer.render(st.scene, st.cam); return finishStill(st); };
+let out;
+if (view === 'row') out = draw();
+else if (view === 'strip') { // moments of a motion side by side
+  const m = men[0], p = m.root.position, base = m.root.rotation.y, ts = q.ts.split(',').map(Number), froms = (q.from ?? '35').split(',').map(Number), rows = froms.length, w = Math.round(Number(q.cw ?? 300)), h = Math.round(Number(q.ch ?? 460)); out = document.createElement('canvas'); out.width = w * ts.length; out.height = h * rows; const g = out.getContext('2d');
+  for (const [j, f] of froms.entries()) for (const [i, t] of ts.entries()) { act(m, q.pose, t); const r = base + f * Math.PI / 180, d = Number(q.d ?? 7), y = Number(q.y ?? 0.95); st.cam.position.set(p.x + Math.sin(r) * d, y + Number(q.up ?? 0.3), p.z + Math.cos(r) * d); st.cam.fov = Number(q.f ?? 18); st.cam.lookAt(p.x, y, p.z); st.cam.updateProjectionMatrix(); const c = draw(), sh = c.height, sw = sh * w / h; g.drawImage(c, (c.width - sw) / 2, 0, sw, sh, i * w, j * h, w, h); g.fillStyle = '#fff'; g.font = '20px sans-serif'; g.fillText(t.toFixed(2), i * w + 8, j * h + 24); }
+}
+else {
+  const m = men[0], p = m.root.position, base = m.root.rotation.y, near = view === 'face'; out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d'), ys = (q.yaws ?? '0,40,90,180').split(',').map(Number), w = W / ys.length;
+  for (const [i, yaw] of ys.entries()) { const r = base + yaw * Math.PI / 180, d = near ? 3 : 6.2, y = near ? 1.55 * m.w.tall : 0.98; st.cam.position.set(p.x + Math.sin(r) * d, y + Number(q.up ?? 0), p.z + Math.cos(r) * d); st.cam.fov = near ? 13 : Number(q.f ?? 20); st.cam.lookAt(p.x, y, p.z); st.cam.updateProjectionMatrix(); g.drawImage(draw(), (W - w) / 2, 0, w, H, i * w, 0, w, H); }
+}
+await save(out, `work/gang/${q.name || view}.png`);
+await done();
+</script>

@@ -54,8 +54,10 @@ function serve(onDone, port = PORT) {
           console.log('saved', rel, body.length, 'bytes');
           res.writeHead(200); res.end('ok');
         } else if (p === '/log') {
-          console.log('[page]', body.toString('utf8'));
+          const said = body.toString('utf8');
+          console.log('[page]', said);
           res.writeHead(200); res.end('ok');
+          if (onDone && /^(ERROR Uncaught|REJECTED)/.test(said)) setTimeout(() => onDone('broken'), 1500); // a page that broke will never say it is done
         } else if (p === '/done') {
           res.writeHead(200); res.end('ok');
           if (onDone) onDone();
@@ -100,7 +102,7 @@ async function main() {
 
   let finish;
   const done = new Promise((ok) => { finish = ok; });
-  const server = await serve(() => finish('done'), 0); // any free port, so several shots can run at once
+  const server = await serve((how) => finish(how ?? 'done'), 0); // any free port, so several shots can run at once
   const port = server.address().port;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'stage-chrome-'));
   const child = spawn(chrome, [
@@ -116,6 +118,7 @@ async function main() {
   server.close();
   setTimeout(() => { try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) { /* Chrome may still hold it */ } }, 800);
   if (how === 'timeout') { console.error('gave up after', wait, 'seconds: the page never said it was done'); process.exitCode = 2; }
+  if (how === 'broken') { console.error('stopped: the page broke (see above)'); process.exitCode = 3; }
   setTimeout(() => process.exit(), 1200);
 }
 

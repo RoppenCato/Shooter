@@ -131,6 +131,9 @@ Robin, 2026-12-24: "making the enemies look more detailed", and "add more guns, 
 
 - **The outlaws: 1 for the gang, 2 for the wanted man** (Robin, 2026-12-24: "1 and 2 as you said. Make some variations to
   them so they dont all look the same when spawned random"). From three stills, `out\concepts-outlaw\`.
+  Mine, in `out\outlaws\`: the variations are dealt like cards, so a hat or a coat comes back only when the others are
+  used; what tells the kinds apart is the gun and how it is held, never a colour; they move by live code, not clips, so
+  no foot slides and no two are in step; every head stays inside the game's head zone.
 - **Each weapon is known by one thing at a glance (mine):** the rifle by its brass frame, the shotgun by its two long
   twisted barrels and tall hammers, the sawn-off by its raw cut wood in one hand, the sniper by the brass
   telescope, the knife by its bare blade.
