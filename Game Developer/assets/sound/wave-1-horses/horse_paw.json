@@ -1,0 +1,23 @@
+{
+  "name": "horse_paw",
+  "category": "wave-1-horses",
+  "gain": 0.248,
+  "use": "herd.on 'stamp' with strength 0.5: pawing, the hoof put down and drawn back through the dirt. Placed at the horse",
+  "variations": [
+    {
+      "file": "horse_paw_1.wav",
+      "seconds": 0.466,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_paw_2.wav",
+      "seconds": 0.461,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_paw_3.wav",
+      "seconds": 0.467,
+      "peak_dbfs": -1
+    }
+  ]
+}

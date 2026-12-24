@@ -1,0 +1,83 @@
+{
+  "about": "The wave-1-horses sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-24T15:01:51.286Z",
+  "sounds": {
+    "horse_step": {
+      "files": [
+        "horse_step_1.wav",
+        "horse_step_2.wav",
+        "horse_step_3.wav",
+        "horse_step_4.wav"
+      ],
+      "seconds": [
+        0.147,
+        0.155,
+        0.144,
+        0.152
+      ],
+      "loud_db": -15.8,
+      "target_db": -19,
+      "use": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain by strength (0.35 to 1)",
+      "gain": 0.202,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    },
+    "horse_stamp": {
+      "files": [
+        "horse_stamp_1.wav",
+        "horse_stamp_2.wav",
+        "horse_stamp_3.wav"
+      ],
+      "seconds": [
+        0.19,
+        0.198,
+        0.183
+      ],
+      "loud_db": -16.1,
+      "target_db": -14,
+      "use": "herd.on 'stamp' with strength 1: a forefoot put down hard. Placed at the horse",
+      "gain": 0.372,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "horse_paw": {
+      "files": [
+        "horse_paw_1.wav",
+        "horse_paw_2.wav",
+        "horse_paw_3.wav"
+      ],
+      "seconds": [
+        0.466,
+        0.461,
+        0.467
+      ],
+      "loud_db": -15.6,
+      "target_db": -17,
+      "use": "herd.on 'stamp' with strength 0.5: pawing, the hoof put down and drawn back through the dirt. Placed at the horse",
+      "gain": 0.248,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "horse_pull": {
+      "files": [
+        "horse_pull_1.wav",
+        "horse_pull_2.wav",
+        "horse_pull_3.wav"
+      ],
+      "seconds": [
+        0.537,
+        0.605,
+        0.567
+      ],
+      "loud_db": -15.8,
+      "target_db": -13,
+      "use": "herd.on 'pull': the rope and the rail take a frightened horse's weight. Placed at the horse, 0.3 s after it is told (it is told at the shot); gain by strength",
+      "gain": 0.403,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    }
+  }
+}

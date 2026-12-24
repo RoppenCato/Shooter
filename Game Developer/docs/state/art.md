@@ -355,7 +355,7 @@ the hay, looks at who comes near, and starts at a shot.
   hands them on (`view.onHorse`) and the sound plays them (`docs/state/sound.md`).
 - **What it costs**, measured in Bitter Wells at 1280 by 720 on Robin's PC with the herd shown and hidden:
   15 to 22 draws and 29 000 to 42 000 triangles for all twelve with their shadows (the budget: 30 draws). A
-  frame's work is 1.8 ms. The first load grew by 0.42 MB to 12.65 MB. **Not measured on the weak laptop.**
+  frame's work is 1.8 ms. The first load grew by 0.42 MB to 12.65 MB (12.74 with their sounds). **Not measured on the weak laptop.**
 - Seen in the pane: at the saloon, the store, the hotel and in the corral by day; at the saloon by night; a
   shot beside two of them (they throw their heads up and pull on the rope); to Lantern Gulch and back (one herd
   in the scene, no error). The picture: `docs/shots/39-horses.jpg`. Not seen: the one in the livery, dusk and

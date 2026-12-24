@@ -179,17 +179,31 @@ plank wall, a cut on the ground, a knife thrown into wood and taken back, and a 
 with `outlaw_died_quiet`, each its own file; a sound laid ahead is stopped when the knife is put away or a reload
 starts (counted in the pane). **Not heard by anyone.**
 
-## The horses' own sounds (asked of Hank, SD on 2026-12-24; stand-ins until then)
+## The horses' own sounds (`assets/sound/wave-1-horses`, Hank, SD, copied 2026-12-24, his commit 13ce788)
 
 Virgil, AD's horses say their own moments (`view.onHorse`, from his `herd.on`): `stamp` (a forefoot put down
-hard), `step` (a hoof set down), `snort`, `pull` (the rope and the rail take his weight), each with where
-and how strong (0 to 1). `sound.horse` gathers them for a frame and plays **of each kind only the nearest two**
-(one shot frightens the whole street), as small sounds from their place: a stamp and a step out to 25 m, a snort
-to 34 m, a pull to 28 m (mine). The files it looks for: `horse_stamp`, `horse_step`, `horse_snort`,
-`horse_pull`. Until they land a stamp and a step are a low thud of noise, and a snort and a pull are silent.
-A ball into a horse sounds as a ball into cloth. Measured with `?vol=0`: a calm herd of twelve says 19 moments
-in 15 s; one shot beside a tied horse brings a snort, a pull and 17 steps over 6 s, their strength falling from
-0.9 to 0.36. Nobody has heard any of it.
+hard, or lighter when he paws), `step` (a hoof set down), `snort`, `pull` (the rope and the rail take his
+weight), each with where and how strong (0 to 1). `sound.horse` gathers them for a frame and plays them
+**Hank, SD's way**, each from the horse's own place and faded as an outlaw's step:
+
+| The moment | The file | How |
+| --- | --- | --- |
+| `step` | `horse_step` (4) | its gain times (0.5 + 0.5 × strength); to nothing at 25 m |
+| `stamp`, strength 1 | `horse_stamp` (3) | to nothing at 35 m |
+| `stamp`, strength 0.5 (he paws) | `horse_paw` (3) | to nothing at 25 m |
+| `pull` | `horse_pull` (3) | its gain times the strength, started 0.3 s after it is told (it is told at the shot, where the gun covers it); to nothing at 35 m; **the nearest two horses only** |
+| `snort` | `horse_snort` (not made) | silent until it is made; then the calm one at its moment, a fright's 0.3 s after; the nearest two only |
+
+13 files, 82 KB. **A first try with no horse in it** (his words): the hooves are made from steps on dirt and
+will be made again under the same names; a snort cannot be made without a horse. He found free recordings and
+asked Robin for the download in his own chat; that yes is Robin's. The feet of every horse in reach play; at
+most four of a kind in one frame is mine. While a file has not loaded a hoof is a low thud of noise. A ball
+into a horse sounds as a ball into cloth.
+
+Measured with `?vol=0`: four tied horses and one loose, calm for 15 s: one stamp and two times pawing. One
+shot beside them: the rope for the nearest two, its loudest moment 0.47 and 0.59 s after the shot, then 65
+hooves in 6 s. In Bitter Wells by the saloon with an outlaw shooting at the player for 10 s: 173 hooves and the
+rope 10 times. **That may be too many in a fight; nobody has heard it.**
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

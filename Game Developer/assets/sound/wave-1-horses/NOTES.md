@@ -1,0 +1,112 @@
+# Wave 1, the horses: a hoof, a stamp, pawing, the rope and the rail (Hank, SD, 2026-12-24)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Make horses that can stand a little bit of everywhere it makes sense,
+outside salons etc." Virgil, AD's twelve horses stand in Bitter Wells and tell four moments for the ear
+(`Art Director\out\horses\NOTES.md`): `herd.on(what, [x, y, z], strength, id)` with `stamp`, `step`, `snort`, `pull`.
+Four sounds, thirteen files. Everything here is **mine**; nobody has heard it; it is not in the game.
+
+**This is a first try, and there is no horse in it.** No recording of a horse is on this PC.
+
+- **The hooves are stand-ins**: recorded steps on dirt, the log's thud Robin picked in the Survival game and a heavy
+  soft impact. They should be made again from a real horse walking.
+- **The snort is not made.** A horse blowing cannot be made from anything but a horse.
+- **The rope and the rail** need no horse and are meant to stay.
+
+Free recordings of a real horse are found (below). The download waits for Robin's yes.
+
+**Listen:** `preview.mp3` (29 s), the horse played about 10 dB louder against the shot than the game would. 0:00 a
+calm horse at the rail: he shifts a foot (0:00.5, 0:01.7), stamps (0:03), shifts (0:04.6), paws twice (0:05.8,
+0:06.9), shifts (0:08.3), stamps (0:09.4). 0:11 a shot beside him: the rope and the rail 0.3 s after, his forefeet
+landing 0.84 and 0.92 s after (Virgil, AD's motion), his feet for a while. 0:14.6 again. From 0:18.2 each alone:
+four hooves, three stamps (0:20.6), three times pawing (0:23), the rope and the rail three times (0:26).
+
+A phone shows the pawing and the rail's creak fairly. The hooves are low: use headphones or the computer.
+
+## What they are
+
+| Sound | What is heard | Made from |
+| --- | --- | --- |
+| `horse_step` | a hoof set down on packed dirt: lower and rounder than a boot, no scuff | the library's `logthud_v` (Robin's pick: a log's thud) for the horn's dry knock, Kenney's recorded footstep played a tenth slower for the dirt, a soft heavy impact low under it |
+| `horse_stamp` | a forefoot put down hard: the same hoof, harder and heavier, a little grit thrown | the same, the knock leading and slower; the grit is a moment of a small wheel on a gravel path (`cart\bsb_1317`) above 1.2 kHz |
+| `horse_paw` | the hoof put down lighter and drawn back through the dirt for half a second | the hoof; the drag is 0.43 s of stone grinding (`stone\grind_1`) between 450 Hz and 4 kHz, and the same gravel |
+| `horse_pull` | the rope snapping tight, the rail knocking in its posts and creaking under his weight, the bridle's leather after, one more knock | Kenney's cloth low (the rope), rubberduck's `wood_hit_08` (the rail), the library's `creak_b` (Robin's pick: a hull creaking, a chest's lid), Kenney's belt (the leather) |
+
+Nothing is made from noise.
+
+## The files, the gains, the moments
+
+The game's files are in `game\`: OGG Vorbis quality 4, 48 kHz, mono, with `game\wave-1-horses.json`. **Play one of a
+sound's files at random, multiplied by its gain.** The gains are set against the six-shooter's shot at 1.0, by the
+hearing-weighted measure; a sound's files are equally loud.
+
+| Sound | Files | Length | Gain | Against the shot | Virgil, AD's moment |
+| --- | --- | --- | --- | --- | --- |
+| `horse_step` | 4 | 0.14 to 0.16 s | 0.202 | -19 dB | `step`, strength 0.35 to 1 |
+| `horse_stamp` | 3 | 0.18 to 0.20 s | 0.372 | -14 dB | `stamp` with strength 1 |
+| `horse_paw` | 3 | 0.46 to 0.47 s | 0.248 | -17 dB | `stamp` with strength 0.5 (he paws: the moment is the hoof touching down, the drag follows in the picture) |
+| `horse_pull` | 3 | 0.54 to 0.61 s | 0.403 | -13 dB | `pull`, strength: how near the shot was |
+
+Thirteen OGG files, 82 KB together, the largest 9 KB (the budget is 60 KB a file).
+
+The measures (the masters, share of the energy under 250 Hz / 250 to 1000 / 1 to 4 kHz / over 4 kHz): the hoof
+39 to 54 / 37 to 55 / 4 to 21 / 0; the stamp 49 to 65 / 26 to 42 / 6 to 21 / 0; pawing 29 to 40 / 34 to 52 /
+18 to 29 / 1 to 3; the rope and the rail 20 to 46 / 16 to 65 / 9 to 37 / 0 to 2. A boot on the street is
+49 / 40 / 9 / 2. The first build of the hooves kept up to 83 % under 250 Hz: the weight was turned down and the
+knock raised.
+
+## How I would play them (for Wade, GD; all mine)
+
+- **Placed at the horse**, faded as an outlaw's step is: a hoof and pawing to nothing at 25 m, a stamp and the rope
+  at 35 m.
+- **`step`**: `horse_step`, its gain times (0.5 + 0.5 × strength), so a calm shift is not lost and a landing is full.
+- **`stamp`**: `horse_stamp` when the strength is 1, `horse_paw` when it is 0.5.
+- **`pull`**: `horse_pull`, its gain times the strength, **started 0.3 s after it is told**. It is told at the shot
+  itself, where the gun covers it; a third of a second later his head is up and the rope is tight in the picture.
+- **A fright in the whole street**: the nearest two horses only (Virgil, AD's word), for the pull and later the snort.
+  The feet of the others may play: they are short and come at different moments.
+- **`snort`**: nothing yet. When it is made: the calm one (0.4) at its moment, the fright's 0.3 s after it is told.
+
+## The recordings of a real horse (found, not downloaded)
+
+All by Joseph Sardin, BigSoundBank (https://bigsoundbank.com), CC0, no sign-in, as the studio's other BigSoundBank
+recordings. Nine files, 3.9 MB together.
+
+| Recording | Number | Length | Size (OGG) | For |
+| --- | --- | --- | --- | --- |
+| Breath of a horse #1 | 0285 | 1 s | 24 KB | the snort |
+| Breath of a horse #2 ("a horse's snort") | 0286 | 1 s | 28 KB | the snort |
+| Breath horse #3 | 0287 | 1 s | 21 KB | the snort |
+| Breath Horse #4 | 1543 | 1 s | 26 KB | the snort |
+| Neighing of a Horse #1 | 0284 | 2 s | 52 KB | a short cry when a shot is very near and he rears |
+| Horse neighing #4 | 1541 | 2 s | 41 KB | the same |
+| Horse neighing #5 | 1542 | 2 s | 53 KB | the same |
+| Horse Walking on a Path | 1854 | 48 s | 3.3 MB | real hooves, to make the hoof, the stamp and the pawing again |
+| Horse chewing hay | 0497 | 10 s | 0.3 MB | the horse at the hay, if Virgil, AD gives him a moment |
+
+## What is open
+
+- The snort, and the hooves from a real horse: wait for Robin's yes to the download.
+- A cry when he rears: mine to propose, not asked. It is fright, not pain; whether a horse can be hurt is Robin's
+  (the brief's open question 14).
+- The two that drink and the one that eats have no moment yet (Virgil, AD: "say if you want one"). I want one for
+  the hay once the chewing is here; there is no recording of a horse drinking in the list.
+- The film (`Art Director\out\horses\horses.mp4`) has no sound on it: it has no list of moments, and without the
+  snort it would be half a horse.
+
+## For Robin's ear
+
+1. **The hooves**: a horse's foot, or a man's boot? (They are made without a horse.)
+2. **The pawing**: a hoof drawn through dirt, or a stone dragged?
+3. **The rope and the rail**: a horse pulling at a rail, or a chair creaking?
+
+## Not tested
+
+Nobody has heard any of it, and I cannot hear. Not in the game: nothing listens to the four moments yet. Checked by
+measure: lengths, the files of a sound equally loud, every file inside the budget.
+
+## Made again
+
+`node sfx\wave-1-horses\build.js`, the masters copied from `work\sfx\wave-1-horses\` into this folder, then
+`node tools\sfx-level.js out\wave-1-horses sfx\wave-1-horses\_levels.json --weighted --anchor out\wave-1-guns\revolver_shot_1.wav:1.0`,
+`node tools\sfx-ogg.js out\wave-1-horses`, and the preview from `sfx\wave-1-horses\_tour.json` with
+`tools\sfx-preview.js`. `build.js` here is a copy of the source.

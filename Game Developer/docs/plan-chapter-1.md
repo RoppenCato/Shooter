@@ -131,7 +131,9 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` GD: the horses as rules, 2026-12-24: a list in a level, a body that stops men and balls, a plain
      stand-in to see (`docs/state/rules.md`, "Horses")
    - `[x]` AD: the horse itself and twelve places in Bitter Wells, in the game 2026-12-24
-   - `[ ]` SD: the horses' own sounds (a stamp, a hoof, a snort, the rope); `[ ]` Robin: can a horse be hurt
+   - `[x]` SD: a first try of the horses' sounds, in the game 2026-12-24 (a hoof, a stamp, pawing, the rope);
+     `[ ]` SD: the snort and hooves from a real horse (the download waits for Robin's yes in his chat);
+     `[ ]` Robin: can a horse be hurt
      (the brief's question 14)
    - `[ ]` Robin: what it means to shoot a prisoner (the brief's open question 13)
    - `[x]` SD, GD: a hand and a boot on a ladder's rung, a hatch, a cell door (`assets/sound/wave-1-houses`), in the

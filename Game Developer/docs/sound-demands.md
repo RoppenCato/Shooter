@@ -105,15 +105,16 @@ Not asked yet: furniture breaking (it breaks as a crate does), a prisoner's voic
 ## Horses (Robin, 2026-12-24)
 
 Robin, 2026-12-24, in Virgil, AD's chat: "Make horses that can stand a little bit of everywhere it makes sense,
-outside salons etc." Twelve stand in Bitter Wells. Asked of Hank, SD on 2026-12-24. Each sound comes from the
-horse's own place; the game plays the nearest two of a kind at a time.
+outside salons etc." Twelve stand in Bitter Wells. Asked of Hank, SD on 2026-12-24 and **a first try in the game
+the same day** (`assets/sound/wave-1-horses`, his commit 13ce788; `docs/state/sound.md` says how each is
+played). Robin has not heard them. Each sound comes from the horse's own place.
 
 | What | The game says | Files the game looks for | Form |
 | --- | --- | --- | --- |
-| A forefoot put down hard on dirt; lighter when he paws | `stamp`, strength 1 or 0.5 | `horse_stamp` | effect, 3 variations, under 0.3 s |
-| A hoof set down: shifting his feet, or dancing after a fright (17 in 6 s from one horse after a shot beside him) | `step`, strength 0.35 to 1 | `horse_step` | effect, 4 variations, under 0.2 s, quiet |
-| He nods and blows; louder in a fright | `snort`, strength 0.4, or how near the shot was | `horse_snort` | effect, 3 variations, under 1 s |
-| The rope and the rail take his weight as he pulls back | `pull`, how near the shot was | `horse_pull` | effect, 2 variations, under 0.6 s |
+| A forefoot put down hard on dirt; lighter when he paws | `stamp`, strength 1 or 0.5 | `horse_stamp`, and `horse_paw` when he paws | effects, 3 variations each; in the game |
+| A hoof set down: shifting his feet, or dancing after a fright (17 in 6 s from one horse after a shot beside him) | `step`, strength 0.35 to 1 | `horse_step` | effect, 4 variations, under 0.2 s, quiet; in the game |
+| He nods and blows; louder in a fright | `snort`, strength 0.4, or how near the shot was | `horse_snort` | effect, 3 variations, under 1 s; **not made**: it needs a recording of a horse, and the download waits for Robin's yes in Hank, SD's chat |
+| The rope and the rail take his weight as he pulls back | `pull`, how near the shot was | `horse_pull` | effect, 3 variations; in the game |
 
 His to say: whether a ball into a horse wants a sound of its own (now it sounds as cloth; whether a horse can be
 hurt is Robin's, the brief's question 14), and whether a frightened horse wants a voice (a whinny).
