@@ -445,9 +445,12 @@ Not made: the hens (`hens_scatter`, after Robin's yes to a download).
 the strength kept between 0.6 and 1.2; the pumpkin the same without the strength; the washing a small sound to
 nothing at 20 m times (0.3 + 0.7 × strength), the nearest two lines only. By the player's own ball under the hold
 (`Math.max(0.15, hitDelay(d))`); run into, or an outlaw's ball, at once. The hens: looks for `hens_scatter`,
-silent without it, not twice within 1.5 s. Until he copies the later four: the jar plays `smash_pot` at 1.2, the
-bush is a soft stand-in of his in code (to nothing at 20 m, not twice within a quarter second), the mill is
-silent (to nothing at 25 m), the can has none standing. His count at no volume: a pot shot from 4 m starts 0.15 s
+silent without it, not twice within 1.5 s. The later four (his 44dc191): the jar as the pot at strength 1.2, under the hold when the player's own ball
+broke it; the bush a small sound to nothing at 25 m times (0.3 + 0.7 × strength), under the hold when `by` is
+'shot', at once when he walks through, not twice within a quarter second (his); the mill to nothing at 35 m times
+(0.3 + 0.7 × strength), started at the moment; the can as a thing that breaks at 0.7, none standing. His count at no volume: a pot shot from 4 m starts 0.15 s
 after the shot, two pots run into start at once; beside a washing line five flaps in 20 s, the four files in
-turn; walking through the brush told the bush three times in 4 s; beside the mill four turns in 15 s. The first
-load is 13.4 MB of 15; the sound is 2.9 MB in 356 files.
+turn; walking through the brush `bush_shake` three times in 4 s, at once; a shot into the brush 0.15 s after the shot;
+beside the mill `mill_creak` four times in 15 s, the three files in turn; the jar run into at once (his shots at
+the jar missed it, so the jar under the hold is not counted). The first load is 13.5 MB of 15; the sound is
+3.0 MB in 367 files.

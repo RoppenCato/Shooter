@@ -6,8 +6,8 @@ feel interactable." Virgil, AD's town now has 47 clay pots and 4 pumpkins that b
 eleven hens (`Art Director\out\land\NOTES.md`, his c40a799). They tell `view.onSmall(what, [x, y, z], strength, by)`.
 Seven sounds, twenty files, made in two goes the same day: the pot, the pumpkin and the washing first; then the
 water jar, a can, a bush and the windmill when Virgil, AD told their moments (his 9d9ab17). Everything here is
-**mine**; nobody has heard it; it is not in the game (the things themselves are not in the game yet: Wade, GD is
-wiring them).
+**mine**; nobody has heard it. **All seven are in the game** (Wade, GD's ac61b00 and 44dc191), played as asked
+below; the can has none standing in the town, and the hens are silent.
 
 **Listen:** `preview.mp3` (20 s), the first part louder than the game would play it. 0:00.5 three pots.
 0:04.4 two pumpkins. 0:07 the washing, four snaps, weak and strong. From 0:14.6 as in the game: your shot, then
@@ -128,7 +128,8 @@ For the bush, the same source and licence, 0.8 MB together:
 
 ## Not tested
 
-Nobody has heard any of it, and I cannot hear. Not in the game. Checked by measure: lengths, the files of a sound
+Nobody has heard any of it, and I cannot hear. In the game it is counted by Wade, GD at no volume, not heard; the
+jar under the player's own shot is not counted (his shots missed it). Checked by measure: lengths, the files of a sound
 equally loud, every file inside the budget, heard under the player's own shot.
 
 ## Made again
