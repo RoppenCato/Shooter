@@ -253,6 +253,14 @@ for these: `outlaw_head_rain` (start 0.42 s after the hit), `outlaw_head_wall`, 
 **A hit's sound waits for the distance in the game** (250 m a second; Wade, GD), the picture does not. On a head hit
 I asked him to start the burst with no wait, so the hard hit lands on the frame it is drawn.
 
+**As the game plays the headshot** (Wade, GD, 359cba7, 2026-12-24): the burst by the picture's clock, never under half
+its gain, also on a head hit he lives through; a scattergun's headshot as the paint counts it. The rain's loudest
+moment laid 0.85 s after the hit, at the man, 0.3 to 1 of its gain by distance. The wall's slap when a standing wall
+is within 6 m behind him: 0.02 s after the hit and a sixteenth of a second a metre more, from the wall, faded as a
+bullet's hit (0.25 to 1, half at 14 m); a shelf board's top looks up and is no wall. `outlaw_hat_land` is not played
+yet. `outlaw_fall` is 0.07 s later after a head kill, and 0.035 s later after any other kill by a ball or the knife
+when the guns are not on the beat (the game holds that long). The voice still waits for the distance.
+
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
 seat now (it was 0.28).

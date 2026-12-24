@@ -166,10 +166,21 @@ Nobody in the studio can hear. Robin judges:
 
 Not heard by anyone. The first eight are in the game (Wade, GD, b6e4cb7 and 55447ca); the people's five are not yet.
 
-The big hit on the head (2026-12-24) was heard by nobody. **In the game** since Wade, GD's 26fd6f0 and 901fe0a: the
-burst on every `enemyHurt` or `enemyDied` with `head`, never under half its gain, the sound running on through the
-hold; the first cut of the rain started 0.16 s after the hit. **Not in the game yet:** the rain laid again (start
-0.42 s after the hit), the wall's slap and the hat. The moments are Virgil, AD's, measured on his finished effect
+The big hit on the head (2026-12-24) was heard by nobody. **In the game** since Wade, GD's 359cba7 (the first cut
+since 26fd6f0), on `http://localhost:5180`: shoot an outlaw in the head. As the game plays it:
+
+- `outlaw_head_burst` by the picture's clock, with no wait for the distance (every other hit's sound waits 250 m a
+  second), never under half its gain. Also on a head hit he lives through. With a scattergun as the paint counts it:
+  half the balls in him in the head, or a ball in the head killed him.
+- `outlaw_head_rain` with its loudest moment laid 0.85 s after the hit, at the man, 0.3 to 1 of its gain by distance.
+- `outlaw_head_wall` when a standing wall is within 6 m behind him, started 0.02 s after the hit and a sixteenth of
+  a second a metre more, heard from the wall, faded as a bullet's hit is. A shelf board's top is no wall.
+- `outlaw_hat_land` is not played: it waits for the outlaw's model.
+- `outlaw_fall` 0.07 s later after a head kill (he holds first); the voice still waits for the distance.
+- Wade, GD measured, with the sound at nothing: the burst's first beat 0.01 s after the shot at 4 m and at 20 m, the
+  rain's loudest moment at 0.85 s, the slap's at 0.21 to 0.25 s with the wall 2.6 to 3.5 m behind him.
+
+The moments are Virgil, AD's, measured on his finished effect
 (`Art Director\out\effects\NOTES.md`); the film with sound was checked by measure only (the four shots start at
 0.69, 1.59, 3.04 and 4.81 s, where they were laid). The wall's slap in the film is laid 0.11 s after the hit, my
 guess for a wall a metre and a half behind him. Every other file in `game\` is as it was, to the byte. The set is
