@@ -10,6 +10,8 @@
 //        const g = await import('http://localhost:4610/tools/game-page.js');
 //        await g.shot('porch', [-7.9, 9, 0, 0]);     saves work/game/porch.png; the place is dev.place's x, z, yaw, pitch
 //        g.sky('night');                             the same level under another time of day
+//        await g.weapon('shotgun');                  puts a weapon in the hands, loaded
+//        await g.gunLight(({ room, lamp, T }) => ..., true);   tries a rule for the light on the gun and hands
 //        await g.tone(true);                         out/look/tone.js with look.json's numbers; g.tone(false) puts three.js's own back
 //
 // Good places in Bitter Wells: the saloon's room [-11, 7, 45, 0]; under its porch [-7.9, 9, 0, 0]; the street
@@ -82,4 +84,33 @@ export async function things() {
     done.push(name);
   }
   d.frames(2); return done.join(' ');
+}
+
+/** Puts a weapon in the player's hands, loaded and drawn: 'revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife'. */
+export async function weapon(id) {
+  const d = dev(), was = d.paused, src = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/src\/sim\/weapons\.js/.test(n));
+  const { giveWeapon } = await import(/* @vite-ignore */ src);
+  giveWeapon(d.game().weapons, id);
+  d.press('weapon', id); d.paused = false; d.god = true; d.frames(90); d.paused = was;
+  return d.state().weapon;
+}
+
+/**
+ * Tries a rule for the light on the gun and the hands in the running game: fn({ room, sun, hemi, lamp, night, T }) is
+ * called just before the gun is drawn, after the game has set its lights. `lamp` is how near the eye is to a lit lamp
+ * or fire, 0 to 1; `night` is what `stars` says. gunLight(null) stops. Nothing on disk is touched.
+ */
+export async function gunLight(fn, stars = false) {
+  const T = await three(), d = dev(), R = d.view.renderer;
+  R.plainRender ??= R.render; R.render = R.plainRender;
+  if (!fn) return;
+  const night = () => stars, at = new T.Vector3();
+  R.render = function (scene, camera) {
+    const room = scene !== d.view.scene && scene.children?.find((o) => o.isDirectionalLight && Math.abs(o.position.x + 0.55) < 1e-6 && Math.abs(o.position.y - 0.75) < 1e-6);
+    if (room) {
+      let lamp = 0; for (const l of d.view.scene.getObjectsByProperty('isPointLight', true)) if (l.intensity > 0 && l.distance > 10) lamp = Math.max(lamp, Math.min(1, l.intensity / 30) * Math.max(0, 1 - l.getWorldPosition(at).distanceTo(d.view.camera.position) / l.distance) ** 2); // the strongest one, not the sum
+      fn({ room, sun: scene.children.find((o) => o.isDirectionalLight && o !== room), hemi: scene.children.find((o) => o.isHemisphereLight), lamp: Math.min(1, lamp), night: night(), T });
+    }
+    return R.plainRender(scene, camera);
+  };
 }

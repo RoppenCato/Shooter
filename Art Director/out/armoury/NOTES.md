@@ -54,9 +54,10 @@ All five are 3.8 MB. Of that the hands' own model is about 1.1 MB, the same in e
   and noon (knife).
 - The finished files against the rig, 13 moments of every clip: within 1.3 mm. The bigger numbers in that check are
   a shell or the knife shrinking away at that very instant.
-- **Not tried in the game.** The frame rate is not measured. Nobody has felt these in the hand.
-- **At night the hands go greyish.** The six-shooter's do too in the stage; the game's own room light for the gun
-  (`out\six-shooter\NOTES.md`) should help these as it helped that one. Not tried.
+- The frame rate is not measured. Nobody has felt these in the hand.
+- **In the running game** (2026-12-24, stills at 1280 by 720): all six in the saloon by day, right. At night the hands were
+  grey in the street and cold and nearly black in the lamplit saloon. The answer is a rule for the light, not for the
+  models: `night-light.jpg`, and "At night the lamps count too" in `out\six-shooter\NOTES.md`.
 - The film's blood and gunfire are take 1 (Robin has not picked), its outlaws are the old stand-ins, and its movement
   of the eye is mine, not the game's.
 
