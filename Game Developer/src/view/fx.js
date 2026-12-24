@@ -243,7 +243,6 @@ export function makeFx(scene, quality) {
   const flecks = new Puffs(360, false, shardMap, true);
   scene.add(smoke.points, bits.points, flecks.points, glow.points);
   const lit = new THREE.Color(1, 1, 1);
-  const warm = new THREE.Color(1, 0.75, 0.4);
   const shard = new THREE.Color();
   let probe = null; // how much sky a spot sees, for the light on a mark under a roof
   let strike = null; // where a ball's line meets a thing's own shape (loose.js), not the rules' box
@@ -254,25 +253,6 @@ export function makeFx(scene, quality) {
     return seed / 4294967296;
   };
   const r2 = (a, b) => a + (b - a) * rnd();
-
-  // The streak of a shot: a line that is there for a blink.
-  const T = 48;
-  const tPos = new Float32Array(T * 6);
-  const tCol = new Float32Array(T * 6);
-  const tAge = new Float32Array(T).fill(9);
-  const tGeo = new THREE.BufferGeometry();
-  tGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3).setUsage(THREE.DynamicDrawUsage));
-  tGeo.setAttribute('color', new THREE.BufferAttribute(tCol, 3).setUsage(THREE.DynamicDrawUsage));
-  const tracers = new THREE.LineSegments(tGeo, new THREE.LineBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
-  tracers.frustumCulled = false;
-  scene.add(tracers);
-  let tHead = 0;
-  const streak = (ax, ay, az, bx, by, bz) => {
-    const i = tHead * 6;
-    tAge[tHead] = 0;
-    tHead = (tHead + 1) % T;
-    tPos.set([ax, ay, az, bx, by, bz], i);
-  };
 
   // The marks shots leave: the newest 640 of them, each one dab of Virgil, AD's picture (marks.webp: the hole and
   // what is round it in one square), laid flat on whatever was hit and lit as that is: by the sun, the shade and the
@@ -489,15 +469,6 @@ export function makeFx(scene, quality) {
     }
   }
 
-  function powder(x, y, z, dx, dy, dz, count, big, shade = 1) {
-    for (let i = 0; i < count; i++) {
-      const sp = r2(0.6, 5.5) * big;
-      const g = r2(0.74, 0.9) * shade;
-      smoke.spawn(x + dx * 0.15, y + dy * 0.15, z + dz * 0.15, dx * sp + r2(-0.5, 0.5), dy * sp + r2(-0.1, 0.6), dz * sp + r2(-0.5, 0.5), r2(1.1, 2.4), 0.12 * big, r2(0.7, 1.3) * big, g * lit.r, g * lit.g, g * 0.98 * lit.b, 0.34, 2.8, -0.2);
-    }
-    glow.spawn(x, y, z, dx * 2, dy * 2, dz * 2, 0.07, 0.5 * big, 0.9 * big, 3 * warm.r, 3 * warm.g, 3 * warm.b, 1, 1, 0);
-  }
-
   return {
     /** The colour of the day on smoke, dust and glass. */
     get light() {
@@ -516,7 +487,6 @@ export function makeFx(scene, quality) {
         p.uniforms.uDensity.value = def.haze.density;
         p.d.fill(0);
       }
-      tAge.fill(9);
       dPos.fill(0);
       dOwner.fill(null);
       dGeo.attributes.position.needsUpdate = true;
@@ -542,14 +512,12 @@ export function makeFx(scene, quality) {
     shot(ev) {
       for (const h of ev.hits) impact(h, ev.dir, ev.origin);
     },
-    /** An outlaw's shot: the same, from where he stands. */
+    /** An outlaw's shot, where it landed. His fire, smoke and streak are thrown paint (view.js). */
     enemyShot(ev) {
       const dx = ev.to[0] - ev.from[0];
       const dy = ev.to[1] - ev.from[1];
       const dz = ev.to[2] - ev.from[2];
       const l = Math.hypot(dx, dy, dz) || 1;
-      powder(ev.from[0], ev.from[1], ev.from[2], dx / l, dy / l, dz / l, 4, 1);
-      streak(ev.from[0], ev.from[1], ev.from[2], ev.to[0], ev.to[1], ev.to[2]);
       // His miss marks the place as the player's shots do.
       if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on }, [dx / l, dy / l, dz / l], ev.from);
       else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
@@ -630,14 +598,6 @@ export function makeFx(scene, quality) {
         if (rnd() < dt * 5) glow.spawn(f.x + r2(-0.1, 0.1), f.y - 0.2, f.z + r2(-0.1, 0.1), r2(-0.5, 0.5), r2(1.4, 2.6), r2(-0.5, 0.5), r2(0.6, 1.3), 0.03, 0.012, 3, 1.5, 0.4, 1, 0.3, -0.4);
         if (rnd() < dt * 7) smoke.spawn(f.x, f.y + 0.3, f.z, r2(-0.2, 0.2), r2(0.8, 1.3), r2(-0.2, 0.2), r2(2, 3.4), 0.3, r2(1.2, 2), 0.2 * lit.r, 0.2 * lit.g, 0.2 * lit.b, 0.3, 0.3, -0.1);
       }
-      for (let i = 0; i < T; i++) {
-        tAge[i] += dt;
-        const k = Math.max(0, 1 - tAge[i] / 0.085);
-        const c = k * k;
-        tCol.set([c * 0.5, c * 0.4, c * 0.25, c * 2.2, c * 1.7, c * 1.0], i * 6);
-      }
-      tGeo.attributes.position.needsUpdate = true;
-      tGeo.attributes.color.needsUpdate = true;
       if (motes) {
         moteU.uCam.value.copy(camera.position);
         moteU.uTime.value = t;

@@ -154,7 +154,26 @@
         33,
         32
       ],
-      "event": "no event yet: the body landing, about 0.6 s after enemyDied, placed at the outlaw"
+      "event": "the body landing on the street: when he is down (the outlaws' figures.on('down', at); 0.45 to 0.72 s after the shot), placed at the outlaw"
+    },
+    "outlaw_fall_wood": {
+      "files": [
+        "outlaw_fall_wood_1.ogg",
+        "outlaw_fall_wood_2.ogg",
+        "outlaw_fall_wood_3.ogg"
+      ],
+      "gain": 0.339,
+      "seconds": [
+        0.336,
+        0.293,
+        0.297
+      ],
+      "peak_ms": [
+        29,
+        29,
+        33
+      ],
+      "event": "the same on boards (a porch, a floor, a stair): instead of outlaw_fall when the place he lands on is wood"
     },
     "outlaw_head": {
       "files": [
@@ -193,6 +212,25 @@
         12
       ],
       "event": "enemyHurt or enemyDied with head, the big one (2026-12-24): INSTEAD of outlaw_head, on top of outlaw_hurt or outlaw_died, started at the same moment. Two beats: the hard hit 0.01 s in (the first frame), and the burst 0.07 s in, as the picture moves again after its hold"
+    },
+    "outlaw_head_hurt": {
+      "files": [
+        "outlaw_head_hurt_1.ogg",
+        "outlaw_head_hurt_2.ogg",
+        "outlaw_head_hurt_3.ogg"
+      ],
+      "gain": 0.725,
+      "seconds": [
+        0.174,
+        0.168,
+        0.172
+      ],
+      "peak_ms": [
+        11,
+        11,
+        11
+      ],
+      "event": "enemyHurt with head, a ball to the head he lives through (smaller paint, the hold 0.05 s): INSTEAD of outlaw_head_burst, on top of outlaw_hurt, by the picture's clock. The hard hit 0.01 s in, the small spray 0.05 s in"
     },
     "outlaw_head_rain": {
       "files": [
@@ -249,7 +287,45 @@
         37,
         40
       ],
-      "event": "his hat coming down after a ball to the head, about 1.6 s after the hit: the moment it touches the ground. Placed where it lands. No event yet: it comes with the outlaw's model"
+      "event": "his hat touching the ground after any kill (the outlaws' figures.on('hat', at); 0.87 to 1.47 s after the shot). Placed where it lands. On dirt or boards alike"
+    },
+    "outlaw_gun_land": {
+      "files": [
+        "outlaw_gun_land_1.ogg",
+        "outlaw_gun_land_2.ogg",
+        "outlaw_gun_land_3.ogg"
+      ],
+      "gain": 0.186,
+      "seconds": [
+        0.132,
+        0.13,
+        0.13
+      ],
+      "peak_ms": [
+        10,
+        13,
+        7
+      ],
+      "event": "his gun meeting the ground after any kill (the outlaws' figures.on('gun', at); 0.73 to 1.0 s after the shot), on dirt. Placed where it lands"
+    },
+    "outlaw_gun_land_wood": {
+      "files": [
+        "outlaw_gun_land_wood_1.ogg",
+        "outlaw_gun_land_wood_2.ogg",
+        "outlaw_gun_land_wood_3.ogg"
+      ],
+      "gain": 0.279,
+      "seconds": [
+        0.186,
+        0.195,
+        0.179
+      ],
+      "peak_ms": [
+        4,
+        4,
+        5
+      ],
+      "event": "the same on boards: instead of outlaw_gun_land when the place it lands on is wood"
     },
     "player_hurt": {
       "files": [
@@ -317,6 +393,50 @@
         86
       ],
       "event": "alert: placed at the outlaw"
+    },
+    "outlaw_step": {
+      "files": [
+        "outlaw_step_1.ogg",
+        "outlaw_step_2.ogg",
+        "outlaw_step_3.ogg",
+        "outlaw_step_4.ogg"
+      ],
+      "gain": 0.182,
+      "seconds": [
+        0.153,
+        0.146,
+        0.143,
+        0.15
+      ],
+      "peak_ms": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "event": "an outlaw's boot coming down on anything but boards (the outlaws' figures.on('step', at, id, speed); a walk every 0.44 s, a fight every 0.31 s). Placed at the boot. The heel is at the file's start. The nearest few men only"
+    },
+    "outlaw_step_wood": {
+      "files": [
+        "outlaw_step_wood_1.ogg",
+        "outlaw_step_wood_2.ogg",
+        "outlaw_step_wood_3.ogg",
+        "outlaw_step_wood_4.ogg"
+      ],
+      "gain": 0.17,
+      "seconds": [
+        0.121,
+        0.12,
+        0.123,
+        0.139
+      ],
+      "peak_ms": [
+        8,
+        7,
+        9,
+        13
+      ],
+      "event": "the same on boards (a porch, a floor, a stair)"
     }
   }
 }

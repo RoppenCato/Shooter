@@ -6,7 +6,7 @@
 
 import { ARMS, breakMoments } from '../data/arms.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
-import { FEEL, headshots } from '../data/feel.js';
+import { headshots } from '../data/feel.js';
 import { STEP as TICK } from '../sim/game.js';
 import { raycast } from '../sim/collide.js';
 import { landsOn } from '../sim/weapons.js';
@@ -47,13 +47,13 @@ const PASS = 2; // an outlaw's miss that comes this near the player's head is he
 // A hit is heard a moment after the shot, so the ear gets the boom and then the hit: the distance at 250 m a second
 // (Hank, SD: 0.07 s for a man at 15 m in his film), never more than 0.4 s.
 const hitDelay = (d) => Math.min(0.4, d / 250);
-const FALL = 0.45; // an outlaw's fall in the picture (src/view/figures.js): his body lands then
+const FALL = 0.45; // about when a shot man is down: a knife that was in him comes loose then
 const STEP = BEAT.step;
 const PER = Math.round(STEP / TICK); // steps of the game in one small step of the music
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {} };
+  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
@@ -353,10 +353,22 @@ export function makeSound(opts = {}) {
    * `head`: { point, dir } of the ball that struck him.
    */
   const RAIN = 0.85;
-  function headHit(g, w, head) {
+const RAIN_LIVES = 0.83; // the same after a head hit he lives through, and how much quieter its rain and wall are
+const LIVES = 0.6;
+// The outlaws' boots (Hank, SD): how many walking men are heard at once (the nearest), and the gain of a walk
+// (1.4 m a second) beside a run (3 and more).
+const STEPS_HEARD = 4;
+const STEP_WALK = 0.75;
+  function headHit(g, w, head, lives = false) {
     const near = 0.45 + 0.55 * w.k;
-    const hit = sample('outlaw_head_burst', { gain: Math.max(0.5, near), pan: w.pan }) || sample('outlaw_head', { gain: near, pan: w.pan });
-    sample('outlaw_head_rain', { land: (peak) => Math.max(0, RAIN - peak), gain: 0.3 + 0.7 * w.k, pan: w.pan });
+    // A ball to the head he lives through (a wanted man takes more than one) has its own smaller hit, as it has a
+    // smaller paint; the big burst is for the kill alone. Its rain and its wall are quieter too (Hank, SD).
+    const less = lives ? LIVES : 1;
+    const hit =
+      (lives && sample('outlaw_head_hurt', { gain: Math.max(0.5, near), pan: w.pan })) ||
+      sample('outlaw_head_burst', { gain: Math.max(0.5, near) * less, pan: w.pan }) ||
+      sample('outlaw_head', { gain: near, pan: w.pan });
+    sample('outlaw_head_rain', { land: (peak) => Math.max(0, (lives ? RAIN_LIVES : RAIN) - peak), gain: (0.3 + 0.7 * w.k) * less, pan: w.pan });
     if (head) {
       // The same question the paint asks (thrownpaint.js, `blood`): a standing wall, only of what never moves.
       const [x, y, z] = head.point;
@@ -367,7 +379,7 @@ export function makeSound(opts = {}) {
       const wall = raycast(g.world, x, y, z, dx, dy, dz, 6, true);
       if (wall && wall.box.mat !== 'edge' && Math.abs(wall.ny) < 0.5) {
         const s = place(g, x + dx * wall.t, z + dz * wall.t, 14);
-        sample('outlaw_head_wall', { at: 0.02 + wall.t / 16, gain: 0.25 + 0.75 * s.k, pan: s.pan });
+        sample('outlaw_head_wall', { at: 0.02 + wall.t / 16, gain: (0.25 + 0.75 * s.k) * less, pan: s.pan });
       }
     }
     return hit;
@@ -426,7 +438,8 @@ export function makeSound(opts = {}) {
 
   // What one step of the game brought, for the sounds that must not pile up: a man hit by nine balls is heard once,
   // and the shot that drops him has its own sound instead.
-  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), shot: new Set(), unlocked: new Set(), died: false, struck: false, rang: false };
+  const stepLast = new Map(); // which file of his step an outlaw had last, by his id
+  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false };
 
   /** Where a door is heard from: at the ear when the player works it himself, else from the doorway. */
   function atDoor(g, ev) {
@@ -853,7 +866,7 @@ export function makeSound(opts = {}) {
       if (!sample('outlaw_hurt', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) noise({ at, dur: 0.08, gain: 0.3 * w.k + 0.05, type: 'bandpass', from: 900, to: 300, q: 1, pan: w.pan });
       // A ball to the head: on top of the hurt, started with it at the same place, not lined up by their peaks
       // (Hank, SD: its crack sits just after the hit's own slap, so the two never add up).
-      if (batch.head.has(ev.id) && !headHit(g, w, batch.head.get(ev.id))) tone({ dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
+      if (batch.head.has(ev.id) && !headHit(g, w, batch.head.get(ev.id), true)) tone({ dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
     },
     enemyDied: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
@@ -862,13 +875,7 @@ export function makeSound(opts = {}) {
       // ended before he noticed has no cry: a grunt stopped short and his breath going out.
       if (!(ev.unseen && sample('outlaw_died_quiet', { gain: 0.45 + 0.55 * w.k, pan: w.pan }))) sample('outlaw_died', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
       if (batch.head.has(ev.id)) headHit(g, w, batch.head.get(ev.id));
-      // His body lands when the fall in the picture ends.
-      // A hit on the head holds him a blink first, and a kill holds the whole game a shorter one, when the guns
-      // are not on the beat (src/data/feel.js): his body lands that much later.
-      const lands = FALL + (batch.head.has(ev.id) ? FEEL.head.hold : batch.shot.has(ev.id) && !g.weapons.beat ? FEEL.kill.hold : 0);
-      if (sample('outlaw_fall', { land: (peak) => Math.max(0, lands - peak), gain: 0.35 + 0.65 * w.k, pan: w.pan })) return;
-      tone({ at: 0.35, dur: 0.18, gain: 0.4 * w.k + 0.05, from: 120, to: 40, pan: w.pan });
-      noise({ at: 0.35, dur: 0.14, gain: 0.25 * w.k, from: 500, to: 100, pan: w.pan });
+      // His body landing is heard when the picture says he is down (`land`, below).
     },
     spotted: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
@@ -933,25 +940,68 @@ export function makeSound(opts = {}) {
       drum.zero = null;
     },
     clock,
+    /**
+     * An outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at `at` [x, y, z]: the picture
+     * tells the true moment (Virgil, AD's men fall each in his own way and time), so the sound starts then, and
+     * its loudest moment comes 0.03 to 0.06 s after the touch (the gun's knock is at the file's start). On boards
+     * the body, the gun and the boots sound of boards; stone and all else count as dirt for now (Hank, SD).
+     * A boot coming down ('step', with the man's `speed` in metres a second and his `id`): a heavier boot than
+     * the player's, with a spur. Only the nearest few walking men are heard, a walk quieter than a run, and never
+     * one file twice in a row for one man.
+     */
+    land(g, what, at, speed = 0, id = null) {
+      if (!ready()) return;
+      if (what !== 'down' && what !== 'gun' && what !== 'hat' && what !== 'step') return;
+      if (what === 'step') {
+        const w = place(g, at[0], at[2], 14);
+        let nearer = 0;
+        for (const o of g.enemies) {
+          if (!o.alive || o.id === id || (o.x - o.px) ** 2 + (o.z - o.pz) ** 2 < 2e-5) continue;
+          if (Math.hypot(o.x - g.player.x, o.z - g.player.z) < w.d) nearer += 1;
+        }
+        if (nearer >= STEPS_HEARD) return;
+        const below = raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);
+        const name = below && BULLET_WOOD.has(below.box.mat) && SAMPLES.outlaw_step_wood ? 'outlaw_step_wood' : 'outlaw_step';
+        const n = SAMPLES[name]?.files.length ?? 0;
+        if (!n) return;
+        const last = stepLast.get(id) ?? -1;
+        let index = Math.floor(Math.random() * (last < 0 ? n : Math.max(1, n - 1)));
+        if (last >= 0 && n > 1 && index >= last) index += 1;
+        stepLast.set(id, index);
+        const pace = Math.max(0.6, Math.min(1, STEP_WALK + ((1 - STEP_WALK) * (speed - 1.4)) / 1.6));
+        sample(name, { index, gain: (0.25 + 0.75 * w.k) * pace, pan: w.pan });
+        return;
+      }
+      const under = raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);
+      const wood = !!under && BULLET_WOOD.has(under.box.mat);
+      if (what === 'down') {
+        const w = place(g, at[0], at[2], 30);
+        const gain = 0.35 + 0.65 * w.k;
+        if ((wood && sample('outlaw_fall_wood', { gain, pan: w.pan })) || sample('outlaw_fall', { gain, pan: w.pan })) return;
+        tone({ dur: 0.18, gain: 0.4 * w.k + 0.05, from: 120, to: 40, pan: w.pan });
+        noise({ dur: 0.14, gain: 0.25 * w.k, from: 500, to: 100, pan: w.pan });
+        return;
+      }
+      // The small things: from where they land, faded as a bullet's hit is.
+      const w = place(g, at[0], at[2], 14);
+      const gain = 0.25 + 0.75 * w.k;
+      if (what === 'hat') sample('outlaw_hat_land', { gain, pan: w.pan });
+      else if (!(wood && sample('outlaw_gun_land_wood', { gain, pan: w.pan }))) sample('outlaw_gun_land', { gain, pan: w.pan });
+    },
     onEvents(g, events) {
       if (!events.length || !ready()) return;
       batch.hurt.clear();
       batch.dead.clear();
       batch.head.clear();
-      batch.shot.clear();
       batch.unlocked.clear();
       batch.died = false;
       batch.struck = false;
       batch.rang = false;
       for (const ev of events) {
         if (ev.type === 'enemyDied') batch.dead.add(ev.id);
-        // Who took it in the head, counted as the paint counts it (src/data/feel.js), and who a ball or the knife
-        // killed.
+        // Who took it in the head, counted as the paint counts it (src/data/feel.js).
         const hits = ev.type === 'shot' ? ev.hits : ev.type === 'slash' ? [ev.hit] : ev.type === 'knifeHit' ? [ev] : null;
-        if (hits) {
-          for (const id of headshots(hits)) batch.head.set(id, { point: hits.find((h) => h.enemy === id && h.kind === 'head').point, dir: ev.dir });
-          for (const h of hits) if (h.killed) batch.shot.add(h.enemy);
-        }
+        if (hits) for (const id of headshots(hits)) batch.head.set(id, { point: hits.find((h) => h.enemy === id && h.kind === 'head').point, dir: ev.dir });
         if (ev.type === 'unlocked') batch.unlocked.add(ev.id);
         if (ev.type === 'died') batch.died = true;
       }

@@ -265,14 +265,37 @@ more blood if its a headshot, and give an extra effect that you can really see a
   first.
 - Taken out of the game for it: my powder smoke, streak and flash sprite for the player's shot, and my red puffs
   when a man was hit.
-- Not his yet: the outlaws' own shots, which keep my smoke and streak.
+- The outlaws' own shots are his paint too since 2026-12-24 (his sizes: six-shooter 0.85, rifle 1.1, scattergun
+  1.3); my smoke and streak for them are gone.
+- His second pass (commit b1f59f9): a head hit the man lives through has a smaller paint and feel (`headHit`),
+  and the smoke stops growing past a size of 1.5, so both barrels do not hide the man.
+
+## The outlaws (`assets/models/outlaws/`, Virgil, AD, copied 2026-12-24, his commits b1f59f9 and ce6b117)
+
+Robin's pick (2026-12-24, in Virgil, AD's chat): "1 and 2 as you said. Make some variations to them so they dont
+all look the same when spawned random". Still 1 is the gang, still 2 the wanted man.
+
+- Copied whole but for the film: `outlaws.glb` (1.6 MB: the clothes and bodies in a near and a far shape, three
+  guns, three wanted men with a picture each), `figures.js` (the game's door to them), `outlaws.js`, the four
+  `gang-*.js`, `outlaws.json`, his notes and pictures. Never edited here.
+- **The variations are dealt from a seed**: hats, faces, skins, masks, scarves, beards, coats, chaps, belts,
+  colours and build. The game gives its own seed at each start, so the men differ each time.
+- **They move by code, not clips** (his call, "this instead"): the feet do not slide, the gun points where he
+  aims, no two are in step. Hurt is 0.25 s; a man is down 0.45 to 0.55 s after a kill, 0.56 or 0.66 s after a
+  headshot. His hat and his gun leave him and land where the ground is.
+- Sizes (his): a man of the gang 3 700 to 4 450 triangles near and about 2 000 past 24 m, a wanted man about
+  7 500, 27 bones, two draws a man. Ten men cost about 0.3 ms a frame on Robin's PC (his measure). Every face
+  lies inside the rules' head zone (1.45 to 1.76 m); if that zone changes, he must know.
+- **Seen in the game, 1280 by 720:** day and night, the gang standing, aiming and shooting, body kills and
+  headshots, the wanted man hit on the head and standing, a fall on a porch (right), a fall across a porch's
+  edge and a roof's edge (below), the guns on the beat, both barrels, the built game.
+- **Open:** a man who falls forward over an edge lies stiff at the height of his feet, half in the air: a hand's
+  width wrong off a porch, plainly wrong off the hotel's roof (told Virgil, AD). Not seen: a man on a stair;
+  dusk and noon; the weak laptop.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
-**What is coming from Virgil, AD on Robin's pick of 2026-12-24** (the brief has his words): the outlaws (still 1
-for the gang, 2 for the wanted man, parts and colours put together from a seed so no two are alike).
-
-Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the guns as
+Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the guns as
 they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where
 the computer has them, Georgia otherwise). My block guns in the hand and my knife of three boxes are still in the
 code and are seen only while his files load.

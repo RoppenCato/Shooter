@@ -40,8 +40,9 @@ works.
 | `pickup_key`, `pickup_rounds`, `pickup_gun` | `pickup`, by its kind (key-, ammo-, weapon-) | a drink (tonic, canteen) has no file yet: my stand-in |
 
 **The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word, and again
-2026-12-24 twice with the headshot's sounds, his commits 3d91c5a, 7a8d26d and 4433248). Seventeen sounds, 48 OGG
-files, 312 KB; `headshot.mp3` in the folder is the one to listen to. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
+2026-12-24 four times: the headshot's sounds, his commits 3d91c5a, 7a8d26d and 4433248, then the sounds for
+Virgil, AD's outlaws, 7ecb0dd and 49c114f). Twenty-three sounds, 68 OGG files, 415 KB; the heavy recordings
+(.wav) stay in his studio; `headshot.mp3` in the folder is the one to listen to. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
 the ear gets the boom and then the hit: the distance at 250 m a second, never more than 0.4 s (Hank, SD's film:
 0.07 s for a man at 15 m).
 
@@ -54,16 +55,19 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 | the same four | `enemyShot`, a miss, where the ball struck (the event's `mat`) | placed at that point, after the ball's whole way |
 | `bullet_pass` | `enemyShot`, a miss that goes by within 2 m of the player's head | at the ear, on the side it passes, its loudest moment when the ball is beside him. Not when cover stopped the ball first. The 2 m is mine |
 | `outlaw_hurt` | `enemyHurt` | once a man a step of the game (nine balls are one grunt) |
-| `outlaw_head_burst` (3) | a ball, a cut or a thrown knife to the head (Robin, 2026-12-24: an effect "you can really see and feel"); with a scattergun counted as the paint counts it (`headshots` in `src/data/feel.js`) | instead of `outlaw_head` (kept in the folder, played only if the burst's file is not in). On top of the hurt or the death. **By the picture's clock, with no wait for the distance** (Hank, SD): the hard hit, and 0.07 s on the burst, as the picture moves again after its hold; the sound runs on while the picture holds. **Never under half its gain, however far the man** (Hank, SD) |
+| `outlaw_head_burst` (3) | a ball, a cut or a thrown knife to the head that kills (Robin, 2026-12-24: an effect "you can really see and feel"); with a scattergun counted as the paint counts it (`headshots` in `src/data/feel.js`) | instead of `outlaw_head` (kept in the folder, played only if the burst's file is not in). On top of the grunt. At once with the picture, no wait for the distance, and never under half its gain |
+| `outlaw_head_hurt` (3) | the same to the head of a man who lives through it (a wanted man takes more than one) | instead of the burst, as the paint is smaller too. Its rain at 0.6 of the gain, loudest 0.83 s after the hit; its wall at 0.6 (Hank, SD) |
 | `outlaw_head_rain` (3) | with the burst | Virgil, AD's paint landing in the dust, at the man: the file's loudest moment laid 0.85 s after the hit, where most of the paint lands (the first drop 0.42 s after) |
 | `outlaw_head_wall` (3) | with the burst, when a standing wall is within 6 m behind him (the same question the paint asks) | one wet slap as the paint reaches the wall, heard from the wall: 0.02 s after the hit and a sixteenth of a second a metre more |
-| `outlaw_hat_land` (3) | not played yet | his hat coming down: it comes with the outlaw's model |
-| `outlaw_fall` | | when his fall in the picture ends: 0.45 s after the kill, 0.07 s later after a head hit (he holds first), 0.035 s later after any other kill by a ball or the knife when the guns are not on the beat (the game holds) |
+| `outlaw_hat_land` (3) | his hat meets the ground (the picture says when and where: `view.onLand`, 'hat') | at every kill; from where it lands, faded as a bullet's hit |
+| `outlaw_gun_land`, `outlaw_gun_land_wood` (3 each) | his gun meets the ground ('gun') | the second on boards (floor, planks, wood, roof, post, door); stone and all else count as dirt for now |
+| `outlaw_step`, `outlaw_step_wood` (4 each) | a boot of his comes down ('step', with his speed) | a heavier boot than the player's, with a spur. Only the four nearest walking men are heard; a walk at 0.75 of a run's gain; never one file twice in a row for one man (Hank, SD) |
+| `outlaw_fall`, `outlaw_fall_wood` (3 each) | his body meets the ground ('down') | started when the picture says he is down (0.45 to 0.66 s after the kill, each man his own way), so the loudest moment is 0.03 s after; the second on boards |
 | `outlaw_spotted`, `outlaw_alert` | `spotted`, `alert` | his shout, and a quiet "huh", from where he stands |
 | `player_hurt` | `playerHurt` | at the ear, once a step of the game; as high as the shot on purpose |
 | `player_died` | `died` | at the ear, instead of the hurt on the shot that kills: the hit, the breath, the body down at about a second |
 | `outlaw_died` | `enemyDied` | instead of the hurt on the killing shot, not on top of it |
-| `outlaw_fall` | 0.45 s after `enemyDied` | the body lands when the fall in the picture ends (`src/view/figures.js`); the time is mine |
+| `outlaw_fall` | when the picture says he is down | see the hits above; before 2026-12-24 a fixed 0.45 s |
 
 The hits are loud on purpose (Hank, SD: 7 dB under the shot, a kill 5 dB under). If the guard pumps on them he
 lowers them: for Robin's ear. In the six-shooter's folder there are also `revolver_shell` (one empty case landing,
@@ -89,7 +93,7 @@ earlier games was to ask before making beds): it comes out if Robin does not wan
 
 Not in yet (Hank, SD, 2026-12-22): the repeater and the coach gun; a drink (he will ask Robin for a recording);
 `secret` and `cleared`, which are small pieces of music and come with the music in its key; the gulch's air at
-night; hay and plants of their own. An outlaw's steps are not played at all. A ball into the unseen wall round a
+night; hay and plants of their own. A ball into the unseen wall round a
 level is silent.
 
 **The things that can be handled** (`assets/sound/wave-1-things/`, copied 2026-12-23 from

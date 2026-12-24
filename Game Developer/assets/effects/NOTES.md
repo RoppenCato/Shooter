@@ -25,6 +25,12 @@ amount is a number in one place.
 | splashes left, at most | 6 | 11 | 24 |
 | on a wall behind him | 0.75 m high | 1.25 m | 2.8 m, and it runs down |
 
+**In the head and still standing** (a wanted man), changed the same day after Wade, GD saw the mist hide his head for half
+a second: `headHit`, a smaller burst (1.9 m), 13 strokes, 28 drops, one short mist, a hold of 0.05 s and a punch of 1.7
+degrees. The star, the ring and the dark shape stay. His head is clear again after a quarter of a second. And the smoke
+of a shot no longer grows past `big` 1.5, so both barrels at once hide less. Only `thrownpaint.js` and the numbers in
+`effects.json` changed; the way to call it is the same.
+
 **The headshot's own effect:** a white star where the ball struck; the great burst behind him, so he stands as a dark
 shape in front of it; a ring swept once round him with a dry brush; the world held still for 0.07 s; the picture
 punching in 2.4 degrees and letting go. Then the paint comes down round him.

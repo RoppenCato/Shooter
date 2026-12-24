@@ -38,6 +38,9 @@ box on the page (`#log`), so a screenshot from any device shows it.
   - **a man struck**, by a ball, a cut or a thrown knife (`paint.struck`): the paint off him, more for a kill, far
     more for the head; what lands stays as marks on the ground and on a wall behind him (only on what never
     moves: `raycast(..., still)`). When he has come to lie (`figures.lies`), the pool grows under him.
+  - **an outlaw's own shot**: the same fire and smoke from the end of his barrel as the picture has it
+    (`figures.muzzle`), smaller than the player's (`HIS_FIRE`: six-shooter 0.85, rifle 1.1, scattergun 1.3;
+    Virgil, AD's).
   - **what the game feels of it** comes back from `paint.struck` (the numbers: `effects.json`, "feel", read in
     `src/data/feel.js`; all Virgil, AD's):
 
@@ -56,7 +59,7 @@ box on the page (`#log`), so a screenshot from any device shows it.
     killed him (`headshots` in `src/data/feel.js`, the same count as in the module, so the paint, the sound and
     the dark shape agree).
   - **what is still the game's own** (`fx.js`): holes, chips and dust where a ball meets wood, dirt, stone and
-    iron; glass; the outlaws' own shots (my smoke and streak, until his outlaws come).
+    iron; glass; where an outlaw's ball lands.
   - **Low** keeps fewer pieces: 260 in the air and 96 marks, against 420 and 160 (mine).
   **Robin has not seen or felt it in the game.** Seen in the pane at 1280 by 720 (`docs/shots/33`): the
   six-shooter by day (a hit, a kill, the head), both barrels of the coach gun, the buffalo rifle through its
@@ -72,7 +75,14 @@ box on the page (`#log`), so a screenshot from any device shows it.
   by itself. It is the picture only: the look and the ball's line are not touched, so the aim never has to be
   pulled back. The numbers are Wade, GD's ("mine"). If he wants the muzzle to climb for real, that is a rule, not
   this.
-- `figures.js`: the outlaws, of boxes, with a walk, an aim, a recoil and a fall. `viewmodel.js`: the three guns in
+- **The outlaws** are Virgil, AD's (`assets/models/outlaws/figures.js`, never edited here; `docs/state/art.md`).
+  The view gives them two things: `ground`, a ray straight down on what never moves, so a hat or a dropped gun
+  lands on the porch or the street; and the game's seed at every start of a level, so the gang is other men each
+  time and the same men with `?seed=`. No step of a level runs before their file is read (`view.ready`; if it
+  cannot be read the game runs without them and says so in the console). They tell the view when a body, a hat
+  or a gun meets the ground and when a boot comes down (`view.onLand`), which the sound uses. A man hit on the
+  head stands dark and still for the hold and falls after it, also with the guns on the beat. My men of boxes
+  are in `archive/view/figures-boxes.js`. `viewmodel.js`: the three guns in
   hand with kick, the fanning hand, the lever, the break-open reload, the sights. `fx.js`: powder smoke, the streak
   of a shot, dust, splinters, fire, motes, the shards of glass and the chips of a broken thing. `things.js`:
   pickups. `sky.js`: the sky, the clouds, sun, stars.

@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_head_hurt",
+  "category": "wave-1-hits",
+  "gain": 0.725,
+  "use": "enemyHurt with head, a ball to the head he lives through (smaller paint, the hold 0.05 s): INSTEAD of outlaw_head_burst, on top of outlaw_hurt, by the picture's clock. The hard hit 0.01 s in, the small spray 0.05 s in",
+  "variations": [
+    {
+      "file": "outlaw_head_hurt_1.wav",
+      "seconds": 0.174,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_hurt_2.wav",
+      "seconds": 0.168,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_hurt_3.wav",
+      "seconds": 0.172,
+      "peak_dbfs": -1
+    }
+  ]
+}

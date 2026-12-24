@@ -29,12 +29,14 @@ import * as THREE from 'three';
 export const FEEL = {
   hit: { hold: 0, punch: 0.25, back: 0.12, shake: 0, dark: 0 },
   kill: { hold: 0.035, punch: 0.8, back: 0.16, shake: 0.25, dark: 0 },
+  headHit: { hold: 0.05, punch: 1.7, back: 0.22, shake: 0.5, dark: 0.055 }, // in the head and still up: a wanted man takes more than one
   head: { hold: 0.07, punch: 2.4, back: 0.26, shake: 0.7, dark: 0.07 },
 };
 /** How much paint. burst: metres across; strokes, drops, mist: how many; reach: how hard they are thrown; wall: the splash behind him, metres high. */
 export const MUCH = {
   hit: { burst: 0.72, strokes: 4, drops: 12, mist: 2, reach: 0.8, wall: 0.75, marks: 6 },
   kill: { burst: 1.25, strokes: 8, drops: 20, mist: 3, reach: 1, wall: 1.25, marks: 11 },
+  headHit: { burst: 1.9, strokes: 13, drops: 28, mist: 1, reach: 1.3, wall: 1.5, marks: 14 }, // little mist: he must be seen for the next shot
   head: { burst: 3.3, strokes: 22, drops: 46, mist: 6, reach: 1.5, wall: 2.8, marks: 24 },
 };
 
@@ -168,13 +170,13 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
     }
     // the smoke leaves the line of the shot at once, up and to the gun's side, so the man shot at is seen by the next beat
     const n = wisp ? 2 : Math.round(6 * Math.min(1.7, big));
-    for (let i = 0; i < n; i++) { const w = r2(0.3, 0.5) * (wisp ? 0.3 : big); card({ cell: 'smoke', p: m.clone().addScaledVector(d, 0.2 + i * 0.13), v: d.clone().multiplyScalar(r2(0.8, 4.2) * Math.sqrt(big)).addScaledVector(rt, r2(0.45, 1.3)).addScaledVector(u3, r2(0.35, 1.1)), wind: rt.clone().multiplyScalar(r2(0.16, 0.36)).add(V(0, r2(0.18, 0.34), 0)), drag: 2.3, w, h: w, roll: turn(), spin: r2(-0.5, 0.5), life: r2(1.5, 2.3), grow: swell(0.4, 3), alpha: (u) => 0.6 * clamp(u * 16) * (1 - u) ** 1.25, tint: dim(l, r2(0.78, 0.9)), layer: 4 }); }
+    for (let i = 0; i < n; i++) { const w = r2(0.3, 0.5) * (wisp ? 0.3 : Math.min(big, 1.5)); card({ cell: 'smoke', p: m.clone().addScaledVector(d, 0.2 + i * 0.13), v: d.clone().multiplyScalar(r2(0.8, 4.2) * Math.sqrt(big)).addScaledVector(rt, r2(0.45, 1.3)).addScaledVector(u3, r2(0.35, 1.1)), wind: rt.clone().multiplyScalar(r2(0.16, 0.36)).add(V(0, r2(0.18, 0.34), 0)), drag: 2.3, w, h: w, roll: turn(), spin: r2(-0.5, 0.5), life: r2(1.5, 2.3), grow: swell(0.4, 3), alpha: (u) => 0.6 * clamp(u * 16) * (1 - u) ** 1.25, tint: dim(l, r2(0.78, 0.9)), layer: 4 }); }
     if (to) { const e = vec(to), len = e.distanceTo(m); if (len > 1.5) card({ cell: 'streak', p: m.clone().lerp(e, 0.5), v: d.clone().multiplyScalar(0.01), fly: true, w: len * 0.9, h: 0.045, life: 0.09, alpha: (u) => 1 - u, add: 1, tint: [1.7, 1.5, 1.2], layer: 3 }); }
   }
 
   /** One man struck. kind: 'hit', 'kill' or 'head'. `hard`: 1, more for several balls at once. */
   function blood(kind, point, dir, eye, hard = 1) {
-    const K = MUCH[kind], head = kind === 'head', p = vec(point), d = vec(dir).normalize(), flat = d.clone().setY(0).normalize(), e = vec(eye), seen = clamp(Math.max(...light(p.x, p.y, p.z)), 0.72, 1.15), l = [seen, seen * 0.98, seen * 0.95], dist = p.distanceTo(e); // blood is the one red: it is read in the dark too
+    const K = MUCH[kind], head = kind === 'head' || kind === 'headHit', up1 = kind === 'headHit', p = vec(point), d = vec(dir).normalize(), flat = d.clone().setY(0).normalize(), e = vec(eye), seen = clamp(Math.max(...light(p.x, p.y, p.z)), 0.72, 1.15), l = [seen, seen * 0.98, seen * 0.95], dist = p.distanceTo(e); // blood is the one red: it is read in the dark too
     const far = clamp(dist / 15, 1, head ? 2 : 1.6), much = clamp(hard, 1, 1.7), side = rnd() < 0.5 ? -1 : 1, across = V(-flat.z, 0, flat.x).multiplyScalar(side), lift = (k) => dim(l, k); // seen as well across the street as across a room
     // the paint leaves across the shooter's eye, to one side and up, never straight away where the man hides it
     const out = flat.clone().multiplyScalar(0.38).addScaledVector(across, 0.85).add(V(0, head ? 0.62 : 0.3, 0)).normalize(), from = p.clone().addScaledVector(out, head ? 0.06 : 0.16);
@@ -189,7 +191,7 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
       card({ cell: 'star', p: p.clone().addScaledVector(d, -0.18), w: 0.5 * far, h: 0.5 * far, roll: turn(), life: 0.05, alpha: () => 0.9, add: 1, tint: [1.6, 1.3, 1], layer: 12 });
       card({ cell: kind === 'kill' ? 'burst' : 'blot', p: from.clone().addScaledVector(out, S * 0.16), v: out.clone().multiplyScalar(1.4), g: 3, w: S * side, h: S, roll: r2(-0.5, 0.5), life: kind === 'kill' ? 0.32 : 0.24, grow: pop(0.16, 1.04, 1.2), cut: thin(0.22), tint: lift(1.05), layer: 6 });
     }
-    for (let i = 0; i < K.mist; i++) { const w = r2(0.45, 0.75) * (head ? 1.25 : 0.85) * Math.sqrt(far); card({ cell: 'mist', p: from.clone().addScaledVector(out, r2(0, 0.25)), v: out.clone().multiplyScalar(r2(0.7, 2.4) * K.reach).add(V(r2(-0.3, 0.3), r2(0.05, 0.6), r2(-0.3, 0.3))), drag: 3.2, g: 0.35, w, h: w, roll: turn(), spin: r2(-0.6, 0.6), life: r2(0.55, 1) * (head ? 1.3 : 1), grow: swell(0.45, head ? 2.5 : 1.9), alpha: (u) => 0.72 * clamp(u * 14) * (1 - u) ** 1.2, tint: lift(1), layer: 3 }); }
+    for (let i = 0; i < K.mist; i++) { const w = r2(0.45, 0.75) * (head ? 1.25 : 0.85) * Math.sqrt(far); card({ cell: 'mist', p: from.clone().addScaledVector(out, r2(0, 0.25)), v: out.clone().multiplyScalar(r2(0.7, 2.4) * K.reach).add(V(r2(-0.3, 0.3), r2(0.05, 0.6), r2(-0.3, 0.3))), drag: 3.2, g: 0.35, w, h: w, roll: turn(), spin: r2(-0.6, 0.6), life: r2(0.55, 1) * (up1 ? 0.5 : head ? 1.3 : 1), grow: swell(0.45, up1 ? 1.4 : head ? 2.5 : 1.9), alpha: (u) => 0.72 * clamp(u * 14) * (1 - u) ** 1.2, tint: lift(1), layer: 3 }); }
     // long strokes flung off a brush; where one comes down it leaves a splash that reaches on the way it flew
     let left = Math.round(K.marks * much); const ground = floorAt(p)?.point.y ?? p.y - 1.4;
     const land = (size, chance) => (c) => { if (left <= 0 || rnd() > chance) return; const f = floorAt(c.p); if (!f || Math.abs(f.point.y - c.p.y) > 0.45) return; left--; mark(rnd() < 0.75 ? 'splat' : 'blot', f.point, f.normal, size, size, { along: V(c.v.x, 0, c.v.z), grow: (u) => [0.45 + 0.55 * u ** 0.5, 0.6 + 0.4 * u ** 0.5], dur: 0.13 }); };
@@ -205,12 +207,12 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
     else if (head) { const f = floorAt(p.clone().addScaledVector(flat, 1.5)); if (f) mark('splat', f.point, f.normal, 1.7, 1.7, { along: flat, delay: 0.3, dur: 0.18, grow: (u) => [0.4 + 0.6 * u ** 0.5, 0.6 + 0.4 * u] }); }
   }
 
-  const RANK = { hit: 0, kill: 1, head: 2 };
+  const RANK = { hit: 0, kill: 1, headHit: 2, head: 3 };
   function struck(hits, dir, eye) {
     const men = new Map(); let top = null;
     for (const h of hits) { if (h.kind !== 'enemy' && h.kind !== 'head') continue; const m = men.get(h.enemy) ?? { n: 0, heads: 0, kind: 'hit', point: h.point }; m.n++; if (h.kind === 'head') { m.heads++; m.head = h.point; m.sure ||= h.killed; } if (h.killed) m.kind = 'kill'; men.set(h.enemy, m); }
     // one stray ball of a scattergun in the hat is no headshot: it is when half of them struck there, or when that ball killed him
-    for (const m of men.values()) if (m.heads && (m.sure || m.heads * 2 >= m.n)) { m.kind = 'head'; m.point = m.head; }
+    for (const m of men.values()) if (m.heads && (m.sure || m.heads * 2 >= m.n)) { m.kind = m.kind === 'kill' ? 'head' : 'headHit'; m.point = m.head; }
     for (const m of men.values()) { blood(m.kind, m.point, dir, eye, 1 + (m.n - 1) * 0.12); if (!top || RANK[m.kind] > RANK[top]) top = m.kind; }
     return top ? { kind: top, ...FEEL[top] } : null;
   }

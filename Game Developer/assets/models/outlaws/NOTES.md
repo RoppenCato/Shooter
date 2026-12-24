@@ -1,0 +1,117 @@
+# The outlaws: the gang, dealt at random, and the wanted man
+
+Virgil, AD, 2026-12-24. For Wade, GD to put in the game.
+
+Robin, 2026-12-24: "making the enemies look more detailed"; then, of the three stills: "1 and 2 as you said. Make some
+variations to them so they dont all look the same when spawned random". So number 1 (cut from planes) is the gang and
+number 2 (the portrait) is the wanted man. What the variations are, and how they move, is mine.
+
+## What is here
+
+- `outlaws.glb` (1.6 MB): 32 pieces of clothing and body, each in a full and a light shape; three guns; three wanted men,
+  each with his own picture. Shapes only: the bones and the motion are code.
+- `figures.js`: **made to be laid over `src\view\figures.js`**. The same doors (`reset`, `lies`, `struck`, `sync`), and two
+  new ones (`muzzle`, `on`). It reads the enemies as the rules have them and changes nothing in them.
+- `outlaws.js` (reads the file, makes the men), `gang-dress.js` (who wears what, and the paint), `gang-motion.js` (walk,
+  aim, shoot, flinch, fall), `gang-rig.js` (the bones), `gang-frame.js` (small sums they share). Only three.js is needed.
+- `outlaws.json`: bones, colours by place, kinds, falls, triangles.
+- `gang.jpg` (two gangs, dealt at random), `in-the-game.jpg` (the running game: by day, on a porch, in a room, dusk,
+  night, and a headshot). `outlaws.mp4`: the film Robin has. Not in git.
+
+## The variations
+
+Five shapes of hat, two faces, six skins, masks, scarves, beards and moustaches; a long coat, a short coat, a blanket, a
+waistcoat or a shirt; boots or long trousers, chaps, belts, bandoliers; six or seven colours of most things; and the
+build: girth, belly, a little height. Dealt like
+cards: a hat, a coat or a scarf comes back only when the others have been used, so men of one gang differ. What tells
+the kinds apart is the gun and how it is held, never a colour. The three wanted men: the moustache of the still Robin
+picked, a grey one, a ginger one with a chin beard. The seed picks which.
+
+## This instead: motion as code, not clips
+
+You asked for clips in the `.glb`. The men move by live code instead (mine), because:
+
+- **The feet never slide.** The step is worked out from how far he really went, forwards, sideways or back, at any speed.
+- **The gun points where he aims**, up at a roof or down a stair, also while he walks.
+- **No two men are in step**, and no two hold the six-shooter quite alike.
+- A shot, a flinch and a fall start from the pose he is in, at once. Nothing waits for a clip.
+
+Your lengths are kept: hurt 0.25 s; down after 0.45 s (shot in the chest), 0.55 (low), 0.52 (shoulder). The two headshot
+falls are their own: 0.56 and 0.66 s.
+
+## How the game uses it
+
+1. Copy the six `.js` files and `outlaws.glb` side by side. `figures.js` asks for `./outlaws.glb` by
+   `new URL('./outlaws.glb', import.meta.url)`; change that one line if the file lives elsewhere.
+2. Wait for `ready` (a promise) before the level opens. Until then nobody is drawn.
+3. `makeFigures(scene, null, { ground })`. **`ground(x, y, z)`: the height of what lies under that place, or null.** Your
+   ray, straight down. With it a hat lands on the porch, the step or the street. Without it everything lands at the
+   height of the man's own feet, and by a porch's edge a hat would hang in the air.
+4. `figures.reset(probe, seed)`. The seed deals the gang: the same seed, the same men. For Robin's "spawned random" give a
+   new one each time a level starts; for a test, a fixed one.
+5. **Their fire as thrown paint** (your question 4: yes, with these men). At an enemy's shot:
+   `thrown.shot({ from: figures.muzzle(id), dir, to, big })`, `big` 0.85 for the six-shooter, 1.1 the rifle, 1.3 the
+   sawn-off. Take out his old flash, smoke and streak. `muzzle` gives null for a dead man.
+6. `figures.on = (what, at, id) => {}`: his `'hat'`, his `'gun'` or he himself (`'down'`) meets the ground, and where.
+   For Hank, SD: `at` lets the game tell dirt from boards.
+   **Added the same day, at Hank, SD's question: `'step'`**, each time a boot comes down while he walks or runs, with a
+   fourth word, `speed` (metres a second): `(what, at, id, speed)`. Nobody standing or falling makes one. Only
+   `gang-motion.js`, `outlaws.js` and `figures.js` changed, and nothing in the picture.
+7. A hit on the head that does not kill also goes through `struck`: he flinches with the head and stays up.
+
+## The numbers
+
+| | near | past 24 m |
+|---|---|---|
+| a man of the gang | 3 700 to 4 450 triangles | 1 800 to 2 150 |
+| a wanted man | 7 374 to 7 570 | about 2 270 |
+| his gun | 310 to 482 | the same |
+
+- 27 bones, at most 4 a point, no finger bones. Two draws a man (himself, his gun). Past 45 m he moves every second frame.
+- Metres, y up, front +z, the origin between the feet. A man of the gang has no picture at all, only colours on his planes;
+  a wanted man has one of 1024.
+- **The cost, measured in the running game on Robin's PC, 1280 by 720, all ten men of Bitter Wells drawn:** drawing them
+  adds 0.2 ms a frame, moving them 0.1 ms (all ten running, in a fight). Not measured on a laptop without a graphics card.
+- Making ten men takes 23 ms, once, at the first frame of a level.
+- **The heads fit your head zone** (1.45 to 1.76 m over the ground, 0.15 to each side). Measured over eight men of each
+  kind, standing, ready, aiming, running and stepping aside: every face is inside it but for the chin, by 3 cm at
+  most when he stands or aims, 8 cm at the lowest of a run. Hats stand out above it. So their heights differ by little: more would need a zone per man.
+
+## The moments, for the sound
+
+Seconds after the shot, on level ground, the hold not counted (add 0.07 for a headshot, 0.035 for a kill):
+
+| | he is down | his gun lands | his hat lands |
+|---|---|---|---|
+| in the chest | 0.45 | 0.90 | 0.87 |
+| low | 0.53 | 0.83 | 0.95 |
+| in the shoulder | 0.52 | 0.83 | 0.95 |
+| in the head, he drops like a post | 0.62 | 1.00 | 1.40 |
+| in the head, his strings are cut | 0.72 | 0.73 | 1.47 |
+
+They change a little from man to man; `figures.on` tells the true moment.
+
+A boot comes down every 0.44 s at a walk (1.4 m a second), every 0.31 s at 3 m a second, every 0.28 s stepping aside at
+1.5; the wanted man a tenth slower. The sign comes with the heel; the foot stands still 0.02 to 0.03 s after.
+`film-moments.json` has every step, shot, hit and landing of the film, in its own seconds (`far`: metres from the eye).
+
+## Tested and not tested
+
+- In the running game, laid over it from outside (`tools\game-shot.js --men`; no file of the game touched): standing,
+  noticing, aiming, a headshot that kills, a headshot on the wanted man that does not, day, noon, dusk and night, a porch,
+  a room; the first three men of Lantern Gulch at night, one of them killed. No errors on the page.
+- In the stage: all five falls, walk, run, all three guns, and the film's nine scenes from the very `outlaws.glb` delivered here.
+- **Not tested:** a fall on a porch, a stair or a roof's edge; a man killed while he runs; a man on a stair; the guns on
+  the beat (`late`); a built game; the weakest laptop.
+
+Everything is made by our own code. Nothing from outside.
+
+## Made again
+
+```
+node tools/shot.js "stage/outlaws-export.html"                    outlaws.glb and outlaws.json
+node tools/shot.js "stage/gang-film.html?film=1&scene=0,1,2,3"    the film's frames (also 4,5,6,7,8), into work\gang\film\
+node tools/shot.js "stage/gang-film.html?moments=1"               film-moments.json
+node tools/shot.js "stage/gang-live.html"                         the men alive in the street
+node tools/game-shot.js "..." --men                               the running game with these men in it
+```

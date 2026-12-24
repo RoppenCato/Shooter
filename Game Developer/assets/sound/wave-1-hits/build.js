@@ -34,6 +34,12 @@ function take(file, lenMs, rate, fallMs) {
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 35), lpHz || 11000), -58, PRE, 12), -1), 0, 8); }
 // a soft rustle: the start of a cloth or leather recording, lenMs long, low-passed
 const soft = (file, lenMs, lpHz) => K.norm(K.shape(K.lp(K.head(K.load(REF + file), lenMs, 1, 30), lpHz), 6, lenMs * 0.4, lenMs * 0.7), 0);
+// a spur's ching: 60 ms from the brightest moment of a recording of keys, played faster, only what is above 3 kHz
+const spur = (v, seed) => { const f = ['04', '06', '05', '01', '04', '06'][(v - 1) % 6], raw = K.load(REF + 'rubberduck/keys_' + f + '.ogg'), rt = 1.25 + 0.3 * K.rng(seed)();
+  return K.norm(K.shape(K.hp(K.rate(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 4), 60 * rt + 8), rt), 3000), 1, 10, 48), 0); };
+// a step from its heel: the recording from just before its own loudest moment, lenMs long, played at `rate`
+const heelFirst = (file, lenMs, rate) => { const raw = K.load(REF + file); let x = K.cut(raw, Math.max(0, K.peakOf(raw).ms - 8), lenMs * rate + 8); x = K.rate(x, rate);
+  return K.norm(K.shape(x, 3, lenMs * 0.5, lenMs * 0.6), 0); };
 const jit = (seed, ms) => (K.rng(seed)() * 2 - 1) * ms;
 
 // the hit itself, without the voice. o: slap, meat, low, splat (files), smackRate, meatDb, wetDb (the splat's level),
@@ -193,6 +199,76 @@ const SOUNDS = {
     const again = K.hp(K.lp(take('kenney/impactSoft_heavy_00' + [1, 3, 0][v - 1] + '.ogg', 60, 1.7, 60), 2600), 380);
     const gap = 105 + 25 * r();
     return finish(K.mix([[pat, PRE, 0], [felt, PRE + 2, -1], [K.norm(dust, 0), PRE + 6, -11], [again, PRE + gap, -8], [K.gain(felt, 0), PRE + gap + 1, -9]]), 7000);
+  } },
+  // A ball to the head that does not drop him (Virgil, AD, 2026-12-24: "a head hit that does not kill now has its
+  // own smaller paint and a shorter hold, 0.05 s"). The same hard hit as outlaw_head_burst on the first frame, and
+  // HOLD ms on a small dry spray where the big one has its gout: no weight under it, half as long. So the ear tells
+  // "in the head, and he is still up" from the kill.
+  outlaw_head_hurt: { count: 3, make(v) {
+    const HOLD = 50, LEAD = 8, AT = PRE, B = PRE + HOLD - LEAD, seed = 1010 + 5 * v;
+    const crack = click('rubberduck/wood_hit_04.ogg', 46, [1.6, 1.7, 1.5][v - 1], 900);
+    const bone = click('woodcrack/crack' + ['10', '01', '07'][v - 1] + '.flac', 42, [1.35, 1.25, 1.3][v - 1], 700);
+    const snap = click('flesh/punch_' + [2465, 2463, 2468][v - 1] + '.flac', 36, 1.25, 1100);
+    const knock = K.lp(click('rubberduck/wood_hit_0' + [4, 7, 7][v - 1] + '.ogg', 60, 0.85, 180), 1400);
+    const stab = K.hp(take('library/sacrifice_stab_a_' + [2, 3, 1][v - 1] + '.wav', 110, 1.1, 90), 500);
+    const spit = K.lp(K.hp(K.shape(K.head(K.load(REF + 'flesh/splat_' + [2, 5, 3][v - 1] + '.flac'), 120, 0.5, 14), 2, 30, 90), 700), 6000);
+    const air = K.shape(K.glide(K.hp(K.noise(120, 'white', seed), 1800), 9000, 3000, 'lp', 0.7, 90), 2, 15, 90);
+    return K.mix([[finish(K.mix([[crack, AT, 0], [bone, AT + 0.4, -2], [snap, AT + 0.3, -4], [knock, AT + 1, -4],
+      [stab, B, -9], [K.norm(spit, 0), B + 3, -11], [K.norm(air, 0), B, -19]]), 11000), LEAD, 0]]);
+  } },
+  // His gun meeting the ground (Virgil, AD's outlaws, 2026-12-24: figures.on('gun', at) at the true moment, 0.73 to
+  // 1.0 s after the shot). On dirt: a dull pat, the iron heard only as a short dead knock inside it, a puff of dust.
+  outlaw_gun_land: { count: 3, make(v) {
+    const seed = 1040 + 3 * v;
+    const pat = K.hp(K.lp(take('kenney/impactSoft_heavy_00' + [2, 4, 1][v - 1] + '.ogg', 110, [1.5, 1.62, 1.4][v - 1], 90), 2600), 260);
+    const iron = K.lp(K.hp(click('kenney/impactMetal_light_00' + [0, 3, 1][v - 1] + '.ogg', 45, [0.8, 0.86, 0.75][v - 1], 300, 50), 400), 2200);
+    const grit = K.shape(K.hp(K.noise(140, 'pink', seed), 1600), 4, 20, 110);
+    return finish(K.mix([[pat, PRE, 0], [iron, PRE + 1, -7], [K.norm(grit, 0), PRE + 4, -12]]), 6000);
+  } },
+  // The same on boards (a porch, a floor, a stair): a knock of wood, the iron's clack, and once more, smaller, as it
+  // turns over and lies.
+  outlaw_gun_land_wood: { count: 3, make(v) {
+    const r = K.rng(1070 + 3 * v), gap = 95 + 35 * r();
+    const knock = K.hp(take('kenney/impactWood_medium_00' + [1, 3, 0][v - 1] + '.ogg', 130, [1.25, 1.35, 1.15][v - 1], 110), 220);
+    const iron = K.lp(click('kenney/impactMetal_light_00' + [2, 4, 0][v - 1] + '.ogg', 70, [0.85, 0.9, 0.8][v - 1], 500, 80), 5000);
+    const plank = K.lp(take('kenney/impactPlank_medium_00' + [0, 2, 4][v - 1] + '.ogg', 110, 0.9, 100), 900);
+    const knock2 = take('kenney/impactWood_medium_00' + [4, 2, 3][v - 1] + '.ogg', 80, 1.3, 70);
+    const iron2 = K.lp(click('kenney/impactMetal_light_00' + [1, 0, 3][v - 1] + '.ogg', 50, 1.0, 600, 60), 4500);
+    return finish(K.mix([[knock, PRE, 0], [iron, PRE + 1.5, 0], [plank, PRE + 1, -10], [K.hp(knock2, 300), PRE + gap, -7], [iron2, PRE + gap + 1, -7]]), 9000);
+  } },
+  // He himself coming down on boards (figures.on('down', at) gives the place): the body as on the street, and under
+  // it the porch's hollow boom and a board's rattle in place of the dust.
+  outlaw_fall_wood: { count: 3, make(v) {
+    const f = ['bsb/bsb_2455.flac', 'bsb/bsb_2453.flac', 'bsb/bsb_2452.flac'][v - 1];
+    const raw = K.load(REF + f);
+    const body = K.hp(K.norm(K.shape(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 30), 420), 4, 170, 240), 0), 110);
+    const boom = K.lp(take('kenney/impactWood_heavy_00' + [0, 2, 4][v - 1] + '.ogg', 260, [0.72, 0.78, 0.68][v - 1], 220), 1100);
+    const plank = K.hp(take('kenney/impactPlank_medium_00' + [1, 3, 0][v - 1] + '.ogg', 150, 0.85, 130), 250);
+    const rattle = K.hp(take('kenney/impactWood_medium_00' + [2, 4, 1][v - 1] + '.ogg', 70, 1.2, 60), 500);
+    const knock = K.hp(take('kenney/impactWood_medium_00' + [0, 1, 3][v - 1] + '.ogg', 120, 0.9, 100), 250);
+    const at = K.peakOf(body).ms;                                        // the boards answer on the body's own thump
+    return finish(K.mix([[body, PRE, 0], K.onPeak(boom, PRE + at + 2, -6), K.onPeak(plank, PRE + at + 4, 0), K.onPeak(knock, PRE + at + 3, -1), [rattle, PRE + at + 75, -5]]), 7000);
+  } },
+  // An outlaw's boot coming down (Virgil, AD, 2026-12-24: figures.on('step', at, id, speed), "each time a boot comes
+  // down while a man walks or runs"; a walk every 0.44 s, a fight every 0.31 s; "the sign comes with the heel").
+  // Not the player's own step: a heavier boot (other recordings, played slower), and behind the heel the small ching
+  // of a spur, so the ear knows men are coming before the eye does. The heel is at the file's start.
+  outlaw_step: { count: 4, make(v) {
+    const seed = 1100 + 7 * v;
+    const sole = heelFirst('kenney/footstep0' + [2, 8, 3, 9][v - 1] + '.ogg', 170, [0.9, 0.86, 0.92, 0.88][v - 1]);
+    const heel = K.lp(take('kenney/footstep_concrete_000.ogg', 70, [0.8, 0.74, 0.86, 0.78][v - 1], 60), 700);
+    const grit = K.shape(K.hp(K.noise(90, 'pink', seed), 1600), 4, 15, 70);
+    return finish(K.mix([[sole, PRE, 0], [heel, PRE, -8], [K.norm(grit, 0), PRE + 6, -15], [spur(v, seed), PRE + 22, -12]]));
+  } },
+  // The same on boards (a porch, a floor, a stair): the heel's knock on a hollow board, the board's low answer, the
+  // sole after, the spur.
+  outlaw_step_wood: { count: 4, make(v) {
+    const seed = 1140 + 7 * v;
+    const knock = take('rubberduck/wood_hit_0' + [3, 1, 3, 6][v - 1] + '.ogg', 120, [0.8, 0.7, 0.72, 0.78][v - 1]);
+    const low = take('kenney/footstep_wood_001.ogg', 90, [0.92, 0.84, 1.0, 0.88][v - 1]);
+    const plank = take('kenney/impactPlank_medium_00' + [3, 1, 4, 2][v - 1] + '.ogg', 110, 0.85);
+    const sole = take('kenney/footstep0' + [8, 2, 9, 3][v - 1] + '.ogg', 130, 0.95);
+    return finish(K.mix([[knock, PRE, 0], [low, PRE, [-6, -6, -5, -6][v - 1]], [plank, PRE + 0.3, -9], [sole, PRE + 14, -15], [spur(v + 2, seed), PRE + 24, -13]]), 7000);
   } },
   // The player hit (`playerHurt`): at the ear, in his own body. The same hit as an outlaw's, darker and with more
   // weight (it is felt, not seen), and his own short grunt: a lower voice than the outlaws'.

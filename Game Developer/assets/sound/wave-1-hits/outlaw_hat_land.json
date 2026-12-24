@@ -2,7 +2,7 @@
   "name": "outlaw_hat_land",
   "category": "wave-1-hits",
   "gain": 0.289,
-  "use": "his hat coming down after a ball to the head, about 1.6 s after the hit: the moment it touches the ground. Placed where it lands. No event yet: it comes with the outlaw's model",
+  "use": "his hat touching the ground after any kill (the outlaws' figures.on('hat', at); 0.87 to 1.47 s after the shot). Placed where it lands. On dirt or boards alike",
   "variations": [
     {
       "file": "outlaw_hat_land_1.wav",

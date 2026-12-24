@@ -10,10 +10,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { makeSky, sunVector } from './sky.js';
-import { makePaint, flashTexture, dabTexture } from './paint.js';
+import { makePaint, dabTexture } from './paint.js';
 import { buildWorld } from './world.js';
 import { makeSkyProbe, setRoofLight, setSunSteps, skyLit } from './batch.js';
-import { makeFigures } from './figures.js';
+import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
 import { makeThings } from './things.js';
@@ -42,6 +42,8 @@ export const QUALITY = {
  */
 const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65 };
 const BOTH = 1.33;
+/** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
+const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
 
 const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
 
@@ -121,9 +123,20 @@ export function createView(canvas, opts = {}) {
   scene.add(...pool, muzzleLight);
 
   const paint = makePaint(renderer);
-  const flashTex = flashTexture();
   const glowTex = dabTexture(0);
-  const figures = makeFigures(scene, flashTex);
+  // Virgil, AD's outlaws (assets/models/outlaws). They ask what lies under a place, so a hat or a dropped gun
+  // lands on the porch, the step or the street: only what never moves counts, and not the walls nobody sees.
+  const figures = makeFigures(scene, null, {
+    ground: (x, y, z) => {
+      const h = raycast(level.world, x, y, z, 0, -1, 0, 30, true);
+      return h && h.box.mat !== 'edge' ? y - h.t : null;
+    },
+  });
+  // Told when an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at [x, y, z], and at each boot
+  // that comes down while he walks or runs ('step', with his speed in metres a second).
+  let onLand = null;
+  figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
+  let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
   const loose = makeLoose(scene);
@@ -233,8 +246,9 @@ export function createView(canvas, opts = {}) {
     vm.setAspect(camera.aspect, 54 - 12 * (1 - zoom) * 2);
   }
 
-  /** Builds the picture of a level and sets its light. */
-  function setLevel(next) {
+  /** Builds the picture of a level and sets its light. `seed`: which men the gang is (the same seed, the same men). */
+  function setLevel(next, seed = dealt) {
+    dealt = seed;
     if (world) {
       scene.remove(world.group);
       world.dispose();
@@ -260,7 +274,7 @@ export function createView(canvas, opts = {}) {
     scene.add(world.group);
     probe = makeSkyProbe(level.world);
     lampsOn = world.lamps.filter((l) => l.on);
-    figures.reset(probe);
+    figures.reset(probe, dealt);
     things.reset();
     fx.setLight(def, world.lamps, probe);
     thrown.clear();
@@ -357,10 +371,11 @@ export function createView(canvas, opts = {}) {
     get scale() {
       return scale;
     },
-    /** The same level from the start: the outlaws, the pickups, the smoke and the holes are wiped. */
-    restart() {
+    /** The same level from the start: the outlaws, the pickups, the smoke and the holes are wiped. A new seed deals new men. */
+    restart(seed = dealt) {
       if (!level) return;
-      figures.reset(probe);
+      dealt = seed;
+      figures.reset(probe, dealt);
       things.reset();
       loose.reset();
       knives.reset();
@@ -373,6 +388,15 @@ export function createView(canvas, opts = {}) {
     },
     get level() {
       return level;
+    },
+    /** A promise: the outlaws' file is read. Until then nobody is drawn, so no level should run. */
+    ready: menReady,
+    /**
+     * `fn(what, at, speed, id)`: an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at
+     * [x, y, z], or a boot of his comes down ('step', with his speed). `id`: which outlaw. For the sound.
+     */
+    set onLand(fn) {
+      onLand = fn;
     },
     /**
      * What happened in the steps since the last frame. Gives back how many seconds the game itself is to hold
@@ -392,7 +416,9 @@ export function createView(canvas, opts = {}) {
         }
         cam.hold = Math.max(cam.hold, feel.hold);
         cam.shake = Math.max(cam.shake, feel.shake);
-        if (feel.dark > 0) for (const id of headshots(hits)) figures.struck(id, feel.dark, DARK, !!g.weapons.beat && hits.some((h) => h.enemy === id && h.killed));
+        // The dark man does not move while he is dark, so his fall begins when the hold is over, with the game held
+        // or not: nothing more is to be added for the beat (`late` stays off).
+        if (feel.dark > 0) for (const id of headshots(hits)) figures.struck(id, feel.dark, DARK, false);
       };
       // The way a ball flew that broke something in this step: its pieces go that way.
       let ball = null;
@@ -419,7 +445,12 @@ export function createView(canvas, opts = {}) {
           cam.flash = 0;
           shots.push(ev);
           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
-        } else if (ev.type === 'enemyShot') fx.enemyShot(ev);
+        } else if (ev.type === 'enemyShot') {
+          fx.enemyShot(ev);
+          // His fire and smoke are thrown paint too, from the end of his barrel as the picture has it.
+          const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
+          thrown.shot({ from: figures.muzzle(ev.id) ?? ev.from, dir: [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l], to: ev.to, big: HIS_FIRE[ev.weapon] ?? 0.85 });
+        }
         else if (ev.type === 'land') {
           vm.onEvent(ev, g);
           cam.dip = Math.min(0.12, ev.speed * 0.011);
@@ -479,7 +510,7 @@ export function createView(canvas, opts = {}) {
       followSun(ex, ey, ez);
       lamps(dt, t);
       world.update(g, dt, t);
-      figures.sync(g, alpha, dt, t);
+      figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
       knives.sync(g, alpha, dt, t);

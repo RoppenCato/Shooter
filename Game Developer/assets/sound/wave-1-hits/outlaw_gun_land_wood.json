@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_gun_land_wood",
+  "category": "wave-1-hits",
+  "gain": 0.279,
+  "use": "the same on boards: instead of outlaw_gun_land when the place it lands on is wood",
+  "variations": [
+    {
+      "file": "outlaw_gun_land_wood_1.wav",
+      "seconds": 0.186,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_gun_land_wood_2.wav",
+      "seconds": 0.195,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_gun_land_wood_3.wav",
+      "seconds": 0.179,
+      "peak_dbfs": -1
+    }
+  ]
+}

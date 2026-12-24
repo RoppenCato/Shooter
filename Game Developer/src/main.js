@@ -80,6 +80,21 @@ let bot = null;
 let acc = 0;
 let held = 0; // seconds the game still holds still: a kill, a hit on the head (src/data/feel.js)
 let heldAgo = 9; // seconds since such a hold began
+// The outlaws' file is read: until then nobody would be drawn, so no step of a level runs. If it cannot be read the
+// game runs on without them rather than stand still for ever, and says so.
+let menIn = false;
+view.ready.then(
+  () => {
+    menIn = true;
+  },
+  (err) => {
+    menIn = true;
+    console.error('The outlaws could not be read:', err);
+  },
+);
+view.onLand = (what, at, speed, id) => {
+  if (g) sound.land(g, what, at, speed, id);
+};
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;
 let lastInput = null;
@@ -126,9 +141,10 @@ function start(i) {
   const level = levels[i];
   if (!level) return;
   levelIndex = i;
-  if (view.level !== level) view.setLevel(level);
-  else view.restart();
   const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
+  // The seed deals the gang too: other men each time a level starts, the same men with `?seed=`.
+  if (view.level !== level) view.setLevel(level, seed);
+  else view.restart(seed);
   // `?guns=1`: every gun from the start, to try them.
   g = createGame(level, { seed, difficulty: settings.difficulty, loadout: params.get('guns') === '1' ? WEAPON_ORDER : [] });
   bot = botPlays ? makeBot() : null;
@@ -234,7 +250,7 @@ function frame(real) {
     view.renderMenu(dt, t);
     return;
   }
-  const running = mode === 'playing' || mode === 'over';
+  const running = (mode === 'playing' || mode === 'over') && menIn;
   if (running && !dev.paused) {
     // While the game holds, its steps wait; the picture's own things (the paint in the air, the gun in the hand)
     // go on.

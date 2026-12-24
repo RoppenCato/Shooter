@@ -105,8 +105,16 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[ ]` **Robin plays them** and says how each feels and sounds (every number is mine)
    - `[x]` AD: the hand's picture kept once for all six guns, in the game 2026-12-24
 
-10. `[ ] Built` `[ ] Checked` · AD, GD · **The outlaws in detail** (Robin, 2026-12-24): three stills, **Robin
+10. `[x] Built` `[ ] Checked` · AD, GD · **The outlaws in detail** (Robin, 2026-12-24): three stills, **Robin
     picks**, then the figure with bones (9 000 triangles near, 2 000 far) in place of the boxes
+   - `[x]` Robin's pick (2026-12-24, in Virgil, AD's chat): 1 for the gang, 2 for the wanted man, with variations
+   - `[x]` AD: the gang dealt from a seed and three wanted men, moved by code (`out\outlaws`)
+   - `[x]` GD: in the game in place of the boxes, a new gang at each start, their shots as thrown paint,
+     2026-12-24 (`docs/state/art.md`, "The outlaws")
+   - `[x]` SD, GD: the body, the gun and the hat landing, on dirt and on boards; their steps; the head hit a man
+     lives through (`docs/state/sound.md`)
+   - `[ ]` AD: a man who falls forward over a roof's edge lies half in the air
+   - `[ ]` the frame rate on the weak laptop with ten of them
 
 ## Needs from the studios, in order
 
