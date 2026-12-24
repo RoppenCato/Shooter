@@ -72,6 +72,11 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   up on the balcony as well. Implement your new houses." The houses, their rooms and their furniture are Virgil,
   AD's; where they stand in a level, the ladders, hatches and doors as rules, the outlaws on the stairs and how
   many there are, are Wade, GD's (mine). Open: what it means to shoot a prisoner (question 13).
+- **Horses, signs and decorations** (Robin, 2026-12-24, in Virgil, AD's chat, after the houses): "Make horses that
+  can stand a little bit of everywhere it makes sense, outside salons etc."; then "cool designs on the signs"; then
+  "decorations, plants, pots" of the time. How they look and where they stand is Virgil, AD's. A horse never walks;
+  in the rules it is a body that stops men and balls (Wade, GD, mine). Open: whether a horse can be hurt
+  (question 14).
 - **The setting** (Robin, 2026-12-22): a western, "the weapons, areas, style etc need to go with that". The American
   Southwest about 1880 (Wade, GD, mine, from his five paintings: sage, chamisa, mesas). Guns of the time: a
   single-action six-shooter, a lever-action repeater, a double-barrelled coach gun, the same cut short, a
@@ -140,6 +145,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   the town, a jail with prisoners joined to the sheriff's office, and many ways into a building: a back door, a
   window, a hatch in the roof, a balcony with its stair (Robin's words under "How it plays"; said in Virgil, AD's
   chat).
+- 2026-12-24: horses standing where it makes sense, designs on the signs, decorations of the time (Robin's words
+  under "How it plays"; said in Virgil, AD's chat).
 - 2026-12-24: the outlaws are stills 1 (the gang) and 2 (the wanted man), with variations so no two look the same;
   the blood and the gunfire are "thrown paint" (take 3), with more blood and an effect he can see and feel on a
   headshot; the six-shooter's reload ends with the cylinder spun (Robin's words under "The look and the sound";
@@ -164,3 +171,5 @@ their section with the date.
 12. What Wade, GD may do alone in a long session (Wade, GD).
 13. The prisoners behind the bars: can they be shot, and does it cost or gain anything (Virgil, AD and Wade, GD,
     2026-12-24). Until he says: they can be shot, nothing gained, nothing lost.
+14. The horses: can a horse be hurt (Virgil, AD and Wade, GD, 2026-12-24). Until he says: a ball stops in a horse
+    with a puff of dust, no blood, and the horse stands.

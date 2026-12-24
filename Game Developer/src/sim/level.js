@@ -12,6 +12,7 @@ import { SKIES } from '../data/skies.js';
 import { PLAYER } from '../data/player.js';
 import { THINGS } from '../data/things.js';
 import { HOUSES } from '../data/houses.js';
+import { HORSE } from '../data/horses.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
@@ -393,6 +394,27 @@ export function readLevel(data, plans = HOUSES) {
     props.push({ kind: p.kind, x: at[0], y, z: at[1], rot: num(p.rot, 0), size: own, shape, seed: n, flip });
   }
 
+  // The horses (src/data/horses.js has the form): each a body of three boxes along its spine.
+  const horses = [];
+  const rawHorses = Array.isArray(data.horses) ? data.horses : [];
+  if (rawHorses.length) {
+    const before = rawHorses.some((h) => !Number.isFinite(h?.y)) ? makeWorld(boxes, 4) : null;
+    rawHorses.forEach((raw, n) => {
+      const hid = typeof raw?.id === 'string' && raw.id ? raw.id : `horse${n + 1}`;
+      const at = twoNumbers(raw?.at);
+      if (!at) return say(`The horse "${hid}" needs "at": [x, z].`);
+      if (ids.has(hid)) say(`A horse and something else are both called "${hid}".`);
+      ids.add(hid);
+      const deg = num(raw.deg, 0);
+      const y = Number.isFinite(raw.y) ? raw.y : floorAt(before, at[0], at[1], 0.3);
+      const fx = -Math.sin((deg * Math.PI) / 180);
+      const fz = -Math.cos((deg * Math.PI) / 180);
+      const half = HORSE.box / 2;
+      for (const k of [-HORSE.step, 0, HORSE.step]) add(at[0] + fx * k - half, y, at[1] + fz * k - half, at[0] + fx * k + half, y + HORSE.high, at[1] + fz * k + half, 'horse', { id: hid, horse: hid, draw: false });
+      horses.push({ id: hid, x: at[0], y, z: at[1], deg, tied: threeNumbers(raw.tied) ?? null });
+    });
+  }
+
   const world = makeWorld(boxes, 4);
   world.ladders = ladders;
   // A ladder must let a man off at its top: floor ahead of it (the way he looks) or to a side.
@@ -557,7 +579,8 @@ export function readLevel(data, plans = HOUSES) {
     secrets,
     goal,
     // For the picture only
-    view: { buildings, houses, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+    horses,
+    view: { buildings, houses, horses, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
   };
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
 }

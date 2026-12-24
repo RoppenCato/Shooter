@@ -96,6 +96,20 @@ clip in seconds** (`moments`), so one loader reads every gun.
 **The outlaws**: big work, so three stills first and Robin picks. Then the figure by the budget above, with the
 clips `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`. The shotgunner may carry the sawn-off (the picture only).
 
+## Houses with rooms and horses (Robin, 2026-12-24, in Virgil, AD's chat; Virgil, AD has them)
+
+**The houses** are in the game (`docs/state/art.md`). Their budget, mine: a level may hold 6 000 boxes; the houses
+in view 200 000 triangles and 150 draws (they take 160 000 and 45 from the street); lamps any number, the picture
+lights the five nearest. Still to come from him: the painted signs, the old houses dressed, decorations.
+
+**Horses**, asked of him on 2026-12-24: a horse that stands and lives (ears, tail, a shifted hoof, the head to who
+comes near, a start at a shot), at the rails and in the corral. Budget, mine: under 4 000 triangles near and under
+1 200 past 30 m, one material, drawn as instances where it can be; at most 12 in a level; 30 draws for all of them
+with their shadows. Its door as the houses': `makeHorses({ dress })`, `build(level)`, `update(game, dt, t, eye)`,
+`dispose()`. What it may read: `g.player`, `g.noise` (the loudest thing heard this step) and
+`level.view.horses`; a ball that struck one is in the shot's hits with `mat: 'horse'` and `on` its id. The form
+is in `src/data/horses.js`. Until it lands a horse is a plain wooden shape.
+
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 
 The repeater and the coach gun in the hand are in (above). Still to come: the rifleman, the shotgunner and the wanted man; the rock, the cliff, the

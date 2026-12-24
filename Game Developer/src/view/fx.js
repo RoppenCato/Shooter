@@ -426,6 +426,11 @@ export function makeFx(scene, quality) {
         dab(p, nrm, size, WHITE, 1, h.on, 0.012, 1, r2(0, Math.PI * 2), MARKS.squares[shaped.square][rnd() < 0.5 ? 0 : 1], along, along ? shaped.room : null);
         return;
       }
+      if (h.mat === 'horse') {
+        // A horse: a puff of the dust in its coat, no mark, no blood (whether it can be hurt is Robin's to say).
+        dust(p, nrm, DUST, 3, 1.0, 0.3);
+        return;
+      }
       if (h.mat === 'ground') {
         dust(p, nrm, DUST, 4, 1.4, 0.5);
         chips(p, nrm, DUST, 3);
@@ -580,7 +585,7 @@ export function makeFx(scene, quality) {
       if (WOODEN.has(h.mat)) {
         dust(p, nrm, SPLINTER, 1, 0.8, 0.2);
         chips(p, nrm, SPLINTER, 3, SPLINTER_CELL);
-      } else if (h.mat === 'ground' || h.mat === 'hay' || h.mat === 'cloth') dust(p, nrm, MAT_DUST[h.mat] ?? DUST, 2, 1.0, 0.3);
+      } else if (h.mat === 'ground' || h.mat === 'hay' || h.mat === 'cloth' || h.mat === 'horse') dust(p, nrm, MAT_DUST[h.mat] ?? DUST, 2, 1.0, 0.3);
       else {
         dust(p, nrm, MAT_DUST[h.mat] ?? MAT_DUST.stone, 2, 1.1, 0.3);
         for (let i = 0; i < 5; i++) glow.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 4) + r2(-2, 2), nrm[1] * r2(1, 4) + r2(0, 3), nrm[2] * r2(1, 4) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2.2, 1, 1, 0.5, 6);

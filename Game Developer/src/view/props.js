@@ -120,6 +120,15 @@ const BUILD = {
     k.box('darkWood', -0.75, 0, 0, 0.1, 0.1, 0.8);
     k.box('darkWood', 0.75, 0, 0, 0.1, 0.1, 0.8);
   },
+  // A horse nobody has drawn yet (a stand-in until Virgil, AD's): it looks along -z, as the rules' body lies.
+  horse(k) {
+    const coat = { tint: [0.95, 0.72, 0.5] };
+    k.box('darkWood', 0, 0.82, 0, 0.56, 0.66, 1.7, coat);
+    for (const [x, z] of [[-0.19, -0.66], [0.19, -0.66], [-0.19, 0.66], [0.19, 0.66]]) k.box('darkWood', x, 0, z, 0.14, 0.84, 0.16, coat);
+    k.box('darkWood', 0, 1.2, -0.98, 0.3, 0.62, 0.42, { ...coat, rx: -0.5 });
+    k.box('darkWood', 0, 1.62, -1.42, 0.25, 0.3, 0.6, { ...coat, rx: 0.35 });
+    k.box('darkWood', 0, 0.78, 0.9, 0.1, 0.62, 0.1, { tint: [0.4, 0.3, 0.22] });
+  },
   hitch(k) {
     k.box('darkWood', -1.15, 0, 0, 0.13, 1.0, 0.13);
     k.box('darkWood', 1.15, 0, 0, 0.13, 1.0, 0.13);

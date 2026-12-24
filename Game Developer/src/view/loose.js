@@ -626,7 +626,7 @@ export function makeLoose(scene, furniture = null) {
      * way the surface faces, which of the marks' squares to use, and the way the grain runs there.
      */
     strike(id, from, to) {
-      if (!kit || !st) return undefined;
+      if (!kit || !st || !/^t\d+$/.test(String(id))) return undefined; // only a thing: a door or a horse is not one
       const i = Number(String(id).slice(1));
       const w = where[i];
       const s = st[i];

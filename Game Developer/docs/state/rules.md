@@ -181,6 +181,23 @@ His words are in the brief. The plans are Virgil, AD's; the rules below are mine
   outlaws and cell doors (they open any door that is not locked); a hatch in a level played by the bot; what a
   man upstairs does when the stair is blocked by a crate.
 
+## Horses (Robin, 2026-12-24)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Make horses that can stand a little bit of everywhere it makes sense,
+outside salons etc." How they look and where they stand is Virgil, AD's; the rules are mine.
+
+- A level says `"horses": [{ "id", "at": [x, z], "deg", "y"?, "tied"?: [x, y, z] }]` (`src/data/horses.js` has
+  the form). `deg` as an outlaw's `face`: 0 north, 90 west, any angle. Left out, `y` is the ground there.
+- **A horse never walks.** It is a body that stops men and balls: three square boxes of 0.7 m along its spine,
+  1.55 m high, since the world's boxes are not turned. From the side a ball stops 0.35 to 0.49 m from the spine
+  at any angle; past its ends and over its back a ball flies on. The outlaws' way-finding goes round it.
+- A ball that strikes one says the material `horse` and `on` the horse's id, the player's ball and an outlaw's
+  alike. **Stand-in rule, mine, until Robin says** (the brief's open question 14): the ball stops with a puff of
+  dust, no blood, no mark, and the horse stands. A thrown knife drops off it.
+- A level where a horse shuts off a place that must be walked to is refused, as for any other wall.
+- No level has a horse yet: Virgil, AD drafts where they stand. Until his model lands a horse is drawn as a
+  plain wooden shape. Tried through `dev.play` with four at two rails: seen, shot at, no error.
+
 ## The levels
 
 - **Bitter Wells** (golden hour), **built round the new houses since 2026-12-24** (Robin, 2026-12-24, in Virgil,

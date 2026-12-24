@@ -17,7 +17,7 @@ const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 const BULLET_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door']);
 const BULLET_STONE = new Set(['rock', 'stone']);
 // The unseen wall round a level ('edge') is struck in silence.
-const bulletInto = (mat) => (mat === 'edge' ? null : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' ? 'bullet_cloth' : 'bullet_ground');
+const bulletInto = (mat) => (mat === 'edge' ? null : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
 /** Which of Hank, SD's sounds a thing picked up makes; a drink has none yet (the stand-in plays). */
 const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kind.startsWith('ammo-') ? 'pickup_rounds' : kind === 'knife' ? 'pickup_knife' : kind.startsWith('weapon-') ? 'pickup_gun' : null);
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
@@ -35,7 +35,7 @@ const BREAK = {
 // The repeater's lever after a shot: at the bottom of its swing, and home (his clip `fire`: 0.165 and 0.315 s).
 const LEVER = ARMS.rifle.moments.fire;
 const KNIFE_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door', 'darkWood', 'plant']);
-const KNIFE_SOFT = new Set(['ground', 'hay', 'cloth']);
+const KNIFE_SOFT = new Set(['ground', 'hay', 'cloth', 'horse']);
 // An empty click on a rifle (Virgil, AD's clips `dry`): the lever is let a third of the way down to look, and shut
 // again. One file for both moves (Hank, SD), its loudest moment on the shut.
 const DRY = { rifle: ARMS.rifle.moments.dry.shut, longrifle: ARMS.longrifle.moments.dry.shut };

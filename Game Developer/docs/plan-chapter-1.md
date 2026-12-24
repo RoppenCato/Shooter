@@ -127,7 +127,10 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      (`docs/state/art.md`)
    - `[x]` AD, GD: the new Bitter Wells with the hotel in its middle (his draft; the same ten outlaws, two moved),
      2026-12-24
-   - `[ ]` AD: the painted signs, the old houses dressed, horses at the rails (Robin, 2026-12-24, in his chat)
+   - `[ ]` AD: the painted signs, the old houses dressed, decorations (Robin, 2026-12-24, in his chat)
+   - `[x]` GD: the horses as rules, 2026-12-24: a list in a level, a body that stops men and balls, a plain
+     stand-in to see (`docs/state/rules.md`, "Horses")
+   - `[ ]` AD: the horse itself and where they stand; `[ ]` Robin: can a horse be hurt (the brief's question 14)
    - `[ ]` Robin: what it means to shoot a prisoner (the brief's open question 13)
    - `[x]` SD, GD: a hand and a boot on a ladder's rung, a hatch, a cell door (`assets/sound/wave-1-houses`), in the
      game 2026-12-24
