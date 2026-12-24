@@ -152,9 +152,11 @@ rifle with a brass telescope, a bowie knife.
 - **Not done**: his pale streak behind the flying knife; his "as much more smoke" for the shotguns (the smoke is
   as it was); the three marks in the glass mean nothing (a ball does not drop). The repeater's `reloadEnd`
   does not work the lever; Hank, SD's sound for that moment is a hand home on the wood since his second cut.
-- **The weight**: 4.2 MB for the five (the first load is 9.7 MB of the 15), 12 more pictures of 1024 by 1024 in
-  memory. The hand's picture is the same in all six guns; Virgil, AD offered to take it out of five so the game
-  keeps one. Asked for, not pressing.
+- **The weight**: 3.8 MB for the five (the first load is 8.7 MB of the 15), 7 more pictures of 1024 by 1024 in
+  memory. **The hand's painted picture is kept once**, in the six-shooter's file (Virgil, AD, 2026-12-24, his
+  commit 7f7c131): the `skin` of the other five carries none and borrows it in `dress()`
+  (`src/view/sixgun.js`), so the six-shooter is always painted first. Seen in the pane: the hands on the
+  repeater, the coach gun and the knife look as before.
 - **Seen in the game, 2026-12-24** (the pane, 1280 by 720): each gun held, shot, reloaded; the repeater at the
   eye with the lever working; one barrel, the hold with one hammer down, both barrels; the sawn-off flicked
   open; the buffalo rifle's round going in; the glass on an outlaw 22 m off; the slash, the backhand, the throw,

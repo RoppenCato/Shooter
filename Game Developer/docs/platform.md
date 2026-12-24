@@ -27,7 +27,7 @@ answered yet is marked "open" with the brief's question number.
 | What | Budget | Now |
 | --- | --- | --- |
 | Frame rate | 60 a second on a laptop without its own graphics card, on "Medium" | not measured on Robin's computers |
-| First load | under 15 MB with art and sound | 9.7 MB on 2026-12-24: the six guns and the things 5.5 MB, the sound 2.3 MB (261 files), the code 0.9 MB, pictures 0.2 MB. The guns' files come in after the game has started |
+| First load | under 15 MB with art and sound | 8.7 MB on 2026-12-24 (the files' own sizes added up): the six guns and the things 5.1 MB, the sound 2.4 MB (278 files), the code 0.9 MB, pictures 0.2 MB. The guns' files come in after the game has started |
 | Triangles in view | under 1 million on "High" | about 670 000 on level 1 |
 | Draw calls | under 1000 | 420 to 720 on level 1 |
 

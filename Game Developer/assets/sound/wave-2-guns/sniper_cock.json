@@ -2,7 +2,7 @@
   "name": "sniper_cock",
   "category": "wave-2-guns",
   "gain": 0.422,
-  "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)",
+  "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload)",
   "variations": [
     {
       "file": "sniper_cock_1.wav",

@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T08:03:35.938Z",
+  "made": "2026-12-24T08:11:18.646Z",
   "sounds": {
     "rifle_shot": {
       "files": [
@@ -137,11 +137,11 @@
         0.286
       ],
       "loud_db": -15.3,
-      "target_db": -15.5,
-      "use": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever",
-      "gain": 0.285,
+      "target_db": -14.5,
+      "use": "reloadEnd, weapon rifle: two beats. The loading gate snaps shut 0.14 s before the loudest moment (on `reloadEnd.gate`, 0.06 s); the loudest moment is the hand home on the wood, on `reloadEnd.home` (0.20 s). No lever. Start it with the clip",
+      "gain": 0.32,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15.5 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -14.5 dB relative to it"
     },
     "rifle_draw": {
       "files": [
@@ -168,10 +168,26 @@
       ],
       "loud_db": -15.9,
       "target_db": -15,
-      "use": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it",
+      "use": "dry, weapon rifle: the hammer on an empty chamber. Then rifle_dry_lever with its loudest moment on `dry.shut` (0.30 s)",
       "gain": 0.324,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "rifle_dry_lever": {
+      "files": [
+        "rifle_dry_lever_1.wav",
+        "rifle_dry_lever_2.wav"
+      ],
+      "seconds": [
+        0.161,
+        0.159
+      ],
+      "loud_db": -18.8,
+      "target_db": -16.5,
+      "use": "after rifle_dry: the lever let a third down to look (0.10 s before the loudest moment, on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s). Quieter than the lever after a shot",
+      "gain": 0.38,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16.5 dB relative to it"
     },
     "rifle_aim": {
       "files": [
@@ -576,7 +592,7 @@
       ],
       "loud_db": -16.2,
       "target_db": -13,
-      "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)",
+      "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload)",
       "gain": 0.422,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
@@ -634,10 +650,24 @@
       ],
       "loud_db": -14.3,
       "target_db": -13.5,
-      "use": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there",
+      "use": "dry, the buffalo rifle: the click. Then sniper_dry_lever with its loudest moment on `dry.shut` (0.30 s)",
       "gain": 0.32,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13.5 dB relative to it"
+    },
+    "sniper_dry_lever": {
+      "files": [
+        "sniper_dry_lever_1.wav"
+      ],
+      "seconds": [
+        0.191
+      ],
+      "loud_db": -14.9,
+      "target_db": -15.5,
+      "use": "after sniper_dry: the lever let a third down to look (on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s)",
+      "gain": 0.272,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15.5 dB relative to it"
     },
     "knife_slash": {
       "files": [
@@ -756,7 +786,7 @@
       ],
       "loud_db": -16.3,
       "target_db": -17,
-      "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`",
+      "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Its loudest moment on `draw.out` (0.09 s): the blade first out of the leather; the hand closing on the grip follows in the file, at about `ready`",
       "gain": 0.269,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"

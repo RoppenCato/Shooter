@@ -99,7 +99,7 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` SD: their sounds, two cuts, the second laid on the finished clips, in the game 2026-12-24
      (`docs/state/sound.md`)
    - `[ ]` **Robin plays them** and says how each feels and sounds (every number is mine)
-   - `[ ]` AD: the hand's picture kept once for all six guns (memory; not pressing)
+   - `[x]` AD: the hand's picture kept once for all six guns, in the game 2026-12-24
 
 10. `[ ] Built` `[ ] Checked` · AD, GD · **The outlaws in detail** (Robin, 2026-12-24): three stills, **Robin
     picks**, then the figure with bones (9 000 triangles near, 2 000 far) in place of the boxes

@@ -34,9 +34,13 @@ const BREAK = {
 const LEVER = ARMS.rifle.moments.fire;
 const KNIFE_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door', 'darkWood', 'plant']);
 const KNIFE_SOFT = new Set(['ground', 'hay', 'cloth']);
-// An empty click on a rifle (Virgil, AD's clips `dry`): the repeater's lever is worked again, down and shut; the
-// buffalo rifle's hammer is drawn again.
-const DRY = { rifle: ARMS.rifle.moments.dry, longrifle: ARMS.longrifle.moments.dry };
+// An empty click on a rifle (Virgil, AD's clips `dry`): the lever is let a third of the way down to look, and shut
+// again. One file for both moves (Hank, SD), its loudest moment on the shut.
+const DRY = { rifle: ARMS.rifle.moments.dry.shut, longrifle: ARMS.longrifle.moments.dry.shut };
+// The knife out of its leather: the loudest moment of its sound as the blade comes out (the clip's `draw.out`).
+// After a throw the next one is drawn when the throw's clip is over.
+const KNIFE_OUT = ARMS.knife.moments.draw.out;
+const KNIFE_NEXT = ARMS.knife.clips.alt.seconds - ARMS.knife.moments.alt.gone + KNIFE_OUT;
 const PASS = 2; // an outlaw's miss that comes this near the player's head is heard going by, in metres (Hank, SD's guess; mine to set)
 // A hit is heard a moment after the shot, so the ear gets the boom and then the hit: the distance at 250 m a second
 // (Hank, SD: 0.07 s for a man at 15 m in his film), never more than 0.4 s.
@@ -600,13 +604,10 @@ export function makeSound(opts = {}) {
       // The sawn-off's empty click is the coach gun's (Hank, SD).
       if (sample(ev.weapon === 'sawnoff' ? 'shotgun_dry' : `${GUN[ev.weapon]}_dry`)) {
         // What the hand does after it, as the clip shows it. Taken back if a reload starts first.
-        const D = DRY[ev.weapon];
-        if (!D) return;
+        const shut = DRY[ev.weapon];
+        if (!shut) return;
         unlay();
-        if (ev.weapon === 'rifle') {
-          laid.push(sample('rifle_lever_down', { land: (peak) => Math.max(0, (D.down ?? D.shut - 0.15) - peak) }), sample('rifle_lever_up', { land: (peak) => Math.max(0, D.shut - peak) }));
-        } else laid.push(sample('sniper_cock', { land: (peak) => Math.max(0, D.shut - peak) }));
-        laid = laid.filter(Boolean);
+        laid = [sample(`${GUN[ev.weapon]}_dry_lever`, { land: (peak) => Math.max(0, shut - peak) })].filter(Boolean);
         return;
       }
       click(0, 0.3, 2200);
@@ -686,6 +687,8 @@ export function makeSound(opts = {}) {
       // The six-shooter drawn and cocked: the cock lands as the gun is ready (0.23 s in; on the beat, two steps on).
       if (ev.weapon === 'revolver' && sample('revolver_hammer', { land: (peak) => small(g, 2, 0, peak) })) return;
       // The other guns out of their leather (Hank, SD): started as the gun comes up, their hammers in the file.
+      // The knife's a moment later, so its loudest moment is the blade coming out.
+      if (ev.weapon === 'knife' && sample('knife_draw', { land: (peak) => Math.max(0, KNIFE_OUT - peak) })) return;
       if (ev.weapon !== 'revolver' && sample(`${GUN[ev.weapon]}_draw`)) return;
       noise({ at: small(g, 0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 });
     },
@@ -698,6 +701,12 @@ export function makeSound(opts = {}) {
       if (sample(ev.throw ? 'knife_throw' : 'knife_slash', { land: (peak) => Math.max(0, (ev.throw ? K.alt.at : K.primary.at) - peak) })) return;
       if (ev.throw) noise({ at: 0.1, dur: 0.16, gain: 0.11, type: 'bandpass', from: 900, to: 2600, q: 1.2, attack: 0.05 });
       else noise({ at: 0.05, dur: 0.13, gain: 0.12, type: 'bandpass', from: ev.back ? 1700 : 1400, to: 520, q: 1.2, attack: 0.04, pan: ev.back ? -0.3 : 0.3 });
+    },
+    knifeThrown: (g) => {
+      // The next knife out of its leather, if he has one. Taken back if he puts the knife away first.
+      if (g.weapons.mag.knife < 1) return;
+      unlay();
+      laid = [sample('knife_draw', { land: (peak) => Math.max(0, KNIFE_NEXT - peak) })].filter(Boolean);
     },
     slash: (g, ev) => {
       // Into a man: the cut, with his own hurt or his end on top (enemyHurt, enemyDied), as Hank, SD has it.

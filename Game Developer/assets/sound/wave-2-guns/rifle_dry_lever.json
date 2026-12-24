@@ -1,0 +1,18 @@
+{
+  "name": "rifle_dry_lever",
+  "category": "wave-2-guns",
+  "gain": 0.38,
+  "use": "after rifle_dry: the lever let a third down to look (0.10 s before the loudest moment, on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s). Quieter than the lever after a shot",
+  "variations": [
+    {
+      "file": "rifle_dry_lever_1.wav",
+      "seconds": 0.161,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rifle_dry_lever_2.wav",
+      "seconds": 0.159,
+      "peak_dbfs": -1
+    }
+  ]
+}

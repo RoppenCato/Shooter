@@ -202,7 +202,11 @@ function makeHands(root, clips) {
  * Paints a model of Virgil, AD's in his own steps of light: `paint` is his data file's (for each paint its steps as
  * colours and the metals' glint), `light` the older way (steps as numbers). His five guns of 2026-12-24 are
  * painted by the same (src/view/arms.js).
+ *
+ * The hand's painted picture is kept once, in the six-shooter's file (Virgil, AD, 2026-12-24): the `skin` of his
+ * other guns carries none and borrows it. So the six-shooter is painted first.
  */
+let handPicture = null;
 export function dress(model, paint = PAINT, light = LIGHT) {
   const ramps = {};
   const paints = {};
@@ -211,10 +215,12 @@ export function dress(model, paint = PAINT, light = LIGHT) {
     // A skinned thing's own box is its rest pose's; the hands move far from it, and they are always in view.
     o.frustumCulled = false;
     const m = o.material;
+    if (m.name === 'skin' && m.map) handPicture ??= m.map;
+    const map = m.map ?? (m.name === 'skin' ? handPicture : null);
     const P = paint[m.name];
     if (P) {
       // His own paint: the file's colour, its painted picture and its shades from the points, lit in his steps.
-      paints[m.name] ??= stepPaint({ name: m.name, color: m.color, map: m.map, vertexColors: m.vertexColors, steps: P.steps, shine: P.shine });
+      paints[m.name] ??= stepPaint({ name: m.name, color: m.color, map, vertexColors: m.vertexColors, steps: P.steps, shine: P.shine });
       o.material = paints[m.name];
     } else if (light[m.name]) {
       // The file can only carry plain paints. A stepped paint keeps the file's colour, its painted picture if
@@ -223,7 +229,7 @@ export function dress(model, paint = PAINT, light = LIGHT) {
       o.material = new THREE.MeshToonMaterial({
         name: m.name,
         color: m.color,
-        map: m.map,
+        map,
         gradientMap: ramps[m.name],
         vertexColors: m.vertexColors,
       });

@@ -28,7 +28,7 @@
     "skin": {
       "triangles": 4878,
       "colour": "#ffffff",
-      "picture": "the hand"
+      "picture": "the hand: not in this file, take the map of `skin` in six-shooter.glb"
     }
   },
   "triangles": 8510,
@@ -548,5 +548,5 @@
     "round",
     "case"
   ],
-  "bytes": 849600
+  "bytes": 778700
 }

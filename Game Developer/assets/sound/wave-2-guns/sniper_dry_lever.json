@@ -1,0 +1,13 @@
+{
+  "name": "sniper_dry_lever",
+  "category": "wave-2-guns",
+  "gain": 0.272,
+  "use": "after sniper_dry: the lever let a third down to look (on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s)",
+  "variations": [
+    {
+      "file": "sniper_dry_lever_1.wav",
+      "seconds": 0.191,
+      "peak_dbfs": -1
+    }
+  ]
+}

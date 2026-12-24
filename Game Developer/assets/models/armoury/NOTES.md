@@ -35,18 +35,18 @@ Here: `sheet.jpg` (all five in the street) and `armoury.mp4` (32 seconds, with H
 
 | Gun | File | Triangles, with the hands | Draws | Parts | Length |
 | --- | --- | --- | --- | --- | --- |
-| rifle | 850 KB | 8 510 | 6 | 44 | 1.09 m |
-| shotgun | 1 091 KB | 9 732 | 6 | 47 | 1.11 m |
-| sawn-off | 1 022 KB | 9 484 | 6 | 47 | 0.43 m |
-| buffalo rifle | 843 KB, and 139 KB for the glass | 9 280 | 6 | 42 | 1.22 m |
-| knife | 392 KB | 3 461 | 6 | 18 | 0.39 m |
+| rifle | 779 KB | 8 510 | 6 | 44 | 1.09 m |
+| shotgun | 1 020 KB | 9 732 | 6 | 47 | 1.11 m |
+| sawn-off | 951 KB | 9 484 | 6 | 47 | 0.43 m |
+| buffalo rifle | 772 KB, and 139 KB for the glass | 9 280 | 6 | 42 | 1.22 m |
+| knife | 321 KB | 3 461 | 6 | 18 | 0.39 m |
 | the knife that flies | 35 KB | 162 | 3 | | its point is the origin |
 
-Two pictures in each file, 1024 by 1024: the gun and the hand. The hand's picture is the same in all of them; the game
-could keep one.
+One picture in each file, 1024 by 1024: the gun. **The hand's picture is only in `six-shooter.glb`** (asked for by Wade,
+GD, 2026-12-24, for memory): in these five the paint `skin` comes without one. Take the map of `skin` from the
+six-shooter's file and give it to all of them; it fits point for point. Without it the hands are one flat colour.
 
-**All five are 4.2 MB, about 1.4 MB of it the same hand over again.** If the first load gets tight: load a gun when it
-is first near, or say so and I take the hand's picture out of five of the six files.
+All five are 3.8 MB. Of that the hands' own model is about 1.1 MB, the same in each long gun; it stays, for the bones.
 
 ## What was looked at, and what was not
 

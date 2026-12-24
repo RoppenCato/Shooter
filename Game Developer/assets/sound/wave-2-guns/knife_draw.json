@@ -2,7 +2,7 @@
   "name": "knife_draw",
   "category": "wave-2-guns",
   "gain": 0.269,
-  "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`",
+  "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Its loudest moment on `draw.out` (0.09 s): the blade first out of the leather; the hand closing on the grip follows in the file, at about `ready`",
   "variations": [
     {
       "file": "knife_draw_1.wav",

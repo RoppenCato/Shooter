@@ -72,7 +72,7 @@ at 16, a crate at 12.
 **Landed 2026-12-24 as `wave-2-guns`** (Hank, SD made it ahead of the ask, from Robin's words as Virgil, AD
 relayed them), and a second cut the same day on Virgil, AD's finished clips, with what was still wanted (the
 knife's cut on wood and on stone, the knife into the dirt, the knife taken back, a quiet end for a man who never
-saw the knife): 51 sounds, 116 files, 902 KB, in the game the same day (`docs/state/sound.md` has every sound
+saw the knife), then the two rifles' levers after an empty click: 53 sounds, 119 files, 918 KB, in the game the same day (`docs/state/sound.md` has every sound
 and how it is played). Heard by nobody yet. Nothing is wanted for these guns now. What was asked, for the record:
 
 Robin's words are in the brief. In the player's hand, flat at the ear, as the six-shooter is.

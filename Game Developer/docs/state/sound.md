@@ -117,9 +117,9 @@ eight rebuilt sounds load at their new gains, the cart's loop is 4.8 s, their ev
 no errors. **Not heard by anyone.**
 
 **The repeater, the coach gun, the sawn-off, the buffalo rifle and the knife** (`assets/sound/wave-2-guns/`,
-copied 2026-12-24 from `Sound Director\out\wave-2-guns\` whole but for the WAV masters; his second cut of the
-day, commit 382ae1f: 51 sounds, 116 files, 902 KB, the handling built again on Virgil, AD's finished clips and
-five sounds new). Robin, 2026-12-24: "add more guns, like shotgun, sawn off shotgun, rifle, sniper
+copied 2026-12-24 from `Sound Director\out\wave-2-guns\` whole but for the WAV masters; his third state of the
+day, commit 3027d1a: 53 sounds, 119 files, 918 KB, the handling built again on Virgil, AD's finished clips and
+seven sounds new since the first cut). Robin, 2026-12-24: "add more guns, like shotgun, sawn off shotgun, rifle, sniper
 (aim with right click), knife (throw with right click)". **All Hank, SD's own, heard by nobody yet**;
 `preview.mp3` in the folder is the 88 seconds to listen to. The game's `longrifle` is his `sniper` (`GUN` in
 `src/audio/sound.js`).
@@ -129,10 +129,11 @@ five sounds new). Robin, 2026-12-24: "add more guns, like shotgun, sawn off shot
 | `shot` | `rifle_shot`, `shotgun_shot`, `sawnoff_shot`, `sniper_shot` (3 each); both barrels `shotgun_both`, `sawnoff_both` (2 each) instead of the one barrel's | flat at the ear, the echo in the file |
 | after a repeater's shot | `rifle_lever_down`, `rifle_lever_up` (3 each) | their loudest moments on the two moments of Virgil, AD's clip `fire`: 0.165 s and 0.315 s after the shot (on the beat: the first and the second small step) |
 | `enemyShot` | `<gun>_near`, `<gun>_far` | as the six-shooter's: near alone to 20 m, far alone from 60 m, one into the other between. Outlaws carry the six-shooter, the repeater and the coach gun |
-| `dry` | `rifle_dry`, `shotgun_dry`, `sniper_dry`; the sawn-off's is the coach gun's | at once. Then what the hand does in Virgil, AD's clip `dry`: the repeater's lever worked again (`rifle_lever_down` on 0.20 s, `rifle_lever_up` on 0.30), the buffalo rifle's hammer drawn again (`sniper_cock` on 0.30); taken back if a reload starts first |
-| `weapon` | `rifle_draw`, `shotgun_draw`, `sawnoff_draw`, `sniper_draw`, `knife_draw` | started as the gun comes up; its hammers are in the file |
+| `dry` | `rifle_dry`, `shotgun_dry`, `sniper_dry`; the sawn-off's is the coach gun's | at once. Then, on the two rifles, what the hand does in Virgil, AD's clip `dry`: the lever let a third of the way down to look and shut again, one file for both moves (`rifle_dry_lever` (2), `sniper_dry_lever` (1)), its loudest moment on the clip's `shut`, 0.30 s after the click. It is heard only when he has no rounds left at all: with rounds, the reload starts by itself in the same moment and the lever's sound is taken back |
+| `weapon` | `rifle_draw`, `shotgun_draw`, `sawnoff_draw`, `sniper_draw`, `knife_draw` | started as the gun comes up; its hammers are in the file. The knife's a moment later, so its loudest moment is the blade coming out of the leather (the clip's `draw.out`, 0.09 s) |
+| `knifeThrown`, with a knife left | `knife_draw` | the next knife out of its leather: its loudest moment 0.39 s after the knife left the hand (the throw's clip is over, then `draw.out`); taken back if the knife is put away first |
 | Mouse 2 pressed on a rifle | `rifle_aim` (2), `sniper_aim` | as the sights or the glass begin to come up. `sniper_breath` is not played (mine: an extra, left until Robin has heard the rest) |
-| the repeater's reload | `rifle_start` at `reloadStart`; `rifle_round` (any of 4) for each round; `rifle_end` | `rifle_start` from the reload's first moment (its loudest moment is the clip's `ready`, 0.45 s in); the round's seat as the round is counted; `rifle_end` (the hand home on the wood, no lever, as the clip has it) with its loudest moment as the rifle is ready; laid ahead from the rules' own count as the six-shooter's are |
+| the repeater's reload | `rifle_start` at `reloadStart`; `rifle_round` (any of 4) for each round; `rifle_end` | `rifle_start` from the reload's first moment (its loudest moment is the clip's `ready`, 0.45 s in); the round's seat as the round is counted; `rifle_end` (the loading gate snapping shut, then the hand home on the wood; no lever, as the clip has it) with its loudest moment, the hand, as the rifle is ready; laid ahead from the rules' own count as the six-shooter's are |
 | a reload in one move (`reloadStart` of the coach gun, the sawn-off, the buffalo rifle) | open: `shotgun_open`, `sawnoff_open` (file k for k empties), `sniper_open`; in: `shotgun_shell` (file 1, and file 2 0.07 s after it when two go in), `sniper_round`; shut: `shotgun_shut`, `sawnoff_shut`, `sniper_shut`; the hammers: `shotgun_cock`, `sniper_cock` | laid whole when the reload starts, each sound's loudest moment on the moment of Virgil, AD's clip of that reload (`breakMoments` in `src/data/arms.js`, read from his data files; the picture plays the same clip): the coach gun open 0.15, shells 0.60 and 0.75 (one shell: 0.75), shut 1.05, hammers 1.25 of 1.50; the sawn-off 0.15, 0.45 and 0.60 (one: 0.60), 0.78, 0.95 of 1.20; the buffalo rifle 0.20, 0.75, 1.05, 1.32 of 1.50. If the gun is put away first, what has not sounded is taken back |
 | `swing` | `knife_slash` (3), `knife_throw` (3) | flat; the loudest moment where the blade passes (0.12 s after the press) or leaves the hand (0.15 s) |
 | `slash` that lands on a man | `knife_cut` (3) | placed (12 m), with his own hurt or end on top |
@@ -145,10 +146,11 @@ five sounds new). Robin, 2026-12-24: "add more guns, like shotgun, sawn off shot
 Measured in the pane (2026-12-24, `?vol=0&drive=1`, by `dev.heard`, with his models in): the repeater's lever at
 0.17 and 0.32 s; the coach gun's reload sounds at 0.15, 0.61, 0.77, 1.07 and 1.28 s (its reload is 1.55 s off the
 beat); the sawn-off's at 0.15, 0.44, 0.59, 0.77 and 0.94; the buffalo rifle's at 0.20, 0.74, 1.04 and 1.31; every
-draw, shot, both barrels, empty click, aim, cut and throw plays its own file; no errors. With the second cut: the
-repeater's lever 0.20 and 0.30 s after an empty click, the buffalo rifle's hammer at 0.30; a cut on a plank wall,
-a cut on the ground, a knife thrown into wood and taken back, and a man cut from behind going down with
-`outlaw_died_quiet`, each its own file. **Not heard by anyone.**
+draw, shot, both barrels, empty click, aim, cut and throw plays its own file; no errors. With the later cuts: each
+rifle's lever 0.30 s after an empty click; the knife's draw at 0.09 s, and at 0.39 s after a throw; a cut on a
+plank wall, a cut on the ground, a knife thrown into wood and taken back, and a man cut from behind going down
+with `outlaw_died_quiet`, each its own file; a sound laid ahead is stopped when the knife is put away or a reload
+starts (counted in the pane). **Not heard by anyone.**
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

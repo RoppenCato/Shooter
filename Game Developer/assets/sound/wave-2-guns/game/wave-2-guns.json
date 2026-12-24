@@ -138,14 +138,14 @@
       "files": [
         "rifle_end_1.ogg"
       ],
-      "gain": 0.285,
+      "gain": 0.32,
       "seconds": [
         0.286
       ],
       "peak_ms": [
         197
       ],
-      "event": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever"
+      "event": "reloadEnd, weapon rifle: two beats. The loading gate snaps shut 0.14 s before the loudest moment (on `reloadEnd.gate`, 0.06 s); the loudest moment is the hand home on the wood, on `reloadEnd.home` (0.20 s). No lever. Start it with the clip"
     },
     "rifle_draw": {
       "files": [
@@ -174,7 +174,23 @@
         3,
         3
       ],
-      "event": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it"
+      "event": "dry, weapon rifle: the hammer on an empty chamber. Then rifle_dry_lever with its loudest moment on `dry.shut` (0.30 s)"
+    },
+    "rifle_dry_lever": {
+      "files": [
+        "rifle_dry_lever_1.ogg",
+        "rifle_dry_lever_2.ogg"
+      ],
+      "gain": 0.38,
+      "seconds": [
+        0.161,
+        0.159
+      ],
+      "peak_ms": [
+        102,
+        102
+      ],
+      "event": "after rifle_dry: the lever let a third down to look (0.10 s before the loudest moment, on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s). Quieter than the lever after a shot"
     },
     "rifle_aim": {
       "files": [
@@ -586,7 +602,7 @@
         131,
         130
       ],
-      "event": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)"
+      "event": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload)"
     },
     "sniper_aim": {
       "files": [
@@ -641,7 +657,20 @@
       "peak_ms": [
         3
       ],
-      "event": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there"
+      "event": "dry, the buffalo rifle: the click. Then sniper_dry_lever with its loudest moment on `dry.shut` (0.30 s)"
+    },
+    "sniper_dry_lever": {
+      "files": [
+        "sniper_dry_lever_1.ogg"
+      ],
+      "gain": 0.272,
+      "seconds": [
+        0.191
+      ],
+      "peak_ms": [
+        102
+      ],
+      "event": "after sniper_dry: the lever let a third down to look (on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s)"
     },
     "knife_slash": {
       "files": [
@@ -768,7 +797,7 @@
       "peak_ms": [
         58
       ],
-      "event": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`"
+      "event": "weapon, to the knife, and after a throw when there is another: out of its leather. Its loudest moment on `draw.out` (0.09 s): the blade first out of the leather; the hand closing on the grip follows in the file, at about `ready`"
     },
     "knife_wall_wood": {
       "files": [
