@@ -400,7 +400,12 @@ the ground or cloth is lost under the six-shooter out to about 40 m; a cracked p
 he lives through nearly; a bottle, a pane, a crate, a barrel, a chair, a man hit or killed, a head burst and the
 sign are heard. The head's sounds (`headHit`) start at the shot itself, the hurt and the death `hitDelay` later.
 Asked of Wade, GD (mine, for Robin's ear): everything the player's own ball causes starts no sooner than 0.15 s
-after his shot, the head's sounds with the hurt; an outlaw's ball as now. His count: one ball into the saloon's mug gives one clang
+after his shot, the head's sounds with the hurt; an outlaw's ball as now. **In the game since his aefcdbf**
+(`HOLD = 0.15` in his `sound.js`; `Math.max(hold, hitDelay(d))`): a ball into the world, a thing it breaks or
+cracks, a man hurt or killed when the player's gun went off in that step, the sign's hit. Not held: an outlaw's
+ball, the knife, a thrown thing, a fall. The head's sounds start with the hurt or the death. `?hold=0` on the
+address plays every hit at once; any number works (`?hold=0.1`). The picture of a hit still comes at once, so
+the sound is 0.15 s behind it under 37 m: if Robin finds it late, the hits are made to last instead. His count: one ball into the saloon's mug gives one clang
 and five creaks in the next 10 s. Mine: one clang serves every board (they are all painted wood on iron), and one
 creak serves the wind and the swing after a hit (the strength makes the difference).
 
