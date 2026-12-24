@@ -170,6 +170,17 @@ rifle with a brass telescope, a bowie knife.
   commit 7f7c131): the `skin` of the other five carries none and borrows it in `dress()`
   (`src/view/sixgun.js`), so the six-shooter is always painted first. Seen in the pane: the hands on the
   repeater, the coach gun and the knife look as before.
+- **The arms put right** (Robin, 2026-12-24, in Virgil, AD's chat: "His left arm is twisting in some weird ways
+  when holding and reloading. Like the arm posisiton bends unnatural to the hand"). Virgil, AD's fault as he
+  says it: the elbow hung from a fixed place, so the wrist bent up to 106 degrees. The arm now hangs from a real
+  shoulder (56 degrees at most on the left). Both shotguns and both rifles hold the round in a new way while
+  loading, the coach gun is held muzzle higher while open, and the empties fly clear of the hands. New files
+  for the six-shooter, the repeater, the coach gun, the sawn-off and the buffalo rifle (his commit c83d9f5);
+  the knife is as it was. Clip names, lengths, moments, holds and paint are the same (compared key by key), so
+  no code changed and Hank, SD's sounds stay on their moments. His picture:
+  `assets/models/armoury/arm-before-after.jpg`. Seen in the pane on the porch by day: each of the five held and
+  in its reload, and the repeater's reload in the saloon at night; no errors. Picture: `docs/shots/30`.
+  **Robin has not seen them in the game yet.**
 - **Seen in the game, 2026-12-24** (the pane, 1280 by 720): each gun held, shot, reloaded; the repeater at the
   eye with the lever working; one barrel, the hold with one hammer down, both barrels; the sawn-off flicked
   open; the buffalo rifle's round going in; the glass on an outlaw 22 m off; the slash, the backhand, the throw,

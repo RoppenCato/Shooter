@@ -39,9 +39,14 @@ it said, its marks and what became of each point: `REVIEW.md`.
 - **The reload stands clear of the man you are fighting.** On a box round an outlaw in the middle of the street it covers
   none of him at three moments measured (the first cut covered about half).
 
+## The left arm (2026-12-24)
+
+Robin, 2026-12-24: "His left arm is twisting in some weird ways when holding and reloading". The left forearm now hangs
+from a real shoulder; nothing else in the file moved, and every moment is the same. More in `out\armoury\NOTES.md`.
+
 ## The numbers
 
-- `six-shooter.glb`: 1 249 212 bytes. 11 988 triangles and 9 461 points for the gun and both hands (the limit is 12 000),
+- `six-shooter.glb`: 1 249 228 bytes. 11 988 triangles and 9 461 points for the gun and both hands (the limit is 12 000),
   6 things to draw, 50 parts.
 - Two pictures inside it, 1024 by 1024, JPEG, colour only: the gun and the hand, each under 300 KB.
 - The gun is 281 mm long and 134 mm high. Metres, y up, the muzzle towards +z, the origin at the middle of the grip.
@@ -109,7 +114,7 @@ the running game (`room-light.jpg`):
   of day in the running game; `..\things\second-cut.jpg` has noon.
 
 **At night the lamps count too** (2026-12-24; tried in the running game, in the saloon and the street, with the six-shooter,
-the shotgun and the knife; the rifles and the sawn-off only with a slightly redder first version;
+the shotgun and the knife; in the game since Wade, GD's commit 679926c, and the other three seen there too;
 `..\armoury\night-light.jpg`). Only at night (`stars`); by day and at dusk the room light stays as it is above:
 
 - `lamp`, 0 to 1: the strongest of the world's real lamp lights at the eye, never the sum:
