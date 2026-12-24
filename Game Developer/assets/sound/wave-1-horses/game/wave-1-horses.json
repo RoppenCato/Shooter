@@ -24,7 +24,7 @@
         7,
         6
       ],
-      "event": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain by strength (0.35 to 1)"
+      "event": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain times (0.5 + 0.5 x strength); the nearest three horses only"
     },
     "horse_stamp": {
       "files": [
@@ -81,7 +81,7 @@
         171,
         292
       ],
-      "event": "herd.on 'pull': the rope and the rail take a frightened horse's weight. Placed at the horse, 0.3 s after it is told (it is told at the shot); gain by strength"
+      "event": "herd.on 'pull': his weight comes on the rope and the rail (told 0.25 to 0.4 s after the shot that frightens him). Placed at the horse, at its moment; gain by strength; the nearest two horses only"
     }
   }
 }

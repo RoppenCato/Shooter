@@ -190,23 +190,25 @@ after the shot, each horse in his own time), so the sound makes none wait. `soun
 
 | The moment | The file | How |
 | --- | --- | --- |
-| `step` | `horse_step` (4) | its gain times (0.5 + 0.5 × strength); to nothing at 25 m |
-| `stamp`, strength 1 | `horse_stamp` (3) | to nothing at 35 m |
-| `stamp`, strength 0.5 (he paws) | `horse_paw` (3) | to nothing at 25 m |
-| `pull` | `horse_pull` (3) | its gain times the strength; to nothing at 35 m; **only for the two tied horses nearest the player** |
-| `snort` | `horse_snort` (not made) | silent until it is made; then its gain times the strength, to nothing at 35 m, only for the two horses nearest the player |
+| `step` | `horse_step` (4) | its gain times (0.5 + 0.5 × strength); to nothing at 25 m; only for the three horses nearest the player |
+| `stamp`, strength 1 | `horse_stamp` (3) | to nothing at 35 m; the nearest three only |
+| `stamp`, strength 0.5 (he paws) | `horse_paw` (3) | to nothing at 25 m; the nearest three only |
+| `pull` | `horse_pull` (3) | its gain times the strength; to nothing at 35 m; **only for the two tied horses nearest the player, and the same horse not again within 5 s** |
+| `snort` | `horse_snort` (not made) | silent until it is made; then its gain times the strength, to nothing at 35 m, only for the two horses nearest the player, the same horse not again within 5 s |
+| `rear` (not told yet) | `horse_cry` (not made) | silent; then as the snort |
 | `chew`, `drink` | `horse_chew`, `horse_drink` (not made) | silent until they are made; then to nothing at 12 m (mine) |
 
 13 files, 82 KB. **A first try with no horse in it** (his words): the hooves are made from steps on dirt and
 will be made again under the same names; a snort cannot be made without a horse. He found free recordings and
-asked Robin for the download in his own chat; that yes is Robin's. The feet of every horse in reach play; at
-most four of a kind in one frame is mine. While a file has not loaded a hoof is a low thud of noise. A ball
+asked Robin for the download in his own chat; that yes is Robin's. The limits are his (his commits cc5ddca and
+437c51c), set after the first count below; at most four of a kind in one frame is mine, on top. While a file has not loaded a hoof is a low thud of noise. A ball
 into a horse sounds as a ball into cloth.
 
 Measured with `?vol=0`: four tied horses and two loose, calm for 15 s: two stamps and two times pawing. One
-shot beside them: the rope for the nearest two, started 0.35 and 0.38 s after the shot, then 80 hooves in 6 s.
-In Bitter Wells by the saloon with an outlaw shooting at the player for 10 s: 210 hooves and the rope 8 times.
-**That may be too many in a fight; nobody has heard it.**
+shot beside four tied horses: the rope for the nearest two, started 0.35 and 0.38 s after the shot, then 49
+hooves in 6 s; four more shots in the next 4 s bring the rope twice, not eight times. In Bitter Wells by the
+saloon with an outlaw shooting at the player for 10 s: 88 hooves and the rope 4 times (before the limits: 210
+and 8, which Hank, SD called too many). **Nobody has heard it in the game.**
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

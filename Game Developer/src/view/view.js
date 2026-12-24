@@ -433,7 +433,7 @@ export function createView(canvas, opts = {}) {
     },
     /**
      * `fn(what, at, strength, id)`: a horse stamps ('stamp'), sets a hoof down ('step'), snorts ('snort'), pulls
-     * on its rope ('pull'), starts to chew ('chew') or to drink ('drink') at [x, y, z]; `strength` 0 to 1;
+     * on its rope ('pull'), rears ('rear'), starts to chew ('chew') or to drink ('drink') at [x, y, z]; `strength` 0 to 1;
      * `id`: which horse. For the sound.
      */
     set onHorse(fn) {
