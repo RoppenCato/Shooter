@@ -110,5 +110,17 @@
     "target": -17,
     "max": 0.5,
     "use": "alert: placed at the outlaw"
+  },
+  "outlaw_step": {
+    "target": -21,
+    "max": 0.22,
+    "use": "an outlaw's boot coming down on anything but boards (the outlaws' figures.on('step', at, id, speed); a walk every 0.44 s, a fight every 0.31 s). Placed at the boot. The heel is at the file's start. The nearest few men only",
+    "even": true
+  },
+  "outlaw_step_wood": {
+    "target": -19,
+    "max": 0.2,
+    "use": "the same on boards (a porch, a floor, a stair)",
+    "even": true
   }
 }

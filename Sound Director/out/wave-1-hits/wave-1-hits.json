@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T10:07:20.869Z",
+  "made": "2026-12-24T10:14:26.610Z",
   "sounds": {
     "bullet_ground": {
       "files": [
@@ -376,6 +376,46 @@
       "gain": 0.107,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "outlaw_step": {
+      "files": [
+        "outlaw_step_1.wav",
+        "outlaw_step_2.wav",
+        "outlaw_step_3.wav",
+        "outlaw_step_4.wav"
+      ],
+      "seconds": [
+        0.153,
+        0.146,
+        0.143,
+        0.15
+      ],
+      "loud_db": -16.9,
+      "target_db": -21,
+      "use": "an outlaw's boot coming down on anything but boards (the outlaws' figures.on('step', at, id, speed); a walk every 0.44 s, a fight every 0.31 s). Placed at the boot. The heel is at the file's start. The nearest few men only",
+      "gain": 0.182,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    },
+    "outlaw_step_wood": {
+      "files": [
+        "outlaw_step_wood_1.wav",
+        "outlaw_step_wood_2.wav",
+        "outlaw_step_wood_3.wav",
+        "outlaw_step_wood_4.wav"
+      ],
+      "seconds": [
+        0.121,
+        0.12,
+        0.123,
+        0.139
+      ],
+      "loud_db": -14.3,
+      "target_db": -19,
+      "use": "the same on boards (a porch, a floor, a stair)",
+      "gain": 0.17,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
     }
   }
 }

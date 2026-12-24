@@ -1,0 +1,28 @@
+{
+  "name": "outlaw_step_wood",
+  "category": "wave-1-hits",
+  "gain": 0.17,
+  "use": "the same on boards (a porch, a floor, a stair)",
+  "variations": [
+    {
+      "file": "outlaw_step_wood_1.wav",
+      "seconds": 0.121,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_wood_2.wav",
+      "seconds": 0.12,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_wood_3.wav",
+      "seconds": 0.123,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_wood_4.wav",
+      "seconds": 0.139,
+      "peak_dbfs": -1
+    }
+  ]
+}

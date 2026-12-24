@@ -1,0 +1,28 @@
+{
+  "name": "outlaw_step",
+  "category": "wave-1-hits",
+  "gain": 0.182,
+  "use": "an outlaw's boot coming down on anything but boards (the outlaws' figures.on('step', at, id, speed); a walk every 0.44 s, a fight every 0.31 s). Placed at the boot. The heel is at the file's start. The nearest few men only",
+  "variations": [
+    {
+      "file": "outlaw_step_1.wav",
+      "seconds": 0.153,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_2.wav",
+      "seconds": 0.146,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_3.wav",
+      "seconds": 0.143,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_4.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    }
+  ]
+}

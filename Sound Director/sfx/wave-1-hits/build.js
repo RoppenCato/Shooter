@@ -34,6 +34,12 @@ function take(file, lenMs, rate, fallMs) {
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 35), lpHz || 11000), -58, PRE, 12), -1), 0, 8); }
 // a soft rustle: the start of a cloth or leather recording, lenMs long, low-passed
 const soft = (file, lenMs, lpHz) => K.norm(K.shape(K.lp(K.head(K.load(REF + file), lenMs, 1, 30), lpHz), 6, lenMs * 0.4, lenMs * 0.7), 0);
+// a spur's ching: 60 ms from the brightest moment of a recording of keys, played faster, only what is above 3 kHz
+const spur = (v, seed) => { const f = ['04', '06', '05', '01', '04', '06'][(v - 1) % 6], raw = K.load(REF + 'rubberduck/keys_' + f + '.ogg'), rt = 1.25 + 0.3 * K.rng(seed)();
+  return K.norm(K.shape(K.hp(K.rate(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 4), 60 * rt + 8), rt), 3000), 1, 10, 48), 0); };
+// a step from its heel: the recording from just before its own loudest moment, lenMs long, played at `rate`
+const heelFirst = (file, lenMs, rate) => { const raw = K.load(REF + file); let x = K.cut(raw, Math.max(0, K.peakOf(raw).ms - 8), lenMs * rate + 8); x = K.rate(x, rate);
+  return K.norm(K.shape(x, 3, lenMs * 0.5, lenMs * 0.6), 0); };
 const jit = (seed, ms) => (K.rng(seed)() * 2 - 1) * ms;
 
 // the hit itself, without the voice. o: slap, meat, low, splat (files), smackRate, meatDb, wetDb (the splat's level),
@@ -242,6 +248,27 @@ const SOUNDS = {
     const knock = K.hp(take('kenney/impactWood_medium_00' + [0, 1, 3][v - 1] + '.ogg', 120, 0.9, 100), 250);
     const at = K.peakOf(body).ms;                                        // the boards answer on the body's own thump
     return finish(K.mix([[body, PRE, 0], K.onPeak(boom, PRE + at + 2, -6), K.onPeak(plank, PRE + at + 4, 0), K.onPeak(knock, PRE + at + 3, -1), [rattle, PRE + at + 75, -5]]), 7000);
+  } },
+  // An outlaw's boot coming down (Virgil, AD, 2026-12-24: figures.on('step', at, id, speed), "each time a boot comes
+  // down while a man walks or runs"; a walk every 0.44 s, a fight every 0.31 s; "the sign comes with the heel").
+  // Not the player's own step: a heavier boot (other recordings, played slower), and behind the heel the small ching
+  // of a spur, so the ear knows men are coming before the eye does. The heel is at the file's start.
+  outlaw_step: { count: 4, make(v) {
+    const seed = 1100 + 7 * v;
+    const sole = heelFirst('kenney/footstep0' + [2, 8, 3, 9][v - 1] + '.ogg', 170, [0.9, 0.86, 0.92, 0.88][v - 1]);
+    const heel = K.lp(take('kenney/footstep_concrete_000.ogg', 70, [0.8, 0.74, 0.86, 0.78][v - 1], 60), 700);
+    const grit = K.shape(K.hp(K.noise(90, 'pink', seed), 1600), 4, 15, 70);
+    return finish(K.mix([[sole, PRE, 0], [heel, PRE, -8], [K.norm(grit, 0), PRE + 6, -15], [spur(v, seed), PRE + 22, -12]]));
+  } },
+  // The same on boards (a porch, a floor, a stair): the heel's knock on a hollow board, the board's low answer, the
+  // sole after, the spur.
+  outlaw_step_wood: { count: 4, make(v) {
+    const seed = 1140 + 7 * v;
+    const knock = take('rubberduck/wood_hit_0' + [3, 1, 3, 6][v - 1] + '.ogg', 120, [0.8, 0.7, 0.72, 0.78][v - 1]);
+    const low = take('kenney/footstep_wood_001.ogg', 90, [0.92, 0.84, 1.0, 0.88][v - 1]);
+    const plank = take('kenney/impactPlank_medium_00' + [3, 1, 4, 2][v - 1] + '.ogg', 110, 0.85);
+    const sole = take('kenney/footstep0' + [8, 2, 9, 3][v - 1] + '.ogg', 130, 0.95);
+    return finish(K.mix([[knock, PRE, 0], [low, PRE, [-6, -6, -5, -6][v - 1]], [plank, PRE + 0.3, -9], [sole, PRE + 14, -15], [spur(v + 2, seed), PRE + 24, -13]]), 7000);
   } },
   // The player hit (`playerHurt`): at the ear, in his own body. The same hit as an outlaw's, darker and with more
   // weight (it is felt, not seen), and his own short grunt: a lower voice than the outlaws'.

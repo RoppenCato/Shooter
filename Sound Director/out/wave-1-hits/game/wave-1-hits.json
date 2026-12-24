@@ -393,6 +393,50 @@
         86
       ],
       "event": "alert: placed at the outlaw"
+    },
+    "outlaw_step": {
+      "files": [
+        "outlaw_step_1.ogg",
+        "outlaw_step_2.ogg",
+        "outlaw_step_3.ogg",
+        "outlaw_step_4.ogg"
+      ],
+      "gain": 0.182,
+      "seconds": [
+        0.153,
+        0.146,
+        0.143,
+        0.15
+      ],
+      "peak_ms": [
+        11,
+        11,
+        11,
+        11
+      ],
+      "event": "an outlaw's boot coming down on anything but boards (the outlaws' figures.on('step', at, id, speed); a walk every 0.44 s, a fight every 0.31 s). Placed at the boot. The heel is at the file's start. The nearest few men only"
+    },
+    "outlaw_step_wood": {
+      "files": [
+        "outlaw_step_wood_1.ogg",
+        "outlaw_step_wood_2.ogg",
+        "outlaw_step_wood_3.ogg",
+        "outlaw_step_wood_4.ogg"
+      ],
+      "gain": 0.17,
+      "seconds": [
+        0.121,
+        0.12,
+        0.123,
+        0.139
+      ],
+      "peak_ms": [
+        8,
+        7,
+        9,
+        13
+      ],
+      "event": "the same on boards (a porch, a floor, a stair)"
     }
   }
 }

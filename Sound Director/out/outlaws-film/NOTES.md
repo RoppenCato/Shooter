@@ -6,8 +6,8 @@ copied, not encoded again. Not in git (15 MB; made again below).
 
 | In the film | At | Sound |
 | --- | --- | --- |
-| the gang walks in | 0 to 3.6 s | silent: the outlaws have no steps of their own yet |
-| the fight | 4.15, 4.35, 4.90, 5.37, 5.82, 6.22, 7.02 s | `revolver_near`, one a flash (found by counting the very bright pixels of each frame) |
+| the gang walks in | 0 to 3.6 s | `outlaw_step`, 54 of them: every boot of the seven men |
+| the fight | 4.15, 4.35, 4.90, 5.37, 5.82, 6.22, 7.02 s | each man's own gun: `revolver_near`, the rifle at 4.90 (`rifle_near`), the sawn-off at 6.22 (`sawnoff_near`); 18 more steps |
 | shot in the chest | 8.05 s | the six-shooter's shot, `outlaw_died`; `outlaw_fall` 0.485 s after, `outlaw_hat_land` 0.905, `outlaw_gun_land` 0.935 |
 | shot low | 9.95 s | the same: down 0.565, gun 0.865, hat 0.985 |
 | shot in the shoulder | 11.85 s | the same: down 0.555, gun 0.865, hat 0.985 |
@@ -17,12 +17,14 @@ copied, not encoded again. Not in git (15 MB; made again below).
 | the wanted man, in the head, stays up | 24.15 s | the shot, `outlaw_hurt`, `outlaw_head_hurt`, the paint's landing at 0.6 of its gain from 0.40 |
 | the wanted man, in the chest | 25.35 s | as the chest above |
 
-The moments after each shot are Virgil, AD's table (`Art Director\out\outlaws\NOTES.md`) with the hold counted in
-(0.07 s for a headshot that kills, 0.035 s for a kill in the body). Every sound is at the game's gain as if the man
-stood close; the whole is 7.6 dB down so the sum does not clip. All of the gang's shots sound as the six-shooter,
-though some hold a rifle or a sawn-off. Heard by nobody; checked by measure that the player's seven shots start
-where they were laid.
+Every moment is from Virgil, AD's own list of the film (`Art Director\out\outlaws\film-moments.json`: each step,
+shot, hit and landing in the film's seconds, with the gun, the distance from the eye and a step's speed); the table
+above gives the same moments as seconds after each shot. `_film-outlaws.js` turns his list into the timeline: every
+sound at the game's gain, faded by its distance as the game fades a bullet's hit (half at 14 m); a landing's loudest
+moment laid on its moment; the player's own shot at the ear. The whole is 7.9 dB down so the sum does not clip.
+**The walk in is very quiet** (peak -23 dBFS): a step is 21 dB under a shot, as in the game. Heard by nobody;
+checked by measure that the player's seven shots start where they were laid.
 
-Made again: `node tools\sfx-preview.js out\wave-1-hits work\film-outlaws\sound.wav sfx\wave-1-hits\_tour-outlaws.json`,
+Made again: `node sfx\wave-1-hits\_film-outlaws.js`, `node tools\sfx-preview.js out\wave-1-hits work\film-outlaws\sound.wav sfx\wave-1-hits\_tour-outlaws.json`,
 then `ffmpeg -i "..\Art Director\out\outlaws\outlaws.mp4" -i work\film-outlaws\sound.wav -map 0:v -map 1:a -c:v copy
 -af "volume=-3.5dB,apad" -c:a aac -b:a 192k -shortest -movflags +faststart out\outlaws-film\outlaws.mp4`.

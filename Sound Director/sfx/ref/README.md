@@ -139,6 +139,8 @@ this set.
 | his gun on dirt (`outlaw_gun_land`) | `kenney\impactSoft_heavy_002`, `004`, `001.ogg` (played faster), `kenney\impactMetal_light_000`, `003`, `001.ogg` (dulled); the grit is noise |
 | his gun on boards (`outlaw_gun_land_wood`) | `kenney\impactWood_medium_000` to `004.ogg`, `kenney\impactMetal_light_000` to `004.ogg`, `kenney\impactPlank_medium_000`, `002`, `004.ogg` |
 | the body on boards (`outlaw_fall_wood`) | the body of `outlaw_fall` (`bsb\bsb_2455`, `2453`, `2452.flac`), `kenney\impactWood_heavy_000`, `002`, `004.ogg`, `kenney\impactPlank_medium_001`, `003`, `000.ogg`, `kenney\impactWood_medium_000` to `004.ogg` |
+| an outlaw's step on dirt (`outlaw_step`) | `kenney\footstep02`, `08`, `03`, `09.ogg` (played slower: a heavier boot), `kenney\footstep_concrete_000.ogg`, the spur from `rubberduck\keys_04`, `06`, `05`, `01.ogg` (60 ms, above 3 kHz); the grit is noise |
+| an outlaw's step on boards (`outlaw_step_wood`) | `rubberduck\wood_hit_03`, `01`, `06.ogg`, `kenney\footstep_wood_001.ogg`, `kenney\impactPlank_medium_001` to `004.ogg`, `kenney\footstep02`, `03`, `08`, `09.ogg`, the spur from `rubberduck\keys_05`, `01`, `04`, `06.ogg` |
 | his hat coming down (`outlaw_hat_land`) | `kenney\impactSoft_heavy_000` to `004.ogg` (played faster: lighter), `kenney\cloth1`, `2`, `4.ogg`; the dust is noise |
 | the paint landing (`outlaw_head_rain`) | `library\blood_drip_a_1` to `3.wav` (every single drop cut out), `flesh\splat_1`, `2`, `3`, `5`, `6.flac`, `library\step_mud_a_1`, `2`, `4.wav`; the dust is noise |
 | a man cut from behind, his quiet end | `yell\3grunt1`, `3`, `5.flac` (the outlaws' own grunts, played at 0.88 and cut to 0.17 s), `bsb\bsb_1103.ogg` (what I take for three out-breaths, at 21.1, 9.9 and 19.8 s, slowed to 0.85) |

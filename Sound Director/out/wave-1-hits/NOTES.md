@@ -1,6 +1,6 @@
 # Wave 1, the hits: where a bullet lands, and the man it lands in (Hank, SD, 2026-12-22)
 
-Twenty-one sounds, sixty files (eight added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
+Twenty-three sounds, sixty-eight files (ten added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards, an outlaw's step on dirt and on boards). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
 the three takes on blood and gunfire was ready, so the film could have its sound (`out\concepts-fx-sound\`).
 
 Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic."
@@ -13,7 +13,8 @@ the gun: at 0:35 as it was; at 0:37 and 0:39.4 with the burst, the paint landing
 coming down; at 0:41.8 the same on a porch with a wall behind him (the wet slap, the body and the gun on boards);
 at 0:44.2 a hit on the head he lives through; at 0:46 a kill in the chest, for the difference; at 0:48.4 a kill on
 boards. Then each new sound alone: 0:50.6 the head hit he lives through, 0:52.9 the wall's slap, 0:55.5 the body on
-the street and from 0:56.8 on boards, 0:59.4 the gun on dirt, 1:01.6 on boards, 1:03.9 the hat. **`headshot.mp3`
+the street and from 0:56.8 on boards, 0:59.4 the gun on dirt, 1:01.6 on boards, 1:03.9 the hat. From 1:06.4 an outlaw walking up the street, from 1:10.4 on a
+porch, from 1:14.4 running. **`headshot.mp3`
 (13 s) is the same beside the six-shooter's shot**, as the game has it: 0:00.4 as it sounded before, 0:02.4 and
 0:04.8 the new one, 0:07.2 on a porch with a wall behind him, 0:09.6 a hit he lives through, 0:11.4 a kill in the
 chest (all of it 5 dB down, so the sum at point-blank does not clip). **`out\headshot-film\headshot.mp4` is
@@ -92,6 +93,11 @@ The sound follows the picture's own three beats. All of it is mine.
   true moment and the place). On dirt a dull pat with a dead knock of iron in it; on boards a knock of wood, the
   iron's clack, and once more, smaller, as it turns over. Nobody asked for these: the event is there, so it gets
   a sound (mine).
+- **`outlaw_step`** and **`outlaw_step_wood`**: an outlaw's boot coming down (Virgil, AD: his outlaws tell the game
+  "each time a boot comes down while a man walks or runs", with the place and the speed). Not the player's own
+  step: a heavier boot from other recordings, played slower, and behind the heel the small ching of a spur, so the
+  ear knows men are coming before the eye does (mine; the spur is cut from a recording of keys). The heel is at
+  the file's start. Four files each.
 - **`outlaw_fall_wood`**: the body coming down on boards (a porch, a floor, a stair): the same body as on the
   street, with the porch's hollow boom and a board's rattle in place of the dust (mine).
 - **What I think (mine):** the burst should be felt however far the man is, so I would never play it under half its
@@ -124,6 +130,8 @@ its gain. The gains are set against the six-shooter's shot at 1.0.
 | `outlaw_head_hurt` | 3 | 0.17 s | 0.725 | -8 dB | new 2026-12-24: a ball to the head he lives through, INSTEAD of `outlaw_head_burst`, on top of `outlaw_hurt`, by the picture's clock. The paint's landing after it at about 0.6 of its gain, started 0.40 s after the hit (mine) |
 | `outlaw_gun_land` | 3 | 0.13 s | 0.186 | -16 dB | new 2026-12-24, no event yet: his gun meeting the ground after any kill (`figures.on('gun', at)`; 0.73 to 1.0 s after the shot), on dirt. Placed where it lands |
 | `outlaw_gun_land_wood` | 3 | 0.18 to 0.20 s | 0.279 | -14 dB | new 2026-12-24: the same on boards |
+| `outlaw_step` | 4 | 0.14 to 0.15 s | 0.182 | -21 dB | new 2026-12-24, no event yet: an outlaw's boot on anything but boards (`figures.on('step', at, id, speed)`; a walk every 0.44 s, a fight every 0.31 s). Placed at the boot, started at the moment. The nearest three or four men only, never one file twice in a row; a walk at about 0.75 of the gain, a run at all of it (mine) |
+| `outlaw_step_wood` | 4 | 0.12 to 0.14 s | 0.17 | -19 dB | new 2026-12-24: the same on boards |
 | `player_hurt` | 3 | 0.26 to 0.32 s | 0.934 | -6 dB | `playerHurt`; at the ear |
 | `player_died` | 1 | 1.69 s | 0.759 | -6 dB | `died`; at the ear. The hit, the breath, the body down at 1.05 s |
 | `outlaw_spotted` | 3 | 0.46 to 0.61 s | 0.237 | -10 dB | `spotted`; placed at the outlaw |
@@ -182,6 +190,8 @@ Nobody in the studio can hear. Robin judges:
 9. **A man going down** (`out\outlaws-film\outlaws.mp4`): the body, then his gun and his hat. Is that a man
    falling, or three things dropped? Is the gun too much? On boards (the preview from 0:56.8): a porch, or a drum?
 10. The wanted man's head hit (the film at 0:24.2): clearly smaller than the kill, and still a hit on the head?
+11. **The outlaws' steps** (the preview from 1:06.4; the film's first three seconds): boots, and men? The spur's
+    ching: keep it, more of it, or drop it? Should you hear them coming louder than this?
 
 ## Not tested
 
@@ -206,13 +216,16 @@ The moments are Virgil, AD's, measured on his finished effect
 0.69, 1.59, 3.04 and 4.81 s, where they were laid). The wall's slap in the film is laid 0.11 s after the hit, my
 guess for a wall a metre and a half behind him. Every other file in `game\` is as it was, to the byte.
 
-**The four sounds for the new outlaws** (2026-12-24, later) are not in the game and were heard by nobody:
-`outlaw_head_hurt`, `outlaw_gun_land`, `outlaw_gun_land_wood`, `outlaw_fall_wood`. Their moments are Virgil, AD's
+**The six sounds for the new outlaws** (2026-12-24, later) are not in the game and were heard by nobody:
+`outlaw_head_hurt`, `outlaw_gun_land`, `outlaw_gun_land_wood`, `outlaw_fall_wood`, `outlaw_step`,
+`outlaw_step_wood`. Their moments are Virgil, AD's
 (`Art Director\out\outlaws\NOTES.md`): the game is told the true ones by `figures.on(what, at, id)`. In the film
-with sound they are laid by his table; the seven shots of the gang were found by their flashes, and all of them
-sound as the six-shooter though some hold a rifle or a sawn-off. The film's seven shots of the player start where
-they were laid (checked by measure). The 48 older files in `game\` are as they were, to the byte. The set is now
-60 OGG files, 375 KB, the largest 16.6 KB.
+with sound every step, shot, hit and landing is laid from his own list (`Art Director\out\outlaws\film-moments.json`),
+each faded by its distance from the eye as the game fades a bullet's hit. The film's seven shots of the player
+start where they were laid (checked by measure). **The walk in is very quiet in the film** (peak -23 dBFS): a step
+is 21 dB under a shot and the men are 6 to 9 m off, as it would be in the game; whether that is loud enough to hear
+men coming is for Robin's ear. The 60 older files in `game\` are as they were, to the byte. The set is now 68 OGG
+files, 415 KB, the largest 16.6 KB.
 
 ## How it is made again
 
