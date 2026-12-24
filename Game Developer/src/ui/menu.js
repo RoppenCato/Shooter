@@ -66,13 +66,13 @@ export function makeMenu(root, ctx) {
     levels: () => {
       const save = ctx.save();
       const cards = ctx.levels.map((level, i) => {
-        const open = ctx.unlocked(i);
+        const open = level.trial || ctx.unlocked(i);
         const best = save.levels[level.id];
         const line = !open ? `Locked: clear ${ctx.levels[i - 1].name} first` : best?.cleared ? `Cleared · best time ${clock(best.bestTime)} · best bounty $${best.bestBounty}` : 'Not cleared yet';
         return h(
           'div',
           { class: `level${open ? '' : ' locked'}`, onclick: () => open && (ctx.click?.(), ctx.start(i)) },
-          h('div', { class: 'n' }, `Level ${i + 1} · ${ctx.skyName(level)}`),
+          h('div', { class: 'n' }, `${level.trial ? 'A trial' : `Level ${i + 1}`} · ${ctx.skyName(level)}`),
           h('div', { class: 't' }, level.name),
           h('div', { class: 'b' }, level.brief),
           h('div', { class: 's' }, line),

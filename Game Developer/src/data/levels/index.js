@@ -3,5 +3,10 @@
 
 import bitterWells from './bitter-wells.js';
 import lanternGulch from './lantern-gulch.js';
+import trialHouses from './trial-houses.js';
 
 export const LEVELS = [bitterWells, lanternGulch];
+
+// Trials: places to try a thing in, no levels of the game. One is on no card of the menu and comes after the
+// levels only when its own link names it (?level=<its id>).
+export const TRIALS = [trialHouses];

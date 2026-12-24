@@ -145,7 +145,11 @@ His words are in the brief. The plans are Virgil, AD's; the rules below are mine
   through (`src/sim/level.js`) turns the plan in quarter turns and sets it down: its boxes, doors at any height,
   hatches, ladders, windows, lamps, furniture, posts and rooms. An outlaw may say `"post": "<house id>/<post name>"`;
   an outlaw, a thing or a pickup may say `"in": "<house id>"` with its place in the house's own metres. No level
-  uses a house yet: the new Bitter Wells with the hotel in its middle is next.
+  of the game uses a house yet: the new Bitter Wells with the hotel in its middle is next.
+- **The trial town** (`src/data/levels/trial-houses.js`, mine): all seven plans round a street, six outlaws at
+  posts in them, three prisoners in the jail. It is no level of the game and on no card of the menu; its own link
+  opens it: `http://localhost:5180/?level=trial-houses`. 1 547 boxes, 554 things, 91 doors, 6 ladders, read in
+  0.23 s. The bot clears it in 17 to 37 s: the six come down their stairs and out of their doors to him.
 - **A ladder**: walk into it to climb (2.4 m a second), back off it or hold Ctrl to go down (so does pushing into
   it while looking well down), Space lets go. At its top he walks off onto the floor ahead. Not with a crate or a
   barrel in both arms. A plan's ladder with no floor ahead of it or beside it at its top is refused in plain words.

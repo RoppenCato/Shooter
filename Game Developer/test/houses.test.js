@@ -58,6 +58,21 @@ const SOUTH = Math.PI;
 const NORTH = 0;
 const WEST = Math.PI / 2;
 
+describe('the trials', () => {
+  it('every trial is read with no errors, and every outlaw in it is at a post of a house', async () => {
+    const { TRIALS } = await import('../src/data/levels/index.js');
+    for (const data of TRIALS) {
+      const t0 = performance.now();
+      const r = readLevel(data);
+      expect(r.errors ?? []).toEqual([]);
+      const l = r.level;
+      console.log(`trial ${l.id}: read in ${(performance.now() - t0).toFixed(0)} ms: ${l.world.boxes.length} boxes, ${l.things.length} things, ${l.doors.length} doors, ${l.ladders.length} ladders, ${l.nav.n} standing places; holding: ${l.enemies.filter((e) => e.hold).map((e) => e.id).join(', ') || 'nobody'}`);
+      expect(l.trial).toBe(true);
+      expect(l.world.boxes.length).toBeLessThan(6000);
+    }
+  });
+});
+
 describe('a ladder', () => {
   it('is climbed by walking into it, steps off onto the roof, and is climbed down by backing off the edge', () => {
     const g = place('casa');

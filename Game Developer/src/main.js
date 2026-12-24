@@ -6,7 +6,7 @@
 // game is driven from window.dev · ?bot=1 the test bot plays in the real picture · ?q=low|medium|high · ?fps=1
 // · ?seed=<n> the same luck every time · ?all=1 every level open.
 
-import { LEVELS } from './data/levels/index.js';
+import { LEVELS, TRIALS } from './data/levels/index.js';
 import { SKIES } from './data/skies.js';
 import { HOLD_AGAIN } from './data/feel.js';
 import { readLevel } from './sim/level.js';
@@ -44,6 +44,13 @@ for (const data of LEVELS) {
   const r = readLevel(data);
   if (r.ok) levels.push(r.level);
   else report(`The level "${data.id}" cannot be read:\n  ${r.errors.join('\n  ')}`);
+}
+// A trial comes in only when the link names it, after the levels.
+for (const data of TRIALS) {
+  if (data.id !== params.get('level')) continue;
+  const r = readLevel(data);
+  if (r.ok) levels.push(r.level);
+  else report(`The trial "${data.id}" cannot be read:\n  ${r.errors.join('\n  ')}`);
 }
 const order = levels.map((l) => l.id);
 

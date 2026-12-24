@@ -307,7 +307,9 @@ cell's door as upright iron bars, a hatch as a lid that lifts, a ladder as two r
 plain boxes of its own size, a lamp as the game's lamp. All of these are stand-ins until his `houses.js` and
 `furniture.glb` land; a plan with `"drawn": true` is then left to his picture. A plan's `look` and a door's
 `leaf`, `swing`, `hinge` and `outer` are his picture's and are not read by the game. The picture of it in the
-running game: `docs/shots/37-houses-trial.jpg` (268 to 449 draws and about 180 000 triangles in view).
+running game: `docs/shots/37-houses-trial.jpg`, the trial town (`?level=trial-houses`): 270 to 610 draws and
+about 510 000 triangles in view with its nine men and its plants; Bitter Wells has 740 000 in the same count.
+**For Virgil, AD:** a prisoner is drawn as one of the gang, with a gun at his hip: he needs a look of his own.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

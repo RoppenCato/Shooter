@@ -516,6 +516,7 @@ export function readLevel(data, plans = HOUSES) {
   const level = {
     id,
     name: data.name ?? id,
+    trial: !!data.trial,
     brief: data.brief ?? (goal.type === 'boss' ? 'Bring down the wanted man.' : 'Clear out the outlaws.'),
     sky,
     seed: num(data.seed, 1),

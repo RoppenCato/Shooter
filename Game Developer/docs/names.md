@@ -15,6 +15,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | --- | --- | --- | --- |
 | `bitter-wells` | Bitter Wells (level 1, a town at golden hour) | mine | 2026-12-22 |
 | `lantern-gulch` | Lantern Gulch (level 2, a camp at night) | mine | 2026-12-22 |
+| `trial-houses` | The new houses (a trial, no level of the game: the seven house plans round a street) | mine | 2026-12-24 |
 | signs in Bitter Wells | GENERAL STORE, SALOON, FREIGHT & HAULING and the others in `src/data/levels/bitter-wells.js` | mine | 2026-12-22 |
 
 ## Guns, outlaws and things
@@ -28,6 +29,9 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `longrifle` | Buffalo rifle (his "sniper") | mine, from Virgil, AD's reading | 2026-12-24 |
 | `knife` | Bowie knife | mine, from Virgil, AD's reading | 2026-12-24 |
 | `gunman`, `rifleman`, `shotgunner` | Gunman, Rifleman, Shotgunner (not shown on screen yet) | mine | 2026-12-22 |
+| `prisoner` | Prisoner (a man behind the bars, no outlaw; not shown on screen yet) | mine | 2026-12-24 |
+| doors of a house | "Open the door", "Open the cell door", "Open the hatch" (and "Close ...") by E | mine | 2026-12-24 |
+| furniture (`THINGS`) | table, round table, small table, dresser, wardrobe, washstand, bench, trunk, screen, stool, lamp, jug, plate, mirror (not shown on screen) | Virgil, AD's kinds | 2026-12-24 |
 | `tonic`, `canteen` | Tonic (+25 health), Canteen (+10) | mine | 2026-12-22 |
 | `ammo-*` | Revolver rounds, Rifle rounds, Shotgun shells, Buffalo rounds | mine | 2026-12-22, 2026-12-24 |
 | `key-iron`, `key-brass` | Iron key, Brass key | mine | 2026-12-22 |

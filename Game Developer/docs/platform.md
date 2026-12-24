@@ -47,7 +47,7 @@ frames a second for four seconds it draws 75% of the dots, once (the "sharpness"
 ## How it is tested
 
 - `npm test`: the rules, the levels, a bot through every level (`docs/tests.md`).
-- The page takes these on its address: `?mute=1` (no sound: how the AI tests), `?vol=0` (the sound runs and nothing is heard: to check the sound's own code; with `?drive=1` every file it starts is listed in `dev.heard`), `?level=<id>`, `?drive=1` (no mouse
+- The page takes these on its address: `?mute=1` (no sound: how the AI tests), `?vol=0` (the sound runs and nothing is heard: to check the sound's own code; with `?drive=1` every file it starts is listed in `dev.heard`), `?level=<id>` (a level, or a trial that is on no card of the menu: `?level=trial-houses` is the seven new houses round a street), `?drive=1` (no mouse
   lock; driven from `window.dev`; `dev.sky('night')` puts the level under another time of day, also `'golden'`,
   `'dusk'`, `'noon'`: how a light is judged in a room at night), `?bot=1` (the test bot plays in the real picture), `?q=low|medium|high`, `?fps=1`,
   `?seed=<n>`, `?all=1` (every level open), `?guns=1` (every gun from the start). `docs/state/pages.md` has them with examples.
