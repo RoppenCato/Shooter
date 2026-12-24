@@ -41,9 +41,9 @@
     "even": true
   },
   "rifle_end": {
-    "target": -15.5,
+    "target": -14.5,
     "max": 0.35,
-    "use": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever"
+    "use": "reloadEnd, weapon rifle: two beats. The loading gate snaps shut 0.14 s before the loudest moment (on `reloadEnd.gate`, 0.06 s); the loudest moment is the hand home on the wood, on `reloadEnd.home` (0.20 s). No lever. Start it with the clip"
   },
   "rifle_draw": {
     "target": -12.5,
@@ -53,7 +53,13 @@
   "rifle_dry": {
     "target": -15,
     "max": 0.12,
-    "use": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it",
+    "use": "dry, weapon rifle: the hammer on an empty chamber. Then rifle_dry_lever with its loudest moment on `dry.shut` (0.30 s)",
+    "even": true
+  },
+  "rifle_dry_lever": {
+    "target": -16.5,
+    "max": 0.2,
+    "use": "after rifle_dry: the lever let a third down to look (0.10 s before the loudest moment, on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s). Quieter than the lever after a shot",
     "even": true
   },
   "rifle_aim": {
@@ -200,7 +206,7 @@
   "sniper_cock": {
     "target": -13,
     "max": 0.22,
-    "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)",
+    "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload)",
     "even": true
   },
   "sniper_aim": {
@@ -222,7 +228,12 @@
   "sniper_dry": {
     "target": -13.5,
     "max": 0.12,
-    "use": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there"
+    "use": "dry, the buffalo rifle: the click. Then sniper_dry_lever with its loudest moment on `dry.shut` (0.30 s)"
+  },
+  "sniper_dry_lever": {
+    "target": -15.5,
+    "max": 0.2,
+    "use": "after sniper_dry: the lever let a third down to look (on `dry.down`, 0.20 s) and shut again (the loudest moment, on `dry.shut`, 0.30 s)"
   },
   "knife_slash": {
     "target": -17,
@@ -263,7 +274,7 @@
   "knife_draw": {
     "target": -17,
     "max": 0.25,
-    "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`"
+    "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Its loudest moment on `draw.out` (0.09 s): the blade first out of the leather; the hand closing on the grip follows in the file, at about `ready`"
   },
   "knife_wall_wood": {
     "target": -12.5,

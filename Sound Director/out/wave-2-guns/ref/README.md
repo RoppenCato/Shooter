@@ -124,7 +124,8 @@ this set.
 | the knife stuck in a man | `library\sacrifice_stab_a_1` to `3.wav`, `library\hit_w_1` to `3.wav`, `kenney\impactPunch_heavy_000`, `001`, `003.ogg`, `kenney\cloth` |
 | the knife on stone | `rubberduck\metal_sheet_04.ogg`, `metal_hit_01.ogg`, `stone\stone_1`, `3`, `5.flac` |
 | the knife drawn | `kenney\handleSmallLeather.ogg`, `library\axe_catch_a_1.wav`; the steel is noise |
-| the repeater's reload over (second cut: a hand on the wood) | `kenney\cloth1.ogg`, `impactSoft_heavy_001.ogg`, `impactWood_medium_003.ogg`, `rubberduck\hammer_04.ogg` |
+| the repeater's reload over (second cut: the gate's snap, a hand on the wood) | `kenney\cloth1.ogg`, `impactSoft_heavy_001.ogg`, `impactWood_medium_003.ogg`, `rubberduck\hammer_04.ogg`; the gate: `bsb\bsb_1236.ogg`, `kenney\impactMetal_light_002.ogg`, `rubberduck\metal_spring_01.ogg` |
+| the lever tried after an empty click (the repeater, the buffalo rifle) | `rubberduck\hammer_02` to `04.ogg`, `bsb\bsb_1235.ogg`, `kenney\impactMetal_medium`, `impactWood_medium_001`, `003.ogg`; the slides are noise |
 | the knife's slash on a wooden wall | `kenney\chop.ogg`, `kenney\impactWood_medium_001`, `002`, `004.ogg`; the scrape is noise |
 | the knife's slash on stone or iron | `rubberduck\metal_sheet_04.ogg`, `metal_hit_01.ogg`, `kenney\impactMining_000`, `001`, `003.ogg` (a pick on rock); the scrape is noise |
 | a thrown knife into the dirt | `kenney\impactSoft_heavy_000`, `001`, `003.ogg`, `impactMetal_light_000`, `002`, `004.ogg`; the grit is noise |

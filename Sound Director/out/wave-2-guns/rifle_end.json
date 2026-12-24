@@ -1,8 +1,8 @@
 {
   "name": "rifle_end",
   "category": "wave-2-guns",
-  "gain": 0.285,
-  "use": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever",
+  "gain": 0.32,
+  "use": "reloadEnd, weapon rifle: two beats. The loading gate snaps shut 0.14 s before the loudest moment (on `reloadEnd.gate`, 0.06 s); the loudest moment is the hand home on the wood, on `reloadEnd.home` (0.20 s). No lever. Start it with the clip",
   "variations": [
     {
       "file": "rifle_end_1.wav",

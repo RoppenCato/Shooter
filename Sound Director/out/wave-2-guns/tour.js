@@ -24,7 +24,7 @@ lay(0.5 + R.m.draw.home, 'rifle_draw', 1);                                   // 
 const fire = (T, v, lv) => { at(T, 'rifle_shot', v); lay(T + R.m.fire.lever, 'rifle_lever_down', lv || v); lay(T + R.m.fire.home, 'rifle_lever_up', lv || v); };
 fire(1.4, 1); fire(2.02, 2); fire(2.64, 3);                                  // three shots, 0.62 s apart (the game's beat)
 at(4.0, 'rifle_dry', 1);                                                     // empty: the click, and the lever tried once
-lay(4.0 + R.m.dry.shut - (R.m.fire.home - R.m.fire.lever), 'rifle_lever_down', 2, 0.8); lay(4.0 + R.m.dry.shut, 'rifle_lever_up', 2, 0.8);
+lay(4.0 + R.m.dry.shut, 'rifle_dry_lever', 1);                              // a third down at `dry.down`, shut at `dry.shut`
 { const T = 4.7; lay(T + R.m.reloadStart.ready, 'rifle_start', 1);            // the reload: rolled over, four rounds, the hand home
   const first = T + R.len.reloadStart; for (let i = 0; i < 4; i++) lay(first + i * R.len.reloadRound + R.m.reloadRound.seat, 'rifle_round', i + 1);
   lay(first + 4 * R.len.reloadRound + R.m.reloadEnd.home, 'rifle_end', 1); }
@@ -61,11 +61,11 @@ const load = (T, v) => { lay(T + B.m.reload.lever, 'sniper_open', 1); lay(T + B.
 at(42.4, 'sniper_aim', 1); at(42.65, 'sniper_breath', 1); at(43.8, 'sniper_shot', 1); load(46.3, 1);
 at(48.4, 'sniper_aim', 1); at(48.65, 'sniper_breath', 2); at(49.8, 'sniper_shot', 2); load(52.3, 2);
 at(54.2, 'sniper_shot', 3);
-at(56.8, 'sniper_dry', 1); lay(56.8 + B.m.dry.shut, 'sniper_cock', 1);                // empty: the click, the hammer drawn again
+at(56.8, 'sniper_dry', 1); lay(56.8 + B.m.dry.shut, 'sniper_dry_lever', 1);           // empty: the click, and the lever tried
 at(57.7, 'sniper_near', 1); at(59.3, 'sniper_far', 1); at(62.5, 'sniper_far', 2);
 
 // ---- the knife, from 66.5 s ----------------------------------------------------------------------------------
-const N = art('knife'), OUT = 0.12;                                                   // the blade is out of its leather 0.12 s into `draw` (Virgil, AD's film)
+const N = art('knife'), OUT = N.m.draw.out;                                            // the blade is first out of its leather (`draw.out`, 0.09 s)
 lay(66.5 + OUT, 'knife_draw', 1);
 const slash = (T, v, hit) => { lay(T + N.m.fire.slash, 'knife_slash', v); if (hit) at(T + N.m.fire.slash + 0.01, 'knife_cut', v); };
 slash(67.3, 1); slash(67.8, 3); slash(68.7, 2, true); slash(69.4, 1, true);           // two in the air, two that cut

@@ -216,10 +216,11 @@ the knife (a bowie). His clips' first moments, which may move (seconds from a cl
 his first. What moved: the repeater's lever is down 0.165 and home 0.315 s after the shot; **its reload ends with
 the hand home on the wood at 0.20 s, no lever**; its draw works the lever (0.16, 0.27); the coach gun's shells go in
 at 0.60 and 0.75, shut 1.05, **both hammers back in one move** at 1.25; the sawn-off's 0.45, 0.60, 0.78, 0.95; a
-`reloadOne` on both shotguns (one shell); the buffalo rifle's hammer is drawn at 1.32; the empty click of the
-repeater shuts the lever at 0.30 and the buffalo rifle's draws the hammer again at 0.30.
+`reloadOne` on both shotguns (one shell); the buffalo rifle's hammer is drawn at 1.32; after an empty click the lever of the repeater and of the buffalo rifle goes a third down at 0.20 and shuts at 0.30
+(his commit 707b340; it is the lever on both, not the hammer); the loading gate snaps shut 0.06 s into the
+repeater's `reloadEnd`; the knife is out of its leather at `draw.out`, 0.09 s.
 
-**My set is `out\wave-2-guns`** (51 sounds; the table of names, gains, loudest moments and the moment each belongs
+**My set is `out\wave-2-guns`** (53 sounds; the table of names, gains, loudest moments and the moment each belongs
 on is in its `NOTES.md`). **The game's ids** (Wade, GD, 2026-12-24): `rifle`, `shotgun`, `sawnoff`, `longrifle` (my
 files are `sniper_*`; he maps them in one line), `knife`; keys 4, 5, 6; all at once with `?guns=1`. The first cut is
 in the game (his 2f3a602); he lays the reloads by shares of the reload's time until the models are wired, then by

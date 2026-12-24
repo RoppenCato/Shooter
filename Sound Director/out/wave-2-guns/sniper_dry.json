@@ -2,7 +2,7 @@
   "name": "sniper_dry",
   "category": "wave-2-guns",
   "gain": 0.32,
-  "use": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there",
+  "use": "dry, the buffalo rifle: the click. Then sniper_dry_lever with its loudest moment on `dry.shut` (0.30 s)",
   "variations": [
     {
       "file": "sniper_dry_1.wav",

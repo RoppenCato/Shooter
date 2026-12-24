@@ -188,12 +188,15 @@ const SOUNDS = {
     return finish(K.mix([[click('kenney/impactMetal_light_00' + [1, 4, 2, 0][v - 1] + '.ogg', 10, 1.7 * up, 2500), PRE, -16],
       [slide(710 + v, 62, 5200 * up, 2000 * up), PRE + 40 + 5 * r(), -14], [seat, PRE + 108 - 0.8, 0]]), 9500);
   } },
-  // The reload over (`reloadEnd`, 0.30 s; Virgil, AD: "the hand comes home on the wood at 0.20", the lever is NOT
-  // worked): the rifle rolled back, cloth, and the palm taking the fore-end (the loudest moment): wood, a soft weight
-  // under it, the iron answering small.
+  // The reload over (`reloadEnd`, 0.30 s; Virgil, AD: "the hand passes the loading gate and it snaps shut" at 0.06,
+  // "the hand comes home on the wood at 0.20", the lever is NOT worked). Two beats: the gate's small bright brass
+  // snap, and 0.14 s after it the palm taking the fore-end (the loudest moment): wood, a soft weight under it, the
+  // iron answering small. Cloth under both as the rifle rolls back.
   rifle_end: { count: 1, make() {
     const palm = K.norm(K.shape(K.hp(K.lp(K.head(rec('kenney/impactSoft_heavy_001.ogg'), 90, 0.5), 2400), 160), 0.5, 15, 90), 0);
-    return finish(K.mix([[soft('kenney/cloth1.ogg', 170, 5000, 10), PRE, -7], [palm, PRE + 195, -8], [click(WOOD(3), 80, 1.1, 220), PRE + 196, 0], [tick(2, 1.25), PRE + 234, -11]]), 8000);
+    const gate = K.mix([[click('bsb/bsb_1236.ogg', 22, 1.4, 900), 0, 0], [click('kenney/impactMetal_light_002.ogg', 26, 1.7, 2500), 0.1, -4],
+      [K.norm(K.shape(K.head(rec('rubberduck/metal_spring_01.ogg'), 40, 0.5), 1, 4, 40), 0), 1.5, -14]]);
+    return finish(K.mix([[soft('kenney/cloth1.ogg', 170, 5000, 10), PRE, -9], [gate, PRE + 56 - 0.8, -3], [palm, PRE + 195, -8], [click(WOOD(3), 80, 1.1, 220), PRE + 196, 0], [tick(2, 1.25), PRE + 234, -11]]), 9500);
   } },
   // The rifle coming up (`weapon`, the clip 0.42 s; Virgil, AD: the lever is worked as it comes, down at 0.16, home
   // at 0.27): cloth, a hand taking the wood, and the lever once with no case to throw out: a round under the hammer.
@@ -201,6 +204,13 @@ const SOUNDS = {
   rifle_draw: { count: 1, make() {
     return finish(K.mix([[soft('kenney/cloth2.ogg', 170, 4500, 12), PRE, -9], [click(WOOD(3), 70, 1.05, 150), PRE + 70, -7],
       [leverDown(3, 1.06, true), 157 - 62, -3.5], [leverUp(2, 1.03), 267 - 70, 0]]), 9500);
+  } },
+  // After an empty click (`dry`; Virgil, AD: "The lever goes only a third of the way, to look, then shut", down at
+  // 0.20, shut at 0.30; "A quieter lever would fit"): the lever let down a little, no stop at the bottom and no case,
+  // and shut again 0.10 s after (the loudest moment), lighter than the lever after a shot.
+  rifle_dry_lever: { count: 2, make(v) {
+    const shut = K.mix([[click('bsb/bsb_1235.ogg', 28, 1.0, 400), 0, 0], [click(MED(v + 2), 60, 0.9, 220), 0.2, -5], [click(WOOD(v === 1 ? 1 : 3), 40, 1.4, 300), 0.3, -12]]);
+    return finish(K.mix([[tick(v, 1.2), PRE, -6], [slide(660 + v, 30, 4800, 2600), PRE + 6, -16], [slide(670 + v, 26, 2400, 4200), PRE + 64, -18], [shut, PRE + 100 - 0.8, 0]]), 9500);
   } },
   // The hammer on an empty chamber (`dry`): a flat clack, heavier than the six-shooter's, the wood in it.
   rifle_dry: { count: 2, make(v) {
@@ -316,6 +326,11 @@ const SOUNDS = {
   // barrel's wood, the hammer drawn slow (half cock 0.36, full 0.42 s in). The file starts with the clip.
   sniper_draw: { count: 1, make() {
     return finish(K.mix([[soft('kenney/cloth2.ogg', 240, 4000, 12), PRE, -9], [click(WOOD(0), 90, 0.9, 130), PRE + 190, -4], [tick(1, 0.95, 900), PRE + 358, -8], [fullCock(1, 0.7), PRE + 416, 0]]), 8500);
+  } },
+  // After an empty click (`dry`; Virgil, AD: the lever a third down at 0.20 to look, shut again at 0.30): the block
+  // let down a little and shut, lower and heavier than the repeater's, with no case. The shut is the loudest moment.
+  sniper_dry_lever: { count: 1, make() {
+    return finish(K.mix([[tick(1, 0.9, 800), PRE, -6], [slide(1040, 32, 2600, 1500), PRE + 6, -17], [slide(1041, 28, 1300, 2300), PRE + 62, -19], [clack(1, 0.75, {}), PRE + 100 - 0.8, 0]]), 8500);
   } },
   // The hammer on an empty breech: the heaviest of the empty clicks.
   sniper_dry: { count: 1, make() {
