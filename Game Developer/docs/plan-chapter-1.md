@@ -16,7 +16,9 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
 2. `[x] Built` `[ ] Checked` · GD · **The rules of the gunfight** (`src/sim`, `src/data`)
    - `[x]` the player's body, the three guns with their Mouse 2, the outlaws, doors, keys, pickups, the goal
    - `[x]` every number in a data file, marked "mine" until felt
-   - `[ ]` Robin's first round: the walk, the jump, the mouse, each gun, how deadly the outlaws are
+   - `[x]` Robin's first notes (2026-12-24): too many outlaws, too fast, swarmed at once; a recoil to feel. Both
+     fixed the same day (`playtests.md`, round 1): ten outlaws, slower, two aim at once; a punch in the picture
+   - `[ ]` Robin plays the fix and says how it is now; then the walk, the jump, the mouse, each gun
 
 3. `[x] Built` `[ ] Checked` · GD · **Bitter Wells on the screen**, with stand-ins made in code
    - `[x]` the town, the land, the sky and Virgil, AD's light; the outlaws; the gun in hand; smoke, dust, holes

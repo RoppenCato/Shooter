@@ -91,6 +91,19 @@ export function botInput(g, bot, dt) {
     const W = WEAPONS[w.current];
     if (w.mag[w.current] < W.mag && w.reserve[w.current] > 0 && !w.reload) input.reload = true;
     const goal = chooseGoal(g, bot);
+    // A thing it has walked at for a long while and not got to (it cuts a doorway's corner now and then): leave
+    // it for a minute and want something else.
+    if (goal && goal.kind) {
+      if (bot.wantId !== goal.id) {
+        bot.wantId = goal.id;
+        bot.wantT = 0;
+      }
+      bot.wantT += dt;
+      if (bot.wantT > 20) {
+        bot.avoid[goal.id] = g.t + 60;
+        bot.wantT = 0;
+      }
+    }
     if (goal) {
       bot.repathT -= dt;
       const key = `${Math.round(goal.x)},${Math.round(goal.z)}`;

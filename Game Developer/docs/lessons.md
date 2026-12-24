@@ -17,7 +17,10 @@ date. A number he has not judged is marked "pending".
 | The jump | 6.5 m/s up, gravity 20: about 1.05 m, 0.65 s in the air | pending | |
 | The mouse | 0.0022 radians a dot at speed 1; the width of view 95° on a 16:9 screen | pending | |
 | The six-shooter | a shot every 0.4 s, 34 a hit, fan every 0.13 s | pending | |
-| The outlaws | gunman: 0.7 s to notice, 0.6 s of aim before a shot, 7 a hit | pending | |
+| The outlaws | gunman: 0.7 s to notice, 0.6 s of aim before a shot, 7 a hit; 15 in the first town | "Enemies are too many and attack you too fast. You get swarmed immiedetly." | 2026-12-24 |
+| The outlaws, after that | gunman: 1.0 s to notice, 0.85 s of aim, 16 m of chase; 10 in the town; two aim at once; a shot fetches the men within 14 m | pending | |
+| The punch of a shot in the picture | six-shooter 0.8 degrees up | "there should be a light recoil when shooting (more with shotgun) so you feel the shooting. It shouldnt affect aiming too much" | 2026-12-24 |
+| The punch, after that | six-shooter 1.6 degrees, coach gun 3.6, both barrels 5.7; back in 0.25 s; the aim untouched | pending | |
 
 ## What worked
 

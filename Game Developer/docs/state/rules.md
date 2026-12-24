@@ -42,14 +42,38 @@ and returns the events of that step. The screen and the sound read `g` and the e
 ## The numbers that are felt (all "mine" until Robin has played them)
 
 - **The player** (`data/player.js`): runs 5.4 m/s, sneaks 2.2 (silent), crouched 2.6; jumps about 1.05 m; a fall
-  hurts from about 4 m; heard at 13 m running, 4 m crouched, 0 sneaking; reaches 2.4 m with E; 100 health.
+  hurts from about 4 m; heard at 10 m running (13 until 2026-12-24), 4 m crouched, 0 sneaking; reaches 2.4 m with
+  E; 100 health.
 - **The guns** (`data/weapons.js`): six-shooter 34 a shot, 6 rounds, fan = three times as fast and six times as wild;
   repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
   barrels on Mouse 2. A head is worth 2.5 / 2.2 / 1.5 times. An outlaw who has not noticed takes half as much again.
 - **The outlaws** (`data/enemies.js`): gunman 60 health, rifleman 50, shotgunner 85, the wanted man 240. Each looks
   for a moment before he knows what he sees, and stands and aims before each shot (the player's warning).
-- **Difficulty**: Greenhorn (half the damage, 0.7 of the aim), Gunslinger, Desperado (1.5 and 1.2).
+- **Difficulty**: Greenhorn (half the damage, 0.7 of the aim, one outlaw aims at a time), Gunslinger (two),
+  Desperado (1.5 and 1.2, three).
 - **Night**: an outlaw sees half as far (`sightScale` in `data/skies.js`, the game's own rule).
+
+## No swarm (Robin, 2026-12-24)
+
+His words after his first round: "Enemies are too many and attack you too fast. You get swarmed immiedetly." What
+the rules do about it, every number Wade, GD's ("mine"), his to feel:
+
+| What | Now | Before |
+| --- | --- | --- |
+| Outlaws in Bitter Wells | 10, standing apart; the first one alone; the store by the start empty | 15 |
+| A shot (heard at 45 m) | the men within 14 m come to look; the others turn to it and stay at their posts, wary | within 20 m, and every man who saw the flash, from any distance |
+| A man who starts a fight | his friends within 9 m come | within 16 m |
+| A friend falls | the men within 7 m come | within 10 m |
+| How many aim at once | one on Greenhorn, two on Gunslinger, three on Desperado; the others in the fight wait their turn | all of them |
+| From "he has seen me" to his first aim | 0.6 to 1.1 s | 0.15 to 0.5 s |
+| Gunman: to notice, to aim, between shots, his walk, how far he follows | 1.0 s, 0.85 s, 1.6 to 2.6 s, 3.0 m/s, 16 m | 0.7, 0.6, 1.1 to 1.8, 3.3, 28 |
+| Rifleman: the same, and how far he sees | 1.2 s, 1.3 s, 2.8 to 3.8 s, 2.8 m/s, 12 m; sees 55 m | 0.85, 1.0, 2.2 to 3.0, 3.0, 12; 70 m |
+| Shotgunner | 0.8 s, 0.7 s, 1.8 to 2.6 s, 3.4 m/s, 18 m | 0.5, 0.45, 1.3 to 1.9, 4.0, 30 |
+| The wanted man | 0.5 s, 0.5 s, 0.7 to 1.2 s, 3.4 m/s | 0.35, 0.35, 0.45 to 0.8, 3.6 |
+| The player's run is heard | at 10 m | 13 m |
+
+A gunman 12 m away who faces the player fires his first shot after about 3 s (it was under 2). How hard a ball hits
+and how often it hits are unchanged. Two tests hold the two new rules (`test/enemies.test.js`).
 
 ## A place you can handle (Robin, 2026-12-23)
 
@@ -77,19 +101,21 @@ anything on purpose.
 
 ## The levels
 
-- **Bitter Wells** (golden hour): a street of eight buildings, 15 outlaws, the wanted man Josiah Crane behind an
-  iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter;
+- **Bitter Wells** (golden hour): a street of eight buildings, 10 outlaws (15 until 2026-12-24: one walks the
+  street, two in the saloon, one in the bank, two at the hotel end, two in the yard, two in the freight office),
+  the wanted man Josiah Crane behind an iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter;
   the repeater and the coach gun lie in the level. 282 things to handle: 20 windows, 29 crates (four hold rounds),
   13 barrels, 11 chairs, 170 bottles, 37 glasses, 2 hand carts (one by the start to roll north up the street, one
   before the freight yard). By the sheriff's porch two crates stand as a step and a third lies near: set it on top
   and the porch roof is in reach, with rifle rounds on it.
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with all three guns.
 
-## The balance, as the bot plays it (2026-12-23)
+## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-Bitter Wells: cleared 6 of 6 on Greenhorn, 3 of 6 on Gunslinger, 0 of 6 on Desperado (the bot stands in the open; a
-person uses cover; it handles nothing, and its luck fell differently now that every dead outlaw leaves rounds). Lantern Gulch: 6 of 6 on all three in under half a minute: **too easy**, and the bot is not
-blinded by the dark. To be tuned after Robin's first round, not before.
+Bitter Wells: cleared 6 of 6 on Greenhorn, 6 of 6 on Gunslinger, 3 of 6 on Desperado, in about two minutes (before:
+6, 3 and 0; the bot stands in the open, a person uses cover, and it handles nothing). Lantern Gulch: 6 of 6 on all
+three in under half a minute: **too easy**, and the bot is not blinded by the dark; not touched, Robin has not
+played it.
 
 An outlaw's `enemyShot` carries `mat`: what his miss struck (null for a hit, or a ball that flew on into the open),
 with `normal` (which way the face it struck looks) and `on` (the door or thing it struck, if any), so the sound and

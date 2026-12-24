@@ -23,7 +23,7 @@ export const PLAYER = {
   fallHurtSpeed: 12.5, // landing faster than this hurts (a fall of about 4 m)
   fallHurtPerSpeed: 6,
   // How far away an outlaw hears the player, in metres
-  noiseRun: 13,
+  noiseRun: 10, // (13 until Robin's first round, 2026-12-24: a run brought too many of them)
   noiseCrouch: 4,
   noiseSneak: 0,
   noiseLand: 9,

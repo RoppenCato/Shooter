@@ -22,6 +22,14 @@ box on the page (`#log`), so a screenshot from any device shows it.
 - `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
   sage, chamisa and grass that move in the wind, fifteen mesas. `props.js`: every prop built from boxes and tubes.
   `paint.js`: the textures (planks, adobe, stone, dirt…) painted in code from the look file's palette.
+- **The punch of a shot** (Robin, 2026-12-24: "there should be a light recoil when shooting (more with shotgun) so
+  you feel the shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth"): `RECOIL` in
+  `view.js`. On every `shot` the camera jumps up by 0.0125 radians a point of the gun's `kick` (six-shooter 1.6
+  degrees, repeater 2.1, coach gun 3.6, both barrels 5.7, never more than 5.7 at once), a third of that to one side
+  by luck, tilts a little, and the picture opens by 0.4 degrees a point. All of it is back in a quarter of a second
+  by itself. It is the picture only: the look and the ball's line are not touched, so the aim never has to be
+  pulled back. The numbers are Wade, GD's ("mine"). If he wants the muzzle to climb for real, that is a rule, not
+  this.
 - `figures.js`: the outlaws, of boxes, with a walk, an aim, a recoil and a fall. `viewmodel.js`: the three guns in
   hand with kick, the fanning hand, the lever, the break-open reload, the sights. `fx.js`: powder smoke, the streak
   of a shot, dust, splinters, fire, motes, the shards of glass and the chips of a broken thing. `things.js`:

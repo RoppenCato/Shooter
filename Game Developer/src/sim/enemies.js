@@ -6,7 +6,7 @@
 import { moveBody, clearLine, raycast } from './collide.js';
 import { findPath } from './nav.js';
 import { next, range } from './rand.js';
-import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK } from '../data/enemies.js';
+import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, FIRST_AIM } from '../data/enemies.js';
 
 export function makeEnemy(spec, i) {
   const T = ENEMIES[spec.type];
@@ -133,11 +133,12 @@ export function stepEnemy(g, e, dt, events, api) {
     // Ears: the player's feet, and a gunshot this very step.
     if (p.alive && p.noise > 0 && dist < p.noise * T.hearing) investigate(e, p.x, p.z, events, 0.25, true);
     else if (g.noise && g.noise.step === g.step) {
-      // A shot: he goes to look when it was near, or when he saw the flash; otherwise he stays at his post, wary.
+      // A shot: he goes to look only when it was near. Farther off he turns to it and stays at his post, wary;
+      // one who saw the flash knows the player the sooner when he comes into view.
       const d = Math.hypot(g.noise.x - e.x, g.noise.z - e.z);
       if (d < g.noise.r) {
         const saw = d < T.sight * 1.5 && clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z);
-        investigate(e, g.noise.x, g.noise.z, events, saw ? 0.6 : 0.4, saw || d < GO_LOOK);
+        investigate(e, g.noise.x, g.noise.z, events, saw ? 0.6 : 0.4, d < GO_LOOK);
       }
     }
   }
@@ -235,9 +236,13 @@ export function stepEnemy(g, e, dt, events, api) {
         if (!e.aiming) {
           e.cool -= dt;
           if (e.cool <= 0) {
-            e.aiming = true;
-            e.aimT = T.aim;
-            events.push({ type: 'aim', id: e.id });
+            // Only so many stand and aim at once (the difficulty says how many): the others wait their turn.
+            if (aimingNow(g) >= (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).shooters) e.cool = range(g.rng, 0.2, 0.5);
+            else {
+              e.aiming = true;
+              e.aimT = T.aim;
+              events.push({ type: 'aim', id: e.id });
+            }
           }
         } else {
           e.aimT -= dt;
@@ -312,6 +317,13 @@ export function stepEnemy(g, e, dt, events, api) {
   if (faceYaw !== null) e.yaw = turnToward(e.yaw, faceYaw, dt * (e.state === 'combat' ? 9 : 3.5));
 }
 
+/** How many outlaws stand and aim at this moment. */
+function aimingNow(g) {
+  let n = 0;
+  for (const o of g.enemies) if (o.alive && o.aiming) n += 1;
+  return n;
+}
+
 /** Something heard. `go`: he walks over to look; otherwise he turns to it and stays where he is, wary. */
 function investigate(e, x, z, events, notice, go) {
   if (e.state === 'idle') events.push({ type: 'alert', id: e.id });
@@ -339,7 +351,7 @@ export function startCombat(g, e, events, api) {
   e.lostT = 0;
   e.shots = 0;
   e.aiming = false;
-  e.cool = range(g.rng, 0.15, 0.5);
+  e.cool = range(g.rng, FIRST_AIM[0], FIRST_AIM[1]);
   e.path = null;
   events.push({ type: 'spotted', id: e.id });
   // His friends hear him.

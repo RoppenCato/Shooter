@@ -14,7 +14,7 @@ import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift,
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
 import { AMBUSH, WEAPONS, falloff } from '../data/weapons.js';
-import { ENEMIES, ENEMY_BODY as B } from '../data/enemies.js';
+import { ENEMIES, ENEMY_BODY as B, STARTLE } from '../data/enemies.js';
 import { PICKUPS, BOUNTY } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
 
@@ -207,7 +207,7 @@ function hurtEnemy(g, e, damage, head, events, api) {
   if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
   events.push({ type: 'enemyDied', id: e.id, head, name: e.name });
   // The ones near him know now.
-  for (const o of g.enemies) if (o.alive && o.state !== 'combat' && Math.hypot(o.x - e.x, o.z - e.z) < 10) startle(g, o, events);
+  for (const o of g.enemies) if (o.alive && o.state !== 'combat' && Math.hypot(o.x - e.x, o.z - e.z) < STARTLE) startle(g, o, events);
   return true;
 }
 

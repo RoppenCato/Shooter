@@ -31,6 +31,23 @@ export const QUALITY = {
 
 const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
 
+/**
+ * The punch of a shot in the picture (Robin, 2026-12-24: "there should be a light recoil when shooting (more with
+ * shotgun) so you feel the shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth").
+ * The view jumps up and a little to one side, the picture opens for a blink, and all of it comes back by itself to
+ * exactly where he aimed. It is in the picture only: a ball goes where he points, never where the punch has the
+ * view, so nothing has to be pulled back down with the mouse. Each gun's `kick` (src/data/weapons.js) says how
+ * much: six-shooter 2.2, repeater 3, coach gun 5, both barrels 10. Every number is Wade, GD's ("mine").
+ */
+const RECOIL = {
+  up: 0.0125, // radians a point of kick: the six-shooter 1.6 degrees, the coach gun 3.6
+  most: 0.1, // never more than this at once (5.7 degrees: both barrels, or a fanned cylinder)
+  side: 0.3, // of the jump up, to the left or the right by luck
+  roll: 0.0016, // a tilt, radians a point of kick
+  open: 0.4, // degrees the picture opens a point of kick
+  back: 9, // how fast it comes back: gone in a quarter of a second
+};
+
 const FINISH = {
   uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.34 }, uGrain: { value: 0.022 } },
   vertexShader: /* glsl */ `
@@ -134,7 +151,7 @@ export function createView(canvas, opts = {}) {
   const basis = new THREE.Matrix4();
   const ORIGIN = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0);
-  const cam = { kick: 0, roll: 0, dip: 0, death: 0, flash: 9 };
+  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9 };
   const shots = [];
   let hfov = opts.fov ?? 95;
   let zoomNow = 1;
@@ -155,7 +172,7 @@ export function createView(canvas, opts = {}) {
   function setFov(zoom) {
     // The setting is the width of the view on a 16:9 screen; the height of the view is kept on every other shape.
     const half = Math.atan(Math.tan((hfov * Math.PI) / 360) / (16 / 9));
-    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI;
+    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI + cam.open * zoom;
     camera.updateProjectionMatrix();
     vm.setAspect(camera.aspect, 54 - 12 * (1 - zoom) * 2);
   }
@@ -194,7 +211,7 @@ export function createView(canvas, opts = {}) {
     vm.setLight(def, sunDir);
     vm.reset();
     shots.length = 0;
-    Object.assign(cam, { kick: 0, roll: 0, dip: 0, death: 0, flash: 9 });
+    Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9 });
 
     // The sky, caught once as the reflection on the gun's metal.
     const envScene = new THREE.Scene();
@@ -281,7 +298,7 @@ export function createView(canvas, opts = {}) {
       fx.setLight(def, world.lamps);
       vm.reset();
       shots.length = 0;
-      Object.assign(cam, { kick: 0, roll: 0, dip: 0, death: 0, flash: 9 });
+      Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9 });
     },
     get level() {
       return level;
@@ -301,7 +318,13 @@ export function createView(canvas, opts = {}) {
       for (const ev of events) {
         if (ev.type === 'shot') {
           vm.onEvent(ev, g);
-          cam.kick += ev.kick * 0.0062;
+          // The punch: up, a little aside, a tilt, and the picture opens. It comes back by itself (render, below).
+          const up = Math.max(0, Math.min(RECOIL.most - cam.kick, ev.kick * RECOIL.up));
+          const way = fx.rnd() < 0.5 ? -1 : 1;
+          cam.kick += up;
+          cam.side += way * up * RECOIL.side * (0.5 + fx.rnd());
+          cam.roll += way * ev.kick * RECOIL.roll;
+          cam.open = Math.min(4.5, cam.open + ev.kick * RECOIL.open);
           cam.flash = 0;
           shots.push(ev);
         } else if (ev.type === 'enemyShot') fx.enemyShot(ev);
@@ -327,13 +350,15 @@ export function createView(canvas, opts = {}) {
       const ex = p.px + (p.x - p.px) * alpha;
       const ey = p.py + p.peye + (p.y + p.eye - p.py - p.peye) * alpha;
       const ez = p.pz + (p.z - p.pz) * alpha;
-      cam.kick *= Math.exp(-dt * 9);
+      cam.kick *= Math.exp(-dt * RECOIL.back);
+      cam.side *= Math.exp(-dt * RECOIL.back);
+      cam.open *= Math.exp(-dt * 14);
       cam.roll *= Math.exp(-dt * 7);
       cam.dip *= Math.exp(-dt * 9);
       cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
       cam.flash += dt;
       camera.position.set(ex, ey - cam.dip, ez);
-      camera.rotation.set(look.pitch + cam.kick - cam.death * 0.25, look.yaw, cam.roll + cam.death * 0.6);
+      camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25, look.yaw + cam.side, cam.roll + cam.death * 0.6);
       zoomNow = vm.zoom(g);
       setFov(zoomNow);
       camera.updateMatrixWorld();

@@ -210,24 +210,24 @@ export default {
     { kind: 'cactus', at: [-40, -40] },
   ],
 
+  // Ten outlaws (Robin, 2026-12-24: "Enemies are too many and attack you too fast. You get swarmed immiedetly.";
+  // there were fifteen). They stand apart, so the fights come one after another: one man walking the street,
+  // two in the saloon, one in the bank, two at the hotel end, two in the yard, two in the freight office. The
+  // store by the start is empty: a quiet room. Gone: a second man in the street, the rifle over the saloon's
+  // porch (he saw the whole street from the start), one in the store, a third in the saloon, a third by the boss.
   enemies: [
     // The street
     { id: 'street1', type: 'gunman', at: [2, 12], face: 180, patrol: [[2, -4]] },
-    { id: 'street2', type: 'gunman', at: [-4.5, 4.2], face: 180 },
     { id: 'porch1', type: 'gunman', at: [-8.9, -18], face: 200 },
-    // On the porch roofs, with rifles
+    // On the hotel's porch roof, with a rifle
     { id: 'roof1', type: 'rifleman', at: [8.3, -17], y: 3.02, face: 135 },
-    { id: 'roof2', type: 'rifleman', at: [-7.9, 0], y: 3.02, face: 215 },
     // Indoors
-    { id: 'store1', type: 'gunman', at: [-13, 23], face: 270 },
     { id: 'saloon1', type: 'gunman', at: [-14.5, 7.8], face: 270 },
-    { id: 'saloon2', type: 'gunman', at: [-12, -3.6], face: 270 },
     { id: 'lieutenant', type: 'shotgunner', name: 'Big Lem', at: [-17.2, 2], face: 270, carries: 'key-iron' },
     { id: 'bank1', type: 'gunman', at: [17.5, 3], face: 90 },
     // The yard and the freight office
     { id: 'yard1', type: 'gunman', at: [-7, -32], face: 180, patrol: [[7, -34.5]] },
     { id: 'yard2', type: 'shotgunner', at: [2.5, -38], face: 180 },
-    { id: 'freight1', type: 'gunman', at: [-7, -50], face: 180 },
     { id: 'freight2', type: 'rifleman', at: [7.5, -44.5], face: 180, hold: true },
     { id: 'boss', type: 'boss', name: 'Josiah Crane', at: [3, -51], face: 180 },
   ],

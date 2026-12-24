@@ -17,7 +17,7 @@ describe('what an outlaw notices', () => {
     run(h, 3, keys({}));
     console.log(`outlaw: facing the player at 12 m he is in a fight after ${fmt(t)} s (the table says a look takes ${ENEMIES.gunman.react} s, less when near); with his back turned he stays "${h.enemies[0].state}"`);
     expect(t).toBeGreaterThan(0.15);
-    expect(t).toBeLessThan(1.0);
+    expect(t).toBeLessThan(1.6);
     expect(h.enemies[0].state).toBe('idle');
   });
 
@@ -114,6 +114,46 @@ describe('how an outlaw fights', () => {
     expect(moving).toBeLessThan(still);
     expect(easy).toBeLessThan(still);
     expect(hard).toBeGreaterThan(still);
+  });
+
+  it('only so many aim at once: one on Greenhorn, two on Gunslinger, three on Desperado', () => {
+    // Five gunmen in a row, all looking at the player 10 m away.
+    const five = yard({ boxes: [], spawn: { at: [0, 0], yaw: 0 }, enemies: [-8, -4, 0, 4, 8].map((x, i) => ({ id: `g${i}`, type: 'gunman', at: [x, -10], face: 180, hold: true })) });
+    const most = {};
+    for (const difficulty of ['easy', 'normal', 'hard']) {
+      const g = game(five, { seed: 3, difficulty });
+      g.player.health = 1e6;
+      let top = 0;
+      let shots = 0;
+      run(g, 20, keys({}), (ev) => {
+        top = Math.max(top, g.enemies.filter((e) => e.aiming).length);
+        shots += ev.filter((e) => e.type === 'enemyShot').length;
+      });
+      most[difficulty] = { top, shots };
+    }
+    console.log(`five gunmen at 10 m for 20 s: at most ${most.easy.top} aim at once on ${DIFFICULTY.easy.name} (${most.easy.shots} shots), ${most.normal.top} on ${DIFFICULTY.normal.name} (${most.normal.shots}), ${most.hard.top} on ${DIFFICULTY.hard.name} (${most.hard.shots})`);
+    expect(most.easy.top).toBe(DIFFICULTY.easy.shooters);
+    expect(most.normal.top).toBe(DIFFICULTY.normal.shooters);
+    expect(most.hard.top).toBe(DIFFICULTY.hard.shooters);
+    expect(most.easy.shots).toBeLessThan(most.normal.shots);
+  });
+
+  it('a shot brings the men near it; one farther off turns to it and stays at his post, even if he saw the flash', () => {
+    // Two men with their backs turned, in the open: one 10 m from the shot, one 30 m.
+    const level = yard({ boxes: [], spawn: { at: [0, 0], yaw: 0 }, enemies: [{ id: 'near', type: 'gunman', at: [10, 0], face: 270 }, { id: 'far', type: 'gunman', at: [-30, 0], face: 90 }] });
+    const g = game(level);
+    run(g, 0.2, keys({ fire: true, firePressed: true, pitch: 1.3 }));
+    const [near, far] = g.enemies;
+    const was = [near.x, far.x];
+    const states = [near.state, far.state];
+    // The player is gone from where he shot, to a far corner of the yard: too far for the far man to make out.
+    g.player.x = 39;
+    g.player.z = 39;
+    run(g, 3, keys({}));
+    console.log(`a shot: the man 10 m off is "${states[0]}" and walks ${fmt(Math.abs(near.x - was[0]), 1)} m towards it in 3 s; the man 30 m off is "${states[1]}" and moves ${fmt(Math.abs(far.x - was[1]), 1)} m`);
+    expect(states).toEqual(['alert', 'alert']);
+    expect(Math.abs(near.x - was[0])).toBeGreaterThan(2);
+    expect(Math.abs(far.x - was[1])).toBeLessThan(0.2);
   });
 
   it('finds his way round a wall to where he heard something', () => {
