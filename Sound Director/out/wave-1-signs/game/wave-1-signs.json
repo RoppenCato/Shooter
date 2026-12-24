@@ -32,16 +32,16 @@
         "sign_clang_2.ogg",
         "sign_clang_3.ogg"
       ],
-      "gain": 0.282,
+      "gain": 0.324,
       "seconds": [
-        0.351,
-        0.376,
-        0.344
+        0.689,
+        0.709,
+        0.651
       ],
       "peak_ms": [
         4,
-        16,
-        7
+        15,
+        8
       ],
       "event": "view.onSign 'clang': the player's ball goes through a hanging sign's board. Placed at the sign, after the shot as a bullet's hit; gain by strength. The creaks that follow are told by themselves"
     }

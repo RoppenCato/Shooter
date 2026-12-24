@@ -33,6 +33,16 @@ function piece(file, fromMs, lenMs, rate, inMs, outMs) {
 }
 // a ring: a metal recording from its first sound, played at `rate`, dying over fallMs
 const ring = (file, srcMs, rate, holdMs, fallMs) => K.norm(K.shape(K.rate(K.head(load(file), srcMs, 1, 30), rate), 0, holdMs, fallMs), 0);
+// a ring that outlives the gun: a metal recording from just before its own knock, played slower (a heavier iron),
+// its fall held up (liftDb more at liftToMs than the recording gives). The player's own shot covers a hit for a
+// third of a second (measured: the hit's first ring was 15 to 30 dB under the shot's body), so the iron must still
+// sound when the shot's body is gone.
+function longRing(file, rate, lenMs, liftFromMs, liftToMs, liftDb, outMs) {
+  const raw = load(file);
+  const x = K.cut(K.rate(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 3), lenMs * rate + 10), rate), 0, lenMs);
+  for (let i = 0; i < x.length; i++) { const u = Math.min(1, Math.max(0, (i / 48 - liftFromMs) / (liftToMs - liftFromMs))); x[i] *= Math.pow(10, liftDb * u / 20); }
+  return K.norm(K.fade(x, 1, outMs), 0);
+}
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 60), lpHz || 8000), -55, PRE, 12), -1), 0, 8); }
 
 const SOUNDS = {
@@ -49,16 +59,17 @@ const SOUNDS = {
 
   // A ball goes through the board (`clang`; strength 0.1 to 1 by how low on the board it struck). The ball through
   // thin wood (a bright crack, the board's own knock, splinters), then the iron it hangs from ringing and its hooks
-  // rattling. The knock is the loudest moment; the ring is under it and after it.
+  // rattling. The knock is the loudest moment; the ring is under it and goes on for two thirds of a second, past the
+  // body of the player's own shot.
   sign_clang: { count: 3, make(v) {
     const hole = knock('rubberduck/wood_hit_0' + [1, 6, 2][v - 1] + '.ogg', 70, [1.0, 0.95, 0.9][v - 1], 3, 60);
     const board = knock('rubberduck/wood_hit_0' + [7, 3, 7][v - 1] + '.ogg', 150, [0.95, 0.85, 1.05][v - 1], 5);
     const splint = K.norm(K.shape(K.hp(K.head(load('rubberduck/wood_cracking_0' + [2, 4, 1][v - 1] + '.ogg'), 160, 1, 20), 1500), 2, 30, 120), 0);
-    const iron = ring('kenney/impactMetal_light_00' + [0, 3, 2][v - 1] + '.ogg', 320, [0.8, 0.74, 0.86][v - 1], 140, 700);
-    const strap = ring('rubberduck/metal_hit_03.ogg', 330, [0.9, 0.84, 0.96][v - 1], 140, 800);
-    const bracket = K.hp(ring('rubberduck/metal_sheet_0' + [6, 3, 6][v - 1] + '.ogg', 520, [1.12, 1.05, 1.2][v - 1], 160, 700), 600);
+    const iron = longRing('kenney/impactMetal_light_003.ogg', [0.6, 0.55, 0.65][v - 1], 740, 150, 520, 22, 220);
+    const strap = longRing('rubberduck/metal_hit_03.ogg', [0.56, 0.62, 0.52][v - 1], 660, 200, 480, 20, 220);
+    const bracket = K.hp(longRing('rubberduck/metal_sheet_06.ogg', [0.74, 0.68, 0.8][v - 1], [700, 740, 660][v - 1], 250, 600, 19, 200), 600);
     const hooks = K.hp(piece('bsb/bsb_0358.ogg', [40, 180, 300][v - 1], 160, 1, 5, 110), 2500);
-    return finish(K.mix([[hole, PRE, 0], [board, PRE + 1, -3], [splint, PRE + 10, -10], [iron, PRE + 4, -4], [strap, PRE + 8, -7], [bracket, PRE + 12, -10], [hooks, PRE + 30, -15]]), 9000);
+    return finish(K.mix([[hole, PRE, 0], [board, PRE + 1, -3], [splint, PRE + 10, -10], [iron, PRE + 4, -4], [strap, PRE + 8, -4], [bracket, PRE + 12, -5], [hooks, PRE + 30, -15]]), 9000);
   } },
 };
 

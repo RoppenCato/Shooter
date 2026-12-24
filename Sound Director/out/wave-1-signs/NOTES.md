@@ -8,7 +8,8 @@ swinging. They tell two moments (`Art Director\out\signs\NOTES.md`, his 051713c)
 
 **In the game** since Wade, GD's 0442580. To try it, with the sound on: in Bitter Wells stand under the saloon's
 hanging mug and wait for the wind (about two creaks in half a minute), then put a ball through it: the hit, and
-the sign creaking as it swings on.
+the sign creaking as it swings on. **With the sound on it:** `out\signs-film\signs.mp4`, Virgil, AD's film of the
+signs. (The hit was made again after the film was laid, below: Wade, GD's 0442580 has the first one.)
 
 **Listen:** `preview.mp3` (23 s), played about 10 dB louder than the game would. 0:00.6 the wind moves a sign beside
 you: four creaks, as far as the wind swings it. 0:08 a shot through a sign: the ball through the board and its iron
@@ -24,7 +25,7 @@ Plain recordings, all CC0 and already on this PC (`ref\README.md`); nothing was 
 | Sound | What is heard | Made from |
 | --- | --- | --- |
 | `sign_creak` | the board's wood on its iron as it turns back at the end of a swing: one slow creak of under half a second, the strap's small squeak in it, the eye ticking in its hook | **the same creak the street's bed plays for its far sign** (Kenney's `creak1`, `2`, `3`, played about a third slower), so the sign beside you and the one down the street are one kind of sign; rubberduck's wooden squeak above 1.4 kHz for the strap; a small metal hit for the eye |
-| `sign_clang` | "a knock with a ring after it" (Virgil, AD: the boards are wood on iron, truer than a bell): the ball through a thin board, the board's knock, splinters, then the strap and the bracket ringing and the hooks rattling. No tail: the sign's own creaks follow | rubberduck's bright wood hits (`wood_hit_01`, `06`, `02`; `07`, `03`), its wood cracking, Kenney's light metal impact, rubberduck's `metal_hit_03` and metal sheet (the ring), a small chain (`bsb\bsb_0358`) |
+| `sign_clang` | "a knock with a ring after it" (Virgil, AD: the boards are wood on iron, truer than a bell): the ball through a thin board, the board's knock, splinters, then the strap and the bracket ringing for two thirds of a second and the hooks rattling. No swing in it: the sign's own creaks follow | rubberduck's bright wood hits (`wood_hit_01`, `06`, `02`; `07`, `03`), its wood cracking, Kenney's light metal impact, rubberduck's `metal_hit_03` and metal sheet (the ring: each played slower, as heavier iron, its fall held up), a small chain (`bsb\bsb_0358`) |
 
 ## The files, the gains, the moments
 
@@ -35,13 +36,26 @@ hearing-weighted measure; a sound's files are equally loud.
 | Sound | Files | Length | Gain | Against the shot | Virgil, AD's moment |
 | --- | --- | --- | --- | --- | --- |
 | `sign_creak` | 4 | 0.39 to 0.45 s | 0.101 | -17 dB | `creak`: the wind or the swing after a hit; only within 9 m, each sign at most once in 1.6 s; strength 0 to 1 by how far it swings (the wind: 0.2 to 0.7) |
-| `sign_clang` | 3 | 0.34 to 0.38 s | 0.282 | -12 dB | `clang`: the player's ball through the board; strength 0.1 to 1 by how low it struck |
+| `sign_clang` | 3 | 0.65 to 0.71 s | 0.324 | -10 dB | `clang`: the player's ball through the board; strength 0.1 to 1 by how low it struck |
 
-Seven OGG files, 49 KB together, the largest 7 KB (the budget is 60 KB a file).
+Seven OGG files, 56 KB together, the largest 9 KB (the budget is 60 KB a file).
 
 The measures (the masters, share of the energy under 250 Hz / 250 to 1000 / 1 to 4 kHz / over 4 kHz): the creak
-0 to 2 / 51 to 96 / 3 to 49 / 0; the hit 1 to 2 / 20 to 48 / 40 to 70 / 8 to 9 (a bullet in wood: 2 / 77 / 17 / 4).
-The hit is as loud as a bullet in wood (-12 dB) and brighter, because of the iron.
+0 to 2 / 51 to 96 / 3 to 49 / 0; the hit 2 / 28 to 43 / 52 to 66 / 3 to 4 (a bullet in wood: 2 / 77 / 17 / 4).
+The hit is 2 dB louder than a bullet in wood and brighter, because of the iron.
+
+**The hit was made twice.** The first (0.35 s, -12 dB) was laid on Virgil, AD's film, and by measure the player's
+own shot covered it: 15 to 30 dB under the gun's body, and gone after a third of a second. The second keeps the
+same knock and gives the iron a ring of two thirds of a second, 2 dB louder. At the game's gain, 28 ms after the
+shot, above 1 kHz (dBFS, the shot and the hit):
+
+| After the shot | 0.12 to 0.2 s | 0.2 to 0.3 s | 0.3 to 0.4 s | 0.4 to 0.55 s | 0.55 to 0.7 s |
+| --- | --- | --- | --- | --- | --- |
+| the shot | -28 | -36 | -44 | -52 | -65 |
+| the first hit | -39 | -50 | -73 | gone | gone |
+| the hit now | -36 | -41 | -44 to -45 | -49 to -51 | -57 to -66 |
+
+So the knock is under the gun, as it would be, and the iron is heard as the gun dies away.
 
 ## How the game plays them
 
@@ -71,14 +85,15 @@ His count at no volume: one ball into the saloon's mug from 7 m gives the clang,
 - **The street's bed has a sign creaking in it** (three times in its 40 s, a little to the left, far). Now real signs
   creak near the player. I keep the bed's as the sign down the street; if Robin hears a creak where no sign moves,
   the bed's goes.
-- **The film** (`Art Director\out\signs\signs.mp4`, three signs shot at 2.50, 4.77 and 6.90 s) has no sound on it
-  yet: the creaks have no list of moments. Asked of Virgil, AD.
+- **The ring is longer than the recordings give**: each is played slower and its fall held up by 19 to 22 dB.
+  If it sounds made, not struck, it wants a recording of real iron that rings (none on this PC).
 - An outlaw's ball does not move a sign yet (his note), so `clang` is the player's only.
 
 ## For Robin's ear
 
 1. **The creak**: a sign on iron in the wind, or a door? Too often, when you stand under one?
-2. **The hit**: a board on iron, or a tin can? Does the sign seem to swing on by its creaks?
+2. **The hit**: a board on iron, or a tin can? Is the iron heard after your own shot, or only the gun? Does the
+   sign seem to swing on by its creaks?
 
 ## Not tested
 

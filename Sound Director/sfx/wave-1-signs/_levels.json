@@ -6,8 +6,8 @@
     "even": true
   },
   "sign_clang": {
-    "target": -12,
-    "max": 0.6,
+    "target": -10,
+    "max": 0.8,
     "use": "view.onSign 'clang': the player's ball goes through a hanging sign's board. Placed at the sign, after the shot as a bullet's hit; gain by strength. The creaks that follow are told by themselves",
     "even": true
   }

@@ -239,3 +239,13 @@ many requests) and are worth another try.
   and high-pass the thump, or a laptop plays nothing.
 - **The library covered a whole weapon**: a knife from a seax's swish, a thrown axe, an axe on wood and a slap,
   each played a little faster for a lighter blade.
+
+## Under the player's own shot (learnt on the signs, 2026-12-24)
+
+The six-shooter at the ear is at -18 dBFS RMS for its first 0.1 s, -29 at 0.2 to 0.3 s, -40 at 0.3 to 0.4 s, and
+above 1 kHz -36 and -44. A hit told at the shot (a ball into a sign, a bottle, a board) starts 20 to 100 ms later
+at 12 to 16 dB under the shot's level, so **its knock is under the gun, whatever it is made of**. What the player
+hears of it is what is left 0.3 s after the shot. A short knock (a bullet in wood, 0.13 s) is heard only from an
+outlaw's gun or far off. A sound that must be heard after the player's own shot needs something that lasts: a
+ring, pieces falling, a creak that follows. Measure it with the shot beside it, window by window, above 1 kHz
+(`work\signs\under-shot.js` is the pattern).

@@ -388,7 +388,11 @@ browser; `sign(g, what, at, strength)` in his `sound.js`): the creak faded as a 
 clang to nothing at 45 m, its gain times (0.4 + 0.6 × strength). Asked of him: the creak times (0.3 + 0.7 ×
 strength), the clang after the shot by his `hitDelay`. **Both in, with my files, since his 0442580**: the creak to
 nothing at 14 m, the clang at 45 m; the game never plays the file it played last. The wind alone beside the
-saloon's mug: two creaks in 30 s. His count: one ball into the saloon's mug gives one clang
+saloon's mug: two creaks in 30 s. Virgil, AD's `film-moments.json` in his `out\signs\` lists the film's shots,
+creaks and clangs (`at`, `what`, `strength`, `metres`). Laid on the film, the first clang was covered by the
+player's own shot (the revolver's body lasts 0.4 s at the ear), so `sign_clang` now rings for two thirds of a
+second. **A lesson for every sound told at the player's own shot:** it is heard only by what is left of it 0.3 s
+later. His count: one ball into the saloon's mug gives one clang
 and five creaks in the next 10 s. Mine: one clang serves every board (they are all painted wood on iron), and one
 creak serves the wind and the swing after a hit (the strength makes the difference).
 
