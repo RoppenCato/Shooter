@@ -131,7 +131,7 @@ its gain. The gains are set against the six-shooter's shot at 1.0.
 | `outlaw_head_burst` | 3 | 0.29 to 0.33 s | 0.913 | -5 dB | new 2026-12-24. `enemyHurt` or `enemyDied` with `head`: **instead of `outlaw_head`**, on top of the hurt or the kill, started at the same moment. The hard hit is 0.012 s into the file (`peak_ms`), the burst 0.07 s in, when the picture moves again after its hold. If the hold is not 0.07 s, tell Hank, SD: the burst moves |
 | `outlaw_head_rain` | 3 | 0.73 to 0.75 s | 0.229 | -13 dB | 2026-12-24, laid again on Virgil, AD's measured moments. After the burst: **start it 0.42 s after the hit** (the first drop); its loudest moment, where most of the paint lands, is 0.43 s into the file (`peak_ms`), so 0.85 s after the hit; the last drop 1.08 s after. Placed at the man |
 | `outlaw_head_wall` | 3 | 0.39 to 0.41 s | 0.335 | -10 dB | new 2026-12-24. A ball to the head with a wall within 6 m behind him: one wet slap as the paint reaches the wall, 0.02 s after the hit and a little more by distance (0.27 s at 4 m: the art module's own time). Placed at the wall. Start it at that moment (the slap is at the file's start) |
-| `outlaw_fall_hard` | 3 | 0.44 to 0.49 s | 0.733 | -7 dB | new 2026-12-24, not in the game: he lands after a fall over an edge, when `figures.on('down', at, id, speed)` comes with a speed (7.7 m a second from the hotel's porch roof). INSTEAD of `outlaw_fall`; on boards with `outlaw_fall_wood` under it. All of its gain at 7.7 and more, down to 0.7 of it at 4.8 (a drop of 1.2 m), mine. Reach as the fall |
+| `outlaw_fall_hard` | 3 | 0.44 to 0.49 s | 0.733 | -7 dB | new 2026-12-24, in the game since Wade, GD's 47c18a4: he lands after a fall over an edge, when `figures.on('down', at, id, speed)` comes with a speed (7.7 m a second from the hotel's porch roof). INSTEAD of `outlaw_fall`; on boards with `outlaw_fall_wood` under it. All of its gain at 7.7 and more, down to 0.7 of it at 4.8 (a drop of 1.2 m), mine. Reach as the fall |
 | `outlaw_hat_land` | 3 | 0.22 to 0.24 s | 0.289 | -17 dB | new 2026-12-24, no event yet: his hat touching the ground after any kill (`figures.on('hat', at)` of the new outlaws; 0.87 to 1.47 s after the shot). Placed where it lands, on dirt or boards alike |
 | `outlaw_head_hurt` | 3 | 0.17 s | 0.725 | -8 dB | new 2026-12-24: a ball to the head he lives through, INSTEAD of `outlaw_head_burst`, on top of `outlaw_hurt`, by the picture's clock. The paint's landing after it at about 0.6 of its gain, started 0.40 s after the hit (mine) |
 | `outlaw_gun_land` | 3 | 0.13 s | 0.186 | -16 dB | new 2026-12-24, no event yet: his gun meeting the ground after any kill (`figures.on('gun', at)`; 0.73 to 1.0 s after the shot), on dirt. Placed where it lands |
@@ -248,9 +248,12 @@ each faded by its distance from the eye as the game fades a bullet's hit. The fi
 start where they were laid (checked by measure). **The walk in is very quiet in the film** (peak -23 dBFS): a step
 is 21 dB under a shot and the men are 6 to 9 m off, as it would be in the game; whether that is loud enough to hear
 men coming is for Robin's ear. 
-**The hard landing** (`outlaw_fall_hard`, 2026-12-24, last) is not in the game and was heard by nobody. The fall
-over an edge itself is in the game (Wade, GD's d2e4997) with the ordinary `outlaw_fall`: off the hotel's porch roof
-he read the fall 1.13 s after the shot, the gun 1.23 s, the hat 1.57 s. In the film with sound the two shots are
+**The hard landing** (`outlaw_fall_hard`, 2026-12-24, last) was heard by nobody. **In the game** since Wade, GD's
+47c18a4, on `http://localhost:5180`: shoot a man who stands at a roof's edge. When 'down' comes with a speed it
+plays instead of `outlaw_fall`, started at the moment: all of its gain at 7.7 m a second and more, 0.7 of it at 4.8,
+a straight line between; on boards with `outlaw_fall_wood` under it. Off the hotel's porch roof he read it 1.13 s
+after the shot, the gun 1.23 s, the hat 1.57 s. Not checked by him: a hard landing on boards (no roof over boards
+was at hand) and the lowest drop. In the film with sound the two shots are
 found by the frames' brightness and the landing laid 1.14 s after each (checked by measure: its loudest moment at
 1.540 and 4.157 s); the gun and the hat have no list there and are laid by eye from stills, to about a tenth of a
 second. The 68 older files in `game\` are as they were, to the byte. The set is now 71 OGG files, 438 KB, the
