@@ -184,8 +184,8 @@ looks for each sound's own wave in the film's sound:
 - Three draws lost their front in the film (the repeater's 0.04 s, the coach gun's 0.11 s, the sawn-off's 0.07 s),
   because their loudest moment lay later in my files than in his clips. That is what the second cut puts right.
 - **He laid the film again with the second cut** (the same file, later the same day), `rifle_end` back in. The
-  same check: 60 sounds, all on their moments to the sample, the peak -1.5 dBFS, nothing clipped. It was made just
-  before the gate's click went into `rifle_end`.
+  same check: 60 sounds, all on their moments to the sample, the peak -1.5 dBFS, nothing clipped. He laid it a third time with the gate's snap in `rifle_end` (my 3027d1a): the same result, and
+  `rifle_end` is found for sure on its moment. The film shows no empty click, so the two tried levers are not in it.
 
 ## What is weak, said plainly
 
