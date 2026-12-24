@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_head_burst",
+  "category": "wave-1-hits",
+  "gain": 0.913,
+  "use": "enemyHurt or enemyDied with head, the big one (2026-12-24): INSTEAD of outlaw_head, on top of outlaw_hurt or outlaw_died, started at the same moment. Two beats: the hard hit 0.01 s in (the first frame), and the burst 0.07 s in, as the picture moves again after its hold",
+  "variations": [
+    {
+      "file": "outlaw_head_burst_1.wav",
+      "seconds": 0.288,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_burst_2.wav",
+      "seconds": 0.312,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_head_burst_3.wav",
+      "seconds": 0.326,
+      "peak_dbfs": -1
+    }
+  ]
+}

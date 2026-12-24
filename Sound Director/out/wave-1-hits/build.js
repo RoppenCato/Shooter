@@ -119,6 +119,50 @@ const SOUNDS = {
     // 8 ms of quiet first: the crack lands just after the hit's own slap, so the two peaks never add up
     return K.mix([[finish(K.mix([[crack, PRE, 0], [snap, PRE + 0.3, -3], [K.norm(wet, 0), PRE + 6, -12]]), 12000), 8, 0]]);
   } },
+  // A ball to the head, the big one (2026-12-24). Robin, in Virgil, AD's chat: "Also add more blood if its a headshot,
+  // and give an extra effect that you can really see and feel the impact". Virgil, AD's picture: "a great burst of red
+  // paint at the very frame of the shot, the world held still for about 0.07 s, then paint falling over about 0.6 s";
+  // he asked for "one hard sound of its own on the first frame, over the gun's shot, and room for the paint landing
+  // after". So two beats in one file, as the picture has them. THE HARD HIT, 0.01 s in (after the hit's own slap, as
+  // `outlaw_head`): bone breaking, a hard knock under it. Then the world holds; as it moves again, HOLD ms after the
+  // file's start, THE BURST: a wet stab, the gout, the air it is thrown through, and the weight (under 300 Hz, never
+  // leading). INSTEAD of `outlaw_head`, on top of the hurt or the kill.
+  outlaw_head_burst: { count: 3, make(v) {
+    const HOLD = 70, LEAD = 8, AT = PRE, B = PRE + HOLD - LEAD, seed = 880 + 5 * v;   // LEAD ms of quiet first, as outlaw_head: the crack lands 0.01 s in, the burst HOLD ms in
+    const crack = click('rubberduck/wood_hit_04.ogg', 46, [1.5, 1.6, 1.4][v - 1], 900);
+    const bone = click('woodcrack/crack' + ['07', '10', '01'][v - 1] + '.flac', 42, [1.25, 1.35, 1.2][v - 1], 700);
+    const snap = click('flesh/punch_' + [2468, 2465, 2463][v - 1] + '.flac', 36, 1.2, 1100);
+    const knock = K.lp(click('rubberduck/wood_hit_0' + [7, 4, 7][v - 1] + '.ogg', 70, 0.8, 180), 1400);
+    const stab = K.hp(take('library/sacrifice_stab_a_' + v + '.wav', 200, 0.92, 170), 300);
+    const gout = K.lp(K.hp(K.shape(K.head(K.load(REF + 'flesh/splat_' + [6, 1, 3][v - 1] + '.flac'), 280, 0.5, 14), 2, 70, 210), 400), 6000);
+    const air = K.shape(K.glide(K.hp(K.noise(220, 'white', seed), 1500), 9000, 2500, 'lp', 0.7, 170), 3, 25, 180);
+    const push = K.lp(take('flesh/lowpunch_' + v + '.flac', 150, 0.75, 120), 300);
+    const thump = K.lp(take('sonicpi/drum_tom_lo_hard.flac', 150, [0.8, 0.86, 0.75][v - 1], 130), 220);        // felt, not heard: a low drum under the burst
+    return K.mix([[finish(K.mix([[crack, AT, 0], [bone, AT + 0.4, -2], [snap, AT + 0.3, -4], [knock, AT + 1, -2],
+      [stab, B, -4], [K.norm(gout, 0), B + 4, -7], [K.norm(air, 0), B, -17], [push, B + 2, -1], [thump, B, -14]]), 11000), LEAD, 0]]);
+  } },
+  // The paint landing after a ball to the head (Virgil, AD: "paint falling over about 0.6 s"): a dozen wet pats in the
+  // dust, thin at first, thickest where most of it lands (the loudest moment, MAIN ms in), a few late ones. Real drops
+  // (blood dripping, from Robin's Survival game), short heads of wet splats, a step in mud under the main one. The
+  // file starts as the world moves again (the end of the hold); placed at the man.
+  outlaw_head_rain: { count: 3, make(v) {
+    const seed = 930 + 11 * v, r = K.rng(seed), MAIN = 420;
+    const drops = [];                                                    // every single drop in the three recordings
+    for (let f = 1; f <= 3; f++) { const x = K.load(REF + 'library/blood_drip_a_' + f + '.wav'), w = K.n(5), thr = K.peakOf(x).peak * 0.1; let last = -1e9;
+      for (let i = 0; i + w < x.length; i += w) { let p = 0; for (let k = i; k < i + w; k++) p = Math.max(p, Math.abs(x[k]));
+        if (p > thr) { if (i - last > K.n(45)) drops.push(K.cut(x, Math.max(0, i * 1000 / K.SR - 2), 95)); last = i; } } }
+    const pat = (i) => { const k = Math.floor(r() * drops.length), rt = 0.85 + 0.65 * r();
+      return i % 3 === 2 ? K.hp(K.norm(K.shape(K.rate(K.head(K.load(REF + 'flesh/splat_' + [1, 2, 3, 5, 6][Math.floor(r() * 5)] + '.flac'), 70 * rt, 0.5, 14), rt), 1, 12, 60), 0), 500)
+        : K.norm(K.shape(K.rate(drops[k], rt), 0.5, 20, 90), 0); };
+    const T = [90, 150, 215, 265, 310, 350, 385, 450, 480, 515, 555, 600], L = [];
+    T.forEach((t, i) => { const near = 1 - Math.min(1, Math.abs(t - MAIN) / 330); L.push([pat(i), PRE + t + (r() - 0.5) * 24, -17 + 8 * near + 3 * r()]); });
+    const main = K.mix([[K.hp(K.norm(K.shape(K.head(K.load(REF + 'flesh/splat_' + [3, 6, 1][v - 1] + '.flac'), 130, 0.5, 14), 1, 30, 110), 0), 350), 0, 0],
+      [K.hp(take('library/step_mud_a_' + [2, 1, 4][v - 1] + '.wav', 120, 1.15, 90), 250), 2, -6], [K.norm(K.shape(drops[(v * 3) % drops.length], 0.5, 20, 90), 0), 0.5, -3]]);
+    L.push(K.onPeak(K.norm(main, 0), PRE + MAIN, 0));
+    const dust = K.shape(K.wobble(K.hp(K.noise(520, 'pink', seed + 1), 1500), 0.8, 40, seed + 2), 160, 180, 300);
+    L.push([K.norm(dust, 0), PRE + 150, -24]);
+    return finish(K.mix(L), 9000);
+  } },
   // The player hit (`playerHurt`): at the ear, in his own body. The same hit as an outlaw's, darker and with more
   // weight (it is felt, not seen), and his own short grunt: a lower voice than the outlaws'.
   player_hurt: { count: 3, make(v) {

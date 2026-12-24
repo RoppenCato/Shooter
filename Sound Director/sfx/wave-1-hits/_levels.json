@@ -44,6 +44,18 @@
     "max": 0.3,
     "use": "enemyHurt or enemyDied with head: on top of outlaw_hurt or outlaw_died, started at the same moment and place (instead of the stand-in ring); its crack is 0.01 s into the file, just after the hit's slap"
   },
+  "outlaw_head_burst": {
+    "target": -5,
+    "max": 0.42,
+    "use": "enemyHurt or enemyDied with head, the big one (2026-12-24): INSTEAD of outlaw_head, on top of outlaw_hurt or outlaw_died, started at the same moment. Two beats: the hard hit 0.01 s in (the first frame), and the burst 0.07 s in, as the picture moves again after its hold",
+    "even": true
+  },
+  "outlaw_head_rain": {
+    "target": -13,
+    "max": 0.8,
+    "use": "after outlaw_head_burst: the paint landing in the dust. Start it as the picture moves again (0.07 s after the hit); its loudest moment, where most of the paint lands, is peak_ms. Placed at the man",
+    "even": true
+  },
   "player_hurt": {
     "target": -6,
     "max": 0.45,

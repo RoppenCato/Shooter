@@ -1,100 +1,166 @@
 {
- "swish_seax": {
-  "from": "C:/dev/SG/Sound Director/out/sfx/combat",
-  "set": "combat",
-  "group": "fight",
-  "files": [
-   "swish_seax_1.wav",
-   "swish_seax_2.wav",
-   "swish_seax_3.wav"
-  ],
-  "gain": 0.206,
-  "use": "the seax's swing (from Robin's pick E): dB relative to E",
-  "read": [
-   "C:\\dev\\SG\\Sound Director\\out\\sfx\\combat\\NOTES.md"
-  ],
-  "taken": "2026-12-24"
- },
- "axe_throw_a": {
-  "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
-  "set": "runes",
-  "group": "abilities",
-  "files": [
-   "axe_throw_a_1.wav",
-   "axe_throw_a_2.wav",
-   "axe_throw_a_3.wav"
-  ],
-  "gain": 0.337,
-  "use": "the Throwing axe leaving the hand, spinning (plain, as recorded)",
-  "read": [
-   "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
-  ],
-  "taken": "2026-12-24"
- },
- "axe_catch_a": {
-  "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
-  "set": "runes",
-  "group": "abilities",
-  "files": [
-   "axe_catch_a_1.wav",
-   "axe_catch_a_2.wav",
-   "axe_catch_a_3.wav"
-  ],
-  "gain": 0.642,
-  "use": "the Throwing axe caught again (plain, as recorded)",
-  "read": [
-   "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
-  ],
-  "taken": "2026-12-24"
- },
- "sacrifice_stab_a": {
-  "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
-  "set": "runes",
-  "group": "abilities",
-  "files": [
-   "sacrifice_stab_a_1.wav",
-   "sacrifice_stab_a_2.wav",
-   "sacrifice_stab_a_3.wav"
-  ],
-  "gain": 0.378,
-  "use": "the knife driven into the beast on the slab, at the stab (plain, as recorded)",
-  "read": [
-   "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
-  ],
-  "taken": "2026-12-24"
- },
- "chop_a": {
-  "from": "C:/dev/SG/Game Developer/assets/sfx/free",
-  "set": "free",
-  "group": "world",
-  "files": [
-   "chop_a_1.wav",
-   "chop_a_2.wav",
-   "chop_a_3.wav"
-  ],
-  "gain": 0.874,
-  "use": "an axe on wood (pick)",
-  "read": [
-   "C:\\dev\\SG\\Game Developer\\assets\\sfx\\free\\CREDITS.md"
-  ],
-  "taken": "2026-12-24"
- },
- "hit_w": {
-  "from": "C:/dev/SG/Sound Director/out/sfx/flesh",
-  "set": "flesh",
-  "group": "fight",
-  "files": [
-   "hit_w_1.wav",
-   "hit_w_2.wav",
-   "hit_w_3.wav",
-   "hit_w_4.wav"
-  ],
-  "gain": 0.657,
-  "use": "a blow on a beast or a man, the slap: skin first (Robin, 2026-10-20: \"we still need to find good sounds of enemies getting hit\"); dB relative to the current hit at its game gain",
-  "read": [
-   "C:\\dev\\SG\\Sound Director\\out\\sfx\\flesh\\NOTES.md"
-  ],
-  "taken": "2026-12-24"
- },
- "_about": "Sounds copied from the Survival game library by fetch-common-sounds.mjs: originals never moved or renamed; re-level the copies against this game's anchor; write where they came from and Robin's verdict in this game's NOTES. 48 kHz 16-bit mono, peak -1 dBFS, gains relative to the Survival combat hit."
+  "swish_seax": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/combat",
+    "set": "combat",
+    "group": "fight",
+    "files": [
+      "swish_seax_1.wav",
+      "swish_seax_2.wav",
+      "swish_seax_3.wav"
+    ],
+    "gain": 0.206,
+    "use": "the seax's swing (from Robin's pick E): dB relative to E",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\combat\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "axe_throw_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "axe_throw_a_1.wav",
+      "axe_throw_a_2.wav",
+      "axe_throw_a_3.wav"
+    ],
+    "gain": 0.337,
+    "use": "the Throwing axe leaving the hand, spinning (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "axe_catch_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "axe_catch_a_1.wav",
+      "axe_catch_a_2.wav",
+      "axe_catch_a_3.wav"
+    ],
+    "gain": 0.642,
+    "use": "the Throwing axe caught again (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "sacrifice_stab_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "sacrifice_stab_a_1.wav",
+      "sacrifice_stab_a_2.wav",
+      "sacrifice_stab_a_3.wav"
+    ],
+    "gain": 0.378,
+    "use": "the knife driven into the beast on the slab, at the stab (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "chop_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/free",
+    "set": "free",
+    "group": "world",
+    "files": [
+      "chop_a_1.wav",
+      "chop_a_2.wav",
+      "chop_a_3.wav"
+    ],
+    "gain": 0.874,
+    "use": "an axe on wood (pick)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\free\\CREDITS.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "hit_w": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/flesh",
+    "set": "flesh",
+    "group": "fight",
+    "files": [
+      "hit_w_1.wav",
+      "hit_w_2.wav",
+      "hit_w_3.wav",
+      "hit_w_4.wav"
+    ],
+    "gain": 0.657,
+    "use": "a blow on a beast or a man, the slap: skin first (Robin, 2026-10-20: \"we still need to find good sounds of enemies getting hit\"); dB relative to the current hit at its game gain",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\flesh\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "_about": "Sounds copied from the Survival game library by fetch-common-sounds.mjs: originals never moved or renamed; re-level the copies against this game's anchor; write where they came from and Robin's verdict in this game's NOTES. 48 kHz 16-bit mono, peak -1 dBFS, gains relative to the Survival combat hit.",
+  "blood_drip_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "blood_drip_a_1.wav",
+      "blood_drip_a_2.wav",
+      "blood_drip_a_3.wav"
+    ],
+    "gain": 0.09,
+    "use": "the blood dripping into a carving, 1.2 s (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "splash_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "splash_a_1.wav",
+      "splash_a_2.wav",
+      "splash_a_3.wav",
+      "splash_a_4.wav"
+    ],
+    "gain": 0.208,
+    "use": "walking through a puddle",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "step_mud_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "step_mud_a_1.wav",
+      "step_mud_a_2.wav",
+      "step_mud_a_3.wav",
+      "step_mud_a_4.wav"
+    ],
+    "gain": 0.117,
+    "use": "a footstep on a muddy path",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "fish_land_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/fishing",
+    "set": "fishing",
+    "group": "fishing",
+    "files": [
+      "fish_land_a_1.wav",
+      "fish_land_a_2.wav",
+      "fish_land_a_3.wav"
+    ],
+    "gain": 0.156,
+    "use": "a wet fish landing and flapping (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\fishing\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  }
 }

@@ -232,3 +232,16 @@ are in too. **An empty click with rounds in the belt starts the reload in the sa
 left, `knife_draw`'s loudest moment is 0.39 s after the knife leaves the hand. The buffalo rifle reloads by itself 0.45 s after the shot. Outlaws carry the six-shooter, the
 repeater and the coach gun only. `?vol=0` runs the sound with nothing heard, and with `?drive=1` the page lists
 every file it starts in `dev.heard`. The sawn-off shares the coach gun's shells, hammers and empty click.
+
+## 2026-12-24: the headshot, and the reload's end
+
+Robin, 2026-12-24, in Virgil, AD's chat (in the brief): "Also add more blood if its a headshot, and give an extra
+effect that you can really see and feel the impact". The picture (Virgil, AD): a great burst of red paint at the very
+frame of the shot, the world held still for about 0.07 s, then paint falling over about 0.6 s and the hat high in the
+air. The game (Wade, GD) holds still about 0.07 s and punches the lens in. A head hit multiplies the harm (2.5, 2.2
+or 1.5 by weapon), so it does not always drop him. My sounds: `outlaw_head_burst` (instead of `outlaw_head`) and
+`outlaw_head_rain`, in `out\wave-1-hits\`; the exact moments come with Virgil, AD's film.
+
+The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
+plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
+seat now (it was 0.28).
