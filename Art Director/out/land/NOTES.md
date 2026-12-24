@@ -20,7 +20,7 @@ pumpkin, the windmill, Boot Hill. `film-moments.json` says when each thing happe
   telegraph line along the crossroad, and Boot Hill south of the town.
 - **It answers him.** 47 clay pots and 4 pumpkins break, by a ball or when he runs into them, and leave a heap. Hens scatter when
   he comes close or a gun goes off near them. An outlaw's ball breaks a pot too.
-- **A coat of paint on the five old wooden buildings** (`coats.js`): the store butter, the saloon slate blue, the assay office sage,
+- **A coat of paint on the five old wooden buildings** (`coats.js`): the store butter, the saloon slate blue, the assay office a pale sage,
   the livery ochre, the freight office weathered. They were one brown row beside the new houses.
 
 Everything is mine, for Robin to judge. No red: that is the neckerchief and blood. Nothing newer than 1880.
@@ -33,6 +33,7 @@ Everything is mine, for Robin to judge. No red: that is the neckerchief and bloo
 | `dress.js`, `kit.js`, `crowd.js` | the small things: `makeDress({ stepped, skyLit })`, `build(level, { data, sky, ground, dark })` |
 | `dressing.js` | where the things that stop nobody stand; written by `tools/land-places.mjs`, so ask me rather than edit it |
 | `coats.js` | a coat of paint for a building, by level and building; a building without one looks as before |
+| `jar-bush-mill.mp4` (not in git) | 12 seconds for Hank, SD: the jar, a bush shot and run through, the windmill; its list is beside it |
 | `moments.patch` | three more moments for sound, on top of `view.patch` (see below) |
 | `view.patch` | the wiring, laid dry on 59ced56, clean: a new `src/data/dressing.js`, and `level.js`, `bitter-wells.js`, `view.js`, `world.js` |
 
@@ -79,6 +80,8 @@ Measured in my copy of the game on Robin's PC, 1920 by 1080, one frame, shadows 
 - "Bare" is with both hidden, not the game of yesterday: the old bushes were heavy too (the start had 361 draws and 1 084 000
   triangles with them). So the plants cost about what the old ones did, and **the small things are the new cost: about 40 draws and
   250 000 triangles.**
+- **The first time in a page** the things take about 50 ms to build and the plants about 30, once. Starting the level again takes 50 ms in
+  all, and hiding any one of my parts (plants, things, signs, horses, houses) changes that by 0 to 6 ms.
 - 133 KB of code, 45 KB packed. No pictures, no models.
 
 ## Tested, in my copy of the game

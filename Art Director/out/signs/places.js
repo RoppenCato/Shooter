@@ -36,10 +36,10 @@ export default {
     panel: [{ in: 'jail', at: [1.75, 1.92, 8.2], face: 's', size: [1.86, 1.42] }],
     bills: [
       // the sheriff's board
-      { sign: 'bill-1', in: 'jail', at: [1.20, 2.24, 8.24], face: 's', tilt: 2 }, { sign: 'bill-3', in: 'jail', at: [1.76, 2.23, 8.24], face: 's', tilt: -1.5 }, { sign: 'bill-2', in: 'jail', at: [2.31, 2.25, 8.24], face: 's', tilt: 1 },
-      { sign: 'bill-4', in: 'jail', at: [1.23, 1.58, 8.24], face: 's', tilt: -3 }, { sign: 'bill-stage', in: 'jail', at: [1.80, 1.60, 8.24], face: 's', tilt: 2.5 }, { sign: 'bill-mule', in: 'jail', at: [2.33, 1.57, 8.24], face: 's', tilt: -2 },
+      { sign: 'bill-1', in: 'jail', at: [1.13, 2.24, 8.24], face: 's', tilt: 2 }, { sign: 'bill-crane', in: 'jail', at: [1.76, 1.92, 8.25], face: 's', tilt: -1 }, { sign: 'bill-2', in: 'jail', at: [2.39, 2.25, 8.24], face: 's', tilt: 1 },
+      { sign: 'bill-4', in: 'jail', at: [1.14, 1.58, 8.24], face: 's', tilt: -3 }, { sign: 'bill-mule', in: 'jail', at: [2.40, 1.57, 8.24], face: 's', tilt: -2 },
       // by the doors in the street
-      { sign: 'bill-dance', at: [-9, 1.98, 4.35], face: 'e', tilt: -2 }, { sign: 'bill-sale', at: [-9, 1.92, 4.95], face: 'e', tilt: 3 }, { sign: 'bill-1', at: [-9, 1.95, -0.6], face: 'e', tilt: 1.5 },
+      { sign: 'bill-dance', at: [-9, 1.98, 4.35], face: 'e', tilt: -2 }, { sign: 'bill-sale', at: [-9, 1.92, 4.95], face: 'e', tilt: 3 }, { sign: 'bill-crane', at: [-9, 1.98, -0.6], face: 'e', tilt: 1.5 },
       { sign: 'bill-stage', at: [-9, 1.95, 23.35], face: 'e', tilt: 2 }, { sign: 'bill-mule', at: [-9, 1.90, 20.55], face: 'e', tilt: -2.5 },
       { sign: 'bill-3', at: [9.5, 1.75, 4.75], face: 'w', tilt: -1.5 }, { sign: 'bill-2', at: [-23, 1.95, -29.0], face: 'e', tilt: 2 },
       { sign: 'bill-1', at: [-11, 1.75, 35.55], face: 'e', tilt: -2 }, { sign: 'bill-dance', at: [-2.4, 1.75, -41], face: 's', tilt: 2 }, { sign: 'bill-4', at: [2.3, 1.72, -41], face: 's', tilt: -3 },
