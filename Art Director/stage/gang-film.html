@@ -7,6 +7,7 @@
 // The outlaws alive in the street (stage/lib/outlaws.js) with the thrown paint on them: they walk in, fight, go down.
 //   node tools/shot.js "stage/gang-film.html?film=1" --wait 400        every frame at 60 a second, into work\gang\film\0001.jpg ...
 //   node tools/shot.js "stage/gang-film.html?scene=3&at=0.4,0.6"       moments of one scene, into work\gang\film-3-0.40.jpg
+//   node tools/shot.js "stage/gang-film.html?moments=1"               every step, shot, hit and landing of the film, out\outlaws\film-moments.json
 //   &scene=5 with film=1: that scene alone;  &part=1&of=3: a third of the scenes, so parts can run side by side
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
@@ -42,24 +43,26 @@ const S = [
   one('gunman', 'e', 'Shot in the head', { how: 'post', head: true }, 2.6), one('gunman', 'e', 'Shot in the head, slowed', { how: 'post', head: true }, 1.3, 4), one('shotgunner', 'k', 'Shot in the head, another way down', { how: 'strings', head: true }, 2.6), one('boss', 'z', 'The wanted man takes more than one', { how: 'back', boss: 1, first: 0.45, firstHead: true, t: 1.6 }, 3.6),
 ];
 
-const gangs = {}; let feel = null, felt = 9, said = [];
+const gangs = {}; let feel = null, felt = 9, said = []; const moments = [];
 function play(si, want) { // want(T, draw) is called at each frame
   const s = { slow: 1, ...S[si] }, gang = makeOutlaws(scene, { ...kit, seed: 'film' }), DT = 1 / 60 / s.slow; paint.clear(); feel = null; felt = 9;
-  const men = s.men.map((d) => { const g = d.boss !== undefined ? makeOutlaws(scene, { ...kit, bosses: [kit.bosses[d.boss]], seed: 'film' }) : (gangs[d.kind + d.who] ??= null, makeOutlaws(scene, { ...kit, seed: d.kind + d.who })); const m = g.man(d.who, d.kind); m.on = (what, at) => said.push(`${s.name ?? si}: ${what} at ${t.toFixed(2)} s, ${(t - (d.hit?.t ?? 0)).toFixed(2)} after`); return { ...d, g, m, n: 0, yaw: null, last: null }; }); gang.clear(); scene.remove(gang.group);
+  const men = s.men.map((d) => { const g = d.boss !== undefined ? makeOutlaws(scene, { ...kit, bosses: [kit.bosses[d.boss]], seed: 'film' }) : (gangs[d.kind + d.who] ??= null, makeOutlaws(scene, { ...kit, seed: d.kind + d.who })); const m = g.man(d.who, d.kind); m.on = (what, at, speed) => { note(what, d, m, at, speed); if (what !== 'step') said.push(`${s.name ?? si}: ${what} at ${t.toFixed(2)} s, ${(t - (d.hit?.t ?? 0)).toFixed(2)} after`); }; return { ...d, g, m, n: 0, yaw: null, last: null }; }); gang.clear(); scene.remove(gang.group);
+  const begins = S.slice(0, si).reduce((a, x) => a + x.len * (x.slow ?? 1), 0); let T = -1; // where this scene starts in the whole film
+  function note(what, d, m, at, speed) { if (T >= 0) moments.push({ t: +(begins + T).toFixed(3), what, kind: d.kind, gun: m.wears.gun, at: [...at].map((v) => +v.toFixed(2)), far: +Math.hypot(at[0] - cam.position.x, at[1] - cam.position.y, at[2] - cam.position.z).toFixed(2), ...(speed !== undefined ? { speed: +speed.toFixed(2) } : {}), ...(s.slow > 1 ? { slowed: s.slow } : {}) }); }
   let t = 0, hold = 0; const eyeOf = (u) => { const [e, l, f] = s.cam(u); cam.position.set(...e); cam.fov = f; cam.lookAt(...l); };
   const act = (d, u, dt) => {
     const [x, z] = d.at(u), [e] = s.cam(u), way = d.last ? [x - d.last[0], z - d.last[1]] : [0, 1], sp = dt > 0 ? Math.hypot(...way) / dt : 0; d.last = [x, z]; const toCam = Math.atan2(e[0] - x, e[2] - z), to = (d.face === 'way' && sp > 1) ? Math.atan2(...way) * 0.8 + toCam * 0.2 : d.ready === undefined ? 0 : toCam;
     d.yaw = d.yaw === null ? to : d.yaw + Math.atan2(Math.sin(to - d.yaw), Math.cos(to - d.yaw)) * (1 - Math.exp(-9 * dt)); const aiming = d.aim !== undefined && u >= d.aim && (d.until === undefined || u < d.until || u > (d.again ?? 99)), n = (d.shots ?? []).filter((k) => u >= k).length;
     d.m.update(dt, { x, y: 0, z, yaw: d.yaw + Math.PI, ready: d.ready !== undefined, aiming, pitch: 0, shots: n, alive: true }, null);
-    if (n > d.n) { d.n = n; d.m.root.updateMatrixWorld(true); const from = d.m.muzzle(), dir = cam.position.clone().add(V(0.5 * (d.n % 2 ? 1 : -1), -0.35, 0)).sub(from).normalize(), R = V(0, 1, 0).cross(dir).normalize(); paint.shot({ from, dir, to: from.clone().addScaledVector(dir, 12), right: R, up: V(0, 1, 0), big: d.kind === 'shotgunner' ? 1.3 : d.kind === 'rifleman' ? 1.1 : 0.85, follow: () => d.m.muzzle() }); }
+    if (n > d.n) { d.n = n; d.m.root.updateMatrixWorld(true); const from = d.m.muzzle(), dir = cam.position.clone().add(V(0.5 * (d.n % 2 ? 1 : -1), -0.35, 0)).sub(from).normalize(), R = V(0, 1, 0).cross(dir).normalize(); note('shot', d, d.m, from.toArray()); paint.shot({ from, dir, to: from.clone().addScaledVector(dir, 12), right: R, up: V(0, 1, 0), big: d.kind === 'shotgunner' ? 1.3 : d.kind === 'rifleman' ? 1.1 : 0.85, follow: () => d.m.muzzle() }); }
   };
   eyeOf(0); for (const d of men) for (let k = 0; k < 50; k++) { const u = -0.83 + k / 60; act(d, d.ready === undefined || d.face ? u : 0, 1 / 60); d.n = 0; }
-  let T = 0; while (T < s.len * s.slow - 1e-6) {
+  T = 0; while (T < s.len * s.slow - 1e-6) {
     eyeOf(t); const run = hold > 1e-9 ? 0 : DT; hold -= DT;
     for (const d of men) {
       const h = d.hit; if (h) for (const [at, kill] of [[h.first, false], [h.t, true]]) if (at !== undefined && !d['done' + kill] && t >= at - 1e-6) {
         d['done' + kill] = true; const head = kill ? !!h.head : !!h.firstHead; d.m.root.updateMatrixWorld(true); const [x, z] = d.at(t), p = V(x, head ? 1.63 : h.how === 'front' ? 1.12 : 1.32, z + 0.1), dir = p.clone().sub(cam.position).normalize();
-        feel = paint.struck([{ kind: head ? 'head' : 'enemy', enemy: d.who, point: p.toArray(), killed: kill }], dir, cam.position.clone()); felt = 0; hold = feel.hold; d.m.struck({ dir: dir.toArray(), head, dark: feel.dark }); if (kill) d.m.die({ dir: dir.toArray(), head: !!h.head, how: h.how }); }
+        feel = paint.struck([{ kind: head ? 'head' : 'enemy', enemy: d.who, point: p.toArray(), killed: kill }], dir, cam.position.clone()); felt = 0; hold = feel.hold; note(kill ? (head ? 'killed, head' : 'killed') : head ? 'hit, head' : 'hit', d, d.m, p.toArray()); d.m.struck({ dir: dir.toArray(), head, dark: feel.dark }); if (kill) d.m.die({ dir: dir.toArray(), head: !!h.head, how: h.how }); }
       act(d, t, run);
     }
     const r = feel ? feel.shake * Math.exp(-felt * 16) : 0, D = Math.PI / 180, p = feel ? feel.punch * Math.exp(-(Math.max(0, felt - feel.hold) / feel.back) * 3.4) : 0; cam.rotation.x += r * D * Math.sin(felt * 95); cam.rotation.z += r * D * 0.8 * Math.sin(felt * 60); cam.fov -= p; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); scene.updateMatrixWorld(true);
@@ -69,7 +72,9 @@ function play(si, want) { // want(T, draw) is called at each frame
   for (const d of men) { d.g.clear(); scene.remove(d.g.group); }
 }
 const jobs = [], t0 = performance.now(); let last = null;
-if (q.film) {
+if (q.moments) { // no pictures: when every boot, shot, hit, hat, gun and man lands in the whole film, for the sound
+  S.forEach((_, i) => play(i, () => {})); moments.sort((a, b) => a.t - b.t); await fetch('/save?file=' + encodeURIComponent('out/outlaws/film-moments.json'), { method: 'POST', body: '[\n' + moments.map((m) => JSON.stringify(m)).join(',\n') + '\n]\n' }); log(moments.length, 'moments;', JSON.stringify(moments.filter((m) => m.what !== 'step').slice(0, 9))); said = [];
+} else if (q.film) {
   const list = q.scene !== undefined ? q.scene.split(',').map(Number) : S.map((_, i) => i); let n = 0;
   for (const i of list) { let k = 0; const frames = []; const s = S[i]; void s; await (async () => { const out = []; play(i, (t, draw) => { const c = draw(), d = document.createElement('canvas'); d.width = c.width; d.height = c.height; d.getContext('2d').drawImage(c, 0, 0); out.push(new Promise((ok) => d.toBlob((b) => ok(b), 'image/jpeg', 0.93))); }); for (const b of out) frames.push(await b); })(); for (const b of frames) { k++; n++; jobs.push(fetch(`/save?file=${encodeURIComponent(`work/gang/film/${i}-${String(k).padStart(4, '0')}.jpg`)}`, { method: 'POST', body: b })); if (jobs.length > 40) await Promise.all(jobs.splice(0)); } }
   await Promise.all(jobs); log(n, 'frames in', Math.round((performance.now() - t0) / 1000), 's');

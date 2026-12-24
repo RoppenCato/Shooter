@@ -109,7 +109,7 @@ const jolt = (t, up, len, wave) => (t < 0 ? 0 : t < up ? t / up : Math.exp(-(t -
 
 export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = false } = {}) {
   const R = random('move' + seed), G = HOLD[gun], A = G.aims[boss ? 0 : Math.floor(R() * G.aims.length)], own = { rate: 0.85 + R() * 0.3, lag: R() * 10, stance: R() < 0.5 ? 1 : -1, wide: 0.105 + R() * 0.03 + (girth - 1) * 0.12, slump: R() * 7, gait: 0.94 + R() * 0.14 };
-  let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0;
+  let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0, trod = [];
   const skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
   const toward = (x, to, rate, dt) => x + (to - x) * (1 - Math.exp(-rate * dt));
 
@@ -125,16 +125,18 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
 
   return {
     get dead() { return dead?.t ?? null; }, hold: G, aim: A,
-    /** How fast his boots must go round: metres for one whole step of each foot. */
+    /** The feet that came down in this step(): 'footL', 'footR'. None while he stands or falls. */
+    get trod() { return trod; },
     fire() { shot = 0; }, hurt(o = {}) { hit = 0; hurt = { side: 1, head: false, ...o }; },
     die({ how = 'back', side = 1 } = {}) { if (!dead) dead = { t: 0, how, side, from: last, drift: [vs, vf] }; return FALLS[how]; },
     step(dt, s = {}) {
-      time += dt; shot += dt; hit += dt;
+      time += dt; shot += dt; hit += dt; trod = [];
       if (dead) { dead.t += dt; return falling(dt); }
       const sp = Math.hypot(s.fwd ?? 0, s.side ?? 0); vf = toward(vf, s.fwd ?? 0, 14, dt); vs = toward(vs, s.side ?? 0, 14, dt);
       const v = Math.hypot(vf, vs), dir = v > 0.05 ? Math.atan2(vs, vf) : 0; go = toward(go, sp > 0.15 ? 1 : 0, sp > 0.15 ? 12 : 9, dt);
       wa = toward(wa, s.aiming ? 1 : 0, s.aiming ? 16 : 9, dt); wr = toward(wr, s.ready || s.aiming ? 1 : 0, 9, dt); pitch = toward(pitch, s.pitch ?? 0, 14, dt); look = toward(look, s.look ?? 0, 5, dt);
-      const g = gait(Math.max(0.4, v), dir); phase = (phase + (v * dt) / g.stride) % 1;
+      const g = gait(Math.max(0.4, v), dir), was = phase; phase = (phase + (v * dt) / g.stride) % 1;
+      if (go > 0.5) for (const [n, o] of [['footL', 0], ['footR', 0.5]]) if ((phase + o) % 1 < (was + o) % 1) trod.push(n); // the heel meets the ground where a foot's round begins
       // the hips turn half into the way he goes; when he backs off they stay to the front and the feet go backwards
       const back = Math.cos(dir) < -0.2, way = back ? Math.atan2(-vs, -vf) : dir, hipYaw = clamp(way / DEG, -52, 52) * 0.62 * go;
       const k = kick(shot), ow = hurtNow(), calm = 1 - wr, breath = Math.sin(time * 1.7 * own.rate), sway = Math.sin(time * 0.55 * own.rate + own.lag);

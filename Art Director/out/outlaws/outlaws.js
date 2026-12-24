@@ -9,6 +9,7 @@
 //   m.struck({ dir, head, dark })           a ball in him: which way it flew [x, y, z]; dark: seconds he stands as one dark shape
 //   m.die({ dir, head, late })              he goes down; late: seconds he stands first.  m.muzzle(): the end of his barrel, in the world
 //   m.on = (what, at) => {}                 'hat' and 'gun' touch the ground, 'down': his body does. at: [x, y, z]
+//                                           (what, at, speed) 'step': a boot comes down while he walks or runs; speed: metres a second
 //   gang.remove(id)  gang.clear()
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
@@ -87,6 +88,7 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
         if (s.alive === false && !dead) M.die({});
         if (wait > 0) { wait -= dt; if (wait > 0) return; }
         const p = mv.step(dt, { fwd: v.z / w.tall, side: v.x / w.tall, ready: s.ready, aiming: s.aiming, pitch: s.pitch, look: s.look }); J = turned(standing(p), p.spin ?? 0);
+        if (M.on) for (const f of mv.trod) M.on('step', world(J.F[f].o), Math.hypot(v.x, v.z));
         if (dead) {
           const t = mv.dead, F = FALLS[fall.how];
           if (!hat && t >= (fall.head ? 0 : F.down - 0.06)) { const a = R() * TAU, k = fall.head; hat = loose(J.F.hat, k ? local(lastDir).setY(0).multiplyScalar(1.7).add(V(Math.sin(a) * 1.1, 5.4 + R() * 0.8, Math.cos(a) * 0.5)) : V(Math.sin(a) * 0.9, 1.5, -0.8 * Math.sign(J.F.head.o.z ? -J.F.head.o.z : 1)), V(-7 - R() * 6, 3 * (R() - 0.5), 5 * (R() - 0.5)).multiplyScalar(k ? 1 : 0.5), hatFlat, under, 0.012); }

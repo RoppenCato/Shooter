@@ -54,6 +54,9 @@ falls are their own: 0.56 and 0.66 s.
    sawn-off. Take out his old flash, smoke and streak. `muzzle` gives null for a dead man.
 6. `figures.on = (what, at, id) => {}`: his `'hat'`, his `'gun'` or he himself (`'down'`) meets the ground, and where.
    For Hank, SD: `at` lets the game tell dirt from boards.
+   **Added the same day, at Hank, SD's question: `'step'`**, each time a boot comes down while he walks or runs, with a
+   fourth word, `speed` (metres a second): `(what, at, id, speed)`. Nobody standing or falling makes one. Only
+   `gang-motion.js`, `outlaws.js` and `figures.js` changed, and nothing in the picture.
 7. A hit on the head that does not kill also goes through `struck`: he flinches with the head and stays up.
 
 ## The numbers
@@ -88,6 +91,10 @@ Seconds after the shot, on level ground, the hold not counted (add 0.07 for a he
 
 They change a little from man to man; `figures.on` tells the true moment.
 
+A boot comes down every 0.44 s at a walk (1.4 m a second), every 0.31 s at 3 m a second, every 0.28 s stepping aside at
+1.5; the wanted man a tenth slower. The sign comes with the heel; the foot stands still 0.02 to 0.03 s after.
+`film-moments.json` has every step, shot, hit and landing of the film, in its own seconds (`far`: metres from the eye).
+
 ## Tested and not tested
 
 - In the running game, laid over it from outside (`tools\game-shot.js --men`; no file of the game touched): standing,
@@ -104,6 +111,7 @@ Everything is made by our own code. Nothing from outside.
 ```
 node tools/shot.js "stage/outlaws-export.html"                    outlaws.glb and outlaws.json
 node tools/shot.js "stage/gang-film.html?film=1&scene=0,1,2,3"    the film's frames (also 4,5,6,7,8), into work\gang\film\
+node tools/shot.js "stage/gang-film.html?moments=1"               film-moments.json
 node tools/shot.js "stage/gang-live.html"                         the men alive in the street
 node tools/game-shot.js "..." --men                               the running game with these men in it
 ```
