@@ -351,7 +351,7 @@ function findUse(g) {
 function useDoor(g, d, events) {
   if (d.locked) {
     if (!g.keys[d.locked]) {
-      events.push({ type: 'locked', id: d.id, key: d.locked });
+      events.push({ type: 'locked', id: d.id, key: d.locked, kind: d.kind });
       return;
     }
     d.locked = null;

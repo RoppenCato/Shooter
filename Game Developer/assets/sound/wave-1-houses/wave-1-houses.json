@@ -1,0 +1,93 @@
+{
+  "about": "The wave-1-houses sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-24T14:19:43.111Z",
+  "sounds": {
+    "ladder_rung": {
+      "files": [
+        "ladder_rung_1.wav",
+        "ladder_rung_2.wav",
+        "ladder_rung_3.wav",
+        "ladder_rung_4.wav"
+      ],
+      "seconds": [
+        0.117,
+        0.103,
+        0.117,
+        0.115
+      ],
+      "loud_db": -11.9,
+      "target_db": -21,
+      "use": "rung: a hand and a boot on a ladder's rung, every 0.32 m climbed (seven a second), up and down alike. At the ear",
+      "gain": 0.102,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    },
+    "cell_open": {
+      "files": [
+        "cell_open_1.wav",
+        "cell_open_2.wav"
+      ],
+      "seconds": [
+        0.643,
+        0.682
+      ],
+      "loud_db": -12.3,
+      "target_db": -15,
+      "use": "door with kind 'bars' and open true: placed at the door, as a door is",
+      "gain": 0.214,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "cell_close": {
+      "files": [
+        "cell_close_1.wav",
+        "cell_close_2.wav"
+      ],
+      "seconds": [
+        0.833,
+        0.872
+      ],
+      "loud_db": -11.1,
+      "target_db": -11,
+      "use": "door with kind 'bars' and open false: started at the press, the clang is at peak_ms (0.30 s), when the door is shut in the picture",
+      "gain": 0.295,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "hatch_open": {
+      "files": [
+        "hatch_open_1.wav",
+        "hatch_open_2.wav"
+      ],
+      "seconds": [
+        0.597,
+        0.583
+      ],
+      "loud_db": -15.9,
+      "target_db": -17,
+      "use": "door with kind 'hatch' and open true: placed at the hatch",
+      "gain": 0.257,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "hatch_close": {
+      "files": [
+        "hatch_close_1.wav",
+        "hatch_close_2.wav"
+      ],
+      "seconds": [
+        0.539,
+        0.719
+      ],
+      "loud_db": -14.7,
+      "target_db": -13,
+      "use": "door with kind 'hatch' and open false: started at the press, the lid lands at peak_ms (0.30 s)",
+      "gain": 0.355,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    }
+  }
+}

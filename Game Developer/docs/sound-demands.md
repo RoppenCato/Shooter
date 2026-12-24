@@ -90,8 +90,8 @@ Robin's words are in the brief. In the player's hand, flat at the ear, as the si
 
 ## Houses with rooms (Robin, 2026-12-24)
 
-Asked of Hank, SD on 2026-12-24. Until they land a ladder's rung is a soft knock made in code, and a cell's door
-and a hatch sound as a door.
+Asked of Hank, SD on 2026-12-24 and **in the game the same day** (`assets/sound/wave-1-houses`, his commit
+bb5c5a8; `docs/state/sound.md`). Robin has not heard them.
 
 | What | The game says | Files the game looks for | Form |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ and a hatch sound as a door.
 | A cell's door of iron bars, opened and shut | `door` with `kind: 'bars'` | `cell_open`, `cell_close` | effects, 2 each |
 | A hatch in a roof, lifted and dropped | `door` with `kind: 'hatch'` | `hatch_open`, `hatch_close` | effects, 2 each |
 
-Not asked yet: furniture breaking (it breaks as a crate does), a prisoner's voice, a room's own tone.
+Not asked yet: a locked cell tried (`cell_locked`; the game looks for it, no cell is locked today), furniture breaking (it breaks as a crate does), a prisoner's voice, a room's own tone.
 
 ## Wave 2 (chapter 2): the night camp
 

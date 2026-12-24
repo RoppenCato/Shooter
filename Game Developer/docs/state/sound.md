@@ -39,6 +39,17 @@ works.
 | `door_unlocked` | `unlocked` | the key goes round, the bolt is drawn about 0.47 s in |
 | `pickup_key`, `pickup_rounds`, `pickup_gun` | `pickup`, by its kind (key-, ammo-, weapon-) | a drink (tonic, canteen) has no file yet: my stand-in |
 
+**The houses with rooms** (`assets/sound/wave-1-houses/`, copied 2026-12-24 from his commit bb5c5a8, whole but for
+the WAV masters). Five sounds, 12 OGG files, 94 KB, all Hank, SD's and heard by nobody yet; `preview.mp3` in the
+folder is the one to listen to. `ladder_rung` (4 files, a ninth of a second) at each 0.32 m climbed, up and down
+alike, 0.6 on top of its own gain (7 dB under a step on boards); `cell_open`, `cell_close` for a door of bars and
+`hatch_open`, `hatch_close` for a hatch, each from where the door is. What shuts starts at the press and lands
+its blow about 0.3 s in, when the door in the picture is shut. A locked cell tried plays `door_locked` until there
+is a `cell_locked` (the game looks for it; no cell is locked today). **Open, his:** the cell's hinge is a wooden
+squeak slowed, there being no iron gate recorded on this PC; a download would be Robin's to say yes to.
+Checked with `?vol=0` in the trial town: eleven rungs up the jail's ladder (never the same file twice running),
+the hatch lifted and dropped, a cell door opened and shut, each with his file, nothing thrown.
+
 **The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word, and again
 2026-12-24 four times: the headshot's sounds, his commits 3d91c5a, 7a8d26d and 4433248, then the sounds for
 Virgil, AD's outlaws, 7ecb0dd and 49c114f). Twenty-four sounds, 71 OGG files, 438 KB (the last his 73d7716, the hard landing); the heavy recordings
@@ -175,10 +186,8 @@ game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is 
 heard as a stand-in today: a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by ear: the AI tests with `?mute=1`, or with `?vol=0`
 when the sound's own code is to run. No music.
 
-**The houses with rooms** (2026-12-24): a ladder's rung is a soft knock made in code (`rung`), a cell's door and a
-hatch sound as a door; each plays Hank, SD's own file when there is one (`ladder_rung`, `cell_open`, `cell_close`,
-`hatch_open`, `hatch_close`: asked 2026-12-24, `docs/sound-demands.md`). Checked with `?vol=0`: a ladder
-climbed, a hatch and a cell door opened, nothing thrown. Furniture breaks with a crate's sound.
+**The houses with rooms** keep their stand-ins under Hank, SD's files (below): a rung is a soft knock made in code,
+a cell's door and a hatch sound as a door. Furniture breaks with a crate's sound.
 
 **The things that can be handled** keep their stand-ins of 2026-12-23 under Hank, SD's files (above), one per
 event; each is heard only while his file has not loaded.

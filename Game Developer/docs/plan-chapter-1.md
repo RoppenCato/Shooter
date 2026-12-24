@@ -126,7 +126,8 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[ ]` AD: the picture of the houses and the furniture (`houses.js`, `furniture.glb`); a prisoner's own look
    - `[ ]` AD, GD: the new Bitter Wells with the hotel in its middle (his draft, my outlaws and cover)
    - `[ ]` Robin: what it means to shoot a prisoner (the brief's open question 13)
-   - `[ ]` SD: a hand and a foot on a ladder's rung, a hatch, a cell door (the game says `rung`; no sound yet)
+   - `[x]` SD, GD: a hand and a boot on a ladder's rung, a hatch, a cell door (`assets/sound/wave-1-houses`), in the
+     game 2026-12-24
    - `[ ]` the frame rate on the weak laptop inside the hotel
 
 ## Needs from the studios, in order

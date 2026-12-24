@@ -1,0 +1,28 @@
+{
+  "name": "ladder_rung",
+  "category": "wave-1-houses",
+  "gain": 0.102,
+  "use": "rung: a hand and a boot on a ladder's rung, every 0.32 m climbed (seven a second), up and down alike. At the ear",
+  "variations": [
+    {
+      "file": "ladder_rung_1.wav",
+      "seconds": 0.117,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ladder_rung_2.wav",
+      "seconds": 0.103,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ladder_rung_3.wav",
+      "seconds": 0.117,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ladder_rung_4.wav",
+      "seconds": 0.115,
+      "peak_dbfs": -1
+    }
+  ]
+}

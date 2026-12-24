@@ -1,0 +1,18 @@
+{
+  "name": "hatch_close",
+  "category": "wave-1-houses",
+  "gain": 0.355,
+  "use": "door with kind 'hatch' and open false: started at the press, the lid lands at peak_ms (0.30 s)",
+  "variations": [
+    {
+      "file": "hatch_close_1.wav",
+      "seconds": 0.539,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hatch_close_2.wav",
+      "seconds": 0.719,
+      "peak_dbfs": -1
+    }
+  ]
+}
