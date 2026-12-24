@@ -1,0 +1,23 @@
+{
+  "name": "sign_clang",
+  "category": "wave-1-signs",
+  "gain": 0.282,
+  "use": "view.onSign 'clang': the player's ball goes through a hanging sign's board. Placed at the sign, after the shot as a bullet's hit; gain by strength. The creaks that follow are told by themselves",
+  "variations": [
+    {
+      "file": "sign_clang_1.wav",
+      "seconds": 0.351,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sign_clang_2.wav",
+      "seconds": 0.376,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sign_clang_3.wav",
+      "seconds": 0.344,
+      "peak_dbfs": -1
+    }
+  ]
+}

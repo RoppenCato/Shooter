@@ -78,6 +78,8 @@ read the rope 0.35 and 0.38 s after a shot beside four tied horses).
   the rope 10 times): the feet of the nearest three horses only; a horse's rope and his snort not again within 5 s.
   In the game since his aa299df: the same fight now gives 88 hooves and the rope 4 times. That is still about nine
   hooves a second from three frightened horses; whether it is a horse dancing or a rattle is for Robin's ear.
+  Later the same day Virgil, AD's newest files hold a frightened horse to one hoof in 0.9 s and the rope once in
+  4 s: the same fight gives 52 hooves and the rope 4 times.
 - **`chew`, `drink`** (new moments, once when he starts a bout at the hay or the trough): nothing yet; they need
   recordings. The game looks for `horse_chew`, `horse_drink`, `horse_snort` and `horse_cry` (on `rear`) and is
   silent without them; chewing and drinking to nothing at 12 m, the cry as the snort (Wade, GD's, until I say).

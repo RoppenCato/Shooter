@@ -1,0 +1,49 @@
+{
+  "about": "The wave-1-signs sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "sign_creak": {
+      "files": [
+        "sign_creak_1.ogg",
+        "sign_creak_2.ogg",
+        "sign_creak_3.ogg",
+        "sign_creak_4.ogg"
+      ],
+      "gain": 0.101,
+      "seconds": [
+        0.442,
+        0.45,
+        0.392,
+        0.419
+      ],
+      "peak_ms": [
+        155,
+        143,
+        133,
+        139
+      ],
+      "event": "view.onSign 'creak': a hanging sign turns back at the end of a swing (the wind, or the swing after a hit; only within 9 m, each sign at most once in 1.6 s). Placed at the sign; gain by strength"
+    },
+    "sign_clang": {
+      "files": [
+        "sign_clang_1.ogg",
+        "sign_clang_2.ogg",
+        "sign_clang_3.ogg"
+      ],
+      "gain": 0.282,
+      "seconds": [
+        0.351,
+        0.376,
+        0.344
+      ],
+      "peak_ms": [
+        4,
+        16,
+        7
+      ],
+      "event": "view.onSign 'clang': the player's ball goes through a hanging sign's board. Placed at the sign, after the shot as a bullet's hit; gain by strength. The creaks that follow are told by themselves"
+    }
+  }
+}

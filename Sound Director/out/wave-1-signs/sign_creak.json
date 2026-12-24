@@ -1,0 +1,28 @@
+{
+  "name": "sign_creak",
+  "category": "wave-1-signs",
+  "gain": 0.101,
+  "use": "view.onSign 'creak': a hanging sign turns back at the end of a swing (the wind, or the swing after a hit; only within 9 m, each sign at most once in 1.6 s). Placed at the sign; gain by strength",
+  "variations": [
+    {
+      "file": "sign_creak_1.wav",
+      "seconds": 0.442,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sign_creak_2.wav",
+      "seconds": 0.45,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sign_creak_3.wav",
+      "seconds": 0.392,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "sign_creak_4.wav",
+      "seconds": 0.419,
+      "peak_dbfs": -1
+    }
+  ]
+}

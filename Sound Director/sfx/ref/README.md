@@ -170,3 +170,12 @@ all from the folders above. The recordings of a real horse that were found (BigS
 | a hoof set down (`horse_step`), a stamp (`horse_stamp`) | `library\logthud_v_1` to `3.wav` (Robin's pick in the Survival game: a log's thud), `kenney\footstep07`, `01`, `08`, `00.ogg`, `kenney\impactSoft_heavy_001`, `003`, `000`, `004.ogg`; the stamp's grit is `cart\bsb_1317.ogg` (from 6.9, 7.6, 8.3 s) |
 | pawing (`horse_paw`) | the hoof as above, `stone\grind_1.wav` (0.43 s from 0.3, 0.9, 1.5 s), `cart\bsb_1317.ogg` |
 | the rope and the rail (`horse_pull`) | `kenney\cloth1`, `cloth3.ogg`, `rubberduck\wood_hit_08.ogg`, `library\creak_b_2`, `1`, `3.wav` (Robin's pick: a hull creaking), `kenney\clothBelt2.ogg` |
+
+## What the signs use (wave 1, the signs)
+
+Nothing was downloaded for this set. All CC0, all from the folders above.
+
+| Sound | Recordings |
+| --- | --- |
+| a hanging sign's creak (`sign_creak`) | `kenney\creak3`, `creak1`, `creak2.ogg` (the same creaks as the far sign in the street's bed), `rubberduck\wood_squeak_02`, `01.ogg` (the strap), `metal_hit_01.ogg` |
+| a ball through the board (`sign_clang`) | `rubberduck\wood_hit_01`, `06`, `02`, `07`, `03.ogg`, `wood_cracking_02`, `04`, `01.ogg`, `kenney\impactMetal_light_000`, `003`, `002.ogg`, `rubberduck\metal_hit_03.ogg`, `metal_sheet_06`, `03.ogg`, `bsb\bsb_0358.ogg` (a small chain) |
