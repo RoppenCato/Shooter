@@ -129,7 +129,7 @@ file of the drums alone, to take his drum's place in the beat test.
 By Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic." "The reloading
 and gun handling needs to feel satisfying also. Running around shooting should almost feel like an 'artistic dance
 of music and violence'." (in Virgil, AD's chat; in the brief). And in this chat: "Yeah try to find good free gun sounds
-for black powder guns" (the list: `docs\sfx-notes.md`, section 11; each download still waits for his yes).
+for black powder guns" (the list: `docs\sfx-notes.md`, section 11; eighteen downloaded 2026-12-24 with his yes, in `sfx\ref\guns\`).
 
 Not decided, ideas of the studios (2026-12-22): one beat of 100 to the minute for the music and the gun's times
 (Wade, GD's grid: a sixteenth is 0.15 s; fan 0.15, a round 0.30, a shot 0.45 or 0.30, the repeater 0.60, the coach

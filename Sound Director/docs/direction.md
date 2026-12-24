@@ -115,7 +115,8 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 2. Do the outlaws shout words (open question 11)? Until then: grunts and yells, no words.
 3. The shots are built from recordings already on this PC (a whip's crack, thunder, drums) because his other games
    have no guns. "Yeah try to find good free gun sounds for black powder guns" (Robin, 2026-12-22): found and
-   listed in `docs\sfx-notes.md` (section 11); each download waits for his yes, and one needs his own sign-in.
+   listed in `docs\sfx-notes.md` (section 11); eighteen downloaded 2026-12-24 with his yes (`sfx\ref\guns\`), none of
+   them a black powder revolver; the best find needs his own sign-in.
 4. Should the music stay one mix, or rise with the fight (drums in when the shooting starts)?
 5. One beat of 100 to the minute for the music and the gun's times: the gun's felt numbers are his.
 

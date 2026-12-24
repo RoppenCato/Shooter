@@ -146,8 +146,10 @@ variations played at random, the player's ear tires of a single file within minu
 
 ## 11. Free recordings of black powder guns, found 2026-12-22
 
-Robin, 2026-12-22: "Yeah try to find good free gun sounds for black powder guns". Searched the same day. **Nothing
-is downloaded until he says yes to it**; a file from a site that wants a sign-in is his to fetch.
+Robin, 2026-12-22: "Yeah try to find good free gun sounds for black powder guns". Searched the same day. A file from
+a site that wants a sign-in is his to fetch. **Downloaded 2026-12-24 (Robin, 2026-12-24: "Yeah download both"): the
+Park Service's three and BigSoundBank's fifteen**, 2.5 MB, into `sfx\ref\guns\` (its row in `sfx\ref\README.md`).
+What the measure says of them is under the table. The rest of the table is not downloaded.
 
 | What | Where | Licence | Size | Sign-in | What I think (mine) |
 | --- | --- | --- | --- | --- | --- |
@@ -157,6 +159,29 @@ is downloaded until he says yes to it**; a file from a site that wants a sign-in
 | A hammer cocked (1992, 1993) and let down (1994, 1995); brass cases falling on concrete (1355 to 1360) | BigSoundBank, as above | CC0 | about 1 s each; 1992 is 40 KB as WAV, 1355 is 133 KB | no | a real hammer and real brass, to replace the built ones |
 | The Free Firearm Sound Library (Still North Media: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney; Kickstarter 2013): `Prepared SFX Library.7z` | OpenGameArt, `opengameart.org/content/the-free-firearm-sound-library` | CC0, in the makers' own words | 194 MB, one archive | no | real guns outdoors from several distances with loading and cocking; modern guns as far as I know (its list could not be read). Big; only if the others fall short |
 | `Black Powder.wav` in "Gunshots", by kurt | OpenGameArt, `opengameart.org/content/gunshots` | marked CC0 | 1.5 MB | no | not for a public game: the uploader writes that he found the files on his computer and the guns were not his |
+
+**What came, by measure (2026-12-24; nobody has heard them yet).** `sfx\ref\guns\_sheet.mp3` lays them plain on one
+timeline for Robin (50 s): 0:00 the game's six-shooter, 0:03 the musket, 0:09 the cannon, 0:12 the battle, 0:19 the
+game's coach gun, 0:21 the Winchester shotgun, 0:24 and 0:25.5 the shotgun over open land, 0:27 the skeet shots,
+0:34 the .357, 0:37 the hammers, 0:41.5 the brass.
+
+- **None is a black powder revolver or rifle, close.** The only black powder is the musket, the cannon and the
+  battle, and none of the three can be a shot as it is.
+- The musket: three shots, the third the nearest. Thin: 1 % of its energy under 250 Hz, most of it from 1 kHz up; a
+  slow front (60 ms: a flintlock's pan before the charge, or the distance); a long hiss and roll, 1.7 s to fall
+  30 dB. An MP3. Its use is the powder's tail under a built shot, not the shot.
+- The cannon: a real boom (70 % under 250 Hz), but a 16 kHz file, clipped. Under the coach gun's both barrels, if at all.
+- The battle: many guns at once, never quiet. A far fight for an ambience, no single shot.
+- The Winchester shotgun (0397): the fullest shot of the lot (32, 31, 25, 12 % in the four bands, 0.6 s to fall
+  30 dB), close to my built coach gun's shape, clipped for two thousandths of a second at its front. Modern powder.
+  **The one recording that could be a gun in the game as it is.**
+- The shotgun over open land (2853, 2854): a thump with no crack (three quarters under 250 Hz), clipped. A body to
+  put under a shot.
+- The skeet shots (0532): clean, far and thin (half the energy at 1 to 4 kHz), each gone in 0.05 s with a faint echo.
+  A far shot's front.
+- The .357 (0438): boomy, clipped, an MP3. Nothing the others lack.
+- The hammers (1992 to 1995) and the brass (1355 to 1360): clean, short, real. The hammers are bright (two thirds
+  over 4 kHz); the brass is all over 4 kHz. They can replace the built hammer and the built case as they are.
 
 Not found: a free recording of a lever-action rifle or of a double-barrel shotgun with black powder. Wikimedia
 Commons' search was down that day; Freesound's searches for musket, Winchester and double barrel were refused (too

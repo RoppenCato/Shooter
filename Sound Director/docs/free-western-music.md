@@ -1,7 +1,11 @@
 # Free western and cowboy instrumental music: what the web has (searched 2026-12-24)
 
 Robin, 2026-12-24, in my chat: "Look also if you can find some free western cowboy instrumental music". This is
-the list. **Nothing was downloaded and nothing was heard.** Every word on how a piece sounds is from its own page.
+the list. Nothing was heard by me. Every word on how a piece sounds is from its own page. **Downloaded 2026-12-24
+(Robin, 2026-12-24: "Yeah download both"): the five short pieces of Ghost Solos**, from Wikimedia Commons, 9.5 MB as
+OGG, into `Inspiration\ghost-solos\` (not in git; its README has each file's page). They are on the phone page under
+Music and in the chat as MP3. By measure Dodworth's Five Step and Talk About Suffering are far louder and fuller
+than the other three (about 12 and 9 dB over the waltz): not one guitar alone. Nothing else was downloaded.
 What it is for (a song to steer by, a stand-in in the game until our own is rendered, or the game's music) is
 Robin's to decide; my view is at the end of the first section. Hank, SD
 
