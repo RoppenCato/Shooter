@@ -55,7 +55,9 @@ date. A number he has not judged is marked "pending".
    A sign's hit of 0.35 s, played as the ball struck, was 15 to 30 dB under the shot's body and gone before the
    gun was: only the gun was left. Rule: what answers the player's own shot (a hit on iron, a bell, a bottle)
    rings for half a second or more, or starts after the shot. Measure it laid beside the shot, never alone.
-   (Hank, SD, 2026-12-24)
+   (Hank, SD, 2026-12-24) The same day he measured every hit so: a ball into wood at 8 m was heard for 0.025 s
+   of 0.2 s. The game now starts what the player's own ball causes 0.15 s after his shot; whether that sounds
+   late is Robin's to hear.
 
 ## Harvested
 

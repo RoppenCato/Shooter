@@ -64,7 +64,8 @@ const hud = makeHud(document.getElementById('hud'));
 // ?vol=0: the sound runs and nothing is heard (the AI's check that the sound's own code holds; docs/tests.md).
 // With ?drive=1 every file the sound starts is written down by name in `dev.heard`, with when it starts.
 const heard = params.get('drive') === '1' ? [] : null;
-const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, heard });
+// ?hold=0: a hit of the player's own ball sounds at once, as it did before Hank, SD's 0.15 s (to compare by ear).
+const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, heard, hold: params.has('hold') ? Number(params.get('hold')) : undefined });
 
 let mode = 'menu'; // menu · playing · paused · over
 

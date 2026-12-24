@@ -47,6 +47,13 @@ const PASS = 2; // an outlaw's miss that comes this near the player's head is he
 // A hit is heard a moment after the shot, so the ear gets the boom and then the hit: the distance at 250 m a second
 // (Hank, SD: 0.07 s for a man at 15 m in his film), never more than 0.4 s.
 const hitDelay = (d) => Math.min(0.4, d / 250);
+// What the player's own ball causes is covered by his gun if it starts with it: laid beside the six-shooter, a
+// ball into wood, stone, the ground or cloth at 8 m was heard for 0.025 s of its 0.2 s or not at all (Hank, SD,
+// measured 2026-12-24 with his tools\under-shot.js). So everything his own ball causes starts no sooner than
+// this after the shot: one rule for all of it, so the sounds keep their order. Only his own shots: an outlaw's
+// ball has no gun at the ear. Under the rifles the gun covers for longer and a near hit stays lost. Hank, SD's
+// number; Robin judges it by ear, and ?hold=0 plays it as it was.
+const HOLD = 0.15;
 const FALL = 0.45; // about when a shot man is down: a knife that was in him comes loose then
 const STEP = BEAT.step;
 const PER = Math.round(STEP / TICK); // steps of the game in one small step of the music
@@ -373,16 +380,17 @@ export function makeSound(opts = {}) {
     if (w.d <= SMALL_NEAR) return 0.25 + 0.75 * w.k;
     return (0.625 * (end - w.d)) / (end - SMALL_NEAR);
   }
-  function headHit(g, w, head, lives = false) {
+  function headHit(g, w, head, lives = false, at = 0) {
     const near = 0.45 + 0.55 * w.k;
     // A ball to the head he lives through (a wanted man takes more than one) has its own smaller hit, as it has a
     // smaller paint; the big burst is for the kill alone. Its rain and its wall are quieter too (Hank, SD).
     const less = lives ? LIVES : 1;
     const hit =
-      (lives && sample('outlaw_head_hurt', { gain: Math.max(0.5, near), pan: w.pan })) ||
-      sample('outlaw_head_burst', { gain: Math.max(0.5, near) * less, pan: w.pan }) ||
-      sample('outlaw_head', { gain: near, pan: w.pan });
-    sample('outlaw_head_rain', { land: (peak) => Math.max(0, (lives ? RAIN_LIVES : RAIN) - peak), gain: (0.3 + 0.7 * w.k) * less, pan: w.pan });
+      (lives && sample('outlaw_head_hurt', { at, gain: Math.max(0.5, near), pan: w.pan })) ||
+      sample('outlaw_head_burst', { at, gain: Math.max(0.5, near) * less, pan: w.pan }) ||
+      sample('outlaw_head', { at, gain: near, pan: w.pan });
+    // The rain keeps its own landing, counted from the hit's start.
+    sample('outlaw_head_rain', { land: (peak) => Math.max(0, at + (lives ? RAIN_LIVES : RAIN) - peak), gain: (0.3 + 0.7 * w.k) * less, pan: w.pan });
     if (head) {
       // The same question the paint asks (thrownpaint.js, `blood`): a standing wall, only of what never moves.
       const [x, y, z] = head.point;
@@ -393,7 +401,7 @@ export function makeSound(opts = {}) {
       const wall = raycast(g.world, x, y, z, dx, dy, dz, 6, true);
       if (wall && wall.box.mat !== 'edge' && Math.abs(wall.ny) < 0.5) {
         const s = place(g, x + dx * wall.t, z + dz * wall.t, 14);
-        sample('outlaw_head_wall', { at: 0.02 + wall.t / 16, gain: (0.25 + 0.75 * s.k) * less, pan: s.pan });
+        sample('outlaw_head_wall', { at: at + 0.02 + wall.t / 16, gain: (0.25 + 0.75 * s.k) * less, pan: s.pan });
       }
     }
     return hit;
@@ -446,7 +454,7 @@ export function makeSound(opts = {}) {
       if (!name || done[name]) continue;
       done[name] = true;
       const w = place(g, h.point[0], h.point[2], 14);
-      sample(name, { at: hitDelay(w.d), gain: 0.25 + 0.75 * w.k, pan: w.pan });
+      sample(name, { at: late(w.d), gain: 0.25 + 0.75 * w.k, pan: w.pan });
     }
   }
 
@@ -491,7 +499,10 @@ export function makeSound(opts = {}) {
       opts.heard?.push(`horse_${h.what} stand-in`);
     }
   }
-  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false };
+  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false, shot: false };
+  // What the player's own ball causes: never sooner than the hold after his shot (HOLD, above).
+  const hold = Number.isFinite(opts.hold) ? Math.max(0, opts.hold) : HOLD;
+  const late = (d) => Math.max(hold, hitDelay(d));
 
   /** Where a door is heard from: at the ear when the player works it himself, else from the doorway. */
   function atDoor(g, ev) {
@@ -569,7 +580,7 @@ export function makeSound(opts = {}) {
     // made in code (Wade, GD), heard only while his file is not in.
     smash: (g, ev) => {
       const w = place(g, ev.x, ev.z, 16);
-      const at = ev.by === 'shot' ? hitDelay(w.d) : 0;
+      const at = ev.by === 'shot' ? late(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
       // A bottle, a glass, a pane, a crate, a barrel, a chair: each its own (the pieces landing are in the file).
       if (sample(`smash_${ev.kind}`, { at, gain: k, pan: w.pan })) return;
@@ -589,7 +600,7 @@ export function makeSound(opts = {}) {
     },
     crack: (g, ev) => {
       const w = place(g, ev.x, ev.z, 16);
-      const at = ev.by === 'shot' ? hitDelay(w.d) : 0;
+      const at = ev.by === 'shot' ? late(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
       if (sample('crack_pane', { at, gain: k, pan: w.pan })) return;
       noise({ at, dur: 0.04, gain: 0.34 * k, type: 'highpass', from: 4200, pan: w.pan });
@@ -913,20 +924,23 @@ export function makeSound(opts = {}) {
       batch.hurt.add(ev.id);
       const e = g.enemies.find((o) => o.id === ev.id);
       const w = e ? place(g, e.x, e.z, 30) : { d: 0, pan: 0, k: 0.5 };
-      const at = hitDelay(w.d);
+      const at = batch.shot ? late(w.d) : hitDelay(w.d);
       // A bullet into a man and his grunt, from where he stands (Hank, SD). Loud on purpose: it says "you hit him".
       if (!sample('outlaw_hurt', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) noise({ at, dur: 0.08, gain: 0.3 * w.k + 0.05, type: 'bandpass', from: 900, to: 300, q: 1, pan: w.pan });
       // A ball to the head: on top of the hurt, started with it at the same place, not lined up by their peaks
       // (Hank, SD: its crack sits just after the hit's own slap, so the two never add up).
-      if (batch.head.has(ev.id) && !headHit(g, w, batch.head.get(ev.id), true)) tone({ dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
+      if (batch.head.has(ev.id) && !headHit(g, w, batch.head.get(ev.id), true, at)) tone({ at, dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
     },
     enemyDied: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
       const w = e ? place(g, e.x, e.z, 30) : { d: 0, pan: 0, k: 0.5 };
       // The bullet that drops him and his cry, instead of the hurt, not on top of it (Hank, SD). A man the knife
       // ended before he noticed has no cry: a grunt stopped short and his breath going out.
-      if (!(ev.unseen && sample('outlaw_died_quiet', { gain: 0.45 + 0.55 * w.k, pan: w.pan }))) sample('outlaw_died', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
-      if (batch.head.has(ev.id)) headHit(g, w, batch.head.get(ev.id));
+      // The head's sounds start with the death's own (Hank, SD: its crack sits just after the slap).
+      const at = batch.shot ? late(w.d) : hitDelay(w.d);
+      const quiet = ev.unseen && sample('outlaw_died_quiet', { gain: 0.45 + 0.55 * w.k, pan: w.pan });
+      if (!quiet) sample('outlaw_died', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan });
+      if (batch.head.has(ev.id)) headHit(g, w, batch.head.get(ev.id), false, quiet ? 0 : at);
       // His body landing is heard when the picture says he is down (`land`, below).
     },
     spotted: (g, ev) => {
@@ -1056,7 +1070,7 @@ export function makeSound(opts = {}) {
       if (what === 'clang') {
         const loud = smallGain(w, 45) * (0.4 + 0.6 * k);
         if (loud <= 0) return;
-        const at = hitDelay(w.d);
+        const at = late(w.d);
         if (sample('sign_clang', { at, gain: loud, pan: w.pan })) return;
         // The stand-in while his file has not loaded: a short ring of thin iron.
         tone({ at, dur: 0.32, gain: 0.07 * loud, from: 1750, to: 1690, type: 'triangle', attack: 0.002, pan: w.pan });
@@ -1132,8 +1146,10 @@ export function makeSound(opts = {}) {
       batch.died = false;
       batch.struck = false;
       batch.rang = false;
+      batch.shot = false;
       for (const ev of events) {
         if (ev.type === 'enemyDied') batch.dead.add(ev.id);
+        if (ev.type === 'shot') batch.shot = true; // the player's own gun went off: what it hit is held clear of it
         // Who took it in the head, counted as the paint counts it (src/data/feel.js).
         const hits = ev.type === 'shot' ? ev.hits : ev.type === 'slash' ? [ev.hit] : ev.type === 'knifeHit' ? [ev] : null;
         if (hits) for (const id of headshots(hits)) batch.head.set(id, { point: hits.find((h) => h.enemy === id && h.kind === 'head').point, dir: ev.dir });

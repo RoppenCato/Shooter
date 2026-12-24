@@ -265,6 +265,25 @@ numbers (where each sound was laid, with a clock of the test's own); nobody has 
 the drum's place: his tempo is 100 for the first town and the title, and 100, 100 in half time or 150 after
 (Hank, SD, 2026-12-22, his choice).
 
+## Under the gun: what the player's own ball causes waits 0.15 s (Hank, SD, 2026-12-24)
+
+Hank, SD laid each hit beside the six-shooter as the game plays it (his `tools\under-shot.js`, the table in his
+`out\under-the-gun\NOTES.md`). At 8 m a ball into wood, stone or the ground was heard for 0.025 s of its 0.12
+to 0.23 s, a ball into cloth not at all, a cracked pane and a head hit he lives through hardly. So **everything
+the player's own ball causes starts no sooner than 0.15 s after his shot** (`HOLD` in `src/audio/sound.js`):
+a ball into the world, a thing it breaks or cracks, a man hurt or killed with the head's sounds, a sign's
+clang. Past 37 m the flight's own wait is longer and nothing changes. One rule for all of it, so the sounds
+keep their order. An outlaw's ball, a knife and a thrown thing are as they were: there is no gun at the ear.
+Under the repeater the gun covers for 0.7 s and under the buffalo rifle 1.2 s: a near hit stays lost there.
+
+**The head's sounds now start with the hurt or the death** (his ask): they began at the shot itself while the
+hurt waited for the flight. The rain keeps its own landing, counted from that start.
+
+The number is his and **Robin judges it by ear**: `?hold=0` on the page's address plays every hit at once, as
+it was. If 0.15 s sounds late, his other way is to leave the start and make the hits last, as the sign's ring.
+Counted with `?vol=0` at 5 and 8 m: `bullet_wood` 0.15 s after the shot (0.02 with `?hold=0`); `outlaw_died`
+and `outlaw_head_burst` together at 0.15 s (0.04), the rain 1.0 s after (0.88). Nobody has heard it.
+
 ## How a real sound goes in
 
 A file from `Sound Director\out\<name>\` is copied whole into `assets/sound/<name>/`, loaded once at the start, and
