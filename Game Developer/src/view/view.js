@@ -145,6 +145,7 @@ export function createView(canvas, opts = {}) {
   let envTarget = null;
   let lampsOn = [];
   let dark = false;
+  let lampAtEye = 0;
   const sunDir = new THREE.Vector3(0, 1, 0);
   const right = new THREE.Vector3();
   const upv = new THREE.Vector3();
@@ -257,6 +258,14 @@ export function createView(canvas, opts = {}) {
       light.position.set(l.x, l.y + (fire ? 0.25 : -0.05), l.z);
       light.intensity = (fire ? 85 : dark ? 30 : 16) * flicker * (1 - sstep(26, 40, l.d ?? 0));
       light.distance = fire ? 26 : 18;
+    }
+    // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
+    // 2026-12-24). The hands and the gun are lit by it at night (viewmodel.js).
+    lampAtEye = 0;
+    for (const light of pool) {
+      if (light.intensity <= 0) continue;
+      const k = Math.min(1, light.intensity / 30) * Math.max(0, 1 - light.position.distanceTo(camera.position) / light.distance) ** 2;
+      if (k > lampAtEye) lampAtEye = k;
     }
   }
 
@@ -393,7 +402,7 @@ export function createView(canvas, opts = {}) {
       // With the eye at a telescope the picture is the round glass (the HUD lays it over); the gun is not seen.
       gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
       const open = probe(ex, ey, ez);
-      vm.update(g, dt, t, camera, lit, open);
+      vm.update(g, dt, t, camera, lit, open, lampAtEye);
 
       if (shots.length) {
         // The smoke and the streak start at the muzzle as it is seen on the screen.

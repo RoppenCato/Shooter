@@ -13,6 +13,7 @@ import { loadSixgun } from './sixgun.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const WHITE = new THREE.Color(1, 1, 1);
+const LAMP = new THREE.Color('#ffc080'); // lamplight on the hands at night (Virgil, AD)
 
 function box(parent, material, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(BOX, material);
@@ -294,11 +295,13 @@ export function makeViewmodel(flashTexture) {
     lastPitch: 0,
     shade: 1,
     sky: 1,
+    lamp: 0,
   };
   const sunBase = new THREE.Color();
   let sunPower = 1;
   let roomPower = 5;
   let roomFull = 8;
+  let night = false;
   let fillPower = 1;
   const fillSky = new THREE.Color();
   const fillGround = new THREE.Color();
@@ -355,6 +358,7 @@ export function makeViewmodel(flashTexture) {
       sunBase.set(def.sun.color);
       sunPower = def.sun.power;
       roomPower = def.stars ? 3.2 : 5; // his numbers: 5 by day, 3.2 at night
+      night = !!def.stars;
       // The sun at which it is gone: by day that hour's own full sun (so it is gone in the noon sun too), never
       // more than 8; at night 8, for the moon alone leaves the hand black.
       roomFull = def.stars ? 8 : Math.min(8, def.sun.power);
@@ -419,9 +423,9 @@ export function makeViewmodel(flashTexture) {
     },
     /**
      * One frame. mainCamera: the world's camera this frame (for the light's direction); lit: 0 in shadow to 1 in
-     * the sun; sky: how much sky is overhead.
+     * the sun; sky: how much sky is overhead; lamp: how much lamplight reaches the eye, 0 to 1.
      */
-    update(g, dt, t, mainCamera, lit, sky) {
+    update(g, dt, t, mainCamera, lit, sky, lamp = 0) {
       const w = g.weapons;
       const p = g.player;
       // With a thing in his arms the gun is put away.
@@ -452,6 +456,12 @@ export function makeViewmodel(flashTexture) {
       st.sky += (sky - st.sky) * Math.min(1, dt * 5);
       sun.position.copy(v.copy(sunDir).applyQuaternion(q).multiplyScalar(4));
       sun.color.copy(sunBase);
+      // At night the lamps count too (Virgil, AD, 2026-12-24): in a lamplit room the hands stayed cold and nearly
+      // black while the room was orange, and under the moon the skin went grey. Only at night: by day and at dusk
+      // the same rule blew out the cuff. Eased a little, so a lamp changing places makes no jump (mine); a lamp's
+      // own flicker still shows.
+      st.lamp += ((night ? lamp : 0) - st.lamp) * Math.min(1, dt * 20);
+      if (night) sun.color.lerp(WHITE, 0.5);
       sun.intensity = sunPower * st.shade;
       hemi.position.copy(v.set(0, 1, 0).applyQuaternion(q));
       // The fill by the same rule as the world's (roofLight in batch.js): under a roof the light from above is
@@ -464,6 +474,10 @@ export function makeViewmodel(flashTexture) {
       hemi.intensity = fillPower;
       room.color.copy(hemi.color).lerp(WHITE, 0.35);
       room.intensity = roomPower * (1 - Math.min(1, sun.intensity / roomFull));
+      if (night) {
+        room.color.lerp(LAMP, 0.3 + 0.6 * st.lamp);
+        room.intensity *= 1 + 1.4 * st.lamp;
+      }
       scene.environmentIntensity = 0.51 + 0.14 * c;
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;

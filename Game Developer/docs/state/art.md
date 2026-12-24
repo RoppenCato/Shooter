@@ -105,6 +105,17 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
 - **Seen in the game, 2026-12-23** (the browser pane, 1280 by 720, sound off): the hold, a careful shot, fanning,
   the empty click, a reload after four shots (four empties) and to the full, in the sun, under a porch, in a room
   and at night; no errors. Stills only: nobody has judged it moving.
+- **At night the lamps count too** (Virgil, AD, 2026-12-24, after he looked at all six guns in the running game:
+  by day they were right; in a lamplit room at night the hands stayed cold and nearly black while the room was
+  orange, and under the moon the skin went grey). Only at night (the sky has `stars`); by day and at dusk the
+  same rule blew out the cuff. `lamp`, 0 to 1, is the strongest of the world's real lamp lights at the eye,
+  never the sum: min(1, power / 30) x max(0, 1 - distance / reach) squared (`src/view/view.js`). The room
+  light below then leans to `#ffc080` by 0.3 + 0.6 x lamp and is 1 + 1.4 x lamp as strong, and the moon on the
+  hands is leaned half way to white (`src/view/viewmodel.js`). `lamp` is eased a little so a lamp changing
+  places makes no jump (mine); a lamp's own flicker still shows. His picture:
+  `assets/models/armoury/night-light.jpg`. Seen in the game in Lantern Gulch: `docs/shots/28` (the coach gun
+  by a lamp: warm hands, the cuff not burnt out, the barrels read) and `29` (the six-shooter under the moon: the
+  skin brown, not grey); by a fire too. By day the rule does not run; Bitter Wells looked as before.
 - **The room light** (Virgil, AD, 2026-12-23, on my word that the hand went nearly black in a room and at night):
   one more light in the gun's own scene (`src/view/viewmodel.js`), fixed to the eye from the upper left and a
   little behind, (-0.55, 0.75, 0.5), in the fill's colour 0.35 of the way to white. Its power is
@@ -161,8 +172,8 @@ rifle with a brass telescope, a bowie knife.
   eye with the lever working; one barrel, the hold with one hammer down, both barrels; the sawn-off flicked
   open; the buffalo rifle's round going in; the glass on an outlaw 22 m off; the slash, the backhand, the throw,
   the next knife drawn, a knife standing in a wall; no errors. Pictures: `docs/shots/23` to `27`.
-  **Stills only: nobody has judged them moving, and no frame rate is measured with them.** At night and in a
-  room they were not looked at (he saw the hands go greyish at night in his stage).
+  **Stills only: nobody has judged them moving, and no frame rate is measured with them.** Virgil, AD has
+  since looked at all six in the running game, by day in the street and the saloon, and at night (above).
 
 ## The things that can be handled, as painted (`assets/models/things/`, Virgil, AD, 2026-12-23)
 

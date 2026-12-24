@@ -108,7 +108,15 @@ the running game (`room-light.jpg`):
   and washed the steps out of the hand. At night `full` stays 8: the moon alone leaves the hand black. Tried at all four times
   of day in the running game; `..\things\second-cut.jpg` has noon.
 
-At night in a lamplit room its colour could lean half way to `#ffd9b0`; not tried.
+**At night the lamps count too** (2026-12-24; tried in the running game, in the saloon and the street, with the six-shooter,
+the shotgun and the knife; the rifles and the sawn-off only with a slightly redder first version;
+`..\armoury\night-light.jpg`). Only at night (`stars`); by day and at dusk the room light stays as it is above:
+
+- `lamp`, 0 to 1: the strongest of the world's real lamp lights at the eye, never the sum:
+  `min(1, intensity / 30) * max(0, 1 - distance / light.distance) ** 2`;
+- the room light's colour leans to `#ffc080` by `0.3 + 0.6 * lamp`, after the 0.35 to white;
+- its power is multiplied by `1 + 1.4 * lamp`;
+- the moon on the hands and the gun is leaned half way to white, or the skin goes grey under it.
 
 ## What is open
 
