@@ -1,0 +1,28 @@
+{
+  "name": "bush_shake",
+  "category": "wave-1-land",
+  "gain": 0.211,
+  "use": "view.onSmall 'bush': a bush shaken, by a ball or by the player going through. Placed at the bush; gain times (0.3 + 0.7 x strength). A first try made without leaves",
+  "variations": [
+    {
+      "file": "bush_shake_1.wav",
+      "seconds": 0.312,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bush_shake_2.wav",
+      "seconds": 0.297,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bush_shake_3.wav",
+      "seconds": 0.345,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bush_shake_4.wav",
+      "seconds": 0.317,
+      "peak_dbfs": -1
+    }
+  ]
+}

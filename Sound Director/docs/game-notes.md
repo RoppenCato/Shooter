@@ -429,6 +429,14 @@ within 14 m, every 2.5 to 7 s; 0 to 1), `hens` (they scatter when he comes withi
 within about 15 m; about 1), `tin` (a can of flowers goes over; none stands yet). A bush shaken by a ball has no
 moment yet (`world.plants.struck` knows it); the windmill has none. His `film-moments.json` lists `town.mp4`.
 
-**My sounds** (`out\wave-1-land`): `smash_pot` (3), `smash_pumpkin` (2), `washing_flap` (4). Not made: the
-hens (`hens_scatter`, after Robin's yes to a download), a bush, the windmill (asked of Virgil, AD: a moment once
-a turn, near the player).
+**Later the same day** (his 9d9ab17) three more moments, and a fourth thing told: `view.onSmall(what, at,
+strength, by)`, where `by` is 'shot' for the player's own ball, 'outlaw' for an outlaw's, null for the rest.
+`bush` (0 to 1: a ball through it 0.6 to 1 with `by` 'shot'; the player going through by his speed, walking
+through a sage 0.54, running through a big chamisa 0.96; once as he goes in, never two closer than 0.22 s; an
+outlaw tells nothing), `mill` (once each turn of 3 to 6 s, only within 25 m; 0.2 to 1 by the wind; at the wheel),
+`jar` (the one water jar, by the adobe house's door; 1.2; shards and water, the ground left wet).
+
+**My sounds** (`out\wave-1-land`): `smash_pot` (3), `smash_pumpkin` (2), `washing_flap` (4), `smash_jar` (2),
+`tin_over` (2; Wade, GD's name for the can), `bush_shake` (4; a stand-in made without leaves), `mill_creak` (3).
+Not made: the hens (`hens_scatter`, after Robin's yes to a download). Wade, GD's wiring (`SMALL` in his
+`sound.js`) took my names and my way of playing the first three.

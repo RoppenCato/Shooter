@@ -1,0 +1,23 @@
+{
+  "name": "mill_creak",
+  "category": "wave-1-land",
+  "gain": 0.182,
+  "use": "view.onSmall 'mill': the windmill's wheel comes round (once a turn, only within 25 m). Placed at the wheel; gain times (0.3 + 0.7 x strength)",
+  "variations": [
+    {
+      "file": "mill_creak_1.wav",
+      "seconds": 0.925,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "mill_creak_2.wav",
+      "seconds": 0.89,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "mill_creak_3.wav",
+      "seconds": 0.964,
+      "peak_dbfs": -1
+    }
+  ]
+}

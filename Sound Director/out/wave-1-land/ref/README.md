@@ -189,4 +189,8 @@ Nothing was downloaded for this set. All CC0, all from the folders above.
 | --- | --- |
 | a clay pot breaking (`smash_pot`) | `library\stone_break_a_1` to `3.wav` (Robin's pick in the Survival game: stone breaking), `stone\stone_1`, `3`, `5.flac`, `glass\bsb_1121.ogg`, `bsb_1122`, `bsb_1123.flac` (a glass's break at half speed: the hollow of fired clay), `cart\bsb_1317.ogg` (the earth spilling) |
 | a pumpkin bursting (`smash_pumpkin`) | `library\logthud_v_1`, `3.wav`, `rubberduck\wood_cracking_03`, `01.ogg`, `flesh\splat_3`, `splat_6.flac`, `kenney\impactSoft_heavy_001`, `003`, `004`, `000.ogg` |
+| the water jar breaking (`smash_jar`) | the pot's `stone\stone_3`, `1.flac`, `library\stone_break_a_3`, `1.wav`, `glass\bsb_1122`, `bsb_1123.flac`; `library\splash_a_1`, `3`, `4.wav` (the Survival game's puddle splash; Robin's verdict there: play) |
+| a can of flowers going over (`tin_over`) | `rubberduck\metal_falling_01.ogg` at two thirds of its speed, `cart\bsb_1317.ogg` |
+| a bush shaken (`bush_shake`), a first try made without leaves | `kenney\cloth2`, `cloth4.ogg`, `cart\bsb_1317.ogg` above 1.8 kHz, `kenney\footstep_grass_001`, `002`, `000`, `004.ogg`, `rubberduck\wood_cracking_01` to `04.ogg` |
+| the windmill's creak (`mill_creak`) | `library\creak_b_1`, `2.wav` (Robin's pick in the Survival game: a hull creaking) played slower, `rubberduck\metal_open_01.ogg`, `kenney\impactMetal_medium_000`, `003.ogg` at half speed |
 | washing snapping on its line (`washing_flap`) | `library\sail_flap_b_1` to `4.wav` (Robin's pick in the Survival game: a sail flapping, from a flag in the wind), a tenth faster |

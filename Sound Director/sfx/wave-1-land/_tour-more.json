@@ -1,0 +1,19 @@
+[
+  [0.5,"smash_jar",1,1.5],
+  [1.8,"smash_jar",2,1.5],
+  [3.3,"tin_over",1,2.5],
+  [4.5,"tin_over",2,2.5],
+  [6,"bush_shake",1,2.58],
+  [7.2,"bush_shake",2,2.16],
+  [7.55,"bush_shake",3,2.895],
+  [7.95,"bush_shake",4,2.37],
+  [8.3,"bush_shake",1,2.79],
+  [8.7,"bush_shake",2,1.95],
+  [10.2,"mill_creak",1,2.03],
+  [14.4,"mill_creak",2,2.765],
+  [17.6,"mill_creak",3,3.5],
+  [20.2,"out/wave-1-guns/revolver_shot_1.wav",1,1],
+  [20.35,"smash_jar",1,1.152],
+  [22.2,"out/wave-1-guns/revolver_shot_1.wav",1,1],
+  [22.35,"bush_shake",3,0.96]
+]

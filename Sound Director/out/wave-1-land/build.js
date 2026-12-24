@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Wave 1, the town's small things that answer the player: a clay pot breaking, a pumpkin bursting, washing snapping
-// on its line (Hank, SD, 2026-12-24; all "mine" until Robin has heard them). Robin, 2026-12-24, in Virgil, AD's
+// on its line, the water jar, a can going over, a bush shaken, the windmill's creak (Hank, SD, 2026-12-24; all "mine" until Robin has heard them). Robin, 2026-12-24, in Virgil, AD's
 // chat: "Work on updating the surroundjng graphics that add to immersion. Like decorations, plants, pots. Things that
 // would exist during that era." and 2026-12-23: "I want the enviroment to feel interactable." Virgil, AD's things
-// tell view.onSmall(what, [x, y, z], strength): 'pot', 'pumpkin', 'flap', 'hens', 'tin' (Art Director\out\land\NOTES.md).
+// tell view.onSmall(what, [x, y, z], strength, by): 'pot', 'pumpkin', 'flap', 'hens', 'tin', 'jar', 'bush', 'mill'
+// (Art Director\out\land\NOTES.md).
 //   node sfx\wave-1-land\build.js [name ...]     writes work\sfx\wave-1-land\<name>_<n>.wav (48 kHz 16-bit mono, peak -1 dBFS)
 //
 // The library first. The washing is the Survival game's sail flapping, a flag in the wind, which Robin picked there
@@ -11,7 +12,8 @@
 // clay pot; the stones are the nearest, with a glass's break played at half speed under them for the hollow of
 // fired clay. A pot is mostly broken by the player's own ball, so its pieces and its earth fall for half a second
 // after the gun (docs\sfx-notes.md, "Under the player's own shot"). The hens are not made: they need a recording of
-// hens. Plain recordings, all CC0 (sfx\ref\README.md); nothing is made from noise.
+// hens. The bush is a first try made without leaves (cloth, a path's grit, twigs of wood): a stand-in until there
+// is a recording of dry leaves. Plain recordings, all CC0 (sfx\ref\README.md); nothing is made from noise.
 'use strict';
 const K = require('../../tools/sfxkit.js');
 const OUT = 'work/sfx/wave-1-land';
@@ -32,6 +34,13 @@ function piece(file, fromMs, lenMs, rate, inMs, outMs) {
   if (rate !== 1) x = K.rate(x, rate);
   return K.norm(K.fade(K.cut(x, 0, lenMs), inMs === undefined ? 25 : inMs, outMs === undefined ? lenMs * 0.35 : outMs), 0);
 }
+// a recording from just before its own loudest moment: lenMs of the result at `rate`, fading out
+function fromPeak(file, preMs, lenMs, rate, outMs) {
+  const raw = load(file);
+  return K.norm(K.fade(K.cut(K.rate(K.cut(raw, Math.max(0, K.peakOf(raw).ms - preMs), lenMs * rate + 10), rate), 0, lenMs), 1, outMs), 0);
+}
+// a twig: the first of a wood crack, its top only
+const twig = (n) => K.norm(K.shape(K.hp(K.head(load('rubberduck/wood_cracking_0' + n + '.ogg'), 60, 1, 10), 2000), 0, 10, 40), 0);
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 60), lpHz || 8000), -55, PRE, 12), -1), 0, 8); }
 
 const SOUNDS = {
@@ -61,6 +70,47 @@ const SOUNDS = {
   // the lowest of it, because a bed sheet is lighter than a sail.
   washing_flap: { count: 4, make(v) {
     return finish(K.hp(K.rate(load('library/sail_flap_b_' + v + '.wav'), 1.1), 110), 7000);
+  } },
+
+  // The water jar breaks (`jar`; one in the town, by the adobe house's door; strength 1.2). The pot's knock and
+  // shards without the earth, and its water: the library's puddle splash (the Survival game's, "play"), then the
+  // rest running out.
+  smash_jar: { count: 2, make(v) {
+    const hit = knock('stone/stone_' + [3, 1][v - 1] + '.flac', 90, [0.82, 0.88][v - 1], 3);
+    const shards = piece('library/stone_break_a_' + [3, 1][v - 1] + '.wav', 0, [600, 560][v - 1], [0.9, 0.94][v - 1], 1, 170);
+    const clay = K.lp(piece('glass/bsb_112' + [2, 3][v - 1] + '.flac', 0, 360, [0.5, 0.54][v - 1], 1, 220), 4500);
+    const water = piece('library/splash_a_' + [1, 3][v - 1] + '.wav', 0, [460, 520][v - 1], 0.9, 5, 200);
+    const run = K.hp(piece('library/splash_a_4.wav', 0, 380, [0.8, 0.85][v - 1], 30, 200), 500);
+    return finish(K.mix([[hit, PRE, -2], [shards, PRE, 0], [clay, PRE + 3, -3], [water, PRE + 35, -3], [run, PRE + [330, 360][v - 1], -10]]), 9000);
+  } },
+
+  // A can of flowers goes over (`tin`; none stands in the town yet; the game looks for tin_over). Thin metal
+  // falling and coming to rest, played at two thirds of its speed (the recording is a small thin piece; a can of
+  // earth is bigger and duller), and a little earth out of it.
+  tin_over: { count: 2, make(v) {
+    const can = fromPeak('rubberduck/metal_falling_01.ogg', 20, [680, 620][v - 1], [0.66, 0.74][v - 1], 260);   // the other recording of metal falling is a thin tinkle, nine tenths of it over 4 kHz: not a can
+    const earth = K.lp(K.hp(piece('cart/bsb_1317.ogg', [7300, 8100][v - 1], 300, 1, 40, 200), 400), 3500);
+    return finish(K.mix([[can, PRE, 0], [earth, PRE + 80, -12]]), 7000);
+  } },
+
+  // A bush shaken (`bush`; a ball through it, or the player going through; strength 0 to 1; a run through a
+  // thicket gives a row of them, never two closer than 0.22 s). A FIRST TRY MADE WITHOUT LEAVES: a cloth's sweep
+  // for the branches, a path's grit above 1.8 kHz for dry leaves, a grass step, two twigs.
+  bush_shake: { count: 4, make(v) {
+    const sweep = K.hp(piece('kenney/cloth' + [2, 4, 2, 4][v - 1] + '.ogg', 0, [330, 300, 360, 320][v - 1], [1.15, 1.25, 1.05, 1.35][v - 1], 40, 180), 600);
+    const leaves = K.hp(piece('cart/bsb_1317.ogg', [7100, 7900, 8600, 9300][v - 1], [300, 280, 340, 300][v - 1], 1.2, 60, 170), 1800);
+    const grass = K.hp(piece('kenney/footstep_grass_00' + [1, 2, 0, 4][v - 1] + '.ogg', 0, 140, 1, 2, 90), 700);
+    return finish(K.mix([[sweep, PRE, 0], [leaves, PRE + 20, -3], [grass, PRE + 60, -6], [twig([1, 2, 4, 3][v - 1]), PRE + [90, 140, 70, 120][v - 1], -12], [twig([4, 3, 1, 2][v - 1]), PRE + [210, 240, 190, 260][v - 1], -16]]), 9000);
+  } },
+
+  // The windmill's wheel comes round (`mill`; once each turn of 3 to 6 s, only within 25 m; strength 0.2 to 1 by
+  // the wind; the wheel is 7.75 m up). A long groan of wood and iron: the library's hull creaking (Robin's pick in
+  // the Survival game) played slower, an iron hinge's squeal low under it, and the pump rod's clunk at the end.
+  mill_creak: { count: 3, make(v) {
+    const groan = piece('library/creak_b_' + [1, 2, 1][v - 1] + '.wav', [150, 0, 0][v - 1], [900, 880, 940][v - 1], [0.8, 0.72, 0.7][v - 1], 60, 250);
+    const iron = K.lp(K.hp(piece('rubberduck/metal_open_01.ogg', 0, 600, [0.6, 0.55, 0.65][v - 1], 80, 250), 500), 5000);
+    const rod = knock('kenney/impactMetal_medium_00' + [0, 3, 0][v - 1] + '.ogg', 220, [0.5, 0.55, 0.46][v - 1], 4);
+    return finish(K.mix([[groan, PRE, 0], [iron, PRE + 120, -11], [rod, PRE + [760, 740, 800][v - 1], -8]]), 6000);
   } },
 };
 
