@@ -362,6 +362,7 @@ export function makeSound(opts = {}) {
   // The outlaws' small sounds die away fully (Hank, SD, 2026-12-24): as a bullet's hit out to 14 m, then on down
   // to nothing: a boot at 25 m ("a boot heard from 60 m would tell the player a man is near when none is"), a gun
   // and a hat landing at 30 m, the reach of the fall.
+  const HARD_LEAST = 0.7; // a hard landing from the lowest drop, beside one from a roof
   const SMALL_NEAR = 14;
   const STEP_END = 25;
   const LAND_END = 30;
@@ -957,6 +958,7 @@ export function makeSound(opts = {}) {
      * tells the true moment (Virgil, AD's men fall each in his own way and time), so the sound starts then, and
      * its loudest moment comes 0.03 to 0.06 s after the touch (the gun's knock is at the file's start). On boards
      * the body, the gun and the boots sound of boards; stone and all else count as dirt for now (Hank, SD).
+     * After a fall over an edge 'down' comes with the `speed` he lands at, and has a harder sound.
      * A boot coming down ('step', with the man's `speed` in metres a second and his `id`): a heavier boot than
      * the player's, with a spur. Only the nearest few walking men are heard, a walk quieter than a run, and never
      * one file twice in a row for one man.
@@ -991,6 +993,16 @@ export function makeSound(opts = {}) {
       if (what === 'down') {
         const w = place(g, at[0], at[2], 30);
         const gain = 0.35 + 0.65 * w.k;
+        // A man who went over an edge and down (the picture then gives how fast he lands): a hard slap of his
+        // own instead of the fall, all of it at 7.7 m a second and more, 0.7 of it at 4.8 (a drop of 1.2 m, the
+        // least his men fall). On boards the boards sound under it (Hank, SD).
+        if (speed > 0) {
+          const hard = Math.max(HARD_LEAST, Math.min(1, HARD_LEAST + ((1 - HARD_LEAST) * (speed - 4.8)) / 2.9));
+          if (sample('outlaw_fall_hard', { gain: gain * hard, pan: w.pan })) {
+            if (wood) sample('outlaw_fall_wood', { gain, pan: w.pan });
+            return;
+          }
+        }
         if ((wood && sample('outlaw_fall_wood', { gain, pan: w.pan })) || sample('outlaw_fall', { gain, pan: w.pan })) return;
         tone({ dur: 0.18, gain: 0.4 * w.k + 0.05, from: 120, to: 40, pan: w.pan });
         noise({ dur: 0.14, gain: 0.25 * w.k, from: 500, to: 100, pan: w.pan });

@@ -41,7 +41,7 @@ works.
 
 **The hits** (`assets/sound/wave-1-hits/`, copied 2026-12-22 the same way, on Hank, SD's word, and again
 2026-12-24 four times: the headshot's sounds, his commits 3d91c5a, 7a8d26d and 4433248, then the sounds for
-Virgil, AD's outlaws, 7ecb0dd and 49c114f). Twenty-three sounds, 68 OGG files, 415 KB; the heavy recordings
+Virgil, AD's outlaws, 7ecb0dd and 49c114f). Twenty-four sounds, 71 OGG files, 438 KB (the last his 73d7716, the hard landing); the heavy recordings
 (.wav) stay in his studio; `headshot.mp3` in the folder is the one to listen to. Each is heard from where it happens (left or right, quieter with distance) and a moment after the shot, so
 the ear gets the boom and then the hit: the distance at 250 m a second, never more than 0.4 s (Hank, SD's film:
 0.07 s for a man at 15 m).
@@ -62,7 +62,8 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 | `outlaw_hat_land` (3) | his hat meets the ground (the picture says when and where: `view.onLand`, 'hat') | at every kill; from where it lands, faded as a bullet's hit out to 14 m, then on down to nothing at 30 m, the reach of the fall (Hank, SD) |
 | `outlaw_gun_land`, `outlaw_gun_land_wood` (3 each) | his gun meets the ground ('gun') | the second on boards (floor, planks, wood, roof, post, door); stone and all else count as dirt for now. Faded as the hat |
 | `outlaw_step`, `outlaw_step_wood` (4 each) | a boot of his comes down ('step', with his speed) | a heavier boot than the player's, with a spur. Only the four nearest walking men are heard; a walk at 0.75 of a run's gain; never one file twice in a row for one man. Faded as a bullet's hit out to 14 m, then on down to nothing at 25 m: "a boot heard from 60 m would tell the player a man is near when none is" (Hank, SD) |
-| `outlaw_fall`, `outlaw_fall_wood` (3 each) | his body meets the ground ('down') | started when the picture says he is down (0.45 to 0.66 s after the kill, each man his own way; 1.13 s when he goes off the hotel's roof), so the loudest moment is 0.03 s after; the second on boards. The picture also tells how fast a man lands after a fall over an edge; the sound does not use it yet |
+| `outlaw_fall`, `outlaw_fall_wood` (3 each) | his body meets the ground ('down') | started when the picture says he is down (0.45 to 0.66 s after the kill, each man his own way; 1.13 s when he goes off the hotel's roof), so the loudest moment is 0.03 s after; the second on boards. |
+| `outlaw_fall_hard` (3) | his body meets the ground after a fall over an edge (`'down'` with the speed he lands at) | instead of `outlaw_fall`: a hard flat slap of the whole man. All of its gain at 7.7 m a second and more (the hotel's porch roof), 0.7 of it at 4.8, a straight line between. On boards `outlaw_fall_wood` plays under it (Hank, SD) |
 | `outlaw_spotted`, `outlaw_alert` | `spotted`, `alert` | his shout, and a quiet "huh", from where he stands |
 | `player_hurt` | `playerHurt` | at the ear, once a step of the game; as high as the shot on purpose |
 | `player_died` | `died` | at the ear, instead of the hurt on the shot that kills: the hit, the breath, the body down at about a second |
