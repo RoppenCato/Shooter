@@ -60,7 +60,7 @@ const PER = Math.round(STEP / TICK); // steps of the game in one small step of t
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {}, sign() {} };
+  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {}, sign() {}, small() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
@@ -480,6 +480,54 @@ export function makeSound(opts = {}) {
     drink: { file: () => 'horse_drink', end: 12, gain: (k) => k },
   };
   const HORSE_MOST = 4;
+
+  // The town's small things (Virgil, AD's, assets/models/land) tell their moments: a clay pot breaks, a pumpkin
+  // bursts, a can goes over, a sheet snaps in the wind, the hens scatter. Hank, SD's files (assets/sound/
+  // wave-1-land) and how each is played are his: a pot and a pumpkin as the other things that break (all of it
+  // near, a quarter far off), the pot's gain by its size kept between 0.6 and 1.2; the washing as a small sound to
+  // nothing at 20 m, by the snap's strength, from the nearest two lines only. Under each is my stand-in, made in
+  // code, heard only while his file is not in. The hens and a can have no file yet: the hens stay silent without
+  // one (a made-up hen is worse than none), and they are not told twice within a second and a half (mine).
+  // The water jar, a bush a ball or he goes through, and the windmill's turn have no file yet either: the jar
+  // breaks as a pot until it has its own, the bush is a soft stand-in and not twice within a quarter second
+  // (mine), the mill is silent.
+  const SMALL = {
+    pot: {
+      file: 'smash_pot', breaks: true, gain: (k) => Math.max(0.6, Math.min(1.2, k)),
+      standIn: (at, loud, pan) => {
+        noise({ at, dur: 0.07, gain: 0.32 * loud, type: 'bandpass', from: 1500, to: 900, q: 1.1, pan });
+        tone({ at, dur: 0.06, gain: 0.12 * loud, from: 240, to: 150, pan });
+        // The pieces coming to lie.
+        for (let i = 0; i < 4; i++) click(at + 0.05 + rnd() * 0.28, (0.04 + rnd() * 0.06) * loud, 1700 + rnd() * 1500, pan);
+      },
+    },
+    pumpkin: {
+      file: 'smash_pumpkin', breaks: true, gain: () => 1,
+      standIn: (at, loud, pan) => {
+        noise({ at, dur: 0.13, gain: 0.34 * loud, type: 'bandpass', from: 420, to: 150, q: 0.8, pan });
+        tone({ at, dur: 0.1, gain: 0.2 * loud, from: 115, to: 55, pan });
+      },
+    },
+    tin: {
+      file: 'tin_over', breaks: true, gain: () => 0.7,
+      standIn: (at, loud, pan) => {
+        click(at, 0.16 * loud, 2600, pan);
+        click(at + 0.09, 0.08 * loud, 3100, pan);
+      },
+    },
+    flap: {
+      file: 'washing_flap', end: 20, lines: 2, gain: (k) => 0.3 + 0.7 * Math.min(1, k),
+      standIn: (at, loud, pan) => noise({ at, dur: 0.09, gain: 0.09 * loud, type: 'bandpass', from: 900, to: 380, q: 0.7, pan }),
+    },
+    hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
+    jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
+    bush: {
+      file: 'bush_shake', end: 20, again: 0.25, gain: (k) => 0.3 + 0.7 * Math.min(1, k),
+      standIn: (at, loud, pan) => noise({ at, dur: 0.14, gain: 0.07 * loud, type: 'bandpass', from: 2600, to: 1300, q: 0.6, attack: 0.02, pan }),
+    },
+    mill: { file: 'mill_creak', end: 25, gain: (k) => 0.3 + 0.7 * Math.min(1, k) },
+  };
+  const smallLast = {};
   const horseLast = new Map(); // when a horse last pulled, snorted or cried, by "what:id", on the game's clock
   let horseWait = [];
   function horses() {
@@ -1084,6 +1132,47 @@ export function makeSound(opts = {}) {
       // The stand-in while his file has not loaded: a dry hinge, short and quiet.
       tone({ dur: 0.26, gain: 0.03 * loud, from: 410, to: 520, type: 'sawtooth', attack: 0.06, pan: w.pan });
       opts.heard?.push('sign_creak stand-in');
+    },
+    /**
+     * A small thing of the town tells a moment (view.onSmall): 'pot', 'pumpkin', 'tin', 'flap', 'hens', at
+     * [x, y, z], how hard. `by` 'shot': the player's own ball did it, so it waits clear of his gun as every hit.
+     */
+    small(g, what, at, strength = 1, by = null) {
+      const S = SMALL[what];
+      if (!ready() || !S) return;
+      if (S.again && smallLast[what] !== undefined && g.t >= smallLast[what] && g.t - smallLast[what] < S.again) return;
+      const k = Math.max(0, strength);
+      // A thing that breaks is heard as the other things that break; the rest are small sounds that fade to nothing.
+      const w = place(g, at[0], at[2], S.breaks ? 16 : SMALL_NEAR);
+      const loud = (S.breaks ? 0.25 + 0.75 * w.k : smallGain(w, S.end)) * S.gain(k);
+      if (loud <= 0) return;
+      if (S.lines) {
+        // The washing: only the lines nearest him are heard. The lines are the level's own ("dressing"); the sheet
+        // hangs on the one nearest to it.
+        const p = g.player;
+        const lines = (g.level.view.dressing ?? []).filter((o) => o.kind === 'washing');
+        let own = null;
+        let best = Infinity;
+        for (const o of lines) {
+          const d = Math.hypot(o.x - at[0], o.z - at[2]);
+          if (d < best) [best, own] = [d, o];
+        }
+        if (own) {
+          const mine = Math.hypot(own.x - p.x, own.z - p.z);
+          let nearer = 0;
+          for (const o of lines) if (o !== own && Math.hypot(o.x - p.x, o.z - p.z) < mine) nearer++;
+          if (nearer >= S.lines) return;
+        }
+      }
+      smallLast[what] = g.t;
+      // His own ball: held clear of his gun, as every hit. Run into, or an outlaw's ball: at once (Hank, SD).
+      const start = by === 'shot' ? late(w.d) : 0;
+      if (sample(S.file, { at: start, gain: loud, pan: w.pan })) return;
+      // A thing without its own file yet may sound as another does (the jar as a pot).
+      const as = S.or ? SMALL[S.or] : null;
+      if (as && sample(as.file, { at: start, gain: loud, pan: w.pan })) return;
+      (S.standIn ?? as?.standIn)?.(start, loud, w.pan);
+      opts.heard?.push(`${S.file} stand-in`);
     },
     land(g, what, at, speed = 0, id = null) {
       if (!ready()) return;

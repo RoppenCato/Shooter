@@ -11,8 +11,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { makeSky, sunVector } from './sky.js';
 import { makePaint, dabTexture } from './paint.js';
-import { buildWorld } from './world.js';
-import { makeSkyProbe, setRoofLight, setSunSteps, skyLit } from './batch.js';
+import { buildWorld, groundHeight } from './world.js';
+import { makeSkyProbe, setRoofLight, setSunSteps, skyLit, stepped } from './batch.js';
 import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
@@ -35,6 +35,9 @@ import { makeSigns } from '../../assets/models/signs/signs.js';
 import signSheet from '../../assets/models/signs/signs.webp?url';
 import SIGNS from '../../assets/models/signs/signs.json';
 import SIGN_PLACES from '../../assets/models/signs/places.js';
+import { makeLand } from '../../assets/models/land/land.js';
+import { makeDress } from '../../assets/models/land/dress.js';
+import DRESSING from '../../assets/models/land/dressing.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
@@ -149,6 +152,9 @@ export function createView(canvas, opts = {}) {
   let onLand = null;
   let onHorse = null;
   let onSign = null;
+  let onSmall = null;
+  let small = null;
+  let smallBy = null; // whose ball is flying while the small things are asked: 'shot' the player's, 'outlaw' his
   figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
   let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
@@ -158,6 +164,10 @@ export function createView(canvas, opts = {}) {
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
   const horses = makeHorses({ file: horseFile });
+  // Virgil, AD's plants (assets/models/land), all drawn by code.
+  const land = makeLand({ stepped, skyLit });
+  // And the town's small things: pots, washing, lanterns, hens.
+  const dress = makeDress({ stepped, skyLit });
   // Virgil, AD's painted signs (assets/models/signs).
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
@@ -278,6 +288,7 @@ export function createView(canvas, opts = {}) {
       if (town) { scene.remove(town.group); town.dispose(); }
       if (herd) herd.dispose();
       if (boards) boards.dispose();
+      if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
     }
     level = next;
     def = SKIES[level.sky] ?? SKIES.golden;
@@ -297,7 +308,7 @@ export function createView(canvas, opts = {}) {
     right.setFromMatrixColumn(basis, 0);
     upv.setFromMatrixColumn(basis, 1);
 
-    world = buildWorld(level, paint, quality, dark, signs.has);
+    world = buildWorld(level, paint, quality, dark, signs.has, land);
     scene.add(world.group);
     town = houses.build(level);
     scene.add(town.group);
@@ -308,6 +319,13 @@ export function createView(canvas, opts = {}) {
     boards = signs.build(level, { sky: probe, more: SIGN_PLACES[level.id] });
     boards.on = (what, at, strength) => onSign?.(what, at, strength);
     scene.add(boards.group);
+    small = dress.build(level, { data: DRESSING[level.id], sky: probe, ground: (x, z) => groundHeight(level.bounds, x, z), dark });
+    small.on = (what, at, strength) => {
+      if (what === 'pot' || what === 'pumpkin') fx.thump(at[0], at[1] - 0.1, at[2], 0.35 * strength);
+      onSmall?.(what, at, strength, smallBy);
+    };
+    if (world.plants) world.plants.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
+    scene.add(small.group);
     lampsOn = world.lamps.filter((l) => l.on);
     figures.reset(probe, dealt);
     things.reset();
@@ -451,6 +469,15 @@ export function createView(canvas, opts = {}) {
     set onHorse(fn) {
       onHorse = fn;
     },
+    /**
+     * The town's small things tell what happens to them: 'pot', 'pumpkin', 'tin', 'jar' (broken), 'flap' (washing), 'hens',
+     * 'bush' (a ball or he goes through one), 'mill' (the windmill has turned once, near him),
+     * at [x, y, z], how hard, and by whom: 'shot' the player's own ball, 'outlaw' an outlaw's, null (he ran into it,
+     * the wind, his coming near).
+     */
+    set onSmall(fn) {
+      onSmall = fn;
+    },
     /** A hanging sign: 'creak' (the wind) or 'clang' (a ball), at [x, y, z], how hard. */
     set onSign(fn) {
       onSign = fn;
@@ -461,6 +488,11 @@ export function createView(canvas, opts = {}) {
      */
     onEvents(events, g) {
       let hold = 0;
+      /** A ball flew from here to there: what small thing it met on its way. */
+      const shotAt = (from, to) => {
+        const l = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
+        small?.struck(from, [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l], l);
+      };
       // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
       // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
       // the impact"). On the beat the game does not hold, so a man killed so begins his fall that much later.
@@ -507,8 +539,16 @@ export function createView(canvas, opts = {}) {
           cam.flash = 0;
           shots.push(ev);
           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
+          smallBy = 'shot';
+          world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
+          for (const h of ev.hits) shotAt(ev.origin, h.point);
+          if (!ev.hits.length) small?.struck(ev.origin, ev.dir, 200);
+          smallBy = null;
           boards?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
         } else if (ev.type === 'enemyShot') {
+          smallBy = 'outlaw';
+          shotAt(ev.from, ev.to);
+          smallBy = null;
           fx.enemyShot(ev);
           // His fire and smoke are thrown paint too, from the end of his barrel as the picture has it.
           const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
@@ -576,6 +616,8 @@ export function createView(canvas, opts = {}) {
       town.update(g, dt, t, camera.position);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
+      small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
+      world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);

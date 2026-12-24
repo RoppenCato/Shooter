@@ -136,6 +136,26 @@ heard them in the game.
 One clang serves every board: they are all painted wood on an iron strap (his call). One creak for the wind and
 for the swing after a hit; the strength makes the difference (his call).
 
+## The town's small things (Robin, 2026-12-24)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Work on updating the surroundjng graphics that add to immersion. Like
+decorations, plants, pots. Things that would exist during that era." Virgil, AD's things tell their moments
+(`docs/state/sound.md`). Hank, SD made the first three unasked the same day (`assets/sound/wave-1-land`, his
+commit dd33524). Robin has not heard them in the game.
+
+| What | The game says | Files the game looks for | State |
+| --- | --- | --- | --- |
+| A clay pot breaks | `pot`, strength 0.5 to 1.4 by its size | `smash_pot` | in the game, 3 files |
+| A pumpkin bursts | `pumpkin` | `smash_pumpkin` | in the game, 2 files |
+| A sheet snaps in the wind | `flap`, strength 0 to 1 | `washing_flap` | in the game, 4 files |
+| The hens scatter | `hens`, strength by how many ran | `hens_scatter` | wanted; waits for Robin's yes to a download, asked in Hank, SD's chat |
+| The water jar breaks | `jar` | `smash_jar` | wanted; a big pot until then |
+| A ball or he goes through a bush | `bush`, strength 0 to 1 | `bush_shake` | wanted; quiet, several files (it is heard often) |
+| The windmill has turned once | `mill`, strength 0 to 1 | `mill_creak` | wanted; quiet, told only near |
+| A can of flowers goes over | `tin` | `tin_over` | none stands in the town yet |
+
+The names of the files not made are mine; his to change before he makes them.
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

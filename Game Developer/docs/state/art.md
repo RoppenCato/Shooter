@@ -393,6 +393,60 @@ Wells". No red on any of them. The words on them are in `docs/names.md`.
   by my code) and back; no error. The picture: `docs/shots/40-signs.jpg`. Not seen: every sign, dusk and noon.
 - Open, his: an outlaw's ball does not move a sign; a shotgun moves one only by its first pellet.
 
+## The land and the town's small things (`assets/models/land/`, Virgil, AD, copied 2026-12-24 from his `out\land`, his commits c40a799 and 9d9ab17)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Work on updating the surroundjng graphics that add to immersion. Like
+decorations, plants, pots. Things that would exist during that era." All his, all drawn by code, nothing from
+outside, no pictures and no models:
+
+- **The desert grows**: sage, chamisa, dry grass, yucca, prickly pear, saguaro, barrel cactus, ocotillo, desert
+  flowers, cottonwoods, juniper and red rock, in every level, instead of my round bushes. They move in the
+  wind and shake when a ball or the player goes through them.
+- **358 small things of 70 kinds in Bitter Wells**: flower pots and window boxes, benches and rocking chairs,
+  awnings and shutters, bunting and a flag on the hotel, firewood, sacks, lanterns, wheels, ladders, wash tubs,
+  milk cans, a guitar, a birdcage, corn and garlic hung to dry, a bread oven, an anvil, a pump, a kitchen
+  garden. Washing in the wind, eleven hens in three yards, a windmill that turns, tumbleweeds, vultures, a
+  telegraph line, Boot Hill south of the town.
+- **It answers him**: 47 clay pots and 4 pumpkins break, by his ball, an outlaw's ball, or when he runs into
+  them, and leave a heap. Hens scatter when he comes close or a gun goes off near them.
+- **A coat of paint on the five old wooden buildings** (`coats.js`): the store butter, the saloon slate blue,
+  the assay office sage, the livery ochre, the freight office weathered. His choice; Robin has not judged it.
+
+How it lies in the game:
+
+- **The files**: `land.js`, `plants.js`, `leaf.js` (the plants); `dress.js`, `kit.js`, `crowd.js` (the small
+  things); `dressing.js` (where the things that stop nobody stand, written by his own tool: ask him rather
+  than edit it); `coats.js`; his `NOTES.md`. Left out: the film, the pictures, the two patches (laid on).
+- **The 40 things that stop a man or a ball** are in the level's own data and the rules know them
+  (`docs/state/rules.md`); the picture follows the level, so moving one there moves it on the screen.
+- **How the game uses it** (`src/view/view.js`, `src/view/world.js`): `makeLand` and `makeDress` once. For a
+  level the world builds his plants where my bushes were (`world.plants`; the level's own trees, cactus and
+  rocks are his too then; without his files my plain ones are drawn as before), and
+  `small = dress.build(level, { data, sky, ground, dark })`. Every frame both get `update(dt, t, eye, feet)`.
+  The player's shot and an outlaw's are handed to `small.struck`, the player's also to `world.plants.struck`.
+  On a change of level the game takes `small.group` out of the scene itself (his `dispose` leaves it there).
+- **For the ear**: `view.onSmall(what, at, strength, by)` (`docs/state/sound.md`).
+- **What it costs**, measured at 1280 by 720 with the things and the plants shown and hidden:
+
+  | Place | All | The small things | The plants |
+  | --- | --- | --- | --- |
+  | the start | 316 draws, 1 128 000 triangles | 36 draws, 230 000 | 13 draws, 503 000 |
+  | the street | 382, 1 404 000 | 37, 262 000 | 17, 583 000 |
+  | before the hotel | 330, 1 337 000 | 41, 245 000 | 15, 485 000 |
+  | the ranch | 238, 1 012 000 | 27, 183 000 | 11, 452 000 |
+
+  A frame's work on Robin's PC 2.0 ms (it was 1.8). His plants cost about what my bushes did; the small
+  things are the new cost. The first load grew by 0.2 MB to 13.4 MB of the 15 (it is all code).
+  **Not measured on the weak laptop, and the triangles are the risk there**: his first cut is fewer far plants.
+- Seen in the pane: the street by day and by night, the hotel's porch, the ranch yard, a washing line, Boot
+  Hill; a pot broken by the player's ball and by running into it; the hens scattered by a shot; the bot's whole
+  fight through the town; Lantern Gulch and back (one group of each); no error. The picture:
+  `docs/shots/41-small-things.jpg`. Not seen: a pumpkin burst, the water jar, dusk and noon (he saw those).
+- Open: the first frame of a level takes about 0.4 s (the paints are made ready then); not compared with before.
+
+**The houses, mended the same day** (his `out\houses`: `shell.js`, `houses.json`, `light.bin`): at some outer
+corners one could see into the room, and the restaurant's chair stood in the wall. Both were his faults, his words.
+
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
 Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the guns as

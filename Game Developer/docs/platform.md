@@ -27,7 +27,7 @@ answered yet is marked "open" with the brief's question number.
 | What | Budget | Now |
 | --- | --- | --- |
 | Frame rate | 60 a second on a laptop without its own graphics card, on "Medium" | not measured on Robin's computers |
-| First load | under 15 MB with art and sound | 13.2 MB on 2026-12-24 (the files' own sizes added up): the six guns, the things and the outlaws 6.9 MB (the outlaws 1.8 of it), the houses' paint and light 0.9 MB, the horses 0.4 MB, the signs' sheet 0.4 MB, the sound 2.9 MB (347 files), the code 1.4 MB (the house plans are 0.2 of it), pictures 0.6 MB (the thrown paint's sheet is 0.4 of it). The guns' files come in after the game has started; the outlaws' file is waited for before a level runs |
+| First load | under 15 MB with art and sound | 13.4 MB on 2026-12-24 (the files' own sizes added up): the six guns, the things and the outlaws 6.9 MB (the outlaws 1.8 of it), the houses' paint and light 0.9 MB, the horses 0.4 MB, the signs' sheet 0.4 MB, the sound 2.9 MB (356 files), the code 1.5 MB (the house plans are 0.2 of it, the plants and the small things 0.13), pictures 0.6 MB (the thrown paint's sheet is 0.4 of it). The guns' files come in after the game has started; the outlaws' file is waited for before a level runs |
 | Triangles in view | under 1 million on "High" | about 670 000 on level 1 |
 | Draw calls | under 1000 | 420 to 720 on level 1 |
 

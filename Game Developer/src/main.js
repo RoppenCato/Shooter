@@ -110,6 +110,9 @@ view.onHorse = (what, at, strength, id) => {
 view.onSign = (what, at, strength) => {
   if (g) sound.sign(g, what, at, strength);
 };
+view.onSmall = (what, at, strength, by) => {
+  if (g) sound.small(g, what, at, strength, by);
+};
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;
 let lastInput = null;

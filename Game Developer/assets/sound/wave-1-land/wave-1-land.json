@@ -1,0 +1,63 @@
+{
+  "about": "The wave-1-land sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-24T15:51:06.481Z",
+  "sounds": {
+    "smash_pot": {
+      "files": [
+        "smash_pot_1.wav",
+        "smash_pot_2.wav",
+        "smash_pot_3.wav"
+      ],
+      "seconds": [
+        0.606,
+        0.685,
+        0.535
+      ],
+      "loud_db": -16.4,
+      "target_db": -10,
+      "use": "view.onSmall 'pot': a clay pot breaks (a ball, or a man running into it). Placed at the pot, after the player's own shot as his other hits; gain by strength (0.5 to 1.4 by the pot's size)",
+      "gain": 0.61,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "smash_pumpkin": {
+      "files": [
+        "smash_pumpkin_1.wav",
+        "smash_pumpkin_2.wav"
+      ],
+      "seconds": [
+        0.517,
+        0.493
+      ],
+      "loud_db": -15.2,
+      "target_db": -10,
+      "use": "view.onSmall 'pumpkin': a pumpkin bursts. Placed at the pumpkin, after the player's own shot as his other hits",
+      "gain": 0.531,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "washing_flap": {
+      "files": [
+        "washing_flap_1.wav",
+        "washing_flap_2.wav",
+        "washing_flap_3.wav",
+        "washing_flap_4.wav"
+      ],
+      "seconds": [
+        0.356,
+        0.288,
+        0.344,
+        0.307
+      ],
+      "loud_db": -18.7,
+      "target_db": -19,
+      "use": "view.onSmall 'flap': a sheet snaps in the wind on its line (only within 14 m, every 2.5 to 7 s). Placed at the line; gain times (0.3 + 0.7 x strength)",
+      "gain": 0.282,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    }
+  }
+}

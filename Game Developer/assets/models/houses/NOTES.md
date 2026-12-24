@@ -105,3 +105,9 @@ about 1.2 MB. Two hints: the pickups take 214 draws for almost nothing; and the 
 ## Origin
 
 All own work, painted and built in code. Nothing from outside. Letters on papers and maps: Georgia, drawn into the picture.
+
+## Mended after it was in the game (2026-12-24)
+
+- At a corner where one outer wall stops against another, that wall's end was not drawn and one saw into the room (the balcony house, the
+  adobe house). `shell.js`. The restaurant's table by the west wall moved 0.14 m so its chair has room: `houses.json`. The light worked
+  out again: `light.bin`. **Copy these three files together;** `houses.js` and the rest are unchanged. Virgil, AD.

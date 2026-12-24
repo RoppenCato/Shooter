@@ -2,6 +2,7 @@
 // the bushes and the dry grass, the doors that swing and the lamps. It is built once from what the level's door
 // (src/sim/level.js) made, and it knows no level by name.
 
+import { coatOf } from '../../assets/models/land/coats.js';
 import * as THREE from 'three';
 import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
 import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
@@ -218,8 +219,11 @@ function buildGround(level, lay, mats, probe) {
   return mesh;
 }
 
+/** What the bare boards and the bare dark wood look like, for a coat of paint over them (assets/models/land/coats.js). */
+const BARE = { planks: PALETTE.planks[0], trim: PALETTE.cream };
+
 /** The trim that makes a box a building: a floor, corner boards, frames round the doors and windows, a sign. */
-function dressBuilding(batch, b, group, signs, painted) {
+function dressBuilding(batch, b, group, signs, painted, coat = null) {
   const [cx, cz] = b.at;
   const [w, d] = b.size;
   const x0 = cx - w / 2;
@@ -228,7 +232,9 @@ function dressBuilding(batch, b, group, signs, painted) {
   const z1 = cz + d / 2;
   const top = b.floor + b.height;
   // A box lying against a wall: u along the wall from its middle, y0 to y1, from `a` to `e` metres out from the wall's face.
+  const trim = coat ? { tint: coat.trim } : undefined;
   const onWall = (mat, side, u0, u1, y0, y1, a, e, o) => {
+    if (trim && mat === 'darkWood') [mat, o] = ['cream', trim];
     if (side === 'n') batch.box(mat, cx + u0, y0, z0 - e, cx + u1, y1, z0 - a, o);
     else if (side === 's') batch.box(mat, cx + u0, y0, z1 + a, cx + u1, y1, z1 + e, o);
     else if (side === 'w') batch.box(mat, x0 - e, y0, cz + u0, x0 - a, y1, cz + u1, o);
@@ -239,7 +245,7 @@ function dressBuilding(batch, b, group, signs, painted) {
   if (b.floor <= 0) batch.box('floor', x0 + 0.2, 0, z0 + 0.2, x1 - 0.2, 0.03, z1 - 0.2);
 
   if (b.wall === 'planks') {
-    for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) batch.box('darkWood', px - 0.09, 0, pz - 0.09, px + 0.09, top + 0.02, pz + 0.09);
+    for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) batch.box(trim ? 'cream' : 'darkWood', px - 0.09, 0, pz - 0.09, px + 0.09, top + 0.02, pz + 0.09, trim);
   } else if (b.wall === 'adobe') {
     // The roof beams of an adobe house stick out through its front and back.
     for (const side of [b.front, b.front === 'n' ? 's' : b.front === 's' ? 'n' : b.front === 'w' ? 'e' : 'w']) {
@@ -388,8 +394,11 @@ function windy(material, time, strength) {
   return material;
 }
 
+/** The kinds of the level's own things that are plants. */
+const GROWN = new Set(['tree', 'cactus', 'pricklypear', 'rock']);
+
 /** The sage, the chamisa and the dry grass, thick on the plain and thin in the town. */
-function buildScatter(level, lay, group, time, quality) {
+function buildScatter(level, lay, group, time, quality, land, sky) {
   const [bx0, bz0, bx1, bz1] = level.bounds;
   const world = level.world;
   const rng = makeRng(hash(`scatter:${level.id}`));
@@ -423,6 +432,13 @@ function buildScatter(level, lay, group, time, quality) {
     }
     return out;
   };
+
+  // Virgil, AD's plants, when they are there; what follows is the plain stand-in.
+  if (land) {
+    const plants = land.build(level, { places, quality, sky });
+    group.add(plants.group);
+    return plants;
+  }
 
   const add = (geometry, material, spots, size, tint, cast) => {
     if (!spots.length) return;
@@ -531,7 +547,7 @@ function buildMesas(level, group) {
 }
 
 /** Builds the whole picture of a level. `dark`: the lamps out of doors are lit. */
-export function buildWorld(level, paint, quality, dark, painted = () => false) {
+export function buildWorld(level, paint, quality, dark, painted = () => false, land = null) {
   const group = new THREE.Group();
   group.name = `level:${level.id}`;
   const time = { value: 0 };
@@ -547,12 +563,14 @@ export function buildWorld(level, paint, quality, dark, painted = () => false) {
   for (const b of level.world.boxes) {
     if (!b.draw) continue;
     const k = 0.9 + 0.2 * h2(b.i * 7, 13);
+    const coats = b.building ? coatOf(level.id, b.building, BARE) : null;
+    const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
-    batch.box(mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: [k, k, k], scale });
+    batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: coat ? coat.map((v) => v * k) : [k, k, k], scale });
   }
-  for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted);
+  for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));
   const loose = { sage: [], chamisa: [], grass: [] };
-  for (const p of level.view.props) if (!buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
+  for (const p of level.view.props) if (!(land && GROWN.has(p.kind)) && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
 
   // The lamps and fires: a fitting for each, and the list the lights are dealt from.
   const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85) });
@@ -589,11 +607,12 @@ export function buildWorld(level, paint, quality, dark, painted = () => false) {
   }
   for (const mesh of batch.build(mats)) group.add(mesh);
   const doors = buildDoors(level, group, paint);
-  buildScatter(level, lay, group, time, quality);
+  const plants = buildScatter(level, lay, group, time, quality, land, probe);
   buildMesas(level, group);
 
   return {
     group,
+    plants,
     lamps,
     time,
     mats,
@@ -611,6 +630,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false) {
       }
     },
     dispose() {
+      plants?.dispose();
       group.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
       });

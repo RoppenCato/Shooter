@@ -61,6 +61,59 @@ export default {
     { id: 'freight1', at: [-10.6, -38.1], deg: 3, tied: [-10.7, 0.88, -39.85] },
   ],
 
+  // The small things that stop a man or a ball (Robin, 2026-12-24: "decorations, plants, pots. Things that would
+  // exist during that era"). Virgil, AD's places; the pots and the rest are in assets/models/land/dressing.js.
+  dressing: [
+    // livery
+    { kind: 'anvil', at: [-9.3, 41.6], deg: 90 },
+    // hotel
+    { kind: 'half-barrel', at: [-3, -8.35], deg: 0, y: 0.3 },
+    { kind: 'half-barrel', at: [3, -8.35], deg: 0, y: 0.3, seed: 2 },
+    { kind: 'rocker', at: [-11.2, -9.3], deg: 0, y: 0.3 },
+    { kind: 'rocker', at: [11.2, -9.3], deg: 0, y: 0.3 },
+    { kind: 'rocker', at: [5.95, -9.6], deg: 0, y: 0.3 },
+    { kind: 'rocker', at: [-5.95, -9.6], deg: 0, y: 0.3 },
+    { kind: 'washing', at: [8.2, -27.9], deg: 0 },
+    // family
+    { kind: 'rocker', at: [22.7, -22.4], deg: 270, y: 0.3 },
+    { kind: 'rocker', at: [22.6, -16.9], deg: 270, y: 0.3 },
+    { kind: 'washing', at: [37.4, -19.2], deg: 270, seed: 2 },
+    { kind: 'pump', at: [35.6, -12.2], deg: 180 },
+    { kind: 'chopping', at: [35.2, -24.6], deg: 0 },
+    // balcony
+    { kind: 'rocker', at: [-22, -16.4], deg: 90, y: 0.3 },
+    { kind: 'rocker', at: [-22, -10.5], deg: 90, y: 0.3 },
+    { kind: 'washing', at: [-38, -15.6], deg: 90, seed: 3 },
+    // cabin
+    { kind: 'chopping', at: [-28, 3.2], deg: 90, seed: 2 },
+    { kind: 'pump', at: [-28.2, -5.6], deg: 0 },
+    // casa
+    { kind: 'horno', at: [-26.6, 18.8], deg: 180 },
+    { kind: 'washing', at: [-36, 29], deg: 0, seed: 4 },
+    // ranch
+    { kind: 'rocker', at: [34, 21.9], deg: 180, y: 0.3 },
+    { kind: 'barrow', at: [42.6, 33], deg: 90 },
+    { kind: 'coop', at: [48.6, 33.4], deg: 270 },
+    { kind: 'pump', at: [46.2, 31.6], deg: 0 },
+    { kind: 'washing', at: [51.2, 25.2], deg: 270, seed: 5 },
+    { kind: 'chopping', at: [40.6, 31.2], deg: 0, seed: 3 },
+    { kind: 'stick-fence', at: [33.6, 31], deg: 0, seed: 0 },
+    { kind: 'stick-fence', at: [33.6, 35.4], deg: 0, seed: 4 },
+    { kind: 'stick-fence', at: [35.6, 31], deg: 0 },
+    { kind: 'stick-fence', at: [35.6, 35.4], deg: 0, seed: 5 },
+    { kind: 'stick-fence', at: [37.6, 31], deg: 0, seed: 2 },
+    { kind: 'stick-fence', at: [37.6, 35.4], deg: 0, seed: 6 },
+    { kind: 'stick-fence', at: [32.6, 32.05], deg: 270, seed: 8 },
+    { kind: 'stick-fence', at: [32.6, 34.35], deg: 270, seed: 9 },
+    { kind: 'stick-fence', at: [38.6, 34.35], deg: 270, seed: 11 },
+    // land
+    { kind: 'wreck', at: [-48.2, 18.8], deg: 90 },
+    { kind: 'mast', at: [-52.5, 10.8], deg: 90, seed: 0 },
+    { kind: 'mast', at: [-22.5, 10.8], deg: 90 },
+    { kind: 'mast', at: [8, 10.9], deg: 90, seed: 2 },
+    { kind: 'mast', at: [38, 10.8], deg: 90, seed: 3 },
+  ],
+
   buildings: [
     // West side of the street, fronts to the east
     {

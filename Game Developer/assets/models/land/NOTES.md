@@ -1,0 +1,95 @@
+# The land and the town's small things
+
+Virgil, AD, 2026-12-24. Robin, 2026-12-24: "Work on updating the surroundjng graphics that add to immersion. Like decorations,
+plants, pots. Things that would exist during that era." And 2026-12-23: "I want the enviroment to feel interactable."
+
+![the town now](town.jpg)
+![before, after](before-after.jpg)
+
+`town.mp4` (not in git) is 24 seconds from the running game, without sound: the street, two pots shot, the washing, the hens, a
+pumpkin, the windmill, Boot Hill. `film-moments.json` says when each thing happens in it.
+
+## What it is
+
+- **The desert grows.** Sage, yellow chamisa, dry grass, yucca, prickly pear, saguaro, barrel cactus, ocotillo, desert flowers,
+  cottonwoods, juniper and layered red rock, instead of the round bushes. They move in the wind, and shake when a ball or he goes through them.
+- **358 small things of 70 kinds in Bitter Wells**, each where somebody would have put it: flower pots and window boxes, benches and
+  rocking chairs, awnings and shutters, bunting and a flag on the hotel, firewood, sacks, lanterns, wheels, ladders, wash tubs,
+  milk cans, a guitar, a birdcage, corn and garlic hung to dry, a bread oven, an anvil, a water pump, a kitchen garden.
+- **Life:** washing in the wind, eleven hens in three yards, a windmill that turns, tumbleweeds on three roads, vultures, a
+  telegraph line along the crossroad, and Boot Hill south of the town.
+- **It answers him.** 47 clay pots and 4 pumpkins break, by a ball or when he runs into them, and leave a heap. Hens scatter when
+  he comes close or a gun goes off near them. An outlaw's ball breaks a pot too.
+- **A coat of paint on the five old wooden buildings** (`coats.js`): the store butter, the saloon slate blue, the assay office sage,
+  the livery ochre, the freight office weathered. They were one brown row beside the new houses.
+
+Everything is mine, for Robin to judge. No red: that is the neckerchief and blood. Nothing newer than 1880.
+
+## The files
+
+| file | what |
+|---|---|
+| `land.js`, `plants.js`, `leaf.js` | the plants: `makeLand({ stepped, skyLit })`, `build(level, { places, quality, sky })` |
+| `dress.js`, `kit.js`, `crowd.js` | the small things: `makeDress({ stepped, skyLit })`, `build(level, { data, sky, ground, dark })` |
+| `dressing.js` | where the things that stop nobody stand; written by `tools/land-places.mjs`, so ask me rather than edit it |
+| `coats.js` | a coat of paint for a building, by level and building; a building without one looks as before |
+| `moments.patch` | three more moments for sound, on top of `view.patch` (see below) |
+| `view.patch` | the wiring, laid dry on 59ced56, clean: a new `src/data/dressing.js`, and `level.js`, `bitter-wells.js`, `view.js`, `world.js` |
+
+## How the game uses it
+
+- Copy the `.js` files to `assets/models/land/` and lay the patch on.
+- **What stops a man and a ball is in the level's own data,** `dressing: [{ kind, at: [x, z], deg, y?, seed? }]`, the form of the
+  horses: washing posts, a hen house, barrel planters, the pump, the oven, telegraph poles, and so on. Their boxes are in
+  `src/data/dressing.js`. The places are free to move; the picture follows. Every other thing stops nobody and is unknown to the rules.
+- Plants keep clear of the things and the yards by themselves.
+- A level with no dressing builds nothing (Lantern Gulch, opened: it has the new plants, and no town things).
+
+## The moments, for sound
+
+`view.onSmall = (what, at, strength) => {}`
+
+| what | when | strength |
+|---|---|---|
+| `pot` | a clay pot breaks | 0.5 to 1.4 by its size (0.2 to 0.55 m high) |
+| `pumpkin` | a pumpkin bursts | about 1 |
+| `flap` | a sheet snaps in the wind, only within 14 m, every 2.5 to 7 seconds | 0 to 1 |
+| `hens` | hens scatter | about 1 |
+| `jar` | the one water jar (by the adobe house's door) breaks: shards and water, no earth | 1.2 |
+| `bush` | a ball of the player's goes through a bush, or he does; once until he is out of it again | 0 to 1: how much bush, how well struck, how fast he goes |
+| `mill` | the windmill has turned once, only when he is within 25 m; every 3 to 6 seconds | 0.2 to 1 by the wind |
+| `tin` | a can of flowers goes over; none stands in the town yet | about 1 |
+
+`jar`, `bush` and `mill` came after the first delivery (Hank, SD asked for them): `land.js`, `dress.js` and `kit.js` are new, and
+`moments.patch` lies on `view.js` as it is with `view.patch` in it. It passes the plants' moment on and lets a shot bush say `shot`.
+Sage, chamisa, yucca, ocotillo and juniper tell of both; a cottonwood tells only of a ball. Grass and flowers move but tell
+nothing. An outlaw's ball does not shake a bush.
+
+## The numbers
+
+Measured in my copy of the game on Robin's PC, 1920 by 1080, one frame, shadows counted.
+
+| place | bare | with the plants | and the things |
+|---|---|---|---|
+| the start | 348 draws, 513 000 triangles, 3.4 ms | 365, 1 110 000, 3.0 ms | 404, 1 377 000, 3.0 ms |
+| the street | 285, 541 000, 2.9 ms | 302, 1 083 000, 2.9 ms | 342, 1 326 000, 3.0 ms |
+| before the hotel | 254, 556 000, 2.7 ms | 265, 939 000, 2.9 ms | 304, 1 171 000, 3.0 ms |
+| the ranch | 289, 497 000, 2.6 ms | 308, 1 147 000, 2.8 ms | 337, 1 347 000, 2.9 ms |
+
+- "Bare" is with both hidden, not the game of yesterday: the old bushes were heavy too (the start had 361 draws and 1 084 000
+  triangles with them). So the plants cost about what the old ones did, and **the small things are the new cost: about 40 draws and
+  250 000 triangles.**
+- 133 KB of code, 45 KB packed. No pictures, no models.
+
+## Tested, in my copy of the game
+
+160 of 160 tests pass, with the later moments too. Seen by day, noon, dusk and night. Pots shot and run into, a pumpkin, hens, washing, a tumbleweed.
+
+## Not tested, open
+
+- **The weak laptop.** The triangles are the risk there, not this PC. If it is too much, tell me: fewer far plants is the first cut.
+- The outlaws were moved away for the pictures and the film. One outlaw's ball, sent by hand, broke its pot; not seen in a real fight.
+- Whether an outlaw walks well round every new solid thing was checked by the game's own tests only.
+- No smoke from the chimneys. Hank, SD has made the pot, the pumpkin and the washing (dd33524); hens, jar, bush and mill have none yet.
+
+Everything is drawn by code in `stage/lib/land/`; nothing from outside.

@@ -13,6 +13,7 @@ import { PLAYER } from '../data/player.js';
 import { THINGS } from '../data/things.js';
 import { HOUSES } from '../data/houses.js';
 import { HORSE } from '../data/horses.js';
+import { SOLID, SOLID_MAT } from '../data/dressing.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
@@ -394,6 +395,25 @@ export function readLevel(data, plans = HOUSES) {
     props.push({ kind: p.kind, x: at[0], y, z: at[1], rot: num(p.rot, 0), size: own, shape, seed: n, flip });
   }
 
+  // The town's small things that stop a man and a ball (src/data/dressing.js has the form).
+  const dressing = [];
+  (Array.isArray(data.dressing) ? data.dressing : []).forEach((raw, n) => {
+    const at = twoNumbers(raw?.at);
+    const shape = SOLID[raw?.kind];
+    if (!at || !shape) return say(`The dressing number ${n + 1} ("${raw?.kind}") needs a kind from src/data/dressing.js and "at": [x, z].`);
+    const deg = num(raw.deg, 0);
+    const y = num(raw.y, 0);
+    const c = Math.cos((deg * Math.PI) / 180);
+    const s = Math.sin((deg * Math.PI) / 180);
+    for (const [w, h, d, ox, oz] of shape) {
+      const [hw, hd] = Math.abs(s) > 0.7 ? [d / 2, w / 2] : [w / 2, d / 2];
+      const x = at[0] + ox * c + oz * s;
+      const z = at[1] - ox * s + oz * c;
+      add(x - hw, y, z - hd, x + hw, y + h, z + hd, SOLID_MAT[raw.kind] ?? 'wood', { draw: false, prop: raw.kind });
+    }
+    dressing.push({ kind: raw.kind, x: at[0], y, z: at[1], deg, seed: num(raw.seed, 1) });
+  });
+
   // The horses (src/data/horses.js has the form): each a body of three boxes along its spine.
   const horses = [];
   const rawHorses = Array.isArray(data.horses) ? data.horses : [];
@@ -580,7 +600,7 @@ export function readLevel(data, plans = HOUSES) {
     goal,
     // For the picture only
     horses,
-    view: { buildings, houses, horses, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+    view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
   };
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
 }

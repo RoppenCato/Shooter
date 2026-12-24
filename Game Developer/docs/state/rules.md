@@ -202,6 +202,29 @@ outside salons etc." How they look and where they stand is Virgil, AD's; the rul
 - How a horse looks and moves is Virgil, AD's (`docs/state/art.md`). In a hard fright his picture leans up to
   0.2 m out of the body the rules know; left so (his call, and mine).
 
+## The small things that stop a man (Robin, 2026-12-24)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Work on updating the surroundjng graphics that add to immersion. Like
+decorations, plants, pots. Things that would exist during that era." What they are and where they stand is
+Virgil, AD's, and so is the reading of them (his lines in `src/sim/level.js`, taken as made, tested by me).
+
+- A level says `"dressing": [{ "kind", "at": [x, z], "deg", "y"?, "seed"? }]` (`src/data/dressing.js` has the
+  form and each kind's boxes). `deg` is the art's own: 0 looks south, 90 east. The world's boxes are not
+  turned, so a thing stands by quarter turns. `y` left out is 0: a thing on a porch says its `y`. `seed` is
+  for the picture alone.
+- Fifteen kinds have a shape: a half barrel of flowers, a washing line (its two posts: a man walks under the
+  line), a hen house, a pump, a chopping block, a barrow, an anvil, a bread oven, a stick fence, a rocking
+  chair, a telegraph pole, a wrecked wagon, a dead tree, a grave's cross, a headboard. To a ball each is wood,
+  but the oven (adobe) and the pump and the anvil (iron).
+- A kind nobody knows, or a thing with no place, is refused in plain words.
+- **Bitter Wells has 40**: nine rocking chairs on the porches, nine lengths of stick fence round the ranch's
+  garden, five washing lines, four telegraph poles, three pumps, three chopping blocks, two half barrels before
+  the hotel, an anvil, a bread oven, a barrow, a hen house, a wrecked wagon. With them in, every test passes
+  and the bot clears the town on all three difficulties as before (in the real picture too: 72 s, no outlaw
+  held up by one). Lantern Gulch has none.
+- **Everything else of his stops nobody, and the rules do not know it**: 358 pots, benches, lanterns and the
+  like, the hens, the plants. A pot breaks in the picture only (`docs/state/art.md`).
+
 ## The levels
 
 - **Bitter Wells** (golden hour), **built round the new houses since 2026-12-24** (Robin, 2026-12-24, in Virgil,

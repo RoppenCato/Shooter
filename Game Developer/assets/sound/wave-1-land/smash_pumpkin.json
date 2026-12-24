@@ -1,0 +1,18 @@
+{
+  "name": "smash_pumpkin",
+  "category": "wave-1-land",
+  "gain": 0.531,
+  "use": "view.onSmall 'pumpkin': a pumpkin bursts. Placed at the pumpkin, after the player's own shot as his other hits",
+  "variations": [
+    {
+      "file": "smash_pumpkin_1.wav",
+      "seconds": 0.517,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pumpkin_2.wav",
+      "seconds": 0.493,
+      "peak_dbfs": -1
+    }
+  ]
+}

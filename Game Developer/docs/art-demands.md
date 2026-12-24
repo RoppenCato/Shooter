@@ -100,8 +100,11 @@ clips `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`. The shotgunner may ca
 
 **The houses** are in the game (`docs/state/art.md`). Their budget, mine: a level may hold 6 000 boxes; the houses
 in view 200 000 triangles and 150 draws (they take 160 000 and 45 from the street); lamps any number, the picture
-lights the five nearest. **The painted signs are in the game since 2026-12-24** (his commit 051713c; 3 draws, 5 900 triangles). Still
-to come from him: the old houses dressed, and plants, pots and the small things of 1880 round the houses.
+lights the five nearest. **The painted signs are in the game since 2026-12-24** (his commit 051713c; 3 draws, 5 900 triangles). **The
+plants, the pots and the small things of 1880 are in the game since 2026-12-24** (his commits c40a799 and
+9d9ab17; about 40 draws and 250 000 triangles for the things, `docs/state/art.md`), and the five old wooden
+buildings have a coat of paint. Its budget, mine, set after the fact: the small things of a level under 50
+draws and 300 000 triangles in view; the plants under 20 draws and 600 000. The weak laptop may bring both down.
 
 **Horses**, asked of him on 2026-12-24: a horse that stands and lives (ears, tail, a shifted hoof, the head to who
 comes near, a start at a shot), at the rails and in the corral. Budget, mine: under 4 000 triangles near and under
