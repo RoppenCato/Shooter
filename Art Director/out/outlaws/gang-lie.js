@@ -45,7 +45,7 @@ export function wayDown({ how, side, at, yaw, tall, drift = [0, 0], others = [],
     let cost = 0.007 * Math.abs(turn) + 0.4 * Math.hypot(...push) + (h === how ? 0 : 0.25); if (push[0] || push[1]) if (!open(0, 0, push[0], push[1])) cost += 3;
     const pts = []; for (const i of [0, 5, 6]) if (!open(push[0], push[1], body[i][0], body[i][1])) cost += 2.5;
     for (const [x, z] of body) { const y = g(x, z); if (y === WALL) cost += 1; else pts.push([x - ox, z - oz, y]); }
-    if (pts.length < 3) return { cost: cost + 9 }; const fl = floorOf(pts); cost += 7 * Math.max(0, fl.off - 0.05) + 0.014 * Math.max(0, fl.tilt - 2) + (fl.tilt > 40 ? 5 : 0) + 0.8 * Math.max(0, Math.abs(fl.a - feet) - 0.12);
+    if (pts.length < 3) return { cost: cost + 9, how: h, side: sd, turn, push }; const fl = floorOf(pts); cost += 7 * Math.max(0, fl.off - 0.05) + 0.014 * Math.max(0, fl.tilt - 2) + (fl.tilt > 40 ? 5 : 0) + 0.8 * Math.max(0, Math.abs(fl.a - feet) - 0.12);
     return { cost, how: h, side: sd, turn, push, fl };
   }
   let best = judge(how, side, 0, [0, 0]); const fine = best.cost < 0.2;
