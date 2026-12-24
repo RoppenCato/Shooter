@@ -17,7 +17,10 @@ can really see and feel the impact".
 
 The headshots' times are Virgil, AD's (3.04, 4.81); the two before them I found from the frames' brightness. Every
 sound is at the game's gain as if the man stood close; the whole is 7.8 dB down so the sum does not clip. No hammer
-after the shots and no hat: the film has no hat yet. Heard by nobody; checked by measure that the four shots start
+after the shots. No hat's landing: the film shows the hat fly up, and cuts before it comes down (the first headshot's
+scene ends at 4.10 s, 1.06 s after the hit, so the paint's last drops fall on the cut; the second runs to 6.8 s and
+the hat is not seen on the ground). The wall's slap is laid 0.11 s after the hit: my guess for a wall a metre and a
+half behind him, by Virgil, AD's rule (0.02 s and a little more by distance); under the burst the eye cannot tell. Heard by nobody; checked by measure that the four shots start
 where they were laid.
 
 Made again: `node tools\sfx-preview.js out\wave-1-hits work\film-head\sound.wav sfx\wave-1-hits\_tour-film.json`,
