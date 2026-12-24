@@ -6,6 +6,7 @@
 
 import { ARMS, breakMoments } from '../data/arms.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
+import { HEAD_HIT } from '../data/feel.js';
 import { STEP as TICK } from '../sim/game.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
@@ -337,6 +338,20 @@ export function makeSound(opts = {}) {
       // it never started
     }
     queued = null;
+  }
+
+  /**
+   * A ball to the head, to be felt (Robin, 2026-12-24; Hank, SD's sounds of the same day). Two beats in one file:
+   * the hard hit, and 0.07 s on the burst, as the picture moves again after its hold (src/data/feel.js; the sound
+   * runs on while the picture holds). Never under half its gain however far the man is: a head hit across the
+   * street is the one he is proudest of (Hank, SD). Then the paint landing in the dust, at the man.
+   */
+  const RAIN = 0.16; // the paint's sound starts this long after the hit; most of it lands 0.48 s after the hit
+  function headHit(w, at) {
+    const near = 0.45 + 0.55 * w.k;
+    const hit = sample('outlaw_head_burst', { at, gain: Math.max(0.5, near), pan: w.pan }) || sample('outlaw_head', { at, gain: near, pan: w.pan });
+    sample('outlaw_head_rain', { at: at + RAIN, gain: 0.3 + 0.7 * w.k, pan: w.pan });
+    return hit;
   }
 
   function gunshot(weapon, k = 1, pan = 0, far = 0, both = false) {
@@ -819,7 +834,7 @@ export function makeSound(opts = {}) {
       if (!sample('outlaw_hurt', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) noise({ at, dur: 0.08, gain: 0.3 * w.k + 0.05, type: 'bandpass', from: 900, to: 300, q: 1, pan: w.pan });
       // A ball to the head: on top of the hurt, started with it at the same place, not lined up by their peaks
       // (Hank, SD: its crack sits just after the hit's own slap, so the two never add up).
-      if (batch.head.has(ev.id) && !sample('outlaw_head', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) tone({ at, dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
+      if (batch.head.has(ev.id) && !headHit(w, at)) tone({ at, dur: 0.09, gain: 0.2, from: 1300, to: 700, type: 'triangle' });
     },
     enemyDied: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
@@ -827,9 +842,11 @@ export function makeSound(opts = {}) {
       // The bullet that drops him and his cry, instead of the hurt, not on top of it (Hank, SD). A man the knife
       // ended before he noticed has no cry: a grunt stopped short and his breath going out.
       if (!(ev.unseen && sample('outlaw_died_quiet', { gain: 0.45 + 0.55 * w.k, pan: w.pan }))) sample('outlaw_died', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
-      if (batch.head.has(ev.id)) sample('outlaw_head', { at: hitDelay(w.d), gain: 0.45 + 0.55 * w.k, pan: w.pan });
+      if (batch.head.has(ev.id)) headHit(w, hitDelay(w.d));
       // His body lands when the fall in the picture ends.
-      if (sample('outlaw_fall', { land: (peak) => Math.max(0, FALL - peak), gain: 0.35 + 0.65 * w.k, pan: w.pan })) return;
+      // A hit on the head holds him a blink first (src/data/feel.js): his body lands that much later.
+      const lands = FALL + (ev.head ? HEAD_HIT.hold : 0);
+      if (sample('outlaw_fall', { land: (peak) => Math.max(0, lands - peak), gain: 0.35 + 0.65 * w.k, pan: w.pan })) return;
       tone({ at: 0.35, dur: 0.18, gain: 0.4 * w.k + 0.05, from: 120, to: 40, pan: w.pan });
       noise({ at: 0.35, dur: 0.14, gain: 0.25 * w.k, from: 500, to: 100, pan: w.pan });
     },

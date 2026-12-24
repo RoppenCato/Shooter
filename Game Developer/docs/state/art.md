@@ -251,6 +251,13 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
+**What is coming from Virgil, AD on Robin's picks of 2026-12-24** (the brief has his words): the outlaws (still 1
+for the gang, 2 for the wanted man, parts and colours put together from a seed so no two are alike); the blood
+and the gunfire as thrown paint, one file `thrownpaint.js` with `paint.webp` and `effects.json`, two draws in
+all, which takes over the fire and smoke of a shot and what a hit on a man does (holes, chips and dust in wood
+and dirt stay the game's). On a head hit it also hands over what the game is to feel; until then the game does
+that itself (`docs/state/client.md`, "A hit on the head").
+
 Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the guns as
 they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where
 the computer has them, Georgia otherwise). My block guns in the hand and my knife of three boxes are still in the

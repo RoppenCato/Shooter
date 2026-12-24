@@ -17,6 +17,7 @@ const LOOKS = {
 const SKIN = ['#c08a66', '#a8744f', '#d2a07c', '#8f5f40'];
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
+const DARK = new THREE.Color();
 const BRIM = new THREE.CylinderGeometry(0.25, 0.25, 0.025, 10);
 const CROWN = new THREE.CylinderGeometry(0.105, 0.125, 0.14, 8);
 
@@ -114,6 +115,19 @@ export function makeFigures(scene, flashTexture) {
       figs = new Map();
       probe = newProbe;
     },
+    /**
+     * A hit on the head: he stands as one dark shape for `hold` seconds, as he was. `late`: the game itself
+     * does not hold (the guns are on the beat), so his fall begins that much later in the picture.
+     */
+    struck(id, hold, colour, late) {
+      const f = figs.get(id);
+      if (!f) return;
+      f.own ??= f.mats.map((m) => m.color.clone());
+      DARK.set(colour);
+      for (const m of f.mats) m.color.copy(DARK);
+      f.dark = hold;
+      f.late = late ? hold : 0;
+    },
     /** Draws every outlaw between his last two steps. */
     sync(g, alpha, dt, t) {
       for (const e of g.enemies) {
@@ -122,6 +136,12 @@ export function makeFigures(scene, flashTexture) {
           f = makeFigure(e, flashTexture);
           figs.set(e.id, f);
           group.add(f.root);
+        }
+        if (f.dark > 0) {
+          // Struck on the head: one dark shape, held as he was.
+          f.dark -= dt;
+          if (f.dark > 0) continue;
+          f.mats.forEach((m, i) => m.color.copy(f.own[i]));
         }
         const x = e.px + (e.x - e.px) * alpha;
         const y = e.py + (e.y - e.py) * alpha;
@@ -136,7 +156,7 @@ export function makeFigures(scene, flashTexture) {
         f.sky.value += ((f.skyGoal ?? 1) - f.sky.value) * Math.min(1, dt * 6);
 
         if (!e.alive) {
-          const k = Math.min(1, e.deadT / 0.45);
+          const k = Math.min(1, Math.max(0, e.deadT - (f.late ?? 0)) / 0.45);
           const fall = k * k;
           f.body.rotation.x = (f.fallsBack ? 1 : -1) * (Math.PI / 2) * fall;
           f.body.position.y = 0.13 * fall;

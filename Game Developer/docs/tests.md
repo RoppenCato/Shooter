@@ -38,7 +38,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | the pane | `?mute=1&drive=1` | title, level list, a shot, a door, the boss, the cleared card, the save (done 2026-12-22) |
 | the sound's timing | in the pane, by script | `makeSound` run against a silent sound clock of the test's own, every start time read: the drum on every step, a small sound moved onto the step, a shot never moved; Hank, SD's files unpacked and each laid where its row in `docs/state/sound.md` says (done by hand 2026-12-22; no file yet) |
 
-129 tests on 2026-12-24 (13 for the new guns, 2 for "no swarm", 2 more as the purity check reads the new data file). 110 on 2026-12-23 (the newest then: the place handled, 15 of them, two of which now also check that a bottle
+131 tests on 2026-12-24 (13 for the new guns, 2 for "no swarm", 4 more as the purity check reads the two new data files). 110 on 2026-12-23 (the newest then: the place handled, 15 of them, two of which now also check that a bottle
 shot where it stood says so and one broken in flight does not; and the count of empties a reload starts with). Not covered by any test: the picture itself, the mouse lock, the sound.
 
 ## Before a commit

@@ -28,6 +28,21 @@ box on the page (`#log`), so a screenshot from any device shows it.
 - `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
   sage, chamisa and grass that move in the wind, fifteen mesas. `props.js`: every prop built from boxes and tubes.
   `paint.js`: the textures (planks, adobe, stone, dirt…) painted in code from the look file's palette.
+- **A hit on the head, seen and felt** (Robin, 2026-12-24, in Virgil, AD's chat: "Also add more blood if its a
+  headshot, and give an extra effect that you can really see and feel the impact"). The numbers are in
+  `src/data/feel.js`. On every hit on the head, also one that does not kill:
+  - **the whole game holds still for 0.07 s** (4 steps): the loop in `main.js` lets no step run. The picture's own
+    things go on (the smoke, the gun in the hand), and so does the sound. No second hold sooner than 0.25 s
+    after one began, so a fanned gun does not slow the game down (mine).
+  - **with the guns on the beat the game never holds** (the drum goes by the game's steps and would stumble):
+    only the struck man holds, and if it killed him his fall begins 0.07 s later in the picture (Virgil, AD).
+  - **the picture closes in by 2 degrees**, stays so through the hold, and lets go (half of it in 0.12 s, mine).
+    The world's lens only, not the gun's.
+  - **the struck man is one dark shape** while it holds (`figures.js`, `struck`), as he was standing.
+  The hold and the punch are Virgil, AD's numbers; all of it is a stand-in for what his thrown paint will hand
+  over (`paint.struck` gives the hold, the punch and the rest). **Robin has not felt it.** Seen in the pane: the
+  steps stand for 4 frames, the lens goes from 63.1 to 61.4 degrees and comes back, the dark shape
+  (`docs/shots/32`); a kill falls after the hold.
 - **The punch of a shot** (Robin, 2026-12-24: "there should be a light recoil when shooting (more with shotgun) so
   you feel the shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth"): `RECOIL` in
   `view.js`. On every `shot` the camera jumps up by 0.0125 radians a point of the gun's `kick` (six-shooter 1.6

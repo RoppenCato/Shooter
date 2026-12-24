@@ -21,6 +21,7 @@ import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
 import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
+import { HEAD_HIT } from '../data/feel.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
@@ -155,7 +156,8 @@ export function createView(canvas, opts = {}) {
   const basis = new THREE.Matrix4();
   const ORIGIN = new THREE.Vector3();
   const UP = new THREE.Vector3(0, 1, 0);
-  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9 };
+  // punch: degrees the picture is closed in by a hit on the head; hold: seconds it stays so before it lets go.
+  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0 };
   const shots = [];
   let hfov = opts.fov ?? 95;
   let zoomNow = 1;
@@ -176,7 +178,7 @@ export function createView(canvas, opts = {}) {
   function setFov(zoom) {
     // The setting is the width of the view on a 16:9 screen; the height of the view is kept on every other shape.
     const half = Math.atan(Math.tan((hfov * Math.PI) / 360) / (16 / 9));
-    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI + cam.open * zoom;
+    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI + (cam.open - cam.punch) * zoom;
     camera.updateProjectionMatrix();
     vm.setAspect(camera.aspect, 54 - 12 * (1 - zoom) * 2);
   }
@@ -216,7 +218,7 @@ export function createView(canvas, opts = {}) {
     vm.setLight(def, sunDir);
     vm.reset();
     shots.length = 0;
-    Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9 });
+    Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0 });
 
     // The sky, caught once as the reflection on the gun's metal.
     const envScene = new THREE.Scene();
@@ -312,13 +314,17 @@ export function createView(canvas, opts = {}) {
       fx.setLight(def, world.lamps);
       vm.reset();
       shots.length = 0;
-      Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9 });
+      Object.assign(cam, { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0 });
     },
     get level() {
       return level;
     },
-    /** What happened in the steps since the last frame. */
+    /**
+     * What happened in the steps since the last frame. Gives back what the game itself is to feel of it: for a
+     * hit on the head, the numbers of src/data/feel.js (the loop holds the game still for `hold`); else nothing.
+     */
     onEvents(events, g) {
+      let feel = null;
       // The way a ball flew that broke something in this step: its pieces go that way.
       let ball = null;
       let his = null;
@@ -367,7 +373,17 @@ export function createView(canvas, opts = {}) {
         } else if (ev.type === 'knifeThrown') cam.kick -= 0.008;
         else if (ev.type === 'knifeHit') fx.blade(ev);
         else if (ev.type === 'knifeFell') fx.thump(ev.x, ev.y, ev.z, 0);
+        else if ((ev.type === 'enemyHurt' || ev.type === 'enemyDied') && ev.head) {
+          // A hit on the head is seen and felt (Robin, 2026-12-24): the picture closes in and lets go, and the
+          // man stands as one dark shape for a blink. On the beat his fall begins that much later, for there the
+          // game does not hold.
+          feel = HEAD_HIT;
+          cam.punch = HEAD_HIT.punch;
+          cam.hold = HEAD_HIT.hold;
+          figures.struck(ev.id, HEAD_HIT.hold, HEAD_HIT.dark, !!g.weapons.beat && ev.type === 'enemyDied');
+        }
       }
+      return feel;
     },
     /** One frame of a game: `alpha` is how far between its last two steps, `look` where the player looks now. */
     render(g, alpha, dt, t, look) {
@@ -380,6 +396,8 @@ export function createView(canvas, opts = {}) {
       cam.open *= Math.exp(-dt * 14);
       cam.roll *= Math.exp(-dt * 7);
       cam.dip *= Math.exp(-dt * 9);
+      if (cam.hold > 0) cam.hold -= dt;
+      else cam.punch *= Math.exp((-dt * Math.LN2) / HEAD_HIT.back);
       cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
       cam.flash += dt;
       camera.position.set(ex, ey - cam.dip, ez);

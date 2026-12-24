@@ -77,6 +77,8 @@ let g = null;
 let levelIndex = 0;
 let bot = null;
 let acc = 0;
+let held = 0; // seconds the game still holds still: a hit on the head (src/data/feel.js)
+let heldAgo = 9; // seconds since such a hold began
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;
 let lastInput = null;
@@ -130,6 +132,8 @@ function start(i) {
   g = createGame(level, { seed, difficulty: settings.difficulty, loadout: params.get('guns') === '1' ? WEAPON_ORDER : [] });
   bot = botPlays ? makeBot() : null;
   acc = 0;
+  held = 0;
+  heldAgo = 9;
   ending = null;
   unlockedT = 0;
   lastInput = null;
@@ -186,7 +190,13 @@ function step() {
   if (dev.god) g.player.health = 100;
   const events = stepGame(g, inp, STEP);
   if (!events.length) return;
-  view.onEvents(events, g);
+  // A hit on the head holds the whole game still for a blink. Not with the guns on the beat: the drum goes by
+  // the game's steps and would stumble, so there only the struck man holds (the picture does that).
+  const feel = view.onEvents(events, g);
+  if (feel?.hold && !beat && heldAgo >= feel.again) {
+    held = feel.hold;
+    heldAgo = 0;
+  }
   hud.onEvents(g, events);
   sound.onEvents(g, events);
   for (const ev of events) {
@@ -224,9 +234,13 @@ function frame(real) {
   }
   const running = mode === 'playing' || mode === 'over';
   if (running && !dev.paused) {
-    acc += dt;
+    // While the game holds, its steps wait; the picture's own things (the paint in the air, the gun in the hand)
+    // go on.
+    heldAgo += dt;
+    acc += Math.max(0, dt - held);
+    held = Math.max(0, held - dt);
     let n = 0;
-    while (acc >= STEP && n < 8) {
+    while (acc >= STEP && n < 8 && held <= 0) {
       step();
       acc -= STEP;
       n += 1;
@@ -252,7 +266,7 @@ function frame(real) {
   const mine = !bot && p.alive && g.status === 'playing';
   const look = !mine ? p : driving ? dev : input;
   // Held still for a test (dev.paused), the picture's own clocks stand still too: a pose can be looked at.
-  view.render(g, running && !dev.paused ? acc / STEP : 1, running && !dev.paused ? dt : 0, t, look);
+  view.render(g, running && !dev.paused ? Math.min(1, acc / STEP) : 1, running && !dev.paused ? dt : 0, t, look);
   input.setZoom(view.zoom);
   hud.update(g, running ? dt : 0, view.camera.fov, canvas.clientHeight, !!lastInput?.alt);
 
