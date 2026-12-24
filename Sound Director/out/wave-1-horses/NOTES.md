@@ -3,7 +3,12 @@
 Robin, 2026-12-24, in Virgil, AD's chat: "Make horses that can stand a little bit of everywhere it makes sense,
 outside salons etc." Virgil, AD's twelve horses stand in Bitter Wells and tell four moments for the ear
 (`Art Director\out\horses\NOTES.md`): `herd.on(what, [x, y, z], strength, id)` with `stamp`, `step`, `snort`, `pull`.
-Four sounds, thirteen files. Everything here is **mine**; nobody has heard it; it is not in the game.
+Four sounds, thirteen files. Everything here is **mine**; nobody has heard it.
+
+**In the game** since Wade, GD's 5b247a9, played as written below (with the wait of 0.3 s, which is now to go).
+In Bitter Wells, with the sound on: stand by the horses at the saloon's rail and wait for a stamp, or fire a shot
+beside them and hear the rope and their feet. **With the sound on it:** `out\horses-film\horses.mp4`, Virgil, AD's
+film of the horses.
 
 **This is a first try, and there is no horse in it.** No recording of a horse is on this PC.
 
@@ -60,11 +65,18 @@ knock raised.
   at 35 m.
 - **`step`**: `horse_step`, its gain times (0.5 + 0.5 × strength), so a calm shift is not lost and a landing is full.
 - **`stamp`**: `horse_stamp` when the strength is 1, `horse_paw` when it is 0.5.
-- **`pull`**: `horse_pull`, its gain times the strength, **started 0.3 s after it is told**. It is told at the shot
-  itself, where the gun covers it; a third of a second later his head is up and the rope is tight in the picture.
+- **`pull`**: `horse_pull`, its gain times the strength, **at its moment, no wait**. Virgil, AD's first motion told
+  it at the shot itself, under the gun, and I asked for a wait of 0.3 s; his new one tells it as the weight comes on
+  the rope, 0.25 to 0.4 s after the shot, each horse with his own nerve. The wait goes when Wade, GD copies it.
 - **A fright in the whole street**: the nearest two horses only (Virgil, AD's word), for the pull and later the snort.
   The feet of the others may play: they are short and come at different moments.
-- **`snort`**: nothing yet. When it is made: the calm one (0.4) at its moment, the fright's 0.3 s after it is told.
+- **`snort`**: nothing yet. When it is made: at its moment, calm or frightened (told as the head comes up, 0.2 to
+  0.35 s after the shot).
+- **Not too many** (asked of Wade, GD after his count of an outlaw shooting by the saloon for 10 s: 173 hooves and
+  the rope 10 times): the feet of the nearest three horses only; a horse's rope and his snort not again within 5 s.
+- **`chew`, `drink`** (new moments, once when he starts a bout at the hay or the trough): nothing yet; they need
+  recordings.
+- **A ball into a horse** sounds as a ball into cloth: left so until Robin says whether a horse can be hurt.
 
 ## The recordings of a real horse (found, not downloaded)
 
@@ -86,12 +98,13 @@ recordings. Nine files, 3.9 MB together.
 ## What is open
 
 - The snort, and the hooves from a real horse: wait for Robin's yes to the download.
-- A cry when he rears: mine to propose, not asked. It is fright, not pain; whether a horse can be hurt is Robin's
-  (the brief's open question 14).
-- The two that drink and the one that eats have no moment yet (Virgil, AD: "say if you want one"). I want one for
-  the hay once the chewing is here; there is no recording of a horse drinking in the list.
-- The film (`Art Director\out\horses\horses.mp4`) has no sound on it: it has no list of moments, and without the
-  snort it would be half a horse.
+- A cry when he rears: mine to propose; Virgil, AD agrees (fright, not pain) and will tell a moment of its own,
+  `rear`, since a strong fright no longer always brings him up. Whether a horse can be hurt is Robin's (the brief's
+  open question 14).
+- The two that drink and the one that eats now tell `drink` and `chew`. The chewing is in the list of recordings;
+  there is no recording of a horse drinking in it.
+- The film with sound (`out\horses-film\horses.mp4`) has the hooves, the stamps, the pawing and the rope from
+  Virgil, AD's list of moments; its nine snorts and the horse drinking are silent.
 
 ## For Robin's ear
 
@@ -101,8 +114,9 @@ recordings. Nine files, 3.9 MB together.
 
 ## Not tested
 
-Nobody has heard any of it, and I cannot hear. Not in the game: nothing listens to the four moments yet. Checked by
-measure: lengths, the files of a sound equally loud, every file inside the budget.
+Nobody has heard any of it, and I cannot hear. Wade, GD counted at no volume: four tied horses and one loose,
+calm for 15 s: one stamp, two times pawing; one shot beside them: the rope for the nearest two, then 65 hooves in
+6 s. Checked by measure: lengths, the files of a sound equally loud, every file inside the budget.
 
 ## Made again
 

@@ -349,5 +349,19 @@ snort, the rest a shake that tells nothing). A shot frightens every horse within
 or two only for the snort and the pull. The fright's snort and pull are told **at the shot**, under the gun: I play
 them 0.3 s later (mine), when his head is up and the rope tight in the picture.
 
+**Later the same day** Virgil, AD made the motion tell the fright at the true moment (each horse with his own
+nerve): `snort` as the head comes up, 0.2 to 0.35 s after the shot; `pull` as his weight comes on the rope, 0.25 to
+0.4 s after it. So my wait is gone. New moments: `chew` and `drink`, once when he starts a bout at the hay or the
+trough. A strength over 0.8 no longer always means he rears; he will tell `rear` for the cry. His
+`film-moments.json` lists every moment of `horses.mp4` (`s`, `what`, `strength`, `horse`, `far`; the shot at 7.733 s).
+
+**As the game plays them** (Wade, GD's 5b247a9; the list `HORSE` in `src\audio\sound.js`): `horse_step` at its
+gain times (0.5 + 0.5 × strength), to nothing at 25 m; a stamp over 0.75 is `horse_stamp` (35 m), under it
+`horse_paw` (25 m); `horse_pull` at its gain times the strength, the nearest two only, 35 m, still 0.3 s after it
+is told; `horse_snort` looked for and silent without it; at most four of a kind in one frame; a ball into a horse
+sounds as a ball into cloth. His count of an outlaw shooting by the saloon for 10 s: 173 hooves and the rope 10
+times. Asked of him: the feet of the nearest three horses only, a horse's rope and snort not again within 5 s, no
+wait.
+
 **My sounds** (`out\wave-1-horses`, a first try): `horse_step` (4), `horse_stamp` (3), `horse_paw` (3, for a stamp
 of 0.5), `horse_pull` (3). No snort: no recording of a horse is on this PC.
