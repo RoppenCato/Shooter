@@ -54,10 +54,11 @@ Made-up names, not people or characters from anywhere else.
 | Painted on walls | "Dry Gulch Rye Whiskey, warms the coldest man" (the saloon); "Safe as stone, gold & silver held" (the bank); "Flour, beans, boots, powder & shot" (the store) | his |
 | Hanging | "Beer 5¢", "Boots", "Gold, silver", "Horses to let", "Hot meals", "Dresses made & mended", "Coffins, no waiting", "Bread & eggs", "Saloon"; a key, a coin, a star with no words | his |
 | On the road | "Welcome to Bitter Wells, pop. 201" (214 and 209 struck out); "Lantern Gulch 12 m.", "Railroad 40 m.", "Next water 19 m.", "Mine 3 m."; "Open" | his |
-| Handbills | Wanted, dead or alive: Slim Hollis $500, Black Amos $200, One Eye Tully $1000, Old Man Crane $75; "Grand dance, Saturday at the hotel"; "Stage line, every Tuesday, fare $12"; "Lost: one mule, grey, bites, answers to 'Judge'"; "Auction: land, cattle, one piano" | his |
+| Handbills | Wanted, dead or alive: Slim Hollis $500, Black Amos $200, One Eye Tully $1000, Old Man Pike $75 (he was "Old Man Crane" until 2026-12-24: nobody should take one Crane for the other); **"Wanted, dead or alive, Josiah Crane, $250, reward"**, the level's own wanted man, in the middle of the sheriff's board and by the saloon's door; "Grand dance, Saturday at the hotel"; "Stage line, every Tuesday, fare $12"; "Lost: one mule, grey, bites, answers to 'Judge'"; "Auction: land, cattle, one piano" | his |
 
-The wanted men on the bills are made-up names too. None of them is in the game; the level's own wanted man,
-Josiah Crane, has no bill yet.
+The wanted men on the bills are made-up names too. Only Josiah Crane is in the game. The $250 on his bill is
+his bounty in the rules (`src/data/enemies.js`, my number, not judged by Robin) and it is painted into the
+picture: when the number changes, Virgil, AD paints the bill again.
 
 ## The screen's own words
 

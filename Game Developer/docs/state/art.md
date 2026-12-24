@@ -370,12 +370,13 @@ the hay, looks at who comes near, and starts at a shot.
 ## The signs (`assets/models/signs/`, Virgil, AD, copied 2026-12-24 from his `out\signs`, his commit 051713c)
 
 Robin, 2026-12-24, in Virgil, AD's chat: "Do some cool designs on the signs that are everywhere, like on the
-houses etc." 41 painted signs, all his: the names on the fronts as they stand in the level, each its own board;
+houses etc." 41 painted signs and, since his commit 1d34269, Josiah Crane's wanted bill ($250, in the middle
+of the sheriff's board and by the saloon's door), all his: the names on the fronts as they stand in the level, each its own board;
 words painted on walls; twelve hanging from iron that move in the wind and swing when the player's ball strikes
 them; handbills, six of them on a board outside the sheriff's; pointers on two lamp posts; "Welcome to Bitter
 Wells". No red on any of them. The words on them are in `docs/names.md`.
 
-- **The files**: `signs.webp` (the one painted sheet, 2048 by 2048, 409 KB), `signs.json` (where each lies on
+- **The files**: `signs.webp` (the one painted sheet, 2048 by 2048, 422 KB), `signs.json` (where each lies on
   it, its size in metres, its outline), `signs.js` (the door), `places.js` (where the extra signs hang, level
   by level: plain numbers, his), his `NOTES.md`. Left out on his word: the film, the pictures, the patch (laid on).
 - **How the game uses it** (`src/view/view.js`): `makeSigns({ file, data, plans, dress })` once; for a level
@@ -424,7 +425,8 @@ How it lies in the game:
   rocks are his too then; without his files my plain ones are drawn as before), and
   `small = dress.build(level, { data, sky, ground, dark })`. Every frame both get `update(dt, t, eye, feet)`.
   The player's shot and an outlaw's are handed to `small.struck`, the player's also to `world.plants.struck`.
-  On a change of level the game takes `small.group` out of the scene itself (his `dispose` leaves it there).
+  On a change of level the game takes `small.group` out of the scene itself; his `dispose` does so too since
+  his commit 1d34269 (it left the empty group of a level without small things behind).
 - **For the ear**: `view.onSmall(what, at, strength, by)` (`docs/state/sound.md`).
 - **What it costs**, measured at 1280 by 720 with the things and the plants shown and hidden:
 
@@ -442,7 +444,9 @@ How it lies in the game:
   Hill; a pot broken by the player's ball and by running into it; the hens scattered by a shot; the bot's whole
   fight through the town; Lantern Gulch and back (one group of each); no error. The picture:
   `docs/shots/41-small-things.jpg`. Not seen: a pumpkin burst, the water jar, dusk and noon (he saw those).
-- Open: the first frame of a level takes about 0.4 s (the paints are made ready then); not compared with before.
+- Open: the first frame of a level in a fresh page takes about 0.4 s. He timed his part: about 80 ms of it,
+  once (the small things 50, the plants 30); starting a level again costs about 50 ms in all. The rest is not
+  looked for.
 
 **The houses, mended the same day** (his `out\houses`: `shell.js`, `houses.json`, `light.bin`): at some outer
 corners one could see into the room, and the restaurant's chair stood in the wall. Both were his faults, his words.

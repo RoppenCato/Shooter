@@ -85,6 +85,7 @@ export const ENEMIES = {
     near: 6,
     far: 14,
     leash: 14,
+    // Painted on Josiah Crane's wanted bill (assets/models/signs): tell Virgil, AD when this number changes.
     bounty: 250,
     drop: 'tonic',
   },

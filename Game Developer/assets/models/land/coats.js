@@ -5,7 +5,7 @@ const COATS = {
   'bitter-wells': {
     store: { wall: '#d3b67c', trim: '#f5e2c4' }, // butter
     saloon: { wall: '#9db4bd', trim: '#f2e0c0' }, // slate blue
-    assay: { wall: '#93a07c', trim: '#f0dfc2' }, // sage
+    assay: { wall: '#959a8a', trim: '#f0dfc2' }, // sage
     stable: { wall: '#b08d58', trim: '#f2e0c0' }, // barn ochre
     freight: { wall: '#a69a83', trim: '#5f7a7c' }, // weathered, its trim the hotel's green
   },
