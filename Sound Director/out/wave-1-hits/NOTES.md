@@ -229,8 +229,10 @@ since Wade, GD's 3c69d06, with the new outlaws, on `http://localhost:5180`. As t
 - a head hit he lives through: `outlaw_head_hurt` instead of the burst, never under half its gain; the rain at 0.6
   with its loudest moment 0.83 s after; the wall at 0.6. The burst is for the kill alone.
 - boards are floor, planks, wood, roof, post and door, as for a bullet; all else is dirt.
-- asked of Wade, GD and not confirmed in the game yet: a step dies away fully at 25 m, the gun and the hat at 30 m
-  (today each still plays at a quarter of its gain however far).
+- by distance (Wade, GD's 5974a23, on my word): a step as a bullet's hit out to 14 m (0.625 of its gain there),
+  then straight down to nothing at 25 m; the gun and the hat the same, down to nothing at 30 m. He checked at no
+  volume: a man walking in from 40 m gave his first step at 24.6 m; a man killed at 34 m gave his fall, no gun and
+  no hat; at 27 m and at 12 m all three.
  Their moments are Virgil, AD's
 (`Art Director\out\outlaws\NOTES.md`): the game is told the true ones by `figures.on(what, at, id)`. In the film
 with sound every step, shot, hit and landing is laid from his own list (`Art Director\out\outlaws\film-moments.json`),

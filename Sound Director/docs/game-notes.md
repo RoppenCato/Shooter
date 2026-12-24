@@ -282,8 +282,9 @@ a bullet; all else is dirt). `'step'` at the boot, only when fewer than four oth
 player; by speed 0.75 of its gain at 1.4 m a second, rising to 1 at 3, down to 0.6 under a walk; never one file twice
 in a row for one man. A head hit he lives through: `outlaw_head_hurt` instead of the burst, never under half its
 gain, the rain at 0.6 with its loudest moment 0.83 s after, the wall at 0.6. Placed sounds are "faded as a bullet's
-hit": 0.25 to 1, half at 14 m, with a floor of a quarter at any distance. I asked (mine): a step dies away fully at
-25 m, the gun and the hat at 30 m.
+hit": 0.25 to 1 (0.625 at 14 m), with a floor of a quarter at any distance. On my word (mine; his 5974a23) the
+outlaws' small sounds have no floor: a step goes straight down from 14 m to nothing at 25 m, the gun and the hat to
+nothing at 30 m. The burst, the rain, the wall, the fall and the bullets' hits keep theirs.
 
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
