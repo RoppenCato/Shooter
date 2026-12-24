@@ -109,7 +109,7 @@ the running game (`room-light.jpg`):
   of day in the running game; `..\things\second-cut.jpg` has noon.
 
 **At night the lamps count too** (2026-12-24; tried in the running game, in the saloon and the street, with the six-shooter,
-the shotgun and the knife; the rifles and the sawn-off only with a slightly redder first version;
+the shotgun and the knife; in the game since Wade, GD's commit 679926c, and the other three seen there too;
 `..\armoury\night-light.jpg`). Only at night (`stars`); by day and at dusk the room light stays as it is above:
 
 - `lamp`, 0 to 1: the strongest of the world's real lamp lights at the eye, never the sum:
