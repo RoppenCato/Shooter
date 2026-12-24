@@ -247,6 +247,19 @@ export function makeSound(opts = {}) {
   //   the hammer's click as the gun is ready.
   // On the beat each lands on the music's small step. If the reload stops first, the round's sound is taken back.
   const SHUT = 0.16;
+  // The cylinder spun after the last round of the six-shooter (Virgil, AD's clip `reloadLast`): six clicks, the
+  // last and loudest as it comes to rest, this long after the round's seat (Hank, SD's number).
+  const SPIN = 0.176;
+  let spinning = null;
+  function unspin() {
+    if (!spinning) return;
+    try {
+      spinning.stop();
+    } catch {
+      // it never started
+    }
+    spinning = null;
+  }
   let queued = null; // the round laid ahead
   let ending = null; // the gate and the hammer laid ahead
   // A reload in one move is laid whole when it starts (BREAK, above). If the gun is put away first, what has not
@@ -277,6 +290,7 @@ export function makeSound(opts = {}) {
     const r = (id === 'revolver' || id === 'rifle') && !w.swap ? w.reload : null;
     if (!r) {
       if (queued) unqueue(); // the gun was put away in the middle of a reload
+      if (w.swap) unspin();
       ending = null;
       return;
     }
@@ -657,6 +671,12 @@ export function makeSound(opts = {}) {
         // Laid a moment ago, to seat now. If it was not (its file came in late, a long frame), it plays from here.
         const was = !!queued;
         queued = null;
+        // The last round in: the thumb sends the cylinder once round (on the beat it comes to rest on the next
+        // small step). Taken back if a shot breaks the reload off or the gun is put away.
+        if (id === 'revolver' && g.weapons.reload?.phase === 'end') {
+          unspin();
+          spinning = sample('revolver_spin', { land: land(g, SPIN) }) || null;
+        }
         if (was || sample(`${id}_round`, { index: id === 'revolver' ? g.weapons.mag[id] - 1 : undefined })) return;
       }
       const at = small(g, 0);
@@ -665,6 +685,8 @@ export function makeSound(opts = {}) {
     },
     reloadEnd: (g, ev) => {
       unqueue();
+      if (ev.broken) unspin();
+      spinning = null;
       const was = ending;
       ending = null;
       // The gate snapped shut and the hammer drawn back were laid ahead (above). A shot that breaks the reload off

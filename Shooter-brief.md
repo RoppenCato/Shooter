@@ -81,8 +81,9 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   `Art Director\out\concepts-look\`; what it means for every piece of art is in `Art Director\docs\direction.md`.
 - **The light** (Robin, 2026-12-22): "make sure to create good lighting so it looks beautiful and historical."
 - **Blood and shooting** (Robin, 2026-12-22, in Virgil, AD's chat): "I want the blood and shooting effects to be
-  expressive, impactful and artistic." Big enough for three: Virgil, AD makes three moving takes in the picked look
-  (the flash, the powder smoke, the streak, a hit on a man, on wood, on dirt) and Robin picks.
+  expressive, impactful and artistic." Virgil, AD made three moving takes in the picked look. **Robin's pick**
+  (2026-12-24, in Virgil, AD's chat): "Thrown paint i think", take 3. And: "Also add more blood if its a headshot,
+  and give an extra effect that you can really see and feel the impact".
 - **The feel of the gun** (Robin, 2026-12-22, in Virgil, AD's chat): "The reloading and gun handling needs to feel
   satisfying also. Running around shooting should almost feel like an 'artistic dance of music and violence'."
   How the studios read it (ours, his to judge): everything the gun does is a beat (the hammer back, the shot, the
@@ -94,9 +95,12 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **The guns on the music's beat** (Robin, 2026-12-22, asked how it would play, then: "yes build it as a switch so i
   can feel it"): built as a switch (the B key: off, in time, locked to the drum). A test, not a decision; he judges
   by playing it.
-- **The outlaws** (Robin, 2026-12-24, in Virgil, AD's chat): "making the enemies look more detailed." Big enough
-  for three: Virgil, AD makes three stills for Robin to pick from, then one figure with bones and clips, and the
-  four kinds are made from it.
+- **The outlaws** (Robin, 2026-12-24, in Virgil, AD's chat): "making the enemies look more detailed." Virgil, AD
+  made three stills. **Robin's pick** (2026-12-24, in Virgil, AD's chat): "1 and 2 as you said. Make some
+  variations to them so they dont all look the same when spawned random". What Virgil, AD had said: 1 (cut from
+  planes, a long coat, a red scarf) for the gang, 2 (the portrait, a moustache, a waistcoat) for the wanted man.
+- **The six-shooter's reload ends with the cylinder spun** (Robin, 2026-12-24, in Virgil, AD's chat, of two
+  films: "2 like you said"). It makes a reload 0.15 s longer.
 - **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
 - **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
 
@@ -121,6 +125,10 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-24: more guns (a sawn-off shotgun, a sniper's rifle aimed with Mouse 2, a knife thrown with Mouse 2,
   beside the shotgun and the rifle there are), and outlaws that look more detailed (Robin's words under "How it
   plays" and "The look and the sound"; said in Virgil, AD's chat).
+- 2026-12-24: the outlaws are stills 1 (the gang) and 2 (the wanted man), with variations so no two look the same;
+  the blood and the gunfire are "thrown paint" (take 3), with more blood and an effect he can see and feel on a
+  headshot; the six-shooter's reload ends with the cylinder spun (Robin's words under "The look and the sound";
+  said in Virgil, AD's chat).
 
 ## Open questions
 

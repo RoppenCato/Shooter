@@ -28,9 +28,10 @@ const AT = {
 // Into the first fanned shot 0.03 (his, 2026-12-23: the left hand is at the hammer sooner; it was 0.06).
 const FADE = { alt: 0.03, reloadStart: 0.05, idle: 0.1 };
 // A round going in: two clips turn about (the gun leans one way, then the other), and one for the last round.
-// `reloadLastQuick` fits the time the rules give after the last round. `reloadLast` spins the cylinder and needs
-// 0.19 s or more between the last seat and the start of `reloadEnd`: not played until Robin has said whether the
-// reload is to be that much longer (Virgil, AD asked him, 2026-12-23).
+// `reloadLast` spins the cylinder after it (Robin, 2026-12-24, in Virgil, AD's chat, of two films: "2 like you
+// said"). It needs SPIN_ROOM seconds or more between the last seat and the start of `reloadEnd`, and the rules
+// give that now. `reloadLastQuick`, without the spin, is kept for rules that give less.
+const SPIN_ROOM = 0.19;
 const ROUNDS = new Set(['reloadRound', 'reloadRoundB', 'reloadLast', 'reloadLastQuick']);
 const CHAMBERS = 6;
 // Hank, SD's sound of the draw has its cock this far in; off the beat the draw is played to meet it.
@@ -76,9 +77,13 @@ function makeHands(root, clips) {
   // The six empties of `reloadStart`. The lowest numbers are left out first; the last one sticks and is flicked out.
   const cases = Array.from({ length: CHAMBERS }, (_, i) => root.getObjectByName('case' + i)).filter(Boolean);
 
-  /** The clip of the round that goes in next. `last`: it fills the cylinder, or it is the last one he has. */
-  function round(last) {
-    const name = last && acts.reloadLastQuick ? 'reloadLastQuick' : rounds % 2 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound';
+  /**
+   * The clip of the round that goes in next. `last`: it fills the cylinder, or it is the last one he has.
+   * `beat`: the guns are on the music's beat (its own table of times).
+   */
+  function round(last, beat) {
+    const spin = (beat ? WEAPONS_BEAT : WEAPONS).revolver.reload.end - AT.ready >= SPIN_ROOM;
+    const name = last && spin && acts.reloadLast ? 'reloadLast' : last && acts.reloadLastQuick ? 'reloadLastQuick' : rounds % 2 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound';
     rounds++;
     return name;
   }
@@ -151,7 +156,7 @@ function makeHands(root, clips) {
       } else if (ev.type === 'reloadRound') {
         // Its clip was started a moment before, to seat the round now. If it was not (a long frame), from the seat.
         // The rules have counted it: if it was the last, they are at the reload's end already.
-        if (!laid.round) play(round(w.reload?.phase === 'end'), { at: AT.seat, rest: Infinity });
+        if (!laid.round) play(round(w.reload?.phase === 'end', w.beat), { at: AT.seat, rest: Infinity });
         laid.round = false;
       } else if (ev.type === 'reloadEnd') {
         if (now !== 'reloadEnd') {
@@ -173,7 +178,7 @@ function makeHands(root, clips) {
         const ahead = until(g, r.t);
         if (ahead <= AT.seat) {
           const last = w.mag.revolver + 1 >= WEAPONS.revolver.mag || w.reserve.revolver <= 1;
-          play(round(last), { at: AT.seat - ahead, rest: Infinity });
+          play(round(last, w.beat), { at: AT.seat - ahead, rest: Infinity });
           laid.round = true;
         }
       } else if (r && r.phase === 'end' && !laid.end) {

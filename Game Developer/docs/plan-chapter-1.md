@@ -74,7 +74,7 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` GD: the street's air at golden hour (`wave-1-ambience`) copied in and looped under the first level,
      2026-12-22; it comes out if Robin does not want a bed
    - `[x]` GD: the six-shooter's sounds laid on the new clips (the empties by count, the fanning hand, the hammer
-     after an empty click) copied in and wired, 2026-12-23; the cylinder's spin waits for Robin's word
+     after an empty click) copied in and wired, 2026-12-23; the cylinder's spin at the end of the reload since 2026-12-24 (Robin's pick)
    - `[ ]` GD copies the rest in when Hank, SD says each is ready (the repeater, the coach gun, a drink), and wires them
    - `[x]` the things that can be handled (asked and delivered 2026-12-23, wired the same day): 21 sounds, glass
      and wood breaking, a window cracking, a thing lifted, set down, thrown and landing, the cart. The glass and

@@ -46,6 +46,11 @@ date. A number he has not judged is marked "pending".
 4. **Shade went black** where the sky's light was cut to a fifth under a roof. Rule: shade is never darker than about
    0.4 of the open, because the sunlit ground lights it.
 
+5. **A count that is a whole number of the game's steps can run out a step late.** The reload's end set to 0.45 s
+   (27 steps exactly) took 28 on some runs: the count is a decimal taken down a sixtieth at a time. The picture
+   and the sound tell that step ahead, and a test caught them a step apart. Rule: a time in the rules is never an
+   exact number of steps (0.44, not 0.45), or the count is kept in whole steps. (Wade, GD, 2026-12-24)
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).

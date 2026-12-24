@@ -83,8 +83,8 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
 | `draw` | when the rules say the gun is in the hand (`weapon`), and at a level's start | the hammer's click where the sound of the draw has it (0.23 s in; on the beat two small steps in): the clip runs slower to meet it |
 | `reloadStart` | at `reloadStart`, 0.05 s fade | the gate 0.17 s in, as in the sound. As many empties fall as the rules say were fired (`empties` on the event); one always does, the one that sticks. The clip runs on to 0.64 s, the left hand up with the first round, until the first round's clip |
 | `reloadRound`, `reloadRoundB` | 0.108 s **before** the round is counted, turn about (the gun leans one way, then the other) | the seat lands on the count: the number on the screen, the sound and the hand agree |
-| `reloadLastQuick` | the same, for the round that fills the cylinder or is the last he has | no spin: it fits the 0.28 s (0.30 on the beat) the rules give after the last round |
-| `reloadLast` | **not played** | the thumb spins the cylinder once round; it needs 0.19 s or more between the last seat and `reloadEnd`, so the reload would be about 0.13 s longer (0.15 on the beat). Robin's to say: Virgil, AD asked him 2026-12-23 with a film of both |
+| `reloadLast` | the same, for the round that fills the cylinder or is the last he has | **the thumb spins the cylinder once round** (Robin, 2026-12-24, in Virgil, AD's chat, of two films: "2 like you said"). The rules give 0.44 s after the last round for it (0.45 on the beat), where they gave 0.28 (0.30): a full reload is 2.81 s by the table, it was 2.65 |
+| `reloadLastQuick` | **not played** | the last round without the spin; kept in the file, and played only if the rules gave less than 0.19 s between the last seat and `reloadEnd` |
 | `reloadEnd` | so that the hammer's click (0.22 s in) lands as the reload is over | the gate is shut 0.16 s before that; on the beat one small step before, the clip a touch faster |
 
 - A shot that breaks a reload off plays `reloadEnd` fast, in the 0.18 s the rules give.

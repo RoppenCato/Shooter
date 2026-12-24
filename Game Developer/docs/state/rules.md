@@ -177,7 +177,7 @@ feel it". The switch is `input.beat`, handed to the rules every step, so it can 
 | --- | --- | --- | --- |
 | six-shooter, a careful shot | 0.40 (0.417 as played) | 0.45 | 3 |
 | six-shooter, fanned | 0.13 | 0.15 | 1 |
-| six-shooter reload: open, a round, shut | 0.45, 0.32, 0.28 | 0.45, 0.30, 0.30 | 3, 2, 2 |
+| six-shooter reload: open, a round, the end (the cylinder spun, the gate, the hammer: Robin, 2026-12-24, in Virgil, AD's chat, "2 like you said"; it was 0.28 and 0.30 without the spin) | 0.45, 0.32, 0.44 | 0.45, 0.30, 0.45 | 3, 2, 3 |
 | repeater, a shot and the lever | 0.62 | 0.60 | 4 (one beat) |
 | repeater to the shoulder | 0.16 | 0.15 | 1 |
 | repeater reload: open, a round, shut | 0.50, 0.38, 0.32 | 0.45, 0.30, 0.30 | 3, 2, 2 |

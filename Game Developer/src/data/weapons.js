@@ -21,7 +21,11 @@ export const WEAPONS = {
     alt: { mode: 'fan', interval: 0.13, pellets: 1, damage: 34, spread: 4.2, bloom: 1.3, kick: 3.0 },
     moveSpread: 1.4, // added at a full run
     bloomRecover: 6, // degrees a second
-    reload: { style: 'rounds', start: 0.45, round: 0.32, end: 0.28 }, // one round at a time; a shot breaks it off
+    // One round at a time; a shot breaks it off. After the last round the cylinder is spun, then the gate and the
+    // hammer (Robin, 2026-12-24, in Virgil, AD's chat: "2 like you said"): the end is 0.44 s, where it was 0.28
+    // (the 0.16 s more of Virgil, AD's film; 27 steps of the game. Not 0.45: a count of a whole number of steps
+    // can run out a step late, and the picture and the sound tell that step ahead).
+    reload: { style: 'rounds', start: 0.45, round: 0.32, end: 0.44 },
     head: 2.5,
     falloff: [22, 60, 0.5], // full damage to 22 m, down to half at 60 m
     range: 140,
@@ -188,7 +192,8 @@ export const BEAT = {
   afterBreakShut: 0.15, // after the coach gun snaps shut (0.12)
   times: {
     // six-shooter: a shot every 3 steps (0.40), fanned every step (0.13); a round every 2 steps (0.32)
-    revolver: { primary: 0.45, alt: 0.15, draw: 0.3, reload: { start: 0.45, round: 0.3, end: 0.3 } },
+    // the end of the reload is three small steps: the cylinder spun, the gate, the hammer
+    revolver: { primary: 0.45, alt: 0.15, draw: 0.3, reload: { start: 0.45, round: 0.3, end: 0.45 } },
     // repeater: a shot and the lever is one whole beat (0.62); to the shoulder in a step (0.16); a round every 2 steps (0.38)
     rifle: { primary: 0.6, aim: 0.15, draw: 0.45, reload: { start: 0.45, round: 0.3, end: 0.3 } },
     // coach gun: the second barrel 2 steps after the first (0.30); after both, a whole beat (0.55); the reload 10 steps (1.55)

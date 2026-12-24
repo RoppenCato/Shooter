@@ -62,9 +62,15 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 
 The hits are loud on purpose (Hank, SD: 7 dB under the shot, a kill 5 dB under). If the guard pumps on them he
 lowers them: for Robin's ear. In the six-shooter's folder there are also `revolver_shell` (one empty case landing,
-six in order: an extra with no event) and `revolver_spin` (the cylinder spun after the last round, for the clip
-`reloadLast`): the game plays neither. The spin waits for Robin's word on the longer reload (Hank, SD and Virgil,
-AD both asked him, 2026-12-23); its place is 0.176 s after the last round's seat.
+six in order: an extra with no event): the game does not play it.
+
+**The cylinder's spin** (`revolver_spin`, 2 files) is played since 2026-12-24 (Robin, in Virgil, AD's chat, of
+two films of the reload's end: "2 like you said"): when the last round of a six-shooter's reload is counted, its
+last and loudest click 0.176 s after the round's seat (Hank, SD's number; on the beat on the next small step).
+Taken back if a shot breaks the reload off or the gun is put away. After it the gate, 0.16 s before the reload is
+over, and the hammer as it is over, as before. Measured in the pane with the sound at nothing: from the last
+seat, the spin at 0.18 s, the gun ready at 0.45 s; on the beat the spin on the first small step, the gate on the
+second, the hammer on the third. **Not heard by anyone.**
 
 The master guard against clipping sits higher and works more lightly than before (threshold -8 dB, 4 to 1), as
 Hank, SD warned that his shots peak at -1 dBFS and the old setting would make the echo swell: mine, for Robin's ear.
