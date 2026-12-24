@@ -34,7 +34,7 @@ export function botInput(g, bot, dt) {
     let best = null;
     let bestD = 90;
     for (const e of g.enemies) {
-      if (!e.alive) continue;
+      if (!e.alive || e.peaceful) continue;
       const d = Math.hypot(e.x - ex, e.y + 1.2 - ey, e.z - ez);
       if (d < bestD && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)) {
         best = e;
@@ -109,7 +109,7 @@ export function botInput(g, bot, dt) {
       bot.repathT -= dt;
       const key = `${Math.round(goal.x)},${Math.round(goal.z)}`;
       if (!bot.path || bot.repathT <= 0 || key !== bot.goalKey) {
-        bot.path = findPath(g.nav, p.x, p.z, goal.x, goal.z, 60000);
+        bot.path = findPath(g.nav, p.x, p.y, p.z, goal.x, goal.y ?? p.y, goal.z, 60000);
         // Something behind a locked door or up on a roof: leave it for now and want something else.
         if (!bot.path && goal.kind) bot.avoid[goal.id] = g.t + 25;
         bot.pathI = 0;
@@ -191,7 +191,7 @@ function chooseGoal(g, bot) {
   }
   // The nearest outlaw that can be walked to; one with a key before the rest.
   for (const e of g.enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || e.peaceful) continue;
     const d = Math.hypot(e.x - p.x, e.z - p.z) * (e.carries ? 0.3 : 1) + (e.hold ? 40 : 0);
     if (d < bestD) {
       best = e;

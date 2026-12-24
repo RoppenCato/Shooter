@@ -132,6 +132,47 @@ Things an outlaw does with all this today: he walks round what stands in his way
 what is thrown at him, hears glass and wood break and comes to look. He does not push, carry, throw or hide behind
 anything on purpose.
 
+## Houses with rooms (Robin, 2026-12-24)
+
+Robin, 2026-12-24, in Virgil, AD's chat: houses of at least three rooms with furniture of the time, "a massive hotel
+in the middle of the town, thats 4 stores high", "a prison with prisoners behind bars... connected to the sheriffs
+office", and many ways in: a back door, a window, "a hatch on the roof", "a balcony with connected stairs and door".
+His words are in the brief. The plans are Virgil, AD's; the rules below are mine.
+
+- **A house is built to a plan** (`src/data/houses.js` says the form; the plans are his `houses.json` in
+  `assets/models/houses/`: casa, cabin, family, balcony, ranch, jail, hotel). A level says
+  `"houses": [{ "id", "plan", "at": [x, z], "front": "s" | "w" | "n" | "e" }]` and the door every level comes
+  through (`src/sim/level.js`) turns the plan in quarter turns and sets it down: its boxes, doors at any height,
+  hatches, ladders, windows, lamps, furniture, posts and rooms. An outlaw may say `"post": "<house id>/<post name>"`;
+  an outlaw, a thing or a pickup may say `"in": "<house id>"` with its place in the house's own metres. No level
+  uses a house yet: the new Bitter Wells with the hotel in its middle is next.
+- **A ladder**: walk into it to climb (2.4 m a second), back off it or hold Ctrl to go down (so does pushing into
+  it while looking well down), Space lets go. At its top he walks off onto the floor ahead. Not with a crate or a
+  barrel in both arms. A plan's ladder with no floor ahead of it or beside it at its top is refused in plain words.
+  Outlaws do not use ladders.
+- **A hatch** is a door that lies flat: E from on top of it and from under it (from the ladder), it stops a head
+  and a foot when shut, and is not shut on anybody. **A cell's door** ("bars") stops a body and lets a look and a
+  ball through, shut or open.
+- **Furniture** (`THINGS`): table, round table, small table, dresser, wardrobe, washstand, bench, trunk: cover
+  that breaks, too heavy to carry (50 to 170 of the guns' damage; a six-shooter's ball is 34). A cloth screen hides
+  a man and falls to the first ball. A stool is carried and thrown like a chair. Lamp, jug and plate break at a
+  touch and are carried in one hand; a mirror hangs and breaks. Sizes Virgil, AD's, the rest mine.
+- **A prisoner** is a kind of man with no gun: he stands in his cell, looks at who comes near, never fights, and is
+  not counted in "outlaws left" nor in the goal. **Stand-in rule, mine, until Robin says** (the brief's open
+  question 13): he can be shot, and nothing is gained or lost by it.
+- **The outlaws walk stairs.** The way-finding (`src/sim/nav.js`) knows every height a man can stand at in each
+  half-metre square (the ground, a porch, a stair's step, a floor upstairs) and joins two of them when a body can
+  walk from one to the other, so a stair joins the floors with nothing said. A way as narrow as 0.8 m is found
+  (a stair between its rails, the gap between a bed and a wall). A man upstairs with a stair down is no longer
+  rooted to his post; one with no stair (a roof, a porch roof) holds it as before. **Off his path** (backing
+  away, a step to the side) **no outlaw steps over an edge** with no floor within 0.7 m under it.
+- **The numbers** (the trial town in the pane: the hotel, the jail and three houses): 1 394 boxes, 495 things,
+  82 doors, 68 839 standing places, read in 0.34 s. An outlaw walks from the hotel's lobby to its fourth floor in
+  19 s. A level may hold 6 000 boxes (it was 2 500).
+- **Not tested:** nobody has played it; the weak laptop; a fight through several floors with many outlaws; the
+  outlaws and cell doors (they open any door that is not locked); a hatch in a level played by the bot; what a
+  man upstairs does when the stair is blocked by a crate.
+
 ## The levels
 
 - **Bitter Wells** (golden hour): a street of eight buildings, 10 outlaws (15 until 2026-12-24: one walks the

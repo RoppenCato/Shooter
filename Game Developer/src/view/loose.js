@@ -9,12 +9,16 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Batch, skyLit } from './batch.js';
 import { buildKind, GLASS } from './props.js';
 import { holdAt } from '../sim/things.js';
+import { THINGS } from '../data/things.js';
 import KIT from '../../assets/models/things/things.json';
 import kitFile from '../../assets/models/things/things.glb?url';
 import panesFile from '../../assets/models/things/panes.webp?url';
 import { glassy } from '../../assets/models/things/glass.js';
 
-const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass'];
+// The furniture and the small things of a room (2026-12-24): plain boxes of their own size until Virgil, AD's
+// pictures of them land; they keep the turn the plan gives them.
+const ROOM = ['table', 'roundtable', 'sidetable', 'dresser', 'wardrobe', 'washstand', 'bench', 'trunk', 'screen', 'stool', 'lamp', 'jug', 'plate', 'mirror'];
+const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass', ...ROOM];
 const QUARTER = Math.PI / 2;
 const TAU = Math.PI * 2;
 /** After how much of a turn a tumbling thing stands in its box again: there it comes to rest, the short way. */
@@ -359,7 +363,7 @@ export function makeLoose(scene) {
       const small = kind === 'bottle' || kind === 'glass';
       const sky = skyOf(list.length);
       const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
-      if (kit) {
+      if (kit && KIT.models[name]) {
         const glass = KIT.models[name].material === 'glass';
         set.meshes.push(instanced(kit.shapes[name].clone(), glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
         if (kind === 'cart' && kit.shapes[KIT.cart.wheel]) {
@@ -368,7 +372,8 @@ export function makeLoose(scene) {
         }
       } else {
         const batch = new Batch(() => 1);
-        buildKind(batch, kind);
+        const T = THINGS[kind];
+        if (ROOM.includes(kind) || !buildKind(batch, kind)) batch.box('planks', -T.w / 2, 0, -T.d / 2, T.w / 2, T.h, T.d / 2, {});
         for (const [mat, p] of batch.parts) {
           const g = new THREE.BufferGeometry();
           g.setAttribute('position', new THREE.Float32BufferAttribute(p.pos, 3));
@@ -553,7 +558,7 @@ export function makeLoose(scene) {
       st = (level.things ?? []).map((t) => {
         const yaw =
           t.kind === 'cart' ? (t.axis === 'z' ? QUARTER : 0)
-          : t.kind === 'chair' ? rad(t.rot)
+          : t.kind === 'chair' || ROOM.includes(t.kind) ? rad(t.rot ?? 0)
           : t.kind === 'crate' ? Math.floor(luck(t.seed, 1) * 4) * QUARTER // its four sides differ: a whole quarter turn
           : t.kind === 'barrel' ? luck(t.seed, 2) * TAU
           : t.kind === 'bottle' ? (t.shelved ? rad(t.rot) + (luck(t.seed, 5) - 0.5) * 0.66 : luck(t.seed, 5) * TAU) // in a shelf its label shows, a little turned
@@ -720,7 +725,8 @@ export function makeLoose(scene) {
         pieces.live = 1;
         return;
       }
-      const into = KIT.breaksInto[ev.kind];
+      // Furniture breaks into a crate's planks until it has pieces of its own.
+      const into = KIT.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
       if (!into) return;
       const tint = tints[i];
       for (const [name, count] of Object.entries(into)) {
@@ -797,11 +803,11 @@ export function makeLoose(scene) {
               s.ax = t.vz / sp;
               s.az = -t.vx / sp;
             }
-            s.spin += dt * TUMBLE[t.kind] * Math.min(1.5, sp / 5);
+            s.spin += dt * (TUMBLE[t.kind] ?? 0) * Math.min(1.5, sp / 5);
           }
         } else if (s.spin) {
           // It comes to rest the short way, and lies as it landed: a crate may end on its side, a barrel on its head.
-          const same = SAME[t.kind];
+          const same = SAME[t.kind] ?? TAU;
           const home = Math.round(s.spin / same) * same;
           s.spin = home + (s.spin - home) * Math.exp(-dt * 22);
           if (Math.abs(s.spin - home) < 0.004) {

@@ -61,6 +61,17 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   nearby) and also from dead enemies; shooting at things and walls should leave marks." How each of them works
   (which key, how heavy, how much a thing takes before it breaks) is Wade, GD's, mine, to be played and judged:
   `Game Developer\docs\state\rules.md`.
+- **Houses with rooms, a big hotel and a jail** (Robin, 2026-12-24, in Virgil, AD's chat): "Now design a couple of
+  different houses for the city. They should vary in size and number of rooms (but be a comfortable living space
+  size of at least 3 rooms). There should be furniture fitting of the western era and things you can take cover
+  behind, things that can break etc. I also want a massive hotel in the middle of the town, thats 4 stores high,
+  with a big entrance and lobby, connected restaurant and back kitchen. Floors with bedrooms and a 'gathering
+  room'. I also want a prison with prisoners behind bars. Thats connected to the sheriffs office. Think about
+  different ways to entering buildings. Maybe some can only be entered from the front door or windows, maybe some
+  have a back door. Maybe some have a hatch on the roof. Maybe some have a balcony with connected stairs and door
+  up on the balcony as well. Implement your new houses." The houses, their rooms and their furniture are Virgil,
+  AD's; where they stand in a level, the ladders, hatches and doors as rules, the outlaws on the stairs and how
+  many there are, are Wade, GD's (mine). Open: what it means to shoot a prisoner (question 13).
 - **The setting** (Robin, 2026-12-22): a western, "the weapons, areas, style etc need to go with that". The American
   Southwest about 1880 (Wade, GD, mine, from his five paintings: sage, chamisa, mesas). Guns of the time: a
   single-action six-shooter, a lever-action repeater, a double-barrelled coach gun, the same cut short, a
@@ -125,6 +136,10 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-24: more guns (a sawn-off shotgun, a sniper's rifle aimed with Mouse 2, a knife thrown with Mouse 2,
   beside the shotgun and the rifle there are), and outlaws that look more detailed (Robin's words under "How it
   plays" and "The look and the sound"; said in Virgil, AD's chat).
+- 2026-12-24: houses with at least three rooms and period furniture, a hotel four storeys high in the middle of
+  the town, a jail with prisoners joined to the sheriff's office, and many ways into a building: a back door, a
+  window, a hatch in the roof, a balcony with its stair (Robin's words under "How it plays"; said in Virgil, AD's
+  chat).
 - 2026-12-24: the outlaws are stills 1 (the gang) and 2 (the wanted man), with variations so no two look the same;
   the blood and the gunfire are "thrown paint" (take 3), with more blood and an effect he can see and feel on a
   headshot; the six-shooter's reload ends with the cylinder spun (Robin's words under "The look and the sound";
@@ -147,3 +162,5 @@ their section with the date.
 10. The music: a reference he names, or three one-minute pieces from Hank, SD to pick from (Wade, GD).
 11. People and words: do the outlaws shout, is there a story between the levels (Wade, GD).
 12. What Wade, GD may do alone in a long session (Wade, GD).
+13. The prisoners behind the bars: can they be shot, and does it cost or gain anything (Virgil, AD and Wade, GD,
+    2026-12-24). Until he says: they can be shot, nothing gained, nothing lost.

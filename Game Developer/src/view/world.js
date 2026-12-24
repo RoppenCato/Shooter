@@ -131,6 +131,8 @@ function layout(level) {
     if (b.porch?.rect) return [Math.min(r[0], b.porch.rect[0]), Math.min(r[1], b.porch.rect[1]), Math.max(r[2], b.porch.rect[2]), Math.max(r[3], b.porch.rect[3])];
     return r;
   });
+  // The houses with rooms keep the bushes and the dust's tufts out as well.
+  for (const h of level.view.houses ?? []) rects.push(h.rect);
   const inside = (x, z) => x > bx0 && x < bx1 && z > bz0 && z < bz1;
   const road = (x, z) => {
     let k = 0;
@@ -298,6 +300,25 @@ function buildDoors(level, group, paint) {
   const wood = skyLit(new THREE.MeshLambertMaterial({ map: paint.door }), cover);
   const iron = skyLit(new THREE.MeshLambertMaterial({ color: '#2c2824' }), cover);
   return level.doors.map((d) => {
+    // A door of a house whose picture is Virgil, AD's is drawn there.
+    if (d.drawn) return { id: d.id, leaves: [], a: d.open ? 1 : 0 };
+    if (d.flat) {
+      // A hatch (a stand-in until his): a lid that lifts on one edge.
+      const w = d.x1 - d.x0;
+      const pivot = new THREE.Group();
+      pivot.position.set(d.x0, d.y1 - 0.035, d.cz);
+      const lidShape = new THREE.BoxGeometry(w - 0.03, 0.06, d.z1 - d.z0 - 0.03);
+      lidShape.translate(w / 2, 0, 0);
+      const lid = new THREE.Mesh(lidShape, wood);
+      lid.castShadow = true;
+      lid.receiveShadow = true;
+      pivot.add(lid);
+      const ring = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.14), iron);
+      ring.position.set(w - 0.2, 0.045, 0);
+      pivot.add(ring);
+      group.add(pivot);
+      return { id: d.id, leaves: [{ pivot, base: 0, sign: 1, flat: true }], a: d.open ? 1 : 0 };
+    }
     const double = d.width >= 1.7;
     const lw = double ? d.width / 2 : d.width;
     const swing = d.side === 's' || d.side === 'w' ? 1 : -1;
@@ -308,12 +329,26 @@ function buildDoors(level, group, paint) {
       if (d.alongX) pivot.position.set(far ? d.x1 : d.x0, d.y0, d.cz);
       else pivot.position.set(d.cx, d.y0, far ? d.z1 : d.z0);
       const base = d.alongX ? (far ? Math.PI : 0) : far ? Math.PI / 2 : -Math.PI / 2;
-      const g = new THREE.BoxGeometry(lw - 0.03, d.height - 0.04, 0.05);
-      g.translate(lw / 2, d.height / 2, 0);
-      const leaf = new THREE.Mesh(g, wood);
-      leaf.castShadow = true;
-      leaf.receiveShadow = true;
-      pivot.add(leaf);
+      if (d.kind === 'bars') {
+        // A cell's door (a stand-in until his): upright bars and three straps, seen and shot through.
+        for (let u = 0.07; u < lw - 0.04; u += 0.14) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, d.height - 0.08, 0.03), iron);
+          bar.position.set(u, d.height / 2, 0);
+          pivot.add(bar);
+        }
+        for (const v of [0.1, d.height / 2, d.height - 0.1]) {
+          const strap = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.03, 0.05, 0.045), iron);
+          strap.position.set(lw / 2, v, 0);
+          pivot.add(strap);
+        }
+      } else {
+        const g = new THREE.BoxGeometry(lw - 0.03, d.height - 0.04, 0.05);
+        g.translate(lw / 2, d.height / 2, 0);
+        const leaf = new THREE.Mesh(g, wood);
+        leaf.castShadow = true;
+        leaf.receiveShadow = true;
+        pivot.add(leaf);
+      }
       const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.12), iron);
       handle.position.set(lw - 0.13, 1.02, 0);
       pivot.add(handle);
@@ -523,7 +558,7 @@ export function buildWorld(level, paint, quality, dark) {
   const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
   const lamps = level.view.lights.map((l, i) => {
     const on = l.kind === 'fire' || dark || !!l.inside;
-    if (l.kind === 'lamp') {
+    if (l.kind === 'lamp' && !l.drawn) {
       const glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
       glass.position.set(l.x, l.y, l.z);
       group.add(glass);
@@ -536,6 +571,21 @@ export function buildWorld(level, paint, quality, dark) {
     return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7 };
   });
 
+  // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
+  for (const l of level.ladders ?? []) {
+    if (l.drawn) continue;
+    const half = l.w / 2;
+    const wood = mats.post ? 'post' : 'planks';
+    for (const s of [-1, 1]) {
+      const rx = l.x - l.nz * half * s;
+      const rz = l.z + l.nx * half * s;
+      batch.box(wood, rx - 0.03, l.y0, rz - 0.03, rx + 0.03, l.y1, rz + 0.03, {});
+    }
+    for (let y = l.y0 + 0.3; y < l.y1 - 0.05; y += 0.3) {
+      if (l.nx) batch.box(wood, l.x - 0.02, y - 0.02, l.z - half, l.x + 0.02, y + 0.02, l.z + half, {});
+      else batch.box(wood, l.x - half, y - 0.02, l.z - 0.02, l.x + half, y + 0.02, l.z + 0.02, {});
+    }
+  }
   for (const mesh of batch.build(mats)) group.add(mesh);
   const doors = buildDoors(level, group, paint);
   buildScatter(level, lay, group, time, quality);
@@ -553,7 +603,10 @@ export function buildWorld(level, paint, quality, dark) {
         const d = doors[i];
         const target = g && g.doors[i].open ? 1 : 0;
         d.a += (target - d.a) * Math.min(1, dt * 7);
-        for (const leaf of d.leaves) leaf.pivot.rotation.y = leaf.base + leaf.sign * d.a * 1.75;
+        for (const leaf of d.leaves) {
+          if (leaf.flat) leaf.pivot.rotation.z = d.a * 1.75;
+          else leaf.pivot.rotation.y = leaf.base + leaf.sign * d.a * 1.75;
+        }
       }
     },
     dispose() {

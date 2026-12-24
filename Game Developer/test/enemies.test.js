@@ -158,7 +158,7 @@ describe('how an outlaw fights', () => {
 
   it('finds his way round a wall to where he heard something', () => {
     const level = yard({ spawn: { at: [0, 14], yaw: 0 }, enemies: [{ id: 'a', type: 'gunman', at: [0, 6], face: 0 }] });
-    const path = findPath(level.nav, 0, 6, 0, 14);
+    const path = findPath(level.nav, 0, 0, 6, 0, 0, 14);
     const g = game(level);
     run(g, 0.2, keys({ fire: true, firePressed: true, pitch: 1.3 })); // a shot behind the wall
     let closest = 99;

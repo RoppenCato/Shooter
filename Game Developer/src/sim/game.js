@@ -104,7 +104,7 @@ export function stepGame(g, input, dt = STEP) {
       if (ev.type !== 'shot') continue;
       g.stats.shots += 1;
       if (ev.hits.some((h) => h.kind === 'enemy' || h.kind === 'head')) g.stats.hits += 1;
-      g.noise = { x: p.x, z: p.z, r: ev.noise, step: g.step };
+      g.noise = { x: p.x, y: p.y, z: p.z, r: ev.noise, step: g.step };
     }
   } else g.prompt = null;
 
@@ -114,7 +114,7 @@ export function stepGame(g, input, dt = STEP) {
 
   if (g.status === 'playing') {
     const goal = g.level.goal;
-    const done = goal.type === 'boss' ? !g.enemies.find((e) => e.id === goal.enemy)?.alive : g.enemies.every((e) => !e.alive);
+    const done = goal.type === 'boss' ? !g.enemies.find((e) => e.id === goal.enemy)?.alive : g.enemies.every((e) => !e.alive || e.peaceful);
     if (done) {
       g.status = 'cleared';
       g.stats.bounty = bountyOf(g);
@@ -127,7 +127,7 @@ export function stepGame(g, input, dt = STEP) {
 /** What is left to do, for the screen. */
 export function outlawsLeft(g) {
   let n = 0;
-  for (const e of g.enemies) if (e.alive) n += 1;
+  for (const e of g.enemies) if (e.alive && !e.peaceful) n += 1;
   return n;
 }
 
@@ -213,15 +213,18 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
   e.aiming = false;
   e.vx = 0;
   e.vz = 0;
-  g.stats.kills += 1;
-  if (head) g.stats.headshots += 1;
   const T = ENEMIES[e.type];
+  // A man with no gun is no outlaw: nothing is counted for him (a stand-in rule: the brief's open question 13).
+  if (!T.peaceful) {
+    g.stats.kills += 1;
+    if (head) g.stats.headshots += 1;
+  }
   if (e.carries) drop(g, e.carries, e.x, e.y, e.z);
   // Every dead man leaves the rounds he had for his gun (Robin, 2026-12-23), and the wanted man his tonic.
   const rounds = `ammo-${T.weapon}`;
   if (PICKUPS[rounds]) drop(g, rounds, e.x + 0.5, e.y, e.z + 0.3, LEFT_BY_DEAD[rounds]);
   if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
-  events.push({ type: 'enemyDied', id: e.id, head, name: e.name, unseen: quiet && unseen });
+  events.push({ type: 'enemyDied', id: e.id, head, name: e.name, unseen: quiet && unseen, peaceful: !!T.peaceful });
   // The ones near him know now.
   for (const o of g.enemies) {
     if (!o.alive || o.state === 'combat' || Math.hypot(o.x - e.x, o.z - e.z) >= STARTLE) continue;
@@ -320,7 +323,11 @@ function findUse(g) {
     const dx = d.cx - p.x;
     const dz = d.cz - p.z;
     const dist = Math.hypot(dx, dz);
-    if (dist > P.useReach || p.y > d.y1 || p.y + p.h < d.y0) continue;
+    if (d.flat) {
+      // A hatch lies flat: it is reached from on top of it and from under it, as from a ladder.
+      const gap = p.y >= d.y1 - 0.3 ? p.y - d.y1 : d.y0 - (p.y + p.h);
+      if (dist > 1.5 || gap > 1.3) continue;
+    } else if (dist > P.useReach || p.y > d.y1 || p.y + p.h < d.y0) continue;
     const dot = dist > 0.01 ? (dx * f[0] + dz * f[2]) / dist : 1;
     if (dist > 0.7 && dot < 0.3) continue;
     const score = dist - dot;
@@ -331,11 +338,12 @@ function findUse(g) {
   }
   if (seen && (!best || seen.dist < Math.hypot(best.cx - p.x, best.cz - p.z))) return { kind: 'thing', thing: seen.thing, id: seen.thing.id, text: `Pick up the ${THINGS[seen.thing.kind].name}`, can: true };
   if (!best) return null;
-  let text = best.open ? 'Close the door' : 'Open the door';
+  const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : 'door';
+  let text = best.open ? `Close the ${name}` : `Open the ${name}`;
   let can = true;
   if (best.locked) {
     can = !!g.keys[best.locked];
-    text = can ? `Unlock the door with the ${best.locked} key` : `Locked. It needs the ${best.locked} key`;
+    text = can ? `Unlock the ${name} with the ${best.locked} key` : `Locked. It needs the ${best.locked} key`;
   }
   return { kind: 'door', door: best, id: best.id, text, can };
 }
@@ -367,7 +375,7 @@ function inDoorway(d, b) {
 /** An outlaw who walks into a shut, unlocked door opens it. */
 function openDoorAt(g, x, z, body, events) {
   for (const d of g.doors) {
-    if (d.open || d.locked) continue;
+    if (d.open || d.locked || d.flat) continue;
     if (Math.hypot(d.cx - x, d.cz - z) > 1.3 || body.y > d.y1 || body.y + body.h < d.y0) continue;
     d.open = true;
     d.solid = false;

@@ -88,6 +88,10 @@ export const ENEMIES = {
     bounty: 250,
     drop: 'tonic',
   },
+  // A man with no gun behind the bars (Robin, 2026-12-24: "a prison with prisoners behind bars"). He is no outlaw:
+  // he never fights, he is not counted in "outlaws left" nor in the goal. He can be shot, and nothing is gained or
+  // lost by it: a stand-in rule, mine, until Robin says (the brief's open question 13).
+  prisoner: { name: 'Prisoner', peaceful: true, health: 50, weapon: null, speed: 0, sight: 0, fov: 0, hearing: 0, react: 1, aim: 1, interval: [1, 1], accuracy: 0, range: 0, damage: 0, near: 0, far: 0, leash: 0, bounty: 0, drop: null },
 };
 
 /**

@@ -297,6 +297,18 @@ all look the same when spawned random". Still 1 is the gang, still 2 the wanted 
   lies along the boards) and off the hotel's roof, the guns on the beat, both barrels, the built game.
 - **Not seen:** a man on a stair; edges at night; a body on a crate or barrel; dusk and noon; the weak laptop.
 
+## The houses with rooms (`assets/models/houses/`, Virgil, AD, copied 2026-12-24 from his `out\houses`)
+
+`houses.json`: seven plans (casa, cabin, family, balcony, ranch, jail, hotel; 1 537 boxes in all, the hotel 827
+with 46 doors and 49 rooms on four storeys and the roof). The game reads it in `src/data/houses.js`; the form is
+written there, and the rules are in `docs/state/rules.md`, "Houses with rooms". It has no picture of its own yet
+(`"drawn": false`): the game draws a plan's boxes plain in its level's paints, its doors as the game's doors, a
+cell's door as upright iron bars, a hatch as a lid that lifts, a ladder as two rails and rungs, the furniture as
+plain boxes of its own size, a lamp as the game's lamp. All of these are stand-ins until his `houses.js` and
+`furniture.glb` land; a plan with `"drawn": true` is then left to his picture. A plan's `look` and a door's
+`leaf`, `swing`, `hinge` and `outer` are his picture's and are not read by the game. The picture of it in the
+running game: `docs/shots/37-houses-trial.jpg` (268 to 449 draws and about 180 000 triangles in view).
+
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
 Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the guns as

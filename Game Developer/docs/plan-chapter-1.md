@@ -116,6 +116,18 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` AD: a man shot at a roof's edge goes over it and down to the street (it was: half in the air);
      in the game 2026-12-24
    - `[ ]` the frame rate on the weak laptop with ten of them
+11. `[ ] Built` `[ ] Checked` · AD, GD · **Houses with rooms, a hotel four storeys high and a jail** (Robin,
+    2026-12-24, in Virgil, AD's chat): houses of three rooms and more with furniture that is cover and breaks,
+    many ways in (a back door, a window, a hatch in the roof, a balcony with its stair)
+   - `[x]` AD: seven plans as data (`out\houses\houses.json`), 2026-12-24
+   - `[x]` GD: the rules for them, 2026-12-24: plans read and turned, doors at any height, ladders, hatches,
+     cell doors, furniture kinds, prisoners, outlaws on the stairs and never over an edge
+     (`docs/state/rules.md`, "Houses with rooms"); tried in the pane with `dev.play`
+   - `[ ]` AD: the picture of the houses and the furniture (`houses.js`, `furniture.glb`)
+   - `[ ]` AD, GD: the new Bitter Wells with the hotel in its middle (his draft, my outlaws and cover)
+   - `[ ]` Robin: what it means to shoot a prisoner (the brief's open question 13)
+   - `[ ]` SD: a hand and a foot on a ladder's rung, a hatch, a cell door (the game says `rung`; no sound yet)
+   - `[ ]` the frame rate on the weak laptop inside the hotel
 
 ## Needs from the studios, in order
 

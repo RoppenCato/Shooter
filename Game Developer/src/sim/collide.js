@@ -7,7 +7,8 @@ const E = 1e-4;
 /**
  * boxes: [{ x0, y0, z0, x1, y1, z1, mat, ... }]. What opens or moves (the doors, the crates, the carts, the
  * windows' glass) is in world.dyn, each a box of its own with `solid`; one with `see` stops a body and lets a ball
- * and a look through (glass).
+ * and a look through (glass, the bars of a cell), and so does a box of the level itself with `see`.
+ * world.ladders: the spaces in which a body is on a ladder (src/sim/player.js).
  */
 export function makeWorld(boxes, cell = 4) {
   let minX = Infinity;
@@ -29,7 +30,7 @@ export function makeWorld(boxes, cell = 4) {
   const cols = Math.max(1, Math.ceil((maxX - minX) / cell));
   const rows = Math.max(1, Math.ceil((maxZ - minZ) / cell));
   const cells = Array.from({ length: cols * rows }, () => []);
-  const world = { boxes, dyn: [], cell, minX, minZ, cols, rows, cells, stamp: 0 };
+  const world = { boxes, dyn: [], ladders: [], cell, minX, minZ, cols, rows, cells, stamp: 0 };
   boxes.forEach((b, i) => {
     b.i = i;
     b.stamp = 0;
@@ -333,6 +334,7 @@ export function raycast(world, ox, oy, oz, dx, dy, dz, maxT, still = false) {
       const b = list[k];
       if (b.stamp === s) continue;
       b.stamp = s;
+      if (b.see) continue;
       const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, HIT);
       if (t >= 0 && t < best) {
         best = t;
@@ -363,6 +365,7 @@ export function raycastSlow(world, ox, oy, oz, dx, dy, dz, maxT) {
   let best = maxT;
   let bestBox = null;
   for (const b of world.boxes) {
+    if (b.see) continue;
     const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;

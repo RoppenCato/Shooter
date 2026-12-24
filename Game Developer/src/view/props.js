@@ -347,7 +347,9 @@ const BUILD = {
 
 /** One kind of thing alone, about its own middle on the ground, for the things that move (src/view/loose.js). */
 export function buildKind(batch, kind) {
+  if (!BUILD[kind]) return false;
   BUILD[kind](new Kit(batch, new THREE.Matrix4(), 1, 1), { seed: 0, shape: [] }, makeRng(hash(`kind:${kind}`)));
+  return true;
 }
 
 /** Puts one thing of the level into the batch. Returns false for a kind that is drawn another way (the bushes). */

@@ -59,6 +59,18 @@ to 14, all Wade, GD's, none decided.
 17. **The glass sways** with his breath and steadies when he crouches or holds still (Wade, GD). Today it is dead
     still. Cost: a felt number; it could work against "gaming should feel smooth" (Robin, 2026-12-24).
 
+Raised with the houses with rooms, 2026-12-24, none decided:
+
+- **A table tipped over for cover** (Virgil, AD): E on a table lays it on its long side, a wall to crouch behind.
+  He can deliver it tipped.
+- **The lit lamps follow the room** (Virgil, AD): of the five real lamp lights, the ones in the room the player is
+  in come first.
+- **Horses at the hitching rails** (Robin, 2026-12-24, in Virgil, AD's chat: "a little bit of everywhere it makes
+  sense, outside salons etc."; ordered from Virgil, AD after the houses). Open for the rules: a body that stops men
+  and balls; whether a horse can be hurt is Robin's to say.
+- **The outlaws and ladders** (Wade, GD): they walk stairs and no ladder. A man on a roof is safe from being
+  followed; one who climbs after the player would need a rule and a picture.
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.

@@ -18,6 +18,8 @@ export const PLAYER = {
   gravity: 20,
   maxFall: 28,
   stepHeight: 0.4, // a porch or a stair is walked up, not jumped
+  climbSpeed: 2.4, // up and down a ladder, m/s
+  ladderOff: 0.4, // seconds a ladder is let alone after Space lets go of it
   jumpBuffer: 0.12, // Space pressed this long before landing still jumps
   coyote: 0.1, // and this long after walking off an edge
   fallHurtSpeed: 12.5, // landing faster than this hurts (a fall of about 4 m)

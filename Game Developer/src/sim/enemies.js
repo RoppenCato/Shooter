@@ -15,6 +15,8 @@ export function makeEnemy(spec, i) {
     id: spec.id,
     type: spec.type,
     name: spec.name ?? T.name,
+    peaceful: !!T.peaceful, // a man with no gun: he never fights and is not counted
+    fear: 0, // seconds since a shot near a man with no gun: he ducks
     x: spec.x,
     y: spec.y,
     z: spec.z,
@@ -35,9 +37,11 @@ export function makeEnemy(spec, i) {
     hasLos: false,
     wasUnaware: true,
     lastX: spec.x, // where he last knew the player to be
+    lastY: spec.y,
     lastZ: spec.z,
     lostT: 0,
     homeX: spec.x,
+    homeY: spec.y,
     homeZ: spec.z,
     homeYaw: spec.yaw,
     patrol: spec.patrol ?? [],
@@ -48,11 +52,13 @@ export function makeEnemy(spec, i) {
     stay: false,
     carries: spec.carries ?? null,
     goalX: spec.x,
+    goalY: spec.y,
     goalZ: spec.z,
     alertT: 0,
     path: null,
     pathI: 0,
     pathTx: 0,
+    pathTy: 0,
     pathTz: 0,
     repathT: 0,
     stuckT: 0,
@@ -91,6 +97,17 @@ export function stepEnemy(g, e, dt, events, api) {
   }
   const T = ENEMIES[e.type];
   const p = g.player;
+  if (T.peaceful) {
+    // A man with no gun: he stays where he is, looks at who comes near, and ducks at a shot.
+    e.fear = Math.max(0, e.fear - dt);
+    if (g.noise && g.noise.step === g.step && Math.hypot(g.noise.x - e.x, g.noise.z - e.z) < g.noise.r) e.fear = 4;
+    if (p.alive && Math.hypot(p.x - e.x, p.z - e.z) < 9 && Math.abs(p.y - e.y) < 2) e.yaw = turnToward(e.yaw, Math.atan2(-(p.x - e.x), -(p.z - e.z)), dt * 2.5);
+    e.vy = Math.max(-28, e.vy - 20 * dt);
+    moveBody(world, e, 0, e.vy * dt, 0, 0.4, e.onGround);
+    if (e.onGround) e.vy = 0;
+    e.moving = 0;
+    return;
+  }
   const dx = p.x - e.x;
   const dz = p.z - e.z;
   const dy = p.y + p.eye - 0.3 - (e.y + B.eye);
@@ -117,6 +134,7 @@ export function stepEnemy(g, e, dt, events, api) {
   let speed = 0;
   let tx = e.x;
   let tz = e.z;
+  let ty = e.y; // the floor he means to get to
   let byPath = false;
   let faceYaw = null;
 
@@ -131,14 +149,14 @@ export function stepEnemy(g, e, dt, events, api) {
   }
   if (e.state !== 'combat') {
     // Ears: the player's feet, and a gunshot this very step.
-    if (p.alive && p.noise > 0 && dist < p.noise * T.hearing) investigate(e, p.x, p.z, events, 0.25, true);
+    if (p.alive && p.noise > 0 && dist < p.noise * T.hearing) investigate(e, p.x, p.y, p.z, events, 0.25, true);
     else if (g.noise && g.noise.step === g.step) {
       // A shot: he goes to look only when it was near. Farther off he turns to it and stays at his post, wary;
       // one who saw the flash knows the player the sooner when he comes into view.
       const d = Math.hypot(g.noise.x - e.x, g.noise.z - e.z);
       if (d < g.noise.r) {
         const saw = d < T.sight * 1.5 && clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z);
-        investigate(e, g.noise.x, g.noise.z, events, saw ? 0.6 : 0.4, d < GO_LOOK);
+        investigate(e, g.noise.x, g.noise.y ?? e.y, g.noise.z, events, saw ? 0.6 : 0.4, d < GO_LOOK);
       }
     }
   }
@@ -147,11 +165,12 @@ export function stepEnemy(g, e, dt, events, api) {
     if (!e.hold && e.patrol.length) {
       const stops = e.patrol.length + 1;
       const k = e.patrolI % stops;
-      const stop = k === 0 ? [e.homeX, e.homeZ] : e.patrol[k - 1];
+      const stop = k === 0 ? [e.homeX, e.homeZ, e.homeY] : e.patrol[k - 1];
       if (e.waitT > 0) e.waitT -= dt;
       else {
         tx = stop[0];
         tz = stop[1];
+        ty = stop[2] ?? e.y;
         speed = T.speed * 0.42;
         byPath = true;
         if (Math.hypot(tx - e.x, tz - e.z) < 0.6) {
@@ -163,12 +182,13 @@ export function stepEnemy(g, e, dt, events, api) {
     } else if (!e.hold && Math.hypot(e.homeX - e.x, e.homeZ - e.z) > 0.8) {
       tx = e.homeX;
       tz = e.homeZ;
+      ty = e.homeY;
       speed = T.speed * 0.5;
       byPath = true;
     } else if (faceYaw === null) faceYaw = e.homeYaw;
   } else if (e.state === 'alert') {
     e.alertT -= dt;
-    const there = Math.hypot(e.goalX - e.x, e.goalZ - e.z) < 1.3;
+    const there = Math.hypot(e.goalX - e.x, e.goalZ - e.z) < 1.3 && Math.abs(e.goalY - e.y) < 1.5;
     if (e.hold || e.stay || there) {
       // Stand and look about.
       if (faceYaw === null) faceYaw = Math.atan2(-(e.goalX - e.x), -(e.goalZ - e.z)) + (there ? Math.sin(g.t * 1.3 + e.i) * 1.2 : 0);
@@ -176,6 +196,7 @@ export function stepEnemy(g, e, dt, events, api) {
     } else {
       tx = e.goalX;
       tz = e.goalZ;
+      ty = e.goalY;
       speed = T.speed * 0.75;
       byPath = true;
     }
@@ -187,12 +208,14 @@ export function stepEnemy(g, e, dt, events, api) {
   } else if (e.state === 'combat') {
     if (e.hasLos) {
       e.lastX = p.x;
+      e.lastY = p.y;
       e.lastZ = p.z;
       e.lostT = 0;
     } else e.lostT += dt;
     if (!p.alive || e.lostT > 9) {
       e.state = 'alert';
       e.goalX = e.lastX;
+      e.goalY = e.lastY;
       e.goalZ = e.lastZ;
       e.alertT = 5;
       e.aiming = false;
@@ -207,12 +230,14 @@ export function stepEnemy(g, e, dt, events, api) {
         if (!e.hasLos && e.lostT > 0.4) {
           tx = e.lastX;
           tz = e.lastZ;
+          ty = e.lastY;
           speed = T.speed;
           byPath = true;
           if (Math.hypot(tx - e.x, tz - e.z) < 1 || Math.hypot(tx - e.homeX, tz - e.homeZ) > leash) speed = 0;
         } else if (e.hasLos && flat > T.far && !strayed) {
           tx = p.x;
           tz = p.z;
+          ty = p.y;
           speed = T.speed;
           byPath = true;
         } else if (e.hasLos && flat < T.near) {
@@ -259,24 +284,27 @@ export function stepEnemy(g, e, dt, events, api) {
   if (speed > 0) {
     let wx = tx;
     let wz = tz;
+    let onPath = false;
     if (byPath) {
       e.repathT -= dt;
-      if (!e.path || e.repathT <= 0 || Math.hypot(e.pathTx - tx, e.pathTz - tz) > 2.5) {
-        e.path = findPath(g.nav, e.x, e.z, tx, tz, 7000);
+      if (!e.path || e.repathT <= 0 || Math.hypot(e.pathTx - tx, e.pathTz - tz) > 2.5 || Math.abs(e.pathTy - ty) > 1.2) {
+        e.path = findPath(g.nav, e.x, e.y, e.z, tx, ty, tz, 30000);
         e.pathI = 0;
         e.pathTx = tx;
+        e.pathTy = ty;
         e.pathTz = tz;
         e.repathT = 0.9 + (e.i % 5) * 0.12;
       }
       if (e.path && e.path.length) {
         let wp = e.path[Math.min(e.pathI, e.path.length - 1)];
-        if (Math.hypot(wp[0] - e.x, wp[1] - e.z) < 0.4 && e.pathI < e.path.length - 1) {
+        if (Math.hypot(wp[0] - e.x, wp[1] - e.z) < 0.4 && Math.abs(wp[2] - e.y) < 1 && e.pathI < e.path.length - 1) {
           e.pathI += 1;
           wp = e.path[e.pathI];
         }
         wx = wp[0];
         wz = wp[1];
-      }
+        onPath = true;
+      } else if (Math.abs(ty - e.y) > 1.2) speed = 0; // no way to that floor: he does not walk at the wall under it
     }
     const ddx = wx - e.x;
     const ddz = wz - e.z;
@@ -284,6 +312,13 @@ export function stepEnemy(g, e, dt, events, api) {
     if (d > 0.08) {
       e.vx = (ddx / d) * speed;
       e.vz = (ddz / d) * speed;
+      // Off the path (backing away, a step to the side) he looks where he puts his feet: never over an edge with
+      // no floor under it.
+      if (!onPath && speed > 0 && !raycast(world, e.x + (ddx / d) * 0.45, e.y + 0.3, e.z + (ddz / d) * 0.45, 0, -1, 0, 1)) {
+        e.vx = 0;
+        e.vz = 0;
+        e.strafe = -e.strafe;
+      }
       if (faceYaw === null) faceYaw = Math.atan2(-ddx, -ddz);
     } else {
       e.vx = 0;
@@ -325,12 +360,14 @@ function aimingNow(g) {
 }
 
 /** Something heard. `go`: he walks over to look; otherwise he turns to it and stays where he is, wary. */
-function investigate(e, x, z, events, notice, go) {
+function investigate(e, x, y, z, events, notice, go) {
+  if (e.peaceful) return;
   if (e.state === 'idle') events.push({ type: 'alert', id: e.id });
   if (e.state === 'alert' && !e.stay && !go) return; // already on his way to look: a far shot does not call him back
   e.state = 'alert';
   e.stay = !go;
   e.goalX = x;
+  e.goalY = y;
   e.goalZ = z;
   e.alertT = go ? 8 : 12;
   e.notice = Math.max(e.notice, notice);
@@ -339,14 +376,15 @@ function investigate(e, x, z, events, notice, go) {
 
 /** A friend fell close by: he comes to see, knowing roughly where from. */
 export function startle(g, e, events) {
-  if (e.alive && e.state !== 'combat') investigate(e, g.player.x, g.player.z, events, 0.7, true);
+  if (e.alive && e.state !== 'combat') investigate(e, g.player.x, g.player.y, g.player.z, events, 0.7, true);
 }
 
 export function startCombat(g, e, events, api) {
-  if (e.state === 'combat' || !e.alive) return;
+  if (e.state === 'combat' || !e.alive || e.peaceful) return;
   e.state = 'combat';
   e.notice = 1;
   e.lastX = g.player.x;
+  e.lastY = g.player.y;
   e.lastZ = g.player.z;
   e.lostT = 0;
   e.shots = 0;
@@ -357,7 +395,7 @@ export function startCombat(g, e, events, api) {
   // His friends hear him.
   for (const o of g.enemies) {
     if (o === e || !o.alive || o.state === 'combat') continue;
-    if (Math.hypot(o.x - e.x, o.y - e.y, o.z - e.z) < SHOUT) investigate(o, g.player.x, g.player.z, events, 0.6, true);
+    if (Math.hypot(o.x - e.x, o.y - e.y, o.z - e.z) < SHOUT) investigate(o, g.player.x, g.player.y, g.player.z, events, 0.6, true);
   }
 }
 

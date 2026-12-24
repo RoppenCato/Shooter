@@ -10,6 +10,7 @@ import { LEVELS } from './data/levels/index.js';
 import { SKIES } from './data/skies.js';
 import { HOLD_AGAIN } from './data/feel.js';
 import { readLevel } from './sim/level.js';
+import { HOUSES } from './data/houses.js';
 import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
 import { WEAPON_ORDER } from './data/weapons.js';
 import { makeBot, botInput } from './sim/bot.js';
@@ -328,6 +329,24 @@ if (free) {
     view,
     levels,
     start: (id) => start(Math.max(0, order.indexOf(id))),
+    /**
+     * A level and house plans that are in no file of the game, to try them: `data` in the shape of a file in
+     * src/data/levels, `plans` in the shape of houses.json's "plans" (they are laid over the game's own).
+     * Returns the level's id, or the list of what is wrong with it in plain words.
+     */
+    play(data, plans = null) {
+      const r = readLevel(data, plans ? { ...HOUSES, ...plans } : HOUSES);
+      if (!r.ok) return r.errors;
+      const at = order.indexOf(r.level.id);
+      if (at >= 0) levels[at] = r.level;
+      else {
+        levels.push(r.level);
+        order.push(r.level.id);
+      }
+      start(order.indexOf(r.level.id));
+      return r.level.id;
+    },
+    plans: HOUSES,
     /** The beat test: 0 off, 1 in time, 2 locked. */
     beat: (n) => setBeat(n, { keep: false }),
     /** Stands the player somewhere, looking a way (degrees: 0 north, 90 west; up is positive). */

@@ -11,14 +11,35 @@ import { PICKUPS } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
 import { PLAYER } from '../data/player.js';
 import { THINGS } from '../data/things.js';
+import { HOUSES } from '../data/houses.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
 const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
+const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 
-/** Returns { ok, errors, level }. `level` is null when the file cannot be played. */
-export function readLevel(data) {
+/**
+ * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
+ * turns. pt: a point; rect: a rectangle; alongX: does a wall that runs "along" x or z in the plan run along x in
+ * the level; deg: what is added to an angle (0 north, 90 west).
+ */
+function frame(front, ax, az) {
+  const k = front === 'e' ? 1 : front === 'n' ? 2 : front === 'w' ? 3 : 0;
+  const pt = (x, z) => (k === 0 ? [ax + x, az + z] : k === 1 ? [ax + z, az - x] : k === 2 ? [ax - x, az - z] : [ax - z, az + x]);
+  const rect = (x0, z0, x1, z1) => {
+    const a = pt(x0, z0);
+    const b = pt(x1, z1);
+    return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+  };
+  return { deg: k * 90, pt, rect, alongX: (along) => (along === 'x') === (k % 2 === 0) };
+}
+
+/**
+ * Returns { ok, errors, level }. `level` is null when the file cannot be played. `plans`: the plans its houses
+ * are built to (src/data/houses.js).
+ */
+export function readLevel(data, plans = HOUSES) {
   const errors = [];
   const say = (m) => errors.push(m);
   if (!data || typeof data !== 'object') return { ok: false, errors: ['The level is not a list of things: it is empty or of the wrong kind.'], level: null };
@@ -117,6 +138,146 @@ export function readLevel(data) {
     expandBuilding(b, add, doors, lights, panes);
     buildings.push(b);
   }
+  // The houses with rooms, each built to a plan and set down turned. Their boxes are the plan's own; the picture of
+  // them is the plan's too once it is "drawn", and the game's plain boxes until then.
+  const houses = [];
+  const ladders = [];
+  const frames = new Map();
+  const posts = new Map();
+  for (const [n, raw] of (data.houses ?? []).entries()) {
+    const hid = raw.id ?? `house${n + 1}`;
+    const plan = plans?.[raw.plan];
+    const at = twoNumbers(raw.at);
+    if (!plan) {
+      say(`The house "${hid}" is built to the plan "${raw.plan}", which the game does not have; the plans are: ${Object.keys(plans ?? {}).join(', ') || 'none yet'}.`);
+      continue;
+    }
+    if (!at) {
+      say(`The house "${hid}" needs "at": [x, z] (its middle).`);
+      continue;
+    }
+    if (ids.has(hid)) say(`Two buildings are called "${hid}".`);
+    ids.add(hid);
+    const front = SIDES.includes(raw.front) ? raw.front : 's';
+    const f = frame(front, at[0], at[1]);
+    frames.set(hid, f);
+    const drawn = !!plan.drawn;
+    const tag = { building: hid, draw: !drawn };
+    const bad = (what, k, needs) => say(`${what} number ${k + 1} of the plan "${raw.plan}" needs ${needs}.`);
+    for (const [k, b] of (plan.boxes ?? []).entries()) {
+      if (!Array.isArray(b) || !b.slice(0, 6).every(Number.isFinite) || b.length < 6) {
+        bad('Box', k, '[x0, y0, z0, x1, y1, z1, "mat"]');
+        continue;
+      }
+      const r = f.rect(b[0], b[2], b[3], b[5]);
+      add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', b[7] === 'see' ? { ...tag, see: true } : tag);
+    }
+    for (const [k, d] of (plan.doors ?? []).entries()) {
+      if (![d.x, d.y, d.z].every(Number.isFinite) || (d.along !== 'x' && d.along !== 'z')) {
+        bad('Door', k, '"x", "y", "z" (the middle of its foot) and "along": "x" or "z" (the way its wall runs)');
+        continue;
+      }
+      const w = num(d.w, 1.2);
+      const h = num(d.h, DOOR_H);
+      const [cx, cz] = f.pt(d.x, d.z);
+      const alongX = f.alongX(d.along);
+      const bars = d.kind === 'bars';
+      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : 'door', side: alongX ? 's' : 'e', alongX, locked: d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y, y1: d.y + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
+      if (alongX) Object.assign(door, { x0: cx - w / 2, x1: cx + w / 2, z0: cz - 0.04, z1: cz + 0.04 });
+      else Object.assign(door, { x0: cx - 0.04, x1: cx + 0.04, z0: cz - w / 2, z1: cz + w / 2 });
+      doors.push(door);
+    }
+    // A hatch is a door that lies flat in a floor or a roof.
+    for (const [k, d] of (plan.hatches ?? []).entries()) {
+      if (![d.x, d.y, d.z, d.w, d.d].every(Number.isFinite)) {
+        bad('Hatch', k, '"x", "y", "z" (the middle of its top face), "w" and "d"');
+        continue;
+      }
+      const r = f.rect(d.x - d.w / 2, d.z - d.d / 2, d.x + d.w / 2, d.z + d.d / 2);
+      doors.push({ id: `${hid}-${d.id ?? `hatch${k + 1}`}`, building: hid, kind: 'hatch', flat: true, side: 's', alongX: true, locked: d.locked ?? null, open: !!d.open, width: r[2] - r[0], height: r[3] - r[1], y0: d.y - 0.07, y1: d.y, solid: !d.open, mat: 'door', drawn, x0: r[0], x1: r[2], z0: r[1], z1: r[3], cx: (r[0] + r[2]) / 2, cz: (r[1] + r[3]) / 2 });
+    }
+    for (const [k, l] of (plan.ladders ?? []).entries()) {
+      if (![l.x, l.z, l.y0, l.y1].every(Number.isFinite) || !SIDES.includes(l.face) || !(l.y1 > l.y0)) {
+        bad('Ladder', k, '"x", "z", "y0", "y1" (the floor one steps off onto, above y0) and "face": n, s, w or e (the way one looks when climbing)');
+        continue;
+      }
+      const [x, z] = f.pt(l.x, l.z);
+      const yaw = ((YAW[l.face] + f.deg) * Math.PI) / 180;
+      const nx = Math.round(-Math.sin(yaw));
+      const nz = Math.round(-Math.cos(yaw));
+      const half = num(l.w, 0.6) / 2;
+      // The space in which a body is on it: as wide as the ladder, a little way out towards the climber.
+      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0, y1: l.y1, nx, nz, w: half * 2, drawn };
+      if (nx) Object.assign(lad, { x0: Math.min(x - nx * 0.3, x + nx * 0.12), x1: Math.max(x - nx * 0.3, x + nx * 0.12), z0: z - half, z1: z + half });
+      else Object.assign(lad, { x0: x - half, x1: x + half, z0: Math.min(z - nz * 0.3, z + nz * 0.12), z1: Math.max(z - nz * 0.3, z + nz * 0.12) });
+      ladders.push(lad);
+    }
+    for (const [k, q] of (plan.panes ?? []).entries()) {
+      if (![q.x, q.y, q.z, q.w, q.h].every(Number.isFinite) || (q.along !== 'x' && q.along !== 'z')) {
+        bad('Window', k, '"x", "y", "z" (the middle of its foot), "w", "h" and "along": "x" or "z"');
+        continue;
+      }
+      const [px, pz] = f.pt(q.x, q.z);
+      const alongX = f.alongX(q.along);
+      panes.push({ alongX, c: alongX ? px : pz, m: alongX ? pz : px, w: q.w, y0: q.y, y1: q.y + q.h });
+    }
+    for (const q of plan.lamps ?? []) {
+      if (![q.x, q.y, q.z].every(Number.isFinite)) continue;
+      const [px, pz] = f.pt(q.x, q.z);
+      lights.push({ x: px, y: q.y, z: pz, kind: q.kind === 'fire' ? 'fire' : 'lamp', inside: hid, drawn });
+    }
+    for (const [k, t] of (plan.things ?? []).entries()) {
+      const T = THINGS[t.kind];
+      if (!T || t.kind === 'pane' || ![t.x, t.z].every(Number.isFinite)) {
+        say(`Thing number ${k + 1} of the plan "${raw.plan}" is a "${t.kind}" at (${t.x}, ${t.z}): the game does not know the kind (they are in src/data/things.js) or the place is no number.`);
+        continue;
+      }
+      const [px, pz] = f.pt(t.x, t.z);
+      const rot = (((num(t.rot, 0) + f.deg) % 360) + 360) % 360;
+      const turned = rot === 90 || rot === 270;
+      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
+    }
+    for (const q of plan.posts ?? []) {
+      if (typeof q.name !== 'string' || ![q.x, q.y, q.z].every(Number.isFinite)) continue;
+      const [px, pz] = f.pt(q.x, q.z);
+      posts.set(`${hid}/${q.name}`, { x: px, y: q.y, z: pz, face: (num(q.face, 180) + f.deg) % 360 });
+    }
+    const size = threeNumbers(plan.size) ?? [10, 4, 10];
+    houses.push({
+      id: hid,
+      plan: raw.plan,
+      at,
+      front,
+      deg: f.deg,
+      drawn,
+      height: size[1],
+      rect: f.rect(-size[0] / 2, -size[2] / 2, size[0] / 2, size[2] / 2),
+      rooms: (plan.rooms ?? []).filter((q) => fourNumbers(q.rect)).map((q) => ({ name: q.name ?? 'room', rect: f.rect(q.rect[0], q.rect[1], q.rect[2], q.rect[3]), y: num(q.y, 0) })),
+    });
+  }
+  // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
+  // give its place in a house's own metres ("in": the house's id).
+  const local = (o, what) => {
+    if (typeof o.post === 'string') {
+      const q = posts.get(o.post);
+      if (!q) {
+        say(`${what} stands at the post "${o.post}", which no house of the level has; a post is "<house id>/<post name>".`);
+        return o;
+      }
+      return { ...o, at: [q.x, q.z], y: o.y ?? q.y, face: o.face ?? q.face };
+    }
+    if (o.in === undefined) return o;
+    const f = frames.get(o.in);
+    const at = twoNumbers(o.at);
+    if (!f) {
+      say(`${what} is "in" the house "${o.in}", which the level does not have.`);
+      return o;
+    }
+    if (!at) return o;
+    const turn = (v) => (Number.isFinite(v) ? (v + f.deg) % 360 : v);
+    return { ...o, at: f.pt(at[0], at[1]), rot: turn(o.rot), face: turn(o.face), patrol: o.patrol?.map((q) => (Array.isArray(q) && q.length >= 2 ? [...f.pt(q[0], q[1]), ...q.slice(2)] : q)) };
+  };
+
   // Every window has its glass.
   for (const o of panes) loose.push({ kind: 'pane', x: o.alongX ? o.c : o.m, y: o.y0, z: o.alongX ? o.m : o.c, w: o.alongX ? o.w : 0.04, h: o.y1 - o.y0, d: o.alongX ? 0.04 : o.w, alongX: o.alongX, seed: loose.length });
 
@@ -130,7 +291,8 @@ export function readLevel(data) {
     }
     return 0;
   };
-  for (const [n, p] of (data.props ?? []).entries()) {
+  for (const [n, rawProp] of (data.props ?? []).entries()) {
+    const p = local(rawProp, `The ${rawProp.kind} number ${n + 1}`);
     const def = PROPS[p.kind];
     const at = twoNumbers(p.at);
     if (!def) {
@@ -232,14 +394,24 @@ export function readLevel(data) {
   }
 
   const world = makeWorld(boxes, 4);
+  world.ladders = ladders;
+  // A ladder must let a man off at its top: floor ahead of it (the way he looks) or to a side.
+  for (const l of ladders) {
+    const stand = (x, z) => !blockedAt(world, x, l.y1 + 0.02, z, PLAYER.radius, PLAYER.standHeight) && !!blockedAt(world, x, l.y1 - 0.25, z, PLAYER.radius, 0.25);
+    const bx = l.x - l.nx * 0.35;
+    const bz = l.z - l.nz * 0.35;
+    if (!stand(l.x + l.nx * 0.6, l.z + l.nz * 0.6) && !stand(bx - l.nz * 0.9, bz + l.nx * 0.9) && !stand(bx + l.nz * 0.9, bz - l.nx * 0.9)) {
+      say(`The ladder "${l.id}" ends where nobody can step off it: at its top (height ${l.y1}) there is no free floor ahead of it or beside it.`);
+    }
+  }
   // A thing with no height of its own stands on the floor under it.
   for (const t of loose) if (t.y === null) t.y = floorAt(world, t.x, t.z, Math.min(t.w, t.d) / 2);
   const inThing = (x, y, z, r, h) => loose.some((t) => THINGS[t.kind].solid && !THINGS[t.kind].see && x + r > t.x - t.w / 2 && x - r < t.x + t.w / 2 && z + r > t.z - t.d / 2 && z - r < t.z + t.d / 2 && y < t.y + t.h && y + h > t.y);
-  const nav = makeNav(boxes, bounds, 0.5, ENEMY_BODY.r + 0.02);
-  // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its squares then).
+  const nav = makeNav(world, bounds, 0.5, ENEMY_BODY.r + 0.02, ENEMY_BODY.h);
+  // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its places then).
   for (const d of doors) {
     d.cells = [];
-    if (d.locked) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells);
+    if (d.locked && !d.flat) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells, d.y0 - 0.5, d.y0 + 1);
   }
 
   // The start
@@ -254,9 +426,10 @@ export function readLevel(data) {
   // The outlaws
   const enemies = [];
   const enemyIds = new Set();
-  for (const [n, e] of (data.enemies ?? []).entries()) {
+  for (const [n, rawEnemy] of (data.enemies ?? []).entries()) {
+    const eid = rawEnemy.id ?? `outlaw${n + 1}`;
+    const e = local(rawEnemy, `The outlaw "${eid}"`);
     const at = twoNumbers(e.at);
-    const eid = e.id ?? `outlaw${n + 1}`;
     if (!ENEMIES[e.type]) {
       say(`The outlaw "${eid}" is a "${e.type}", which the game does not know; the kinds are ${Object.keys(ENEMIES).join(', ')}.`);
       continue;
@@ -271,14 +444,16 @@ export function readLevel(data) {
     if (!inside(at[0], at[1])) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
     else if (blockedAt(world, at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h) || inThing(at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) stands inside something solid.`);
     else if (!blockedAt(world, at[0], y - 0.3, at[1], ENEMY_BODY.r, 0.25)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) has nothing under his feet at height ${y}.`);
-    const patrol = (e.patrol ?? []).map(twoNumbers).filter(Boolean);
+    // His round: [x, z], or [x, z, y] for a stop on another floor.
+    const patrol = (e.patrol ?? []).filter((q) => Array.isArray(q) && q.length >= 2 && q.every(Number.isFinite)).map((q) => [q[0], q[1], num(q[2], y)]);
     if (e.carries && !PICKUPS[e.carries]) say(`The outlaw "${eid}" carries "${e.carries}", which the game does not know.`);
-    enemies.push({ id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold || y > 0.6, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null });
+    enemies.push({ id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null });
   }
 
   // The pickups
   const pickups = [];
-  for (const [n, p] of (data.pickups ?? []).entries()) {
+  for (const [n, rawPickup] of (data.pickups ?? []).entries()) {
+    const p = local(rawPickup, `The ${rawPickup.kind} number ${n + 1}`);
     const at = twoNumbers(p.at);
     if (!PICKUPS[p.kind]) {
       say(`Pickup number ${n + 1} is a "${p.kind}", which the game does not know; the kinds are in src/data/pickups.js.`);
@@ -308,7 +483,7 @@ export function readLevel(data) {
   const goal = data.goal?.type === 'boss' ? { type: 'boss', enemy: data.goal.enemy } : { type: 'all' };
   if (data.goal && data.goal.type !== 'boss' && data.goal.type !== 'all') say(`The goal "${data.goal.type}" does not exist; it is "boss" (bring down one named outlaw) or "all".`);
   if (goal.type === 'boss' && !enemyIds.has(goal.enemy)) say(`The goal is to bring down "${goal.enemy}", but no outlaw has that id.`);
-  if (!enemies.length) say('The level has no outlaws.');
+  if (!enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
 
   // Every lock has a key somewhere.
   for (const d of doors) {
@@ -323,14 +498,20 @@ export function readLevel(data) {
     const open = cloneNav(nav);
     for (const d of doors) for (const c of d.cells) open.blocked[c] = 0;
     for (const e of enemies) {
-      if (e.hold) continue;
-      if (!findPath(open, spawn.x, spawn.z, e.x, e.z, 200000)) say(`The outlaw "${e.id}" at (${e.x}, ${e.z}) cannot be walked to from the start.`);
+      if (e.hold || ENEMIES[e.type].peaceful) continue;
+      const way = findPath(open, spawn.x, spawn.y, spawn.z, e.x, e.y, e.z, 400000);
+      const there = way && Math.abs(way[way.length - 1][2] - e.y) < 0.6;
+      // A man above the ground with no stair to him holds his post (a roof, a balcony reached by a ladder); a
+      // man on the ground must be reachable.
+      if (!there && e.y > 0.6) e.hold = true;
+      else if (!there) say(`The outlaw "${e.id}" at (${e.x}, ${e.z}) cannot be walked to from the start.`);
     }
     for (const p of pickups) {
       if (p.y > 0.6) continue;
-      if (!findPath(open, spawn.x, spawn.z, p.x, p.z, 200000)) say(`The ${p.kind} at (${p.x}, ${p.z}) cannot be walked to from the start.`);
+      if (!findPath(open, spawn.x, spawn.y, spawn.z, p.x, p.y, p.z, 400000)) say(`The ${p.kind} at (${p.x}, ${p.z}) cannot be walked to from the start.`);
     }
   }
+  for (const e of enemies) delete e.perch;
 
   const level = {
     id,
@@ -344,6 +525,7 @@ export function readLevel(data) {
     spawn,
     world,
     nav,
+    ladders,
     doors,
     things: loose,
     enemies,
@@ -351,7 +533,7 @@ export function readLevel(data) {
     secrets,
     goal,
     // For the picture only
-    view: { buildings, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+    view: { buildings, houses, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
   };
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
 }
@@ -384,7 +566,7 @@ function expandBuilding(b, add, doors, lights, panes) {
       const c = mid + o.offset;
       holes.push({ c, half: o.width / 2, bottom: b.floor, top: b.floor + DOOR_H });
       const m = (f0 + f1) / 2;
-      const door = { id: `${b.id}-door${k + 1}`, building: b.id, side, alongX, locked: o.locked, open: o.open, width: o.width, height: DOOR_H, y0: b.floor, y1: b.floor + DOOR_H, solid: !o.open, mat: 'door' };
+      const door = { id: `${b.id}-door${k + 1}`, building: b.id, kind: 'door', side, alongX, locked: o.locked, open: o.open, width: o.width, height: DOOR_H, y0: b.floor, y1: b.floor + DOOR_H, solid: !o.open, mat: 'door' };
       if (alongX) Object.assign(door, { x0: c - o.width / 2, x1: c + o.width / 2, z0: m - 0.04, z1: m + 0.04, cx: c, cz: m });
       else Object.assign(door, { x0: m - 0.04, x1: m + 0.04, z0: c - o.width / 2, z1: c + o.width / 2, cx: m, cz: c });
       doors.push(door);

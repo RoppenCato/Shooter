@@ -19,6 +19,9 @@ when the AI tests.
 
 - `dev.start('lantern-gulch')` · `dev.sky('dusk')` (the same level under another time of day: golden, dusk, night, noon)
 - `dev.place(x, z, yawDeg, pitchDeg, y?)` stands the player somewhere, looking a way (0 north, 90 west)
+- `dev.play(levelData, plans?)` reads and starts a level that is in no file of the game (the shape of a file in
+  `src/data/levels`), with house plans laid over the game's own (`dev.plans`); it returns the level's id, or the
+  list of what is wrong with it in plain words. How Virgil, AD tries a layout or a plan from outside.
 - `dev.held.fwd = 1` (also `strafe`, `crouch`, `sneak`, `fire`, `alt`) · `dev.press('fire')` (also `alt`, `jump`,
   `reload`, `use`, and `dev.press('weapon', 'rifle')`)
 - `dev.frames(60)` draws frames now (a hidden pane draws almost none by itself) · `dev.step(60)` steps the game only

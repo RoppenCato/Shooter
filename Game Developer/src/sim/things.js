@@ -51,7 +51,7 @@ export function makeThings(level) {
       rest: true, // it lies still and is not looked at until something near it changes
       still: 0,
       spent: false, // it has struck somebody on this flight
-      shelved: !!s.shelved, // it stands in a shelf: it never falls, it is shot or taken
+      shelved: !!s.shelved || !!T.hangs, // it stands in a shelf or hangs on a wall: it never falls, it is shot or taken
       holds: s.holds ?? null, // what is inside a crate
       cracked: false,
       alongX: !!s.alongX,
@@ -85,9 +85,10 @@ export function settle(g) {
 }
 
 function shut(g, t) {
-  if (!t.alive || t.held || !t.solid || t.see || t.y1 <= 0.46 || t.y0 >= 1.7) return;
+  if (!t.alive || t.held || !t.solid || t.see) return;
+  // It shuts every standing place where it would be in a man's way between his knee and his head.
   const r = g.nav.r;
-  mark(g.nav, t.x0 - r, t.z0 - r, t.x1 + r, t.z1 + r, 1, t.cells);
+  mark(g.nav, t.x0 - r, t.z0 - r, t.x1 + r, t.z1 + r, 1, t.cells, t.y0 - 1.69, t.y1 - 0.47);
 }
 
 function open(g, t) {

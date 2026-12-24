@@ -20,12 +20,12 @@ describe('every level comes through the door', () => {
       expect(r.errors).toEqual([]);
       const l = r.level;
       const solid = l.world.boxes.length;
-      const open = l.nav.blocked.reduce((n, v) => n + (v ? 0 : 1), 0);
+      const open = l.nav.blocked.reduce((n, v, i) => n + (v || l.nav.y[i] > 0.45 ? 0 : 1), 0);
       console.log(
         `${l.id} "${l.name}": ${solid} boxes, ${l.view.buildings.length} buildings, ${l.doors.length} doors (${l.doors.filter((d) => d.locked).length} locked), ${l.enemies.length} outlaws, ${l.pickups.length} pickups, ${l.secrets.length} hidden places, ` +
           `${Math.round(open * 0.25)} m² of open ground, sky "${l.sky}", par ${l.par} s`,
       );
-      expect(solid).toBeLessThan(2500); // the budget: more than this and the level is cut in two
+      expect(solid).toBeLessThan(6000); // the budget (2500 until the houses with rooms, 2026-12-24): more and the level is cut in two
       expect(l.enemies.length).toBeGreaterThan(0);
     });
   }

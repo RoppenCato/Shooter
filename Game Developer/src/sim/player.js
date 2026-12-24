@@ -1,4 +1,5 @@
-// The player's body: walking, sneaking (Shift), crouching (Ctrl), jumping (Space), falling. A pure step: the same
+// The player's body: walking, sneaking (Shift), crouching (Ctrl), jumping (Space), falling, climbing a ladder (walk
+// into it; back off it or Ctrl to go down; Space lets go). A pure step: the same
 // body and the same keys give the same next body. The felt numbers are in src/data/player.js.
 
 import { moveBody, blockedAt } from './collide.js';
@@ -36,12 +37,15 @@ export function makePlayer(spawn) {
     aim: 0, // 0 to 1: the rifle at the shoulder slows the feet
     aimSlow: 0,
     burden: 0, // 0 to 1: what he carries slows his feet
+    ladder: false, // he is on a ladder
+    offLadder: 0, // seconds until he takes hold of a ladder again
+    rung: 0, // how far he has climbed since the last rung was heard
   };
 }
 
 /**
  * input: { fwd, strafe (-1..1), yaw, pitch (radians, where he looks), jump (pressed this step), crouch, sneak (held) }.
- * Events pushed: jump, land { speed, hurt }, footstep { quiet, mat }.
+ * Events pushed: jump, land { speed, hurt }, footstep { quiet, mat }, rung (a hand and a foot on a ladder).
  */
 export function stepPlayer(world, p, input, dt, events) {
   p.px = p.x;
@@ -85,7 +89,7 @@ export function stepPlayer(world, p, input, dt, events) {
   const cos = Math.cos(p.yaw);
   const wx = (-sin * f + cos * s) * top;
   const wz = (-cos * f - sin * s) * top;
-  const maxDv = (p.onGround ? P.accel : P.airAccel) * dt;
+  const maxDv = (p.onGround || p.ladder ? P.accel : P.airAccel) * dt;
   let ax = wx - p.vx;
   let az = wz - p.vz;
   const al = Math.hypot(ax, az);
@@ -98,6 +102,12 @@ export function stepPlayer(world, p, input, dt, events) {
 
   // Jumping: a press a moment before landing still counts, and so does one a moment after walking off an edge.
   p.jumpBuf = input.jump ? P.jumpBuffer : Math.max(0, p.jumpBuf - dt);
+  // On a ladder Space lets go of it.
+  p.offLadder = Math.max(0, p.offLadder - dt);
+  if (p.ladder && !p.onGround && input.jump) {
+    p.offLadder = P.ladderOff;
+    p.jumpBuf = 0;
+  }
   p.air = p.onGround ? 0 : p.air + dt;
   let jumped = false;
   if (p.jumpBuf > 0 && (p.onGround || (p.air < P.coyote && p.vy <= 0))) {
@@ -108,7 +118,31 @@ export function stepPlayer(world, p, input, dt, events) {
     jumped = true;
     events.push({ type: 'jump' });
   }
-  p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
+  // A ladder holds him: no falling while he is on it. Pushing into it climbs; backing off it or Ctrl goes down, and
+  // so does pushing into it while looking well down. At its top he walks off it onto the floor. Not with a crate or
+  // a barrel in both arms.
+  const lad = jumped || p.offLadder > 0 || p.burden > 0 ? null : ladderAt(world, p);
+  p.ladder = false;
+  if (lad) {
+    const push = top > 0 ? (wx * lad.nx + wz * lad.nz) / top : 0;
+    let way = 0;
+    if (push > 0.3) way = p.pitch < -0.7 ? -1 : 1;
+    else if (push < -0.3 || input.crouch) way = -1;
+    if (way > 0 && p.y >= lad.y1) way = 0;
+    if (way < 0 && p.onGround) way = 0;
+    if (way !== 0 || !p.onGround) {
+      p.ladder = true;
+      p.vy = way > 0 ? Math.min(P.climbSpeed, (lad.y1 + 0.02 - p.y) / dt) : way * P.climbSpeed;
+      // While he climbs, his push goes into climbing: he does not walk through the ladder or away from it. To
+      // the side he can still step off.
+      if (way !== 0) {
+        const vn = p.vx * lad.nx + p.vz * lad.nz;
+        p.vx -= vn * lad.nx;
+        p.vz -= vn * lad.nz;
+      }
+    }
+  }
+  if (!p.ladder) p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
 
   const wasGround = p.onGround;
   const fallSpeed = -p.vy;
@@ -130,6 +164,14 @@ export function stepPlayer(world, p, input, dt, events) {
     p.vy = 0;
   }
 
+  if (p.ladder) {
+    p.rung += Math.abs(p.y - p.py);
+    if (p.rung >= 0.32) {
+      p.rung = 0;
+      events.push({ type: 'rung' });
+    }
+  }
+
   // Footsteps, and how far away he is heard.
   p.speed = Math.hypot(p.vx, p.vz);
   const quiet = p.sneaking || p.crouching;
@@ -146,6 +188,17 @@ export function stepPlayer(world, p, input, dt, events) {
   else if (p.sneaking) p.noise = P.noiseSneak;
   else if (p.crouching) p.noise = P.noiseCrouch;
   else p.noise = P.noiseRun;
+}
+
+/** The ladder a body is on: its space is as wide as the ladder and reaches a little way out towards the climber. */
+function ladderAt(world, p) {
+  const list = world.ladders;
+  if (!list) return null;
+  for (let k = 0; k < list.length; k++) {
+    const l = list[k];
+    if (p.x + p.r > l.x0 && p.x - p.r < l.x1 && p.z + p.r > l.z0 && p.z - p.r < l.z1 && p.y <= l.y1 + 0.05 && p.y + p.h > l.y0) return l;
+  }
+  return null;
 }
 
 /** Where the player's eye is, and the way he looks, as plain numbers. */
