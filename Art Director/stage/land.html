@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The plants</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Every plant alone in the light of the first street, with its triangles near and far.
+//   node tools/shot.js "stage/land.html"      &far=1  the far ones     &only=sage,yucca    &d=3.2   -> work\land\plants.png
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { PLANTS, grow } from './lib/land/plants.js';
+import { landPaint } from './lib/land/land.js';
+import { stepped } from '/game/view/batch.js';
+const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = 640, H = 480;
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, plain: 1 } });
+st.renderer.debug.onShaderError = (gl, p, v, f) => { log('SHADER', gl.getShaderInfoLog(v) ?? '', gl.getShaderInfoLog(f) ?? ''); };
+const names = q.only ? q.only.split(',') : Object.keys(PLANTS), high = { cottonwood: [2.9, 11], saguaro: [2.1, 7.5], ocotillo: [1.5, 5.6], juniper: [1.0, 4.4], yucca: [0.7, 3.4] }, cols = Number(q.cols ?? 4), o = document.createElement('canvas'); o.width = W * cols; o.height = H * Math.ceil(names.length / cols); const c = o.getContext('2d'), paint = landPaint({ stepped }).material;
+names.forEach((n, i) => {
+  const g = new THREE.Group(); let tri = []; for (const [j, s] of [[0, 1], [1, 2]]) { const p = grow(n, s, !!q.far, { bloom: s === 2, arms: s + 1 }), m = new THREE.Mesh(p.geometry(), paint), wide = n === 'cottonwood' ? 3.4 : n === 'saguaro' ? 0.95 : n === 'ocotillo' ? 1.0 : n === 'juniper' ? 0.9 : 0.62; m.receiveShadow = true; m.position.x = (j - 0.5) * 2 * wide; if (n === 'cottonwood') m.position.x = j * 6 - 1; if (n === 'tumbleweed') m.position.y = 0.36; g.add(m); if (p.core.length) { const k = new THREE.Mesh(p.shade(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); k.castShadow = true; k.position.copy(m.position); g.add(k); } tri.push(p.triangles + '+' + p.core.length / 9); }
+  g.position.set(3.4, 0, 19); st.scene.add(g); const [y, d] = high[n] ?? [0.32, Number(q.d ?? 2.7)]; st.cam.position.set(3.4 + d * 0.25, Math.max(y + 0.25, 1.25), 19 + d); st.cam.lookAt(3.4, y, 19); st.cam.updateMatrixWorld(); st.renderer.render(st.scene, st.cam); c.drawImage(finishStill(st), (i % cols) * W, Math.floor(i / cols) * H, W, H); c.fillStyle = '#fff'; c.font = '20px Georgia'; c.fillText(`${n}  ${tri.join('  ')}`, (i % cols) * W + 12, Math.floor(i / cols) * H + 26); st.scene.remove(g);
+});
+await save(o, `work/land/${q.name ?? 'plants'}.png`); done();
+</script>

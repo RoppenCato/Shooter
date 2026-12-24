@@ -1,0 +1,369 @@
+diff -ruN a/src/data/dressing.js b/src/data/dressing.js
+--- a/src/data/dressing.js
++++ b/src/data/dressing.js
+@@ -0,0 +1,18 @@
++// The town's small things that stop a man and a ball: a washing line's posts, a hen house, a planter (Robin, 2026-12-24:
++// "decorations, plants, pots. Things that would exist during that era"). Virgil, AD's; the form is the horses'.
++//
++// A level says:   dressing: [{ kind, at: [x, z], deg, y?, seed? }]
++//   deg   0 looks south, 90 east (as the art's own pieces: their front is +z)
++//   seed  which of its looks it has (its colours, its lean)
++//
++// All the small things that stop nobody (pots, benches against a wall, flowers) are the picture's own, in
++// assets/models/land/dressing.js, and the rules know nothing of them.
++
++/** Boxes [width, height, depth, x, z] in metres in the thing's own frame, its front to +z. */
++export const SOLID = {
++  'half-barrel': [[0.6, 0.4, 0.6, 0, 0]], washing: [[0.12, 2, 0.12, -2.33, 0], [0.12, 2, 0.12, 2.33, 0]], coop: [[1.3, 1.15, 0.95, 0, 0]], pump: [[0.34, 1.05, 0.5, 0, 0.1]],
++  chopping: [[0.46, 0.42, 0.46, 0, 0]], barrow: [[0.8, 0.6, 1.0, 0, 0]], anvil: [[0.42, 0.75, 0.38, 0, 0]], horno: [[1.35, 1.0, 1.35, 0, 0], [0.6, 0.18, 0.3, 0, 0.75]], 'stick-fence': [[2, 0.95, 0.08, 0, 0.01]],
++  rocker: [[0.5, 1.0, 0.6, 0, -0.05]], mast: [[0.26, 6.2, 0.26, 0, 0]], wreck: [[2.6, 1.0, 1.1, 0, 0]], deadtree: [[0.4, 3, 0.4, 0, 0]], cross: [[0.2, 0.9, 0.1, 0, 0]], headboard: [[0.46, 0.75, 0.1, 0, 0]],
++};
++/** What a ball strikes in them, when it is not wood. */
++export const SOLID_MAT = { horno: 'adobe', pump: 'iron', anvil: 'iron' };
+diff -ruN a/src/data/levels/bitter-wells.js b/src/data/levels/bitter-wells.js
+--- a/src/data/levels/bitter-wells.js
++++ b/src/data/levels/bitter-wells.js
+@@ -61,6 +61,59 @@
+     { id: 'freight1', at: [-10.6, -38.1], deg: 3, tied: [-10.7, 0.88, -39.85] },
+   ],
+ 
++  // The small things that stop a man or a ball (Robin, 2026-12-24: "decorations, plants, pots. Things that would
++  // exist during that era"). Virgil, AD's places; the pots and the rest are in assets/models/land/dressing.js.
++  dressing: [
++    // livery
++    { kind: 'anvil', at: [-9.3, 41.6], deg: 90 },
++    // hotel
++    { kind: 'half-barrel', at: [-3, -8.35], deg: 0, y: 0.3 },
++    { kind: 'half-barrel', at: [3, -8.35], deg: 0, y: 0.3, seed: 2 },
++    { kind: 'rocker', at: [-11.2, -9.3], deg: 0, y: 0.3 },
++    { kind: 'rocker', at: [11.2, -9.3], deg: 0, y: 0.3 },
++    { kind: 'rocker', at: [5.95, -9.6], deg: 0, y: 0.3 },
++    { kind: 'rocker', at: [-5.95, -9.6], deg: 0, y: 0.3 },
++    { kind: 'washing', at: [8.2, -27.9], deg: 0 },
++    // family
++    { kind: 'rocker', at: [22.7, -22.4], deg: 270, y: 0.3 },
++    { kind: 'rocker', at: [22.6, -16.9], deg: 270, y: 0.3 },
++    { kind: 'washing', at: [37.4, -19.2], deg: 270, seed: 2 },
++    { kind: 'pump', at: [35.6, -12.2], deg: 180 },
++    { kind: 'chopping', at: [35.2, -24.6], deg: 0 },
++    // balcony
++    { kind: 'rocker', at: [-22, -16.4], deg: 90, y: 0.3 },
++    { kind: 'rocker', at: [-22, -10.5], deg: 90, y: 0.3 },
++    { kind: 'washing', at: [-38, -15.6], deg: 90, seed: 3 },
++    // cabin
++    { kind: 'chopping', at: [-28, 3.2], deg: 90, seed: 2 },
++    { kind: 'pump', at: [-28.2, -5.6], deg: 0 },
++    // casa
++    { kind: 'horno', at: [-26.6, 18.8], deg: 180 },
++    { kind: 'washing', at: [-36, 29], deg: 0, seed: 4 },
++    // ranch
++    { kind: 'rocker', at: [34, 21.9], deg: 180, y: 0.3 },
++    { kind: 'barrow', at: [42.6, 33], deg: 90 },
++    { kind: 'coop', at: [48.6, 33.4], deg: 270 },
++    { kind: 'pump', at: [46.2, 31.6], deg: 0 },
++    { kind: 'washing', at: [51.2, 25.2], deg: 270, seed: 5 },
++    { kind: 'chopping', at: [40.6, 31.2], deg: 0, seed: 3 },
++    { kind: 'stick-fence', at: [33.6, 31], deg: 0, seed: 0 },
++    { kind: 'stick-fence', at: [33.6, 35.4], deg: 0, seed: 4 },
++    { kind: 'stick-fence', at: [35.6, 31], deg: 0 },
++    { kind: 'stick-fence', at: [35.6, 35.4], deg: 0, seed: 5 },
++    { kind: 'stick-fence', at: [37.6, 31], deg: 0, seed: 2 },
++    { kind: 'stick-fence', at: [37.6, 35.4], deg: 0, seed: 6 },
++    { kind: 'stick-fence', at: [32.6, 32.05], deg: 270, seed: 8 },
++    { kind: 'stick-fence', at: [32.6, 34.35], deg: 270, seed: 9 },
++    { kind: 'stick-fence', at: [38.6, 34.35], deg: 270, seed: 11 },
++    // land
++    { kind: 'wreck', at: [-48.2, 18.8], deg: 90 },
++    { kind: 'mast', at: [-52.5, 10.8], deg: 90, seed: 0 },
++    { kind: 'mast', at: [-22.5, 10.8], deg: 90 },
++    { kind: 'mast', at: [8, 10.9], deg: 90, seed: 2 },
++    { kind: 'mast', at: [38, 10.8], deg: 90, seed: 3 },
++  ],
++
+   buildings: [
+     // West side of the street, fronts to the east
+     {
+diff -ruN a/src/sim/level.js b/src/sim/level.js
+--- a/src/sim/level.js
++++ b/src/sim/level.js
+@@ -13,6 +13,7 @@
+ import { THINGS } from '../data/things.js';
+ import { HOUSES } from '../data/houses.js';
+ import { HORSE } from '../data/horses.js';
++import { SOLID, SOLID_MAT } from '../data/dressing.js';
+ import { makeRng, next, range, hash } from './rand.js';
+ 
+ const WALL = 0.22;
+@@ -394,6 +395,25 @@
+     props.push({ kind: p.kind, x: at[0], y, z: at[1], rot: num(p.rot, 0), size: own, shape, seed: n, flip });
+   }
+ 
++  // The town's small things that stop a man and a ball (src/data/dressing.js has the form).
++  const dressing = [];
++  (Array.isArray(data.dressing) ? data.dressing : []).forEach((raw, n) => {
++    const at = twoNumbers(raw?.at);
++    const shape = SOLID[raw?.kind];
++    if (!at || !shape) return say(`The dressing number ${n + 1} ("${raw?.kind}") needs a kind from src/data/dressing.js and "at": [x, z].`);
++    const deg = num(raw.deg, 0);
++    const y = num(raw.y, 0);
++    const c = Math.cos((deg * Math.PI) / 180);
++    const s = Math.sin((deg * Math.PI) / 180);
++    for (const [w, h, d, ox, oz] of shape) {
++      const [hw, hd] = Math.abs(s) > 0.7 ? [d / 2, w / 2] : [w / 2, d / 2];
++      const x = at[0] + ox * c + oz * s;
++      const z = at[1] - ox * s + oz * c;
++      add(x - hw, y, z - hd, x + hw, y + h, z + hd, SOLID_MAT[raw.kind] ?? 'wood', { draw: false, prop: raw.kind });
++    }
++    dressing.push({ kind: raw.kind, x: at[0], y, z: at[1], deg, seed: num(raw.seed, 1) });
++  });
++
+   // The horses (src/data/horses.js has the form): each a body of three boxes along its spine.
+   const horses = [];
+   const rawHorses = Array.isArray(data.horses) ? data.horses : [];
+@@ -580,7 +600,7 @@
+     goal,
+     // For the picture only
+     horses,
+-    view: { buildings, houses, horses, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
++    view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+   };
+   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
+ }
+diff -ruN a/src/view/view.js b/src/view/view.js
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -11,8 +11,8 @@
+ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+ import { makeSky, sunVector } from './sky.js';
+ import { makePaint, dabTexture } from './paint.js';
+-import { buildWorld } from './world.js';
+-import { makeSkyProbe, setRoofLight, setSunSteps, skyLit } from './batch.js';
++import { buildWorld, groundHeight } from './world.js';
++import { makeSkyProbe, setRoofLight, setSunSteps, skyLit, stepped } from './batch.js';
+ import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figures.js';
+ import { makeViewmodel } from './viewmodel.js';
+ import { makeFx } from './fx.js';
+@@ -35,6 +35,9 @@
+ import signSheet from '../../assets/models/signs/signs.webp?url';
+ import SIGNS from '../../assets/models/signs/signs.json';
+ import SIGN_PLACES from '../../assets/models/signs/places.js';
++import { makeLand } from '../../assets/models/land/land.js';
++import { makeDress } from '../../assets/models/land/dress.js';
++import DRESSING from '../../assets/models/land/dressing.js';
+ import { installTone } from '../../assets/look/tone.js';
+ import { raycast } from '../sim/collide.js';
+ 
+@@ -149,6 +152,8 @@
+   let onLand = null;
+   let onHorse = null;
+   let onSign = null;
++  let onSmall = null;
++  let small = null;
+   figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
+   let dealt = 1; // the seed the gang was dealt from
+   const things = makeThings(scene, glowTex);
+@@ -158,6 +163,10 @@
+   const loose = makeLoose(scene, houses.furniture);
+   // Virgil, AD's horses (assets/models/horses).
+   const horses = makeHorses({ file: horseFile });
++  // Virgil, AD's plants (assets/models/land), all drawn by code.
++  const land = makeLand({ stepped, skyLit });
++  // And the town's small things: pots, washing, lanterns, hens.
++  const dress = makeDress({ stepped, skyLit });
+   // Virgil, AD's painted signs (assets/models/signs).
+   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
+   fx.setStrike(loose.strike);
+@@ -278,6 +287,7 @@
+       if (town) { scene.remove(town.group); town.dispose(); }
+       if (herd) herd.dispose();
+       if (boards) boards.dispose();
++      if (small) small.dispose();
+     }
+     level = next;
+     def = SKIES[level.sky] ?? SKIES.golden;
+@@ -297,7 +307,7 @@
+     right.setFromMatrixColumn(basis, 0);
+     upv.setFromMatrixColumn(basis, 1);
+ 
+-    world = buildWorld(level, paint, quality, dark, signs.has);
++    world = buildWorld(level, paint, quality, dark, signs.has, land);
+     scene.add(world.group);
+     town = houses.build(level);
+     scene.add(town.group);
+@@ -308,6 +318,12 @@
+     boards = signs.build(level, { sky: probe, more: SIGN_PLACES[level.id] });
+     boards.on = (what, at, strength) => onSign?.(what, at, strength);
+     scene.add(boards.group);
++    small = dress.build(level, { data: DRESSING[level.id], sky: probe, ground: (x, z) => groundHeight(level.bounds, x, z), dark });
++    small.on = (what, at, strength) => {
++      if (what === 'pot' || what === 'pumpkin') fx.thump(at[0], at[1] - 0.1, at[2], 0.35 * strength);
++      onSmall?.(what, at, strength);
++    };
++    scene.add(small.group);
+     lampsOn = world.lamps.filter((l) => l.on);
+     figures.reset(probe, dealt);
+     things.reset();
+@@ -451,6 +467,10 @@
+     set onHorse(fn) {
+       onHorse = fn;
+     },
++    /** The town's small things tell what happens to them: 'pot', 'pumpkin', 'tin' (broken), 'flap' (washing), 'hens'. */
++    set onSmall(fn) {
++      onSmall = fn;
++    },
+     /** A hanging sign: 'creak' (the wind) or 'clang' (a ball), at [x, y, z], how hard. */
+     set onSign(fn) {
+       onSign = fn;
+@@ -461,6 +481,11 @@
+      */
+     onEvents(events, g) {
+       let hold = 0;
++      /** A ball flew from here to there: what small thing it met on its way. */
++      const shotAt = (from, to) => {
++        const l = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
++        small?.struck(from, [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l], l);
++      };
+       // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
+       // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
+       // the impact"). On the beat the game does not hold, so a man killed so begins his fall that much later.
+@@ -507,8 +532,12 @@
+           cam.flash = 0;
+           shots.push(ev);
+           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
++          world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
++          for (const h of ev.hits) shotAt(ev.origin, h.point);
++          if (!ev.hits.length) small?.struck(ev.origin, ev.dir, 200);
+           boards?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
+         } else if (ev.type === 'enemyShot') {
++          shotAt(ev.from, ev.to);
+           fx.enemyShot(ev);
+           // His fire and smoke are thrown paint too, from the end of his barrel as the picture has it.
+           const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
+@@ -576,6 +605,8 @@
+       town.update(g, dt, t, camera.position);
+       herd.update(g, dt, t, camera.position);
+       boards.update(dt, t, camera.position);
++      small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
++      world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
+       figures.sync(g, alpha, dt, t, camera);
+       things.sync(g, t);
+       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
+diff -ruN a/src/view/world.js b/src/view/world.js
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -2,6 +2,7 @@
+ // the bushes and the dry grass, the doors that swing and the lamps. It is built once from what the level's door
+ // (src/sim/level.js) made, and it knows no level by name.
+ 
++import { coatOf } from '../../assets/models/land/coats.js';
+ import * as THREE from 'three';
+ import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
+ import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
+@@ -218,8 +219,11 @@
+   return mesh;
+ }
+ 
++/** What the bare boards and the bare dark wood look like, for a coat of paint over them (assets/models/land/coats.js). */
++const BARE = { planks: PALETTE.planks[0], trim: PALETTE.cream };
++
+ /** The trim that makes a box a building: a floor, corner boards, frames round the doors and windows, a sign. */
+-function dressBuilding(batch, b, group, signs, painted) {
++function dressBuilding(batch, b, group, signs, painted, coat = null) {
+   const [cx, cz] = b.at;
+   const [w, d] = b.size;
+   const x0 = cx - w / 2;
+@@ -228,7 +232,9 @@
+   const z1 = cz + d / 2;
+   const top = b.floor + b.height;
+   // A box lying against a wall: u along the wall from its middle, y0 to y1, from `a` to `e` metres out from the wall's face.
++  const trim = coat ? { tint: coat.trim } : undefined;
+   const onWall = (mat, side, u0, u1, y0, y1, a, e, o) => {
++    if (trim && mat === 'darkWood') [mat, o] = ['cream', trim];
+     if (side === 'n') batch.box(mat, cx + u0, y0, z0 - e, cx + u1, y1, z0 - a, o);
+     else if (side === 's') batch.box(mat, cx + u0, y0, z1 + a, cx + u1, y1, z1 + e, o);
+     else if (side === 'w') batch.box(mat, x0 - e, y0, cz + u0, x0 - a, y1, cz + u1, o);
+@@ -239,7 +245,7 @@
+   if (b.floor <= 0) batch.box('floor', x0 + 0.2, 0, z0 + 0.2, x1 - 0.2, 0.03, z1 - 0.2);
+ 
+   if (b.wall === 'planks') {
+-    for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) batch.box('darkWood', px - 0.09, 0, pz - 0.09, px + 0.09, top + 0.02, pz + 0.09);
++    for (const [px, pz] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) batch.box(trim ? 'cream' : 'darkWood', px - 0.09, 0, pz - 0.09, px + 0.09, top + 0.02, pz + 0.09, trim);
+   } else if (b.wall === 'adobe') {
+     // The roof beams of an adobe house stick out through its front and back.
+     for (const side of [b.front, b.front === 'n' ? 's' : b.front === 's' ? 'n' : b.front === 'w' ? 'e' : 'w']) {
+@@ -388,8 +394,11 @@
+   return material;
+ }
+ 
++/** The kinds of the level's own things that are plants. */
++const GROWN = new Set(['tree', 'cactus', 'pricklypear', 'rock']);
++
+ /** The sage, the chamisa and the dry grass, thick on the plain and thin in the town. */
+-function buildScatter(level, lay, group, time, quality) {
++function buildScatter(level, lay, group, time, quality, land, sky) {
+   const [bx0, bz0, bx1, bz1] = level.bounds;
+   const world = level.world;
+   const rng = makeRng(hash(`scatter:${level.id}`));
+@@ -424,6 +433,13 @@
+     return out;
+   };
+ 
++  // Virgil, AD's plants, when they are there; what follows is the plain stand-in.
++  if (land) {
++    const plants = land.build(level, { places, quality, sky });
++    group.add(plants.group);
++    return plants;
++  }
++
+   const add = (geometry, material, spots, size, tint, cast) => {
+     if (!spots.length) return;
+     const mesh = new THREE.InstancedMesh(geometry, material, spots.length);
+@@ -531,7 +547,7 @@
+ }
+ 
+ /** Builds the whole picture of a level. `dark`: the lamps out of doors are lit. */
+-export function buildWorld(level, paint, quality, dark, painted = () => false) {
++export function buildWorld(level, paint, quality, dark, painted = () => false, land = null) {
+   const group = new THREE.Group();
+   group.name = `level:${level.id}`;
+   const time = { value: 0 };
+@@ -547,12 +563,14 @@
+   for (const b of level.world.boxes) {
+     if (!b.draw) continue;
+     const k = 0.9 + 0.2 * h2(b.i * 7, 13);
++    const coats = b.building ? coatOf(level.id, b.building, BARE) : null;
++    const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
+     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
+-    batch.box(mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: [k, k, k], scale });
++    batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: coat ? coat.map((v) => v * k) : [k, k, k], scale });
+   }
+-  for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted);
++  for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));
+   const loose = { sage: [], chamisa: [], grass: [] };
+-  for (const p of level.view.props) if (!buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
++  for (const p of level.view.props) if (!(land && GROWN.has(p.kind)) && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
+ 
+   // The lamps and fires: a fitting for each, and the list the lights are dealt from.
+   const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85) });
+@@ -589,11 +607,12 @@
+   }
+   for (const mesh of batch.build(mats)) group.add(mesh);
+   const doors = buildDoors(level, group, paint);
+-  buildScatter(level, lay, group, time, quality);
++  const plants = buildScatter(level, lay, group, time, quality, land, probe);
+   buildMesas(level, group);
+ 
+   return {
+     group,
++    plants,
+     lamps,
+     time,
+     mats,
+@@ -611,6 +630,7 @@
+       }
+     },
+     dispose() {
++      plants?.dispose();
+       group.traverse((o) => {
+         if (o.geometry) o.geometry.dispose();
+       });

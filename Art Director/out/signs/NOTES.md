@@ -37,7 +37,7 @@ All designs, names, prices and jokes are mine, for Robin to judge. No red on any
   the game as before. A new name: ask me.
 - **Nothing here stops a man or a ball.** The town sign's two posts stand behind the corral's fence.
 - `view.onSign = (what, at, strength) => {}`: `creak` (the wind or the swing after a hit, only within 9 m, at most once in
-  1.6 s for each sign, strength 0 to 1 by how far it swings) and `clang` (a ball of the player's, strength 0.3 to 1 by how
+  1.6 s for each sign, strength 0 to 1 by how far it swings) and `clang` (a ball of the player's, strength 0.1 to 1 by how
   low on the board it struck). After a hit it swings on, and creaks die away by themselves.
 
 ## The numbers

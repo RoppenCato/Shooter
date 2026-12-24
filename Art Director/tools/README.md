@@ -74,3 +74,7 @@ pictures, fill its JSON block, publish the folder as an artifact) is of use; `mo
 is not. `blender\` holds an earlier game's Blender scripts for sprites; its Mixamo binding is the part worth reading.
 
 `signs-pack.py`: the signs' sheet made small for the game: `node tools/shot.js "stage/signs.html?view=atlas"`, then `python tools/signs-pack.py`.
+
+`land-places.mjs`: where the town's small things stand: `node tools/land-places.mjs` writes `stage/lib/land/dressing.js` and the solid ones into
+`work/land/solid-level.txt` for the level's data. It says which stand in a wall or in the air. `land-life.txt` is its list of what moves by itself.
+Every piece alone: `node tools/shot.js "stage/kit.html"`; the plants: `stage/land.html`.

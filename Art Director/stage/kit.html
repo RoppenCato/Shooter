@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The town's small things</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Every piece of the kit alone, in the light of the first street, with its triangles.
+//   node tools/shot.js "stage/kit.html"     &only=bench,wheel   &cols=7   &yaw=25   -> work\land\kit.png
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { KIT, LEFT, make } from './lib/land/kit.js';
+import { crowdPaint } from './lib/land/crowd.js';
+import { stepped } from '/game/view/batch.js';
+const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = Number(q.w ?? 400), H = Number(q.h ?? 320);
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 34, plain: 1 } });
+const names = q.only ? q.only.split(',') : [...Object.keys(KIT), ...Object.keys(LEFT)], cols = Number(q.cols ?? 8), o = document.createElement('canvas'); o.width = W * cols; o.height = H * Math.ceil(names.length / cols); const c = o.getContext('2d'), paint = crowdPaint({ stepped }).material;
+names.forEach((n, i) => { let p; try { p = make(n, Number(q.seed ?? 1)); } catch (e) { log(n, e.message, e.stack?.split('\n')[1]); return; } const g = p.geometry(), m = new THREE.Mesh(g, paint); g.computeBoundingBox(); const b = g.boundingBox, s = b.getSize(new THREE.Vector3()), mid = b.getCenter(new THREE.Vector3()); if ([...g.attributes.position.array].some(Number.isNaN)) log('NAN', n); m.castShadow = m.receiveShadow = true; m.position.set(3.4, b.min.y < -0.15 ? 1.7 : 0, 19); st.scene.add(m); const d = Math.max(s.x * 0.85, s.y, 0.35) * 2.0 + s.z / 2, a = (Number(q.yaw ?? 24)) * Math.PI / 180, at = mid.add(m.position); st.cam.position.set(at.x + Math.sin(a) * d, at.y + d * 0.22, at.z + Math.cos(a) * d); st.cam.lookAt(at); st.cam.updateMatrixWorld(); st.renderer.render(st.scene, st.cam); c.drawImage(finishStill(st), (i % cols) * W, Math.floor(i / cols) * H, W, H); c.fillStyle = '#fff'; c.font = '15px Georgia'; c.fillText(`${n}  ${Math.round(p.triangles)}  ${s.x.toFixed(2)} x ${s.y.toFixed(2)} x ${s.z.toFixed(2)}`, (i % cols) * W + 8, Math.floor(i / cols) * H + 18); st.scene.remove(m); g.dispose(); });
+await save(o, `work/land/${q.name ?? 'kit'}.png`); done();
+</script>
