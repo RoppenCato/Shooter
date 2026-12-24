@@ -42,7 +42,8 @@ box on the page (`#log`), so a screenshot from any device shows it.
   The hold and the punch are Virgil, AD's numbers; all of it is a stand-in for what his thrown paint will hand
   over (`paint.struck` gives the hold, the punch and the rest). **Robin has not felt it.** Seen in the pane: the
   steps stand for 4 frames, the lens goes from 63.1 to 61.4 degrees and comes back, the dark shape
-  (`docs/shots/32`); a kill falls after the hold.
+  (`docs/shots/32`); a kill falls after the hold. With the guns locked to the beat: the steps run on, the man
+  stands dark, and his fall begins 0.07 s late.
 - **The punch of a shot** (Robin, 2026-12-24: "there should be a light recoil when shooting (more with shotgun) so
   you feel the shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth"): `RECOIL` in
   `view.js`. On every `shot` the camera jumps up by 0.0125 radians a point of the gun's `kick` (six-shooter 1.6
