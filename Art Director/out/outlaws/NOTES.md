@@ -80,8 +80,9 @@ more than 0.22 m, 69 before, 0 after; a part of him in a wall, 87 before, 2 afte
 1.2 ms at the longest. On open ground every fall is as it was, to the moment.
 
 **A fault in the first copy (dc8f0af), mended the same day in `gang-lie.js`:** a man killed at a run in a tight corner could
-stop the picture with an error: the search passed on a place with no numbers in it. Tried at tight places in both levels,
-with a man's own speed: 6 809 errors in 115 656 deaths before, none in 120 384 after. And in 2.1 million deaths at random
+stop the picture with an error: the search passed on a place with no numbers in it. Rare, but every
+frame after it failed too. Counted at tight places in both levels: at 3 metres a second none in 66 420 deaths, at 4 it was
+216 (the fastest man runs 3.4), at 5 it was 3 137. After the mending none at any speed. And in 2.1 million deaths at random
 places: no error, 1 in 1 200 with a part of him in a wall.
 
  `roof-fall.jpg`; `roof-fall.mp4` is the
