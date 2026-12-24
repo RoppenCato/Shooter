@@ -14,6 +14,9 @@ export async function buildGun(o = {}) {
     a.setLoop(c.name.startsWith('idle') ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
     actions[c.name] = a;
   }
+  // the hand's picture is only in the six-shooter's file (2026-12-24); the other guns borrow it
+  let hand = null; root.traverse((n) => { if (n.isSkinnedMesh && n.material.name === 'skin' && !n.material.map) hand = n.material; });
+  if (hand) (await new GLTFLoader().loadAsync('/out/six-shooter/six-shooter.glb')).scene.traverse((n) => { if (n.isSkinnedMesh && n.material.name === 'skin') hand.map = n.material.map; });
   root.traverse((n) => {
     if (!n.isSkinnedMesh) return;
     n.frustumCulled = false;
