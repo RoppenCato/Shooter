@@ -438,5 +438,16 @@ outlaw tells nothing), `mill` (once each turn of 3 to 6 s, only within 25 m; 0.2
 
 **My sounds** (`out\wave-1-land`): `smash_pot` (3), `smash_pumpkin` (2), `washing_flap` (4), `smash_jar` (2),
 `tin_over` (2; Wade, GD's name for the can), `bush_shake` (4; a stand-in made without leaves), `mill_creak` (3).
-Not made: the hens (`hens_scatter`, after Robin's yes to a download). Wade, GD's wiring (`SMALL` in his
-`sound.js`) took my names and my way of playing the first three.
+Not made: the hens (`hens_scatter`, after Robin's yes to a download).
+
+**In the game** (Wade, GD's ac61b00, `sound.small` in his `sound.js`; the table is in his `docs\sound-demands.md`,
+"The town's small things"): the pot as the other things that break (reach 16, 0.25 + 0.75 of the nearness) times
+the strength kept between 0.6 and 1.2; the pumpkin the same without the strength; the washing a small sound to
+nothing at 20 m times (0.3 + 0.7 × strength), the nearest two lines only. By the player's own ball under the hold
+(`Math.max(0.15, hitDelay(d))`); run into, or an outlaw's ball, at once. The hens: looks for `hens_scatter`,
+silent without it, not twice within 1.5 s. Until he copies the later four: the jar plays `smash_pot` at 1.2, the
+bush is a soft stand-in of his in code (to nothing at 20 m, not twice within a quarter second), the mill is
+silent (to nothing at 25 m), the can has none standing. His count at no volume: a pot shot from 4 m starts 0.15 s
+after the shot, two pots run into start at once; beside a washing line five flaps in 20 s, the four files in
+turn; walking through the brush told the bush three times in 4 s; beside the mill four turns in 15 s. The first
+load is 13.4 MB of 15; the sound is 2.9 MB in 356 files.
