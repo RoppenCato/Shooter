@@ -30,6 +30,7 @@ and returns the events of that step. The screen and the sound read `g` and the e
 | `sim/player.js` | the body: walk, sneak, crouch, jump (with a little forgiveness before and after an edge), fall |
 | `sim/weapons.js` | fire, each gun's Mouse 2, spread and bloom, reloading (a shot breaks off a round-by-round reload), switching |
 | `sim/enemies.js` | an outlaw: idle at his post, alert (goes to look), combat (keeps his distance, aims, shoots), his leash |
+| `sim/knife.js` | the bowie knife: the cut at arm's length; the thrown knife that flies, sticks, falls and is taken back |
 | `sim/things.js` | the things that can be handled: breaking, glass a ball goes through, carrying, stacking, throwing, the cart |
 | `sim/collide.js` | the world as boxes: moving a body with steps up, rays, lines of sight; what opens or moves is in `world.dyn` |
 | `sim/nav.js` | a grid of where a man can walk, and the path through it (doors that are locked block it) |
@@ -47,11 +48,42 @@ and returns the events of that step. The screen and the sound read `g` and the e
 - **The guns** (`data/weapons.js`): six-shooter 34 a shot, 6 rounds, fan = three times as fast and six times as wild;
   repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
   barrels on Mouse 2. A head is worth 2.5 / 2.2 / 1.5 times. An outlaw who has not noticed takes half as much again.
+  The sawn-off, the buffalo rifle and the knife: the next section.
 - **The outlaws** (`data/enemies.js`): gunman 60 health, rifleman 50, shotgunner 85, the wanted man 240. Each looks
   for a moment before he knows what he sees, and stands and aims before each shot (the player's warning).
 - **Difficulty**: Greenhorn (half the damage, 0.7 of the aim, one outlaw aims at a time), Gunslinger (two),
   Desperado (1.5 and 1.2, three).
 - **Night**: an outlaw sees half as far (`sightScale` in `data/skies.js`, the game's own rule).
+
+## More guns (Robin, 2026-12-24)
+
+Robin, in Virgil, AD's chat: "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with right click),
+knife (throw with right click)". The coach gun is his shotgun and the repeater his rifle. Three are new. That they
+are these three is the studios' reading of his words; **every number, the keys 4 5 6 and where they lie are mine**.
+
+| | Sawn-off (key 4) | Buffalo rifle (key 5) | Bowie knife (key 6) |
+| --- | --- | --- | --- |
+| Holds | 2 shells, the coach gun's own (one stock for both guns) | 1 round, its own kind, 20 at most | 3 knives, from the start of every level |
+| Mouse 1 | one barrel: 9 balls of 11, 8.5° wide; the second 0.20 s after (coach gun 0.30) | one ball of 150: any outlaw but the wanted man (two, or one to the head) | a cut: 55, lands 0.12 s after the press, reaches 1.9 m, one every 0.40 s, forehand then backhand |
+| Mouse 2 | both barrels, 11° wide | held: the eye to the glass in 0.30 s, 4.5 times bigger, the ball where the wires cross; walks at 1.6 m/s | throws it: leaves the hand 0.15 s after the press, the next knife is up 0.75 s after |
+| Reload | 1.20 s (coach gun 1.55) | 1.50 s, begins by itself 0.45 s after every shot; the eye is off the glass meanwhile | none: a thrown knife is walked over to take it back |
+| Far off | full to 4 m, a tenth at 12 m: 76 damage a barrel at 3 m, 28 at 6 m, nothing at 12 | from the hip 3.5° wide (1 of 12 at 38 m); full to 150 m | flies at 24 m/s, to the crosshair out to 10 m, 0.35 m low at 15 m; level, it comes down 23 m off |
+| Heard | to 55 m | to 80 m | not at all |
+
+- **The knife and the sneak.** A cut on a man who has not noticed does four times as much (220): the end of any
+  outlaw but the wanted man (240). Thrown at such a man it does half as much again (105), as a ball does. A cut is
+  never a head shot. A man feels somebody within 2.2 m in about a second even with his back turned: the cut has to
+  come soon. Only the friends who can see him fall come to look; a wall between, and they stay as they were.
+- **The thrown knife** (`g.knives`) stays in a man until he is down, then lies by him. It sticks in wood, dirt, hay
+  and cloth; stone, adobe and iron throw it back and it falls, and that is heard 9 m off (in wood 5 m). It breaks
+  glass on its way and flies on. If what it stands in moves, opens or breaks, it falls. It is taken back by walking
+  over it (1.4 m, up to 2.3 m over his feet). With the last one thrown the gun he held before comes back by itself,
+  and 6 and the wheel pass the knife by until he has one again. Thrown at the sky it comes down inside the town.
+- **Spare rounds are kept by their kind**, not by the gun (`w.reserve[W.ammo]`): the two shotguns share one stock.
+- New events: `swing { throw, back }`, `slash { hit }`, `knifeThrown`, `knifeHit { kind, point, dir, normal, mat,
+  stuck, enemy, killed }`, `knifeFell`. New pickups: `weapon-sawnoff`, `weapon-longrifle`, `ammo-longrifle` (5),
+  `knife` (one more, left lying when he has three).
+- On the beat test: the sawn-off 0.15 / 0.45 / 1.20, the buffalo rifle 0.45 / 0.30 / 1.50, the knife 0.45 / 0.75.
 
 ## No swarm (Robin, 2026-12-24)
 
@@ -103,12 +135,14 @@ anything on purpose.
 
 - **Bitter Wells** (golden hour): a street of eight buildings, 10 outlaws (15 until 2026-12-24: one walks the
   street, two in the saloon, one in the bank, two at the hotel end, two in the yard, two in the freight office),
-  the wanted man Josiah Crane behind an iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter;
-  the repeater and the coach gun lie in the level. 282 things to handle: 20 windows, 29 crates (four hold rounds),
+  the wanted man Josiah Crane behind an iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter and three knives;
+  the repeater and the coach gun lie in the level, and since 2026-12-24 the buffalo rifle (on the sheriff's porch
+  roof, with rounds beside it and more in the store-roof secret), the sawn-off (behind the hotel's desk) and two
+  spare knives (the saloon, the freight yard). 282 things to handle: 20 windows, 29 crates (four hold rounds),
   13 barrels, 11 chairs, 170 bottles, 37 glasses, 2 hand carts (one by the start to roll north up the street, one
   before the freight yard). By the sheriff's porch two crates stand as a step and a third lies near: set it on top
   and the porch roof is in reach, with rifle rounds on it.
-- **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with all three guns.
+- **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
@@ -170,3 +204,5 @@ rules stay free of the real clock; the drum that stands in for the music follows
 - A cart rolls only along its length and never turns. Nothing rolls downhill: the levels are flat.
 - What a broken crate held lies where the crate stood; it does not fall again if what is under it goes.
 - Outlaws do not jump, climb or open locked doors.
+- A knife thrown out of the level is gone for that level. The bot does not use the three new guns, so the
+  balance it prints is without them. Lantern Gulch, too easy before, is easier still with the buffalo rifle.

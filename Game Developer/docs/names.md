@@ -24,9 +24,12 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `revolver` | Six-shooter | mine | 2026-12-22 |
 | `rifle` | Repeater | mine | 2026-12-22 |
 | `shotgun` | Coach gun | mine | 2026-12-22 |
+| `sawnoff` | Sawn-off | Robin's word ("sawn off shotgun"), 2026-12-24 | 2026-12-24 |
+| `longrifle` | Buffalo rifle (his "sniper") | mine, from Virgil, AD's reading | 2026-12-24 |
+| `knife` | Bowie knife | mine, from Virgil, AD's reading | 2026-12-24 |
 | `gunman`, `rifleman`, `shotgunner` | Gunman, Rifleman, Shotgunner (not shown on screen yet) | mine | 2026-12-22 |
 | `tonic`, `canteen` | Tonic (+25 health), Canteen (+10) | mine | 2026-12-22 |
-| `ammo-*` | Revolver rounds, Rifle rounds, Shotgun shells | mine | 2026-12-22 |
+| `ammo-*` | Revolver rounds, Rifle rounds, Shotgun shells, Buffalo rounds | mine | 2026-12-22, 2026-12-24 |
 | `key-iron`, `key-brass` | Iron key, Brass key | mine | 2026-12-22 |
 | difficulties | Greenhorn, Gunslinger, Desperado | mine | 2026-12-22 |
 

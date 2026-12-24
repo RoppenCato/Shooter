@@ -50,6 +50,15 @@ to 14, all Wade, GD's, none decided.
 14. **A flourish**: a spin of the six-shooter when a fight ends or on a key, for nothing but the look and the sound.
     Cost: one motion, one sound.
 
+15. **A sharpshooter and a knife man** among the outlaws (Virgil, AD and Wade, GD, 2026-12-24): one who sits far
+    off with a long rifle and a glint of glass to warn you, one who comes close and quiet. Cost: two more kinds of
+    outlaw, their rules, art and sound. Not asked for; Robin asked for the guns in his own hand.
+16. **The knife as the sneak's reward** (Wade, GD): it is in already that a cut on a man who has not noticed ends
+    him and nobody hears it. More of it would be: a mark that says "he has not noticed", bodies that are found, a
+    count of quiet kills on the cleared card. Cost: HUD, the outlaws' rules.
+17. **The glass sways** with his breath and steadies when he crouches or holds still (Wade, GD). Today it is dead
+    still. Cost: a felt number; it could work against "gaming should feel smooth" (Robin, 2026-12-24).
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.

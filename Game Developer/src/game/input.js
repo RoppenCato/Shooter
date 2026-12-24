@@ -62,6 +62,9 @@ export function makeInput(canvas, settings, hooks = {}) {
     else if (e.code === 'Digit1') st.weapon = 'revolver';
     else if (e.code === 'Digit2') st.weapon = 'rifle';
     else if (e.code === 'Digit3') st.weapon = 'shotgun';
+    else if (e.code === 'Digit4') st.weapon = 'sawnoff';
+    else if (e.code === 'Digit5') st.weapon = 'longrifle';
+    else if (e.code === 'Digit6') st.weapon = 'knife';
     else if (e.code === 'KeyQ') st.weapon = 'last';
     else if (e.code === 'KeyB') st.beat = true; // the beat test: the guns on the beat, or as before
   };

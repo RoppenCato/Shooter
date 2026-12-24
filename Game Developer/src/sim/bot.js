@@ -44,7 +44,8 @@ export function botInput(g, bot, dt) {
     bot.targetId = best ? best.id : null;
   }
   // With nothing left to shoot with, it does not stand and look at him: it goes for rounds.
-  const armed = Object.keys(w.owned).some((id) => w.owned[id] && w.mag[id] + w.reserve[id] > 0);
+  // The knife is not counted: the bot does not use it.
+  const armed = ['revolver', 'rifle', 'shotgun'].some((id) => w.owned[id] && w.mag[id] + w.reserve[id] > 0);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
 
   if (target) {

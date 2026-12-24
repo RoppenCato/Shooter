@@ -18,6 +18,8 @@ import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
 import { makeThings } from './things.js';
 import { makeLoose } from './loose.js';
+import { makeKnives } from './knives.js';
+import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
@@ -114,6 +116,7 @@ export function createView(canvas, opts = {}) {
   const fx = makeFx(scene, quality);
   const loose = makeLoose(scene);
   fx.setStrike(loose.strike);
+  const knives = makeKnives(scene, glowTex);
   const vm = makeViewmodel(flashTex);
   const pmrem = new THREE.PMREMGenerator(renderer);
 
@@ -208,6 +211,7 @@ export function createView(canvas, opts = {}) {
     things.reset();
     fx.setLight(def, world.lamps, probe);
     loose.set(level, world.mats, probe, fx.light);
+    knives.reset();
     vm.setLight(def, sunDir);
     vm.reset();
     shots.length = 0;
@@ -295,6 +299,7 @@ export function createView(canvas, opts = {}) {
       figures.reset(probe);
       things.reset();
       loose.reset();
+      knives.reset();
       fx.setLight(def, world.lamps);
       vm.reset();
       shots.length = 0;
@@ -319,11 +324,13 @@ export function createView(canvas, opts = {}) {
         if (ev.type === 'shot') {
           vm.onEvent(ev, g);
           // The punch: up, a little aside, a tilt, and the picture opens. It comes back by itself (render, below).
-          const up = Math.max(0, Math.min(RECOIL.most - cam.kick, ev.kick * RECOIL.up));
+          // Through a telescope the same angle would throw the picture four times as far: it is that much less.
+          const glass = Math.max(0.25, Math.min(1, zoomNow));
+          const up = Math.max(0, Math.min(RECOIL.most - cam.kick, ev.kick * RECOIL.up * glass));
           const way = fx.rnd() < 0.5 ? -1 : 1;
           cam.kick += up;
           cam.side += way * up * RECOIL.side * (0.5 + fx.rnd());
-          cam.roll += way * ev.kick * RECOIL.roll;
+          cam.roll += way * ev.kick * RECOIL.roll * glass;
           cam.open = Math.min(4.5, cam.open + ev.kick * RECOIL.open);
           cam.flash = 0;
           shots.push(ev);
@@ -342,6 +349,15 @@ export function createView(canvas, opts = {}) {
         else if (ev.type === 'thud') fx.thud(ev);
         else if (ev.type === 'door') fx.forget(ev.id);
         else if (ev.type === 'throw') cam.kick -= 0.012;
+        else if (ev.type === 'swing') vm.onEvent(ev, g);
+        else if (ev.type === 'slash') {
+          vm.onEvent(ev, g);
+          fx.blade(ev.hit);
+          // The blade meeting something is felt: a small tilt the way of the cut.
+          if (ev.hit.kind !== 'none') cam.roll += (ev.back ? -1 : 1) * 0.014;
+        } else if (ev.type === 'knifeThrown') cam.kick -= 0.008;
+        else if (ev.type === 'knifeHit') fx.blade(ev);
+        else if (ev.type === 'knifeFell') fx.thump(ev.x, ev.y, ev.z, 0);
       }
     },
     /** One frame of a game: `alpha` is how far between its last two steps, `look` where the player looks now. */
@@ -369,11 +385,13 @@ export function createView(canvas, opts = {}) {
       figures.sync(g, alpha, dt, t);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
+      knives.sync(g, alpha, dt, t);
 
       // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
       const hit = raycast(level.world, ex, ey, ez, sunDir.x, sunDir.y, sunDir.z, 140);
       const lit = hit && hit.box.mat !== 'edge' ? 0 : 1;
-      gunPass.enabled = true;
+      // With the eye at a telescope the picture is the round glass (the HUD lays it over); the gun is not seen.
+      gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
       const open = probe(ex, ey, ez);
       vm.update(g, dt, t, camera, lit, open);
 
@@ -385,7 +403,10 @@ export function createView(canvas, opts = {}) {
         // Smoke in a dark room is not as white as smoke in the sun.
         // 0.39 under a roof, 0.7 in open shade.
         const shade = 0.39 + 0.31 * open;
-        for (const ev of shots) fx.shot(ev, v, lit ? 1 : shade);
+        // Through the glass the muzzle is out in front and under the line of the eye.
+        const glass = !gunPass.enabled;
+        if (glass) v.copy(camera.position).addScaledVector(v2.set(0, 0, -1).applyQuaternion(camera.quaternion), 2.2).addScaledVector(v2.set(0, -1, 0).applyQuaternion(camera.quaternion), 0.2);
+        for (const ev of shots) fx.shot(ev, v, lit ? 1 : shade, glass);
         shots.length = 0;
         muzzleLight.position.copy(v);
       }

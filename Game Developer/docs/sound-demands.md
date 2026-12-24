@@ -67,6 +67,22 @@ placed in the world where it happens. None needs three versions.
 An outlaw hears glass and wood break and comes to look, so these should carry: a bottle is heard at 14 m, a window
 at 16, a crate at 12.
 
+## More guns (Robin, 2026-12-24; asked of Hank, SD the same day)
+
+Robin's words are in the brief. Stand-ins of noise and tones play until the files land. In the player's hand, flat
+at the ear, as the six-shooter is.
+
+- **Sawn-off**: one barrel, both barrels (a sharper, harder bark than the coach gun's), broken open with the
+  empties out (1 or 2), two shells in, snapped shut (the whole reload 1.20 s), the draw (0.30 s), the dry click.
+- **Buffalo rifle**: the shot (the biggest sound in the game: a deep boom and a long roll off the hills), the
+  lever down and the case out, one round in, the lever up (the whole reload 1.50 s, starting 0.45 s after the
+  shot), the draw (0.60 s), the dry click, the rifle coming to the eye (0.30 s, soft).
+- **Bowie knife**: a cut through the air (forehand, backhand), the cut into a man (and a quiet end for a man who
+  never saw it: not the cry of a man shot), the cut on wood and on stone, the throw (it leaves the hand at
+  0.15 s), the knife into wood (the thunk and the handle's hum), off stone or iron (a ring), down in the dust, into
+  a man, taken back (out of wood; off the ground), the draw (0.30 s).
+- Still on stand-ins from wave 2 and wanted with these: the repeater and the coach gun.
+
 ## Wave 2 (chapter 2): the repeater, the coach gun, the night camp
 
 The repeater (shot, lever, a round in) and the coach gun (one barrel, both barrels, broken open, shells in, snapped

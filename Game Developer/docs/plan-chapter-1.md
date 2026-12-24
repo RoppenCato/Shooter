@@ -91,6 +91,17 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
 
 8. `[ ] Built` `[ ] Checked` · GD · **Alpha 1 on a link** for friends, when Robin says where (question 5)
 
+9. `[x] Built` `[ ] Checked` · GD, AD, SD · **More guns** (Robin, 2026-12-24): the sawn-off, the buffalo rifle
+   with its telescope, the bowie knife
+   - `[x]` the rules, 13 tests, keys 4 5 6, where they lie in Bitter Wells, `?guns=1`
+   - `[x]` stand-ins in the hand, the round glass, the knife in the world, stand-in sounds
+   - `[ ]` **Robin plays them** and says how each feels (every number is mine)
+   - `[ ]` AD: the five guns as folders (`docs/art-demands.md`); one loader for all of them when the first lands
+   - `[ ]` SD: their sounds (`docs/sound-demands.md`)
+
+10. `[ ] Built` `[ ] Checked` · AD, GD · **The outlaws in detail** (Robin, 2026-12-24): three stills, **Robin
+    picks**, then the figure with bones (9 000 triangles near, 2 000 far) in place of the boxes
+
 ## Needs from the studios, in order
 
 1. AD: three stills of the look → the paint for ground and walls → the six-shooter in hand → the outlaw → the street

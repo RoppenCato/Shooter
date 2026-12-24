@@ -111,7 +111,8 @@ describe('the guns', () => {
 
   it('prints what each gun does to each outlaw (shots to bring him down)', () => {
     const rows = [];
-    for (const W of Object.values(WEAPONS)) {
+    const guns = Object.values(WEAPONS).filter((W) => !W.melee); // the knife has its own tests (test/more-guns.test.js)
+    for (const W of guns) {
       for (const [type, T] of Object.entries(ENEMIES)) {
         const per = W.primary.damage * W.primary.pellets;
         const near = Math.ceil(T.health / per);
@@ -121,7 +122,7 @@ describe('the guns', () => {
       }
     }
     console.log(`shots to bring an outlaw down:\n${rows.join('\n')}`);
-    expect(rows.length).toBe(12);
+    expect(rows.length).toBe(guns.length * Object.keys(ENEMIES).length);
   });
 
   it('a head shot does more, an ambush does more, and a far shot does less', () => {

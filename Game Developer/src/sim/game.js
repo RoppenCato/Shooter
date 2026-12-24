@@ -4,11 +4,12 @@
 //
 // The input is what the player means, never a result: where he looks, which keys are down, what was pressed.
 
-import { raycast, rayBox, moveBody } from './collide.js';
+import { raycast, rayBox, moveBody, clearLine } from './collide.js';
 import { cloneNav } from './nav.js';
 import { makeRng, next } from './rand.js';
 import { makePlayer, stepPlayer, lookDir } from './player.js';
-import { makeWeapons, stepWeapons, giveAmmo, giveWeapon } from './weapons.js';
+import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife } from './weapons.js';
+import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle } from './enemies.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
@@ -37,6 +38,8 @@ export function createGame(level, opts = {}) {
     doors: level.doors.map((d) => ({ ...d })),
     things: makeThings(level),
     carry: null, // the number of the thing in his arms, or null
+    knives: [], // the knives out of his hand: in the air, in a wall, in a man, on the ground (src/sim/knife.js)
+    knifeN: 0,
     pickups: level.pickups.map((p) => ({ ...p, taken: false })),
     secrets: level.secrets.map((s) => ({ ...s, found: false })),
     keys: {},
@@ -49,7 +52,8 @@ export function createGame(level, opts = {}) {
   g.dyn = [...g.doors, ...g.things];
   g.world.dyn = g.dyn;
   settle(g);
-  for (const id of level.loadout ?? []) if (WEAPONS[id]) giveWeapon(g.weapons, id);
+  // The guns he starts with: the level's, and any a test asks for (`?guns=1` in the page gives them all).
+  for (const id of [...(level.loadout ?? []), ...(opts.loadout ?? [])]) if (WEAPONS[id]) giveWeapon(g.weapons, id);
   return g;
 }
 
@@ -64,6 +68,8 @@ export function stepGame(g, input, dt = STEP) {
     openDoorAt: (x, z, body) => openDoorAt(g, x, z, body, events),
     drop: (kind, x, y, z) => drop(g, kind, x, y, z),
     hurtEnemy: (e, damage) => hurtEnemy(g, e, damage, false, events, api),
+    // The knife's: `quiet`, so only the friends who can see him fall come to look.
+    strike: (e, damage, head, quiet) => hurtEnemy(g, e, damage, head, events, api, quiet),
     // An outlaw's ball: what it goes through, and the thing it stops in.
     soft: (ox, oy, oz, dx, dy, dz, maxT, damage) => shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw'),
     hitThing: (t, damage) => damageThing(g, t, damage, events, api, 'outlaw'),
@@ -89,7 +95,11 @@ export function stepGame(g, input, dt = STEP) {
     }
     for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
     const hands = full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
-    stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step);
+    const blade = {
+      slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
+      throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
+    };
+    stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step, blade);
     for (const ev of events) {
       if (ev.type !== 'shot') continue;
       g.stats.shots += 1;
@@ -99,6 +109,7 @@ export function stepGame(g, input, dt = STEP) {
   } else g.prompt = null;
 
   stepThings(g, input, dt, events, api);
+  stepKnives(g, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
 
   if (g.status === 'playing') {
@@ -183,7 +194,8 @@ function shoot(g, origin, dir, W, spec, events, api) {
   return { kind: 'none', point };
 }
 
-function hurtEnemy(g, e, damage, head, events, api) {
+/** `quiet`: done with the knife. No shot was heard, so only the friends who can see him fall come to look. */
+function hurtEnemy(g, e, damage, head, events, api, quiet = false) {
   e.health -= damage;
   e.hurtT = 0.25;
   if (e.health > 0) {
@@ -207,7 +219,11 @@ function hurtEnemy(g, e, damage, head, events, api) {
   if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
   events.push({ type: 'enemyDied', id: e.id, head, name: e.name });
   // The ones near him know now.
-  for (const o of g.enemies) if (o.alive && o.state !== 'combat' && Math.hypot(o.x - e.x, o.z - e.z) < STARTLE) startle(g, o, events);
+  for (const o of g.enemies) {
+    if (!o.alive || o.state === 'combat' || Math.hypot(o.x - e.x, o.z - e.z) >= STARTLE) continue;
+    if (quiet && !clearLine(g.world, o.x, o.y + B.eye, o.z, e.x, e.y + 1, e.z)) continue;
+    startle(g, o, events);
+  }
   return true;
 }
 
@@ -251,11 +267,14 @@ function takePickups(g, events) {
         p.health = Math.min(P.health, p.health + def.health);
         took = true;
       }
+    } else if (def.weapon && WEAPONS[def.weapon].melee) {
+      took = giveKnife(w); // left lying when he carries all he can
     } else if (def.weapon) {
       took = true;
       if (giveWeapon(w, def.weapon)) {
         w.swap = { to: def.weapon, t: 0.16 };
         w.reload = null;
+        w.swing = null;
       }
     } else if (def.key) {
       g.keys[def.key] = true;

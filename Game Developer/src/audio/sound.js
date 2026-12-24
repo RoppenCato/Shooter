@@ -4,7 +4,7 @@
 // day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
 // names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
 
-import { BEAT } from '../data/weapons.js';
+import { BEAT, WEAPONS } from '../data/weapons.js';
 import { STEP as TICK } from '../sim/game.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
@@ -276,6 +276,16 @@ export function makeSound(opts = {}) {
     if (weapon === 'shotgun') {
       noise({ dur: both ? 0.6 : 0.45, gain: (both ? 1.1 : 0.9) * k, from: 1700 * dull, to: 180, pan });
       tone({ dur: 0.28, gain: 0.9 * k * (1 - far), from: 110, to: 34, pan });
+    } else if (weapon === 'sawnoff') {
+      // Shorter barrels: a sharper, harder bark than the coach gun's.
+      noise({ dur: both ? 0.5 : 0.36, gain: (both ? 1.15 : 0.95) * k, from: 2400 * dull, to: 260, pan });
+      tone({ dur: 0.2, gain: 0.85 * k * (1 - far), from: 135, to: 42, pan });
+    } else if (weapon === 'longrifle') {
+      // The big one: a deep boom that rolls on.
+      noise({ dur: 0.5, gain: 1.0 * k, type: 'bandpass', from: 1700 * dull, to: 320, q: 0.5, pan });
+      noise({ dur: 0.9, gain: 0.5 * k, from: 700 * dull, to: 110, pan });
+      tone({ dur: 0.34, gain: 0.95 * k * (1 - far), from: 95, to: 30, pan });
+      noise({ at: 0.24, dur: 1.4, gain: 0.16 * k, from: 600, to: 150, attack: 0.14, pan: -pan * 0.5 });
     } else if (weapon === 'rifle') {
       noise({ dur: 0.34, gain: 0.85 * k, type: 'bandpass', from: 2400 * dull, to: 500, q: 0.6, pan });
       noise({ dur: 0.5, gain: 0.35 * k, from: 900 * dull, to: 150, pan });
@@ -535,9 +545,11 @@ export function makeSound(opts = {}) {
       click(0, 0.2, 1500);
       if (ev.style === 'break') {
         // Open, a shell, a shell. On the beat: steps 1, 3 and 5 of the ten; the snap shut is the tenth.
+        // The buffalo rifle takes one round, the sawn-off is quicker with its two.
+        const quick = id === 'sawnoff' ? 0.78 : 1;
         click(small(g, 1, 0.16), 0.3, 900);
-        tone({ at: small(g, 3, 0.5), dur: 0.05, gain: 0.12, from: 620, to: 500 });
-        tone({ at: small(g, 5, 0.72), dur: 0.05, gain: 0.12, from: 640, to: 520 });
+        tone({ at: small(g, 3, 0.5 * quick), dur: 0.05, gain: 0.12, from: 620, to: 500 });
+        if (WEAPONS[id].mag > 1) tone({ at: small(g, 5, 0.72 * quick), dur: 0.05, gain: 0.12, from: 640, to: 520 });
       }
     },
     reloadRound: (g, ev) => {
@@ -569,6 +581,36 @@ export function makeSound(opts = {}) {
       // The six-shooter drawn and cocked: the cock lands as the gun is ready (0.23 s in; on the beat, two steps on).
       if (ev.weapon === 'revolver' && sample('revolver_hammer', { land: (peak) => small(g, 2, 0, peak) })) return;
       noise({ at: small(g, 0), dur: 0.14, gain: 0.12, type: 'bandpass', from: 700, to: 1800, q: 0.7, attack: 0.04 });
+    },
+    // The knife, all stand-ins: the blade through the air, into wood, off stone, down in the dust. Into a man it
+    // is his own sound (enemyHurt, enemyDied).
+    swing: (g, ev) => {
+      if (ev.throw) noise({ at: 0.1, dur: 0.16, gain: 0.11, type: 'bandpass', from: 900, to: 2600, q: 1.2, attack: 0.05 });
+      else noise({ at: 0.05, dur: 0.13, gain: 0.12, type: 'bandpass', from: ev.back ? 1700 : 1400, to: 520, q: 1.2, attack: 0.04, pan: ev.back ? -0.3 : 0.3 });
+    },
+    slash: (g, ev) => {
+      if (ev.hit.kind !== 'world') return;
+      if (WOOD.has(ev.hit.mat)) tone({ dur: 0.07, gain: 0.22, from: 200, to: 110 });
+      else click(0, 0.22, 2600);
+    },
+    knifeHit: (g, ev) => {
+      if (ev.kind !== 'world') return;
+      const w = place(g, ev.point[0], ev.point[2], 12);
+      if (ev.stuck) {
+        // The thunk of it standing in wood, and the handle's short hum.
+        tone({ dur: 0.1, gain: 0.1 + 0.35 * w.k, from: 190, to: 85, pan: w.pan });
+        click(0, 0.08 + 0.2 * w.k, 1100, w.pan);
+        tone({ at: 0.03, dur: 0.22, gain: 0.05 * w.k, from: 430, to: 400, type: 'triangle', pan: w.pan });
+      } else {
+        // It rings off stone.
+        tone({ dur: 0.3, gain: 0.04 + 0.12 * w.k, from: 3100, to: 2700, type: 'triangle', pan: w.pan });
+        click(0, 0.08 + 0.2 * w.k, 3800, w.pan);
+      }
+    },
+    knifeFell: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 10);
+      click(0.12, 0.05 + 0.12 * w.k, 2300, w.pan);
+      click(0.2, 0.03 + 0.08 * w.k, 2700, w.pan);
     },
     footstep: (g, ev) => {
       // The player's feet are at the ear: flat, not placed. A sneaking step is the same file at a quarter (Hank, SD).

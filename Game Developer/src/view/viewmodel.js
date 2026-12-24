@@ -1,11 +1,12 @@
 // The gun in the player's hands. It is drawn in its own small scene over the world (so it never pokes through a
 // wall), lit by the same sun and sky. Every move is worked out from the game's state and events: the kick of a
 // shot, the thumb on the hammer, the lever, the break of the coach gun, the reload, the sights, the sway of a
-// walk. The six-shooter is Virgil, AD's model with its own clips (src/view/sixgun.js). The repeater and the coach
-// gun are built from boxes and tubes in code: Wade, GD's stand-ins until he delivers those too.
+// walk. The six-shooter is Virgil, AD's model with its own clips (src/view/sixgun.js). The repeater, the coach
+// gun, the sawn-off, the buffalo rifle and the knife are built from boxes and tubes in code: Wade, GD's stand-ins
+// until he delivers those too.
 
 import * as THREE from 'three';
-import { WEAPONS, WEAPONS_BEAT } from '../data/weapons.js';
+import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
 import { roofLight } from './batch.js';
 import { loadSixgun } from './sixgun.js';
 
@@ -143,6 +144,94 @@ function buildShotgun(M) {
   return { group: g, muzzle, barrels, shells, left, rest: [0.15, -0.17, -0.3], turn: [0.01, 0.05, 0], flash: 0.5, reloadPos: [-0.03, 0.005, 0.03], reloadRot: [0.12, 0.36, 0.3] };
 }
 
+/** The coach gun cut short: one hand, a stock sawn to a grip. It breaks open as the long one does. */
+function buildSawnoff(M) {
+  const g = new THREE.Group();
+  box(g, M.steel, 0.05, 0.052, 0.085, 0, 0.03, -0.055);
+  box(g, M.steel, 0.008, 0.018, 0.012, -0.014, 0.062, -0.01);
+  box(g, M.steel, 0.008, 0.018, 0.012, 0.014, 0.062, -0.01);
+  box(g, M.steel, 0.008, 0.003, 0.05, 0, -0.004, -0.02);
+  box(g, M.walnut, 0.036, 0.105, 0.05, 0, -0.04, 0.036, -0.5);
+  const barrels = new THREE.Group();
+  barrels.position.set(0, 0.016, -0.098);
+  g.add(barrels);
+  tube(barrels, M.blued, 0.0124, 0.23, -0.0128, 0.026, -0.115);
+  tube(barrels, M.blued, 0.0124, 0.23, 0.0128, 0.026, -0.115);
+  box(barrels, M.blued, 0.006, 0.006, 0.23, 0, 0.037, -0.115);
+  box(barrels, M.walnut, 0.046, 0.028, 0.13, 0, 0.003, -0.09);
+  const shells = new THREE.Group();
+  barrels.add(shells);
+  tube(shells, M.brass, 0.0098, 0.05, -0.0128, 0.026, 0.012, 8);
+  tube(shells, M.brass, 0.0098, 0.05, 0.0128, 0.026, 0.012, 8);
+  shells.visible = false;
+  hand(g, M, 0.004, -0.036, 0.04, 0.42, 0.3, 0);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.026, -0.24);
+  barrels.add(muzzle);
+  return { group: g, muzzle, barrels, shells, rest: [0.14, -0.135, -0.37], turn: [0.02, 0.06, 0], flash: 0.58, reloadPos: [-0.04, 0.03, 0.04], reloadRot: [0.3, 0.34, 0.45] };
+}
+
+/** The buffalo rifle: a heavy barrel, a falling block worked by the lever, and a brass telescope as long as the barrel. */
+function buildLongrifle(M) {
+  const g = new THREE.Group();
+  box(g, M.steel, 0.034, 0.062, 0.11, 0, 0.03, -0.03);
+  box(g, M.blued, 0.024, 0.024, 0.82, 0, 0.046, -0.49, 0, 0, Math.PI / 4);
+  box(g, M.walnut, 0.036, 0.034, 0.3, 0, 0.022, -0.24);
+  box(g, M.walnut, 0.036, 0.078, 0.38, 0, -0.014, 0.215, 0.13);
+  box(g, M.steel, 0.012, 0.03, 0.014, 0.014, 0.068, 0.022);
+  // The telescope on its two rings.
+  tube(g, M.brass, 0.0095, 0.74, 0, 0.09, -0.39);
+  tube(g, M.brass, 0.013, 0.05, 0, 0.09, -0.035);
+  tube(g, M.brass, 0.012, 0.04, 0, 0.09, -0.75);
+  box(g, M.steel, 0.008, 0.03, 0.012, 0, 0.072, -0.12);
+  box(g, M.steel, 0.008, 0.03, 0.012, 0, 0.072, -0.62);
+  const block = new THREE.Group();
+  block.position.set(0, 0.002, -0.06);
+  g.add(block);
+  box(block, M.steel, 0.008, 0.05, 0.008, 0, -0.025, 0.0);
+  box(block, M.steel, 0.008, 0.008, 0.12, 0, -0.05, 0.058);
+  box(block, M.steel, 0.008, 0.04, 0.008, 0, -0.033, 0.116);
+  // The round in his fingers on its way into the breech.
+  const round = tube(g, M.brass, 0.0065, 0.064, 0, 0.07, 0.05, 8);
+  round.visible = false;
+  hand(g, M, 0.004, -0.03, 0.05, 0.4, 0.3, 0);
+  hand(g, M, -0.004, -0.004, -0.28, 0.45, -0.6, 0, true);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.046, -0.9);
+  g.add(muzzle);
+  return { group: g, muzzle, block, round, rest: [0.15, -0.172, -0.28], turn: [0.01, 0.045, 0], aim: [0, -0.09, -0.07], flash: 0.62, reloadPos: [-0.05, 0.02, 0.07], reloadRot: [0.22, 0.42, -0.35] };
+}
+
+/** The bowie knife in the fist, the edge down, the point forward. */
+function buildKnife(M) {
+  const g = new THREE.Group();
+  const blade = new THREE.Group();
+  g.add(blade);
+  box(blade, M.steel, 0.004, 0.038, 0.19, 0, 0.012, -0.13);
+  box(blade, M.steel, 0.004, 0.026, 0.07, 0, 0.004, -0.245, 0.22);
+  box(blade, M.brass, 0.013, 0.066, 0.012, 0, 0.008, -0.03);
+  box(blade, M.walnut, 0.022, 0.03, 0.11, 0, 0.004, 0.03);
+  box(blade, M.brass, 0.024, 0.032, 0.012, 0, 0.004, 0.09);
+  // The fist round the handle, the arm running back and down out of the picture.
+  const fist = new THREE.Group();
+  fist.position.set(0, -0.004, 0.03);
+  fist.rotation.set(0.5, 0.12, 0);
+  g.add(fist);
+  box(fist, M.skin, 0.05, 0.05, 0.085, 0, 0, 0);
+  box(fist, M.skin, 0.018, 0.02, 0.05, -0.028, 0.02, -0.02);
+  box(fist, M.cuff, 0.058, 0.062, 0.04, 0, -0.004, 0.064);
+  box(fist, M.sleeve, 0.066, 0.07, 0.38, 0, -0.008, 0.27);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, 0.01, -0.28);
+  g.add(muzzle);
+  return { group: g, muzzle, blade, rest: [0.17, -0.15, -0.34], turn: [0.3, 0.42, -0.2], flash: 0.1, reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
+}
+
+const ease = (x) => {
+  const c = Math.max(0, Math.min(1, x));
+  return c * c * (3 - 2 * c);
+};
+
 export function makeViewmodel(flashTexture) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(54, 16 / 9, 0.01, 12);
@@ -169,7 +258,7 @@ export function makeViewmodel(flashTexture) {
   const rig = new THREE.Group();
   rig.rotation.order = 'YXZ';
   scene.add(rig);
-  const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M) };
+  const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
   const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTexture, color: new THREE.Color(5, 3.6, 1.8), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true }));
   flash.visible = false;
   for (const g of Object.values(guns)) {
@@ -197,6 +286,9 @@ export function makeViewmodel(flashTexture) {
     cyl: 0,
     hammer: 0.7,
     breakK: 0,
+    swingT: 9, // seconds since a cut or a throw of the knife began
+    swingThrow: false,
+    swingBack: false,
     lastYaw: null,
     lastPitch: 0,
     shade: 1,
@@ -228,6 +320,7 @@ export function makeViewmodel(flashTexture) {
     st.kickPos = 0;
     st.reloadK = 0;
     st.breakK = 0;
+    st.swingT = 9;
     st.raise = 0;
     if (g.hands) {
       // A gun with clips of its own comes up by its own draw.
@@ -303,7 +396,14 @@ export function makeViewmodel(flashTexture) {
         st.jolt = 1;
         if (ev.weapon === 'revolver') st.cylGoal += Math.PI / 3;
       } else if (ev.type === 'dry') st.jolt = 0.6;
-      else if (ev.type === 'land') st.dip = Math.min(1, ev.speed / 9);
+      else if (ev.type === 'swing') {
+        st.swingT = 0;
+        st.swingThrow = !!ev.throw;
+        st.swingBack = !!ev.back;
+      } else if (ev.type === 'slash') {
+        // The blade met something: it stops for a blink.
+        if (ev.hit.kind !== 'none') st.jolt = 0.7;
+      } else if (ev.type === 'land') st.dip = Math.min(1, ev.speed / 9);
     },
     /**
      * One frame. mainCamera: the world's camera this frame (for the light's direction); lit: 0 in shadow to 1 in
@@ -372,6 +472,7 @@ export function makeViewmodel(flashTexture) {
       st.dip *= Math.exp(-dt * 7);
       st.shotT += dt;
       st.altT += dt;
+      st.swingT += dt;
       const reloading = !!w.reload && w.current === st.shown;
       st.reloadK += ((reloading ? 1 : 0) - st.reloadK) * Math.min(1, dt * 9);
 
@@ -424,7 +525,7 @@ export function makeViewmodel(flashTexture) {
         G.hands.update(g, dt);
         // The muzzle is asked for this same frame (the flash, the smoke): it must stand where the clip put it.
         rig.updateMatrixWorld(true);
-      } else if (st.shown === 'revolver') {
+      } else if (G.cyl) {
         // After a careful shot the thumb draws the hammer back; fanning, the other hand slaps it.
         const cockAt = st.altT < 0.3 ? 0.03 : 0.16;
         const goal = st.shotT > cockAt ? 0.7 : 0;
@@ -439,11 +540,60 @@ export function makeViewmodel(flashTexture) {
           G.fan.position.set(-0.01, 0.085 - slap * 0.02, 0.03 + slap * 0.035);
           G.fan.rotation.set(0.2, 0.1, 0.1);
         }
-      } else if (st.shown === 'rifle') {
+      } else if (G.lever) {
         const a = Math.sin(Math.max(0, Math.min(1, (st.shotT - 0.12) / 0.36)) * Math.PI);
         G.lever.rotation.x = -0.95 * a;
         rig.rotation.x -= 0.035 * a * loose;
         rig.rotation.z += 0.05 * a * loose;
+      } else if (G.block) {
+        // The buffalo rifle: the lever drops the block, the case is out, a round goes in, the lever shuts it.
+        const k = reloading && w.reload.phase === 'break' ? 1 - w.reload.t / W.reload.time : 0;
+        st.breakK += ((k > 0.08 && k < 0.8 ? 1 : 0) - st.breakK) * Math.min(1, dt * 14);
+        G.block.rotation.x = -0.9 * st.breakK;
+        G.round.visible = k > 0.36 && k < 0.64;
+        if (G.round.visible) {
+          const u = ease((k - 0.36) / 0.28);
+          G.round.position.set(0.03 * (1 - u), 0.07 + 0.04 * (1 - u), 0.1 - 0.09 * u);
+        }
+      } else if (G.blade) {
+        // The knife. A cut sweeps across, forehand then backhand; a throw draws back, whips forward and lets go,
+        // and the next knife comes up from the belt.
+        let inHand = w.mag.knife > 0;
+        if (!st.swingThrow && st.swingT < 0.36) {
+          const k = st.swingT / 0.36;
+          const s = k < 0.14 ? -0.3 * ease(k / 0.14) : k < 0.45 ? -0.3 + 1.3 * ease((k - 0.14) / 0.31) : 1 - ease((k - 0.45) / 0.55);
+          const dir = st.swingBack ? -1 : 1;
+          const across = st.swingBack ? Math.sin(Math.PI * Math.min(1, k / 0.92)) : 0; // the backhand starts from the left
+          rig.position.x += -0.3 * s * dir - 0.26 * across;
+          rig.position.y += 0.04 * Math.max(0, s) + 0.02 * across;
+          rig.position.z += -0.1 * Math.max(0, s);
+          rig.rotation.y += 0.95 * s * dir + 0.35 * across;
+          rig.rotation.z += 0.55 * s * dir;
+          rig.rotation.x -= 0.2 * Math.max(0, s);
+        } else if (st.swingThrow && st.swingT < 0.75) {
+          const tt = st.swingT;
+          const at = W.alt.at;
+          if (tt < at) {
+            const b = ease(tt / at);
+            rig.position.y += 0.13 * b;
+            rig.position.z += 0.1 * b;
+            rig.rotation.x += 0.85 * b;
+            inHand = true;
+          } else if (tt < at + 0.13) {
+            const f = ease((tt - at) / 0.13);
+            rig.position.y += 0.13 - 0.3 * f;
+            rig.position.z += 0.1 - 0.32 * f;
+            rig.rotation.x += 0.85 - 1.5 * f;
+            inHand = false;
+          } else if (tt < 0.45) {
+            const d = ease((tt - at - 0.13) / (0.45 - at - 0.13));
+            rig.position.y += -0.17 - 0.3 * d;
+            rig.position.z += -0.22 + 0.22 * d;
+            rig.rotation.x += -0.65 + 0.65 * d;
+            inHand = false;
+          } else rig.position.y += -0.47 * (1 - ease((tt - 0.45) / 0.3));
+        }
+        G.blade.visible = inHand;
       } else {
         let open = 0;
         if (reloading && w.reload.phase === 'break') {
@@ -464,7 +614,12 @@ export function makeViewmodel(flashTexture) {
     /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
     zoom(g) {
       const W = WEAPONS[g.weapons.current];
-      return W.alt.mode === 'aim' ? 1 + (W.alt.zoom - 1) * g.weapons.aim : 1;
+      if (W.alt.mode !== 'aim') return 1;
+      const a = g.weapons.aim;
+      if (!W.alt.scope) return 1 + (W.alt.zoom - 1) * a;
+      // A telescope: the rifle comes up with the picture a little closer, and the glass brings the rest.
+      const up = 1 - 0.2 * Math.min(1, a / 0.6);
+      return up + (W.alt.zoom - up) * scopeIn(W, a);
     },
     setAspect(aspect, fov = 54) {
       camera.aspect = aspect;

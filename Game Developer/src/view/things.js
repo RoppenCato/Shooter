@@ -85,6 +85,32 @@ export function makeThings(scene, glowTexture) {
       box(g, M.walnut, 0.04, 0.07, 0.3, 0, -0.02, 0.27);
       g.rotation.x = 0.35;
     },
+    'ammo-longrifle': (g) => {
+      // A few long brass rounds standing in a low box.
+      box(g, M.walnut, 0.16, 0.05, 0.1, 0, -0.02, 0);
+      for (const x of [-0.05, -0.017, 0.017, 0.05]) drum(g, M.brass, 0.011, 0.011, 0.11, x, 0.05, 0);
+    },
+    'weapon-sawnoff': (g) => {
+      box(g, M.steel, 0.05, 0.024, 0.24, 0, 0.02, -0.1);
+      box(g, M.steel, 0.05, 0.055, 0.09, 0, 0.005, 0.06);
+      box(g, M.walnut, 0.036, 0.05, 0.11, 0, -0.04, 0.14);
+      g.rotation.x = 0.35;
+      g.scale.setScalar(1.25);
+    },
+    'weapon-longrifle': (g) => {
+      box(g, M.steel, 0.024, 0.024, 0.8, 0, 0.02, -0.3);
+      box(g, M.brass, 0.018, 0.018, 0.7, 0, 0.055, -0.25);
+      box(g, M.steel, 0.032, 0.06, 0.11, 0, 0.005, 0.14);
+      box(g, M.walnut, 0.034, 0.075, 0.34, 0, -0.02, 0.36);
+      g.rotation.x = 0.35;
+    },
+    knife: (g) => {
+      box(g, M.steel, 0.006, 0.04, 0.2, 0, 0, -0.1);
+      box(g, M.brass, 0.016, 0.07, 0.014, 0, 0, 0.005);
+      box(g, M.walnut, 0.024, 0.032, 0.11, 0, 0, 0.065);
+      g.rotation.x = 0.9;
+      g.scale.setScalar(1.3);
+    },
     'key-iron': key(M.iron),
     'key-brass': key(M.brass),
   };
@@ -106,7 +132,7 @@ export function makeThings(scene, glowTexture) {
           const spin = new THREE.Group();
           root.add(spin);
           (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
-          const important = k.kind.startsWith('key') || k.kind.startsWith('weapon');
+          const important = k.kind.startsWith('key') || k.kind.startsWith('weapon') || k.kind === 'knife';
           const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
           halo.scale.setScalar(important ? 0.95 : 0.6);
           root.add(halo);

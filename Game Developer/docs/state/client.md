@@ -52,6 +52,14 @@ box on the page (`#log`), so a screenshot from any device shows it.
   seen (found 2026-12-23: 21 new sounds were silent until the restart). The build is not touched by this.
 - **All of it is a stand-in made in code** until the Art Director's work lands (`docs/art-demands.md`).
 
+- **The new guns** (2026-12-24): the sawn-off, the buffalo rifle and the knife in the hand are my stand-ins of
+  boxes (`viewmodel.js`), with their own moves: the break, the lever and the round, the cut forehand and backhand,
+  the throw. `knives.js` draws the knives out of the hand: turning in the air, standing in a wall or a man, lying
+  in the dust, each with a soft glow where it can be taken back. With the eye at the telescope the gun is not drawn
+  and the HUD lays a round glass with two wires over the picture (`#scope` in `index.html`, my stand-in); the
+  picture is 4.5 times bigger, the mouse that much slower, the punch of the shot that much smaller, and the powder
+  smoke a wisp at the lower edge so the hit is seen. Pictures: `docs/shots/20` to `22`.
+
 ## The input (`src/game/input.js`)
 
 Takes the mouse (pointer lock, raw movement where the browser has it) and, when a level starts, the whole screen and
@@ -60,7 +68,8 @@ Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of th
 
 ## The HUD and the menu (`src/ui`, styles in `index.html`)
 
-- HUD: a crosshair as wide as the gun's spread right now (gone when the repeater is at the shoulder), a hit mark
+- HUD: a crosshair as wide as the gun's spread right now (gone when a rifle is at the shoulder or the eye), the
+  telescope's round glass, the knives left as a plain number, a hit mark
   (cream a hit, gold a head, red a kill), red at the edges and an arc towards where a hit came from, a small arc when
   an outlaw spots the player, health, the gun with its rounds as pips, the goal and how many outlaws are left, what
   E would do, short words for what was picked up, the wanted man's health once the fight is on.

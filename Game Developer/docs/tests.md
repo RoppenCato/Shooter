@@ -27,6 +27,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | `test/collide.test.js` | `npm test` | bodies against boxes: walls, steps up, ceilings, rays, lines of sight |
 | `test/player.test.js` | `npm test` | walk, sneak, crouch (and no standing up under a roof), jump, the forgiving edge, the hurt of a fall |
 | `test/weapons.test.js` | `npm test` | each gun's Mouse 1 and Mouse 2, spread, reloads and breaking one off, the count of empties a reload starts with, switching, dry fire; the beat test: every time a whole count of steps and nothing else changed, the paces in time, a press remembered, locked shots and reload rounds on the music's step |
+| `test/more-guns.test.js` | `npm test` | the sawn-off (the coach gun's shells, the quicker second barrel, both barrels, no use past ten metres), the buffalo rifle (one round, the reload by itself, through the glass the ball where the wires cross, one ball an outlaw), the knife (the cut a moment after the press, the end of a man who has not noticed but not of the wanted man, forehand and backhand, out of reach; thrown: in a man and with him, by him when he is down, in wood, in the dirt, off stone, taken back; the last one thrown; a spare one; quiet) |
 | `test/enemies.test.js` | `npm test` | seeing, hearing, the shout, aiming before a shot, the leash, night sight |
 | `test/things.test.js` | `npm test` | the place handled: a window cracks then breaks and the ball flies on, an outlaw sees through glass, a bottle at one ball; a crate at three, what it holds, what stood on it; pick up, no shot meanwhile, set down squared on another, two crates as a step; a thrown crate hurts, a thrown bottle is heard and looked for, a bottle set down whole; the cart rolls, rolls on, stops at a wall, is not pushed from its side, stops a ball; rounds from a step away and from every dead outlaw; every window of the first town has glass and nothing in it starts inside anything |
 | `test/game.test.js` | `npm test` | same seed same game, heads and ambushes, doors and keys, pickups, secrets, the goal, the bounty, the save round trip and a broken save |
@@ -37,7 +38,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | the pane | `?mute=1&drive=1` | title, level list, a shot, a door, the boss, the cleared card, the save (done 2026-12-22) |
 | the sound's timing | in the pane, by script | `makeSound` run against a silent sound clock of the test's own, every start time read: the drum on every step, a small sound moved onto the step, a shot never moved; Hank, SD's files unpacked and each laid where its row in `docs/state/sound.md` says (done by hand 2026-12-22; no file yet) |
 
-110 tests on 2026-12-23 (the newest: the place handled, 15 of them, two of which now also check that a bottle
+127 tests on 2026-12-24 (13 for the new guns, 2 for "no swarm"). 110 on 2026-12-23 (the newest then: the place handled, 15 of them, two of which now also check that a bottle
 shot where it stood says so and one broken in flight does not; and the count of empties a reload starts with). Not covered by any test: the picture itself, the mouse lock, the sound.
 
 ## Before a commit

@@ -121,7 +121,8 @@ no errors. **Not heard by anyone.**
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
 game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is not in or has not loaded. What is
 heard as a stand-in today: the repeater and the coach gun (their shots, levers, reloads and swaps, in the player's
-hand and an outlaw's), a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by
+hand and an outlaw's), the sawn-off (a sharper bark), the buffalo rifle (a deep boom that rolls on, one round in),
+the knife (through the air, into wood, off stone, down in the dust; into a man it is the bullet's sound for now), a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by
 ear: the AI tests with `?mute=1`. No music.
 
 **The things that can be handled** keep their stand-ins of 2026-12-23 under Hank, SD's files (above), one per

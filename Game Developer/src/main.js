@@ -10,6 +10,7 @@ import { LEVELS } from './data/levels/index.js';
 import { SKIES } from './data/skies.js';
 import { readLevel } from './sim/level.js';
 import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
+import { WEAPON_ORDER } from './data/weapons.js';
 import { makeBot, botInput } from './sim/bot.js';
 import { recordClear, unlocked } from './sim/progress.js';
 import { createView, QUALITY } from './view/view.js';
@@ -122,7 +123,8 @@ function start(i) {
   if (view.level !== level) view.setLevel(level);
   else view.restart();
   const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
-  g = createGame(level, { seed, difficulty: settings.difficulty });
+  // `?guns=1`: every gun from the start, to try them.
+  g = createGame(level, { seed, difficulty: settings.difficulty, loadout: params.get('guns') === '1' ? WEAPON_ORDER : [] });
   bot = botPlays ? makeBot() : null;
   acc = 0;
   ending = null;

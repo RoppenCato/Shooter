@@ -2,19 +2,20 @@
 // rounds, what is to be done, what E would do, and short words for what just happened. It reads the game's state
 // and events and never changes them. Words on screen are stand-ins (docs/names.md).
 
-import { WEAPONS } from '../data/weapons.js';
+import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
 import { spreadNow } from '../sim/weapons.js';
 import { outlawsLeft } from '../sim/game.js';
 
-const ALT_HINT = { fan: 'Mouse 2: fan the hammer', aim: 'Mouse 2: hold to aim', both: 'Mouse 2: both barrels' };
+const ALT_HINT = { fan: 'Mouse 2: fan the hammer', aim: 'Mouse 2: hold to aim', both: 'Mouse 2: both barrels', throw: 'Mouse 2: throw it', glass: 'Mouse 2: hold to look through the glass' };
 
 export function makeHud(root) {
   const $ = (sel) => root.querySelector(sel);
   const el = {
     cross: $('#cross'),
+    scope: $('#scope'),
     t: $('#cross .t'),
     b: $('#cross .b'),
     l: $('#cross .l'),
@@ -105,6 +106,13 @@ export function makeHud(root) {
             st.hitT = 0;
             el.hit.style.color = best === 3 ? '#e2553e' : best === 2 ? '#e8cf7e' : '#e6dcc0';
           }
+        } else if (ev.type === 'slash' || ev.type === 'knifeHit') {
+          // The knife: the same mark as a ball's hit.
+          const h = ev.type === 'slash' ? ev.hit : ev;
+          if (h.kind === 'enemy' || h.kind === 'head') {
+            st.hitT = 0;
+            el.hit.style.color = h.killed ? '#e2553e' : h.kind === 'head' ? '#e8cf7e' : '#e6dcc0';
+          }
         } else if (ev.type === 'playerHurt') {
           st.hurtA = Math.min(1, st.hurtA + 0.25 + ev.amount * 0.025);
           arc('hurt', ev.angle, 1.1);
@@ -133,6 +141,12 @@ export function makeHud(root) {
       st.gap += (gap - st.gap) * Math.min(1, dt * 18);
       const aimed = W.alt.mode === 'aim' && w.aim > 0.55;
       const hide = aimed || !p.alive || !!w.swap;
+      // The telescope's round glass, laid over the picture as the eye comes to it.
+      const glass = p.alive && !w.swap ? scopeIn(W, w.aim) : 0;
+      if (st.last.glass !== glass) {
+        st.last.glass = glass;
+        el.scope.style.opacity = String(glass);
+      }
       el.t.style.transform = `translateY(${-st.gap - 9}px)`;
       el.b.style.transform = `translateY(${st.gap}px)`;
       el.l.style.transform = `translateX(${-st.gap - 9}px)`;
@@ -183,13 +197,13 @@ export function makeHud(root) {
       const key = `${w.current}:${mag}:${reserve}`;
       if (st.last.ammo !== key) {
         st.last.ammo = key;
-        el.count.innerHTML = `${mag} <small>/ ${reserve}</small>`;
+        el.count.innerHTML = W.melee ? String(mag) : `${mag} <small>/ ${reserve}</small>`;
         el.ammo.classList.toggle('empty', mag === 0);
         let pips = '';
         for (let i = 0; i < W.mag; i++) pips += i < mag ? '<i></i>' : '<i class="spent"></i>';
         el.pips.innerHTML = pips;
       }
-      put('alt', el.alt, mag === 0 && reserve > 0 && !w.reload ? 'R or Mouse 4: reload' : ALT_HINT[W.alt.mode]);
+      put('alt', el.alt, !W.melee && mag === 0 && reserve > 0 && !w.reload ? 'R or Mouse 4: reload' : ALT_HINT[W.alt.scope ? 'glass' : W.alt.mode]);
       put('left', el.left, g.status === 'cleared' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'} left`);
       put('keys', el.keys, Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(' · '));
 

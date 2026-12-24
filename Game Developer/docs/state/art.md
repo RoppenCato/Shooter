@@ -177,8 +177,9 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
-Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the repeater
-and the coach gun in hand with their hands, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
+Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the outlaws (boxes), the repeater,
+the coach gun, the sawn-off, the buffalo rifle and the knife in hand with their hands, the knife out of the hand,
+the telescope's round glass (a ring of black with two wires, in `index.html`), pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where the
 computer has them, Georgia otherwise).
 
 **The things that can be handled** have Virgil, AD's shapes and pictures since 2026-12-23 (above). My stand-ins
@@ -187,5 +188,5 @@ and are seen only while his files load. Their picture: `docs/shots/14-a-place-yo
 
 ## Budgets
 
-In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 6000 triangles, prop
-under 1500, gun in hand under 8000, building piece under 2000; tiling textures 512 or 1024 WebP under 300 KB.
+In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 9000 triangles near
+and about 2000 past 25 m, prop under 1500, gun in hand under 12 000, building piece under 2000; tiling textures 512 or 1024 WebP under 300 KB.

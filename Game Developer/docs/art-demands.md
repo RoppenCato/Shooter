@@ -14,7 +14,11 @@ textures that tile, and low models, not sprites and atlases.
   Robin: open question 4 of the brief).
 - **Models**: `.glb` (glTF binary), in metres, y up, the front towards +z, the origin on the ground under the middle
   (a figure: between the feet; a gun in the hand: at the grip). One material where it can be.
-  A figure under 6 000 triangles; a prop under 1 500; a building piece under 2 000. **A gun seen in the hand, with
+  **A figure under 9 000 triangles near, and a second, lighter one of about 2 000 for past 25 m** (Wade, GD,
+  2026-12-24, on Virgil, AD's ask for "more detailed" outlaws; it was 6 000): one draw for the body and one for his
+  gun, one 1024 sheet, both shapes on the same bones and clips in one file, at most 40 bones, no finger bones, 4
+  bones a point, the four kinds of outlaw from one set of bones, the file under 2 MB. The light one is what casts
+  the shadow. A prop under 1 500; a building piece under 2 000. **A gun seen in the hand, with
   both hands: under 12 000** (Wade, GD, 2026-12-23, on Virgil, AD's ask; it was 8 000): it is the nearest thing on
   the screen and there is one of it. It may carry two painted pictures inside its file (one for the skin, one for
   the gun), each at most 1024 px square and 300 KB, colour only; the whole file under 1.5 MB, at most 8 draws. Its
@@ -71,6 +75,23 @@ what is seen is what stops a ball. Origin on the ground under the middle. None i
 
 Also yours to say: how the glass takes the light (today a pale sheet with one streak of shine), and whether a bottle
 or a window should throw anything more when it goes (a splash, a glint).
+
+## More guns and the outlaws in detail (Robin, 2026-12-24; Virgil, AD has them)
+
+Robin's words are in the brief. Each gun comes as a folder in the form of `out\six-shooter\`: the `.glb` with both
+hands and its clips, and a data file with `hold.at`, `hold.turn`, the steps of light, and **the moments inside each
+clip in seconds** (`moments`), so one loader reads every gun. The stand-ins hold the place until then.
+
+| Gun (id) | Clips | The game's times it must fit | Also |
+| --- | --- | --- | --- |
+| Coach gun (`shotgun`) | idle, fire, alt, dry, draw, reload | second barrel 0.30, after both 0.55, reload 1.55, draw 0.40 | the two shells named, so one can be hidden; `empties` 1 or 2 |
+| Repeater (`rifle`) | idle, fire, dry, draw, reloadStart, reloadRound, reloadEnd | shot 0.62 with the lever, to the shoulder 0.16, draw 0.42 | `hold.aim`: where it is held with the sights on the middle |
+| Sawn-off (`sawnoff`) | as the coach gun, one hand | second barrel 0.20, after both 0.45, reload 1.20, draw 0.30 | |
+| Buffalo rifle (`longrifle`) | idle, fire, dry, draw, reload | shot 0.45, reload 1.50 by itself, to the eye 0.30, draw 0.60 | `hold.aim`; the telescope's picture: a square PNG of 1024 or 1080, under 200 KB, the glass clear, and `scope.glass` = the hole's share of the height (mine is 0.81) |
+| Bowie knife (`knife`) | idle, fire (forehand), fire2 (backhand), alt (throw, ends with the hand empty), draw | the cut lands at 0.12, one every 0.40; the knife leaves the hand at 0.15, the next is up at 0.75 (draw 0.30) | `knife-thrown.glb`: the blade along +z, the point at the origin, under 300 triangles |
+
+**The outlaws**: big work, so three stills first and Robin picks. Then the figure by the budget above, with the
+clips `idle`, `walk`, `run`, `aim`, `fire`, `hurt`, `die`. The shotgunner may carry the sawn-off (the picture only).
 
 ## Wave 2 (chapter 2): the repeater, the coach gun, the other outlaws, the night camp
 

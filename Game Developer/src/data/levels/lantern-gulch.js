@@ -12,7 +12,7 @@ export default {
   bounds: [-28, -46, 28, 32],
   spawn: { at: [0, 27], yaw: 0 },
   goal: { type: 'all' },
-  loadout: ['rifle', 'shotgun'],
+  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found in Bitter Wells comes along
   roads: [{ from: [0, 32], to: [0, -40], width: 7 }],
   scatter: { sage: 160, chamisa: 60, grass: 300 },
 

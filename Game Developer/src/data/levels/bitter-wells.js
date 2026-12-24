@@ -241,6 +241,13 @@ export default {
     { kind: 'weapon-rifle', at: [17, 21.4] },
     { kind: 'ammo-rifle', at: [18.3, 25.5] },
     { kind: 'ammo-rifle', at: [9, 23.5], y: 2.72 }, // on the sheriff's porch roof: stack the crates to get up
+    // The new guns (Robin, 2026-12-24); where they lie is Wade, GD's. The buffalo rifle is up on that same roof,
+    // with the whole street under it; the sawn-off is behind the hotel's desk; two spare knives lie about.
+    { kind: 'weapon-longrifle', at: [9, 21.6], y: 2.72 },
+    { kind: 'ammo-longrifle', at: [9, 25.4], y: 2.72 },
+    { kind: 'weapon-sawnoff', at: [19.75, -14] },
+    { kind: 'knife', at: [-12.2, -4.6] },
+    { kind: 'knife', at: [9, -43] },
     { kind: 'weapon-shotgun', at: [-20.1, 3] },
     { kind: 'ammo-shotgun', at: [-20.1, 5.5] },
     { kind: 'tonic', at: [-11, -4.6] },
@@ -256,6 +263,7 @@ export default {
     { kind: 'ammo-shotgun', at: [-14, 21], y: 3.7 },
     { kind: 'tonic', at: [-16, 23], y: 3.7 },
     { kind: 'ammo-rifle', at: [-17, 20.5], y: 3.7 },
+    { kind: 'ammo-longrifle', at: [-13, 24], y: 3.7 },
   ],
 
   secrets: [{ id: 'store-roof', name: 'The roof of the general store', at: [-15, 22], size: [11, 9], y: 3.7 }],

@@ -537,10 +537,15 @@ export function makeFx(scene, quality) {
         if (l.kind === 'fire') fires.push(l);
       }
     },
-    /** The player's shot: smoke at the muzzle, a streak and a mark for each ball. */
-    shot(ev, from, shade = 1) {
-      const big = ev.weapon === 'shotgun' ? (ev.shells === 2 ? 1.7 : 1.3) : ev.weapon === 'rifle' ? 1.15 : 1;
-      powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], ev.weapon === 'shotgun' ? 9 : 6, big, shade);
+    /**
+     * The player's shot: smoke at the muzzle, a streak and a mark for each ball. `thin`: seen through a
+     * telescope, where the same smoke would fill the whole glass and hide the hit: a wisp at its lower edge.
+     */
+    shot(ev, from, shade = 1, thin = false) {
+      const scatter = ev.weapon === 'shotgun' || ev.weapon === 'sawnoff';
+      const big = scatter ? (ev.shells === 2 ? 1.7 : 1.3) * (ev.weapon === 'sawnoff' ? 1.08 : 1) : ev.weapon === 'longrifle' ? 1.6 : ev.weapon === 'rifle' ? 1.15 : 1;
+      if (thin) powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], 3, big * 0.3, shade);
+      else powder(from.x, from.y, from.z, ev.dir[0], ev.dir[1], ev.dir[2], scatter || ev.weapon === 'longrifle' ? 9 : 6, big, shade);
       for (const h of ev.hits) {
         streak(from.x, from.y, from.z, h.point[0], h.point[1], h.point[2]);
         impact(h, ev.dir, ev.origin);
@@ -592,6 +597,27 @@ export function makeFx(scene, quality) {
     /** A window took its first ball: it cracks and stays, and a few shards leave it. */
     crack(ev) {
       shards(ev.x, ev.y, ev.z, [0.08, 0.08, 0.08], SHARD, 6, 1.4, 0.7);
+    },
+    /**
+     * The knife, cut or thrown: `h` has kind, point, normal and mat as a ball's hit has. In a man, blood. In the
+     * world a nick: a little dust and a chip, a spark off stone and iron, and no hole (the knife itself stands there).
+     */
+    blade(h) {
+      if (h.kind === 'enemy' || h.kind === 'head') {
+        impact(h);
+        return;
+      }
+      if (h.kind !== 'world' || !h.normal) return;
+      const p = h.point;
+      const nrm = h.normal;
+      if (WOODEN.has(h.mat)) {
+        dust(p, nrm, SPLINTER, 1, 0.8, 0.2);
+        chips(p, nrm, SPLINTER, 3, SPLINTER_CELL);
+      } else if (h.mat === 'ground' || h.mat === 'hay' || h.mat === 'cloth') dust(p, nrm, MAT_DUST[h.mat] ?? DUST, 2, 1.0, 0.3);
+      else {
+        dust(p, nrm, MAT_DUST[h.mat] ?? MAT_DUST.stone, 2, 1.1, 0.3);
+        for (let i = 0; i < 5; i++) glow.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 4) + r2(-2, 2), nrm[1] * r2(1, 4) + r2(0, 3), nrm[2] * r2(1, 4) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2.2, 1, 1, 0.5, 6);
+      }
     },
     /** Something heavy came down, or struck. */
     thud(ev) {

@@ -17,7 +17,7 @@ we work is `..\CLAUDE.md` and `CLAUDE.md` here.
 ## To play
 
 Open `http://localhost:5180`, press Play, pick a level. Mouse 1 fire · Mouse 2 the gun's second way · R or Mouse 4
-reload · E use · Space jump · Shift sneak · Ctrl or C crouch · W A S D walk · 1 2 3 or the wheel for the guns · Esc pause.
+reload · E use · Space jump · Shift sneak · Ctrl or C crouch · W A S D walk · 1 to 6 or the wheel for the guns (six-shooter, repeater, coach gun, sawn-off, buffalo rifle, knife) · Esc pause.
 B steps through the beat test (the guns on the beat of a drum: off, in time, locked; `docs/state/rules.md`).
 
 ## Where things live
