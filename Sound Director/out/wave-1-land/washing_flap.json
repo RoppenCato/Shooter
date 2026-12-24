@@ -1,0 +1,28 @@
+{
+  "name": "washing_flap",
+  "category": "wave-1-land",
+  "gain": 0.282,
+  "use": "view.onSmall 'flap': a sheet snaps in the wind on its line (only within 14 m, every 2.5 to 7 s). Placed at the line; gain times (0.3 + 0.7 x strength)",
+  "variations": [
+    {
+      "file": "washing_flap_1.wav",
+      "seconds": 0.356,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "washing_flap_2.wav",
+      "seconds": 0.288,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "washing_flap_3.wav",
+      "seconds": 0.344,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "washing_flap_4.wav",
+      "seconds": 0.307,
+      "peak_dbfs": -1
+    }
+  ]
+}

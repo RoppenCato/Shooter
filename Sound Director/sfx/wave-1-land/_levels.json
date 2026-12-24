@@ -1,0 +1,20 @@
+{
+  "smash_pot": {
+    "target": -10,
+    "max": 0.85,
+    "use": "view.onSmall 'pot': a clay pot breaks (a ball, or a man running into it). Placed at the pot, after the player's own shot as his other hits; gain by strength (0.5 to 1.4 by the pot's size)",
+    "even": true
+  },
+  "smash_pumpkin": {
+    "target": -10,
+    "max": 0.7,
+    "use": "view.onSmall 'pumpkin': a pumpkin bursts. Placed at the pumpkin, after the player's own shot as his other hits",
+    "even": true
+  },
+  "washing_flap": {
+    "target": -19,
+    "max": 0.45,
+    "use": "view.onSmall 'flap': a sheet snaps in the wind on its line (only within 14 m, every 2.5 to 7 s). Placed at the line; gain times (0.3 + 0.7 x strength)",
+    "even": true
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "about": "The wave-1-land sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "smash_pot": {
+      "files": [
+        "smash_pot_1.ogg",
+        "smash_pot_2.ogg",
+        "smash_pot_3.ogg"
+      ],
+      "gain": 0.61,
+      "seconds": [
+        0.606,
+        0.685,
+        0.535
+      ],
+      "peak_ms": [
+        4,
+        4,
+        4
+      ],
+      "event": "view.onSmall 'pot': a clay pot breaks (a ball, or a man running into it). Placed at the pot, after the player's own shot as his other hits; gain by strength (0.5 to 1.4 by the pot's size)"
+    },
+    "smash_pumpkin": {
+      "files": [
+        "smash_pumpkin_1.ogg",
+        "smash_pumpkin_2.ogg"
+      ],
+      "gain": 0.531,
+      "seconds": [
+        0.517,
+        0.493
+      ],
+      "peak_ms": [
+        8,
+        6
+      ],
+      "event": "view.onSmall 'pumpkin': a pumpkin bursts. Placed at the pumpkin, after the player's own shot as his other hits"
+    },
+    "washing_flap": {
+      "files": [
+        "washing_flap_1.ogg",
+        "washing_flap_2.ogg",
+        "washing_flap_3.ogg",
+        "washing_flap_4.ogg"
+      ],
+      "gain": 0.282,
+      "seconds": [
+        0.356,
+        0.288,
+        0.344,
+        0.307
+      ],
+      "peak_ms": [
+        122,
+        229,
+        154,
+        131
+      ],
+      "event": "view.onSmall 'flap': a sheet snaps in the wind on its line (only within 14 m, every 2.5 to 7 s). Placed at the line; gain times (0.3 + 0.7 x strength)"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "smash_pot",
+  "category": "wave-1-land",
+  "gain": 0.61,
+  "use": "view.onSmall 'pot': a clay pot breaks (a ball, or a man running into it). Placed at the pot, after the player's own shot as his other hits; gain by strength (0.5 to 1.4 by the pot's size)",
+  "variations": [
+    {
+      "file": "smash_pot_1.wav",
+      "seconds": 0.606,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pot_2.wav",
+      "seconds": 0.685,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pot_3.wav",
+      "seconds": 0.535,
+      "peak_dbfs": -1
+    }
+  ]
+}

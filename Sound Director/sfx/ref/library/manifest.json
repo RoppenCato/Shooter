@@ -162,5 +162,38 @@
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\fishing\\NOTES.md"
     ],
     "taken": "2026-12-24"
+  },
+  "sail_flap_b": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/ships",
+    "set": "ships",
+    "group": "ships",
+    "files": [
+      "sail_flap_b_1.wav",
+      "sail_flap_b_2.wav",
+      "sail_flap_b_3.wav",
+      "sail_flap_b_4.wav"
+    ],
+    "gain": 0.181,
+    "use": "the sail luffing (raw, shortest)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\ships\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
+  },
+  "stone_break_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "stone_break_a_1.wav",
+      "stone_break_a_2.wav",
+      "stone_break_a_3.wav"
+    ],
+    "gain": 0.414,
+    "use": "the two other stones breaking just after the strike (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
+    ],
+    "taken": "2026-12-24"
   }
 }

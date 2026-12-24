@@ -413,3 +413,22 @@ creak serves the wind and the swing after a hit (the strength makes the differen
 once in 4 s, and tell `rear`. With my limits on top, Wade, GD's fight by the saloon gives 52 hooves and the rope 4
 times in 10 s (it was 173 and 10). The game looks for `horse_cry` on `rear` and is silent without it. The horses also tell `rear` now (he truly
 leaves the ground with his forefeet; strength: how near the shot was): for a cry, once there is a recording.
+
+## 2026-12-24: the land and the town's small things
+
+**Robin ordered them** (in Virgil, AD's chat): "Work on updating the surroundjng graphics that add to immersion.
+Like decorations, plants, pots. Things that would exist during that era." (2026-12-24) and "I want the enviroment
+to feel interactable." (2026-12-23). `Art Director\out\land\` (his c40a799; not in the game yet): desert plants
+that shake when a ball or a man goes through them, 358 small things in Bitter Wells, washing on five lines, eleven
+hens in three yards, a windmill at x 60, z 33 (its wheel 7.75 m up), tumbleweeds, Boot Hill.
+
+**What they tell** (`view.onSmall(what, [x, y, z], strength)`): `pot` (a clay pot breaks, by a ball or a man
+running into it; 0.5 to 1.4 by its size, 0.2 to 0.55 m high; 47 in the town, most with earth and a plant, one a
+water jar; an outlaw's ball breaks one too), `pumpkin` (bursts, about 1; four), `flap` (a sheet snaps, only
+within 14 m, every 2.5 to 7 s; 0 to 1), `hens` (they scatter when he comes within about 2.3 m or a gun goes off
+within about 15 m; about 1), `tin` (a can of flowers goes over; none stands yet). A bush shaken by a ball has no
+moment yet (`world.plants.struck` knows it); the windmill has none. His `film-moments.json` lists `town.mp4`.
+
+**My sounds** (`out\wave-1-land`): `smash_pot` (3), `smash_pumpkin` (2), `washing_flap` (4). Not made: the
+hens (`hens_scatter`, after Robin's yes to a download), a bush, the windmill (asked of Virgil, AD: a moment once
+a turn, near the player).

@@ -163,7 +163,7 @@ out\music\<name>\     full.mp3 (to listen), <name>.ogg (the game's file), manife
                       loop_frames, sample_rate, peak, rms), <name>.rb (the source), NOTES.md; intro.* for a ramp
 out\<set>\           <name>_1.wav ... (the masters, not in git), <set>.json (every sound, its files, lengths, gain),
                       preview.mp3, NOTES.md, build.js, game\<name>_<n>.ogg + game\<set>.json, ref\README.md (licences)
-                      (sets so far: wave-1-guns, wave-1-world, wave-1-hits, wave-1-ambience, wave-1-things, wave-2-guns, wave-1-houses, wave-1-horses, wave-1-signs)
+                      (sets so far: wave-1-guns, wave-1-world, wave-1-hits, wave-1-ambience, wave-1-things, wave-2-guns, wave-1-houses, wave-1-horses, wave-1-signs, wave-1-land)
 ```
 
 `NOTES.md` says what it is, what changed and why in Robin's words, the measurements (peak, RMS or LUFS, the seam, the
