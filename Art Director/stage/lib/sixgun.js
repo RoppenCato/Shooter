@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { buildGun as buildBare, GUN_PARTS } from './gun.js';
 import { buildHand, poseHand, mixPose, aimArm, handMaterials } from './hands.js';
+import { elbowFor, shoulderOf } from './armbend.js';
 import { swatchUV, pictureUV } from './gunpicture.js';
 import { cartridge, ROUND } from './cartridge.js';
 
@@ -178,7 +179,7 @@ export function buildSixgun(o = {}) {
   const rig = {
     root, aim, slip, gun, rev, R, L, grip, pivot, marks, gate, seatedArm, seated, round, spares, cases, slipAt: slip.position.clone(),
     hammer: rev.getObjectByName('hammer'), cylinder: rev.getObjectByName('cylinder'), trigger: rev.getObjectByName('trigger'), rod: rev.getObjectByName('rod'),
-    elbowR: V(-0.13, -0.24, -0.34), elbowL: V(0.33, -0.36, -0.26),
+    elbowR: V(-0.13, -0.24, -0.34),
   };
   // every part a clip moves, by name: what grab, put and the .glb's clips work on
   const hands = [R, L].flatMap((h) => [h.userData.arm, ...h.userData.joints.f.flat(), ...h.userData.joints.t]);
@@ -483,7 +484,7 @@ function apply(rig, s) {
 function arms(rig, elbR = [0, 0, 0]) {
   rig.root.updateWorldMatrix(true, true);
   aimArm(rig.R, rig.root.localToWorld(rig.elbowR.clone().add(V(...elbR))));
-  aimArm(rig.L, rig.root.localToWorld(rig.elbowL.clone()));
+  aimArm(rig.L, elbowFor(rig.L, rig.root.localToWorld(shoulderOf(REST, 0)))); // the left arm hangs from its shoulder (armbend.js)
   rig.root.updateWorldMatrix(true, true);
 }
 

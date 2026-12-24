@@ -17,6 +17,7 @@ import { WEAR, LIGHT as METAL, loft, squircle } from './gun.js';
 import { STEEL } from './gunpicture.js';
 import { stepPaint } from './steppaint.js';
 import { buildHand, poseHand, mixPose, aimArm, handMaterials } from './hands.js';
+import { elbowFor, shoulderOf } from './armbend.js';
 import { rng } from './boot.js';
 
 export const MM = 0.001, DEG = Math.PI / 180, TAU = Math.PI * 2;
@@ -306,7 +307,8 @@ function apply(rig, s) {
     p.node.quaternion.copy(gq).multiply(Q.setFromAxisAngle(V(...(f.axis ?? [1, 0.2, 0.3])).normalize(), f.t * (f.spin ?? 18))); p.node.scale.setScalar(1);
   }
   root.updateWorldMatrix(true, true);
-  for (const side of Object.keys(hands)) aimArm(hands[side], root.localToWorld(V(...def.elbow[side]).add(V(...(side === 'R' ? s.elbR : s.elbL)))));
+  aimArm(hands.R, root.localToWorld(V(...def.elbow.R).add(V(...s.elbR))));
+  if (hands.L) aimArm(hands.L, elbowFor(hands.L, root.localToWorld(shoulderOf(def.rest, def.lead ?? 0.1).add(V(...s.elbL))))); // the left arm hangs from its shoulder (armbend.js)
   root.updateWorldMatrix(true, true);
 }
 
@@ -326,17 +328,25 @@ export function blend(a, b, w) { return a.map((x, i) => ({ p: x.p.clone().lerp(b
 const CURL = [[66, 78, 40, 1], [76, 88, 48, 2], [80, 90, 50, 5]];
 export const PINCH = { head: [29.3, -60.3, 101.3], way: [0.937, -0.073, 0.341], far: 21,
   hold: { f: [[46.1, 55.1, 13.5, 8.9], ...CURL], t: [30.4, -2.8, -75.1, 6.3, -16] }, push: { f: [[46.1, 55.1, 13.5, 8.9], ...CURL], t: [25.9, -6, -155.1, 1, -28.2] }, open: { f: [[34, 48, 12, 9], ...CURL], t: [16, 10, -75, 4, -8] } };
-const HEAD = V(...PINCH.head).multiplyScalar(MM), WAY = V(...PINCH.way).normalize(), PALM = { head: V(-0.010, -0.038, 0.074), way: V(0.97, -0.05, 0.12).normalize() };
+// The other way to hold one: between the pads of the thumb and of two fingers, pointing on past them (stage/pinch-point.html).
+// A shotgun's shell goes in like this, and the arm can come from behind the gun, where the shoulder is.
+const REST2 = [[62, 74, 38, -2], [68, 78, 42, -5]];
+export const POINT = { head: [25.4, -56.9, 92.8], way: [-0.018, -0.809, 0.587],
+  hold: { f: [[60.3, 40.5, 15.5, -7], [45.9, 62, 18.5, 7], ...REST2], t: [35, 1.1, -74.9, 7.4, -17.8] }, push: { f: [[54.3, 32.5, 15.5, -5], [39.9, 54, 18.5, 5], ...REST2], t: [41.7, -22.3, -57.3, -3.5, -60.5] }, open: { f: [[44, 28, 12, -4], [32, 46, 16, 5], ...REST2], t: [16, 12, -72, 6, -8] } };
+// The same for a rifle's thin round; `far`: how far the thumb pushes it on.
+export const TIP = { head: [20, -52.6, 98.1], way: [0.128, -0.809, 0.574], far: 12,
+  hold: { f: [[49.5, 51.1, 15.2, -7], [43.2, 62, 24.4, 7], [62, 74, 38, -2], [68, 78, 42, -5]], t: [36.4, -14.3, -84.2, -4.1, -18] }, push: { f: [[43.5, 43.1, 15.2, -5], [37.2, 54, 24.4, 5], [62, 74, 38, -2], [68, 78, 42, -5]], t: [38.5, -18.5, -4.2, -1, -34.4] }, open: { f: [[35.5, 37.1, 12, -4], [30.200000000000003, 46, 18, 5], [62, 74, 38, -2], [68, 78, 42, -5]], t: [16, 8, -78, 4, -8] } };
+const PALM = { head: V(-0.010, -0.038, 0.074), way: V(0.97, -0.05, 0.12).normalize() };
 /** A round that rides in a hand: s.round = { at: mm pushed on by the thumb, from: 0 to 1 back in the palm, before it is rolled up }. `behind`: the head sits this much further back (a longer round). */
-export const inFingers = (node, hand, behind = 0, key = 'round') => ({ node, hand, move(n, v, s) {
+export const inFingers = (node, hand, behind = 0, key = 'round', by = PINCH) => { const HEAD = V(...by.head).multiplyScalar(MM), WAY = V(...by.way).normalize(); return { node, hand, move(n, v, s) {
   const r = s[key] ?? {}, w = 1 - (r.from ?? 0);
   n.position.copy(PALM.head).lerp(HEAD, w).addScaledVector(WAY, ((r.at ?? 0) - behind) * MM); n.quaternion.setFromUnitVectors(V(0, 0, 1), PALM.way).slerp(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), WAY), w);
-} });
+} }; };
 /** Where the hand is when the round it holds lies at `head` (gun space) pointing along `way`; `spin`: turned about the round. */
-function pinchFrame(side, { head, way, spin = 0 }) {
-  const m = side === 'L' ? -1 : 1, W = V(...way).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(WAY.x * m, WAY.y, WAY.z), W);
+function pinchFrame(side, { head, way, spin = 0, by = PINCH }) {
+  const m = side === 'L' ? -1 : 1, WAY = V(...by.way).normalize(), W = V(...way).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(WAY.x * m, WAY.y, WAY.z), W);
   q.premultiply(new THREE.Quaternion().setFromAxisAngle(W, spin * DEG));
-  return [q, V(...head).sub(V(PINCH.head[0] * m, PINCH.head[1], PINCH.head[2]).applyQuaternion(q))];
+  return [q, V(...head).sub(V(by.head[0] * m, by.head[1], by.head[2]).applyQuaternion(q))];
 }
 
 /** The hold every gun breathes in: a slow figure of eight, the fingers taking a fresh hold one after another. */

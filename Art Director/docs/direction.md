@@ -170,6 +170,13 @@ The game is 3D and first person (Three.js). So:
 **The judging size is 1920 by 1080**, a computer screen. Everything is judged in the stage (`stage\`, drawn with the
 game's own three.js) under the game's light at golden hour, at the distance it is seen from in the game.
 
+## Arms
+
+- **An arm hangs from a real shoulder** (from Robin's word on the left arm, 2026-12-24; the numbers mine). The elbow is
+  worked out from the shoulder and the hand (`stage\lib\armbend.js`), never set by eye. A wrist bends to about 60
+  degrees back or forth and 25 to the side. `stage\arms-bend.html` measures every clip; above 1.3 is changed.
+- If a hand can only reach a thing with a folded wrist, the thing is held differently. The wrist is not forced.
+
 ## Before anything is shown
 
 1. It reads as one shape at a quarter size, in grey.

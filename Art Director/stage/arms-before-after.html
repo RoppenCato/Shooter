@@ -1,0 +1,32 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One gun's hold and reload from a file, frame by frame</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The hold and the reload of one gun, played from any .glb (with its .json beside it), 60 frames a second, for a film
+// of an older file against the new one. tools\before-after.py runs it for every gun and puts the two together.
+//
+//   node tools/shot.js "stage/arms-before-after.html?gun=rifle&file=/work/before-arm/rifle.glb&tag=before"    work\fx\ba-rifle-before\0001.jpg ...
+// Virgil, AD, 2026-12-24.
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { poseGlb } from './lib/sixgun-glb.js';
+
+const q = query(), id = q.gun || 'rifle', file = q.file ?? `/out/${id}/${id}.glb`, tag = q.tag ?? 'now', FPS = 60;
+const TITLE = { 'six-shooter': 'Six-shooter', rifle: 'Rifle', shotgun: 'Shotgun', sawnoff: 'Sawn-off', longrifle: 'Buffalo rifle' }[id];
+const PLAY = { 'six-shooter': [['idle', 0.5], 'reloadStart', 'reloadRound', 'reloadRoundB', 'reloadRound', 'reloadEnd', ['idle', 0.3]], rifle: [['idle', 0.5], 'reloadStart', 'reloadRound', 'reloadRoundB', 'reloadRound', 'reloadEnd', ['idle', 0.3]] }[id] ?? [['idle', 0.5], 'reload', ['idle', 0.3]];
+const level = (await import('/game/data/levels/bitter-wells.js')).default, data = await (await fetch(file.replace(/glb$/, 'json'))).json();
+const { scene, cam, gun, renderer, ...st } = await setStage({ look: await loadLook(), level, hand: HANDS['2'], time: 'golden', q: { gunlib: 'sixgun-glb', glb: file, glove: '0', brass: '0', walnut: '0' }, size: [1280, 720] });
+const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 960; c.height = 540;
+const all = { scene, cam, gun, renderer, ...st };
+const beats = PLAY.map((p) => (Array.isArray(p) ? p : [p, data.clips[p].seconds])); let n = 0, wait = [];
+for (const [name, len] of beats) for (let i = 0; i < Math.round(len * FPS); i++) {
+  poseGlb(gun, name, i / FPS); scene.updateMatrixWorld(true); renderer.render(scene, cam);
+  g.drawImage(finishStill(all), 256, 144, 1024, 576, 0, 0, 960, 540);
+  const text = `${TITLE}: ${tag}`; g.font = '700 30px Georgia, serif'; g.fillStyle = 'rgba(20,14,10,0.82)'; g.fillRect(0, 0, g.measureText(text).width + 24, 44); g.fillStyle = '#f6ecd2'; g.fillText(text, 12, 32);
+  const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.92));
+  wait.push(fetch('/save?file=' + encodeURIComponent(`work/fx/ba-${id}-${tag}/${String(++n).padStart(4, '0')}.jpg`), { method: 'POST', body: b })); if (wait.length > 12) { await Promise.all(wait); wait = []; }
+}
+await Promise.all(wait); log(id, tag, n, 'frames'); await done();
+</script>

@@ -98,12 +98,12 @@ function teeth() { const out = []; for (let i = 0; i < 5; i++) { const g = block
 
 
 // ---------------------------------------------------------------------------------------------------------- the clips
-const { mix, PINCH, inFingers } = K0, { hold, push, open } = PINCH;
+const { mix, TIP, inFingers } = K0, { hold, push, open } = TIP;
 const LOAD = { gp: [0.012, 0.052, -0.012], yaw: 9, pitch: 15, roll: 74 }; // the loading pose: its right side turned up to the eye, the muzzle a little up
 const toLoad = (s, w) => { s.gp = mix([0, 0, 0], LOAD.gp, w); s.yaw = LOAD.yaw * w; s.pitch = LOAD.pitch * w; s.roll = LOAD.roll * w; s.part.hammer = 1; };
 const clear = { f: [[14, 34, 16, 4], [30, 60, 34, 1], [36, 62, 34, -3], [40, 60, 30, -6]], t: [-4, 16, -30, 8, 14] }; // the hand opening off the wood
 const BELT = { eye: [-0.10, -0.24, -0.16], q: [18, 12, -40], pose: hold }; // where rounds come from: under the picture, at the right hip
-const GO = 24; // mm the hand drives a round in; the thumb does the rest
+const GO = 22; // mm the hand drives a round in; the thumb does the rest
 const at = (go, x) => ({ g: 'gate', off: [go * -0.28, 0, go * -0.96], ...x });
 
 /** The lever thrown and slammed home. a: it begins, b: it is down, c: it starts back, d: it is home. */
@@ -120,8 +120,8 @@ const fired = (t, t0, v, spin, axis) => ({ t: t - t0, v, spin, axis, life: 0.55 
 const roundClip = (lean) => ({ len: 0.3, moments: { seat: 0.108 }, fn(s, t) {
   toLoad(s, 1);
   const seat = 0.108, hit = K(t, [[0.045, 0], [seat, 1, 'in3'], [0.135, 0.85], [0.25, 0, 'smooth']]);
-  s.R = [[0, at(K(t, [[0, 32], [0.03, 37, 'smooth'], [0.09, 15 - GO, 'in2'], [0.142, 15 - GO], [0.2, 40, 'smooth'], [0.29, 32, 'smooth']]), { pose: t < 0.142 ? K0.mixPose(hold, push, K(t, [[0.045, 0], [0.085, 0.55, 'smooth'], [seat, 1, 'in2']])) : t < 0.2 ? K0.mixPose(push, open, K(t, [[0.142, 0], [0.2, 1, 'smooth']])) : K0.mixPose(open, hold, K(t, [[0.2, 0], [0.265, 1]])) })]];
-  s.show.round = t < seat || t > 0.155; s.round = t < seat ? { at: K(t, [[0.05, 0], [seat, PINCH.far, 'in2']]) } : { from: 1 - K(t, [[0.155, 0], [0.262, 1, 'smooth']]) };
+  s.R = [[0, at(K(t, [[0, 46], [0.03, 51, 'smooth'], [0.09, 15 - GO, 'in2'], [0.142, 15 - GO], [0.2, 54, 'smooth'], [0.29, 46, 'smooth']]), { pose: t < 0.142 ? K0.mixPose(hold, push, K(t, [[0.045, 0], [0.085, 0.55, 'smooth'], [seat, 1, 'in2']])) : t < 0.2 ? K0.mixPose(push, open, K(t, [[0.142, 0], [0.2, 1, 'smooth']])) : K0.mixPose(open, hold, K(t, [[0.2, 0], [0.265, 1]])) })]];
+  s.show.round = t < seat || t > 0.155; s.round = t < seat ? { at: K(t, [[0.05, 0], [seat, TIP.far, 'in2']]) } : { from: 1 - K(t, [[0.155, 0], [0.262, 1, 'smooth']]) };
   s.part.gate = K(t, [[0.045, 0], [0.075, 1, 'out'], [0.142, 1], [0.165, 0, 'snap']]);
   s.gp = add3(s.gp, [0.002 * hit, -0.004 * hit, 0.009 * hit]); s.pitch += -1.8 * hit; s.yaw += 1.6 * hit;
   s.roll += lean * K(t, [[0.03, 0], [seat, 2.6, 'smooth'], [0.29, 0, 'smooth']]); s.part.ring = -0.5 * LOAD.roll / 74 + 0.25 * ring(t, seat, 7, 14);
@@ -166,14 +166,14 @@ const clips = {
     toLoad(s, K(t, [[0.03, 0], [0.17, 1.06, 'smooth'], [0.24, 1, 'smooth']]));
     s.roll += K(t, [[0, 0], [0.03, -5, 'out'], [0.1, 0, 'smooth']]); s.pitch += K(t, [[0, 0], [0.035, -2, 'out'], [0.12, 0, 'smooth']]);
     const wait = Math.sin(Math.PI * clamp((t - 0.44) / 0.2)); s.pitch -= 0.9 * wait; s.gp = add3(s.gp, [0, -0.003 * wait, 0]);
-    s.R = [[0.02, 'wrist'], [0.07, { g: 'wrist', off: [-26, 8, -14], pose: clear }, 'smooth'], [0.23, BELT, 'smooth', [-0.03, 0, -0.02]], [0.27, BELT], [0.44, at(38, { pose: hold }), 'smooth', [-0.02, 0.03, -0.02]], [0.64, at(32, { pose: hold }), 'smooth']];
+    s.R = [[0.02, 'wrist'], [0.07, { g: 'wrist', off: [-26, 8, -14], pose: clear }, 'smooth'], [0.23, BELT, 'smooth', [-0.03, 0, -0.02]], [0.27, BELT], [0.44, at(52, { pose: hold }), 'smooth', [-0.02, 0.03, -0.02]], [0.64, at(46, { pose: hold }), 'smooth']];
     s.show.round = t > 0.25; s.round = { at: 0 }; s.part.ring = -0.5 * K(t, [[0.05, 0], [0.2, 1, 'smooth']]) + 0.6 * ring(t, 0.12, 5, 7); s.elbL = [0.02 * K(t, [[0.03, 0], [0.2, 1, 'smooth']]) * 0, 0, 0];
   } },
   reloadRound: roundClip(1), reloadRoundB: roundClip(-1),
   // The right hand slaps the gate shut on its way back to the wood, and the rifle rolls up level under it (0.2).
   reloadEnd: { len: 0.3, moments: { gate: 0.06, home: 0.2 }, fn(s, t) {
     toLoad(s, 1 - K(t, [[0.05, 0], [0.19, 1.06, 'smooth'], [0.25, 1, 'smooth']]));
-    s.R = [[0, at(32, { pose: hold })], [0.06, { g: 'wrist', off: [-30, 14, 26], pose: clear }, 'smooth'], [0.17, 'wrist', 'smooth']]; const home = bump(t, 0.185, 0.205, 0.3);
+    s.R = [[0, at(46, { pose: hold })], [0.06, { g: 'wrist', off: [-30, 14, 26], pose: clear }, 'smooth'], [0.17, 'wrist', 'smooth']]; const home = bump(t, 0.185, 0.205, 0.3);
     s.pitch += K(t, [[0.05, 0], [0.14, -3, 'smooth'], [0.2, 1.4, 'smooth'], [0.3, 0, 'smooth']]) - 1.6 * home; s.gp = add3(s.gp, [0, -0.005 * home, 0.003 * home]);
     s.part.ring = -0.5 * K(t, [[0.05, 1], [0.2, 0, 'smooth']]) + 0.6 * ring(t, 0.2, 6, 10); s.show.round = false;
   } },
@@ -185,12 +185,12 @@ export default {
   aim: { at: [0, -0.098, -0.30], turn: [0.064, 0, 0] }, // held a little under the eye, the bead on the middle of the picture
   marks: { muzzle: ['gun', [0, 0, 570]], port: ['gun', [0, 16, -48]], mouth: ['gun', [-16, -19, -70]] },
   start: { R: 'wrist', L: 'fore' },
-  elbow: { R: [-0.15, -0.23, -0.30], L: [0.20, -0.34, 0.02] },
+  elbow: { R: [-0.15, -0.23, -0.30] },
   grips: {
     wrist: { side: 'R', trigger: true, k: [-38, -48, -179], fingers: [0.16, -0.5, 0.85], back: [-0.98, 0.08, 0.2], pose: { f: [[30, 50, 25, 4], [50, 60, 40, 0], [50, 60, 40, 0], [50, 60, 40, 0]], t: [10, 5, -40, 10, 20] },
       solve: { skip: ['lever', 'trigger', 'hammer'], from: [-6, 6, 6], trig: [0, -56, -110], thumb: { at: [9, -8, -178], up: [0.35, 0.93, 0] } } },
     lever: { side: 'R', like: 'wrist', on: 'lever' },
-    gate: { side: 'R', pinch: { head: [-17, -19, -84], way: [0.28, 0, 0.96], spin: 210 }, pose: PINCH.hold },
+    gate: { side: 'R', pinch: { head: [-17, -19, -84], way: [0.28, 0, 0.96], spin: 88, by: TIP }, pose: hold },
     fore: { side: 'L', k: [12, -46, 122], fingers: [-0.72, 0.05, 0.62], back: [0.12, -1, 0], pose: { f: [[40, 50, 30, 0], [40, 50, 30, 0], [40, 50, 30, 0], [40, 50, 30, 0]], t: [0, 10, -30, 10, 20] },
       solve: { from: [-8, 4, 4], thumb: { at: [18, -6, 150], up: [0.97, 0.2, 0] } } },
   },
@@ -199,5 +199,5 @@ export default {
     hammer: (n, v) => { n.hammer.rotation.x = -0.86 * v; }, trigger: (n, v) => { n.trigger.rotation.x = 0.2 * v; }, ring: (n, v) => { n.ring.rotation.x = v; }, gate: (n, v) => { n.gate.rotation.y = 0.35 * v; },
   },
   clips,
-  props: (B) => ({ round: inFingers(B.loose('round', 'brass', ...round()), 'R'), case: { node: B.loose('case', 'brass', ...round({ empty: true })), fly: 'port' } }),
+  props: (B) => ({ round: inFingers(B.loose('round', 'brass', ...round()), 'R', -10, 'round', TIP), case: { node: B.loose('case', 'brass', ...round({ empty: true })), fly: 'port' } }),
 };

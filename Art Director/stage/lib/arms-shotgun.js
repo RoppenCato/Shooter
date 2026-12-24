@@ -96,8 +96,7 @@ function endCap([z, y], [z1, y1], h, w) {
 }
 
 // ---------------------------------------------------------------------------------------------------------- the clips
-const BIG = { hold: { f: [[41, 47, 12, 9], [66, 78, 40, 1], [76, 88, 48, 2], [80, 90, 50, 5]], t: [24, -1, -76, 5, -14] }, open: { f: [[24, 38, 10, 9], [58, 70, 36, 1], [70, 80, 44, 2], [74, 84, 46, 5]], t: [8, 14, -74, 3, -6] } };
-BIG.push = { f: BIG.hold.f, t: [24, -4, -150, 1, -26] };
+const BIG = K0.POINT; // how a hand holds a shell
 const clear = { f: [[14, 34, 16, 4], [30, 60, 34, 1], [36, 62, 34, -3], [40, 60, 30, -6]], t: [-4, 16, -30, 8, 14] };
 const flyOut = (t, t0, v, spin) => ({ t: t - t0, v, spin, axis: [1, 0.15, 0.25], life: 0.62 });
 const hams = (s, a, b) => { s.part.hammer0 = a; s.part.hammer1 = b; };
@@ -122,7 +121,7 @@ const dryClip = (one) => ({ len: 0.4, moments: { click: 0 }, fn(s, t) {
 } });
 
 // ---- the long gun
-const LONG = { gp: [0.020, 0.040, -0.03], yaw: 20, pitch: 12, roll: -14 }; // broken over the left hand: the breech turned up to the eye
+export const LONG = { gp: [0.026, 0.022, -0.012], yaw: 7, pitch: 31, roll: 8 }; // broken over the left hand: the breech turned up to the eye
 const BELT = { eye: [-0.10, -0.25, -0.16], q: [18, 12, -40], pose: BIG.hold };
 const toLong = (s, w) => { s.gp = mix([0, 0, 0], LONG.gp, w); s.yaw = LONG.yaw * w; s.pitch = LONG.pitch * w; s.roll = LONG.roll * w; };
 /** Two shells, or one: opened at 0.15, the empties out at 0.25, the new ones in at 0.60 and 0.75, shut at 1.05, the hammers back at 1.25. */
@@ -140,13 +139,13 @@ const longReload = (one) => ({ len: 1.5, moments: one ? { open: 0.15, out: 0.25,
     .concat([[0.8, inn(one ? 'load0' : 'load1')], [0.88, { g: one ? 'load0' : 'load1', off: [-20, 26, -44], pose: clear }, 'smooth'], [1.07, 'wrist', 'smooth', [-0.02, 0.01, 0]], [1.12, 'wrist'], [1.18, { g: 'wrist', to: [thumbUp, 1] }, 'smooth'], [1.25, { g: 'wrist', to: [thumbBack, 1] }, 'in2'], [1.34, 'wrist', 'smooth']]);
   s.show.in0 = t > 0.31 && t < A; s.in0 = { at: 0 }; s.show.in1 = !one && t > 0.31 && t < 0.75; s.in1 = { from: 1 - K(t, [[0.615, 0], [0.7, 1, 'smooth']]) };
   s.show.seated0 = t < 0.25 || t >= A; s.show.seated1 = one ? true : t < 0.25 || t >= 0.75; s.seat = K(t, [[0.17, 0], [0.24, 1, 'snap'], [0.3, 0, 'smooth']]); s.sink0 = K(t, [[A, 1], [A + 0.05, 0, 'out']]); s.sink1 = one ? 0 : K(t, [[0.75, 1], [0.8, 0, 'out']]); if (t < 0.25) { s.sink0 = 0.35 * s.seat; s.sink1 = one ? 0 : 0.35 * s.seat; }
-  s.fly.out0 = flyOut(t, 0.25, [-0.42, 1.3, -1.05], 15); if (!one) s.fly.out1 = flyOut(t, 0.262, [0.1, 1.5, -0.95], -13);
+  s.fly.out0 = flyOut(t, 0.25, [-0.75, 1.5, -0.62], 15); if (!one) s.fly.out1 = flyOut(t, 0.262, [-0.38, 1.7, -0.5], -13);
   s.elbL = [0, -0.02 * thud, 0];
 } });
 const thumbUp = { f: [[-6, 20, 20, -4], [58, 87, 48, 1], [57, 85, 47, -3], [56, 83, 46, -6]], t: [-14, 14, -30, 16, 22] }, thumbBack = { f: thumbUp.f, t: [4, 8, -40, 34, 34] };
 
 // ---- the sawn-off: one hand, everything by the wrist
-const SHORT = { gp: [0.03, 0.052, -0.01], yaw: 5, pitch: 6, roll: 12 }, AWAY = { eye: [0.17, -0.235, -0.03], q: [-62, -12, 66], pose: BIG.hold };
+export const SHORT = { gp: [-0.01, 0.015, 0.035], yaw: -20, pitch: 10, roll: 28 }, AWAY = { eye: [0.17, -0.235, -0.03], q: [-62, -12, 66], pose: BIG.hold };
 const shortReload = (one) => ({ len: 1.2, moments: one ? { open: 0.15, out: 0.25, in: 0.6, shut: 0.78, cocked: 0.95 } : { open: 0.15, out: 0.25, in: 0.45, in2: 0.6, shut: 0.78, cocked: 0.95 }, fn(s, t) {
   const w = K(t, [[0.05, 0], [0.3, 1, 'smooth'], [0.66, 1], [0.8, 0.8, 'smooth'], [1.1, 0, 'smooth']]); s.gp = mix([0, 0, 0], SHORT.gp, w); s.yaw = SHORT.yaw * w; s.pitch = SHORT.pitch * w; s.roll = SHORT.roll * w;
   // a flick down and it falls open; the muzzle thrown up and the empties slide out over the thumb; a flick up and it is shut
@@ -160,7 +159,7 @@ const shortReload = (one) => ({ len: 1.2, moments: one ? { open: 0.15, out: 0.25
   s.R = [[0, { g: 'grip', to: [oneUp, K(t, [[0, 0], [0.03, 1, 'smooth'], [0.1, 0.6], [0.2, 0, 'smooth']])] }], [0.82, 'grip'], [0.87, { g: 'grip', to: [oneUp, 1] }, 'smooth'], [0.95, { g: 'grip', to: [oneBack, 1] }, 'in2'], [1.04, 'grip', 'smooth']];
   s.show.in0 = t > 0.2 && t < A; s.in0 = { at: 0 }; s.show.in1 = !one && t > 0.2 && t < 0.6; s.in1 = { from: 1 - K(t, [[0.465, 0], [0.55, 1, 'smooth']]) };
   s.show.seated0 = t < 0.25 || t >= A; s.show.seated1 = one ? true : t < 0.25 || t >= 0.6; s.sink0 = t < 0.25 ? 0.4 * K(t, [[0.17, 0], [0.25, 1, 'in2']]) : K(t, [[A, 1], [A + 0.05, 0, 'out']]); s.sink1 = one ? 0 : t < 0.25 ? s.sink0 : K(t, [[0.6, 1], [0.65, 0, 'out']]);
-  s.fly.out0 = flyOut(t, 0.25, [-0.35, 0.95, -0.95], 13); if (!one) s.fly.out1 = flyOut(t, 0.265, [0.12, 1.1, -0.85], -11);
+  s.fly.out0 = flyOut(t, 0.25, [-1.7, 0.95, -0.5], 13); if (!one) s.fly.out1 = flyOut(t, 0.265, [-1.35, 1.35, -0.3], -11);
   s.elbR = [0, -0.02 * bump(t, 0.12, 0.24, 0.4), 0];
 } });
 const oneUp = { f: [[24, 61, 26, 0], [71, 89, 47, 0], [71, 89, 47, 1], [66, 80, 50, 3]], t: [-17.7, 45, -60, 18, 28] }, oneBack = { f: oneUp.f, t: [-6, 26, -46, 36, 50] };
@@ -168,7 +167,7 @@ const oneUp = { f: [[24, 61, 26, 0], [71, 89, 47, 0], [71, 89, 47, 1], [66, 80, 
 const seatOf = (key, sx) => ({ on: 'barrels', at: [sx * 12.7 - HINGE[0], -HINGE[1], -HINGE[2]], move(n, v, s) { n.position.set(sx * 0.0127, 0.027, -0.0405 - 0.020 * (s[key] ?? 0)); } });
 const props = (hand) => (B) => ({
   seated0: { node: B.loose('seated0', 'brass', ...shell(false)), ...seatOf('sink0', -1) }, seated1: { node: B.loose('seated1', 'brass', ...shell(false)), ...seatOf('sink1', 1) },
-  in0: inFingers(B.loose('in0', 'brass', ...shell(false)), hand, 6, 'in0'), in1: inFingers(B.loose('in1', 'brass', ...shell(false)), hand, 6, 'in1'),
+  in0: inFingers(B.loose('in0', 'brass', ...shell(false)), hand, 6, 'in0', BIG), in1: inFingers(B.loose('in1', 'brass', ...shell(false)), hand, 6, 'in1', BIG),
   out0: { node: B.loose('out0', 'brass', ...shell(true)), fly: 'chamber0' }, out1: { node: B.loose('out1', 'brass', ...shell(true)), fly: 'chamber1' },
 });
 const move = {
@@ -176,18 +175,18 @@ const move = {
   trigger0: (n, v) => { n.trigger0.rotation.x = 0.2 * v; }, trigger1: (n, v) => { n.trigger1.rotation.x = 0.2 * v; }, toplever: (n, v) => { n.toplever.rotation.y = 0.42 * v; },
 };
 const marks = (L) => ({ muzzle: ['barrels', [0, 0, L]], muzzle0: ['barrels', [-11, 0, L]], muzzle1: ['barrels', [11, 0, L]], chamber0: ['barrels', [-12.7, 0, -30]], chamber1: ['barrels', [12.7, 0, -30]] });
-const loadAt = (side, x, spin) => ({ side, on: 'barrels', pinch: { head: [x, 0, -34], way: [0, 0, 1], spin }, pose: BIG.hold });
+const loadAt = (side, x, spin) => ({ side, on: 'barrels', pinch: { head: [x, 0, -34], way: [0, 0, 1], spin, by: BIG }, pose: BIG.hold });
 const holds = { 2: 'idle', 1: 'idle1', 0: 'idle0' };
 /** Every clip shows the shells in their chambers unless it says otherwise. */
 const loaded = (clips) => Object.fromEntries(Object.entries(clips).map(([k, c]) => [k, { ...c, fn(s, t) { s.show.seated0 = s.show.seated1 = true; c.fn(s, t); } }]));
 
 export const shotgun = {
   id: 'shotgun', name: 'the coach gun', hold: [0, -31, -148], build: () => build(false), rest: { at: [0.140, -0.180, -0.335], turn: [0.05, 0.10, 0.03] },
-  marks: marks(642), start: { R: 'wrist', L: 'fore' }, elbow: { R: [-0.15, -0.23, -0.30], L: [0.20, -0.34, 0.02] }, move, props: props('R'), holds,
+  marks: marks(642), start: { R: 'wrist', L: 'fore' }, elbow: { R: [-0.15, -0.23, -0.30] }, move, props: props('R'), holds,
   grips: {
     wrist: { side: 'R', trigger: true, k: [-38, -49, -142], fingers: [0.16, -0.5, 0.85], back: [-0.98, 0.08, 0.2], pose: { f: [[-6, 20, 22, -3], [58, 87, 48, 1], [57, 85, 47, -3], [56, 83, 46, -6]], t: [-3, 4, -36, 38, 41] }, solve: { skip: ['trigger0', 'trigger1', 'hammer0', 'hammer1'], from: [-6, 6, 6], trig: [-2, -48, -55], thumb: { at: [9, -11, -140], up: [0.35, 0.93, 0] } } },
     fore: { side: 'L', on: 'barrels', k: [12, -52, 135], fingers: [-0.72, 0.05, 0.62], back: [0.12, -1, 0], pose: { f: [[-2, 11, 18, 4], [6, 58, 67, 1], [19, 78, 42, -3], [24, 65, 36, -6]], t: [21, -22, -81, 4, -16] }, solve: { from: [-8, 4, 4], thumb: { at: [20, -14, 165], up: [0.97, 0.2, 0] } } },
-    load0: loadAt('R', -12.7, 128), load1: loadAt('R', 12.7, 128),
+    load0: loadAt('R', -12.7, 0), load1: loadAt('R', 12.7, 0),
   },
   clips: loaded({ idle: held(1, 1), idle1: held(0, 1), idle0: held(0, 0), fire: shot(0.45, 1, 0, [1, 1], [0, 1]), fireB: shot(0.45, 1, 1, [0, 1], [0, 0]), alt: shot(0.55, 1.75, 2, [1, 1], [0, 0]), dry: dryClip(false),
     draw: { len: 0.42, moments: { cocked: 0.24 }, fn(s, t) {
@@ -198,11 +197,11 @@ export const shotgun = {
 };
 export const sawnoff = {
   id: 'sawnoff', name: 'the sawn-off', hold: [0, -66, -134], build: () => build(true), rest: { at: [0.140, -0.165, -0.40], turn: [0.07, 0.13, 0.02] },
-  marks: marks(264), start: { R: 'grip', L: 'away' }, elbow: { R: [-0.13, -0.24, -0.34], L: [0.33, -0.36, -0.26] }, move, props: props('L'), holds,
+  marks: marks(264), start: { R: 'grip', L: 'away' }, elbow: { R: [-0.13, -0.24, -0.34] }, lead: 0, move, props: props('L'), holds,
   grips: {
     grip: { side: 'R', trigger: true, k: [-36, -72, -122], fingers: [-0.23, -0.34, 0.91], back: [-0.97, 0, -0.24], pose: { f: [[24, 61, 26, 0], [71, 89, 47, 0], [71, 89, 47, 1], [66, 80, 50, 3]], t: [34, 3, -120, 21, 7] }, solve: { skip: ['trigger0', 'trigger1', 'hammer0', 'hammer1'], trig: [-1, -49, -54], thumb: { at: [15, -30, -104], up: [1, 0.15, 0] } } },
     away: { side: 'L', fixed: true, on: 'gun', k: [0, 0, 0], fingers: [0, 0, 1], back: [0, 1, 0], pose: BIG.hold },
-    left0: loadAt('L', -12.7, 108), left1: loadAt('L', 12.7, 108),
+    left0: loadAt('L', -12.7, 44), left1: loadAt('L', 12.7, 44),
   },
   clips: Object.fromEntries(Object.entries(loaded({ idle: held(1, 1), idle1: held(0, 1), idle0: held(0, 0), fire: shot(0.4, 1.05, 0, [1, 1], [0, 1], true), fireB: shot(0.4, 1.05, 1, [0, 1], [0, 0], true), alt: shot(0.45, 1.7, 2, [1, 1], [0, 0], true), dry: dryClip(true),
     draw: { len: 0.3, moments: { cocked: 0.2 }, fn(s, t) {

@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The point: a shotgun shell held by its head, pointing on past the fingertips</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Finds how a hand holds a shell between the pads of the thumb and of the first two fingers so that it points where the
+// fingers point (pinch.html is the other way: across the hand), and how the thumb then pushes it home.
+//   node tools/shot.js "stage/pinch-point.html"     the numbers for POINT in stage/lib/arms-kit.js; work\hand\point.jpg
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { buildHand, poseHand } from './lib/hands.js';
+import * as S from './lib/handsculpt.js';
+const q = query(), V = (...a) => new THREE.Vector3(...a), DEG = Math.PI / 180, R = Number(q.r ?? 10.4), LEN = Number(q.len ?? 58);
+const hand = buildHand('R'), world = new THREE.Group(); world.add(hand); const J = hand.userData.joints;
+const at = (j, x, y, z) => j.localToWorld(V(x, y, z).multiplyScalar(0.001)).multiplyScalar(1000), way = (j, x, y, z) => V(x, y, z).normalize().applyQuaternion(j.getWorldQuaternion(new THREE.Quaternion()));
+const REST = [[62, 74, 38, -2], [68, 78, 42, -5]];
+const set = (f0, f1, t) => { poseHand(hand, { f: [f0, f1, ...REST], t }); world.updateMatrixWorld(true); };
+const read = (p) => { const a = V(Math.sin(p[3] * DEG) * Math.cos(p[4] * DEG), Math.sin(p[4] * DEG), Math.cos(p[3] * DEG) * Math.cos(p[4] * DEG)), u = V(0, 1, 0).addScaledVector(a, -a.y).normalize(), v = V().crossVectors(a, u), n = (d) => u.clone().multiplyScalar(Math.cos((p[5] + d) * DEG)).addScaledVector(v, Math.sin((p[5] + d) * DEG)); return { c0: V(p[0], p[1], p[2]), a, n, f0: p.slice(6, 10), f1: p.slice(10, 14), t: p.slice(14, 19) }; };
+function search(nat, span, cost, rounds, seed) {
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }; let best = nat.slice(), c = cost(best);
+  for (let i = 0; i < rounds; i++) { const k = 1 - i / rounds, one = rnd() > 0 ? Math.floor((rnd() + 0.5) * nat.length) : -1, p = best.map((v, j) => (one >= 0 && one !== j ? v : Math.min(nat[j] + span[j], Math.max(nat[j] - span[j], v + rnd() * span[j] * 1.4 * (0.02 + k * k))))), e = cost(p); if (e < c) { c = e; best = p; } }
+  return [best.map((v) => Math.round(v * 10) / 10), c];
+}
+const nat = [16, -46, 118, 8, Number(q.wp ?? -38), 10, 44, 34, 14, 2, 46, 36, 14, -2, 22, 0, -70, 12, 10], span = [22, 26, 26, 16, 16, 50, 24, 26, 16, 9, 24, 26, 16, 9, 34, 26, 60, 30, 28];
+const inside = (c, list) => { let e = 0; for (const s of [0, 15, 30, 45, LEN]) { const P = c.c0.clone().addScaledVector(c.a, s), d = S.palm([P.x, P.y, P.z]) - R - 2; if (d < 0) e += d * d; for (const [j, r, l] of list) { const x = at(j, 0, 0, l), h = Math.max(0, Math.min(LEN, x.clone().sub(c.c0).dot(c.a))), g = x.distanceTo(c.c0.clone().addScaledVector(c.a, h)) - r - R; if (g < 0) e += g * g * 0.3; } } return e; };
+const cost = (p) => {
+  const c = read(p); set(c.f0, c.f1, c.t); const on = (s, d) => c.c0.clone().addScaledVector(c.a, s).addScaledVector(c.n(d), R);
+  let e = at(J.f[0][2], 0, -6.6, 11).distanceToSquared(on(15, 34)) + at(J.f[1][2], 0, -6.8, 11).distanceToSquared(on(15, -40)) + at(J.t[2], 0, -8.3, 13).distanceToSquared(on(11, 180));
+  e += 50 * (1 + way(J.f[0][2], 0, -1, 0).dot(c.n(34))) + 50 * (1 + way(J.f[1][2], 0, -1, 0).dot(c.n(-40))) + 60 * (1 + way(J.t[2], 0, -1, 0).dot(c.n(180)));
+  e += inside(c, [[J.f[0][0], 10, 30], [J.f[0][1], 9, 14], [J.f[1][0], 10, 32], [J.f[1][1], 9.4, 15], [J.t[1], 11.5, 18], [J.f[2][1], 9, 8], [J.f[2][1], 9, 20]]);
+  return e + p.reduce((s, v, i) => s + ((v - nat[i]) / span[i]) ** 2, 0) * 4;
+};
+let win = [null, 1e9]; for (const s of [11, 77, 402, 999, 5150, 31]) { const r = search(nat, span, cost, 6000, s); if (r[1] < win[1]) win = r; }
+const c = read(win[0]), r1 = (v) => v.map((x) => Math.round(x * 1000) / 1000);
+log('POINT cost', win[1].toFixed(1), JSON.stringify({ head: win[0].slice(0, 3), way: r1(c.a.toArray()), hold: { f: [c.f0, c.f1, ...REST], t: c.t } }));
+// the push: the pad of the thumb comes round onto the head, the fingers give a little
+const P2 = c.c0.clone().addScaledVector(c.a, Number(q.far ?? 6)), g0 = [c.f0[0] - 6, c.f0[1] - 8, c.f0[2], c.f0[3] + 2], g1 = [c.f1[0] - 6, c.f1[1] - 8, c.f1[2], c.f1[3] - 2];
+let push = [null, 1e9]; for (const s of [5, 88, 703, 41]) { const r = search(c.t, [40, 40, 80, 50, 50], (t) => { set(g0, g1, t); return at(J.t[2], 0, -7.6, 15).distanceToSquared(P2) + 90 * (1 - way(J.t[2], 0, -1, 0.5).dot(c.a)) + t.reduce((e, v, i) => e + ((v - c.t[i]) / 50) ** 2, 0) * 3; }, 4000, s); if (r[1] < push[1]) push = r; }
+log('PUSH cost', push[1].toFixed(1), JSON.stringify({ f: [g0, g1, ...REST], t: push[0] }));
+
+const W = 640, H = 480, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping;
+const sc = new THREE.Scene(); sc.background = new THREE.Color('#5d8f98'); sc.add(world); const sun = new THREE.DirectionalLight('#ffe9bc', 7); sc.add(sun, new THREE.HemisphereLight('#6fa6e0', '#9a6a44', 1.75));
+const shell = new THREE.Group(), tube = new THREE.Mesh(new THREE.CylinderGeometry(R / 1000, R / 1000, LEN / 1000, 20).rotateX(Math.PI / 2).translate(0, 0, LEN / 2000), new THREE.MeshStandardMaterial({ color: '#c08a2c' })), rim = new THREE.Mesh(new THREE.CylinderGeometry(0.0118, 0.0118, 0.002, 20).rotateX(Math.PI / 2), tube.material); shell.add(tube, rim); sc.add(shell); shell.quaternion.setFromUnitVectors(V(0, 0, 1), c.a);
+const cam = new THREE.PerspectiveCamera(26, W / H, 0.01, 50), sheet = document.createElement('canvas'); sheet.width = W * 3; sheet.height = H * 2; const g = sheet.getContext('2d');
+[[0.45, 0.08, 0.1], [0.1, -0.42, -0.1], [-0.2, 0.36, -0.2]].forEach((p, i) => [0, 1].forEach((k) => { k ? set(g0, g1, push[0]) : set(c.f0, c.f1, c.t); shell.position.copy(c.c0).addScaledVector(c.a, k ? Number(q.far ?? 6) : 0).multiplyScalar(0.001); cam.position.set(p[0], p[1], p[2] + 0.08); cam.lookAt(0.01, -0.04, 0.1); sun.position.copy(cam.position).add(p[1] < 0 ? V(0.3, -0.2, -0.3) : V(0.2, 0.7, -0.2)); r.render(sc, cam); g.drawImage(r.domElement, i * W, k * H); }));
+await save(sheet, `work/hand/point${q.tag ?? ''}.jpg`, 'image/jpeg', 0.9); await done();
+</script>

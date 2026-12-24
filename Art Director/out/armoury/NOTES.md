@@ -31,14 +31,30 @@ Here: `sheet.jpg` (all five in the street) and `armoury.mp4` (32 seconds, with H
 - The loose shells and rounds are in the file, shrunk to nothing until a clip needs them. Nothing for the game to do.
 - The recoil of the picture is the game's. The recoil of the gun in the hands is in the clips.
 
+## The arms put right (2026-12-24)
+
+Robin, 2026-12-24: "His left arm is twisting in some weird ways when holding and reloading. Like the arm posisiton bends
+unnatural to the hand". He was right. The elbow hung from a fixed place under the gun, so the wrist had to make up the
+rest: bent back as far as 106 degrees when the shotgun was loaded.
+
+- **Now the arm hangs from a real shoulder** beside the eye, with an upper arm of 30 cm and a forearm of 26.5, and the
+  elbow goes where the wrist is easiest. The left wrist never bends back more than about 56 degrees. All mine.
+- **A new way to hold a round** while loading: between the thumb and two fingers, pointing on past them. Both shotguns
+  and both rifles load with it, so the right arm no longer comes in folded either.
+- The shotgun is held with the muzzle higher while it is open. The sawn-off's left hand comes in from the left. The
+  buffalo rifle's round now comes from the belt, not from the cuff on the stock. The empties fly clear of the hands.
+- **Every clip has the same name, length and moments.** The guns, their paint and the way they are held are the same.
+  In the six-shooter only the left forearm moved.
+- `arm-before-after.jpg` is in git; `arm-before-after.mp4` (31 seconds, real speed and then half speed) is not.
+
 ## The numbers
 
 | Gun | File | Triangles, with the hands | Draws | Parts | Length |
 | --- | --- | --- | --- | --- | --- |
-| rifle | 779 KB | 8 510 | 6 | 44 | 1.09 m |
-| shotgun | 1 020 KB | 9 732 | 6 | 47 | 1.11 m |
-| sawn-off | 951 KB | 9 484 | 6 | 47 | 0.43 m |
-| buffalo rifle | 772 KB, and 139 KB for the glass | 9 280 | 6 | 42 | 1.22 m |
+| rifle | 782 KB | 8 510 | 6 | 44 | 1.09 m |
+| shotgun | 1 019 KB | 9 732 | 6 | 47 | 1.11 m |
+| sawn-off | 953 KB | 9 484 | 6 | 47 | 0.43 m |
+| buffalo rifle | 773 KB, and 139 KB for the glass | 9 280 | 6 | 42 | 1.22 m |
 | knife | 321 KB | 3 461 | 6 | 18 | 0.39 m |
 | the knife that flies | 35 KB | 162 | 3 | | its point is the origin |
 
@@ -54,6 +70,10 @@ All five are 3.8 MB. Of that the hands' own model is about 1.1 MB, the same in e
   and noon (knife).
 - The finished files against the rig, 13 moments of every clip: within 1.3 mm. The bigger numbers in that check are
   a shell or the knife shrinking away at that very instant.
+- The new arms: held and in the reload in the running game, on a porch by day, with the new files put in for that page
+  only: right on all five.
+- Open: in the plain holds and the draws the right wrist still measures too bent. It lies outside the picture, and what
+  is seen of the hand reads right, so it is left as it was.
 - The frame rate is not measured. Nobody has felt these in the hand.
 - **In the running game** (2026-12-24, stills at 1280 by 720): all six in the saloon by day, right. At night the hands were
   grey in the street and cold and nearly black in the lamplit saloon. The answer is a rule for the light, not for the
@@ -79,6 +99,8 @@ sounds in the films are Hank, SD's; their origins are in Hank, SD's notes.
 node tools/shot.js "stage/arms.html?gun=rifle&clip=fire"             a clip, moment by moment
 node tools/shot.js "stage/arms-export.html?gun=rifle"                the .glb and the .json
 node tools/shot.js "stage/arms.html?gun=rifle&clip=fire&glb=1"       the file against the rig
+node tools/shot.js "stage/arms-bend.html?hand=L"                     how hard each wrist is bent, in every clip of every gun
+python tools/before-after.py work/before-arm out/armoury/arm-before-after.mp4    old files against the new ones, as a film
 node tools/shot.js "stage/arms-film.html?gun=rifle&film=1" --wait 600    the frames; then python tools/arms-film.py
 python tools/arms-sheet.py                                           the sheets, from the frames
 python tools/scope.py                                                the glass

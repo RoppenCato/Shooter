@@ -22,6 +22,7 @@ import { poseGlb } from './lib/sixgun-glb.js';
 const q = query(), id = q.gun || 'rifle', def = (await import('./lib/arms.js')).ARMS[id], look = await loadLook();
 const level = (await import('/game/data/levels/bitter-wells.js')).default;
 const st = await setStage({ look, level, hand: HANDS['2'], time: q.time || 'golden', q: { gunlib: q.glb ? 'sixgun-glb' : 'arms', glove: '0', brass: '0', walnut: '0', ...q, ...(q.glb ? { glb: `/out/${id}/${id}.glb` } : {}), ...(q.aimed ? { gx: def.aim.at[0], gy: def.aim.at[1], gz: def.aim.at[2], grx: def.aim.turn[0], gry: def.aim.turn[1], grz: def.aim.turn[2] } : {}) }, size: [1920, 1080] });
+if (q.short || q.long) { const m = await import('./lib/arms-shotgun.js'), [p, r, y, a, b, c] = (q.short || q.long).split(',').map(Number); Object.assign(q.short ? m.SHORT : m.LONG, { pitch: p, roll: r, yaw: y, ...(a === undefined ? {} : { gp: [a, b, c] }) }); } // to try another way to hold a shotgun while it is loaded
 const { scene, cam, renderer, gun } = st, poseClip = q.glb ? poseGlb : poseRig;
 let tris = 0; gun.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
 log(id, 'triangles', Math.round(tris), 'of them the gun', (() => { let t = 0; (gun.userData.rig?.gun ?? gun).traverse((o) => { if (o.isMesh) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return Math.round(t); })());

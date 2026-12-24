@@ -417,12 +417,12 @@
     "reload": {
       "seconds": 1.2,
       "loops": false,
-      "tracks": 56
+      "tracks": 50
     },
     "reloadOne": {
       "seconds": 1.2,
       "loops": false,
-      "tracks": 39
+      "tracks": 43
     }
   },
   "moments": {
@@ -468,8 +468,8 @@
       433
     ],
     "withHandsAndSleeves": [
-      666,
-      577,
+      806,
+      430,
       828
     ]
   },
@@ -568,5 +568,5 @@
     "out0",
     "out1"
   ],
-  "bytes": 950912
+  "bytes": 952980
 }
