@@ -1,0 +1,12 @@
+[
+  [0.4,"out/wave-1-guns/revolver_shot_1.wav",1,1],
+  [0.4,"outlaw_died",1,0.65],
+  [1.504,"outlaw_fall_hard",1,0.8],
+  [2.04,"outlaw_gun_land",1,0.75],
+  [2.042,"outlaw_hat_land",1,0.75],
+  [3.017,"out/wave-1-guns/revolver_shot_2.wav",1,1],
+  [3.017,"outlaw_died",3,0.65],
+  [4.12,"outlaw_fall_hard",2,0.8],
+  [4.367,"outlaw_gun_land",2,0.75],
+  [4.533,"outlaw_hat_land",2,0.75]
+]

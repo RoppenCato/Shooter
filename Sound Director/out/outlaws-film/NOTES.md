@@ -25,6 +25,27 @@ moment laid on its moment; the player's own shot at the ear. The whole is 7.9 dB
 **The walk in is very quiet** (peak -23 dBFS): a step is 21 dB under a shot, as in the game. Heard by nobody;
 checked by measure that the player's seven shots start where they were laid.
 
-Made again: `node sfx\wave-1-hits\_film-outlaws.js`, `node tools\sfx-preview.js out\wave-1-hits work\film-outlaws\sound.wav sfx\wave-1-hits\_tour-outlaws.json`,
+## The fall from a roof
+
+`roof-fall.mp4` (11 s) is Virgil, AD's `Art Director\out\outlaws\roof-fall.mp4` with sound: two men shot on the
+hotel's porch roof go over the edge into the street; then one four times slower, silent. Not in git (10 MB).
+
+| In the film | At | Sound |
+| --- | --- | --- |
+| the first shot | 0.40 s | the six-shooter's shot, `outlaw_died` |
+| he lands | 1.54 s | `outlaw_fall_hard`, its loudest moment on the landing |
+| his gun, his hat | about 2.05 and 2.10 s | `outlaw_gun_land`, `outlaw_hat_land` |
+| the second shot | 3.017 s | the shot, `outlaw_died` |
+| he lands | 4.157 s | `outlaw_fall_hard` |
+| his gun, his hat | about 4.38 and 4.57 s | `outlaw_gun_land`, `outlaw_hat_land` |
+
+The shots are found by the frames' brightness; the landing is 1.14 s after (Virgil, AD's number); the gun and the
+hat have no list and are read by eye from stills, to about a tenth of a second. The whole is 5.5 dB down. Made
+again: `node tools\sfx-preview.js out\wave-1-hits work\film-roof\sound.wav sfx\wave-1-hits\_tour-roof.json`, then
+the same ffmpeg line as below with `roof-fall.mp4`.
+
+## Made again
+
+`node sfx\wave-1-hits\_film-outlaws.js`, `node tools\sfx-preview.js out\wave-1-hits work\film-outlaws\sound.wav sfx\wave-1-hits\_tour-outlaws.json`,
 then `ffmpeg -i "..\Art Director\out\outlaws\outlaws.mp4" -i work\film-outlaws\sound.wav -map 0:v -map 1:a -c:v copy
 -af "volume=-3.5dB,apad" -c:a aac -b:a 192k -shortest -movflags +faststart out\outlaws-film\outlaws.mp4`.

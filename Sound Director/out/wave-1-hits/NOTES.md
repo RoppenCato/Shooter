@@ -1,6 +1,6 @@
 # Wave 1, the hits: where a bullet lands, and the man it lands in (Hank, SD, 2026-12-22)
 
-Twenty-three sounds, sixty-eight files (ten added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards, an outlaw's step on dirt and on boards). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
+Twenty-four sounds, seventy-one files (eleven added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards, an outlaw's step on dirt and on boards, the hard landing from a roof). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
 the three takes on blood and gunfire was ready, so the film could have its sound (`out\concepts-fx-sound\`).
 
 Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic."
@@ -14,7 +14,8 @@ coming down; at 0:41.8 the same on a porch with a wall behind him (the wet slap,
 at 0:44.2 a hit on the head he lives through; at 0:46 a kill in the chest, for the difference; at 0:48.4 a kill on
 boards. Then each new sound alone: 0:50.6 the head hit he lives through, 0:52.9 the wall's slap, 0:55.5 the body on
 the street and from 0:56.8 on boards, 0:59.4 the gun on dirt, 1:01.6 on boards, 1:03.9 the hat. From 1:06.4 an outlaw walking up the street, from 1:10.4 on a
-porch, from 1:14.4 running. **`headshot.mp3`
+porch, from 1:14.4 running. At 1:17.6 a man shot on a roof: his cry, the hard landing 1.14 s after, his gun, his
+hat; from 1:20 the ordinary fall once and the hard landing three times. **`headshot.mp3`
 (13 s) is the same beside the six-shooter's shot**, as the game has it: 0:00.4 as it sounded before, 0:02.4 and
 0:04.8 the new one, 0:07.2 on a porch with a wall behind him, 0:09.6 a hit he lives through, 0:11.4 a kill in the
 chest (all of it 5 dB down, so the sum at point-blank does not clip). **`out\headshot-film\headshot.mp4` is
@@ -98,6 +99,10 @@ The sound follows the picture's own three beats. All of it is mine.
   step: a heavier boot from other recordings, played slower, and behind the heel the small ching of a spur, so the
   ear knows men are coming before the eye does (mine; the spur is cut from a recording of keys). The heel is at
   the file's start. Four files each.
+- **`outlaw_fall_hard`**: he comes down from a roof (Virgil, AD: shot near a high edge "he goes over it, down to the
+  street"; "Whether a landing from a roof needs its own sound is your call"). It does (mine): the street's fall
+  made heavy. The same body played slower, a hard flat slap of the whole man on the ground, weight under it, a
+  smaller thump as he settles 0.13 s on, a wider puff of dust. 4 dB over the ordinary fall.
 - **`outlaw_fall_wood`**: the body coming down on boards (a porch, a floor, a stair): the same body as on the
   street, with the porch's hollow boom and a board's rattle in place of the dust (mine).
 - **What I think (mine):** the burst should be felt however far the man is, so I would never play it under half its
@@ -126,6 +131,7 @@ its gain. The gains are set against the six-shooter's shot at 1.0.
 | `outlaw_head_burst` | 3 | 0.29 to 0.33 s | 0.913 | -5 dB | new 2026-12-24. `enemyHurt` or `enemyDied` with `head`: **instead of `outlaw_head`**, on top of the hurt or the kill, started at the same moment. The hard hit is 0.012 s into the file (`peak_ms`), the burst 0.07 s in, when the picture moves again after its hold. If the hold is not 0.07 s, tell Hank, SD: the burst moves |
 | `outlaw_head_rain` | 3 | 0.73 to 0.75 s | 0.229 | -13 dB | 2026-12-24, laid again on Virgil, AD's measured moments. After the burst: **start it 0.42 s after the hit** (the first drop); its loudest moment, where most of the paint lands, is 0.43 s into the file (`peak_ms`), so 0.85 s after the hit; the last drop 1.08 s after. Placed at the man |
 | `outlaw_head_wall` | 3 | 0.39 to 0.41 s | 0.335 | -10 dB | new 2026-12-24. A ball to the head with a wall within 6 m behind him: one wet slap as the paint reaches the wall, 0.02 s after the hit and a little more by distance (0.27 s at 4 m: the art module's own time). Placed at the wall. Start it at that moment (the slap is at the file's start) |
+| `outlaw_fall_hard` | 3 | 0.44 to 0.49 s | 0.733 | -7 dB | new 2026-12-24, not in the game: he lands after a fall over an edge, when `figures.on('down', at, id, speed)` comes with a speed (7.7 m a second from the hotel's porch roof). INSTEAD of `outlaw_fall`; on boards with `outlaw_fall_wood` under it. All of its gain at 7.7 and more, down to 0.7 of it at 4.8 (a drop of 1.2 m), mine. Reach as the fall |
 | `outlaw_hat_land` | 3 | 0.22 to 0.24 s | 0.289 | -17 dB | new 2026-12-24, no event yet: his hat touching the ground after any kill (`figures.on('hat', at)` of the new outlaws; 0.87 to 1.47 s after the shot). Placed where it lands, on dirt or boards alike |
 | `outlaw_head_hurt` | 3 | 0.17 s | 0.725 | -8 dB | new 2026-12-24: a ball to the head he lives through, INSTEAD of `outlaw_head_burst`, on top of `outlaw_hurt`, by the picture's clock. The paint's landing after it at about 0.6 of its gain, started 0.40 s after the hit (mine) |
 | `outlaw_gun_land` | 3 | 0.13 s | 0.186 | -16 dB | new 2026-12-24, no event yet: his gun meeting the ground after any kill (`figures.on('gun', at)`; 0.73 to 1.0 s after the shot), on dirt. Placed where it lands |
@@ -192,6 +198,8 @@ Nobody in the studio can hear. Robin judges:
 10. The wanted man's head hit (the film at 0:24.2): clearly smaller than the kill, and still a hit on the head?
 11. **The outlaws' steps** (the preview from 1:06.4; the film's first three seconds): boots, and men? The spur's
     ching: keep it, more of it, or drop it? Should you hear them coming louder than this?
+12. **A man off a roof** (`out\outlaws-film\roof-fall.mp4`): does he land harder than a man who falls where he
+    stands? Too much? The second and a bit of quiet while he falls: right, or does it want a sound?
 
 ## Not tested
 
@@ -239,8 +247,14 @@ with sound every step, shot, hit and landing is laid from his own list (`Art Dir
 each faded by its distance from the eye as the game fades a bullet's hit. The film's seven shots of the player
 start where they were laid (checked by measure). **The walk in is very quiet in the film** (peak -23 dBFS): a step
 is 21 dB under a shot and the men are 6 to 9 m off, as it would be in the game; whether that is loud enough to hear
-men coming is for Robin's ear. The 60 older files in `game\` are as they were, to the byte. The set is now 68 OGG
-files, 415 KB, the largest 16.6 KB.
+men coming is for Robin's ear. 
+**The hard landing** (`outlaw_fall_hard`, 2026-12-24, last) is not in the game and was heard by nobody. The fall
+over an edge itself is in the game (Wade, GD's d2e4997) with the ordinary `outlaw_fall`: off the hotel's porch roof
+he read the fall 1.13 s after the shot, the gun 1.23 s, the hat 1.57 s. In the film with sound the two shots are
+found by the frames' brightness and the landing laid 1.14 s after each (checked by measure: its loudest moment at
+1.540 and 4.157 s); the gun and the hat have no list there and are laid by eye from stills, to about a tenth of a
+second. The 68 older files in `game\` are as they were, to the byte. The set is now 71 OGG files, 438 KB, the
+largest 16.6 KB.
 
 ## How it is made again
 

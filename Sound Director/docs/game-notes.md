@@ -286,6 +286,12 @@ hit": 0.25 to 1 (0.625 at 14 m), with a floor of a quarter at any distance. On m
 outlaws' small sounds have no floor: a step goes straight down from 14 m to nothing at 25 m, the gun and the hat to
 nothing at 30 m. The burst, the rain, the wall, the fall and the bullets' hits keep theirs.
 
+**The fall off a roof** (Virgil, AD's dc8f0af; in the game as Wade, GD's d2e4997, 2026-12-24): a man shot within a
+metre of a drop of more than 1.2 m goes over it, down to the street; `figures.on('down', at, id, speed)` then
+comes with his landing speed (7.7 m a second from the hotel's porch roof, 3 m; nothing after an ordinary fall). Off
+that roof Wade, GD read the fall 1.13 s after the shot, the gun 1.23 s, the hat 1.57 s. The game passes the speed to
+the sound, which ignores it today. My sound for it: `outlaw_fall_hard`, instead of `outlaw_fall` when a speed comes.
+
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
 seat now (it was 0.28).

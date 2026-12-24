@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_fall_hard",
+  "category": "wave-1-hits",
+  "gain": 0.733,
+  "use": "he comes down from a roof or a balcony: figures.on('down', at, id, speed) with a speed (7.7 m a second from the hotel's porch roof, 1.14 s after the shot). INSTEAD of outlaw_fall; on boards with outlaw_fall_wood under it. Placed where he lands",
+  "variations": [
+    {
+      "file": "outlaw_fall_hard_1.wav",
+      "seconds": 0.447,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_fall_hard_2.wav",
+      "seconds": 0.444,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_fall_hard_3.wav",
+      "seconds": 0.488,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -249,6 +249,24 @@ const SOUNDS = {
     const at = K.peakOf(body).ms;                                        // the boards answer on the body's own thump
     return finish(K.mix([[body, PRE, 0], K.onPeak(boom, PRE + at + 2, -6), K.onPeak(plank, PRE + at + 4, 0), K.onPeak(knock, PRE + at + 3, -1), [rattle, PRE + at + 75, -5]]), 7000);
   } },
+  // He comes down from a roof (Virgil, AD, 2026-12-24: shot near a high edge "he goes over it, down to the street";
+  // figures.on('down', at, id, speed) with a speed only after such a fall, 7.7 m a second from the hotel's porch roof,
+  // 1.14 s after the shot). The street's fall made heavy: the same body played slower, a hard flat slap of the whole
+  // man on the ground, weight under it, a smaller thump as he settles 0.13 s on, and a wider puff of dust.
+  outlaw_fall_hard: { count: 3, make(v) {
+    const seed = 1180 + 9 * v, f = ['bsb/bsb_2453.flac', 'bsb/bsb_2455.flac', 'bsb/bsb_2452.flac'][v - 1];
+    const raw = K.load(REF + f);
+    const body = K.norm(K.hp(K.shape(K.rate(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 30), 520), [0.88, 0.84, 0.9][v - 1]), 4, 220, 300), 120), 0);
+    const at = K.peakOf(body).ms;                                        // everything hard lands on the body's own thump
+    const slap = K.hp(take('kenney/impactPunch_heavy_00' + [1, 3, 0][v - 1] + '.ogg', 140, [0.92, 1.0, 0.88][v - 1], 120), 350);
+    const smack = click('flesh/punch_' + [2463, 2468, 2465][v - 1] + '.flac', 46, 0.9, 700);
+    const grit = K.shape(K.hp(K.noise(110, 'white', seed + 3), 1200), 2, 20, 90);
+    const low = K.lp(take('sonicpi/drum_tom_lo_hard.flac', 220, [0.7, 0.66, 0.74][v - 1], 190), 200);
+    const settle = K.lp(take('kenney/impactSoft_heavy_00' + [3, 0, 2][v - 1] + '.ogg', 120, 0.85, 100), 1500);
+    const dust = K.shape(K.wobble(K.hp(K.noise(520, 'pink', seed), 1300), 0.8, 45, seed + 1), 30, 90, 380);
+    return finish(K.mix([[body, PRE, -4], K.onPeak(slap, PRE + at, 0), K.onPeak(smack, PRE + at + 1, -1), K.onPeak(low, PRE + at + 4, -13), [K.norm(grit, 0), PRE + at + 2, -9],
+      [K.hp(settle, 200), PRE + at + 130, -8], [K.norm(dust, 0), PRE + at + 20, -11]]), 8000);
+  } },
   // An outlaw's boot coming down (Virgil, AD, 2026-12-24: figures.on('step', at, id, speed), "each time a boot comes
   // down while a man walks or runs"; a walk every 0.44 s, a fight every 0.31 s; "the sign comes with the heel").
   // Not the player's own step: a heavier boot (other recordings, played slower), and behind the heel the small ching

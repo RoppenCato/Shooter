@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T10:14:26.610Z",
+  "made": "2026-12-24T10:30:37.161Z",
   "sounds": {
     "bullet_ground": {
       "files": [
@@ -166,6 +166,24 @@
       "gain": 0.339,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "outlaw_fall_hard": {
+      "files": [
+        "outlaw_fall_hard_1.wav",
+        "outlaw_fall_hard_2.wav",
+        "outlaw_fall_hard_3.wav"
+      ],
+      "seconds": [
+        0.447,
+        0.444,
+        0.488
+      ],
+      "loud_db": -15,
+      "target_db": -7,
+      "use": "he comes down from a roof or a balcony: figures.on('down', at, id, speed) with a speed (7.7 m a second from the hotel's porch roof, 1.14 s after the shot). INSTEAD of outlaw_fall; on boards with outlaw_fall_wood under it. Placed where he lands",
+      "gain": 0.733,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
     },
     "outlaw_head": {
       "files": [
