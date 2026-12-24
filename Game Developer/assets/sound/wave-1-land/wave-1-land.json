@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T15:51:06.481Z",
+  "made": "2026-12-24T16:00:21.711Z",
   "sounds": {
     "smash_pot": {
       "files": [
@@ -58,6 +58,76 @@
       "gain": 0.282,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    },
+    "smash_jar": {
+      "files": [
+        "smash_jar_1.wav",
+        "smash_jar_2.wav"
+      ],
+      "seconds": [
+        0.697,
+        0.717
+      ],
+      "loud_db": -15.1,
+      "target_db": -10,
+      "use": "view.onSmall 'jar': the water jar breaks (one in the town). Placed at the jar, as a pot",
+      "gain": 0.525,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "tin_over": {
+      "files": [
+        "tin_over_1.wav",
+        "tin_over_2.wav"
+      ],
+      "seconds": [
+        0.662,
+        0.601
+      ],
+      "loud_db": -9.2,
+      "target_db": -14,
+      "use": "view.onSmall 'tin': a can of flowers goes over (none stands in the town yet). Placed at the can",
+      "gain": 0.168,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "bush_shake": {
+      "files": [
+        "bush_shake_1.wav",
+        "bush_shake_2.wav",
+        "bush_shake_3.wav",
+        "bush_shake_4.wav"
+      ],
+      "seconds": [
+        0.312,
+        0.297,
+        0.345,
+        0.317
+      ],
+      "loud_db": -15.2,
+      "target_db": -18,
+      "use": "view.onSmall 'bush': a bush shaken, by a ball or by the player going through. Placed at the bush; gain times (0.3 + 0.7 x strength). A first try made without leaves",
+      "gain": 0.211,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+    },
+    "mill_creak": {
+      "files": [
+        "mill_creak_1.wav",
+        "mill_creak_2.wav",
+        "mill_creak_3.wav"
+      ],
+      "seconds": [
+        0.925,
+        0.89,
+        0.964
+      ],
+      "loud_db": -15.9,
+      "target_db": -20,
+      "use": "view.onSmall 'mill': the windmill's wheel comes round (once a turn, only within 25 m). Placed at the wheel; gain times (0.3 + 0.7 x strength)",
+      "gain": 0.182,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
     }
   }
 }

@@ -1,0 +1,18 @@
+{
+  "name": "tin_over",
+  "category": "wave-1-land",
+  "gain": 0.168,
+  "use": "view.onSmall 'tin': a can of flowers goes over (none stands in the town yet). Placed at the can",
+  "variations": [
+    {
+      "file": "tin_over_1.wav",
+      "seconds": 0.662,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "tin_over_2.wav",
+      "seconds": 0.601,
+      "peak_dbfs": -1
+    }
+  ]
+}

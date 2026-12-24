@@ -60,6 +60,79 @@
         131
       ],
       "event": "view.onSmall 'flap': a sheet snaps in the wind on its line (only within 14 m, every 2.5 to 7 s). Placed at the line; gain times (0.3 + 0.7 x strength)"
+    },
+    "smash_jar": {
+      "files": [
+        "smash_jar_1.ogg",
+        "smash_jar_2.ogg"
+      ],
+      "gain": 0.525,
+      "seconds": [
+        0.697,
+        0.717
+      ],
+      "peak_ms": [
+        4,
+        4
+      ],
+      "event": "view.onSmall 'jar': the water jar breaks (one in the town). Placed at the jar, as a pot"
+    },
+    "tin_over": {
+      "files": [
+        "tin_over_1.ogg",
+        "tin_over_2.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        0.662,
+        0.601
+      ],
+      "peak_ms": [
+        32,
+        29
+      ],
+      "event": "view.onSmall 'tin': a can of flowers goes over (none stands in the town yet). Placed at the can"
+    },
+    "bush_shake": {
+      "files": [
+        "bush_shake_1.ogg",
+        "bush_shake_2.ogg",
+        "bush_shake_3.ogg",
+        "bush_shake_4.ogg"
+      ],
+      "gain": 0.211,
+      "seconds": [
+        0.312,
+        0.297,
+        0.345,
+        0.317
+      ],
+      "peak_ms": [
+        55,
+        70,
+        60,
+        65
+      ],
+      "event": "view.onSmall 'bush': a bush shaken, by a ball or by the player going through. Placed at the bush; gain times (0.3 + 0.7 x strength). A first try made without leaves"
+    },
+    "mill_creak": {
+      "files": [
+        "mill_creak_1.ogg",
+        "mill_creak_2.ogg",
+        "mill_creak_3.ogg"
+      ],
+      "gain": 0.182,
+      "seconds": [
+        0.925,
+        0.89,
+        0.964
+      ],
+      "peak_ms": [
+        402,
+        410,
+        670
+      ],
+      "event": "view.onSmall 'mill': the windmill's wheel comes round (once a turn, only within 25 m). Placed at the wheel; gain times (0.3 + 0.7 x strength)"
     }
   }
 }

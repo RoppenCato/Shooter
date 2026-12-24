@@ -486,11 +486,11 @@ export function makeSound(opts = {}) {
   // wave-1-land) and how each is played are his: a pot and a pumpkin as the other things that break (all of it
   // near, a quarter far off), the pot's gain by its size kept between 0.6 and 1.2; the washing as a small sound to
   // nothing at 20 m, by the snap's strength, from the nearest two lines only. Under each is my stand-in, made in
-  // code, heard only while his file is not in. The hens and a can have no file yet: the hens stay silent without
-  // one (a made-up hen is worse than none), and they are not told twice within a second and a half (mine).
-  // The water jar, a bush a ball or he goes through, and the windmill's turn have no file yet either: the jar
-  // breaks as a pot until it has its own, the bush is a soft stand-in and not twice within a quarter second
-  // (mine), the mill is silent.
+  // code, heard only while his file is not in. The water jar breaks as a pot does, at a big pot's strength; a
+  // bush a ball or he goes through is a small sound to nothing at 25 m, and not twice within a quarter second
+  // (that limit is mine); the windmill's turn is one to nothing at 35 m, started at the moment. The hens have no
+  // file yet: they stay silent without one (a made-up hen is worse than none), and they are not told twice
+  // within a second and a half (mine).
   const SMALL = {
     pot: {
       file: 'smash_pot', breaks: true, gain: (k) => Math.max(0.6, Math.min(1.2, k)),
@@ -522,10 +522,10 @@ export function makeSound(opts = {}) {
     hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
     jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
     bush: {
-      file: 'bush_shake', end: 20, again: 0.25, gain: (k) => 0.3 + 0.7 * Math.min(1, k),
+      file: 'bush_shake', end: 25, again: 0.25, gain: (k) => 0.3 + 0.7 * Math.min(1, k),
       standIn: (at, loud, pan) => noise({ at, dur: 0.14, gain: 0.07 * loud, type: 'bandpass', from: 2600, to: 1300, q: 0.6, attack: 0.02, pan }),
     },
-    mill: { file: 'mill_creak', end: 25, gain: (k) => 0.3 + 0.7 * Math.min(1, k) },
+    mill: { file: 'mill_creak', end: 35, gain: (k) => 0.3 + 0.7 * Math.min(1, k) },
   };
   const smallLast = {};
   const horseLast = new Map(); // when a horse last pulled, snorted or cried, by "what:id", on the game's clock

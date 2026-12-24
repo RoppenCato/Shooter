@@ -128,7 +128,7 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
    - `[x]` AD, GD: the new Bitter Wells with the hotel in its middle (his draft; the same ten outlaws, two moved),
      2026-12-24
    - `[x]` AD: the painted signs, in the game 2026-12-24; `[x]` SD: a hanging sign's creak and clang, in the game 2026-12-24
-   - `[x]` AD: the desert's plants, the pots and the town's small things, and a coat of paint on the old buildings, in the game 2026-12-24; `[x]` SD: a pot, a pumpkin and the washing, in the game 2026-12-24; `[ ]` SD: the hens (waits for Robin's yes to a download), the water jar, a bush, the windmill
+   - `[x]` AD: the desert's plants, the pots and the town's small things, and a coat of paint on the old buildings, in the game 2026-12-24; `[x]` SD: a pot, a pumpkin, the washing, the water jar, a bush, the windmill, a can, in the game 2026-12-24; `[ ]` SD: the hens, and a bush with real leaves (both wait for Robin's yes to a download)
    - `[ ]` AD: the old houses dressed, plants, pots and decorations (Robin, 2026-12-24, in his chat)
    - `[x]` GD: the horses as rules, 2026-12-24: a list in a level, a body that stops men and balls, a plain
      stand-in to see (`docs/state/rules.md`, "Horses")

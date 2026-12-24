@@ -233,7 +233,7 @@ tones and a creak a quiet hinge of one, made in the browser. Counted with `?vol=
 saloon's mug from 7 m gives `sign_clang` and then five times `sign_creak` in the next 10 s. Nobody has heard it
 in the game.
 
-## The town's small things (`assets/sound/wave-1-land`, Hank, SD, copied 2026-12-24, his commit dd33524)
+## The town's small things (`assets/sound/wave-1-land`, Hank, SD, copied 2026-12-24, his commits dd33524 and ac0d918)
 
 Virgil, AD's small things and plants say their moments (`view.onSmall(what, at, strength, by)`; `by` is
 `'shot'` for the player's own ball, `'outlaw'` for an outlaw's, nothing when he ran into it or the wind did
@@ -244,17 +244,18 @@ it). `sound.small` plays them from the thing's place. How each is played is Hank
 | `pot`: a clay pot breaks | `smash_pot` (3, gain 0.61, 0.54 to 0.69 s) | as the other things that break (all of it near, a quarter far off); its gain times the pot's size, kept between 0.6 and 1.2 |
 | `pumpkin`: it bursts | `smash_pumpkin` (2, gain 0.531) | the same, without the size |
 | `flap`: a sheet snaps in the wind (told only within 14 m, every 2.5 to 7 s a sheet) | `washing_flap` (4, gain 0.282) | a small sound, to nothing at 20 m; its gain times (0.3 + 0.7 × strength); the nearest two lines only |
-| `hens`: they scatter | `hens_scatter`, **not made** | silent without it (a made-up hen is worse than none); not twice within 1.5 s (mine) |
-| `jar`: the one water jar breaks | `smash_jar`, **not made** | plays as a big pot until it is (mine, on Virgil, AD's word) |
-| `bush`: a ball or he goes through a bush | `bush_shake`, **not made** | a soft stand-in of mine; to nothing at 20 m; not twice within a quarter second (mine) |
-| `mill`: the windmill has turned once (within 25 m, every 3 to 6 s) | `mill_creak`, **not made** | silent without it |
-| `tin`: a can of flowers goes over | `tin_over`, **not made** | none stands in the town yet |
+| `jar`: the one water jar breaks | `smash_jar` (2, gain 0.525, 0.7 s) | as a pot, at a big pot's strength (1.2) |
+| `bush`: a ball or he goes through a bush | `bush_shake` (4, gain 0.211, 0.3 s) | a small sound, to nothing at 25 m; its gain times (0.3 + 0.7 × strength); not twice within a quarter second (mine). **A stand-in of his, made without leaves**: a real one comes under the same name after Robin's yes to a download |
+| `mill`: the windmill has turned once (told within 25 m, every 3 to 6 s) | `mill_creak` (3, gain 0.182, 0.9 s) | a small sound, to nothing at 35 m, so the first creak he hears is already a sound; its gain times (0.3 + 0.7 × strength); started at the moment |
+| `tin`: a can of flowers goes over | `tin_over` (2, gain 0.168, 0.6 s) | as a thing that breaks, at 0.7 (mine); none stands in the town yet |
+| `hens`: they scatter | `hens_scatter`, **not made** | silent without it (a made-up hen is worse than none); not twice within 1.5 s (mine). Waits for Robin's yes to a download |
 
 **Broken by the player's own ball, a thing waits the 0.15 s clear of his gun**, as every hit; run into, or by an
-outlaw's ball, it sounds at once (his). 9 files, 67 KB. The names not made yet are mine for him to change.
+outlaw's ball, it sounds at once (his). 20 files, 163 KB.
 Counted with `?vol=0`: a pot shot from 4 m gives `smash_pot` 0.15 s after the shot; two pots run into, at
-once; five flaps in 20 s beside a line and none in the street; the hens told once at a shot 10 m off; the mill
-four times in 15 s beside it; a bush three times in 4 s walking through the brush. Nobody has heard it in
+once; five flaps in 20 s beside a line and none in the street; the hens told once at a shot 10 m off;
+`mill_creak` four times in 15 s beside the mill; `bush_shake` three times in 4 s walking through the brush, at
+once, and 0.15 s after a shot into it; `smash_jar` at once when the jar is run into. Nobody has heard it in
 the game.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)

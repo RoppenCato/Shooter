@@ -436,7 +436,7 @@ How it lies in the game:
   | the ranch | 238, 1 012 000 | 27, 183 000 | 11, 452 000 |
 
   A frame's work on Robin's PC 2.0 ms (it was 1.8). His plants cost about what my bushes did; the small
-  things are the new cost. The first load grew by 0.2 MB to 13.4 MB of the 15 (it is all code).
+  things are the new cost. The first load grew by 0.2 MB of code (with their sounds it is 13.5 MB of the 15).
   **Not measured on the weak laptop, and the triangles are the risk there**: his first cut is fewer far plants.
 - Seen in the pane: the street by day and by night, the hotel's porch, the ranch yard, a washing line, Boot
   Hill; a pot broken by the player's ball and by running into it; the hens scattered by a shot; the bot's whole
