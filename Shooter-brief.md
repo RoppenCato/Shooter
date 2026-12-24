@@ -73,7 +73,7 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   AD's; where they stand in a level, the ladders, hatches and doors as rules, the outlaws on the stairs and how
   many there are, are Wade, GD's (mine). Open: what it means to shoot a prisoner (question 13).
 - **Horses, signs and decorations** (Robin, 2026-12-24, in Virgil, AD's chat, after the houses): "Make horses that
-  can stand a little bit of everywhere it makes sense, outside salons etc."; then "cool designs on the signs"; then
+  can stand a little bit of everywhere it makes sense, outside salons etc."; then "Do some cool designs on the signs that are everywhere, like on the houses etc."; then
   "decorations, plants, pots" of the time. How they look and where they stand is Virgil, AD's. A horse never walks;
   in the rules it is a body that stops men and balls (Wade, GD, mine). Open: whether a horse can be hurt
   (question 14).

@@ -46,6 +46,19 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 
 Made-up names, not people or characters from anywhere else.
 
+### On the signs (Virgil, AD's, 2026-12-24; `assets/models/signs`; for Robin to judge)
+
+| Where | What it says | Whose |
+| --- | --- | --- |
+| The fronts | SALOON; GENERAL STORE, "Dry goods, hardware, boots, powder"; ASSAY OFFICE, "Ore weighed, gold bought"; BANK; LIVERY & FEED; FREIGHT & HAULING; HOTEL; RESTAURANT; KITCHEN; SHERIFF; JAIL; ROOMS, "Clean beds 50¢ a night" | the names are the level's (mine); the small lines his |
+| Painted on walls | "Dry Gulch Rye Whiskey, warms the coldest man" (the saloon); "Safe as stone, gold & silver held" (the bank); "Flour, beans, boots, powder & shot" (the store) | his |
+| Hanging | "Beer 5¢", "Boots", "Gold, silver", "Horses to let", "Hot meals", "Dresses made & mended", "Coffins, no waiting", "Bread & eggs", "Saloon"; a key, a coin, a star with no words | his |
+| On the road | "Welcome to Bitter Wells, pop. 201" (214 and 209 struck out); "Lantern Gulch 12 m.", "Railroad 40 m.", "Next water 19 m.", "Mine 3 m."; "Open" | his |
+| Handbills | Wanted, dead or alive: Slim Hollis $500, Black Amos $200, One Eye Tully $1000, Old Man Crane $75; "Grand dance, Saturday at the hotel"; "Stage line, every Tuesday, fare $12"; "Lost: one mule, grey, bites, answers to 'Judge'"; "Auction: land, cattle, one piano" | his |
+
+The wanted men on the bills are made-up names too. None of them is in the game; the level's own wanted man,
+Josiah Crane, has no bill yet.
+
 ## The screen's own words
 
 As written in `src/ui/menu.js` and `src/ui/hud.js`, so the voice stays one: plain, of the time, short.

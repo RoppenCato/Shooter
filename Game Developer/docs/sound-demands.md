@@ -121,6 +121,19 @@ played). Robin has not heard them. Each sound comes from the horse's own place.
 His to say: whether a ball into a horse wants a sound of its own (now it sounds as cloth; whether a horse can be
 hurt is Robin's, the brief's question 14), and whether a frightened horse wants a voice (a whinny).
 
+## The hanging signs (Robin, 2026-12-24)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Do some cool designs on the signs that are everywhere, like on the
+houses etc." Twelve of Virgil, AD's signs hang from iron and swing. Asked of Hank, SD on 2026-12-24.
+
+| What | The game says | Files the game looks for | Form |
+| --- | --- | --- | --- |
+| A board on its iron moving in the wind, or swinging after a hit | `creak`, strength 0 to 1, only within 9 m, at most once in 1.6 s a sign | `sign_creak` | effect, 3 variations, under 0.6 s, quiet |
+| The player's ball strikes a hanging sign | `clang`, strength 0.1 to 1 | `sign_clang` | effect, 3 variations, under 0.8 s |
+
+The boards are wood, tin or iron by their look (a mug, a boot, a key, a star, a coffin's board): his to say if
+one clang serves them all.
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

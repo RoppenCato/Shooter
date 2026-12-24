@@ -31,6 +31,10 @@ import houseLight from '../../assets/models/houses/light.bin?url';
 import { HOUSES } from '../data/houses.js';
 import { makeHorses } from '../../assets/models/horses/horses.js';
 import horseFile from '../../assets/models/horses/horses.glb?url';
+import { makeSigns } from '../../assets/models/signs/signs.js';
+import signSheet from '../../assets/models/signs/signs.webp?url';
+import SIGNS from '../../assets/models/signs/signs.json';
+import SIGN_PLACES from '../../assets/models/signs/places.js';
 import { installTone } from '../../assets/look/tone.js';
 import { raycast } from '../sim/collide.js';
 
@@ -144,6 +148,7 @@ export function createView(canvas, opts = {}) {
   // that comes down while he walks or runs ('step', with his speed in metres a second).
   let onLand = null;
   let onHorse = null;
+  let onSign = null;
   figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
   let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
@@ -153,6 +158,8 @@ export function createView(canvas, opts = {}) {
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
   const horses = makeHorses({ file: horseFile });
+  // Virgil, AD's painted signs (assets/models/signs).
+  const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
   const vm = makeViewmodel();
@@ -178,6 +185,7 @@ export function createView(canvas, opts = {}) {
 
   let town = null;
   let herd = null;
+  let boards = null;
   let world = null;
   let level = null;
   let def = SKIES.golden;
@@ -269,6 +277,7 @@ export function createView(canvas, opts = {}) {
       world.dispose();
       if (town) { scene.remove(town.group); town.dispose(); }
       if (herd) herd.dispose();
+      if (boards) boards.dispose();
     }
     level = next;
     def = SKIES[level.sky] ?? SKIES.golden;
@@ -288,7 +297,7 @@ export function createView(canvas, opts = {}) {
     right.setFromMatrixColumn(basis, 0);
     upv.setFromMatrixColumn(basis, 1);
 
-    world = buildWorld(level, paint, quality, dark);
+    world = buildWorld(level, paint, quality, dark, signs.has);
     scene.add(world.group);
     town = houses.build(level);
     scene.add(town.group);
@@ -296,6 +305,9 @@ export function createView(canvas, opts = {}) {
     herd = horses.build(level, { sky: probe });
     herd.on = (what, at, strength, id) => onHorse?.(what, at, strength, id);
     scene.add(herd.group);
+    boards = signs.build(level, { sky: probe, more: SIGN_PLACES[level.id] });
+    boards.on = (what, at, strength) => onSign?.(what, at, strength);
+    scene.add(boards.group);
     lampsOn = world.lamps.filter((l) => l.on);
     figures.reset(probe, dealt);
     things.reset();
@@ -439,6 +451,10 @@ export function createView(canvas, opts = {}) {
     set onHorse(fn) {
       onHorse = fn;
     },
+    /** A hanging sign: 'creak' (the wind) or 'clang' (a ball), at [x, y, z], how hard. */
+    set onSign(fn) {
+      onSign = fn;
+    },
     /**
      * What happened in the steps since the last frame. Gives back how many seconds the game itself is to hold
      * still for it (a kill, a hit on the head: src/data/feel.js); 0 for none.
@@ -491,6 +507,7 @@ export function createView(canvas, opts = {}) {
           cam.flash = 0;
           shots.push(ev);
           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
+          boards?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
         } else if (ev.type === 'enemyShot') {
           fx.enemyShot(ev);
           // His fire and smoke are thrown paint too, from the end of his barrel as the picture has it.
@@ -558,6 +575,7 @@ export function createView(canvas, opts = {}) {
       world.update(g, dt, t);
       town.update(g, dt, t, camera.position);
       herd.update(g, dt, t, camera.position);
+      boards.update(dt, t, camera.position);
       figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);

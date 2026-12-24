@@ -328,8 +328,8 @@ storeys high in the middle of the town, a jail with prisoners behind bars. All o
   **Not measured on the weak laptop.** The first load is 12.2 MB (the budget is 15).
 - **The prisoners** came with `assets/models/outlaws` again (the same commit): county stripes, no gun, no belt;
   they hold up open hands when the player is near and go down with their arms over their heads when it is loud.
-- **Open, his:** the boards for signs are blank until the painted signs; the old houses look plain beside these
-  and he will dress them. **For him from me:** one chair in the hotel's restaurant has no room between its table
+- **Open, his:** the old houses look plain beside these and he will dress them (the signs are painted now:
+  "The signs" below). **For him from me:** one chair in the hotel's restaurant has no room between its table
   and the west wall (the plan's own place: -11.64, 0.3, 2.70) and is left out (`docs/state/rules.md`).
 - Seen in the pane: the street by day and by night, the lobby, the restaurant with eleven things shot to
   pieces and a fight coming in at its door, a bedroom, the jail with its prisoners, Lantern Gulch and the trial
@@ -362,6 +362,36 @@ the hay, looks at who comes near, and starts at a shot.
   in the scene, no error). The picture: `docs/shots/39-horses.jpg`. Not seen: the one in the livery, dusk and
   noon, a horse struck by an outlaw's ball.
 - My stand-in (a plain wooden shape) is in `archive/view/props-horse.js`.
+- **Since his later files of the same day**: no two horses start on the same frame; a horse that truly comes up
+  off his forefeet tells `rear`; a frightened horse tells at most one hoof in 0.9 s and the rope once in 4 s;
+  if the file cannot be read it is tried twice more and then said in the console. Their bodies in the rules
+  stop men and balls whether the picture loaded or not (left so, mine).
+
+## The signs (`assets/models/signs/`, Virgil, AD, copied 2026-12-24 from his `out\signs`, his commit 051713c)
+
+Robin, 2026-12-24, in Virgil, AD's chat: "Do some cool designs on the signs that are everywhere, like on the
+houses etc." 41 painted signs, all his: the names on the fronts as they stand in the level, each its own board;
+words painted on walls; twelve hanging from iron that move in the wind and swing when the player's ball strikes
+them; handbills, six of them on a board outside the sheriff's; pointers on two lamp posts; "Welcome to Bitter
+Wells". No red on any of them. The words on them are in `docs/names.md`.
+
+- **The files**: `signs.webp` (the one painted sheet, 2048 by 2048, 409 KB), `signs.json` (where each lies on
+  it, its size in metres, its outline), `signs.js` (the door), `places.js` (where the extra signs hang, level
+  by level: plain numbers, his), his `NOTES.md`. Left out on his word: the film, the pictures, the patch (laid on).
+- **How the game uses it** (`src/view/view.js`): `makeSigns({ file, data, plans, dress })` once; for a level
+  `boards = signs.build(level, { sky, more: places[level.id] })`; every frame `boards.update(dt, t, eye)`; a
+  shot of the player's is handed to `boards.struck`. A building's `sign` and a house plan's signs get their
+  painted board by name; **a name with no board is lettered by my code as before** (`src/view/world.js`,
+  `signs.has`), so a new level's names show at once.
+- **Nothing of it stops a man or a ball**; the rules do not know the signs.
+- **For the ear**: `view.onSign(what, at, strength)` says `creak` and `clang` (`docs/state/sound.md`).
+- **What it costs**, measured in Bitter Wells at 1280 by 720 with the signs shown and hidden: 3 draws and 5 900
+  triangles for all of them; a frame's work 1.8 ms as before. The first load grew by 0.42 MB to 13.2 MB of the
+  15. **Not measured on the weak laptop.**
+- Seen in the pane: the street by day and by night, the saloon, the hotel's key, the sheriff's board of
+  handbills, the saloon's mug shot and swinging; Lantern Gulch (it has no signs of his; its names are lettered
+  by my code) and back; no error. The picture: `docs/shots/40-signs.jpg`. Not seen: every sign, dusk and noon.
+- Open, his: an outlaw's ball does not move a sign; a shotgun moves one only by its first pellet.
 
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 

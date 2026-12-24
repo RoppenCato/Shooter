@@ -53,7 +53,7 @@ const PER = Math.round(STEP / TICK); // steps of the game in one small step of t
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {} };
+  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {}, sign() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
@@ -1041,6 +1041,32 @@ export function makeSound(opts = {}) {
         horseLast.set(key, g.t);
       }
       horseWait.push({ what, w, loud, k });
+    },
+    /**
+     * A hanging sign of Virgil, AD's (his boards.on): 'creak' (the wind, or its swing after a hit; he tells it only
+     * within 9 m and at most once in 1.6 s a sign) or 'clang' (the player's ball strikes it), at [x, y, z], how
+     * hard (0 to 1). The files it looks for: sign_creak, sign_clang. How far they are heard is mine.
+     */
+    sign(g, what, at, strength = 1) {
+      if (!ready() || (what !== 'creak' && what !== 'clang')) return;
+      const k = Math.max(0, Math.min(1, strength));
+      const w = place(g, at[0], at[2], SMALL_NEAR);
+      if (what === 'clang') {
+        const loud = smallGain(w, 45) * (0.4 + 0.6 * k);
+        if (loud <= 0) return;
+        if (sample('sign_clang', { gain: loud, pan: w.pan })) return;
+        // The stand-in: a short ring of thin iron.
+        tone({ dur: 0.32, gain: 0.07 * loud, from: 1750, to: 1690, type: 'triangle', attack: 0.002, pan: w.pan });
+        tone({ dur: 0.2, gain: 0.04 * loud, from: 2630, to: 2580, type: 'sine', attack: 0.002, pan: w.pan });
+        opts.heard?.push('sign_clang stand-in');
+        return;
+      }
+      const loud = smallGain(w, 14) * k;
+      if (loud < 0.03) return;
+      if (sample('sign_creak', { gain: loud, pan: w.pan })) return;
+      // The stand-in: a dry hinge, short and quiet.
+      tone({ dur: 0.26, gain: 0.03 * loud, from: 410, to: 520, type: 'sawtooth', attack: 0.06, pan: w.pan });
+      opts.heard?.push('sign_creak stand-in');
     },
     land(g, what, at, speed = 0, id = null) {
       if (!ready()) return;

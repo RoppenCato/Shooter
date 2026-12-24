@@ -219,7 +219,7 @@ function buildGround(level, lay, mats, probe) {
 }
 
 /** The trim that makes a box a building: a floor, corner boards, frames round the doors and windows, a sign. */
-function dressBuilding(batch, b, group, signs) {
+function dressBuilding(batch, b, group, signs, painted) {
   const [cx, cz] = b.at;
   const [w, d] = b.size;
   const x0 = cx - w / 2;
@@ -273,7 +273,8 @@ function dressBuilding(batch, b, group, signs) {
     if (b.floor > 0 && b.porch?.side !== o.side) onWall('floor', o.side, u0 - 0.2, u1 + 0.2, 0, b.floor * 0.5, 0, 0.45);
   }
 
-  if (b.sign) {
+  // A name Virgil, AD has painted a board for hangs with the other signs (view.js); any other is lettered here.
+  if (b.sign && !painted(b.sign)) {
     const sw = Math.min(len(b.front) - 0.6, b.sign.length * 0.34 + 1.1);
     const big = b.falseFront >= 1;
     const sh = big ? Math.min(0.85, b.falseFront - 0.3) : 0.6;
@@ -530,7 +531,7 @@ function buildMesas(level, group) {
 }
 
 /** Builds the whole picture of a level. `dark`: the lamps out of doors are lit. */
-export function buildWorld(level, paint, quality, dark) {
+export function buildWorld(level, paint, quality, dark, painted = () => false) {
   const group = new THREE.Group();
   group.name = `level:${level.id}`;
   const time = { value: 0 };
@@ -549,7 +550,7 @@ export function buildWorld(level, paint, quality, dark) {
     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
     batch.box(mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: [k, k, k], scale });
   }
-  for (const b of level.view.buildings) dressBuilding(batch, b, group, signs);
+  for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted);
   const loose = { sage: [], chamisa: [], grass: [] };
   for (const p of level.view.props) if (!buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
 

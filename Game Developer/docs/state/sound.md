@@ -195,7 +195,7 @@ after the shot, each horse in his own time), so the sound makes none wait. `soun
 | `stamp`, strength 0.5 (he paws) | `horse_paw` (3) | to nothing at 25 m; the nearest three only |
 | `pull` | `horse_pull` (3) | its gain times the strength; to nothing at 35 m; **only for the two tied horses nearest the player, and the same horse not again within 5 s** |
 | `snort` | `horse_snort` (not made) | silent until it is made; then its gain times the strength, to nothing at 35 m, only for the two horses nearest the player, the same horse not again within 5 s |
-| `rear` (not told yet) | `horse_cry` (not made) | silent; then as the snort |
+| `rear` (he truly comes up off his forefeet) | `horse_cry` (not made) | silent; then as the snort |
 | `chew`, `drink` | `horse_chew`, `horse_drink` (not made) | silent until they are made; then to nothing at 12 m (mine) |
 
 13 files, 82 KB. **A first try with no horse in it** (his words): the hooves are made from steps on dirt and
@@ -208,7 +208,18 @@ Measured with `?vol=0`: four tied horses and two loose, calm for 15 s: two stamp
 shot beside four tied horses: the rope for the nearest two, started 0.35 and 0.38 s after the shot, then 49
 hooves in 6 s; four more shots in the next 4 s bring the rope twice, not eight times. In Bitter Wells by the
 saloon with an outlaw shooting at the player for 10 s: 88 hooves and the rope 4 times (before the limits: 210
-and 8, which Hank, SD called too many). **Nobody has heard it in the game.**
+and 8, which Hank, SD called too many); 52 hooves and the rope 4 times since Virgil, AD's motion holds a
+frightened horse to one hoof in 0.9 s. **Nobody has heard it in the game.**
+
+## The hanging signs (asked of Hank, SD on 2026-12-24; stand-ins until then)
+
+Virgil, AD's hanging signs say two moments (`view.onSign`, from his `boards.on`): `creak` (the wind, or the
+swing after a hit; he tells it only within 9 m and at most once in 1.6 s a sign; strength by how far it swings)
+and `clang` (the player's ball strikes it; strength 0.1 to 1 by how low on the board). `sound.sign` plays them
+from the sign's place: a clang to nothing at 45 m, a creak at 14 m (mine). The files it looks for:
+`sign_clang`, `sign_creak`. Until they land a clang is a short ring of two tones and a creak a quiet dry
+hinge of one, both made in the browser. Counted with `?vol=0`: one ball into the saloon's mug gives one clang
+and five creaks in the next 10 s. Nobody has heard it.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
