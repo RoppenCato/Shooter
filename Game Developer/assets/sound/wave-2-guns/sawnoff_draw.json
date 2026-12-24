@@ -1,12 +1,12 @@
 {
   "name": "sawnoff_draw",
   "category": "wave-2-guns",
-  "gain": 0.355,
-  "use": "weapon, to the sawn-off: leather, the two hammers quick (0.205 s and peak_ms, 0.265 s in)",
+  "gain": 0.292,
+  "use": "weapon, to the sawn-off: its loudest moment on the clip's `cocked` (0.20 s)",
   "variations": [
     {
       "file": "sawnoff_draw_1.wav",
-      "seconds": 0.327,
+      "seconds": 0.258,
       "peak_dbfs": -1
     }
   ]

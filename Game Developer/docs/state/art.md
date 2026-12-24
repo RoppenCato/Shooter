@@ -150,8 +150,8 @@ rifle with a brass telescope, a bowie knife.
 - **The fire at the muzzle**, against the six-shooter's: the coach gun 1.5 times, the sawn-off 1.65, both barrels
   a third more again (his numbers); the two rifles' are mine.
 - **Not done**: his pale streak behind the flying knife; his "as much more smoke" for the shotguns (the smoke is
-  as it was); the three marks in the glass mean nothing (a ball does not drop). **The repeater's `reloadEnd`
-  does not work the lever, and Hank, SD's sound for that moment is a lever**: told to both, theirs to settle.
+  as it was); the three marks in the glass mean nothing (a ball does not drop). The repeater's `reloadEnd`
+  does not work the lever; Hank, SD's sound for that moment is a hand home on the wood since his second cut.
 - **The weight**: 4.2 MB for the five (the first load is 9.7 MB of the 15), 12 more pictures of 1024 by 1024 in
   memory. The hand's picture is the same in all six guns; Virgil, AD offered to take it out of five so the game
   keeps one. Asked for, not pressing.

@@ -1,17 +1,17 @@
 {
   "name": "sawnoff_open",
   "category": "wave-2-guns",
-  "gain": 0.412,
-  "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells. The barrels dropping is peak_ms (0.10 s in); the shells fly 0.03 s after",
+  "gain": 0.417,
+  "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels dropping is peak_ms, on `reload.open` (0.15 s); the shells fly 0.10 s after, on `out`",
   "variations": [
     {
       "file": "sawnoff_open_1.wav",
-      "seconds": 0.189,
+      "seconds": 0.245,
       "peak_dbfs": -1
     },
     {
       "file": "sawnoff_open_2.wav",
-      "seconds": 0.198,
+      "seconds": 0.272,
       "peak_dbfs": -1
     }
   ]

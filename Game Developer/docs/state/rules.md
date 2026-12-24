@@ -81,7 +81,8 @@ are these three is the studios' reading of his words; **every number, the keys 4
   and 6 and the wheel pass the knife by until he has one again. Thrown at the sky it comes down inside the town.
 - **Spare rounds are kept by their kind**, not by the gun (`w.reserve[W.ammo]`): the two shotguns share one stock.
 - New events: `swing { throw, back }`, `slash { hit }`, `knifeThrown`, `knifeHit { kind, point, dir, normal, mat,
-  stuck, enemy, killed }`, `knifeFell`. New pickups: `weapon-sawnoff`, `weapon-longrifle`, `ammo-longrifle` (5),
+  stuck, enemy, killed }`, `knifeFell`. `enemyDied` carries `unseen`: true when the knife, cut or thrown, ended a
+  man who had not noticed the player (he goes down without a cry: Hank, SD's sound). New pickups: `weapon-sawnoff`, `weapon-longrifle`, `ammo-longrifle` (5),
   `knife` (one more, left lying when he has three).
 - On the beat test: the sawn-off 0.15 / 0.45 / 1.20, the buffalo rifle 0.45 / 0.30 / 1.50, the knife 0.45 / 0.75.
 

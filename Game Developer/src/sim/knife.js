@@ -28,7 +28,7 @@ function noise(g, x, z, r) {
 /**
  * A cut. The man within reach who stands nearest the middle of the look is struck; with nobody there, the glass,
  * the bottle or the thing the blade meets. A cut is a cut: it does the same high or low (looking level he would
- * always cut at the head). api.strike(enemy, damage, head, quiet) → killed is the game's.
+ * always cut at the head). api.strike(enemy, damage, head, quiet, unseen) → killed is the game's.
  * Returns a hit in the shape of a ball's: { kind: 'none' | 'world' | 'enemy' | 'head', point, ... }.
  */
 export function slash(g, origin, dir, W, spec, events, api) {
@@ -59,7 +59,7 @@ export function slash(g, origin, dir, W, spec, events, api) {
   }
   if (who) {
     const damage = spec.damage * (who.wasUnaware ? spec.ambush : 1);
-    const killed = api.strike(who, damage, false, true);
+    const killed = api.strike(who, damage, false, true, who.wasUnaware);
     return { kind: 'enemy', point: at, enemy: who.id, killed, damage };
   }
   const wall = raycast(g.world, ox, oy, oz, dx, dy, dz, spec.reach);
@@ -193,7 +193,8 @@ function fly(g, k, dt, events, api) {
   const point = [k.x + dx * best, k.y + dy * best, k.z + dz * best];
   if (who) {
     let damage = k.damage * (head ? WEAPONS.knife.head : 1);
-    if (who.state !== 'combat') damage *= AMBUSH;
+    const unseen = who.state !== 'combat';
+    if (unseen) damage *= AMBUSH;
     // In his own measure, before he is struck and turns.
     const c = Math.cos(who.yaw);
     const s = Math.sin(who.yaw);
@@ -210,7 +211,7 @@ function fly(g, k, dt, events, api) {
     k.x = point[0];
     k.y = point[1];
     k.z = point[2];
-    const killed = api.strike(who, damage, head, true);
+    const killed = api.strike(who, damage, head, true, unseen);
     events.push({ type: 'knifeHit', id: k.id, kind: head ? 'head' : 'enemy', point, dir: [dx, dy, dz], enemy: who.id, killed, damage });
     return;
   }

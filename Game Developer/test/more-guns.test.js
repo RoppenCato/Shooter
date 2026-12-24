@@ -172,6 +172,7 @@ describe('the bowie knife', () => {
     console.log(`knife: the cut lands ${WEAPONS.knife.primary.at} s after the press; on a ${ENEMIES.shotgunner.health} hp man who had not noticed it did ${fmt(cut.hit.damage, 0)}`);
     expect(cut.hit.kind).toBe('enemy');
     expect(cut.hit.killed).toBe(true);
+    expect(of(then, 'enemyDied')[0].unseen).toBe(true); // he never saw it: he goes down without a cry
     expect(of([...first, ...then], 'shot').length).toBe(0);
     expect(g.noise ?? null).toBe(null); // nobody heard it
     expect(g.weapons.mag.knife).toBe(3); // a cut costs nothing

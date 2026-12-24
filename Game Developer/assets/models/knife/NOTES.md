@@ -18,7 +18,7 @@ A long clipped blade with a little wear and a cut scroll, a brass guard, dark wo
 | `fire` | 0.40 | a slash from the right; the blade passes the middle at **0.12** |
 | `fireB` | 0.40 | the backhand; the same moment. Play them in turn |
 | `alt` | 0.45 | the throw: it leaves the hand at **0.15** and is gone from the clip. The clip **ends with the hand empty and out of the picture**; go on with `draw`, or with nothing when there is none left |
-| `draw` | 0.30 | ready at 0.20 |
+| `draw` | 0.30 | the blade is out of the leather at **0.09**, ready at 0.20 |
 
 ## The throw, as the film does it (mine)
 

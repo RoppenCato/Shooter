@@ -78,7 +78,7 @@
         64,
         64
       ],
-      "event": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) belongs 0.15 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it"
+      "event": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) on `fire.lever`, 0.165 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it"
     },
     "rifle_lever_up": {
       "files": [
@@ -97,20 +97,20 @@
         72,
         72
       ],
-      "event": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment belongs 0.36 s after the shot in Virgil, AD's clip"
+      "event": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment on `fire.home`, 0.315 s after the shot"
     },
     "rifle_start": {
       "files": [
         "rifle_start_1.ogg"
       ],
-      "gain": 0.227,
+      "gain": 0.257,
       "seconds": [
-        0.205
+        0.523
       ],
       "peak_ms": [
-        130
+        450
       ],
-      "event": "reloadStart, weapon rifle: the rifle rolled over in the hands; at once"
+      "event": "reloadStart, weapon rifle: the rifle rolled over; its loudest moment on the clip's `ready` (0.45 s)"
     },
     "rifle_round": {
       "files": [
@@ -138,27 +138,27 @@
       "files": [
         "rifle_end_1.ogg"
       ],
-      "gain": 0.442,
+      "gain": 0.285,
       "seconds": [
-        0.311
+        0.286
       ],
       "peak_ms": [
-        222
+        197
       ],
-      "event": "reloadEnd, weapon rifle: the lever worked once, quick: down 0.064 s in, home at peak_ms (0.22 s in), which is 'ready'"
+      "event": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever"
     },
     "rifle_draw": {
       "files": [
         "rifle_draw_1.ogg"
       ],
-      "gain": 0.355,
+      "gain": 0.49,
       "seconds": [
-        0.371
+        0.34
       ],
       "peak_ms": [
-        312
+        268
       ],
-      "event": "weapon, to the rifle: cloth, a hand on the wood, the hammer back at peak_ms (0.31 s in)"
+      "event": "weapon, to rifle: the lever worked as it comes up; its loudest moment on the clip's `home` (0.27 s)"
     },
     "rifle_dry": {
       "files": [
@@ -174,7 +174,7 @@
         3,
         3
       ],
-      "event": "dry, weapon rifle: the hammer on an empty chamber"
+      "event": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it"
     },
     "rifle_aim": {
       "files": [
@@ -279,7 +279,7 @@
         152,
         152
       ],
-      "event": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells. The barrels on their stop is peak_ms (0.15 s in, as in Virgil, AD's clip); the shells leave 0.10 s after it"
+      "event": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels on their stop is peak_ms, on `reload.open` (0.15 s); the shells leave 0.10 s after it, on `out`"
     },
     "shotgun_shell": {
       "files": [
@@ -295,7 +295,7 @@
         63,
         63
       ],
-      "event": "a shell into a barrel. IN ORDER: file 1 the first, file 2 the second (a little higher). Its seat is peak_ms (0.06 s in). Both in one move: file 1 and, 0.07 s after it, file 2. The sawn-off's too"
+      "event": "a shell into a barrel; its seat is peak_ms (0.06 s in). IN ORDER: file 1 on `reload.in`, file 2 on `reload.in2` (0.60 and 0.75 s in the coach gun's clip, 0.45 and 0.60 s in the sawn-off's). `reloadOne`: file 1 alone on its `in`"
     },
     "shotgun_shut": {
       "files": [
@@ -311,36 +311,36 @@
         3,
         3
       ],
-      "event": "the coach gun snapped shut (1.10 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first"
+      "event": "the coach gun snapped shut, on `reload.shut` (1.05 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first"
     },
     "shotgun_cock": {
       "files": [
         "shotgun_cock_1.ogg",
         "shotgun_cock_2.ogg"
       ],
-      "gain": 0.385,
+      "gain": 0.368,
       "seconds": [
-        0.194,
-        0.204
+        0.133,
+        0.138
       ],
       "peak_ms": [
-        135,
-        145
+        74,
+        79
       ],
-      "event": "after shotgun_shut, as the reload ends: the two hammers thumbed back; the second, at peak_ms, is 'ready'. The sawn-off's too"
+      "event": "the two hammers back in one move; its loudest moment on `cocked` (1.25 s into the coach gun's reload, 0.95 s into the sawn-off's)"
     },
     "shotgun_draw": {
       "files": [
         "shotgun_draw_1.ogg"
       ],
-      "gain": 0.351,
+      "gain": 0.316,
       "seconds": [
-        0.406
+        0.297
       ],
       "peak_ms": [
-        347
+        238
       ],
-      "event": "weapon, to the shotgun: cloth, a hand on the fore-end, the two hammers (0.26 s and peak_ms, 0.345 s in)"
+      "event": "weapon, to shotgun: its loudest moment on the clip's `cocked` (0.24 s)"
     },
     "shotgun_dry": {
       "files": [
@@ -436,16 +436,16 @@
         "sawnoff_open_1.ogg",
         "sawnoff_open_2.ogg"
       ],
-      "gain": 0.412,
+      "gain": 0.417,
       "seconds": [
-        0.189,
-        0.198
+        0.245,
+        0.272
       ],
       "peak_ms": [
         99,
         99
       ],
-      "event": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells. The barrels dropping is peak_ms (0.10 s in); the shells fly 0.03 s after"
+      "event": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels dropping is peak_ms, on `reload.open` (0.15 s); the shells fly 0.10 s after, on `out`"
     },
     "sawnoff_shut": {
       "files": [
@@ -461,20 +461,20 @@
         79,
         80
       ],
-      "event": "the sawn-off flicked shut: the snap is peak_ms (0.08 s in)"
+      "event": "the sawn-off flicked shut: the snap is peak_ms, on `reload.shut` (0.78 s into the clip)"
     },
     "sawnoff_draw": {
       "files": [
         "sawnoff_draw_1.ogg"
       ],
-      "gain": 0.355,
+      "gain": 0.292,
       "seconds": [
-        0.327
+        0.258
       ],
       "peak_ms": [
-        267
+        198
       ],
-      "event": "weapon, to the sawn-off: leather, the two hammers quick (0.205 s and peak_ms, 0.265 s in)"
+      "event": "weapon, to the sawn-off: its loudest moment on the clip's `cocked` (0.20 s)"
     },
     "sniper_shot": {
       "files": [
@@ -538,7 +538,7 @@
       "peak_ms": [
         132
       ],
-      "event": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms (0.13 s in; 0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it and lands"
+      "event": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms, on `reload.lever` (0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it, on `out`, and lands"
     },
     "sniper_round": {
       "files": [
@@ -554,7 +554,7 @@
         143,
         143
       ],
-      "event": "the long round in (0.75 s into the clip): its seat is peak_ms (0.14 s in)"
+      "event": "the long round in, on `reload.in` (0.75 s into the clip): its seat is peak_ms (0.14 s in)"
     },
     "sniper_shut": {
       "files": [
@@ -570,7 +570,7 @@
         74,
         74
       ],
-      "event": "the lever up (1.05 s into the clip): the block locks at peak_ms (0.07 s in)"
+      "event": "the lever up, on `reload.home` (1.05 s into the clip): the block locks at peak_ms (0.07 s in)"
     },
     "sniper_cock": {
       "files": [
@@ -586,7 +586,7 @@
         131,
         130
       ],
-      "event": "after sniper_shut, as the reload ends: the big hammer drawn back; full cock at peak_ms (0.13 s in) is 'ready'"
+      "event": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)"
     },
     "sniper_aim": {
       "files": [
@@ -623,12 +623,12 @@
       ],
       "gain": 0.398,
       "seconds": [
-        0.391
+        0.477
       ],
       "peak_ms": [
-        331
+        417
       ],
-      "event": "weapon, to the buffalo rifle: cloth, a hand on the wood, the hammer at peak_ms (0.33 s in)"
+      "event": "weapon, to the buffalo rifle: its loudest moment on the clip's `cocked` (0.42 s)"
     },
     "sniper_dry": {
       "files": [
@@ -641,7 +641,7 @@
       "peak_ms": [
         3
       ],
-      "event": "dry, the buffalo rifle"
+      "event": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there"
     },
     "knife_slash": {
       "files": [
@@ -768,7 +768,99 @@
       "peak_ms": [
         58
       ],
-      "event": "weapon, to the knife: out of its leather"
+      "event": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`"
+    },
+    "knife_wall_wood": {
+      "files": [
+        "knife_wall_wood_1.ogg",
+        "knife_wall_wood_2.ogg",
+        "knife_wall_wood_3.ogg"
+      ],
+      "gain": 0.38,
+      "seconds": [
+        0.078,
+        0.078,
+        0.078
+      ],
+      "peak_ms": [
+        2,
+        2,
+        3
+      ],
+      "event": "slash with a world hit, mat wood (a wall, a post, a door): placed at the hit; knife_slash plays as always"
+    },
+    "knife_wall_stone": {
+      "files": [
+        "knife_wall_stone_1.ogg",
+        "knife_wall_stone_2.ogg",
+        "knife_wall_stone_3.ogg"
+      ],
+      "gain": 0.331,
+      "seconds": [
+        0.112,
+        0.112,
+        0.112
+      ],
+      "peak_ms": [
+        3,
+        3,
+        3
+      ],
+      "event": "slash with a world hit, mat stone, rock or iron: placed at the hit; knife_slash plays as always"
+    },
+    "knife_stuck_dirt": {
+      "files": [
+        "knife_stuck_dirt_1.ogg",
+        "knife_stuck_dirt_2.ogg",
+        "knife_stuck_dirt_3.ogg"
+      ],
+      "gain": 0.257,
+      "seconds": [
+        0.202,
+        0.205,
+        0.194
+      ],
+      "peak_ms": [
+        13,
+        4,
+        11
+      ],
+      "event": "knifeHit, stuck, mat ground (hay and cloth too): a thrown knife into the dirt, placed"
+    },
+    "pickup_knife": {
+      "files": [
+        "pickup_knife_1.ogg",
+        "pickup_knife_2.ogg"
+      ],
+      "gain": 0.285,
+      "seconds": [
+        0.102,
+        0.102
+      ],
+      "peak_ms": [
+        79,
+        77
+      ],
+      "event": "a thrown knife taken back: instead of pickup_gun"
+    },
+    "outlaw_died_quiet": {
+      "files": [
+        "outlaw_died_quiet_1.ogg",
+        "outlaw_died_quiet_2.ogg",
+        "outlaw_died_quiet_3.ogg"
+      ],
+      "gain": 0.182,
+      "seconds": [
+        0.621,
+        0.572,
+        0.61
+      ],
+      "peak_ms": [
+        216,
+        246,
+        232
+      ],
+      "event": "a man killed by the knife from behind who never saw it: placed at him, INSTEAD OF outlaw_died (no cry); knife_cut and outlaw_fall as always"
     }
   }
 }

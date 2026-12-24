@@ -69,7 +69,7 @@ export function stepGame(g, input, dt = STEP) {
     drop: (kind, x, y, z) => drop(g, kind, x, y, z),
     hurtEnemy: (e, damage) => hurtEnemy(g, e, damage, false, events, api),
     // The knife's: `quiet`, so only the friends who can see him fall come to look.
-    strike: (e, damage, head, quiet) => hurtEnemy(g, e, damage, head, events, api, quiet),
+    strike: (e, damage, head, quiet, unseen) => hurtEnemy(g, e, damage, head, events, api, quiet, unseen),
     // An outlaw's ball: what it goes through, and the thing it stops in.
     soft: (ox, oy, oz, dx, dy, dz, maxT, damage) => shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw'),
     hitThing: (t, damage) => damageThing(g, t, damage, events, api, 'outlaw'),
@@ -195,7 +195,11 @@ function shoot(g, origin, dir, W, spec, events, api) {
 }
 
 /** `quiet`: done with the knife. No shot was heard, so only the friends who can see him fall come to look. */
-function hurtEnemy(g, e, damage, head, events, api, quiet = false) {
+/**
+ * `quiet`: it made no sound (the knife), so only friends who see him fall are startled. `unseen`: he had not
+ * noticed the player when it struck; if it ends him the event says so, and he goes down without a cry.
+ */
+function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = false) {
   e.health -= damage;
   e.hurtT = 0.25;
   if (e.health > 0) {
@@ -217,7 +221,7 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false) {
   const rounds = `ammo-${T.weapon}`;
   if (PICKUPS[rounds]) drop(g, rounds, e.x + 0.5, e.y, e.z + 0.3, LEFT_BY_DEAD[rounds]);
   if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
-  events.push({ type: 'enemyDied', id: e.id, head, name: e.name });
+  events.push({ type: 'enemyDied', id: e.id, head, name: e.name, unseen: quiet && unseen });
   // The ones near him know now.
   for (const o of g.enemies) {
     if (!o.alive || o.state === 'combat' || Math.hypot(o.x - e.x, o.z - e.z) >= STARTLE) continue;

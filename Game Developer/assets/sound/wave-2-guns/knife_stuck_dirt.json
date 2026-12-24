@@ -1,0 +1,23 @@
+{
+  "name": "knife_stuck_dirt",
+  "category": "wave-2-guns",
+  "gain": 0.257,
+  "use": "knifeHit, stuck, mat ground (hay and cloth too): a thrown knife into the dirt, placed",
+  "variations": [
+    {
+      "file": "knife_stuck_dirt_1.wav",
+      "seconds": 0.202,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_stuck_dirt_2.wav",
+      "seconds": 0.205,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_stuck_dirt_3.wav",
+      "seconds": 0.194,
+      "peak_dbfs": -1
+    }
+  ]
+}

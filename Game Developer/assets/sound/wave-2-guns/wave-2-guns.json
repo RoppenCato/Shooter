@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T07:31:58.299Z",
+  "made": "2026-12-24T08:03:35.938Z",
   "sounds": {
     "rifle_shot": {
       "files": [
@@ -72,7 +72,7 @@
       ],
       "loud_db": -16.7,
       "target_db": -13,
-      "use": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) belongs 0.15 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it",
+      "use": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) on `fire.lever`, 0.165 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it",
       "gain": 0.447,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
@@ -90,7 +90,7 @@
       ],
       "loud_db": -16.8,
       "target_db": -12,
-      "use": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment belongs 0.36 s after the shot in Virgil, AD's clip",
+      "use": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment on `fire.home`, 0.315 s after the shot",
       "gain": 0.507,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
@@ -100,14 +100,14 @@
         "rifle_start_1.wav"
       ],
       "seconds": [
-        0.205
+        0.523
       ],
-      "loud_db": -14.8,
-      "target_db": -17,
-      "use": "reloadStart, weapon rifle: the rifle rolled over in the hands; at once",
-      "gain": 0.227,
+      "loud_db": -14.9,
+      "target_db": -16,
+      "use": "reloadStart, weapon rifle: the rifle rolled over; its loudest moment on the clip's `ready` (0.45 s)",
+      "gain": 0.257,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
     },
     "rifle_round": {
       "files": [
@@ -134,28 +134,28 @@
         "rifle_end_1.wav"
       ],
       "seconds": [
-        0.311
+        0.286
       ],
-      "loud_db": -15.6,
-      "target_db": -12,
-      "use": "reloadEnd, weapon rifle: the lever worked once, quick: down 0.064 s in, home at peak_ms (0.22 s in), which is 'ready'",
-      "gain": 0.442,
+      "loud_db": -15.3,
+      "target_db": -15.5,
+      "use": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever",
+      "gain": 0.285,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -15.5 dB relative to it"
     },
     "rifle_draw": {
       "files": [
         "rifle_draw_1.wav"
       ],
       "seconds": [
-        0.371
+        0.34
       ],
-      "loud_db": -15.7,
-      "target_db": -14,
-      "use": "weapon, to the rifle: cloth, a hand on the wood, the hammer back at peak_ms (0.31 s in)",
-      "gain": 0.355,
+      "loud_db": -17,
+      "target_db": -12.5,
+      "use": "weapon, to rifle: the lever worked as it comes up; its loudest moment on the clip's `home` (0.27 s)",
+      "gain": 0.49,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -12.5 dB relative to it"
     },
     "rifle_dry": {
       "files": [
@@ -168,7 +168,7 @@
       ],
       "loud_db": -15.9,
       "target_db": -15,
-      "use": "dry, weapon rifle: the hammer on an empty chamber",
+      "use": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it",
       "gain": 0.324,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
@@ -270,7 +270,7 @@
       ],
       "loud_db": -15.9,
       "target_db": -12,
-      "use": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells. The barrels on their stop is peak_ms (0.15 s in, as in Virgil, AD's clip); the shells leave 0.10 s after it",
+      "use": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels on their stop is peak_ms, on `reload.open` (0.15 s); the shells leave 0.10 s after it, on `out`",
       "gain": 0.457,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
@@ -286,7 +286,7 @@
       ],
       "loud_db": -17.5,
       "target_db": -14,
-      "use": "a shell into a barrel. IN ORDER: file 1 the first, file 2 the second (a little higher). Its seat is peak_ms (0.06 s in). Both in one move: file 1 and, 0.07 s after it, file 2. The sawn-off's too",
+      "use": "a shell into a barrel; its seat is peak_ms (0.06 s in). IN ORDER: file 1 on `reload.in`, file 2 on `reload.in2` (0.60 and 0.75 s in the coach gun's clip, 0.45 and 0.60 s in the sawn-off's). `reloadOne`: file 1 alone on its `in`",
       "gain": 0.437,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
@@ -302,7 +302,7 @@
       ],
       "loud_db": -15.3,
       "target_db": -10.5,
-      "use": "the coach gun snapped shut (1.10 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first",
+      "use": "the coach gun snapped shut, on `reload.shut` (1.05 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first",
       "gain": 0.507,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -10.5 dB relative to it"
@@ -313,13 +313,13 @@
         "shotgun_cock_2.wav"
       ],
       "seconds": [
-        0.194,
-        0.204
+        0.133,
+        0.138
       ],
-      "loud_db": -15.4,
+      "loud_db": -15,
       "target_db": -13,
-      "use": "after shotgun_shut, as the reload ends: the two hammers thumbed back; the second, at peak_ms, is 'ready'. The sawn-off's too",
-      "gain": 0.385,
+      "use": "the two hammers back in one move; its loudest moment on `cocked` (1.25 s into the coach gun's reload, 0.95 s into the sawn-off's)",
+      "gain": 0.368,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
     },
@@ -328,12 +328,12 @@
         "shotgun_draw_1.wav"
       ],
       "seconds": [
-        0.406
+        0.297
       ],
-      "loud_db": -15.1,
+      "loud_db": -14.2,
       "target_db": -13.5,
-      "use": "weapon, to the shotgun: cloth, a hand on the fore-end, the two hammers (0.26 s and peak_ms, 0.345 s in)",
-      "gain": 0.351,
+      "use": "weapon, to shotgun: its loudest moment on the clip's `cocked` (0.24 s)",
+      "gain": 0.316,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13.5 dB relative to it"
     },
@@ -429,13 +429,13 @@
         "sawnoff_open_2.wav"
       ],
       "seconds": [
-        0.189,
-        0.198
+        0.245,
+        0.272
       ],
-      "loud_db": -15,
+      "loud_db": -15.1,
       "target_db": -12,
-      "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells. The barrels dropping is peak_ms (0.10 s in); the shells fly 0.03 s after",
-      "gain": 0.412,
+      "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels dropping is peak_ms, on `reload.open` (0.15 s); the shells fly 0.10 s after, on `out`",
+      "gain": 0.417,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
     },
@@ -450,7 +450,7 @@
       ],
       "loud_db": -15.5,
       "target_db": -11,
-      "use": "the sawn-off flicked shut: the snap is peak_ms (0.08 s in)",
+      "use": "the sawn-off flicked shut: the snap is peak_ms, on `reload.shut` (0.78 s into the clip)",
       "gain": 0.49,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
@@ -460,12 +460,12 @@
         "sawnoff_draw_1.wav"
       ],
       "seconds": [
-        0.327
+        0.258
       ],
-      "loud_db": -15.7,
+      "loud_db": -14,
       "target_db": -14,
-      "use": "weapon, to the sawn-off: leather, the two hammers quick (0.205 s and peak_ms, 0.265 s in)",
-      "gain": 0.355,
+      "use": "weapon, to the sawn-off: its loudest moment on the clip's `cocked` (0.20 s)",
+      "gain": 0.292,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
     },
@@ -528,7 +528,7 @@
       ],
       "loud_db": -12.8,
       "target_db": -11.5,
-      "use": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms (0.13 s in; 0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it and lands",
+      "use": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms, on `reload.lever` (0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it, on `out`, and lands",
       "gain": 0.339,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -11.5 dB relative to it"
@@ -544,7 +544,7 @@
       ],
       "loud_db": -15.3,
       "target_db": -14,
-      "use": "the long round in (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
+      "use": "the long round in, on `reload.in` (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
       "gain": 0.339,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
@@ -560,7 +560,7 @@
       ],
       "loud_db": -15.6,
       "target_db": -11,
-      "use": "the lever up (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
+      "use": "the lever up, on `reload.home` (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
       "gain": 0.496,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
@@ -576,7 +576,7 @@
       ],
       "loud_db": -16.2,
       "target_db": -13,
-      "use": "after sniper_shut, as the reload ends: the big hammer drawn back; full cock at peak_ms (0.13 s in) is 'ready'",
+      "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)",
       "gain": 0.422,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
@@ -616,11 +616,11 @@
         "sniper_draw_1.wav"
       ],
       "seconds": [
-        0.391
+        0.477
       ],
       "loud_db": -16.2,
       "target_db": -13.5,
-      "use": "weapon, to the buffalo rifle: cloth, a hand on the wood, the hammer at peak_ms (0.33 s in)",
+      "use": "weapon, to the buffalo rifle: its loudest moment on the clip's `cocked` (0.42 s)",
       "gain": 0.398,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13.5 dB relative to it"
@@ -634,7 +634,7 @@
       ],
       "loud_db": -14.3,
       "target_db": -13.5,
-      "use": "dry, the buffalo rifle",
+      "use": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there",
       "gain": 0.32,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13.5 dB relative to it"
@@ -756,10 +756,98 @@
       ],
       "loud_db": -16.3,
       "target_db": -17,
-      "use": "weapon, to the knife: out of its leather",
+      "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`",
       "gain": 0.269,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "knife_wall_wood": {
+      "files": [
+        "knife_wall_wood_1.wav",
+        "knife_wall_wood_2.wav",
+        "knife_wall_wood_3.wav"
+      ],
+      "seconds": [
+        0.078,
+        0.078,
+        0.078
+      ],
+      "loud_db": -14.8,
+      "target_db": -12.5,
+      "use": "slash with a world hit, mat wood (a wall, a post, a door): placed at the hit; knife_slash plays as always",
+      "gain": 0.38,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12.5 dB relative to it"
+    },
+    "knife_wall_stone": {
+      "files": [
+        "knife_wall_stone_1.wav",
+        "knife_wall_stone_2.wav",
+        "knife_wall_stone_3.wav"
+      ],
+      "seconds": [
+        0.112,
+        0.112,
+        0.112
+      ],
+      "loud_db": -13.1,
+      "target_db": -12,
+      "use": "slash with a world hit, mat stone, rock or iron: placed at the hit; knife_slash plays as always",
+      "gain": 0.331,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "knife_stuck_dirt": {
+      "files": [
+        "knife_stuck_dirt_1.wav",
+        "knife_stuck_dirt_2.wav",
+        "knife_stuck_dirt_3.wav"
+      ],
+      "seconds": [
+        0.202,
+        0.205,
+        0.194
+      ],
+      "loud_db": -12.9,
+      "target_db": -14,
+      "use": "knifeHit, stuck, mat ground (hay and cloth too): a thrown knife into the dirt, placed",
+      "gain": 0.257,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "pickup_knife": {
+      "files": [
+        "pickup_knife_1.wav",
+        "pickup_knife_2.wav"
+      ],
+      "seconds": [
+        0.102,
+        0.102
+      ],
+      "loud_db": -16.3,
+      "target_db": -16.5,
+      "use": "a thrown knife taken back: instead of pickup_gun",
+      "gain": 0.285,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16.5 dB relative to it"
+    },
+    "outlaw_died_quiet": {
+      "files": [
+        "outlaw_died_quiet_1.wav",
+        "outlaw_died_quiet_2.wav",
+        "outlaw_died_quiet_3.wav"
+      ],
+      "seconds": [
+        0.621,
+        0.572,
+        0.61
+      ],
+      "loud_db": -10.9,
+      "target_db": -15,
+      "use": "a man killed by the knife from behind who never saw it: placed at him, INSTEAD OF outlaw_died (no cry); knife_cut and outlaw_fall as always",
+      "gain": 0.182,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
     }
   }
 }

@@ -1,17 +1,17 @@
 {
   "name": "shotgun_cock",
   "category": "wave-2-guns",
-  "gain": 0.385,
-  "use": "after shotgun_shut, as the reload ends: the two hammers thumbed back; the second, at peak_ms, is 'ready'. The sawn-off's too",
+  "gain": 0.368,
+  "use": "the two hammers back in one move; its loudest moment on `cocked` (1.25 s into the coach gun's reload, 0.95 s into the sawn-off's)",
   "variations": [
     {
       "file": "shotgun_cock_1.wav",
-      "seconds": 0.194,
+      "seconds": 0.133,
       "peak_dbfs": -1
     },
     {
       "file": "shotgun_cock_2.wav",
-      "seconds": 0.204,
+      "seconds": 0.138,
       "peak_dbfs": -1
     }
   ]

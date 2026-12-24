@@ -1,0 +1,23 @@
+{
+  "name": "knife_wall_stone",
+  "category": "wave-2-guns",
+  "gain": 0.331,
+  "use": "slash with a world hit, mat stone, rock or iron: placed at the hit; knife_slash plays as always",
+  "variations": [
+    {
+      "file": "knife_wall_stone_1.wav",
+      "seconds": 0.112,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_wall_stone_2.wav",
+      "seconds": 0.112,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_wall_stone_3.wav",
+      "seconds": 0.112,
+      "peak_dbfs": -1
+    }
+  ]
+}

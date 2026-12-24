@@ -1,12 +1,12 @@
 {
   "name": "rifle_end",
   "category": "wave-2-guns",
-  "gain": 0.442,
-  "use": "reloadEnd, weapon rifle: the lever worked once, quick: down 0.064 s in, home at peak_ms (0.22 s in), which is 'ready'",
+  "gain": 0.285,
+  "use": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever",
   "variations": [
     {
       "file": "rifle_end_1.wav",
-      "seconds": 0.311,
+      "seconds": 0.286,
       "peak_dbfs": -1
     }
   ]
