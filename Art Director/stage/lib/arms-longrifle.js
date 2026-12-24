@@ -109,7 +109,7 @@ const clips = {
     const k = K(t, [[0, 0], [0.042, 1, 'snap'], [0.09, 0.97], [0.34, -0.05, 'smooth'], [0.45, 0, 'smooth']]), back = K(t, [[0, 0], [0.036, 1, 'snap'], [0.1, 0.82], [0.32, -0.06, 'smooth'], [0.45, 0, 'smooth']]);
     s.pitch = 11.5 * k + 0.9 * ring(t, 0.06, 10, 14); s.yaw = -2.6 * k; s.roll = -5 * k; s.gp = [0.004 * k, 0.014 * k, -0.074 * back]; s.elbR = [0, 0.012 * k, -0.04 * k]; s.elbL = [0, -0.03 * bump(t, 0.017, 0.08, 0.34), -0.04 * k];
   } },
-  dry: { len: 0.4, moments: { click: 0, shut: 0.3 }, fn(s, t) {
+  dry: { len: 0.4, moments: { click: 0, down: 0.2, shut: 0.3 }, fn(s, t) {
     s.squeeze = K(t, [[0, 1], [0.06, 1], [0.11, 0, 'smooth']]); s.part.trigger = s.squeeze; const look = K(t, [[0.08, 0], [0.18, 1, 'smooth'], [0.25, 1], [0.38, 0, 'smooth']]);
     s.pitch = K(t, [[0, 0], [0.02, -1.6, 'snap'], [0.08, 0, 'smooth']]) + 3.5 * look; s.roll = -14 * look; s.yaw = -4 * look; s.gp = [0.01 * look, 0.018 * look, -0.01 * look];
     const v = K(t, [[0.09, 0], [0.2, 0.42, 'smooth'], [0.24, 0.42], [0.3, 0, 'in2']]); s.part.lever = v; s.part.block = v * 0.8; s.part.hammer = K(t, [[0, 0], [0.11, 0], [0.2, 1, 'smooth']]); s.R = [[0.08, 'wrist'], [0.1, 'lever'], [0.3, 'lever'], [0.33, 'wrist']]; s.pitch -= 2 * bump(t, 0.292, 0.31, 0.4);

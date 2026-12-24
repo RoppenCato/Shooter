@@ -89,7 +89,7 @@ const clips = {
     elbow(s, t, [[0, [0, 0, 0]], [0.075, [0.05, 0.10, 0.02], 'out'], [0.16, [-0.02, 0.07, -0.10], 'in2'], [0.4, [0, -0.2, 0], 'smooth']]);
   } },
   // Out of the sheath behind the hip: it comes up reversed, low on the right, and flips round to its place.
-  draw: { len: 0.3, moments: { ready: 0.2 }, fn(s, t) {
+  draw: { len: 0.3, moments: { out: 0.09, ready: 0.2 }, fn(s, t) {
     path(s, t, [[0, [0.27, -0.40, -0.38], [30, -110, 36]], [0.045, [0.255, -0.255, -0.40], [28, -86, 32], 'out'], [0.14, [0.18, -0.135, -0.46], [R0[0] + 4, R0[1] + 10, R0[2] - 8], 'smooth'], [0.21, [0.186, -0.164, -0.448], [R0[0] - 1, R0[1] - 4, R0[2] + 2], 'smooth'], [0.3, null, null, 'smooth']]);
     s.loose = 0.7 * bump(t, 0.04, 0.09, 0.18); elbow(s, t, [[0, [0.05, -0.08, 0.04]], [0.15, [0, 0.01, 0], 'smooth'], [0.28, [0, 0, 0], 'smooth']]);
   } },

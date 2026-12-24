@@ -146,7 +146,7 @@ const clips = {
     s.part.ring = 0.75 * ring(t, 0, 5, 7) + 0.5 * ring(t, 0.315, 6, 9);
   } },
   // Nothing: the hammer falls, a beat of nothing, then the lever cracked a third open to look, and shut again.
-  dry: { len: 0.4, moments: { click: 0, shut: 0.3 }, fn(s, t) {
+  dry: { len: 0.4, moments: { click: 0, down: 0.2, shut: 0.3 }, fn(s, t) {
     s.squeeze = K(t, [[0, 1], [0.06, 1], [0.11, 0, 'smooth']]); s.part.trigger = s.squeeze;
     const look = K(t, [[0.08, 0], [0.18, 1, 'smooth'], [0.25, 1], [0.38, 0, 'smooth']]);
     s.pitch = K(t, [[0, 0], [0.02, -1.6, 'snap'], [0.08, 0, 'smooth']]) + 4 * look; s.roll = -20 * look; s.yaw = -5 * look; s.gp = [0.01 * look, 0.018 * look, -0.01 * look];
@@ -171,7 +171,7 @@ const clips = {
   } },
   reloadRound: roundClip(1), reloadRoundB: roundClip(-1),
   // The right hand slaps the gate shut on its way back to the wood, and the rifle rolls up level under it (0.2).
-  reloadEnd: { len: 0.3, moments: { home: 0.2 }, fn(s, t) {
+  reloadEnd: { len: 0.3, moments: { gate: 0.06, home: 0.2 }, fn(s, t) {
     toLoad(s, 1 - K(t, [[0.05, 0], [0.19, 1.06, 'smooth'], [0.25, 1, 'smooth']]));
     s.R = [[0, at(32, { pose: hold })], [0.06, { g: 'wrist', off: [-30, 14, 26], pose: clear }, 'smooth'], [0.17, 'wrist', 'smooth']]; const home = bump(t, 0.185, 0.205, 0.3);
     s.pitch += K(t, [[0.05, 0], [0.14, -3, 'smooth'], [0.2, 1.4, 'smooth'], [0.3, 0, 'smooth']]) - 1.6 * home; s.gp = add3(s.gp, [0, -0.005 * home, 0.003 * home]);

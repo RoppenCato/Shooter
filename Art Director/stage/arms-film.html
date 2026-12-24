@@ -9,6 +9,7 @@
 // which of Hank, SD's sounds belongs where. tools\arms-film.py makes the film of it.
 //
 //   node tools/shot.js "stage/arms-film.html?gun=rifle&film=1" --wait 600     work\fx\arms-rifle\0001.jpg ... and sounds.json
+//   &sounds=1 in place of film=1: only the list of sounds, when the pictures have not changed
 //   node tools/shot.js "stage/arms-film.html?gun=rifle&at=0.8,2.5"            those moments side by side, work\fx\arms-rifle.jpg
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
@@ -32,7 +33,7 @@ const FIGHTS = {
   rifle: { len: 7.0, eye: [[5.7, 29.2], [6.0, 27.2]], men: [[4.1, 22.3], [2.6, 14.0]], kick: 1, aim: [[2.35, 4.35]],
     p: [[0, 'draw'], [0.8, 'fire'], [1.4, 'fire'], [2.75, 'fire'], [3.55, 'fire'], [4.45, 'reloadStart'], [4.9, 'reloadRound'], [5.2, 'reloadRoundB'], [5.5, 'reloadRound'], [5.8, 'reloadRoundB'], [6.1, 'reloadEnd']],
     shots: [[0.8, 0, 1.25], [1.4, 0, 1.55, 1], [2.75, 1, 1.25], [3.55, 1, 1.58, 1]],
-    snd: () => [S(0.27, 'rifle_draw'), ...[0.8, 1.4, 2.75, 3.55].flatMap((t, i) => [S(t, 'rifle_shot', i), S(t + 0.165, 'rifle_lever_down', i), S(t + 0.315, 'rifle_lever_up', i)]), S(2.45, 'rifle_aim'), S(4.58, 'rifle_start'), ...[0, 1, 2, 3].map((i) => S(4.9 + 0.3 * i + 0.108, 'rifle_round', i))] },
+    snd: () => [S(0.27, 'rifle_draw'), ...[0.8, 1.4, 2.75, 3.55].flatMap((t, i) => [S(t, 'rifle_shot', i), S(t + 0.165, 'rifle_lever_down', i), S(t + 0.315, 'rifle_lever_up', i)]), S(2.45, 'rifle_aim'), S(4.9, 'rifle_start'), ...[0, 1, 2, 3].map((i) => S(4.9 + 0.3 * i + 0.108, 'rifle_round', i)), S(6.3, 'rifle_end')] },
   shotgun: { len: 6.0, eye: [[5.6, 28.0], [5.8, 26.6]], men: [[4.1, 22.3], [2.6, 17.5]], kick: 2.1, fire: 1.5, aim: [],
     p: [[0, 'draw'], [0.8, 'fire'], [1.6, 'fireB'], [2.3, 'reload'], [4.5, 'alt']], after: { 0.8: 'idle1', 1.6: 'idle0', 4.5: 'idle0' },
     shots: [[0.8, 0, 1.35, 1], [1.6, 1, 1.2], [4.5, 1, 1.35, 1, 2]],
@@ -48,7 +49,7 @@ const FIGHTS = {
   knife: { len: 5.6, eye: [[4.75, 24.6], [4.75, 24.0]], men: [[4.35, 22.55], [2.9, 17.0]], kick: 0, aim: [],
     p: [[0, 'draw'], [0.9, 'fire'], [1.45, 'fireB'], [2.75, 'alt'], [3.2, 'draw'], [4.1, 'alt'], [4.55, 'draw']],
     cuts: [[1.02, 0, 1.3], [1.57, 0, 1.5, 1]], throws: [[2.9, 1, 1.35, 1], [4.25, null]],
-    snd: (f) => [S(0.12, 'knife_draw'), S(1.02, 'knife_slash', 0), S(1.03, 'knife_cut', 0), S(1.57, 'knife_slash', 1), S(1.58, 'knife_cut', 1), S(2.9, 'knife_throw', 0), S(f[0], 'knife_stuck_man', 0), S(3.32, 'knife_draw'), S(4.25, 'knife_throw', 1), S(f[1], 'knife_stuck_wood', 0), S(4.67, 'knife_draw')] },
+    snd: (f) => [S(0.09, 'knife_draw'), S(1.02, 'knife_slash', 0), S(1.03, 'knife_cut', 0), S(1.57, 'knife_slash', 1), S(1.58, 'knife_cut', 1), S(2.9, 'knife_throw', 0), S(f[0], 'knife_stuck_man', 0), S(3.29, 'knife_draw'), S(4.25, 'knife_throw', 1), S(f[1], 'knife_stuck_wood', 0), S(4.64, 'knife_draw')] },
 };
 const F = FIGHTS[id];
 
@@ -167,12 +168,12 @@ function draw(t) {
   return c;
 }
 const sounds = F.snd(knifeLands);
-let last;
+let last = document.createElement('p');
+if (q.film || q.sounds) await fetch('/save?file=' + encodeURIComponent(`work/fx/arms-${id}/sounds.json`), { method: 'POST', body: new Blob([JSON.stringify({ gun: id, seconds: F.len, fps: FPS, frames: Math.round(F.len * FPS), sounds })]) });
 if (q.film) {
   const n = Math.round(F.len * FPS), jobs = [];
   for (let i = 0; i < n; i++) { const t = step(); last = draw(t); await save(last, `work/fx/arms-${id}/${String(i + 1).padStart(4, '0')}.jpg`, 'image/jpeg', 0.92); }
-  await fetch('/save?file=' + encodeURIComponent(`work/fx/arms-${id}/sounds.json`), { method: 'POST', body: new Blob([JSON.stringify({ gun: id, seconds: F.len, fps: FPS, frames: n, sounds })]) });
-} else {
+} else if (!q.sounds) {
   const at = String(q.at ?? '1').split(',').map(Number).sort((a, b) => a - b), cols = Number(q.cols || Math.min(3, at.length)), sheet = document.createElement('canvas'), cw = Math.round(1920 / cols), ch = Math.round((cw * 9) / 16); sheet.width = 1920; sheet.height = ch * Math.ceil(at.length / cols); const g = sheet.getContext('2d');
   at.forEach((want, i) => { let t = 0; while (frame * DT <= want + 1e-6) t = step(); g.drawImage(draw(t), (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch); }); last = sheet;
   await save(sheet, `work/fx/arms-${id}.jpg`, 'image/jpeg', 0.9);

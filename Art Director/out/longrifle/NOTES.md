@@ -19,7 +19,7 @@ rounds, and a long brass telescope on top. One shot, then a round by hand.
 | `idle` | 2.60, loops | the hammer stands back |
 | `fire` | 0.45 | the shot is the first frame |
 | `reload` | 1.50 | the lever down **0.20**, the long case flies 0.25, the round in **0.75**, the lever home **1.05**, the thumb draws the hammer **1.32** |
-| `dry` | 0.40 | the click at 0; the hammer again at 0.30 |
+| `dry` | 0.40 | the click at 0; the lever a third down at 0.20 to look, shut again at 0.30 |
 | `draw` | 0.60 | the hammer back at 0.42 |
 
 ## The glass
