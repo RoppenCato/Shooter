@@ -924,7 +924,7 @@ export function makeSound(opts = {}) {
       noise({ dur: 0.05, gain: 0.1, from: 520, to: 170 });
     },
     locked: (g, ev) => {
-      // A locked cell rattles as iron when Hank, SD has made it (cell_locked); until then as a door.
+      // A locked cell rattles as iron (Hank, SD's cell_locked, assets/sound/wave-1-houses); without it as a door.
       if (ev?.kind === 'bars' && sample('cell_locked')) return;
       if (sample('door_locked')) return;
       click(0, 0.25, 1300);

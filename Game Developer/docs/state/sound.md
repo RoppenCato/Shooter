@@ -39,13 +39,13 @@ works.
 | `door_unlocked` | `unlocked` | the key goes round, the bolt is drawn about 0.47 s in |
 | `pickup_key`, `pickup_rounds`, `pickup_gun` | `pickup`, by its kind (key-, ammo-, weapon-) | a drink (tonic, canteen) has no file yet: my stand-in |
 
-**The houses with rooms** (`assets/sound/wave-1-houses/`, copied 2026-12-24 from his commit bb5c5a8, whole but for
-the WAV masters). Five sounds, 12 OGG files, 94 KB, all Hank, SD's and heard by nobody yet; `preview.mp3` in the
+**The houses with rooms** (`assets/sound/wave-1-houses/`, copied 2026-12-24 from his commits bb5c5a8 and 7186a68, whole but for
+the WAV masters). Six sounds, 14 OGG files, 109 KB, all Hank, SD's and heard by nobody yet; `preview.mp3` in the
 folder is the one to listen to. `ladder_rung` (4 files, a ninth of a second) at each 0.32 m climbed, up and down
 alike, 0.6 on top of its own gain (7 dB under a step on boards); `cell_open`, `cell_close` for a door of bars and
 `hatch_open`, `hatch_close` for a hatch, each from where the door is. What shuts starts at the press and lands
-its blow about 0.3 s in, when the door in the picture is shut. A locked cell tried plays `door_locked` until there
-is a `cell_locked` (the game looks for it; no cell is locked today). **Open, his:** the cell's hinge is a wooden
+its blow about 0.3 s in, when the door in the picture is shut. A locked cell tried plays `cell_locked` (iron jerked twice against its lock), at the ear as `door_locked` is; no
+cell is locked in any level today, so it was tried with a jail whose cell was locked for the test (`dev.play`). **Open, his:** the cell's hinge is a wooden
 squeak slowed, there being no iron gate recorded on this PC; a download would be Robin's to say yes to.
 Checked with `?vol=0` in the trial town: eleven rungs up the jail's ladder (never the same file twice running),
 the hatch lifted and dropped, a cell door opened and shut, each with his file, nothing thrown.

@@ -98,8 +98,9 @@ bb5c5a8; `docs/state/sound.md`). Robin has not heard them.
 | A hand and a boot on a ladder's rung | `rung`, every 0.32 m climbed (7 a second going up) | `ladder_rung` | effect, 4 variations, under 0.2 s, quiet |
 | A cell's door of iron bars, opened and shut | `door` with `kind: 'bars'` | `cell_open`, `cell_close` | effects, 2 each |
 | A hatch in a roof, lifted and dropped | `door` with `kind: 'hatch'` | `hatch_open`, `hatch_close` | effects, 2 each |
+| A locked cell tried | `locked` with `kind: 'bars'` | `cell_locked` | effect, 2 (in the game 2026-12-24, his 7186a68) |
 
-Not asked yet: a locked cell tried (`cell_locked`; the game looks for it, no cell is locked today), furniture breaking (it breaks as a crate does), a prisoner's voice, a room's own tone.
+Not asked yet: furniture breaking (it breaks as a crate does), a prisoner's voice, a room's own tone.
 
 ## Wave 2 (chapter 2): the night camp
 
