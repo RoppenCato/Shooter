@@ -35,10 +35,19 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **The input** (Robin, 2026-12-22): "normal shooting with mouse1, secondary shooting with mouse 2 (some special
   behavior that makes it different from using mouse1), reloading on mouse4 and R. Use on E. Jump on space, sneak on
   shift, crouch on ctrl." Nothing of this is changed. Added by Wade, GD (mine): W A S D to move, the mouse to look,
-  1 2 3 and the wheel for the guns, Escape for the pause, C as a second crouch key.
+  1 to 6 and the wheel for the guns, Escape for the pause, C as a second crouch key.
 - **Mouse 2 on each gun** (Wade, GD, mine, 2026-12-22, to be played and judged): the six-shooter fans its hammer
   (three times as fast, far wilder); the repeater comes up to the shoulder (sights: steady and far, slow on the
-  feet); the coach gun fires both barrels at once.
+  feet); the coach gun fires both barrels at once. For the sawn-off, the rifle with the glass and the knife,
+  Mouse 2 is as Robin said it (next line).
+- **More guns** (Robin, 2026-12-24, in Virgil, AD's chat): "add more guns, like shotgun, sawn off shotgun, rifle,
+  sniper (aim with right click), knife (throw with right click)". How the studios read it (ours, his to judge):
+  the coach gun is his shotgun and the repeater his rifle, and they stay. New are three. The sawn-off: the same gun
+  cut short, in one hand, fast and wide, no use past ten metres; Mouse 2 both barrels. The buffalo rifle with a
+  brass telescope along its barrel (true to 1880), his sniper: one round at a time; Mouse 2 held looks through
+  the glass. The bowie knife: Mouse 1 cuts, Mouse 2 throws it; it sticks in wood or in a man and is taken back by
+  walking over it. Every number, the keys 4 5 6 and that he carries three knives are Wade, GD's (mine):
+  `Game Developer\docs\state\rules.md`.
 - **Sneak and crouch** (Robin's keys; what they do is Wade, GD's, mine): Shift walks slowly and is not heard; Ctrl
   is low, quieter and steadier. An outlaw who has not noticed the player takes half as much again from a shot.
 - **The world** (Robin, 2026-12-22): "levels you clear". Hand-laid levels, each with a goal (Wade, GD, mine): bring
@@ -54,7 +63,8 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   `Game Developer\docs\state\rules.md`.
 - **The setting** (Robin, 2026-12-22): a western, "the weapons, areas, style etc need to go with that". The American
   Southwest about 1880 (Wade, GD, mine, from his five paintings: sage, chamisa, mesas). Guns of the time: a
-  single-action six-shooter, a lever-action repeater, a double-barrelled coach gun; more in the idea bank.
+  single-action six-shooter, a lever-action repeater, a double-barrelled coach gun, the same cut short, a
+  single-shot buffalo rifle with a telescope, a bowie knife; more in the idea bank.
 - **Getting stronger, and losing; the save; how the player is guided; day and night**: not asked yet (open questions
   6 to 9). The shell: guns found in the level, a fall puts him back at the level's start, a save of which levels are
   cleared with the best time and bounty, each level its own time of day.
@@ -84,6 +94,9 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **The guns on the music's beat** (Robin, 2026-12-22, asked how it would play, then: "yes build it as a switch so i
   can feel it"): built as a switch (the B key: off, in time, locked to the drum). A test, not a decision; he judges
   by playing it.
+- **The outlaws** (Robin, 2026-12-24, in Virgil, AD's chat): "making the enemies look more detailed." Big enough
+  for three: Virgil, AD makes three stills for Robin to pick from, then one figure with bones and clips, and the
+  four kinds are made from it.
 - **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
 - **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
 
@@ -105,6 +118,9 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-23: the first level is a village; the place can be handled: a cart to push, glass and things to break,
   things to carry, stack and throw, rounds picked up by walking and from the dead, marks where a ball strikes
   (Robin's words under "How it plays").
+- 2026-12-24: more guns (a sawn-off shotgun, a sniper's rifle aimed with Mouse 2, a knife thrown with Mouse 2,
+  beside the shotgun and the rifle there are), and outlaws that look more detailed (Robin's words under "How it
+  plays" and "The look and the sound"; said in Virgil, AD's chat).
 
 ## Open questions
 
