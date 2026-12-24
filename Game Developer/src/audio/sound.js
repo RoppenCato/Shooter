@@ -353,12 +353,24 @@ export function makeSound(opts = {}) {
    * `head`: { point, dir } of the ball that struck him.
    */
   const RAIN = 0.85;
-const RAIN_LIVES = 0.83; // the same after a head hit he lives through, and how much quieter its rain and wall are
-const LIVES = 0.6;
-// The outlaws' boots (Hank, SD): how many walking men are heard at once (the nearest), and the gain of a walk
-// (1.4 m a second) beside a run (3 and more).
-const STEPS_HEARD = 4;
-const STEP_WALK = 0.75;
+  const RAIN_LIVES = 0.83; // the same after a head hit he lives through, and how much quieter its rain and wall are
+  const LIVES = 0.6;
+  // The outlaws' boots (Hank, SD): how many walking men are heard at once (the nearest), and the gain of a walk
+  // (1.4 m a second) beside a run (3 and more).
+  const STEPS_HEARD = 4;
+  const STEP_WALK = 0.75;
+  // The outlaws' small sounds die away fully (Hank, SD, 2026-12-24): as a bullet's hit out to 14 m, then on down
+  // to nothing: a boot at 25 m ("a boot heard from 60 m would tell the player a man is near when none is"), a gun
+  // and a hat landing at 30 m, the reach of the fall.
+  const SMALL_NEAR = 14;
+  const STEP_END = 25;
+  const LAND_END = 30;
+  /** `w`: from `place(g, x, z, SMALL_NEAR)`. The gain of a small sound there, 0 past `end` metres. */
+  function smallGain(w, end) {
+    if (w.d >= end) return 0;
+    if (w.d <= SMALL_NEAR) return 0.25 + 0.75 * w.k;
+    return (0.625 * (end - w.d)) / (end - SMALL_NEAR);
+  }
   function headHit(g, w, head, lives = false) {
     const near = 0.45 + 0.55 * w.k;
     // A ball to the head he lives through (a wanted man takes more than one) has its own smaller hit, as it has a
@@ -953,7 +965,9 @@ const STEP_WALK = 0.75;
       if (!ready()) return;
       if (what !== 'down' && what !== 'gun' && what !== 'hat' && what !== 'step') return;
       if (what === 'step') {
-        const w = place(g, at[0], at[2], 14);
+        const w = place(g, at[0], at[2], SMALL_NEAR);
+        const loud = smallGain(w, STEP_END);
+        if (loud <= 0) return;
         let nearer = 0;
         for (const o of g.enemies) {
           if (!o.alive || o.id === id || (o.x - o.px) ** 2 + (o.z - o.pz) ** 2 < 2e-5) continue;
@@ -969,7 +983,7 @@ const STEP_WALK = 0.75;
         if (last >= 0 && n > 1 && index >= last) index += 1;
         stepLast.set(id, index);
         const pace = Math.max(0.6, Math.min(1, STEP_WALK + ((1 - STEP_WALK) * (speed - 1.4)) / 1.6));
-        sample(name, { index, gain: (0.25 + 0.75 * w.k) * pace, pan: w.pan });
+        sample(name, { index, gain: loud * pace, pan: w.pan });
         return;
       }
       const under = raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);
@@ -982,9 +996,10 @@ const STEP_WALK = 0.75;
         noise({ dur: 0.14, gain: 0.25 * w.k, from: 500, to: 100, pan: w.pan });
         return;
       }
-      // The small things: from where they land, faded as a bullet's hit is.
-      const w = place(g, at[0], at[2], 14);
-      const gain = 0.25 + 0.75 * w.k;
+      // The small things: from where they land, faded as a bullet's hit is, and to nothing past the fall's reach.
+      const w = place(g, at[0], at[2], SMALL_NEAR);
+      const gain = smallGain(w, LAND_END);
+      if (gain <= 0) return;
       if (what === 'hat') sample('outlaw_hat_land', { gain, pan: w.pan });
       else if (!(wood && sample('outlaw_gun_land_wood', { gain, pan: w.pan }))) sample('outlaw_gun_land', { gain, pan: w.pan });
     },
