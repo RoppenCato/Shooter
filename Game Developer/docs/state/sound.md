@@ -211,15 +211,24 @@ saloon with an outlaw shooting at the player for 10 s: 88 hooves and the rope 4 
 and 8, which Hank, SD called too many); 52 hooves and the rope 4 times since Virgil, AD's motion holds a
 frightened horse to one hoof in 0.9 s. **Nobody has heard it in the game.**
 
-## The hanging signs (asked of Hank, SD on 2026-12-24; stand-ins until then)
+## The hanging signs (`assets/sound/wave-1-signs`, Hank, SD, copied 2026-12-24, his commit 5c935fa)
 
 Virgil, AD's hanging signs say two moments (`view.onSign`, from his `boards.on`): `creak` (the wind, or the
 swing after a hit; he tells it only within 9 m and at most once in 1.6 s a sign; strength by how far it swings)
-and `clang` (the player's ball strikes it; strength 0.1 to 1 by how low on the board). `sound.sign` plays them
-from the sign's place: a clang to nothing at 45 m, a creak at 14 m (mine). The files it looks for:
-`sign_clang`, `sign_creak`. Until they land a clang is a short ring of two tones and a creak a quiet dry
-hinge of one, both made in the browser. Counted with `?vol=0`: one ball into the saloon's mug gives one clang
-and five creaks in the next 10 s. Nobody has heard it.
+and `clang` (the player's ball strikes it; strength 0.1 to 1 by how low on the board). `sound.sign` plays
+them from the sign's place:
+
+| The moment | The file | How |
+| --- | --- | --- |
+| `creak` | `sign_creak` (4, gain 0.101) | its gain times (0.3 + 0.7 × strength), his, so the wind's lightest is not lost; to nothing at 14 m (mine); never the same file twice running |
+| `clang` | `sign_clang` (3, gain 0.282) | its gain times (0.4 + 0.6 × strength); started a moment after the shot, as a bullet's hit (his: the gun covers it at the shot itself); to nothing at 45 m (mine) |
+
+7 files, 49 KB. One clang serves every board and one creak the wind and the swing (his calls). The street's bed
+has a far sign creaking in it three times in its 40 s; he keeps it as the sign down the street and takes it
+out if Robin hears a creak where no sign moves. While a file has not loaded a clang is a short ring of two
+tones and a creak a quiet hinge of one, made in the browser. Counted with `?vol=0`: one ball into the
+saloon's mug from 7 m gives `sign_clang` and then five times `sign_creak` in the next 10 s. Nobody has heard it
+in the game.
 
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 

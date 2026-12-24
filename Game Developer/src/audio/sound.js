@@ -1045,7 +1045,9 @@ export function makeSound(opts = {}) {
     /**
      * A hanging sign of Virgil, AD's (his boards.on): 'creak' (the wind, or its swing after a hit; he tells it only
      * within 9 m and at most once in 1.6 s a sign) or 'clang' (the player's ball strikes it), at [x, y, z], how
-     * hard (0 to 1). The files it looks for: sign_creak, sign_clang. How far they are heard is mine.
+     * hard (0 to 1). Hank, SD's sign_creak and sign_clang (assets/sound/wave-1-signs). How far they are heard
+     * is mine; his: the clang a moment after the shot, as a bullet's hit, since the gun covers it at the shot
+     * itself; the creak never under 0.3 of its gain, or the wind's lightest is lost in the wind's bed.
      */
     sign(g, what, at, strength = 1) {
       if (!ready() || (what !== 'creak' && what !== 'clang')) return;
@@ -1054,17 +1056,18 @@ export function makeSound(opts = {}) {
       if (what === 'clang') {
         const loud = smallGain(w, 45) * (0.4 + 0.6 * k);
         if (loud <= 0) return;
-        if (sample('sign_clang', { gain: loud, pan: w.pan })) return;
-        // The stand-in: a short ring of thin iron.
-        tone({ dur: 0.32, gain: 0.07 * loud, from: 1750, to: 1690, type: 'triangle', attack: 0.002, pan: w.pan });
-        tone({ dur: 0.2, gain: 0.04 * loud, from: 2630, to: 2580, type: 'sine', attack: 0.002, pan: w.pan });
+        const at = hitDelay(w.d);
+        if (sample('sign_clang', { at, gain: loud, pan: w.pan })) return;
+        // The stand-in while his file has not loaded: a short ring of thin iron.
+        tone({ at, dur: 0.32, gain: 0.07 * loud, from: 1750, to: 1690, type: 'triangle', attack: 0.002, pan: w.pan });
+        tone({ at, dur: 0.2, gain: 0.04 * loud, from: 2630, to: 2580, type: 'sine', attack: 0.002, pan: w.pan });
         opts.heard?.push('sign_clang stand-in');
         return;
       }
-      const loud = smallGain(w, 14) * k;
-      if (loud < 0.03) return;
+      const loud = smallGain(w, 14) * (0.3 + 0.7 * k);
+      if (loud <= 0) return;
       if (sample('sign_creak', { gain: loud, pan: w.pan })) return;
-      // The stand-in: a dry hinge, short and quiet.
+      // The stand-in while his file has not loaded: a dry hinge, short and quiet.
       tone({ dur: 0.26, gain: 0.03 * loud, from: 410, to: 520, type: 'sawtooth', attack: 0.06, pan: w.pan });
       opts.heard?.push('sign_creak stand-in');
     },

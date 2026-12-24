@@ -1,0 +1,47 @@
+{
+  "about": "The wave-1-signs sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-24T15:19:19.599Z",
+  "sounds": {
+    "sign_creak": {
+      "files": [
+        "sign_creak_1.wav",
+        "sign_creak_2.wav",
+        "sign_creak_3.wav",
+        "sign_creak_4.wav"
+      ],
+      "seconds": [
+        0.442,
+        0.45,
+        0.392,
+        0.419
+      ],
+      "loud_db": -7.8,
+      "target_db": -17,
+      "use": "view.onSign 'creak': a hanging sign turns back at the end of a swing (the wind, or the swing after a hit; only within 9 m, each sign at most once in 1.6 s). Placed at the sign; gain by strength",
+      "gain": 0.101,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "sign_clang": {
+      "files": [
+        "sign_clang_1.wav",
+        "sign_clang_2.wav",
+        "sign_clang_3.wav"
+      ],
+      "seconds": [
+        0.351,
+        0.376,
+        0.344
+      ],
+      "loud_db": -11.7,
+      "target_db": -12,
+      "use": "view.onSign 'clang': the player's ball goes through a hanging sign's board. Placed at the sign, after the shot as a bullet's hit; gain by strength. The creaks that follow are told by themselves",
+      "gain": 0.282,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    }
+  }
+}
