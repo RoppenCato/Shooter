@@ -1,0 +1,18 @@
+{
+  "name": "cell_open",
+  "category": "wave-1-houses",
+  "gain": 0.214,
+  "use": "door with kind 'bars' and open true: placed at the door, as a door is",
+  "variations": [
+    {
+      "file": "cell_open_1.wav",
+      "seconds": 0.643,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "cell_open_2.wav",
+      "seconds": 0.682,
+      "peak_dbfs": -1
+    }
+  ]
+}

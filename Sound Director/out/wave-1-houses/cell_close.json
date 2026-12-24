@@ -1,0 +1,18 @@
+{
+  "name": "cell_close",
+  "category": "wave-1-houses",
+  "gain": 0.295,
+  "use": "door with kind 'bars' and open false: started at the press, the clang is at peak_ms (0.30 s), when the door is shut in the picture",
+  "variations": [
+    {
+      "file": "cell_close_1.wav",
+      "seconds": 0.833,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "cell_close_2.wav",
+      "seconds": 0.872,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -145,3 +145,15 @@ this set.
 | his hat coming down (`outlaw_hat_land`) | `kenney\impactSoft_heavy_000` to `004.ogg` (played faster: lighter), `kenney\cloth1`, `2`, `4.ogg`; the dust is noise |
 | the paint landing (`outlaw_head_rain`) | `library\blood_drip_a_1` to `3.wav` (every single drop cut out), `flesh\splat_1`, `2`, `3`, `5`, `6.flac`, `library\step_mud_a_1`, `2`, `4.wav`; the dust is noise |
 | a man cut from behind, his quiet end | `yell\3grunt1`, `3`, `5.flac` (the outlaws' own grunts, played at 0.88 and cut to 0.17 s), `bsb\bsb_1103.ogg` (what I take for three out-breaths, at 21.1, 9.9 and 19.8 s, slowed to 0.85) |
+
+## What the houses use (wave 1, the houses with rooms)
+
+Nothing was downloaded for this set. All CC0, all from the folders above.
+
+| Sound | Recordings |
+| --- | --- |
+| a ladder's rung (`ladder_rung`) | `rubberduck\wood_misc_06`, `wood_hit_07`, `wood_misc_08`, `wood_hammer_01.ogg`, `kenney\footstep_wood_000`, `002`, `001`, `004.ogg` |
+| a cell's door opened (`cell_open`) | `rubberduck\metal_open_01.ogg`, `kenney\impactMetal_medium_003`, `000.ogg`, `rubberduck\wood_squeak_01`, `02.ogg` (the hinge, slowed), `metal_hit_01.ogg` |
+| a cell's door shut (`cell_close`) | `rubberduck\metal_close_01.ogg`, `metal_slam_01.ogg`, `kenney\impactMetal_medium_000`, `003.ogg`, `rubberduck\metal_hit_03.ogg`, `lock_open_01.ogg` (its bolt), `metal_hit_01.ogg`, `wood_squeak_02`, `01.ogg` |
+| a roof hatch lifted (`hatch_open`) | `library\creak_b_3`, `4.wav` (Robin's pick in the Survival game: a hull creaking, also a chest's lid and a wooden door), `rubberduck\wood_hammer_02`, `wood_hit_04.ogg`, `metal_hit_01.ogg`, `wood_close_02`, `01.ogg`, `kenney\impactWood_medium_002`, `004.ogg` |
+| a roof hatch dropped (`hatch_close`) | `library\creak_b_4`, `3.wav`, `rubberduck\wood_slam_01`, `02.ogg`, `kenney\impactWood_heavy_003`, `000.ogg`, `rubberduck\wood_hit_08.ogg` |

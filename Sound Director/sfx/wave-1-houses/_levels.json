@@ -1,0 +1,7 @@
+{
+  "ladder_rung": { "target": -21, "max": 0.2, "use": "rung: a hand and a boot on a ladder's rung, every 0.32 m climbed (seven a second), up and down alike. At the ear", "even": true },
+  "cell_open": { "target": -15, "max": 1.2, "use": "door with kind 'bars' and open true: placed at the door, as a door is", "even": true },
+  "cell_close": { "target": -11, "max": 1.2, "use": "door with kind 'bars' and open false: started at the press, the clang is at peak_ms (0.30 s), when the door is shut in the picture", "even": true },
+  "hatch_open": { "target": -17, "max": 1.2, "use": "door with kind 'hatch' and open true: placed at the hatch", "even": true },
+  "hatch_close": { "target": -13, "max": 1.2, "use": "door with kind 'hatch' and open false: started at the press, the lid lands at peak_ms (0.30 s)", "even": true }
+}

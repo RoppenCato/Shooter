@@ -1,0 +1,159 @@
+# The recordings the studio builds from (copied 2026-12-22, Hank, SD)
+
+Most files are copies of recordings already on Robin's PC, taken for his earlier games with his go-ahead at the
+time (the Survival game, 2026-10-15 to 2026-10-24) or shipped with Sonic Pi; the originals are untouched where they
+lie. **What was downloaded for Shooter says so in its row**, with Robin's yes and the date (`glass\`, `cart\`,
+`guns\`). All are **CC0** or public domain: none needs credit; the game may give it anyway (the Park Service asks
+for its name).
+
+| Folder | What | Author and source | Licence | Copied from |
+| --- | --- | --- | --- | --- |
+| `bsb\` | whip cracks (`bsb_2949` to `2952`), thunder (`bsb_3180`, "Thunder #7"; the other eight rolls stay in the Survival game's studio), body falls (`bsb_2452` to `2456`), a rat trap snapping (`bsb_1235`, `1236`), a small chain (`bsb_0358`), a man out of breath (`bsb_1103`, "Breathless man", 16 s; copied 2026-12-24; downloaded for the Survival game with Robin's yes of 2026-10-24) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com | CC0 | `C:\dev\SG\Sound Director\sfx\flesh\ref\bsb_hits`, `weather\ref\bsb_thunder`, `runes\ref\bsb_thunder_falls`, `runes\ref\bsb_traps`, `runes\ref\bsb_fire_heart` |
+| `kenney\` | Impact Sounds and RPG Audio: metal, wood, plank, punch, soft and mining impacts, footsteps, creaks, cloth, leather handles, belts, books | Kenney, https://kenney.nl/assets/impact-sounds and https://kenney.nl/assets/rpg-audio | CC0 | `C:\dev\SG\Sound Director\sfx\world\ref\kenney`, `ui\ref\kenney` |
+| `rubberduck\` | 100 CC0 metal and wood SFX: hammer taps, metal hits, keys, locks, a door, wood hits, slams, squeaks | rubberduck, https://opengameart.org/node/85875 | CC0 | `C:\dev\SG\Sound Director\sfx\world\ref\rubberduck\files` |
+| `flesh\` | single hits cut by the Survival game's studio from CC0 recordings, here as FLAC: `slap_01`, `02`, `03`, `05`, `06` (a spanking, BigSoundBank 1152), `lowpunch_1` to `3` (punches, BigSoundBank 0444), `punch_2463`, `2465`, `2468` (BigSoundBank's single punches), `meat_1` to `5` (qubodup's punches), `splat_1`, `2`, `3`, `5`, `6` (Independent.nu's wet impacts) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com; qubodup, https://opengameart.org/content/punch; Independent.nu (submitted by qubodup), https://opengameart.org/content/8-wet-squish-slurp-impacts | CC0 | `C:\dev\SG\Sound Director\sfx\flesh\ref\cut` |
+| `pass\` | four arrows passing (`pass_1` to `4`), cut by the Survival game's studio from its bow recordings, here as mono FLAC | Still North Media's medieval weapon library (Ben Jaszczak, Brian Nelson), https://opengameart.org/content/medieval-sound-effects-weapon-textures, or USC Cinema's SSE Library on the Internet Archive: that studio's notes do not say which of the two | CC0 as that studio lists both (`sfx\bow\ref\README.md`) | `C:\dev\SG\Sound Director\sfx\bow\ref\cut` |
+| `stone\` | four single clacks of stone on stone (`stone_1`, `2`, `3`, `5`), cut from "Fall of stone" (BigSoundBank 1022), the first 0.4 s of each; `grind_1.wav`, four seconds of stone grinding (from one of that studio's BigSoundBank stone recordings, most likely "Tombstone: opening", 0580; its notes do not say which) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com | CC0 | `C:\dev\SG\Sound Director\sfx\runes\ref\cut` |
+| `yell\` | nineteen of 63 men's yells and grunts, here as mono FLAC: `3grunt1`, `3grunt3`, `3grunt4`, `3grunt5`, `3yell3`, `3yell12`, `1yell1`, `1yell2`, `1yell6`, `1yell7`, `1yell8`, `1yell9`, `1yell14`, `1yell15`, `1yell16`, `2yell1`, `2yell6`, `yell7`, `yell13` | HaelDB, https://opengameart.org/content/male-gruntyelling-sounds | CC0 (also offered as OGA-BY 3.0; the studio takes CC0) | `C:\dev\SG\Sound Director\sfx\flesh\ref\oga_male_grunts\files\yelling sounds` |
+| `library\` | Robin's picks from the Survival game's library, fetched 2026-12-23 with `tools\fetch-common-sounds.mjs`: `boxbreak_v_1` to `3` (a box breaking; his pick, "a nice snappy comforting sound"), `logthud_v_1` to `3` (a log's thud; pick), `creak_b_1` to `4` (a hull creaking; pick), `swing_e_1`, `swing_f_1` (a light and a heavy swing; picks, 2026-10-15). **Fetched 2026-12-24 for the knife:** `swish_seax_1` to `3` (the seax's swish: his pick `swing_e` played 28 % faster; the Survival game plays it), `axe_throw_a_1` to `3` (an axe thrown; pick, 2026-10-24), `axe_catch_a_1` to `3` (the axe caught; pick), `sacrifice_stab_a_1` to `3` (a knife driven into a beast; delivered there, not judged), `hit_w_1` to `4` (a light hit on flesh, the slap; pick, 2026-10-20), `chop_a_1` to `3` (an axe in a tree; pick, 2026-10-15; **kept out of the repository** by `library\.gitignore`, see its licence: fetch it again with the tool) | the first three are that studio's own builds from CC0 wood recordings (Independent.nu, rubberduck, Kenney, a tree creak); the swings (and the seax's swish made from one) are remaxim's "3 melee sounds" from qubodup's "Swish", https://opengameart.org/content/3-melee-sounds; the thrown and caught axe are cut from part 2 of "Medieval sound effects: Weapon Textures" (Ben Jaszczak and Brian Nelson, Still North Media, https://opengameart.org/content/medieval-sound-effects-weapon-textures); the stab and the slap are that studio's builds from qubodup's punches, BigSoundBank's slaps and punches and Independent.nu's wet impacts; the axe in a tree is from the Wood Chopping Sound Pack (yuralria, https://yuralria.itch.io/wood-gathering-sound-pack) | CC0; the swings free for any use (public domain, CC0 or WTFPL); the Wood Chopping pack "free for any project, credit optional, not to be resold unaltered" (as that studio wrote its terms down) | `C:\dev\SG\Sound Director\out\sfx\chapter1`, `out\sfx\combat`, `out\sfx\flesh`, `C:\dev\SG\Game Developer\assets\sfx\ships`, `assets\sfx\free`, `assets\sfx\runes` |
+| `woodcrack\` | seven of ten cracks of thick wood (`crack01`, `03`, `06`, `07`, `08`, `09`, `10`), here as FLAC | Independent.nu, "35 wooden cracks, hits and destruction", submitted by qubodup, OpenGameArt | CC0 | `C:\dev\SG\Sound Director\sfx\flesh\ref\oga_wood_cracks\files\wood_impact` |
+| (in `library\`, fetched 2026-12-24 with `tools\fetch-common-sounds.mjs`) | `blood_drip_a_1` to `3` (blood dripping into a carving), `step_mud_a_1` to `4` (a step in mud; Robin's verdict there: play), `splash_a_1` to `4` (a puddle; play), `fish_land_a_1` to `3` (a wet fish landing; not yet judged) | the Survival game's studio, from CC0 recordings (its own notes name them) | CC0 | the Survival game's `assets\sfx\runes`, `weather`, `fishing` (see `library\manifest.json`) |
+| `glass\` | eleven recordings of glass. Breaking: `bsb_0649.ogg` "Recycling bin glass #1" (bottles thrown into a glass bin, 72 s, about twenty-seven throws), `bsb_2681.ogg` "Recycling bin glass #2" (drinking glasses thrown into a container, 26 s; not used yet), `bsb_0771.wav` "Broken glass" (a pane, four breaks), `bsb_0387.wav` "A Mirror Explodes", `bsb_0148.wav` "Glass Burst" (a drinking glass on a floor, its pieces scattering), `bsb_1591.flac` "Broken Glass of Champagne", `bsb_1121.ogg`, `bsb_1122.flac`, `bsb_1123.flac` "Broken Christmas ball #1" to "#3" (not used now). Whole: `bsb_0214.ogg` "Bottle on a table" (a bottle set down eleven times), `bsb_0487.ogg` "Bottle clink" (some thirty clinks) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com. `bsb_1121` downloaded 2026-10-24 for the Survival game (Robin's yes the same day) and copied from it; **the other ten downloaded 2026-12-23 (Robin, 2026-12-23, to the list of thirteen: "Yeah")** from `/UPLOAD/ogg/<id>.ogg`, `/UPLOAD/flac/<id>.flac` and `/UPLOAD/bwf-en/<id>.wav`, nothing changed, 4.1 MB | CC0 | `C:\dev\SG\Sound Director\sfx\runes\ref\bsb_traps` (1121 only) |
+| `cart\` | three recordings of small wheels rolling: `bsb_1316.ogg`, `bsb_1317.ogg` "Devil handling #1", "#2" (a hand truck handled and rolled on a path, 18 and 15 s; #1 not used yet), `bsb_2516.ogg` "Squeaky wheelbarrow #1" (44 s) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-23 (Robin, 2026-12-23: "Yeah")** from `/UPLOAD/ogg/<id>.ogg`, nothing changed, 1.5 MB | CC0 | none: new on this PC |
+| `guns\` | eighteen recordings of guns, **not used in any sound yet**. Black powder: `nri-MusketFireMIMA.mp3` (a musket, three shots at 0.8, 1.7 and 2.8 s, the third the nearest; 5.8 s), `nri-cannon.mp3` (a cannon, 2.7 s, a 16 kHz file, clipped), `nri-battlesounds.mp3` (many muskets at once, 5.3 s, no single shot in it). Modern guns outdoors: `bsb_0397.wav` (a Winchester shotgun, one shot at 1.0 s, stereo, clipped at its front), `bsb_2853.wav`, `bsb_2854.wav` (a shotgun over open land, one shot each, 1.1 s, clipped; three quarters of the energy under 250 Hz), `bsb_0532.wav` (five skeet shots further off, 5.8 s, clean), `bsb_0438.mp3` (a .357 revolver, 3 s, clipped; no WAV on the site). A hammer: `bsb_1992`, `1993.wav` (cocked), `bsb_1994`, `1995.wav` (let down). Brass: `bsb_1355` to `1360.wav` (a case falling on concrete, about 1 s each). `_sheet.js` lays them plain on one timeline for Robin's ear, `_sheet.mp3` is that (50 s) | the three `nri-` files: US National Park Service, its sound gallery, https://www.nps.gov/subjects/sound/gallery.htm (files under `/nps-audiovideo/legacy/mp3/nri/avElement/`); the `bsb_` files: Joseph Sardin, BigSoundBank, https://bigsoundbank.com, from `/UPLOAD/bwf-en/<id>.wav` (0438 from `/UPLOAD/mp3/`). **Downloaded 2026-12-24 (Robin, 2026-12-24, to the list of eighteen: "Yeah download both")**, no sign-in, nothing changed, 2.5 MB | the Park Service's: public domain (its gallery says so; it asks to be named: "NPS"); BigSoundBank's: CC0 | none: new on this PC |
+| `sonicpi\` | drum and percussion samples that ship with Sonic Pi 5 (a low tom, snares, booms, a crow, a door) | freesound.org contributors, listed in Sonic Pi's `etc\samples\README.md` | CC0 | `C:\Program Files\Sonic Pi\etc\samples` |
+
+## What the six-shooter uses (wave 1, the guns)
+
+| Sound | Recordings |
+| --- | --- |
+| the shot, the fanned shot | `bsb\bsb_2949.flac` (the whip's crack), `sonicpi\drum_tom_lo_hard.flac` (the thump), `bsb\bsb_3180.flac` (thunder, in the roll); the rest is shaped noise |
+| the hammer (the draw) | `kenney\handleSmallLeather.ogg`, `rubberduck\hammer_02` to `04.ogg`, `bsb\bsb_1236.ogg`, `kenney\impactMetal_medium_002.ogg`, `rubberduck\metal_hit_01.ogg` |
+| the hammer back | `rubberduck\hammer_02` to `04.ogg`, `bsb\bsb_1236.ogg`, `kenney\impactMetal_medium_000`, `002`, `003.ogg`, `rubberduck\metal_hit_01`, `04`, `05.ogg` |
+| one empty case (`revolver_shell`) | `rubberduck\metal_hit_04.ogg` |
+| the gate open, the empties knocked out | `kenney\handleSmallLeather2.ogg` (the gun rolled over), `rubberduck\hammer_02.ogg`, `hammer_04.ogg`, `kenney\impactMetal_light_004.ogg`, `impactMetal_medium_004.ogg`; the brass: `rubberduck\metal_hit_02`, `04`, `05.ogg` |
+| a round in | `rubberduck\hammer_02` to `04.ogg`, `kenney\impactMetal_medium_001`, `004.ogg`, `impactMetal_light_001.ogg`; the brass sliding is noise |
+| the cylinder spun (`revolver_spin`) | `rubberduck\hammer_02` to `04.ogg`, `kenney\impactMetal_medium_001`, `004.ogg`; the whirr is noise |
+| the fanning hand (`revolver_slap`) | `flesh\slap_02`, `03`, `06.flac` (skin), `rubberduck\hammer_02` to `04.ogg`, `bsb\bsb_1236.ogg`, `kenney\impactMetal_light_001`, `003`, `004.ogg` |
+| the gate shut | `bsb\bsb_1235.ogg`, `kenney\impactMetal_medium_000.ogg`, `impactMetal_light_001.ogg`, `rubberduck\hammer_03.ogg` |
+| the empty click | `bsb\bsb_1236.ogg`, `kenney\impactMetal_medium_000.ogg`, `003.ogg`, `rubberduck\metal_spring_01.ogg` |
+
+## What the feet use (wave 1, the world)
+
+| Sound | Recordings |
+| --- | --- |
+| a step on dirt | `kenney\footstep00`, `01`, `05`, `07.ogg`; the grit is noise |
+| a step on boards | `rubberduck\wood_hit_07.ogg`, `wood_hammer_01.ogg`, `kenney\footstep_wood_000`, `002`, `003`, `004.ogg`, `kenney\impactWood_medium_000` to `004.ogg`, `kenney\footstep00`, `01`, `06`, `07.ogg` |
+| a jump | `kenney\footstep05`, `06.ogg`, `kenney\cloth2`, `cloth4.ogg` |
+| a landing | `kenney\footstep00`, `01`, `07`, `08.ogg`, `kenney\impactSoft_heavy_000`, `002`, `004.ogg` |
+
+## What the hits use (wave 1, the hits)
+
+| Sound | Recordings |
+| --- | --- |
+| a bullet into the street | `kenney\impactSoft_heavy_000`, `002`, `004.ogg`; the spit and the grains are noise |
+| a bullet into wood | `rubberduck\wood_hit_04`, `07.ogg`, `kenney\impactWood_heavy_000`, `001`, `003.ogg`, `rubberduck\wood_cracking_01` to `03.ogg` |
+| a bullet into stone | `stone\stone_1`, `2`, `3`, `5`, `kenney\impactMining_000` to `002.ogg`; the grit is noise |
+| a bullet into cloth | `kenney\cloth1`, `2`, `4.ogg`, `kenney\impactSoft_heavy_000`, `001`, `003.ogg`; the puff is noise |
+| a bullet passing | `pass\pass_2`, `3`, `4` |
+| a man hit | `flesh\slap_01`, `02`, `06`, `punch_2463`, `meat_1`, `5`, `lowpunch_1` to `3`, `splat_1`, `6`; `yell\3grunt1`, `3`, `4` |
+| a man killed | `flesh\slap_01`, `03`, `05`, `punch_2463`, `2465`, `2468`, `meat_2`, `3`, `lowpunch_1` to `3`, `splat_1`, `3`, `6`; `yell\3yell3`, `1yell8`, `2yell1` |
+| the body landing | `bsb\bsb_2452`, `2453`, `2455.flac`; the dust is noise |
+| a hit on the head | `rubberduck\wood_hit_04`, `07.ogg`, `flesh\punch_2463`, `2465`, `2468`, `splat_1`, `3`, `6` |
+| the player hit | the hit's own layers (`flesh\`); `yell\1yell2`, `1yell7`, `1yell9` |
+| the player fallen | the hit's layers; `yell\2yell6`; `bsb\bsb_2454.flac`; the dust is noise |
+| an outlaw's shout; his "huh" | `yell\yell7`, `yell13`, `3yell12`; `yell\3grunt5`, `1yell6` |
+
+## What the doors and the pickups use (wave 1, the world)
+
+| Sound | Recordings |
+| --- | --- |
+| a door opening | `rubberduck\door_open_01.ogg`, `kenney\creak1`, `creak3.ogg`, `kenney\impactWood_medium_001`, `003.ogg` |
+| a door shutting | `rubberduck\wood_close_01`, `02.ogg`, `rubberduck\metal_spring_01.ogg` |
+| a locked door tried | `rubberduck\wood_close_02.ogg`, `rubberduck\metal_spring_02.ogg` |
+| a key turning | `rubberduck\lock_open_01.ogg` |
+| a key picked up | `rubberduck\keys_05`, `06.ogg` |
+| rounds picked up | `rubberduck\metal_hit_02`, `04`, `05.ogg`, `kenney\bookPlace1.ogg` |
+| a gun picked up | `kenney\impactWood_medium_002`, `004.ogg`, `kenney\impactMetal_medium_001`, `003.ogg`, `kenney\clothBelt2.ogg` |
+| the hit that hangs (the film's take 3 only) | `flesh\splat_5`; the mist is noise |
+
+Still in the Survival game's studio and not copied yet (for the world set): the other 48 men's yells (HaelDB,
+OpenGameArt, CC0), wood cracks (Independent.nu, CC0), arrows
+passing (Still North Media, CC0), wind and steps (BigSoundBank, CC0), a tree's creak (AntumDeluge, CC0).
+
+## What the handled things use (wave 1, the things)
+
+| Sound | Recordings |
+| --- | --- |
+| a bottle breaking | `glass\bsb_0649.ogg`: the throws at 44.09, 22.97 and 7.92 s, each cut plain |
+| a drinking glass breaking | `glass\bsb_1591.flac` (whole); `glass\bsb_0148.wav` (its first third of a second, slowed to 0.7); `glass\bsb_0649.ogg` (the throw at 51.96 s, at 1.25) |
+| a window cracking | `glass\bsb_0771.wav`: the first ticks of its breaks at 6.25 and 3.88 s |
+| a window breaking | `glass\bsb_0387.wav` (whole, the first window; its pieces landing under the other two); `glass\bsb_0771.wav` (the breaks at 1.97, 0.18 and 3.88 s, slowed to 0.7 to 0.9); the pieces after: `glass\bsb_0148.wav` (from 0.8 s), `glass\bsb_0649.ogg` (the throw at 38.13 s); the frame `kenney\impactWood_medium_000`, `002`, `004.ogg` |
+| a crate breaking | `library\boxbreak_v_1` to `3.wav`, `kenney\impactWood_heavy_001`, `003`, `004.ogg`, `rubberduck\wood_falling_01` to `06.ogg`, `kenney\impactPlank_medium_000`, `002`, `004.ogg` |
+| a barrel breaking | `woodcrack\crack07`, `09`, `10.flac`, `kenney\impactPlank_medium_000`, `001`, `003.ogg`, `rubberduck\wood_falling_01`, `03`, `04`, `05.ogg`, `rubberduck\metal_falling_01`, `02.ogg` (the hoop) |
+| a chair breaking | `rubberduck\wood_breaking_01`, `02.ogg`, `wood_cracking_02`, `04.ogg`, `wood_hit_02`, `06`, `08.ogg`, `wood_falling_02`, `04`, `06.ogg`, `kenney\impactWood_medium_000`, `001`, `003.ogg` |
+| a crate taken up | `kenney\cloth2`, `3`, `4.ogg`, `rubberduck\wood_misc_03`, `06`, `08.ogg`, `yell\1yell14`, `1yell15` |
+| a bottle taken up; set down; landing whole | `glass\bsb_0487.ogg` (the clinks at 1.43, 9.25; 3.90, 15.53; 0.16, 4.72 s), `glass\bsb_0214.ogg` (the set-downs at 5.58, 13.93; 8.24, 21.51 s), `kenney\cloth1`, `3.ogg` |
+| a crate set down; no room | `library\logthud_v_1` to `3.wav`, `kenney\impactWood_heavy_000`, `002`, `003.ogg`, `kenney\impactSoft_heavy_001`, `003.ogg` |
+| a thing thrown | `yell\1yell1`, `1yell15`, `1yell16`, `library\swing_e_1`, `swing_f_1.wav` |
+| landing on the street | `library\logthud_v_1` to `3.wav`, `kenney\impactSoft_heavy_000`, `002`, `004.ogg`; the grit is noise |
+| landing on boards | `kenney\impactPlank_medium_000`, `001`, `003.ogg`, `kenney\impactWood_heavy_000`, `002`, `004.ogg`, `rubberduck\wood_hit_03`, `05`, `07.ogg`, `wood_misc_03`, `04`, `08.ogg` |
+| striking a man | `kenney\impactPunch_heavy_001`, `003.ogg`, `impactWood_medium_001`, `003.ogg`, `impactSoft_heavy_002`, `004.ogg`, `rubberduck\wood_hit_04`, `09.ogg` |
+| the cart rolling | `cart\bsb_2516.ogg` (5.4 s from 2.75 s) and `cart\bsb_1317.ogg` (4.3 s from 6.3 s, slowed to 0.8); no noise in it any more |
+| a wheel's knock | `kenney\impactWood_medium_000`, `002`, `004.ogg`, `impactPlank_medium_001`, `002`, `004.ogg`, `rubberduck\wood_hit_01`, `05`, `09.ogg`, `metal_hit_01`, `03`, `05.ogg`, `wood_misc_03`, `04`, `08.ogg` |
+| the cart taking the weight | `library\creak_b_2`, `3`, `4.wav`, `kenney\impactWood_heavy_001`, `004.ogg` |
+| the cart stopping | `kenney\impactWood_heavy_000`, `003.ogg`, `impactPlank_medium_000`, `002.ogg`, `rubberduck\wood_hit_02`, `06.ogg`, `metal_hit_02`, `04.ogg`, `wood_misc_04`, `09.ogg`, `library\creak_b_4.wav` |
+
+## What the new guns and the knife use (wave 2, the guns)
+
+No gun recording is in the studio yet: the four shots are built as the six-shooter's is. Nothing was downloaded for
+this set.
+
+| Sound | Recordings |
+| --- | --- |
+| every shot, near and far | `bsb\bsb_2949.flac` (the whip's crack), `sonicpi\drum_tom_lo_hard.flac` (the thump), `bsb\bsb_3180.flac` (thunder, in the roll); the rest is shaped noise |
+| the repeater's lever, down and home; the reload's end | `rubberduck\hammer_02` to `04.ogg`, `bsb\bsb_1235`, `1236.ogg`, `kenney\impactMetal_medium_000` to `004.ogg`, `kenney\impactWood_medium_000`, `001`, `003.ogg`, `rubberduck\metal_hit_02`, `04`, `05.ogg` (the empty case); the bolt's slide is noise |
+| a round into the repeater | `kenney\impactMetal_light_000`, `001`, `002`, `004.ogg`, `bsb\bsb_1236.ogg`, `kenney\impactMetal_medium`, `rubberduck\metal_spring_01.ogg`; the brass sliding is noise |
+| the repeater's reload begun, drawn, to the shoulder, its empty click | `kenney\handleSmallLeather2.ogg`, `cloth1` to `4.ogg`, `impactWood_medium`, `impactSoft_heavy_001`, `003.ogg`, `rubberduck\hammer`, `bsb\bsb_1236.ogg`, `kenney\impactMetal_medium`, `rubberduck\metal_hit_01`, `04`, `05.ogg` |
+| the coach gun and the sawn-off broken open and shut | `bsb\bsb_1235`, `1236.ogg`, `kenney\impactMetal_medium`, `rubberduck\metal_slam_01.ogg` (the weight), `kenney\impactWood_medium`, `rubberduck\hammer`; the empty shells `rubberduck\misc_15.ogg` and `metal_hit_04.ogg`; the sawn-off's wrist `library\swish_seax_1` to `3.wav` |
+| a shell into a barrel | `rubberduck\misc_15.ogg`, `kenney\impactMetal_medium_002.ogg`, `rubberduck\metal_hit_04.ogg`; the slide is noise |
+| the hammers (the coach gun, the sawn-off, the buffalo rifle); the empty clicks; the guns drawn | `bsb\bsb_1236.ogg`, `kenney\impactMetal_medium`, `rubberduck\metal_hit_01`, `04`, `05.ogg`, `rubberduck\hammer`, `rubberduck\metal_slam_01.ogg`, `kenney\cloth2`, `4.ogg`, `handleSmallLeather.ogg`, `impactWood_medium` |
+| the buffalo rifle's lever down and up, its case, its round | `bsb\bsb_1235`, `1236.ogg`, `kenney\impactMetal_medium`, `impactMetal_light_001`, `003.ogg`, `rubberduck\metal_slam_01.ogg`, `rubberduck\metal_hit_04.ogg` (the long case), `rubberduck\hammer`; the slides are noise |
+| to the eye; the breath | `kenney\cloth3.ogg`, `impactSoft_heavy_002.ogg`, `impactWood_medium_004.ogg`, `impactMetal_light_003.ogg`; `bsb\bsb_1103.ogg` (what I take for two in-breaths, at 2.0 and 6.2 s, slowed to 0.8) |
+| the knife's slash | `library\swish_seax_1` to `3.wav`, plain |
+| the knife across a man | `library\hit_w_1`, `2`, `4.wav`, `library\sacrifice_stab_a_1` to `3.wav` (the first 0.19 s), `kenney\cloth1`, `2`, `4.ogg` |
+| the knife thrown | `library\axe_throw_a_1` to `3.wav` (played 1.1 to 1.2 times as fast), `library\swish_seax_1` to `3.wav` (the turning: short slices) |
+| the knife stuck in wood | `library\chop_a_1` to `3.wav` (played 1.45 times as fast), `kenney\chop.ogg`, `rubberduck\metal_hit_03.ogg` (the blade shaking) |
+| the knife stuck in a man | `library\sacrifice_stab_a_1` to `3.wav`, `library\hit_w_1` to `3.wav`, `kenney\impactPunch_heavy_000`, `001`, `003.ogg`, `kenney\cloth` |
+| the knife on stone | `rubberduck\metal_sheet_04.ogg`, `metal_hit_01.ogg`, `stone\stone_1`, `3`, `5.flac` |
+| the knife drawn | `kenney\handleSmallLeather.ogg`, `library\axe_catch_a_1.wav`; the steel is noise |
+| the repeater's reload over (second cut: the gate's snap, a hand on the wood) | `kenney\cloth1.ogg`, `impactSoft_heavy_001.ogg`, `impactWood_medium_003.ogg`, `rubberduck\hammer_04.ogg`; the gate: `bsb\bsb_1236.ogg`, `kenney\impactMetal_light_002.ogg`, `rubberduck\metal_spring_01.ogg` |
+| the lever tried after an empty click (the repeater, the buffalo rifle) | `rubberduck\hammer_02` to `04.ogg`, `bsb\bsb_1235.ogg`, `kenney\impactMetal_medium`, `impactWood_medium_001`, `003.ogg`; the slides are noise |
+| the knife's slash on a wooden wall | `kenney\chop.ogg`, `kenney\impactWood_medium_001`, `002`, `004.ogg`; the scrape is noise |
+| the knife's slash on stone or iron | `rubberduck\metal_sheet_04.ogg`, `metal_hit_01.ogg`, `kenney\impactMining_000`, `001`, `003.ogg` (a pick on rock); the scrape is noise |
+| a thrown knife into the dirt | `kenney\impactSoft_heavy_000`, `001`, `003.ogg`, `impactMetal_light_000`, `002`, `004.ogg`; the grit is noise |
+| the knife taken back | `library\axe_catch_a_2`, `3.wav` (played 1.08 and 1.15 times as fast), `kenney\impactWood_medium_000`, `003.ogg`; the steel is noise |
+| the big hit on the head (`outlaw_head_burst`, wave 1, the hits, 2026-12-24) | the hard hit: `rubberduck\wood_hit_04`, `07.ogg`, `woodcrack\crack07`, `10`, `01.flac`, `flesh\punch_2463`, `2465`, `2468.flac`; the burst: `library\sacrifice_stab_a_1` to `3.wav`, `flesh\splat_6`, `1`, `3.flac`, `flesh\lowpunch_1` to `3.flac`, `sonicpi\drum_tom_lo_hard.flac`; the air is noise |
+| the paint on a wall behind him (`outlaw_head_wall`) | `flesh\slap_02`, `05`, `03.flac`, `flesh\splat_5`, `2`, `6.flac`, `library\fish_land_a_1`, `3.wav`, `library\splash_a_2.wav`, `kenney\impactSoft_heavy_001`, `003`, `000.ogg`, `library\blood_drip_a_1` to `3.wav` |
+| a head hit he lives through (`outlaw_head_hurt`) | as the big hit's hard front (`rubberduck\wood_hit_04`, `07.ogg`, `woodcrack\crack10`, `01`, `07.flac`, `flesh\punch_2465`, `2463`, `2468.flac`), `library\sacrifice_stab_a_1` to `3.wav`, `flesh\splat_2`, `5`, `3.flac`; the air is noise |
+| his gun on dirt (`outlaw_gun_land`) | `kenney\impactSoft_heavy_002`, `004`, `001.ogg` (played faster), `kenney\impactMetal_light_000`, `003`, `001.ogg` (dulled); the grit is noise |
+| his gun on boards (`outlaw_gun_land_wood`) | `kenney\impactWood_medium_000` to `004.ogg`, `kenney\impactMetal_light_000` to `004.ogg`, `kenney\impactPlank_medium_000`, `002`, `004.ogg` |
+| the hard landing from a roof (`outlaw_fall_hard`) | the body of `outlaw_fall` played slower (`bsb\bsb_2453`, `2455`, `2452.flac`), `kenney\impactPunch_heavy_001`, `003`, `000.ogg`, `flesh\punch_2463`, `2468`, `2465.flac`, `sonicpi\drum_tom_lo_hard.flac`, `kenney\impactSoft_heavy_003`, `000`, `002.ogg`; the grit and the dust are noise |
+| the body on boards (`outlaw_fall_wood`) | the body of `outlaw_fall` (`bsb\bsb_2455`, `2453`, `2452.flac`), `kenney\impactWood_heavy_000`, `002`, `004.ogg`, `kenney\impactPlank_medium_001`, `003`, `000.ogg`, `kenney\impactWood_medium_000` to `004.ogg` |
+| an outlaw's step on dirt (`outlaw_step`) | `kenney\footstep02`, `08`, `03`, `09.ogg` (played slower: a heavier boot), `kenney\footstep_concrete_000.ogg`, the spur from `rubberduck\keys_04`, `06`, `05`, `01.ogg` (60 ms, above 3 kHz); the grit is noise |
+| an outlaw's step on boards (`outlaw_step_wood`) | `rubberduck\wood_hit_03`, `01`, `06.ogg`, `kenney\footstep_wood_001.ogg`, `kenney\impactPlank_medium_001` to `004.ogg`, `kenney\footstep02`, `03`, `08`, `09.ogg`, the spur from `rubberduck\keys_05`, `01`, `04`, `06.ogg` |
+| his hat coming down (`outlaw_hat_land`) | `kenney\impactSoft_heavy_000` to `004.ogg` (played faster: lighter), `kenney\cloth1`, `2`, `4.ogg`; the dust is noise |
+| the paint landing (`outlaw_head_rain`) | `library\blood_drip_a_1` to `3.wav` (every single drop cut out), `flesh\splat_1`, `2`, `3`, `5`, `6.flac`, `library\step_mud_a_1`, `2`, `4.wav`; the dust is noise |
+| a man cut from behind, his quiet end | `yell\3grunt1`, `3`, `5.flac` (the outlaws' own grunts, played at 0.88 and cut to 0.17 s), `bsb\bsb_1103.ogg` (what I take for three out-breaths, at 21.1, 9.9 and 19.8 s, slowed to 0.85) |
+
+## What the houses use (wave 1, the houses with rooms)
+
+Nothing was downloaded for this set. All CC0, all from the folders above.
+
+| Sound | Recordings |
+| --- | --- |
+| a ladder's rung (`ladder_rung`) | `rubberduck\wood_misc_06`, `wood_hit_07`, `wood_misc_08`, `wood_hammer_01.ogg`, `kenney\footstep_wood_000`, `002`, `001`, `004.ogg` |
+| a cell's door opened (`cell_open`) | `rubberduck\metal_open_01.ogg`, `kenney\impactMetal_medium_003`, `000.ogg`, `rubberduck\wood_squeak_01`, `02.ogg` (the hinge, slowed), `metal_hit_01.ogg` |
+| a cell's door shut (`cell_close`) | `rubberduck\metal_close_01.ogg`, `metal_slam_01.ogg`, `kenney\impactMetal_medium_000`, `003.ogg`, `rubberduck\metal_hit_03.ogg`, `lock_open_01.ogg` (its bolt), `metal_hit_01.ogg`, `wood_squeak_02`, `01.ogg` |
+| a roof hatch lifted (`hatch_open`) | `library\creak_b_3`, `4.wav` (Robin's pick in the Survival game: a hull creaking, also a chest's lid and a wooden door), `rubberduck\wood_hammer_02`, `wood_hit_04.ogg`, `metal_hit_01.ogg`, `wood_close_02`, `01.ogg`, `kenney\impactWood_medium_002`, `004.ogg` |
+| a roof hatch dropped (`hatch_close`) | `library\creak_b_4`, `3.wav`, `rubberduck\wood_slam_01`, `02.ogg`, `kenney\impactWood_heavy_003`, `000.ogg`, `rubberduck\wood_hit_08.ogg` |

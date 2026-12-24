@@ -1,0 +1,94 @@
+{
+  "about": "The wave-1-houses sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "ladder_rung": {
+      "files": [
+        "ladder_rung_1.ogg",
+        "ladder_rung_2.ogg",
+        "ladder_rung_3.ogg",
+        "ladder_rung_4.ogg"
+      ],
+      "gain": 0.102,
+      "seconds": [
+        0.117,
+        0.103,
+        0.117,
+        0.115
+      ],
+      "peak_ms": [
+        43,
+        9,
+        8,
+        8
+      ],
+      "event": "rung: a hand and a boot on a ladder's rung, every 0.32 m climbed (seven a second), up and down alike. At the ear"
+    },
+    "cell_open": {
+      "files": [
+        "cell_open_1.ogg",
+        "cell_open_2.ogg"
+      ],
+      "gain": 0.214,
+      "seconds": [
+        0.643,
+        0.682
+      ],
+      "peak_ms": [
+        89,
+        96
+      ],
+      "event": "door with kind 'bars' and open true: placed at the door, as a door is"
+    },
+    "cell_close": {
+      "files": [
+        "cell_close_1.ogg",
+        "cell_close_2.ogg"
+      ],
+      "gain": 0.295,
+      "seconds": [
+        0.833,
+        0.872
+      ],
+      "peak_ms": [
+        320,
+        311
+      ],
+      "event": "door with kind 'bars' and open false: started at the press, the clang is at peak_ms (0.30 s), when the door is shut in the picture"
+    },
+    "hatch_open": {
+      "files": [
+        "hatch_open_1.ogg",
+        "hatch_open_2.ogg"
+      ],
+      "gain": 0.257,
+      "seconds": [
+        0.597,
+        0.583
+      ],
+      "peak_ms": [
+        7,
+        334
+      ],
+      "event": "door with kind 'hatch' and open true: placed at the hatch"
+    },
+    "hatch_close": {
+      "files": [
+        "hatch_close_1.ogg",
+        "hatch_close_2.ogg"
+      ],
+      "gain": 0.355,
+      "seconds": [
+        0.539,
+        0.719
+      ],
+      "peak_ms": [
+        314,
+        330
+      ],
+      "event": "door with kind 'hatch' and open false: started at the press, the lid lands at peak_ms (0.30 s)"
+    }
+  }
+}

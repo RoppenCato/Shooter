@@ -64,6 +64,9 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `door_open` (2), `door_close` (2) | `door` with `open` true; false | `out\wave-1-world` |
 | `door_locked` (2), `door_unlocked` (2) | `locked`; `unlocked` | `out\wave-1-world` |
 | `pickup_key` (2), `pickup_rounds` (2), `pickup_gun` (2) | `pickup` with kind `key-...`; `ammo-...`; `weapon-...` | `out\wave-1-world` |
+| `ladder_rung` (4) | `rung`, every 0.32 m climbed (7.5 a second at 2.4 m a second), at the ear, the game's 0.6 on top | `out\wave-1-houses` |
+| `cell_open` (2), `cell_close` (2) | `door` with kind `bars`, `open` true; false. Placed as a door | `out\wave-1-houses` |
+| `hatch_open` (2), `hatch_close` (2) | `door` with kind `hatch`, `open` true; false | `out\wave-1-houses` |
 | `street_golden` (1, a stereo loop of 40 s) | the first level's bed, looped, flat | `out\wave-1-ambience` |
 
 Still to make for wave 1, with their events: the outlaw's repeater and coach gun (`enemyShot`; wave 2 has the
@@ -298,3 +301,21 @@ a hard landing on boards, and the lowest drop.
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
 seat now (it was 0.28).
+
+## 2026-12-24: houses with rooms
+
+**Robin ordered houses with rooms** (Robin, 2026-12-24, in Virgil, AD's chat; the rules in the game since Wade, GD's
+c52af6a and ba54041): a hotel four storeys high, a jail "with prisoners behind bars", ways in like "a hatch on the
+roof". To try them: `http://localhost:5180/?level=trial-houses`, a town of the seven houses (the jail is the stone
+house on the left of the street, its ladder at the back; the adobe house beside it has the hatch).
+
+**What the game tells** (`Game Developer\src\audio\sound.js`): `rung` for a hand and a boot on a ladder's rung,
+every 0.32 m climbed; `door` with `kind` `'bars'` for a cell's door and `'hatch'` for a lid in a roof, `open` true
+or false, placed like a door. It looks for `ladder_rung`, `cell_open`, `cell_close`, `hatch_open`, `hatch_close`
+first and plays a stand-in knock or the wooden door when there is none. `src\audio\samples.js` finds every set in
+`assets\sound\` by itself, so a new folder needs no change of his.
+
+**The picture's swing** (`src\view\world.js`): a door or a lid goes towards open or shut by `dt * 7` of what is
+left each frame: nine tenths of the way after 0.33 s. So a sound of shutting has its blow at 0.30 to 0.33 s
+(`peak_ms`), the hinge before it. A locked cell tried plays `door_locked` (the `locked` event does not say which
+kind of door).
