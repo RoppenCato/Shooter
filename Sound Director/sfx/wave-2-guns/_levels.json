@@ -20,19 +20,19 @@
   "rifle_lever_down": {
     "target": -13,
     "max": 0.2,
-    "use": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) belongs 0.15 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it",
+    "use": "after a shot, weapon rifle: the lever down. Its loudest moment (the lever at the bottom, peak_ms) on `fire.lever`, 0.165 s after the shot in Virgil, AD's clip; the empty case leaves 0.02 s after it",
     "even": true
   },
   "rifle_lever_up": {
     "target": -12,
     "max": 0.2,
-    "use": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment belongs 0.36 s after the shot in Virgil, AD's clip",
+    "use": "after rifle_lever_down: the lever home, lower and firmer. Its loudest moment on `fire.home`, 0.315 s after the shot",
     "even": true
   },
   "rifle_start": {
-    "target": -17,
-    "max": 0.25,
-    "use": "reloadStart, weapon rifle: the rifle rolled over in the hands; at once"
+    "target": -16,
+    "max": 0.6,
+    "use": "reloadStart, weapon rifle: the rifle rolled over; its loudest moment on the clip's `ready` (0.45 s)"
   },
   "rifle_round": {
     "target": -14.5,
@@ -41,19 +41,19 @@
     "even": true
   },
   "rifle_end": {
-    "target": -12,
+    "target": -15.5,
     "max": 0.35,
-    "use": "reloadEnd, weapon rifle: the lever worked once, quick: down 0.064 s in, home at peak_ms (0.22 s in), which is 'ready'"
+    "use": "reloadEnd, weapon rifle: the hand home on the wood; its loudest moment on the clip's `home` (0.20 s). No lever"
   },
   "rifle_draw": {
-    "target": -14,
+    "target": -12.5,
     "max": 0.42,
-    "use": "weapon, to the rifle: cloth, a hand on the wood, the hammer back at peak_ms (0.31 s in)"
+    "use": "weapon, to rifle: the lever worked as it comes up; its loudest moment on the clip's `home` (0.27 s)"
   },
   "rifle_dry": {
     "target": -15,
     "max": 0.12,
-    "use": "dry, weapon rifle: the hammer on an empty chamber",
+    "use": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it",
     "even": true
   },
   "rifle_aim": {
@@ -89,31 +89,31 @@
   "shotgun_open": {
     "target": -12,
     "max": 0.36,
-    "use": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells. The barrels on their stop is peak_ms (0.15 s in, as in Virgil, AD's clip); the shells leave 0.10 s after it",
+    "use": "reloadStart, weapon shotgun: broken open. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels on their stop is peak_ms, on `reload.open` (0.15 s); the shells leave 0.10 s after it, on `out`",
     "even": true
   },
   "shotgun_shell": {
     "target": -14,
     "max": 0.15,
-    "use": "a shell into a barrel. IN ORDER: file 1 the first, file 2 the second (a little higher). Its seat is peak_ms (0.06 s in). Both in one move: file 1 and, 0.07 s after it, file 2. The sawn-off's too",
+    "use": "a shell into a barrel; its seat is peak_ms (0.06 s in). IN ORDER: file 1 on `reload.in`, file 2 on `reload.in2` (0.60 and 0.75 s in the coach gun's clip, 0.45 and 0.60 s in the sawn-off's). `reloadOne`: file 1 alone on its `in`",
     "even": true
   },
   "shotgun_shut": {
     "target": -10.5,
     "max": 0.2,
-    "use": "the coach gun snapped shut (1.10 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first",
+    "use": "the coach gun snapped shut, on `reload.shut` (1.05 s into Virgil, AD's reload of 1.50): the firmest clack in the game; its loudest moment is its first",
     "even": true
   },
   "shotgun_cock": {
     "target": -13,
-    "max": 0.24,
-    "use": "after shotgun_shut, as the reload ends: the two hammers thumbed back; the second, at peak_ms, is 'ready'. The sawn-off's too",
+    "max": 0.2,
+    "use": "the two hammers back in one move; its loudest moment on `cocked` (1.25 s into the coach gun's reload, 0.95 s into the sawn-off's)",
     "even": true
   },
   "shotgun_draw": {
     "target": -13.5,
-    "max": 0.45,
-    "use": "weapon, to the shotgun: cloth, a hand on the fore-end, the two hammers (0.26 s and peak_ms, 0.345 s in)"
+    "max": 0.36,
+    "use": "weapon, to shotgun: its loudest moment on the clip's `cocked` (0.24 s)"
   },
   "shotgun_dry": {
     "target": -14,
@@ -147,20 +147,20 @@
   },
   "sawnoff_open": {
     "target": -12,
-    "max": 0.22,
-    "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells. The barrels dropping is peak_ms (0.10 s in); the shells fly 0.03 s after",
+    "max": 0.34,
+    "use": "reloadStart, the sawn-off: flicked open with the wrist. BY COUNT: file k for k empty shells (`reloadOne`: file 1). The barrels dropping is peak_ms, on `reload.open` (0.15 s); the shells fly 0.10 s after, on `out`",
     "even": true
   },
   "sawnoff_shut": {
     "target": -11,
     "max": 0.2,
-    "use": "the sawn-off flicked shut: the snap is peak_ms (0.08 s in)",
+    "use": "the sawn-off flicked shut: the snap is peak_ms, on `reload.shut` (0.78 s into the clip)",
     "even": true
   },
   "sawnoff_draw": {
     "target": -14,
-    "max": 0.36,
-    "use": "weapon, to the sawn-off: leather, the two hammers quick (0.205 s and peak_ms, 0.265 s in)"
+    "max": 0.3,
+    "use": "weapon, to the sawn-off: its loudest moment on the clip's `cocked` (0.20 s)"
   },
   "sniper_shot": {
     "target": 2,
@@ -183,24 +183,24 @@
   "sniper_open": {
     "target": -11.5,
     "max": 0.6,
-    "use": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms (0.13 s in; 0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it and lands"
+    "use": "reloadStart, the buffalo rifle: the lever down. The block falling is peak_ms, on `reload.lever` (0.20 s into Virgil, AD's clip); the long case rings out 0.05 s after it, on `out`, and lands"
   },
   "sniper_round": {
     "target": -14,
     "max": 0.24,
-    "use": "the long round in (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
+    "use": "the long round in, on `reload.in` (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
     "even": true
   },
   "sniper_shut": {
     "target": -11,
     "max": 0.2,
-    "use": "the lever up (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
+    "use": "the lever up, on `reload.home` (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
     "even": true
   },
   "sniper_cock": {
     "target": -13,
     "max": 0.22,
-    "use": "after sniper_shut, as the reload ends: the big hammer drawn back; full cock at peak_ms (0.13 s in) is 'ready'",
+    "use": "the big hammer drawn back; full cock is peak_ms, on `reload.cocked` (1.32 s into the reload). Also 0.30 s after an empty click (`dry.shut`)",
     "even": true
   },
   "sniper_aim": {
@@ -216,13 +216,13 @@
   },
   "sniper_draw": {
     "target": -13.5,
-    "max": 0.42,
-    "use": "weapon, to the buffalo rifle: cloth, a hand on the wood, the hammer at peak_ms (0.33 s in)"
+    "max": 0.56,
+    "use": "weapon, to the buffalo rifle: its loudest moment on the clip's `cocked` (0.42 s)"
   },
   "sniper_dry": {
     "target": -13.5,
     "max": 0.12,
-    "use": "dry, the buffalo rifle"
+    "use": "dry, the buffalo rifle: the click. The clip draws the hammer again at 0.30 s: sniper_cock there"
   },
   "knife_slash": {
     "target": -17,
@@ -263,6 +263,35 @@
   "knife_draw": {
     "target": -17,
     "max": 0.25,
-    "use": "weapon, to the knife: out of its leather"
+    "use": "weapon, to the knife, and after a throw when there is another: out of its leather. Virgil, AD's film has its loudest moment 0.12 s into `draw`"
+  },
+  "knife_wall_wood": {
+    "target": -12.5,
+    "max": 0.2,
+    "use": "slash with a world hit, mat wood (a wall, a post, a door): placed at the hit; knife_slash plays as always",
+    "even": true
+  },
+  "knife_wall_stone": {
+    "target": -12,
+    "max": 0.25,
+    "use": "slash with a world hit, mat stone, rock or iron: placed at the hit; knife_slash plays as always",
+    "even": true
+  },
+  "knife_stuck_dirt": {
+    "target": -14,
+    "max": 0.3,
+    "use": "knifeHit, stuck, mat ground (hay and cloth too): a thrown knife into the dirt, placed",
+    "even": true
+  },
+  "pickup_knife": {
+    "target": -16.5,
+    "max": 0.3,
+    "use": "a thrown knife taken back: instead of pickup_gun"
+  },
+  "outlaw_died_quiet": {
+    "target": -15,
+    "max": 0.75,
+    "use": "a man killed by the knife from behind who never saw it: placed at him, INSTEAD OF outlaw_died (no cry); knife_cut and outlaw_fall as always",
+    "even": true
   }
 }

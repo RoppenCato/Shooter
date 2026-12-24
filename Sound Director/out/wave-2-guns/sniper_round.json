@@ -2,7 +2,7 @@
   "name": "sniper_round",
   "category": "wave-2-guns",
   "gain": 0.339,
-  "use": "the long round in (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
+  "use": "the long round in, on `reload.in` (0.75 s into the clip): its seat is peak_ms (0.14 s in)",
   "variations": [
     {
       "file": "sniper_round_1.wav",

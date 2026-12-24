@@ -146,11 +146,12 @@ const soft = (file, ms, lpHz, a) => K.norm(K.shape(K.lp(K.head(rec(file), ms, 1,
 
 // The repeater's lever. Down: the lever leaves the stock, the bolt runs back over the hammer and cocks it, the lever
 // stops at the bottom of its swing (the loudest moment, 0.064 s in), the empty case is thrown up and out.
-function leverDown(v, rate) {
+function leverDown(v, rate, noCase) {       // noCase: nothing in the chamber to throw out (the lever worked on the draw)
   const r = K.rng(600 + v);
-  return K.mix([[tick(v, 1.25 * rate), PRE, -10], [slide(610 + v, 42, 5200, 2200), PRE + 14, -17], [tick(v + 1, 1.1 * rate), PRE + 38 + 3 * r(), -8],
-    [K.mix([[click('bsb/bsb_1236.ogg', 30, 0.95 * rate, 350), 0, 0], [click(MED(v + 1), 70, 0.9 * rate, 200), 0.2, -3]]), PRE + 62 - 0.8, 0],
-    [knock(620 + v, 'rubberduck/metal_hit_0' + [5, 4, 2][(v - 1) % 3] + '.ogg', 0.86 + 0.05 * r()), PRE + 84 + 5 * r(), -13]]);
+  const L = [[tick(v, 1.25 * rate), PRE, -10], [slide(610 + v, 42, 5200, 2200), PRE + 14, -17], [tick(v + 1, 1.1 * rate), PRE + 38 + 3 * r(), -8],
+    [K.mix([[click('bsb/bsb_1236.ogg', 30, 0.95 * rate, 350), 0, 0], [click(MED(v + 1), 70, 0.9 * rate, 200), 0.2, -3]]), PRE + 62 - 0.8, 0]];
+  if (!noCase) L.push([knock(620 + v, 'rubberduck/metal_hit_0' + [5, 4, 2][(v - 1) % 3] + '.ogg', 0.86 + 0.05 * r()), PRE + 84 + 5 * r(), -13]);
+  return K.mix(L);
 }
 // Home: the bolt runs forward with a round before it, the round goes into the chamber, the lever shuts against the
 // stock: lower and firmer than the way down (the loudest moment, 0.072 s in). The answer to "down".
@@ -167,14 +168,15 @@ const SOUNDS = {
   rifle_shot: { count: 3, make: (v) => earShot('rifle', v) },
   rifle_near: { count: 3, make: (v) => nearShot('rifle', v) },
   rifle_far: { count: 3, make: (v) => farShot('rifle', v) },
-  // The lever, in two sounds so the game lays each where the hand is (Virgil, AD, 2026-12-24: down 0.15 s after the
-  // shot, home 0.36 s). Down is the higher, home the lower: a question and its answer after every shot.
+  // The lever, in two sounds so the game lays each where the hand is (Virgil, AD's `fire`, 2026-12-24: down 0.165 s
+  // after the shot, home 0.315 s). Down is the higher, home the lower: a question and its answer after every shot.
   rifle_lever_down: { count: 3, make: (v) => finish(leverDown(v, 1), 10000) },
   rifle_lever_up: { count: 3, make: (v) => finish(leverUp(v, 1), 9500) },
-  // The reload begun (`reloadStart`): the rifle rolled over in the hands, leather and cloth, a hand on the wood.
+  // The reload begun (`reloadStart`, 0.64 s; Virgil, AD: ready at 0.45): the rifle rolled over so the gate faces
+  // you, cloth and leather all the way round, and the gun settling in the hand at 0.45 (the loudest moment).
   rifle_start: { count: 1, make() {
-    const roll = K.norm(K.shape(K.head(rec('kenney/handleSmallLeather2.ogg'), 130, 0, 20), 0.5, 50, 130), 0);
-    return finish(K.mix([[soft('kenney/cloth3.ogg', 160, 5000, 10), PRE, -8], [roll, PRE + 20, -6], [click(WOOD(1), 70, 1.15, 180), PRE + 128, 0], [tick(1, 1.2), PRE + 190, -9]]), 8000);
+    const roll = K.norm(K.shape(K.head(rec('kenney/handleSmallLeather2.ogg'), 200, 0, 20), 0.5, 80, 200), 0);
+    return finish(K.mix([[soft('kenney/cloth3.ogg', 300, 5000, 10), PRE, -8], [roll, PRE + 170, -6], [click(WOOD(1), 70, 1.15, 180), PRE + 448, 0], [tick(1, 1.2), PRE + 508, -9]]), 8000);
   } },
   // A round through the gate in the rifle's side (`reloadRound`): the nose pushes the gate in, brass runs down the
   // tube, the gate springs shut behind the rim: the seat, 0.108 s in, as the six-shooter's round (Virgil, AD's moment).
@@ -186,12 +188,19 @@ const SOUNDS = {
     return finish(K.mix([[click('kenney/impactMetal_light_00' + [1, 4, 2, 0][v - 1] + '.ogg', 10, 1.7 * up, 2500), PRE, -16],
       [slide(710 + v, 62, 5200 * up, 2000 * up), PRE + 40 + 5 * r(), -14], [seat, PRE + 108 - 0.8, 0]]), 9500);
   } },
-  // The reload over (`reloadEnd`): the lever worked once, quick, to put a round under the hammer: down at 0.064 s,
-  // home at 0.222 s, the loudest moment and the end of the phrase.
-  rifle_end: { count: 1, make: () => finish(K.mix([[leverDown(2, 1.05), 0, -2.5], [leverUp(1, 1), 150, 0]]), 9500) },
-  // The rifle coming up (`weapon`, 0.42 s): cloth, a hand taking the wood, the hammer thumbed back (0.31 s in).
+  // The reload over (`reloadEnd`, 0.30 s; Virgil, AD: "the hand comes home on the wood at 0.20", the lever is NOT
+  // worked): the rifle rolled back, cloth, and the palm taking the fore-end (the loudest moment): wood, a soft weight
+  // under it, the iron answering small.
+  rifle_end: { count: 1, make() {
+    const palm = K.norm(K.shape(K.hp(K.lp(K.head(rec('kenney/impactSoft_heavy_001.ogg'), 90, 0.5), 2400), 160), 0.5, 15, 90), 0);
+    return finish(K.mix([[soft('kenney/cloth1.ogg', 170, 5000, 10), PRE, -7], [palm, PRE + 195, -8], [click(WOOD(3), 80, 1.1, 220), PRE + 196, 0], [tick(2, 1.25), PRE + 234, -11]]), 8000);
+  } },
+  // The rifle coming up (`weapon`, the clip 0.42 s; Virgil, AD: the lever is worked as it comes, down at 0.16, home
+  // at 0.27): cloth, a hand taking the wood, and the lever once with no case to throw out: a round under the hammer.
+  // The loudest moment is the lever home. The file starts with the clip.
   rifle_draw: { count: 1, make() {
-    return finish(K.mix([[soft('kenney/cloth2.ogg', 200, 4500, 20), PRE, -9], [click(WOOD(3), 80, 1.05, 150), PRE + 150, -4], [tick(0, 1.2), PRE + 262, -10], [fullCock(2, 0.86), PRE + 310, 0]]), 9000);
+    return finish(K.mix([[soft('kenney/cloth2.ogg', 170, 4500, 12), PRE, -9], [click(WOOD(3), 70, 1.05, 150), PRE + 70, -7],
+      [leverDown(3, 1.06, true), 157 - 62, -3.5], [leverUp(2, 1.03), 267 - 70, 0]]), 9500);
   } },
   // The hammer on an empty chamber (`dry`): a flat clack, heavier than the six-shooter's, the wood in it.
   rifle_dry: { count: 2, make(v) {
@@ -218,7 +227,7 @@ const SOUNDS = {
     return finish(K.mix(L), 9000);
   } },
   // A shell dropped into a barrel: brass and paper down the tube, a hollow seat (0.06 s in). TWO FILES IN ORDER: the
-  // second a little higher. For both shells in one move, file 1 and, 0.07 s after it, file 2.
+  // second a little higher (Virgil, AD's `reload`: one at 0.60, the other at 0.75; `reloadOne`: file 1 alone).
   shotgun_shell: { count: 2, make(v) {
     const up = v === 1 ? 1 : 1.06;
     const seat = K.mix([[click('rubberduck/misc_15.ogg', 55, 0.84 * up, 120), 0, 0], [click(MED(2), 60, 0.68 * up, 150), 0.2, -6], [click('rubberduck/metal_hit_04.ogg', 26, 0.62 * up, 1800), 0.2, -14]]);
@@ -226,14 +235,16 @@ const SOUNDS = {
   } },
   // Snapped shut: the heaviest and firmest clack in the game, steel and wood, and the top lever springing home after.
   shotgun_shut: { count: 2, make: (v) => finish(K.mix([[clack(v, 0.66, { weight: -4, wood: -9, ring: 160 }), PRE, 0], [tick(v, 1.1), PRE + 46 + 4 * v, -12]]), 8000) },
-  // The two hammers thumbed back, one and then the other (the second is the loudest moment): "ready".
+  // The two hammers thumbed back in one move of the thumb (Virgil, AD, 2026-12-24: "Both hammers go in one move"):
+  // two heavy clicks 0.04 s apart, the second the loudest moment: "ready".
   shotgun_cock: { count: 2, make(v) {
-    const gap = 96 + 10 * v;
-    return finish(K.mix([[tick(v, 1.15), PRE, -11], [fullCock(v, 0.82), PRE + 26, -1.5], [tick(v + 1, 1.1), PRE + gap, -11], [fullCock(v + 1, 0.77), PRE + gap + 26, 0]]), 9000);
+    const gap = 36 + 5 * v;
+    return finish(K.mix([[tick(v, 1.15), PRE, -11], [fullCock(v, 0.82), PRE + 30, -1.5], [fullCock(v + 1, 0.77), PRE + 30 + gap, 0]]), 9000);
   } },
-  // The coach gun coming up (`weapon`, 0.4 s): cloth, a hand on the fore-end, the two hammers (0.26 and 0.345 s in).
+  // The coach gun coming up (`weapon`, the clip 0.42 s; Virgil, AD: the hammers back at 0.24): cloth, a hand on the
+  // fore-end, the two hammers in one move (0.20 and 0.24 s in). The file starts with the clip.
   shotgun_draw: { count: 1, make() {
-    return finish(K.mix([[soft('kenney/cloth4.ogg', 190, 4500, 20), PRE, -9], [click(WOOD(2), 80, 0.95, 140), PRE + 140, -4], [fullCock(1, 0.82), PRE + 262, -1.5], [fullCock(2, 0.77), PRE + 345, 0]]), 9000);
+    return finish(K.mix([[soft('kenney/cloth4.ogg', 170, 4500, 12), PRE, -9], [click(WOOD(2), 80, 0.95, 140), PRE + 80, -5], [fullCock(1, 0.82), PRE + 196, -1.5], [fullCock(2, 0.77), PRE + 236, 0]]), 9000);
   } },
   // A hammer on an empty barrel (`dry`): the dullest and lowest of the empty clicks.
   shotgun_dry: { count: 2, make(v) {
@@ -247,12 +258,12 @@ const SOUNDS = {
   sawnoff_near: { count: 3, make: (v) => nearShot('sawnoff', v) },
   sawnoff_far: { count: 3, make: (v) => farShot('sawnoff', v) },
   // Opened with a flick of the wrist (Virgil, AD): the air of the wrist, the latch, the short barrels dropping (the
-  // loudest moment, 0.10 s in; lighter and higher than the long gun's), the empties thrown clear by the flick.
+  // loudest moment, 0.10 s in; lighter and higher than the long gun's), the empties thrown clear 0.10 s after.
   // TWO FILES BY COUNT, as the coach gun's.
   sawnoff_open: { count: 2, make(k) {
     const r = K.rng(900 + k), air = K.norm(K.shape(K.hp(K.cut(rec('library/swish_seax_1.wav'), 20, 90), 300), 30, 10, 50), 0);
     const L = [[air, PRE, -15], [tick(2, 1.15), PRE + 14, -9], [clack(2, 0.82, { snap: 'bsb/bsb_1236.ogg', weight: -9, wood: -12 }), PRE + 100 - 0.8, 0]];
-    for (let i = 0; i < k; i++) L.push([hull(1.02 - 0.07 * i), PRE + 128 + 22 * i + 4 * r(), -8 - i]);
+    for (let i = 0; i < k; i++) L.push([hull(1.02 - 0.07 * i), PRE + 200 + 24 * i + 4 * r(), -8 - i]);
     return finish(K.mix(L), 9500);
   } },
   // Flicked shut: the air, the snap (0.08 s in), a small rattle of the latch after.
@@ -260,10 +271,11 @@ const SOUNDS = {
     const air = K.norm(K.shape(K.hp(K.cut(rec('library/swish_seax_' + (v + 1) + '.wav'), 20, 90), 300), 40, 10, 40), 0);
     return finish(K.mix([[air, PRE, -14], [clack(v, 0.82, { weight: -8, wood: -11 }), PRE + 80 - 0.8, 0], [tick(v, 1.3), PRE + 118, -11], [tick(v + 1, 1.45), PRE + 139, -15]]), 9000);
   } },
-  // Out of its leather, one hand: leather, and the two hammers quick (0.205 and 0.265 s in).
+  // Out of its leather, one hand (the clip 0.30 s; Virgil, AD: the hammers back at 0.20): leather, and the two
+  // hammers in one move (0.165 and 0.20 s in). The file starts with the clip.
   sawnoff_draw: { count: 1, make() {
-    const leather = K.norm(K.shape(K.head(rec('kenney/handleSmallLeather.ogg'), 150, 2, 20), 8, 60, 160), 0);
-    return finish(K.mix([[leather, PRE, -7], [fullCock(2, 0.86), PRE + 205, -1.5], [fullCock(3, 0.8), PRE + 265, 0]]), 9000);
+    const leather = K.norm(K.shape(K.head(rec('kenney/handleSmallLeather.ogg'), 140, 2, 20), 8, 50, 130), 0);
+    return finish(K.mix([[leather, PRE, -7], [fullCock(2, 0.86), PRE + 161, -1.5], [fullCock(3, 0.8), PRE + 196, 0]]), 9000);
   } },
 
   // ================= the buffalo rifle (new; the game's sniper, `sniper` until Wade, GD has his name) =================
@@ -300,9 +312,10 @@ const SOUNDS = {
     const at = v === 1 ? 2000 : 6200, x = K.rate(K.cut(rec('bsb/bsb_1103.ogg'), at, 640), 0.8);
     return finish(K.shape(K.fade(K.hp(x, 250), 90, 0), 0, 480, 260), 7000);
   } },
-  // The buffalo rifle coming up: cloth, a hand on the long barrel's wood, the hammer drawn (0.33 s in).
+  // The buffalo rifle coming up (the clip 0.60 s; Virgil, AD: the hammer back at 0.42): cloth, a hand on the long
+  // barrel's wood, the hammer drawn slow (half cock 0.36, full 0.42 s in). The file starts with the clip.
   sniper_draw: { count: 1, make() {
-    return finish(K.mix([[soft('kenney/cloth2.ogg', 220, 4000, 20), PRE, -9], [click(WOOD(0), 90, 0.9, 130), PRE + 160, -4], [tick(1, 0.95, 900), PRE + 272, -8], [fullCock(1, 0.7), PRE + 330, 0]]), 8500);
+    return finish(K.mix([[soft('kenney/cloth2.ogg', 240, 4000, 12), PRE, -9], [click(WOOD(0), 90, 0.9, 130), PRE + 190, -4], [tick(1, 0.95, 900), PRE + 358, -8], [fullCock(1, 0.7), PRE + 416, 0]]), 8500);
   } },
   // The hammer on an empty breech: the heaviest of the empty clicks.
   sniper_dry: { count: 1, make() {
@@ -356,6 +369,48 @@ const SOUNDS = {
     const leather = K.norm(K.shape(K.head(rec('kenney/handleSmallLeather.ogg'), 170, 2, 20), 6, 70, 150), 0);
     const steel = K.norm(K.shape(K.glide(K.hp(K.noise(120, 'white', 1500), 2500), 4000, 8000, 'lp', 1.0), 50, 20, 60), 0);
     return finish(K.mix([[leather, PRE, 0], [steel, PRE + 60, -14], [rec('library/axe_catch_a_1.wav'), PRE + 185, -8]]), 10000);
+  } },
+
+  // ================= asked for by Wade, GD, 2026-12-24: what the knife meets besides a man =================
+  // The slash that meets wood (a wall, a post, a door; the game's `slash` with a world hit): the edge biting and
+  // skidding: a small chop, the board's own knock, a short dry scrape. No quiver: the blade does not stay.
+  knife_wall_wood: { count: 3, make(v) {
+    const scrape = K.norm(K.shape(K.glide(K.hp(K.noise(70, 'white', 1600 + v), 1400), 5200, 2400, 'lp', 1.0), 2, 12, 50), 0);
+    return finish(K.mix([[click('kenney/chop.ogg', 55, [1.3, 1.2, 1.38][v - 1], 500), PRE, 0], [click(WOOD([4, 1, 2][v - 1]), 70, 1.25, 220), PRE + 0.3, -4], [scrape, PRE + 6, -10]]), 9000);
+  } },
+  // The slash that meets stone or iron: steel ringing off it once and skidding: the clatter's steel, one touch of a
+  // pick on rock under it, a short bright scrape. One hit, no bounce: the knife is still in the hand.
+  knife_wall_stone: { count: 3, make(v) {
+    const steel = (rt, len) => K.mix([[click('rubberduck/metal_sheet_04.ogg', len, rt, 700), 0, 0], [click('rubberduck/metal_hit_01.ogg', len * 0.6, rt * 1.2, 900), 0.2, -6]]);
+    const scrape = K.norm(K.shape(K.glide(K.hp(K.noise(80, 'white', 1650 + v), 2200), 6500, 3000, 'lp', 1.0), 2, 15, 60), 0);
+    return finish(K.mix([[K.lp(steel([1.22, 1.12, 1.3][v - 1], 110), 6500), PRE, 0], [click('kenney/impactMining_00' + [1, 3, 0][v - 1] + '.ogg', 70, 1.1, 300), PRE + 0.3, -4], [scrape, PRE + 5, -13]]), 8000);
+  } },
+  // A thrown knife into the dirt (hay and cloth too; `knifeHit`, stuck, ground): a short dull chuff, grit thrown up,
+  // the blade's small "tk" in it. Soft: nothing rings in the ground.
+  knife_stuck_dirt: { count: 3, make(v) {
+    const seed = 1700 + v * 3, r = K.rng(seed);
+    const thud = K.norm(K.shape(K.hp(K.lp(K.head(rec('kenney/impactSoft_heavy_00' + [1, 3, 0][v - 1] + '.ogg'), 110, 0.5), 2200), 200), 0.3, 20, 90), 0);
+    const spit = K.norm(K.shape(K.glide(K.hp(K.noise(90, 'white', seed), 1000), 5200 + 600 * r(), 1600, 'lp', 0.8, 60), 0.6, 8, 70), 0);
+    const grains = K.norm(K.shape(K.wobble(K.hp(K.noise(200, 'pink', seed + 1), 1800), 0.95, 70, seed + 2), 25, 30, 150), 0);
+    return finish(K.mix([[thud, PRE, -5], [spit, PRE + 0.5, 0], [click('kenney/impactMetal_light_00' + [2, 0, 4][v - 1] + '.ogg', 14, 1.5, 2500), PRE + 1, -10], [grains, PRE + 22, -7]]), 7500);
+  } },
+  // The knife taken back (pulled out of what it stuck in, or lifted from the ground): a short breath of steel coming
+  // free, the hand closing on the grip (the library's caught axe, Robin's pick, played a little quicker). Not a gun
+  // picked up.
+  pickup_knife: { count: 2, make(v) {
+    const free = K.norm(K.shape(K.glide(K.hp(K.noise(100, 'white', 1750 + v), 1800), 2500, 6000, 'lp', 1.0), 40, 15, 45), 0);
+    return finish(K.mix([[free, PRE, -9], [click(WOOD(v === 1 ? 0 : 3), 40, 1.5, 400), PRE + 4, -14], [K.rate(rec('library/axe_catch_a_' + (v + 1) + '.wav'), v === 1 ? 1.08 : 1.15), PRE + 70, 0]]), 10000);
+  } },
+  // A man cut from behind who never saw it (Wade, GD: "A quiet end would fit the rule"): no cry. A grunt stopped
+  // short in the throat (the outlaws' own grunts, lower and cut off), and his breath going out of him (a real man's
+  // breath out, BigSoundBank's "Breathless man", slowed). In place of `outlaw_died`; the cut and the body's fall
+  // are the game's own.
+  outlaw_died_quiet: { count: 3, make(v) {
+    const g = K.head(rec('yell/' + ['3grunt5', '3grunt1', '3grunt3'][v - 1] + '.flac'), 190, 1, 30);
+    const grunt = K.norm(K.lp(K.shape(K.rate(g, 0.88), 0, 60, 110), 2600), 0);
+    const out = K.rate(K.cut(rec('bsb/bsb_1103.ogg'), [21120, 9850, 19750][v - 1], 560), 0.85);
+    const breath = K.norm(K.shape(K.lp(K.hp(out, 200), 4000), 25, 160, 420), 0);
+    return finish(K.mix([[grunt, PRE, -3], [breath, PRE + 70, 0]]), 7000);
   } },
 };
 

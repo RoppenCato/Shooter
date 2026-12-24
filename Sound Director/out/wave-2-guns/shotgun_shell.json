@@ -2,7 +2,7 @@
   "name": "shotgun_shell",
   "category": "wave-2-guns",
   "gain": 0.437,
-  "use": "a shell into a barrel. IN ORDER: file 1 the first, file 2 the second (a little higher). Its seat is peak_ms (0.06 s in). Both in one move: file 1 and, 0.07 s after it, file 2. The sawn-off's too",
+  "use": "a shell into a barrel; its seat is peak_ms (0.06 s in). IN ORDER: file 1 on `reload.in`, file 2 on `reload.in2` (0.60 and 0.75 s in the coach gun's clip, 0.45 and 0.60 s in the sawn-off's). `reloadOne`: file 1 alone on its `in`",
   "variations": [
     {
       "file": "shotgun_shell_1.wav",

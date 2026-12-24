@@ -2,11 +2,11 @@
   "name": "sniper_draw",
   "category": "wave-2-guns",
   "gain": 0.398,
-  "use": "weapon, to the buffalo rifle: cloth, a hand on the wood, the hammer at peak_ms (0.33 s in)",
+  "use": "weapon, to the buffalo rifle: its loudest moment on the clip's `cocked` (0.42 s)",
   "variations": [
     {
       "file": "sniper_draw_1.wav",
-      "seconds": 0.391,
+      "seconds": 0.477,
       "peak_dbfs": -1
     }
   ]

@@ -2,7 +2,7 @@
   "name": "sniper_shut",
   "category": "wave-2-guns",
   "gain": 0.496,
-  "use": "the lever up (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
+  "use": "the lever up, on `reload.home` (1.05 s into the clip): the block locks at peak_ms (0.07 s in)",
   "variations": [
     {
       "file": "sniper_shut_1.wav",

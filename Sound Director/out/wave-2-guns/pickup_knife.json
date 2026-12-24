@@ -1,0 +1,18 @@
+{
+  "name": "pickup_knife",
+  "category": "wave-2-guns",
+  "gain": 0.285,
+  "use": "a thrown knife taken back: instead of pickup_gun",
+  "variations": [
+    {
+      "file": "pickup_knife_1.wav",
+      "seconds": 0.102,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pickup_knife_2.wav",
+      "seconds": 0.102,
+      "peak_dbfs": -1
+    }
+  ]
+}

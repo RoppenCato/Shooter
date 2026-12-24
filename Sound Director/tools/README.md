@@ -31,6 +31,7 @@ One line and the command for each. `tools\paths.json` says where Sonic Pi and ff
 | `sfx-detail.js` | a closer look at chosen events: noise-like (a break) or a few ringing modes (a clank), the clicks after it, its level over 0.8 s | `node tools\sfx-detail.js FILE t1 t2 ...` (seconds) |
 | `sfx-shape.js`, `sfx-profile.js` | the level of an event in steps from a time; the level and the band shares of a whole recording in steps (is there a steady stretch to loop?) | `node tools\sfx-shape.js FILE STEP_MS LEN_MS t1 ...`; `node tools\sfx-profile.js FILE [STEP_MS=250]` |
 | `sfx-seam.js` | a loop's seam in the game's own OGG: the decoded length, the jump from the last sample to the first against a typical step | `node tools\sfx-seam.js out\<set>\game\<loop>.ogg` |
+| `film-check.js` | is every sound in a film where it was laid, and how loud did it come out: finds each sound's own wave in the film's sound (ms early or late, how sure), the film's peak and clipped samples | `node tools\film-check.js FILM.mp4 --set out\<set>\game LIST.json [LIST.json ...]` (a list: `{ seconds, sounds: [{ t, name, k }] }`, Virgil, AD's `work\fx\arms-<gun>\sounds.json`) |
 | `fetch-common-sounds.mjs` | fetches sounds from the common library (`library\INDEX.md`); written by Clive, GD | see its header |
 
 Not in this folder: `work\queue.sh` (made per game, `docs\pipeline.md`) runs renders one after another, since only one engine can run at a time.

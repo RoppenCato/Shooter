@@ -2,7 +2,7 @@
   "name": "rifle_dry",
   "category": "wave-2-guns",
   "gain": 0.324,
-  "use": "dry, weapon rifle: the hammer on an empty chamber",
+  "use": "dry, weapon rifle: the hammer on an empty chamber. The clip shuts the lever again at 0.30 s (`dry.shut`): rifle_lever_up there, and rifle_lever_down 0.15 s before it",
   "variations": [
     {
       "file": "rifle_dry_1.wav",

@@ -211,6 +211,18 @@ the knife (a bowie). His clips' first moments, which may move (seconds from a cl
 | the buffalo rifle | reload 1.50: lever down 0.20, the case rings out 0.25, round in 0.75, lever up 1.05; perhaps a breath through the glass |
 | the knife | slash 0.12 into the clip, backhand the same; thrown: leaves the hand at 0.15; then stuck in wood, in a man, or a clatter on stone |
 
-**My set is `out\wave-2-guns`** (46 sounds; the table of names, gains and loudest moments is in its `NOTES.md`).
-The game's own names are `rifle` and `shotgun`; **`sawnoff`, `sniper` and `knife` are my guesses** until Wade, GD
-names them. Not in the game yet. The sawn-off shares the coach gun's shells, hammers and empty click.
+**The final moments** (Virgil, AD, later the same day) are in `moments` of `Art Director\out\<gun>\<gun>.json`
+(`rifle`, `shotgun`, `sawnoff`, `longrifle`, `knife`) and in words in each folder's `NOTES.md`; the table above was
+his first. What moved: the repeater's lever is down 0.165 and home 0.315 s after the shot; **its reload ends with
+the hand home on the wood at 0.20 s, no lever**; its draw works the lever (0.16, 0.27); the coach gun's shells go in
+at 0.60 and 0.75, shut 1.05, **both hammers back in one move** at 1.25; the sawn-off's 0.45, 0.60, 0.78, 0.95; a
+`reloadOne` on both shotguns (one shell); the buffalo rifle's hammer is drawn at 1.32; the empty click of the
+repeater shuts the lever at 0.30 and the buffalo rifle's draws the hammer again at 0.30.
+
+**My set is `out\wave-2-guns`** (51 sounds; the table of names, gains, loudest moments and the moment each belongs
+on is in its `NOTES.md`). **The game's ids** (Wade, GD, 2026-12-24): `rifle`, `shotgun`, `sawnoff`, `longrifle` (my
+files are `sniper_*`; he maps them in one line), `knife`; keys 4, 5, 6; all at once with `?guns=1`. The first cut is
+in the game (his 2f3a602); he lays the reloads by shares of the reload's time until the models are wired, then by
+Virgil, AD's moments. The buffalo rifle reloads by itself 0.45 s after the shot. Outlaws carry the six-shooter, the
+repeater and the coach gun only. `?vol=0` runs the sound with nothing heard, and with `?drive=1` the page lists
+every file it starts in `dev.heard`. The sawn-off shares the coach gun's shells, hammers and empty click.

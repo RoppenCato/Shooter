@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_died_quiet",
+  "category": "wave-2-guns",
+  "gain": 0.182,
+  "use": "a man killed by the knife from behind who never saw it: placed at him, INSTEAD OF outlaw_died (no cry); knife_cut and outlaw_fall as always",
+  "variations": [
+    {
+      "file": "outlaw_died_quiet_1.wav",
+      "seconds": 0.621,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_died_quiet_2.wav",
+      "seconds": 0.572,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_died_quiet_3.wav",
+      "seconds": 0.61,
+      "peak_dbfs": -1
+    }
+  ]
+}

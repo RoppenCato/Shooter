@@ -3,22 +3,36 @@
 Robin, 2026-12-24, in Virgil, AD's chat (relayed to me by Virgil, AD the same day): "add more guns, like * shotgun *
 sawn off shotgun * rifle * sniper (aim with right click) * knife (throw with right click)".
 
-This is a **first cut** of the sound of all five: **46 sounds, 102 files, 825 KB**, every file inside 60 KB (the
-largest is 20.4 KB). Everything here is **mine** until Robin has heard it. Nobody in the studio has heard any of it.
-It is made ahead of the art and the rules: the repeater and the coach gun are in the game today with stand-in
-noises; the sawn-off, the buffalo rifle and the knife are not in the game yet.
+This is the **second cut** of the sound of all five, made the same day as the first: **51 sounds, 116 files,
+902 KB**, every file inside 60 KB (the largest is 20.4 KB). Everything here is **mine** until Robin has heard it.
+Nobody in the studio has heard any of it.
 
-**To listen:** `preview.mp3` (77 s). Each weapon is drawn, fired, reloaded, and then heard from an outlaw, close and
-from across the town. Headphones or the computer's speakers: a phone loses the boom, and the boom is what tells a
-coach gun from a rifle.
+**What the second cut changed** (the first is in the game, Wade, GD's commit 2f3a602):
+
+- **The handling is laid on Virgil, AD's finished hands** (the `moments` in his `out\<gun>\<gun>.json`). Ten files
+  were built again: `rifle_start`, `rifle_end`, `rifle_draw`, `shotgun_cock` (2), `shotgun_draw`, `sawnoff_open`
+  (2), `sawnoff_draw`, `sniper_draw`. The other 92 files are the same to the byte.
+- **The repeater's reload no longer ends with the lever.** Virgil, AD: "In reloadEnd the hand comes home on the
+  wood at 0.20." So `rifle_end` is a palm on the fore-end now. The lever is worked on the draw instead.
+- **The two hammers go back in one move** of the thumb (Virgil, AD), two clicks 0.04 s apart, not one and then
+  the other.
+- **Every draw starts with its clip.** Their loudest moments were later in my files than in his clips, so his film
+  had to cut the front off three of them.
+- **Five new sounds asked for by Wade, GD**: the knife's slash on a wooden wall and on stone, a thrown knife into the
+  dirt, the knife taken back, and a quiet end for a man cut from behind.
+
+**To listen:** `preview.mp3` (88 s). Each weapon is drawn, fired, reloaded as its clips go, and then heard from an
+outlaw, close and from across the town. Headphones or the computer's speakers: a phone loses the boom, and the boom
+is what tells a coach gun from a rifle.
 
 | From | What |
 | --- | --- |
-| 0:00 | **The repeater.** Drawn; three shots at 0:01.4, the lever down and home after each; an empty click at 0:04; a reload at 0:04.7 (four rounds, then the lever); to the shoulder and a shot at 0:08; an outlaw's, two close at 0:09.6, two far at 0:11 and 0:13 |
-| 0:15 | **The coach gun.** Drawn, the two hammers; one barrel at 0:15.9 and the other at 0:16.2; broken open at 0:17.4, two shells in, snapped shut, the hammers; **both barrels at once at 0:19.3**; a reload; one barrel at 0:22.4; an empty click; an outlaw's close at 0:23.9, far at 0:25.4 and 0:26.9 |
-| 0:29 | **The sawn-off.** Out of its leather; two barrels one after the other at 0:29.8; flicked open, two shells, flicked shut at 0:31; **both barrels at 0:32.7**; a reload; a shot at 0:35.4; an outlaw's close at 0:36.4, far at 0:37.8 and 0:39 |
-| 0:41 | **The buffalo rifle** (the sniper). Drawn; to the eye and a breath at 0:42.4; **the shot at 0:43.8**; the reload at 0:46.4 (the lever down, the long case ringing out, the round in, the lever up, the hammer); again at 0:49.8 and 0:54; an empty click; an outlaw's close at 0:57.7, far at 0:59 and 1:02.5 |
-| 1:06 | **The knife.** Drawn; two slashes in the air at 1:07.3; two that cut at 1:08.7; thrown into wood at 1:10.5; thrown into a man at 1:12; thrown onto stone at 1:13.7; into wood again; a last cut |
+| 0:00 | **The repeater.** Drawn, the lever worked as it comes up; three shots at 0:01.4, the lever down and home after each; an empty click at 0:04 and the lever tried; a reload at 0:04.7 (rolled over, four rounds from 0:05.4, the hand home on the wood at 0:06.7); to the shoulder and a shot at 0:08; an outlaw's, two close at 0:09.6, two far at 0:11 and 0:13 |
+| 0:15 | **The coach gun.** Drawn, the two hammers in one move; one barrel at 0:15.9 and one shell put back from 0:16.5; the right barrel then the left at 0:18.3; a click on nothing; broken open at 0:19.8, two shells in, snapped shut, the hammers; **both barrels at once at 0:21.7**; an outlaw's close at 0:23.4, far at 0:24.9 and 0:26.4 |
+| 0:29 | **The sawn-off.** Out of its leather; two barrels one after the other at 0:29.8; flicked open at 0:31, two shells, flicked shut, the hammers; **both barrels at 0:32.7**; a reload; a shot at 0:35.4; an outlaw's close at 0:36.4, far at 0:37.8 and 0:39 |
+| 0:41 | **The buffalo rifle** (the sniper). Drawn; to the eye and a breath at 0:42.4; **the shot at 0:43.8**; the reload at 0:46.3 (the lever down, the long case ringing out, the round in, the lever up, the hammer); again at 0:49.8 and 0:54; an empty click at 0:56.8 and the hammer drawn again; an outlaw's close at 0:57.7, far at 0:59 and 1:02.5 |
+| 1:06 | **The knife.** Drawn; two slashes in the air at 1:07.3; two that cut at 1:08.7; thrown into wood at 1:10.5; into a man at 1:12; onto stone at 1:13.7; into wood again; a cut |
+| 1:17 | **New for the knife.** The slash on a wooden wall at 1:17.7 and 1:18.3; on stone at 1:19.1 and 1:19.7; thrown into the dirt at 1:20.5 and taken back at 1:21.9; again at 1:22.5; **a man cut from behind who makes no cry at 1:24.8 and 1:26.6**: the cut, his breath going out, his body landing |
 
 ## What makes each gun its own
 
@@ -44,30 +58,35 @@ rifle** is the deepest and by far the longest: its roll comes back late, from th
 after the shot. The coach gun and the buffalo rifle measure alike in colour; what parts them is the length and the
 late echo. **Both barrels** are two shots a hundredth of a second apart, not one shot made louder.
 
-Each shot is the fullest of four rolls of the noise, and a gun's three shots are then set to the same loudness. The repeater
-and the buffalo rifle sit at the top of what a file can hold (gain 1.0): the buffalo rifle is 0.1 dB under what I
-aimed for.
+Each shot is the fullest of four rolls of the noise, and a gun's three shots are then set to the same loudness. The
+repeater and the buffalo rifle sit at the top of what a file can hold (gain 1.0): the buffalo rifle is 0.1 dB under
+what I aimed for. The shots are as in the first cut.
 
-## The sounds, and how I think the game plays them
+## The sounds, and how the game plays them
 
-The names follow the game's own: `rifle` and `shotgun` are Wade, GD's. **`sawnoff`, `sniper` and `knife` are my
-guesses** until he has named them; a rename is one line here. `game\wave-2-guns.json` has every sound's files, its
-gain against the six-shooter's shot at 1.0, its length, and `peak_ms`: where in each file its loudest moment is, so
-the game can lay that moment on the hand in the picture. The moments are Virgil, AD's first ones (2026-12-24; he
-says they may still move): every handling sound is its own file so that the game, not the file, decides when.
+The names: `rifle`, `shotgun`, `sawnoff` and `knife` are the game's own ids. **`sniper_*` is the game's
+`longrifle`**: Wade, GD maps it in one line, so the files keep their names. `game\wave-2-guns.json` has every
+sound's files, its gain against the six-shooter's shot at 1.0, its length, and `peak_ms`: where in each file its
+loudest moment is.
+
+**The rule for all handling: one file is one moment, and its loudest moment (`peak_ms`) goes on the moment of the
+same name in Virgil, AD's JSON.** The tables give his numbers as they stand on 2026-12-24; if a moment moves, the
+sound moves with it and no file has to be made again. A draw, `rifle_start` and `rifle_end` begin with their clip:
+start them when the clip starts, or lay the loudest moment on the clip's moment; it is the same thing to within
+3 ms.
 
 ### The repeater (`rifle`)
 
 | Sound | Files | Gain | Loudest moment | When |
 | --- | --- | --- | --- | --- |
 | `rifle_shot` | 3 | 1.0 | at once | `shot`: at the ear, flat |
-| `rifle_lever_down` | 3 | 0.447 | 0.064 s in | the lever at the bottom of its swing: 0.15 s after the shot in the clip; the empty case leaves 0.02 s later, in the file |
-| `rifle_lever_up` | 3 | 0.507 | 0.072 s in | the lever home, lower and firmer: 0.36 s after the shot in the clip |
-| `rifle_start` | 1 | 0.227 | 0.13 s in | `reloadStart`: the rifle rolled over in the hands; at once |
-| `rifle_round` | 4 | 0.417 | 0.11 s in | `reloadRound`: a round through the gate; the seat is where the six-shooter's is, so the same code lays it. At random: twelve rounds are too many to count by ear |
-| `rifle_end` | 1 | 0.442 | 0.222 s in | `reloadEnd`: the lever worked once, quick (down 0.064 s in, home at the loudest moment): "ready" |
-| `rifle_draw` | 1 | 0.355 | 0.312 s in | `weapon`: cloth, a hand on the wood, the hammer back |
-| `rifle_dry` | 2 | 0.324 | at once | `dry` |
+| `rifle_lever_down` | 3 | 0.447 | 0.064 s in | on `fire.lever`, **0.165 s** after the shot: the lever at the bottom of its swing; the empty case leaves 0.02 s later, in the file |
+| `rifle_lever_up` | 3 | 0.507 | 0.072 s in | on `fire.home`, **0.315 s** after the shot: the lever home, lower and firmer |
+| `rifle_start` | 1 | 0.257 | 0.45 s in | `reloadStart`: the rifle rolled over, cloth and leather all the way, the gun settling in the hand on `ready` (0.45 s). **Built again** |
+| `rifle_round` | 4 | 0.417 | 0.11 s in | `reloadRound`: a round through the gate, its seat on `seat` (0.108 s), as the six-shooter's. At random: twelve rounds are too many to count by ear |
+| `rifle_end` | 1 | 0.285 | 0.197 s in | `reloadEnd`: cloth, and the palm taking the fore-end on `home` (0.20 s). **No lever. Built again** |
+| `rifle_draw` | 1 | 0.49 | 0.268 s in | `weapon`: cloth, a hand on the wood, the lever down (0.16 s) and home (0.27 s, the loudest moment), with no case to throw out. **Built again** |
+| `rifle_dry` | 2 | 0.324 | at once | `dry`: the click. The clip shuts the lever again at 0.30 s: `rifle_lever_up` there, and `rifle_lever_down` 0.15 s before it (my guess: the clip gives no moment for the lever going down) |
 | `rifle_aim` | 2 | 0.138 | | Mouse 2 pressed: to the shoulder. Quiet on purpose |
 | `rifle_near`, `rifle_far` | 3, 3 | 0.892, 0.351 | | `enemyShot`: as the six-shooter's two (near alone to 20 m, far alone from 60 m) |
 
@@ -76,101 +95,130 @@ says they may still move): every handling sound is its own file so that the game
 | Sound | Files | Gain | Loudest moment | When |
 | --- | --- | --- | --- | --- |
 | `shotgun_shot` | 3 | 0.989 | at once | `shot`, one barrel |
-| `shotgun_both` | 2 | 0.892 | at once | `shot` with both barrels (`shells` 2): **instead of** `shotgun_shot`, not on top of it |
-| `shotgun_open` | 2, **by count** | 0.457 | 0.152 s in | `reloadStart`: file k for k empty shells. The barrels drop on their stop at the loudest moment (0.15 s into the clip); the empties leave 0.10 s after |
-| `shotgun_shell` | 2, **in order** | 0.437 | 0.063 s in | a shell into a barrel: file 1, then file 2 (a little higher). For both in one move (the clip: 0.75 s): file 1 and, 0.07 s after it, file 2 |
-| `shotgun_shut` | 2 | 0.507 | at once | snapped shut (the clip: 1.10 s): the firmest clack in the game |
-| `shotgun_cock` | 2 | 0.385 | 0.135, 0.145 s in | the two hammers after the snap; the second is "ready" (I laid it 1.28 s into a reload of 1.50) |
-| `shotgun_draw` | 1 | 0.351 | 0.347 s in | `weapon`: cloth, a hand on the fore-end, the two hammers |
+| `shotgun_both` | 2 | 0.892 | at once | `shot` with both barrels: **instead of** `shotgun_shot`, not on top of it |
+| `shotgun_open` | 2, **by count** | 0.457 | 0.152 s in | on `reload.open` (0.15 s): file k for k empty shells (`reloadOne`: file 1). The barrels drop on their stop at the loudest moment; the empties leave 0.10 s after, on `out` |
+| `shotgun_shell` | 2, **in order** | 0.437 | 0.063 s in | a shell into a barrel. `reload`: file 1 on `in` (0.60 s) and file 2 on `in2` (0.75 s). `reloadOne`: file 1 alone on its `in` (0.75 s) |
+| `shotgun_shut` | 2 | 0.507 | at once | on `reload.shut` (1.05 s): the firmest clack in the game |
+| `shotgun_cock` | 2 | 0.368 | 0.074, 0.079 s in | on `reload.cocked` (1.25 s): the two hammers in one move of the thumb, two clicks 0.04 s apart; the second is "ready". **Built again** |
+| `shotgun_draw` | 1 | 0.316 | 0.238 s in | `weapon`: cloth, a hand on the fore-end, the two hammers on `draw.cocked` (0.24 s). **Built again** |
 | `shotgun_dry` | 2 | 0.316 | at once | `dry` |
 | `shotgun_near`, `shotgun_far` | 3, 3 | 0.768, 0.306 | | `enemyShot` |
 
-### The sawn-off (`sawnoff`: my name)
+### The sawn-off (`sawnoff`)
 
 Its shells, its hammers and its empty click are the coach gun's (`shotgun_shell`, `shotgun_cock`, `shotgun_dry`): it
-is the same gun cut short.
+is the same gun cut short. In its clips the shells go in at 0.45 and 0.60 s (`reloadOne`: 0.60 s) and the hammers
+back at 0.95 s.
 
 | Sound | Files | Gain | Loudest moment | When |
 | --- | --- | --- | --- | --- |
-| `sawnoff_shot` | 3 | 0.978 | at once | one barrel |
-| `sawnoff_both` | 2 | 0.913 | at once | both at once, instead of `sawnoff_shot` (if Wade, GD's rules give it that) |
-| `sawnoff_open` | 2, **by count** | 0.412 | 0.099 s in | flicked open with the wrist: the air, the latch, the short barrels dropping; the empties fly 0.03 s after |
-| `sawnoff_shut` | 2 | 0.49 | 0.08 s in | flicked shut, a small rattle after |
-| `sawnoff_draw` | 1 | 0.355 | 0.267 s in | out of its leather, the two hammers quick |
+| `sawnoff_shot` | 3 | 0.978 | at once | one barrel. Virgil, AD: `fire` may be cut into after 0.15 to 0.20 s for a quick second shot; the two shots then lie over each other, which is right |
+| `sawnoff_both` | 2 | 0.913 | at once | both at once, instead of `sawnoff_shot` |
+| `sawnoff_open` | 2, **by count** | 0.417 | 0.099 s in | on `reload.open` (0.15 s): the air of the wrist, the latch, the short barrels dropping; the empties fly 0.10 s after, on `out`. **Built again** (they flew too soon) |
+| `sawnoff_shut` | 2 | 0.49 | 0.08 s in | on `reload.shut` (0.78 s): flicked shut, a small rattle after |
+| `sawnoff_draw` | 1 | 0.292 | 0.198 s in | `weapon`: out of its leather, the two hammers on `draw.cocked` (0.20 s). **Built again** |
 | `sawnoff_near`, `sawnoff_far` | 3, 3 | 0.934, 0.328 | | only if an outlaw carries one |
 
-### The buffalo rifle (`sniper`: my name)
+### The buffalo rifle (`sniper_*`; the game's `longrifle`)
 
 A single-shot falling-block rifle with a brass telescope, as Virgil, AD draws it.
 
 | Sound | Files | Gain | Loudest moment | When |
 | --- | --- | --- | --- | --- |
 | `sniper_shot` | 3 | 1.0 | at once | the shot; 2.2 s with its roll |
-| `sniper_open` | 1 | 0.339 | 0.132 s in | the lever down: the block falls at the loudest moment (0.20 s into the clip); the long case rings out 0.05 s after and lands |
-| `sniper_round` | 2 | 0.339 | 0.143 s in | the long round in (0.75 s into the clip) |
-| `sniper_shut` | 2 | 0.496 | 0.074 s in | the lever up, the block locks (1.05 s) |
-| `sniper_cock` | 2 | 0.422 | 0.13 s in | the big hammer drawn back: "ready" (I laid it 1.32 s into a reload of 1.50) |
+| `sniper_open` | 1 | 0.339 | 0.132 s in | on `reload.lever` (0.20 s): the block falls; the long case rings out 0.05 s after, on `out`, and lands |
+| `sniper_round` | 2 | 0.339 | 0.143 s in | on `reload.in` (0.75 s): the long round in |
+| `sniper_shut` | 2 | 0.496 | 0.074 s in | on `reload.home` (1.05 s): the lever up, the block locks |
+| `sniper_cock` | 2 | 0.422 | 0.13 s in | on `reload.cocked` (1.32 s): the big hammer drawn back, "ready". Also 0.30 s after an empty click (`dry.shut`) |
 | `sniper_aim` | 1 | 0.108 | | Mouse 2 pressed: to the eye. Quiet |
-| `sniper_breath` | 2 | 0.068 | | a breath drawn in and held, a moment after the aim (Virgil, AD: "perhaps a breath"). **An extra: leave it out and nothing is missing** |
-| `sniper_draw` | 1 | 0.398 | 0.331 s in | `weapon` |
-| `sniper_dry` | 1 | 0.32 | at once | `dry` |
+| `sniper_breath` | 2 | 0.068 | | a breath drawn in and held, a moment after the aim (Virgil, AD: "perhaps a breath"). **An extra: leave it out and nothing is missing** (Wade, GD leaves it out until Robin has heard the rest) |
+| `sniper_draw` | 1 | 0.398 | 0.417 s in | `weapon`: cloth, a hand on the long barrel's wood, the hammer on `draw.cocked` (0.42 s). **Built again** |
+| `sniper_dry` | 1 | 0.32 | at once | `dry`: the click; then `sniper_cock` on 0.30 s |
 | `sniper_near`, `sniper_far` | 2, 2 | 0.882, 0.359 | | an outlaw's: the far one is a thump and nearly three seconds of roll |
 
-### The knife (`knife`: my name)
+The game reloads this rifle by itself 0.45 s after the shot (Wade, GD), so the lever goes down while the roll still
+sounds. That is right: the roll is the hills, the lever is in your hands.
+
+### The knife (`knife`)
 
 | Sound | Files | Gain | Loudest moment | When |
 | --- | --- | --- | --- | --- |
-| `knife_slash` | 3 | 0.176 | 0.044 to 0.05 s in | the slash and the backhand: land the loudest moment where the blade passes (0.12 s into each clip) |
+| `knife_slash` | 3 | 0.176 | 0.044 to 0.05 s in | on `fire.slash` (0.12 s into `fire` and `fireB`): the slash and the backhand, where the blade passes |
 | `knife_cut` | 3 | 0.661 | at once | a slash that lands on a man: placed, with the game's own hurt or death on top |
-| `knife_throw` | 3 | 0.316 | 0.076, 0.048, 0.114 s in | Mouse 2: land the loudest moment where the knife leaves the hand (0.15 s into the clip); the knife turning away is in the file |
+| `knife_wall_wood` | 3 | 0.38 | at once | **new.** A slash that meets wood (a wall, a post, a door): a small chop, the board's knock, a short dry scrape. Placed at the hit; `knife_slash` plays as always |
+| `knife_wall_stone` | 3 | 0.331 | at once | **new.** A slash that meets stone, rock or iron: steel ringing off it once and skidding. Placed at the hit |
+| `knife_throw` | 3 | 0.316 | 0.076, 0.048, 0.114 s in | on `alt.gone` (0.15 s): where the knife leaves the hand; the knife turning away is in the file |
 | `knife_stuck_wood` | 3 | 0.479 | at once | a thrown knife into wood: placed; the blade shakes itself still |
 | `knife_stuck_man` | 3 | 0.823 | at once | into a man: placed, with the game's hurt or death |
-| `knife_clatter` | 3 | 0.408 | at once | onto stone, rock or the street: placed |
-| `knife_draw` | 1 | 0.269 | 0.058 s in | `weapon`: out of its leather |
+| `knife_stuck_dirt` | 3 | 0.257 | at once | **new.** A thrown knife into the ground (hay and cloth too): a short dull chuff and grit. Nothing rings |
+| `knife_clatter` | 3 | 0.408 | at once | onto stone, rock or the street, when it does not stick: placed |
+| `knife_draw` | 1 | 0.269 | 0.058 s in | `weapon`, and after a throw when there is another: out of its leather (Virgil, AD's film has its loudest moment 0.12 s into `draw`) |
+| `pickup_knife` | 2 | 0.285 | 0.079, 0.077 s in | **new.** A thrown knife taken back: a breath of steel coming free, the hand closing on the grip. Instead of `pickup_gun` |
+| `outlaw_died_quiet` | 3 | 0.182 | 0.22 to 0.25 s in | **new.** A man killed by the knife from behind who never saw it: **instead of `outlaw_died`**, no cry. A grunt stopped short in the throat and his breath going out, 0.6 s long, 10 dB under his cry. `knife_cut` and `outlaw_fall` as always |
 
 The knife is the library's, as Robin's rule asks (Robin, 2026-11-01: "whenever you need a new sound, check if those
 could be used"). The slash is the Survival game's seax swish, which is **his own pick** of a light swing played
 faster (2026-10-15), left plain. The throw is his picked thrown axe (2026-10-24), played a little faster for a
 lighter blade. The knife in wood is his picked axe on wood, played faster. The cut has his picked slap in it
-(2026-10-20). The stab is that game's knife into a beast (delivered there, not judged).
+(2026-10-20). The stab is that game's knife into a beast (delivered there, not judged). The hand in `pickup_knife`
+is his picked caught axe. The quiet end is the outlaws' own grunts from the first hits, lower and cut short, and a
+real man's breath (the same recording as the breath through the glass).
+
+## Virgil, AD's film, checked by measure
+
+`Art Director\out\armoury\armoury.mp4` (32 s, the first cut's sounds on his final moments). `tools\film-check.js`
+looks for each sound's own wave in the film's sound:
+
+- **All 59 sounds are where they were laid, to the sample.** The furthest is 0.0 ms from its moment.
+- **Nothing clips**: the film's peak is -1.6 dBFS. His squeeze of the sum takes 0.3 to 0.9 dB off the shots and
+  gives the quiet sounds about 0.5 dB: the balance is as I levelled it.
+- On a cut, the slash is under the cut (0.01 s apart, the cut 8 dB louder). That is a hit; right.
+- Three draws lost their front in the film (the repeater's 0.04 s, the coach gun's 0.11 s, the sawn-off's 0.07 s),
+  because their loudest moment lay later in my files than in his clips. That is what the second cut puts right.
 
 ## What is weak, said plainly
 
 - **The four shots are built, not recorded.** They are told apart by how I turned them, and the numbers above say
   they differ; whether they sound like these guns is for Robin's ear. Real black powder recordings would settle it:
   the eighteen I found are listed and wait for his yes.
-- **I picked the breath blind.** In the recording of a man out of breath I took what measures like an in-breath (the
-  quieter, brighter half of each pant) and slowed it. It may be an out-breath, or it may sound like panting. It is
-  an extra.
+- **I picked the breaths blind.** In the recording of a man out of breath I took what measures like an in-breath
+  (the quieter, brighter half of each pant) for the glass, and what measures like an out-breath (the louder, lower
+  half) for the quiet end. Either may be the other, or may sound like panting.
+- **The quiet end may be only a sigh.** A grunt cut short and a breath out is my idea of a man who dies without a
+  cry; nobody has heard whether it reads as dying.
 - **A shotgun shell's hollow knock** is a recording I chose by its measure (most of its energy between 250 Hz and
   1 kHz, short): I do not know what was struck to make it.
-- **The reload ends are my guess at the picture**: the repeater's lever worked once, the two hammers thumbed back,
-  the big hammer drawn. If a clip ends another way, the sound follows the clip.
-- **Nothing is laid on a finished clip yet.** Virgil, AD's models come one by one; when a gun's JSON has its final
-  moments I lay the sounds on them, as I did for the six-shooter.
-- **The knife on stone** is bright steel (half its energy above 4 kHz) and short (a quarter of a second).
+- **The repeater's reload now ends softly**: a hand on wood, where the first cut had the lever. It follows the
+  picture. If the reload wants a firmer ending for the ear, the picture has to give it one.
+- **The repeater's empty click**: I do not know when its lever goes down in the clip; I laid it 0.15 s before it
+  shuts.
+- **The knife on stone** (`knife_clatter`) is bright steel (half its energy above 4 kHz) and short.
 
 ## For Robin's ear
 
 1. Do you hear four different guns, or one gun four times? (0:01.4, 0:15.9, 0:29.8, 0:43.8)
 2. Is the buffalo rifle the biggest thing in the game? (0:43.8)
-3. Both barrels at once: does it hit harder than one? (0:19.3 against 0:15.9; 0:32.7 for the sawn-off)
+3. Both barrels at once: does it hit harder than one? (0:21.7 against 0:15.9; 0:32.7 for the sawn-off)
 4. The lever after each rifle shot: a pleasure, or too much? (0:01.4 to 0:03)
 5. The breath through the glass: keep it or drop it? (0:42.6)
 6. The knife: does the throw sound like a knife turning, and the hit in wood like a blade? (1:10.5)
+7. The quiet end: a man dying, or only a sigh? (1:24.8)
 
 ## Not tested
 
-Nothing was heard by anyone. Nothing was run in the game: Wade, GD has not copied it. The repeater's and the coach
-gun's events exist in the game (`Game Developer\src\audio\sound.js` plays stand-ins for them); the three new weapons
-have no rules and no events yet. The moments against the clips were laid by Virgil, AD's first numbers, not against a
-film. Checked by measure: every file's length, peak (-1 dBFS), loudness against the six-shooter's shot, band shares,
-where its loudest moment is; every OGG is inside 60 KB; the preview peaks at -1.4 dBTP.
+Nothing was heard by anyone. The first cut is in the game (Wade, GD's commit 2f3a602); the second is not yet: the
+ten files built again, the five new sounds and the moments above wait for him. The handling is laid on the numbers
+in Virgil, AD's JSON files, read by `tour.js` for the preview; I have not seen his film with the second cut, and I
+cannot see a picture: that a sound meets the hand is his numbers' word. Checked by measure: every file's length,
+peak (-1 dBFS), loudness against the six-shooter's shot, band shares, where its loudest moment is (each draw's is at
+most 3 ms before its clip's moment, never after); every OGG is inside 60 KB; the 92 files not built again are the first cut's
+to the byte; the preview is 88 s, -22.4 LUFS, peak -1.4 dBTP.
 
 ## The budget
 
-102 OGG files, 825 KB together (the six-shooter's set is 272 KB, the things' 419 KB). It is more than any set
-before. If the first load is tight, the guns that are not in a level need not load with it: Wade, GD's call.
+116 OGG files, 902 KB together (the six-shooter's set is 272 KB, the things' 419 KB). Wade, GD, 2026-12-24, on the
+first cut: "825 KB is fine. The first load stands at about 4 MB of sound and is inside the 15 MB." The second adds
+77 KB.
 
 ## Origins and licences
 
@@ -180,4 +228,5 @@ sounds copied with `tools\fetch-common-sounds.mjs` (never moved or renamed in th
 use, but for one: the axe on wood comes from the Wood Chopping Sound Pack (yuralria, itch.io), "free for any project,
 credit optional, not to be resold unaltered" in the Survival game's own notes; it is used here played faster and
 layered, and its plain copy is kept out of the repository. The whole list, sound by sound: `ref\README.md`. The
-source is `build.js` (in the studio: `sfx\wave-2-guns\build.js`).
+source is `build.js` (in the studio: `sfx\wave-2-guns\build.js`); `tour.js` writes the preview's timeline from
+Virgil, AD's moments.

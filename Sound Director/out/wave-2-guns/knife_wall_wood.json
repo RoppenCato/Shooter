@@ -1,0 +1,23 @@
+{
+  "name": "knife_wall_wood",
+  "category": "wave-2-guns",
+  "gain": 0.38,
+  "use": "slash with a world hit, mat wood (a wall, a post, a door): placed at the hit; knife_slash plays as always",
+  "variations": [
+    {
+      "file": "knife_wall_wood_1.wav",
+      "seconds": 0.078,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_wall_wood_2.wav",
+      "seconds": 0.078,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "knife_wall_wood_3.wav",
+      "seconds": 0.078,
+      "peak_dbfs": -1
+    }
+  ]
+}

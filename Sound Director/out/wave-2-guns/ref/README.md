@@ -124,3 +124,9 @@ this set.
 | the knife stuck in a man | `library\sacrifice_stab_a_1` to `3.wav`, `library\hit_w_1` to `3.wav`, `kenney\impactPunch_heavy_000`, `001`, `003.ogg`, `kenney\cloth` |
 | the knife on stone | `rubberduck\metal_sheet_04.ogg`, `metal_hit_01.ogg`, `stone\stone_1`, `3`, `5.flac` |
 | the knife drawn | `kenney\handleSmallLeather.ogg`, `library\axe_catch_a_1.wav`; the steel is noise |
+| the repeater's reload over (second cut: a hand on the wood) | `kenney\cloth1.ogg`, `impactSoft_heavy_001.ogg`, `impactWood_medium_003.ogg`, `rubberduck\hammer_04.ogg` |
+| the knife's slash on a wooden wall | `kenney\chop.ogg`, `kenney\impactWood_medium_001`, `002`, `004.ogg`; the scrape is noise |
+| the knife's slash on stone or iron | `rubberduck\metal_sheet_04.ogg`, `metal_hit_01.ogg`, `kenney\impactMining_000`, `001`, `003.ogg` (a pick on rock); the scrape is noise |
+| a thrown knife into the dirt | `kenney\impactSoft_heavy_000`, `001`, `003.ogg`, `impactMetal_light_000`, `002`, `004.ogg`; the grit is noise |
+| the knife taken back | `library\axe_catch_a_2`, `3.wav` (played 1.08 and 1.15 times as fast), `kenney\impactWood_medium_000`, `003.ogg`; the steel is noise |
+| a man cut from behind, his quiet end | `yell\3grunt1`, `3`, `5.flac` (the outlaws' own grunts, played at 0.88 and cut to 0.17 s), `bsb\bsb_1103.ogg` (what I take for three out-breaths, at 21.1, 9.9 and 19.8 s, slowed to 0.85) |
