@@ -32,6 +32,8 @@ function take(file, lenMs, rate, fallMs) {
   return K.norm(x, 0);
 }
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 35), lpHz || 11000), -58, PRE, 12), -1), 0, 8); }
+// a soft rustle: the start of a cloth or leather recording, lenMs long, low-passed
+const soft = (file, lenMs, lpHz) => K.norm(K.shape(K.lp(K.head(K.load(REF + file), lenMs, 1, 30), lpHz), 6, lenMs * 0.4, lenMs * 0.7), 0);
 const jit = (seed, ms) => (K.rng(seed)() * 2 - 1) * ms;
 
 // the hit itself, without the voice. o: slap, meat, low, splat (files), smackRate, meatDb, wetDb (the splat's level),
@@ -141,12 +143,14 @@ const SOUNDS = {
     return K.mix([[finish(K.mix([[crack, AT, 0], [bone, AT + 0.4, -2], [snap, AT + 0.3, -4], [knock, AT + 1, -2],
       [stab, B, -4], [K.norm(gout, 0), B + 4, -7], [K.norm(air, 0), B, -17], [push, B + 2, -1], [thump, B, -14]]), 11000), LEAD, 0]]);
   } },
-  // The paint landing after a ball to the head (Virgil, AD: "paint falling over about 0.6 s"): a dozen wet pats in the
-  // dust, thin at first, thickest where most of it lands (the loudest moment, MAIN ms in), a few late ones. Real drops
-  // (blood dripping, from Robin's Survival game), short heads of wet splats, a step in mud under the main one. The
-  // file starts as the world moves again (the end of the hold); placed at the man.
+  // The paint landing after a ball to the head. Virgil, AD measured his finished effect (2026-12-24): after the shot
+  // "the first at 0.42 s, most of it between 0.75 and 0.95, the last at 1.08"; "In the first 0.4 s nothing has landed
+  // yet, it is still in the air". So the file begins with the first drop (0.42 s after the hit) and runs 0.7 s: thin
+  // at first, thickest from 0.33 to 0.53 s in, the loudest moment MAIN ms in (0.85 s after the hit), a few late ones
+  // to 0.66. Real drops (blood dripping, from Robin's Survival game), short heads of wet splats, a step in mud under
+  // the main one. Placed at the man.
   outlaw_head_rain: { count: 3, make(v) {
-    const seed = 930 + 11 * v, r = K.rng(seed), MAIN = 420;
+    const seed = 930 + 11 * v, r = K.rng(seed), MAIN = 430;
     const drops = [];                                                    // every single drop in the three recordings
     for (let f = 1; f <= 3; f++) { const x = K.load(REF + 'library/blood_drip_a_' + f + '.wav'), w = K.n(5), thr = K.peakOf(x).peak * 0.1; let last = -1e9;
       for (let i = 0; i + w < x.length; i += w) { let p = 0; for (let k = i; k < i + w; k++) p = Math.max(p, Math.abs(x[k]));
@@ -154,14 +158,41 @@ const SOUNDS = {
     const pat = (i) => { const k = Math.floor(r() * drops.length), rt = 0.85 + 0.65 * r();
       return i % 3 === 2 ? K.hp(K.norm(K.shape(K.rate(K.head(K.load(REF + 'flesh/splat_' + [1, 2, 3, 5, 6][Math.floor(r() * 5)] + '.flac'), 70 * rt, 0.5, 14), rt), 1, 12, 60), 0), 500)
         : K.norm(K.shape(K.rate(drops[k], rt), 0.5, 20, 90), 0); };
-    const T = [90, 150, 215, 265, 310, 350, 385, 450, 480, 515, 555, 600], L = [];
-    T.forEach((t, i) => { const near = 1 - Math.min(1, Math.abs(t - MAIN) / 330); L.push([pat(i), PRE + t + (r() - 0.5) * 24, -17 + 8 * near + 3 * r()]); });
+    const T = [0, 95, 170, 235, 285, 325, 355, 385, 410, 455, 480, 505, 535, 575, 620, 660], L = [];
+    T.forEach((t, i) => { const near = 1 - Math.min(1, Math.abs(t - MAIN) / 360); L.push([pat(i), PRE + t + (i ? (r() - 0.5) * 22 : 0), -17 + 8 * near + 3 * r()]); });
     const main = K.mix([[K.hp(K.norm(K.shape(K.head(K.load(REF + 'flesh/splat_' + [3, 6, 1][v - 1] + '.flac'), 130, 0.5, 14), 1, 30, 110), 0), 350), 0, 0],
       [K.hp(take('library/step_mud_a_' + [2, 1, 4][v - 1] + '.wav', 120, 1.15, 90), 250), 2, -6], [K.norm(K.shape(drops[(v * 3) % drops.length], 0.5, 20, 90), 0), 0.5, -3]]);
     L.push(K.onPeak(K.norm(main, 0), PRE + MAIN, 0));
-    const dust = K.shape(K.wobble(K.hp(K.noise(520, 'pink', seed + 1), 1500), 0.8, 40, seed + 2), 160, 180, 300);
-    L.push([K.norm(dust, 0), PRE + 150, -24]);
+    const dust = K.shape(K.wobble(K.hp(K.noise(560, 'pink', seed + 1), 1500), 0.8, 40, seed + 2), 220, 200, 320);
+    L.push([K.norm(dust, 0), PRE + 180, -24]);
     return finish(K.mix(L), 9000);
+  } },
+  // The paint on a wall behind him (Virgil, AD, 2026-12-24: "A splash with paint running down goes on a wall behind
+  // him, if one is within 6 m: 0.02 s and a little more by distance (4 m: 0.27 s). One wet slap"). A flat wet slap:
+  // skin for its front, a wet splat and a short splash for the paint, a dull answer from the wall, and two or three
+  // late drops as it starts to run. Placed at the wall, at the moment the paint reaches it.
+  outlaw_head_wall: { count: 3, make(v) {
+    const seed = 960 + 7 * v, r = K.rng(seed);
+    const slap = click('flesh/slap_0' + [2, 5, 3][v - 1] + '.flac', 30, [0.9, 0.84, 0.96][v - 1], 500);
+    const wet = K.hp(K.shape(K.head(K.load(REF + 'flesh/splat_' + [5, 2, 6][v - 1] + '.flac'), 190, 0.5, 14), 1, 40, 150), 350);
+    const fish = K.hp(take('library/fish_land_a_' + [1, 3, 1][v - 1] + '.wav', 110, [1.0, 1.1, 0.9][v - 1], 90), 300);
+    const splash = K.hp(take('library/splash_a_2.wav', 120, [1.0, 0.9, 1.12][v - 1], 100), 600);
+    const wall = K.lp(take('kenney/impactSoft_heavy_00' + [1, 3, 0][v - 1] + '.ogg', 90, 0.9, 80), 600);
+    const x0 = K.load(REF + 'library/blood_drip_a_' + v + '.wav'), drop = (at) => K.norm(K.shape(K.rate(K.head(x0, 80, 0.5, 20), 1.1 + 0.4 * r()), 0.5, 15, 70), 0);
+    return finish(K.mix([[slap, PRE, 0], [K.norm(wet, 0), PRE + 1, -3], [fish, PRE + 2, -6], [splash, PRE + 6, -9], [wall, PRE + 1, -8],
+      [drop(), PRE + 170 + 30 * r(), -15], [drop(), PRE + 250 + 40 * r(), -18], [drop(), PRE + 330 + 30 * r(), -20]]), 9000);
+  } },
+  // His hat coming down (Virgil, AD, 2026-12-24: "it leaves with the hit and comes down about 1.6 s after it, on the
+  // ground. A soft landing would be good"). Felt on dirt: a soft hollow pat, the brim's small scuff, and once more,
+  // smaller, as it settles. Quiet: a grace note after the shot has rolled away. Placed where it lands.
+  outlaw_hat_land: { count: 3, make(v) {
+    const seed = 980 + 5 * v, r = K.rng(seed);
+    const pat = K.hp(K.lp(take('kenney/impactSoft_heavy_00' + [0, 2, 4][v - 1] + '.ogg', 90, [1.35, 1.5, 1.28][v - 1], 80), 2400), 330);      // a heavy soft thing, played faster: lighter
+    const felt = K.hp(soft('kenney/cloth' + [2, 4, 1][v - 1] + '.ogg', 110, 4200), 300);
+    const dust = K.shape(K.hp(K.noise(160, 'pink', seed), 1800), 8, 20, 120);
+    const again = K.hp(K.lp(take('kenney/impactSoft_heavy_00' + [1, 3, 0][v - 1] + '.ogg', 60, 1.7, 60), 2600), 380);
+    const gap = 105 + 25 * r();
+    return finish(K.mix([[pat, PRE, 0], [felt, PRE + 2, -1], [K.norm(dust, 0), PRE + 6, -11], [again, PRE + gap, -8], [K.gain(felt, 0), PRE + gap + 1, -9]]), 7000);
   } },
   // The player hit (`playerHurt`): at the ear, in his own body. The same hit as an outlaw's, darker and with more
   // weight (it is felt, not seen), and his own short grunt: a lower voice than the outlaws'.

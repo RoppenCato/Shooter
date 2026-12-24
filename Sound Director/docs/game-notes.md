@@ -240,7 +240,18 @@ effect that you can really see and feel the impact". The picture (Virgil, AD): a
 frame of the shot, the world held still for about 0.07 s, then paint falling over about 0.6 s and the hat high in the
 air. The game (Wade, GD) holds still about 0.07 s and punches the lens in. A head hit multiplies the harm (2.5, 2.2
 or 1.5 by weapon), so it does not always drop him. My sounds: `outlaw_head_burst` (instead of `outlaw_head`) and
-`outlaw_head_rain`, in `out\wave-1-hits\`; the exact moments come with Virgil, AD's film.
+`outlaw_head_rain`, in `out\wave-1-hits\`, in the game since Wade, GD's 26fd6f0 and 901fe0a (the burst never under half
+its gain; the sound runs on through the hold; on the beat only the struck man holds).
+
+**The measured moments** (Virgil, AD, `Art Director\out\effects\NOTES.md`), seconds after the shot: star and burst
+0.00; the world moves again 0.07; the first paint lands 0.42, most of it between 0.75 and 0.95, the last 1.08; a
+splash on a wall within 6 m behind him 0.02 s and a little more by distance (0.27 s at 4 m); the hat comes down
+about 1.6 s after, with the outlaw's model. The burst is for every ball in the head, also one that does not kill; of
+a scattergun when the killing ball struck the head or half of them did (`struck` returns kind `head`). My sounds
+for these: `outlaw_head_rain` (start 0.42 s after the hit), `outlaw_head_wall`, `outlaw_hat_land`.
+
+**A hit's sound waits for the distance in the game** (250 m a second; Wade, GD), the picture does not. On a head hit
+I asked him to start the burst with no wait, so the hard hit lands on the frame it is drawn.
 
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
