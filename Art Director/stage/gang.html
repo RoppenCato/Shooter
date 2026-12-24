@@ -29,11 +29,11 @@ const men = [], guns = cutGuns();
 for (let i = 0; i < n; i++) {
   const w = bag.wear(kinds[i % kinds.length]); if (only !== null && i !== only) continue;
   const g = dress(wardrobe, w, q.which ?? 'near'), bones = makeBones(), mesh = new THREE.SkinnedMesh(g, outlawPaint()), root = new THREE.Group(); root.add(mesh); mesh.add(bones[0]); mesh.bind(new THREE.Skeleton(bones)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
-  const gm = new THREE.Mesh(guns[w.gun].g, outlawPaint()); gm.castShadow = true; bones[12].add(gm); root.scale.setScalar(w.tall); st.scene.add(root); men.push({ root, mesh, bones, w, i }); log(i, w.kind, w.name, g.attributes.position.count / 3, 'triangles');
+  if (w.gun) { const gm = new THREE.Mesh(guns[w.gun].g, outlawPaint()); gm.castShadow = true; bones[12].add(gm); } root.scale.setScalar(w.tall); st.scene.add(root); men.push({ root, mesh, bones, w, i }); log(i, w.kind, w.name, g.attributes.position.count / 3, 'triangles');
 }
 const toEye = (x, z) => Math.atan2(st.cam.position.x - x, st.cam.position.z - z);
 men.forEach((m, i) => { const k = men.length === 1 ? 0 : i / (men.length - 1) - 0.5, x = only !== null ? Number(q.px ?? (view === 'strip' ? 2.2 : 3.48)) : 3.7 + k * Number(q.wide ?? 7.6), z = view === 'strip' ? Number(q.pz ?? 13) : 19.0 - (i % 2) * 0.5; m.root.position.set(x, 0, z); m.root.rotation.y = toEye(x, z) + (Number(q.turn ?? 0) + (only === null ? (i * 37) % 50 - 25 : 0)) * Math.PI / 180; });
-const STATE = { idle: {}, look: { look: 40 }, ready: { ready: true }, aim: { ready: true, aiming: true, pitch: Number(q.pitch ?? 0) }, walk: { fwd: 1.4 }, run: { fwd: 3.2, ready: true }, back: { fwd: -2, ready: true }, side: { side: 1.6, ready: true }, right: { side: -1.6, ready: true }, slant: { fwd: 1.8, side: 1.8, ready: true } };
+const STATE = { idle: {}, near: { near: true }, fear: { fear: true }, look: { look: 40 }, ready: { ready: true }, aim: { ready: true, aiming: true, pitch: Number(q.pitch ?? 0) }, walk: { fwd: 1.4 }, run: { fwd: 3.2, ready: true }, back: { fwd: -2, ready: true }, side: { side: 1.6, ready: true }, right: { side: -1.6, ready: true }, slant: { fwd: 1.8, side: 1.8, ready: true } };
 /** Lets a man do a thing for t seconds and leaves him as he is then. */
 function act(m, pose, t) {
   const mv = makeMotion({ gun: m.w.gun, seed: 'x' + (q.mseed ?? m.i), girth: m.w.girth, boss: false }); if (q.aim) Object.assign(mv.aim, {}); let p; const [name, extra] = pose.split('-'), before = { fire: 'aim', hurt: q.while ?? 'ready', die: q.while ?? 'ready' }[name] ?? name;

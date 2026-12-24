@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Body, V, Frame, DEG, TAU, sleeve, skin, hand, revolver, hat, boot, strap, plate, cut, box, pipe, steps, smooth, lerp, clamp, TRIGGER_HAND, table } from './outlaw-kit.js';
 import { MEN, headNet, onFace } from './outlaw-head.js';
-import { BIND as J, carry } from './gang-rig.js';
+import { BIND as J, LEN as LENS, carry } from './gang-rig.js';
 
 import { SLOTS } from './gang-dress.js';
 export { SLOTS };
@@ -64,6 +64,8 @@ function feet(P, spurs) {
 }
 const seat = (P) => P.add(B.cloth(steps(-180, 180, 10), [0.77, 0.81, 0.86, 0.96, 1.03], { flat: true, lift: 0.002 }), tones('trousers'), 'body');
 
+/** The rows of a sleeve laid evenly, so its stripes are of one width. */
+const stripes = (rows, t0, t1, n) => steps(t0, t1, n).map((t) => { let i = 0; while (i < rows.length - 2 && rows[i + 1][0] < t) i++; const a = rows[i], b = rows[i + 1], k = clamp((t - a[0]) / (b[0] - a[0])); return a.map((v, j) => (j ? lerp(v, b[j], k) : t)); });
 const PARTS = {
   // ---- from the belt down
   'legs-boots': (P) => { seat(P); for (const [s, L] of legs) { P.add(sleeve(L, LEG, 7, { flat: true, soft: 0.1, fold: (a, t) => 0.005 * Math.sin(a * 2 + t * 8) }), tones('trousers'), 'leg' + s); P.add(sleeve(L, SHAFT, 7, { flat: true, soft: 0.1 }), tones('boot'), 'leg' + s); } feet(P, true); },
@@ -91,6 +93,17 @@ const PARTS = {
     P.add(strap(line, 0.050, 0.007, { flat: true }), 'leather', 'body'); P.add(strap(back, 0.050, 0.007, { flat: true }), 'leather', 'body');
     for (let t = 0.1; t < 0.95; t += 0.075) { const a = lerp(38, -62, t), y = lerp(1.455, 1.04, t), q = lerp(38, -62, t + 0.02), r = lerp(1.455, 1.04, t + 0.02), w = K.at(q, r).sub(K.at(a, y)); P.add(box(0.012, 0.044, 0.012), 'brass', 'body', Frame.ways(K.at(a, y, 0.022), K.out(a, y), K.out(a, y).cross(w)), { fine: true }); }
   },
+
+  // ---- a prisoner's: no gun, no belt, no hat; county stripes round the whole of him
+  'shirt-jail': (P) => { P.add(B.cloth(steps(-180, 180, 14), steps(0.835, 1.495, 12), { flat: true, lift: (a, y, i, j) => 0.012 + 0.012 * smooth(y, 0.98, 0.84) + (i % 2 ? 0.004 : 0) + (j % 2 ? 0.005 : -0.002) }), (p, n, i) => [Math.floor((p.y - 0.835) / 0.055) % 2 ? 'stripe' : 'shirt', tones('shirt', [1, 0.94, 1.05])(p, n, i)[1]], 'body'); for (const y of [1.36, 1.24, 1.12]) P.add(knob(0.010, 0.005), 'dark', 'body', ways(B, 0, y, 0.020), { fine: true }); },
+  'sleeves-jail': (P) => {
+    const arm = [[-0.85, 0.052, 0.052, 0.056, 0.056, 2], [-0.35, 0.066, 0.062, 0.066, 0.066, 2.2], [0.02, 0.070, 0.062, 0.066, 0.066, 2.2], [0.3, 0.063, 0.059, 0.063, 0.063, 2], [0.72, 0.060, 0.057, 0.060, 0.060, 2], [1.2, 0.058, 0.055, 0.059, 0.059, 2], [1.6, 0.060, 0.056, 0.060, 0.060, 2], [1.84, 0.058, 0.054, 0.058, 0.058, 2.1]], rows = [arm[0], ...stripes(arm, -0.35, 1.84, 13), [1.85, 0.040, 0.038, 0.042, 0.042, 2.1]];
+    for (const [s, L] of arms) P.add(sleeve(L, rows, 7, { flat: true, soft: 0.14, fold: (a, t) => 0.005 * Math.sin(a * 2 + t * 11) * smooth(t, 0, 0.3) }), (p, n, i) => { const o = V(Math.abs(p.x) - LENS.shoulderW, p.y - LENS.shoulderY, 0), t = (o.x - o.y) * 0.707; return [Math.floor((t + 0.6) / 0.05) % 2 ? 'stripe' : 'shirt', tones('shirt', [1, 0.94, 1.05])(p, n, i)[1]]; }, 'arm' + s);
+  },
+  'legs-jail': (P) => { const k = tones('trousers'), way = (p, n, i) => [Math.floor((p.y + 0.0) / 0.0555) % 2 ? 'stripe' : 'shirt', k(p, n, i)[1]]; const Q = { add: (g, c, ...r) => P.add(g, way, ...r) }; seat(Q); const all = [...LEG.slice(0, 4), ...LONG]; for (const [s, L] of legs) P.add(sleeve(L, [all[0], ...stripes(all, all[1][0], all.at(-1)[0], 14)], 7, { flat: true, soft: 0.1, fold: (a, t) => 0.005 * Math.sin(a * 2 + t * 8) }), way, 'leg' + s); feet(P, false); },
+  'hand-open': (P) => { const { g, m } = hand(J.handR, { f: [[30, 40, 24, 2], [36, 46, 28, 0], [42, 50, 30, -2], [48, 54, 32, -4]], t: [14, 5, 0, 20, 26] }, { elbow: J.armR.b, which: 'cut', flat: true, size: 1.03 }); P.add(g, tones('skin'), 'handR', m); },
+  'crown': (P) => { const az = [0, 40, 80, 120, 160, 200, 240, 280, 320, 360], rows = [40, 58, 76].map((el, i) => az.map((a, j) => headNet(MEN.portrait, [a], 1, () => (i ? el : el - (a > 90 && a < 270 ? 12 : j % 2 ? 6 : -3)), [6, 13, 15][i] + (j % 2 ? 3 : 0))[0][0].add(J.head.o))), top = headNet(MEN.portrait, [0], 1, () => 90, 14)[0][0].add(J.head.o); rows.push(az.map(() => top.clone())); P.add(skin(rows, { open: true, flat: true }), tones('hair', [1, 0.86, 1.12]), 'head'); },
+  'cap-jail': (P) => { const at = (el, a, off) => headNet(MEN.portrait, [a], 1, () => el, off)[0][0].add(J.head.o), az = [0, 40, 80, 120, 160, 200, 240, 280, 320, 360], rows = [[34, 10], [46, 13], [58, 15], [74, 16]].map(([el, off]) => az.map((a) => at(el + (a > 90 && a < 270 ? 0 : 6), a, off))), top = at(90, 0, 16); rows.push(az.map(() => top.clone())); P.add(skin(rows, { open: true, flat: true }), (p, n, i) => { const e = Math.atan2(p.y - J.head.o.y - 0.06, Math.hypot(p.x, p.z - J.head.o.z)) ; return [Math.floor((e + 1) / 0.22) % 2 ? 'stripe' : 'shirt', tones('shirt', [1, 0.94, 1.05])(p, n, i)[1]]; }, 'hat'); },
 
   // ---- the chest
   'front': (P) => { // what shows in an open coat

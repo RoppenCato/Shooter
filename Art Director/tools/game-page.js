@@ -157,3 +157,16 @@ export async function thrownPaint(file = 'out/effects/thrownpaint.js') {
   const frame = () => { d.paused = hold > 0; live = true; d.frames(1); if (hold > 0) hold -= step; felt += step; d.paused = true; for (const f of falls) { if (f.t > 0 && (f.t -= step) <= 0) paint.fell(f.e.x, f.e.y, f.e.z); } };
   return { paint, frame };
 }
+
+/**
+ * A room of one of the houses with rooms (stage\lib\houses), seen from the free place nearest one of its corners (from: 'sw', 'ne' ..) across to the
+ * other. file: its name in work/game; look: degrees up or down. Without a room's name it returns the names.
+ */
+export async function room(house, name, from = 'sw', file = `${house}-${name}`, look = -8, floor = null) {
+  const T = window.town.towns.find((q) => q.h.id === house), P = T.e.plan; if (!name) return P.rooms.map((r) => `${r.name}@${r.floor}`).join(' ');
+  const r = P.rooms.find((q) => q.name === name && (floor === null || q.floor === floor)); if (!r) throw new Error(`no room ${name} in ${house}`);
+  const [x0, z0, x1, z1] = r.rect, W = x1 - x0, D = z1 - z0, cx = from.includes('w') ? x0 : from.includes('e') ? x1 : (x0 + x1) / 2, cz = from.includes('n') ? z0 : from.includes('s') ? z1 : (z0 + z1) / 2, y = r.y; let best = null;
+  for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) { const x = x0 + 0.5 + ((W - 1) * i) / 24, z = z0 + 0.5 + ((D - 1) * j) / 24; if (P.boxes.some((b) => b[3] > x - 0.32 && b[0] < x + 0.32 && b[5] > z - 0.32 && b[2] < z + 0.32 && b[4] > y + 0.05 && b[1] < y + 1.8)) continue; if (P.things.some((q) => Math.abs(q.x - x) < 0.5 && Math.abs(q.z - z) < 0.5 && Math.abs(q.y - y) < 1.2)) continue; const d = Math.hypot(x - cx, z - cz); if (!best || d < best.d) best = { x, z, d }; }
+  if (!best) throw new Error(`no free place in ${name}`); const tx = from.includes('w') ? x1 : from.includes('e') ? x0 : (x0 + x1) / 2, tz = from.includes('n') ? z1 : from.includes('s') ? z0 : (z0 + z1) / 2, c = T.cos, s = T.sin, put = (x, z) => [T.h.at[0] + x * c + z * s, T.h.at[1] - x * s + z * c], [px, pz] = put(best.x, best.z), [qx, qz] = put(tx, tz);
+  return shot(file, [px, pz, (Math.atan2(-(qx - px), -(qz - pz)) * 180) / Math.PI, look, y]);
+}

@@ -1,0 +1,218 @@
+--- a/src/view/loose.js
++++ b/src/view/loose.js
+@@ -9,6 +9,7 @@
+ import { Batch, skyLit } from './batch.js';
+ import { buildKind, GLASS } from './props.js';
+ import { holdAt } from '../sim/things.js';
++import { raycast } from '../sim/collide.js';
+ import { THINGS } from '../data/things.js';
+ import KIT from '../../assets/models/things/things.json';
+ import kitFile from '../../assets/models/things/things.glb?url';
+@@ -26,6 +27,7 @@
+ const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0 };
+ /** How many of each broken piece can lie about at once (three broken things of a kind), and for how long. */
+ const POOL = { 'piece-plank': 24, 'piece-frame': 12, 'piece-stave': 21, 'piece-hoop': 6, 'piece-leg': 9, 'piece-slat': 9, 'piece-neck': 24 };
++const HOUSE_POOL = { 'piece-top': 16, 'piece-board': 24, 'piece-field': 9, 'piece-drawer': 9, 'piece-turned': 12, 'piece-cloth': 6, 'piece-shard': 24, 'piece-blue': 12, 'piece-mirror': 15, 'piece-brass': 6 };
+ const BOXES = 48; // the stand-in's planks
+ const LIES = 9;
+ /** Which colour of glass a bottle is: the names as often as Virgil, AD's list says. */
+@@ -273,7 +275,7 @@
+   return t;
+ }
+ 
+-export function makeLoose(scene) {
++export function makeLoose(scene, furniture = null) {
+   const group = new THREE.Group();
+   group.name = 'things';
+   scene.add(group);
+@@ -338,6 +340,8 @@
+     group.add(mesh);
+     return mesh;
+   }
++  // Virgil, AD's furniture (assets/models/houses/houses.js) takes the lamps' light by number: walls stop it.
++  const lampLight = (x, y, z) => (furniture && last ? furniture.lampAt(last.level.view.lights.filter((l) => l.drawn), x, y, z, (ox, oy, oz, dx, dy, dz, far) => !!raycast(last.level.world, ox, oy, oz, dx, dy, dz, far, true)) : 0);
+   const skyOf = (count) => {
+     const a = new THREE.InstancedBufferAttribute(new Float32Array(count).fill(1), 1);
+     a.setUsage(THREE.DynamicDrawUsage);
+@@ -363,7 +367,13 @@
+       const small = kind === 'bottle' || kind === 'glass';
+       const sky = skyOf(list.length);
+       const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
+-      if (kit && KIT.models[name]) {
++      const own = furniture?.shape(name);
++      if (own) {
++        const g = own.clone();
++        set.lamp = skyOf(list.length);
++        g.setAttribute('lampVis', set.lamp);
++        set.meshes.push(instanced(g, furniture.material, list.length, sky, `things:${name}`, false)); // indoors: its shade is in its paint
++      } else if (kit && KIT.models[name]) {
+         const glass = KIT.models[name].material === 'glass';
+         set.meshes.push(instanced(kit.shapes[name].clone(), glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
+         if (kind === 'cart' && kit.shapes[KIT.cart.wheel]) {
+@@ -439,6 +449,15 @@
+       all.push(...p.d);
+       pools[name] = p;
+     };
++    if (furniture) {
++      for (const [name, count] of Object.entries(furniture.pieces ? HOUSE_POOL : {})) {
++        const g = furniture.shape(name).clone();
++        const lamp = skyOf(count);
++        g.setAttribute('lampVis', lamp);
++        pool(name, g, furniture.material, count);
++        pools[name].lamp = lamp;
++      }
++    }
+     if (kit) {
+       for (const [name, count] of Object.entries(POOL)) if (kit.shapes[name]) pool(name, kit.shapes[name].clone(), KIT.models[name].material === 'glass' ? kit.glass : kit.things, count);
+     } else {
+@@ -515,6 +534,10 @@
+     const v = probe(x, y + 0.2, z);
+     w.set.sky.setX(w.n, v);
+     w.set.sky.needsUpdate = true;
++    if (w.set.lamp) {
++      w.set.lamp.setX(w.n, lampLight(x, y + w.set.half * 2 + 0.1, z));
++      w.set.lamp.needsUpdate = true;
++    }
+     if (w.set.wheels) {
+       w.set.wheels.sky.setX(w.n * 2, v);
+       w.set.wheels.sky.setX(w.n * 2 + 1, v);
+@@ -547,6 +570,10 @@
+     });
+     p.pool.sky.setX(p.n, sky);
+     p.pool.sky.needsUpdate = true;
++    if (p.pool.lamp) {
++      p.pool.lamp.setX(p.n, lampLight(ev.x, ev.y + ev.h + 0.2, ev.z));
++      p.pool.lamp.needsUpdate = true;
++    }
+     p.pool.mesh.instanceColor.needsUpdate = true;
+   }
+ 
+@@ -726,7 +753,7 @@
+         return;
+       }
+       // Furniture breaks into a crate's planks until it has pieces of its own.
+-      const into = KIT.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
++      const into = KIT.breaksInto[ev.kind] ?? furniture?.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
+       if (!into) return;
+       const tint = tints[i];
+       for (const [name, count] of Object.entries(into)) {
+@@ -754,8 +781,8 @@
+           p.sx = p.sy = p.sz = size;
+           // At rest it lies on its broad side: its thin way (z in his shapes; a neck's width) is up.
+           p.flat = QUARTER;
+-          p.lift = (KIT.models[name].box[2] * size) / 2;
+-          pl.mesh.setColorAt(p.n, KIT.models[name].material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
++          p.lift = ((KIT.models[name] ?? { box: furniture.pieces[name] }).box[2] * size) / 2;
++          pl.mesh.setColorAt(p.n, KIT.models[name]?.material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
+           toss(p, ev, rnd, dir, sky);
+         }
+       }
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -25,6 +25,10 @@
+ import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
+ import EFFECTS from '../../assets/effects/effects.json';
+ import paintFile from '../../assets/effects/paint.webp?url';
++import { makeHouses } from '../../assets/models/houses/houses.js';
++import housePaint from '../../assets/models/houses/surfaces.webp?url';
++import houseLight from '../../assets/models/houses/light.bin?url';
++import { HOUSES } from '../data/houses.js';
+ import { installTone } from '../../assets/look/tone.js';
+ import { raycast } from '../sim/collide.js';
+ 
+@@ -141,7 +145,9 @@
+   let dealt = 1; // the seed the gang was dealt from
+   const things = makeThings(scene, glowTex);
+   const fx = makeFx(scene, quality);
+-  const loose = makeLoose(scene);
++  // Virgil, AD's houses with rooms (assets/models/houses).
++  const houses = makeHouses({ plans: HOUSES, map: housePaint, light: houseLight, dress: skyLit, anisotropy: 8 });
++  const loose = makeLoose(scene, houses.furniture);
+   fx.setStrike(loose.strike);
+   const knives = makeKnives(scene, glowTex);
+   const vm = makeViewmodel();
+@@ -165,6 +171,7 @@
+   const finish = new ShaderPass(FINISH);
+   composer.addPass(finish);
+ 
++  let town = null;
+   let world = null;
+   let level = null;
+   let def = SKIES.golden;
+@@ -254,10 +261,12 @@
+     if (world) {
+       scene.remove(world.group);
+       world.dispose();
++      if (town) { scene.remove(town.group); town.dispose(); }
+     }
+     level = next;
+     def = SKIES[level.sky] ?? SKIES.golden;
+     dark = !!def.stars || def.sun.height < 12;
++    houses.night(dark);
+     sky.set(def);
+     sunVector(def.sun.azimuth, def.sun.height, sunDir);
+     sun.color.set(def.sun.color);
+@@ -274,6 +283,8 @@
+ 
+     world = buildWorld(level, paint, quality, dark);
+     scene.add(world.group);
++    town = houses.build(level);
++    scene.add(town.group);
+     probe = makeSkyProbe(level.world);
+     lampsOn = world.lamps.filter((l) => l.on);
+     figures.reset(probe, dealt);
+@@ -315,8 +326,16 @@
+ 
+   function lamps(dt, t) {
+     // The few real lights go to the lamps nearest the eye; each fades out before it is dropped, so none pops.
+-    for (const l of lampsOn) l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
+-    lampsOn.sort((a, b) => a.d - b.d);
++    // A lamp in one of Virgil, AD's houses lights the men and the things only while the eye is in that house, and
++    // those of the storey first: his walls carry its light in their paint, and a real light would shine through them.
++    const here = town?.here;
++    for (const l of lampsOn) {
++      l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
++      const on = !l.house || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
++      l.k = (l.k ?? 0) + ((on ? 1 : 0) - (l.k ?? 0)) * Math.min(1, dt * 6);
++      l.sort = l.d + (l.k < 0.02 ? 1000 : 0);
++    }
++    lampsOn.sort((a, b) => a.sort - b.sort);
+     for (let i = 0; i < pool.length; i++) {
+       const l = lampsOn[i];
+       const light = pool[i];
+@@ -327,7 +346,7 @@
+       const fire = l.kind === 'fire';
+       const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
+       light.position.set(l.x, l.y + (fire ? 0.25 : -0.05), l.z);
+-      light.intensity = (fire ? 85 : dark ? 30 : 16) * flicker * (1 - sstep(26, 40, l.d ?? 0));
++      light.intensity = (fire ? (l.house ? 34 : 85) : dark ? 30 : 16) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+       light.distance = fire ? 26 : 18;
+     }
+     // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
+@@ -343,6 +362,7 @@
+   function draw(dt, t) {
+     renderer.info.reset();
+     world.update(null, dt, t);
++    town?.update(null, dt, t, camera.position);
+     sky.uniforms.uTime.value = t;
+     finish.uniforms.uTime.value = t;
+     composer.render(dt);
+@@ -512,6 +532,7 @@
+       followSun(ex, ey, ez);
+       lamps(dt, t);
+       world.update(g, dt, t);
++      town.update(g, dt, t, camera.position);
+       figures.sync(g, alpha, dt, t, camera);
+       things.sync(g, t);
+       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -568,7 +568,7 @@
+         batch.box('iron', l.x - 0.08, l.y - 0.14, l.z - 0.08, l.x + 0.08, l.y - 0.11, l.z + 0.08, { sky: 0.4 });
+       }
+     }
+-    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7 };
++    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
+   });
+ 
+   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.

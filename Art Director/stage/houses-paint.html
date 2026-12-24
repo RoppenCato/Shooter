@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf8"><title>The houses' surfaces</title><body></body>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Paints the houses' surfaces into out\houses\surfaces.webp, and a sheet to look at.  Virgil, AD
+import { save, log, done, query } from './lib/boot.js';
+import { paintSheet, paintLayer, S } from './lib/houses/surfaces.js';
+import { LAYERS } from './lib/houses/layers.js';
+const one = query?.one ?? new URLSearchParams(location.search).get('one');
+if (one) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), p = paintLayer(one); for (const x of [0, 512]) for (const y of [0, 512]) g.drawImage(p, x, y); await save(c, `work/houses/layer-${one}.png`); }
+else { const c = paintSheet(); await save(c, 'out/houses/surfaces.webp', 'image/webp', 0.86); const t = document.createElement('canvas'); t.width = 2048; t.height = c.height / c.width * 2048; const g = t.getContext('2d'); g.drawImage(c, 0, 0, t.width, t.height); g.font = '700 26px sans-serif'; LAYERS.forEach((l, i) => { const k = t.width / 4; g.fillStyle = '#000a'; g.fillRect((i % 4) * k, Math.floor(i / 4) * k, 130, 34); g.fillStyle = '#fff'; g.fillText(l.name, (i % 4) * k + 8, Math.floor(i / 4) * k + 25); }); await save(t, 'work/houses/sheet.jpg', 'image/jpeg', 0.85); log(LAYERS.length, 'surfaces'); }
+done();
+</script>

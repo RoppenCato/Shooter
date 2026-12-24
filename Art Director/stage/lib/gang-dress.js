@@ -37,7 +37,9 @@ export function makeBag(seed = 1) {
   const R = random('bag' + seed), decks = {};
   const deal = (name, list) => { let d = decks[name]; if (!d || !d.left.length) { const left = list.map((_, i) => i); for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; } if (d && left.length > 1 && list[left.at(-1)] === d.last) left.unshift(left.pop()); d = decks[name] = { left, last: d?.last }; } const v = list[d.left.pop()]; d.last = v; return v; };
   const between = ([a, b]) => lerp(a, b, R());
+  let jail = 0;
   return { wear(kind) {
+    if (kind === 'prisoner') return jailbird(++jail);
     const K = KINDS[kind] ?? KINDS.gunman, over = deal(kind + 'over', K.over), hat = deal(kind + 'hat', K.hats), face = deal(kind + 'face', K.face), legs = deal(kind + 'legs', K.legs), extra = K.extra.length ? deal(kind + 'extra', K.extra) : null;
     const [coat, lapel, lining] = deal('coat', COATS), [hatC, band] = deal('hatC', HATS), [blanket, stripe] = deal('blanket', BLANKETS), hair = deal('hair', HAIR), shirt = deal('shirt', SHIRTS), long = R() < 0.35;
     const parts = ['neck', legs === 'long' ? 'legs-long' : 'legs-boots', 'hat-' + hat, long ? 'hair-long' : 'hair-short', R() < 0.4 ? 'face-lean' : 'face-broad', 'hand-gun', K.gun === 'six-shooter' ? 'hand-loose' : 'hand-grip'];
@@ -48,6 +50,12 @@ export function makeBag(seed = 1) {
     return { kind, gun: K.gun, parts, tall: between(K.tall), girth: between(K.girth), belly: between(K.belly), tilt: (R() - 0.5) * 8, side: R() < 0.5 ? -1 : 1, name: [over, hat, face, legs].join(' '),
       colours: { skin: deal('skin', SKINS), hair, white: '#b9b5a8', iris: deal('iris', IRIS), ink: '#1d1618', socket: '#5a4540', coat, lapel, lining, shirt, vest: deal('vest', VESTS), trousers: deal('trousers', TROUSERS), leather: '#5c3826', dark: '#38241b', boot: deal('boot', BOOTS), brass: '#a8843f', steel: '#8a9099', hat: hatC, band, scarf: deal('scarf', SCARVES), blanket, stripe, lip: '#6f4c46', wood: '#5a3320' } };
   } };
+}
+
+/** A man behind bars: stripes, no gun, no belt, bareheaded or in a cap. He is dealt apart, so the gang stays the same with him or without. */
+function jailbird(n) {
+  const R = random('jail' + n), one = (l) => l[(n * 7 + Math.floor(R() * 3)) % l.length], face = ['beard', 'bare', 'moustache', 'bare', 'beard'][n % 5], cap = n % 3 === 0, parts = ['neck', 'legs-jail', 'shirt-jail', 'sleeves-jail', cap ? 'cap-jail' : 'crown', n % 2 ? 'hair-short' : 'hair-long', n % 2 ? 'face-lean' : 'face-broad', 'hand-open', 'hand-loose']; if (face !== 'bare') parts.push(face);
+  return { kind: 'prisoner', gun: null, hat: cap, parts, tall: lerp(0.97, 1.02, R()), girth: lerp(0.9, 1.08, R()), belly: R() * 0.4, tilt: 0, side: 1, name: 'prisoner ' + n, colours: { skin: one(SKINS), hair: one(HAIR), white: '#b9b5a8', iris: one(IRIS), ink: '#1d1618', socket: '#5a4540', shirt: '#b3a98f', stripe: '#3c4350', trousers: '#b3a98f', leather: '#5c3826', dark: '#38241b', boot: '#3a2c26', brass: '#a8843f', steel: '#8a9099', lip: '#6f4c46', wood: '#5a3320', coat: '#3c4350', lapel: '#3c4350', lining: '#3c4350', vest: '#3c4350', hat: '#3c4350', band: '#b3a98f', scarf: '#b3a98f', blanket: '#b3a98f' } };
 }
 
 const C = new THREE.Color(), GIRTH = new Set(['hips', 'chest', 'coat0', 'coat1', 'coat2', 'coat3', 'hem0', 'hem1', 'hem2', 'hem3'].map((b) => BONE[b])), LIMB = new Map(['upperL', 'upperR', 'foreL', 'foreR', 'thighL', 'thighR', 'shinL', 'shinR'].map((b) => [BONE[b], BIND.F[b]]));

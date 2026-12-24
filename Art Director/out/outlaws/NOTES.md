@@ -147,3 +147,10 @@ node tools/shot.js "stage/gang-film.html?moments=1"               film-moments.j
 node tools/shot.js "stage/gang-live.html"                         the men alive in the street
 node tools/game-shot.js "..." --men                               the running game with these men in it
 ```
+
+## The prisoners (2026-12-24, with the houses)
+
+Robin: "a prison with prisoners behind bars". A new kind, `prisoner`: county stripes, bareheaded or in a cap, no gun, no
+belt; four ways of standing with empty hands (hanging, folded, at the waist, behind the back). `figures.js` tells him two things more:
+`near` (you stand within 6.5 m: he holds up open hands) and `fear` (from `e.fear`: he goes down, arms over his head).
+Shot, he falls as the others do, with no gun and no hat to fly. Six new pieces in `outlaws.glb`. The gang is dealt as before.
