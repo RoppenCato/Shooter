@@ -108,7 +108,8 @@ the running game (`room-light.jpg`):
   and washed the steps out of the hand. At night `full` stays 8: the moon alone leaves the hand black. Tried at all four times
   of day in the running game; `..\things\second-cut.jpg` has noon.
 
-**At night the lamps count too** (2026-12-24; tried in the running game with all six weapons in the saloon, and in the street;
+**At night the lamps count too** (2026-12-24; tried in the running game, in the saloon and the street, with the six-shooter,
+the shotgun and the knife; the rifles and the sawn-off only with a slightly redder first version;
 `..\armoury\night-light.jpg`). Only at night (`stars`); by day and at dusk the room light stays as it is above:
 
 - `lamp`, 0 to 1: the strongest of the world's real lamp lights at the eye, never the sum:
