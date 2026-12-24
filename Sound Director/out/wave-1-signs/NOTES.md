@@ -4,8 +4,11 @@ Robin, 2026-12-24, in Virgil, AD's chat: "Do some cool designs on the signs that
 etc." Virgil, AD's hanging signs (a mug, a boot, a key, a coffin ...) move in the wind, and a ball sets them
 swinging. They tell two moments (`Art Director\out\signs\NOTES.md`, his 051713c):
 `view.onSign(what, [x, y, z], strength)` with `creak` and `clang`. Two sounds, seven files. Everything here is
-**mine**; nobody has heard it. The signs are in the game (Wade, GD's 6e0b9a7) with stand-ins made in the browser;
-these files are not copied yet.
+**mine**; nobody has heard it.
+
+**In the game** since Wade, GD's 0442580. To try it, with the sound on: in Bitter Wells stand under the saloon's
+hanging mug and wait for the wind (about two creaks in half a minute), then put a ball through it: the hit, and
+the sign creaking as it swings on.
 
 **Listen:** `preview.mp3` (23 s), played about 10 dB louder than the game would. 0:00.6 the wind moves a sign beside
 you: four creaks, as far as the wind swings it. 0:08 a shot through a sign: the ball through the board and its iron
@@ -43,26 +46,25 @@ The hit is as loud as a bullet in wood (-12 dB) and brighter, because of the iro
 ## How the game plays them
 
 Wade, GD's request of 2026-12-24 (three variations each, the creak under 0.6 s and quiet, the clang under 0.8 s)
-came as these were built. As he plays them since his 6e0b9a7 (`sign(g, what, at, strength)` in his `sound.js`; the
-distances are his):
-The names are the game's: it looks for `sign_creak` and `sign_clang`.
+came as these were built. In the game since his 0442580 (`sign(g, what, at, strength)` in his `sound.js`; the
+distances are his, the two gains by strength and the wait are what I asked for). The names are the game's.
 
-- **`creak`**: `sign_creak`, placed at the sign, faded as an outlaw's small sounds within 14 m (Virgil, AD tells
-  it only within 9 m, where that is from all of it down to about three quarters), its gain times the strength;
-  nothing under 0.03.
-- **`clang`**: `sign_clang`, placed at the sign, to nothing at 45 m, its gain times (0.4 + 0.6 × strength).
+- **`creak`**: `sign_creak`, placed at the sign, its gain times (0.3 + 0.7 × strength), faded as an outlaw's small
+  sounds to nothing at 14 m (Virgil, AD tells it only within 9 m, where that is from all of it down to about three
+  quarters). The floor of 0.3 is there because the wind swings a sign at 0.2 to 0.7: by the strength alone the
+  weakest creak would be 31 dB under the shot and lost in the wind's bed.
+- **`clang`**: `sign_clang`, placed at the sign, its gain times (0.4 + 0.6 × strength), to nothing at 45 m,
+  started a moment after the shot as a bullet's hit is (his `hitDelay`: the distance over 250 m/s). At the shot
+  itself the gun would cover its knock.
 - **The creaks after a hit** come from the sign itself (about five in seven seconds, each weaker); nothing to add.
+- The game never plays the file it played last, so no creak comes twice running.
 - The ball goes on through the board (nothing of a sign stops it), so what it strikes behind has its own sound.
 
 **One clang serves every board** (mine): they are all painted wood on an iron strap, whatever is painted on them.
 **One creak serves the wind and the swing after a hit** (mine): the strength makes the difference.
 
-Two things I ask of him (mine):
-
-- **The creak's gain times (0.3 + 0.7 × strength)**, not the strength alone. The wind swings a sign at 0.2 to 0.7;
-  at 0.2 the creak would be 31 dB under the shot, ten under a ladder's rung, and lost in the wind's bed.
-- **The clang a moment after the shot, as a bullet's hit** (his `hitDelay`: the distance over 250 m/s). At the
-  shot itself the gun covers its knock.
+His count at no volume: one ball into the saloon's mug from 7 m gives the clang, then five creaks in the next 10 s
+(files 4, 3, 2, 3, 2). The wind alone, beside the mug for 30 s: two creaks. No error.
 
 ## What is open
 
@@ -80,7 +82,7 @@ Two things I ask of him (mine):
 
 ## Not tested
 
-Nobody has heard any of it, and I cannot hear. Not in the game yet. Checked by measure: lengths, the files of a sound
+Nobody has heard any of it, and I cannot hear. Checked by measure: lengths, the files of a sound
 equally loud, every file inside the budget.
 
 ## Made again

@@ -383,10 +383,12 @@ most once in 1.6 s, strength = four times the angle, to 1 (the wind: 0.2 to 0.7)
 goes through the board, strength 0.1 to 1 by how low it struck. After a hit it swings on: about five creaks in
 seven seconds, each weaker (1, 1, 0.75, 0.3, 0.23 in his test). An outlaw's ball does not move a sign yet.
 
-**My sounds** (`out\wave-1-signs`): `sign_creak` (4), `sign_clang` (3); the names are the game's. **As Wade, GD plays them** (his 6e0b9a7, with stand-ins made in the
-browser until my files are copied; `sign(g, what, at, strength)` in his `sound.js`): the creak faded as a small sound within 14 m, its gain times the strength, nothing under 0.03; the
+**My sounds** (`out\wave-1-signs`): `sign_creak` (4), `sign_clang` (3); the names are the game's. **As Wade, GD first played them** (his 6e0b9a7, with stand-ins made in the
+browser; `sign(g, what, at, strength)` in his `sound.js`): the creak faded as a small sound within 14 m, its gain times the strength, nothing under 0.03; the
 clang to nothing at 45 m, its gain times (0.4 + 0.6 × strength). Asked of him: the creak times (0.3 + 0.7 ×
-strength), the clang after the shot by his `hitDelay`. His count: one ball into the saloon's mug gives one clang
+strength), the clang after the shot by his `hitDelay`. **Both in, with my files, since his 0442580**: the creak to
+nothing at 14 m, the clang at 45 m; the game never plays the file it played last. The wind alone beside the
+saloon's mug: two creaks in 30 s. His count: one ball into the saloon's mug gives one clang
 and five creaks in the next 10 s. Mine: one clang serves every board (they are all painted wood on iron), and one
 creak serves the wind and the swing after a hit (the strength makes the difference).
 
