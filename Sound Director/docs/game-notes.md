@@ -276,6 +276,15 @@ each time a boot comes down while a man walks or runs; the sign comes with the h
 up at once. My sounds: `outlaw_step`, `outlaw_step_wood`. `Art Director\out\outlaws\film-moments.json` lists every
 step, shot, hit and landing of his film with its second, gun, place, distance and speed.
 
+**As the game plays the new outlaws' sounds** (Wade, GD, 3c69d06, 2026-12-24): `'down'`, `'gun'` and `'hat'` each
+started at the moment the picture says, the wood version on boards (floor, planks, wood, roof, post and door, as for
+a bullet; all else is dirt). `'step'` at the boot, only when fewer than four other walking men are nearer the
+player; by speed 0.75 of its gain at 1.4 m a second, rising to 1 at 3, down to 0.6 under a walk; never one file twice
+in a row for one man. A head hit he lives through: `outlaw_head_hurt` instead of the burst, never under half its
+gain, the rain at 0.6 with its loudest moment 0.83 s after, the wall at 0.6. Placed sounds are "faded as a bullet's
+hit": 0.25 to 1, half at 14 m, with a floor of a quarter at any distance. I asked (mine): a step dies away fully at
+25 m, the gun and the hat at 30 m.
+
 The same day he picked the six-shooter's reload ending with the cylinder spun ("2 like you said"): `revolver_spin`
 plays since Wade, GD's 5462087, its loudest moment 0.176 s after the last round's seat; ready is 0.45 s after that
 seat now (it was 0.28).

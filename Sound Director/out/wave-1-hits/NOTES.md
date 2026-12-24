@@ -216,9 +216,22 @@ The moments are Virgil, AD's, measured on his finished effect
 0.69, 1.59, 3.04 and 4.81 s, where they were laid). The wall's slap in the film is laid 0.11 s after the hit, my
 guess for a wall a metre and a half behind him. Every other file in `game\` is as it was, to the byte.
 
-**The six sounds for the new outlaws** (2026-12-24, later) are not in the game and were heard by nobody:
-`outlaw_head_hurt`, `outlaw_gun_land`, `outlaw_gun_land_wood`, `outlaw_fall_wood`, `outlaw_step`,
-`outlaw_step_wood`. Their moments are Virgil, AD's
+**The six sounds for the new outlaws** (2026-12-24, later) were heard by nobody: `outlaw_head_hurt`,
+`outlaw_gun_land`, `outlaw_gun_land_wood`, `outlaw_fall_wood`, `outlaw_step`, `outlaw_step_wood`. **In the game**
+since Wade, GD's 3c69d06, with the new outlaws, on `http://localhost:5180`. As the game plays them:
+
+- the body (`outlaw_fall`, on boards `outlaw_fall_wood`), his gun (`outlaw_gun_land`, on boards
+  `outlaw_gun_land_wood`) and his hat (`outlaw_hat_land`, at every kill) each started at the moment the picture
+  says. On a porch Wade, GD read 0.53, 0.83 and 1.03 s after a kill in the body.
+- a step (`outlaw_step`, on boards `outlaw_step_wood`) at the boot, only when fewer than four other walking men are
+  nearer the player; 0.75 of its gain at a walk, all of it at a run, 0.6 under a walk; never one file twice in a
+  row for one man.
+- a head hit he lives through: `outlaw_head_hurt` instead of the burst, never under half its gain; the rain at 0.6
+  with its loudest moment 0.83 s after; the wall at 0.6. The burst is for the kill alone.
+- boards are floor, planks, wood, roof, post and door, as for a bullet; all else is dirt.
+- asked of Wade, GD and not confirmed in the game yet: a step dies away fully at 25 m, the gun and the hat at 30 m
+  (today each still plays at a quarter of its gain however far).
+ Their moments are Virgil, AD's
 (`Art Director\out\outlaws\NOTES.md`): the game is told the true ones by `figures.on(what, at, id)`. In the film
 with sound every step, shot, hit and landing is laid from his own list (`Art Director\out\outlaws\film-moments.json`),
 each faded by its distance from the eye as the game fades a bullet's hit. The film's seven shots of the player
