@@ -96,10 +96,18 @@ an 'artistic dance of music and violence'." And: "I also want you to work extra 
 guns. Make animation look amazing, engaging, smooth and feel snappy. The fire from the gun needs to look nice as
 well. Get some really good effects on there."
 
-**Open: Robin picks from three moving takes** (`out\concepts-fx`). The same shots in all three: the six-shooter
-fired from the hand, the powder smoke, the streak of the shot, a hit on a man, on wood and on dirt.
+**Picked: 3, thrown paint** (Robin, 2026-12-24: "Thrown paint i think"). Soft and wet: glowing fire, rolling smoke, red
+paint flung off a brush. He said "i think", so it stays easy to change until he has played with it.
 
-What holds whichever he picks (mine):
+**A headshot is more** (Robin, 2026-12-24): "Also add more blood if its a headshot, and give an extra effect that you can
+really see and feel the impact".
+
+What that is (mine, until he has felt it): a great burst behind him so he is one dark shape in front of it, a ring swept
+once round him with a dry brush, the world held still for 0.07 s, the picture punching in. `out\effects\`.
+
+**The six-shooter's reload ends with the cylinder spun** (Robin, 2026-12-24, ending 2).
+
+What holds beside it (mine):
 - **Blood is the red.** The one red of the picture belongs to the outlaw's neckerchief and to blood, and to nothing
   else. That is what makes a hit strike.
 - **It is art, not anatomy.** Shapes, marks and paint: never wounds, never flesh.
@@ -121,7 +129,8 @@ What holds whichever he picks (mine):
 Robin, 2026-12-24: "making the enemies look more detailed", and "add more guns, like * shotgun * sawn off shotgun * rifle
 * sniper (aim with right click) * knife (throw with right click)".
 
-- **Open: which outlaw.** Three stills in `out\concepts-outlaw\`. I would pick 1 (mine).
+- **The outlaws: 1 for the gang, 2 for the wanted man** (Robin, 2026-12-24: "1 and 2 as you said. Make some variations to
+  them so they dont all look the same when spawned random"). From three stills, `out\concepts-outlaw\`.
 - **Each weapon is known by one thing at a glance (mine):** the rifle by its brass frame, the shotgun by its two long
   twisted barrels and tall hammers, the sawn-off by its raw cut wood in one hand, the sniper by the brass
   telescope, the knife by its bare blade.

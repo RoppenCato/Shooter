@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The sheet of the blood and the gunfire</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script>
+<script type="module">
+// Paints the sheet of thrown paint (stage/lib/effects-paint.js) and writes it for the game.
+//   node tools/shot.js "stage/effects-sheet.html"        out\effects\paint.webp, and work\fx\sheet.jpg: how it looks on sand and in shade
+// Virgil, AD, 2026-12-24.
+import { log, save, done, query } from './lib/boot.js';
+import { paintSheet, SHEET, CELLS } from './lib/effects-paint.js';
+const q = query(), c = paintSheet(Number(q.seed || 3)), blob = await new Promise((ok) => c.toBlob(ok, 'image/webp', Number(q.quality || 0.86)));
+await fetch('/save?file=' + encodeURIComponent('out/effects/paint.webp'), { method: 'POST', body: blob });
+const s = document.createElement('canvas'), g = s.getContext('2d'); [s.width, s.height] = SHEET; g.fillStyle = '#d3b06a'; g.fillRect(0, 0, ...SHEET); g.fillStyle = '#2f5a66'; g.fillRect(0, 768, 2048, 256); g.fillRect(1536, 512, 512, 512);
+g.drawImage(await createImageBitmap(blob), 0, 0); await save(s, 'work/fx/sheet.jpg', 'image/jpeg', 0.92);
+// effects.json: where each picture lies on the sheet (x, y, wide, high, in points, from the top left), and how it is read
+const sheet = { file: 'paint.webp', size: SHEET, at: {}, cut: [] }; for (const [k, v] of Object.entries(CELLS)) { sheet.at[k] = v.at; if (v.cut) sheet.cut.push(k); }
+const { FEEL, MUCH } = await import('./lib/thrownpaint.js');
+await fetch('/save?file=' + encodeURIComponent('out/effects/effects.json'), { method: 'POST', body: JSON.stringify({ about: 'Thrown paint. Virgil, AD. sheet: where each picture lies; cut: those kept as a relief (alpha 0.5 is the edge of the paint, 1 is thick). feel and much: the same numbers as in thrownpaint.js.', sheet, feel: FEEL, much: MUCH }, null, 1).replace(/\[\s+([\d.,\s-]+?)\s+\]/g, (m, a) => '[' + a.replace(/\s+/g, ' ') + ']') });
+log('paint.webp', blob.size, 'bytes'); await done();
+</script>

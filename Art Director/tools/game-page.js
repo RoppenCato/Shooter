@@ -114,3 +114,36 @@ export async function gunLight(fn, stars = false) {
     return R.plainRender(scene, camera);
   };
 }
+
+/**
+ * The thrown paint (out/effects) in the running game, in place of the game's own smoke and blood: every shot from now
+ * on is drawn by thrownpaint.js. Returns { paint, frame } : frame() draws one frame of a 60th, holding the world as the
+ * headshot asks. `file` tries the module from stage/lib instead of out/. Nothing on disk is touched.
+ */
+export async function thrownPaint(file = 'out/effects/thrownpaint.js') {
+  const T = await three(), d = dev(), V = d.view, R = V.renderer, now = Date.now(), src = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => n.test(x));
+  const text = (await (await fetch(`${HOME}${file}?${now}`)).text()).replace("from 'three'", `from '${src(/\/deps\/three\.js(\?|$)/)}'`);
+  const { makeThrownPaint } = await import(/* @vite-ignore */ URL.createObjectURL(new Blob([text], { type: 'text/javascript' })));
+  const { raycast } = await import(/* @vite-ignore */ src(/\/src\/sim\/collide\.js/)), { skyLit } = await import(/* @vite-ignore */ src(/\/src\/view\/batch\.js/));
+  const cells = await (await fetch(`${HOME}out/effects/effects.json?${now}`)).json(), map = await new T.TextureLoader().loadAsync(`${HOME}out/effects/paint.webp?${now}`); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+  const def = V.scene.fog, sun = V.scene.children.find((o) => o.isDirectionalLight), hemi = V.scene.children.find((o) => o.isHemisphereLight);
+  const lit = sun.color.clone().multiplyScalar((sun.intensity / Math.PI) * 0.55).add(hemi.color.clone().multiplyScalar(hemi.intensity / Math.PI)), top = Math.max(lit.r, lit.g, lit.b); if (top > 1.5) lit.multiplyScalar(1.5 / top);
+  const paint = makeThrownPaint(V.scene, { map, cells: cells.sheet, light: () => [lit.r, lit.g, lit.b], dress: skyLit,
+    ray: (f, w, far) => { const h = raycast(d.game().world, ...f, ...w, far); return h ? { point: [f[0] + w[0] * h.t, f[1] + w[1] * h.t, f[2] + w[2] * h.t], normal: [h.nx, h.ny, h.nz] } : null; } });
+  paint.setAir(def.color, def.density);
+  let live = false, queue = [], feel = null, felt = 9, hold = 0, step = 1 / 60; const wide = V.camera, was = V.onEvents, falls = [];
+  V.onEvents = (events, g) => { for (const e of events) { if (e.type === 'shot' || e.type === 'knifeHit') queue.push(e); if (e.type === 'enemyDied') falls.push({ e: g.enemies.find((x) => x.id === e.id), t: 0.45 }); } return was.call(V, events.map((e) => (e.type === 'shot' ? { ...e, hits: e.hits.filter((h) => h.kind === 'world') } : e)), g); };
+  R.plainRender ??= R.render; R.render = function (scene, camera) {
+    if (scene === V.scene && camera === wide) {
+      const eye = camera.getWorldPosition(new T.Vector3()), right = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), ahead = new T.Vector3().setFromMatrixColumn(camera.matrixWorld, 2).negate();
+      let first = false;
+      for (const e of queue) { const from = eye.clone().addScaledVector(ahead, 0.8).addScaledVector(right, 0.13).addScaledVector(up, -0.1); if (e.type === 'shot') paint.shot({ from, dir: e.dir, right, up, to: e.hits[0]?.point, big: { shotgun: 1.5, sawnoff: 1.65 }[e.weapon] ?? 1 }); const f = paint.struck(e.hits ?? [e], e.dir, eye); if (f) { feel = f; felt = 0; hold = f.hold; } first = true; }
+      queue = []; paint.update(first ? 1 / 120 : live ? step : 0, camera); live = false;
+      if (feel) { camera.fov -= feel.punch * Math.exp(-(Math.max(0, felt - feel.hold) / feel.back) * 3.4); camera.updateProjectionMatrix(); }
+      for (const m of V.scene.children) if (m.isPoints) m.visible = false; // the game's own smoke
+    } else if (scene !== V.scene) scene.traverse?.((o) => { if (o.isSprite || (o.isMesh && o.material?.blending === T.AdditiveBlending)) o.visible = false; }); // and its own flash
+    return R.plainRender(scene, camera);
+  };
+  const frame = () => { d.paused = hold > 0; live = true; d.frames(1); if (hold > 0) hold -= step; felt += step; d.paused = true; for (const f of falls) { if (f.t > 0 && (f.t -= step) <= 0) paint.fell(f.e.x, f.e.y, f.e.z); } };
+  return { paint, frame };
+}

@@ -1,5 +1,7 @@
 # Three outlaws to pick from
 
+**Picked: 1 for the gang, 2 for the wanted man** (Robin, 2026-12-24: "1 and 2 as you said. Make some variations to them so they dont all look the same when spawned random").
+
 Virgil, AD, 2026-12-24. Robin's words: "making the enemies look more detailed" (Robin, 2026-12-24).
 Three concepts, not finished figures. Everything below is mine until Robin picks.
 

@@ -1,5 +1,7 @@
 # Blood and gunfire: three takes for Robin to pick from
 
+**Picked: 3, thrown paint** (Robin, 2026-12-24: "Thrown paint i think"). Made for the game in `out\effects\`.
+
 Virgil, AD, 2026-12-22. Everything here is mine until Robin has judged it.
 
 Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic." "The reloading
