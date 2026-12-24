@@ -33,7 +33,7 @@ const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
         const name = path.basename(new URL(d.params.request.url).pathname), file = name === 'thrownpaint.js' ? path.join(own, '..', 'effects', name) : path.join(own, name), requestId = d.params.requestId; if (!fs.existsSync(file)) return send('Fetch.continueRequest', { requestId }); given.add(name);
         const js = name.endsWith('.js'), body = js ? Buffer.from(fs.readFileSync(file, 'utf8').replaceAll("'three/addons/loaders/GLTFLoader.js'", `'${loader}'`).replaceAll("from 'three'", `from '${three}'`)) : fs.readFileSync(file);
         send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: js ? 'text/javascript' : 'model/gltf-binary' }], body: body.toString('base64') }); };
-      await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true }); await send('Fetch.enable', { patterns: ['figures', 'outlaws', 'gang-rig', 'gang-motion', 'gang-dress', 'gang-frame', 'thrownpaint'].map((n) => ({ urlPattern: `*/${n}*`, requestStage: 'Request' })) });
+      await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true }); await send('Fetch.enable', { patterns: ['figures', 'outlaws', 'gang-rig', 'gang-motion', 'gang-dress', 'gang-frame', 'gang-lie', 'thrownpaint'].map((n) => ({ urlPattern: `*/${n}*`, requestStage: 'Request' })) });
       await send('Page.enable'); await send('Page.reload', { ignoreCache: true }); await nap(1500); process.on('exit', () => console.log('laid over the game:', [...given].join(', ') || 'NOTHING'));
     }
     if (args.includes('--try')) { // the guns' files from out\ in place of the game's own, only in this page

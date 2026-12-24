@@ -44,10 +44,12 @@ export async function shot(name, place) {
   return `work/game/${name}.png ${c.width}x${c.height}`;
 }
 
-/** Draws one frame (n: some more first) and saves it as it is, with nothing moved. */
-export async function snap(name, n = 1) {
-  const d = dev(); d.frames(n); const blob = await new Promise((ok) => d.view.renderer.domElement.toBlob(ok, 'image/png'));
-  await fetch(`${HOME}save?file=work/game/${name}.png`, { method: 'POST', mode: 'no-cors', body: new Blob([await blob.arrayBuffer()]) });
+/** Draws one frame (n: some more first) and saves it as it is, with nothing moved. type 'jpg': small ones, for a film; dt: a frame's length. */
+export async function snap(name, n = 1, type = 'png', dt = 1 / 60) {
+  const d = dev(), was = d.paused; d.paused = false; d.frames(n, dt); d.paused = true; // the game's own clock stands still while the picture is saved
+  const blob = await new Promise((ok) => d.view.renderer.domElement.toBlob(ok, type === 'jpg' ? 'image/jpeg' : 'image/png', 0.93));
+  await fetch(`${HOME}save?file=work/game/${name}.${type}`, { method: 'POST', mode: 'no-cors', body: new Blob([await blob.arrayBuffer()]) });
+  d.paused = was;
 }
 /** Turns the player's eyes on an enemy: at `up` metres over his feet (1.62 the head, 1.2 the chest). */
 export function lookAt(e, up = 1.2) { const p = dev().game().player, x = e.x - p.x, z = e.z - p.z; dev().place(p.x, p.z, (Math.atan2(-x, -z) * 180) / Math.PI, (Math.atan2(e.y + up - p.y - (p.eye ?? 1.65), Math.hypot(x, z)) * 180) / Math.PI); }

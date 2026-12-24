@@ -20,7 +20,7 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
   return Object.assign(out, {
     /** A new level: the old men go, a new gang is dealt. `level`: a name or a number, so a level always has the same men. */
     reset(newProbe, level = null) { if (gang) { gang.clear(); scene.remove(gang.group); gang = null; } known = new Map(); probe = newProbe; deal = level ?? seed; },
-    lies(e) { const m = gang?.men.get(e.id); if (!m || e.alive || !m.down) return null; const p = m.mesh.skeleton.bones[1].getWorldPosition(new THREE.Vector3()); return [p.x, e.y, p.z]; },
+    lies(e) { const m = gang?.men.get(e.id); if (!m || e.alive || !m.down) return null; const p = m.mesh.skeleton.bones[1].getWorldPosition(new THREE.Vector3()); return [p.x, p.y - 0.13, p.z]; }, // on the ground he fell to
     struck(id, hold, colour, late) { const m = gang?.men.get(id), k = known.get(id); if (!m || !k) return; k.head = true; k.late = late ? hold : 0; m.struck({ dir: k.way, head: true, dark: hold, ink: colour }); },
     muzzle(id) { const m = gang?.men.get(id); return m && !m.dead ? m.muzzle().toArray() : null; },
     sync(g, alpha, dt, t, camera = null) {

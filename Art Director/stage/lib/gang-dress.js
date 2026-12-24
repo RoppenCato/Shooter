@@ -92,7 +92,7 @@ export function outlawPaint({ sky = { value: 1 }, map = null, flat = true, name 
   m.userData = { dark: u.uDark, ink: u.uDarkInk, floor: u.uFloor };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFloor;').replace('#include <skinning_vertex>', '#include <skinning_vertex>\n\ttransformed.y = max( transformed.y, uFloor + 0.004 );');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uFloor;').replace('#include <skinning_vertex>', `#include <skinning_vertex>\n#ifdef USE_SKINNING\n\tif ( abs( skinIndex.x - ${BONE.hat}.0 ) > 0.5 ) transformed.y = max( transformed.y, uFloor + 0.004 );\n#endif`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <gradientmap_pars_fragment>', `
 uniform vec3 s_deep, s_shade, s_open, s_half, s_lit, c_deep, c_shade, c_open, c_half, c_lit, uSkyWay, uDarkInk; uniform vec2 uAt; uniform float uSkyOver, uDark;
