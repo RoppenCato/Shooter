@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The outlaw: three concepts</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The outlaws in the first street at golden hour, in the look Robin picked, each at the judging size.
+//   node tools/shot.js "stage/outlaw.html?man=2"                  him near and a second far          work\outlaw\2.png
+//   ...&view=face        the crop of his face and chest           work\outlaw\2-face.png
+//   ...&view=round       him alone from four sides, whole         work\outlaw\2-round.png
+//   ...&view=head        his head alone, large, from four sides   work\outlaw\2-head.png
+//   man=0 is what the game has now (its box man, copied from the game's src\view\figures.js for the before)
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+
+const q = query(), man = q.man ?? '2', view = q.view ?? 'street', t0 = performance.now();
+const { buildMan } = await import(`./lib/outlaw-${['now', 'planes', 'portrait', 'rags'][man]}.js`);
+const look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, hand = structuredClone(HANDS[2]);
+const time = q.time ?? 'golden';
+const W = Number(q.w ?? 1920), H = Number(q.h ?? 1080);
+const cam = { cx: 4.4, cz: 22.6, yaw: 1.7, pitch: -5.3, fov: 44 };
+const st = await setStage({ look, level, hand, time, size: [W, H], q: { ...cam, ...q, plain: 1 } });
+const a = await buildMan(q), big = new THREE.Box3().setFromObject(a).getSize(new THREE.Vector3()); log(`man ${man}:`, JSON.stringify({ ...a.userData, pictures: undefined, tall: +big.y.toFixed(3), wide: +big.x.toFixed(3), deep: +big.z.toFixed(3) }));
+const put = (m, x, z, yaw) => { m.position.set(x, 0, z); m.rotation.y = (yaw * Math.PI) / 180; st.scene.add(m); return m; };
+const nx = Number(q.nx ?? 3.48), nz = Number(q.nz ?? 19.1), fx = Number(q.fx ?? 8.0), fz = Number(q.fz ?? 7.8);
+const toEye = (x, z) => (Math.atan2(st.cam.position.x - x, st.cam.position.z - z) * 180) / Math.PI;
+put(a, nx, nz, toEye(nx, nz) * 0.75 + Number(q.turn ?? 0));
+if (view === 'street') { put(a.clone(), fx, fz, toEye(fx, fz) + 4); }
+{ const u = st.lit.sun, c = u.shadow.camera, b = Number(q.shadow ?? (view === 'street' ? 20 : view === 'round' ? 7 : 3)), way = u.position.clone().sub(u.target.position); u.target.position.set(nx, view === 'face' || view === 'head' ? 1 : 0, view === 'street' ? nz - 4 : nz); u.position.copy(u.target.position).add(way); c.left = c.bottom = -b; c.right = c.top = b; c.updateProjectionMatrix(); u.shadow.mapSize.set(4096, 4096); if (u.shadow.map) { u.shadow.map.dispose(); u.shadow.map = null; } u.shadow.bias = -0.0002; u.shadow.normalBias = view === 'street' ? 0.012 : 0.005; if (view !== 'street') u.shadow.radius = 1.2; } // a finer shadow round him
+const draw = () => { st.renderer.render(st.scene, st.cam); return finishStill(st); };
+const aimAt = (x, y, z, dist, yaw, fov, up = 0) => { const r = ((a.rotation.y * 180) / Math.PI + yaw) * Math.PI / 180; st.cam.position.set(x + Math.sin(r) * dist, y + up, z + Math.cos(r) * dist); st.cam.fov = fov; st.cam.lookAt(x, y, z); st.cam.updateProjectionMatrix(); };
+let out;
+if (view === 'street') out = draw();
+else if (view === 'face') { const h = a.userData.face ?? [0, 1.5, 0]; aimAt(nx + h[0], Number(q.y ?? h[1]), nz + h[2], Number(q.d ?? 3), Number(q.a ?? 0), Number(q.f ?? 15), Number(q.up ?? 0)); out = draw(); }
+else {
+  const s = view === 'head' ? 1 : 0, h = a.userData.face ?? [0, 1.5, 0];
+  out = document.createElement('canvas'); out.width = W * (s ? 1 : 1); out.height = H; const g = out.getContext('2d'), n = 4, w = W / n;
+  for (const [i, yaw] of (q.yaws ? q.yaws.split(',').map(Number) : [0, 40, 90, 180]).entries()) {
+    if (s) aimAt(nx + h[0], h[1] + 0.12, nz + h[2], 3, yaw, 10.5); else aimAt(nx, 0.98, nz, 6.2, yaw, 20);
+    g.drawImage(draw(), (W - w) / 2, 0, w, H, i * w, 0, w, H);
+  }
+}
+await save(out, `work/outlaw/${q.name || man + (view === 'street' ? '' : '-' + view)}.png`);
+if (q.pic && a.userData.pictures) for (const [k, c] of Object.entries(a.userData.pictures)) await save(c, `work/outlaw/${man}-pic-${k}.png`);
+log('drawn in', Math.round(performance.now() - t0), 'ms');
+await done();
+</script>

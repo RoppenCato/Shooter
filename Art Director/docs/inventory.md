@@ -12,10 +12,9 @@ order; this file says what exists and how good it is.
 
 1. Blood and gunfire: Robin picks from three moving takes (`out\concepts-fx\`, 2026-12-22); then the sheet of
    effect pictures and its data for the game.
-2. The hand and the six-shooter: made anew after an outside review (`out\six-shooter\`, 2026-12-23), waits for Robin's eye;
-   then the repeater and the coach gun the same way. What was asked (Robin, 2026-12-22): a real hand with fingers, the gun
-   with every working part, and the eight clips (`idle`, `fire`, `alt`, `dry`, `draw`, `reloadStart`,
-   `reloadRound`, `reloadEnd`: Wade, GD's list), fast into each pose with a small settle.
+2. The outlaw: Robin picks from three stills (`out\concepts-outlaw\`, 2026-12-24); then one figure with bones, the
+   clips, a light copy for far off, and the four kinds from it (gunman, rifleman, shotgunner, wanted man).
+   The hand and the guns (`out\six-shooter\`, `out\armoury\`) wait for his eye.
 3. The look file version 2, in the look Robin picked (the big sky, 2026-12-22): the light of all four times of day
    leaned to it, the night's fill, the finish, the lamp and fire colours.
 4. The ground and wall paint as textures that tile (wave 1): dirt, road, dry grass, planks, dark wood, plank floor,
@@ -36,5 +35,7 @@ order; this file says what exists and how good it is.
 | The things you can handle | `out\things\` (`stage\lib\things.js`, `thingspaint.js`, `glass.js`) | crate, barrel, chair, cart and wheel, three bottles, drinking glass, eight broken pieces, window glass, marks, shards; one picture for the wood, one for the glass | in the game (Wade, GD's commit e45db08), mine; second cut and the cut marks too (c26032a, 9f116c0) | Robin's eye; the pale wood of a mark glows a little too white in full sun: quieter in `marks.webp` at the next drop; see it moving in the game; the table, bar, shelf and wagon beside them are still stand-ins |
 | The town's dressing | `stage\lib\town.js` | houses from Wade, GD's level data with paint, trim, doors, windows, false fronts, signs, porches; barrel, crate, trough, hitching rail, hay, wagon, well, privy, lamp post, water tower, fence, rock | stage only | becomes the street kit as `.glb` pieces and a `dress.json`; shape to agree with Wade, GD |
 | Plants | `stage\lib\plants.js` | sage, chamisa, dry grass as three crossed cards | stage only | prickly pear, cactus and a cottonwood are missing |
+| The outlaw, three stills | `out\concepts-outlaw\`, `stage\outlaw.html`, `stage\lib\outlaw-*.js` | three men for "making the enemies look more detailed" (Robin, 2026-12-24): 1 cut from planes, 2 the portrait, 3 rags and leather; 4 440, 7 856 and 8 948 triangles | **waiting for Robin's pick** | the pick; then bones, clips, the light copy, four kinds; no motion in any of them yet |
 | The outlaw | `stage\lib\figure.js` | the gunman as a still: hat, long coat, red neckerchief, a revolver in his hand | concept (for the stills only) | big work: three concepts of his own, then bones and the clips |
+| The rifle, the shotgun, the sawn-off, the buffalo rifle, the knife | `out\rifle\`, `out\shotgun\`, `out\sawnoff\`, `out\longrifle\`, `out\knife\`; what they share and the film: `out\armoury\`; `stage\lib\arms-*.js` | five weapons in the hands with every clip, the view through the telescope, the knife that flies | delivered 2026-12-24, mine; Robin's order (2026-12-24) | Robin's eye; not tried in the game; the hands grey at night in the stage; at the rifle's sights the right hand takes much of the lower middle; one hand picture six times over in the files |
 | The six-shooter in the hands | `out\six-shooter\`; `stage\lib\gun.js` (the revolver), `gunpicture.js` (its paint), `hands.js`, `handsculpt.js`, `handpaint.js` (the hand), `sixgun.js` (both hands on it and every clip), `steppaint.js` (the light in coloured steps); `stage\gun.html`, `stage\export.html` | `six-shooter.glb`: 11 988 triangles, 6 things to draw, 1.2 MB with two pictures; one skin over bones, a grip closed by measuring, eleven clips on Wade, GD's beats | **made anew 2026-12-23 after an outside review; shown to Robin, not judged yet; the game still has the first cut** | seen in the game's own light; the skin at night; the repeater and the coach gun with the same hand |

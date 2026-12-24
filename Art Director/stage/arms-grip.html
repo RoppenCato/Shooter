@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hands closed on the guns of the armoury until they touch</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// For every hold of a gun that says how to `solve` it: the palm is pushed onto the gun until the flesh gives a little,
+// each finger closes joint by joint until it touches, the first finger goes to the trigger, the thumb to its place.
+// The numbers go into stage\assets\grips.json, which the guns read.
+//   node tools/shot.js "stage/arms-grip.html?gun=rifle"             work\arms\rifle-grips.jpg
+//   &only=wrist: that hold alone.     Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { ARMS } from './lib/arms.js';
+import { handQ, KNUCKLES } from './lib/arms-kit.js';
+import { buildHand, poseHand, aimArm } from './lib/hands.js';
+import { FINGERS, THUMB } from './lib/handbones.js';
+import * as S from './lib/handsculpt.js';
+
+const q = query(), id = q.gun || 'rifle', def = ARMS[id], V = (...a) => new THREE.Vector3(...a);
+const kept = await fetch('/stage/assets/grips.json').then((r) => r.json()).catch(() => ({}));
+const B = def.build({}), gun = B.gun; gun.updateMatrixWorld(true);
+const all = []; gun.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { const t = new THREE.Triangle(...[0, 1, 2].map((k) => V().fromBufferAttribute(p, i + k).applyMatrix4(m.matrixWorld).multiplyScalar(1000))); t.part = m.parent.name; all.push(t); } });
+const near = V(), rows = [];
+for (const [name, g] of Object.entries(def.grips)) {
+  if (!g.solve || (q.only && !q.only.split(',').includes(name))) continue;
+  const c = g.solve, side = g.side ?? 'R', Qh = handQ(g.fingers, g.back, g.roll), inv = Qh.clone().invert(), k = V(...g.k), box = new THREE.Box3().setFromCenterAndSize(k, V(1, 1, 1).multiplyScalar(260)), tb = new THREE.Box3();
+  const TA = all.filter((t) => box.intersectsBox(tb.setFromPoints([t.a, t.b, t.c]))), T = TA.filter((t) => !c.skip?.includes(t.part)); // skip: parts the palm and the fingers pass by
+  const dist = (p, list = T) => { let b = 1e9; for (const t of list) { t.closestPointToPoint(p, near); const d = near.distanceToSquared(p); if (d < b) b = d; } return Math.sqrt(b); };
+  const pts = []; for (const t of T) { const L = Math.max(t.a.distanceTo(t.b), t.b.distanceTo(t.c), t.c.distanceTo(t.a)), n = Math.min(40, Math.max(1, Math.ceil(L / 6))); for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) { const p = t.a.clone().multiplyScalar(1 - (i + j) / n).addScaledVector(t.b, i / n).addScaledVector(t.c, j / n); if (box.containsPoint(p)) pts.push(p); } }
+  const hand = buildHand(side), world = new THREE.Group(); world.add(hand); const J = hand.userData.joints, mir = side === 'L' ? -1 : 1;
+  const wristAt = () => k.clone().sub(KNUCKLES[side].clone().applyQuaternion(Qh));
+  const depth = () => { const w = wristAt(); let d = 1e9; for (const p of pts) { const v = p.clone().sub(w).applyQuaternion(inv); if (v.z > 100 || v.z < -20) continue; const s = S.palm([v.x * mir, v.y, v.z]); if (s < d) d = s; } return d; };
+  const push = V(...(c.push ?? g.back)).normalize().multiplyScalar(c.push ? 1 : -1);
+  if (!c.stay) { k.addScaledVector(push, -40); for (let i = 0; i < 200; i++) { const d = depth(); if (d < -(c.give ?? 3)) break; k.addScaledVector(push, Math.max(0.4, Math.min(4, d * 0.6))); } }
+  hand.quaternion.copy(Qh); hand.position.copy(wristAt().multiplyScalar(0.001));
+  const pose = { f: [[8, 10, 6, 4], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], t: [16, 0, -60, 14, 14] }, lean = c.lean ?? [4, 1, -3, -6], lim = c.lim ?? [88, 108, 70], pace = c.pace ?? [1, 1.25, 0.65];
+  const show = () => { poseHand(hand, pose); world.updateMatrixWorld(true); };
+  const touch = (j, len, r0, r1, us) => { let b = 1e9; for (const u of us) b = Math.min(b, dist(j.localToWorld(V(0, 0, len * u * 0.001)).multiplyScalar(1000)) - (r0 + (r1 - r0) * u) * 0.9); return b; };
+  for (let i = c.trig ? 1 : 0; i < 4; i++) {
+    const f = pose.f[i], F = FINGERS[i], held = [0, 0, 0], end = [0, 0, 0]; const st = c.from ?? [8, 10, 6]; f[0] = st[0]; f[1] = st[1]; f[2] = st[2]; f[3] = lean[i];
+    for (let n = 0; n < 130 && !(held[0] && held[1] && held[2]); n++) {
+      for (let m = 0; m < 3; m++) if (!held[m]) { f[m] += pace[m] * 1.4; if (f[m] >= lim[m]) { f[m] = lim[m]; held[m] = 1; } }
+      show(); for (let m = 0; m < 3; m++) { end[m] = touch(J.f[i][m], F.len[m], F.r[m], F.r[m + 1], m === 2 ? [0.3, 0.6, 0.9] : m === 1 ? [0.4, 0.8] : [0.75, 1]); if (end[m] < -0.6) for (let e = 0; e <= m; e++) held[e] = 1; }
+    }
+    f.forEach((v, m) => { f[m] = Math.round(v); }); log(name, ['first', 'middle', 'ring', 'little'][i], f.join(' '), 'gaps', end.map((v) => v.toFixed(1)).join('/'));
+  }
+  const W3 = (j, v) => j.localToWorld(v.multiplyScalar(0.001)).multiplyScalar(1000);
+  const search = (nat, span, cost, rounds) => { let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; }; let best = nat.slice(), e0 = cost(best); for (let i = 0; i < rounds; i++) { const w = 1 - i / rounds, p = best.map((v, j) => Math.min(nat[j] + span[j], Math.max(nat[j] - span[j], v + rnd() * span[j] * 1.3 * w * (rnd() > 0 ? 1 : 0.15)))), e = cost(p); if (e < e0) { e0 = e; best = p; } } return [best.map((v) => Math.round(v * 10) / 10), e0]; };
+  const bump = (j, len, r0, r1, us) => { let s = 0; for (const u of us) { const d = dist(W3(j, V(0, 0, len * u)), TA), r = (r0 + (r1 - r0) * u) * 0.86; if (d < r) s += (r - d) ** 2; } return s; };
+  if (c.trig) {
+    const F = FINGERS[0], j = J.f[0], at = V(...c.trig);
+    const [f, e] = search(c.first ?? [24, 60, 30, 8], c.firstSpan ?? [30, 40, 22, 14], (p) => { pose.f[0] = p; show(); return W3(j[2], V(0, -6.5, 11)).distanceToSquared(at) + 1.5 * bump(j[0], F.len[0], F.r[0], F.r[1], [0.5, 0.8, 1]) + 1.5 * bump(j[1], F.len[1], F.r[1], F.r[2], [0.4, 0.8]) + 0.3 * bump(j[2], F.len[2], F.r[2], F.r[3], [0.6, 1]) + 0.01 * (p[2] - 30) ** 2; }, 260);
+    pose.f[0] = f; show(); log(name, 'first finger', f.join(' '), 'cost', e.toFixed(1));
+  }
+  const th = c.thumb;
+  if (th) {
+    const at = V(...th.at), up = V(...(th.up ?? [0, 1, 0])).normalize(), nat = th.nat ?? [12, 4, -50, 12, 14], span = th.span ?? [34, 30, 70, 26, 30];
+    const [t, e] = search(nat, span, (p) => { pose.t = p; show(); const pad = W3(J.t[2], V(0, -8, 12)), nn = V(0, 1, 0).applyQuaternion(J.t[2].getWorldQuaternion(new THREE.Quaternion())); return pad.distanceToSquared(at) + 60 * (1 - nn.dot(up)) + 0.6 * bump(J.t[1], THUMB.len[1], THUMB.r[1], THUMB.r[2], [0.3, 0.8]) + 0.6 * bump(J.t[2], THUMB.len[2], THUMB.r[2], THUMB.r[3], [0.4, 0.9]) + p.reduce((s, v, i) => s + ((v - nat[i]) / span[i]) ** 2, 0) * 2; }, 700);
+    pose.t = t; show(); log(name, 'thumb', t.join(' '), 'cost', e.toFixed(1), 'pad', W3(J.t[2], V(0, -8, 12)).toArray().map((v) => v.toFixed(0)).join(' '), 'wants', c.thumb.at.join(' '));
+  }
+  kept[`${id}.${name}`] = { k: k.toArray().map((v) => Math.round(v * 10) / 10), pose: { f: pose.f.map((x) => [...x]), t: pose.t } }; log(name, 'k', kept[`${id}.${name}`].k.join(' '));
+  aimArm(hand, g.elbow ? V(...g.elbow).multiplyScalar(0.001) : side === 'R' ? V(-0.13, -0.24, -0.5) : V(0.17, -0.36, -0.2)); rows.push([name, world, k]);
+}
+await fetch('/save?file=stage/assets/grips.json', { method: 'POST', body: JSON.stringify(kept).replace(/},"/g, '},\n"') });
+const W = 640, H = 480, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping;
+const sheet = document.createElement('canvas'); sheet.width = W * 4; sheet.height = H * rows.length; const c = sheet.getContext('2d');
+rows.forEach(([name, world, k], j) => {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color('#5d8f98'); sc.add(gun, world); const sun = new THREE.DirectionalLight('#ffe9bc', 7); sc.add(sun, new THREE.HemisphereLight('#6fa6e0', '#9a6a44', 1.75));
+  const cam = new THREE.PerspectiveCamera(24, W / H, 0.01, 50), m = k.clone().multiplyScalar(0.001); m.x = 0;
+  [[0.62, 0.1, 0], [-0.62, 0.1, 0], [0.2, 0.4, -0.45], [0.1, -0.6, 0.12]].forEach((p, i) => { cam.position.set(...p).add(m); cam.lookAt(m); sun.position.copy(cam.position).add(V(-0.3, 0.7, -0.1)); r.render(sc, cam); c.drawImage(r.domElement, i * W, j * H); });
+  c.fillStyle = '#fff'; c.font = '700 24px Georgia'; c.fillText(`${id}: ${name}`, 12, j * H + 30);
+});
+await save(sheet, `work/arms/${id}-grips.jpg`, 'image/jpeg', 0.88);
+await done();
+</script>

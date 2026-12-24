@@ -690,3 +690,6 @@ export function buildGun(opts = {}) {
   if (String(opts.hand ?? '1') !== '0') root.add(buildHand(mat), buildArm(mat));
   return root;
 }
+
+// The shapes and the tools they are made with, for the other guns (arms-kit.js).
+export { side, extrude, turned, loft, tube, spline, arc, inset, along, paint, squircle, through, WEAR };

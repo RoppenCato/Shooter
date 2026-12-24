@@ -1,0 +1,181 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The guns of the armoury in a short fight each, moving</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Each new gun in a short fight in the street, frame by frame, from the finished file (out\<gun>\<gun>.glb) with the
+// clips Wade, GD's rules will play, blood and gunfire as take 1 (a stand-in, Robin has not picked), and a list of
+// which of Hank, SD's sounds belongs where. tools\arms-film.py makes the film of it.
+//
+//   node tools/shot.js "stage/arms-film.html?gun=rifle&film=1" --wait 600     work\fx\arms-rifle\0001.jpg ... and sounds.json
+//   node tools/shot.js "stage/arms-film.html?gun=rifle&at=0.8,2.5"            those moments side by side, work\fx\arms-rifle.jpg
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { makeFx } from './lib/fx.js';
+import { buildOutlaw } from './lib/figure.js';
+import { poseGlb } from './lib/sixgun-glb.js';
+import { stepPaint } from './lib/steppaint.js';
+
+const q = query(), id = q.gun || 'rifle', FPS = Number(q.fps || 60), DT = 1 / FPS, size = q.big ? [1920, 1080] : [1280, 720];
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); }, outq = (x) => 1 - (1 - clamp(x)) ** 3;
+const pulse = (tau, len) => (tau < 0 || tau > len ? 0 : Math.sin((tau / len) * Math.PI));
+
+// ---- the fights. p: [t, clip]; shot: [t, what, where, kill, barrels]; aim: [from, to] at the eye; snd: [t of its loudest moment, sound, which file]
+const S = (t, name, k = 1) => ({ t, name, k });
+const FIGHTS = {
+  rifle: { len: 7.0, eye: [[5.7, 29.2], [6.0, 27.2]], men: [[4.1, 22.3], [2.6, 14.0]], kick: 1, aim: [[2.35, 4.35]],
+    p: [[0, 'draw'], [0.8, 'fire'], [1.4, 'fire'], [2.75, 'fire'], [3.55, 'fire'], [4.45, 'reloadStart'], [4.9, 'reloadRound'], [5.2, 'reloadRoundB'], [5.5, 'reloadRound'], [5.8, 'reloadRoundB'], [6.1, 'reloadEnd']],
+    shots: [[0.8, 0, 1.25], [1.4, 0, 1.55, 1], [2.75, 1, 1.25], [3.55, 1, 1.58, 1]],
+    snd: () => [S(0.27, 'rifle_draw'), ...[0.8, 1.4, 2.75, 3.55].flatMap((t, i) => [S(t, 'rifle_shot', i), S(t + 0.165, 'rifle_lever_down', i), S(t + 0.315, 'rifle_lever_up', i)]), S(2.45, 'rifle_aim'), S(4.58, 'rifle_start'), ...[0, 1, 2, 3].map((i) => S(4.9 + 0.3 * i + 0.108, 'rifle_round', i))] },
+  shotgun: { len: 6.0, eye: [[5.6, 28.0], [5.8, 26.6]], men: [[4.1, 22.3], [2.6, 17.5]], kick: 2.1, fire: 1.5, aim: [],
+    p: [[0, 'draw'], [0.8, 'fire'], [1.6, 'fireB'], [2.3, 'reload'], [4.5, 'alt']], after: { 0.8: 'idle1', 1.6: 'idle0', 4.5: 'idle0' },
+    shots: [[0.8, 0, 1.35, 1], [1.6, 1, 1.2], [4.5, 1, 1.35, 1, 2]],
+    snd: () => [S(0.24, 'shotgun_draw'), S(0.8, 'shotgun_shot', 0), S(1.6, 'shotgun_shot', 1), S(2.45, 'shotgun_open', 1), S(2.9, 'shotgun_shell', 0), S(3.05, 'shotgun_shell', 1), S(3.35, 'shotgun_shut', 0), S(3.55, 'shotgun_cock', 0), S(4.5, 'shotgun_both', 0)] },
+  sawnoff: { len: 5.2, eye: [[5.2, 26.6], [5.3, 25.4]], men: [[4.1, 22.3], [2.9, 19.3]], kick: 1.9, fire: 1.65, aim: [],
+    p: [[0, 'draw'], [0.7, 'fire'], [0.9, 'fireB'], [1.6, 'reload'], [3.4, 'alt']], after: { 0.9: 'idle0', 3.4: 'idle0' },
+    shots: [[0.7, 0, 1.2], [0.9, 0, 1.4, 1], [3.4, 1, 1.35, 1, 2]],
+    snd: () => [S(0.2, 'sawnoff_draw'), S(0.7, 'sawnoff_shot', 0), S(0.9, 'sawnoff_shot', 1), S(1.75, 'sawnoff_open', 1), S(2.05, 'shotgun_shell', 0), S(2.2, 'shotgun_shell', 1), S(2.38, 'sawnoff_shut', 0), S(2.55, 'shotgun_cock', 1), S(3.4, 'sawnoff_both', 0)] },
+  longrifle: { len: 8.6, eye: [[5.7, 29.2], [5.7, 28.8]], men: [[1.7, -14.0], [3.0, -10.5]], kick: 1.7, fire: 1.2, aim: [[1.1, 3.35], [5.35, 8.0]], scope: 4.5,
+    p: [[0, 'draw'], [2.9, 'fire'], [3.35, 'reload'], [7.2, 'fire']],
+    shots: [[2.9, 0, 1.4, 1], [7.2, 1, 1.4, 1]],
+    snd: () => [S(0.42, 'sniper_draw'), S(1.2, 'sniper_aim'), S(1.9, 'sniper_breath', 0), S(2.9, 'sniper_shot', 0), S(3.55, 'sniper_open'), S(4.1, 'sniper_round', 0), S(4.4, 'sniper_shut', 0), S(4.67, 'sniper_cock', 0), S(5.45, 'sniper_aim'), S(6.2, 'sniper_breath', 1), S(7.2, 'sniper_shot', 1)] },
+  knife: { len: 5.6, eye: [[4.75, 24.6], [4.75, 24.0]], men: [[4.35, 22.55], [2.9, 17.0]], kick: 0, aim: [],
+    p: [[0, 'draw'], [0.9, 'fire'], [1.45, 'fireB'], [2.75, 'alt'], [3.2, 'draw'], [4.1, 'alt'], [4.55, 'draw']],
+    cuts: [[1.02, 0, 1.3], [1.57, 0, 1.5, 1]], throws: [[2.9, 1, 1.35, 1], [4.25, null]],
+    snd: (f) => [S(0.12, 'knife_draw'), S(1.02, 'knife_slash', 0), S(1.03, 'knife_cut', 0), S(1.57, 'knife_slash', 1), S(1.58, 'knife_cut', 1), S(2.9, 'knife_throw', 0), S(f[0], 'knife_stuck_man', 0), S(3.32, 'knife_draw'), S(4.25, 'knife_throw', 1), S(f[1], 'knife_stuck_wood', 0), S(4.67, 'knife_draw')] },
+};
+const F = FIGHTS[id];
+
+const look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default;
+const st = await setStage({ look, level, hand: HANDS['2'], time: q.time || 'golden', q: { gunlib: 'sixgun-glb', glb: `/out/${id}/${id}.glb`, glove: '0', brass: '0', walnut: '0' }, size });
+const { scene, cam, town, hold, gun, renderer } = st, data = await (await fetch(`/out/${id}/${id}.json`)).json(), len = (n) => data.clips[n].seconds;
+const lens = hold.parent, REST = data.hold, AIM = REST.aim, wide = cam.fov;
+const scopePic = F.scope ? await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = `/out/${id}/scope.png`; }) : null;
+scene.updateMatrixWorld(true);
+
+// ---- the two men (the stand-ins the game has now)
+const EYE0 = V(F.eye[0][0], 1.65, F.eye[0][1]), EYE1 = V(F.eye[1][0], 1.65, F.eye[1][1]);
+const men = [st.man, buildOutlaw({})].map((obj, i) => {
+  if (i) { obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(obj); }
+  obj.position.set(F.men[i][0], 0, F.men[i][1]); obj.rotation.order = 'YXZ';
+  const meshes = []; obj.traverse((o) => { if (o.isMesh) meshes.push([o, o.material]); });
+  const yaw = Math.atan2(EYE0.x - obj.position.x, EYE0.z - obj.position.z) + (i ? -0.2 : 0.1); obj.rotation.y = yaw;
+  return { obj, yaw, hits: [], dead: null, side: i ? -1 : 1, hat: null, landed: false, meshes, flat: null };
+});
+const FLAT = { cream: new THREE.MeshBasicMaterial({ color: '#f6ecd2', fog: false }), ink: new THREE.MeshBasicMaterial({ color: '#1d1410', fog: false }) }, HELD = 2 / 24 - 0.001;
+const jolt = (tau) => (tau < 0 ? 0 : tau < 0.085 ? 1 : Math.exp(-(tau - 0.085) * 7));
+function poseMen(t) {
+  for (const m of men) {
+    let lean = 0, twist = 0, want = null;
+    for (const h of m.hits) { lean += 0.2 * jolt(t - h); twist += 0.28 * jolt(t - h) * m.side; if (t >= h - 1e-6 && t < h + HELD) want = FLAT.cream; }
+    if (m.dead !== null) {
+      const tau = Math.max(0, t - m.dead), fall = tau < 0.62 ? (tau / 0.62) ** 2.3 : 1 - 0.045 * pulse(tau - 0.62, 0.2);
+      lean = Math.max(lean * (1 - fall), 0) + (Math.PI / 2) * fall; if (tau < HELD) want = FLAT.ink;
+      if (tau >= 0.62 && !m.landed) { m.landed = true; fx.thud(m.obj.position.clone().add(V(-Math.sin(m.yaw) * 1.2, 0, -Math.cos(m.yaw) * 1.2))); }
+    }
+    if (want !== m.flat) { m.flat = want; for (const [o, mat] of m.meshes) o.material = want ?? mat; }
+    m.obj.rotation.set(-lean, m.yaw + twist, 0); m.obj.position.y = 0.12 * Math.sin(Math.min(lean, Math.PI / 2));
+    const h = m.hat; if (h && !h.down) { h.v.y -= 9.8 * DT; h.obj.position.addScaledVector(h.v, DT); h.obj.rotateOnWorldAxis(h.axis, h.spin * DT); if (h.obj.position.y < 0.06 && h.v.y < 0) { h.down = true; h.obj.position.y = 0.05; h.obj.rotation.set(0.12, h.obj.rotation.y, 0.06); } }
+  }
+}
+function struck(m, t, point, dir, kill) {
+  fx.hitMan(point, dir, !!kill, m.side);
+  if (!kill) { m.hits.push(t); return; }
+  m.dead = t; const hat = m.obj.getObjectByName('hat'); if (!hat) return; scene.attach(hat);
+  const flat = dir.clone().setY(0).normalize(), across = V(-flat.z, 0, flat.x).multiplyScalar(-m.side);
+  m.hat = { obj: hat, v: flat.multiplyScalar(1.6).addScaledVector(across, 1.5).add(V(0, 4.6, 0)), axis: across.clone().applyAxisAngle(V(0, 1, 0), 0.6).normalize(), spin: 11, down: false };
+}
+const chest = (m, y) => m.obj.position.clone().setY(y).add(V(Math.sin(m.yaw), 0, Math.cos(m.yaw)).multiplyScalar(0.12));
+
+// ---- the eye: walks a little, turns to what it is about to hit, is kicked a little by a shot (Robin, 2026-12-24: "a
+// light recoil ... more with shotgun ... It shouldnt affect aiming too much")
+const WOOD = V(7.4, 1.6, 15.9); // the lamp post by the sheriff's, for the knife that is thrown at wood
+const acts = [...(F.shots ?? []).map(([t, who, y, kill, n]) => ({ t, kind: 'shot', who, y, kill, n: n ?? 1 })), ...(F.cuts ?? []).map(([t, who, y, kill]) => ({ t, kind: 'cut', who, y, kill })), ...(F.throws ?? []).map(([t, who, y, kill]) => ({ t, kind: 'throw', who, y, kill }))].sort((a, b) => a.t - b.t);
+for (const a of acts) a.to = a.who === null ? WOOD.clone() : chest(men[a.who], a.y);
+if (id === 'knife') { const ray = new THREE.Raycaster(EYE1.clone(), WOOD.clone().sub(EYE1).normalize()), h = ray.intersectObject(town, true)[0]; if (h) { acts[acts.length - 1].to = h.point; acts[acts.length - 1].normal = h.face.normal.clone().transformDirection(h.object.matrixWorld); } }
+const kick = (tau) => (tau < 0 ? 0 : tau < 0.05 ? smooth(tau / 0.05) : Math.exp(-(tau - 0.05) * 13));
+const eyeAt = (t) => { const e = EYE0.clone().lerp(EYE1, smooth(t / F.len)); if (F.scope) return e; return e.add(V(0, 0.014 * Math.sin((t / 0.6) * Math.PI * 2), 0)); };
+const eyeKick = (t) => acts.reduce((k, a) => (a.kind === 'shot' ? k + kick(t - a.t) * (a.n > 1 ? 1.5 : 1) : k), 0) * F.kick;
+function look2(t, eye) {
+  const ang = (p) => { const d = p.clone().sub(eye); return [Math.atan2(-d.x, -d.z), Math.atan2(d.y, Math.hypot(d.x, d.z))]; };
+  let i = acts.findIndex((a) => a.t > t - 1e-6); if (i < 0) i = acts.length - 1;
+  const b = ang(acts[i].to), a = i ? ang(acts[i - 1].to) : ang(acts[0].to), gap = i ? acts[i].t - acts[i - 1].t : 1, turn = Math.min(0.42, gap * 0.55), start = Math.max(acts[i].t - turn - (F.scope ? 1.15 : 0.12), i ? acts[i - 1].t + 0.1 : -1), w = smooth((t - start) / turn);
+  const sway = F.scope ? pitchSway(t) : [0, 0];
+  return [a[0] + (b[0] - a[0]) * w + sway[0], a[1] + (b[1] - a[1]) * w + sway[1]];
+}
+const pitchSway = (t) => { const calm = Math.min(...acts.map((a) => clamp(Math.abs(t - a.t + 0.02) / 0.9))); return [0.0024 * Math.sin(t * 1.9) * calm, 0.0018 * Math.sin(t * 2.7 + 1) * calm]; };
+const aimed = (t) => { let w = 0; for (const [a, b] of F.aim) w = Math.max(w, Math.min(smooth((t - a) / (F.scope ? 0.3 : 0.22)), 1 - smooth((t - b) / 0.2))); return w; };
+
+// ---- the clips, and what is held between them
+const plan = F.p.map(([t, name]) => ({ t, name }));
+for (let i = plan.length - 1; i >= 0; i--) { const it = plan[i], end = it.t + len(it.name), next = plan[i + 1]; it.fade = /^(reloadRound|fire|alt|draw)/.test(it.name) ? 0 : 0.05; if (!next || next.t > end + 0.03) plan.splice(i + 1, 0, { t: end, name: F.after?.[it.t] ?? 'idle', fade: 0.12 }); }
+const parts = []; gun.traverse((o) => { if (!o.isSkinnedMesh) parts.push(o); });
+const grab = () => parts.map((o) => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
+function pose(t) {
+  let i = 0; for (let k = 0; k < plan.length; k++) if (plan[k].t <= t + 1e-9) i = k;
+  const it = plan[i], w = it.fade && i ? (t - it.t) / it.fade : 1; let from = null;
+  if (w < 1) { poseGlb(gun, plan[i - 1].name, t - plan[i - 1].t); from = grab(); }
+  poseGlb(gun, it.name, t - it.t);
+  if (from) { const k = smooth(w); parts.forEach((o, n) => { const [p, r, s] = from[n]; o.position.lerpVectors(p, o.position, k); const to = o.quaternion.clone(); o.quaternion.copy(r).slerp(to, k); o.scale.lerpVectors(s, o.scale, k); }); }
+  const a = aimed(t);
+  hold.position.fromArray(REST.at); hold.rotation.set(...REST.turn);
+  if (a && AIM) { hold.position.lerp(V(...AIM.at), a); const h = new THREE.Quaternion().setFromEuler(new THREE.Euler(...AIM.turn)); hold.quaternion.slerp(h, a); }
+  gun.updateMatrixWorld(true);
+}
+
+// ---- the knives in the air
+let thrownKnife = null; const flying = [];
+if (F.throws) { const g = await new GLTFLoader().loadAsync('/out/knife/knife-thrown.glb'); thrownKnife = g.scene; thrownKnife.traverse((o) => { if (o.isMesh) { const p = data.paint[o.material.name]; o.material = stepPaint({ name: o.material.name, color: o.material.color, map: o.material.map, steps: p.steps, shine: p.shine }); o.castShadow = true; } }); }
+const SPEED = 21, knifeLands = acts.filter((a) => a.kind === 'throw').map((a) => a.t + eyeAt(a.t).distanceTo(a.to) / SPEED);
+
+const mark = (n) => gun.getObjectByName(n) ?? gun.getObjectByName('muzzle'), muzzleAt = () => { if (scoped) return cam.localToWorld(V(0.1, -0.56, -4)); /* through the glass the fire only licks up from below, so the hit is seen */ const n = id === 'shotgun' || id === 'sawnoff' ? ['muzzle0', 'muzzle1'] : ['muzzle'], p = V(); if (!mark(n[0])) return cam.localToWorld(V(0.2, -0.15, -0.6)); for (const k of n) p.add(mark(k).getWorldPosition(V())); return p.multiplyScalar(1 / n.length); };
+let frame = 0, scoped = false;
+const fx = makeFx(st, 1, { muzzle: muzzleAt, gap: () => muzzleAt().addScaledVector(cam.getWorldDirection(V()), -0.3) });
+function step() {
+  const t = frame * DT, eye = eyeAt(t), [yaw, pitch] = look2(t, eye), now = acts.filter((a) => a.t >= t - 1e-6 && a.t < t + DT - 1e-6);
+  const a = aimed(t); scoped = !!F.scope && a > 0.86;
+  cam.fov = scoped ? (2 * Math.atan(Math.tan((wide * DEG) / 2) / F.scope)) / DEG : wide - (F.scope ? 0 : 9 * a); cam.updateProjectionMatrix();
+  const k = Math.tan((cam.fov * Math.PI) / 360) / Math.tan((54 * Math.PI) / 360); lens.scale.set(k, k, 1); lens.visible = !scoped;
+  cam.position.copy(eye); cam.rotation.y = yaw; cam.rotation.x = pitch + 0.9 * DEG * eyeKick(t) * (now.length ? 0 : 1) * (scoped ? 0.45 : 1);
+  pose(t); cam.updateMatrixWorld(true);
+  for (const s of now) {
+    const from = cam.getWorldPosition(V()), dir = s.to.clone().sub(from).normalize();
+    if (s.kind === 'shot') { fx.shot(s.to, (F.fire ?? 1) * (s.n > 1 ? 1.35 : 1)); struck(men[s.who], t, s.to, dir, s.kill); }
+    else if (s.kind === 'cut') struck(men[s.who], t, s.to, dir, s.kill);
+    else { const g = thrownKnife.clone(true); g.scale.setScalar(1.4); scene.add(g); flying.push({ g, from: cam.localToWorld(V(0.10, 0.02, -0.75)), to: s.to, t0: s.t, t1: knifeLands[flying.length], s, stuck: false, dir }); }
+  }
+  for (const f of flying) {
+    const u = clamp((t - f.t0) / (f.t1 - f.t0)); if (f.stuck) { const w = Math.max(0, t - f.t1); if (f.s.who === null) f.g.rotation.x = f.rx + 0.10 * Math.exp(-w * 9) * Math.sin(w * 70); continue; }
+    f.g.position.lerpVectors(f.from, f.to, u).add(V(0, 0.35 * u * (1 - u), 0)); f.g.rotation.order = 'YXZ'; f.g.rotation.set(-Math.asin(f.dir.y) + (1 - u) * Math.PI * 3, Math.atan2(f.dir.x, f.dir.z), 1.3); // the flat of the blade to the eye as it turns; its point arrives first, after a turn and a half
+    (f.was ??= [f.from]).push(f.g.position.clone()); if (u < 1) fx.trail(f.was[Math.max(0, f.was.length - 9)], f.g.position.clone(), 0.0045 * Math.max(1.5, f.g.position.distanceTo(eye)), DT * 1.5); // a pale streak behind it, as wide on the screen near and far
+    if (u >= 1) { f.stuck = true; f.rx = f.g.rotation.x + 0.12; f.g.position.addScaledVector(f.dir, 0.05); if (f.s.who === null) { fx.hitWood(f.to, f.s.normal ?? V(0, 0, 1)); } else { men[f.s.who].obj.attach(f.g); struck(men[f.s.who], t, f.to, f.dir, f.s.kill); } }
+  }
+  poseMen(t); fx.update(DT); frame++; return t;
+}
+const TITLE = { rifle: 'The rifle', shotgun: 'The shotgun', sawnoff: 'The sawn-off', longrifle: 'The sniper: a buffalo rifle', knife: 'The knife' }[id];
+function draw(t) {
+  renderer.render(scene, cam); const c = finishStill(st), g = c.getContext('2d'), [W, H] = size, u = W / 1280;
+  if (scoped) { const s = H; g.fillStyle = 'rgb(13,11,16)'; g.fillRect(0, 0, (W - s) / 2 + 1, H); g.fillRect((W + s) / 2 - 1, 0, (W - s) / 2 + 1, H); g.drawImage(scopePic, (W - s) / 2, 0, s, s); }
+  else if (aimed(t) < 0.5) { g.strokeStyle = 'rgba(246,236,210,0.85)'; g.lineWidth = 2 * u; g.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(W / 2 + dx * 6 * u, H / 2 + dy * 6 * u); g.lineTo(W / 2 + dx * 13 * u, H / 2 + dy * 13 * u); } g.stroke(); }
+  g.font = `700 ${Math.round(34 * u)}px Georgia, serif`; g.fillStyle = 'rgba(29,20,16,0.85)'; g.fillText(TITLE, 36 * u, H - 28 * u); g.fillStyle = '#f6ecd2'; g.fillText(TITLE, 34 * u, H - 30 * u);
+  return c;
+}
+const sounds = F.snd(knifeLands);
+let last;
+if (q.film) {
+  const n = Math.round(F.len * FPS), jobs = [];
+  for (let i = 0; i < n; i++) { const t = step(); last = draw(t); await save(last, `work/fx/arms-${id}/${String(i + 1).padStart(4, '0')}.jpg`, 'image/jpeg', 0.92); }
+  await fetch('/save?file=' + encodeURIComponent(`work/fx/arms-${id}/sounds.json`), { method: 'POST', body: new Blob([JSON.stringify({ gun: id, seconds: F.len, fps: FPS, frames: n, sounds })]) });
+} else {
+  const at = String(q.at ?? '1').split(',').map(Number).sort((a, b) => a - b), cols = Number(q.cols || Math.min(3, at.length)), sheet = document.createElement('canvas'), cw = Math.round(1920 / cols), ch = Math.round((cw * 9) / 16); sheet.width = 1920; sheet.height = ch * Math.ceil(at.length / cols); const g = sheet.getContext('2d');
+  at.forEach((want, i) => { let t = 0; while (frame * DT <= want + 1e-6) t = step(); g.drawImage(draw(t), (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch); }); last = sheet;
+  await save(sheet, `work/fx/arms-${id}.jpg`, 'image/jpeg', 0.9);
+}
+document.body.appendChild(last); await done();
+</script>

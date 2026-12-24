@@ -333,7 +333,8 @@ export function makeFx(st, take, { muzzle, gap, seed = 7 } = {}) {
 
   // ---------- the events ----------
 
-  function shot(to) {
+  /** big: how much fire and smoke, 1 for the six-shooter (take 1 only; the shotguns throw more). */
+  function shot(to, big = 1) {
     const m = muzzle(), dir = to.clone().sub(m).normalize();
     const right = V().setFromMatrixColumn(cam.matrixWorld, 0);
     flashLight.position.copy(m).addScaledVector(dir, 0.3); flashT = 0;
@@ -344,12 +345,12 @@ export function makeFx(st, take, { muzzle, gap, seed = 7 } = {}) {
     const upc = V().setFromMatrixColumn(cam.matrixWorld, 1), cyl = gap ? gap() : m.clone().addScaledVector(dir, -0.165);
     const reach = (l) => m.clone().addScaledVector(dir, l), grain = () => m.clone().addScaledVector(dir, 0.3);
     if (take === 1) {
-      ribbon(T.tongue, m, reach(1.3), 0.03, 2 / 12, { flat: true, from: muzzle, len: (u) => (u < 0.5 ? 1 : 0.55) });
+      ribbon(T.tongue, m, reach(1.3), 0.03 * big, 2 / 12, { flat: true, from: muzzle, len: (u) => (u < 0.5 ? 1 : 0.55) });
       for (const sg of [-1, 1]) card(T.spark, { p: cyl.clone().addScaledVector(right, sg * 0.05).addScaledVector(upc, 0.02), size: 0.085, life: 1 / 12, roll: R() * TAU, tint: false, order: 21 });
       for (let i = 0; i < 7; i++) card(T.ember, { p: grain(), v: spray(dir, 0.2, R.range(6, 13)), g: 3, drag: 5, size: R.range(0.022, 0.04), life: R.range(3, 6) / 12, grow: (u) => 1 - u * 0.6, tint: false, order: 21 });
-      card(T.flash, { p: at(), follow: at, size: 0.28, life: 2 / 12, roll: R() * TAU, grow: (u) => (u < 0.5 ? 1 : 0.6), tint: false, order: 20 });
+      card(T.flash, { p: at(), follow: at, size: 0.28 * big, life: 2 / 12, roll: R() * TAU, grow: (u) => (u < 0.5 ? 1 : 0.6), tint: false, order: 20 });
       ribbon(T.streak, m, to, 0.016, 2 / 12, { thin: true, chase: true });
-      for (let i = 0; i < 4; i++) card(R.pick(T.smoke), { p: m.clone().addScaledVector(dir, 0.3 + i * 0.16), v: puffV(2, 4.6 - i * 0.5), w: drift(), drag: 2.8, delay: (1 + (i % 2)) / 12, size: R.range(0.2, 0.36), life: R.range(0.9, 1.4), roll: R.range(-0.4, 0.4), grow: (u) => (u < 0.1 ? 0.6 : 1 + u * 0.7), order: 12 });
+      for (let i = 0; i < Math.round(4 * big); i++) card(R.pick(T.smoke), { p: m.clone().addScaledVector(dir, 0.3 + i * 0.16), v: puffV(2, 4.6 - (i % 4) * 0.5), w: drift(), drag: 2.8, delay: (1 + (i % 2)) / 12, size: R.range(0.2, 0.36), life: R.range(0.9, 1.4), roll: R.range(-0.4, 0.4), grow: (u) => (u < 0.1 ? 0.6 : 1 + u * 0.7), order: 12 });
     } else if (take === 2) {
       ribbon(T.tongue, m, reach(1.4), 0.085, 2 / 12, { flat: true, from: muzzle, boil: true, len: (u) => (u < 0.5 ? 1 : 0.6) });
       for (const sg of [-1, 1]) card(T.spark, { p: cyl.clone().addScaledVector(right, sg * 0.05).addScaledVector(upc, 0.02), size: 0.12, life: 1 / 12, boil: true, roll: R() * TAU, tint: false, order: 21 });
@@ -421,5 +422,8 @@ export function makeFx(st, take, { muzzle, gap, seed = 7 } = {}) {
     card(T.shell, { p: from, v, g: 9.8, size: 0.05, aspect: 1, life: 2, spin: R.range(10, 22) * (R() < 0.5 ? -1 : 1), roll: R() * TAU, boil: take === 2, step: take === 3 ? 0 : 1 / 24, soft: take === 3, land: (q) => mark(Array.isArray(T.shell) ? T.shell[0] : T.shell, V(q.p.x, 0, q.p.z), V(0, 1, 0), 0.05), order: 15 });
   }
 
-  return { shot, hitMan, hitWood, hitDirt, thud, shell, update, count: () => ({ cards: parts.length, marks: marks.length, peak }), name: TAKES[take].name };
+  /** What a thrown knife leaves in the air behind it: a pale streak from where it was to where it is. */
+  function trail(a, b, w = 0.02, life = 0.16) { ribbon(T.streak, a, b, w, life, { flat: true }); }
+
+  return { trail, shot, hitMan, hitWood, hitDirt, thud, shell, update, count: () => ({ cards: parts.length, marks: marks.length, peak }), name: TAKES[take].name };
 }

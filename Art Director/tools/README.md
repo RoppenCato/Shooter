@@ -32,6 +32,11 @@ says what it does and its command; this is the short list.
 | `stage\grip.html` | closes the fingers on the grip and finds the thumb's places on the hammer, by measuring: `solve=1`, `show=rest\|over\|reach\|half\|pulled` | `work\hand\` |
 | `stage\pinch.html` | finds how a cartridge is held between thumb and finger and pushed home | `work\hand\` |
 | `stage\fx.html` | a gunfight frame by frame with the blood and the gunfire: `take=`, `at=`, `film=1`, `slow=`, `from=`, `to=`, `rig=1` (the hands with their clips) | `work\fx\` |
+| `stage\arms.html` | one of the new guns (`gun=rifle\|shotgun\|sawnoff\|longrifle\|knife`): held, a clip as moments (`clip=`, several with commas, `n=`, `at=`), `alone=1`, `aimed=1` (right button), `glb=1` (the finished file, measured against the rig) | `work\arms\` |
+| `stage\arms-grip.html` | closes the fingers on a new gun by measuring | `stage\assets\grips.json` |
+| `stage\arms-export.html` | writes a new gun's `.glb` and `.json` (the knife's flying one too) | `out\<gun>\` |
+| `stage\arms-film.html` | a short fight with one gun: `at=` moments, `film=1` every frame and the list of sounds; then `python tools\arms-film.py` (the films with Hank, SD's sounds) and `python tools\arms-sheet.py` (the still sheets) | `work\fx\` |
+| `stage\outlaw.html` | the three outlaws to pick from: `man=1..3` (0: the man of boxes), `view=face\|round\|head`; `tools\outlaw-sheet.py` puts them on one sheet | `work\outlaw\` |
 | `stage\export.html` | writes the six-shooter's `.glb` and `.json`; `out=` for a trial elsewhere | `out\six-shooter\` |
 
 `stage\lib\`: `boot.js` (log, save, done, the query, a seeded random), `look.js` (the sky dome and the lights from one

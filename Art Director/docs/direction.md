@@ -116,6 +116,20 @@ What holds whichever he picks (mine):
 - **The fire from the gun is more than a flash:** a tongue of fire towards the target, fire out of the sides at
   the cylinder, burning grains of powder flying on, then the smoke (mine; all true to a black powder revolver).
 
+## The enemies and the armoury
+
+Robin, 2026-12-24: "making the enemies look more detailed", and "add more guns, like * shotgun * sawn off shotgun * rifle
+* sniper (aim with right click) * knife (throw with right click)".
+
+- **Open: which outlaw.** Three stills in `out\concepts-outlaw\`. I would pick 1 (mine).
+- **Each weapon is known by one thing at a glance (mine):** the rifle by its brass frame, the shotgun by its two long
+  twisted barrels and tall hammers, the sawn-off by its raw cut wood in one hand, the sniper by the brass
+  telescope, the knife by its bare blade.
+- **A gun shows its own count where it can (mine):** a fired hammer of the shotguns stays down.
+- Robin, 2026-12-24 (to Wade, GD): "there should be a light recoil when shooting (more with shotgun) so you feel the
+  shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth". The clips kick the gun in the
+  hands; the eye's kick is Wade, GD's.
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**

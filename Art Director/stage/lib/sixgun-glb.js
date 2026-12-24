@@ -1,5 +1,6 @@
-// The six-shooter as the game will have it: the .glb of out\six-shooter, played by three's own mixer. For checking
-// that the file moves as the rig of sixgun.js does.   stage/gun.html?glb=1&clip=fire     Virgil, AD, 2026-12-22.
+// A gun as the game will have it: the .glb of out\six-shooter (or the one named), played by three's own mixer. For
+// checking that the file moves as the rig does.   stage/gun.html?glb=1&clip=fire, stage/arms.html?gun=rifle&glb=1
+// Virgil, AD, 2026-12-22; any gun 2026-12-24.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stepPaint } from './steppaint.js';
@@ -10,7 +11,7 @@ export async function buildGun(o = {}) {
   const root = gltf.scene, mixer = new THREE.AnimationMixer(root), actions = {};
   for (const c of gltf.animations) {
     const a = mixer.clipAction(c);
-    a.setLoop(c.name === 'idle' ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
+    a.setLoop(c.name.startsWith('idle') ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true;
     actions[c.name] = a;
   }
   root.traverse((n) => {
@@ -29,7 +30,7 @@ export function poseGlb(root, name, t) {
   const { mixer, actions } = root.userData.glb, a = actions[name];
   mixer.stopAllAction();
   a.reset(); a.play();
-  a.time = name === 'idle' ? t % a.getClip().duration : Math.min(t, a.getClip().duration);
+  a.time = name.startsWith('idle') ? t % a.getClip().duration : Math.min(t, a.getClip().duration);
   mixer.update(0);
   root.updateMatrixWorld(true);
 }

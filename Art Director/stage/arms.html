@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A gun of the armoury: as the player holds it, a clip moment by moment, or alone</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The guns of stage/lib/arms-*.js in the street under the picked look, from the player's eye.
+//
+//   node tools/shot.js "stage/arms.html?gun=rifle"                 the hold, the whole picture        work\arms\rifle-hold.jpg
+//   node tools/shot.js "stage/arms.html?gun=rifle&clip=fire"       ten moments across the clip        work\arms\rifle-fire.jpg
+//   node tools/shot.js "stage/arms.html?gun=rifle&alone=1"         the gun alone from four sides      work\arms\rifle-alone.jpg
+//   &n=12, &t0=0.1&t1=0.2, &crop=620,300,1240,780, &whole=1, &aimed=1 (at the shoulder), &gx.. (another hold)
+//   &glb=1: the file the game gets, out\<name>\<name>.glb, played by three's mixer
+// Virgil, AD, 2026-12-24.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { poseClip as poseRig, makeRig } from './lib/arms-kit.js';
+import { poseGlb } from './lib/sixgun-glb.js';
+
+const q = query(), id = q.gun || 'rifle', def = (await import('./lib/arms.js')).ARMS[id], look = await loadLook();
+const level = (await import('/game/data/levels/bitter-wells.js')).default;
+const st = await setStage({ look, level, hand: HANDS['2'], time: q.time || 'golden', q: { gunlib: q.glb ? 'sixgun-glb' : 'arms', glove: '0', brass: '0', walnut: '0', ...q, ...(q.glb ? { glb: `/out/${id}/${id}.glb` } : {}), ...(q.aimed ? { gx: def.aim.at[0], gy: def.aim.at[1], gz: def.aim.at[2], grx: def.aim.turn[0], gry: def.aim.turn[1], grz: def.aim.turn[2] } : {}) }, size: [1920, 1080] });
+const { scene, cam, renderer, gun } = st, poseClip = q.glb ? poseGlb : poseRig;
+let tris = 0; gun.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+log(id, 'triangles', Math.round(tris), 'of them the gun', (() => { let t = 0; (gun.userData.rig?.gun ?? gun).traverse((o) => { if (o.isMesh) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return Math.round(t); })());
+if (q.glb) { // every moving part of the file against the same part of the rig, in the gun's own space
+  const rig = makeRig(def), names = rig.userData.rig.nodes.map((n) => n.name).concat(Object.keys(def.marks)), W = (root, n, p) => root.worldToLocal(root.getObjectByName(n).localToWorld(new THREE.Vector3(...p)));
+  const twice = names.filter((n, i) => names.indexOf(n) !== i), out = []; if (twice.length) log('NAMES USED TWICE', twice.join(' '));
+  for (const nm of Object.keys(def.clips)) {
+    let worst = 0, who = ''; const missing = [];
+    for (let i = 0; i <= 12; i++) { const t = (def.clips[nm].len * i) / 12.0001; poseRig(rig, nm, t); rig.updateMatrixWorld(true); poseGlb(gun, nm, t);
+      for (const n of names) { if (!gun.getObjectByName(n)) { if (!missing.includes(n)) missing.push(n); continue; } const d = 1000 * Math.max(W(rig, n, [0, 0, 0]).distanceTo(W(gun, n, [0, 0, 0])), W(rig, n, [0, 0.01, 0.03]).distanceTo(W(gun, n, [0, 0.01, 0.03]))); if (d > worst) { worst = d; who = `${n} at ${t.toFixed(3)}`; } } }
+    out.push(`${nm} ${worst.toFixed(2)} mm (${who})${missing.length ? ' MISSING ' + missing.join(' ') : ''}`);
+  }
+  log('the file against the rig:', out.join('; '));
+}
+const sheet = document.createElement('canvas'), g = sheet.getContext('2d');
+const label = (t, x, y) => { g.font = '700 22px Georgia, serif'; g.fillStyle = 'rgba(20,14,10,0.8)'; g.fillRect(x, y, g.measureText(t).width + 16, 32); g.fillStyle = '#f6ecd2'; g.fillText(t, x + 8, y + 23); };
+let file = `work/arms/${id}-${q.glb ? 'glb-' : ''}${q.alone ? 'alone' : q.clip ? q.clip.split(',')[0] : 'hold'}${q.tag ? '-' + q.tag : ''}.jpg`;
+if (q.alone) {
+  const rig = gun.userData.rig, hands = q.hands; if (!hands) for (const h of Object.values(rig.hands)) h.visible = false;
+  cam.remove(...cam.children.filter((o) => o.isGroup)); const G = new THREE.Group(); G.add(gun); gun.rotation.y = 0; scene.add(G); G.position.set(3, 1.5, 24);
+  poseClip(gun, q.clip ?? 'idle', Number(q.t ?? 0)); if (st.man) st.man.visible = false;
+  sheet.width = 1920; sheet.height = 1080; const c2 = new THREE.PerspectiveCamera(Number(q.fov ?? 26), 16 / 9, 0.02, 6000), z = Number(q.z ?? 0.12), d = Number(q.d ?? 1);
+  [['its left side', [d, 0.12, z]], ['its right side', [-d, 0.12, z]], ['from behind and above', [0.12 * d, 0.42 * d, z - 0.62 * d]], ['close', [0.42 * d, 0.2 * d, z - 0.28 * d]]].forEach(([n, p], i) => {
+    c2.position.set(3 + p[0], 1.5 + p[1], 24 + p[2]); c2.lookAt(3, 1.5, 24 + (i === 3 ? z - 0.08 : z)); renderer.render(scene, c2); g.drawImage(finishStill(st), (i % 2) * 960, (i >> 1) * 540, 960, 540); label(n, (i % 2) * 960, (i >> 1) * 540);
+  });
+} else {
+  // several clips in one go: &clip=fire,draw,dry, one under the other; &n= moments of each; &at=0.1,0.5 those moments;
+  // &spins=0,60,120: one moment (&t0=) with the hand that holds a round turned that much about it
+  const list = q.clip ? q.clip.split(',') : [null], at = q.at?.split(',').map(Number), spins = q.spins?.split(',').map(Number), n = at ? at.length : spins ? spins.length : q.clip ? Number(q.n || 8) : 1, crop = q.whole || !q.clip ? [0, 0, 1920, 1080] : String(q.crop ?? '480,270,1440,810').split(',').map(Number), cols = Number(q.cols || (n > 4 ? 4 : n)), cw = Math.round(1920 / cols), ch = Math.round((cw * crop[3]) / crop[2]), rows = Math.ceil(n / cols);
+  sheet.width = cw * cols; sheet.height = ch * rows * list.length;
+  list.forEach((name, k) => {
+    const clip = def.clips[name], t0 = Number(q.t0 ?? 0), t1 = Number(q.t1 ?? clip?.len ?? 0);
+    for (let i = 0; i < n; i++) {
+      if (spins) gun.userData.rig.trySpin(spins[i]);
+      const t = at ? at[i] : n === 1 || spins ? t0 : t0 + ((t1 - t0) * i) / (n - 1), x = (i % cols) * cw, y = (k * rows + Math.floor(i / cols)) * ch;
+      poseClip(gun, name ?? 'idle', t); scene.updateMatrixWorld(true); renderer.render(scene, cam);
+      g.drawImage(finishStill(st), crop[0], crop[1], crop[2], crop[3], x, y, cw, ch); if (name) label(`${name} ${t.toFixed(3)}${spins ? ' spin ' + spins[i] : ''}`, x, y);
+    }
+  });
+}
+await save(sheet, file, 'image/jpeg', 0.9);
+if (q.sheet) await save(gun.userData.rig.sheet.c, `work/arms/${id}-sheet.png`);
+await done();
+</script>
