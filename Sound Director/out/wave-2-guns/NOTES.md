@@ -7,7 +7,8 @@ This is the **second cut** of the sound of all five, made the same day as the fi
 918 KB**, every file inside 60 KB (the largest is 20.4 KB). Everything here is **mine** until Robin has heard it.
 Nobody in the studio has heard any of it.
 
-**What the second cut changed** (the first is in the game, Wade, GD's commit 2f3a602):
+**What the second cut changed** (it is in the game, Wade, GD's commit 1264f99, but for the last three sounds: the
+gate's snap in `rifle_end` and the two tried levers, which he has been told of):
 
 - **The handling is laid on Virgil, AD's finished hands** (the `moments` in his `out\<gun>\<gun>.json`). Ten files
   were built again: `rifle_start`, `rifle_end`, `rifle_draw`, `shotgun_cock` (2), `shotgun_draw`, `sawnoff_open`
@@ -214,8 +215,15 @@ looks for each sound's own wave in the film's sound:
 
 ## Not tested
 
-Nothing was heard by anyone. The first cut is in the game (Wade, GD's commit 2f3a602); the second is not yet: the
-ten files built again, the seven new sounds and the moments above wait for him. The handling is laid on the numbers
+Nothing was heard by anyone. The second cut is in the game (Wade, GD's commit 1264f99): every handling sound lands
+on the moment in Virgil, AD's JSON, read from his files, and he measured it there (the lever 0.17 and 0.32 s after a
+shot; the coach gun's reload 0.15, 0.61, 0.77, 1.07, 1.28 s, stretched by 1.033 because the game's reload is 1.55 s;
+the sawn-off's 0.15, 0.44, 0.59, 0.77, 0.94; the buffalo rifle's 0.20, 0.74, 1.04, 1.31). He ran it with the volume
+at nothing. Not in the game yet: the gate's snap in `rifle_end` and the two tried levers (he plays the full lever
+and the hammer after an empty click until he copies again). Not played: `sniper_breath`, and the sawn-off's and the
+buffalo rifle's `_near` and `_far` (no outlaw carries those guns). A cut on the ground, hay or cloth plays
+`knife_stuck_dirt` at 0.6 of its gain (his; right by me). `outlaw_died_quiet` plays on `enemyDied` with his mark
+`unseen`. The handling is laid on the numbers
 in Virgil, AD's JSON files, read by `tour.js` for the preview; I have not seen his film with the second cut, and I
 cannot see a picture: that a sound meets the hand is his numbers' word. Checked by measure: every file's length,
 peak (-1 dBFS), loudness against the six-shooter's shot, band shares, where its loudest moment is (each draw's is at

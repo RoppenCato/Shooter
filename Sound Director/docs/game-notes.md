@@ -222,8 +222,10 @@ repeater's `reloadEnd`; the knife is out of its leather at `draw.out`, 0.09 s.
 
 **My set is `out\wave-2-guns`** (53 sounds; the table of names, gains, loudest moments and the moment each belongs
 on is in its `NOTES.md`). **The game's ids** (Wade, GD, 2026-12-24): `rifle`, `shotgun`, `sawnoff`, `longrifle` (my
-files are `sniper_*`; he maps them in one line), `knife`; keys 4, 5, 6; all at once with `?guns=1`. The first cut is
-in the game (his 2f3a602); he lays the reloads by shares of the reload's time until the models are wired, then by
-Virgil, AD's moments. The buffalo rifle reloads by itself 0.45 s after the shot. Outlaws carry the six-shooter, the
+files are `sniper_*`; he maps them in one line), `knife`; keys 4, 5, 6; all at once with `?guns=1`. The second cut
+is in the game (his 1264f99, on Virgil, AD's models, fd7db2b): every handling sound lands on the moment in Virgil,
+AD's JSON, read from the files themselves (`src\data\arms.js`); the coach gun's reload is 1.55 s in the game, so
+his clip and my sounds are stretched by 1.033. `outlaw_died_quiet` plays on `enemyDied` with the mark `unseen`; a
+cut on the ground plays `knife_stuck_dirt` at 0.6 of its gain. The buffalo rifle reloads by itself 0.45 s after the shot. Outlaws carry the six-shooter, the
 repeater and the coach gun only. `?vol=0` runs the sound with nothing heard, and with `?drive=1` the page lists
 every file it starts in `dev.heard`. The sawn-off shares the coach gun's shells, hammers and empty click.
