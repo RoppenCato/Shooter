@@ -45,7 +45,7 @@ rest: bent back as far as 106 degrees when the shotgun was loaded.
   buffalo rifle's round now comes from the belt, not from the cuff on the stock. The empties fly clear of the hands.
 - **Every clip has the same name, length and moments.** The guns, their paint and the way they are held are the same.
   In the six-shooter only the left forearm moved.
-- `arm-before-after.jpg` is in git; `arm-before-after.mp4` (31 seconds, real speed and then half speed) is not.
+- `arm-before-after.jpg` is in git; `arm-before-after.mp4` (36 seconds, real speed and then half speed) is not.
 
 ## The numbers
 
