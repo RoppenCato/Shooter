@@ -155,5 +155,6 @@ Nothing was downloaded for this set. All CC0, all from the folders above.
 | a ladder's rung (`ladder_rung`) | `rubberduck\wood_misc_06`, `wood_hit_07`, `wood_misc_08`, `wood_hammer_01.ogg`, `kenney\footstep_wood_000`, `002`, `001`, `004.ogg` |
 | a cell's door opened (`cell_open`) | `rubberduck\metal_open_01.ogg`, `kenney\impactMetal_medium_003`, `000.ogg`, `rubberduck\wood_squeak_01`, `02.ogg` (the hinge, slowed), `metal_hit_01.ogg` |
 | a cell's door shut (`cell_close`) | `rubberduck\metal_close_01.ogg`, `metal_slam_01.ogg`, `kenney\impactMetal_medium_000`, `003.ogg`, `rubberduck\metal_hit_03.ogg`, `lock_open_01.ogg` (its bolt), `metal_hit_01.ogg`, `wood_squeak_02`, `01.ogg` |
+| a locked cell tried (`cell_locked`) | `kenney\impactMetal_medium_001`, `002`, `004.ogg`, `rubberduck\metal_spring_02.ogg`, `metal_hit_03.ogg`, `metal_slam_01.ogg` |
 | a roof hatch lifted (`hatch_open`) | `library\creak_b_3`, `4.wav` (Robin's pick in the Survival game: a hull creaking, also a chest's lid and a wooden door), `rubberduck\wood_hammer_02`, `wood_hit_04.ogg`, `metal_hit_01.ogg`, `wood_close_02`, `01.ogg`, `kenney\impactWood_medium_002`, `004.ogg` |
 | a roof hatch dropped (`hatch_close`) | `library\creak_b_4`, `3.wav`, `rubberduck\wood_slam_01`, `02.ogg`, `kenney\impactWood_heavy_003`, `000.ogg`, `rubberduck\wood_hit_08.ogg` |

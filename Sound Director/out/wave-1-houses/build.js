@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Wave 1, the houses with rooms: a ladder's rung, a cell's door of iron bars, a hatch in a roof (Hank, SD, 2026-12-24;
+// Wave 1, the houses with rooms: a ladder's rung, a cell's door of iron bars (and locked), a hatch in a roof (Hank, SD, 2026-12-24;
 // all "mine" until Robin has heard them). Asked by Wade, GD after Robin's order of houses with rooms, a jail "with
 // prisoners behind bars" and ways in like "a hatch on the roof" (Robin, 2026-12-24, in Virgil, AD's chat).
 //   node sfx\wave-1-houses\build.js [name ...]     writes work\sfx\wave-1-houses\<name>_<n>.wav (48 kHz 16-bit mono, peak -1 dBFS)
@@ -83,6 +83,18 @@ const SOUNDS = {
     const settle = K.lp(knock('rubberduck/metal_hit_01.ogg', 110, [0.8, 0.74][v - 1], 4), 4000);
     return finish(K.mix([[squeal, PRE + 10, -9], K.onPeak(shut, CLANG, 0), K.onPeak(weight, CLANG + 2, -5), K.onPeak(K.norm(clang, 0), CLANG + 1, -4),
       K.onPeak(K.norm(bars, 0), CLANG + 3, -6), K.onPeak(latch, CLANG + [105, 120][v - 1], -8), K.onPeak(settle, CLANG + [190, 215][v - 1], -14)]), 8500);
+  } },
+
+  // A locked cell tried (`locked`, kind 'bars'): the door jerked twice against its lock. Iron against its iron frame,
+  // the lock rattling, the bars ringing a little after. It does not give. The wooden door's two knocks, made of iron.
+  cell_locked: { count: 2, make(v) {
+    const jerk = (f, r) => take('kenney/impactMetal_medium_00' + f + '.ogg', 150, r, 170);
+    const rattle = K.norm(K.shape(K.hp(K.head(load('rubberduck/metal_spring_02.ogg'), 220, 1, 20), 700), 0, 70, 160), 0);
+    const bars = K.norm(K.shape(K.rate(K.head(load('rubberduck/metal_hit_03.ogg'), 330, 1, 30), [0.66, 0.6][v - 1]), 0, 110, 420), 0);
+    const weight = K.lp(take('rubberduck/metal_slam_01.ogg', 140, [0.95, 0.9][v - 1]), 900);
+    const second = PRE + [128, 142][v - 1];
+    return finish(K.mix([[jerk([1, 4][v - 1], [0.72, 0.68][v - 1]), PRE, -2], [jerk([2, 1][v - 1], [0.78, 0.74][v - 1]), second, -3], [weight, PRE + 1, -10],
+      [rattle, PRE + 8, -5], [K.gain(rattle, -3), second + 8, -5], [bars, PRE + 4, -7]]), 8500);
   } },
 
   // A hatch in a roof lifted (`door`, kind 'hatch', open): the lid coming unstuck from its frame, its iron ring in the

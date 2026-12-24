@@ -58,6 +58,22 @@
       ],
       "event": "door with kind 'bars' and open false: started at the press, the clang is at peak_ms (0.30 s), when the door is shut in the picture"
     },
+    "cell_locked": {
+      "files": [
+        "cell_locked_1.ogg",
+        "cell_locked_2.ogg"
+      ],
+      "gain": 0.197,
+      "seconds": [
+        0.335,
+        0.362
+      ],
+      "peak_ms": [
+        18,
+        3
+      ],
+      "event": "locked with kind 'bars': the player tries a locked cell. At the ear, as door_locked is"
+    },
     "hatch_open": {
       "files": [
         "hatch_open_1.ogg",

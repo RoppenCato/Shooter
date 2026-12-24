@@ -66,6 +66,7 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `pickup_key` (2), `pickup_rounds` (2), `pickup_gun` (2) | `pickup` with kind `key-...`; `ammo-...`; `weapon-...` | `out\wave-1-world` |
 | `ladder_rung` (4) | `rung`, every 0.32 m climbed (7.5 a second at 2.4 m a second), at the ear, the game's 0.6 on top | `out\wave-1-houses` |
 | `cell_open` (2), `cell_close` (2) | `door` with kind `bars`, `open` true; false. Placed as a door | `out\wave-1-houses` |
+| `cell_locked` (2) | `locked` with kind `bars`; at the ear | `out\wave-1-houses` |
 | `hatch_open` (2), `hatch_close` (2) | `door` with kind `hatch`, `open` true; false | `out\wave-1-houses` |
 | `street_golden` (1, a stereo loop of 40 s) | the first level's bed, looped, flat | `out\wave-1-ambience` |
 
@@ -317,5 +318,10 @@ first and plays a stand-in knock or the wooden door when there is none. `src\aud
 
 **The picture's swing** (`src\view\world.js`): a door or a lid goes towards open or shut by `dt * 7` of what is
 left each frame: nine tenths of the way after 0.33 s. So a sound of shutting has its blow at 0.30 to 0.33 s
-(`peak_ms`), the hinge before it. A locked cell tried plays `door_locked` (the `locked` event does not say which
-kind of door).
+(`peak_ms`), the hinge before it. 
+**In the game since Wade, GD's 26996ac** (2026-12-24): the set copied whole but for the masters. Checked by him at
+no volume in the trial town: eleven rungs up the jail's 3.5 m ladder, never the same file twice running, at my gain
+with his 0.6 on top; the hatch; a cell's door, the blow at 0.31 s. When Virgil, AD's `houses.js` draws the doors he
+tells me the swing time if it is another. The `locked` event now says the kind, and the sound looks for
+`cell_locked` before `door_locked`; no cell is locked today, in the jail or in the trial town. The cell's hinge
+(a wooden squeak slowed) stands in his `docs\state\sound.md` as open and mine.
