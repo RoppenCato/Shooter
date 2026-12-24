@@ -323,5 +323,6 @@ left each frame: nine tenths of the way after 0.33 s. So a sound of shutting has
 no volume in the trial town: eleven rungs up the jail's 3.5 m ladder, never the same file twice running, at my gain
 with his 0.6 on top; the hatch; a cell's door, the blow at 0.31 s. When Virgil, AD's `houses.js` draws the doors he
 tells me the swing time if it is another. The `locked` event now says the kind, and the sound looks for
-`cell_locked` before `door_locked`; no cell is locked today, in the jail or in the trial town. The cell's hinge
+`cell_locked` before `door_locked`; no cell is locked today, in the jail or in the trial town. `cell_locked` is in
+the game since his 84c3276 (tried by him on a jail set down for the test with one cell locked). The cell's hinge
 (a wooden squeak slowed) stands in his `docs\state\sound.md` as open and mine.
