@@ -1,6 +1,6 @@
 # The Noon Train: being on a steam train under way (Hank, SD, 2026-12-26)
 
-**A first try, made without a recording of a train.** All of it is mine until Robin has heard it. Not in the game yet.
+**A first try, made without a recording of a train.** All of it is mine until Robin has heard it. **In the game** since Wade, GD's def6c50 (2026-12-26).
 
 Robin, 2026-12-26, in Wade, GD's chat: "Build a train level. A moving train that you are on. You need to progress
 all the way ti the front to take down the leader of the train." Wade, GD asked for the sound the same day: level 3,
@@ -31,7 +31,8 @@ the engine close · 0:39 the whistle, two short · 0:42.6 two shots, a man off t
 | `fell_off` | `_1`, `_2`, mono | 1.25, 1.31 s | 14 KB each | 0.427 | a man onto the ground beside the rail: the hit, two rolls in the gravel, left behind (it darkens and dies). No voice in it |
 | `coupling` | `_1` to `_3`, mono | 0.40, 0.30, 0.29 s | 6 to 7 KB | 0.313 | the link and pin knocking as the slack runs in, the iron plate shifting, the chain |
 
-Eleven files, 1.0 MB together. The two beds are inside a loop's 600 KB, the rest inside an effect's 60 KB.
+Eleven files, 1.0 MB together; with the seven for the new cars (below) eighteen files, 1.1 MB. The two beds are
+inside a loop's 600 KB, the rest inside an effect's 60 KB.
 `game\wave-3-train.json` has the files, the gains, the lengths and where each file's loudest moment is.
 
 **Not made: `car_door`** (my call, as Wade, GD left it to me). A car's end door is a wooden door with an iron latch,
@@ -68,6 +69,98 @@ By measure (the loudest 50 ms, weighted as the ear hears, as played): your shot 
 the whistle at the engine −20, from the caboose −25. So a step near him is over the wheels by 3 dB and a shot by
 more than 20. All three loops and the music still leave a shot the loudest thing by far.
 
+## In the game (Wade, GD, def6c50, 2026-12-26)
+
+**To try it:** on the computer, `http://localhost:5180/?level=noon-train` (or Play, then The Noon Train). Stand in
+the caboose, climb a ladder to the roof for the wind, walk forward for the engine, cross a plate between two cars
+for the coupling. The long whistle blows 1.5 s into the level, then one of the other two every 40 to 70 s.
+
+Played with the numbers above, as given. What is his:
+
+- "Open" goes softly from 0 to 1: a ray straight up from the eye finds a roof or does not.
+- The engine is heard a little to the side it is on. The coupling plays within 0.3 m of the middle of a gap, on the
+  deck, once in 1.5 s.
+- **The clock.** His beat is the game's clock, not the sound's. The bed and the engine are started at the place in
+  the file where the game's clock says they should be (the same zero as the drum of the beat test), so the clack
+  falls on the drum's beats 1, 2, 3 and 4. He changed the level's rail from 11.9 m to 7.8 m, so the small dip the
+  picture gives at a joint is on the same beat. When the game holds a moment at a kill, its clock slips against
+  the sound's; the two loops then run up to 3 in 100 slower or faster until they are in step (after a pause they
+  start again in step).
+- No outlaw is shot off a roof yet (a shot does not push a man), so `fell_off` for an outlaw is heard only when
+  one steps off by himself, which is rare. For the player it plays whenever he comes down on the ground.
+
+**3 in 100 on the two loops** is half a semitone. Nothing in the bed or the engine holds a note (noise, knocks,
+a creak), so I do not expect it to be heard; not judged by ear. **A song must not be moved that much**: a held
+trumpet or fiddle note half a semitone off is heard by anyone. **Wade, GD chose (2026-12-26, his 55d124f): the
+music never bends, and the wheels and the engine follow the music's place.** Until a song is in, the 3 in 100
+stays. How the game's own beat keeps with a song through a hold at a kill is his to solve.
+
+Checked by him with the sound running silent: the three loops start once with the level, the long whistle, the
+plate, a fall, no error. Nobody has heard it.
+
+## The longer train and the new cars (2026-12-26, later the same day)
+
+Robin, 2026-12-26, in Wade, GD's chat, relayed by him: "The train looks too small and needs a lot more details. It
+should also have different kinds of carts. Some with seats and rooms. Now it looks too thin and empty." Wade, GD's
+train is now eleven cars and 163 m (it was seven and 80), each 5 m wide, with a stock car, a dining car with a
+kitchen, a sleeping car with rooms and a saloon car with a bar and a piano. The speed, the rail of 7.8 m and all
+the keys above stay.
+
+**The engine's reach: 36 m, it was 18 (mine, by numbers, told to Wade, GD; his to set).** The train is twice as
+long, so twice the reach keeps the engine as it was along the walk. By my measure the engine is lost under the bed
+when it is about 14 dB down: with reach 18 that is 36 m from the stack, half of the old train but only a quarter
+of the new one. With reach 36 it is heard from about 72 m, the front 45 %, as before. The whistle stays (reach
+60, never under 0.3): from the new caboose −28.3 dB, it was −24.8, still over the bed. `preview-ride.mp3` stays
+true: twice the way at twice the reach is the same ride.
+
+| The engine as played | 20 m | 40 m | 80 m | 160 m |
+|---|---|---|---|---|
+| reach 18 | −35.0 | −43.5 | −54.3 | −66.1 dB |
+| reach 36 | −30.3 | −35.0 | −43.5 | −54.3 dB |
+
+**Three sounds for the new cars (mine; Wade, GD left it to me), so that a car with glass in it is told from a box
+car with the eyes closed. Made from what is on disk; nothing downloaded. Not in the game yet.**
+
+| Key | Files | Length | Size | Gain | What it is |
+|---|---|---|---|---|---|
+| `car_rattle` | `game\car_rattle_1.ogg`, mono | 4.800 s, a loop | 38 KB | 0.056 at the table | the glasses and bottles on a laid table or behind a bar, jumping at every rail joint: the two wheels of the near truck, then the far truck, weaker; a bottle's foot on the wood now and then |
+| `smash_plate` | `_1` to `_3`, mono | 0.45, 0.44, 0.43 s | 8 KB each | 0.479 | a plate shot off a table: thin china, a hard bright crack, a few pieces on the wood |
+| `piano_hit` | `_1` to `_3`, mono | 1.15, 1.10, 1.08 s | 12 KB each | 0.335 | a bullet into the saloon car's piano: the case knocks and splinters, and the wires in the ball's way ring on, neighbours a half step apart, each pair a little out of tune as an old upright's are |
+
+Seven files, 98 KB together.
+
+**How the game plays them (my suggestion; Wade, GD's to change):**
+
+| Key | When | How loud, where |
+|---|---|---|
+| `car_rattle` | the whole level, looped, started with `train_bed` and `train_engine` (it is on their clock: its first clink is on a rail joint) and bent with them | placed at the dining car's tables and at the saloon car's bar (one loop that sits at the nearest of those places is enough), its gain × k with a reach of 4 m: half at 4 m, a fifth at 8 m. Nothing in a car without glass |
+| `smash_plate` | `smash` with a kind `plate`, if the plates break | placed, as the bottle and the glass are (reach 16), after the player's own shot as his other hits |
+| `piano_hit` | a bullet meets the piano | placed at the piano, reach 16, after the player's own shot as his other hits; not again within 0.2 s, so a fanned gun does not stack six |
+
+**Listen:** `preview-cars.mp3` (24 s, every sound at the gain the game would play it, so turn it up): 0:00 to 0:12
+in the dining car, 1.5 m from a laid table, the glasses ticking with the wheels · 0:04, 0:06, 0:07.2 your shot and a
+plate · 0:12 to 0:24 in the saloon car, 3 m from the bar · 0:15, 0:17.5, 0:20 your shot and the piano. The
+glasses are high and thin: a phone shows them and the plates fairly; the piano's low wire needs more than a phone.
+
+**What they are made of.** The rattle: BigSoundBank's "Bottle clink" (its thirty clinks, each played at its own
+speed so no two glasses are alike) and "Bottle on a table", both downloaded 2026-12-23 on Robin's "Yeah". The
+plate: BigSoundBank's thin glass balls breaking played a little slow, the Survival game's stone breaking (Robin's
+pick there) played fast for the crack, a drinking glass's pieces, Kenney's wood for the table. The piano: **no
+recording of a piano is in the studio**, and Sonic Pi's piano cannot be rendered without a sound device, so the
+wires are sums of sines, as the whistle is (each wire's partials a little sharp, as a stiff wire's are, the high
+ones dying first); the wood is Kenney's heavy wood, a wood crack and the low tom. All CC0 (`ref\README.md`).
+
+By measure, as played: the rattle at the table −33.7 dB (the bed's clack is −32.5), but all of it over 1 kHz,
+where the bed has almost nothing, so it stands clear; a plate −22.7; the piano −20.7 (a clay pot −20.7, a
+bottle −20.7). Band shares (under 250 Hz / to 1 kHz / to 4 kHz / over): the rattle 1/1/66/32 %, a plate about
+6/15/58/21, the piano about 20/47/28/5. The rattle's loop is 4.8000 s with no jump at its join.
+
+**Open:** nobody has heard them. The piano is the one to doubt: sines for wires may sound like a toy keyboard and
+not like an upright; a real recording of a piano would settle it (none found yet, none asked for). A loop of 4.8 s
+of glasses may be heard coming round; a longer one would be over an effect's 60 KB. The stock car has no sound of
+its own yet: horses the studio has, a cow needs a recording and Robin's yes. The kitchen and the sleeping car
+have none and need none that I can see.
+
 ## What it is made of
 
 Shaped noise and sines: the rumble, the wind, the chuff, the fire's draught, the whistle. No recording of a steam
@@ -103,8 +196,7 @@ to change.
   chuff". If Robin wants the slow chuff of a train pulling away, that is a choice of feeling over the true number.
 - Whether the wheels in step with the music is felt as a drum or as a fight with it: not heard, and the music is not
   rendered yet.
-- The first load: this set adds 1.0 MB. If that is too much, the bed and the wind can be half as long (8 bars,
-  18 s) for half the size; Wade, GD's call.
+- The first load is settled (Wade, GD, 2026-12-26): 14.5 of 15 MB, the lengths stay as they are.
 - For Robin's ear: is it a train? Is the clack wood and iron, or a drum? Does the wind on the roof tire? Is the
   engine too far away at the caboose to be heard at all (a twentieth of its gain)?
 
@@ -112,4 +204,5 @@ to change.
 
 `node sfx\wave-3-train\build.js` (the sounds), `tools\sfx-level.js` with `sfx\wave-3-train\_levels.json` and
 `tools\sfx-ogg.js` (the mono files), `node sfx\wave-3-train\_stereo.js` (the two beds, after `sfx-ogg.js`),
-`node sfx\wave-3-train\_scene.js` (the two listening files). Copies of the four files are in this folder.
+`node sfx\wave-3-train\_scene.js` (the two listening files), `node sfx\wave-3-train\_cars.js` (the new cars' listening
+file). Copies of the five files are in this folder.

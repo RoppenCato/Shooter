@@ -147,14 +147,21 @@ For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas 
   and cactus. All of it slides south at the train's speed by the game's own clock (so a pause holds it, and a man
   the land carries off lies still on it) and jumps back a whole 480 m unseen. The mesas slide the same way with
   a period of 1 920 m. The rails and the telegraph wires stand still: they look the same all the way.
-- **The train's iron**, built into the level's one batch: wheels and trucks, couplings, the hand rails (from the
-  plans' `rail` boxes), the engine's round boiler, stack, domes, lamp, cylinders and cow catcher; a coat of
-  paint for each car over the bare boards.
+- **The train's dress**, built into the level's one batch. From each plan: its `trim` (what is for the eye
+  alone: the belt and letter board along a passenger car, battens on a freight car, panelling, paper, cornice
+  and ceiling ribs inside, curtains, runners, luggage racks, pictures, lamps on brackets, frames round the
+  glass) and its paint (`paint.coat`; a box may carry its own). From `dressCars`: under each car a frame, two
+  trucks of four wheels, truss rods, steps at the platforms, a brake wheel, link couplings; the hand rails (from
+  the plans' `rail` boxes) and the cage's iron bars (`bars`). The engine from `ENGINE` in the plans' file:
+  a boiler of blue-grey iron with brass bands, a black smoke box and stack, two brass domes, a head lamp, a
+  bell, cylinders, red wheels with their rods, a red cow catcher. The track is drawn 2 m wide on a bank.
 - **Smoke** from the stack, going back over the roofs (`fx.setTrain`); dust off the land goes with the land, and
   no mark, pool or hat stays on it. The picture leans a hair with the car's sway (about the line of sight, so
   the aim does not move) and dips 8 mm at each rail joint.
-- **What it costs**, at 1280 × 720 on High, from the caboose's roof: about 230 draws and 600 000 triangles with
-  the shadows; 1.4 ms of the processor a frame in the pane. The weak laptop: not measured.
+- **What it costs**, at 1280 × 720 on High: about 340 draws and 800 000 triangles with the shadows from the
+  caboose's roof, where the whole train is in view; 210 to 320 draws and 740 000 to 810 000 triangles inside a
+  car (the first train: 230 and 600 000). The street of level 1 takes 318 to 363 draws. The frame rate on
+  Robin's machine and on the weak laptop: not measured.
 
 ## Not checked
 

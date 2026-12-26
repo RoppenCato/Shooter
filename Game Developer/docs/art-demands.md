@@ -117,12 +117,17 @@ is in `src/data/horses.js`. **In the game since 2026-12-24** (his commit 6fb579d
 
 ## The train (Robin, 2026-12-26; asked of Virgil, AD the same day)
 
-"Build a train level. A moving train that you are on." The look of seven cars under way at noon and of the land
-that runs past. What the rules hold, and what he must not move without asking: every deck 1.2 m up, a car 3.6 m
-wide (the engine 3.3), walls 0.12 thick with their top at 3.5 and the roof's at 3.65, cars 0.5 m apart, a door
-1.1 × 2.1 in each end wall, a ladder in a corner of each platform, the middle of every car free 0.4 m either side
-of the centre line; the plans are `src/data/cars.js`. Budget, mine: the train in view under 200 000 triangles
-and 150 draws; the land no dearer than Lantern Gulch's. His to choose: paint, lettering, iron, lamps, smoke, what
+"Build a train level. A moving train that you are on." And, the same day: "The train looks too small and needs a
+lot more details. It should also have different kinds of carts. Some with seats and rooms." The look of eleven
+cars under way at noon and of the land that runs past. What the rules hold, and what he must not move without
+asking (the sizes of the second build, sent to him 2026-12-26): every deck 1.2 m up, a car 5.0 m wide (the
+tender 4.6, the engine 4.4), walls 0.14 thick with their top at 4.0 and the roof's at 4.15, a raised strip of
+0.4 on the passenger cars' roofs, cars 0.5 m apart, a platform 0.8 deep and a door 1.2 × 2.15 in each end wall,
+a ladder in a corner of each platform, and every wall, counter, bunk and seat inside where the plan has it (a
+man walks round them); the plans are `src/data/cars.js`. Budget, mine: the train in view under 300 000
+triangles and 200 draws, one car's inside under 40 000; the land no dearer than Lantern Gulch's. My stand-in
+takes more than that in draws (the level about 340 with everything in view; the limit for a whole frame is
+1 000). His to choose: paint, lettering, iron, lamps, smoke, what
 the land is, and whether he draws the cars whole as he did the houses. Big work: his call (I said the engine in
 its land is worth three stills; the insides are not). My stand-in holds the place (`src/view/train.js`).
 

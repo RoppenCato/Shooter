@@ -258,10 +258,11 @@ once; five flaps in 20 s beside a line and none in the street; the hens told onc
 once, and 0.15 s after a shot into it; `smash_jar` at once when the jar is run into. Nobody has heard it in
 the game.
 
-## The train (`assets/sound/wave-3-train`, Hank, SD, copied 2026-12-26, his commit 492f07b)
+## The train (`assets/sound/wave-3-train`, Hank, SD, copied 2026-12-26, his commits 492f07b and 4f4c166)
 
 For Robin's train level (2026-12-26). **A first try, made without a recording of a train**, and nobody has heard
-it: his words. Eleven files, 1.0 MB. His notes: `assets/sound/wave-3-train/NOTES.md`; to listen:
+it: his words. Eighteen files, 1.1 MB (seven of them, 98 KB, for the train of eleven cars: the glasses, the
+plates, the piano; to listen: `preview-cars.mp3`). His notes: `assets/sound/wave-3-train/NOTES.md`; to listen:
 `preview-ride.mp3` (a ride from the caboose to the engine at the game's own levels) and `preview-each.mp3`
 beside it. Played by `rails` in `src/audio/sound.js`, once a frame while a train's level runs. How loud each
 is where: his numbers, taken as he gave them.
@@ -270,10 +271,13 @@ is where: his numbers, taken as he gave them.
 | --- | --- | --- |
 | `train_bed` | the car's rumble with the wheels on the rail joints, a loop of 38.4 s with two sides | the whole level, not placed, at its gain (0.18) |
 | `train_wind` | the wind in the open, a loop of 36 s with two sides | its gain (0.15) × (0.08 + 0.92 × open). "Open" goes softly from 0 to 1: a ray straight up from the eye finds a roof or does not |
-| `train_engine` | the engine working, a loop of 4.8 s | from the engine's stack: its gain (0.168) × 1 / (1 + (d / 18)²) × (0.6 + 0.4 × open), a little to the side it is on |
+| `train_engine` | the engine working, a loop of 4.8 s | from the engine's stack: its gain (0.168) × 1 / (1 + (d / 36)²) × (0.6 + 0.4 × open), a little to the side it is on. The reach is 36 m since the train is 163 m long (his number; 18 for the first train) |
 | `train_whistle` | three | file 1, the long blast, 1.5 s into the level; then file 2 or 3 every 40 to 70 s; from the engine with a reach of 60 m, never under 0.3 of its gain |
 | `fell_off` | two | a man comes down on the land. The player's at the ear; an outlaw's from where he came down (reach 16, 0.25 + 0.75 k) |
 | `coupling` | three | his boot on the iron plate between two cars: within 0.3 m of the middle of a gap, on the deck, once in 1.5 s |
+| `car_rattle` | the glasses and bottles on a laid table or behind the bar, a loop of 4.8 s on the wheels' clock | one loop, started and bent with the bed and the engine; heard from the nearest of the dining car's tables and three places along the saloon car's bar (a plan's `rattle`), its gain (0.056) × k with a reach of 4 m, and only under a roof (× (1 − open)) |
+| `smash_plate` | three | a plate breaks (`smash` with the kind `plate`): played as a bottle is, from its place, after the player's own shot |
+| `piano_hit` | three | a ball meets the saloon car's piano (the plan's `piano` box): from the piano, reach 16, once in 0.2 s, in place of the ball's knock on wood. Hank, SD doubts this one himself: its wires are made of tones, no recording of a piano was to be had |
 
 **One clock.** His wheels keep the music's time: a rail is 7.8 m (the level's `train.rail`), so a joint passes
 every 0.6 s, one beat at 100 a minute, and the bed's first clack is at its very start. The bed and the engine are
@@ -290,8 +294,8 @@ is counted in the game's time, which falls behind the sound's by the length of e
 must then last a whole small step (0.15 s), or stop only the picture and not the game's clock, or the guns on the
 beat drift off the music.
 
-**The first load** is 1.0 MB more: 14.5 of 15 MB. The sound's files come in after the game has started and hold
-no level up, so it stays as it is (mine).
+**The first load**: the train's sound is 1.1 MB of it. The whole build is 15.3 MB (`docs/platform.md`). The
+sound's files come in after the game has started and hold no level up (mine).
 
 Not heard by anyone. Checked in the pane with the sound running silent: the three loops start once as the level
 does, the long whistle at 1.5 s, the plate between the caboose and the box car, a fall; no error. A song for the

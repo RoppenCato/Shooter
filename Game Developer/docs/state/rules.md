@@ -228,38 +228,58 @@ Virgil, AD's, and so is the reading of them (his lines in `src/sim/level.js`, ta
 ## A train (Robin, 2026-12-26)
 
 "Build a train level. A moving train that you are on. You need to progress all the way ti the front to take down
-the leader of the train." Everything below is mine.
+the leader of the train." And of its first build, the same day: "The train looks too small and needs a lot more
+details. It should also have different kinds of carts. Some with seats and rooms. Now it looks too thin and
+empty." Everything below is mine.
 
 - **The train stands still and the land runs past.** In the rules a train's level is its cars, standing where the
   level puts them; nothing in it moves but the people. The picture moves the land (`docs/state/client.md`). A
   level says so with `train: { speed (metres a second), rail (the length of a rail: 7.8 m, so a joint passes every 0.6 s, one beat of the music, Hank, SD's number), floor }` and how well its
   outlaws hear with `hear` (1 a quiet street; the train 0.6: over the wheels they hear a step and a shot less far).
 - **The cars are plans** in the houses' own form, in `src/data/cars.js`, set down in a row by `coupled()`: so
-  their doors, ladders, window glass, lamps, posts and things are the houses' rules, with nothing new. Two more
-  words on a plan's box: `rail` stops a body and lets a ball and a look through (a hand rail), `hid` is felt
-  and not drawn (the boiler). Every deck is 1.2 m up; cars stand 0.5 m apart with an iron plate over the gap; the
-  middle of every car is free from end to end, 0.4 m either side of the centre line, and a test holds it.
+  their doors, ladders, window glass, lamps, posts and things are the houses' rules, with nothing new. Four more
+  words on a plan's box: `rail` stops a body and lets a ball and a look through (a hand rail), `bars` the same,
+  drawn as iron bars (the express car's cage; a door may be of `kind: 'bars'` too), `air` stops a body and
+  nothing else and nobody draws it, `hid` is felt and not drawn (the boiler). A box may carry its own paint
+  (a ninth place, three numbers). A plan also carries what is for the eye alone (`trim`, `paint`) and for
+  the ear (`rattle`: where glasses stand; `piano`).
+- **The sizes.** Every car is 5 m wide (the tender 4.6, the engine 4.4), its deck 1.2 m up, 2.8 m high inside,
+  the roof's top at 4.15; the passenger cars have a raised strip along the roof, a step of 0.4. An open platform
+  0.8 m deep at each end of a closed car, a door 1.2 × 2.15 in each end wall. Cars stand 0.5 m apart with an
+  iron plate over the gap. Eleven plans: caboose 10 m, stock car 13, box car 13, flat car 13, passenger car 18,
+  dining car 18, sleeping car 18, saloon car 18, express car 14, tender 9, engine 14.
+- **There is a way through every car**, not always down its middle: the dining car's kitchen, the sleeping
+  car's four rooms and the express car's cage are walked round. A test walks it from the caboose to the cab and
+  to every outlaw, with every thing standing in its place.
 - **Who comes down on the land is left behind.** The player on the ground beside the train (lower than `floor`,
   0.6 m): the try is over at once (`fell`, then `died` with `fell: true`), and the land carries him away to
   the rear at the train's speed, so he watches the train leave. An outlaw the same: he is down, counted, and
   carried off. A crate or a bottle that comes to rest there is gone (`lost`); a knife that would lie or stick
   there is gone; a dead man's rounds are not dropped there.
-- **Nobody walks off by mistake.** Hand rails round every platform, boards 0.45 m high round the flat car, a bar
-  across the box car's open door. A jump takes him over any of them: that is his own doing.
+- **Nobody walks off by mistake.** Hand rails round every platform, with `air` over them to 1.55 m: a jump is
+  1.05 m and a rail 0.95, and without it a man who jumped at a rail landed on it and walked off (the bot did).
+  Boards 0.45 m high round the flat car and a bar on stakes beside each of its loads; boards 0.95 m over the
+  tender's top, with no stack of firewood within a step of them; a bar across the box car's open door. He can
+  still leave by his own doing: a jump over the flat car's low boards, or a step off any roof (a roof has no
+  rail).
 - **Two ways forward.** Through the cars: the end doors (E) and the plates between. Over the roofs: a ladder in a
-  corner of each platform of a closed car, 2.45 m up; from roof to roof is a 2.1 m gap, which a running jump
+  corner of each platform of a closed car, 2.95 m up; from roof to roof is a 2.1 m gap, which a running jump
   clears (a jump from standing does not). The outlaws and the test's bot know only the way through.
 - **An outlaw's own bounty**: a level may give one (`bounty`), as it may give him a name.
 
 ## The levels
 
-- **The Noon Train** (noon), since 2026-12-26: seven cars, 80 m, running north. From the rear: the caboose (he
-  starts in it), a box car (two gunmen, one at its open door), a flat car of sawn timber (a shotgunner), the
-  passenger car (two gunmen in the aisle, a rifleman on its roof who never leaves it), the express car with the
-  safe (a shotgunner behind the counter, a gunman), the tender (a rifleman on the firewood) and the engine: Slim
-  Hollis in the cab, $500. Ten outlaws; bring Hollis down. Par 4 minutes. Starts with every gun found before.
-  Rounds, three tonics, a canteen and a spare knife on the way, some of them only on the roofs. 260 boxes, 8
-  doors, 8 ladders, 48 things.
+- **The Noon Train** (noon), since 2026-12-26: eleven cars, 163 m, running north. From the rear: the caboose
+  (he starts in it), the stock car (two horses in its stalls, a gunman), the box car (two gunmen, one at its
+  open door), the flat car of sawn timber (a shotgunner), the passenger car with its seats (two gunmen, and a
+  rifleman on its roof who never leaves it), the dining car (a gunman at the tables, a shotgunner in the
+  kitchen), the sleeping car (a gunman in the corridor, one in the room whose door stands open; four rooms),
+  the saloon car (a shotgunner behind the bar, a gunman at the cards; a piano), the express car (a gunman by
+  the cage that holds the safe), the tender (a rifleman on the firewood) and the engine: Slim Hollis in the
+  cab, $500. Sixteen outlaws; bring Hollis down. Par 7 minutes. Starts with every gun found before. 23 pickups
+  (rounds, five tonics, two canteens, a spare knife), some only on the roofs, in the rooms or in the cage. 789
+  boxes, 22 doors, 16 ladders, 272 things. The first train (seven cars 3.6 m wide, ten outlaws) is in the
+  history of `src/data/cars.js`.
 - **Bitter Wells** (golden hour), **built round the new houses since 2026-12-24** (Robin, 2026-12-24, in Virgil,
   AD's chat: "a massive hotel in the middle of the town"). The layout is Virgil, AD's draft, taken as made; the
   outlaws' count and places are mine. The hotel of four storeys stands in the middle at the head of the street
@@ -282,10 +302,10 @@ the leader of the train." Everything below is mine.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-The Noon Train (2026-12-26): cleared 6 of 6 on Greenhorn and Gunslinger and 5 of 6 on Desperado, in 29 to 52
-seconds, hurt 0 to 38 on Gunslinger. The bot never misses a head for long and takes only the way through the
-cars, so a person will be a good deal slower; whether ten men in so narrow a place are too many or too few is
-Robin's to feel. Nothing was tuned after the first run.
+The Noon Train (2026-12-26, the train of eleven cars): cleared 6 of 6 on all three, in 54 to 83 seconds, hurt 0
+to 37 on Gunslinger and 0 to 48 on Desperado. The bot never misses a head for long and takes only the way
+through the cars, so a person will be a good deal slower; whether sixteen men are too many or too few is
+Robin's to feel. The outlaws were placed once and not tuned.
 
 Bitter Wells, **the new town of 2026-12-24**: cleared 6 of 6 on Greenhorn, Gunslinger and Desperado, in 61 to 78
 seconds, with 61 to 100 health left, 8 to 10 of the ten down. That is easier than the old town for the bot (it was
@@ -338,8 +358,9 @@ rules stay free of the real clock; the drum that stands in for the music follows
 
 - **The train** (2026-12-26): no outlaw climbs a ladder or jumps a gap, so a player on the roofs is fought only
   by those who can see him from where they stand. A shot does not push a man, so nobody is shot off a roof: he
-  falls where he stood. Things that slide in the narrow middle of a car can shut the way for the outlaws (they
-  then hold where they are). No tunnel, no bridge, no end of the line: the train runs for ever.
+  falls where he stood. Things pushed into a doorway or the sleeping car's corridor can shut the way for the
+  outlaws (they then hold where they are). The horses in the stock car are the town's horses: they shy and
+  stamp, and stay in their stalls. No tunnel, no bridge, no end of the line: the train runs for ever.
 
 - Off the beat, a time that divides evenly into the game's steps runs one step (0.017 s) longer than its number,
   from the rounding of the sums: the six-shooter's 0.40 plays as 0.417, the coach gun's 0.30 as 0.317. Left as it

@@ -60,6 +60,11 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   all the way ti the front to take down the leader of the train." It is the third level, The Noon Train. Which
   cars it has, that he may go through them or over their roofs, that a fall off the train ends the try, the
   outlaws and the leader's name (Slim Hollis) are Wade, GD's (mine): `Game Developer\docs\state\rules.md`.
+- **A bigger, fuller train** (Robin, 2026-12-26, of its first build): "The train looks too small and needs a lot
+  more details. It should also have different kinds of carts. Some with seats and rooms. Now it looks too thin
+  and empty." So it is eleven kinds of cars, each 5 m wide: among them a passenger car with seats, a dining
+  car, a sleeping car with rooms and a saloon car. Which cars, their sizes and what stands in them are
+  Wade, GD's (mine).
 - **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
   pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
   bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up
@@ -160,6 +165,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   said in Virgil, AD's chat).
 - 2026-12-26: levels, each of its own kind with its own goal, and not one open land; and a level on a moving train,
   from its rear to the leader at the front (Robin's words under "How it plays").
+- 2026-12-26: the train bigger, with much more detail and different kinds of cars, some with seats and rooms
+  (Robin's words under "How it plays").
 
 ## Open questions
 

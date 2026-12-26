@@ -563,7 +563,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   const signs = [];
 
   // A train's level has no ground of its own: the land runs past it, with the track (src/view/train.js).
-  const train = level.train ? buildTrain(level, mats, batch, quality, (place) => buildMesas(level, place)) : null;
+  const train = level.train ? buildTrain(level, mats, batch, quality, (place) => buildMesas(level, place), BARE) : null;
   group.add(train ? train.group : buildGround(level, lay, mats, probe));
 
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
@@ -573,7 +573,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
-    batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: coat ? coat.map((v) => v * k) : [k, k, k], scale });
+    const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
+    batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
   }
   for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));
   const loose = { sage: [], chamisa: [], grass: [] };

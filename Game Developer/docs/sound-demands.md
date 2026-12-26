@@ -168,6 +168,11 @@ has how each is played): all five keys and `coupling`; no `car_door` (his call: 
 Open: the song (three versions being written; they cannot be rendered until this PC has a playback device); the
 same keys again from real recordings of a steam train, which wait for Robin's yes to a download in Hank, SD's chat.
 
+**For the train of eleven cars** (2026-12-26, after Robin's "different kinds of carts. Some with seats and
+rooms"): told the new length; he set the engine's reach to 36 m and delivered `car_rattle`, `smash_plate`
+and `piano_hit` unasked (his 4f4c166, 98 KB), all three in the game. Told: the stock car holds horses. Open,
+his: sounds for the horses in a car, if he wants any; the piano from a real recording.
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

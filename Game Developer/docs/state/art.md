@@ -462,10 +462,15 @@ code and are seen only while his files load.
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
 and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.
 
-**The train** (2026-12-26) is all stand-in, made in code: the cars as plain boxes from `src/data/cars.js`, and
-`src/view/train.js` for the wheels, the hand rails, the engine's boiler and stack, the track and the land that
-runs past. Asked of Virgil, AD the same day (`docs/art-demands.md`, "The train"). Its picture:
-`docs/shots/43-noon-train.jpg`.
+**The train** (2026-12-26) is all stand-in, made in code by Wade, GD: the cars from `src/data/cars.js` (their
+walls, their furniture and their `trim`), and `src/view/train.js` for the wheels, the hand rails, the
+engine, the track and the land that runs past. Rebuilt the same day after Robin's "too small… too thin and
+empty": eleven kinds of cars, 5 m wide, each furnished (`docs/state/rules.md`, `docs/state/client.md`). The
+paints are mine: caboose red, stock and box car brown, passenger car olive, dining car green, sleeping car
+ochre (a blue read as black on the boards), saloon car wine, express car grey-green, the engine blue-grey with
+brass and red wheels. Asked of Virgil, AD the same day, and told the new sizes (`docs/art-demands.md`, "The
+train"). Its pictures: `docs/shots/44-train-outside.jpg`, `45-train-cars.jpg`, `46-train-rooms.jpg` (the
+first train: `43-noon-train.jpg`).
 
 ## Budgets
 

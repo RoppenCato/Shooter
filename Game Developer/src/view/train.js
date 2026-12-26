@@ -8,7 +8,7 @@ import { Batch, rgb } from './batch.js';
 import { clumpGeometry, BUSH } from './props.js';
 import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
-import { CAR, CARS } from '../data/cars.js';
+import { CAR, CARS, ENGINE } from '../data/cars.js';
 import { STEP } from '../sim/game.js';
 
 /** period: the land is the same again after this many metres. reach: how far it is drawn. far: the mesas' period. */
@@ -50,7 +50,7 @@ function pnoise(x, z, wrap) {
 /** How high the land is beside the track: flat where the rules have ground, rolling further out, hills far off. */
 export function landHeight(x, z) {
   const ax = Math.abs(x);
-  const bank = ax <= 1.55 ? TOP : ax < 2.6 ? TOP * (1 - (ax - 1.55) / 1.05) : 0;
+  const bank = ax <= 2.0 ? TOP : ax < 3.2 ? TOP * (1 - (ax - 2.0) / 1.2) : 0;
   if (ax < 13) return bank;
   const swell = pnoise(x * 0.018 + 3, z / 80, LAND.period / 80) * 7 - 2.4 + pnoise(x * 0.07 + 11, z / 20, LAND.period / 20) * 1.4;
   const hills = sstep(150, 700, ax) * (pnoise(x * 0.006 + 7, z / 160, LAND.period / 160) * 46 + 6);
@@ -60,7 +60,7 @@ export function landHeight(x, z) {
 /** The ground: one sheet, long enough that it can slide a whole period and still reach the haze both ways. */
 function buildGround(mats) {
   const xs = [0];
-  for (const x of [1.55, 2.6, 4, 6, 9, 13, 17, 22, 28, 35, 43, 53, 65, 79, 96, 116, 140, 170, 210, 260, 320, 400, 500, 620, 760, 900]) xs.push(x), xs.unshift(-x);
+  for (const x of [2.0, 3.2, 4.2, 6, 9, 13, 17, 22, 28, 35, 43, 53, 65, 79, 96, 116, 140, 170, 210, 260, 320, 400, 500, 620, 760, 900]) xs.push(x), xs.unshift(-x);
   const step = 3;
   const half = LAND.reach + LAND.period / 2;
   const nz = Math.round((half * 2) / step) + 1;
@@ -142,7 +142,7 @@ function buildStrip(mats, quality) {
   // The sleepers under the rails.
   for (let z = 0.3; z < P; z += 0.6) {
     const k = 0.5 + 0.25 * h2(Math.round(z * 10), 3);
-    batch.box('darkWood', -1.25, TOP - 0.02, z - 0.11, 1.25, TOP + 0.1, z + 0.11, { sky: 1, tint: [k, k, k] });
+    batch.box('darkWood', -1.7, TOP - 0.02, z - 0.12, 1.7, TOP + 0.1, z + 0.12, { sky: 1, tint: [k, k, k] });
   }
   // A fence along the west side: a post every few steps and two rails.
   for (let z = 1.6; z < P; z += 3.2) batch.box('post', -11.06, 0, z - 0.06, -10.94, 1.15, z + 0.06, { sky: 1 });
@@ -219,13 +219,10 @@ function buildStrip(mats, quality) {
   return batch.build(mats);
 }
 
-// Paint for the cars, over the game's bare boards (a stand-in until Virgil, AD's).
-const COATS = { caboose: '#7c2f24', box: '#6e4a36', coach: '#6f6a48', express: '#4c5a46', tender: '#3c3a34', engine: '#4a2f27', flat: null };
-
-/** The tint of a car's boards over the bare boards (`base`: their colour bare), or null. */
+/** The tint of a car's boards over the bare boards (`base`: their colour bare), or null. The paint is the plan's. */
 export function carCoat(level, building, base) {
   const house = level.view.houses.find((h) => h.id === building);
-  const hex = house ? COATS[CARS[house.plan]?.car] : null;
+  const hex = house ? CARS[house.plan]?.paint?.coat : null;
   if (!hex) return null;
   const a = rgb(hex);
   const b = rgb(base.planks);
@@ -235,7 +232,9 @@ export function carCoat(level, building, base) {
 
 const IRON = [0.42, 0.42, 0.44];
 const BLACK = [0.2, 0.2, 0.21];
-const BRASS = [1.0, 0.72, 0.28];
+const BRASS = [1.1, 0.8, 0.3];
+const G = CAR.gauge;
+const RAIL = TOP + 0.2; // the top of the rail
 
 /** A round thing lying along the train. */
 function along(batch, mat, r0, r1, x, y, z0, z1, o, sides = 14) {
@@ -245,95 +244,224 @@ function along(batch, mat, r0, r1, x, y, z0, z1, o, sides = 14) {
   g.dispose();
 }
 
-/** A round thing standing up. */
+/** A round thing standing up: r0 at its foot, r1 at its top. */
 function upright(batch, mat, r0, r1, x, y0, y1, z, o, sides = 12) {
   const g = new THREE.CylinderGeometry(r1, r0, y1 - y0, sides);
   batch.add(mat, g, new THREE.Matrix4().setPosition(x, (y0 + y1) / 2, z), o);
   g.dispose();
 }
 
-/** A wheel on the rail: its axle across the train. */
-function wheel(batch, x, z, r) {
-  const g = new THREE.CylinderGeometry(r, r, 0.11, 12);
-  const m = new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition(x, TOP + 0.2 + r, z);
-  batch.add('iron', g, m, { sky: 0.45, tint: IRON });
+/** A round thing lying across the train. */
+function across(batch, mat, r, x0, x1, y, z, o, sides = 12) {
+  const g = new THREE.CylinderGeometry(r, r, Math.abs(x1 - x0), sides);
+  const m = new THREE.Matrix4().makeRotationZ(Math.PI / 2).setPosition((x0 + x1) / 2, y, z);
+  batch.add(mat, g, m, o);
   g.dispose();
 }
 
+/** A wheel on the rail, with its boss: its axle across the train. */
+function wheel(batch, x, z, r, paint = null) {
+  if (paint) {
+    // A painted wheel (the engine's): its iron tyre, the painted centre, the hub.
+    across(batch, 'iron', r, x - 0.06, x + 0.06, RAIL + r, z, { sky: 0.8, tint: IRON }, 18);
+    across(batch, 'cream', r * 0.86, x - 0.07, x + 0.07, RAIL + r, z, { sky: 0.8, tint: paint }, 18);
+    across(batch, 'iron', r * 0.26, x - 0.1, x + 0.1, RAIL + r, z, { sky: 0.8, tint: IRON }, 10);
+    return;
+  }
+  across(batch, 'iron', r, x - 0.06, x + 0.06, RAIL + r, z, { sky: 0.5, tint: IRON }, 16);
+  across(batch, 'iron', r * 0.3, x - 0.09, x + 0.09, RAIL + r, z, { sky: 0.5, tint: BLACK }, 10);
+}
+
+/** What a plan carries for the eye alone (src/data/cars.js, `trim`), set down where its car stands. */
+function drawTrim(batch, plan, x, z, coat) {
+  for (const p of plan.trim ?? []) {
+    const raw = Array.isArray(p) ? p[7] : p.tint;
+    const o = {};
+    if (Array.isArray(raw) && raw[0] === 'coat') o.tint = coat ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]];
+    else if (raw) o.tint = raw;
+    const sky = Array.isArray(p) ? p[8] : p.sky;
+    if (sky !== undefined && sky !== null) o.sky = sky;
+    if (Array.isArray(p)) batch.box(p[6], x + p[0], p[1], z + p[2], x + p[3], p[4], z + p[5], o);
+    else if (p.up) upright(batch, p.mat, p.r, p.r1, x + p.x, p.y0, p.y1, z + p.z, { ...o, at: [x + p.x, p.y1 + 0.05, z + p.z] }, 10);
+    else if (p.along) along(batch, p.mat, p.r, p.r, x + p.x, p.y, z + p.z0, z + p.z1, { ...o, at: [x + p.x, p.y + p.r + 0.05, z + (p.z0 + p.z1) / 2] }, 10);
+    else if (p.across) across(batch, p.mat, p.r, x + p.x0, x + p.x1, p.y, z + p.z, { ...o, at: [x + (p.x0 + p.x1) / 2, p.y + p.r + 0.05, z + p.z] }, 12);
+  }
+}
+
+/** A truck of four wheels under a car, its middle at (x, z). */
+function truck(batch, x, z, r = 0.42) {
+  const under = { sky: 0.4, tint: BLACK };
+  for (const s of [-1, 1]) {
+    batch.box('iron', x + s * (G + 0.17) - 0.05, 0.44, z - 1.3, x + s * (G + 0.17) + 0.05, 0.72, z + 1.3, under);
+    for (const w of [-0.82, 0.82]) {
+      wheel(batch, x + s * G, z + w, r);
+      batch.box('iron', x + s * (G + 0.17) - 0.1, 0.5, z + w - 0.15, x + s * (G + 0.17) + 0.1, 0.82, z + w + 0.15, { sky: 0.5, tint: IRON });
+    }
+    // The springs between the wheels.
+    for (const w of [-0.2, 0, 0.2]) upright(batch, 'iron', 0.07, 0.07, x + s * (G + 0.17), 0.72, 0.9, z + w, { sky: 0.4, tint: IRON }, 8);
+  }
+  for (const w of [-0.82, 0.82]) across(batch, 'iron', 0.07, x - G, x + G, RAIL + r, z + w, under, 8);
+  batch.box('darkWood', x - G - 0.3, 0.52, z - 0.2, x + G + 0.3, 0.86, z + 0.2, under);
+}
+
 /** What the plans leave out, built into the level's own batch of things that never move. */
-function dressCars(batch, level) {
+function dressCars(batch, level, bare) {
   const cars = level.view.houses.map((h) => ({ h, plan: CARS[h.plan] })).filter((c) => c.plan);
   const far = LAND.reach;
   // The rails, the same all the way, so they may stand still while the sleepers run under them.
-  for (const s of [-1, 1]) batch.box('iron', s * 0.72 - 0.035, TOP + 0.1, -far, s * 0.72 + 0.035, TOP + 0.2, far, { sky: 1, tint: [0.75, 0.72, 0.7] });
+  for (const s of [-1, 1]) {
+    batch.box('iron', s * G - 0.04, TOP + 0.08, -far, s * G + 0.04, RAIL, far, { sky: 1, tint: [0.75, 0.72, 0.7] });
+    batch.box('iron', s * G - 0.07, TOP + 0.06, -far, s * G + 0.07, TOP + 0.09, far, { sky: 1, tint: [0.45, 0.4, 0.36] });
+  }
   // The telegraph's two wires.
   for (const x of [7.8, 9.2]) batch.box('iron', x - 0.012, 6.86, -far, x + 0.012, 6.885, far, { sky: 1, tint: BLACK });
 
   cars.forEach(({ h, plan }, i) => {
     const [x, z] = h.at;
     const half = plan.len / 2;
+    const wide = plan.car === 'engine' ? ENGINE.half : plan.car === 'tender' ? 2.3 : CAR.half;
     const under = { sky: 0.35, tint: BLACK };
+    const coat = bare ? carCoat(level, h.id, bare) : null;
+    drawTrim(batch, plan, x, z, coat);
+    const closed = plan.ladders.length > 0;
     if (plan.car !== 'engine') {
-      // The frame under the floor and a truck of four wheels at each end.
-      batch.box('darkWood', x - 1.0, 0.66, z - half + 0.25, x + 1.0, 0.86, z + half - 0.25, under);
-      for (const end of [-1, 1]) {
-        const tz = z + end * (half - (plan.len < 9 ? 1.7 : 2.0));
-        batch.box('iron', x - 0.9, 0.5, tz - 1.0, x + 0.9, 0.68, tz + 1.0, under);
-        for (const s of [-1, 1]) for (const w of [-0.62, 0.62]) wheel(batch, x + s * 0.72, tz + w, 0.4);
+      // The frame under the floor, the beams at its ends, a truck at each end.
+      for (const s of [-1, 1]) batch.box('darkWood', x + s * 0.9 - 0.12, 0.6, z - half + 0.15, x + s * 0.9 + 0.12, 0.86, z + half - 0.15, under);
+      for (const e of [-1, 1]) {
+        batch.box('darkWood', x - wide, 0.62, z + e * half - (e > 0 ? 0.14 : 0), x + wide, 0.86, z + e * half + (e > 0 ? 0 : 0.14), { sky: 0.6, tint: [0.5, 0.48, 0.46] });
+        truck(batch, x, z + e * (half - (plan.len < 11 ? 2.0 : 2.6)));
+      }
+      if (plan.len >= 12) {
+        // The rods that hold a long car's back straight, on their posts.
+        for (const s of [-1, 1]) {
+          along(batch, 'iron', 0.025, 0.025, x + s * 1.5, 0.46, z - half * 0.36, z + half * 0.36, under, 6);
+          for (const e of [-1, 1]) batch.box('iron', x + s * 1.5 - 0.03, 0.46, z + e * half * 0.36 - 0.03, x + s * 1.5 + 0.03, 0.86, z + e * half * 0.36 + 0.03, under);
+        }
       }
     }
-    // The coupling to the car behind.
-    if (i < cars.length - 1) batch.box('iron', x - 0.1, 0.6, z + half - 0.3, x + 0.1, 0.8, z + half + CAR.gap + 0.3, under);
+    if (closed || plan.car === 'flat') {
+      for (const e of [-1, 1]) {
+        const zc = z + e * (half - CAR.porch / 2);
+        if (closed) {
+          // The steps down from each platform, either side.
+          for (const s of [-1, 1]) {
+            for (const [out, y] of [[0.34, 0.78], [0.4, 0.42]]) batch.box('darkWood', x + s * wide, y, zc - 0.32, x + s * (wide + out), y + 0.05, zc + 0.32, { sky: 1, tint: [0.7, 0.66, 0.6] });
+            for (const dz of [-0.32, 0.3]) batch.box('iron', x + s * (wide + 0.3), 0.42, zc + dz, x + s * (wide + 0.33), 1.1, zc + dz + 0.02, { sky: 1, tint: BLACK });
+          }
+        }
+        // The brake wheel on its staff, in the corner away from the ladder.
+        const bx = x - e * 1.6;
+        const bz = z + e * (half - 0.12);
+        upright(batch, 'iron', 0.022, 0.022, bx, CAR.floor, CAR.floor + 1.42, bz, { sky: 1, tint: BLACK }, 6);
+        upright(batch, 'iron', 0.2, 0.2, bx, CAR.floor + 1.42, CAR.floor + 1.45, bz, { sky: 1, tint: BLACK }, 12);
+      }
+    }
+    // The coupling to the car behind: a link between two pockets.
+    if (i < cars.length - 1) {
+      batch.box('iron', x - 0.14, 0.58, z + half - 0.35, x + 0.14, 0.84, z + half + 0.08, under);
+      batch.box('iron', x - 0.14, 0.58, z + half + CAR.gap - 0.08, x + 0.14, 0.84, z + half + CAR.gap + 0.35, under);
+      batch.box('iron', x - 0.05, 0.68, z + half, x + 0.05, 0.74, z + half + CAR.gap, under);
+    }
     if (plan.car === 'engine') {
-      const o = { sky: 1, tint: BLACK };
-      // The boiler on its saddle, the smoke box's ring at its front.
-      batch.box('iron', x - 0.6, 1.2, z - 3.6, x + 0.6, 1.5, z + 2.9, { sky: 0.5, tint: BLACK });
-      along(batch, 'iron', 0.9, 0.9, x, 2.2, z - 3.9, z + 2.95, o, 18);
-      along(batch, 'iron', 0.96, 0.96, x, 2.2, z - 3.95, z - 3.0, o, 18);
-      along(batch, 'cream', 0.5, 0.5, x, 2.2, z - 3.99, z - 3.94, { sky: 1, tint: [0.2, 0.2, 0.2] }, 14);
-      for (const bz of [-1.6, 0.2, 2.0]) along(batch, 'cream', 0.915, 0.915, x, 2.2, z + bz - 0.04, z + bz + 0.04, { sky: 1, tint: BRASS }, 18);
+      const B = ENGINE.boiler;
+      const S = ENGINE.stack;
+      // Her paint, as an engine of the 1870s wore it: the boiler's jacket of blue-grey planished iron, the smoke
+      // box and the stack black, the wheels red, the bands and the domes brass (Wade, GD's, until Virgil, AD's).
+      const o = { sky: 1, tint: [0.3, 0.3, 0.32] };
+      const jacket = { sky: 1, tint: [0.36, 0.45, 0.55] };
+      const RED = [0.62, 0.15, 0.11];
+      const shine = { sky: 1, tint: BRASS };
+      const top = B.y + B.r;
+      // The boiler on its saddle, the smoke box at its front with its door and number, brass bands round it.
+      batch.box('iron', x - 0.75, CAR.floor, z + B.z0 + 0.15, x + 0.75, B.y - B.r + 0.3, z + B.z1, { sky: 0.5, tint: BLACK });
+      along(batch, 'cream', B.r, B.r, x, B.y, z + B.z0, z + B.z1 + 0.05, jacket, 22);
+      along(batch, 'iron', B.r + 0.07, B.r + 0.07, x, B.y, z + B.z0 - 0.06, z + B.z0 + 1.15, o, 22);
+      along(batch, 'iron', B.r * 0.72, B.r * 0.72, x, B.y, z + B.z0 - 0.1, z + B.z0 - 0.05, { sky: 1, tint: [0.3, 0.3, 0.31] }, 18);
+      along(batch, 'cream', 0.2, 0.2, x, B.y, z + B.z0 - 0.13, z + B.z0 - 0.1, shine, 12);
+      for (const bz of [-3.9, -2.9, -0.8, 0.5, 2.4]) along(batch, 'cream', B.r + 0.015, B.r + 0.015, x, B.y, z + bz - 0.04, z + bz + 0.04, shine, 22);
       // The stack, wide at the top to catch the sparks of a wood fire.
-      upright(batch, 'iron', 0.2, 0.2, x, 3.0, 3.8, z - 2.98, o);
-      upright(batch, 'iron', 0.2, 0.47, x, 3.8, 4.36, z - 2.98, o);
-      upright(batch, 'iron', 0.47, 0.34, x, 4.36, 4.6, z - 2.98, o);
+      upright(batch, 'iron', S.r, S.r, x, top - 0.1, S.top - 1.1, z + S.z, o);
+      upright(batch, 'iron', S.r, S.r + 0.36, x, S.top - 1.1, S.top - 0.34, z + S.z, o);
+      upright(batch, 'iron', S.r + 0.36, S.r + 0.16, x, S.top - 0.34, S.top, z + S.z, o);
+      upright(batch, 'cream', S.r + 0.05, S.r + 0.05, x, top - 0.1, top + 0.05, z + S.z, shine);
       // The two domes, in brass.
-      for (const [dz, top] of [[-0.95, 3.5], [1.25, 3.62]]) {
-        upright(batch, 'cream', 0.33, 0.33, x, 3.0, top - 0.12, z + dz, { sky: 1, tint: BRASS });
-        upright(batch, 'cream', 0.33, 0.14, x, top - 0.12, top, z + dz, { sky: 1, tint: BRASS });
+      for (const d of ENGINE.domes) {
+        upright(batch, 'cream', d.r, d.r, x, top - 0.1, d.top - 0.2, z + d.z, shine, 14);
+        upright(batch, 'cream', d.r, d.r * 0.4, x, d.top - 0.2, d.top, z + d.z, shine, 14);
+        upright(batch, 'cream', d.r + 0.05, d.r + 0.05, x, top - 0.1, top - 0.02, z + d.z, shine, 14);
       }
-      // The lamp on the smoke box, the bell behind the stack.
-      batch.box('iron', x - 0.24, 3.08, z - 4.3, x + 0.24, 3.6, z - 3.86, o);
-      batch.box('cream', x - 0.17, 3.16, z - 4.32, x + 0.17, 3.52, z - 4.3, { sky: 1, tint: [1.6, 1.4, 0.9] });
-      upright(batch, 'cream', 0.16, 0.07, x, 3.3, 3.52, z - 2.0, { sky: 1, tint: BRASS }, 10);
-      batch.box('iron', x - 0.22, 3.05, z - 2.03, x - 0.18, 3.4, z - 1.97, o);
-      batch.box('iron', x + 0.18, 3.05, z - 2.03, x + 0.22, 3.4, z - 1.97, o);
-      // The frame, the cylinders, the small wheels in front and the four drivers with their rods.
-      batch.box('iron', x - 0.9, 0.55, z - 5.4, x + 0.9, 0.86, z + 5.3, under);
+      // The lamp on the smoke box, the bell in its yoke.
+      const lz = z + B.z0;
+      batch.box('iron', x - 0.34, top - 0.05, lz - 0.55, x + 0.34, top + 0.07, lz + 0.1, o);
+      batch.box('iron', x - 0.3, top + 0.07, lz - 0.5, x + 0.3, top + 0.72, lz + 0.05, { sky: 1, tint: [0.5, 0.12, 0.1] });
+      batch.box('cream', x - 0.22, top + 0.16, lz - 0.525, x + 0.22, top + 0.62, lz - 0.5, { sky: 1, tint: [1.7, 1.45, 0.9] });
+      upright(batch, 'iron', 0.07, 0.05, x, top + 0.72, top + 0.86, lz - 0.22, o, 8);
+      const bell = z + ENGINE.bell;
+      for (const s of [-1, 1]) batch.box('iron', x + s * 0.28 - 0.025, top - 0.05, bell - 0.03, x + s * 0.28 + 0.025, top + 0.55, bell + 0.03, o);
+      across(batch, 'iron', 0.02, x - 0.3, x + 0.3, top + 0.52, bell, o, 6);
+      upright(batch, 'cream', 0.22, 0.08, x, top + 0.2, top + 0.5, bell, shine, 12);
+      // Hand rails along the boiler, the sand pipes down its sides.
       for (const s of [-1, 1]) {
-        batch.box('iron', x + s * 1.0 - 0.28, 0.5, z - 4.5, x + s * 1.0 + 0.28, 1.06, z - 3.5, { sky: 0.7, tint: BLACK });
-        for (const wz of [-4.7, -3.7]) wheel(batch, x + s * 0.72, z + wz, 0.33);
-        for (const wz of [0.6, 2.2]) wheel(batch, x + s * 0.72, z + wz, 0.5);
-        batch.box('iron', x + s * 0.84 - 0.03, TOP + 0.5, z - 3.6, x + s * 0.84 + 0.03, TOP + 0.6, z + 2.4, { sky: 0.6, tint: IRON });
+        along(batch, 'cream', 0.02, 0.02, x + s * (B.r + 0.1), B.y + 0.35, z + B.z0 + 1.2, z + B.z1, shine, 6);
+        batch.box('iron', x + s * (B.r - 0.02), B.y - 0.9, z + ENGINE.domes[0].z - 0.02, x + s * (B.r + 0.02), top - 0.3, z + ENGINE.domes[0].z + 0.02, o);
       }
-      // The cow catcher: a wedge out in front.
+      // The frame, the cylinders, the four small wheels in front and the four drivers with their rods and covers.
+      batch.box('iron', x - G - 0.1, 0.5, z - half + 0.1, x + G + 0.1, 0.86, z + half - 0.1, under);
+      for (const s of [-1, 1]) {
+        along(batch, 'iron', 0.4, 0.4, x + s * (G + 0.55), 0.95, z + B.z0 + 0.1, z + B.z0 + 1.35, { sky: 0.8, tint: BLACK }, 14);
+        for (const e of [0.1, 1.35]) along(batch, 'cream', 0.42, 0.42, x + s * (G + 0.55), 0.95, z + B.z0 + e - 0.03, z + B.z0 + e + 0.03, shine, 14);
+        batch.box('iron', x + s * 0.7, 0.86, z + B.z0 + 0.2, x + s * (G + 0.55), CAR.floor, z + B.z0 + 1.25, under);
+        for (const wz of [-5.9, -4.75]) wheel(batch, x + s * G, z + wz, 0.36, RED);
+        for (const wz of [-0.4, 1.9]) {
+          wheel(batch, x + s * G, z + wz, 0.74, RED);
+          batch.box('iron', x + s * (G - 0.14), RAIL + 1.3, z + wz - 0.86, x + s * (G + 0.14), RAIL + 1.54, z + wz + 0.86, { sky: 0.8, tint: [0.3, 0.3, 0.32] });
+          batch.box('cream', x + s * (G + 0.14), RAIL + 1.46, z + wz - 0.86, x + s * (G + 0.16), RAIL + 1.54, z + wz + 0.86, shine);
+        }
+        batch.box('iron', x + s * (G + 0.14), RAIL + 0.68, z - 0.75, x + s * (G + 0.2), RAIL + 0.8, z + 2.25, { sky: 0.7, tint: IRON });
+        batch.box('iron', x + s * (G + 0.2), RAIL + 0.7, z + B.z0 + 1.3, x + s * (G + 0.5), RAIL + 0.78, z - 0.4, { sky: 0.7, tint: IRON });
+      }
+      // The cow catcher: a wedge of bars out in front.
       const nose = z - half;
       const p = [
-        [x, 0.3, nose - 1.25],
-        [x - 1.5, 0.22, nose],
-        [x + 1.5, 0.22, nose],
-        [x + 1.5, 1.12, nose],
-        [x - 1.5, 1.12, nose],
+        [x, 0.3, nose - 1.7],
+        [x - 2.0, 0.22, nose],
+        [x + 2.0, 0.22, nose],
+        [x + 2.0, 1.15, nose],
+        [x - 2.0, 1.15, nose],
       ];
       const tri = [0, 2, 1, 0, 3, 2, 0, 4, 3, 0, 1, 4];
       const wedge = new THREE.BufferGeometry();
       wedge.setAttribute('position', new THREE.Float32BufferAttribute(tri.flatMap((k) => p[k]), 3));
-      batch.add('iron', wedge, new THREE.Matrix4(), { sky: 1, tint: BLACK, flat: true });
+      batch.add('iron', wedge, new THREE.Matrix4(), { sky: 1, tint: [0.5, 0.13, 0.1], flat: true });
       wedge.dispose();
+      batch.box('darkWood', x - 2.05, 1.0, nose - 0.02, x + 2.05, 1.22, nose + 0.16, { sky: 1, tint: [0.5, 0.13, 0.1] });
+      for (const s of [-1, 1]) {
+        upright(batch, 'iron', 0.02, 0.02, x + s * 1.7, CAR.floor, CAR.floor + 1.5, nose + 0.1, o, 6);
+        batch.box('cloth', x + s * 1.7 - 0.01, CAR.floor + 1.15, nose + 0.1, x + s * 1.7 + 0.01, CAR.floor + 1.5, nose + 0.6, { sky: 1, tint: s < 0 ? [0.7, 0.16, 0.14] : [1.1, 1.1, 1.05] });
+      }
     }
   });
 
-  // The hand rails: a bar on posts wherever the plans put a rail, and a plank where the rail is a plank.
   for (const b of level.world.boxes) {
+    if (b.bars) {
+      // Iron bars a hand apart between flat bars at the foot, the hip and the top.
+      const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
+      const cx = (b.x0 + b.x1) / 2;
+      const cz = (b.z0 + b.z1) / 2;
+      const len = alongZ ? b.z1 - b.z0 : b.x1 - b.x0;
+      const n = Math.max(1, Math.round(len / 0.13));
+      const o = { tint: [0.34, 0.34, 0.36], at: [cx, b.y1 - 0.3, cz] };
+      for (let k = 0; k <= n; k++) {
+        const f = k / n;
+        upright(batch, 'iron', 0.013, 0.013, alongZ ? cx : b.x0 + len * f, b.y0, b.y1, alongZ ? b.z0 + len * f : cz, o, 6);
+      }
+      for (const y of b.y1 - b.y0 > 1.5 ? [b.y0, b.y0 + 1.05, b.y1 - 0.06] : [b.y0, b.y1 - 0.06]) {
+        if (alongZ) batch.box('iron', cx - 0.025, y, b.z0, cx + 0.025, y + 0.06, b.z1, { tint: [0.34, 0.34, 0.36] });
+        else batch.box('iron', b.x0, y, cz - 0.025, b.x1, y + 0.06, cz + 0.025, { tint: [0.34, 0.34, 0.36] });
+      }
+      continue;
+    }
+    // The hand rails: a bar on posts wherever the plans put a rail, and a plank where the rail is a plank.
     if (!b.rail) continue;
     const high = b.y1 - b.y0;
     if (high < 0.3) {
@@ -366,10 +494,10 @@ function dressCars(batch, level) {
  * Returns { group (the land, to be added to the level's group), info (for the smoke and the sound), update(g, t,
  * alpha), dispose }.
  */
-export function buildTrain(level, mats, batch, quality, mesas) {
+export function buildTrain(level, mats, batch, quality, mesas, bare = null) {
   const group = new THREE.Group();
   group.name = 'train-land';
-  dressCars(batch, level);
+  dressCars(batch, level, bare);
 
   // What slides: the ground with all that stands on it, drawn as many times as the eye can reach.
   const near = new THREE.Group();
@@ -406,7 +534,7 @@ export function buildTrain(level, mats, batch, quality, mesas) {
   return {
     group,
     /** For the smoke, the sound and the marks: how fast, how low the land is, where the stack's mouth is. */
-    info: { speed: level.train.speed, floor: level.train.floor, rail: level.train.rail, stack: engine ? [engine.at[0], 4.62, engine.at[1] - 2.98] : null, engine: engine ? [engine.at[0], 2.2, engine.at[1]] : null },
+    info: { speed: level.train.speed, floor: level.train.floor, rail: level.train.rail, stack: engine ? [engine.at[0], ENGINE.stack.top + 0.05, engine.at[1] + ENGINE.stack.z] : null, engine: engine ? [engine.at[0], ENGINE.boiler.y, engine.at[1]] : null },
     /** `g`: the game, or null on the menu. The land is where the game's own clock puts it, between two of its steps. */
     update(g, t, alpha = 1) {
       const s = level.train.speed * (g ? Math.max(0, g.t - (1 - alpha) * STEP) : t);

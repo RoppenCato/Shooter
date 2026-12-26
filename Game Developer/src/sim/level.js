@@ -175,10 +175,11 @@ export function readLevel(data, plans = PLANS) {
         continue;
       }
       const r = f.rect(b[0], b[2], b[3], b[5]);
-      // "see" stops a body and lets a ball and a look through; "rail" is that, drawn as a hand rail by the picture;
-      // "hid" is felt and not drawn (the picture has a shape of its own there).
-      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
-      add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', how);
+      // "see" stops a body and lets a ball and a look through; "rail" is that, drawn as a hand rail by the picture,
+      // and "bars" is that, drawn as iron bars; "hid" is felt and not drawn (the picture has a shape of its own
+      // there). A ninth place is the box's colour: a tint over its material, for the picture.
+      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
+      add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
     }
     for (const [k, d] of (plan.doors ?? []).entries()) {
       if (![d.x, d.y, d.z].every(Number.isFinite) || (d.along !== 'x' && d.along !== 'z')) {
