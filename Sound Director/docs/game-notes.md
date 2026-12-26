@@ -496,3 +496,13 @@ keys stay. Mine, told to him: the engine's reach 36 m (it was 18), so it is hear
 the whistle stays. Three keys more in the same folder, not in the game yet: `car_rattle` (a loop of 4.8 s on the
 train's clock, placed at the tables and the bar, reach 4 m), `smash_plate` (3), `piano_hit` (3). Asked: what
 stands in the stock car, horses or cattle.
+
+**The new cars in the game (Wade, GD, 3050e5b, 2026-12-26):** the engine's reach 36 m; `car_rattle` at the nearest
+of nine laid tables and three places at the bar, × k (reach 4 m) × (1 − open), so only under a roof; a plate is a
+thing of kind `plate`, one hit; a ball that ends in the piano's box plays `piano_hit` (reach 16, once in 0.2 s) in
+place of the knock on wood. **The first load is 15.3 MB of 16** (his limit, moved 2026-12-26). The train from
+the back: caboose, stock car (two of the town's horses in stalls, a bay and a grey, a gunman among them), box
+car, flat car, passenger car, dining car, sleeping car (four rooms), saloon car (bar, piano), express car (a cage
+of iron bars with a door, the safe), tender, engine. Mine: the cage's door is the jail's `cell_open`,
+`cell_close`, `cell_locked`, no new sound; the horses on the car's floor get `horse_step_wood`, `horse_stamp_wood`,
+`horse_paw_wood` (`out\wave-1-horses`, not in the game yet).

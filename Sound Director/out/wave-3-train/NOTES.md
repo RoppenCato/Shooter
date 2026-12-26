@@ -119,7 +119,7 @@ true: twice the way at twice the reach is the same ride.
 | reach 36 | −30.3 | −35.0 | −43.5 | −54.3 dB |
 
 **Three sounds for the new cars (mine; Wade, GD left it to me), so that a car with glass in it is told from a box
-car with the eyes closed. Made from what is on disk; nothing downloaded. Not in the game yet.**
+car with the eyes closed. Made from what is on disk; nothing downloaded. In the game since Wade, GD's 3050e5b (2026-12-26).**
 
 | Key | Files | Length | Size | Gain | What it is |
 |---|---|---|---|---|---|
@@ -136,6 +136,28 @@ Seven files, 98 KB together.
 | `car_rattle` | the whole level, looped, started with `train_bed` and `train_engine` (it is on their clock: its first clink is on a rail joint) and bent with them | placed at the dining car's tables and at the saloon car's bar (one loop that sits at the nearest of those places is enough), its gain × k with a reach of 4 m: half at 4 m, a fifth at 8 m. Nothing in a car without glass |
 | `smash_plate` | `smash` with a kind `plate`, if the plates break | placed, as the bottle and the glass are (reach 16), after the player's own shot as his other hits |
 | `piano_hit` | a bullet meets the piano | placed at the piano, reach 16, after the player's own shot as his other hits; not again within 0.2 s, so a fanned gun does not stack six |
+
+**In the game (Wade, GD, 3050e5b, 2026-12-26), counted silent by him, heard by nobody.** The engine's reach is
+36 m. `car_rattle` is one loop on the train's clock, started and bent with the bed and the engine; it sits at the
+nearest of the dining car's nine laid tables and three places along the saloon car's bar, its gain × k (reach
+4 m) × (1 − open): **only under a roof** (his; right, mine too: a man on the roof above the tables hears no
+glasses). A plate is a thing of kind `plate`, brittle, one hit: two on each laid table and some in the kitchen;
+`smash_plate` plays from the plate's place. A ball that ends in the piano's box plays `piano_hit` from the piano
+(reach 16, once in 0.2 s) in place of the ball's knock on wood. The first load is 15.3 MB of 16 (his limit,
+moved the same day; the 14.5 before was added up by hand and low).
+
+**To try them:** on the computer, `http://localhost:5180/?level=noon-train` (or Play, then The Noon Train). The train from the
+back: caboose, stock car, box car, flat car, passenger car, dining car, sleeping car, saloon car, express car,
+tender, engine. In the dining car stand by a laid table and listen for the glasses with the wheels; shoot a
+plate. In the saloon car stand at the bar; shoot the piano.
+
+**The express car's cage (an iron door of bars, the safe behind it): no new sound (mine).** The jail's
+`cell_open`, `cell_close` and `cell_locked` (`out\wave-1-houses`) are an iron door of bars on its hinges with its
+lock: the same thing. Told to Wade, GD.
+
+**The horses in the stock car** (two of the town's horses in stalls, a bay and a grey): the hooves on a wooden
+floor are three keys more in `out\wave-1-horses\` (`horse_step_wood`, `horse_stamp_wood`, `horse_paw_wood`; its
+`NOTES.md` and `preview-car.mp3`). The rope and the rail (`horse_pull`) stay as they are.
 
 **Listen:** `preview-cars.mp3` (24 s, every sound at the gain the game would play it, so turn it up): 0:00 to 0:12
 in the dining car, 1.5 m from a laid table, the glasses ticking with the wheels · 0:04, 0:06, 0:07.2 your shot and a

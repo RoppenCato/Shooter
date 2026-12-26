@@ -1,0 +1,28 @@
+{
+  "name": "horse_step_wood",
+  "category": "wave-1-horses",
+  "gain": 0.216,
+  "use": "herd.on 'step' for a horse that stands on a wooden floor (the stock car of the Noon Train): a hoof set down on boards. Played as horse_step is",
+  "variations": [
+    {
+      "file": "horse_step_wood_1.wav",
+      "seconds": 0.181,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_step_wood_2.wav",
+      "seconds": 0.188,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_step_wood_3.wav",
+      "seconds": 0.188,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_step_wood_4.wav",
+      "seconds": 0.181,
+      "peak_dbfs": -1
+    }
+  ]
+}

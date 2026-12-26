@@ -171,6 +171,7 @@ all from the folders above. The recordings of a real horse that were found (BigS
 | a hoof set down (`horse_step`), a stamp (`horse_stamp`) | `library\logthud_v_1` to `3.wav` (Robin's pick in the Survival game: a log's thud), `kenney\footstep07`, `01`, `08`, `00.ogg`, `kenney\impactSoft_heavy_001`, `003`, `000`, `004.ogg`; the stamp's grit is `cart\bsb_1317.ogg` (from 6.9, 7.6, 8.3 s) |
 | pawing (`horse_paw`) | the hoof as above, `stone\grind_1.wav` (0.43 s from 0.3, 0.9, 1.5 s), `cart\bsb_1317.ogg` |
 | the rope and the rail (`horse_pull`) | `kenney\cloth1`, `cloth3.ogg`, `rubberduck\wood_hit_08.ogg`, `library\creak_b_2`, `1`, `3.wav` (Robin's pick: a hull creaking), `kenney\clothBelt2.ogg` |
+| the hooves on a wooden floor (`horse_step_wood`, `horse_stamp_wood`, `horse_paw_wood`, 2026-12-26) | `library\logthud_v_1` to `3.wav`, `kenney\impactPlank_medium_000` to `004.ogg`, `kenney\impactWood_heavy_000`, `001`, `002`, `004.ogg`, `sonicpi\drum_tom_lo_hard.flac`; pawing also `stone\grind_1.wav` |
 
 ## What the signs use (wave 1, the signs)
 

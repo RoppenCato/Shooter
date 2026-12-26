@@ -10,6 +10,7 @@
 // a stand-in for a real hoof, to be made again from a real horse walking once Robin says yes to the download. The
 // snort is not made at all: a blowing horse cannot be made from anything but a horse.
 // The rope and the rail need no horse: cloth, leather, the library's creak (`creak_b`, his pick) and a wood knock.
+// The three `_wood` keys (2026-12-26) are the same hooves on a wooden floor, for the horses in the train's stock car.
 'use strict';
 const K = require('../../tools/sfxkit.js');
 const OUT = 'work/sfx/wave-1-horses';
@@ -48,6 +49,16 @@ function hoof(v, hard) {
 // grit: a moment of a small wheel rolling on a gravel path, only what is above 1.2 kHz
 const grit = (v, lenMs) => K.hp(stretch('cart/bsb_1317.ogg', [6900, 7600, 8300, 9100][v - 1], lenMs, 1, 2, lenMs * 0.8), 1200);
 
+// the hoof on a wooden floor (the stock car of the Noon Train; a bridge, a porch): the same horn and iron, and the
+// boards answer: a plank's knock, the heavy wood under it, the hollow of the floor. No dirt and no grit.
+function hoofWood(v, hard) {
+  const kn = K.hp(knock('library/logthud_v_' + [1, 3, 2, 1][v - 1] + '.wav', 150, [1.0, 0.94, 1.06, 0.9][v - 1] * (hard ? 0.88 : 1), 4), 260);
+  const plank = K.hp(knock('kenney/impactPlank_medium_00' + [2, 0, 3, 1][v - 1] + '.ogg', 170, [0.8, 0.76, 0.84, 0.78][v - 1], 5), 320);
+  const board = K.hp(K.lp(knock('kenney/impactWood_heavy_00' + [0, 2, 4, 1][v - 1] + '.ogg', 200, [0.9, 0.85, 0.95, 0.88][v - 1] * (hard ? 0.92 : 1), 6), 1800), 280);
+  const hollow = K.lp(take('sonicpi/drum_tom_lo_hard.flac', hard ? 260 : 190, hard ? 0.55 : 0.62), 180);
+  return K.mix([[kn, 0, 0], [plank, 0.5, hard ? -2 : -1], [board, 0, hard ? -5 : -7], [hollow, 1, hard ? -15 : -19]]);
+}
+
 const SOUNDS = {
   // A hoof set down (`step`: he shifts his feet, or lands from a fright; strength 0.35 to 1). Lower and rounder than
   // a boot, and no scuff: a horse sets a foot down, he does not walk on it.
@@ -75,6 +86,25 @@ const SOUNDS = {
     const leather = K.lp(stretch('kenney/clothBelt2.ogg', 90, 300, 0.8, 30, 140), 5000);
     const again = K.lp(knock('rubberduck/wood_hit_08.ogg', 110, [1.05, 1.0, 1.1][v - 1], 5), 1500);
     return finish(K.mix([[rope, PRE, -6], [rail, PRE + 22, -5], [creak, PRE + 55, 0], [leather, PRE + 120, -13], [again, PRE + [455, 520, 480][v - 1], -11]]), 6500);
+  } },
+
+  // ---- the same three on a wooden floor (2026-12-26: Wade, GD's stock car on the Noon Train holds two of the town's
+  // horses in stalls; Robin, 2026-12-26, in his chat: "The train looks too small and needs a lot more details.") ----
+  horse_step_wood: { count: 4, make(v) {
+    return finish(K.mix([[hoofWood(v, false), PRE, 0]]), 5000);
+  } },
+
+  // The stamp on boards: harder and heavier, and a loose board jumps after it.
+  horse_stamp_wood: { count: 3, make(v) {
+    const loose = K.lp(K.hp(knock('kenney/impactPlank_medium_00' + [4, 1, 0][v - 1] + '.ogg', 110, 1.1, 4), 400), 3500);
+    return finish(K.mix([[hoofWood(v, true), PRE, 0], [loose, PRE + [62, 74, 55][v - 1], -14]]), 6000);
+  } },
+
+  // Pawing on boards: the hoof put down lighter and the iron shoe drawn back over the planks, ticking on two edges.
+  horse_paw_wood: { count: 3, make(v) {
+    const drag = K.lp(K.hp(stretch('stone/grind_1.wav', [300, 900, 1500][v - 1], 380, [0.95, 1.05, 0.9][v - 1], 40, 240), 300), 2400);
+    const edge = (n, r) => K.lp(K.hp(knock('kenney/impactPlank_medium_00' + n + '.ogg', 70, r, 3), 500), 4000);
+    return finish(K.mix([[hoofWood(v + 1, false), PRE, -3], [drag, PRE + 35, -9], [edge([1, 3, 2][v - 1], 1.25), PRE + [150, 170, 140][v - 1], -13], [edge([4, 0, 1][v - 1], 1.35), PRE + [290, 310, 270][v - 1], -15]]), 6000);
   } },
 };
 

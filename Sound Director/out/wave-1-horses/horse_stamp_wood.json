@@ -1,0 +1,23 @@
+{
+  "name": "horse_stamp_wood",
+  "category": "wave-1-horses",
+  "gain": 0.355,
+  "use": "herd.on 'stamp' with strength 1 for a horse on a wooden floor: a forefoot put down hard on boards, a loose board after. Played as horse_stamp is",
+  "variations": [
+    {
+      "file": "horse_stamp_wood_1.wav",
+      "seconds": 0.255,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_stamp_wood_2.wav",
+      "seconds": 0.263,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_stamp_wood_3.wav",
+      "seconds": 0.256,
+      "peak_dbfs": -1
+    }
+  ]
+}
