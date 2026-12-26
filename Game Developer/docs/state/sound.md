@@ -282,6 +282,14 @@ falls on the drum's beats and on the small dip the picture gives at a joint. Whe
 the sound's (it holds a moment at a kill) the two loops run up to 3 in 100 slower or faster until they are in
 step; after a pause they start again in step. No `car_door` (his call): a car's door is the houses'.
 
+**When the level gets its song** (Hank, SD's advice, 2026-12-26, taken; mine to build): the music is never made
+slower or faster, not by 3 in 100 and not by less. A held trumpet or fiddle note half a semitone off is heard by
+anyone. The music runs on the sound's own clock, and the wheels and the engine follow the music's place, not
+the game's. Open, and mine to solve before a song goes in: the game's own beat (the drum, the guns on the beat)
+is counted in the game's time, which falls behind the sound's by the length of every hold at a kill. So a hold
+must then last a whole small step (0.15 s), or stop only the picture and not the game's clock, or the guns on the
+beat drift off the music.
+
 **The first load** is 1.0 MB more: 14.5 of 15 MB. The sound's files come in after the game has started and hold
 no level up, so it stays as it is (mine).
 
