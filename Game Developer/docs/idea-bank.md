@@ -87,6 +87,54 @@ three sizes and the opinion are Wade, GD's:
       studios and a browser; Wade, GD advises against it.
     Wade, GD thinks: the home town first, then the valley grown out of it a place at a time, so every step is
     something Robin can play.
+    **Set aside by Robin, 2026-12-26**, after reading it: "Maybe its better with levels. Then its easier making
+    different kinds of levels and goals."
+
+Level ideas, asked for by Robin, 2026-12-26 ("What some level ideas you can come up with?"). All Wade, GD's, none
+decided. Today the rules know two goals: bring down the wanted man (Bitter Wells) and clear them all (Lantern
+Gulch). Each idea below is a place, a time of day and a goal of another kind.
+
+19. **The night at the ranch** (hold out). Dusk into night. The gang comes to burn a ranch; keep the house standing
+    till dawn. First two quiet minutes to get ready with what the game has already: the cart pushed across the
+    gate, crates carried to the windows, the lamps put out. Then three rushes, each from a new side. Cost: a goal
+    "hold out", outlaws that arrive in rushes. Little new art.
+20. **The noose at noon** (beat the clock). A county town, the courthouse clock in sight from everywhere. A man
+    hangs at twelve; the level is the last six minutes. It ends with one shot at the rope: far, from a roof with
+    the buffalo rifle, or close after fighting through. Cost: a goal with a clock, the rope, a new town square.
+21. **Out of the cells** (escape, with nothing). Night. He wakes behind bars without his guns. A knife, a thrown
+    bottle to draw a guard off, his guns in the sheriff's desk, then over the wall to the horses. Cost: a goal
+    "reach a place", a start without guns. The prison exists. Fits chapter 2, "The quiet way".
+22. **The strongbox** (fetch and carry). Deep in a mine. Bring the payroll box up to the wagon. A box is carried in
+    both arms with the gun put away and 30% slower (the rule exists), so: clear the way first, set it down to
+    fight, or push it up in an ore cart on the rails. Cost: a goal "bring a thing to a place", rails for the cart.
+23. **The top floor** (many ways in). Evening. The wanted man sits in the top room of the four-storey hotel. The
+    front door and the stairs are a hard fight floor by floor; crates stacked to the porch roof, the kitchen door
+    or the roof hatch are the clever ways. If he hears the fight coming he runs over the roofs. Cost: a wanted man
+    who flees. The hotel exists.
+24. **The man with the glass** (one far enemy). A canyon at golden hour, held by one sharpshooter (idea 15). A
+    glint warns before his shot. Rock to rock while he loads, find him, answer with the buffalo rifle. Slow and
+    tense, the opposite of a street fight. Cost: the sharpshooter, a canyon with real heights.
+25. **The bank** (shoot with care). Noon. The gang holds the bank with the townsfolk on the floor. Every outlaw
+    down, no townsman hurt: through the windows (they break), the back door, the roof. Cost: people who are not
+    outlaws, and question 13 answered (what a wrong shot costs).
+26. **The powder and the bridge** (place it and get out). Night. Three charges set on a trestle bridge under the
+    gang's camp, the fuse lit, off the bridge before it goes. Quiet if he can, a running fight if he is seen.
+    Cost: dynamite (idea 6), a bridge, the blast.
+27. **The dust storm** (nobody sees far). An old adobe mission at noon in blowing sand. Sight ends at 15 m for
+    him and for them: they are heard before they are seen, and the bell in the tower gives a bearing. Cost: how
+    far the outlaws see set by the level, a look (Virgil, AD) and a wind (Hank, SD). Few new rules.
+28. **The noon train** (a level that moves). From the last car to the engine, through the cars and over the roofs,
+    before the train reaches the broken bridge. Ctrl ducks for a tunnel. In the rules the train stands still and
+    the land runs past. Cost: big (the land that runs, a train kit, its sound). The showpiece.
+29. **Riding shotgun** (he does not walk). On the box of a stagecoach, riders coming up on both sides; the coach
+    must reach the station with its team alive. Cost: big (horses that run, riders who shoot). Later.
+30. **The draw** (a duel). Not a level: how a wanted man's level ends. The street empties, the bell tolls, hands
+    off the gun till the last stroke, then the first true shot wins. Fits "an artistic dance of music and
+    violence" (Robin, 2026-12-22) and the beat switch. Cost: a small rule, a piece of music, a moment for the
+    camera. Could be how Josiah Crane ends.
+
+    Wade, GD would build first: 19 (it makes the place that can be handled the heart of a level), 21 (the prison
+    is there, and it is chapter 2's own subject) and 30 (small, and a western needs it).
 
 ## Decided (moved to the brief; kept here as a record)
 
@@ -96,4 +144,5 @@ three sizes and the opinion are Wade, GD's:
 
 ## Turned down (so it is not raised twice)
 
-- Nothing yet.
+- 2026-12-26: **one open land** (idea 18). Robin: "Maybe its better with levels. Then its easier making different
+  kinds of levels and goals." A "maybe": it comes back only if he raises it.
