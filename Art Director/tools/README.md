@@ -78,3 +78,6 @@ is not. `blender\` holds an earlier game's Blender scripts for sprites; its Mixa
 `land-places.mjs`: where the town's small things stand: `node tools/land-places.mjs` writes `stage/lib/land/dressing.js` and the solid ones into
 `work/land/solid-level.txt` for the level's data. It says which stand in a wall or in the air. `land-life.txt` is its list of what moves by itself.
 Every piece alone: `node tools/shot.js "stage/kit.html"`; the plants: `stage/land.html`.
+
+- `bash tools/game-patch.sh out/<name>/game.patch src/view/view.js ..`: what my copy of the game changes in Wade, GD's files, as one patch, tried on a clean copy.
+- `node tools/train-light.mjs [cars.js]`, `node tools/train-export.mjs [--try]`: the train's rooms: their still light, and the files as the game reads them.

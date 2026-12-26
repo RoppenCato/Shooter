@@ -11,7 +11,7 @@ export const dim = (h, k) => hex(h).map((v) => Math.max(0, Math.min(255, v * k))
 const FAR = 15;
 
 export class Mesh {
-  constructor() { this.pos = []; this.nor = []; this.uv = []; this.tint = []; this.layer = []; this.edge = []; this.own = []; this.shine = 0; this.idx = []; this.m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.stack = []; this.k = 0; }
+  constructor() { this.pos = []; this.nor = []; this.uv = []; this.tint = []; this.layer = []; this.edge = []; this.own = []; this.shine = 0; this.idx = []; this.m = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]; this.stack = []; this.k = 0; this.marks = []; }
   get verts() { return this.pos.length / 3; }
   // ---- where things are put: the 3 x 3 and the place
   push(x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) {
@@ -26,6 +26,8 @@ export class Mesh {
   at(p) { const m = this.m; return [m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[9], m[3] * p[0] + m[4] * p[1] + m[5] * p[2] + m[10], m[6] * p[0] + m[7] * p[1] + m[8] * p[2] + m[11]]; }
   dir(n) { const m = this.m, v = [m[0] * n[0] + m[1] * n[1] + m[2] * n[2], m[3] * n[0] + m[4] * n[1] + m[5] * n[2], m[6] * n[0] + m[7] * n[1] + m[8] * n[2]], l = len(v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
   vert(p, n, u, v, L, t, e) { this.pos.push(...this.at(p)); this.nor.push(...this.dir(n)); this.uv.push(u, v); this.tint.push(...t); this.layer.push(L); this.edge.push(...e); this.own.push(this.shine); return this.verts - 1; }
+  /** What `draw` adds is one thing that a ball can break (houses.js takes it out of the picture again). kind: a row of BITS or of BREAKS (furniture.js); o.no: its number among the plan's things, when the game's rules know it. */
+  mark(kind, draw, o = {}) { const i0 = this.idx.length, v0 = this.verts; draw(this); if (this.verts > v0) { const box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = v0 * 3; i < this.pos.length; i++) { const k = i % 3; box[k] = Math.min(box[k], this.pos[i]); box[k + 3] = Math.max(box[k + 3], this.pos[i]); } this.marks.push({ kind, i0, i1: this.idx.length, box, ...o }); } return this; }
   /** A number that is never the same twice running, so no two boards wear the same stretch of the surface. */
   any(n = 1) { this.k += 1; const s = Math.sin(this.k * 127.1 + 311.7) * 43758.5453; return (s - Math.floor(s)) * n; }
 

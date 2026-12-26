@@ -3,7 +3,7 @@
 // Rays against the plan's own boxes, through a grid. Run from tools\houses-light.mjs, never in the game.  Virgil, AD, 2026-12-24.
 const G = 1.0;
 export function makeRays(plan) {
-  const B = plan.boxes, hard = plan.look.hard ?? B.length, [w, h, d] = plan.size, x0 = -w / 2 - 1, y0 = -0.5, z0 = -d / 2 - 1, nx = Math.ceil((w + 2) / G), ny = Math.ceil((h + 2) / G), nz = Math.ceil((d + 2) / G), cells = Array.from({ length: nx * ny * nz }, () => []);
+  const B = plan.boxes.concat(plan.things.flatMap((t) => t.boxes ?? [])), hard = plan.look.hard ?? B.length, [w, h, d] = plan.size, x0 = -w / 2 - 1, y0 = -0.5, z0 = -d / 2 - 1, nx = Math.ceil((w + 2) / G), ny = Math.ceil((h + 2) / G), nz = Math.ceil((d + 2) / G), cells = Array.from({ length: nx * ny * nz }, () => []);
   B.forEach((b, i) => { for (let y = Math.max(0, Math.floor((b[1] - y0) / G)); y <= Math.min(ny - 1, Math.floor((b[4] - y0) / G)); y++) for (let z = Math.max(0, Math.floor((b[2] - z0) / G)); z <= Math.min(nz - 1, Math.floor((b[5] - z0) / G)); z++) for (let x = Math.max(0, Math.floor((b[0] - x0) / G)); x <= Math.min(nx - 1, Math.floor((b[3] - x0) / G)); x++) cells[(y * nz + z) * nx + x].push(i); });
   const F = new Float32Array(B.length * 6); B.forEach((b, i) => { for (let k = 0; k < 6; k++) F[i * 6 + k] = b[k]; });
   const stamp = new Int32Array(B.length); let run = 0;
@@ -35,7 +35,7 @@ export function bakeMesh(m, plan, hit) {
       for (const [a, c, e] of FAN) { const dx = t[0] * a + b[0] * c + nx * e, dy = t[1] * a + b[1] * c + ny * e, dz = t[2] * a + b[2] * c + nz * e, d = hit(x, y, z, dx, dy, dz, 40), w = dy > 0.02 ? 1 : 0.5; all += w; if (d === Infinity) open += w; const g = dy < -0.02 ? y / -dy : Infinity, q = Math.min(d, g); if (q < 0.75) near += 1 - q / 0.75; }
       open /= all; const here = roomAt(x, y, z); let lit = 0;
       lamps.forEach((L, k) => { const fire = L.kind === 'fire', dx = L.x - x, dy = L.y - (fire ? -0.25 : 0.08) - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d > 11) return; const f = (L.power ?? 1) * (fire ? 1.5 : 1.35) / (1 + (d / 2.1) ** 2) * (1 - (d / 11) ** 2), face = (dx * nx + dy * ny + dz * nz) / d, sees = hit(x, y, z, dx / d, dy / d, dz / d, d - (fire ? 0.5 : 0.17)) === Infinity, mine = homes[k] && here === homes[k]; if (sees) lit += f * (0.22 + 0.78 * Math.max(0, face)); if (mine && L.kind !== 'table') lit += f * 0.16 + 0.05; });
-      const day = here ? Math.min(1, open * 2.6) : Math.min(1, open * 1.05);
+      const day = here ? Math.min(1, open * (plan.look.day ?? 2.6) + (plan.look.base ?? 0)) : Math.min(1, open * 1.05);
       memo.set(key, v = [Math.round(day * 31) * 8.2, Math.round(Math.min(1, lit / 2) * 63) * 4.04, Math.round((1 - Math.min(1, (near / N) * 1.5)) * 31) * 8.2]);
     }
     out.set(v, i * 3);

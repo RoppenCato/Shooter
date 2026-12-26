@@ -1,0 +1,917 @@
+diff --git a/src/audio/sound.js b/src/audio/sound.js
+index 3aad198..ab37e6c 100644
+--- a/src/audio/sound.js
++++ b/src/audio/sound.js
+@@ -536,6 +536,9 @@ export function makeSound(opts = {}) {
+     },
+     hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
+     jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
++    // A lamp, a glass, a picture on the wall of a room (Virgil, AD's houses and train): Hank, SD's glass and chair until he gives them their own.
++    glass: { file: 'smash_glass', breaks: true, gain: () => 1 },
++    wood: { file: 'smash_chair', breaks: true, gain: () => 0.55 },
+     bush: {
+       file: 'bush_shake', end: 25, again: 0.2, gain: (k) => 0.3 + 0.7 * Math.min(1, k),
+       standIn: (at, loud, pan) => noise({ at, dur: 0.14, gain: 0.07 * loud, type: 'bandpass', from: 2600, to: 1300, q: 0.6, attack: 0.02, pan }),
+diff --git a/src/data/cars.js b/src/data/cars.js
+index 8675999..89ff64a 100644
+--- a/src/data/cars.js
++++ b/src/data/cars.js
+@@ -75,6 +75,17 @@ const WARM = [1.7, 1.35, 0.8];
+ const PALE = [1.3, 1.2, 1.05]; // light wood, over the dark wood
+ const CEIL = [1.0, 0.97, 0.88];
+ 
++/** Virgil, AD's rooms (assets/models/train): he draws all that stands inside the walls of these five, the game the rest. */
++const ROOMS = ['coach', 'diner', 'sleeper', 'saloon', 'express'];
++
++/** Does a box, a piece of trim or a bar stand inside its car's walls, under its roof? */
++function within(p, q) {
++  const e = 0.004;
++  const z = p.len / 2 - C.porch - W + e;
++  const [x0, y0, z0, x1, y1, z1] = Array.isArray(q) ? q : q.up ? [q.x, q.y0, q.z, q.x, q.y1, q.z] : q.along ? [q.x, q.y, q.z0, q.x, q.y, q.z1] : [q.x0, q.y, q.z, q.x1, q.y, q.z];
++  return x0 > -IN - e && x1 < IN + e && z0 > -z && z1 < z && y0 > F - e && y1 < C.top + e;
++}
++
+ function plan(car, name, len, paint, build) {
+   const p = { name, car, len, paint, drawn: false, size: [H * 2, C.roof, len], boxes: [], trim: [], doors: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [], rattle: [], piano: null };
+   const lo = Math.min;
+@@ -106,6 +117,11 @@ function plan(car, name, len, paint, build) {
+     lamp: (x, z, y = C.top - 0.25, kind = 'lamp') => p.lamps.push({ x, y, z, kind }),
+   };
+   build(t);
++  if (ROOMS.includes(car)) {
++    p.drawn = 'inside';
++    p.inner = new Set(p.boxes.filter((b) => within(p, b))); // felt here, drawn by him
++    p.trim = p.trim.filter((q) => !within(p, q));
++  }
+   return p;
+ }
+ 
+@@ -164,11 +180,22 @@ function body(t, holes = () => [], o = {}) {
+     if (z1 > z) t.box(xa, F, z, xb, C.top, z1, 'planks');
+   }
+   // The roof ends flush with the end walls, so a man on a ladder has nothing over his head.
+-  t.box(-H - 0.12, C.top, z0 + 0.02, H + 0.12, C.roof, z1 - 0.02, 'roof');
+-  if (o.raised) {
++  if (!o.raised) t.box(-H - 0.12, C.top, z0 + 0.02, H + 0.12, C.roof, z1 - 0.02, 'roof');
++  else {
++    // The raised strip is open from inside, with a roof of its own (Virgil, AD).
+     const a = z0 + 1.3;
+     const b = z1 - 1.3;
+-    t.box(-C.riseHalf, C.roof, a, C.riseHalf, C.roof + C.rise, b, 'roof');
++    const r = C.riseHalf;
++    const y = C.roof + C.rise;
++    t.box(-H - 0.12, C.top, z0 + 0.02, H + 0.12, C.roof, a, 'roof');
++    t.box(-H - 0.12, C.top, b, H + 0.12, C.roof, z1 - 0.02, 'roof');
++    for (const s of [-1, 1]) {
++      t.box(s * r, C.top, a, s * (H + 0.12), C.roof, b, 'roof');
++      t.box(s * (r - 0.06), C.top, a, s * r, y - 0.06, b, 'roof');
++    }
++    t.box(-r, C.top, a, r, y - 0.06, a + 0.06, 'roof');
++    t.box(-r, C.top, b - 0.06, r, y - 0.06, b, 'roof');
++    t.box(-r, y - 0.06, a, r, y, b, 'roof');
+     t.trim(-C.riseHalf - 0.12, C.roof + C.rise, a - 0.12, C.riseHalf + 0.12, C.roof + C.rise + 0.03, b + 0.12, 'roof', [0.8, 0.8, 0.8]);
+     // The little panes in its sides.
+     for (const s of [-1, 1]) {
+@@ -217,7 +244,12 @@ function outside(t, holes, kind = 'coach') {
+       t.trim(x, h.y0, h.b, out(0.045), h.y1, h.b + 0.08, 'cream', edge);
+     }
+   }
+-  for (let z = z0 + 0.9; z < z1 - 0.5; z += 1.6) t.trim(-H - 0.12, C.roof, z, H + 0.12, C.roof + 0.02, z + 0.07, 'roof', [0.72, 0.72, 0.72]);
++  // The ribs of the roof; under a raised strip that is open from inside they stop at its sides.
++  const open = t.p.boxes.some((b) => b[6] === 'roof' && b[4] === C.roof + C.rise);
++  for (let z = z0 + 0.9; z < z1 - 0.5; z += 1.6) {
++    const over = open && z > z0 + 1.2 && z < z1 - 1.3;
++    for (const s of over ? [-1, 1] : [0]) t.trim(s ? s * C.riseHalf : -H - 0.12, C.roof, z, (s || 1) * (H + 0.12), C.roof + 0.02, z + 0.07, 'roof', [0.72, 0.72, 0.72]);
++  }
+ }
+ 
+ /**
+@@ -566,7 +598,22 @@ const coach = plan('coach', 'The passenger car', 18, { coat: '#70683f', trim: [1
+   outside(t, holes);
+   lining(t, holes, { paper: [0.66, 0.75, 0.6], curtain: OCHRE, runner: [0.5, BROWN] });
+   // Seats for three each side of the aisle, their backs high enough to crouch behind; a rack for bags over them.
+-  for (const k of rows) for (const s of [-1, 1]) seat(t, s * 0.7, s * 2.28, zOf(k), 1, TEAL);
++  // Each is a thing that breaks (Robin, 2026-12-26), drawn by Virgil, AD's room: its low half and its back.
++  for (const k of rows)
++    for (const s of [-1, 1]) {
++      const [a, b] = s > 0 ? [0.7, IN - 0.02] : [-IN + 0.02, -0.7];
++      const z = zOf(k);
++      t.thing('seat', s * 1.49, z + 0.25, F, { boxes: [[a, F, z, b, F + 0.47, z + 0.5], [a, F, z + 0.5, b, F + 1.12, z + 0.6]] });
++    }
++  // What the passengers left: on the racks, on the seats and beside them. All of it can be picked up and thrown.
++  const LEFT = [
++    ['bag', 'case', 'hatbox', 'bedroll', 'case', 'bag', 'basket', 'case', 'bag', 'hatbox'],
++    ['case', 'bedroll', 'bag', 'case', 'basket', 'hatbox', 'case', 'bag', 'bedroll', 'case'],
++  ];
++  LEFT.forEach((row, n) => row.forEach((kind, i) => t.thing(kind, (n ? 1 : -1) * (IN - 0.25), -7.1 + i * 1.32 + ((i * 7 + n * 3) % 5) * 0.07, C.top - 0.63, { rot: 90, shelved: true })));
++  for (const [kind, s, k, x] of [['bag', -1, 0, 1.9], ['hat', 1, 1, 1.2], ['basket', -1, 2, 1.1], ['hat', -1, 3, 1.95], ['bedroll', 1, 3, 1.7], ['hatbox', 1, 5, 1.95], ['hat', -1, 5, 1.3], ['bag', 1, 6, 1.2], ['basket', 1, 7, 1.9]]) t.thing(kind, s * x, zOf(k) + 0.24, F + 0.47);
++  for (const [kind, s, k] of [['case', 1, 0], ['bag', -1, 1], ['case', -1, 4], ['bag', 1, 4], ['case', 1, 6], ['case', -1, 7]]) t.thing(kind, s * 1.95, zOf(k) - 0.42, F);
++  t.thing('case', 1.1, -7.75, F);
+   for (const s of [-1, 1]) {
+     const xi = s * IN;
+     t.trim(xi, C.top - 0.66, -7.6, xi - s * 0.42, C.top - 0.63, 6.0, 'darkWood', PALE);
+@@ -606,11 +653,11 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
+   // does not"); the east side stops one short to leave the way to the corridor.
+   for (const s of [-1, 1]) {
+     for (const z of s > 0 ? tables.slice(0, 4) : tables) {
+-      t.thing('table', s * 1.55, z);
++      t.thing('table', s * 1.55, z, F, { look: s > 0 ? 'laid-east' : 'laid-west' });
+       t.p.rattle.push([s * 1.55, z]); // the glasses on a laid table are heard (src/audio/sound.js)
+       for (const x of [1.2, 1.9]) {
+-        t.thing('chair', s * x, z - 0.66, F, { rot: 180 });
+-        t.thing('chair', s * x, z + 0.66, F, { rot: 0 });
++        t.thing('chair', s * x, z - 0.66, F, { rot: 180, look: 'bentwood' });
++        t.thing('chair', s * x, z + 0.66, F, { rot: 0, look: 'bentwood' });
+       }
+       // Laid for dinner.
+       t.trim(s * 0.84, F + 0.772, z - 0.4, s * 2.26, F + 0.778, z + 0.4, 'cream', LINEN);
+@@ -621,6 +668,7 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
+       t.thing(z === -2.1 || z === 2.5 ? 'jug' : 'bottle', s * 2.1, z, F + 0.78);
+     }
+   }
++  for (const s of [-1, 1]) for (const z of s > 0 ? tables.slice(0, 4) : tables) if (!((s < 0 && z === -4.4) || (s > 0 && z === -2.1))) t.thing('jug', s * 1.55, z, F + 0.78, { look: 'vase' });
+   t.thing('lamp', -1.55, -4.4, F + 0.78);
+   t.thing('lamp', 1.55, -2.1, F + 0.78);
+   // The kitchen, across the rear of the car, with a hatch to hand the plates through; the corridor passes it.
+@@ -646,7 +694,11 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
+   t.thing('jug', -0.05, 6.4, F + 0.96);
+   t.thing('bottle', -1.2, 6.45, F + 0.96);
+   t.thing('barrel', -1.95, 5.0);
+-  sack(t, 0.45, 5.0, F, true);
++  t.thing('pot', -2.05, 6.15, F + 0.94);
++  t.thing('pot', -1.72, 6.2, F + 0.94);
++  t.thing('bucket', -1.15, 5.75, F);
++  t.thing('sack', 0.5, 4.95, F);
++  t.thing('sack', 0.02, 4.9, F);
+   for (const [x, r] of [[-2.1, 0.13], [-1.75, 0.1], [-1.45, 0.15]]) {
+     t.trim(x - 0.008, C.top - 0.95, 6.58, x + 0.008, C.top - 0.4, 6.6, 'iron', INK);
+     t.cross(x - 0.02, x + 0.02, C.top - 1.0, 6.59, r, 'cream', [0.75, 0.42, 0.25]);
+@@ -709,6 +761,8 @@ const sleeper = plan('sleeper', 'The sleeping car', 18, { coat: '#a47f36', trim:
+     t.thing('sidetable', 0.55, z + 1.0);
+     t.thing(k % 2 ? 'bottle' : 'lamp', 0.55, z + 1.0, F + 0.66);
+     t.thing('chair', -1.0, z + 2.0);
++    t.thing(k % 2 ? 'case' : 'bag', -2.05, z + 1.35, F, { rot: 90 });
++    t.thing('hat', -1.0, z + 2.0, F + 0.47, { shelved: true });
+     t.trim(-1.9, F, z + 1.2, 0.2, F + 0.012, z + 2.9, 'cloth', blankets[(k + 2) % 4]); // a rug
+     t.lamp(-0.7, mid, C.top - 0.3);
+   });
+@@ -752,37 +806,35 @@ const saloon = plan('saloon', 'The saloon car', 18, { coat: '#5a2a26', trim: [1.
+   t.trim(-IN + 0.02, F + 0.98, -3.7, -IN + 0.03, F + 2.42, -0.9, 'cream', BRASS);
+   for (let z = -5.2; z < 0.8; z += 0.42) {
+     t.thing(Math.round(z * 10) % 3 ? 'bottle' : 'jug', -2.23, z, F + 0.95);
+-    if (z < -3.8 || z > -0.9) t.thing('bottle', -2.24, z + 0.15, F + 1.49);
+-    if (Math.round(z * 10) % 2 && (z < -3.8 || z > -0.9)) t.thing('glass', -2.24, z, F + 1.99);
++    if (z < -3.8 || z > -0.9) {
++      t.thing('bottle', -2.24, z + 0.15, F + 1.49);
++      if (z < 0.4) t.thing('bottle', -2.24, z + 0.32, F + 1.49);
++      t.thing(Math.round(z * 10) % 2 ? 'glass' : 'bottle', -2.24, z, F + 1.99);
++      if (z < 0.5) t.thing('bottle', -2.24, z + 0.2, F + 1.99);
++    }
+   }
+   for (const [z, kind] of [[-4.8, 'bottle'], [-4.5, 'glass'], [-3.1, 'glass'], [-2.2, 'bottle'], [-1.9, 'glass'], [-0.4, 'glass'], [0.5, 'jug']]) t.thing(kind, -0.93, z, F + 1.15);
+-  for (const z of [-4.6, -3.2, -1.8, -0.4]) t.thing('stool', -0.4, z);
++  for (const z of [-4.6, -3.2, -1.8, -0.4]) t.thing('stool', -0.4, z, F, { look: 'barstool' });
+   // Card tables down the east side.
+   for (const [z, deal] of [[-5.6, 0], [-3.0, 1], [-0.4, 2]]) {
+-    t.thing('roundtable', 1.6, z);
+-    t.thing('chair', 1.6, z - 0.85);
+-    t.thing('chair', 1.6, z + 0.85, F, { rot: 180 });
+-    t.thing('chair', 0.78, z, F, { rot: 90 });
++    t.thing('roundtable', 1.6, z, F, { look: 'cardtable' });
++    t.thing('chair', 1.6, z - 0.85, F, { look: 'bentwood2' });
++    t.thing('chair', 1.6, z + 0.85, F, { rot: 180, look: 'bentwood2' });
++    t.thing('chair', 0.78, z, F, { rot: 90, look: 'bentwood2' });
+     t.thing(deal === 1 ? 'bottle' : 'glass', 1.45, z + 0.15, F + 0.77);
+     t.thing('glass', 1.8, z - 0.2, F + 0.77);
+     for (const [dx, dz] of [[0.1, 0.25], [-0.2, -0.15], [0.3, -0.05]]) t.trim(1.6 + dx - 0.045, F + 0.772, z + dz - 0.03, 1.6 + dx + 0.045, F + 0.776, z + dz + 0.03, 'cream', LINEN); // cards
+     t.trim(1.52, F + 0.772, z - 0.08, 1.64, F + 0.79, z + 0.02, 'cream', BRASS); // the pot
+   }
+   // The rear of the car: a sofa and two easy chairs round a low table, the piano, the stove.
+-  t.box(-IN, F, 2.2, -1.6, F + 0.42, 4.2, 'cloth', null, TEAL);
+-  t.box(-IN, F, 2.2, -2.18, F + 0.95, 4.2, 'cloth', null, TEAL);
+-  for (const z of [2.2, 4.06]) t.box(-IN, F, z, -1.6, F + 0.62, z + 0.14, 'darkWood');
+-  for (const z of [1.9, 3.9]) {
+-    t.box(0.75, F, z, 1.45, F + 0.42, z + 0.7, 'cloth', null, GREEN);
+-    t.box(1.33, F, z, 1.45, F + 0.92, z + 0.7, 'cloth', null, GREEN);
+-  }
++  t.thing('sofa', -1.94, 3.2, F, { boxes: [[-IN, F, 2.2, -1.6, F + 0.62, 4.2], [-IN, F + 0.62, 2.2, -2.18, F + 0.95, 4.2]] });
++  for (const z of [1.9, 3.9]) t.thing('armchair', 1.09, z + 0.35, F, { boxes: [[0.75, F, z, 1.33, F + 0.5, z + 0.7], [1.2, F, z, 1.45, F + 0.92, z + 0.7]] });
+   t.thing('sidetable', -1.15, 3.2);
+   t.thing('lamp', -1.15, 3.2, F + 0.66);
+   t.trim(-1.5, F, 1.9, 1.6, F + 0.012, 4.7, 'cloth', [0.42, 0.2, 0.2]);
+-  t.box(1.75, F, 5.1, IN, F + 1.28, 6.6, 'darkWood'); // the piano
++  t.thing('piano', 1.95, 5.85, F, { boxes: [[1.75, F, 5.1, IN, F + 1.28, 6.6], [1.42, F, 5.15, 1.75, F + 0.78, 6.55]] });
+   t.p.piano = [1.75, F, 5.1, IN, F + 1.28, 6.6]; // a ball into it is heard
+   for (const z of [-4.6, -2.3, 0]) t.p.rattle.push([-0.93, z]); // the bottles and glasses along the bar
+-  t.box(1.42, F + 0.68, 5.15, 1.75, F + 0.76, 6.55, 'darkWood');
+   t.trim(1.44, F + 0.76, 5.2, 1.72, F + 0.775, 6.5, 'cream', LINEN);
+   for (let z = 5.26; z < 6.48; z += 0.105) t.trim(1.58, F + 0.775, z, 1.72, F + 0.785, z + 0.05, 'cream', INK);
+   for (const z of [5.2, 6.5]) t.trim(1.45, F, z - 0.04, 1.53, F + 0.68, z + 0.04, 'darkWood', PALE);
+@@ -792,7 +844,11 @@ const saloon = plan('saloon', 'The saloon car', 18, { coat: '#5a2a26', trim: [1.
+   stove(t, -1.95, 7.4);
+   t.thing('barrel', -1.95, 6.3);
+   t.thing('crate', 1.85, 7.45);
+-  t.pole(-0.75, F, F + 0.22, 1.5, 0.11, 'cream', BRASS, 0.14); // a spittoon
++  t.thing('spittoon', -0.75, 1.5, F);
++  t.thing('spittoon', 0.62, -4.3, F);
++  t.thing('hat', -0.93, -3.7, F + 1.15);
++  t.thing('hat', 1.35, -0.62, F + 0.77);
++  t.thing('bag', -2.0, 5.0, F, { rot: 90 });
+   // Pictures, lamps on the walls, and a brass ring of lamps over the tables.
+   picture(t, 1, -5.2, F + 2.1, 0.5, 0.35, [0.45, 0.4, 0.3]);
+   picture(t, -1, 1.7, F + 1.5, 0.6, 0.75, [0.5, 0.36, 0.3]);
+@@ -844,17 +900,14 @@ const express = plan('express', 'The express car', 14, { coat: '#4c5a46', trim:
+   t.thing('trunk', -1.8, -1.6);
+   t.thing('trunk', -1.8, -1.6, F + 0.56);
+   t.thing('trunk', -0.6, -1.55);
+-  for (const [x, z] of [[-1.9, -2.6], [-1.5, -2.9], [-1.95, -3.1]]) {
+-    t.box(x - 0.2, F, z - 0.2, x + 0.2, F + 0.42, z + 0.2, 'cloth', null, BURLAP); // a money sack
+-    t.trim(x - 0.12, F + 0.42, z - 0.12, x + 0.12, F + 0.5, z + 0.12, 'cloth', BURLAP);
+-  }
++  for (const [x, z] of [[-1.9, -2.55], [-1.42, -2.9], [-1.95, -3.12], [-0.9, -2.2]]) t.thing('sack', x, z, F); // the money
+   for (let k = 0; k < 4; k++) t.trim(-0.5, F + 0.56 + k * 0.045, -1.75 + k * 0.02, -0.2, F + 0.6 + k * 0.045, -1.62 + k * 0.02, 'cream', BRASS); // bars of gold on a trunk
+   // The mail: pigeon holes along the west wall, the sorting table, sacks; the clerk's counter across the east.
+   t.box(-IN, F, 0.2, -1.95, F + 2.2, 4.6, 'wood');
+   for (let y = F + 0.4; y < F + 2.2; y += 0.36) t.trim(-1.95, y, 0.2, -1.93, y + 0.03, 4.6, 'darkWood', PALE);
+   for (let z = 0.2; z <= 4.61; z += 0.44) t.trim(-1.95, F + 0.4, z - 0.015, -1.93, F + 2.2, z + 0.015, 'darkWood', PALE);
+   for (const [y, z, tint] of [[F + 0.8, 0.7, LINEN], [F + 1.16, 1.6, [0.9, 0.8, 0.6]], [F + 1.52, 2.9, LINEN], [F + 0.8, 3.8, [0.8, 0.7, 0.6]], [F + 1.88, 1.1, LINEN], [F + 1.16, 3.4, LINEN]]) t.trim(-1.95, y, z, -1.9, y + 0.2, z + 0.3, 'cream', tint);
+-  t.thing('table', -1.2, 2.2, F, { rot: 90 });
++  t.thing('table', -1.2, 2.2, F, { rot: 90, look: 'mailtable' });
+   for (const [x, z, tint] of [[-1.3, 1.8, LINEN], [-1.1, 2.3, [0.9, 0.8, 0.6]], [-1.25, 2.7, LINEN]]) t.trim(x - 0.12, F + 0.772, z - 0.08, x + 0.12, F + 0.79, z + 0.08, 'cream', tint);
+   t.thing('lamp', -1.3, 1.6, F + 0.77);
+   sack(t, -1.8, 5.2);
+@@ -864,6 +917,10 @@ const express = plan('express', 'The express car', 14, { coat: '#4c5a46', trim:
+   t.trim(0.55, F + 1.05, 1.15, IN, F + 1.09, 1.75, 'darkWood', PALE);
+   t.thing('lamp', 1.9, 1.45, F + 1.09);
+   t.thing('stool', 1.6, 2.4);
++  t.thing('sack', -1.0, 4.85, F);
++  t.thing('bag', 1.45, 1.45, F + 1.09);
++  t.thing('bucket', -0.55, 5.2, F);
++  t.thing('hat', -1.15, 2.95, F + 0.77);
+   for (const [x, z, y] of [[1.85, 3.6, F], [1.85, 4.5, F], [1.85, 4.05, F + 0.9], [1.85, 5.5, F]]) t.thing('crate', x, z, y);
+   t.thing('barrel', 1.95, -5.5);
+   t.thing('crate', -1.85, -5.5);
+diff --git a/src/data/things.js b/src/data/things.js
+index c500b84..910462f 100644
+--- a/src/data/things.js
++++ b/src/data/things.js
+@@ -11,10 +11,18 @@
+ //   noise    how far away its breaking is heard: an outlaw who hears it goes to look
+ //   push     walking into its end rolls it
+ //   hangs    it is on a wall: it never falls
++//   A plan may give a thing "boxes": then it stands where it is for good (a sofa, a seat, a desk), is as big as
++//   those boxes and is drawn with its house; it breaks like the rest.
++//
++// Robin, 2026-12-26: "Also make a lot of things destructible by gun shots. Like glasses, plates, chairs etc.
++// Obvious cover spots should take more hits tho so you can take cover." So what a man hides behind takes eight balls
++// of the six-shooter and more, and shows it (the picture: assets/models/houses/wear.js); what is small goes at the
++// first. And the same day: "I also want some objects to be grabbable and throwable. You grab with E then throw it
++// with mouse1 or drop with mouse2(or E)". The numbers for both: Virgil, AD's, for Wade, GD and Robin to feel.
+ 
+ export const THINGS = {
+-  crate: { name: 'crate', w: 0.9, h: 0.9, d: 0.9, mat: 'wood', solid: true, carry: 'heavy', health: 90, thrown: 40, noise: 12 },
+-  barrel: { name: 'barrel', w: 0.66, h: 0.95, d: 0.66, mat: 'wood', solid: true, carry: 'heavy', health: 130, thrown: 45, noise: 12 },
++  crate: { name: 'crate', w: 0.9, h: 0.9, d: 0.9, mat: 'wood', solid: true, carry: 'heavy', health: 270, thrown: 40, noise: 12 },
++  barrel: { name: 'barrel', w: 0.66, h: 0.95, d: 0.66, mat: 'wood', solid: true, carry: 'heavy', health: 300, thrown: 45, noise: 12 },
+   chair: { name: 'chair', w: 0.44, h: 0.95, d: 0.44, mat: 'wood', solid: false, carry: 'light', health: 30, thrown: 22, noise: 9 },
+   bottle: { name: 'bottle', w: 0.09, h: 0.3, d: 0.09, mat: 'glass', solid: false, carry: 'light', health: 1, thrown: 14, brittle: true, noise: 14 },
+   glass: { name: 'glass', w: 0.08, h: 0.11, d: 0.08, mat: 'glass', solid: false, carry: 'light', health: 1, thrown: 6, brittle: true, noise: 10 },
+@@ -23,14 +31,14 @@ export const THINGS = {
+   // Furniture (Robin, 2026-12-24: "furniture fitting of the western era and things you can take cover behind,
+   // things that can break"): cover that breaks, too heavy to carry. The sizes are Virgil, AD's; what each takes
+   // and how far its breaking is heard are mine.
+-  table: { name: 'table', w: 1.5, h: 0.77, d: 0.86, mat: 'wood', solid: true, health: 110, noise: 12 },
+-  roundtable: { name: 'round table', w: 1.05, h: 0.77, d: 1.05, mat: 'wood', solid: true, health: 100, noise: 12 },
+-  sidetable: { name: 'small table', w: 0.46, h: 0.66, d: 0.42, mat: 'wood', solid: true, health: 50, noise: 10 },
+-  dresser: { name: 'dresser', w: 1.05, h: 0.95, d: 0.5, mat: 'wood', solid: true, health: 140, noise: 12 },
+-  wardrobe: { name: 'wardrobe', w: 1.2, h: 2.05, d: 0.6, mat: 'wood', solid: true, health: 170, noise: 13 },
++  table: { name: 'table', w: 1.5, h: 0.77, d: 0.86, mat: 'wood', solid: true, health: 240, noise: 12 },
++  roundtable: { name: 'round table', w: 1.05, h: 0.77, d: 1.05, mat: 'wood', solid: true, health: 220, noise: 12 },
++  sidetable: { name: 'small table', w: 0.46, h: 0.66, d: 0.42, mat: 'wood', solid: true, carry: 'heavy', health: 60, thrown: 32, noise: 10 },
++  dresser: { name: 'dresser', w: 1.05, h: 0.95, d: 0.5, mat: 'wood', solid: true, health: 300, noise: 12 },
++  wardrobe: { name: 'wardrobe', w: 1.2, h: 2.05, d: 0.6, mat: 'wood', solid: true, health: 340, noise: 13 },
+   washstand: { name: 'washstand', w: 0.8, h: 0.8, d: 0.45, mat: 'wood', solid: true, health: 70, noise: 10 },
+-  bench: { name: 'bench', w: 1.5, h: 0.46, d: 0.36, mat: 'wood', solid: true, health: 80, noise: 10 },
+-  trunk: { name: 'trunk', w: 0.95, h: 0.56, d: 0.52, mat: 'wood', solid: true, health: 150, noise: 11 },
++  bench: { name: 'bench', w: 1.5, h: 0.46, d: 0.36, mat: 'wood', solid: true, health: 100, noise: 10 },
++  trunk: { name: 'trunk', w: 0.95, h: 0.56, d: 0.52, mat: 'wood', solid: true, carry: 'heavy', health: 280, thrown: 42, noise: 11 },
+   // A folding cloth screen: it hides a man, and the first ball brings it down.
+   screen: { name: 'screen', w: 1.6, h: 1.7, d: 0.34, mat: 'wood', solid: true, health: 20, noise: 9 },
+   stool: { name: 'stool', w: 0.36, h: 0.5, d: 0.36, mat: 'wood', solid: false, carry: 'light', health: 25, thrown: 18, noise: 8 },
+@@ -39,6 +47,36 @@ export const THINGS = {
+   jug: { name: 'jug', w: 0.2, h: 0.3, d: 0.2, mat: 'glass', solid: false, carry: 'light', health: 1, thrown: 14, brittle: true, noise: 12 },
+   plate: { name: 'plate', w: 0.24, h: 0.04, d: 0.24, mat: 'glass', solid: false, carry: 'light', health: 1, thrown: 6, brittle: true, noise: 9 },
+   mirror: { name: 'mirror', w: 0.6, h: 0.8, d: 0.05, mat: 'glass', solid: false, hangs: true, health: 1, noise: 14 },
++  // What people carry and leave about: all of it can be picked up and thrown. A spittoon and a pot do not break.
++  bag: { name: 'bag', w: 0.52, h: 0.32, d: 0.26, mat: 'cloth', solid: false, carry: 'light', health: 30, thrown: 14, noise: 5 },
++  case: { name: 'suitcase', w: 0.64, h: 0.42, d: 0.2, mat: 'wood', solid: false, carry: 'light', health: 60, thrown: 26, noise: 8 },
++  hatbox: { name: 'hatbox', w: 0.4, h: 0.27, d: 0.4, mat: 'wood', solid: false, carry: 'light', health: 20, thrown: 10, noise: 5 },
++  basket: { name: 'basket', w: 0.38, h: 0.24, d: 0.38, mat: 'wood', solid: false, carry: 'light', health: 20, thrown: 10, noise: 5 },
++  bedroll: { name: 'bedroll', w: 0.64, h: 0.2, d: 0.2, mat: 'cloth', solid: false, carry: 'light', health: 60, thrown: 8, noise: 4 },
++  hat: { name: 'hat', w: 0.36, h: 0.13, d: 0.36, mat: 'cloth', solid: false, carry: 'light', health: 1, thrown: 2, noise: 3 },
++  sack: { name: 'sack', w: 0.42, h: 0.56, d: 0.42, mat: 'cloth', solid: false, carry: 'heavy', health: 90, thrown: 34, noise: 8 },
++  bucket: { name: 'bucket', w: 0.32, h: 0.34, d: 0.32, mat: 'wood', solid: false, carry: 'light', health: 40, thrown: 22, noise: 9 },
++  spittoon: { name: 'spittoon', w: 0.3, h: 0.24, d: 0.3, mat: 'iron', solid: false, carry: 'light', thrown: 28, noise: 12 },
++  pot: { name: 'pot', w: 0.28, h: 0.24, d: 0.28, mat: 'iron', solid: false, carry: 'light', thrown: 28, noise: 12 },
++  // Furniture that stands for good (its boxes are the plan's): cover, most of it.
++  seat: { name: 'seat', w: 1.58, h: 1.12, d: 0.6, mat: 'wood', solid: true, health: 300, noise: 12 },
++  sofa: { name: 'sofa', w: 1.95, h: 0.98, d: 0.86, mat: 'cloth', solid: true, health: 340, noise: 11 },
++  armchair: { name: 'easy chair', w: 0.86, h: 1.06, d: 0.84, mat: 'cloth', solid: true, health: 240, noise: 10 },
++  desk: { name: 'desk', w: 1.5, h: 1.16, d: 0.8, mat: 'wood', solid: true, health: 380, noise: 13 },
++  flatdesk: { name: 'desk', w: 1.7, h: 0.8, d: 0.85, mat: 'wood', solid: true, health: 340, noise: 13 },
++  worktable: { name: 'kitchen table', w: 2.3, h: 0.88, d: 1.0, mat: 'wood', solid: true, health: 340, noise: 13 },
++  bookcase: { name: 'bookcase', w: 1.15, h: 2.1, d: 0.36, mat: 'wood', solid: true, health: 340, noise: 13 },
++  hutch: { name: 'cupboard', w: 1.4, h: 2.1, d: 0.46, mat: 'wood', solid: true, health: 340, noise: 14 },
++  piano: { name: 'piano', w: 1.5, h: 1.32, d: 0.7, mat: 'wood', solid: true, health: 480, noise: 16 },
++  billiard: { name: 'billiard table', w: 2.75, h: 0.9, d: 1.5, mat: 'wood', solid: true, health: 540, noise: 14 },
++  stack: { name: 'baggage', w: 1.5, h: 1.15, d: 0.7, mat: 'wood', solid: true, health: 380, noise: 12 },
++  sacks: { name: 'sacks', w: 1.0, h: 0.62, d: 0.62, mat: 'cloth', solid: true, health: 400, noise: 8 },
++  firewood: { name: 'firewood', w: 0.95, h: 0.55, d: 0.5, mat: 'wood', solid: true, health: 280, noise: 11 },
++  gunrack: { name: 'gun rack', w: 1.5, h: 1.95, d: 0.3, mat: 'wood', solid: true, health: 200, noise: 12 },
++  sink: { name: 'sink', w: 1.2, h: 0.88, d: 0.58, mat: 'wood', solid: true, health: 280, noise: 12 },
++  clock: { name: 'clock', w: 0.52, h: 2.2, d: 0.34, mat: 'wood', solid: true, health: 100, noise: 14 },
++  sewing: { name: 'sewing machine', w: 0.95, h: 1.0, d: 0.5, mat: 'wood', solid: true, health: 100, noise: 11 },
++  palm: { name: 'palm', w: 0.48, h: 0.5, d: 0.48, mat: 'clay', solid: true, health: 60, noise: 11 },
+   // A hand cart with high sides: lower than a standing man's eye, higher than a crouching one.
+   cart: { name: 'cart', w: 2.4, h: 1.25, d: 1.3, mat: 'wood', solid: true, push: true },
+ };
+diff --git a/src/data/weapons.js b/src/data/weapons.js
+index 256c80a..92a7260 100644
+--- a/src/data/weapons.js
++++ b/src/data/weapons.js
+@@ -135,7 +135,7 @@ export const WEAPONS = {
+     // Mouse 1: a cut, forehand then backhand in turn. It lands `at` seconds after the press (the blade passing),
+     // on the man within `reach` of the eye and within `arc` degrees of where he looks. `things`: what it does to
+     // a crate or a pane of glass.
+-    primary: { interval: 0.4, at: 0.12, pellets: 1, damage: 55, reach: 1.9, arc: 32, ambush: 4, things: 30, spread: 0, bloom: 0, kick: 0 },
++    primary: { interval: 0.4, at: 0.12, pellets: 1, damage: 55, reach: 1.9, arc: 32, ambush: 4, things: 80, spread: 0, bloom: 0, kick: 0 },
+     // Mouse 2: throw it (Robin: "throw with right click"). It leaves the hand `at` seconds after the press.
+     alt: { mode: 'throw', interval: 0.75, at: 0.15, damage: 70, spread: 0, bloom: 0, kick: 0 },
+     moveSpread: 0,
+diff --git a/src/sim/game.js b/src/sim/game.js
+index f1f0f98..277dffe 100644
+--- a/src/sim/game.js
++++ b/src/sim/game.js
+@@ -103,16 +103,21 @@ export function stepGame(g, input, dt = STEP) {
+     takePickups(g, events);
+     findSecrets(g, events);
+     g.prompt = findUse(g);
+-    // With a thing in his arms the gun is down: E puts it down, Mouse 1 throws it.
++    // With a thing in his arms the gun is down: Mouse 1 throws it, Mouse 2 or E puts it down (Robin, 2026-12-26).
+     const full = g.carry !== null;
+     if (full && input.firePressed) throwIt(g, events);
++    else if (full && input.altPressed) {
++      putDown(g, events);
++      g.altSpent = true; // the same press is not the gun's second way when his hands are free again
++    }
+     else if (input.use && g.prompt) {
+       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
+       else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
+       else putDown(g, events);
+     }
+     for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
+-    const hands = full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
++    if (!input.alt) g.altSpent = false;
++    const hands = g.altSpent && !full && g.carry === null ? { ...input, alt: false, altPressed: false } : full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
+     const blade = {
+       slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
+       throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
+@@ -344,7 +349,7 @@ function findUse(g) {
+   if (!p.alive) return null;
+   if (g.carry !== null) {
+     const t = g.things[g.carry];
+-    return { kind: 'put', id: t.id, text: `Put the ${THINGS[t.kind].name} down  ·  Mouse 1: throw it`, can: true };
++    return { kind: 'put', id: t.id, text: `or Mouse 2: put the ${THINGS[t.kind].name} down  ·  Mouse 1: throw it`, can: true };
+   }
+   const seen = lookedAt(g);
+   const f = lookDir(p.yaw, 0);
+diff --git a/src/sim/level.js b/src/sim/level.js
+index 83cf821..76d8058 100644
+--- a/src/sim/level.js
++++ b/src/sim/level.js
+@@ -167,7 +167,9 @@ export function readLevel(data, plans = PLANS) {
+     const f = frame(front, at[0], at[1]);
+     frames.set(hid, f);
+     const drawn = !!plan.drawn;
+-    const tag = { building: hid, draw: !drawn };
++    const whole = plan.drawn !== 'inside'; // 'inside': he draws the rooms of a car (plan.inner), the game the rest of it
++    const mine = { building: hid, draw: !drawn };
++    const outer = { building: hid, draw: true };
+     const bad = (what, k, needs) => say(`${what} number ${k + 1} of the plan "${raw.plan}" needs ${needs}.`);
+     for (const [k, b] of (plan.boxes ?? []).entries()) {
+       if (!Array.isArray(b) || !b.slice(0, 6).every(Number.isFinite) || b.length < 6) {
+@@ -175,10 +177,12 @@ export function readLevel(data, plans = PLANS) {
+         continue;
+       }
+       const r = f.rect(b[0], b[2], b[3], b[5]);
++      const his = drawn && (whole || plan.inner.has(b));
++      const tag = whole || his ? mine : outer;
+       // "see" stops a body and lets a ball and a look through; "rail" is that, drawn as a hand rail by the picture,
+       // and "bars" is that, drawn as iron bars; "hid" is felt and not drawn (the picture has a shape of its own
+       // there). A ninth place is the box's colour: a tint over its material, for the picture.
+-      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
++      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, his, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
+       add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
+     }
+     for (const [k, d] of (plan.doors ?? []).entries()) {
+@@ -216,7 +220,7 @@ export function readLevel(data, plans = PLANS) {
+       const nz = Math.round(-Math.cos(yaw));
+       const half = num(l.w, 0.6) / 2;
+       // The space in which a body is on it: as wide as the ladder, a little way out towards the climber.
+-      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0, y1: l.y1, nx, nz, w: half * 2, drawn };
++      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0, y1: l.y1, nx, nz, w: half * 2, drawn: drawn && whole };
+       if (nx) Object.assign(lad, { x0: Math.min(x - nx * 0.3, x + nx * 0.12), x1: Math.max(x - nx * 0.3, x + nx * 0.12), z0: z - half, z1: z + half });
+       else Object.assign(lad, { x0: x - half, x1: x + half, z0: Math.min(z - nz * 0.3, z + nz * 0.12), z1: Math.max(z - nz * 0.3, z + nz * 0.12) });
+       ladders.push(lad);
+@@ -241,10 +245,18 @@ export function readLevel(data, plans = PLANS) {
+         say(`Thing number ${k + 1} of the plan "${raw.plan}" is a "${t.kind}" at (${t.x}, ${t.z}): the game does not know the kind (they are in src/data/things.js) or the place is no number.`);
+         continue;
+       }
++      // Furniture that stands for good: one thing for each of its boxes, all under one number.
++      if (Array.isArray(t.boxes)) {
++        for (const b of t.boxes) {
++          const r = f.rect(b[0], b[2], b[3], b[5]);
++          loose.push({ kind: t.kind, x: (r[0] + r[2]) / 2, y: b[1], z: (r[1] + r[3]) / 2, w: r[2] - r[0], h: b[4] - b[1], d: r[3] - r[1], holds: null, axis: null, rot: 0, look: null, seed: n * 1000 + k, fixed: true, house: hid, no: k });
++        }
++        continue;
++      }
+       const [px, pz] = f.pt(t.x, t.z);
+       const rot = (((num(t.rot, 0) + f.deg) % 360) + 360) % 360;
+       const turned = rot === 90 || rot === 270;
+-      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
++      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, look: typeof t.look === 'string' ? t.look : null, shelved: t.shelved === true, seed: n * 1000 + k });
+     }
+     for (const q of plan.posts ?? []) {
+       if (typeof q.name !== 'string' || ![q.x, q.y, q.z].every(Number.isFinite)) continue;
+diff --git a/src/sim/things.js b/src/sim/things.js
+index 4b33a7c..890c917 100644
+--- a/src/sim/things.js
++++ b/src/sim/things.js
+@@ -44,6 +44,11 @@ export function makeThings(level) {
+       vz: 0,
+       solid: !!T.solid,
+       see: !!T.see,
++      fixed: !!s.fixed, // it stands where it is for good and is drawn with its house: `house` its id, `no` its number in the plan
++      house: s.house ?? null,
++      no: s.no ?? -1,
++      whole: i, // of a piece made of several boxes: the first of them, which has the health
++      shelf: !!s.shelved,
+       mat: T.mat,
+       health: T.health ?? 0,
+       alive: true,
+@@ -67,6 +72,9 @@ export function makeThings(level) {
+     };
+     sync(t);
+     return t;
++  }).map((t, i, all) => {
++    if (t.fixed) t.whole = all.findIndex((o) => o.fixed && o.house === t.house && o.no === t.no);
++    return t;
+   });
+ }
+ 
+@@ -102,13 +110,18 @@ function open(g, t) {
+ /** Something changed here: what lies near is looked at again (what stood on it falls). */
+ function wake(g, x, z, r = 1.7) {
+   for (const t of g.things) {
+-    if (!t.alive || !t.rest || t.held || t.shelved || t.kind === 'pane' || t.kind === 'cart') continue;
++    if (!t.alive || !t.rest || t.held || t.shelved || t.fixed || t.kind === 'pane' || t.kind === 'cart') continue;
+     if (Math.abs(t.x - x) > r || Math.abs(t.z - z) > r) continue;
+     t.rest = false;
+     t.still = 0;
+   }
+ }
+ 
++/** What a plan laid on a thing that is gone (a hat on a chair) falls now. S: where the thing stood and its size. */
++function release(g, S) {
++  for (const o of g.things) if (o.shelf && o.shelved && Math.abs(o.x - S.x) < S.w / 2 && Math.abs(o.z - S.z) < S.d / 2 && o.y > S.y - 0.05 && o.y < S.y + S.h + 0.1) o.shelved = false;
++}
++
+ function toRest(g, t) {
+   t.rest = true;
+   t.still = 0;
+@@ -146,8 +159,23 @@ export function breakThing(g, t, events, api, by) {
+     g.player.burden = 0;
+   }
+   open(g, t);
+-  wake(g, t.x, t.z);
+-  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: t.x, y: t.y, z: t.z, w: t.w, h: t.h, d: t.d, alongX: t.alongX, by, stood });
++  let S = t;
++  if (t.fixed) {
++    // Every box of it goes at once, and what it was is as big as all of them.
++    const parts = g.things.filter((o) => o.fixed && o.whole === t.whole);
++    const lo = (k) => Math.min(...parts.map((o) => o[k]));
++    const hi = (k) => Math.max(...parts.map((o) => o[k]));
++    const b = { x0: lo('x0'), y0: lo('y0'), z0: lo('z0'), x1: hi('x1'), y1: hi('y1'), z1: hi('z1') };
++    S = { x: (b.x0 + b.x1) / 2, y: b.y0, z: (b.z0 + b.z1) / 2, w: b.x1 - b.x0, h: b.y1 - b.y0, d: b.z1 - b.z0 };
++    for (const o of parts) {
++      o.alive = false;
++      o.solid = false;
++      open(g, o);
++    }
++  }
++  release(g, S);
++  wake(g, S.x, S.z, Math.max(1.7, S.w / 2 + 0.5, S.d / 2 + 0.5));
++  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: S.x, y: S.y, z: S.z, w: S.w, h: S.h, d: S.d, alongX: t.alongX, by, stood, ...(t.fixed ? { house: t.house, no: t.no } : {}) });
+   if (t.holds) {
+     // What was in it lies on whatever was under it.
+     const under = raycast(g.world, t.x, t.y + 0.05, t.z, 0, -1, 0, 12);
+@@ -160,6 +188,7 @@ export function breakThing(g, t, events, api, by) {
+ /** A ball, or a blow: `by` is who did it (shot, outlaw, throw, fall). Returns true when the thing broke. */
+ export function damageThing(g, t, amount, events, api, by, at = null) {
+   if (!t.alive) return false;
++  if (t.fixed && t.whole !== t.i) t = g.things[t.whole];
+   const T = THINGS[t.kind];
+   if (!T.health) return false;
+   if (t.kind === 'pane') {
+@@ -172,7 +201,10 @@ export function damageThing(g, t, amount, events, api, by, at = null) {
+     return breakThing(g, t, events, api, by);
+   }
+   t.health -= amount;
+-  return t.health <= 0 ? breakThing(g, t, events, api, by) : false;
++  if (t.health <= 0) return breakThing(g, t, events, api, by);
++  // It stands, and shows what it has taken: `left` 1 whole, 0 gone.
++  events.push({ type: 'worn', id: t.id, kind: t.kind, mat: t.mat, left: t.health / T.health, x: at ? at[0] : t.x, y: at ? at[1] : t.y + t.h / 2, z: at ? at[2] : t.z, by, ...(t.fixed ? { house: t.house, no: t.no } : {}) });
++  return false;
+ }
+ 
+ const PAD = { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0 };
+@@ -273,6 +305,7 @@ function findPlace(g, t) {
+ 
+ export function lift(g, t, events) {
+   open(g, t);
++  release(g, t);
+   wake(g, t.x, t.z);
+   t.held = true;
+   t.solid = false;
+@@ -373,11 +406,11 @@ function fly(g, t, dt, events, api) {
+   const speed = Math.hypot(flat, t.vy);
+   const fast = speed > H.hurtSpeed;
+   if (fast) {
+-    // A window in its way gives.
++    // A window in its way gives, and so do the bottles, glasses, lamps and plates it flies through.
+     const ax = Math.abs(t.vx * dt) + 0.02;
+     const ay = Math.abs(t.vy * dt) + 0.02;
+     const az = Math.abs(t.vz * dt) + 0.02;
+-    for (const o of g.things) if (o.alive && o.kind === 'pane' && overlaps(o, t.x0 - ax, t.y0 - ay, t.z0 - az, t.x1 + ax, t.y1 + ay, t.z1 + az)) breakThing(g, o, events, api, 'throw');
++    for (const o of g.things) if (o.alive && o !== t && !o.held && (o.kind === 'pane' || THINGS[o.kind].brittle) && overlaps(o, t.x0 - ax, t.y0 - ay, t.z0 - az, t.x1 + ax, t.y1 + ay, t.z1 + az)) breakThing(g, o, events, api, 'throw');
+   }
+   const was = t.solid;
+   t.solid = false;
+diff --git a/src/ui/menu.js b/src/ui/menu.js
+index 82fda6e..2784867 100644
+--- a/src/ui/menu.js
++++ b/src/ui/menu.js
+@@ -8,9 +8,9 @@ const KEYS = [
+   ['W A S D', 'Walk'],
+   ['Mouse', 'Look'],
+   ['Mouse 1', 'Fire. With a thing in your arms: throw it'],
+-  ['Mouse 2', "The gun's second way: fan the hammer, aim the rifle, both barrels, look through the glass, throw the knife"],
++  ['Mouse 2', "The gun's second way: fan the hammer, aim the rifle, both barrels, look through the glass, throw the knife. With a thing in your arms: put it down"],
+   ['R / Mouse 4', 'Reload'],
+-  ['E', 'Use: doors. Pick up and put down a crate, a barrel, a chair, a bottle'],
++  ['E', 'Use: doors. Pick a thing up, put it down: a crate, a chair, a bottle, a lamp, a bag, a hat'],
+   ['W into a cart', 'Push it: it rolls along its length and stops a ball'],
+   ['Space', 'Jump'],
+   ['Shift', 'Sneak: slow and silent'],
+diff --git a/src/view/loose.js b/src/view/loose.js
+index 756f052..6809af5 100644
+--- a/src/view/loose.js
++++ b/src/view/loose.js
+@@ -15,19 +15,24 @@ import KIT from '../../assets/models/things/things.json';
+ import kitFile from '../../assets/models/things/things.glb?url';
+ import panesFile from '../../assets/models/things/panes.webp?url';
+ import { glassy } from '../../assets/models/things/glass.js';
++import { worn } from '../../assets/models/houses/wear.js';
+ 
+ // The furniture and the small things of a room (2026-12-24): plain boxes of their own size until Virgil, AD's
+ // pictures of them land; they keep the turn the plan gives them.
+-const ROOM = ['table', 'roundtable', 'sidetable', 'dresser', 'wardrobe', 'washstand', 'bench', 'trunk', 'screen', 'stool', 'lamp', 'jug', 'plate', 'mirror'];
++const ROOM = ['table', 'roundtable', 'sidetable', 'dresser', 'wardrobe', 'washstand', 'bench', 'trunk', 'screen', 'stool', 'lamp', 'jug', 'plate', 'mirror', 'bag', 'case', 'hatbox', 'basket', 'bedroll', 'hat', 'sack', 'bucket', 'spittoon', 'pot'];
+ const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass', ...ROOM];
+ const QUARTER = Math.PI / 2;
+ const TAU = Math.PI * 2;
+ /** After how much of a turn a tumbling thing stands in its box again: there it comes to rest, the short way. */
+ const SAME = { crate: QUARTER, barrel: Math.PI, chair: TAU, cart: TAU, bottle: TAU, glass: TAU };
+-const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0 };
++const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0, stool: 7, lamp: 9, jug: 9, plate: 12, bag: 5, case: 5, hatbox: 7, basket: 6, bedroll: 6, hat: 9, sack: 2, bucket: 7, spittoon: 8, pot: 8, sidetable: 3, trunk: 2 };
++/** The cloth that flies out of a thing, where it is not the cream ticking of the pieces' own picture. */
++const CLOTH = { seat: [0.42, 0.86, 1.7], sofa: [0.42, 0.86, 1.7], armchair: [0.62, 0.95, 1.0], 'bit-cloth': [0.8, 0.95, 1.5], billiard: [0.4, 0.85, 1.0], bag: [0.8, 0.75, 0.9], hat: [0.8, 0.78, 0.95], case: [0.75, 0.65, 0.8] };
++/** What people carry is of many colours: which one, by its seed. */
++const DYES = { bag: ['#ffffff', '#b9d8e4', '#ffe0a8', '#c8d8a4'], case: ['#ffffff', '#ffe6c0', '#b8b4b4'], hatbox: ['#ffffff', '#b8dce0', '#f0d8a0'], hat: ['#ffffff', '#f7e2b4', '#8c8684', '#d8b88c'], bedroll: ['#ffffff', '#cfe4e4', '#f4dcA8'], sack: ['#ffffff', '#ece0c4'] };
+ /** How many of each broken piece can lie about at once (three broken things of a kind), and for how long. */
+ const POOL = { 'piece-plank': 24, 'piece-frame': 12, 'piece-stave': 21, 'piece-hoop': 6, 'piece-leg': 9, 'piece-slat': 9, 'piece-neck': 24 };
+-const HOUSE_POOL = { 'piece-top': 16, 'piece-board': 24, 'piece-field': 9, 'piece-drawer': 9, 'piece-turned': 12, 'piece-cloth': 6, 'piece-shard': 24, 'piece-blue': 12, 'piece-mirror': 15, 'piece-brass': 6 };
++const HOUSE_POOL = { 'piece-top': 24, 'piece-board': 40, 'piece-field': 9, 'piece-drawer': 9, 'piece-turned': 16, 'piece-cloth': 18, 'piece-shard': 32, 'piece-blue': 14, 'piece-mirror': 24, 'piece-brass': 10 };
+ const BOXES = 48; // the stand-in's planks
+ const LIES = 9;
+ /** Which colour of glass a bottle is: the names as often as Virgil, AD's list says. */
+@@ -139,7 +144,7 @@ function loadKit(done) {
+         console.warn('The things file is not as its notes say; the stand-ins stay.');
+         return;
+       }
+-      const things = skyLit(new THREE.MeshLambertMaterial({ map: maps.things, vertexColors: true }));
++      const things = worn(skyLit(new THREE.MeshLambertMaterial({ map: maps.things, vertexColors: true })));
+       // Glass: the same paint, then his own few lines last (how a bottle takes the light). Solid, nothing to sort.
+       const glass = skyLit(new THREE.MeshLambertMaterial({ map: maps.glass, vertexColors: true }));
+       const lay = glass.onBeforeCompile;
+@@ -322,8 +327,8 @@ export function makeLoose(scene, furniture = null) {
+     feet = null;
+   }
+ 
+-  /** Which shape a thing is drawn with. */
+-  const shapeOf = (t) => (kit && t.kind === 'bottle' ? KIT.bottles.shapes[Math.floor(luck(t.seed, 3) * KIT.bottles.shapes.length)] : t.kind);
++  /** Which shape a thing is drawn with: a look of its own if its plan gives it one (a laid table), else its kind's. */
++  const shapeOf = (t) => (t.look && furniture?.shape(t.look) ? t.look : kit && t.kind === 'bottle' ? KIT.bottles.shapes[Math.floor(luck(t.seed, 3) * KIT.bottles.shapes.length)] : t.kind);
+ 
+   function instanced(geometry, material, count, sky, name, shadow) {
+     geometry.setAttribute('skyVis', sky);
+@@ -367,15 +372,24 @@ export function makeLoose(scene, furniture = null) {
+       const small = kind === 'bottle' || kind === 'glass';
+       const sky = skyOf(list.length);
+       const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
++      // What a thing that stands has taken: how far gone, and a number of its own.
++      if (THINGS[kind].health > 34) {
++        set.wear = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2);
++        set.wear.setUsage(THREE.DynamicDrawUsage);
++        list.forEach((i, n) => set.wear.setY(n, luck(things[i].seed, 9)));
++      }
+       const own = furniture?.shape(name);
+       if (own) {
+         const g = own.clone();
+         set.lamp = skyOf(list.length);
+         g.setAttribute('lampVis', set.lamp);
++        if (set.wear) g.setAttribute('wear', set.wear);
+         set.meshes.push(instanced(g, furniture.material, list.length, sky, `things:${name}`, false)); // indoors: its shade is in its paint
+       } else if (kit && KIT.models[name]) {
+         const glass = KIT.models[name].material === 'glass';
+-        set.meshes.push(instanced(kit.shapes[name].clone(), glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
++        const g = kit.shapes[name].clone();
++        if (set.wear) g.setAttribute('wear', set.wear);
++        set.meshes.push(instanced(g, glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
+         if (kind === 'cart' && kit.shapes[KIT.cart.wheel]) {
+           const wsky = skyOf(list.length * 2);
+           set.wheels = { mesh: instanced(kit.shapes[KIT.cart.wheel].clone(), kit.things, list.length * 2, wsky, 'things:cart-wheel', true), sky: wsky };
+@@ -402,6 +416,7 @@ export function makeLoose(scene, furniture = null) {
+           const c = GLASS[Math.floor(luck(t.seed, 11) * 4)];
+           C.setRGB(c[0] * 1.5, c[1] * 1.5, c[2] * 1.5);
+         } else if (kind === 'glass') C.setRGB(GLASS[4][0], GLASS[4][1], GLASS[4][2]);
++        else if (DYES[kind]) C.set(DYES[kind][Math.floor(luck(t.seed, 8) * DYES[kind].length)]);
+         else if (kit) C.setRGB(1, 1, 1);
+         else C.setScalar(0.86 + 0.26 * luck(t.seed, 0));
+         if (small) tints[i] = [C.r, C.g, C.b];
+@@ -577,6 +592,12 @@ export function makeLoose(scene, furniture = null) {
+     p.pool.mesh.instanceColor.needsUpdate = true;
+   }
+ 
++  /** How high the floor is under a place, for a chip that falls from the middle of a thing. */
++  const floorUnder = (x, y, z) => {
++    const hit = last ? raycast(last.level.world, x, y, z, 0, -1, 0, 12) : null;
++    return hit ? y - hit.t : y - 1;
++  };
++
+   return {
+     /** Builds the things of a level. `mats`: the level's own paints. `light`: the colour of the day on glass. */
+     set(level, mats, skyProbe, light3) {
+@@ -601,6 +622,7 @@ export function makeLoose(scene, furniture = null) {
+       if (!st) return;
+       for (const s of st) {
+         Object.assign(s, { x: NaN, spin: 0, roll: 0, yaw: s.yaw0, moving: false, shown: true, cell: -1 });
++        s.jolt = 0;
+         s.base.identity();
+       }
+       if (pieces) {
+@@ -725,6 +747,35 @@ export function makeLoose(scene, furniture = null) {
+       return tints[Number(String(id).slice(1))] ?? null;
+     },
+ 
++    /**
++     * A thing took a ball and stands: holes with a pale edge open in it, it jumps a little, and a chip or two flies.
++     * `ev.left`: 1 whole, 0 gone.
++     */
++    worn(ev, rnd, dir) {
++      const i = Number(String(ev.id).slice(1));
++      const w = where[i];
++      if (w?.set.wear) {
++        w.set.wear.setX(w.n, 1 - ev.left);
++        w.set.wear.needsUpdate = true;
++        st[i].jolt = 0.14;
++      }
++      const name = ev.mat === 'cloth' ? 'piece-cloth' : 'piece-board';
++      const pl = pieces?.pools[name];
++      if (!pl) return;
++      const sky = probe ? probe(ev.x, ev.y + 0.2, ev.z) : 1;
++      for (let k = 0; k < (rnd() < 0.5 ? 1 : 2); k++) {
++        const p = pl.d[pl.head];
++        pl.head = (pl.head + 1) % pl.d.length;
++        p.sx = p.sy = p.sz = 0.3 + rnd() * 0.3;
++        p.flat = QUARTER;
++        p.lift = 0.01;
++        pl.mesh.setColorAt(p.n, C.setRGB(1.25, 1.2, 1.1));
++        toss(p, { x: ev.x, y: ev.y, z: ev.z, w: 0.1, h: 0.1, d: 0.1 }, rnd, dir ? [-dir[0] * 0.8, 0, -dir[2] * 0.8] : null, sky);
++        p.floor = floorUnder(ev.x - (dir ? dir[0] * 0.3 : 0), ev.y, ev.z - (dir ? dir[2] * 0.3 : 0));
++      }
++      pieces.live = 1;
++    },
++
+     /**
+      * A thing broke: its pieces fly, fall and lie a while (Virgil, AD's list says which and how many). A bottle
+      * that stood still leaves its jagged foot standing. `dir`: the way the ball flew, if a ball did it.
+@@ -756,6 +807,7 @@ export function makeLoose(scene, furniture = null) {
+       const into = KIT.breaksInto[ev.kind] ?? furniture?.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
+       if (!into) return;
+       const tint = tints[i];
++      const under = ev.id === 'bit' ? floorUnder(ev.x, ev.y + ev.h / 2, ev.z) : null; // it hung on a wall: its pieces fall to the floor
+       for (const [name, count] of Object.entries(into)) {
+         if (name === 'piece-foot') {
+           // Left where it stood, for the rest of the level: a shelf after a gunfight is a row of broken feet.
+@@ -782,8 +834,9 @@ export function makeLoose(scene, furniture = null) {
+           // At rest it lies on its broad side: its thin way (z in his shapes; a neck's width) is up.
+           p.flat = QUARTER;
+           p.lift = ((KIT.models[name] ?? { box: furniture.pieces[name] }).box[2] * size) / 2;
+-          pl.mesh.setColorAt(p.n, KIT.models[name]?.material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
++          pl.mesh.setColorAt(p.n, KIT.models[name]?.material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : name === 'piece-cloth' && CLOTH[ev.kind] ? C.setRGB(...CLOTH[ev.kind]) : C.setRGB(1, 1, 1));
+           toss(p, ev, rnd, dir, sky);
++          if (under !== null) p.floor = under;
+         }
+       }
+       pieces.live = 1;
+@@ -860,6 +913,12 @@ export function makeLoose(scene, furniture = null) {
+             s.moving = false;
+             light(i, x, y + t.h, z);
+           }
++          // Struck, it jumps where it stands; the marks on it stay.
++          if (s.jolt > 0) {
++            s.jolt -= dt;
++            const k = Math.max(0, s.jolt) * 0.09;
++            place(i, x + Math.sin(s.jolt * 160) * k, y, z + Math.cos(s.jolt * 130) * k, s);
++          }
+           continue;
+         }
+         const first = Number.isNaN(s.x);
+diff --git a/src/view/train.js b/src/view/train.js
+index f3b273c..2447c6d 100644
+--- a/src/view/train.js
++++ b/src/view/train.js
+@@ -443,7 +443,7 @@ function dressCars(batch, level, bare) {
+   });
+ 
+   for (const b of level.world.boxes) {
+-    if (b.bars) {
++    if (b.bars && !b.his) {
+       // Iron bars a hand apart between flat bars at the foot, the hip and the top.
+       const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
+       const cx = (b.x0 + b.x1) / 2;
+diff --git a/src/view/view.js b/src/view/view.js
+index 5be666e..e43ef86 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -29,6 +29,9 @@ import { makeHouses } from '../../assets/models/houses/houses.js';
+ import housePaint from '../../assets/models/houses/surfaces.webp?url';
+ import houseLight from '../../assets/models/houses/light.bin?url';
+ import { HOUSES } from '../data/houses.js';
++import { CARS } from '../data/cars.js';
++import { trainPlans, LOOKS } from '../../assets/models/train/plans.js';
++import trainLight from '../../assets/models/train/light.bin?url';
+ import { makeHorses } from '../../assets/models/horses/horses.js';
+ import horseFile from '../../assets/models/horses/horses.glb?url';
+ import { makeSigns } from '../../assets/models/signs/signs.js';
+@@ -162,7 +165,7 @@ export function createView(canvas, opts = {}) {
+   const things = makeThings(scene, glowTex);
+   const fx = makeFx(scene, quality);
+   // Virgil, AD's houses with rooms (assets/models/houses).
+-  const houses = makeHouses({ plans: HOUSES, map: housePaint, light: houseLight, dress: skyLit, anisotropy: 8 });
++  const houses = makeHouses({ plans: { ...HOUSES, ...trainPlans(CARS) }, map: housePaint, light: [houseLight, trainLight], looks: LOOKS, dress: skyLit, anisotropy: 8 });
+   const loose = makeLoose(scene, houses.furniture);
+   // Virgil, AD's horses (assets/models/horses).
+   const horses = makeHorses({ file: horseFile });
+@@ -445,6 +448,7 @@ export function createView(canvas, opts = {}) {
+       figures.reset(probe, dealt);
+       things.reset();
+       loose.reset();
++      town?.reset();
+       knives.reset();
+       fx.setLight(def, world.lamps);
+       thrown.clear();
+@@ -492,10 +496,20 @@ export function createView(canvas, opts = {}) {
+      */
+     onEvents(events, g) {
+       let hold = 0;
++      /** What broke of the pictures, lamps and pans in Virgil, AD's rooms: their shards, their pieces, their sound. */
++      const burst = (list, way) => {
++        for (const b of list ?? []) {
++          if (b.mat !== 'cloth') fx.smash(b, null, way);
++          loose.smash(b, fx.rnd, way);
++          if (b.sound) onSmall?.(b.sound, [b.x, b.y + b.h / 2, b.z], 1, smallBy);
++        }
++      };
+       /** A ball flew from here to there: what small thing it met on its way. */
+       const shotAt = (from, to) => {
+         const l = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
+-        small?.struck(from, [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l], l);
++        const way = [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l];
++        small?.struck(from, way, l);
++        burst(town?.struck(from, way, l, smallBy), way);
+       };
+       // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
+       // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
+@@ -568,6 +582,10 @@ export function createView(canvas, opts = {}) {
+           const fly = ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null;
+           fx.smash(ev, loose.tint(ev.id), fly);
+           loose.smash(ev, fx.rnd, fly);
++          if (ev.house) burst(town?.broke(ev.house, ev.no, ev.by), fly);
++        } else if (ev.type === 'worn') {
++          loose.worn(ev, fx.rnd, ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null);
++          if (ev.house) town?.worn(ev.house, ev.no, 1 - ev.left);
+         } else if (ev.type === 'crack') fx.crack(ev);
+         else if (ev.type === 'thud') fx.thud(ev);
+         else if (ev.type === 'door') fx.forget(ev.id);
+@@ -576,6 +594,7 @@ export function createView(canvas, opts = {}) {
+         else if (ev.type === 'slash') {
+           vm.onEvent(ev, g);
+           fx.blade(ev.hit);
++          if (ev.hit.point) shotAt(ev.origin, ev.hit.point);
+           felt(thrown.struck([ev.hit], ev.dir, ev.origin), [ev.hit]);
+           // The blade meeting something is felt: a small tilt the way of the cut.
+           if (ev.hit.kind !== 'none') cam.roll += (ev.back ? -1 : 1) * 0.014;
+diff --git a/test/things.test.js b/test/things.test.js
+index 03e8854..ed08751 100644
+--- a/test/things.test.js
++++ b/test/things.test.js
+@@ -61,21 +61,27 @@ describe('glass', () => {
+ });
+ 
+ describe('things that break', () => {
+-  it('a crate takes three balls from a six-shooter, gives up what it holds, and what stood on it falls', () => {
++  it('a crate is cover: it takes eight balls from a six-shooter, says how far gone it is, gives up what it holds, and what stood on it falls', () => {
+     const g = game(yard({ props: [{ kind: 'crate', at: [0, 25], holds: 'ammo-rifle' }, { kind: 'crate', at: [0, 25], y: 0.9 }] }), { seed: 5 });
+     const [low, high] = of(g, 'crate');
+     const look = aim(g, 0, 0.45, 25.45);
+     const before = g.pickups.length;
+     let shots = 0;
+     let broke = 0;
+-    run(g, 1.5, (i) => keys({ ...look, fire: i % 30 === 0, firePressed: i % 30 === 0 }), (ev) => {
++    const worn = [];
++    run(g, 5, (i) => keys({ ...look, fire: i % 30 === 0, firePressed: i % 30 === 0 }), (ev) => {
++      g.weapons.mag.revolver = 6; // the test is about the crate, not about loading
+       for (const e of ev) {
++        if (e.type === 'worn' && e.id === low.id) worn.push(e.left);
+         if (e.type === 'shot' && low.alive) shots += 1;
+         if (e.type === 'shot' && !low.alive && !broke) broke = shots + 1;
+       }
+     });
+     expect(low.alive).toBe(false);
+     expect(broke).toBe(Math.ceil(THINGS.crate.health / 34));
++    expect(broke).toBeGreaterThanOrEqual(8);
++    expect(worn.length).toBe(broke - 1);
++    expect(worn.every((left, i) => left > 0 && left < (i ? worn[i - 1] : 1))).toBe(true);
+     expect(g.pickups.length).toBe(before + 1);
+     expect(g.pickups.at(-1).kind).toBe('ammo-rifle');
+     run(g, 1, keys(look));
+@@ -107,9 +113,7 @@ describe('carrying, stacking, throwing', () => {
+     expect(ev.some((e) => e.type === 'lift' && e.id === a.id)).toBe(true);
+     expect(g.carry).toBe(a.i);
+     expect(g.player.burden).toBeGreaterThan(0);
+-    // The gun is down: Mouse 2 does nothing.
+-    ev = run(g, 0.3, keys({ yaw: 0, alt: true, altPressed: true }));
+-    expect(ev.some((e) => e.type === 'shot')).toBe(false);
++    run(g, 0.3, keys({ yaw: 0 }));
+     expect(g.prompt.kind).toBe('put');
+     ev = run(g, 0.05, (i) => keys({ yaw: 0, use: i === 0 }));
+     expect(ev.some((e) => e.type === 'putDown')).toBe(true);
+@@ -123,6 +127,36 @@ describe('carrying, stacking, throwing', () => {
+     expect(a.solid).toBe(true);
+   });
+ 
++  it('Mouse 2 puts it down as E does, and the same press does not fan the gun (Robin, 2026-12-26)', () => {
++    const g = game(yard({ props: [{ kind: 'crate', at: [0, 28.6] }] }), { seed: 5 });
++    const crate = of(g, 'crate')[0];
++    run(g, 0.05, (i) => keys({ ...aim(g, 0, 0.45, 28.6), use: i === 0 }));
++    expect(g.carry).toBe(crate.i);
++    let ev = run(g, 1, (i) => keys({ yaw: 0, alt: true, altPressed: i === 0 }));
++    expect(ev.some((e) => e.type === 'putDown')).toBe(true);
++    expect(ev.some((e) => e.type === 'throw' || e.type === 'shot')).toBe(false);
++    expect(g.carry).toBe(null);
++    // Let go and pressed again, it is the gun's second way as ever.
++    run(g, 0.2, keys({ yaw: 0 }));
++    ev = run(g, 0.4, (i) => keys({ yaw: 0, alt: true, altPressed: i === 0 }));
++    expect(ev.some((e) => e.type === 'shot')).toBe(true);
++  });
++
++  it('a hat, a bag and a suitcase are picked up and thrown; a bag and a suitcase land whole', () => {
++    for (const kind of ['bag', 'case', 'hat', 'bucket', 'sack', 'spittoon']) {
++      const level = yard();
++      level.things.push({ kind, x: 0, y: 0, z: 28.8, w: THINGS[kind].w, h: THINGS[kind].h, d: THINGS[kind].d, holds: null, axis: null, rot: 0, seed: 1 });
++      const g = game(level, { seed: 5 });
++      const t = of(g, kind)[0];
++      run(g, 0.05, (i) => keys({ ...aim(g, 0, t.h / 2, 28.8), use: i === 0 }));
++      expect(g.carry, kind).toBe(t.i);
++      const ev = run(g, 2, (i) => keys({ yaw: 0, pitch: 0.1, fire: i === 5, firePressed: i === 5 }));
++      expect(ev.some((e) => e.type === 'throw'), kind).toBe(true);
++      expect(28.8 - t.z, kind).toBeGreaterThan(2);
++      expect(t.alive && t.rest, kind).toBe(true);
++    }
++  });
++
+   it('two crates make a step up: he jumps onto the first and from it onto the second', () => {
+     const g = game(yard({ props: [{ kind: 'crate', at: [0, 28.5] }, { kind: 'crate', at: [0, 27.6] }, { kind: 'crate', at: [0, 27.6], y: 0.9 }] }), { seed: 5 });
+     let top = 0;

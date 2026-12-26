@@ -111,3 +111,11 @@ All own work, painted and built in code. Nothing from outside. Letters on papers
 - At a corner where one outer wall stops against another, that wall's end was not drawn and one saw into the room (the balcony house, the
   adobe house). `shell.js`. The restaurant's table by the west wall moved 0.14 m so its chair has room: `houses.json`. The light worked
   out again: `light.bin`. **Copy these three files together;** `houses.js` and the rest are unchanged. Virgil, AD.
+
+## Things break, wear and are carried (2026-12-26)
+
+Robin, 2026-12-26: "Also make a lot of things destructible by gun shots [...] Obvious cover spots should take more hits tho", and "I
+also want some objects to be grabbable and throwable." The pictures, lamps, pans, papers and coats in the houses go at one ball; sofas,
+desks, bookcases and the rest take many and show it; bags, suitcases, hats, buckets, sacks and pots lie about to be thrown. All of it is
+described in `out\train-rooms\NOTES.md`, and the game's side is in `out\train-rooms\game.patch`. **Copy all files of this folder
+together** (`wear.js` is new; `houses.json` and `light.bin` belong to each other). Virgil, AD.

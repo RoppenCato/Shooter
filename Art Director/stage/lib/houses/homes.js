@@ -14,6 +14,10 @@ export function bedroom(p, f, room, b, z, o = {}) {
   if (o.dresser !== undefined) { const w = p.put(f, room, 'dresser', e, o.dresser); p.on(w, ['lamp', -0.3, 0]); p.put(f, room, 'mirror', e, o.dresser); }
   if (o.trunk !== undefined) p.put(f, room, 'trunk', e, o.trunk);
   if (o.chair) p.thing(f, 'chair', o.chair[0], o.chair[1], { rot: o.chair[2] ?? 200 });
+  // What the one who sleeps here brought: on the bed's other side, to pick up and to throw (Robin, 2026-12-26). A hat on the chair or on the trunk.
+  const n = [...`${p.id}${room}${typeof f === 'number' ? f : 0}`].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7), by = z - toWin * (wide + 0.4);
+  if (o.bag !== false && by > r.z0 + 0.5 && by < r.z1 - 0.5) p.put(f, room, ['bag', 'case', 'hatbox', 'case', 'bag'][n % 5], b, by, { gap: 0.06 });
+  if (o.chair && n % 3) p.at(f, 'hat', o.chair[0], o.chair[1], n * 40, { up: 0.47, shelved: true });
   return bed;
 }
 
@@ -38,6 +42,7 @@ export function casa() {
   p.put(f, 'sala', 'kiva', 'n', -4.0); p.lamp(-4.0, y + 0.45, -3.2, { kind: 'fire' }); p.put(f, 'sala', 'firewood', 'n', -2.65);
   const tb = p.at(f, 'table', -2.1, 0.7, 0, {}); p.chairs(tb, 'ns'); p.on(tb, ['bottle', -0.3, 0.1], ['glass', 0.15, -0.15], ['plate', 0.45, 0.15], ['plate', -0.05, 0.22]);
   p.put(f, 'sala', 'bench', 'w', 2.6); p.put(f, 'sala', 'hutch', 'e', -3.05 + 0.1, {}); p.at(f, 'rug', -2.1, 0.7, 0, { w: 2.9, d: 2.3, v: 5 }); p.put(f, 'sala', 'picture', 'w', 2.6, { v: 3 }); p.put(f, 'sala', 'pegs', 's', -4.0); p.put(f, 'sala', 'trunk', 's', -0.2);
+  p.put(f, 'sala', 'bucket', 'n', -1.5); p.put(f, 'sala', 'basket', 'e', 2.4); p.at(f, 'hat', -4.6, 2.4, 20, { up: 0.47 }); p.put(f, 'store', 'sack', 's', 2.3); p.put(f, 'store', 'sack', 'n', 2.6); // to pick up and throw
   bedroom(p, f, 'bedroom', 'e', 2.9 - 1.35, { win: 's', bed: 'bed', v: 2, trunk: 3.2, rug: [1.4, 2.0] }); p.put(f, 'bedroom', 'washstand', 's', 4.3);
   p.thing(f, 'barrel', 1.65, -3.35); p.thing(f, 'barrel', 1.65, -2.55); p.at(f, 'sacks', 4.2, -3.3, 0); p.thing(f, 'crate', 4.25, -2.25, { holds: 'ammo-revolver' }); p.put(f, 'store', 'shelf', 'e', -1.0); p.put(f, 'store', 'shelf', 's', 3.4);
   p.post(f, -3.2, 2.6, 200, { name: 'sala' }).post(f, 2.4, 2.6, 90, { name: 'bedroom' }).post(f, 2.6, -1.0, 90, { name: 'store' }).post({ y: t }, 0, 3.0, 180, { name: 'roof' });
@@ -60,6 +65,7 @@ export function cabin() {
   p.slab(y, y, [-2.91, 6.51, 2.91, 8.35], [], { porch: true }); p.slab(y + 2.68, 0.12, [-3.1, 6.4, 3.1, 8.55], [], { mat: 'roof', skin: 'porchroof', porchroof: true });
   for (const x of [-2.75, 0.1, 2.75]) p.solid([x - 0.07, y, 8.16, x + 0.07, y + 2.56, 8.3], 'post', 'post');
   p.put(f, 'front', 'potbelly', 'n', -1.75); p.put(f, 'front', 'rocker', 'e', 3.0, { gap: 0.25 }); const t = p.put(f, 'front', 'table', 'w', 4.5, {}); p.chairs(t, 'n'); p.on(t, ['lamp', 0.5, 0], ['bottle', -0.2, 0.1], ['glass', 0.05, 0.22]); p.put(f, 'front', 'pegs', 'n', 0.1); p.put(f, 'front', 'papers', 'e', 5.6, { v: 1 }); p.at(f, 'rug', 0.6, 4.4, 0, { w: 2, d: 1.5, v: 5 });
+  p.on(t, ['hat', -0.38, -0.12]); p.put(f, 'front', 'bedroll', 's', 0.4); p.put(f, 'front', 'case', 'n', -1.0); p.put(f, 'kitchen', 'bucket', 'n', 0.5); p.put(f, 'kitchen', 'sack', 'w', -2.6);
   bedroom(p, f, 'bedroom', 'w', 0.2, { win: 'n', bed: 'ironbed', v: 1, trunk: 1.6, rug: [1.3, 1.8] }); p.put(f, 'bedroom', 'dresser', 'e', -1.0); p.put(f, 'bedroom', 'mirror', 'e', -1.0);
   p.put(f, 'kitchen', 'range', 'e', -5.2); p.put(f, 'kitchen', 'sink', 'n', -0.7); const k = p.at(f, 'table', -0.1, -3.7, 90); p.chairs(k, 'ew'); p.on(k, ['plate', 0.3, 0.15], ['jug', -0.3, -0.1], ['plate', -0.1, 0.2]); p.put(f, 'kitchen', 'shelf', 'e', -3.4); p.thing(f, 'barrel', -2.3, -5.9); p.at(f, 'firewood', 2.2, -3.0, 270); p.thing(f, 'crate', -2.2, -3.75, { holds: 'ammo-rifle' }); p.put(f, 'kitchen', 'pans', 'w', -3.2);
   p.post(f, 0.4, 5.3, 180, { name: 'front' }).post(f, 1.2, 0.4, 0, { name: 'bedroom' }).post(f, 1.4, -4.4, 0, { name: 'kitchen' });
@@ -96,6 +102,7 @@ export function family() {
   const dt = p.at(g, 'table', -3.4, -2.3, 90); p.chairs(dt, 'ew'); p.on(dt, ['jug', 0, 0], ['plate', 0.4, 0.2], ['plate', -0.4, 0.2], ['plate', 0.4, -0.2], ['glass', -0.35, -0.22]); p.at(g, 'rug', -3.4, -2.3, 0, { w: 2.6, d: 3, v: 2 }); p.put(g, 'dining', 'hutch', 'w', -4.05 + 0.35); p.put(g, 'dining', 'dresser', 'n', -2.0);
   const sd = p.at(g, 'flatdesk', 3.75, 2.75, 180); p.on(sd, ['lamp', 0.6, 0.1], ['register', -0.1, 0], ['bottle', -0.6, 0.1]); p.thing(g, 'chair', 3.75, 3.6, { rot: 175 }); p.put(g, 'study', 'bookcase', 'e', 0.95); p.put(g, 'study', 'bookcase', 'n', 4.4); p.put(g, 'study', 'armchair', 'w', 1.5, { v: 2 }); p.at(g, 'rug', 3.4, 2.2, 0, { w: 2, d: 2.4, v: 1 }); p.put(g, 'study', 'picture', 'w', 1.5, { v: 3 });
   p.put(g, 'kitchen', 'range', 'e', -1.2); p.put(g, 'kitchen', 'sink', 'n', 2.4); const kt = p.at(g, 'table', 3.0, -2.0, 0); p.on(kt, ['jug', 0.4, 0.1], ['plate', -0.3, 0.1], ['lamp', 0, -0.2]); p.chairs(kt, 's'); p.at(g, 'firewood', 5.05, -2.35, 270); p.put(g, 'kitchen', 'pans', 's', 4.5);
+  p.put(g, 'kitchen', 'bucket', 'w', -2.2); p.put(g, 'kitchen', 'basket', 'w', -1.4); p.put(g, 'dining', 'basket', 's', -4.6);
   // above
   bedroom(p, u, 'bedroom', 'w', 1.6, { win: 's', bed: 'bigbed', v: 0, rug: [2.2, 2.6] }); p.put(u, 'bedroom', 'dresser', 'n', -2.4); p.put(u, 'bedroom', 'mirror', 'n', -2.4); p.put(u, 'bedroom', 'wardrobe', 'e', 1.4); p.thing(u, 'chair', -3.4, 4.0, { rot: 160 });
   bedroom(p, u, 'girls', 'w', -1.3, { win: 'n', v: 1, rug: [1.6, 2.4] }); p.put(u, 'girls', 'bed', 'w', -3.65, { v: 2 }); p.put(u, 'girls', 'washstand', 'e', -1.2); p.put(u, 'girls', 'mirror', 'e', -1.2); p.put(u, 'girls', 'trunk', 's', -3.0);
@@ -128,6 +135,7 @@ export function balcony() {
   // below: a sitting room, a kitchen, a bedroom
   p.put(g, 'sitting', 'hearth', 'e', 3.2); p.lamp(3.9, y + 0.4, 3.2, { kind: 'fire' }); p.at(g, 'sofa', 1.7, 4.55, 180, { v: 2 }); p.at(g, 'armchair', 1.9, 1.9, 340 - 340 + 0, { v: 0 }); p.at(g, 'rug', 2.0, 3.2, 0, { w: 2.6, d: 2.4, v: 1 }); const t = p.at(g, 'table', -2.9, 3.0, 0); p.chairs(t, 'ns'); p.on(t, ['lamp', 0, 0], ['bottle', 0.4, 0.15], ['glass', 0.2, 0.25], ['glass', -0.45, -0.2]); p.put(g, 'sitting', 'bookcase', 'w', 1.35); p.put(g, 'sitting', 'picture', 'n', 0, { v: 2 }); p.put(g, 'sitting', 'clock', 'n', 3.9);
   p.put(g, 'kitchen', 'range', 'w', -0.3); p.put(g, 'kitchen', 'sink', 'n', -1.1); p.put(g, 'kitchen', 'hutch', 'e', -3.6); const k = p.at(g, 'table', -1.75, -1.9, 0); p.on(k, ['plate', 0.3, 0.1], ['jug', -0.35, 0]); p.thing(g, 'chair', -1.8, -1.2, { rot: 170 }); p.put(g, 'kitchen', 'pans', 'w', -3.0); p.thing(g, 'barrel', -4.0, -2.9);
+  p.put(g, 'kitchen', 'bucket', 's', -1.0); p.put(g, 'sitting', 'hat', 'w', 2.5); p.put(g, 'sitting', 'bag', 's', 0.4); p.put(g, 'kitchen', 'sack', 'w', -2.2);
   bedroom(p, g, 'bedroom', 'e', -1.0, { win: 'n', v: 1, trunk: -4.0 }); p.put(g, 'bedroom', 'wardrobe', 'n', 3.65 - 0.0); p.put(g, 'bedroom', 'washstand', 's', 3.4);
   // above
   p.put(u, 'parlour', 'sofa', 'w', 3.2 - 0.0, { v: 0 }); const rt = p.at(u, 'roundtable', -1.6, 3.4); p.chairs(rt, 'ens'); p.on(rt, ['bottle', 0.1, 0.1], ['glass', -0.2, 0.15], ['glass', 0.2, -0.2], ['lamp', 0, -0.05]); p.at(u, 'rug', -1.9, 3.3, 0, { w: 3.2, d: 2.6, v: 2 }); p.put(u, 'parlour', 'desk', 'e', 4.2 - 0.0); p.thing(u, 'chair', 3.2, 4.2, { rot: 80 }); p.put(u, 'parlour', 'bookcase', 'e', 2.2); p.put(u, 'parlour', 'potbelly', 'n', 0.05); p.put(u, 'parlour', 'picture', 'n', -3.2, { v: 1 });
@@ -152,6 +160,7 @@ export function ranch() {
   p.put(f, 'living', 'hearth', 'e', -1.9); p.lamp(2.4, y + 0.4, -1.9, { kind: 'fire' }); p.at(f, 'sofa', 0.35, -2.0 + 0.0, 90, { v: 2 }); p.at(f, 'armchair', 1.6, -4.7 + 0.35, 0, { v: 1 }); p.at(f, 'rug', 1.3, -2.1, 0, { w: 2.2, d: 2.6, v: 5 }); p.put(f, 'living', 'bookcase', 'w', -4.5); p.put(f, 'living', 'gunrack', 'w', -3.12); p.at(f, 'deer', 2.1, -1.9, 270, { up: 1.75 }); p.put(f, 'living', 'trunk', 'n', -0.75); p.put(f, 'living', 'pegs', 's', -0.7);
   bedroom(p, f, 'bedroom', 'e', -1.3, { win: 'n', bed: 'bigbed', v: 2 }); p.put(f, 'bedroom', 'wardrobe', 'w', -2.2); p.put(f, 'bedroom', 'dresser', 'n', 6.2 - 2.6 + 0.0 + 0.1); p.put(f, 'bedroom', 'washstand', 'w', -0.7);
   for (const [z, v] of [[1.9, 1], [4.7, 3]]) p.put(f, 'bunks', 'bed', 'w', z, { v }); p.put(f, 'bunks', 'potbelly', 'e', 2.75); const c = p.at(f, 'roundtable', -3.6, 3.9); p.on(c, ['bottle', 0.1, 0], ['glass', -0.2, 0.2]); p.at(f, 'stool', -3.6, 4.85, 0); p.at(f, 'stool', -2.8, 3.5, 0); p.put(f, 'bunks', 'trunk', 's', -2.6); p.put(f, 'bunks', 'pegs', 'n', -3.4);
+  p.on(c, ['hat', 0.12, -0.3]); p.put(f, 'bunks', 'bedroll', 'w', 3.3); p.put(f, 'bunks', 'bag', 's', -4.2); p.put(f, 'bunks', 'case', 'e', 4.4); p.put(f, 'kitchen', 'bucket', 'e', -3.0);
   p.post(f, -5.6, -1.0, 270, { name: 'kitchen' }).post(f, 0.2, -4.6, 180, { name: 'living' }).post(f, 4.6, -4.0, 180, { name: 'bedroom' }).post(f, -4.6, 3.0, 180, { name: 'bunks' }).post({ y }, 5.6, 1.6, 180, { name: 'porch' });
   return p;
 }

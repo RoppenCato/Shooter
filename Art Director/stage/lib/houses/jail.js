@@ -32,7 +32,8 @@ export function jail() {
   p.at({ y }, 'bench', -5.2, 8.45, 0); p.thing({ y }, 'barrel', 1.7, 8.6);
   // the office
   const d = p.at(f, 'flatdesk', -3.4, 4.35, 0); p.on(d, ['lamp', -0.6, -0.15], ['register', 0.1, 0.05], ['bottle', 0.65, -0.2], ['glass', 0.5, -0.05]); p.thing(f, 'chair', -3.4, 3.55, { rot: 0 }); p.thing(f, 'chair', -3.0, 5.4, { rot: 170 }); p.thing(f, 'chair', -4.3, 5.3, { rot: 200 });
-  p.put(f, 'office', 'gunrack', 'n', -5.4); p.put(f, 'office', 'keyrack', 'n', -3.4); p.put(f, 'office', 'papers', 'n', -1.55, { v: 0 }); p.put(f, 'office', 'safe', 'w', 3.55 - 0.0 + 0.2); p.put(f, 'office', 'potbelly', 'e', 6.4); p.put(f, 'office', 'papers', 'e', 5.35, { v: 2 }); p.put(f, 'office', 'bench', 'w', 6.7); p.put(f, 'office', 'pegs', 's', -4.05); p.put(f, 'office', 'papers', 's', -1.25, { v: 1 }); p.at(f, 'spittoon', 1.5, 3.1); p.put(f, 'office', 'bookcase', 'n', 1.45); p.at(f, 'rug', -3.4, 4.9, 0, { w: 2.6, d: 2.2, v: 5 });
+  p.put(f, 'office', 'gunrack', 'n', -5.4); p.put(f, 'office', 'keyrack', 'n', -3.4); p.put(f, 'office', 'papers', 'n', -1.55, { v: 0 }); p.put(f, 'office', 'safe', 'w', 3.55 - 0.0 + 0.2); p.put(f, 'office', 'potbelly', 'e', 6.4); p.put(f, 'office', 'papers', 'e', 5.35, { v: 2 }); p.put(f, 'office', 'bench', 'w', 6.7); p.put(f, 'office', 'pegs', 's', -4.05); p.put(f, 'office', 'papers', 's', -1.25, { v: 1 }); p.at(f, 'spittoon', 1.5, 3.17); p.put(f, 'office', 'bookcase', 'n', 1.45); p.at(f, 'rug', -3.4, 4.9, 0, { w: 2.6, d: 2.2, v: 5 });
+  p.put(f, 'office', 'hat', 's', -2.8); p.put(f, 'office', 'bag', 'e', 7.2); p.put(f, 'office', 'bedroll', 'w', 5.4);
   // the deputy sleeps here
   p.put(f, 'deputy', 'ironbed', 'e', 3.6, { v: 1 }); p.put(f, 'deputy', 'washstand', 'n', 3.1); p.put(f, 'deputy', 'mirror', 'n', 3.1); p.put(f, 'deputy', 'trunk', 'e', 5.0 - 0.0 - 0.3 + 1.6); const q = p.at(f, 'roundtable', 3.3, 6.5); p.on(q, ['bottle', 0.2, 0], ['glass', -0.2, 0.1], ['lamp', 0, -0.25]); p.thing(f, 'chair', 4.0, 6.9, { rot: 250 }); p.at(f, 'stool', 3.2, 5.6); p.put(f, 'deputy', 'pegs', 'w', 6.6); p.at(f, 'rug', 4.4, 4.6, 0, { w: 1.5, d: 1.4, v: 1 });
   // the cells
@@ -40,7 +41,7 @@ export function jail() {
     const room = `cell${n}`, north = n !== 6 && n % 2 === 1; p.at(f, 'bunk', s * 5.3, north ? z0 + 0.6 : z1 - 0.6, s > 0 ? 270 : 90, { v: n }); p.at(f, 'bucket', s * 6.0, north ? z1 - 0.4 : z0 + 0.45, 0); if (n % 2) p.at(f, 'stool', s * 2.9, (z0 + z1) / 2 + 0.7, 0);
     if (n !== 6 && n !== 3) p.post(f, s * [0, 2.15, 3.4, 0, 2.2, 4.6][n], [0, 0.35, -2.9, 0, 0.2, -2.7][n], s > 0 ? 90 : 270, { name: `prisoner${n}`, for: 'prisoner' });
   }
-  p.at(f, 'stool', 1.05, 2.0); p.at(f, 'bucket', -1.1, -7.0);
+  p.at(f, 'stool', 0.98, 1.95); p.at(f, 'bucket', -1.1, -7.0);
   p.post(f, -1.0, 6.6, 180, { name: 'office' }).post(f, 3.2, 5.0, 90, { name: 'deputy' }).post(f, 0.4, -5.8, 180, { name: 'passage' }).post({ y: t }, -4.0, 6.6, 180, { name: 'roof' }).post({ y }, 0.6, 9.4, 180, { name: 'porch' });
   return p;
 }

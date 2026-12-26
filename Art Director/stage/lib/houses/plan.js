@@ -47,7 +47,7 @@ export class Plan {
     const y = (typeof f === 'number' ? this.floors[f].y : f.y) + (o.up ?? S.wall ?? 0);
     const e = { kind, x: r3(x), y: r3(y), z: r3(z), rot: ((rot % 360) + 360) % 360, ...o }; delete e.up;
     if (S.long) { e.w ??= S.w; e.d ??= S.d; }
-    if (S.thing) this.things.push(e); else this.pieces.push(e);
+    if (S.thing || S.fixed) this.things.push(e); if (!S.thing) this.pieces.push(e);
     return e;
   }
   /** Furniture with its back to a wall of a room: side n, s, w, e; u is where its middle comes along that wall (x or z). */
@@ -107,8 +107,9 @@ export class Plan {
     // a pitched roof is felt as low steps, seen as two slopes
     const roofs = this.roofs.map((o) => { if (o.kind === 'gable') { const [x0, z0, x1, z1] = o.r, along = o.ridge === 'x', half = (along ? z1 - z0 : x1 - x0) / 2, mid = along ? (z0 + z1) / 2 : (x0 + x1) / 2, n = Math.ceil(o.rise / 0.24); for (let i = 0; i < n; i++) { const w = half * (1 - (i + 0.5) / n), y0 = o.y + (o.rise * i) / n, y1 = o.y + (o.rise * (i + 1)) / n; if (along) box(x0, y0, mid - w, x1, y1, mid + w, 'roof'); else box(mid - w, y0, z0, mid + w, y1, z1, 'roof'); } } return o; });
     const hard = boxes.length; // from here on: furniture
-    for (const p of this.pieces) { const S = SIZES[p.kind]; if (S.soft) continue; const w = p.w ?? S.w, d = p.d ?? S.d, h = p.h ?? S.h, k = Math.round(p.rot / 90) % 4, list = S.boxes && !p.w ? S.boxes : [[-w / 2, 0, -d / 2, w / 2, h, d / 2]]; for (const [a, y0, b, c, y1, e] of list) { const t = k === 0 ? [a, b, c, e] : k === 1 ? [b, -c, e, -a] : k === 2 ? [-c, -e, -a, -b] : [-e, a, -b, c]; box(p.x + t[0], p.y + y0, p.z + t[1], p.x + t[2], p.y + y1, p.z + t[3], S.mat); } }
-    let [x0, z0, x1, z1, y1] = [1e9, 1e9, -1e9, -1e9, 0]; for (const b of boxes) { x0 = Math.min(x0, b[0]); z0 = Math.min(z0, b[2]); x1 = Math.max(x1, b[3]); z1 = Math.max(z1, b[5]); y1 = Math.max(y1, b[4]); }
+    this.things.forEach((t, i) => { if (SIZES[t.kind]?.fixed) t.no = i; });
+    for (const p of this.pieces) { const S = SIZES[p.kind]; if (S.soft) continue; if (S.fixed) p.boxes = []; const w = p.w ?? S.w, d = p.d ?? S.d, h = p.h ?? S.h, k = Math.round(p.rot / 90) % 4, list = S.boxes && !p.w ? S.boxes : [[-w / 2, 0, -d / 2, w / 2, h, d / 2]]; for (const [a, y0, b, c, y1, e] of list) { const t = k === 0 ? [a, b, c, e] : k === 1 ? [b, -c, e, -a] : k === 2 ? [-c, -e, -a, -b] : [-e, a, -b, c]; if (S.fixed) p.boxes.push([p.x + t[0], p.y + y0, p.z + t[1], p.x + t[2], p.y + y1, p.z + t[3]].map(r3)); else box(p.x + t[0], p.y + y0, p.z + t[1], p.x + t[2], p.y + y1, p.z + t[3], S.mat); } }
+    let [x0, z0, x1, z1, y1] = [1e9, 1e9, -1e9, -1e9, 0]; for (const b of boxes.concat(this.pieces.flatMap((p) => p.boxes ?? []))) { x0 = Math.min(x0, b[0]); z0 = Math.min(z0, b[2]); x1 = Math.max(x1, b[3]); z1 = Math.max(z1, b[5]); y1 = Math.max(y1, b[4]); }
     for (const d of this.barDoors ?? []) doors.push({ ...d, y: r3(d.y), leaf: 'bars' });
     const xyz = (e) => ({ ...e, x: r3(e.x), y: r3(e.y), z: r3(e.z) });
     return {
