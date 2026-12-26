@@ -149,6 +149,20 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
       const ix = T.own[b.part].index; ix.array.fill(0, b.i0, b.i1); ix.addUpdateRange(b.i0, b.i1 - b.i0); ix.needsUpdate = true;
     };
     const gone = (T, b) => { b.alive = false; if (b.was) { T.root.remove(b.was.mesh); drop(b.was.mesh.geometry); b.was.mesh.material.dispose(); b.was = null; } else hide(T, b); };
+    /** Every lamp that lit a plan's walls when their light was laid (bake.js), each with what it gives at a distance d. */
+    const lampsOf = (e) => (e.lampList ??= e.plan.lamps.concat(e.plan.things.filter((t) => t.kind === 'lamp').map((t) => ({ x: t.x, y: t.y + 0.27, z: t.z, kind: 'table', power: 0.3 }))).map((l) => ({ ...l, out: false })));
+    const gives = (l, x, y, z) => { const d = Math.hypot(l.x - x, l.y - y, l.z - z); return d > 11 ? 0 : ((l.power ?? 1) * (1 - (d / 11) ** 2)) / (1 + (d / 2.1) ** 2); };
+    /** Lays the lamplight of the room of lamp `l` anew: each corner keeps the share of the lamps that still burn. */
+    const relamp = (e, l) => {
+      const all = lampsOf(e), room = (q) => { let best = null; for (const r of e.plan.rooms) if (q.x > r.rect[0] && q.x < r.rect[2] && q.z > r.rect[1] && q.z < r.rect[3] && q.y > r.y - 0.1 && q.y < r.y + r.h + 0.5 && (!best || r.y > best.y)) best = r; return best; }, R = room(l); if (!R) return;
+      const mine = all.filter((q) => room(q) === R), [x0, z0, x1, z1] = R.rect, y0 = R.y - 0.1, y1 = R.y + R.h + 0.5;
+      for (const [name, c] of Object.entries(e.chunks)) {
+        const only = /^(?:f|far)(\d+)$/.exec(name); if (only && +only[1] !== R.floor) continue; // the other storeys keep theirs
+        const at = c.geometry.attributes.position, a = c.geometry.attributes.still, was = (c.lampWas ??= Uint8Array.from({ length: at.count }, (_, i) => a.array[i * 4 + 1])); let lo = at.count, hi = -1;
+        for (let i = 0; i < at.count; i++) { if (!was[i]) continue; const x = at.getX(i), y = at.getY(i), z = at.getZ(i); if (x < x0 - 0.06 || x > x1 + 0.06 || z < z0 - 0.06 || z > z1 + 0.06 || y < y0 || y > y1) continue; let sum = 1e-4, live = 0; for (const q of mine) { const f = gives(q, x, y, z); sum += f; if (!q.out) live += f; } a.array[i * 4 + 1] = Math.round((was[i] * live) / sum); if (i < lo) lo = i; if (i > hi) hi = i; }
+        if (hi >= 0) { a.addUpdateRange(lo * 4, (hi - lo + 1) * 4); a.needsUpdate = true; }
+      }
+    };
     /** What burst, as the game tells it of its own things: its place in the level, its size, what it leaves. */
     const told = (T, b, by) => { const B = b.box, x = (B[0] + B[3]) / 2, z = (B[2] + B[5]) / 2, q = Math.round(T.h.deg / 90) % 2 !== 0, w = B[3] - B[0], d = B[5] - B[2], K = BITS[b.kind]; return { type: 'smash', id: 'bit', kind: `bit-${b.kind}`, mat: K.mat, sound: K.sound, x: T.h.at[0] + x * T.cos + z * T.sin, y: B[1], z: T.h.at[1] - x * T.sin + z * T.cos, w: q ? d : w, h: B[4] - B[1], d: q ? w : d, by, stood: false }; };
     const meets = (B, o, v, far) => { let t0 = 0, t1 = far; for (let k = 0; k < 3; k++) { const a = B[k] - 0.02 - o[k], c = B[k + 3] + 0.02 - o[k]; if (Math.abs(v[k]) < 1e-9) { if (a > 0 || c < 0) return false; continue; } const p = a / v[k], q = c / v[k]; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); if (t0 > t1) return false; } return true; };
@@ -169,7 +183,12 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
         for (const c of T.bits) if (c.alive && c.no === undefined && c.part === b.part) { const C = c.box, x = (C[0] + C[3]) / 2, z = (C[2] + C[5]) / 2; if (x > B[0] - 0.05 && x < B[3] + 0.05 && z > B[2] - 0.05 && z < B[5] + 0.05 && C[1] > B[1] - 0.05 && C[1] < B[4] + 0.12) { gone(T, c); out.push(told(T, c, by)); } }
         return out;
       },
-      reset() { for (const T of towns) { for (const b of T.bits) { if (b.was) { T.root.remove(b.was.mesh); drop(b.was.mesh.geometry); b.was.mesh.material.dispose(); } b.was = null; b.alive = true; } for (const [part, g] of Object.entries(T.own)) { T.parts[part].geometry = T.e.chunks[part].geometry; drop(g); } T.own = {}; } shaken.length = 0; },
+      /** A lamp at (x, y, z) of the level is shot out: the walls of its room lose its light. true when there was one. */
+      dark(house, x, y, z) {
+        const T = towns.find((q) => q.h.id === house); if (!T) return false; const dx = x - T.h.at[0], dz = z - T.h.at[1], lx = dx * T.cos - dz * T.sin, lz = dx * T.sin + dz * T.cos; let best = null, far = 0.9;
+        for (const l of lampsOf(T.e)) { const d = Math.hypot(l.x - lx, l.y - y, l.z - lz); if (!l.out && d < far) { far = d; best = l; } } if (!best) return false; best.out = true; relamp(T.e, best); return true;
+      },
+      reset() { for (const T of towns) { for (const l of T.e.lampList ?? []) if (l.out) { l.out = false; relamp(T.e, l); } for (const b of T.bits) { if (b.was) { T.root.remove(b.was.mesh); drop(b.was.mesh.geometry); b.was.mesh.material.dispose(); } b.was = null; b.alive = true; } for (const [part, g] of Object.entries(T.own)) { T.parts[part].geometry = T.e.chunks[part].geometry; drop(g); } T.own = {}; } shaken.length = 0; },
       /** Where the eye is: { house, room, floor } or null out of doors. Set by update. */
       here: null,
       update(g, dt, t, eye) {
@@ -190,6 +209,6 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
   }
   return { ready, build, shapes, furniture, material: paintAll, shared,
     /** After dark the lit windows of a house far off are the warmest thing in the street. */
-    night(on) { shared.houseNight.value = on ? 2.6 : 1; shared.houseDay.value.set('#dcecf4').multiplyScalar(on ? 0.06 : DAY); },
+    night(on) { shared.houseNight.value = on ? 2.6 : 1; shared.houseLamp.value.set(LAMP).multiplyScalar(on ? 2.1 : 1.6); shared.houseDay.value.set('#dcecf4').multiplyScalar(on ? 0.06 : DAY); },
     dispose() { for (const e of kept.values()) { for (const c of Object.values(e.chunks)) c.geometry.dispose(); e.cast.dispose(); } paintAll.dispose(); tex.dispose(); } };
 }

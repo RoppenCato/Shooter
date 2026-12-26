@@ -41,7 +41,7 @@ export function jail() {
     const room = `cell${n}`, north = n !== 6 && n % 2 === 1; p.at(f, 'bunk', s * 5.3, north ? z0 + 0.6 : z1 - 0.6, s > 0 ? 270 : 90, { v: n }); p.at(f, 'bucket', s * 6.0, north ? z1 - 0.4 : z0 + 0.45, 0); if (n % 2) p.at(f, 'stool', s * 2.9, (z0 + z1) / 2 + 0.7, 0);
     if (n !== 6 && n !== 3) p.post(f, s * [0, 2.15, 3.4, 0, 2.2, 4.6][n], [0, 0.35, -2.9, 0, 0.2, -2.7][n], s > 0 ? 90 : 270, { name: `prisoner${n}`, for: 'prisoner' });
   }
-  p.at(f, 'stool', 0.98, 1.95); p.at(f, 'bucket', -1.1, -7.0);
+  p.at(f, 'stool', 1.0, 0.5); p.at(f, 'bucket', -1.1, -7.0);
   p.post(f, -1.0, 6.6, 180, { name: 'office' }).post(f, 3.2, 5.0, 90, { name: 'deputy' }).post(f, 0.4, -5.8, 180, { name: 'passage' }).post({ y: t }, -4.0, 6.6, 180, { name: 'roof' }).post({ y }, 0.6, 9.4, 180, { name: 'porch' });
   return p;
 }

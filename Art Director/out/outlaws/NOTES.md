@@ -154,3 +154,5 @@ Robin: "a prison with prisoners behind bars". A new kind, `prisoner`: county str
 belt; four ways of standing with empty hands (hanging, folded, at the waist, behind the back). `figures.js` tells him two things more:
 `near` (you stand within 6.5 m: he holds up open hands) and `fear` (from `e.fear`: he goes down, arms over his head).
 Shot, he falls as the others do, with no gun and no hat to fly. Six new pieces in `outlaws.glb`. The gang is dealt as before.
+
+**2026-12-26, for the light (look 1.3):** `gang-dress.js` alone changed. A man under a cloud's shade stands in shadow, and one seen against the sun or the moon has a bright edge. It works without look 1.3 too: then neither shows. Virgil, AD.

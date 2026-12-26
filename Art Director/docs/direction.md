@@ -60,8 +60,13 @@ No pure black, no pure white.
   land. Light is soft, shadows are faint. The mesas are purple. A pale moon is up. Windows and lamps begin to glow.
 - **Night.** Teal, never black. The moon is the light, cool and pale. The sky is full of stars. The only warm things
   are lamps, fires and lit windows, and they pull the eye.
-- **High noon.** A white sun high up. Short, dark shadows under porches and hat brims. The deepest teal sky and the
+- **High noon.** A white sun, high but west of overhead, so it reaches in through a window. Dark shadows under porches and hat brims. The deepest teal sky and the
   tallest clouds. Colours at their plainest and brightest.
+
+Robin, 2026-12-26: "Do work on the lighting in the game so it looks nice and immersive". What came of it (mine, until he
+has judged it): **light is a thing that happens, not only a colour.** The sun comes in through windows and doors as beams;
+the shade of a cloud passes; the eye needs a moment out of the dark; a lamp that is shot goes out and the room with it. By
+day a room is dimmer than the street, so the sun in it counts. At night the light stands behind the enemy.
 
 ## How painted, how real
 

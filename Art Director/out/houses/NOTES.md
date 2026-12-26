@@ -119,3 +119,5 @@ also want some objects to be grabbable and throwable." The pictures, lamps, pans
 desks, bookcases and the rest take many and show it; bags, suitcases, hats, buckets, sacks and pots lie about to be thrown. All of it is
 described in `out\train-rooms\NOTES.md`, and the game's side is in `out\train-rooms\game.patch`. **Copy all files of this folder
 together** (`wear.js` is new; `houses.json` and `light.bin` belong to each other). Virgil, AD.
+
+**2026-12-26, for the light (look 1.3):** `houses.js` changed, and in `houses.json` one stool in the jail's passage, which stood in the way of a cell door. A lamp can go out: `town.dark(house, x, y, z)` takes that lamp's share off the walls near it and tells whether it found one; `reset` gives it back. By day the lamps' light is a quarter lower. Who calls it is in `out\look\game.patch`. Virgil, AD.

@@ -4,6 +4,7 @@
 //
 //   node tools/game-shot.js "await g.things(); await g.shot('bar', [-15.6, 3.5, 90, -6])" [--level bitter-wells] [--size 1920x1080]
 //   --port 5199: a game served on another port
+//   --q low: the game's picture setting (low, medium, high)     --soft: drawn without the graphics card, as a weak laptop does it (slow: for measuring)
 //   --men: with the outlaws of out\outlaws in place of the game's own figures.js, and the paint of out\effects, only in this page
 //   --try: with the guns as they lie in out\ (their .glb files), in place of the ones the game has
 //
@@ -18,7 +19,7 @@ const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
 (async () => {
   const port = await free(), stage = await free(), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'game-chrome-'));
   const server = spawn(process.execPath, [path.join(__dirname, 'shot.js'), '--serve'], { env: { ...process.env, STAGE_PORT: String(stage) }, stdio: 'ignore' });
-  const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--user-data-dir=' + profile, '--no-first-run', '--mute-audio', '--hide-scrollbars', `--window-size=${size.join(',')}`, '--ignore-gpu-blocklist', '--enable-webgl', '--use-angle=d3d11', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--remote-debugging-port=' + port, `http://localhost:${PORT}/?mute=1&drive=1&level=${level}`], { stdio: 'ignore' });
+  const chrome = spawn(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe', ['--headless=new', '--user-data-dir=' + profile, '--no-first-run', '--mute-audio', '--hide-scrollbars', `--window-size=${size.join(',')}`, '--ignore-gpu-blocklist', '--enable-webgl', args.includes('--soft') ? '--use-angle=swiftshader' : '--use-angle=d3d11', ...(args.includes('--soft') ? ['--enable-unsafe-swiftshader'] : []), '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--remote-debugging-port=' + port, `http://localhost:${PORT}/?mute=1&drive=1&level=${level}${opt('q', '') && '&q=' + opt('q', '')}`], { stdio: 'ignore' });
   let out = 1;
   try {
     let page = null;
