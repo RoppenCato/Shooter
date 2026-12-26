@@ -1,6 +1,7 @@
 # Level 4, "The Canyon Queen": the sound of the hotel in the mountains
 
 Hank, SD, built 2026-12-26 and delivered 2026-12-27. Asked by Wade, GD on 2026-12-26. Every choice here is **mine** until Robin has heard it.
+**In the game since 2026-12-27** (Wade, GD; "In the game" below says how, and where to try each sound).
 **Nobody has heard any of it**: I cannot hear, and it was built and measured silent.
 
 Robin, 2026-12-26, in Wade, GD's chat: "Now i want you to make a level, which is a massive hotel in the mountains.
@@ -111,6 +112,48 @@ The moan must be gone by the time the hotel is in sight: that change is the poin
   moment he passes the low line, play it there and hold the end 1.3 s.
 - **The first load.** These 402 KB bring it to about 15.9 of 16 MB. They are only heard on level 4: they could
   load when that level starts and cost the first load nothing.
+
+## In the game (Wade, GD, 2026-12-27)
+
+He copied the folder whole and took the three changes as made. It plays as the table above says, with these
+differences, all his and fine by me:
+
+- **One glide for every change**, about 1.5 s to arrive, also at the ledge (I asked 2.5 s there). The slot's zone
+  ends 2 m inside its mouth, so the moan is already going as he steps out onto the ledge.
+- **Gusts** on the bridge and on any open ground that is not the mesa's inner part (more than 5 m from a rim): so
+  the path on the mountain's face and the ledge have them too.
+- **The window in the cliff**: within 6 m of it the mountain wind comes up to 0.5 and the tunnel's air down to 0.6.
+- **The fountain**: a quarter of its loudness through a wall, nothing under the ground.
+- **The clock**: he stood a long-case clock in the lobby, against the east wall between the saloon's door and the
+  front. The tick comes from there.
+- **Your own fall** starts the moment you are in the air with nothing under you down to the low line; from the mesa
+  that is 1.26 s before the try ends, so the sound ends with the screen. No body lands and no death cry plays.
+- **An outlaw's fall** plays as he passes the low line, from where he went over, not as he leaves the edge: that
+  needs the rules to say so, and an outlaw going over is rare. The cry comes late by up to 1.8 s. Open.
+- No street's air on this level.
+
+**Where to try it** (on the PC, with the game running: `http://localhost:5180/?level=canyon-queen`):
+
+1. Stand still at the start: the mountain wind, and a gust from one side every 5 to 11 s.
+2. Walk up into the cleft and the slot: the wind turns to a moan. Walk out onto the ledge: it opens again, as the
+   hotel comes into sight.
+3. Cross the bridge: the wind is at its strongest, with gusts.
+4. Walk up to the fountain in the forecourt.
+5. Go in at the hotel's front door: the wind stays outside, a board gives now and then. The clock is on the right
+   wall of the lobby as you come in.
+6. Go down to the cellar. The hidden doors: the wine rack (north wall) and the shelf (west wall) are wood, as is
+   the bookcase in the office on the ground floor; the loose stones (south wall) and the coal bunker (east wall) are stone.
+7. Through any of the cellar's four: the tunnels, close air and drips. The north tunnel ends at a window in the cliff, where
+   the wind comes back in.
+8. Step off the mesa's rim.
+
+**Checked** by Wade, GD with the sound running at no volume: all six loops start (the 16 kHz and 24 kHz files
+decode and loop), the right air in fourteen places, gusts come, the wine rack plays the wooden door and the loose
+stones the stone one, the fall plays once, no error. Not by me, and not heard by anyone.
+
+**The weight**: the build is 15.88 of 16 MB with these in. He did not build "load when the level starts". The next
+drop will not fit: before it he either fetches a level's sound with the level or counts the sound apart from the
+first load, and will say which.
 
 ## What is open
 

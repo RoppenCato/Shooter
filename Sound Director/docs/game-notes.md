@@ -521,7 +521,7 @@ canyon beside it, round a corner into a cleft, round a second into a slot that c
 high), a ledge at its mouth, a timber bridge 22 m long over a chasm, and the hotel on a mesa with canyon on every
 side. Round it a gatehouse, a stable, a bath house over a hot spring, a chapel with a bell, a pavilion on the north
 rim. A fountain in the forecourt. Under each small house a shaft down to a tunnel; the tunnels end at hidden doors
-in the hotel's cellar (looks: wine rack, loose stones, shelf, coal bunker; a bookcase upstairs). Who comes lower
+in the hotel's cellar (looks: wine rack, loose stones, shelf, coal bunker; a bookcase in the office on the ground floor). Who comes lower
 than 4 m has fallen into the canyon. The leader is Colonel Rook; his rooms are locked, the key in the cellar's
 strongroom.
 
@@ -542,3 +542,11 @@ weight; the lower rates, for the weight; these files need not be in the first lo
 other places: Bitter Wells' three are in D Dorian, A Mixolydian and E the Spanish way at 100; the Noon Train's in
 E Dorian, D minor and G minor at 100. The hotel's are in B minor (a waltz in three, 144), C minor (a march, 84) and
 F sharp minor (six eighths, 60 sways a minute): no key, meter or tempo twice.
+
+**In the game** (Wade, GD, 2026-12-27; `peaks` in his `src\audio\sound.js`): the folder copied whole, my three
+changes taken as made, played by my table. His own choices: one glide of about 1.5 s for every change; gusts also on
+the path and the ledge; the fountain a quarter through a wall; a long-case clock stood in the lobby against the east
+wall; my own fall starts when nothing is under me; an outlaw's cry at the low line (late, needs the rules). No
+street's air on this level. To open it: `http://localhost:5180/?level=canyon-queen`.
+**The first load is 15.88 of 16 MB: my next drop will not fit.** Before it he either fetches a level's sound with
+the level or counts the sound apart from the first load, and will say which. Ask before delivering anything new.
