@@ -90,8 +90,9 @@ Played with the numbers above, as given. What is his:
 
 **3 in 100 on the two loops** is half a semitone. Nothing in the bed or the engine holds a note (noise, knocks,
 a creak), so I do not expect it to be heard; not judged by ear. **A song must not be moved that much**: a held
-trumpet or fiddle note half a semitone off is heard by anyone. Told to Wade, GD: for the music no more than 3 in
-1000, or better the music is never moved and the wheels follow it.
+trumpet or fiddle note half a semitone off is heard by anyone. **Wade, GD chose (2026-12-26, his 55d124f): the
+music never bends, and the wheels and the engine follow the music's place.** Until a song is in, the 3 in 100
+stays. How the game's own beat keeps with a song through a hold at a kill is his to solve.
 
 Checked by him with the sound running silent: the three loops start once with the level, the long whistle, the
 plate, a fall, no error. Nobody has heard it.

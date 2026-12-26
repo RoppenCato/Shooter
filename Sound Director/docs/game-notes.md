@@ -482,3 +482,8 @@ slower or faster until in step. The level's rail is 7.8 m now (it was 11.9), so 
 the beat. The first load is 14.5 of 15 MB; the lengths stay. No outlaw is pushed off a roof by a shot yet. Mine,
 told to him: a song must not be moved 3 in 100 (half a semitone, heard on any held note); no more than 3 in 1000,
 or the music is never moved and the wheels follow it.
+
+**The song's clock (Wade, GD, 2026-12-26, his 55d124f):** the music never bends; the wheels and the engine follow
+the music's place. The 3 in 100 on the two loops stays until a song is in. His to solve before then: the game's
+own beat is counted in the game's time, which falls behind the sound's by every hold at a kill (a hold of a whole
+small step, 0.15 s, or a hold that stops only the picture).
