@@ -82,6 +82,66 @@
         292
       ],
       "event": "herd.on 'pull': his weight comes on the rope and the rail (told 0.25 to 0.4 s after the shot that frightens him). Placed at the horse, at its moment; gain by strength; the nearest two horses only"
+    },
+    "horse_step_wood": {
+      "files": [
+        "horse_step_wood_1.ogg",
+        "horse_step_wood_2.ogg",
+        "horse_step_wood_3.ogg",
+        "horse_step_wood_4.ogg"
+      ],
+      "gain": 0.216,
+      "seconds": [
+        0.181,
+        0.188,
+        0.188,
+        0.181
+      ],
+      "peak_ms": [
+        7,
+        10,
+        8,
+        7
+      ],
+      "event": "herd.on 'step' for a horse that stands on a wooden floor (the stock car of the Noon Train): a hoof set down on boards. Played as horse_step is"
+    },
+    "horse_stamp_wood": {
+      "files": [
+        "horse_stamp_wood_1.ogg",
+        "horse_stamp_wood_2.ogg",
+        "horse_stamp_wood_3.ogg"
+      ],
+      "gain": 0.355,
+      "seconds": [
+        0.255,
+        0.263,
+        0.256
+      ],
+      "peak_ms": [
+        7,
+        10,
+        8
+      ],
+      "event": "herd.on 'stamp' with strength 1 for a horse on a wooden floor: a forefoot put down hard on boards, a loose board after. Played as horse_stamp is"
+    },
+    "horse_paw_wood": {
+      "files": [
+        "horse_paw_wood_1.ogg",
+        "horse_paw_wood_2.ogg",
+        "horse_paw_wood_3.ogg"
+      ],
+      "gain": 0.272,
+      "seconds": [
+        0.417,
+        0.417,
+        0.417
+      ],
+      "peak_ms": [
+        10,
+        8,
+        7
+      ],
+      "event": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is"
     }
   }
 }

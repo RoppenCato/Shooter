@@ -170,8 +170,11 @@ same keys again from real recordings of a steam train, which wait for Robin's ye
 
 **For the train of eleven cars** (2026-12-26, after Robin's "different kinds of carts. Some with seats and
 rooms"): told the new length; he set the engine's reach to 36 m and delivered `car_rattle`, `smash_plate`
-and `piano_hit` unasked (his 4f4c166, 98 KB), all three in the game. Told: the stock car holds horses. Open,
-his: sounds for the horses in a car, if he wants any; the piano from a real recording.
+and `piano_hit` unasked (his 4f4c166, 98 KB), all three in the game. Told: the stock car holds horses; he
+delivered a hoof, a stamp and pawing on boards (`horse_step_wood`, `horse_stamp_wood`, `horse_paw_wood`,
+his 93e50ac, 56 KB, in `wave-1-horses`), in the game the same day. The cage's door: the jail's cell sounds,
+his call. Open, his: the piano from a real recording. He does nothing more on the train until Robin has heard
+it.
 
 ## Wave 2 (chapter 2): the night camp
 

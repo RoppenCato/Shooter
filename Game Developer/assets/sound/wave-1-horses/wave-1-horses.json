@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T15:08:42.816Z",
+  "made": "2026-12-26T19:40:06.694Z",
   "sounds": {
     "horse_step": {
       "files": [
@@ -78,6 +78,62 @@
       "gain": 0.403,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "horse_step_wood": {
+      "files": [
+        "horse_step_wood_1.wav",
+        "horse_step_wood_2.wav",
+        "horse_step_wood_3.wav",
+        "horse_step_wood_4.wav"
+      ],
+      "seconds": [
+        0.181,
+        0.188,
+        0.188,
+        0.181
+      ],
+      "loud_db": -16.4,
+      "target_db": -19,
+      "use": "herd.on 'step' for a horse that stands on a wooden floor (the stock car of the Noon Train): a hoof set down on boards. Played as horse_step is",
+      "gain": 0.216,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    },
+    "horse_stamp_wood": {
+      "files": [
+        "horse_stamp_wood_1.wav",
+        "horse_stamp_wood_2.wav",
+        "horse_stamp_wood_3.wav"
+      ],
+      "seconds": [
+        0.255,
+        0.263,
+        0.256
+      ],
+      "loud_db": -15.7,
+      "target_db": -14,
+      "use": "herd.on 'stamp' with strength 1 for a horse on a wooden floor: a forefoot put down hard on boards, a loose board after. Played as horse_stamp is",
+      "gain": 0.355,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "horse_paw_wood": {
+      "files": [
+        "horse_paw_wood_1.wav",
+        "horse_paw_wood_2.wav",
+        "horse_paw_wood_3.wav"
+      ],
+      "seconds": [
+        0.417,
+        0.417,
+        0.417
+      ],
+      "loud_db": -16.4,
+      "target_db": -17,
+      "use": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is",
+      "gain": 0.272,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
     }
   }
 }

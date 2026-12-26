@@ -179,7 +179,7 @@ plank wall, a cut on the ground, a knife thrown into wood and taken back, and a 
 with `outlaw_died_quiet`, each its own file; a sound laid ahead is stopped when the knife is put away or a reload
 starts (counted in the pane). **Not heard by anyone.**
 
-## The horses' own sounds (`assets/sound/wave-1-horses`, Hank, SD, copied 2026-12-24, his commit 13ce788)
+## The horses' own sounds (`assets/sound/wave-1-horses`, Hank, SD, copied 2026-12-24 and 2026-12-26, his commits 13ce788 and 93e50ac)
 
 Virgil, AD's horses say their own moments (`view.onHorse`, from his `herd.on`): `stamp` (a forefoot put down
 hard, or lighter when he paws), `step` (a hoof set down), `snort`, `pull` (the rope and the rail take his
@@ -193,6 +193,7 @@ after the shot, each horse in his own time), so the sound makes none wait. `soun
 | `step` | `horse_step` (4) | its gain times (0.5 + 0.5 × strength); to nothing at 25 m; only for the three horses nearest the player |
 | `stamp`, strength 1 | `horse_stamp` (3) | to nothing at 35 m; the nearest three only |
 | `stamp`, strength 0.5 (he paws) | `horse_paw` (3) | to nothing at 25 m; the nearest three only |
+| any of those three, the horse on boards | `horse_step_wood` (4), `horse_stamp_wood` (3), `horse_paw_wood` (3), since 2026-12-26 (56 KB; to listen: `preview-car.mp3`) | in place of the plain file, everything else the same. On boards: on a car of a train (the stock car's two horses), or where the floor under him is wood (the ray an outlaw's step uses). Nobody has heard them, and there is no real horse in them: his words |
 | `pull` | `horse_pull` (3) | its gain times the strength; to nothing at 35 m; **only for the two tied horses nearest the player, and the same horse not again within 5 s** |
 | `snort` | `horse_snort` (not made) | silent until it is made; then its gain times the strength, to nothing at 35 m, only for the two horses nearest the player, the same horse not again within 5 s |
 | `rear` (he truly comes up off his forefeet) | `horse_cry` (not made) | silent; then as the snort |
@@ -275,6 +276,7 @@ is where: his numbers, taken as he gave them.
 | `train_whistle` | three | file 1, the long blast, 1.5 s into the level; then file 2 or 3 every 40 to 70 s; from the engine with a reach of 60 m, never under 0.3 of its gain |
 | `fell_off` | two | a man comes down on the land. The player's at the ear; an outlaw's from where he came down (reach 16, 0.25 + 0.75 k) |
 | `coupling` | three | his boot on the iron plate between two cars: within 0.3 m of the middle of a gap, on the deck, once in 1.5 s |
+| (the express car's cage) | the jail's `cell_open`, `cell_close`, `cell_locked` | its door is a door of iron bars, so it sounds as the cells in Bitter Wells do; no new file (Hank, SD's call) |
 | `car_rattle` | the glasses and bottles on a laid table or behind the bar, a loop of 4.8 s on the wheels' clock | one loop, started and bent with the bed and the engine; heard from the nearest of the dining car's tables and three places along the saloon car's bar (a plan's `rattle`), its gain (0.056) × k with a reach of 4 m, and only under a roof (× (1 − open)) |
 | `smash_plate` | three | a plate breaks (`smash` with the kind `plate`): played as a bottle is, from its place, after the player's own shot |
 | `piano_hit` | three | a ball meets the saloon car's piano (the plan's `piano` box): from the piano, reach 16, once in 0.2 s, in place of the ball's knock on wood. Hank, SD doubts this one himself: its wires are made of tones, no recording of a piano was to be had |
@@ -294,7 +296,7 @@ is counted in the game's time, which falls behind the sound's by the length of e
 must then last a whole small step (0.15 s), or stop only the picture and not the game's clock, or the guns on the
 beat drift off the music.
 
-**The first load**: the train's sound is 1.1 MB of it. The whole build is 15.3 MB (`docs/platform.md`). The
+**The first load**: the train's sound is 1.1 MB of it. The whole build is 15.4 MB (`docs/platform.md`). The
 sound's files come in after the game has started and hold no level up (mine).
 
 Not heard by anyone. Checked in the pane with the sound running silent: the three loops start once as the level

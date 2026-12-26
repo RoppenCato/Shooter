@@ -1,0 +1,23 @@
+{
+  "name": "horse_paw_wood",
+  "category": "wave-1-horses",
+  "gain": 0.272,
+  "use": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is",
+  "variations": [
+    {
+      "file": "horse_paw_wood_1.wav",
+      "seconds": 0.417,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_paw_wood_2.wav",
+      "seconds": 0.417,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_paw_wood_3.wav",
+      "seconds": 0.417,
+      "peak_dbfs": -1
+    }
+  ]
+}

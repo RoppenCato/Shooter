@@ -482,7 +482,9 @@ export function makeSound(opts = {}) {
   // rope and the snort of the nearest two only (for the rope the two nearest tied ones), and the same horse
   // not again within 5 s ("a horse that pulls at every shot of a fight is a rattle"). At most four of a kind
   // in one frame is mine, on top. Each moment is told when it is seen, so none is made to wait. Chewing and
-  // drinking are quiet and near (12 m, mine) and have no file yet; nor has his cry when he rears.
+  // drinking are quiet and near (12 m, mine) and have no file yet; nor has his cry when he rears. A horse on
+  // boards (a car of the train, a wooden floor) sets his hoof down, stamps and paws with the _wood files
+  // (Hank, SD, 2026-12-26: "a hoof on boards is not a hoof on dirt"); all else as on the ground.
   const HORSE = {
     step: { file: () => 'horse_step', end: 25, nearest: 3, gain: (k) => 0.5 + 0.5 * k },
     stamp: { file: (k) => (k > 0.75 ? 'horse_stamp' : 'horse_paw'), end: (k) => (k > 0.75 ? 35 : 25), nearest: 3, gain: () => 1 },
@@ -552,7 +554,9 @@ export function makeSound(opts = {}) {
       const H = HORSE[h.what];
       played[h.what] = (played[h.what] ?? 0) + 1;
       if (played[h.what] > HORSE_MOST) continue;
-      if (sample(H.file(h.k), { gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
+      const name = H.file(h.k);
+      if (h.wood && SAMPLES[`${name}_wood`] && sample(`${name}_wood`, { gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
+      if (sample(name, { gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
       // Without his file (the snort is not made yet; the others while they load): a hoof is a low thud, the
       // rest is silent.
       if (h.what !== 'stamp' && h.what !== 'step') continue;
@@ -1311,7 +1315,13 @@ export function makeSound(opts = {}) {
         if (last !== undefined && g.t >= last && g.t - last < H.again) return;
         horseLast.set(key, g.t);
       }
-      horseWait.push({ what, w, loud, k });
+      // What his hoof comes down on: a car of the train is boards; elsewhere, what lies under him.
+      let wood = false;
+      if (what === 'step' || what === 'stamp') {
+        const below = g.level.train && at[1] >= g.level.train.floor ? null : raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);
+        wood = below ? BULLET_WOOD.has(below.box.mat) : !!g.level.train && at[1] >= g.level.train.floor;
+      }
+      horseWait.push({ what, w, loud, k, wood });
     },
     /**
      * A hanging sign of Virgil, AD's (his boards.on): 'creak' (the wind, or its swing after a hit; he tells it only

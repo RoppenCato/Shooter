@@ -1,0 +1,44 @@
+{
+  "horse_step": {
+    "target": -19,
+    "max": 0.25,
+    "use": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain times (0.5 + 0.5 x strength); the nearest three horses only",
+    "even": true
+  },
+  "horse_stamp": {
+    "target": -14,
+    "max": 0.35,
+    "use": "herd.on 'stamp' with strength 1: a forefoot put down hard. Placed at the horse",
+    "even": true
+  },
+  "horse_paw": {
+    "target": -17,
+    "max": 0.7,
+    "use": "herd.on 'stamp' with strength 0.5: pawing, the hoof put down and drawn back through the dirt. Placed at the horse",
+    "even": true
+  },
+  "horse_pull": {
+    "target": -13,
+    "max": 1,
+    "use": "herd.on 'pull': his weight comes on the rope and the rail (told 0.25 to 0.4 s after the shot that frightens him). Placed at the horse, at its moment; gain by strength; the nearest two horses only",
+    "even": true
+  },
+  "horse_step_wood": {
+    "target": -19,
+    "max": 0.25,
+    "use": "herd.on 'step' for a horse that stands on a wooden floor (the stock car of the Noon Train): a hoof set down on boards. Played as horse_step is",
+    "even": true
+  },
+  "horse_stamp_wood": {
+    "target": -14,
+    "max": 0.35,
+    "use": "herd.on 'stamp' with strength 1 for a horse on a wooden floor: a forefoot put down hard on boards, a loose board after. Played as horse_stamp is",
+    "even": true
+  },
+  "horse_paw_wood": {
+    "target": -17,
+    "max": 0.7,
+    "use": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is",
+    "even": true
+  }
+}

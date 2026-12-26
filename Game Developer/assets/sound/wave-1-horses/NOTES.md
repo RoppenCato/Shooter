@@ -5,7 +5,8 @@ outside salons etc." Virgil, AD's twelve horses stand in Bitter Wells and tell f
 (`Art Director\out\horses\NOTES.md`): `herd.on(what, [x, y, z], strength, id)` with `stamp`, `step`, `snort`, `pull`.
 Four sounds, thirteen files. Everything here is **mine**; nobody has heard it.
 
-**In the game** since Wade, GD's 5b247a9, played as written below (with the wait of 0.3 s, which is now to go).
+**In the game** since Wade, GD's 5b247a9, and since his aa299df with my limits and no wait, played as written
+below.
 In Bitter Wells, with the sound on: stand by the horses at the saloon's rail and wait for a stamp, or fire a shot
 beside them and hear the rope and their feet. **With the sound on it:** `out\horses-film\horses.mp4`, Virgil, AD's
 film of the horses.
@@ -59,6 +60,37 @@ The measures (the masters, share of the energy under 250 Hz / 250 to 1000 / 1 to
 49 / 40 / 9 / 2. The first build of the hooves kept up to 83 % under 250 Hz: the weight was turned down and the
 knock raised.
 
+## On a wooden floor (2026-12-26): the horses in the Noon Train's stock car
+
+Wade, GD's longer train (Robin, 2026-12-26, in his chat: "The train looks too small and needs a lot more details.")
+has a stock car with two of the town's horses in stalls. A hoof on boards is not a hoof on dirt: the same horn and
+iron, and the boards answer. Three keys more, mine, **not in the game yet, heard by nobody**:
+
+| Key | Files | Length | Gain | Against the shot | Played as |
+|---|---|---|---|---|---|
+| `horse_step_wood` | 4 | 0.18 to 0.19 s | 0.216 | -19 dB | `horse_step`, when the horse stands on a wooden floor |
+| `horse_stamp_wood` | 3 | 0.26 s | 0.355 | -14 dB | `horse_stamp`, the same; a loose board jumps after it |
+| `horse_paw_wood` | 3 | 0.42 s | 0.272 | -17 dB | `horse_paw`, the same; the shoe drawn back over the planks, ticking on two edges |
+
+Ten OGG files, 56 KB together, the largest 7 KB; the thirteen older files are byte for byte as they were, and
+`game\wave-1-horses.json` has the three entries more. **How to play them (my suggestion):** a horse that stands on
+a car of the train (or any wooden floor) plays the `_wood` key in place of the plain one, everything else as it
+is (the same fades, the nearest three). The rope and the rail (`horse_pull`) stay.
+
+Made of: the hoof's own knock as before (the library's `logthud_v`), Kenney's plank and heavy wood knocks for the
+boards, Sonic Pi's low tom far down for the hollow of the floor; pawing has the stone grind kept dull and two
+small plank ticks. All CC0, nothing downloaded. Share of the energy under 250 Hz / to 1 kHz / to 4 kHz: the hoof
+25 to 51 / 30 to 61 / 13 to 34; the stamp 47 to 64 / 23 to 38 / 10 to 24; pawing 21 to 44 / 32 to 63 / 16 to 31.
+The first build kept up to 85 % under 250 Hz: the hollow was turned down and the knock raised.
+
+**Listen:** `preview-car.mp3` (20 s, in the stock car 3 m from the horses, the train's bed under it, as loud as
+the game would play it, so turn it up): 0:01, 0:02.6 a hoof set down · 0:04.2, 0:06.4 a stamp · 0:08.4, 0:10.6
+pawing · then the same three on dirt as in the town, to compare: 0:12.5, 0:14.2, 0:16. A phone shows the knock
+on the boards; the weight under it needs more than a phone.
+
+Still a stand-in: no horse is in these either. Made by `node sfx\wave-1-horses\build.js`, the listening file by
+`node sfx\wave-1-horses\_car.js`.
+
 ## How I would play them (for Wade, GD; all mine)
 
 - **Placed at the horse**, faded as an outlaw's step is: a hoof and pawing to nothing at 25 m, a stamp and the rope
@@ -67,15 +99,21 @@ knock raised.
 - **`stamp`**: `horse_stamp` when the strength is 1, `horse_paw` when it is 0.5.
 - **`pull`**: `horse_pull`, its gain times the strength, **at its moment, no wait**. Virgil, AD's first motion told
   it at the shot itself, under the gun, and I asked for a wait of 0.3 s; his new one tells it as the weight comes on
-  the rope, 0.25 to 0.4 s after the shot, each horse with his own nerve. The wait goes when Wade, GD copies it.
+  the rope, 0.25 to 0.4 s after the shot, each horse with his own nerve. No wait in the game since Wade, GD's aa299df (he
+read the rope 0.35 and 0.38 s after a shot beside four tied horses).
 - **A fright in the whole street**: the nearest two horses only (Virgil, AD's word), for the pull and later the snort.
   The feet of the others may play: they are short and come at different moments.
 - **`snort`**: nothing yet. When it is made: at its moment, calm or frightened (told as the head comes up, 0.2 to
   0.35 s after the shot).
 - **Not too many** (asked of Wade, GD after his count of an outlaw shooting by the saloon for 10 s: 173 hooves and
   the rope 10 times): the feet of the nearest three horses only; a horse's rope and his snort not again within 5 s.
+  In the game since his aa299df: the same fight now gives 88 hooves and the rope 4 times. That is still about nine
+  hooves a second from three frightened horses; whether it is a horse dancing or a rattle is for Robin's ear.
+  Later the same day Virgil, AD's newest files hold a frightened horse to one hoof in 0.9 s and the rope once in
+  4 s: the same fight gives 52 hooves and the rope 4 times.
 - **`chew`, `drink`** (new moments, once when he starts a bout at the hay or the trough): nothing yet; they need
-  recordings.
+  recordings. The game looks for `horse_chew`, `horse_drink`, `horse_snort` and `horse_cry` (on `rear`) and is
+  silent without them; chewing and drinking to nothing at 12 m, the cry as the snort (Wade, GD's, until I say).
 - **A ball into a horse** sounds as a ball into cloth: left so until Robin says whether a horse can be hurt.
 
 ## The recordings of a real horse (found, not downloaded)
@@ -111,6 +149,7 @@ recordings. Nine files, 3.9 MB together.
 1. **The hooves**: a horse's foot, or a man's boot? (They are made without a horse.)
 2. **The pawing**: a hoof drawn through dirt, or a stone dragged?
 3. **The rope and the rail**: a horse pulling at a rail, or a chair creaking?
+4. **In a gunfight by the horses**: their feet under the shots, a horse dancing or a rattle? Too many?
 
 ## Not tested
 
