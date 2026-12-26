@@ -17,7 +17,7 @@
 // Good places in Bitter Wells: the saloon's room [-11, 7, 45, 0]; under its porch [-7.9, 9, 0, 0]; the street
 // [3.5, 14, 50, 2]. Yaw 0 looks north, 90 west.
 
-const HOME = new URL('..', import.meta.url).href;
+export const HOME = new URL('..', import.meta.url).href; // the studio's folder on the stage's server
 const dev = () => {
   if (!window.dev) throw new Error('no window.dev: open the game with ?drive=1');
   return window.dev;

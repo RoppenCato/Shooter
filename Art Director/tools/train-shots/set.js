@@ -1,0 +1,4 @@
+const T=await g.three(), base=g.HOME, S=await import(base+'stage/lib/train/show.js'), {SKIES}=await import('/src/data/skies.js'); Object.assign(SKIES.noon.sun,S.NOON); d.view.resize(); d.sky('noon'); await window.houses.ready; S.bare(d);
+const PAIR={lady:'plain',hauler:'canyon',ironclad:'salt'}; let N=null; const use=async(style)=>{ if(N) N.group.visible=false; N=await S.scene({T,d,base,style,land:PAIR[style]}); return N; };
+const look=async(name,eye)=>{ window.eye=eye; const v=d.view; N.plants.update(0.016,3,v.camera.position.clone().set(eye[0],eye[1],eye[2])); v.renderMenu(0.016,3); v.renderMenu(0.016,3.02); const c=v.renderer.domElement, blob=await new Promise(ok=>c.toBlob(ok,'image/png')); await fetch(`${g.HOME}save?file=work/game/${name}.png`,{method:'POST',mode:'no-cors',body:new Blob([await blob.arrayBuffer()])}); window.eye=null; };
+var out=''; const t0=performance.now(); d.paused=true;

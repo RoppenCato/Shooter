@@ -1,0 +1,1 @@
+for (const [i,s] of ['lady','hauler','ironclad'].entries()) { await use(s); for (const e of d.game().enemies) { e.x=e.px=0; e.z=e.pz=300; } d.frames(2); await look('q'+i,[-10.5,2.4,-46,241,4,62]); out+=s+' '+Math.round(performance.now()-t0)+'ms\n'; }

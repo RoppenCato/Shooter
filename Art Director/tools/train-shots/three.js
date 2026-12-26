@@ -1,0 +1,2 @@
+const men=(list)=>{ for (const [id,x,y,z] of list){ const e=d.game().enemies.find(e=>e.id===id); if(!e) continue; e.x=e.px=x; e.y=e.py=y; e.z=e.pz=z; } };
+for (const [i,s] of ['lady','hauler','ironclad'].entries()) { await use(s); men([['woodpile',50,0,-58],['lookout',50,0,-58]]); d.frames(2); await look('p'+i,[-4.4,0.7,-46.6,204,10,60]); await look('q'+i,[-10.5,2.4,-46,241,4,62]); men([['woodpile',0.95,3.1,-25.2],['lookout',-0.6,3.65,-17.6]]); d.god=true; await g.shot('r'+i,[0.45,-11.6,3,-4,3.66]); out+=s+' '+Math.round(performance.now()-t0)+'ms\n'; }
