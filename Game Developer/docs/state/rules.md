@@ -232,7 +232,7 @@ the leader of the train." Everything below is mine.
 
 - **The train stands still and the land runs past.** In the rules a train's level is its cars, standing where the
   level puts them; nothing in it moves but the people. The picture moves the land (`docs/state/client.md`). A
-  level says so with `train: { speed (metres a second), rail (the length of a rail), floor }` and how well its
+  level says so with `train: { speed (metres a second), rail (the length of a rail: 7.8 m, so a joint passes every 0.6 s, one beat of the music, Hank, SD's number), floor }` and how well its
   outlaws hear with `hear` (1 a quiet street; the train 0.6: over the wheels they hear a step and a shot less far).
 - **The cars are plans** in the houses' own form, in `src/data/cars.js`, set down in a row by `coupled()`: so
   their doors, ladders, window glass, lamps, posts and things are the houses' rules, with nothing new. Two more

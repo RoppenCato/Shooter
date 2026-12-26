@@ -1,0 +1,76 @@
+{
+  "about": "The wave-3-train sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-26T17:20:44.830Z",
+  "sounds": {
+    "train_engine": {
+      "files": [
+        "train_engine_1.wav"
+      ],
+      "seconds": [
+        4.8
+      ],
+      "loud_db": -12.2,
+      "target_db": -17,
+      "use": "level 3, the whole level: the engine working, a loop of 4.8 s (2 bars at 100 beats a minute; ten chuffs a second); mono, placed at the engine's stack with a reach of 18 m, so it grows as he comes forward; this gain is at the cab",
+      "loop": true,
+      "gain": 0.168,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "train_whistle": {
+      "files": [
+        "train_whistle_1.wav",
+        "train_whistle_2.wav",
+        "train_whistle_3.wav"
+      ],
+      "seconds": [
+        2.518,
+        1.681,
+        2.373
+      ],
+      "loud_db": -8.5,
+      "target_db": -9,
+      "use": "level 3: the engine's whistle. File 1 (one long blast) once as the level starts; files 2 and 3 (two short; a short and a long) now and then, every 40 to 70 s; placed at the engine with a reach of 60 m and never under 0.3 of its gain",
+      "gain": 0.276,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "fell_off": {
+      "files": [
+        "fell_off_1.wav",
+        "fell_off_2.wav"
+      ],
+      "seconds": [
+        1.254,
+        1.314
+      ],
+      "loud_db": -14.3,
+      "target_db": -11,
+      "use": "level 3: a man comes off the train onto the ground (the player, or an outlaw shot off a roof): the hit, a roll in the gravel, left behind. For the player at the ear; for an outlaw placed where he came down. No voice in it",
+      "gain": 0.427,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "coupling": {
+      "files": [
+        "coupling_1.wav",
+        "coupling_2.wav",
+        "coupling_3.wav"
+      ],
+      "seconds": [
+        0.396,
+        0.301,
+        0.285
+      ],
+      "loud_db": -15.6,
+      "target_db": -15,
+      "use": "level 3: he steps onto the iron plate between two cars: the link and pin knocking, the plate shifting; once a crossing, not again within 1.5 s; at the ear",
+      "gain": 0.313,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    }
+  }
+}

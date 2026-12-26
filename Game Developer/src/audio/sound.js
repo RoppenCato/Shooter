@@ -11,6 +11,7 @@ import { STEP as TICK } from '../sim/game.js';
 import { raycast } from '../sim/collide.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
+import { CAR, CARS } from '../data/cars.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 // What a bullet strikes (Hank, SD, 2026-12-22). Anything not named is ground: the least wrong for hay and plants.
@@ -572,12 +573,16 @@ export function makeSound(opts = {}) {
   // A cart that rolls: Hank, SD's wheels on the street (`cart_roll`, one file that runs end to start), louder and
   // higher the faster it goes, and the knock of a wheel each 0.85 m. It starts when a cart moves and stops when none
   // does, fading over a tenth of a second both ways. Until his file is in: a low rumble of noise (Wade, GD).
-  // A train under way (a stand-in made here until Hank, SD's): the rumble of the car, the wind where a man stands
-  // in the open, the engine working up ahead, the wheels over the rail joints and the whistle now and then. All
-  // of it quiet enough that a shot and a step stay on top. Every number is Wade, GD's ("mine").
+  // A train under way (level 3). Hank, SD's files since 2026-12-26 (assets/sound/wave-3-train): the bed (the
+  // car's rumble with the wheels on the rail joints), the wind where a man stands in the open, the engine working
+  // up ahead, the whistle, the iron plate between two cars. Until his files are in, and for any that is missing,
+  // my stand-ins of noise and tones play. How loud each is where: his numbers, taken as he gave them.
   let rail = null;
-  function railStart(g) {
-    const loop = (type, freq, q) => {
+  const RAIL_FILES = ['train_bed', 'train_wind', 'train_engine'];
+  function railStart(g, now, zero) {
+    const real = RAIL_FILES.every((n) => bank[n]?.[0]);
+    const when = now + 0.03;
+    const noiseLoop = (type, freq, q) => {
       const src = ctx.createBufferSource();
       src.buffer = noiseBuf;
       src.loop = true;
@@ -588,67 +593,136 @@ export function makeSound(opts = {}) {
       const gn = ctx.createGain();
       gn.gain.value = 0;
       src.connect(f).connect(gn).connect(master);
-      src.start(0, (freq * 0.0131) % 1.5);
-      return { src, gn };
+      src.start(when, (freq * 0.0131) % 1.5);
+      return { src, gn, pan: null };
     };
-    const cars = g.level.view.houses;
-    const engine = cars.find((h) => h.plan === 'car-engine');
-    rail = { rumble: loop('lowpass', 150, 0.6), wind: loop('bandpass', 620, 0.45), chuff: loop('bandpass', 230, 1.1), k: -1, whistle: g.t + 1.5, engineZ: engine ? engine.at[1] : g.level.bounds[1], rearZ: Math.max(...cars.map((h) => h.at[1])) + 4, open: 0 };
-    // The engine's beat, riding on its hiss.
-    rail.lfo = ctx.createOscillator();
-    rail.lfo.type = 'sawtooth';
-    rail.lfo.frequency.value = 7.5;
-    rail.depth = ctx.createGain();
-    rail.depth.gain.value = 0;
-    rail.lfo.connect(rail.depth).connect(rail.chuff.gn.gain);
-    rail.lfo.start();
+    // His loops keep the time of the game's own clock (a rail joint on every beat of the music, 0.6 s): each
+    // starts where it would be now had it run since the level began. So the bed and the engine start on the
+    // same moment and stay in step with each other, with the drum of the beat test and with the knock the
+    // picture gives at a joint. When the game's clock slips against the sound's (it holds a moment at a kill),
+    // the wheels and the engine run up to 3 in 100 slower or faster until they are in step again: `rails`.
+    const fileLoop = (name, placed) => {
+      const src = ctx.createBufferSource();
+      src.buffer = bank[name][0];
+      src.loop = true;
+      const gn = ctx.createGain();
+      gn.gain.value = 0;
+      const pan = placed ? ctx.createStereoPanner() : null;
+      if (pan) src.connect(gn).connect(pan).connect(master);
+      else src.connect(gn).connect(master);
+      const len = src.buffer.duration;
+      const from = (((when - zero) % len) + len) % len;
+      src.start(when, from);
+      opts.heard?.push(`${name} loop from ${from.toFixed(2)}`);
+      return { src, gn, pan };
+    };
+    const cars = [...g.level.view.houses].sort((m, n) => m.at[1] - n.at[1]);
+    const engine = cars.find((h) => h.plan === 'car-engine') ?? cars[0];
+    // The middle of each gap between two cars, where the iron plate lies.
+    const gaps = cars.slice(1).map((h, i) => (cars[i].at[1] + (CARS[cars[i].plan]?.len ?? 0) / 2 + h.at[1] - (CARS[h.plan]?.len ?? 0) / 2) / 2);
+    rail = real
+      ? { real, bed: fileLoop('train_bed'), wind: fileLoop('train_wind'), chuff: fileLoop('train_engine', true) }
+      : { real, bed: noiseLoop('lowpass', 150, 0.6), wind: noiseLoop('bandpass', 620, 0.45), chuff: noiseLoop('bandpass', 230, 1.1) };
+    Object.assign(rail, { pos: when - zero, seen: when, born: when, rate: 1, k: -1, whistle: g.t + 1.5, blown: false, plate: -9, open: 0, engine: [engine.at[0], engine.at[1] - 2.98], rearZ: cars[cars.length - 1].at[1] + 4, gaps });
+    if (!real) {
+      // The stand-in engine's beat, riding on its hiss.
+      rail.lfo = ctx.createOscillator();
+      rail.lfo.type = 'sawtooth';
+      rail.lfo.frequency.value = 10;
+      rail.depth = ctx.createGain();
+      rail.depth.gain.value = 0;
+      rail.lfo.connect(rail.depth).connect(rail.chuff.gn.gain);
+      rail.lfo.start();
+    }
   }
   function railStop() {
     if (!rail) return;
     const r = rail;
     rail = null;
-    for (const l of [r.rumble, r.wind, r.chuff]) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
-    r.depth.gain.setTargetAtTime(0, ctx.currentTime, 0.2);
+    for (const l of [r.bed, r.wind, r.chuff]) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    r.depth?.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     setTimeout(() => {
       try {
-        for (const l of [r.rumble, r.wind, r.chuff]) l.src.stop();
-        r.lfo.stop();
+        for (const l of [r.bed, r.wind, r.chuff]) l.src.stop();
+        r.lfo?.stop();
       } catch {
         // already stopped
       }
-    }, 1500);
+    }, 1200);
   }
   /** Once a frame on a train. `zero`: where the game's clock stands on the sound's clock. */
   function rails(g, now, zero) {
-    if (!rail) railStart(g);
+    // Where his loops are in the game's time, and how far that is from where the game is.
+    let off = 0;
+    if (rail && now > rail.seen) {
+      rail.pos += (now - rail.seen) * rail.rate;
+      rail.seen = now;
+      off = now - zero - rail.pos;
+    }
+    // His files came in after the level began, or the game stood still a long while (a pause) and the wheels are
+    // far off the beat: the loops are started again in step, but never twice within two seconds (a computer that
+    // cannot keep up hears the train run on, out of step). What was counted so far is kept.
+    if (rail && (rail.real !== RAIL_FILES.every((n) => bank[n]?.[0]) || (rail.real && Math.abs(off) > 0.5 && now - rail.born > 2))) {
+      const { whistle, blown, plate, open, k } = rail;
+      railStop();
+      railStart(g, now, zero);
+      Object.assign(rail, { whistle, blown, plate, open, k });
+    }
+    if (!rail) railStart(g, now, zero);
     const p = g.player;
     // Left behind: the train's sound goes off up the line with it.
     const far = p.swept ? 1 / (1 + Math.max(0, p.z - rail.rearZ) / 9) : 1;
     const roof = raycast(g.world, p.x, p.y + p.eye, p.z, 0, 1, 0, 5);
     rail.open += ((roof && roof.box.mat !== 'edge' ? 0 : 1) - rail.open) * 0.08;
-    const near = 1 / (1 + Math.abs(p.z - rail.engineZ) / 14);
-    const hiss = (0.015 + 0.15 * near * near) * far;
-    rail.rumble.gn.gain.setTargetAtTime((0.2 - 0.07 * rail.open) * far, now, 0.08);
-    rail.wind.gn.gain.setTargetAtTime((0.012 + 0.1 * rail.open) * far, now, 0.08);
-    rail.chuff.gn.gain.setTargetAtTime(hiss, now, 0.08);
-    rail.depth.gain.setTargetAtTime(hiss * 0.6, now, 0.08);
-    // The joints of the rail, by the game's own clock: the two axles of a truck, then the truck at the car's other end.
-    const every = g.level.train.rail / g.level.train.speed;
-    const k = Math.floor((g.t + 0.12) / every);
-    if (k > rail.k) {
-      rail.k = k;
-      const at = Math.max(now, zero + k * every);
-      for (const d of [0, 0.095, every * 0.62, every * 0.62 + 0.095]) {
-        tone({ when: at + d, dur: 0.06, gain: 0.15 * far, from: 110, to: 58 });
-        noise({ when: at + d, dur: 0.035, gain: 0.06 * far, type: 'bandpass', from: 1500, q: 1.2 });
+    const eng = place(g, rail.engine[0], rail.engine[1], 18);
+    if (rail.real) {
+      rail.bed.gn.gain.setTargetAtTime(SAMPLES.train_bed.gain * far, now, 0.08);
+      rail.wind.gn.gain.setTargetAtTime(SAMPLES.train_wind.gain * (0.08 + 0.92 * rail.open) * far, now, 0.08);
+      rail.chuff.gn.gain.setTargetAtTime(SAMPLES.train_engine.gain * eng.k * (0.6 + 0.4 * rail.open) * far, now, 0.08);
+      rail.chuff.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, eng.pan * 0.7)), now, 0.08);
+      const rate = Math.abs(off) < 0.004 ? 1 : 1 + Math.max(-0.03, Math.min(0.03, off * 0.6));
+      if (rate !== rail.rate) {
+        rail.rate = rate;
+        rail.bed.src.playbackRate.setValueAtTime(rate, now);
+        rail.chuff.src.playbackRate.setValueAtTime(rate, now);
+      }
+    } else {
+      const hiss = (0.015 + 0.15 * eng.k) * far;
+      rail.bed.gn.gain.setTargetAtTime((0.2 - 0.07 * rail.open) * far, now, 0.08);
+      rail.wind.gn.gain.setTargetAtTime((0.012 + 0.1 * rail.open) * far, now, 0.08);
+      rail.chuff.gn.gain.setTargetAtTime(hiss, now, 0.08);
+      rail.depth.gain.setTargetAtTime(hiss * 0.6, now, 0.08);
+      // The joints of the rail, by the game's own clock: a truck's two axles, then the truck at the car's other end.
+      const every = g.level.train.rail / g.level.train.speed;
+      const k = Math.floor((g.t + 0.12) / every);
+      if (k > rail.k) {
+        rail.k = k;
+        const at = Math.max(now, zero + k * every);
+        for (const [d, soft] of [[0, 1], [0.15, 1], [0.3, 0.5], [0.45, 0.5]]) {
+          tone({ when: at + d, dur: 0.06, gain: 0.15 * far * soft, from: 110, to: 58 });
+          noise({ when: at + d, dur: 0.035, gain: 0.06 * far * soft, type: 'bandpass', from: 1500, q: 1.2 });
+        }
       }
     }
-    // The whistle: a long blast and a short one, louder the nearer the engine.
+    // The whistle, heard from the engine: one long blast as the level starts, then one of the others now and then.
     if (g.t >= rail.whistle && !p.swept) {
-      rail.whistle = g.t + 50 + rnd() * 30;
-      for (const [d, dur] of [[0.05, 1.3], [1.6, 0.5]]) {
-        for (const f of [311, 370, 466, 554]) tone({ when: now + d, dur, gain: 0.045 * (0.35 + 0.65 * near), from: f, to: f * 0.97, type: 'triangle', attack: 0.06 });
-        noise({ when: now + d, dur, gain: 0.03 * (0.35 + 0.65 * near), type: 'bandpass', from: 2400, q: 0.7, attack: 0.05 });
+      const from = place(g, rail.engine[0], rail.engine[1], 60);
+      const index = rail.blown ? 1 + Math.floor(rnd() * 2) : 0;
+      rail.blown = true;
+      rail.whistle = g.t + 40 + rnd() * 30;
+      if (!sample('train_whistle', { index, gain: Math.max(0.3, from.k), pan: from.pan * 0.6 })) {
+        for (const [d, dur] of index === 0 ? [[0.05, 1.6]] : [[0.05, 0.5], [0.8, index === 1 ? 0.5 : 1.3]]) {
+          for (const f of [306, 612, 918]) tone({ when: now + d, dur, gain: 0.05 * Math.max(0.3, from.k), from: f, to: f * 0.98, type: 'triangle', attack: 0.06 });
+          noise({ when: now + d, dur, gain: 0.03 * Math.max(0.3, from.k), type: 'bandpass', from: 2400, q: 0.7, attack: 0.05 });
+        }
+      }
+    }
+    // His boot on the iron plate between two cars: once a crossing.
+    if (p.onGround && !p.swept && Math.abs(p.y - CAR.floor) < 0.3 && g.t - rail.plate > 1.5 && rail.gaps.some((z) => Math.abs(p.z - z) < 0.3)) {
+      rail.plate = g.t;
+      if (!sample('coupling')) {
+        noise({ dur: 0.05, gain: 0.12, type: 'bandpass', from: 900, q: 2 });
+        tone({ dur: 0.08, gain: 0.1, from: 240, to: 180, type: 'triangle' });
       }
     }
   }
@@ -1046,11 +1120,15 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.2, gain: 0.5, from: 190, to: 60, type: 'triangle' });
       noise({ dur: 0.1, gain: 0.25, from: 1200, to: 300 });
     },
-    // A man came off a train onto the land: the hit, the gravel, gone to the rear (a stand-in until Hank, SD's).
+    // A man came off a train onto the land: the hit, a roll in the gravel, gone to the rear (Hank, SD's
+    // fell_off). The player's at the ear; an outlaw's from where he came down, as a thing that breaks is heard.
     fell: (g, ev) => {
-      const k = ev.who === 'player' ? 1 : 0.45;
-      tone({ dur: 0.22, gain: 0.5 * k, from: 85, to: 38 });
-      noise({ dur: 0.5, gain: 0.28 * k, type: 'bandpass', from: 1100, to: 500, q: 0.7 });
+      const mine = ev.who === 'player';
+      const at = mine ? { k: 1, pan: 0 } : place(g, ev.x, ev.z, 16);
+      const k = mine ? 1 : 0.25 + 0.75 * at.k;
+      if (sample('fell_off', { gain: k, pan: at.pan })) return;
+      tone({ dur: 0.22, gain: 0.5 * k, from: 85, to: 38, pan: at.pan });
+      noise({ dur: 0.5, gain: 0.28 * k, type: 'bandpass', from: 1100, to: 500, q: 0.7, pan: at.pan });
     },
     died: () => {
       // The hit, the breath going out, the body down at about a second (Hank, SD).

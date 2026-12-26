@@ -1,0 +1,23 @@
+{
+  "name": "coupling",
+  "category": "wave-3-train",
+  "gain": 0.313,
+  "use": "level 3: he steps onto the iron plate between two cars: the link and pin knocking, the plate shifting; once a crossing, not again within 1.5 s; at the ear",
+  "variations": [
+    {
+      "file": "coupling_1.wav",
+      "seconds": 0.396,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "coupling_2.wav",
+      "seconds": 0.301,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "coupling_3.wav",
+      "seconds": 0.285,
+      "peak_dbfs": -1
+    }
+  ]
+}

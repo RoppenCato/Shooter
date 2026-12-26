@@ -161,7 +161,12 @@ everywhere), `train_wind` (a loop, by how open the place is: the game gives 0 in
 `train_engine` (a loop placed at the engine), `train_whistle` (two or three), `fell_off` (a man coming down
 on the land), and his call on `car_door` and `coupling`. A song for the level: three one-minute versions for
 Robin to pick. Budget: the loops 30 to 60 s under 600 KB each, effects under 60 KB; the three loops play at once
-with the music and must leave room for a shot and a step. My stand-ins hold the place (`docs/state/sound.md`).
+with the music and must leave room for a shot and a step.
+
+**Delivered the same day** (`wave-3-train`, a first try without a recording of a train; `docs/state/sound.md`
+has how each is played): all five keys and `coupling`; no `car_door` (his call: the houses' door serves).
+Open: the song (three versions being written; they cannot be rendered until this PC has a playback device); the
+same keys again from real recordings of a steam train, which wait for Robin's yes to a download in Hank, SD's chat.
 
 ## Wave 2 (chapter 2): the night camp
 

@@ -27,7 +27,7 @@ describe('the train', () => {
     const r = readLevel(noonTrain);
     expect(r.errors).toEqual([]);
     const level = r.level;
-    expect(level.train).toEqual({ speed: 13, floor: 0.6, rail: 11.9 });
+    expect(level.train).toEqual({ speed: 13, floor: 0.6, rail: 7.8 });
     expect(level.hear).toBe(0.6);
     expect(level.view.houses.map((h) => h.id)).toEqual(['engine', 'tender', 'express', 'coach', 'flat', 'box', 'caboose']);
     // Each car ends half a metre before the next begins.

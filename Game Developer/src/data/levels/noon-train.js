@@ -18,7 +18,9 @@ export default {
   spawn: { at: [0, 38.4], y: 1.2, yaw: 0 }, // in the caboose, looking up the train
   goal: { type: 'boss', enemy: 'hollis' },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
-  train: { speed: 13, rail: 11.9 }, // metres a second (about 47 km an hour), and the length of a rail: a joint knocks under the wheels every 0.9 s
+  // Metres a second (about 47 km an hour), and the length of a rail: a joint knocks under the wheels every 0.6 s,
+  // which is one beat of the level's music at 100 beats a minute (Hank, SD's number: his wheels keep that time).
+  train: { speed: 13, rail: 7.8 },
   hear: 0.6, // over the wheels and the wind the outlaws hear less far than in a street
   houses: coupled(['car-engine', 'car-tender', 'car-express', 'car-coach', 'car-flat', 'car-box', 'car-caboose'], ['engine', 'tender', 'express', 'coach', 'flat', 'box', 'caboose']),
 

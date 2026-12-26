@@ -258,6 +258,37 @@ once; five flaps in 20 s beside a line and none in the street; the hens told onc
 once, and 0.15 s after a shot into it; `smash_jar` at once when the jar is run into. Nobody has heard it in
 the game.
 
+## The train (`assets/sound/wave-3-train`, Hank, SD, copied 2026-12-26, his commit 492f07b)
+
+For Robin's train level (2026-12-26). **A first try, made without a recording of a train**, and nobody has heard
+it: his words. Eleven files, 1.0 MB. His notes: `assets/sound/wave-3-train/NOTES.md`; to listen:
+`preview-ride.mp3` (a ride from the caboose to the engine at the game's own levels) and `preview-each.mp3`
+beside it. Played by `rails` in `src/audio/sound.js`, once a frame while a train's level runs. How loud each
+is where: his numbers, taken as he gave them.
+
+| Key | What | How the game plays it |
+| --- | --- | --- |
+| `train_bed` | the car's rumble with the wheels on the rail joints, a loop of 38.4 s with two sides | the whole level, not placed, at its gain (0.18) |
+| `train_wind` | the wind in the open, a loop of 36 s with two sides | its gain (0.15) × (0.08 + 0.92 × open). "Open" goes softly from 0 to 1: a ray straight up from the eye finds a roof or does not |
+| `train_engine` | the engine working, a loop of 4.8 s | from the engine's stack: its gain (0.168) × 1 / (1 + (d / 18)²) × (0.6 + 0.4 × open), a little to the side it is on |
+| `train_whistle` | three | file 1, the long blast, 1.5 s into the level; then file 2 or 3 every 40 to 70 s; from the engine with a reach of 60 m, never under 0.3 of its gain |
+| `fell_off` | two | a man comes down on the land. The player's at the ear; an outlaw's from where he came down (reach 16, 0.25 + 0.75 k) |
+| `coupling` | three | his boot on the iron plate between two cars: within 0.3 m of the middle of a gap, on the deck, once in 1.5 s |
+
+**One clock.** His wheels keep the music's time: a rail is 7.8 m (the level's `train.rail`), so a joint passes
+every 0.6 s, one beat at 100 a minute, and the bed's first clack is at its very start. The bed and the engine are
+started where the game's own clock says they should be (the same zero as the drum of the beat test), so the clack
+falls on the drum's beats and on the small dip the picture gives at a joint. When the game's clock slips against
+the sound's (it holds a moment at a kill) the two loops run up to 3 in 100 slower or faster until they are in
+step; after a pause they start again in step. No `car_door` (his call): a car's door is the houses'.
+
+**The first load** is 1.0 MB more: 14.5 of 15 MB. The sound's files come in after the game has started and hold
+no level up, so it stays as it is (mine).
+
+Not heard by anyone. Checked in the pane with the sound running silent: the three loops start once as the level
+does, the long whistle at 1.5 s, the plate between the caboose and the box car, a fall; no error. A song for the
+level: three versions are being written by Hank, SD; none in the game.
+
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
@@ -271,12 +302,10 @@ a cell's door and a hatch sound as a door. Furniture breaks with a crate's sound
 **The things that can be handled** keep their stand-ins of 2026-12-23 under Hank, SD's files (above), one per
 event; each is heard only while his file has not loaded.
 
-**The train** (2026-12-26) has stand-ins made in code (`rails` in `src/audio/sound.js`), a frame at a time
-while the level runs: a low rumble (less of it out in the open), wind (0.012 inside a car, 0.11 on a roof or a
-platform: a ray straight up from the eye says which), the engine's hiss with a beat on it (louder the nearer the
-engine), two knocks 0.095 s apart at every rail joint and two more for the truck at the car's other end, laid by
-the game's own clock, a whistle of two blasts 1.5 s into the level and then every 50 to 80 s, and a thump with
-gravel when a man comes off the train (`fell`). The level plays no street's air. All gains mine and unheard.
+**The train** keeps its stand-ins of 2026-12-26 under Hank, SD's files (above), heard only until his have loaded:
+a low rumble, wind in the open, the engine's hiss with a beat on it, knocks at every rail joint laid by the game's
+own clock, a whistle of three tones, a knock on the plate between cars and a thump with gravel for a fall. The
+level plays no street's air.
 
 ## The drum of the beat test (a stand-in for the music)
 
