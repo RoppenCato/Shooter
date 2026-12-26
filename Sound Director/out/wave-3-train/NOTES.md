@@ -157,7 +157,9 @@ lock: the same thing. Told to Wade, GD.
 
 **The horses in the stock car** (two of the town's horses in stalls, a bay and a grey): the hooves on a wooden
 floor are three keys more in `out\wave-1-horses\` (`horse_step_wood`, `horse_stamp_wood`, `horse_paw_wood`; its
-`NOTES.md` and `preview-car.mp3`). The rope and the rail (`horse_pull`) stay as they are.
+`NOTES.md` and `preview-car.mp3`), in the game since Wade, GD's ff6d196. The rope and the rail (`horse_pull`) stay as
+they are. The cage's door is a door of kind "bars" in the game and plays the cell's sounds already (he opened it and
+got `cell_open`).
 
 **Listen:** `preview-cars.mp3` (24 s, every sound at the gain the game would play it, so turn it up): 0:00 to 0:12
 in the dining car, 1.5 m from a laid table, the glasses ticking with the wheels · 0:04, 0:06, 0:07.2 your shot and a

@@ -64,7 +64,8 @@ knock raised.
 
 Wade, GD's longer train (Robin, 2026-12-26, in his chat: "The train looks too small and needs a lot more details.")
 has a stock car with two of the town's horses in stalls. A hoof on boards is not a hoof on dirt: the same horn and
-iron, and the boards answer. Three keys more, mine, **not in the game yet, heard by nobody**:
+iron, and the boards answer. Three keys more, mine, **in the game since Wade, GD's ff6d196 (2026-12-26), heard by
+nobody**:
 
 | Key | Files | Length | Gain | Against the shot | Played as |
 |---|---|---|---|---|---|
@@ -76,6 +77,12 @@ Ten OGG files, 56 KB together, the largest 7 KB; the thirteen older files are by
 `game\wave-1-horses.json` has the three entries more. **How to play them (my suggestion):** a horse that stands on
 a car of the train (or any wooden floor) plays the `_wood` key in place of the plain one, everything else as it
 is (the same fades, the nearest three). The rope and the rail (`horse_pull`) stay.
+
+**In the game (Wade, GD, ff6d196):** a horse on a car of a train, or with wood under him (the same ray an outlaw's
+step uses), plays the `_wood` file for step, stamp and paw. Counted silent by him: in the stock car a shot gave
+`horse_step_wood` and `horse_pull`; in Bitter Wells a horse in the street gave the plain `horse_step`. **To try
+it:** on the computer, `http://localhost:5180/?level=noon-train` (or Play, then The Noon Train); the stock car is
+the second from the back; stand by the stalls and wait for a hoof, or fire a shot beside them.
 
 Made of: the hoof's own knock as before (the library's `logthud_v`), Kenney's plank and heavy wood knocks for the
 boards, Sonic Pi's low tom far down for the hollow of the floor; pawing has the stone grind kept dull and two

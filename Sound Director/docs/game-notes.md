@@ -505,4 +505,4 @@ the back: caboose, stock car (two of the town's horses in stalls, a bay and a gr
 car, flat car, passenger car, dining car, sleeping car (four rooms), saloon car (bar, piano), express car (a cage
 of iron bars with a door, the safe), tender, engine. Mine: the cage's door is the jail's `cell_open`,
 `cell_close`, `cell_locked`, no new sound; the horses on the car's floor get `horse_step_wood`, `horse_stamp_wood`,
-`horse_paw_wood` (`out\wave-1-horses`, not in the game yet).
+`horse_paw_wood` (`out\wave-1-horses`; in the game since his ff6d196: a horse on a car of a train, or with wood under him by the same ray an outlaw's step uses, plays the `_wood` file). The cage's door is a door of kind "bars" and plays the cell's sounds already.
