@@ -195,5 +195,36 @@
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
     ],
     "taken": "2026-12-24"
+  },
+  "rain_water_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "rain_water_a_1.wav"
+    ],
+    "gain": 0.318,
+    "use": "rain on water near the shore: a seamless 16 s loop",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-26"
+  },
+  "gust_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "gust_a_1.wav",
+      "gust_a_2.wav",
+      "gust_a_3.wav",
+      "gust_a_4.wav"
+    ],
+    "gain": 0.124,
+    "use": "a gust over the game's own wind in the storm or the blizzard, only if needed",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-26"
   }
 }

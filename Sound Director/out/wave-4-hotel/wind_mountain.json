@@ -1,0 +1,13 @@
+{
+  "name": "wind_mountain",
+  "category": "wave-4-hotel",
+  "gain": 0.058,
+  "use": "level 4, out of doors (the path, the mesa, the bridge): the mountain wind. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. This gain is in the open; less in the slot, more on the bridge, next to nothing under a roof (NOTES.md has the table)",
+  "variations": [
+    {
+      "file": "wind_mountain_1.wav",
+      "seconds": 16,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -506,3 +506,34 @@ car, flat car, passenger car, dining car, sleeping car (four rooms), saloon car 
 of iron bars with a door, the safe), tender, engine. Mine: the cage's door is the jail's `cell_open`,
 `cell_close`, `cell_locked`, no new sound; the horses on the car's floor get `horse_step_wood`, `horse_stamp_wood`,
 `horse_paw_wood` (`out\wave-1-horses`; in the game since his ff6d196: a horse on a car of a train, or with wood under him by the same ray an outlaw's step uses, plays the `_wood` file). The cage's door is a door of kind "bars" and plays the cell's sounds already.
+
+## 2026-12-27: level 4, "The Canyon Queen"
+
+Robin, 2026-12-26, in Wade, GD's chat: "Now i want you to make a level, which is a massive hotel in the mountains.
+You should start on a path leading up to the hotel. You cant see it from the start, it should be a great reveal as
+you come up around the path further up. The hotel should overlook great canyons around. The hotel should have a big
+basement, and some smaller houses around. Secret tunnels connecting. There should be a grand reception and big grand
+stairs." And of its first pictures: "Make sure its not so square and empty. It should feel immersive".
+
+Wade, GD's level (`src\data\levels\canyon-queen.js`, `src\data\grand.js`, `src\data\land.js`; every number and
+name his, "mine", the names stand-ins): the sky is dusk. From the start a path up the mountain's west face with the
+canyon beside it, round a corner into a cleft, round a second into a slot that climbs north (rock 5 m apart, 15 m
+high), a ledge at its mouth, a timber bridge 22 m long over a chasm, and the hotel on a mesa with canyon on every
+side. Round it a gatehouse, a stable, a bath house over a hot spring, a chapel with a bell, a pavilion on the north
+rim. A fountain in the forecourt. Under each small house a shaft down to a tunnel; the tunnels end at hidden doors
+in the hotel's cellar (looks: wine rack, loose stones, shelf, coal bunker; a bookcase upstairs). Who comes lower
+than 4 m has fallen into the canyon. The leader is Colonel Rook; his rooms are locked, the key in the cellar's
+strongroom.
+
+**The budget he gave** (2026-12-26, "mine"): OGG, one side for what has a place and two for beds, loops of 20 to 40 s
+that close without a click, everything under 0.4 MB if I can; the first load is 15.5 of 16 MB.
+
+**What I delivered** (`out\wave-4-hotel\`, 402 KB; `NOTES.md` there has the table of who plays what where):
+`wind_mountain`, `wind_slot`, `hotel_hush`, `tunnel_air` (beds with one side: the game plays each twice at once,
+one copy to the left, one to the right half the loop in and at 0.94 of its speed), `wind_gust` (3), `fountain`
+(placed, reach 5 m), `clock_tick` (placed, reach 7 m), `secret_stone` (3) and `secret_wood` (3) for a door of kind
+"secret" by its look, `fell_canyon` (2, an outlaw's "fell" on this level), `fell_canyon_own` (the player's). The
+loops and the gusts are stored at 16 kHz, the fountain and the clock at 24 kHz. Not in the game yet.
+
+**Mine, said to him:** the clock has a place and is not in the hush; the beds are short with one side, for the
+weight; the lower rates, for the weight; these files need not be in the first load.

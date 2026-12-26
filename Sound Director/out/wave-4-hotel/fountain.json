@@ -1,0 +1,13 @@
+{
+  "name": "fountain",
+  "category": "wave-4-hotel",
+  "gain": 0.168,
+  "use": "level 4: the fountain in the forecourt. A loop of 10 s, placed at the fountain with a reach of 5 m (to a seventh at 12 m); this gain is at its rim",
+  "variations": [
+    {
+      "file": "fountain_1.wav",
+      "seconds": 10,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "wind_gust",
+  "category": "wave-4-hotel",
+  "gain": 0.108,
+  "use": "level 4: a gust, on the bridge and within 5 m of the mesa's rim: one every 5 to 11 s, from the left or the right at random, at 0.6 to 1.0 of this gain",
+  "variations": [
+    {
+      "file": "wind_gust_1.wav",
+      "seconds": 2.2,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "wind_gust_2.wav",
+      "seconds": 2.2,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "wind_gust_3.wav",
+      "seconds": 2.2,
+      "peak_dbfs": -1
+    }
+  ]
+}
