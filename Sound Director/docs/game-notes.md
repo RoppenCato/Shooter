@@ -537,3 +537,8 @@ loops and the gusts are stored at 16 kHz, the fountain and the clock at 24 kHz. 
 
 **Mine, said to him:** the clock has a place and is not in the hush; the beds are short with one side, for the
 weight; the lower rates, for the weight; these files need not be in the first load.
+
+**The level's song** (2026-12-27): three candidates written, not rendered (`music\canyon-queen\`). Against the
+other places: Bitter Wells' three are in D Dorian, A Mixolydian and E the Spanish way at 100; the Noon Train's in
+E Dorian, D minor and G minor at 100. The hotel's are in B minor (a waltz in three, 144), C minor (a march, 84) and
+F sharp minor (six eighths, 60 sways a minute): no key, meter or tempo twice.
