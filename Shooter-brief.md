@@ -65,6 +65,23 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   and empty." So it is eleven kinds of cars, each 5 m wide: among them a passenger car with seats, a dining
   car, a sleeping car with rooms and a saloon car. Which cars, their sizes and what stands in them are
   Wade, GD's (mine).
+- **A grand hotel in the mountains** (Robin, 2026-12-26): "Now i want you to make a level, which is a massive
+  hotel in the mountains. You should start on a path leading up to the hotel. You cant see it from the start, it
+  should be a great reveal as you come up around the path further up. The hotel should overlook great canyons
+  around. The hotel should have a big basement, and some smaller houses around. Secret tunnels connecting. There
+  should be a grand reception and big grand stairs." And of its first pictures, the same day: "Make sure its not
+  so square and empty. It should feel immersive". How the path runs, what the hotel holds, where the tunnels go,
+  who stands where and every name in it are Wade, GD's (mine).
+  The next day, in Virgil, AD's chat (as he quoted them to Wade, GD): "It should feel like an old hotel/mansion.
+  The layout inside should mqke you wanna explore" and, picking Virgil, AD's fourth look, the old mansion: "Yeah
+  do 4. Also, i like the lobby, but it also feels like maybe it needs more sections in the hotel so it feels worth
+  exploring and walking through? But maybe you didnt show all also" (Robin, 2026-12-27).
+- **What the hotel holds** (Robin, 2026-12-27, in Virgil, AD's chat, as he quoted it to Wade, GD): "There should
+  also be places like: a restaurant; a kitchen; bars; a cards/games rooms of the time; stables; storage; vault;
+  connected hallways and multiple entrances. Hidden places you crawl through; basement + engine room; different
+  size bedrooms (although some can be same size ofc); lounges. Outdoor areas to sit". Where each goes is Wade,
+  GD's with Virgil, AD (his map: `Art Director\out\canyon-queen\sections.jpg`; the ideas are in the idea
+  bank). Robin has not said yes or no by name to the ballroom, the two wings or the attic.
 - **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
   pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
   bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up
@@ -167,6 +184,9 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   from its rear to the leader at the front (Robin's words under "How it plays").
 - 2026-12-26: the train bigger, with much more detail and different kinds of cars, some with seats and rooms
   (Robin's words under "How it plays").
+- 2026-12-26: a level that is a massive hotel in the mountains, hidden from the start and revealed up the path,
+  over great canyons, with a big basement, smaller houses, secret tunnels, a grand reception and grand stairs;
+  not square or empty, it should feel immersive (Robin's words under "How it plays").
 
 ## Open questions
 

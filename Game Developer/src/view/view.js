@@ -217,7 +217,7 @@ export function createView(canvas, opts = {}) {
   const UP = new THREE.Vector3(0, 1, 0);
   // What a hit does to the picture (src/data/feel.js). punch: degrees it is closed in; hold: seconds it stays so
   // before it lets go; back: how fast it lets go; shake: degrees.
-  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0 };
+  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0, rise: 0, feet: null };
   const jolt = [0, 0, 0];
   const shots = [];
   const falls = []; // the dead men still on their way down: the pool grows when one has come to lie
@@ -305,7 +305,7 @@ export function createView(canvas, opts = {}) {
     hemi.groundColor.set(def.fill.ground);
     hemi.intensity = def.fill.power;
     setRoofLight(def.fill);
-    scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density);
+    scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
     renderer.toneMappingExposure = def.exposure;
     basis.lookAt(sunDir, ORIGIN, UP);
     right.setFromMatrixColumn(basis, 0);
@@ -322,7 +322,7 @@ export function createView(canvas, opts = {}) {
     boards = signs.build(level, { sky: probe, more: SIGN_PLACES[level.id] });
     boards.on = (what, at, strength) => onSign?.(what, at, strength);
     scene.add(boards.group);
-    small = dress.build(level, { data: DRESSING[level.id], sky: probe, ground: (x, z) => groundHeight(level.bounds, x, z), dark });
+    small = dress.build(level, { data: DRESSING[level.id], sky: probe, ground: world.ground, dark });
     small.on = (what, at, strength) => {
       if (what === 'pot' || what === 'pumpkin') fx.thump(at[0], at[1] - 0.1, at[2], 0.35 * strength);
       onSmall?.(what, at, strength, smallBy);
@@ -332,10 +332,10 @@ export function createView(canvas, opts = {}) {
     lampsOn = world.lamps.filter((l) => l.on);
     figures.reset(probe, dealt);
     things.reset();
-    fx.setLight(def, world.lamps, probe);
+    fx.setLight(def, world.lamps, probe, level.haze ?? 1);
     fx.setTrain(world.train);
     thrown.clear();
-    thrown.setAir(def.haze.color, def.haze.density, probe);
+    thrown.setAir(def.haze.color, def.haze.density * (level.haze ?? 1), probe);
     falls.length = 0;
     loose.set(level, world.mats, probe, fx.light);
     knives.reset();
@@ -390,8 +390,8 @@ export function createView(canvas, opts = {}) {
       }
       const fire = l.kind === 'fire';
       const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
-      light.position.set(l.x, l.y + (fire ? 0.25 : -0.05), l.z);
-      light.intensity = (fire ? (l.house ? 34 : 85) : dark ? 30 : 16) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+      light.position.set(l.at[0], l.at[1] + (fire ? 0.25 : -0.05), l.at[2]);
+      light.intensity = (fire ? (l.house ? 34 : 85) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
       light.distance = fire ? 26 : 18;
     }
     // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
@@ -595,7 +595,14 @@ export function createView(canvas, opts = {}) {
     render(g, alpha, dt, t, look) {
       const p = g.player;
       const ex = p.px + (p.x - p.px) * alpha;
-      const ey = p.py + p.peye + (p.y + p.eye - p.py - p.peye) * alpha;
+      // A step up or down (a stair, the low steps a slope is made of) lifts the feet at once and the eye a moment
+      // after, so stairs and slopes do not judder. Mine.
+      const feet = p.py + (p.y - p.py) * alpha;
+      const stepped = cam.feet === null ? 0 : feet - cam.feet;
+      if (p.onGround && Math.abs(stepped) > 0.015 && Math.abs(stepped) < 0.45) cam.rise -= stepped;
+      cam.rise = Math.abs(stepped) >= 0.45 ? 0 : Math.max(-0.4, Math.min(0.4, cam.rise)) * Math.exp(-dt * 13);
+      cam.feet = feet;
+      const ey = p.py + p.peye + (p.y + p.eye - p.py - p.peye) * alpha + cam.rise;
       const ez = p.pz + (p.z - p.pz) * alpha;
       cam.kick *= Math.exp(-dt * RECOIL.back);
       cam.side *= Math.exp(-dt * RECOIL.back);

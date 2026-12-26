@@ -1,0 +1,13 @@
+{
+  "name": "tunnel_air",
+  "category": "wave-4-hotel",
+  "gain": 0.032,
+  "use": "level 4, in the tunnels under the mesa: close air and drips. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in), so the drips fall on both sides",
+  "variations": [
+    {
+      "file": "tunnel_air_1.wav",
+      "seconds": 14,
+      "peak_dbfs": -1
+    }
+  ]
+}

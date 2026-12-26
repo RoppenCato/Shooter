@@ -131,6 +131,20 @@ takes more than that in draws (the level about 340 with everything in view; the 
 the land is, and whether he draws the cars whole as he did the houses. Big work: his call (I said the engine in
 its land is worth three stills; the insides are not). My stand-in holds the place (`src/view/train.js`).
 
+## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
+
+"A massive hotel in the mountains... You cant see it from the start, it should be a great reveal as you come up
+around the path further up. The hotel should overlook great canyons around... a grand reception and big grand
+stairs." And: "Make sure its not so square and empty. It should feel immersive." **Big work: three stills first**
+(the reveal from the ledge, the lobby with the stairs, the canyon from the rim), Robin picks. What the rules
+hold and he must not move without asking: the walked ground and its heights (`land` in
+`src/data/levels/canyon-queen.js`), every wall, floor, stair, door, ladder and window of the six plans
+(`src/data/grand.js`), the houses' places. His to choose: the rock and its colours, the canyon and the far
+country (all of it is picture only), the houses' paint and trim, roofs, the lobby's floor and columns, the
+chandelier, the hidden doors' looks (they must be findable by a player who looks), the bridge, plants and
+trees. No red indoors unless he says so. Budget, mine: the whole scene under 900 000 triangles and 1 000 draws,
+the land under 200 000 triangles, no new texture over 1 024 px, the first load stays under 16 MB (it is 15.5).
+
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 
 The repeater and the coach gun in the hand are in (above). Still to come: the rifleman, the shotgunner and the wanted man; the rock, the cliff, the

@@ -137,6 +137,26 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
     Wade, GD would build first: 19 (it makes the place that can be handled the heart of a level), 21 (the prison
     is there, and it is chapter 2's own subject) and 30 (small, and a western needs it).
 
+31. **More sections in the Canyon Queen** (Virgil, AD, 2026-12-27, after Robin's "maybe it needs more sections in
+    the hotel so it feels worth exploring and walking through?"; his map is `Art Director\out\canyon-queen\
+    sections.jpg`, shown to Robin, not answered). Three parts, every new room with two ways out:
+    (a) on the first floor's south side the three guest rooms west become a ballroom two floors high with a
+    balcony for the band, the three east a billiard and smoking room;
+    (b) two wings north off the stair halls with a garden court between them open to the canyon: west a library
+    two floors high with a gallery and a shut-up wing above with a hole in its floor, east a winter garden all of
+    glass;
+    (c) under the steep roofs of his look 4: an attic along each side, a crawl behind the front gables, a lit
+    tower room as a goal.
+    The same day Robin sent the list of places the hotel should hold (in the brief). Virgil, AD's second map
+    puts them: the restaurant, kitchen, saloon's bar, stable, storage, vault, basement and veranda seats are
+    there; the engine room is the boiler room with a steam engine; more bars in the ballroom and the winter
+    garden; cards and billiards and a smoking lounge in (a)'s east room; bedrooms of different sizes on the
+    first floor north (a small and a big one west, two joined east); crawl ways behind the gables and up a coal
+    chute from the engine room to the yard; seats out of doors in the court.
+    Wade, GD (mine): I would build all three, in the order a, b, c; c needs his roof's section first. Cost: the
+    scene is at 780 000 of 900 000 triangles, so the wings must be plain; the bot's ways and the sight lines in a
+    fight are not checked. Robin's to say whether all three.
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.

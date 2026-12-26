@@ -40,6 +40,8 @@ the coach gun with their real art and sound; music. Planned when chapter 1 close
 
 - **Built ahead of its chapter, because Robin ordered it** (2026-12-26: "Build a train level."): The Noon Train,
   the third level, with stand-in art and sound. It closes with chapter 3, not before; chapter 1 is still first.
+  The same for The Canyon Queen, the fourth level (2026-12-26: "Now i want you to make a level, which is a massive
+  hotel in the mountains."): built, with stand-in art and sound; it closes with chapter 3.
 
 - The campaign: more levels, each its own place and time of day, and what carries over between them.
 - The people: the gang, the wanted men, a line of story between the levels (a Lore Director only if it grows).

@@ -218,7 +218,7 @@ function fly(g, k, dt, events, api) {
   if (wall) {
     const b = wall.box;
     // Into the land beside a train: it is gone with the land.
-    if (g.level.train && point[1] < g.level.train.floor) {
+    if (Number.isFinite(g.level.gone) && point[1] < g.level.gone) {
       k.state = 'gone';
       return;
     }
@@ -281,7 +281,7 @@ function lie(g, k, x, y, z, events) {
   k.x = x;
   k.z = z;
   k.y = under ? y + 0.05 - under.t : y;
-  if (g.level.train && k.y < g.level.train.floor) {
+  if (Number.isFinite(g.level.gone) && k.y < g.level.gone) {
     k.state = 'gone';
     return;
   }

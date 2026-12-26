@@ -176,6 +176,17 @@ his 93e50ac, 56 KB, in `wave-1-horses`), in the game the same day. The cage's do
 his call. Open, his: the piano from a real recording. He does nothing more on the train until Robin has heard
 it.
 
+## The hotel in the mountains (Robin, 2026-12-26; asked of Hank, SD the same day)
+
+**Delivered 2026-12-27** (`out\wave-4-hotel`, 402 KB, in the game; `docs/state/sound.md`): everything below but
+the song. His three changes, taken as made: beds of one side played twice, loops stored at 16 and 24 kHz, the
+clock as a sound with a place (and two sounds more: gusts, the player's own fall). What was asked:
+nothing new was heard there: steps, doors, guns and the fall were the sounds the game had. Wanted, small
+work unless marked: a bed of mountain wind for out of doors, quieter in the slot and gusty on the bridge; a
+hush for indoors (a big wooden house at dusk: a clock, boards); a hidden door (stone dragged on stone; wood on
+a hinge that is never oiled); a man's fall into the canyon, far and short; the fountain. A song for the level is
+three versions (Robin, 2026-11-04) and waits until the PC can play sound.
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

@@ -1,0 +1,13 @@
+{
+  "name": "clock_tick",
+  "category": "wave-4-hotel",
+  "gain": 0.116,
+  "use": "level 4: the long-case clock in the lobby, tick and tock a second apart. A loop of 4 s, placed at the clock with a reach of 7 m; this gain is beside it",
+  "variations": [
+    {
+      "file": "clock_tick_1.wav",
+      "seconds": 4,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -267,8 +267,49 @@ empty." Everything below is mine.
   clears (a jump from standing does not). The outlaws and the test's bot know only the way through.
 - **An outlaw's own bounty**: a level may give one (`bounty`), as it may give him a name.
 
+## Land that climbs (Robin, 2026-12-26: "a massive hotel in the mountains")
+
+A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each at its own height.
+
+- **Flats** `{ rect, y, under? }`: level ground, solid from `under` (or 0) up to `y`. **Ramps**
+  `{ rect, dir, y0, y1 }`: a slope, built as steps 5 cm high that a man walks up without a jolt. **Rock**
+  `{ rect, top }`: stands that high wherever no walked ground is cut into it; nobody stands on it. **Holes**:
+  where a house stands, because it has its own floor and what is under it.
+- **`low`**: who comes lower has fallen into the canyon. It ends the try for the player (the event `fell`) and
+  kills an outlaw; a thing or a knife that falls so far is gone. The level's `gone` holds the height.
+- Everything set down without a height (props, outlaws, pickups, horses, the start) stands on the land's own
+  height at its place. The edge of the level is a wall 140 m high.
+- **A house may be lifted**: `{ plan, at, y }` sets the whole plan that much higher. The plans of this level are
+  `src/data/grand.js` (mine): the hotel and five small houses.
+- **A hidden door** (a door of kind `secret`, with a `name` and a `look`): shut, it is offered to Use only
+  within 1.5 m ("Push the wine rack"). Until the player has opened it once the outlaws' way-finding does not know
+  it; after that it is a door like any other. Nobody else opens one first.
+- Picture only, read by nothing in the rules: `deep`, `drives`, `bridges`, `mouths`, `cuts`, `sheer`,
+  `stones`, `tunnels`, and the level's `haze` (how thick the haze is against its sky's own).
+- The bot (`src/sim/bot.js`): on such a level it looks further for a way (250 000 places, 60 000 elsewhere).
+  Everywhere, since 2026-12-27: it counts a man or a thing on another floor as far off; it puts a man it found
+  no way to behind the others for 25 s and does not drop him; it gives up on a thing only after 20 s of coming
+  no nearer (a long walk that gets shorter is kept up: in a big house the key is three floors away); and with
+  the key in his pocket it stands a step before the locked door, on the side a house's door looks out of or on
+  either side of its leaf, trying the other side when no way is found to the first (the door's own square is
+  shut to way-finding while it is locked: aiming at it left the bot standing in Bitter Wells).
+
 ## The levels
 
+- **The Canyon Queen** (dusk), since 2026-12-26 (Robin: "a massive hotel in the mountains... a great reveal as
+  you come up around the path further up"). He starts at the foot of a mountain path (a turnout with his horse),
+  climbs north along the mountain's west face, past a lookout's camp at the first corner, east through a cleft,
+  north again up a slot 5 m wide and 46 m long, and comes out on a ledge: the hotel stands across a bridge of
+  22 m, on a mesa with canyon all round. From the start and the first corner no line of sight reaches the hotel
+  (a test holds it). On the mesa: the gatehouse, the stable, the bath house, the chapel with its bell tower, the
+  pavilion on the north headland, a fountain, trees. The hotel is 46 by 26 m on four floors and a roof: a cellar
+  (stores, wine cellar, boiler room, a strongroom behind bars with the iron key), the ground floor (a veranda,
+  the lobby open through three floors with galleries, the reception desk, the grand stairs, dining room,
+  kitchen, saloon, office), two floors of guests' rooms, the colonel's suite behind a locked door on the second
+  floor, the roof by a ladder. Five hidden doors: four in the cellar, each to a tunnel that comes up by a ladder
+  under one of the small houses (the north one also opens as a window in the cliff, and branches to the
+  chapel), and the office bookcase, to a ladder down into the strongroom. 29 outlaws, the last of them Colonel
+  Rook; 28 pickups; 5 hidden places; par 780 s. Every number and name in it is mine.
 - **The Noon Train** (noon), since 2026-12-26: eleven cars, 163 m, running north. From the rear: the caboose
   (he starts in it), the stock car (two horses in its stalls, a gunman), the box car (two gunmen, one at its
   open door), the flat car of sawn timber (a shotgunner), the passenger car with its seats (two gunmen, and a
@@ -301,6 +342,14 @@ empty." Everything below is mine.
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
+
+The Canyon Queen (2026-12-27): cleared 6 of 6 on Greenhorn and Gunslinger and 5 of 6 on Desperado, in 280 to 535
+seconds (the par is 780), with 20 to 26 of the 29 down and hurt 0 to 58. The one try it did not finish ran out
+of its ten minutes with the key in its pocket on the stairs; it never fell and never died. The bot does not
+find hidden doors, climbs no ladder for a man on the roof, and walks the long way for the key, so the men in
+the tunnels and on the roof are never met. A person who finds a tunnel may be faster. The outlaws were placed
+once and not tuned; whether 29 is too many is Robin's to feel. Bitter Wells the same day, after the bot's
+changes: 6 of 6 on all three, in 64 to 89 seconds, as before.
 
 The Noon Train (2026-12-26, the train of eleven cars): cleared 6 of 6 on all three, in 54 to 83 seconds, hurt 0
 to 37 on Gunslinger and 0 to 48 on Desperado. The bot never misses a head for long and takes only the way

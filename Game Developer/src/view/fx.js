@@ -489,7 +489,7 @@ export function makeFx(scene, quality) {
       return lit;
     },
     /** The level's light: what colour smoke and dust are in it, and where the fires and lamps are. `skyProbe`: its shade. */
-    setLight(def, lamps, skyProbe = probe) {
+    setLight(def, lamps, skyProbe = probe, thin = 1) {
       probe = skyProbe;
       const sun = new THREE.Color(def.sun.color).multiplyScalar(def.sun.power / Math.PI);
       const fill = new THREE.Color(def.fill.sky).multiplyScalar(def.fill.power / Math.PI);
@@ -498,7 +498,7 @@ export function makeFx(scene, quality) {
       if (top > 1.5) lit.multiplyScalar(1.5 / top);
       for (const p of [smoke, bits, flecks, glow]) {
         p.uniforms.uFog.value.set(def.haze.color);
-        p.uniforms.uDensity.value = def.haze.density;
+        p.uniforms.uDensity.value = def.haze.density * thin;
         p.d.fill(0);
       }
       dPos.fill(0);
@@ -514,7 +514,8 @@ export function makeFx(scene, quality) {
         if (!l.on) continue;
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.55 }));
         s.position.set(l.x, l.y + (l.kind === 'fire' ? 0.1 : 0), l.z);
-        s.scale.setScalar(l.kind === 'fire' ? 1.6 : 1.15);
+        s.scale.setScalar(l.kind === 'fire' ? 1.6 : l.small ? 0.62 : 1.15);
+        if (l.small) s.material.opacity = 0.4;
         s.userData.lamp = l;
         halos.add(s);
         if (l.kind === 'fire') fires.push(l);

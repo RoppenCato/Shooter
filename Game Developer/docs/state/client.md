@@ -163,6 +163,37 @@ For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas 
   car (the first train: 230 and 600 000). The street of level 1 takes 318 to 363 draws. The frame rate on
   Robin's machine and on the weak laptop: not measured.
 
+## A mountain's picture (`src/view/mountain.js`, Wade, GD, 2026-12-26; a stand-in until Virgil, AD's)
+
+For a level with `land`. Robin, 2026-12-26: "The hotel should overlook great canyons around", and of the first
+pictures: "Make sure its not so square and empty. It should feel immersive".
+
+- **The land is one net of squares**: 1.5 m where the level is played (with every edge of the land's own rects
+  among its lines), growing by 14 % a line out to 1.9 km. A square is walked ground, rock, or the open (the canyon
+  and the far country). Walked ground is drawn exactly where the rules have it.
+- **Nothing ends in a knife's edge**: beyond every edge of the land a shoulder of rough ground runs out, 1 to
+  15 m wide by place, and then falls away. Nobody walks there (a rail or a wall stands first). `sheer` in the
+  level says where the rock must drop at once: under the bridge, where a rail is gone, at the window in the cliff.
+- **Rock leans and bulges**: a wall of rock over walked ground goes back 17 cm for every metre it climbs (5 m at
+  most) and bulges in and out by up to 1.6 m above head height; its top goes back with it. At its foot it stands
+  where the rules have it. Loose rock lies at its foot, on the shoulders and tops, and in the heaps far below.
+- **The canyon**: its floor 90 m under the mesa with a river in it, the far rim 70 to 260 m off in headlands and
+  bays, towers of rock standing in it, a far country with canyons of its own and buttes. The rock carries its
+  bands by height in the material itself (`cliff-strata`), so a far wall has them too.
+- **For the houses**: sloped roofs (`hip` in a plan's trim: a skirt of slates with dormers and a gable on the
+  hotel, a ridge on the stable and the chapel), rails with balusters for every `rail` box, iron bars for
+  `bars`, the bridge's timbers, a frame of timber every few metres in the tunnels. A hidden door is drawn by
+  its `look` (`buildDoors` in `world.js`: stone, a rack of bottles, a shelf, a case of books). Pictures in
+  gilt frames hang in the lobby, the dining room, the saloon, the corridors and the colonel's rooms
+  (`picture` in `grand.js`: a landscape in three bands or a man's portrait, boxes only). Lit glass is
+  the new material `glow`. A plan's own lamp stands its real light 0.9 m off any wall and burns at 0.4 of a
+  lamp's strength, with a small halo.
+- **The eye on steps**: a step up or down under 0.45 m lifts the feet at once and the eye over a tenth of a
+  second (`view.js`), so slopes and stairs do not judder. Mine; Robin's to feel.
+- **The level's haze**: `haze: 0.4` thins the dusk's haze so the canyons are seen across.
+- In the pane on 2026-12-26: about 780 000 triangles in the whole scene (the land 150 000 of them, the plants
+  130 000), 560 to 850 draws by where he stands. Not measured as frames a second on Robin's machine.
+
 ## Not checked
 
 The train (2026-12-26): looked at in the pane at 1280 × 720 from nine places, a fall off it, no error; not played

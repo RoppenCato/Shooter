@@ -1,0 +1,183 @@
+{
+  "about": "The wave-4-hotel sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-26T22:58:50.802Z",
+  "sounds": {
+    "wind_mountain": {
+      "files": [
+        "wind_mountain_1.wav"
+      ],
+      "seconds": [
+        16
+      ],
+      "loud_db": -10.9,
+      "target_db": -25,
+      "use": "level 4, out of doors (the path, the mesa, the bridge): the mountain wind. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. This gain is in the open; less in the slot, more on the bridge, next to nothing under a roof (NOTES.md has the table)",
+      "loop": true,
+      "gain": 0.058,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
+    },
+    "wind_slot": {
+      "files": [
+        "wind_slot_1.wav"
+      ],
+      "seconds": [
+        12
+      ],
+      "loud_db": -10.9,
+      "target_db": -26,
+      "use": "level 4, in the cleft and the slot (rock 5 m apart): the wind squeezed, a moan. A loop of 12 s with one side, played twice at once as wind_mountain (the second copy 6 s in). Fades in as he enters the cleft and out as he comes onto the ledge at the bridge",
+      "loop": true,
+      "gain": 0.051,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -26 dB relative to it"
+    },
+    "hotel_hush": {
+      "files": [
+        "hotel_hush_1.wav"
+      ],
+      "seconds": [
+        14
+      ],
+      "loud_db": -10.3,
+      "target_db": -32,
+      "use": "level 4, under a roof above the ground (the hotel, the small houses): the wind outside the walls, the still air, a board or a beam now and then. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in). No clock in it",
+      "loop": true,
+      "gain": 0.024,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -32 dB relative to it"
+    },
+    "tunnel_air": {
+      "files": [
+        "tunnel_air_1.wav"
+      ],
+      "seconds": [
+        14
+      ],
+      "loud_db": -6.9,
+      "target_db": -26,
+      "use": "level 4, in the tunnels under the mesa: close air and drips. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in), so the drips fall on both sides",
+      "loop": true,
+      "gain": 0.032,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -26 dB relative to it"
+    },
+    "fountain": {
+      "files": [
+        "fountain_1.wav"
+      ],
+      "seconds": [
+        10
+      ],
+      "loud_db": -14.2,
+      "target_db": -19,
+      "use": "level 4: the fountain in the forecourt. A loop of 10 s, placed at the fountain with a reach of 5 m (to a seventh at 12 m); this gain is at its rim",
+      "loop": true,
+      "gain": 0.168,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    },
+    "clock_tick": {
+      "files": [
+        "clock_tick_1.wav"
+      ],
+      "seconds": [
+        4
+      ],
+      "loud_db": -16,
+      "target_db": -24,
+      "use": "level 4: the long-case clock in the lobby, tick and tock a second apart. A loop of 4 s, placed at the clock with a reach of 7 m; this gain is beside it",
+      "loop": true,
+      "gain": 0.116,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -24 dB relative to it"
+    },
+    "wind_gust": {
+      "files": [
+        "wind_gust_1.wav",
+        "wind_gust_2.wav",
+        "wind_gust_3.wav"
+      ],
+      "seconds": [
+        2.2,
+        2.2,
+        2.2
+      ],
+      "loud_db": -12.4,
+      "target_db": -21,
+      "use": "level 4: a gust, on the bridge and within 5 m of the mesa's rim: one every 5 to 11 s, from the left or the right at random, at 0.6 to 1.0 of this gain",
+      "gain": 0.108,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    },
+    "secret_stone": {
+      "files": [
+        "secret_stone_1.wav",
+        "secret_stone_2.wav",
+        "secret_stone_3.wav"
+      ],
+      "seconds": [
+        1.348,
+        1.209,
+        1.387
+      ],
+      "loud_db": -11.3,
+      "target_db": -12,
+      "use": "level 4: a hidden door of stone moves (look \"stone\": the loose stones, the coal bunker), opening or closing: a block dragged over stone. In place of the door's own sound; at the ear when he works it, else from the doorway",
+      "gain": 0.269,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "secret_wood": {
+      "files": [
+        "secret_wood_1.wav",
+        "secret_wood_2.wav",
+        "secret_wood_3.wav"
+      ],
+      "seconds": [
+        1.17,
+        1.118,
+        1.2
+      ],
+      "loud_db": -11.3,
+      "target_db": -15,
+      "use": "level 4: a hidden door of wood moves (the wine rack, the shelf, the bookcase, a panel), opening or closing: a loaded piece of furniture on a hinge nobody oils. In place of the door's own sound",
+      "gain": 0.191,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "fell_canyon": {
+      "files": [
+        "fell_canyon_1.wav",
+        "fell_canyon_2.wav"
+      ],
+      "seconds": [
+        1.363,
+        1.712
+      ],
+      "loud_db": -9.7,
+      "target_db": -15,
+      "use": "level 4: an outlaw goes over the edge into the canyon (\"fell\"): one short cry taken by the distance, the canyon saying it back. Placed where he went over, with a reach of 30 m and never under 0.3 of this gain. Nothing lands",
+      "gain": 0.159,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "fell_canyon_own": {
+      "files": [
+        "fell_canyon_own_1.wav"
+      ],
+      "seconds": [
+        1.3
+      ],
+      "loud_db": -9.8,
+      "target_db": -10,
+      "use": "level 4: the player goes over the edge (\"fell\"): his breath, then the air going past faster and faster for 1.3 s; at the ear. It ends as the screen does. Nothing lands",
+      "gain": 0.285,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    }
+  }
+}

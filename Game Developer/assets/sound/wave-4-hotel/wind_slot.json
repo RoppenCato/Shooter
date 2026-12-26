@@ -1,0 +1,13 @@
+{
+  "name": "wind_slot",
+  "category": "wave-4-hotel",
+  "gain": 0.051,
+  "use": "level 4, in the cleft and the slot (rock 5 m apart): the wind squeezed, a moan. A loop of 12 s with one side, played twice at once as wind_mountain (the second copy 6 s in). Fades in as he enters the cleft and out as he comes onto the ledge at the bridge",
+  "variations": [
+    {
+      "file": "wind_slot_1.wav",
+      "seconds": 12,
+      "peak_dbfs": -1
+    }
+  ]
+}

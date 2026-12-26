@@ -1,0 +1,13 @@
+{
+  "name": "fell_canyon_own",
+  "category": "wave-4-hotel",
+  "gain": 0.285,
+  "use": "level 4: the player goes over the edge (\"fell\"): his breath, then the air going past faster and faster for 1.3 s; at the ear. It ends as the screen does. Nothing lands",
+  "variations": [
+    {
+      "file": "fell_canyon_own_1.wav",
+      "seconds": 1.3,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -36,7 +36,7 @@ describe('the bot plays every level', () => {
       }
       console.log(`${data.id}, a bot that cannot fall:\n${rows.join('\n')}`);
       expect(cleared, 'every seed finds the way through').toBe(4);
-    });
+    }, 240000);
 
     it(`${data.id}: the balance, played honestly on the three difficulties (printed, to be read)`, () => {
       const rows = [];
@@ -58,6 +58,6 @@ describe('the bot plays every level', () => {
       }
       console.log(`${data.id}, the bot on ${seeds.length} seeds:\n${rows.join('\n')}\n  cleared: Greenhorn ${cleared.easy}/${seeds.length}, Gunslinger ${cleared.normal}/${seeds.length}, Desperado ${cleared.hard}/${seeds.length}`);
       expect(rows.length).toBe(18);
-    });
+    }, 480000);
   }
 });

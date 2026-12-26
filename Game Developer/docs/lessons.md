@@ -58,6 +58,20 @@ date. A number he has not judged is marked "pending".
    (Hank, SD, 2026-12-24) The same day he measured every hit so: a ball into wood at 8 m was heard for 0.025 s
    of 0.2 s. The game now starts what the player's own ball causes 0.15 s after his shot; whether that sounds
    late is Robin's to hear.
+7. **A first build of a place is square and empty, and its maker does not see it.** The mountain's first
+   pictures were flat walls with knife edges and a bare path: every rule of the level held and nothing looked
+   lived in. Robin, 2026-12-26: "Make sure its not so square and empty. It should feel immersive". What it took:
+   nothing ends in a straight edge (rough ground beyond every edge, walls that lean and bulge, loose rock at
+   their feet), the outline of the land in more than one rect, something to find every 20 m of a path (a camp,
+   a wagon, a tree), roofs that slope, pictures on indoor walls. Rule: before the first picture of a new place
+   goes to Robin, look at it for straight edges and for bare stretches, and fill them first.
+8. **A rect written backwards draws nothing and says nothing.** One tunnel had no walls and joined nothing
+   because its rect ran from the larger z to the smaller. Rule: a test walks every way the level promises (from
+   the cellar to each ladder), so a missing piece is a failed test and not a hole found in play.
+9. **A change to the bot is a change to every level's numbers.** Three small changes to the bot for the big
+   level left it standing at a locked door in the first level, and its numbers there fell from 6 of 6 to 4 of 6
+   with every test still green (the balance is printed, not asserted). Rule: after any change to the bot, read
+   the printed balance of every level against the last one in `docs/state/rules.md`, not only the test's tick.
 
 ## Harvested
 

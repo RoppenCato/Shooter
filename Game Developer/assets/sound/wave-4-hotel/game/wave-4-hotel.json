@@ -1,0 +1,189 @@
+{
+  "about": "The wave-4-hotel sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "wind_mountain": {
+      "files": [
+        "wind_mountain_1.ogg"
+      ],
+      "gain": 0.058,
+      "seconds": [
+        16
+      ],
+      "peak_ms": [
+        6718
+      ],
+      "event": "level 4, out of doors (the path, the mesa, the bridge): the mountain wind. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. This gain is in the open; less in the slot, more on the bridge, next to nothing under a roof (NOTES.md has the table)",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "wind_slot": {
+      "files": [
+        "wind_slot_1.ogg"
+      ],
+      "gain": 0.051,
+      "seconds": [
+        12
+      ],
+      "peak_ms": [
+        9247
+      ],
+      "event": "level 4, in the cleft and the slot (rock 5 m apart): the wind squeezed, a moan. A loop of 12 s with one side, played twice at once as wind_mountain (the second copy 6 s in). Fades in as he enters the cleft and out as he comes onto the ledge at the bridge",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "hotel_hush": {
+      "files": [
+        "hotel_hush_1.ogg"
+      ],
+      "gain": 0.024,
+      "seconds": [
+        14
+      ],
+      "peak_ms": [
+        3242
+      ],
+      "event": "level 4, under a roof above the ground (the hotel, the small houses): the wind outside the walls, the still air, a board or a beam now and then. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in). No clock in it",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "tunnel_air": {
+      "files": [
+        "tunnel_air_1.ogg"
+      ],
+      "gain": 0.032,
+      "seconds": [
+        14
+      ],
+      "peak_ms": [
+        7736
+      ],
+      "event": "level 4, in the tunnels under the mesa: close air and drips. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in), so the drips fall on both sides",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "fountain": {
+      "files": [
+        "fountain_1.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        10
+      ],
+      "peak_ms": [
+        1551
+      ],
+      "event": "level 4: the fountain in the forecourt. A loop of 10 s, placed at the fountain with a reach of 5 m (to a seventh at 12 m); this gain is at its rim",
+      "loop": true,
+      "rate": 24000
+    },
+    "clock_tick": {
+      "files": [
+        "clock_tick_1.ogg"
+      ],
+      "gain": 0.116,
+      "seconds": [
+        4
+      ],
+      "peak_ms": [
+        28
+      ],
+      "event": "level 4: the long-case clock in the lobby, tick and tock a second apart. A loop of 4 s, placed at the clock with a reach of 7 m; this gain is beside it",
+      "loop": true,
+      "rate": 24000
+    },
+    "wind_gust": {
+      "files": [
+        "wind_gust_1.ogg",
+        "wind_gust_2.ogg",
+        "wind_gust_3.ogg"
+      ],
+      "gain": 0.108,
+      "seconds": [
+        2.2,
+        2.2,
+        2.2
+      ],
+      "peak_ms": [
+        892,
+        985,
+        527
+      ],
+      "event": "level 4: a gust, on the bridge and within 5 m of the mesa's rim: one every 5 to 11 s, from the left or the right at random, at 0.6 to 1.0 of this gain",
+      "rate": 16000
+    },
+    "secret_stone": {
+      "files": [
+        "secret_stone_1.ogg",
+        "secret_stone_2.ogg",
+        "secret_stone_3.ogg"
+      ],
+      "gain": 0.269,
+      "seconds": [
+        1.348,
+        1.209,
+        1.387
+      ],
+      "peak_ms": [
+        105,
+        137,
+        900
+      ],
+      "event": "level 4: a hidden door of stone moves (look \"stone\": the loose stones, the coal bunker), opening or closing: a block dragged over stone. In place of the door's own sound; at the ear when he works it, else from the doorway"
+    },
+    "secret_wood": {
+      "files": [
+        "secret_wood_1.ogg",
+        "secret_wood_2.ogg",
+        "secret_wood_3.ogg"
+      ],
+      "gain": 0.191,
+      "seconds": [
+        1.17,
+        1.118,
+        1.2
+      ],
+      "peak_ms": [
+        192,
+        511,
+        642
+      ],
+      "event": "level 4: a hidden door of wood moves (the wine rack, the shelf, the bookcase, a panel), opening or closing: a loaded piece of furniture on a hinge nobody oils. In place of the door's own sound"
+    },
+    "fell_canyon": {
+      "files": [
+        "fell_canyon_1.ogg",
+        "fell_canyon_2.ogg"
+      ],
+      "gain": 0.159,
+      "seconds": [
+        1.363,
+        1.712
+      ],
+      "peak_ms": [
+        428,
+        574
+      ],
+      "event": "level 4: an outlaw goes over the edge into the canyon (\"fell\"): one short cry taken by the distance, the canyon saying it back. Placed where he went over, with a reach of 30 m and never under 0.3 of this gain. Nothing lands"
+    },
+    "fell_canyon_own": {
+      "files": [
+        "fell_canyon_own_1.ogg"
+      ],
+      "gain": 0.285,
+      "seconds": [
+        1.3
+      ],
+      "peak_ms": [
+        1251
+      ],
+      "event": "level 4: the player goes over the edge (\"fell\"): his breath, then the air going past faster and faster for 1.3 s; at the ear. It ends as the screen does. Nothing lands"
+    }
+  }
+}

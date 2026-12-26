@@ -1,0 +1,18 @@
+{
+  "name": "fell_canyon",
+  "category": "wave-4-hotel",
+  "gain": 0.159,
+  "use": "level 4: an outlaw goes over the edge into the canyon (\"fell\"): one short cry taken by the distance, the canyon saying it back. Placed where he went over, with a reach of 30 m and never under 0.3 of this gain. Nothing lands",
+  "variations": [
+    {
+      "file": "fell_canyon_1.wav",
+      "seconds": 1.363,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "fell_canyon_2.wav",
+      "seconds": 1.712,
+      "peak_dbfs": -1
+    }
+  ]
+}

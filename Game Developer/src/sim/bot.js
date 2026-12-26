@@ -92,12 +92,14 @@ export function botInput(g, bot, dt) {
     const W = WEAPONS[w.current];
     if (w.mag[w.current] < W.mag && w.reserve[w.current] > 0 && !w.reload) input.reload = true;
     const goal = chooseGoal(g, bot);
-    // A thing it has walked at for a long while and not got to (it cuts a doorway's corner now and then): leave
-    // it for a minute and want something else.
+    // A thing it has walked at for a long while and come no nearer to (it cuts a doorway's corner now and then):
+    // leave it for a minute and want something else. A long walk that gets shorter is no reason to give up: in
+    // a big house the key is three floors and a minute away.
     if (goal && goal.kind) {
       if (bot.wantId !== goal.id) {
         bot.wantId = goal.id;
         bot.wantT = 0;
+        bot.wantLeft = Infinity;
       }
       bot.wantT += dt;
       if (bot.wantT > 20) {
@@ -109,9 +111,24 @@ export function botInput(g, bot, dt) {
       bot.repathT -= dt;
       const key = `${Math.round(goal.x)},${Math.round(goal.z)}`;
       if (!bot.path || bot.repathT <= 0 || key !== bot.goalKey) {
-        bot.path = findPath(g.nav, p.x, p.y, p.z, goal.x, goal.y ?? p.y, goal.z, 60000);
-        // Something behind a locked door or up on a roof: leave it for now and want something else.
-        if (!bot.path && goal.kind) bot.avoid[goal.id] = g.t + 25;
+        // A level on land that climbs is long and on many floors: its ways take more looking for.
+        bot.path = findPath(g.nav, p.x, p.y, p.z, goal.x, goal.y ?? p.y, goal.z, g.level.land ? 250000 : 60000);
+        // Something behind a locked door or up on a roof, or a man on a floor no stair leads to: leave it for
+        // now and want something else.
+        if (!bot.path && goal.id) bot.avoid[goal.id] = g.t + 25;
+        if (!bot.path && goal.door) (bot.flip ??= {})[goal.door] = !bot.flip[goal.door];
+        if (bot.path && goal.kind) {
+          let left = 0;
+          let [ax, az, ay] = [p.x, p.z, p.y];
+          for (const [bx, bz, by] of bot.path) {
+            left += Math.hypot(bx - ax, bz - az) + Math.abs(by - ay);
+            [ax, az, ay] = [bx, bz, by];
+          }
+          if (left < (bot.wantLeft ?? Infinity) - 1) {
+            bot.wantLeft = left;
+            bot.wantT = 0;
+          }
+        }
         bot.pathI = 0;
         bot.repathT = 1.2;
         bot.goalKey = key;
@@ -175,24 +192,29 @@ function chooseGoal(g, bot) {
     const def = PICKUPS[k.kind];
     const want = (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && w.owned[def.ammo] && w.mag[def.ammo] + w.reserve[def.ammo] < 14);
     if (!want) continue;
-    const d = Math.hypot(k.x - p.x, k.z - p.z) * (def.key || def.weapon ? 0.5 : 1);
+    const d = (Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8) * (def.key || def.weapon ? 0.5 : 1);
     if (d < bestD && d < 60) {
       best = k;
       bestD = d;
     }
   }
   if (best) return best;
-  // A locked door he has the key for: stand before it (E opens it).
+  // A locked door he has the key for: go and stand a step before it, on its own floor (E opens it). Before it:
+  // on the side a house's door looks out of, else on one side of its leaf; when no way is found to that side,
+  // the other is tried (`bot.flip`). The door's own square is shut to way-finding while it is locked.
   for (const d of g.doors) {
-    if (d.locked && g.keys[d.locked]) {
-      const out = d.side === 'n' ? [0, -1] : d.side === 's' ? [0, 1] : d.side === 'w' ? [-1, 0] : [1, 0];
-      return { x: d.cx + out[0] * 1.2, z: d.cz + out[1] * 1.2 };
-    }
+    if (!d.locked || !g.keys[d.locked]) continue;
+    const out = d.side === 'n' ? [0, -1] : d.side === 's' ? [0, 1] : d.side === 'w' ? [-1, 0] : d.side === 'e' ? [1, 0] : d.x1 - d.x0 < d.z1 - d.z0 ? [1, 0] : [0, 1];
+    const k = bot.flip?.[d.id] ? -1.2 : 1.2;
+    return { x: d.cx + out[0] * k, z: d.cz + out[1] * k, y: d.y0, door: d.id };
   }
   // The nearest outlaw that can be walked to; one with a key before the rest.
   for (const e of g.enemies) {
     if (!e.alive || e.peaceful) continue;
-    const d = Math.hypot(e.x - p.x, e.z - p.z) * (e.carries ? 0.3 : 1) + (e.hold ? 40 : 0);
+    // A man on another floor is a long walk off, however near he stands on the map. One no way was found to a
+    // moment ago comes after all the others; when he is the last, the bot walks at him all the same (a man on a
+    // roof is shot from under it).
+    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries ? 0.3 : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
     if (d < bestD) {
       best = e;
       bestD = d;

@@ -303,6 +303,41 @@ Not heard by anyone. Checked in the pane with the sound running silent: the thre
 does, the long whistle at 1.5 s, the plate between the caboose and the box car, a fall; no error. A song for the
 level: three versions are being written by Hank, SD; none in the game.
 
+## The hotel in the mountains (`assets/sound/wave-4-hotel/`, Hank, SD, copied 2026-12-27 from his `out\wave-4-hotel`, his commit 03d97fa)
+
+Asked on 2026-12-26 after Robin's "a massive hotel in the mountains" and "It should feel immersive". Eighteen
+OGG files, 402 KB; his `NOTES.md` in the folder has every gain, the table of who plays what where, the origins
+(all CC0, nothing downloaded) and what he doubts (the fountain and the drips). **Nobody has heard any of it.**
+
+How the game plays it (`peaks` in `src/audio/sound.js`, once a frame on a level that has `air`):
+
+- **Every part of the level has its own air.** Four beds run all the while and only their loudness moves, each
+  gliding over about a second and a half: `wind_mountain` (open ground 1, the cleft and the slot 0.4, the bridge
+  1.4, under a roof 0.06), `wind_slot` (the cleft and the slot only, gone at the ledge where the hotel is first
+  seen), `hotel_hush` (under a roof 1, the cellar 0.6), `tunnel_air` (a tunnel or a shaft; at the window in the
+  cliff the mountain's wind comes in). His numbers, his table.
+- **Where he stands** is told from the level's `air` (`src/data/levels/canyon-queen.js`, mine): under the mesa's
+  top inside the hotel's walls is the cellar, elsewhere a tunnel; else a ray up from the eye finds a roof within
+  16 m or does not (as on the train); else the rects of the cleft and slot, and of the bridge; else open ground.
+- **A bed has one side and is 12 to 16 s** (his choice, to save weight): the game plays two copies at once, one
+  to the left at its own speed, one to the right started half the loop in and 6 in 100 slower.
+- `wind_gust`: on the bridge, and on open ground that is not in the level's `calm` rects (the mesa more than 5 m
+  from a rim): one every 5 to 11 s, from one side, at 0.6 to 1.0.
+- `fountain`: placed at the fountain, reach 5 m; through a wall a quarter (mine), under the ground nothing.
+- `clock_tick`: placed at the long-case clock in the lobby (`src/data/grand.js` stands one against the east
+  wall, mine), reach 7 m, only under the hotel's roof.
+- `secret_stone`, `secret_wood`: a door of kind "secret", opening and closing, by its look.
+- `fell_canyon_own`: started the moment he is in the air with nothing under him down to the low line (from the
+  mesa that is 1.3 s before the try ends, the length of the sound). No body lands: `fell_off` and
+  `player_died` are not played for a fall on such a level. `fell_canyon`: an outlaw's fall, from where he went
+  over, reach 30 m, never under 0.3. It starts when he passes the low line, not as he leaves the edge.
+- No street's air is played on this level (`ambience` is told the level has its own).
+
+Checked in the pane with the sound running silent (`?drive=1&vol=0`): all six loops start (the 16 kHz files
+decode), the air named for fourteen places is the right one, gusts come, a wine rack and the loose stones play
+their own sounds, the player's fall plays once and nothing else. Not heard by anyone. Open: a song (three
+versions, his, waiting for a playback device).
+
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the

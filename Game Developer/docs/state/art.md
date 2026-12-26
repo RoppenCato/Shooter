@@ -476,6 +476,13 @@ Robin's pick. Asked of Virgil, AD the same day, and told the new sizes (`docs/ar
 train"). Its pictures: `docs/shots/44-train-outside.jpg`, `45-train-cars.jpg`, `46-train-rooms.jpg` (the
 first train: `43-noon-train.jpg`).
 
+## The hotel in the mountains: all of it a stand-in (Wade, GD, 2026-12-26)
+
+The Canyon Queen has nothing of Virgil, AD's yet but his sky, his plants and his painted men. Mine, in code:
+the rock and its bands, the canyon, the six houses' boards, roofs and paint (cream boards, white trim, slates),
+the lobby's floor of black and white squares, the rails, the hidden doors' looks, the tunnels' timbers. Asked of
+him on 2026-12-26 as big work (three stills first): `docs/art-demands.md`.
+
 ## Budgets
 
 In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 9000 triangles near

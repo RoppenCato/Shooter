@@ -9,7 +9,7 @@ import { gather, hits } from './collide.js';
 const SQRT2 = Math.SQRT2;
 const STEP = 0.4; // a body steps up this much (src/data/player.js, stepHeight)
 const REACH = 1.2; // two places side by side are never joined across more height than this
-const TOO_HIGH = 30; // nobody stands on the walls round the level
+const TOO_HIGH = 130; // nobody stands on the walls round the level (40 m high, 140 where the land climbs)
 // The eight squares round one, in the order the links are kept.
 const DC = [-1, 0, 1, -1, 1, -1, 0, 1];
 const DR = [-1, -1, -1, 0, 0, 1, 1, 1];
@@ -52,7 +52,7 @@ export function makeNav(world, bounds, cell = 0.5, r = 0.32, h = 1.8) {
         tops.length = 0;
         for (let k = 0; k < wide.length; k++) {
           const b = wide[k];
-          if (b.see || b.y1 > TOO_HIGH || !(x + r > b.x0 + 1e-4 && x - r < b.x1 - 1e-4 && z + r > b.z0 + 1e-4 && z - r < b.z1 - 1e-4)) continue;
+          if (b.see || b.noStand || b.mat === 'edge' || b.y1 > TOO_HIGH || !(x + r > b.x0 + 1e-4 && x - r < b.x1 - 1e-4 && z + r > b.z0 + 1e-4 && z - r < b.z1 - 1e-4)) continue;
           if (!tops.includes(b.y1)) tops.push(b.y1);
         }
         tops.sort((p, q) => p - q);

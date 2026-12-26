@@ -7,10 +7,11 @@ import * as THREE from 'three';
 import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
 import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
 import { signTexture, grassTexture } from './paint.js';
-import { blockedAt } from '../sim/collide.js';
+import { blockedAt, raycast } from '../sim/collide.js';
 import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
-import { buildTrain, carCoat } from './train.js';
+import { buildTrain, carCoat, drawTrim } from './train.js';
+import { buildMountain, landCoat } from './mountain.js';
 
 const DIRT = PALETTE.dirt.map((c) => rgb(c, 1.18));
 const ROAD = PALETTE.road.map((c) => rgb(c, 1.15));
@@ -73,6 +74,8 @@ function makeMaterials(paint) {
     glass: lam(paint.plain),
     cream: lam(paint.plain, { color: PALETTE.cream }),
     water: lam(paint.plain, { color: '#27464f' }),
+    // What shines of itself: a lamp's glass, a lit blind, a fire's mouth. No light falls on it; its colour is its tint.
+    glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
   };
 }
 
@@ -307,6 +310,42 @@ function buildDoors(level, group, paint) {
   const cover = { value: 0.2 };
   const wood = skyLit(new THREE.MeshLambertMaterial({ map: paint.door }), cover);
   const iron = skyLit(new THREE.MeshLambertMaterial({ color: '#2c2824' }), cover);
+  // A hidden door looks like what stands round it (a stand-in until Virgil, AD's): stone, a rack of bottles, a
+  // shelf, a case of books. It is a little proud of its wall or a little behind it: that is how it is found.
+  const hidden = {
+    stone: skyLit(new THREE.MeshLambertMaterial({ map: paint.stone }), cover),
+    wood: skyLit(new THREE.MeshLambertMaterial({ map: paint.darkWood }), cover),
+    green: skyLit(new THREE.MeshLambertMaterial({ color: '#2f4a2c' }), cover),
+    pale: skyLit(new THREE.MeshLambertMaterial({ color: '#c9b99a' }), cover),
+    books: ['#3f5a44', '#6b4a30', '#a8793a', '#2f5559'].map((c) => skyLit(new THREE.MeshLambertMaterial({ color: c }), cover)),
+  };
+  const hiddenLeaf = (pivot, d, lw) => {
+    const put = (mat, w, h, t, x, y, z = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      pivot.add(m);
+    };
+    const H = d.height;
+    if (d.look === 'stone' || d.look === 'panel') return put(hidden.stone, lw - 0.02, H - 0.02, 0.34, lw / 2, H / 2);
+    put(hidden.wood, lw - 0.02, H - 0.02, 0.1, lw / 2, H / 2);
+    for (const s of [-1, 1]) {
+      for (const x of [0.03, lw - 0.03]) put(hidden.wood, 0.05, H - 0.02, 0.2, x, H / 2, s * 0.14);
+      for (let y = 0.1, row = 0; y < H - 0.2; y += 0.44, row++) {
+        put(hidden.wood, lw - 0.06, 0.035, 0.2, lw / 2, y, s * 0.14);
+        if (d.look === 'rack') for (let x = 0.14; x < lw - 0.1; x += 0.13) put(hidden.green, 0.075, 0.075, 0.2, x, y + 0.07 + (Math.round(x * 50) % 2) * 0.1, s * 0.14);
+        else if (d.look === 'books') {
+          let x = 0.07;
+          for (let k = 0; x < lw - 0.12; k++) {
+            const w = 0.045 + ((k * 7 + row * 3) % 4) * 0.012;
+            put(hidden.books[(k + row) % 4], w - 0.006, 0.26 + ((k + row) % 3) * 0.035, 0.15, x + w / 2, y + 0.15 + ((k + row) % 3) * 0.017, s * 0.14);
+            x += w;
+          }
+        } else for (let x = 0.2; x < lw - 0.15; x += 0.3) put(hidden.pale, 0.14, 0.2, 0.14, x, y + 0.12, s * 0.14);
+      }
+    }
+  };
   return level.doors.map((d) => {
     // A door of a house whose picture is Virgil, AD's is drawn there.
     if (d.drawn) return { id: d.id, leaves: [], a: d.open ? 1 : 0 };
@@ -349,6 +388,8 @@ function buildDoors(level, group, paint) {
           strap.position.set(lw / 2, v, 0);
           pivot.add(strap);
         }
+      } else if (d.secret) {
+        hiddenLeaf(pivot, d, lw);
       } else {
         const g = new THREE.BoxGeometry(lw - 0.03, d.height - 0.04, 0.05);
         g.translate(lw / 2, d.height / 2, 0);
@@ -357,9 +398,11 @@ function buildDoors(level, group, paint) {
         leaf.receiveShadow = true;
         pivot.add(leaf);
       }
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.12), iron);
-      handle.position.set(lw - 0.13, 1.02, 0);
-      pivot.add(handle);
+      if (!d.secret) {
+        const handle = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.12), iron);
+        handle.position.set(lw - 0.13, 1.02, 0);
+        pivot.add(handle);
+      }
       if (d.locked) {
         const band = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.03, 0.1, 0.08), iron);
         band.position.set(lw / 2, 1.2, 0);
@@ -399,7 +442,7 @@ function windy(material, time, strength) {
 const GROWN = new Set(['tree', 'cactus', 'pricklypear', 'rock']);
 
 /** The sage, the chamisa and the dry grass, thick on the plain and thin in the town. */
-function buildScatter(level, lay, group, time, quality, land, sky) {
+function buildScatter(level, lay, group, time, quality, land, sky, site = null) {
   const [bx0, bz0, bx1, bz1] = level.bounds;
   const world = level.world;
   const rng = makeRng(hash(`scatter:${level.id}`));
@@ -422,6 +465,15 @@ function buildScatter(level, lay, group, time, quality, land, sky) {
       const x = range(rng, bx0 - margin, bx1 + margin);
       const z = range(rng, bz0 - margin, bz1 + margin);
       const inside = lay.inside(x, z);
+      if (site) {
+        // Land that climbs says itself where a bush may stand, and how high the ground is there.
+        const y = site.grow(x, z);
+        if (y === null || (inside ? inLeft <= 0 : outLeft <= 0) || (inside && blockedAt(world, x, y + 0.05, z, 0.35, 0.6))) continue;
+        if (inside) inLeft -= 1;
+        else outLeft -= 1;
+        out.push([x, y, z]);
+        continue;
+      }
       if (inside) {
         if (inLeft <= 0 || lay.road(x, z) > 0.25 || lay.house(x, z) < clear || blockedAt(world, x, 0, z, 0.35, 0.6)) continue;
         inLeft -= 1;
@@ -564,13 +616,15 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
 
   // A train's level has no ground of its own: the land runs past it, with the track (src/view/train.js).
   const train = level.train ? buildTrain(level, mats, batch, quality, (place) => buildMesas(level, place), BARE) : null;
-  group.add(train ? train.group : buildGround(level, lay, mats, probe));
+  // Land that climbs (src/data/land.js) has its own picture too: the mountain, the canyon, the far rims.
+  const mountain = !train && level.land ? buildMountain(level, mats, batch, probe, drawTrim, BARE, lay) : null;
+  group.add(train ? train.group : mountain ? mountain.group : buildGround(level, lay, mats, probe));
 
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
   for (const b of level.world.boxes) {
     if (!b.draw) continue;
-    const k = 0.9 + 0.2 * h2(b.i * 7, 13);
-    const coats = b.building ? (train ? carCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
+    const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
+    const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
     const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
@@ -585,7 +639,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
   const lamps = level.view.lights.map((l, i) => {
     const on = l.kind === 'fire' || dark || !!l.inside;
-    if (l.kind === 'lamp' && !l.drawn) {
+    if (l.kind === 'lamp' && !l.drawn && !l.own) {
       const glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
       glass.position.set(l.x, l.y, l.z);
       group.add(glass);
@@ -595,7 +649,19 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
         batch.box('iron', l.x - 0.08, l.y - 0.14, l.z - 0.08, l.x + 0.08, l.y - 0.11, l.z + 0.08, { sky: 0.4 });
       }
     }
-    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
+    // A plan's own lamp is on a wall or close under a ceiling, and a real light that close burns a white spot
+    // into the boards: its light stands off from whatever is within reach, and its glow is small.
+    const at = [l.x, l.y, l.z];
+    if (l.own) {
+      for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]]) {
+        const hit = raycast(level.world, l.x, l.y, l.z, dx, dy, dz, 0.9);
+        if (!hit) continue;
+        at[0] -= dx * (0.9 - hit.t);
+        at[1] -= dy * (0.9 - hit.t);
+        at[2] -= dz * (0.9 - hit.t);
+      }
+    }
+    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
   });
 
   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
@@ -615,8 +681,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   }
   for (const mesh of batch.build(mats)) group.add(mesh);
   const doors = buildDoors(level, group, paint);
-  const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe);
-  if (!train) group.add(buildMesas(level));
+  const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);
+  if (!train && !mountain) group.add(buildMesas(level));
 
   return {
     group,
@@ -626,6 +692,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     mats,
     /** A train's speed, where its smoke comes from and how low its land lies (src/view/train.js), or null. */
     train: train?.info ?? null,
+    /** How high the ground stands at a place, as it is drawn. */
+    ground: mountain ? mountain.shape.height : (x, z) => groundHeight(level.bounds, x, z),
     /** Swings the doors towards what the game says, lets the wind blow, and runs a train's land past. */
     update(g, dt, t, alpha = 1) {
       time.value = t;
@@ -642,6 +710,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     },
     dispose() {
       plants?.dispose();
+      mountain?.dispose();
       group.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
       });

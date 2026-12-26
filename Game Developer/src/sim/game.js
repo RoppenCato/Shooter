@@ -96,6 +96,19 @@ export function stepGame(g, input, dt = STEP) {
     }
     if (p.swept) p.z = Math.min(g.level.bounds[3] + SWEPT, p.z + train.speed * dt);
   }
+  // In the mountains (src/data/land.js): who comes lower than the land's `low` has fallen into the canyon. He
+  // need not have landed: the try is over while he falls.
+  const pit = !train && Number.isFinite(g.level.gone) ? g.level.gone : null;
+  if (pit !== null && !p.fell && p.y < pit) {
+    p.fell = true;
+    p.health = 0;
+    p.alive = false;
+    events.push({ type: 'fell', who: 'player', x: p.x, y: p.y, z: p.z });
+    if (g.status === 'playing') {
+      g.status = 'dead';
+      events.push({ type: 'died', fell: true });
+    }
+  }
 
   if (g.status === 'playing') {
     g.stats.time = g.t;
@@ -138,6 +151,14 @@ export function stepGame(g, input, dt = STEP) {
         if (e.alive) hurtEnemy(g, e, 1e6, false, events, api);
       }
       if (e.swept) e.z = Math.min(g.level.bounds[3] + SWEPT, e.z + train.speed * dt);
+    }
+  }
+  if (pit !== null) {
+    for (const e of g.enemies) {
+      if (e.fell || e.y >= pit) continue;
+      e.fell = true;
+      events.push({ type: 'fell', who: e.id, x: e.x, y: e.y, z: e.z });
+      if (e.alive) hurtEnemy(g, e, 1e6, false, events, api);
     }
   }
 
@@ -264,8 +285,8 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
 }
 
 function drop(g, kind, x, y, z, amount) {
-  // Beside a train nothing is left lying: the land takes it away.
-  if (g.level.train && y < g.level.train.floor) return;
+  // Beside a train nothing is left lying: the land takes it away. Nor in a canyon.
+  if (Number.isFinite(g.level.gone) && y < g.level.gone) return;
   g.drops += 1;
   g.pickups.push({ id: `d${g.drops}`, kind, x, y, z, taken: false, dropped: true, amount });
 }
@@ -359,6 +380,8 @@ function findUse(g) {
       const gap = p.y >= d.y1 - 0.3 ? p.y - d.y1 : d.y0 - (p.y + p.h);
       if (dist > 1.5 || gap > 1.3) continue;
     } else if (dist > P.useReach || p.y > d.y1 || p.y + p.h < d.y0) continue;
+    // A hidden door nobody has opened yet is found only by a man who stands right at it.
+    if (d.secret && !d.found && dist > 1.5) continue;
     const dot = dist > 0.01 ? (dx * f[0] + dz * f[2]) / dist : 1;
     if (dist > 0.7 && dot < 0.3) continue;
     const score = dist - dot;
@@ -369,8 +392,8 @@ function findUse(g) {
   }
   if (seen && (!best || seen.dist < Math.hypot(best.cx - p.x, best.cz - p.z))) return { kind: 'thing', thing: seen.thing, id: seen.thing.id, text: `Pick up the ${THINGS[seen.thing.kind].name}`, can: true };
   if (!best) return null;
-  const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : 'door';
-  let text = best.open ? `Close the ${name}` : `Open the ${name}`;
+  const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : best.kind === 'secret' ? best.name : 'door';
+  let text = best.open ? `Close the ${name}` : best.kind === 'secret' ? `Push the ${name}` : `Open the ${name}`;
   let can = true;
   if (best.locked) {
     can = !!g.keys[best.locked];
@@ -389,6 +412,11 @@ function useDoor(g, d, events) {
     for (const c of d.cells) g.nav.blocked[c] = 0;
     events.push({ type: 'unlocked', id: d.id });
   }
+  // A hidden door, opened for the first time: from now on the outlaws know the way through it too.
+  if (d.secret && !d.found) {
+    d.found = true;
+    for (const c of d.cells) g.nav.blocked[c] = 0;
+  }
   if (d.open) {
     // Shut only when nobody and nothing stands in the doorway.
     if (inDoorway(d, g.player) || g.enemies.some((e) => e.alive && inDoorway(d, e))) return;
@@ -406,7 +434,7 @@ function inDoorway(d, b) {
 /** An outlaw who walks into a shut, unlocked door opens it. */
 function openDoorAt(g, x, z, body, events) {
   for (const d of g.doors) {
-    if (d.open || d.locked || d.flat) continue;
+    if (d.open || d.locked || d.flat || (d.secret && !d.found)) continue;
     if (Math.hypot(d.cx - x, d.cz - z) > 1.3 || body.y > d.y1 || body.y + body.h < d.y0) continue;
     d.open = true;
     d.solid = false;

@@ -272,8 +272,8 @@ function wheel(batch, x, z, r, paint = null) {
   across(batch, 'iron', r * 0.3, x - 0.09, x + 0.09, RAIL + r, z, { sky: 0.5, tint: BLACK }, 10);
 }
 
-/** What a plan carries for the eye alone (src/data/cars.js, `trim`), set down where its car stands. */
-function drawTrim(batch, plan, x, z, coat) {
+/** What a plan carries for the eye alone (src/data/cars.js, `trim`), set down where its car stands, `up` metres high. */
+export function drawTrim(batch, plan, x, z, coat, up = 0) {
   for (const p of plan.trim ?? []) {
     const raw = Array.isArray(p) ? p[7] : p.tint;
     const o = {};
@@ -281,10 +281,63 @@ function drawTrim(batch, plan, x, z, coat) {
     else if (raw) o.tint = raw;
     const sky = Array.isArray(p) ? p[8] : p.sky;
     if (sky !== undefined && sky !== null) o.sky = sky;
-    if (Array.isArray(p)) batch.box(p[6], x + p[0], p[1], z + p[2], x + p[3], p[4], z + p[5], o);
-    else if (p.up) upright(batch, p.mat, p.r, p.r1, x + p.x, p.y0, p.y1, z + p.z, { ...o, at: [x + p.x, p.y1 + 0.05, z + p.z] }, 10);
-    else if (p.along) along(batch, p.mat, p.r, p.r, x + p.x, p.y, z + p.z0, z + p.z1, { ...o, at: [x + p.x, p.y + p.r + 0.05, z + (p.z0 + p.z1) / 2] }, 10);
-    else if (p.across) across(batch, p.mat, p.r, x + p.x0, x + p.x1, p.y, z + p.z, { ...o, at: [x + (p.x0 + p.x1) / 2, p.y + p.r + 0.05, z + p.z] }, 12);
+    if (Array.isArray(p)) batch.box(p[6], x + p[0], up + p[1], z + p[2], x + p[3], up + p[4], z + p[5], o);
+    else if (p.up) upright(batch, p.mat, p.r, p.r1, x + p.x, up + p.y0, up + p.y1, z + p.z, { ...o, at: [x + p.x, up + p.y1 + 0.05, z + p.z] }, 10);
+    else if (p.along) along(batch, p.mat, p.r, p.r, x + p.x, up + p.y, z + p.z0, z + p.z1, { ...o, at: [x + p.x, up + p.y + p.r + 0.05, z + (p.z0 + p.z1) / 2] }, 10);
+    else if (p.across) across(batch, p.mat, p.r, x + p.x0, x + p.x1, up + p.y, z + p.z, { ...o, at: [x + (p.x0 + p.x1) / 2, up + p.y + p.r + 0.05, z + p.z] }, 12);
+    else if (p.hip) hip(batch, p, x, z, up, o, coat);
+  }
+}
+
+const SAME = new THREE.Matrix4();
+/**
+ * A roof that slopes: from the rect `hip` [x0, z0, x1, z1] at y0 up to the same rect drawn in by `in` [x, z] at y1.
+ * Drawn in by half its width it comes to a ridge or a point; by nothing on one side, that side is a gable's end
+ * (`end`: { mat, tint } for it). `open`: no top (a skirt round a flat roof).
+ */
+function hip(batch, p, x, z, up, o, coat) {
+  const [x0, z0, x1, z1] = [x + p.hip[0], z + p.hip[1], x + p.hip[2], z + p.hip[3]];
+  const y0 = up + p.y0;
+  const y1 = up + p.y1;
+  const mx = (x0 + x1) / 2;
+  const mz = (z0 + z1) / 2;
+  const a0 = Math.min(x0 + p.in[0], mx);
+  const a1 = Math.max(x1 - p.in[0], mx);
+  const c0 = Math.min(z0 + p.in[1], mz);
+  const c1 = Math.max(z1 - p.in[1], mz);
+  const A = [x0, y0, z0];
+  const B = [x1, y0, z0];
+  const C = [x1, y0, z1];
+  const D = [x0, y0, z1];
+  const a = [a0, y1, c0];
+  const b = [a1, y1, c0];
+  const c = [a1, y1, c1];
+  const d = [a0, y1, c1];
+  const lists = { roof: [], end: [] };
+  const face = (pts, out, which) => {
+    const P = lists[which];
+    for (const [q, r, s] of pts.length === 4 ? [[pts[0], pts[1], pts[2]], [pts[0], pts[2], pts[3]]] : [pts]) {
+      const n = [(r[1] - q[1]) * (s[2] - q[2]) - (r[2] - q[2]) * (s[1] - q[1]), (r[2] - q[2]) * (s[0] - q[0]) - (r[0] - q[0]) * (s[2] - q[2]), (r[0] - q[0]) * (s[1] - q[1]) - (r[1] - q[1]) * (s[0] - q[0])];
+      if (Math.hypot(n[0], n[1], n[2]) < 1e-7) continue;
+      if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) P.push(...q, ...s, ...r);
+      else P.push(...q, ...r, ...s);
+    }
+  };
+  face([A, B, b, a], [0, 0.3, -1], p.in[1] === 0 ? 'end' : 'roof');
+  face([D, C, c, d], [0, 0.3, 1], p.in[1] === 0 ? 'end' : 'roof');
+  face([A, D, d, a], [-1, 0.3, 0], p.in[0] === 0 ? 'end' : 'roof');
+  face([B, C, c, b], [1, 0.3, 0], p.in[0] === 0 ? 'end' : 'roof');
+  if (!p.open && a1 - a0 > 0.01 && c1 - c0 > 0.01) face([a, b, c, d], [0, 1, 0], 'roof');
+  for (const which of ['roof', 'end']) {
+    if (!lists[which].length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(lists[which], 3));
+    g.computeVertexNormals();
+    const end = which === 'end' && p.end;
+    const raw = end ? p.end.tint : null;
+    const tint = Array.isArray(raw) && raw[0] === 'coat' ? (coat ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw;
+    batch.add(end ? p.end.mat : p.mat, g, SAME, { ...o, ...(tint ? { tint } : {}), flat: true, sky: o.sky ?? 1 });
+    g.dispose();
   }
 }
 

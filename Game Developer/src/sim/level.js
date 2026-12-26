@@ -13,16 +13,18 @@ import { PLAYER } from '../data/player.js';
 import { THINGS } from '../data/things.js';
 import { HOUSES } from '../data/houses.js';
 import { CARS } from '../data/cars.js';
+import { GRAND } from '../data/grand.js';
 import { HORSE } from '../data/horses.js';
 import { SOLID, SOLID_MAT } from '../data/dressing.js';
+import { landBoxes, landFaults, landFloor } from '../data/land.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
 const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
-/** Every plan a level may build to: Virgil, AD's houses and the cars of a train (src/data/cars.js). */
-export const PLANS = { ...HOUSES, ...CARS };
+/** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -65,11 +67,26 @@ export function readLevel(data, plans = PLANS) {
     boxes.push({ x0: Math.min(x0, x1), y0: Math.min(y0, y1), z0: Math.min(z0, z1), x1: Math.max(x0, x1), y1: Math.max(y0, y1), z1: Math.max(z0, z1), mat, draw: true, ...extra });
   };
   // The ground under everything, and walls nobody sees round the edge, so nobody leaves the level.
+  // Where the land climbs (src/data/land.js) those walls stand higher than any roof up there.
+  const edge = data.land ? 140 : 40;
   add(bx0 - 300, -3, bz0 - 300, bx1 + 300, 0, bz1 + 300, 'ground', { draw: false });
-  add(bx0 - 2, 0, bz0 - 2, bx0, 40, bz1 + 2, 'edge', { draw: false });
-  add(bx1, 0, bz0 - 2, bx1 + 2, 40, bz1 + 2, 'edge', { draw: false });
-  add(bx0 - 2, 0, bz0 - 2, bx1 + 2, 40, bz0, 'edge', { draw: false });
-  add(bx0 - 2, 0, bz1, bx1 + 2, 40, bz1 + 2, 'edge', { draw: false });
+  add(bx0 - 2, 0, bz0 - 2, bx0, edge, bz1 + 2, 'edge', { draw: false });
+  add(bx1, 0, bz0 - 2, bx1 + 2, edge, bz1 + 2, 'edge', { draw: false });
+  add(bx0 - 2, 0, bz0 - 2, bx1 + 2, edge, bz0, 'edge', { draw: false });
+  add(bx0 - 2, 0, bz1, bx1 + 2, edge, bz1 + 2, 'edge', { draw: false });
+  // Land that is not flat: a path that climbs, a mesa, rock (src/data/land.js). The picture draws it its own way.
+  let land = null;
+  if (data.land !== undefined) {
+    const faults = landFaults(data.land);
+    for (const f of faults) say(f);
+    if (!faults.length) {
+      land = data.land;
+      for (const b of landBoxes(land)) add(b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.mat, b.noStand ? { draw: false, land: true, noStand: true } : { draw: false, land: true });
+    }
+  }
+
+  // The ground's own height at a place: 0 on flat land, the path's or the mesa's where the land climbs.
+  const base = (x, z) => (land ? landFloor(land, x, z) ?? 0 : 0);
 
   const doors = [];
   const lights = [];
@@ -87,7 +104,8 @@ export function readLevel(data, plans = PLANS) {
       continue;
     }
     const y = num(b.y, 0);
-    add(at[0] - size[0] / 2, y, at[1] - size[2] / 2, at[0] + size[0] / 2, y + size[1], at[1] + size[2] / 2, b.mat ?? 'planks');
+    // "see": it stops a body and lets a ball and a look through; "hid": it is felt and nobody draws it.
+    add(at[0] - size[0] / 2, y, at[1] - size[2] / 2, at[0] + size[0] / 2, y + size[1], at[1] + size[2] / 2, b.mat ?? 'planks', { ...(b.how === 'see' || b.how === 'rail' || b.how === 'air' ? { see: true } : {}), ...(b.how === 'rail' ? { rail: true, draw: false } : {}), ...(b.how === 'air' ? { air: true, draw: false } : {}), ...(b.how === 'hid' ? { draw: false } : {}), ...(threeNumbers(b.tint) ? { tint: b.tint } : {}) });
   }
 
   for (const [n, s] of (data.stairs ?? []).entries()) {
@@ -165,9 +183,12 @@ export function readLevel(data, plans = PLANS) {
     ids.add(hid);
     const front = SIDES.includes(raw.front) ? raw.front : 's';
     const f = frame(front, at[0], at[1]);
+    // A house on high ground says how high its own ground lies: "y". Everything of its plan is lifted by it.
+    const up = num(raw.y, 0);
+    f.up = up;
     frames.set(hid, f);
     const drawn = !!plan.drawn;
-    const tag = { building: hid, draw: !drawn };
+    const tag = plan.even ? { building: hid, draw: !drawn, even: true } : { building: hid, draw: !drawn };
     const bad = (what, k, needs) => say(`${what} number ${k + 1} of the plan "${raw.plan}" needs ${needs}.`);
     for (const [k, b] of (plan.boxes ?? []).entries()) {
       if (!Array.isArray(b) || !b.slice(0, 6).every(Number.isFinite) || b.length < 6) {
@@ -179,7 +200,7 @@ export function readLevel(data, plans = PLANS) {
       // and "bars" is that, drawn as iron bars; "hid" is felt and not drawn (the picture has a shape of its own
       // there). A ninth place is the box's colour: a tint over its material, for the picture.
       const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
-      add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
+      add(r[0], b[1] + up, r[1], r[2], b[4] + up, r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
     }
     for (const [k, d] of (plan.doors ?? []).entries()) {
       if (![d.x, d.y, d.z].every(Number.isFinite) || (d.along !== 'x' && d.along !== 'z')) {
@@ -191,7 +212,11 @@ export function readLevel(data, plans = PLANS) {
       const [cx, cz] = f.pt(d.x, d.z);
       const alongX = f.alongX(d.along);
       const bars = d.kind === 'bars';
-      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : 'door', side: alongX ? 's' : 'e', alongX, locked: d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y, y1: d.y + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
+      // A hidden door (kind "secret") looks like what it is in ("look": a wine rack, a bookcase, a wall of stone):
+      // nobody but the player opens it, and the outlaws know no way through it until he has.
+      const secret = d.kind === 'secret';
+      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : secret ? 'secret' : 'door', side: alongX ? 's' : 'e', alongX, locked: d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y + up, y1: d.y + up + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
+      if (secret) Object.assign(door, { secret: true, found: !!d.open, look: typeof d.look === 'string' ? d.look : 'panel', name: typeof d.name === 'string' ? d.name : 'panel' });
       if (alongX) Object.assign(door, { x0: cx - w / 2, x1: cx + w / 2, z0: cz - 0.04, z1: cz + 0.04 });
       else Object.assign(door, { x0: cx - 0.04, x1: cx + 0.04, z0: cz - w / 2, z1: cz + w / 2 });
       doors.push(door);
@@ -203,7 +228,7 @@ export function readLevel(data, plans = PLANS) {
         continue;
       }
       const r = f.rect(d.x - d.w / 2, d.z - d.d / 2, d.x + d.w / 2, d.z + d.d / 2);
-      doors.push({ id: `${hid}-${d.id ?? `hatch${k + 1}`}`, building: hid, kind: 'hatch', flat: true, side: 's', alongX: true, locked: d.locked ?? null, open: !!d.open, width: r[2] - r[0], height: r[3] - r[1], y0: d.y - 0.07, y1: d.y, solid: !d.open, mat: 'door', drawn, x0: r[0], x1: r[2], z0: r[1], z1: r[3], cx: (r[0] + r[2]) / 2, cz: (r[1] + r[3]) / 2 });
+      doors.push({ id: `${hid}-${d.id ?? `hatch${k + 1}`}`, building: hid, kind: 'hatch', flat: true, side: 's', alongX: true, locked: d.locked ?? null, open: !!d.open, width: r[2] - r[0], height: r[3] - r[1], y0: d.y + up - 0.07, y1: d.y + up, solid: !d.open, mat: 'door', drawn, x0: r[0], x1: r[2], z0: r[1], z1: r[3], cx: (r[0] + r[2]) / 2, cz: (r[1] + r[3]) / 2 });
     }
     for (const [k, l] of (plan.ladders ?? []).entries()) {
       if (![l.x, l.z, l.y0, l.y1].every(Number.isFinite) || !SIDES.includes(l.face) || !(l.y1 > l.y0)) {
@@ -216,7 +241,7 @@ export function readLevel(data, plans = PLANS) {
       const nz = Math.round(-Math.cos(yaw));
       const half = num(l.w, 0.6) / 2;
       // The space in which a body is on it: as wide as the ladder, a little way out towards the climber.
-      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0, y1: l.y1, nx, nz, w: half * 2, drawn };
+      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0 + up, y1: l.y1 + up, nx, nz, w: half * 2, drawn };
       if (nx) Object.assign(lad, { x0: Math.min(x - nx * 0.3, x + nx * 0.12), x1: Math.max(x - nx * 0.3, x + nx * 0.12), z0: z - half, z1: z + half });
       else Object.assign(lad, { x0: x - half, x1: x + half, z0: Math.min(z - nz * 0.3, z + nz * 0.12), z1: Math.max(z - nz * 0.3, z + nz * 0.12) });
       ladders.push(lad);
@@ -228,12 +253,12 @@ export function readLevel(data, plans = PLANS) {
       }
       const [px, pz] = f.pt(q.x, q.z);
       const alongX = f.alongX(q.along);
-      panes.push({ alongX, c: alongX ? px : pz, m: alongX ? pz : px, w: q.w, y0: q.y, y1: q.y + q.h });
+      panes.push({ alongX, c: alongX ? px : pz, m: alongX ? pz : px, w: q.w, y0: q.y + up, y1: q.y + up + q.h });
     }
     for (const q of plan.lamps ?? []) {
       if (![q.x, q.y, q.z].every(Number.isFinite)) continue;
       const [px, pz] = f.pt(q.x, q.z);
-      lights.push({ x: px, y: q.y, z: pz, kind: q.kind === 'fire' ? 'fire' : 'lamp', inside: hid, drawn });
+      lights.push({ x: px, y: q.y + up, z: pz, kind: q.kind === 'fire' ? 'fire' : 'lamp', inside: hid, drawn, ...(q.own ? { own: true } : {}) });
     }
     for (const [k, t] of (plan.things ?? []).entries()) {
       const T = THINGS[t.kind];
@@ -244,24 +269,25 @@ export function readLevel(data, plans = PLANS) {
       const [px, pz] = f.pt(t.x, t.z);
       const rot = (((num(t.rot, 0) + f.deg) % 360) + 360) % 360;
       const turned = rot === 90 || rot === 270;
-      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
+      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y + up : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
     }
     for (const q of plan.posts ?? []) {
       if (typeof q.name !== 'string' || ![q.x, q.y, q.z].every(Number.isFinite)) continue;
       const [px, pz] = f.pt(q.x, q.z);
-      posts.set(`${hid}/${q.name}`, { x: px, y: q.y, z: pz, face: (num(q.face, 180) + f.deg) % 360 });
+      posts.set(`${hid}/${q.name}`, { x: px, y: q.y + up, z: pz, face: (num(q.face, 180) + f.deg) % 360 });
     }
     const size = threeNumbers(plan.size) ?? [10, 4, 10];
     houses.push({
       id: hid,
       plan: raw.plan,
       at,
+      y: up,
       front,
       deg: f.deg,
       drawn,
       height: size[1],
       rect: f.rect(-size[0] / 2, -size[2] / 2, size[0] / 2, size[2] / 2),
-      rooms: (plan.rooms ?? []).filter((q) => fourNumbers(q.rect)).map((q) => ({ name: q.name ?? 'room', rect: f.rect(q.rect[0], q.rect[1], q.rect[2], q.rect[3]), y: num(q.y, 0) })),
+      rooms: (plan.rooms ?? []).filter((q) => fourNumbers(q.rect)).map((q) => ({ name: q.name ?? 'room', rect: f.rect(q.rect[0], q.rect[1], q.rect[2], q.rect[3]), y: num(q.y, 0) + up })),
     });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
@@ -284,7 +310,7 @@ export function readLevel(data, plans = PLANS) {
     }
     if (!at) return o;
     const turn = (v) => (Number.isFinite(v) ? (v + f.deg) % 360 : v);
-    return { ...o, at: f.pt(at[0], at[1]), rot: turn(o.rot), face: turn(o.face), patrol: o.patrol?.map((q) => (Array.isArray(q) && q.length >= 2 ? [...f.pt(q[0], q[1]), ...q.slice(2)] : q)) };
+    return { ...o, at: f.pt(at[0], at[1]), y: Number.isFinite(o.y) ? o.y + f.up : o.y, rot: turn(o.rot), face: turn(o.face), patrol: o.patrol?.map((q) => (Array.isArray(q) && q.length >= 2 ? [...f.pt(q[0], q[1]), ...q.slice(2)] : q)) };
   };
 
   // Every window has its glass.
@@ -298,7 +324,7 @@ export function readLevel(data, plans = PLANS) {
       const r = b.porch?.rect;
       if (r && x > r[0] && x < r[2] && z > r[1] && z < r[3]) return b.floor;
     }
-    return 0;
+    return base(x, z);
   };
   for (const [n, rawProp] of (data.props ?? []).entries()) {
     const p = local(rawProp, `The ${rawProp.kind} number ${n + 1}`);
@@ -409,7 +435,7 @@ export function readLevel(data, plans = PLANS) {
     const shape = SOLID[raw?.kind];
     if (!at || !shape) return say(`The dressing number ${n + 1} ("${raw?.kind}") needs a kind from src/data/dressing.js and "at": [x, z].`);
     const deg = num(raw.deg, 0);
-    const y = num(raw.y, 0);
+    const y = num(raw.y, base(at[0], at[1]));
     const c = Math.cos((deg * Math.PI) / 180);
     const s = Math.sin((deg * Math.PI) / 180);
     for (const [w, h, d, ox, oz] of shape) {
@@ -433,7 +459,7 @@ export function readLevel(data, plans = PLANS) {
       if (ids.has(hid)) say(`A horse and something else are both called "${hid}".`);
       ids.add(hid);
       const deg = num(raw.deg, 0);
-      const y = Number.isFinite(raw.y) ? raw.y : floorAt(before, at[0], at[1], 0.3);
+      const y = Number.isFinite(raw.y) ? raw.y : floorAt(before, at[0], at[1], 0.3, base(at[0], at[1]));
       const fx = -Math.sin((deg * Math.PI) / 180);
       const fz = -Math.cos((deg * Math.PI) / 180);
       const half = HORSE.box / 2;
@@ -454,7 +480,7 @@ export function readLevel(data, plans = PLANS) {
     }
   }
   // A thing with no height of its own stands on the floor under it.
-  for (const t of loose) if (t.y === null) t.y = floorAt(world, t.x, t.z, Math.min(t.w, t.d) / 2);
+  for (const t of loose) if (t.y === null) t.y = floorAt(world, t.x, t.z, Math.min(t.w, t.d) / 2, base(t.x, t.z));
   // A chair or a stool drawn in under a table (a plan sets them so, a hand's width) stands free in the rules, or
   // it would jump back the first time something touched it: it is slid straight out until it touches nothing.
   // One with no room behind it (a wall) is left out, and the level says how many in `tucked`.
@@ -482,14 +508,14 @@ export function readLevel(data, plans = PLANS) {
   // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its places then).
   for (const d of doors) {
     d.cells = [];
-    if (d.locked && !d.flat) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells, d.y0 - 0.5, d.y0 + 1);
+    if ((d.locked || (d.secret && !d.found)) && !d.flat) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells, d.y0 - 0.5, d.y0 + 1);
   }
 
   // The start
   const sp = data.spawn ?? {};
   const spawnAt = twoNumbers(sp.at);
   const spawn = { x: spawnAt ? spawnAt[0] : (bx0 + bx1) / 2, y: 0, z: spawnAt ? spawnAt[1] : (bz0 + bz1) / 2, yaw: (num(sp.yaw, 0) * Math.PI) / 180 };
-  spawn.y = num(sp.y, floorAt(world, spawn.x, spawn.z, PLAYER.radius));
+  spawn.y = num(sp.y, floorAt(world, spawn.x, spawn.z, PLAYER.radius, base(spawn.x, spawn.z)));
   if (!spawnAt) say('The level needs "spawn": { "at": [x, z] }: where the player starts.');
   else if (!inside(spawn.x, spawn.z)) say(`The start (${spawn.x}, ${spawn.z}) is outside the level's bounds.`);
   else if (blockedAt(world, spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight) || inThing(spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight)) say(`The start (${spawn.x}, ${spawn.z}) is inside something solid.`);
@@ -511,7 +537,7 @@ export function readLevel(data, plans = PLANS) {
     }
     if (enemyIds.has(eid)) say(`Two outlaws are called "${eid}".`);
     enemyIds.add(eid);
-    const y = num(e.y, floorAt(world, at[0], at[1], ENEMY_BODY.r));
+    const y = num(e.y, floorAt(world, at[0], at[1], ENEMY_BODY.r, base(at[0], at[1])));
     if (!inside(at[0], at[1])) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
     else if (blockedAt(world, at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h) || inThing(at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) stands inside something solid.`);
     else if (!blockedAt(world, at[0], y - 0.3, at[1], ENEMY_BODY.r, 0.25)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) has nothing under his feet at height ${y}.`);
@@ -535,7 +561,7 @@ export function readLevel(data, plans = PLANS) {
       continue;
     }
     if (!inside(at[0], at[1])) say(`The ${p.kind} at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
-    pickups.push({ id: `p${n + 1}`, kind: p.kind, x: at[0], y: num(p.y, floorAt(world, at[0], at[1], 0.15)), z: at[1] });
+    pickups.push({ id: `p${n + 1}`, kind: p.kind, x: at[0], y: num(p.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1]))), z: at[1] });
   }
 
   // The hidden places
@@ -567,7 +593,7 @@ export function readLevel(data, plans = PLANS) {
   // Everything on the ground can be walked to from the start (locked doors counted as open).
   if (spawnAt && !errors.length) {
     const open = cloneNav(nav);
-    for (const d of doors) for (const c of d.cells) open.blocked[c] = 0;
+    for (const d of doors) if (!d.secret) for (const c of d.cells) open.blocked[c] = 0;
     for (const e of enemies) {
       if (e.hold || ENEMIES[e.type].peaceful) continue;
       const way = findPath(open, spawn.x, spawn.y, spawn.z, e.x, e.y, e.z, 400000);
@@ -615,8 +641,13 @@ export function readLevel(data, plans = PLANS) {
     secrets,
     goal,
     train,
+    land,
+    // Under this height everything is gone: beside a train the land takes it, in the mountains the canyon does.
+    gone: train ? train.floor : land && Number.isFinite(land.low) ? land.low : null,
     hear: Math.max(0, num(data.hear, 1)),
-    // For the picture only
+    // For the picture only. `haze`: how thick this place's haze is against its sky's own (a canyon is seen far across).
+    haze: Math.max(0.05, num(data.haze, 1)),
+    air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
     horses,
     view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
   };
@@ -701,10 +732,10 @@ function expandBuilding(b, add, doors, lights, panes) {
 }
 
 /** The floor a thing stands on when the level gives it no height: the ground, a raised floor, a porch, a crate. */
-function floorAt(world, x, z, r) {
-  let top = 0;
+function floorAt(world, x, z, r, base = 0) {
+  let top = base;
   for (const b of gather(world, x - r, z - r, x + r, z + r, [])) {
-    if (b.y1 <= 1.0 && b.y1 > top && x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) top = b.y1;
+    if (b.y1 <= base + 1.0 && b.y1 > top && x + r > b.x0 && x - r < b.x1 && z + r > b.z0 && z - r < b.z1) top = b.y1;
   }
   return top;
 }

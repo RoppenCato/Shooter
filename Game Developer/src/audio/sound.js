@@ -232,6 +232,8 @@ export function makeSound(opts = {}) {
     carts(g);
     if (g.level.train) rails(g, now, drum.zero);
     else if (rail) railStop();
+    if (g.level.air) peaks(g, now);
+    else if (peak) peakStop();
     if (!drum.level) return;
     for (; drum.zero + drum.next * STEP < now + 0.14; drum.next += 1) {
       const when = drum.zero + drum.next * STEP;
@@ -681,6 +683,127 @@ export function makeSound(opts = {}) {
       }
     }, 1200);
   }
+  // ---- A place in the mountains (Hank, SD's wave-4-hotel, 2026-12-27): every part of it has its own air, so the
+  // ear knows where it is. Four beds run all the while and only their loudness moves: the mountain wind, the same
+  // wind squeezed to a moan in the cleft and the slot (gone at the ledge, where the hotel is first seen), the hush
+  // under a roof, the close air of the tunnels. Each bed has one side and is short, so two copies play at once:
+  // one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (his rule:
+  // the two do not meet the same way twice in minutes). Where the air changes is the level's `air`.
+  const BEDS = ['wind_mountain', 'wind_slot', 'hotel_hush', 'tunnel_air'];
+  // How much of each bed where he stands (his table), in the order of BEDS.
+  const AIR_OF = { open: [1, 0, 0, 0], slot: [0.4, 1, 0, 0], bridge: [1.4, 0, 0, 0], roof: [0.06, 0, 1, 0], cellar: [0, 0, 0.6, 0], tunnel: [0, 0, 0, 1] };
+  let peak = null;
+  const inRect = (r, x, z) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3];
+  function airLoop(name, when, twice) {
+    const buf = bank[name]?.[0];
+    if (!buf) return null;
+    const gn = ctx.createGain();
+    gn.gain.value = 0;
+    const pan = twice ? null : ctx.createStereoPanner();
+    if (pan) gn.connect(pan).connect(master);
+    else gn.connect(master);
+    const srcs = [];
+    for (const [side, rate, from] of twice ? [[-1, 1, 0], [1, 0.94, buf.duration / 2]] : [[0, 1, 0]]) {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      src.playbackRate.value = rate;
+      if (side) {
+        const sp = ctx.createStereoPanner();
+        sp.pan.value = side;
+        src.connect(sp).connect(gn);
+      } else src.connect(gn);
+      src.start(when, from);
+      srcs.push(src);
+    }
+    opts.heard?.push(`${name} loop${twice ? ' twice' : ''}`);
+    return { srcs, gn, pan };
+  }
+  function peakStop() {
+    if (!peak) return;
+    const all = [...Object.values(peak.beds), peak.fountain, peak.clock].filter(Boolean);
+    peak = null;
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  /** Which air he stands in: 'cellar', 'tunnel', 'roof' (under one, above the ground), 'slot', 'bridge' or 'open'. */
+  function airAt(g, a) {
+    const p = g.player;
+    if (a.under && p.y < a.under.below && inRect(a.under.rect, p.x, p.z)) return a.cellar && inRect(a.cellar, p.x, p.z) ? 'cellar' : 'tunnel';
+    // As on the train: a ray up from the eye finds a roof or does not (16 m: the lobby is three floors high).
+    const roof = raycast(g.world, p.x, p.y + p.eye, p.z, 0, 1, 0, 16);
+    if (roof && roof.box.mat !== 'edge') return 'roof';
+    if (a.slot?.some((r) => inRect(r, p.x, p.z))) return 'slot';
+    if (a.bridge?.some((r) => inRect(r, p.x, p.z))) return 'bridge';
+    return 'open';
+  }
+  /** A thing with a place in such a level: left or right, and how loud at that distance (its height counts). */
+  function placed(g, at, reach) {
+    const w = place(g, at[0], at[2], reach);
+    const d = Math.hypot(w.d, at[1] - (g.player.y + g.player.eye));
+    return { pan: w.pan, k: 1 / (1 + (d / reach) * (d / reach)) };
+  }
+  /** Once a frame in the mountains. */
+  function peaks(g, now) {
+    const a = g.level.air;
+    const p = g.player;
+    if (!peak) peak = { beds: {}, fountain: null, clock: null, gust: now + 2 + Math.random() * 4, falling: false, where: null };
+    // His files may come in after the level began: each loop starts by itself when its file is in.
+    const when = now + 0.03;
+    for (const n of BEDS) if (!peak.beds[n]) peak.beds[n] = airLoop(n, when, true);
+    if (!peak.fountain && a.fountain) peak.fountain = airLoop('fountain', when, false);
+    if (!peak.clock && a.clock) peak.clock = airLoop('clock_tick', when, false);
+    const where = airAt(g, a);
+    if (where !== peak.where) {
+      peak.where = where;
+      opts.heard?.push(`air ${where}`);
+    }
+    const mix = AIR_OF[where].slice();
+    // At the window in the cliff, the north tunnel's end: the mountain's wind comes in.
+    if (where === 'tunnel' && a.window) {
+      const k = Math.max(0, 1 - Math.hypot(a.window[0] - p.x, a.window[1] - p.z) / 6);
+      mix[0] = 0.5 * k;
+      mix[3] = 1 - 0.4 * k;
+    }
+    // Every change glides over about a second and a half.
+    BEDS.forEach((n, i) => peak.beds[n]?.gn.gain.setTargetAtTime(SAMPLES[n].gain * mix[i], now, 0.5));
+    const under = where === 'cellar' || where === 'tunnel';
+    if (peak.fountain) {
+      // The water: at its rim at its own gain, a seventh at 12 m (his reach of 5 m); through a wall a quarter of
+      // that (mine), under the ground nothing.
+      const w = placed(g, a.fountain, 5);
+      peak.fountain.gn.gain.setTargetAtTime(SAMPLES.fountain.gain * w.k * (under ? 0 : where === 'roof' ? 0.25 : 1), now, 0.2);
+      peak.fountain.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+    }
+    if (peak.clock) {
+      // The clock: only under the hotel's own roof, growing as he crosses the lobby (his reach of 7 m).
+      const w = placed(g, a.clock, 7);
+      const inside = where === 'roof' && (!a.house || inRect(a.house, p.x, p.z));
+      peak.clock.gn.gain.setTargetAtTime(SAMPLES.clock_tick.gain * w.k * (inside ? 1 : 0), now, 0.2);
+      peak.clock.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+    }
+    // A gust on the bridge and within 5 m of a rim: one every 5 to 11 s, from one side, at 0.6 to 1.0.
+    const gusty = where === 'bridge' || (where === 'open' && !a.calm?.some((r) => inRect(r, p.x, p.z)));
+    if (!gusty) peak.gust = Math.max(peak.gust, now + 1.5);
+    else if (now >= peak.gust) {
+      sample('wind_gust', { gain: 0.6 + 0.4 * Math.random(), pan: (Math.random() < 0.5 ? -1 : 1) * 0.67 });
+      peak.gust = now + 5 + 6 * Math.random();
+    }
+    // He has left the edge with nothing under him down to where the canyon takes him: his own fall is heard
+    // from here (1.3 s of air going past, built to end with the screen: from the mesa the fall lasts as long).
+    if (p.onGround) peak.falling = false;
+    else if (!peak.falling && p.alive && p.vy < -4 && Number.isFinite(g.level.gone) && !raycast(g.world, p.x, p.y + 0.2, p.z, 0, -1, 0, p.y - g.level.gone + 1)) {
+      peak.falling = true;
+      sample('fell_canyon_own');
+    }
+  }
+
   /** Once a frame on a train. `zero`: where the game's clock stands on the sound's clock. */
   function rails(g, now, zero) {
     // Where his loops are in the game's time, and how far that is from where the game is.
@@ -1170,13 +1293,25 @@ export function makeSound(opts = {}) {
     // fell_off). The player's at the ear; an outlaw's from where he came down, as a thing that breaks is heard.
     fell: (g, ev) => {
       const mine = ev.who === 'player';
+      // Into a canyon nothing lands (Hank, SD's fell_canyon): his own fall has been in the ear since he left the
+      // edge; an outlaw's is one cry from where he went over, heard to 30 m and never under 0.3.
+      if (g.level.air) {
+        if (mine) {
+          if (!peak?.falling) sample('fell_canyon_own');
+          return;
+        }
+        const w = place(g, ev.x, ev.z, 30);
+        if (sample('fell_canyon', { gain: Math.max(0.3, w.k), pan: w.pan })) return;
+      }
       const at = mine ? { k: 1, pan: 0 } : place(g, ev.x, ev.z, 16);
       const k = mine ? 1 : 0.25 + 0.75 * at.k;
       if (sample('fell_off', { gain: k, pan: at.pan })) return;
       tone({ dur: 0.22, gain: 0.5 * k, from: 85, to: 38, pan: at.pan });
       noise({ dur: 0.5, gain: 0.28 * k, type: 'bandpass', from: 1100, to: 500, q: 0.7, pan: at.pan });
     },
-    died: () => {
+    died: (g, ev) => {
+      // Gone into a canyon: no body comes down.
+      if (ev.fell && g.level.air) return;
       // The hit, the breath going out, the body down at about a second (Hank, SD).
       if (!sample('player_died')) tone({ dur: 1.4, gain: 0.4, from: 220, to: 40, type: 'triangle', attack: 0.05 });
     },
@@ -1225,6 +1360,12 @@ export function makeSound(opts = {}) {
       const w = atDoor(g, ev);
       // A cell's door of iron bars and a hatch in a roof have Hank, SD's sounds of their own (cell_open,
       // cell_close, hatch_open, hatch_close: assets/sound/wave-1-houses); without them they sound as a door.
+      // A hidden door (Hank, SD's secret_stone and secret_wood, the same sound both ways): a block dragged over
+      // stone, or loaded furniture on a hinge nobody oils, by the door's look.
+      if (ev.kind === 'secret') {
+        const look = g.doors?.find((o) => o.id === ev.id)?.look;
+        if (sample(look === 'stone' ? 'secret_stone' : 'secret_wood', { at: wait, gain: w.gain, pan: w.pan })) return;
+      }
       const own = ev.kind === 'bars' ? 'cell' : ev.kind === 'hatch' ? 'hatch' : null;
       if (own && sample(ev.open ? `${own}_open` : `${own}_close`, { at: wait, gain: w.gain, pan: w.pan })) return;
       if (sample(ev.open ? 'door_open' : 'door_close', { at: wait, gain: w.gain, pan: w.pan })) return;
@@ -1469,7 +1610,8 @@ export function makeSound(opts = {}) {
     /**
      * The air of the place. Hank, SD's bed for the time of day where there is one (`street_golden`: one file,
      * stereo, played flat and looped end to start with no fade, under everything); else my wind, lower at night.
-     * `train`: the level is a train under way; its own sound is made a frame at a time (`rails`), and no street's.
+     * `train`: the level is a train under way, or a place with airs of its own (a level's `air`); its own sound
+     * is made a frame at a time (`rails`, `peaks`), and no street's.
      */
     ambience(sky, train = null) {
       if (train) air = null;
@@ -1514,6 +1656,7 @@ export function makeSound(opts = {}) {
     hush() {
       air = null;
       railStop();
+      peakStop();
       horseWait = [];
       if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.033);
       if (!wind) return;

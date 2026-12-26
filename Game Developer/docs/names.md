@@ -16,6 +16,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `bitter-wells` | Bitter Wells (level 1, a town at golden hour) | mine | 2026-12-22 |
 | `lantern-gulch` | Lantern Gulch (level 2, a camp at night) | mine | 2026-12-22 |
 | `noon-train` | The Noon Train (level 3, a train under way at noon; ordered by Robin 2026-12-26, the name is mine) | mine | 2026-12-26 |
+| `canyon-queen` | The Canyon Queen (level 4, a grand hotel on a mesa over the canyons at dusk; ordered by Robin 2026-12-26, the name is mine). Its boss: Colonel Rook. Its hidden doors, as the game names them: the wine rack, the loose stones, the shelf, the coal bunker, the bookcase | mine | 2026-12-26 |
 | `trial-houses` | The new houses (a trial, no level of the game: the seven house plans round a street) | mine | 2026-12-24 |
 | signs in Bitter Wells | GENERAL STORE, SALOON, FREIGHT & HAULING and the others in `src/data/levels/bitter-wells.js` | mine | 2026-12-22 |
 

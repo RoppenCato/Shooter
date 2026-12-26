@@ -405,7 +405,7 @@ function fly(g, t, dt, events, api) {
   if (t.hitHead && t.vy > 0) t.vy = 0;
   if (t.onGround) {
     // Beside a train the land takes it away.
-    if (g.level.train && t.y < g.level.train.floor) {
+    if (Number.isFinite(g.level.gone) && t.y < g.level.gone) {
       t.alive = false;
       t.solid = false;
       events.push({ type: 'lost', id: t.id, kind: t.kind, x: t.x, y: t.y, z: t.z });

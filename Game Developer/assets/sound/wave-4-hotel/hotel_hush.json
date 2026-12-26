@@ -1,0 +1,13 @@
+{
+  "name": "hotel_hush",
+  "category": "wave-4-hotel",
+  "gain": 0.024,
+  "use": "level 4, under a roof above the ground (the hotel, the small houses): the wind outside the walls, the still air, a board or a beam now and then. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in). No clock in it",
+  "variations": [
+    {
+      "file": "hotel_hush_1.wav",
+      "seconds": 14,
+      "peak_dbfs": -1
+    }
+  ]
+}
