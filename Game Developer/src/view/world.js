@@ -10,6 +10,7 @@ import { signTexture, grassTexture } from './paint.js';
 import { blockedAt } from '../sim/collide.js';
 import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
+import { buildTrain, carCoat } from './train.js';
 
 const DIRT = PALETTE.dirt.map((c) => rgb(c, 1.18));
 const ROAD = PALETTE.road.map((c) => rgb(c, 1.15));
@@ -477,8 +478,11 @@ function buildScatter(level, lay, group, time, quality, land, sky) {
   }
 }
 
-/** The mesas on the horizon: flat-topped rock standing out of the haze. */
-function buildMesas(level, group) {
+/**
+ * The mesas on the horizon: flat-topped rock standing out of the haze, in a ring round the level. With `place`
+ * (a train's land, src/view/train.js) each is set down where place(i, count, rng) says: [x, z, how far off].
+ */
+function buildMesas(level, place = null) {
   const rng = makeRng(hash(`mesas:${level.id}`));
   const [bx0, bz0, bx1, bz1] = level.bounds;
   const mx = (bx0 + bx1) / 2;
@@ -493,12 +497,13 @@ function buildMesas(level, group) {
   const count = 15;
   for (let i = 0; i < count; i++) {
     const ang = (i / count) * Math.PI * 2 + range(rng, -0.15, 0.15);
-    const dist = range(rng, 300, 900);
-    const cx = mx + Math.cos(ang) * dist;
-    const cz = mz + Math.sin(ang) * dist;
+    let dist = range(rng, 300, 900);
+    let cx = mx + Math.cos(ang) * dist;
+    let cz = mz + Math.sin(ang) * dist;
+    if (place) [cx, cz, dist] = place(i, count, rng);
     const rad = range(rng, 60, 200) * (dist / 600);
     const high = range(rng, 45, 120) * (dist / 600);
-    const y0 = groundHeight(level.bounds, cx, cz) - 12;
+    const y0 = place ? -8 : groundHeight(level.bounds, cx, cz) - 12;
     const n = 10;
     const stretch = range(rng, 0.6, 1.5);
     // The slope of fallen rock, then the wall in its bands of red and pale stone.
@@ -543,7 +548,7 @@ function buildMesas(level, group) {
   g.computeVertexNormals();
   const mesh = new THREE.Mesh(g, stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })));
   mesh.name = 'mesas';
-  group.add(mesh);
+  return mesh;
 }
 
 /** Builds the whole picture of a level. `dark`: the lamps out of doors are lit. */
@@ -557,13 +562,15 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   const lay = layout(level);
   const signs = [];
 
-  group.add(buildGround(level, lay, mats, probe));
+  // A train's level has no ground of its own: the land runs past it, with the track (src/view/train.js).
+  const train = level.train ? buildTrain(level, mats, batch, quality, (place) => buildMesas(level, place)) : null;
+  group.add(train ? train.group : buildGround(level, lay, mats, probe));
 
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
   for (const b of level.world.boxes) {
     if (!b.draw) continue;
     const k = 0.9 + 0.2 * h2(b.i * 7, 13);
-    const coats = b.building ? coatOf(level.id, b.building, BARE) : null;
+    const coats = b.building ? (train ? carCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
     batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint: coat ? coat.map((v) => v * k) : [k, k, k], scale });
@@ -607,8 +614,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   }
   for (const mesh of batch.build(mats)) group.add(mesh);
   const doors = buildDoors(level, group, paint);
-  const plants = buildScatter(level, lay, group, time, quality, land, probe);
-  buildMesas(level, group);
+  const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe);
+  if (!train) group.add(buildMesas(level));
 
   return {
     group,
@@ -616,9 +623,12 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     lamps,
     time,
     mats,
-    /** Swings the doors towards what the game says, and lets the wind blow. */
-    update(g, dt, t) {
+    /** A train's speed, where its smoke comes from and how low its land lies (src/view/train.js), or null. */
+    train: train?.info ?? null,
+    /** Swings the doors towards what the game says, lets the wind blow, and runs a train's land past. */
+    update(g, dt, t, alpha = 1) {
       time.value = t;
+      train?.update(g, t, alpha);
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         const target = g && g.doors[i].open ? 1 : 0;

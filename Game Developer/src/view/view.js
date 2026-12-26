@@ -144,6 +144,8 @@ export function createView(canvas, opts = {}) {
       // A place that is no number has no ground: the ray would throw on it, and an error here stops the picture.
       if (!Number.isFinite(x + y + z)) return null;
       const h = raycast(level.world, x, y, z, 0, -1, 0, 30, true);
+      // Beside a train the land runs past: nothing comes to lie on it.
+      if (h && level.train && y - h.t < level.train.floor) return null;
       return h && h.box.mat !== 'edge' ? y - h.t : null;
     },
   });
@@ -235,6 +237,7 @@ export function createView(canvas, opts = {}) {
     ray: (from, dir, far) => {
       const h = raycast(level.world, from[0], from[1], from[2], dir[0], dir[1], dir[2], far, true);
       if (!h || h.box.mat === 'edge') return null;
+      if (level.train && from[1] + dir[1] * h.t < level.train.floor) return null; // the land beside a train keeps no paint
       return { point: [from[0] + dir[0] * h.t, from[1] + dir[1] * h.t, from[2] + dir[2] * h.t], normal: [h.nx, h.ny, h.nz] };
     },
     // How bright a pale thing is at a place, read as it is asked: the day's colour on smoke, less of it out of the
@@ -330,6 +333,7 @@ export function createView(canvas, opts = {}) {
     figures.reset(probe, dealt);
     things.reset();
     fx.setLight(def, world.lamps, probe);
+    fx.setTrain(world.train);
     thrown.clear();
     thrown.setAir(def.haze.color, def.haze.density, probe);
     falls.length = 0;
@@ -604,15 +608,20 @@ export function createView(canvas, opts = {}) {
       if (dt > 0) for (let i = 0; i < 3; i++) jolt[i] = cam.shake > 0.02 ? (fx.rnd() * 2 - 1) * cam.shake * (Math.PI / 180) : 0;
       cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
       cam.flash += dt;
-      camera.position.set(ex, ey - cam.dip, ez);
-      camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2]);
+      // On a train the car sways under him and knocks at each joint of the rail: the picture leans a hair about the
+      // line of sight, so the aim stays where it is, and dips a few millimetres. Mine; Robin's to feel.
+      const ride = world.train && g && p.alive ? world.train : null;
+      const sway = ride ? 0.0035 * Math.sin(g.t * 2.1) + 0.002 * Math.sin(g.t * 5.3 + 1) : 0;
+      const knock = ride ? 0.008 * Math.exp(-9 * (g.t % (ride.rail / ride.speed))) : 0;
+      camera.position.set(ex, ey - cam.dip - knock, ez);
+      camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2] + sway);
       zoomNow = vm.zoom(g);
       setFov(zoomNow);
       camera.updateMatrixWorld();
 
       followSun(ex, ey, ez);
       lamps(dt, t);
-      world.update(g, dt, t);
+      world.update(g, dt, t, alpha);
       town.update(g, dt, t, camera.position);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);

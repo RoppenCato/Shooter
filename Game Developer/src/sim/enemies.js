@@ -15,6 +15,7 @@ export function makeEnemy(spec, i) {
     id: spec.id,
     type: spec.type,
     name: spec.name ?? T.name,
+    bounty: spec.bounty ?? null, // what he is worth when the level says so; else his kind's
     peaceful: !!T.peaceful, // a man with no gun: he never fights and is not counted
     fear: 0, // seconds since a shot near a man with no gun: he ducks
     x: spec.x,
@@ -90,6 +91,7 @@ export function stepEnemy(g, e, dt, events, api) {
   const world = g.world;
   if (!e.alive) {
     e.deadT += dt;
+    if (e.swept) return; // carried off by the land beside a train (src/sim/game.js)
     e.vy = Math.max(-28, e.vy - 20 * dt);
     moveBody(world, e, 0, e.vy * dt, 0, 0.4, false);
     if (e.onGround) e.vy = 0;
@@ -149,12 +151,12 @@ export function stepEnemy(g, e, dt, events, api) {
   }
   if (e.state !== 'combat') {
     // Ears: the player's feet, and a gunshot this very step.
-    if (p.alive && p.noise > 0 && dist < p.noise * T.hearing) investigate(e, p.x, p.y, p.z, events, 0.25, true);
+    if (p.alive && p.noise > 0 && dist < p.noise * T.hearing * g.hear) investigate(e, p.x, p.y, p.z, events, 0.25, true);
     else if (g.noise && g.noise.step === g.step) {
       // A shot: he goes to look only when it was near. Farther off he turns to it and stays at his post, wary;
       // one who saw the flash knows the player the sooner when he comes into view.
       const d = Math.hypot(g.noise.x - e.x, g.noise.z - e.z);
-      if (d < g.noise.r) {
+      if (d < g.noise.r * g.hear) {
         const saw = d < T.sight * 1.5 && clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z);
         investigate(e, g.noise.x, g.noise.y ?? e.y, g.noise.z, events, saw ? 0.6 : 0.4, d < GO_LOOK);
       }

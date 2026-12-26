@@ -271,6 +271,13 @@ a cell's door and a hatch sound as a door. Furniture breaks with a crate's sound
 **The things that can be handled** keep their stand-ins of 2026-12-23 under Hank, SD's files (above), one per
 event; each is heard only while his file has not loaded.
 
+**The train** (2026-12-26) has stand-ins made in code (`rails` in `src/audio/sound.js`), a frame at a time
+while the level runs: a low rumble (less of it out in the open), wind (0.012 inside a car, 0.11 on a roof or a
+platform: a ray straight up from the eye says which), the engine's hiss with a beat on it (louder the nearer the
+engine), two knocks 0.095 s apart at every rail joint and two more for the truck at the car's other end, laid by
+the game's own clock, a whistle of two blasts 1.5 s into the level and then every 50 to 80 s, and a thump with
+gravel when a man comes off the train (`fell`). The level plays no street's air. All gains mine and unheard.
+
 ## The drum of the beat test (a stand-in for the music)
 
 With the beat test on (the B key; `docs/state/rules.md`) a plain drum plays at 100 beats a minute: a low drum on

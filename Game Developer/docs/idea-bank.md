@@ -123,7 +123,8 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
 27. **The dust storm** (nobody sees far). An old adobe mission at noon in blowing sand. Sight ends at 15 m for
     him and for them: they are heard before they are seen, and the bell in the tower gives a bearing. Cost: how
     far the outlaws see set by the level, a look (Virgil, AD) and a wind (Hank, SD). Few new rules.
-28. **The noon train** (a level that moves). From the last car to the engine, through the cars and over the roofs,
+28. **The noon train** (a level that moves). **Ordered by Robin, 2026-12-26, and built** (see "Decided"); what
+    is left of the idea here is its second half: the broken bridge as a clock, and Ctrl for a tunnel. From the last car to the engine, through the cars and over the roofs,
     before the train reaches the broken bridge. Ctrl ducks for a tunnel. In the rules the train stands still and
     the land runs past. Cost: big (the land that runs, a train kit, its sound). The showpiece.
 29. **Riding shotgun** (he does not walk). On the box of a stagecoach, riders coming up on both sides; the coach
@@ -139,6 +140,9 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.
+- 2026-12-26: **a train level** (idea 28). Robin: "Build a train level. A moving train that you are on. You need
+  to progress all the way ti the front to take down the leader of the train." In the brief under "How it plays";
+  built the same day as The Noon Train.
 - 2026-12-24: horses at the rails (it stood here as an idea for an hour): ordered by Robin in Virgil, AD's chat,
   now in the brief under "How it plays", with its open question 14.
 

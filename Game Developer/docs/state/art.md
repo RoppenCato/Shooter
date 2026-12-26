@@ -462,6 +462,11 @@ code and are seen only while his files load.
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
 and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.
 
+**The train** (2026-12-26) is all stand-in, made in code: the cars as plain boxes from `src/data/cars.js`, and
+`src/view/train.js` for the wheels, the hand rails, the engine's boiler and stack, the track and the land that
+runs past. Asked of Virgil, AD the same day (`docs/art-demands.md`, "The train"). Its picture:
+`docs/shots/43-noon-train.jpg`.
+
 ## Budgets
 
 In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 9000 triangles near

@@ -55,9 +55,12 @@ export function stepPlayer(world, p, input, dt, events) {
   if (!p.alive) {
     p.vx = 0;
     p.vz = 0;
-    p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
-    moveBody(world, p, 0, p.vy * dt, 0, P.stepHeight, false);
-    if (p.onGround) p.vy = 0;
+    // Carried off by the land beside a train (src/sim/game.js): he lies as he is.
+    if (!p.swept) {
+      p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
+      moveBody(world, p, 0, p.vy * dt, 0, P.stepHeight, false);
+      if (p.onGround) p.vy = 0;
+    }
     p.eye = Math.max(0.25, p.eye - dt * 2.2); // he sinks to the ground
     p.noise = 0;
     return;

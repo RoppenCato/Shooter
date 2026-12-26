@@ -38,6 +38,9 @@ the coach gun with their real art and sound; music. Planned when chapter 1 close
 
 ## Chapter 3 and on: _headlines_ (mine; Robin's to change)
 
+- **Built ahead of its chapter, because Robin ordered it** (2026-12-26: "Build a train level."): The Noon Train,
+  the third level, with stand-in art and sound. It closes with chapter 3, not before; chapter 1 is still first.
+
 - The campaign: more levels, each its own place and time of day, and what carries over between them.
 - The people: the gang, the wanted men, a line of story between the levels (a Lore Director only if it grows).
 - Friends: an alpha on a link, and whether it is ever played together (open question 2).

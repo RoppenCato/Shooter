@@ -387,8 +387,16 @@ export function makeFx(scene, quality) {
   const halos = new THREE.Group();
   scene.add(halos);
   let fires = [];
+  let train = null; // a train's level: its speed, how low the land lies, where the stack's mouth is (src/view/train.js)
 
+  // Dust off the land that runs past a train: it is gone to the rear with the land.
+  const swept = (p, c, count, size) => {
+    for (let i = 0; i < count; i++) {
+      smoke.spawn(p[0], p[1], p[2], r2(-0.6, 0.6), r2(0.4, 1.4), train.speed * r2(0.75, 1), r2(0.4, 0.8), size * 0.3, size * r2(1, 1.8), c.r * lit.r, c.g * lit.g, c.b * lit.b, 0.5, 0.15, -0.15);
+    }
+  };
   const dust = (p, nrm, c, count, speed, size) => {
+    if (train && p[1] < train.floor) return swept(p, c, count, size);
     for (let i = 0; i < count; i++) {
       smoke.spawn(p[0], p[1], p[2], nrm[0] * speed * r2(0.3, 1) + r2(-0.5, 0.5), nrm[1] * speed * r2(0.3, 1) + r2(0.1, 0.7), nrm[2] * speed * r2(0.3, 1) + r2(-0.5, 0.5), r2(0.5, 1.1), size * 0.3, size * r2(0.8, 1.5), c.r * lit.r, c.g * lit.g, c.b * lit.b, 0.5, 2.6, -0.15);
     }
@@ -433,6 +441,7 @@ export function makeFx(scene, quality) {
       }
       if (h.mat === 'ground') {
         dust(p, nrm, DUST, 4, 1.4, 0.5);
+        if (train) return; // no mark stays on land that runs past
         chips(p, nrm, DUST, 3);
         // A scoop out of the dirt, thrown on the way the ball went.
         if (stays) mark('ground', h.mat, p, nrm, h.on, fly);
@@ -539,6 +548,10 @@ export function makeFx(scene, quality) {
       else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
     },
     forget,
+    /** A train's level (world.train), or null: the stack smokes, and the land beside it keeps no dust and no mark. */
+    setTrain(info) {
+      train = info ?? null;
+    },
     /** Gives the marks a way to find a thing's own shape: `fn(id, from, to)` (loose.js `strike`). */
     setStrike(fn) {
       strike = fn;
@@ -613,6 +626,17 @@ export function makeFx(scene, quality) {
         if (rnd() < dt * 34) glow.spawn(f.x + r2(-0.18, 0.18), f.y - 0.42, f.z + r2(-0.18, 0.18), r2(-0.15, 0.15), r2(0.9, 1.7), r2(-0.15, 0.15), r2(0.35, 0.6), 0.42, 0.05, 2.6, r2(0.9, 1.4), 0.25, 0.9, 0.6, 0);
         if (rnd() < dt * 5) glow.spawn(f.x + r2(-0.1, 0.1), f.y - 0.2, f.z + r2(-0.1, 0.1), r2(-0.5, 0.5), r2(1.4, 2.6), r2(-0.5, 0.5), r2(0.6, 1.3), 0.03, 0.012, 3, 1.5, 0.4, 1, 0.3, -0.4);
         if (rnd() < dt * 7) smoke.spawn(f.x, f.y + 0.3, f.z, r2(-0.2, 0.2), r2(0.8, 1.3), r2(-0.2, 0.2), r2(2, 3.4), 0.3, r2(1.2, 2), 0.2 * lit.r, 0.2 * lit.g, 0.2 * lit.b, 0.3, 0.3, -0.1);
+      }
+      // The engine's smoke: up out of the stack, then back over the roofs with the wind of the train's own speed.
+      if (train?.stack && dt > 0) {
+        const s = train.stack;
+        // Pale wood smoke, thin enough to see the land through, and well over a man's head by the time it is
+        // over the tender (the stack's mouth is at the height of his eyes when he stands on the firewood).
+        const n = dt * 11;
+        for (let i = rnd() < n % 1 ? Math.ceil(n) : Math.floor(n); i > 0; i--) {
+          const k = r2(0.6, 0.78);
+          smoke.spawn(s[0] + r2(-0.1, 0.1), s[1], s[2] + r2(-0.1, 0.1), r2(-0.4, 0.4), r2(5.5, 7.5), train.speed * r2(0.85, 1), r2(2.6, 3.6), 0.6, r2(2.6, 4), k * lit.r, k * lit.g, k * lit.b, 0.3, 0.25, -0.2);
+        }
       }
       if (motes) {
         moteU.uCam.value.copy(camera.position);

@@ -115,6 +115,17 @@ with their shadows. Its door as the houses': `makeHorses({ dress })`, `build(lev
 is in `src/data/horses.js`. **In the game since 2026-12-24** (his commit 6fb579d; `docs/state/art.md`): 3 664 to
 3 988 triangles dressed, 15 to 22 draws for twelve.
 
+## The train (Robin, 2026-12-26; asked of Virgil, AD the same day)
+
+"Build a train level. A moving train that you are on." The look of seven cars under way at noon and of the land
+that runs past. What the rules hold, and what he must not move without asking: every deck 1.2 m up, a car 3.6 m
+wide (the engine 3.3), walls 0.12 thick with their top at 3.5 and the roof's at 3.65, cars 0.5 m apart, a door
+1.1 × 2.1 in each end wall, a ladder in a corner of each platform, the middle of every car free 0.4 m either side
+of the centre line; the plans are `src/data/cars.js`. Budget, mine: the train in view under 200 000 triangles
+and 150 draws; the land no dearer than Lantern Gulch's. His to choose: paint, lettering, iron, lamps, smoke, what
+the land is, and whether he draws the cars whole as he did the houses. Big work: his call (I said the engine in
+its land is worth three stills; the insides are not). My stand-in holds the place (`src/view/train.js`).
+
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 
 The repeater and the coach gun in the hand are in (above). Still to come: the rifleman, the shotgunner and the wanted man; the rock, the cliff, the

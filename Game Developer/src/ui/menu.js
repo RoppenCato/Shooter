@@ -181,8 +181,8 @@ export function makeMenu(root, ctx) {
       sheet(
         '',
         h('div', { class: 'sub' }, data.name),
-        h('h2', {}, 'You fell'),
-        h('p', {}, `${data.left} ${data.left === 1 ? 'outlaw' : 'outlaws'} still standing after ${clock(data.time)}.`),
+        h('h2', {}, data.fell ? 'Left behind' : 'You fell'),
+        h('p', {}, data.fell ? `The train went on without you, with ${data.left} ${data.left === 1 ? 'outlaw' : 'outlaws'} still on it.` : `${data.left} ${data.left === 1 ? 'outlaw' : 'outlaws'} still standing after ${clock(data.time)}.`),
         rule(),
         button('Try again', () => ctx.restart()),
         h('div', {}, button('Levels', () => ctx.leave(), 'plain small')),

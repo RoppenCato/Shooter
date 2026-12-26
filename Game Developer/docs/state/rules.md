@@ -225,8 +225,41 @@ Virgil, AD's, and so is the reading of them (his lines in `src/sim/level.js`, ta
 - **Everything else of his stops nobody, and the rules do not know it**: 358 pots, benches, lanterns and the
   like, the hens, the plants. A pot breaks in the picture only (`docs/state/art.md`).
 
+## A train (Robin, 2026-12-26)
+
+"Build a train level. A moving train that you are on. You need to progress all the way ti the front to take down
+the leader of the train." Everything below is mine.
+
+- **The train stands still and the land runs past.** In the rules a train's level is its cars, standing where the
+  level puts them; nothing in it moves but the people. The picture moves the land (`docs/state/client.md`). A
+  level says so with `train: { speed (metres a second), rail (the length of a rail), floor }` and how well its
+  outlaws hear with `hear` (1 a quiet street; the train 0.6: over the wheels they hear a step and a shot less far).
+- **The cars are plans** in the houses' own form, in `src/data/cars.js`, set down in a row by `coupled()`: so
+  their doors, ladders, window glass, lamps, posts and things are the houses' rules, with nothing new. Two more
+  words on a plan's box: `rail` stops a body and lets a ball and a look through (a hand rail), `hid` is felt
+  and not drawn (the boiler). Every deck is 1.2 m up; cars stand 0.5 m apart with an iron plate over the gap; the
+  middle of every car is free from end to end, 0.4 m either side of the centre line, and a test holds it.
+- **Who comes down on the land is left behind.** The player on the ground beside the train (lower than `floor`,
+  0.6 m): the try is over at once (`fell`, then `died` with `fell: true`), and the land carries him away to
+  the rear at the train's speed, so he watches the train leave. An outlaw the same: he is down, counted, and
+  carried off. A crate or a bottle that comes to rest there is gone (`lost`); a knife that would lie or stick
+  there is gone; a dead man's rounds are not dropped there.
+- **Nobody walks off by mistake.** Hand rails round every platform, boards 0.45 m high round the flat car, a bar
+  across the box car's open door. A jump takes him over any of them: that is his own doing.
+- **Two ways forward.** Through the cars: the end doors (E) and the plates between. Over the roofs: a ladder in a
+  corner of each platform of a closed car, 2.45 m up; from roof to roof is a 2.1 m gap, which a running jump
+  clears (a jump from standing does not). The outlaws and the test's bot know only the way through.
+- **An outlaw's own bounty**: a level may give one (`bounty`), as it may give him a name.
+
 ## The levels
 
+- **The Noon Train** (noon), since 2026-12-26: seven cars, 80 m, running north. From the rear: the caboose (he
+  starts in it), a box car (two gunmen, one at its open door), a flat car of sawn timber (a shotgunner), the
+  passenger car (two gunmen in the aisle, a rifleman on its roof who never leaves it), the express car with the
+  safe (a shotgunner behind the counter, a gunman), the tender (a rifleman on the firewood) and the engine: Slim
+  Hollis in the cab, $500. Ten outlaws; bring Hollis down. Par 4 minutes. Starts with every gun found before.
+  Rounds, three tonics, a canteen and a spare knife on the way, some of them only on the roofs. 260 boxes, 8
+  doors, 8 ladders, 48 things.
 - **Bitter Wells** (golden hour), **built round the new houses since 2026-12-24** (Robin, 2026-12-24, in Virgil,
   AD's chat: "a massive hotel in the middle of the town"). The layout is Virgil, AD's draft, taken as made; the
   outlaws' count and places are mine. The hotel of four storeys stands in the middle at the head of the street
@@ -248,6 +281,11 @@ Virgil, AD's, and so is the reading of them (his lines in `src/sim/level.js`, ta
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
+
+The Noon Train (2026-12-26): cleared 6 of 6 on Greenhorn and Gunslinger and 5 of 6 on Desperado, in 29 to 52
+seconds, hurt 0 to 38 on Gunslinger. The bot never misses a head for long and takes only the way through the
+cars, so a person will be a good deal slower; whether ten men in so narrow a place are too many or too few is
+Robin's to feel. Nothing was tuned after the first run.
 
 Bitter Wells, **the new town of 2026-12-24**: cleared 6 of 6 on Greenhorn, Gunslinger and Desperado, in 61 to 78
 seconds, with 61 to 100 health left, 8 to 10 of the ten down. That is easier than the old town for the bot (it was
@@ -297,6 +335,11 @@ rules stay free of the real clock; the drum that stands in for the music follows
 (a test holds it so). Not built, and not to be without Robin's word: any reward for shooting on the beat.
 
 ## Known and open
+
+- **The train** (2026-12-26): no outlaw climbs a ladder or jumps a gap, so a player on the roofs is fought only
+  by those who can see him from where they stand. A shot does not push a man, so nobody is shot off a roof: he
+  falls where he stood. Things that slide in the narrow middle of a car can shut the way for the outlaws (they
+  then hold where they are). No tunnel, no bridge, no end of the line: the train runs for ever.
 
 - Off the beat, a time that divides evenly into the game's steps runs one step (0.017 s) longer than its number,
   from the rounding of the sums: the six-shooter's 0.40 plays as 0.417, the coach gun's 0.30 as 0.317. Left as it

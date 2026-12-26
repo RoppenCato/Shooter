@@ -217,6 +217,11 @@ function fly(g, k, dt, events, api) {
   }
   if (wall) {
     const b = wall.box;
+    // Into the land beside a train: it is gone with the land.
+    if (g.level.train && point[1] < g.level.train.floor) {
+      k.state = 'gone';
+      return;
+    }
     const normal = [wall.nx, wall.ny, wall.nz];
     const stuck = KNIFE.sticks.includes(b.mat);
     const on = b.id ?? null;
@@ -276,6 +281,10 @@ function lie(g, k, x, y, z, events) {
   k.x = x;
   k.z = z;
   k.y = under ? y + 0.05 - under.t : y;
+  if (g.level.train && k.y < g.level.train.floor) {
+    k.state = 'gone';
+    return;
+  }
   k.state = 'lie';
   k.in = null;
   k.on = under && under.box.id !== undefined ? under.box.id : null;

@@ -154,6 +154,15 @@ commits dd33524 and ac0d918). Robin has not heard them in the game.
 | A can of flowers goes over | `tin` | `tin_over` | in the game, 2 files; none stands in the town yet |
 | The hens scatter | `hens`, strength by how many ran | `hens_scatter` | wanted; waits for Robin's yes to a download, asked in Hank, SD's chat |
 
+## The train (Robin, 2026-12-26; asked of Hank, SD the same day)
+
+"Build a train level. A moving train that you are on." By key: `train_bed` (the rumble and the wheels, a loop,
+everywhere), `train_wind` (a loop, by how open the place is: the game gives 0 inside a car to 1 on a roof),
+`train_engine` (a loop placed at the engine), `train_whistle` (two or three), `fell_off` (a man coming down
+on the land), and his call on `car_door` and `coupling`. A song for the level: three one-minute versions for
+Robin to pick. Budget: the loops 30 to 60 s under 600 KB each, effects under 60 KB; the three loops play at once
+with the music and must leave room for a shot and a step. My stand-ins hold the place (`docs/state/sound.md`).
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

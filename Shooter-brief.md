@@ -54,6 +54,12 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   down a wanted man, or clear the outlaws out; doors, keys and hidden places on the way.
 - **The first level** (Robin, 2026-12-23): "The first level you play should be a village, like you seem to have
   made." Bitter Wells stays the first level.
+- **Levels, not one open land** (Robin, 2026-12-26): "Maybe its better with levels. Then its easier making
+  different kinds of levels and goals."
+- **A train level** (Robin, 2026-12-26): "Build a train level. A moving train that you are on. You need to progress
+  all the way ti the front to take down the leader of the train." It is the third level, The Noon Train. Which
+  cars it has, that he may go through them or over their roofs, that a fall off the train ends the try, the
+  outlaws and the leader's name (Slim Hollis) are Wade, GD's (mine): `Game Developer\docs\state\rules.md`.
 - **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
   pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
   bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up
@@ -152,6 +158,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   the blood and the gunfire are "thrown paint" (take 3), with more blood and an effect he can see and feel on a
   headshot; the six-shooter's reload ends with the cylinder spun (Robin's words under "The look and the sound";
   said in Virgil, AD's chat).
+- 2026-12-26: levels, each of its own kind with its own goal, and not one open land; and a level on a moving train,
+  from its rear to the leader at the front (Robin's words under "How it plays").
 
 ## Open questions
 

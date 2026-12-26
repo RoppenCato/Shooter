@@ -404,6 +404,13 @@ function fly(g, t, dt, events, api) {
   }
   if (t.hitHead && t.vy > 0) t.vy = 0;
   if (t.onGround) {
+    // Beside a train the land takes it away.
+    if (g.level.train && t.y < g.level.train.floor) {
+      t.alive = false;
+      t.solid = false;
+      events.push({ type: 'lost', id: t.id, kind: t.kind, x: t.x, y: t.y, z: t.z });
+      return false;
+    }
     if (T.brittle && fall > H.breakSpeed) return breakThing(g, t, events, api, flat > 1 ? 'throw' : 'fall');
     if (fall > 1.5) events.push({ type: 'thud', id: t.id, kind: t.kind, mat: t.mat, x: t.x, y: t.y, z: t.z, speed: fall, on: t.ground?.mat ?? 'ground' });
     t.vy = 0;

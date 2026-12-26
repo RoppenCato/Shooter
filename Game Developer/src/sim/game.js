@@ -20,6 +20,7 @@ import { PICKUPS, BOUNTY } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
 
 export const STEP = 1 / 60;
+const SWEPT = 250; // metres behind a train's level that its land carries what fell off, before it lets it lie
 
 export function createGame(level, opts = {}) {
   const g = {
@@ -29,6 +30,7 @@ export function createGame(level, opts = {}) {
     rng: makeRng((opts.seed ?? level.seed ?? 1) >>> 0),
     difficulty: opts.difficulty ?? 'normal',
     sightScale: SKIES[level.sky]?.sightScale ?? 1,
+    hear: level.hear ?? 1, // how well the outlaws hear in this place (a train is loud)
     t: 0,
     step: 0,
     status: 'playing', // playing, cleared, dead
@@ -78,6 +80,22 @@ export function stepGame(g, input, dt = STEP) {
   const before = events.length;
   stepPlayer(g.world, p, g.status === 'playing' ? input : {}, dt, events);
   for (let k = before; k < events.length; k++) if (events[k].type === 'land' && events[k].hurt > 0) hurtPlayer(g, events[k].hurt, p.x, p.z, events);
+  // On a train the land runs past: who comes down on it is left behind, and the train goes on without him. From
+  // then on the land carries him ("swept"), away to the rear and out of sight.
+  const train = g.level.train;
+  if (train) {
+    if (!p.swept && p.onGround && p.y < train.floor) {
+      p.swept = true;
+      p.health = 0;
+      p.alive = false;
+      events.push({ type: 'fell', who: 'player', x: p.x, y: p.y, z: p.z });
+      if (g.status === 'playing') {
+        g.status = 'dead';
+        events.push({ type: 'died', fell: true });
+      }
+    }
+    if (p.swept) p.z = Math.min(g.level.bounds[3] + SWEPT, p.z + train.speed * dt);
+  }
 
   if (g.status === 'playing') {
     g.stats.time = g.t;
@@ -111,6 +129,17 @@ export function stepGame(g, input, dt = STEP) {
   stepThings(g, input, dt, events, api);
   stepKnives(g, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
+  // An outlaw who comes down on the land beside a train is gone the same way.
+  if (train) {
+    for (const e of g.enemies) {
+      if (!e.swept && e.onGround && e.y < train.floor) {
+        e.swept = true;
+        events.push({ type: 'fell', who: e.id, x: e.x, y: e.y, z: e.z });
+        if (e.alive) hurtEnemy(g, e, 1e6, false, events, api);
+      }
+      if (e.swept) e.z = Math.min(g.level.bounds[3] + SWEPT, e.z + train.speed * dt);
+    }
+  }
 
   if (g.status === 'playing') {
     const goal = g.level.goal;
@@ -133,7 +162,7 @@ export function outlawsLeft(g) {
 
 export function bountyOf(g) {
   let sum = 0;
-  for (const e of g.enemies) if (!e.alive) sum += ENEMIES[e.type].bounty;
+  for (const e of g.enemies) if (!e.alive) sum += e.bounty ?? ENEMIES[e.type].bounty;
   sum += g.stats.headshots * BOUNTY.headshot + g.stats.secrets * BOUNTY.secret;
   if (g.status === 'cleared' && g.t <= g.level.par) sum += BOUNTY.underPar;
   return sum;
@@ -235,6 +264,8 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
 }
 
 function drop(g, kind, x, y, z, amount) {
+  // Beside a train nothing is left lying: the land takes it away.
+  if (g.level.train && y < g.level.train.floor) return;
   g.drops += 1;
   g.pickups.push({ id: `d${g.drops}`, kind, x, y, z, taken: false, dropped: true, amount });
 }

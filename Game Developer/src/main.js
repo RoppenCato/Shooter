@@ -9,7 +9,7 @@
 import { LEVELS, TRIALS } from './data/levels/index.js';
 import { SKIES } from './data/skies.js';
 import { HOLD_AGAIN } from './data/feel.js';
-import { readLevel } from './sim/level.js';
+import { readLevel, PLANS } from './sim/level.js';
 import { HOUSES } from './data/houses.js';
 import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
 import { WEAPON_ORDER } from './data/weapons.js';
@@ -181,7 +181,7 @@ function start(i) {
   menu.hide();
   mode = 'playing';
   sound.unlock();
-  sound.ambience(level.sky);
+  sound.ambience(level.sky, level.train);
   if (!free) input.lock(settings.fullscreen);
 }
 
@@ -243,7 +243,7 @@ function step() {
       storeSave(save);
       ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, best: before !== null && ev.stats.bounty > before, hasNext: levelIndex + 1 < levels.length } };
     } else if (ev.type === 'died') {
-      ending = { kind: 'dead', t: 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t } };
+      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell } };
     }
   }
 }
@@ -352,7 +352,7 @@ if (free) {
      * Returns the level's id, or the list of what is wrong with it in plain words.
      */
     play(data, plans = null) {
-      const r = readLevel(data, plans ? { ...HOUSES, ...plans } : HOUSES);
+      const r = readLevel(data, plans ? { ...PLANS, ...plans } : PLANS);
       if (!r.ok) return r.errors;
       const at = order.indexOf(r.level.id);
       if (at >= 0) levels[at] = r.level;

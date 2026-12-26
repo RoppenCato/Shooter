@@ -137,7 +137,29 @@ Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of th
 `settings.js`: kept in the browser under `shooter.settings.v1`. `storage.js`: the save under `shooter.save`
 (what a save is: `src/sim/progress.js`, version 1). The picture setting takes hold when the page is opened again.
 
+## A train's picture (`src/view/train.js`, Wade, GD, 2026-12-26; a stand-in until Virgil, AD's)
+
+For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas of its own. In their place:
+
+- **The land that runs past**: one sheet of ground 1 800 m wide and 2 280 m long, flat where the rules have
+  ground and rolling further out, whose colours and heights are the same again every 480 m; on it, in strips
+  drawn four times, the sleepers, a fence on the west side, a telegraph pole every 60 m on the east, brush, rock
+  and cactus. All of it slides south at the train's speed by the game's own clock (so a pause holds it, and a man
+  the land carries off lies still on it) and jumps back a whole 480 m unseen. The mesas slide the same way with
+  a period of 1 920 m. The rails and the telegraph wires stand still: they look the same all the way.
+- **The train's iron**, built into the level's one batch: wheels and trucks, couplings, the hand rails (from the
+  plans' `rail` boxes), the engine's round boiler, stack, domes, lamp, cylinders and cow catcher; a coat of
+  paint for each car over the bare boards.
+- **Smoke** from the stack, going back over the roofs (`fx.setTrain`); dust off the land goes with the land, and
+  no mark, pool or hat stays on it. The picture leans a hair with the car's sway (about the line of sight, so
+  the aim does not move) and dips 8 mm at each rail joint.
+- **What it costs**, at 1280 × 720 on High, from the caboose's roof: about 230 draws and 600 000 triangles with
+  the shadows; 1.4 ms of the processor a frame in the pane. The weak laptop: not measured.
+
 ## Not checked
+
+The train (2026-12-26): looked at in the pane at 1280 × 720 from nine places, a fall off it, no error; not played
+with a mouse, and the land was not watched in motion for longer than a few seconds at a time.
 
 The mouse lock, the whole screen and the feel of the mouse (the pane cannot take the mouse); the sound by ear; the
 frame rate on Robin's computers.

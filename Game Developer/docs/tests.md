@@ -36,12 +36,13 @@ earlier games made, so the pane and Robin's device are part of the check.
 | `test/game.test.js` | `npm test` | same seed same game, heads and ambushes, doors and keys, pickups, secrets, the goal, the bounty, the save round trip and a broken save |
 | `test/level.test.js` | `npm test` | every level reads clean; a broken level is refused with plain words |
 | `test/bot.test.js` | `npm test` | a bot that cannot fall clears every level on 4 seeds (there is a way through); the honest balance on 6 seeds and 3 difficulties, printed |
+| `test/train.test.js` | `npm test` | the train: seven cars read with half a metre between them, ten outlaws, the leader in the engine; the way from the caboose to the cab walked without a jump and never touching the land, also with every crate and barrel in its place; a man who jumps off the flat car is left behind and carried off at the train's speed; nobody walks off the flat car, out of the box car's door or through a hand rail; a ladder to a roof and a running jump to the next roof; a crate over the side is gone, the leader's own bounty counts; a run seven metres off is heard in a street and not over the wheels |
 | `test/purity.test.js` | `npm test` | no Math.random, Date, timers, DOM, network or three.js in `src/sim` and `src/data` |
 | the build | `npm run build` | every file parses and links; the size of the page |
 | the pane | `?mute=1&drive=1` | title, level list, a shot, a door, the boss, the cleared card, the save (done 2026-12-22) |
 | the sound's timing | in the pane, by script | `makeSound` run against a silent sound clock of the test's own, every start time read: the drum on every step, a small sound moved onto the step, a shot never moved; Hank, SD's files unpacked and each laid where its row in `docs/state/sound.md` says (done by hand 2026-12-22; no file yet) |
 
-131 tests on 2026-12-24 (13 for the new guns, 2 for "no swarm", 4 more as the purity check reads the two new data files). 110 on 2026-12-23 (the newest then: the place handled, 15 of them, two of which now also check that a bottle
+177 tests on 2026-12-26 (7 for the train, 2 as the bot plays it, the rest as the level and purity checks read its files). 131 tests on 2026-12-24 (13 for the new guns, 2 for "no swarm", 4 more as the purity check reads the two new data files). 110 on 2026-12-23 (the newest then: the place handled, 15 of them, two of which now also check that a bottle
 shot where it stood says so and one broken in flight does not; and the count of empties a reload starts with). Not covered by any test: the picture itself, the mouse lock, the sound.
 
 ## Before a commit

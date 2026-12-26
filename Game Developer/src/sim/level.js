@@ -12,6 +12,7 @@ import { SKIES } from '../data/skies.js';
 import { PLAYER } from '../data/player.js';
 import { THINGS } from '../data/things.js';
 import { HOUSES } from '../data/houses.js';
+import { CARS } from '../data/cars.js';
 import { HORSE } from '../data/horses.js';
 import { SOLID, SOLID_MAT } from '../data/dressing.js';
 import { makeRng, next, range, hash } from './rand.js';
@@ -20,6 +21,8 @@ const WALL = 0.22;
 const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
+/** Every plan a level may build to: Virgil, AD's houses and the cars of a train (src/data/cars.js). */
+export const PLANS = { ...HOUSES, ...CARS };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -39,9 +42,9 @@ function frame(front, ax, az) {
 
 /**
  * Returns { ok, errors, level }. `level` is null when the file cannot be played. `plans`: the plans its houses
- * are built to (src/data/houses.js).
+ * and cars are built to (src/data/houses.js, src/data/cars.js).
  */
-export function readLevel(data, plans = HOUSES) {
+export function readLevel(data, plans = PLANS) {
   const errors = [];
   const say = (m) => errors.push(m);
   if (!data || typeof data !== 'object') return { ok: false, errors: ['The level is not a list of things: it is empty or of the wrong kind.'], level: null };
@@ -172,7 +175,10 @@ export function readLevel(data, plans = HOUSES) {
         continue;
       }
       const r = f.rect(b[0], b[2], b[3], b[5]);
-      add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', b[7] === 'see' ? { ...tag, see: true } : tag);
+      // "see" stops a body and lets a ball and a look through; "rail" is that, drawn as a hand rail by the picture;
+      // "hid" is felt and not drawn (the picture has a shape of its own there).
+      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
+      add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', how);
     }
     for (const [k, d] of (plan.doors ?? []).entries()) {
       if (![d.x, d.y, d.z].every(Number.isFinite) || (d.along !== 'x' && d.along !== 'z')) {
@@ -511,7 +517,7 @@ export function readLevel(data, plans = HOUSES) {
     // His round: [x, z], or [x, z, y] for a stop on another floor.
     const patrol = (e.patrol ?? []).filter((q) => Array.isArray(q) && q.length >= 2 && q.every(Number.isFinite)).map((q) => [q[0], q[1], num(q[2], y)]);
     if (e.carries && !PICKUPS[e.carries]) say(`The outlaw "${eid}" carries "${e.carries}", which the game does not know.`);
-    enemies.push({ id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null });
+    enemies.push({ id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null });
   }
 
   // The pickups
@@ -577,6 +583,15 @@ export function readLevel(data, plans = HOUSES) {
   }
   for (const e of enemies) delete e.perch;
 
+  // A train: the level is the train itself, standing still, and the land runs past it to the south at `speed`
+  // metres a second. Who comes down on the land, under `floor`, is left behind. `hear`: how well the outlaws
+  // hear in this place, against a quiet street (a train is loud).
+  let train = null;
+  if (data.train !== undefined) {
+    if (!(data.train?.speed > 0)) say('A train needs "train": { "speed": metres a second }.');
+    else train = { speed: data.train.speed, floor: num(data.train.floor, 0.6), rail: num(data.train.rail, 11.9) };
+  }
+
   const level = {
     id,
     name: data.name ?? id,
@@ -598,6 +613,8 @@ export function readLevel(data, plans = HOUSES) {
     pickups,
     secrets,
     goal,
+    train,
+    hear: Math.max(0, num(data.hear, 1)),
     // For the picture only
     horses,
     view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
