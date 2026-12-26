@@ -219,7 +219,78 @@ const SOUNDS = {
     const t2 = [130, 160, 110][v - 1];
     return finish(K.mix([[clank, PRE, 0], [iron, PRE, -2], [thump, PRE, -12], [plate, PRE + 30, -9], [knock2, PRE + t2, -6], [links, PRE + t2 - 30, -11]]), 6500);
   } },
+
+  // ---- the new cars (2026-12-26) ------------------------------------------------------------------------------------
+  // Robin, 2026-12-26, in Wade, GD's chat: "The train looks too small and needs a lot more details. It should also have
+  // different kinds of carts. Some with seats and rooms. Now it looks too thin and empty." Wade, GD's train is now
+  // eleven cars, with a dining car, a sleeping car, a stock car and a saloon car with a bar and a piano. Three sounds,
+  // so that a car with glass in it is told from a box car with the eyes closed (mine).
+
+  // The glasses and the bottles on a laid table or behind a bar, jumping at every rail joint: a loop of 4.8 s on the
+  // train's clock (2 bars, 8 joints): the near truck's two wheels 0.15 s apart, then the car's other truck, weaker.
+  // Real clinks, each a different glass by its speed; now and then a bottle's foot on the wood. Dry: the car's own
+  // sound is in the bed. Mono, placed at the table or the bar, a short reach.
+  car_rattle: { count: 1, make() {
+    const r = K.rng(808), C = 'glass/bsb_0487.ogg', T = 'glass/bsb_0214.ogg', L = [];
+    const cl = K.events(grec(C), -30, 90).filter((e) => e.peakDb > -12 && e.lenMs > 40 && e.lenMs < 220);
+    const tb = K.events(grec(T), -30, 90).filter((e) => e.peakDb > -12 && e.lenMs > 50);
+    const tick = (at, db) => { const e = cl[Math.floor(r() * cl.length)]; L.push([K.hp(clink(C, e.atMs, 90 + 70 * r(), 0.85 + 0.75 * r()), 900), at, db]); };
+    for (let j = 0; j < 8; j++) { const t = j * BEAT;
+      tick(t + 6 + 20 * r(), -1 - 4 * r()); tick(t + 30 + 40 * r(), -6 - 5 * r()); if (r() < 0.6) tick(t + 70 + 50 * r(), -11 - 5 * r());   // the first wheel: the table jumps
+      tick(t + STEP + 6 + 20 * r(), -4 - 4 * r()); if (r() < 0.7) tick(t + STEP + 35 + 40 * r(), -9 - 5 * r());                             // the second wheel
+      if (r() < 0.75) tick(t + 2 * STEP + 8 + 25 * r(), -13 - 4 * r()); if (r() < 0.5) tick(t + 3 * STEP + 8 + 25 * r(), -15 - 4 * r());     // the other truck
+      if (j % 3 === 1) { const e = tb[Math.floor(r() * tb.length)]; L.push([K.lp(clink(T, e.atMs, 160, 0.9 + 0.2 * r()), 5000), t + 10 + 20 * r(), -8]); }
+    }
+    return K.norm(round(wrap(K.mix(L, ENG + 400), ENG), (y) => K.lp(K.hp(y, 300), 9000)), -1);
+  } },
+
+  // A plate shot off a table in the dining car: thin china, a hard bright crack and a few pieces on the wood. Between
+  // the clay pot (hollow) and the drinking glass: a thin shell of glass breaking (a Christmas ball) played a little
+  // slow, stone breaking played fast under it for the crack, a glass's pieces after, the table's knock.
+  smash_plate: { count: 3, make(v) {
+    const shell = hit('glass/bsb_112' + ['2.flac', '3.flac', '1.ogg'][v - 1], 320, [0.8, 0.75, 0.85][v - 1], 240);
+    const crack = K.hp(hit('library/stone_break_a_' + [1, 3, 2][v - 1] + '.wav', 200, [1.5, 1.6, 1.45][v - 1], 140), 500);
+    const pieces = K.hp(piece('glass/bsb_0148.wav', [800, 950, 1100][v - 1], 380, [0.85, 0.9, 0.8][v - 1], 15, 260), 900);
+    const table = K.lp(hit('kenney/impactWood_medium_00' + [0, 2, 4][v - 1] + '.ogg', 140, 0.9, 100), 1800);
+    return finish(K.mix([[crack, PRE, -1], [shell, PRE, -2], [table, PRE, -10], [pieces, PRE + [70, 85, 60][v - 1], -9]]), 9000);
+  } },
+
+  // A bullet into the saloon car's piano: the case knocks and splinters, and the wires in the ball's way ring on,
+  // neighbours a half step apart and each pair a little out of tune with itself, as an old upright's are.
+  // NO RECORDING OF A PIANO IS IN THE STUDIO, and Sonic Pi's piano cannot be rendered without a sound device: the
+  // wires are sums of sines, as the whistle is (each wire's partials a little sharp of whole multiples, as a stiff
+  // wire's are; the high ones dying first). The wood is recordings. A first try, for Robin's ear.
+  piano_hit: { count: 3, make(v) {
+    const r = K.rng(880 + v), L = [];
+    const wire = (hz, t60, ms) => { const N = K.n(ms), y = new Float32Array(N), B = 0.0002 + 0.0000012 * hz, p = 0.11 + 0.2 * r();
+      for (let n = 1; n <= 26; n++) { const f = n * hz * Math.sqrt(1 + B * n * n); if (f > 9000) break;
+        const a = Math.pow(n, -0.5) * (0.25 + Math.abs(Math.sin(n * Math.PI * p))) * (0.7 + 0.3 * r());     // p: where on its length it was hit
+        const k = 6.9 / K.n(t60 / (1 + 0.09 * Math.pow(n, 1.3))), w = 2 * Math.PI * f / K.SR;
+        for (let i = 0; i < N; i++) y[i] += a * Math.exp(-k * i) * Math.sin(w * i); }
+      return K.fade(y, 0, 20); };
+    // a note's pair of wires, the second 9 to 17 hundredths of a half step off
+    const note = (midi, t60, ms) => { const hz = 440 * Math.pow(2, (midi - 69) / 12);
+      return K.norm(K.mix([[wire(hz, t60, ms), 0, 0], [wire(hz * Math.pow(2, (0.09 + 0.08 * r()) / 12), t60 * 0.9, ms), 2 * r(), -1.5]]), 0); };
+    const notes = [[64, 65, 67, 69], [62, 63, 64, 67], [67, 68, 70, 72]][v - 1];                  // over middle C
+    notes.forEach((m, i) => L.push([note(m, 1300 + 400 * r(), 1500), PRE + 1 + 9 * i * r(), -2 - 2 * i * r()]));
+    L.push([note([45, 43, 48][v - 1], 2200, 1700), PRE + 4, -11]);                                  // a long bass wire ringing with them
+    L.push([note(notes[3] + 12, 700, 800), PRE + 10 + 10 * r(), -8]);                              // one high wire
+    const strings = K.sat(K.norm(K.mix(L), -4), 1.3);
+    const zing = K.shape(K.bp(K.noise(14, 'white', 880 + v), 3200, 1.2), 0.3, 1, 10);             // the ball on the wires
+    const knock = K.lp(hit('kenney/impactWood_heavy_00' + [1, 3, 0][v - 1] + '.ogg', 260, 0.7, 200), 1600);
+    const crack = K.hp(hit('woodcrack/crack' + ['07', '10', '01'][v - 1] + '.flac', 160, 1, 110), 700);
+    const boom = K.lp(hit('sonicpi/drum_tom_lo_hard.flac', 300, 0.5, 240), 180);
+    return finish(K.mix([[strings, 0, -1], [zing, PRE, -5], [knock, PRE, -8], [crack, PRE, -6], [boom, PRE, -18]]), 8000);
+  } },
 };
+
+// one sound out of a long recording of glass: from 3 ms before atMs, lenMs long at `rate` (lower is a bigger glass)
+const glassRec = {};
+function grec(file) { return glassRec[file] || (glassRec[file] = load(file)); }
+function clink(file, atMs, lenMs, rate) {
+  const x = K.cut(grec(file), Math.max(0, atMs - 3), lenMs * rate + 20);
+  return K.norm(K.fade(K.cut(K.rate(x, rate), 0, lenMs), 0.3, lenMs * 0.5), 0);
+}
 
 const want = process.argv.slice(2), on = (name) => !want.length || want.includes(name);
 if (on('train_bed')) { const [L, R] = bed(); K.save(`${OUT}/train_bed_L.wav`, L); K.save(`${OUT}/train_bed_R.wav`, R); report('train_bed L', L); report('train_bed R', R); }
@@ -227,6 +298,6 @@ if (on('train_wind')) { const [L, R] = wind(); K.save(`${OUT}/train_wind_L.wav`,
 for (const [name, s] of Object.entries(SOUNDS)) {
   if (!on(name)) continue;
   for (let v = 1; v <= s.count; v++) { const x = s.make(v); K.save(`${OUT}/${name}_${v}.wav`, x);
-    if (name === 'train_engine') report(name, x);
+    if (name === 'train_engine' || name === 'car_rattle') report(name, x);
     else console.log(`${name}_${v}`.padEnd(20) + (x.length / 48).toFixed(0).padStart(5) + ' ms  loud ' + K.loud(x).toFixed(1) + ' dB  ' + K.envLine(x, 20).slice(0, 110)); }
 }

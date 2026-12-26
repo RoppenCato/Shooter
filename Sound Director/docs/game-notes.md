@@ -487,3 +487,12 @@ or the music is never moved and the wheels follow it.
 the music's place. The 3 in 100 on the two loops stays until a song is in. His to solve before then: the game's
 own beat is counted in the game's time, which falls behind the sound's by every hold at a kill (a hold of a whole
 small step, 0.15 s, or a hold that stops only the picture).
+
+**The longer train (Wade, GD, 2026-12-26; Robin the same day, in his chat: "The train looks too small and needs a
+lot more details. It should also have different kinds of carts. Some with seats and rooms. Now it looks too thin
+and empty."):** eleven cars and 163 m (it was seven and 80), each 5 m wide; new kinds: a stock car, a dining car
+with a kitchen, a sleeping car with rooms, a saloon car with a bar and a piano. The speed, the rail of 7.8 m and my
+keys stay. Mine, told to him: the engine's reach 36 m (it was 18), so it is heard over the front 45 % as before;
+the whistle stays. Three keys more in the same folder, not in the game yet: `car_rattle` (a loop of 4.8 s on the
+train's clock, placed at the tables and the bar, reach 4 m), `smash_plate` (3), `piano_hit` (3). Asked: what
+stands in the stock car, horses or cattle.

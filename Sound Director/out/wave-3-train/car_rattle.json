@@ -1,0 +1,13 @@
+{
+  "name": "car_rattle",
+  "category": "wave-3-train",
+  "gain": 0.056,
+  "use": "level 3, the dining car and the saloon car: the glasses and bottles on a laid table or behind the bar, jumping at every rail joint; a loop of 4.8 s (2 bars) on the train's clock, started with the bed and the engine; mono, placed at the tables and at the bar with a reach of 4 m; this gain is at the table",
+  "variations": [
+    {
+      "file": "car_rattle_1.wav",
+      "seconds": 4.8,
+      "peak_dbfs": -1
+    }
+  ]
+}

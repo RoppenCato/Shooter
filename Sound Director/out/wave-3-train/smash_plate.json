@@ -1,0 +1,23 @@
+{
+  "name": "smash_plate",
+  "category": "wave-3-train",
+  "gain": 0.479,
+  "use": "level 3, the dining car: smash with kind plate: a plate shot off a table; placed, after the player's own shot as his other hits",
+  "variations": [
+    {
+      "file": "smash_plate_1.wav",
+      "seconds": 0.452,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_plate_2.wav",
+      "seconds": 0.441,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_plate_3.wav",
+      "seconds": 0.432,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "piano_hit",
+  "category": "wave-3-train",
+  "gain": 0.335,
+  "use": "level 3, the saloon car: a bullet into the piano: the case and the wires ringing; placed at the piano with a reach of 16 m, after the player's own shot as his other hits; not again within 0.2 s",
+  "variations": [
+    {
+      "file": "piano_hit_1.wav",
+      "seconds": 1.151,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "piano_hit_2.wav",
+      "seconds": 1.097,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "piano_hit_3.wav",
+      "seconds": 1.082,
+      "peak_dbfs": -1
+    }
+  ]
+}
