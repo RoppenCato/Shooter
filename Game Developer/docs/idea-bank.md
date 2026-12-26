@@ -68,6 +68,26 @@ Raised with the houses with rooms, 2026-12-24, none decided:
 - **The outlaws and ladders** (Wade, GD): they walk stairs and no ladder. A man on a roof is safe from being
   followed; one who climbs after the player would need a rule and a picture.
 
+Raised by Robin, 2026-12-26 ("I was thinking. How would a "open world" game like this work?"). Not decided. The
+three sizes and the opinion are Wade, GD's:
+
+18. **One open land** in place of levels in a row. Today a level is a built place of about 110 m by 110 m (Bitter
+    Wells), cleared once and left. Three sizes of the idea:
+    - **The home town**: Bitter Wells walked freely, with no fight in it. The wanted bills on the sheriff's board
+      are the jobs, taken in any order; the dollars buy at the store and the gunsmith (idea 7). Each fight is
+      still its own built place, reached by a cut. Open in what you choose, not in the land. Cost: a town at
+      peace, the board, a shop, a save that remembers.
+    - **The valley**: one land of about 1.5 km across, the town in the middle, six to eight built places round it
+      (the mine, a ranch, a canyon camp, a rail camp), a horse to ride between them (idea 9), no loading on the
+      way, things that happen on the road. A cleared place stays cleared: "levels you clear" (Robin, 2026-12-22)
+      kept as places you clear. Cost: riding, the land loaded and drawn in pieces, far things drawn cheaply, a
+      map, a save, outlaws that only think when near, and many times the art and sound. The weak laptop measured
+      first: the town alone draws 1.0 to 1.4 million triangles today.
+    - **The whole territory**: many towns, people with days of their own, the law after you. Too big for three
+      studios and a browser; Wade, GD advises against it.
+    Wade, GD thinks: the home town first, then the valley grown out of it a place at a time, so every step is
+    something Robin can play.
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.
