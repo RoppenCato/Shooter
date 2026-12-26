@@ -1,6 +1,6 @@
 # The Noon Train: being on a steam train under way (Hank, SD, 2026-12-26)
 
-**A first try, made without a recording of a train.** All of it is mine until Robin has heard it. Not in the game yet.
+**A first try, made without a recording of a train.** All of it is mine until Robin has heard it. **In the game** since Wade, GD's def6c50 (2026-12-26).
 
 Robin, 2026-12-26, in Wade, GD's chat: "Build a train level. A moving train that you are on. You need to progress
 all the way ti the front to take down the leader of the train." Wade, GD asked for the sound the same day: level 3,
@@ -68,6 +68,34 @@ By measure (the loudest 50 ms, weighted as the ear hears, as played): your shot 
 the whistle at the engine −20, from the caboose −25. So a step near him is over the wheels by 3 dB and a shot by
 more than 20. All three loops and the music still leave a shot the loudest thing by far.
 
+## In the game (Wade, GD, def6c50, 2026-12-26)
+
+**To try it:** on the computer, `http://localhost:5180/?level=noon-train` (or Play, then The Noon Train). Stand in
+the caboose, climb a ladder to the roof for the wind, walk forward for the engine, cross a plate between two cars
+for the coupling. The long whistle blows 1.5 s into the level, then one of the other two every 40 to 70 s.
+
+Played with the numbers above, as given. What is his:
+
+- "Open" goes softly from 0 to 1: a ray straight up from the eye finds a roof or does not.
+- The engine is heard a little to the side it is on. The coupling plays within 0.3 m of the middle of a gap, on the
+  deck, once in 1.5 s.
+- **The clock.** His beat is the game's clock, not the sound's. The bed and the engine are started at the place in
+  the file where the game's clock says they should be (the same zero as the drum of the beat test), so the clack
+  falls on the drum's beats 1, 2, 3 and 4. He changed the level's rail from 11.9 m to 7.8 m, so the small dip the
+  picture gives at a joint is on the same beat. When the game holds a moment at a kill, its clock slips against
+  the sound's; the two loops then run up to 3 in 100 slower or faster until they are in step (after a pause they
+  start again in step).
+- No outlaw is shot off a roof yet (a shot does not push a man), so `fell_off` for an outlaw is heard only when
+  one steps off by himself, which is rare. For the player it plays whenever he comes down on the ground.
+
+**3 in 100 on the two loops** is half a semitone. Nothing in the bed or the engine holds a note (noise, knocks,
+a creak), so I do not expect it to be heard; not judged by ear. **A song must not be moved that much**: a held
+trumpet or fiddle note half a semitone off is heard by anyone. Told to Wade, GD: for the music no more than 3 in
+1000, or better the music is never moved and the wheels follow it.
+
+Checked by him with the sound running silent: the three loops start once with the level, the long whistle, the
+plate, a fall, no error. Nobody has heard it.
+
 ## What it is made of
 
 Shaped noise and sines: the rumble, the wind, the chuff, the fire's draught, the whistle. No recording of a steam
@@ -103,8 +131,7 @@ to change.
   chuff". If Robin wants the slow chuff of a train pulling away, that is a choice of feeling over the true number.
 - Whether the wheels in step with the music is felt as a drum or as a fight with it: not heard, and the music is not
   rendered yet.
-- The first load: this set adds 1.0 MB. If that is too much, the bed and the wind can be half as long (8 bars,
-  18 s) for half the size; Wade, GD's call.
+- The first load is settled (Wade, GD, 2026-12-26): 14.5 of 15 MB, the lengths stay as they are.
 - For Robin's ear: is it a train? Is the clack wood and iron, or a drum? Does the wind on the roof tire? Is the
   engine too far away at the caboose to be heard at all (a twentieth of its gain)?
 

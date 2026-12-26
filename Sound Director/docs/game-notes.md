@@ -473,3 +473,12 @@ My set is `out\wave-3-train\` (not in the game yet): `train_bed` 0.18, `train_wi
 them is in its `NOTES.md`. **The train's clock is the music's** (mine): a rail joint every 0.6 s, the two axles
 0.15 s apart, ten chuffs a second; the bed is 16 bars and the engine 2 bars at 100 beats a minute, so the level's
 song is written at 100 and the three loops are started at the same moment.
+
+**In the game** since Wade, GD's def6c50 (2026-12-26), with my numbers as given; the files are
+`assets/sound/wave-3-train` there, played by `rails` in `src\audio\sound.js`. To open the level:
+`http://localhost:5180/?level=noon-train`. His beat is the game's clock, not the sound's: the bed and the engine
+start where the game's clock says (the drum's zero), and after the game holds at a kill they run up to 3 in 100
+slower or faster until in step. The level's rail is 7.8 m now (it was 11.9), so the picture's dip at a joint is on
+the beat. The first load is 14.5 of 15 MB; the lengths stay. No outlaw is pushed off a roof by a shot yet. Mine,
+told to him: a song must not be moved 3 in 100 (half a semitone, heard on any held note); no more than 3 in 1000,
+or the music is never moved and the wheels follow it.
