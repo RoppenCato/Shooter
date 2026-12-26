@@ -1,0 +1,18 @@
+{
+  "name": "fell_off",
+  "category": "wave-3-train",
+  "gain": 0.427,
+  "use": "level 3: a man comes off the train onto the ground (the player, or an outlaw shot off a roof): the hit, a roll in the gravel, left behind. For the player at the ear; for an outlaw placed where he came down. No voice in it",
+  "variations": [
+    {
+      "file": "fell_off_1.wav",
+      "seconds": 1.254,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "fell_off_2.wav",
+      "seconds": 1.314,
+      "peak_dbfs": -1
+    }
+  ]
+}

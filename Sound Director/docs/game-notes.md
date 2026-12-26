@@ -455,3 +455,21 @@ turn; walking through the brush `bush_shake` three times in 4 s, at once; a shot
 beside the mill `mill_creak` four times in 15 s, the three files in turn; the jar run into at once (his shots at
 the jar missed it, so the jar under the hold is not counted). The first load is 13.5 MB of 15; the sound is
 3.0 MB in 367 files.
+
+## 2026-12-26: level 3, "The Noon Train"
+
+Robin, 2026-12-26, in Wade, GD's chat: "Build a train level. A moving train that you are on. You need to progress
+all the way ti the front to take down the leader of the train." Wade, GD's level (`src\data\levels\noon-train.js`,
+`src\data\cars.js`; every number his, "mine"): from the caboose forward through the box car, the flat car, the
+coach, the express car and the tender to the engine, 75 m; inside the cars, on the platforms between them (a plate
+lies over each gap) and over the roofs; 13 m a second; the sky is noon; the outlaws hear 0.6 as far as in a street;
+who comes down on the land is left behind. The leader is Slim Hollis, in the cab.
+
+What the game can tell the sound (Wade, GD): inside or in the open, a number 0 to 1; the metres to the engine, 0 to
+75; the moment a man falls off. His stand-ins are made in code (a rumble, a clack every rail length, wind).
+
+My set is `out\wave-3-train\` (not in the game yet): `train_bed` 0.18, `train_wind` 0.15 on a roof, `train_engine`
+0.168 at the cab, `train_whistle` 0.276 (3), `fell_off` 0.427 (2), `coupling` 0.313 (3). How I ask the game to play
+them is in its `NOTES.md`. **The train's clock is the music's** (mine): a rail joint every 0.6 s, the two axles
+0.15 s apart, ten chuffs a second; the bed is 16 bars and the engine 2 bars at 100 beats a minute, so the level's
+song is written at 100 and the three loops are started at the same moment.

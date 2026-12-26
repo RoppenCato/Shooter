@@ -1,0 +1,23 @@
+{
+  "name": "train_whistle",
+  "category": "wave-3-train",
+  "gain": 0.276,
+  "use": "level 3: the engine's whistle. File 1 (one long blast) once as the level starts; files 2 and 3 (two short; a short and a long) now and then, every 40 to 70 s; placed at the engine with a reach of 60 m and never under 0.3 of its gain",
+  "variations": [
+    {
+      "file": "train_whistle_1.wav",
+      "seconds": 2.518,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "train_whistle_2.wav",
+      "seconds": 1.681,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "train_whistle_3.wav",
+      "seconds": 2.373,
+      "peak_dbfs": -1
+    }
+  ]
+}

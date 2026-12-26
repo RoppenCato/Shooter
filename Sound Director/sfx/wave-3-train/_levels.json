@@ -1,0 +1,26 @@
+{
+  "train_engine": {
+    "target": -17,
+    "max": 4.8,
+    "use": "level 3, the whole level: the engine working, a loop of 4.8 s (2 bars at 100 beats a minute; ten chuffs a second); mono, placed at the engine's stack with a reach of 18 m, so it grows as he comes forward; this gain is at the cab",
+    "loop": true
+  },
+  "train_whistle": {
+    "target": -9,
+    "max": 2.6,
+    "use": "level 3: the engine's whistle. File 1 (one long blast) once as the level starts; files 2 and 3 (two short; a short and a long) now and then, every 40 to 70 s; placed at the engine with a reach of 60 m and never under 0.3 of its gain",
+    "even": true
+  },
+  "fell_off": {
+    "target": -11,
+    "max": 1.4,
+    "use": "level 3: a man comes off the train onto the ground (the player, or an outlaw shot off a roof): the hit, a roll in the gravel, left behind. For the player at the ear; for an outlaw placed where he came down. No voice in it",
+    "even": true
+  },
+  "coupling": {
+    "target": -15,
+    "max": 0.45,
+    "use": "level 3: he steps onto the iron plate between two cars: the link and pin knocking, the plate shifting; once a crossing, not again within 1.5 s; at the ear",
+    "even": true
+  }
+}

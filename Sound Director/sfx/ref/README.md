@@ -194,3 +194,18 @@ Nothing was downloaded for this set. All CC0, all from the folders above.
 | a bush shaken (`bush_shake`), a first try made without leaves | `kenney\cloth2`, `cloth4.ogg`, `cart\bsb_1317.ogg` above 1.8 kHz, `kenney\footstep_grass_001`, `002`, `000`, `004.ogg`, `rubberduck\wood_cracking_01` to `04.ogg` |
 | the windmill's creak (`mill_creak`) | `library\creak_b_1`, `2.wav` (Robin's pick in the Survival game: a hull creaking) played slower, `rubberduck\metal_open_01.ogg`, `kenney\impactMetal_medium_000`, `003.ogg` at half speed |
 | washing snapping on its line (`washing_flap`) | `library\sail_flap_b_1` to `4.wav` (Robin's pick in the Survival game: a sail flapping, from a flag in the wind), a tenth faster |
+
+## What the train uses (level 3, "The Noon Train")
+
+Nothing was downloaded for this set. A first try without a recording of a train: the rumble, the wind, the engine's
+chuff and the whistle are shaped noise and sines. The rest is from the folders above, all CC0. Real recordings of a
+steam train are found on BigSoundBank and listed in `out\wave-3-train\NOTES.md`; they wait for Robin's yes.
+
+| Sound | Recordings |
+| --- | --- |
+| the wheels over a rail joint (in `train_bed`) | `kenney\impactMetal_medium_000` to `004.ogg` at 0.42 of their speed, `kenney\impactWood_heavy_000` to `004.ogg` at 0.7, `sonicpi\drum_tom_lo_hard.flac` at half speed, below 170 Hz |
+| the wooden car working (in `train_bed`) | `library\creak_b_1` to `4.wav` (Robin's pick in the Survival game: a hull creaking) played slower, `kenney\creak1` to `3.ogg`, `bsb\bsb_0358.ogg` (a small chain), `kenney\impactPlank_medium_000`, `001`, `003.ogg` |
+| the engine's rods (in `train_engine`) | `kenney\impactMetal_medium_001`, `004.ogg` at 0.6 of their speed; the chuff, the draught and the steam are noise |
+| the wind (`train_wind`), the whistle (`train_whistle`) | no recording: noise; sines and noise |
+| a man coming off the train (`fell_off`) | `bsb\bsb_2452` to `2455.flac` (body falls), `kenney\impactSoft_heavy_003`, `000.ogg`, `sonicpi\drum_tom_lo_hard.flac`, `cart\bsb_1317.ogg` (the grit of a hand truck on a path, for the gravel), `stone\grind_1.wav` |
+| crossing between two cars (`coupling`) | `rubberduck\metal_slam_01.ogg`, `metal_hit_02`, `04`, `05.ogg`, `metal_sheet_03`, `06`, `01.ogg`, `kenney\impactMetal_medium_002`, `000`, `004.ogg`, `bsb\bsb_0358.ogg`, `sonicpi\drum_tom_lo_hard.flac` |

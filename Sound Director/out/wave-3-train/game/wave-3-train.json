@@ -1,0 +1,100 @@
+{
+  "about": "The wave-3-train sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. train_bed and train_wind are loops with two sides (\"stereo\": true), not placed in the world.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "train_engine": {
+      "files": [
+        "train_engine_1.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        4.8
+      ],
+      "peak_ms": [
+        2800
+      ],
+      "event": "level 3, the whole level: the engine working, a loop of 4.8 s (2 bars at 100 beats a minute; ten chuffs a second); mono, placed at the engine's stack with a reach of 18 m, so it grows as he comes forward; this gain is at the cab",
+      "loop": true
+    },
+    "train_whistle": {
+      "files": [
+        "train_whistle_1.ogg",
+        "train_whistle_2.ogg",
+        "train_whistle_3.ogg"
+      ],
+      "gain": 0.276,
+      "seconds": [
+        2.518,
+        1.681,
+        2.373
+      ],
+      "peak_ms": [
+        254,
+        388,
+        885
+      ],
+      "event": "level 3: the engine's whistle. File 1 (one long blast) once as the level starts; files 2 and 3 (two short; a short and a long) now and then, every 40 to 70 s; placed at the engine with a reach of 60 m and never under 0.3 of its gain"
+    },
+    "fell_off": {
+      "files": [
+        "fell_off_1.ogg",
+        "fell_off_2.ogg"
+      ],
+      "gain": 0.427,
+      "seconds": [
+        1.254,
+        1.314
+      ],
+      "peak_ms": [
+        134,
+        10
+      ],
+      "event": "level 3: a man comes off the train onto the ground (the player, or an outlaw shot off a roof): the hit, a roll in the gravel, left behind. For the player at the ear; for an outlaw placed where he came down. No voice in it"
+    },
+    "coupling": {
+      "files": [
+        "coupling_1.ogg",
+        "coupling_2.ogg",
+        "coupling_3.ogg"
+      ],
+      "gain": 0.313,
+      "seconds": [
+        0.396,
+        0.301,
+        0.285
+      ],
+      "peak_ms": [
+        42,
+        40,
+        45
+      ],
+      "event": "level 3: he steps onto the iron plate between two cars: the link and pin knocking, the plate shifting; once a crossing, not again within 1.5 s; at the ear"
+    },
+    "train_bed": {
+      "files": [
+        "train_bed.ogg"
+      ],
+      "gain": 0.18,
+      "seconds": [
+        38.4
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "level 3, the whole level, everywhere: the car's rumble, the wheels on the rail joints (one every 0.6 s, clack-clack 0.15 s apart), the wooden car working. A loop of 16 bars at 100 beats a minute; not placed. Start it at the same moment as train_engine and the music and they stay in step"
+    },
+    "train_wind": {
+      "files": [
+        "train_wind.ogg"
+      ],
+      "gain": 0.15,
+      "seconds": [
+        36
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "level 3: the wind out in the open (a roof, a platform, the flat car). A loop; not placed. This gain is on a roof; times 0.08 + 0.92 x \"open\" (0 inside a car, 1 in the open)"
+    }
+  }
+}
