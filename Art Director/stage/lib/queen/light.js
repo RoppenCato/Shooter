@@ -19,4 +19,10 @@ export const LIGHT = {
     clouds: { cover: 0.7, much: 1, lit: '#c3aca6', shade: '#39415f', rim: '#ffe2b0' }, fill: { sky: '#6f7fd0', ground: '#a08a6c', power: 2.0, roof: { above: 0.6, below: 0.7 } },
     haze: { color: '#7c7688', density: 0.0024 }, exposure: 1.06, stars: 0, air: { glow: { color: '#ffd092', bright: 1.0, tight: 5, much: 0.7, thick: 0.6 }, shade: { dark: 0.72, size: 420, cover: 0.12, soft: 0.2, wind: [3, 1] }, skim: 0.8, beams: { color: '#ffd090', power: 1.4 }, veil: { color: '#ffc070', much: 0.16 }, eye: { much: 0.6 } }, finish: { deep: 0.3, rich: 1.12, vignette: 0.34 },
   },
+  mansion: {
+    name: 'The lamps are lit', sun: { azimuth: 244, height: 10, color: '#ffb47c', power: 4.4 },
+    sky: { top: '#123f58', mid: '#3a7f88', low: '#e0a273', horizon: '#ff9a5c', glow: '#ff9a50', ground: '#54424a' },
+    clouds: { cover: 0.42, much: 1, lit: '#ffc48e', shade: '#6f5a86', rim: '#ffdca0' }, fill: { sky: '#6f82e4', ground: '#a87a62', power: 2.5, roof: { above: 0.6, below: 0.7 } },
+    haze: { color: '#b98392', density: 0.0023 }, exposure: 1.06, stars: 0.12, air: { glow: { color: '#ff9c58', bright: 1.0, tight: 4, much: 0.8, thick: 0.8 }, shade: { dark: 0 }, skim: 0.7, beams: { color: '#ff9c5c', power: 1.2 }, veil: { color: '#ff9a58', much: 0.2 }, eye: { much: 0.6 } }, finish: { deep: 0.28, rich: 1.12, vignette: 0.34 },
+  },
 };
