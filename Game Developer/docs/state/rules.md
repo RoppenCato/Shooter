@@ -277,8 +277,8 @@ empty." Everything below is mine.
   the saloon car (a shotgunner behind the bar, a gunman at the cards; a piano), the express car (a gunman by
   the cage that holds the safe), the tender (a rifleman on the firewood) and the engine: Slim Hollis in the
   cab, $500. Sixteen outlaws; bring Hollis down. Par 7 minutes. Starts with every gun found before. 23 pickups
-  (rounds, five tonics, two canteens, a spare knife), some only on the roofs, in the rooms or in the cage. 789
-  boxes, 22 doors, 16 ladders, 272 things. The first train (seven cars 3.6 m wide, ten outlaws) is in the
+  (rounds, five tonics, two canteens, a spare knife), some only on the roofs, in the rooms or in the cage. 717
+  boxes, 22 doors, 16 ladders, 308 things (36 of them the dining car's chairs, which break and can be thrown). The first train (seven cars 3.6 m wide, ten outlaws) is in the
   history of `src/data/cars.js`.
 - **Bitter Wells** (golden hour), **built round the new houses since 2026-12-24** (Robin, 2026-12-24, in Virgil,
   AD's chat: "a massive hotel in the middle of the town"). The layout is Virgil, AD's draft, taken as made; the

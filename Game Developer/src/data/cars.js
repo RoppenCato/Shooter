@@ -61,8 +61,11 @@ const LINTEL = F + C.doorHigh;
 // Tints, each over its material's own colour.
 const INK = [0.2, 0.2, 0.21];
 const BRASS = [1.1, 0.8, 0.3];
-const RED = [0.66, 0.16, 0.14];
-const WINE = [0.5, 0.13, 0.17];
+// No red on a seat, a runner or a wall (Virgil, AD, 2026-12-26: "The one red belongs to the outlaws' neckerchiefs
+// and to blood; mine are teal, ochre and brown").
+const TEAL = [0.2, 0.46, 0.46];
+const OCHRE = [0.82, 0.58, 0.24];
+const BROWN = [0.46, 0.31, 0.2];
 const GREEN = [0.27, 0.43, 0.3];
 const BLUE = [0.3, 0.4, 0.6];
 const LINEN = [1.08, 1.06, 1.0];
@@ -392,7 +395,7 @@ const caboose = plan('caboose', 'The caboose', 10, { coat: '#7c2f24', trim: [1.0
   }
   stove(t, 1.9, -3.3); // away from the front ladder: its pipe stands on the roof
   // The crew's bunks, one over the other, and their lockers.
-  bunk(t, 1.45, IN, 1.1, 3.1, RED);
+  bunk(t, 1.45, IN, 1.1, 3.1, OCHRE);
   t.thing('wardrobe', -2.02, 3.3, F, { rot: 90 });
   t.thing('trunk', -1.85, 2.1, F, { rot: 90 });
   // The conductor's desk under the glass, with his lamp and his bottle.
@@ -561,9 +564,9 @@ const coach = plan('coach', 'The passenger car', 18, { coat: '#70683f', trim: [1
   const holes = () => rows.map((k) => win(zOf(k) - 0.45, zOf(k) + 0.65));
   body(t, holes, { raised: true });
   outside(t, holes);
-  lining(t, holes, { paper: [0.66, 0.75, 0.6], curtain: RED, runner: [0.5, WINE] });
+  lining(t, holes, { paper: [0.66, 0.75, 0.6], curtain: OCHRE, runner: [0.5, BROWN] });
   // Seats for three each side of the aisle, their backs high enough to crouch behind; a rack for bags over them.
-  for (const k of rows) for (const s of [-1, 1]) seat(t, s * 0.7, s * 2.28, zOf(k), 1, RED);
+  for (const k of rows) for (const s of [-1, 1]) seat(t, s * 0.7, s * 2.28, zOf(k), 1, TEAL);
   for (const s of [-1, 1]) {
     const xi = s * IN;
     t.trim(xi, C.top - 0.66, -7.6, xi - s * 0.42, C.top - 0.63, 6.0, 'darkWood', PALE);
@@ -599,13 +602,16 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
   body(t, holes, { raised: true });
   outside(t, holes);
   lining(t, holes, { paper: [1.0, 0.9, 0.7], curtain: GREEN, runner: [0.5, GREEN] });
-  // Tables for four, a bench each side of them; the east side stops one short to leave the way to the corridor.
+  // Tables for four, two chairs each side of them (Virgil, AD, 2026-12-26: chairs, "they break and fly; a bench
+  // does not"); the east side stops one short to leave the way to the corridor.
   for (const s of [-1, 1]) {
     for (const z of s > 0 ? tables.slice(0, 4) : tables) {
       t.thing('table', s * 1.55, z);
       t.p.rattle.push([s * 1.55, z]); // the glasses on a laid table are heard (src/audio/sound.js)
-      seat(t, s * 0.75, s * 2.28, z - 1.03, -1, GREEN);
-      seat(t, s * 0.75, s * 2.28, z + 0.43, 1, GREEN);
+      for (const x of [1.2, 1.9]) {
+        t.thing('chair', s * x, z - 0.66, F, { rot: 180 });
+        t.thing('chair', s * x, z + 0.66, F, { rot: 0 });
+      }
       // Laid for dinner.
       t.trim(s * 0.84, F + 0.772, z - 0.4, s * 2.26, F + 0.778, z + 0.4, 'cream', LINEN);
       t.thing('plate', s * 1.2, z - 0.2, F + 0.78);
@@ -675,10 +681,10 @@ const sleeper = plan('sleeper', 'The sleeping car', 18, { coat: '#a47f36', trim:
   const holes = (s) => (s < 0 ? rooms.map((z) => win(z + 1.1, z + 2.3)) : [-5.95, -3.4, -0.85, 1.7, 4.25].map((z) => win(z - 0.55, z + 0.55)));
   body(t, holes, { raised: true });
   outside(t, holes);
-  lining(t, holes, { paper: [0.9, 0.72, 0.66], curtain: BLUE });
+  lining(t, holes, { paper: [0.92, 0.8, 0.6], curtain: BLUE });
   // The corridor down the east side, a runner on its floor; four rooms open off it.
-  t.trim(1.2, F, -7.9, 2.2, F + 0.012, 7.9, 'cloth', WINE);
-  const blankets = [RED, GREEN, BLUE, WINE];
+  t.trim(1.2, F, -7.9, 2.2, F + 0.012, 7.9, 'cloth', TEAL);
+  const blankets = [OCHRE, GREEN, BLUE, TEAL];
   rooms.forEach((z, k) => {
     const mid = z + 1.7;
     // The wall along the corridor, with the room's door in it, and the wall to the next room.
@@ -729,7 +735,7 @@ const saloon = plan('saloon', 'The saloon car', 18, { coat: '#5a2a26', trim: [1.
   const holes = (s) => (s > 0 ? [-6.4, -4.0, -1.6, 0.8, 3.2].map((z) => win(z - 0.6, z + 0.6)) : [win(2.6, 3.8), win(5.0, 6.2), win(-7.5, -6.5)]);
   body(t, holes, { raised: true });
   outside(t, holes);
-  lining(t, holes, { paper: [0.62, 0.3, 0.26], curtain: [0.75, 0.6, 0.3], runner: [0.6, [0.3, 0.2, 0.16]] });
+  lining(t, holes, { paper: [0.8, 0.6, 0.34], curtain: TEAL, runner: [0.6, [0.3, 0.2, 0.16]] });
   // The bar along the west wall, a brass rail at its foot; behind it the shelves and the long glass.
   t.box(-1.18, F, -5.6, -0.68, F + 1.1, 1.0, 'darkWood');
   t.box(-1.18, F, -5.6, -IN, F + 1.1, -5.5, 'darkWood'); // its closed end, towards the front
@@ -763,8 +769,8 @@ const saloon = plan('saloon', 'The saloon car', 18, { coat: '#5a2a26', trim: [1.
     t.trim(1.52, F + 0.772, z - 0.08, 1.64, F + 0.79, z + 0.02, 'cream', BRASS); // the pot
   }
   // The rear of the car: a sofa and two easy chairs round a low table, the piano, the stove.
-  t.box(-IN, F, 2.2, -1.6, F + 0.42, 4.2, 'cloth', null, WINE);
-  t.box(-IN, F, 2.2, -2.18, F + 0.95, 4.2, 'cloth', null, WINE);
+  t.box(-IN, F, 2.2, -1.6, F + 0.42, 4.2, 'cloth', null, TEAL);
+  t.box(-IN, F, 2.2, -2.18, F + 0.95, 4.2, 'cloth', null, TEAL);
   for (const z of [2.2, 4.06]) t.box(-IN, F, z, -1.6, F + 0.62, z + 0.14, 'darkWood');
   for (const z of [1.9, 3.9]) {
     t.box(0.75, F, z, 1.45, F + 0.42, z + 0.7, 'cloth', null, GREEN);
@@ -940,7 +946,7 @@ const engine = plan('engine', 'The engine', 14, { coat: '#4a2f27', trim: [1.0, 0
     t.rail(xa + (s < 0 ? 0 : 0.04), -t.h, xa + (s < 0 ? 0.06 : 0.1), K.z0);
     // The driver's seat and the fireman's, the frames of the glass.
     t.box(s * 1.45, F, K.z1 - 1.0, s * (E - 0.1), F + 0.55, K.z1 - 0.35, 'darkWood');
-    t.trim(s * 1.47, F + 0.55, K.z1 - 0.98, s * (E - 0.12), F + 0.62, K.z1 - 0.37, 'cloth', WINE);
+    t.trim(s * 1.47, F + 0.55, K.z1 - 0.98, s * (E - 0.12), F + 0.62, K.z1 - 0.37, 'cloth', BROWN);
     for (const y of [F + 0.93, F + 1.95]) t.trim(s * E, y, K.z0 + 0.62, s * (E + 0.04), y + 0.07, K.z1 - 0.82, 'cream', BRASS);
   }
   t.rail(-E, -t.h, E, -t.h + 0.06);

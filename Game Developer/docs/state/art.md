@@ -468,7 +468,11 @@ engine, the track and the land that runs past. Rebuilt the same day after Robin'
 empty": eleven kinds of cars, 5 m wide, each furnished (`docs/state/rules.md`, `docs/state/client.md`). The
 paints are mine: caboose red, stock and box car brown, passenger car olive, dining car green, sleeping car
 ochre (a blue read as black on the boards), saloon car wine, express car grey-green, the engine blue-grey with
-brass and red wheels. Asked of Virgil, AD the same day, and told the new sizes (`docs/art-demands.md`, "The
+brass and red wheels. Inside, by Virgil, AD's call of the same day: no red on a seat, a runner or a wall (teal,
+ochre and brown; "the one red belongs to the outlaws' neckerchiefs and to blood"), and chairs at the dining
+tables in place of benches. His own five insides are pictures so far (`..\Art Director\out\train-rooms`,
+nothing of them in the game; he moves his things to the plans' places), and his three trains wait for
+Robin's pick. Asked of Virgil, AD the same day, and told the new sizes (`docs/art-demands.md`, "The
 train"). Its pictures: `docs/shots/44-train-outside.jpg`, `45-train-cars.jpg`, `46-train-rooms.jpg` (the
 first train: `43-noon-train.jpg`).
 
