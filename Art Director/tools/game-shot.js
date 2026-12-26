@@ -51,7 +51,7 @@ const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const expression = `(async () => { for (let i = 0; i < 100 && !window.dev?.view?.scene; i++) await new Promise((ok) => setTimeout(ok, 100)); await new Promise((ok) => setTimeout(ok, 1200)); const g = await import('http://localhost:${stage}/tools/game-page.js'); return await (async () => { ${code} })(); })()`;
     const r = await Promise.race([send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }), nap(wait * 1000).then(() => ({ late: true }))]);
     if (r.late) throw new Error(`nothing after ${wait} seconds`);
-    if (!r.result) throw new Error('the page was loaded again while it was working (the game was just changed): run it once more');
+    if (!r.result) throw new Error('the page was loaded again while it was working (the game was just changed): run it once more ' + JSON.stringify(r.error ?? r).slice(0, 300));
     if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? r.result.exceptionDetails.text);
     if (r.result.result.value !== undefined) console.log(typeof r.result.result.value === 'string' ? r.result.result.value : JSON.stringify(r.result.result.value));
     out = 0;
