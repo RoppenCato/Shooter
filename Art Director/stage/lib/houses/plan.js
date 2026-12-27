@@ -83,7 +83,7 @@ export class Plan {
         const mid = { [w.ax]: r3(h.at), [w.ax === 'x' ? 'z' : 'x']: r3(w.at) };
         if (h.hole === 'door') doors.push({ x: mid.x, y: r3(h.y0), z: mid.z, w: h.w, h: r3(h.y1 - h.y0), along: w.ax, kind: h.kind === 'bars' ? 'bars' : 'door', locked: h.lock ?? null, open: !!h.open, leaf: h.kind, swing: h.swing ?? 1, hinge: h.hinge ?? 0, ...(w.ext ? { outer: true } : {}) });
         else if (h.hole === 'window' && h.kind !== 'bars') panes.push({ x: mid.x, y: r3(h.y0), z: mid.z, w: h.w, h: r3(h.y1 - h.y0), along: w.ax });
-        if (h.kind === 'bars') for (const v of [0.12, 0.5, 0.88]) put(h.u0, h.u1, h.y0 + (h.y1 - h.y0) * v - 0.02, h.y0 + (h.y1 - h.y0) * v + 0.02);
+        if (h.kind === 'bars' && h.hole === 'window') for (const v of [0.12, 0.5, 0.88]) put(h.u0, h.u1, h.y0 + (h.y1 - h.y0) * v - 0.02, h.y0 + (h.y1 - h.y0) * v + 0.02);
       }
       put(u, u1, low, w.y1);
       walls.push({ ax: w.ax, f: w.f, at: r3(w.at), u0: r3(u0), u1: r3(u1), y0: r3(low), y1: r3(w.y1), t: w.t, ext: !!w.ext, mat, ...(w.skin ? { skin: w.skin } : {}), ...(w.style ? { style: w.style } : {}), holes: holes.map((h) => ({ hole: h.hole, kind: h.kind, u0: r3(h.u0), u1: r3(h.u1), y0: r3(h.y0), y1: r3(h.y1), ...(h.curtain ? { curtain: h.curtain } : {}), ...(h.shutters ? { shutters: h.shutters } : {}) })) });

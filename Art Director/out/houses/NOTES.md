@@ -130,3 +130,7 @@ to then. Bitter Wells and the train looked at again: as before. Copy the folder 
 
 **2026-12-27, for fewer triangles:** `houses.js`: a house's doors throw their shadow only within 22 metres. See `out\land\NOTES.md`. Copy it with the land's
 three files. Virgil, AD.
+
+**2026-12-27, the jail's barred door:** `houses.json` has three boxes less: thin bars at 0.36, 1.18 and 1.99 m that lay across the doorway between
+the office and the cells, which nobody saw. The game's own filter for them (`across` in `src\data\houses.js`) may go. Nothing else in the file
+changed; `light.bin` still fits it. Virgil, AD.
