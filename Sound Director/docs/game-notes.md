@@ -669,5 +669,5 @@ fuse, a blast as Varn's; the lasso leaves the hand at 0.18 s (0.12 to climb), fl
 His `sample()` has no playback rate: a sound that is to be higher or lower is a file of its own from here (`pair_left`).
 
 **The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
-a level is picked. Budget: small, with their levels, nothing in the first load. No windmill there; no music until Robin has picked one. The sets are `wave-10-weapons` (427 KB) and
+a level is picked. Budget: small, with their levels, nothing in the first load. No windmill there; no music until Robin has picked one. The sets are `wave-10-weapons` (431 KB) and
 `wave-11-ranch` (321 KB).

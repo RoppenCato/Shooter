@@ -185,29 +185,43 @@ const SOUNDS = {
   } },
 
   // ================= two six-shooters =================
-  // Both drawn at once: two leathers, a hair apart, the hammers back left and then right.
+  // Both drawn at once, laid on Virgil, AD's clip: out of two leathers 0.03, round on the finger and into the palms 0.27, the
+  // hammers back 0.34 and 0.38. The head is not trimmed.
   pair_draw: { count: 1, make() {
-    return end(K.mix([[soft('kenney/handleSmallLeather.ogg', 150, 4500, 8), PRE, -8], [soft('kenney/handleSmallLeather2.ogg', 160, 4000, 8), PRE + 38, -9],
-      [tick(0, 1.5), PRE + 104, -11], [tick(1, 1.4), PRE + 128, -11], [tick(2, 1.3), PRE + 172, -9], [tick(0, 1.2), PRE + 196, -9], [fullCock(1, 1.0), PRE + 232, -1], [fullCock(2, 0.93), PRE + 290, 0]]), 9500);
+    const L = [[soft('kenney/handleSmallLeather.ogg', 130, 4500, 8), 12, -7], [soft('kenney/handleSmallLeather2.ogg', 140, 4000, 8), 30, -8], [K.shape(K.bp(K.wobble(K.noise(170, 'pink', 2140), 0.8, 16, 2141), 900, 0.9), 90, 30, 50), 105, -15]];
+    const put = (x, ms, db) => L.push(K.onPeak(x, ms, db));
+    [128, 176, 214, 244].forEach((t, i) => put(tick(i, 1.25 + 0.08 * i), t, -14 + i));
+    put(K.lp(hit('flesh/slap_06.flac', 50, 0.8, 40), 2600), 270, -8); put(K.lp(hit('flesh/slap_02.flac', 50, 0.75, 40), 2400), 279, -9);
+    put(fullCock(1, 1.0), 340, -1); put(fullCock(2, 0.93), 380, 0);
+    return K.fade(K.norm(K.lp(K.hp(K.mix(L, 430), 60), 9500), -1), 0, 25);
   } },
   // The left hand's shot: your own six-shooter's three, a shade lower, so the ear counts two guns. The right hand's are
   // `revolver_shot` as they are.
   pair_left: { count: 3, make: (v) => K.norm(K.rate(K.load('out/wave-1-guns/revolver_shot_' + [2, 3, 1][v - 1] + '.wav'), 0.93), -1) },
-  // Twelve rounds in one move, 3.2 s: both gates, both cylinders emptied over the ground, then two and two (a high one and a low
-  // one, six times, climbing), the gates shut one after the other, and both hammers back: ready at 3.13 s.
+  // Twelve rounds in one move, 3.2 s, laid on the moments of Virgil, AD's clip (assets\models\pair\pair.json, 2026-12-27), in
+  // seconds from the start: both gates open 0.20 and 0.24, the empties out together 0.30, the right gun's six 1.03 to 1.53,
+  // its gate 1.63, the left gun's six (the lower gun) 2.09 to 2.59, its gate 2.69, both spun on the finger and caught 2.98,
+  // the hammers 3.10. The head is not trimmed: a time in the clip is that time in the file.
   pair_reload: { count: 1, make() {
-    const r = K.rng(2100), L = [[soft('kenney/beltHandle2.ogg', 260, 3600, 10), PRE, -13]];
-    [[70, 1.4], [95, 1.2], [128, 1.32], [152, 1.12]].forEach(([t, q], i) => L.push([tick(i, q), PRE + t, -10]));
-    L.push([click('kenney/impactMetal_light_004.ogg', 38, 1.25, 600), PRE + 205, -4], [click('kenney/impactMetal_light_004.ogg', 38, 1.12, 600), PRE + 262, -4]);
-    for (let i = 0; i < 12; i++) L.push([knock(2110 + i, 'rubberduck/metal_hit_0' + [4, 5, 2][i % 3] + '.ogg', 1.0 - 0.02 * i + 0.05 * r()), PRE + 330 + i * 33 + 16 * r(), -14 - (i % 3)]);
-    for (let i = 0; i < 10; i++) L.push([K.norm(K.lp(knock(2130 + i, 'rubberduck/metal_hit_0' + [5, 4, 2][i % 3] + '.ogg', 0.8 + 0.2 * r()), 6500), 0), PRE + 620 + i * 45 + 60 * r(), -21]);   // they land
-    for (let i = 0; i < 6; i++) { const t = 1080 + i * 232 - i * i * 3, up = Math.pow(1.045, i), seat = (q) => K.mix([[click(MED(1), 50, q, 300), 0, 0], [click(MED(4), 42, 0.95 * q, 220), 0.1, -6]]);
-      L.push([slide(2150 + i, 50, 6000 * up, 2400 * up), PRE + t - 44, -17], [seat(up), PRE + t, -4], [seat(up * 0.88), PRE + t + 62 + 8 * r(), -5], [tick(i, 1.4), PRE + t + 118, -13]); }
-    const gate = (q) => K.mix([[click('bsb/bsb_1235.ogg', 36, 0.84 * q, 300), 0, 0], [click(MED(0), 80, 0.72 * q, 160), 0.2, -3]]);
-    L.push([gate(1.04), PRE + 2560, -2], [gate(0.96), PRE + 2670, -1]);
-    [2850, 2885, 2918].forEach((t, i) => L.push([tick(i, 1.45 - 0.08 * i), PRE + t, -10], [tick(i + 1, 1.32 - 0.08 * i), PRE + t + 58, -10]));
-    L.push([fullCock(1, 1.0), PRE + 2990, -1], [fullCock(2, 0.93), PRE + 3050, 0]);
-    return end(K.mix(L, 3200), 9500, -60);
+    const r = K.rng(2100), L = [[soft('kenney/beltHandle2.ogg', 200, 3600, 10), 0, -13]], put = (x, ms, db) => L.push(K.onPeak(x, ms, db));
+    [[70, 1.4], [98, 1.2], [112, 1.3], [140, 1.1]].forEach(([t, q], i) => put(tick(i, q), t, -10));
+    put(click('kenney/impactMetal_light_004.ogg', 38, 1.25, 600), 200, -4); put(click('kenney/impactMetal_light_004.ogg', 38, 1.12, 600), 240, -4);
+    for (let i = 0; i < 12; i++) put(knock(2110 + i, 'rubberduck/metal_hit_0' + [4, 5, 2][i % 3] + '.ogg', 1.0 - 0.02 * i + 0.05 * r()), 300 + i * 19 + (i ? 10 * r() : 0), (i ? -11 : -7) - (i % 3));
+    for (let i = 0; i < 10; i++) put(K.norm(K.lp(knock(2130 + i, 'rubberduck/metal_hit_0' + [5, 4, 2][i % 3] + '.ogg', 0.8 + 0.2 * r()), 6500), 0), 560 + i * 34 + 50 * r(), -20 - 0.4 * i);   // they land
+    // one gun: the hand to the belt, six rounds a tenth of a second apart, each a shade higher, and the gate
+    const gun = (at, shut, q, seed) => {
+      L.push([soft('kenney/handleSmallLeather2.ogg', 150, 3000, 14), at - 230, -17], [cloth(1 + seed % 4, 130, 1.1), at - 190, -19]);
+      for (let i = 0; i < 6; i++) { const up = q * Math.pow(1.045, i), t = at + 100 * i, seat = K.mix([[click(MED(1), 46, up, 300), 0, 0], [click(MED(4), 38, 0.95 * up, 220), 0.1, -6]]);
+        L.push([slide(seed + i, 34, 6000 * up, 2400 * up), t - 32, -18]); put(seat, t, -4 + 0.8 * (r() - 0.5)); put(tick(i, 1.4 * q), t + 48, -15); }
+      put(K.mix([[click('bsb/bsb_1235.ogg', 36, 0.86 * q, 300), 0, 0], [click(MED(0), 80, 0.74 * q, 160), 0.2, -3]]), shut, -1.5);
+    };
+    gun(1030, 1630, 1, 2150); gun(2090, 2690, 0.9, 2170);
+    // spun: the guard goes round his finger three times, quicker each time, and two grips slap into two palms
+    [2768, 2838, 2892, 2934].forEach((t, i) => { put(tick(i, 1.25 + 0.08 * i), t, -15 + i); put(tick(i + 1, 1.12 + 0.08 * i), t + 9, -16 + i); });
+    L.push([K.shape(K.bp(K.wobble(K.noise(230, 'pink', 2190), 0.8, 14, 2191), 900, 0.9), 120, 50, 60), 2750, -15]);
+    put(K.lp(hit('flesh/slap_06.flac', 60, 0.75, 45), 2600), 2980, -7); put(K.lp(hit('flesh/slap_02.flac', 60, 0.7, 45), 2400), 2992, -8); put(tick(2, 0.95), 2982, -8);
+    put(fullCock(1, 1.0), 3096, -0.5); put(fullCock(2, 0.93), 3114, 0);
+    return K.fade(K.norm(K.lp(K.hp(K.mix(L, 3200), 90), 9500), -1), 0, 30);
   } },
 
   // ================= the lady's pistol =================
@@ -227,11 +241,15 @@ const SOUNDS = {
     const paper = K.norm(K.shape(K.lp(K.hp(K.head(rec('kenney/bookFlip2.ogg'), 190, 2, 26), 600), 5200), 15, 50, 150), 0);
     return end(K.mix([[cloth(2, 170, 0.95), PRE, -2], [paper, PRE + 70, -4], [K.lp(hit('kenney/bookPlace1.ogg', 90, 1.25, 70), 2600), PRE + 210, 0]]), 6000, -42, 90, 40);
   } },
-  // A match on a boot heel: the scratch, the flare, and the fuse catching it. The loudest moment is the flare.
+  // The fuse catching, from the press (the name is older than the clip: there is no match). A lit cigar in his left hand touches the
+  // fuse 0.10 s after the press (Virgil, AD's `light`): a sleeve, a small spit of powder, and the wick takes over; dynamite_fuse
+  // comes under it from 0.25 s. The head is not trimmed.
   dynamite_match: { count: 2, make(v) {
-    const strike = v === 1 ? part('ropes/bsb_1271.ogg', 4240, 420, 1, 4, 160) : part('ropes/bsb_0004.ogg', 280, 260, 0.92, 4, 110);
-    const catches = K.hp(part('boss/bsb_1308.ogg', [900, 2500][v - 1], 460, 1, 120, 120), 900);
-    return end(K.mix([[strike, PRE, 0], [catches, PRE + 190, -9]]), 9000, -44, 150, 90);
+    const AT = 100, r = K.rng(2240 + v), wick = K.hp(part('boss/bsb_1308.ogg', [5400, 6900][v - 1], 520, 1, 60, 230), 700);
+    const spit = K.norm(K.shape(K.hp(K.cut(rec('boss/bsb_1308.ogg'), [6100, 7400][v - 1], 170), 900), 1.5, 25, 130), 0), front = K.norm(K.shape(K.bp(K.noise(40, 'white', 2242 + v), 3200, 0.8), 0.6, 4, 26), 0);
+    const L = [[cloth(1 + v, 120, 1.1), 0, -17], [wick, AT - 10, -9], [spit, AT - 1, -3], K.onPeak(front, AT, 0)];
+    for (let i = 0; i < 4; i++) L.push([K.norm(K.shape(K.hp(K.noise(9, 'white', 2250 + 7 * v + i), 1800), 0.3, 1, 7), 0), AT + 22 + 38 * i + 24 * r(), -8 - 2 * i]);
+    return K.fade(K.norm(K.lp(K.peak(K.loshelf(K.hp(K.mix(L, 620), 200), 2400, 8), 1100, 4, 0.8), 6800), -1), 0, 60);   // the wick's own colour, as in dynamite_fuse
   } },
   // The fuse a foot from his face: a loop of 2.0 s. Another recording than the one Varn's stick has, nearer and drier, with the
   // small spits kept, and quiet: it is the wait that is loud.

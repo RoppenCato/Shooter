@@ -141,7 +141,7 @@ The whole files are in `work\bsb\boss\`; the thirteen that are used, unchanged, 
 
 | Number | Name | By | Size | Used in |
 | --- | --- | --- | --- | --- |
-| 0004 | Match #1 | Joseph Sardin | 1.2 MB | `dynamite_match` |
+| 0004 | Match #1 | Joseph Sardin | 1.2 MB | the first `dynamite_match`; not used now |
 | 0554 | Rope | Joseph Sardin | 815 KB | not used |
 | 0572 | Whoosh #1 | Joseph Sardin | 106 KB | not used |
 | 0573 | Whoosh #2 | Joseph Sardin | 83 KB | not used |
@@ -151,7 +151,7 @@ The whole files are in `work\bsb\boss\`; the thirteen that are used, unchanged, 
 | 0978 | Hens Lays | Joseph Sardin | 664 KB | not used |
 | 1020 | Field cricket | Joseph Sardin | 1.3 MB | `ranch_air` |
 | 1052 | Insect song #1 | Joseph Sardin | 729 KB | not used |
-| 1271 | Match #2 | Joseph Sardin | 325 KB | `dynamite_match` |
+| 1271 | Match #2 | Joseph Sardin | 325 KB | the first `dynamite_match`; not used now |
 | 1795 | Whoosh #3 | Joseph Sardin | 56 KB | `lasso_whirl` |
 | 1796 | Whoosh #4 | Joseph Sardin | 59 KB | `lasso_throw` |
 | 1797 | Whoosh #5 | Joseph Sardin | 33 KB | not used |
@@ -171,4 +171,4 @@ The whole files are in `work\bsb\boss\`; the thirteen that are used, unchanged, 
 | 3425 | Rope #6 | Joseph Sardin, Axeline T. | 10 KB | `lasso_man`, `lasso_wood` |
 | 3426 | Big rope | Joseph Sardin, Axeline T. | 384 KB | not used |
 
-The whole files are in `work\bsb\w10\`; the eighteen that are used, unchanged, in `ropes\` (fifteen) and `ranch\` (three).
+The whole files are in `work\bsb\w10\`; the eighteen that are used (the two matches no longer), unchanged, in `ropes\` (fifteen) and `ranch\` (three).
