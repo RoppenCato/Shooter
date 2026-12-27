@@ -1,0 +1,46 @@
+// The plans of the old houses of Bitter Wells (the boxes a body feels), written into out\bitter-wells by tools\town-export.mjs.   Virgil, AD, 2026-12-27.
+import { Plan, D, W } from './houses/plan.js';
+import { S, STALLS, LAMPS, BUGGY, roofAt } from './town/stable.js';
+import * as SA from './town/saloon.js';
+const { min, max } = Math;
+export function stable() {
+  const own = { style: 'boards', shine: 'own', day: 2.3, base: 0.17, lamp: ['#ffdcb4', 2.1] }, p = new Plan('bw-stable', { name: 'The livery stable', ext: 0.2, mat: 'planks', paint: own }), X = { ext: true, h: S.side };
+  const f = p.floor(0, S.side, { stable: [-4.4, -4.9, 4.4, 4.9, { lamp: false }] }), g = p.floor(S.side, 2.4, { loft: [-2, -4.9, 2, 4.9, { lamp: false }] });
+  p.wx(f, 4.9, -4.4, 4.4, [D(0, { w: 2.4, h: 2.5, open: true, kind: 'barn', swing: -1 })], X); p.wx(f, -4.9, -4.4, 4.4, [], X); p.wz(f, 4.4, -4.9, 4.9, [], X); p.wz(f, -4.4, -4.9, 4.9, [W(0, { w: 1.4, sill: 0.95, top: 2.05 })], X);
+  p.wx(g, -4.9, -2, 2, [W(0, { w: 1.2, sill: 0.05, top: 0.93 })], { ext: true, h: 1.35 }); // high in the back gable: the evening sun
+  for (const z of [-4.9, 4.9]) for (let i = -9; i < 9; i++) { const a = i * 0.5, b = a + 0.5; p.solid([a, z < 0 && i > -5 && i < 4 ? S.side + 1.35 : S.side, z - 0.1, b, max(S.side + 0.02, min(roofAt(a), roofAt(b)) - 0.1), z + 0.1], 'planks', null); }
+  for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const a = i * 0.5, b = a + 0.5; p.solid([min(s * a, s * b), roofAt(b) - 0.1, -5.5, max(s * a, s * b), roofAt(a), 5.5], 'roof', null); }
+  p.slab(S.loft, 0.12, [-4.3, -4.8, 4.3, S.edge]); p.solid([-4.1, S.loft, -4.7, -0.7, S.loft + 0.8, -2.1], 'hay', null).solid([0.7, S.loft, -4.7, 4.0, S.loft + 0.6, -2.1], 'hay', null);
+  for (const z of [-1.85, 1.35]) for (const s of [-1, 1]) p.solid([s * S.post - 0.1, 0, z - 0.1, s * S.post + 0.1, 5, z + 0.1], 'wood', null);
+  for (const [x0, z, x1] of STALLS) p.solid([x0, 0, z - 0.05, x1, 1.6, z + 0.05], 'planks', null); p.solid([1.55, 0, 1.4, 1.65, 1.3, 4.8], 'planks', null).solid([1.55, 0, -0.2, 1.65, 1.3, 1.3], 'planks', null);
+  p.solid([-4.3, 0, -1.2, -3.62, 0.87, 1.15], 'planks', null).solid([3.65, 0, -4.6, 4.3, 0.9, -2.3], 'planks', null).solid([0.85, 0, -4.8, 2.3, 0.4, -4.25], 'cloth', null).solid([-4.3, 0, -4.8, -3.1, 0.7, -3.85], 'hay', null);
+  const [bx, bz] = BUGGY; p.solid([bx - 0.75, 0, bz - 1.2, bx + 0.75, 1.0, bz + 1.42], 'wood', null).solid([bx - 0.5, 1.0, bz - 0.75, bx + 0.5, 2.12, bz + 0.1], 'cloth', null);
+  for (const [x, y, z, k] of LAMPS) p.lamp(x, y, z, { power: k, own: true });
+  const q = p.finish(); q.doors = q.doors.map((d) => ({ ...d, tint: '#4f6a55', turn: 1.62, beam: 0.33 })); q.look = { ...own, pieces: [], walls: [], hard: q.look.hard }; return q;
+}
+/** What the plain wooden houses of this town share: a flat roof behind a false front, a porch on posts. o: size [along the front, deep], h, ff, coat, trim, porch. */
+function street(id, name, o) {
+  const X = o.size[0] / 2, Z = o.size[1] / 2, F = o.floor ?? 0.3, p = new Plan(id, { name, mat: o.mat ?? 'planks', paint: { style: o.style ?? 'siding', trim: o.trim, tint: [1, 3, 5].map((i) => parseInt(o.coat.slice(i, i + 2), 16) / 255) } }), f = p.floor(F, o.h, o.rooms(X - 0.11, Z - 0.11)), top = F + o.h;
+  p.shell(f, -X + 0.11, -Z + 0.11, X - 0.11, Z - 0.11, o.holes); if (F) p.slab(F, F, [-X, -Z, X, Z]); p.slab(top + 0.2, 0.2, [-X - 0.25, -Z - 0.25, X + 0.25, Z + 0.25], [], { roof: true });
+  for (const q of [[-X - 0.25, Z, X + 0.25, Z + 0.25], [-X - 0.25, -Z - 0.25, X + 0.25, -Z], [-X - 0.25, -Z, -X, Z], [X, -Z, X + 0.25, Z]]) p.solid([q[0], top - 0.03, q[1], q[2], top, q[3]], 'roof', 'eave'); // under the edge of the roof
+  if (o.ff) p.solid([-X, top, Z - 0.22, X, top + o.ff, Z], o.mat ?? 'planks', o.front ?? 'falsefront');
+  if (o.porch) { const d = Z + o.porch; p.slab(F, F, [-X, Z, X, d], [], { porch: true }); p.slab(F + 2.72, 0.12, [-X - 0.15, Z, X + 0.15, d + 0.15], [], { mat: 'roof', skin: 'porchroof', porchroof: true }); const n = max(2, Math.round((2 * X) / 3.2) + 1); for (let k = 0; k < n; k++) { const x = -X + 0.12 + (k / (n - 1)) * (2 * X - 0.24); p.solid([x - 0.07, F, d - 0.17, x + 0.07, F + 2.6, d - 0.03], 'post', 'turned'); } }
+  return { p, f, F, X, Z, top };
+}
+export function saloon() {
+  const win = { w: 1.1, sill: 0.95, top: 2.05, curtain: 'cloth' }, high = { w: 1.3, sill: 2.62, top: 3.3 };
+  const { p, f, F } = street('bw-saloon', 'The saloon', { size: [16, 12], h: SA.H, ff: 2.0, porch: 2.2, coat: '#9db4bd', trim: '#f2e0c0', rooms: (x, z) => ({ saloon: [-x, -z, x, z, { wall: 'paperB', dado: 'dark', floor: ['oak', '#c4b3a4'], ceil: ['tin', '#a98a62'], lamp: false }] }),
+    holes: { s: [D(0, { w: 1.8, open: true, kind: 'batwing', swing: -1 }), W(-5, win), W(5, win)], n: [D(5, { w: 1.1 }), ...SA.HIGH.map((x) => W(x, high))], e: [W(2, win)] } });
+  const [a, b, c, d] = SA.BAR; p.solid([a, F, b, c, F + SA.TOP, d], 'wood', null);
+  // the back bar as the level's shelf was: its back, its ends, its boards, so a ball goes between them to the bottles
+  const [x0, z0, x1, z1] = SA.SHELF; p.solid([x0, F, z0, x1, F + 2, z0 + 0.055], 'wood', null).solid([x0, F, z0, x0 + 0.06, F + 2, z1], 'wood', null).solid([x1 - 0.06, F, z0, x1, F + 2, z1], 'wood', null); for (const y of [0.08, 0.56, 1.04, 1.52]) p.solid([x0, F + y, z0, x1, F + y + 0.04, z1], 'wood', null);
+  const R = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; let i = 0;
+  for (const y of [1.56, 1.08]) for (let u = x0 + 0.24; u < x1 - 0.18; u += 0.24 + 0.2 * R(i, 1)) { i++; if (R(i, 2) < 0.12 || p.things.length >= 34) continue; p.things.push({ kind: 'bottle', x: u, y: F + y, z: z0 + 0.3, rot: 0, shelved: true }); }
+  for (let u = a + 0.9; u < c - 0.3; u += 0.42 + 0.42 * R(i, 5)) { i++; if (u > 0.45 && u < 1.5) continue; p.things.push({ kind: R(i, 6) < 0.35 ? 'bottle' : 'glass', x: u, y: F + SA.TOP, z: -4.0 + 0.55 * (R(i, 7) - 0.5), rot: Math.round(360 * R(i, 8)) }); }
+  p.at(f, 'potbelly', ...SA.STOVE, 0); p.at(f, 'piano', ...SA.PIANO, 180 + 90);
+  for (const [x, z] of [[-5.2, -3.1], [2.2, -3.1], [6.9, -4.2]]) p.at(f, 'spittoon', x, z); p.put(f, 'saloon', 'picture', 'w', -1.6, { v: 3, big: 1.5 }); p.put(f, 'saloon', 'picture', 'w', 0.2, { v: 2 }); p.put(f, 'saloon', 'papers', 'e', 4.6, { v: 1 }); p.put(f, 'saloon', 'deer', 'w', 4.1); p.put(f, 'saloon', 'picture', 's', 2.3, { v: 1 }); p.put(f, 'saloon', 'pegs', 's', -2.2); p.put(f, 'saloon', 'mirror', 'e', 0.2);
+  SA.LAMPS.forEach(([x, y, z, k], j) => p.lamp(x, F + y, z, { power: k, room: 'saloon', f: 0, ...(j ? { hang: SA.H - y } : { own: true, unseen: true }) }));
+  return p.finish();
+}
+export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon };
+export const plans = () => Object.fromEntries(Object.entries(MAKERS).map(([id, make]) => [id, { ...make(), drawn: true }]));

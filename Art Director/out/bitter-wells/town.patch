@@ -1,0 +1,128 @@
+--- /dev/null
++++ b/src/data/town.js
+@@ -0,0 +1,4 @@
++// The old houses of the first town, Virgil, AD's: their plans are his town.json, copied whole into assets/models/town/ (see houses.js for what a plan is).
++import file from '../../assets/models/town/town.json';
++
++export const TOWN = file.plans;
+--- a/src/sim/level.js
++++ b/src/sim/level.js
+@@ -24,6 +24,7 @@
+ import { CIRCUS } from '../data/circus.js';
+ import { CLIFF } from '../data/cliff.js';
+ import { HOME } from '../data/home.js';
++import { TOWN } from '../data/town.js';
+ import { wayOf, placeOn } from './lifts.js';
+ import { makeRng, next, range, hash } from './rand.js';
+ 
+@@ -32,7 +33,7 @@
+ const SIDES = ['n', 's', 'w', 'e'];
+ const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
+ /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
+-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME };
++export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN };
+ 
+ /**
+  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -50,6 +50,9 @@
+ import { ranchPlans } from '../../assets/models/ranch/plans.js';
+ import ranchLight from '../../assets/models/ranch/light.bin?url';
+ import { HOME } from '../data/home.js';
++import { townPlans } from '../../assets/models/town/plans.js';
++import townLight from '../../assets/models/town/light.bin?url';
++import { TOWN } from '../data/town.js';
+ import { AIR } from '../../assets/look/air.js';
+ import { LAKE } from '../data/lake.js';
+ import { makeHorses } from '../../assets/models/horses/horses.js';
+@@ -216,7 +219,7 @@
+   // Each light is read when the first plan it is for is built: not in the first load.
+   const cars = trainPlans(CARS);
+   const mansion = mansionPlans(GRAND);
+-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
++  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
+   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
+   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
+--- a/src/data/levels/bitter-wells.js
++++ b/src/data/levels/bitter-wells.js
+@@ -43,6 +43,9 @@
+     { id: 'cabin', plan: 'cabin', at: [-33, 1.5], front: 's' }, // on the cross road, behind the saloon
+     { id: 'casa', plan: 'casa', at: [-34, 21.5], front: 'n' }, // over the road from it
+     { id: 'ranch', plan: 'ranch', at: [40, 23.5], front: 'n' }, // the last house to the east
++    // The old wooden houses, drawn by Virgil, AD (assets/models/town)
++    { id: 'stable', plan: 'bw-stable', at: [-16, 38.5], front: 'e' }, // the livery by the start, its doors open
++    { id: 'saloon', plan: 'bw-saloon', at: [-15, 2], front: 'e' },
+   ],
+ 
+   // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
+@@ -56,7 +59,7 @@
+     { id: 'bank1', at: [6.98, 5.35], deg: 266, tied: [8.7, 0.88, 5.3] },
+     { id: 'hotel1', at: [5.75, -3.88], deg: 4, tied: [5.8, 0.88, -5.6] },
+     { id: 'hotel2', at: [7.2, -3.82], deg: 355, tied: [7.0, 0.88, -5.6] },
+-    { id: 'livery', at: [-12.75, 35.75], deg: 96 }, // the first thing you see
++    { id: 'livery', at: [-12.75, 35.72], deg: 167 }, // the first thing you see: in its stall, its head over the door
+     { id: 'corral1', at: [15.1, 38.05], deg: 180 }, // drinks
+     { id: 'corral2', at: [18.45, 37.9], deg: 2 }, // at the hay
+     { id: 'freight1', at: [-10.6, -38.1], deg: 3, tied: [-10.7, 0.88, -39.85] },
+@@ -124,12 +127,6 @@
+       windows: [{ side: 'e', offset: -3 }, { side: 'e', offset: 3 }, { side: 's', offset: 0 }],
+     },
+     {
+-      id: 'saloon', kind: 'wood', at: [-15, 2], size: [12, 16], height: 3.6, front: 'e', falseFront: 2.0, sign: 'SALOON',
+-      porch: { side: 'e', depth: 2.2 },
+-      doors: [{ side: 'e', offset: 0, width: 1.8, open: true }, { side: 'w', offset: -5, width: 1.1 }],
+-      windows: [{ side: 'e', offset: -5 }, { side: 'e', offset: 5 }, { side: 'n', offset: 2 }],
+-    },
+-    {
+       id: 'assay', kind: 'wood', at: [-27, -27.5], size: [8, 8], height: 3.0, front: 'e', falseFront: 1.2, sign: 'ASSAY OFFICE',
+       porch: { side: 'e', depth: 2.2 },
+       doors: [{ side: 'e', offset: 0, width: 1.2 }],
+@@ -146,12 +143,6 @@
+       id: 'freight', kind: 'wood', at: [0, -48], size: [22, 14], height: 4.6, floor: 0, front: 's', falseFront: 1.8, sign: 'FREIGHT & HAULING',
+       doors: [{ side: 's', offset: 0, width: 2.2, locked: 'iron' }],
+       windows: [{ side: 's', offset: -6.5, width: 1.4 }, { side: 's', offset: 6.5, width: 1.4 }, { side: 'e', offset: 0, width: 1.4 }, { side: 'w', offset: 0, width: 1.4 }],
+-    },
+-    // By the start: the livery stable, doors open
+-    {
+-      id: 'stable', kind: 'wood', at: [-16, 38.5], size: [10, 9], height: 3.6, floor: 0, front: 'e', falseFront: 0, sign: 'LIVERY',
+-      doors: [{ side: 'e', offset: 0, width: 2.4, open: true }],
+-      windows: [{ side: 's', offset: 0, width: 1.4 }],
+     },
+   ],
+ 
+@@ -232,13 +223,10 @@
+     { kind: 'bar', at: [-16.5, 19.6], size: [6, 1.05, 0.8] },
+     { kind: 'shelf', at: [-15, 17.6], size: [8, 2.0, 0.5], back: 'n' },
+     { kind: 'barrel', at: [-10.2, 26.0] },
+-    // Inside the saloon
+-    { kind: 'bar', at: [-19, 3], size: [1.0, 1.1, 9] },
+-    { kind: 'shelf', at: [-20.53, 3.5], size: [0.5, 2.0, 7], back: 'w' },
++    // Inside the saloon (its bar, its shelf of bottles and its piano are in its plan)
+     { kind: 'table', at: [-13, 6] },
+     { kind: 'table', at: [-13, -1] },
+     { kind: 'table', at: [-15.6, -3.6] },
+-    { kind: 'piano', at: [-11, 8.8] },
+     { kind: 'chair', at: [-13.9, 6.6], rot: 60 },
+     { kind: 'chair', at: [-13.0, 5.15] },
+     { kind: 'chair', at: [-12.0, 6.5], rot: 250 },
+--- a/test/things.test.js
++++ b/test/things.test.js
+@@ -4,6 +4,7 @@
+ import { stepGame } from '../src/sim/game.js';
+ import { LEVELS } from '../src/data/levels/index.js';
+ import { HOUSES } from '../src/data/houses.js';
++import { TOWN } from '../src/data/town.js';
+ import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../src/data/things.js';
+ 
+ // The place can be handled (Robin, 2026-12-23): glass and things break, things are carried, stacked and thrown, a
+@@ -282,7 +283,7 @@
+     expect(r.errors).toEqual([]);
+     const count = (kind) => r.level.things.filter((t) => t.kind === kind).length;
+     // The windows of the plain buildings and of the houses built to a plan.
+-    const windows = data.buildings.reduce((n, b) => n + (b.windows?.length ?? 0), 0) + (data.houses ?? []).reduce((n, h) => n + (HOUSES[h.plan].panes?.length ?? 0), 0);
++    const windows = data.buildings.reduce((n, b) => n + (b.windows?.length ?? 0), 0) + (data.houses ?? []).reduce((n, h) => n + ({ ...HOUSES, ...TOWN }[h.plan].panes?.length ?? 0), 0);
+     expect(count('pane')).toBe(windows);
+     expect(count('cart')).toBe(2);
+     expect(count('crate')).toBeGreaterThan(20);
