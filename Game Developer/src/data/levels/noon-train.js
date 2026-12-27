@@ -20,11 +20,12 @@ export default {
   name: 'The Noon Train',
   brief: "Hollis got on the noon train and never bought a ticket. Work your way from the caboose to the engine, through the cars or over the roofs. Fall off, and the train goes on without you.",
   sky: 'noon',
+  sun: { azimuth: 246, height: 41 }, // lower than the noon sky's own: a lit side and a shadow side on the cars (Virgil, AD)
   seed: 1883,
   par: 420,
   bounds: [-12.25, -94, 12.25, 94],
   spawn: { at: [0, at('caboose')[1] + 2.6], y: 1.2, yaw: 0 }, // in the caboose, looking up the train
-  front: { at: [7, -93], y: 2.0, yaw: 152, pitch: 5 }, // beside the engine, the whole train behind it
+  front: { at: [-7, -92.5], y: 2.0, yaw: 209, pitch: 5 }, // on the sunny side of the engine, the whole train behind it
   goal: { type: 'boss', enemy: 'hollis', said: "Opens the valve when he is losing, and runs along the boiler. Steam burns." },
   // Metres a second (about 47 km an hour), and the length of a rail: a joint knocks under the wheels every 0.6 s,
   // which is one beat of the level's music at 100 beats a minute (Hank, SD's number: his wheels keep that time).

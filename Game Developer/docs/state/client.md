@@ -195,38 +195,18 @@ how it was from the start. Five pages (`src/ui/settings-pages.js`), every row an
 belt; version 2: the gold stars found also in a try that failed, and the hardest a level was cleared on. Older saves are read and brought up: one that has cleared
 levels owns the weapons that lie on them).
 
-## A train's picture (`src/view/train.js`, Wade, GD, 2026-12-26; the outsides a stand-in until Virgil, AD's)
+## A train's picture (`assets/models/train/ride.js`, Virgil, AD, and `src/view/train.js`, Wade, GD; since 2026-12-27)
 
-**Since 2026-12-27 five cars are drawn inside by Virgil, AD** (`assets/models/train/`): a car's plan says
-`drawn: 'inside'`, his house painter draws the room with its still light, and my boards are drawn outside
-only. Furniture that stands for good is drawn with the car and shows the holes of every ball
-(`assets/models/houses/wear.js`). By his count on Robin's PC: 267 to 298 draws inside a car, 306 on the roof,
-750 000 to 810 000 triangles with the shadows' pass, 2.5 to 3.1 ms a frame; most of the triangles are my
-outsides and the land.
+For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas of its own. The train whole, inside and out, the track, the
+land, what stands on it and the smoke are Virgil, AD's: how they go in, what they cost and what is open is in `docs/state/art.md`, "The train".
 
-For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas of its own. In their place:
-
-- **The land that runs past**: one sheet of ground 1 800 m wide and 2 280 m long, flat where the rules have
-  ground and rolling further out, whose colours and heights are the same again every 480 m; on it, in strips
-  drawn four times, the sleepers, a fence on the west side, a telegraph pole every 60 m on the east, brush, rock
-  and cactus. All of it slides south at the train's speed by the game's own clock (so a pause holds it, and a man
-  the land carries off lies still on it) and jumps back a whole 480 m unseen. The mesas slide the same way with
-  a period of 1 920 m. The rails and the telegraph wires stand still: they look the same all the way.
-- **The train's dress**, built into the level's one batch. From each plan: its `trim` (what is for the eye
-  alone: the belt and letter board along a passenger car, battens on a freight car, panelling, paper, cornice
-  and ceiling ribs inside, curtains, runners, luggage racks, pictures, lamps on brackets, frames round the
-  glass) and its paint (`paint.coat`; a box may carry its own). From `dressCars`: under each car a frame, two
-  trucks of four wheels, truss rods, steps at the platforms, a brake wheel, link couplings; the hand rails (from
-  the plans' `rail` boxes) and the cage's iron bars (`bars`). The engine from `ENGINE` in the plans' file:
-  a boiler of blue-grey iron with brass bands, a black smoke box and stack, two brass domes, a head lamp, a
-  bell, cylinders, red wheels with their rods, a red cow catcher. The track is drawn 2 m wide on a bank.
-- **Smoke** from the stack, going back over the roofs (`fx.setTrain`); dust off the land goes with the land, and
-  no mark, pool or hat stays on it. The picture leans a hair with the car's sway (about the line of sight, so
-  the aim does not move) and dips 8 mm at each rail joint.
-- **What it costs**, at 1280 × 720 on High: about 340 draws and 800 000 triangles with the shadows from the
-  caboose's roof, where the whole train is in view; 210 to 320 draws and 740 000 to 810 000 triangles inside a
-  car (the first train: 230 and 600 000). The street of level 1 takes 318 to 363 draws. The frame rate on
-  Robin's machine and on the weak laptop: not measured.
+- **One clock**: `src/view/train.js` counts the metres of land gone by (`world.train.gone`) on the game's own clock, and `view.js` hands them to
+  his ride. The ground is the same again every 480 m, the mesas (still Wade, GD's) every 1 920 m, the halt every 1 440 m. A pause holds it all, and
+  a man the land carries off lies still on it.
+- **Furniture that stands for good** is drawn with the car and shows the holes of every ball (`assets/models/houses/wear.js`).
+- **The dust** off the land goes with the land, and no mark, pool or hat stays on it (`fx.setTrain`). The picture leans a hair with the car's
+  sway (about the line of sight, so the aim does not move) and dips 8 mm at each rail joint.
+- The stand-in that was here before is in `archive/view/train-outside.js`.
 
 ## A mountain's picture (`src/view/mountain.js`, Wade, GD, 2026-12-26; the land a stand-in until Virgil, AD's)
 

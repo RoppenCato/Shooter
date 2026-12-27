@@ -117,11 +117,9 @@ function plan(car, name, len, paint, build) {
     lamp: (x, z, y = C.top - 0.25, kind = 'lamp') => p.lamps.push({ x, y, z, kind }),
   };
   build(t);
-  if (ROOMS.includes(car)) {
-    p.drawn = 'inside';
-    p.inner = new Set(p.boxes.filter((b) => within(p, b))); // felt here, drawn by him
-    p.trim = p.trim.filter((q) => !within(p, q));
-  }
+  // The whole car is Virgil, AD's to draw (assets/models/train); `inner`: which of its boxes are its room.
+  p.drawn = true;
+  if (ROOMS.includes(car)) p.inner = new Set(p.boxes.filter((b) => within(p, b)));
   return p;
 }
 

@@ -677,7 +677,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   const signs = [];
 
   // A train's level has no ground of its own: the land runs past it, with the track (src/view/train.js).
-  const train = level.train ? buildTrain(level, mats, batch, quality, (place) => buildMesas(level, place), BARE) : null;
+  const train = level.train ? buildTrain(level, (place) => buildMesas(level, place)) : null;
   // Land that climbs (src/data/land.js) has its own picture too: the mountain, the canyon, the far rims.
   const mountain = !train && level.land ? buildMountain(level, mats, batch, probe, drawTrim, BARE, lay, time) : null;
   group.add(train ? train.group : mountain ? mountain.group : buildGround(level, lay, mats, probe));

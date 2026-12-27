@@ -529,29 +529,28 @@ Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted m
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
 and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.
 
-**The train** (2026-12-26) is all stand-in, made in code by Wade, GD: the cars from `src/data/cars.js` (their
-walls, their furniture and their `trim`), and `src/view/train.js` for the wheels, the hand rails, the
-engine, the track and the land that runs past. Rebuilt the same day after Robin's "too small… too thin and
-empty": eleven kinds of cars, 5 m wide, each furnished (`docs/state/rules.md`, `docs/state/client.md`). The
-paints are mine: caboose red, stock and box car brown, passenger car olive, dining car green, sleeping car
-ochre (a blue read as black on the boards), saloon car wine, express car grey-green, the engine blue-grey with
-brass and red wheels. Inside, by Virgil, AD's call of the same day: no red on a seat, a runner or a wall (teal,
-ochre and brown; "the one red belongs to the outlaws' neckerchiefs and to blood"), and chairs at the dining
-tables in place of benches. **His own five insides are in the game since 2026-12-27** (the next section). The
-outsides, the engine and the land stay mine until Robin has picked one of his three trains. Asked of Virgil, AD the same day, and told the new sizes (`docs/art-demands.md`, "The
-train"). Its pictures: `docs/shots/44-train-outside.jpg`, `45-train-cars.jpg`, `46-train-rooms.jpg` (the
-first train: `43-noon-train.jpg`).
+**The train** is Virgil, AD's, inside and out, since 2026-12-27 (the next section). Wade, GD's stand-in for its outside, its engine and its
+land is in `archive/view/train-outside.js`; its pictures `docs/shots/43` to `46`.
 
-## The train's rooms (`assets/models/train/`, Virgil, AD, copied 2026-12-27 from his `out\train-rooms`)
+## The train (`assets/models/train/`, Virgil, AD; the rooms copied 2026-12-27 from his `out\train-rooms`, the outside the same day from `out\noon-train`, his commit e823469)
 
-Five cars drawn inside by him, on my plans' places: the passenger car, the dining car, the sleeping car, the
-saloon car and the express car (`inside.js`, `rooms.js`, `plans.js`, the still light `light.bin`; his
-`NOTES.md` is in the folder). The plans say `drawn: 'inside'`: his rooms inside, my boards outside. Loose
-things stay the game's own. Triangles, by his count: 7 000 to 17 500 a car, budget 40 000. With it came his
-wish list from Robin (2026-12-26, in Virgil, AD's chat): things that break under gunfire and things to grab,
-throw and put down (`docs/state/rules.md`, "A place you can handle"). After a wall, a window or a door of a
-car moves, the light is made again in his folder (`node tools\train-light.mjs <cars.js>`): ask him.
-Pictures: `docs/shots/84-train-saloon-car.jpg`, `85-train-coach.jpg`.
+**"The lady"** (Robin's pick of three, 2026-12-27, in Virgil, AD's chat; the rest is Virgil, AD's until Robin has judged it): a passenger train in
+bottle green, cream and brass, tall ochre wheels, golden grass, a river with cottonwoods, telegraph poles, white smoke. The railway is the
+Rio Seco & Western. His notes: `NOTES.md` (the rooms), `OUTSIDE.md` (all else). The plans of `src/data/cars.js` say `drawn: true`: their walls,
+doors, windows and ladders are felt, and he draws them whole. Their `trim` is drawn by nobody any more.
+
+- **The door to it is `ride.js`**: `view.js` makes the ride once, builds it for a level with a `train`, and hands it `world.train.gone` (the metres
+  of land gone by) every frame. Everything that turns or runs past stands where `gone` puts it, so all of it stands still when the game does.
+- **What is left of `src/view/train.js`**: that clock, the mesas, and `carCoat` and `drawTrim`, which the houses and the mountain borrow.
+- **The sun stands elsewhere in this level only**: `sun: { azimuth: 246, height: 41 }` in the level's file, read by `level.js` and `view.js`. Any
+  level may say so. The noon sky itself is as it was.
+- **Every 1440 m** (110.8 s, the first time 87.7 s after the start) the halt of San Lucas passes, close on the west side, with its water tower.
+  It is a picture only: a man who has fallen off there goes through its platform. No sound of its own.
+- **What it costs**, by his count: the heaviest picture 593 000 triangles and 214 draws (the stand-in 688 000 and 216); the train alone
+  137 000 and about 40. Seen by Wade, GD on the bot's ride: 448 000 to 644 000 triangles, 116 to 260 draws. Not tried on a weak laptop.
+- **After a wall, a window, a door or a lamp of a car moves**, the light is made again in his folder (`node tools\train-light.mjs`): ask him.
+
+Pictures: `docs/shots/84-train-saloon-car.jpg`, `85-train-coach.jpg`, `183` to `187`.
 
 ## The hotel in the mountains: Virgil, AD's old mansion (`assets/models/queen/`, copied 2026-12-27 from his `out\canyon-queen`)
 

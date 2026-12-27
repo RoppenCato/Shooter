@@ -129,7 +129,7 @@ triangles and 200 draws, one car's inside under 40 000; the land no dearer than 
 takes more than that in draws (the level about 340 with everything in view; the limit for a whole frame is
 1 000). His to choose: paint, lettering, iron, lamps, smoke, what
 the land is, and whether he draws the cars whole as he did the houses. Big work: his call (I said the engine in
-its land is worth three stills; the insides are not). My stand-in holds the place (`src/view/train.js`).
+its land is worth three stills; the insides are not). **In since 2026-12-27**: his rooms, and the outside, "The lady", Robin's pick (`docs/state/art.md`).
 
 ## The village by the lake (Robin, 2026-12-27; asked of Virgil, AD the same day)
 

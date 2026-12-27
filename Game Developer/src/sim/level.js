@@ -905,6 +905,8 @@ export function readLevel(data, plans = PLANS) {
     hear: Math.max(0, num(data.hear, 1)),
     // For the picture only. `haze`: how thick this place's haze is against its sky's own (a canyon is seen far across).
     haze: Math.max(0.05, num(data.haze, 1)),
+    // And `sun`: { azimuth, height } where it stands over this place, if not where its sky has it (degrees).
+    sun: data.sun && Number.isFinite(data.sun.azimuth) && Number.isFinite(data.sun.height) ? { azimuth: data.sun.azimuth, height: data.sun.height } : null,
     air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
     ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
     yard: data.yard ?? null, // for the ear alone: his ranch, and where the hens are heard

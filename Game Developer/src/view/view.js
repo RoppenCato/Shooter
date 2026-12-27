@@ -40,6 +40,7 @@ import { HOUSES } from '../data/houses.js';
 import { CARS } from '../data/cars.js';
 import { trainPlans, LOOKS } from '../../assets/models/train/plans.js';
 import trainLight from '../../assets/models/train/light.bin?url';
+import { makeRide } from '../../assets/models/train/ride.js';
 import { GRAND } from '../data/grand.js';
 import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
 import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
@@ -228,6 +229,8 @@ export function createView(canvas, opts = {}) {
   const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean: !!quality.lean });
   // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
   const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
+  // Virgil, AD's train under way: the wheels, the track, the land that runs past, the smoke (assets/models/train).
+  const ride = makeRide({ skyLit, paint: houses.material, plans: CARS, lean: !!quality.lean });
   let work = []; // the men on the board, in the order of the levels
   let round = null;
   let rack = []; // what hangs on the wall in his house
@@ -380,6 +383,7 @@ export function createView(canvas, opts = {}) {
     }
     level = next;
     def = SKIES[level.sky] ?? SKIES.golden;
+    if (level.sun) def = { ...def, sun: { ...def.sun, ...level.sun } }; // a level whose sun stands elsewhere in the same sky
     dark = !!def.stars || def.sun.height < 12;
     houses.night(dark);
     sky.set(def);
@@ -419,6 +423,7 @@ export function createView(canvas, opts = {}) {
     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
     if (level.snow) { round = alpine.build(level, world.group, def); scene.add(round.group); }
     if (home) { round = ranch.build(level); round.show(work); round.arm(rack); scene.add(round.group); }
+    if (level.train) { round = ride.build(level); scene.add(round.group); }
     if (level.lake) {
       // The houses are built once more when their plans are there.
       round = lake.build(level, world, def, () => {
@@ -567,7 +572,7 @@ export function createView(canvas, opts = {}) {
     world.update(null, dt, t);
     paper?.update(null, 1, dt, t);
     town?.update(null, dt, t, camera.position);
-    round?.update(camera.position, town?.here, world.time.value);
+    round?.update(camera.position, town?.here, world.time.value, world.train?.gone);
     sky.uniforms.uTime.value = t;
     finish.uniforms.uTime.value = t;
     composer.render(dt);
@@ -901,7 +906,7 @@ export function createView(canvas, opts = {}) {
       lamps(dt, t);
       world.update(g, dt, t, alpha);
       town.update(g, dt, t, camera.position);
-      round?.update(camera.position, town?.here, world.time.value);
+      round?.update(camera.position, town?.here, world.time.value, world.train?.gone);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
