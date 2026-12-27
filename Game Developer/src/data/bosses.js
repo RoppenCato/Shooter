@@ -136,7 +136,7 @@ export const FIGHTS = {
     run: 6,
     lost: 7,
     leash: 2,
-    shot: { aim: 0.95, damage: 26 }, // his warning is long and his ball is hard
+    shot: { aim: 0.95, damage: 26, weapon: 'rifle' }, // his warning is long and his ball is hard
     reload: 1.7,
     says: { whirl: '%s is gone in the snow. Mind his traps!' },
   },

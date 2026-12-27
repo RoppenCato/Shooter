@@ -207,7 +207,7 @@ export function makeMenu(root, ctx) {
       const man = boss(level);
       return hang('front',
         h('h1', {}, h('img', { src: titleBoard, alt: ctx.title })),
-        pick(any ? 'Continue' : 'Start', () => ctx.home(), 'first at', !any ? 'At your ranch' : allDone() ? 'All six are paid' : man ? `Next: ${man.name}, ${money(worth(man))}` : level.name),
+        pick(any ? 'Continue' : 'Start', () => ctx.home(), 'first at', !any ? 'At your ranch' : allDone() ? 'Every one of them is paid' : man ? `Next: ${man.name}, ${money(worth(man))}` : level.name),
         pick('Levels', () => show('levels')),
         pick('Settings', () => show('settings', 'title')),
         pick('How to play', () => show('how', 'title')));

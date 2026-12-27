@@ -1957,6 +1957,11 @@ export function makeSound(opts = {}) {
         sample('revolver_open', { gain, pan }) || click(0, 0.2 * gain, 1500);
         for (let i = 0; i < 5; i++) sample('revolver_round', { at: 0.5 + i * 0.3, gain, pan }) || click(0.5 + i * 0.3, 0.16 * gain, 1900, pan);
         sample('revolver_slap', { at: 2.1, gain, pan });
+      } else if (ev.what === 'load') {
+        // The trapper's one-shot rifle, on the three moments of his own move (Virgil, AD: gang-acts.js, `load`): the lever down, the round in, shut.
+        for (const [name, t, pitch] of [['rifle_lever_down', 0.29, 1500], ['rifle_round', 1.05, 1900], ['rifle_lever_up', 1.36, 2400]]) {
+          sample(name, { gain, pan, land: (peak) => Math.max(0, t - peak) }) || click(t, 0.18 * gain, pitch, pan);
+        }
       } else if (ev.what === 'valve') noise({ dur: 0.5, gain: 0.2 * gain, type: 'bandpass', from: 900, to: 2600, q: 1.2, pan });
       else if (ev.what === 'snuff') noise({ dur: 0.45, gain: 0.3 * gain, type: 'lowpass', from: 900, to: 160, pan });
       else if (ev.what === 'lift') sample('lift_wood', { gain, pan });

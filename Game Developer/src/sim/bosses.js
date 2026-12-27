@@ -45,9 +45,12 @@ export function fightHurt(e, damage) {
 }
 
 /** He has fired: the next of the row follows at once, or his gun is empty. */
-export function fightFired(e) {
+export function fightFired(e, events) {
   const f = e.fight;
-  if (f.kind === 'snow') begin(e, 'reload', FIGHTS.snow.reload);
+  if (f.kind === 'snow') {
+    begin(e, 'reload', FIGHTS.snow.reload);
+    tell(e, 'load', events);
+  }
   if (f.kind !== 'duel') return;
   const F = f.phase > 0 ? { ...FIGHTS.duel, ...FIGHTS.duel.late } : FIGHTS.duel;
   f.rounds -= 1;

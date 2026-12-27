@@ -589,8 +589,8 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   e.shotT = 0;
   e.aiming = false;
   e.cool = range(g.rng, T.interval[0], T.interval[1]);
-  events.push({ type: 'enemyShot', id: e.id, weapon: T.weapon, from, to, hit, damage, mat, normal, on });
-  if (e.fight) fightFired(e);
+  events.push({ type: 'enemyShot', id: e.id, weapon: shotOf(e)?.weapon ?? T.weapon, from, to, hit, damage, mat, normal, on });
+  if (e.fight) fightFired(e, events);
   if (hit) api.hurtPlayer(damage, e.x, e.z);
 }
 

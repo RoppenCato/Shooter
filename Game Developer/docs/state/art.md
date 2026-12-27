@@ -578,6 +578,9 @@ came with a patch to the level, its plans, its sky and the land (`src/data/lake.
   cellar and beside a lamp. `src/view/things.js` moves it; when it is taken it whirls up and flies apart in sparks (0.9 s).
 - **Their own moves** (his `out\boss-fights`, 2026-12-27): the throw, the sabre raised, the cask lifted, the mallet, the clown's laugh, each a clip of its own
   (`gang-acts.js`, `gang-things.js`), with his stick, steam and glint in `src/view/bosses.js`. My one change there: a stick can be the player's too.
+- **Abel Marten** (2026-12-27, his commit ee2a1a0; `wanted/marten.glb`, 0.94 MB): white fur, a wolf's hood, a red scarf, snowshoes on his back, a trap on his belt, and
+  a one-shot rifle of his own. A wanted man's gun now comes from his file (`carries`). The rules' words `reload` (1.7 s: lever 0.29, round 1.05, shut 1.36) and `whirl` (0.55 s)
+  play his own two moves.
 - The films of the outlaws (`.mp4`) stay in his folder.
 
 ## The circus: all of it by Virgil, AD (2026-12-27, his commit db31607)
@@ -614,8 +617,8 @@ goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist li
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, both carts and the track
-(`src/view/snow.js`, `rails.js`), the ice axe, the traps, the ice. Virgil, AD makes them next, in this order: Abel Marten in white fur (he still wears an outlaw's coat),
-the two carts, the ice axe, the bear trap; then the ranch.
+(`src/view/snow.js`, `rails.js`), the ice axe, the traps, the ice. Virgil, AD makes them next, in this order: the two carts, the ice axe,
+the bear trap; then the ranch.
 
 **The houses' boards and windows are his** (the same day, `siding.webp`, `windows.webp`, 23 KB): lapped boards, pale, 1.6 m a square, tinted with the plan's coat measured
 against their own colour `#e4dccb`; four painted windows, lit and dark, on every window that is only seen (`sham()` in `cliff.js` gives a trim `window`, `drawTrim` in

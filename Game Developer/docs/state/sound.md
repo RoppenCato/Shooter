@@ -475,6 +475,8 @@ picks a job. The horses are heard as everywhere. **No music yet**: three tunes w
 1.1 MB, fetched with the level. The thick of the cloud, the wind over it, the cable cart (start, towers, brake off, stop), steps in snow, the bell, the slide, the traps, the ice
 axe, the trapper gone in the snow. **The ore cart**: `ore_bed` and `ore_rock` are the same wheels in the open and between rock walls, always at one rate, so the one is
 faded into the other at the mouth; `ore_joint` every 4 m; `ore_brake` from the metre it begins to brake; `ore_stop` at the timber. `hall_bed` is the air in the mountain.
+**Abel Marten's rifle** (2026-12-27, mine): his shot is the rifle's (`weapon` in his `shot`, `src/data/bosses.js`), and his loading is three of Hank, SD's rifle files on the moments
+of his own move: `rifle_lever_down` at 0.29 s, `rifle_round` at 1.05, `rifle_lever_up` at 1.36 (the boss event `load`).
 Which of the two is heard goes by the level's `land.caves` (`hall: true`: the walls are far off). **No music yet**: three songs wait for Robin's pick
 (`Sound Director\out\music\silver-stair-a`, `-b`, `-c`).
 
