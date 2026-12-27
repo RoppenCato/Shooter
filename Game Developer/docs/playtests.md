@@ -15,4 +15,22 @@ own chat, word for word below. Both fixed the same day; **he has not played the 
 | "Enemies are too many and attack you too fast. You get swarmed immiedetly." | Fifteen outlaws in one street. A shot was heard at 45 m, and every man who saw its flash came, from any distance: in an open street that is nearly all of them. A man who started a fight called every friend within 16 m. A gunman knew the player after 0.7 s, aimed 0.6 s, and followed him 28 m from his post. Nothing stopped five from aiming at once. The bot had said "too deadly" on day one; I waited for his round to tune it | Ten outlaws, standing apart, the first one alone and the store by the start empty. A shot brings only the men within 14 m; the others turn to it and stay. A shout carries 9 m. Every outlaw looks, aims and waits about half as long again, walks slower and follows less far (gunman: 1.0 s to notice, then 0.6 to 1.1 s before he first takes aim, 0.85 s of aim, 16 m). At most two aim at once (one on Greenhorn, three on Desperado). A run is heard at 10 m, not 13. The bot now clears Bitter Wells 6 of 6 on Gunslinger (it was 3 of 6) | The first fight of a game is one man alone. A sound may alert a whole place but must only fetch the men near it. When the bot says "too deadly", believe it before the first round, not after |
 | "there should be a light recoil when shooting (more with shotgun) so you feel the shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth" | There was a punch in the picture, but too small to feel: 0.8 degrees for the six-shooter | The view jumps up and a little aside, tilts, and the picture opens for a blink: six-shooter 1.6 degrees, repeater 2.1, coach gun 3.6, both barrels 5.7. It is back in a quarter of a second, by itself, at exactly where he aimed: the balls go where he points, so nothing is pulled down with the mouse | A feeling he asks for must be big enough to notice at once; start strong and turn down. "Feel" and "aim" can be parted: move the picture, not the aim |
 
+## Not Robin's: 2026-12-27, the Canyon Queen, played by the bot and walked by Wade, GD
+
+Robin, 2026-12-27: "After the hotel is done, i want you to fill it with enemies and playtest it." Nobody here
+plays as he does: this is what a bot that stands in the open and a hand on the driving hooks can find. His own
+round is still to come.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| With 46 outlaws and the usual leash the bot died in the lobby in 92 s on Desperado: nine men in the fight, some from two floors up. The leash counted only the flat distance, so a man posted upstairs came down into the room under his post. | A floor counts three times its height in the leash (a rule, for every level). The men of the rooms have short leashes (5 to 10 m). After it: 18 of 18, never dead, 62 to 100 health left. | A leash is a distance in a house of floors too: count the height. |
+| The bot stood beside the colonel's locked door with the key in its pocket, looking down the corridor. | It turns to a locked door before it. | (The bot's; a person looks at the door.) |
+| The bot spent minutes under boxes it could not reach: on a wing's roof, in the shut rooms, up the bell tower. | A thing whose way ends somewhere else is left alone. | A reward put where only a ladder or a hidden door leads is for the player, and the bot must know it. |
+| Two things in the tower were both called "tower" (its door and its hatch). | The door is "tower room". | A name is given once. |
+| Walked by hand: the ladder from the court to the wing's roof, the skylight's hatch and ladder, the bookcase from the shut rooms' side ("Push the tall bookcase"), the tower's door, its hatch down to the suite and back up, the door under the east stair into the winter garden, the coal hatch from the yard, its ladder and the crawl into the engine room. | All of them worked the first time. | |
+
+Not found by this, and his to feel: whether 46 is too many, whether the rooms' men are too tame on their short
+leashes, how the lobby's fight reads with a rifle on the gallery, whether the hidden ways are too easy or too
+hard to see.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._

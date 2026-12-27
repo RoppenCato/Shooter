@@ -141,11 +141,18 @@ describe('the hotel on the mesa', () => {
 describe('the rooms of the hotel', () => {
   const HZ = -43; // the hotel's middle is at (0, -43); its floors are at 20.6, 25 and 28.6
   const long = (p) => p.slice(1).reduce((sum, q, i) => sum + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
-  const way = (nav, a, b) => findPath(nav, a[0], a[1], a[2], b[0], b[1], b[2], 250000);
+  // A way that ends where it was asked to (the way-finder itself ends at the nearest place it can walk to).
+  const way = (nav, a, b) => {
+    const p = findPath(nav, a[0], a[1], a[2], b[0], b[1], b[2], 250000);
+    if (!p || !p.length) return null;
+    const e = p[p.length - 1];
+    return Math.hypot(e[0] - b[0], e[1] - b[2]) < 0.9 && Math.abs(e[2] - b[1]) < 0.6 ? p : null;
+  };
+  const ladder = (x, z) => level.ladders.find((l) => Math.hypot(l.x - x, l.z - z) < 0.4);
 
   test('the hotel has the places he listed, by name', () => {
     const names = level.view.houses.find((h) => h.id === 'hotel').rooms.map((r) => r.name);
-    for (const n of ['restaurant', 'kitchen', 'saloon', 'cards and billiards', 'smoking lounge', 'ballroom', 'storage', 'vault', 'engine room', 'wine cellar']) expect(names, n).toContain(n);
+    for (const n of ['restaurant', 'kitchen', 'saloon', 'cards and billiards', 'smoking lounge', 'ballroom', 'storage', 'vault', 'engine room', 'wine cellar', 'library', 'shut rooms', 'winter garden', 'court']) expect(names, n).toContain(n);
   });
 
   test('the ballroom is two floors high, and its own stair goes up to the band’s balcony', () => {
@@ -188,6 +195,75 @@ describe('the rooms of the hotel', () => {
       expect(p && p.length > 0, id).toBe(true);
       expect(long(p), id).toBeLessThan(16);
     }
+  });
+
+  test('behind the house: a door under each back stair into a wing, the court between them, the roofs by ladder', () => {
+    const g = createGame(level, { seed: 1 });
+    for (const id of ['hotel-west wing', 'hotel-east wing', 'hotel-library', 'hotel-garden']) expect(g.doors.find((d) => d.id === id), id).toBeTruthy();
+    for (const [name, a, b, most] of [
+      ['west stairs to library', [-12, 20.6, HZ - 6.5], [-17, 20.6, HZ - 14.6], 16],
+      ['library to court', [-13, 20.6, HZ - 16.5], [-6, 20, HZ - 16.5], 9],
+      ['east stairs to winter garden', [12, 20.6, HZ - 6.5], [14, 20.6, HZ - 18.5], 18],
+      ['winter garden to court', [13, 20.6, HZ - 18.7], [6, 20, HZ - 18.7], 9],
+      ['court to the pavilion', [0, 20, HZ - 24], [0, 20, -73], 12],
+    ]) {
+      const p = way(g.nav, a, b);
+      expect(p && p.length > 0, name).toBe(true);
+      expect(long(p), name).toBeLessThan(most);
+    }
+    // The roofs: a ladder from the court up each wing's wall, from the ground to the roof's level.
+    for (const s of [-1, 1]) {
+      const l = ladder(s * 10.95, HZ - 25.4);
+      expect(l, 'a ladder').toBeTruthy();
+      expect([l.y0, l.y1]).toEqual([20, 25]);
+    }
+  });
+
+  test('the shut rooms: a bookcase that is a door, and a way down from the roof where a skylight was', () => {
+    const g = createGame(level, { seed: 1 });
+    const hid = g.doors.find((d) => d.id === 'hotel-case');
+    expect(hid?.kind).toBe('secret');
+    expect(g.doors.find((d) => d.id === 'hotel-skylight')?.kind).toBe('hatch');
+    // No way through the bookcase before it is found; the ladder under the skylight goes from the floor to the roof.
+    expect(way(g.nav, [-21, 20.6, HZ - 19], [-18.8, 20.6, HZ - 24.2])).toBe(null);
+    const l = ladder(-22.56, HZ - 24.6);
+    expect([l?.y0, l?.y1]).toEqual([20.6, 25]);
+  });
+
+  test('the tower room on the roof: a door, and a hatch with a ladder down beside the colonel\'s bed', () => {
+    const g = createGame(level, { seed: 1 });
+    expect(g.doors.find((d) => d.id === 'hotel-tower room')?.kind ?? 'door').toBe('door');
+    expect(g.doors.find((d) => d.id === 'hotel-tower')?.kind).toBe('hatch');
+    expect(g.doors.filter((d) => d.id === 'hotel-tower').length, 'a name is given once').toBe(1);
+    const l = ladder(19.54, HZ + 10.4);
+    expect([l?.y0, l?.y1]).toEqual([28.6, 32.2]);
+    expect(level.view.houses.find((h) => h.id === 'hotel').rooms.some((r) => r.name === 'tower room')).toBe(true);
+    // The outlaws know no way up it: the colonel's rooms stay shut to a man on foot until the key turns.
+    expect(way(g.nav, [19.0, 28.6, HZ + 10.4], [21.5, 32.2, HZ + 10.4])).toBe(null);
+  });
+
+  test('the hole in the winter garden lets a crouched man into the passage behind the office, and no man standing', () => {
+    const g = createGame(level, { seed: 1 });
+    alone(g);
+    const p = g.player;
+    const south = Math.PI;
+    const put = () => {
+      p.x = p.px = 15.2;
+      p.z = p.pz = HZ - 13.9;
+      p.y = p.py = 20.6;
+      p.vx = p.vy = p.vz = 0;
+    };
+    put();
+    run(g, 2, keys({ yaw: south, fwd: 1 }));
+    expect(p.z, 'standing').toBeLessThan(HZ - 13.2);
+    put();
+    run(g, 0.4, keys({ yaw: south, crouch: true }));
+    run(g, 3, keys({ yaw: south, fwd: 1, crouch: true }));
+    expect(p.z, 'crouched').toBeGreaterThan(HZ - 12.5);
+    // From the passage the ladder goes down to the vault, where the key is.
+    expect(way(g.nav, [15.2, 20.6, HZ - 12.0], [21.0, 20.6, HZ - 12.0]), 'along the passage').toBeTruthy();
+    expect(ladder(22.1, HZ - 12.45), 'the ladder down to the vault').toBeTruthy();
+    expect(way(g.nav, [15.2, 20.6, HZ - 14.5], [15.2, 20.6, HZ - 12.0]), 'no way for the outlaws').toBe(null);
   });
 
   test('the coal chute lets a crouched man through and no man standing; the outlaws know no way through it', () => {

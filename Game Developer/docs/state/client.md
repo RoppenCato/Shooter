@@ -193,7 +193,10 @@ pictures: "Make sure its not so square and empty. It should feel immersive".
 - **The level's haze**: `haze: 0.4` thins the dusk's haze so the canyons are seen across.
 - In the pane on 2026-12-26: about 780 000 triangles in the whole scene (the land 150 000 of them, the plants
   130 000), 560 to 850 draws by where he stands. On 2026-12-27, with the ballroom, the games room, the lounge
-  and the rest of part 1: 803 000 (the budget is 900 000; counted by walking the scene, not by the count on the
+  and the rest of part 1: 803 000; with the wings, the court and the tower room: 851 000. What a frame draws
+  there, by the frame's own count with the shadows' pass: 920 to 1 510 draws and 1.0 to 1.1 million triangles,
+  and it takes 2.2 to 3.4 ms on Robin's PC (the forecourt is the dearest place). (The budget is 900 000,
+  counted by walking the scene, not by the count on the
   `?fps=1` line, which adds the shadows' pass and read 947 000). Not measured as frames a second on Robin's machine.
 
 ## Not checked

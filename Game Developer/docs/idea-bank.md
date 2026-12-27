@@ -154,7 +154,9 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
     first floor north (a small and a big one west, two joined east); crawl ways behind the gables and up a coal
     chute from the engine room to the yard; seats out of doors in the court.
     **Part (a) was built on 2026-12-27**, with the engine, the coal chute, the bedrooms and the side doors of
-    Robin's list (`docs/state/rules.md`, The Canyon Queen); (b) and (c) are next.
+    Robin's list (`docs/state/rules.md`, The Canyon Queen). **(b) was built the same day** (the wings one
+    floor high, the shut rooms on the ground behind the library and not above it) **and of (c) the tower
+    room**; the attic and the crawl behind the gables are open until the roof has a pitch.
     Wade, GD (mine): I would build all three, in the order a, b, c; c needs his roof's section first. Cost: the
     scene is at 780 000 of 900 000 triangles, so the wings must be plain; the bot's ways and the sight lines in a
     fight are not checked. Robin's to say whether all three.

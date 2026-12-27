@@ -119,6 +119,16 @@ export function botInput(g, bot, dt) {
         // now and want something else.
         if (!bot.path && goal.id) bot.avoid[goal.id] = g.t + 25;
         if (!bot.path && goal.door) (bot.flip ??= {})[goal.door] = !bot.flip[goal.door];
+        // The way-finder ends at the nearest place it can walk to. A thing whose way ends somewhere else lies
+        // up a ladder, behind a hidden door or on a roof: not for him (a man is still walked up to and shot
+        // from below). Without this he spent his ten minutes under boxes on the wing's roof (2026-12-27).
+        if (bot.path && goal.kind) {
+          const end = bot.path[bot.path.length - 1];
+          if (Math.hypot(end[0] - goal.x, end[1] - goal.z) > 1.5 || Math.abs(end[2] - goal.y) > 1.5) {
+            bot.avoid[goal.id] = g.t + 600;
+            bot.path = null;
+          }
+        }
         if (bot.path && goal.kind) {
           let left = 0;
           let [ax, az, ay] = [p.x, p.z, p.y];
@@ -150,11 +160,23 @@ export function botInput(g, bot, dt) {
         bot.yaw = turnToward(bot.yaw, Math.atan2(-(wx - p.x), -(wz - p.z)), 10 * dt);
         bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
         input.fwd = 1;
+      } else if (goal.door) {
+        // Before the locked door with its key: turn to the door, so that E finds it (walking up along the
+        // corridor he stood beside it looking down the corridor, for good: 2026-12-27).
+        const d = g.doors.find((q) => q.id === goal.door);
+        if (d) bot.yaw = turnToward(bot.yaw, Math.atan2(-(d.cx - p.x), -(d.cz - p.z)), 10 * dt);
+        bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
       } else if (p.ladder && Number.isFinite(goal.y) && goal.y > p.y + 0.5) {
         // On a ladder right under the place: keep climbing (he hung there for good, under the bell, 2026-12-27).
         bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
         input.fwd = 1;
       }
+    }
+    // Hanging on a ladder with no way from there to what he wants (he climbed at a man, and wants something
+    // else now): down again, with Ctrl.
+    if (p.ladder && goal && !bot.path) {
+      input.crouch = true;
+      input.fwd = 0;
     }
     // A shut door in the way that can be opened: open it.
     bot.useT -= dt;

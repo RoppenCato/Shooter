@@ -97,10 +97,12 @@ const land = {
     { from: [0, -23], to: [33, -38.5], width: 4 },
     { from: [-27, -30], to: [-27, -60], width: 3 },
     { from: [-27, -60], to: [-34, -62], width: 3 },
-    { from: [-27, -60], to: [0, -68], width: 3 },
-    { from: [27, -45], to: [27, -60], width: 3 },
-    { from: [27, -60], to: [0, -68], width: 3 },
-    { from: [0, -62], to: [0, -71.5], width: 3.5 },
+    // Round the two wings behind the house, and out of the court between them to the pavilion.
+    { from: [-27, -60], to: [-27, -72.5], width: 3 },
+    { from: [-27, -72.5], to: [0, -72.5], width: 3 },
+    { from: [27, -45], to: [27, -72.5], width: 3 },
+    { from: [27, -72.5], to: [0, -72.5], width: 3 },
+    { from: [0, -70], to: [0, -72.5], width: 3.5 },
   ],
 };
 const on = (x, z) => landFloor(land, x, z);
@@ -280,9 +282,9 @@ export default {
     { kind: 'hay', at: [-30.6, -34.1] },
     { kind: 'barrel', at: [-44.8, -35.0] },
     // Behind the hotel: the kitchen's yard, and the way to the pavilion.
-    { kind: 'crate', at: [-19.6, -58.4] },
-    { kind: 'barrel', at: [-14.6, -57.2] },
-    { kind: 'barrel', at: [-13.8, -57.4] },
+    { kind: 'crate', at: [-8.6, -57.2] },
+    { kind: 'barrel', at: [8.4, -57.1] },
+    { kind: 'barrel', at: [9.2, -57.3] },
     { kind: 'lamppost', at: [-6, -64] },
     { kind: 'lamppost', at: [6, -64] },
     { kind: 'lamppost', at: [28, -52] },
@@ -323,7 +325,9 @@ export default {
     { kind: 'tree', at: [28, -14.5] },
     { kind: 'tree', at: [25, -63] },
     { kind: 'tree', at: [-26.5, -52] },
-    { kind: 'tree', at: [9.5, -73] },
+    { kind: 'tree', at: [9.5, -74.5] },
+    { kind: 'tree', at: [-7.4, -67.6] }, // in the court behind the house
+    { kind: 'tree', at: [7.6, -61.6] },
     { kind: 'cactus', at: [-47.2, -33] },
     { kind: 'cactus', at: [47.4, -52] },
     { kind: 'cactus', at: [-12, -81.4] },
@@ -395,24 +399,43 @@ export default {
     { id: 'bell', type: 'rifleman', post: 'chapel/bell', hold: true },
     { id: 'view', type: 'gunman', post: 'pavilion/view' },
     // The ground floor: the reception, the stairs, the dining room and the kitchen, the saloon, the office.
+    // A man of a room keeps to his room and its door (a short leash): the lobby is open through three floors, and
+    // with the usual 16 m the men of two floors came down into it together (the bot's playtest, 2026-12-27).
     { id: 'lobby', type: 'gunman', post: 'hotel/lobby' },
+    { id: 'porter', type: 'gunman', post: 'hotel/desk', leash: 10 },
+    { id: 'dealer', type: 'gunman', post: 'hotel/cards', leash: 8 },
     { id: 'stairs', type: 'shotgunner', post: 'hotel/stairs' },
-    { id: 'diner', type: 'gunman', post: 'hotel/dining' },
-    { id: 'cook', type: 'shotgunner', post: 'hotel/kitchen' },
-    { id: 'barman', type: 'gunman', post: 'hotel/bar' },
-    { id: 'clerk', type: 'gunman', post: 'hotel/office' },
+    { id: 'diner', type: 'gunman', post: 'hotel/dining', leash: 8 },
+    { id: 'cook', type: 'shotgunner', post: 'hotel/kitchen', leash: 8 },
+    { id: 'barman', type: 'gunman', post: 'hotel/bar', leash: 8 },
+    { id: 'clerk', type: 'gunman', post: 'hotel/office', leash: 8 },
     // The galleries and the floors of rooms.
-    { id: 'gallery', type: 'rifleman', post: 'hotel/gallery west' },
-    { id: 'first', type: 'gunman', post: 'hotel/first east' },
-    { id: 'guest', type: 'gunman', post: 'hotel/ballroom' },
+    { id: 'gallery', type: 'rifleman', post: 'hotel/gallery west', leash: 6 },
+    { id: 'first', type: 'gunman', post: 'hotel/first east', leash: 7 },
+    { id: 'guest', type: 'gunman', post: 'hotel/ballroom', leash: 7 },
     { id: 'fiddler', type: 'rifleman', post: 'hotel/band', hold: true }, // on the band's balcony, over the dance floor
-    { id: 'gambler', type: 'gunman', post: 'hotel/games' },
-    { id: 'second', type: 'gunman', post: 'hotel/second west' },
-    { id: 'guard', type: 'shotgunner', post: 'hotel/suite door' },
+    { id: 'gambler', type: 'gunman', post: 'hotel/games', leash: 7 },
+    { id: 'smoker', type: 'shotgunner', post: 'hotel/lounge', leash: 7 },
+    { id: 'sleeper', type: 'gunman', post: 'hotel/first west', leash: 7 },
+    { id: 'upstairs', type: 'gunman', post: 'hotel/second hall', leash: 7 },
+    { id: 'second', type: 'gunman', post: 'hotel/second west', leash: 7 },
+    { id: 'guard', type: 'shotgunner', post: 'hotel/suite door', leash: 5 },
     { id: 'roof', type: 'rifleman', post: 'hotel/roof', hold: true },
+    { id: 'lookout', type: 'gunman', post: 'hotel/tower', hold: true }, // in the tower room, over the hatch down to the colonel
+    // Behind the house (Robin, 2026-12-27: "fill it with enemies"): the library and the rooms shut up behind it,
+    // the winter garden, the court between the wings, a rifle on the west wing's roof.
+    { id: 'librarian', type: 'gunman', post: 'hotel/library', leash: 8 },
+    { id: 'bookman', type: 'shotgunner', post: 'hotel/reader', leash: 6 },
+    { id: 'hider', type: 'gunman', post: 'hotel/shut', hold: true },
+    { id: 'gardener', type: 'gunman', post: 'hotel/garden', leash: 8 },
+    { id: 'palms', type: 'gunman', post: 'hotel/palms', leash: 6 },
+    { id: 'yard', type: 'gunman', at: [2.4, -66.6], face: 0, leash: 10, patrol: [[-6.5, -66], [-6.5, -59.5], [6.5, -59.5], [6.5, -66]] },
+    { id: 'wingroof', type: 'rifleman', post: 'hotel/west roof', hold: true },
     // The cellar and the tunnels.
-    { id: 'wine', type: 'gunman', post: 'hotel/wine' },
-    { id: 'boiler', type: 'shotgunner', post: 'hotel/boiler' },
+    { id: 'wine', type: 'gunman', post: 'hotel/wine', leash: 9 },
+    { id: 'boiler', type: 'shotgunner', post: 'hotel/boiler', leash: 9 },
+    { id: 'keeper', type: 'gunman', post: 'hotel/stores', leash: 9 },
+    { id: 'vault', type: 'shotgunner', post: 'hotel/strongroom', hold: true }, // behind the bars, with the key
     { id: 'mole', type: 'gunman', at: [south[0], -16], y: FLOOR, face: 180, hold: true },
     { id: 'digger', type: 'gunman', at: [-12, BRANCH], y: FLOOR, face: 270, hold: true },
     // The colonel, in his rooms on the second floor, and the man he keeps by him.
@@ -445,6 +468,12 @@ export default {
     inHotel(11.0, -8.6, F2 - 1.8, { kind: 'ammo-shotgun' }), // on the east stairs' top landing
     inHotel(20.0, 4.4, F2, { kind: 'tonic' }),
     inHotel(6, -6, HOTEL.RF, { kind: 'ammo-rifle' }),
+    inHotel(21.2, 10.0, HOTEL.RF, { kind: 'tonic' }), // in the tower room
+    inHotel(-20.6, -14.4, G, { kind: 'ammo-revolver' }), // the library
+    inHotel(-18.6, -24.4, G, { kind: 'tonic' }), // the shut rooms
+    inHotel(-12.6, -21.2, G, { kind: 'ammo-longrifle' }),
+    inHotel(18.6, -15.0, G, { kind: 'canteen' }), // the winter garden
+    inHotel(-21.5, -15.0, F1, { kind: 'ammo-rifle' }), // on the west wing's roof
     // The cellar: the key to the colonel's rooms lies by the safe.
     inHotel(20.2, -4.6, BF, { kind: 'key-iron' }),
     inHotel(16.5, -10.2, BF, { kind: 'ammo-revolver' }),
@@ -460,5 +489,7 @@ export default {
     { id: 'east', at: [31, east[1]], size: [6, 1.8], y: FLOOR, name: 'The tunnel to the bath house' },
     { id: 'window', at: [north[0], MOUTH + 2.2], size: [1.8, 4], y: FLOOR, name: 'The window in the cliff' },
     { id: 'chute', at: [H[0] + 24.4, H[1] + 1.7], size: [2.8, 0.9], y: FLOOR, name: 'The coal chute' },
+    { id: 'shut', at: [H[0] - 17, H[1] - 23.6], size: [11, 6], y: TOP + G, name: 'The shut rooms' },
+    { id: 'tower', at: [H[0] + 21.05, H[1] + 11.05], size: [3.2, 3.2], y: TOP + HOTEL.RF, name: 'The tower room' },
   ],
 };

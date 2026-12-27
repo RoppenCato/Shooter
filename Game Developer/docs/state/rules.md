@@ -102,6 +102,7 @@ the rules do about it, every number Wade, GD's ("mine"), his to feel:
 | Gunman: to notice, to aim, between shots, his walk, how far he follows | 1.0 s, 0.85 s, 1.6 to 2.6 s, 3.0 m/s, 16 m | 0.7, 0.6, 1.1 to 1.8, 3.3, 28 |
 | Rifleman: the same, and how far he sees | 1.2 s, 1.3 s, 2.8 to 3.8 s, 2.8 m/s, 12 m; sees 55 m | 0.85, 1.0, 2.2 to 3.0, 3.0, 12; 70 m |
 | Shotgunner | 0.8 s, 0.7 s, 1.8 to 2.6 s, 3.4 m/s, 18 m | 0.5, 0.45, 1.3 to 1.9, 4.0, 30 |
+| How far he follows, over floors (2026-12-27) | a floor up or down counts three times its height: a man posted upstairs stays upstairs | only the flat distance counted, so he came down into the room under his post |
 | The wanted man | 0.5 s, 0.5 s, 0.7 to 1.2 s, 3.4 m/s | 0.35, 0.35, 0.45 to 0.8, 3.6 |
 | The player's run is heard | at 10 m | 13 m |
 
@@ -314,12 +315,21 @@ A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each a
   ballroom and the lounge onto the balcony over the veranda, and from the lobby's gallery into the ballroom and
   the games room, so one walks in rings. A coal chute 1.2 m high runs from behind the coal in the engine room
   to a shaft under a hatch in the east yard: only a crouched man gets through (Ctrl), and the outlaws know no
-  way through it. Still to build of Robin's list: the two wings north with a court to sit in, the attic and
-  the crawl behind the gables (`docs/idea-bank.md`, 31). Five hidden doors: four in the cellar, each to a tunnel that comes up by a ladder
+  way through it. Behind the house (the same day, after Virgil, AD's map): two wings one floor high, each
+  entered by a door under a back stair, and the court between them, open to the north, with a sundial, benches
+  and tables. West the library (tall cases of books, two standing free), and behind one case that is a door
+  the shut rooms (what an owner left under sheets); a ladder under a hatch goes from them up to the wing's
+  roof. East the winter garden, glass on three sides, and low in its wall behind the leaves a second crawl,
+  into the passage behind the office's bookcases and so to the ladder down to the vault. Each wing's roof is a
+  place to sit, reached by a ladder from the court. On the main roof the south-east tower is a room: a door, a
+  glass on its legs, and a hatch with a ladder down beside the colonel's bed, so his rooms can be reached
+  without the key by a man who finds it. Not built: an attic and a crawl behind gables (the roof is flat; it
+  waits for Virgil, AD's roof). Six hidden doors: four in the cellar, each to a tunnel that comes up by a ladder
   under one of the small houses (the north one also opens as a window in the cliff, and branches to the
-  chapel), and the office bookcase, to a ladder down into the vault. 31 outlaws, the last of them Colonel
-  Rook (two came with the new rooms: one in the games room, a rifleman on the band's balcony); 28 pickups; 6
-  hidden places; par 780 s. Every number and name in it is mine.
+  chapel), the office bookcase, to a ladder down into the vault, and the library's tall bookcase. 46 outlaws
+  (Robin, 2026-12-27: "fill it with enemies"), the last of them Colonel Rook: every part of the house has its
+  man or two, and a man of a room is on a short leash (5 to 10 m) so that he keeps to his room and its door;
+  34 pickups; 8 hidden places; par 780 s. Every number and name in it is mine.
 - **The Noon Train** (noon), since 2026-12-26: eleven cars, 163 m, running north. From the rear: the caboose
   (he starts in it), the stock car (two horses in its stalls, a gunman), the box car (two gunmen, one at its
   open door), the flat car of sawn timber (a shotgunner), the passenger car with its seats (two gunmen, and a
@@ -358,7 +368,14 @@ three, in 315 to 382 seconds (the par is 780), with 21 to 23 of the 31 down and 
 the bot learnt three things that day it stuck on half its tries: it weighed two boxes anew at every step and
 walked between them at the veranda's steps (now it keeps to the one it set out for), it hung on a ladder right
 under the place it wanted (now it climbs on), and it wanted a dropped box no man can reach (now it leaves a
-thing longer each time it gives it up). All four levels 6 of 6 on all three after that. The bot does not
+thing longer each time it gives it up). All four levels 6 of 6 on all three after that.
+The same day, the whole house built and filled (46 outlaws): the first try with the usual leash killed the bot
+on Desperado in the lobby in 92 s, with the men of two floors round it (the lobby is open through three floors
+and the leash counted no height). With height counted and the room men on short leashes: 6 of 6 on all three,
+in 217 to 365 seconds, 31 to 38 of the 46 down, 62 to 100 health left. Three more things the bot learnt on
+the way: before a locked door with the key it turns to the door (it stood beside it looking down the
+corridor); a thing whose way ends somewhere else (up a ladder, behind a hidden door) it leaves alone; hanging
+on a ladder with no way to what it wants, it climbs down. The bot does not
 find hidden doors, climbs no ladder for a man on the roof, and walks the long way for the key, so the men in
 the tunnels and on the roof are never met. A person who finds a tunnel may be faster. The outlaws were placed
 once and not tuned; whether 29 is too many is Robin's to feel. Bitter Wells the same day, after the bot's

@@ -227,15 +227,18 @@ export function stepEnemy(g, e, dt, events, api) {
       const standing = e.aiming && e.aimT < 0.32;
       if (!e.hold && !standing) {
         // He does not follow the player across the whole level: past his leash he holds and waits.
+        // A floor up or down counts three times its height: a man posted upstairs does not come down into the
+        // room under his post (in the grand hotel the men of two floors met in the lobby: 2026-12-27).
         const leash = e.leash ?? T.leash;
-        const strayed = Math.hypot(e.x - e.homeX, e.z - e.homeZ) > leash;
+        const off = (x, y, z) => Math.hypot(x - e.homeX, z - e.homeZ) + Math.abs(y - (e.homeY ?? y)) * 3;
+        const strayed = off(e.x, e.y, e.z) > leash;
         if (!e.hasLos && e.lostT > 0.4) {
           tx = e.lastX;
           tz = e.lastZ;
           ty = e.lastY;
           speed = T.speed;
           byPath = true;
-          if (Math.hypot(tx - e.x, tz - e.z) < 1 || Math.hypot(tx - e.homeX, tz - e.homeZ) > leash) speed = 0;
+          if (Math.hypot(tx - e.x, tz - e.z) < 1 || off(tx, ty ?? e.y, tz) > leash) speed = 0;
         } else if (e.hasLos && flat > T.far && !strayed) {
           tx = p.x;
           tz = p.z;

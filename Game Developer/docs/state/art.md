@@ -490,7 +490,10 @@ and its lamp, two poker tables, a faro table, a chess table), the smoking lounge
 a case of books, a globe), the bedrooms (a small one, a big one, a family's two with a rocking horse), tables on
 the veranda, the coal yard. The steam engine is a box that stops a man, 2.4 by 1.2 by 1.4 m on the cellar's
 floor at plan x 14.4 to 16.8, z 3.2 to 4.4, with a cylinder and a wheel of mine in it: Virgil, AD draws the
-engine into that box.
+engine into that box. Later the same day, also stand-ins of mine: the library's cases of books and its globe,
+the shut rooms' furniture under sheets and boarded windows, the winter garden (its green is boxes: the beds,
+the palms, the hanging baskets, the leaves before the hole; its basin), the court's paving, sundial and beds,
+the tower room.
 
 ## Budgets
 
