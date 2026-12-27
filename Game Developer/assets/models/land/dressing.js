@@ -43,4 +43,30 @@ export default {
       weeds: [[-52, 12.9, 52, 12.7], [-52, 45.6, 52, 46.4], [-52, -58.5, 52, -57]], // tumbleweeds roll from here to there
     },
   },
+  // his ranch, placed by hand (stage\lib\ranch-plans.js has the houses); the windmill's tower stands in the level's own list
+  'ranch-home': {
+    things: [
+      // the porch
+      ['lantern', -5.95, -9.83, 0, 2.3], ['horseshoe', -7.1, -9.83, 0, 2.62], ['triangle', -4.75, -9.82, 0, 2.05], ['broom', -8.35, -9.83, 0, 0.3], ['guitar', -1.45, -9.83, 0, 0.3], ['pot-geranium', -6.55, -7.55, 0, 0.3], ['pot-geranium', -3.05, -7.55, 0, 0.3, 3], ['pot-tall', -1.4, -7.6, 0, 0.3, 2], ['pot-herb', -9.35, -7.45, 90, 0.3],
+      ['lantern', -9.63, -7.55, 90, 2.3], ['tack', -9.62, -9.45, 90, 2.1], ['rope', -9.63, -5.0, 90, 1.95], ['hollyhock', -9.4, -4.9, 90, null, 2],
+      // the bunk house's south and west sides
+      ['box-flowers', -12.4, -4.33, 0, 0.98], ['hollyhock', -14.5, -4.1, 0], ['hollyhock', -10.4, -4.1, 0, null, 3], ['firewood', -15.17, -13.8, 270], ['vine', -15.17, -9.1, 270], ['wheel', -15.17, -5.2, 270], ['shovel', -15.17, -8.3, 270],
+      // behind the kitchen
+      ['lantern', -12.3, -15.67, 180, 2.25], ['washtub', -10.2, -16.0, 180], ['washboard', -9.75, -15.7, 180, 0.2], ['milkcan', -12.75, -15.95, 180], ['milkcan', -13.15, -15.95, 180, null, 2], ['garlic', -10.55, -15.67, 180, 2.1], ['corn3', -9.4, -15.67, 180, 2.2], ['corn3', -9.1, -15.67, 180, 2.2, 2], ['basket', -9.15, -16.0, 180], ['pot-herb', -5.2, -15.95, 180], ['pot-marigold', -4.6, -15.95, 180], ['sunflowers', -1.5, -15.95, 180],
+      // the kitchen garden
+      ...[-11.5, -10.5, -9.5, -8.5, -7.5, -6.6].map((x, i) => ['corn', x, -23.5, 180 + 20 * (i % 3), null, 1 + (i % 3)]), ...[-11.4, -10.0, -8.6, -7.2].map((x, i) => ['beans', x, -22.4, 180, null, 1 + (i % 3)]), ...[-11.6, -10.8, -10.0, -9.2, -8.4, -7.6, -6.8].map((x, i) => ['cabbage', x, -21.3, 40 * i, null, 1 + (i % 3)]), ['pumpkin-vine', -11.0, -20.2, 180], ['pumpkin-vine', -8.9, -20.2, 200, null, 2], ['pumpkin', -7.4, -20.3, 180], ['sunflowers', -12.5, -24.6, 180], ['sunflowers', -6.0, -24.5, 180, null, 2], ['crow', -8.2, -19.2, 150, 0.93], ['bucket', -12.6, -19.0, 180],
+      // the barn: beside the big door, along the sunny side
+      ['lantern', 14.44, -7.15, 270, 2.3], ['lantern', 14.44, -10.85, 270, 2.3], ['pitchfork', 14.44, -6.65, 270], ['shovel', 14.44, -6.3, 270, null, 2], ['wheel', 14.44, -11.75, 270, null, 2], ['horseshoe', 14.43, -11.25, 270, 1.9], ['milkcan', 14.2, -14.6, 270], ['bucket', 14.2, -3.4, 270],
+      ['ladder', 20.2, -2.45, 0], ['barrel-hoops', 24.6, -2.45, 0, 1.9], ['tack', 23.75, -2.44, 0, 2.1], ['firewood', 16.0, -2.45, 0, null, 2], ['hollyhock', 18.9, -2.2, 0, null, 2], ['sacks', 24.4, -2.45, 0],
+      // by the well, by the fire, along the fence
+      ['olla', 7.45, 2.5, 0], ['bucket', 5.1, 2.7, 0, null, 2], ['pot-dry', -14.6, 7.6, 180], ['firewood', -9.4, 4.2, 200, null, 2], ['sunflowers', -4.3, 14.1, 0], ['sunflowers', -5.1, 14.1, 0, null, 2], ['sunflowers', -6.2, 14.1, 0, null, 3], ['sunflowers', 9.4, 14.0, 0, null, 2], ['sunflowers', 10.3, 14.1, 0], ['crow', -17.6, 14.6, 200, 1.1, 2],
+      ['skull2', -26.4, 9.8, 120], ['skull2', 34.6, -12.6, 250, null, 3],
+    ],
+    life: {
+      mill: [28.4, 7.75, -0.6, 245], // over its tower, beside the corral
+      vultures: [[-34, 36, 44, 14], [-34, 41, 44, 9]],
+      hens: [{ yard: [-6.4, -17.7, 1.6, -16.3], n: 5 }, { yard: [-1.6, -5.6, 2.0, -1.6], n: 3 }],
+      weeds: [[-46, 25.5, 46, 27.5], [-46, -34.5, 46, -33.5]],
+    },
+  },
 };

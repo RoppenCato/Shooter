@@ -269,6 +269,8 @@ export function makeSound(opts = {}) {
       const near = g.pickups.filter((k) => k.kind.startsWith('weapon-')).map((k) => k.kind.slice(7));
       for (const id of [...w.slots, ...near]) for (const start of WITH[id] ?? []) loadStart(start);
       if (near.length) loadStart('wave-10-weapons/weapon_found');
+      // Hay under him sounds the same in every level that has some (Hank, SD's, 38 KB).
+      if (g.world.boxes.some((b) => b.mat === 'hay')) for (const n of ['land_hay', 'step_hay']) loadStart(`wave-11-ranch/${n}`);
     }
     // The wick: from a quarter of a second after the match until he lets go of it, or it goes off.
     const burns = w.lit !== null && w.lit !== undefined && w.lit > 0.25;
@@ -294,8 +296,9 @@ export function makeSound(opts = {}) {
     }
   }
 
-  // The ranch (Hank, SD's wave-11-ranch, 2026-12-27): the wind in the grass all the time, the hens now and then at the
-  // coop. The horses are heard as everywhere (`horse`, below).
+  // The ranch (Hank, SD's wave-11-ranch, 2026-12-27): the wind in the grass all the time, the hens now and then where
+  // they are: the coop, or one of the places where they walk. In the barn the wind is far off, and there is what lives there:
+  // a beam that gives, the owl, the cat asleep. The horses are heard as everywhere (`horse`, below).
   let yard = null;
   function yardStop() {
     if (!yard) return;
@@ -312,16 +315,52 @@ export function makeSound(opts = {}) {
     }, 1200);
   }
   function ranch(g, now) {
-    if (!yard) yard = { air: null, hens: now + 3 + Math.random() * 4 };
+    const { hens, barn } = g.level.yard;
+    const p = g.player;
+    if (!yard) yard = { air: null, hens: now + 3 + Math.random() * 4, inside: null, beam: 0, owl: 0, cat: false };
     if (!yard.air) {
       yard.air = airLoop('ranch_air', now + 0.03, false);
-      yard.air?.gn.gain.setTargetAtTime(SAMPLES.ranch_air.gain, now, 0.5);
+      yard.inside = null;
+    }
+    const inside = !!barn && p.x > barn.box[0] && p.x < barn.box[2] && p.z > barn.box[1] && p.z < barn.box[3];
+    if (inside !== yard.inside) {
+      yard.air?.gn.gain.setTargetAtTime(SAMPLES.ranch_air.gain * (inside ? 0.35 : 1), now, yard.inside === null ? 0.5 : 0.17);
+      yard.inside = inside;
+      yard.beam = now + 4 + 8 * Math.random();
+      yard.owl = now + 12 + 20 * Math.random();
+    }
+    if (inside) {
+      if (now >= yard.beam) {
+        creak(g);
+        yard.beam = now + 15 + 25 * Math.random();
+        yard.owl = Math.max(yard.owl, now + 3); // never two at once
+      }
+      if (now >= yard.owl) {
+        const w = placed(g, barn.owl, 8);
+        sample('barn_owl', { gain: w.k, pan: w.pan });
+        yard.owl = now + 40 + 50 * Math.random();
+      }
+      const near = (h) => Math.hypot(barn.cat[0] - h.player.x, barn.cat[1] - h.player.y, barn.cat[2] - h.player.z) < 5;
+      if (!yard.cat && near(g)) {
+        yard.cat = carry(g, 'barn_cat', 1.5, (h) => {
+          if (h.level === g.level && yard?.inside && near(h)) return barn.cat;
+          if (yard) yard.cat = false;
+          return null;
+        });
+      }
     }
     if (now >= yard.hens) {
-      const w = placed(g, g.level.yard.hens, 8);
+      const w = placed(g, hens[Math.floor(Math.random() * hens.length)], 8);
       sample('ranch_hens', { gain: w.k, pan: w.pan });
       yard.hens = now + 5 + 9 * Math.random();
     }
+  }
+
+  /** A beam of the barn gives, somewhere up in the roof. */
+  function creak(g, at = 0) {
+    const [x0, z0, x1, z1] = g.level.yard.barn.box;
+    const w = placed(g, [x0 + (x1 - x0) * Math.random(), 5.2, z0 + (z1 - z0) * Math.random()], 10);
+    sample('barn_creak', { at, gain: w.k, pan: w.pan });
   }
 
   function out(pan) {
@@ -1791,7 +1830,7 @@ export function makeSound(opts = {}) {
         if (!sample('step_water', { gain: k })) noise({ dur: 0.16, gain: 0.14 * k, from: 1600, to: 500 });
         return;
       }
-      if (ev.mat === 'hay' && sample('bush_shake', { gain: 0.4 * k })) return void sample('step_dirt', { gain: 0.35 * k });
+      if (ev.mat === 'hay' && sample('step_hay', { gain: k })) return;
       if (g.level.snow && !riding(g) && !covered(g) && sample('step_snow', { gain: k })) return;
       if (wood && overWater(g) && sample('step_bridge', { gain: k })) return;
       if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
@@ -1811,8 +1850,10 @@ export function makeSound(opts = {}) {
     },
     land: (g, ev) => {
       const k = Math.min(1, ev.speed / 10);
-      // Into the hay: it rustles and takes him. Hank, SD's bush over his landing, softer, until there is one for hay (mine).
+      // Into the hay: it rustles and takes him (Hank, SD). Where his file is not read, the bush over a soft landing (mine).
+      if (ev.mat === 'hay' && sample('land_hay', { gain: 0.5 + 0.5 * k })) return;
       if (ev.mat === 'hay' && sample('bush_shake', { gain: 0.5 + 0.5 * k })) return void sample('land', { gain: 0.4 * k });
+      if (yard?.inside && g.player.y > 2.5) creak(g, 0.3); // a loft gives a little under him
       if (g.level.snow && !covered(g) && sample('land_snow', { gain: k })) return;
       if (sample('land', { gain: k })) return;
       noise({ dur: 0.12, gain: 0.3 * k, from: 600, to: 120 });

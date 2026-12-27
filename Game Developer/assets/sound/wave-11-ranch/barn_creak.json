@@ -1,0 +1,23 @@
+{
+  "name": "barn_creak",
+  "category": "wave-11-ranch",
+  "gain": 0.106,
+  "use": "a beam gives: placed high in the roof, a new spot each time, reach 10 m, only while he is in the barn, one every 15 to 40 s; and once 0.3 s after he lands on a loft",
+  "variations": [
+    {
+      "file": "barn_creak_1.wav",
+      "seconds": 0.82,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "barn_creak_2.wav",
+      "seconds": 0.69,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "barn_creak_3.wav",
+      "seconds": 0.855,
+      "peak_dbfs": -1
+    }
+  ]
+}

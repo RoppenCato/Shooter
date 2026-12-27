@@ -1,0 +1,13 @@
+{
+  "name": "barn_cat",
+  "category": "wave-11-ranch",
+  "gain": 0.05,
+  "use": "the cat asleep in the loft purrs: a loop (6.525 s, seamless), placed at the cat, reach 1.5 m, only while he is within 5 m of it",
+  "variations": [
+    {
+      "file": "barn_cat_1.wav",
+      "seconds": 6.525,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "about": "The wave-11-ranch sounds for the game: OGG Vorbis, 24 to 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "about": "The wave-11-ranch sounds for the game: OGG Vorbis, 16 to 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
   "format": "ogg vorbis, each at its own rate and quality",
   "channels": 1,
   "sounds": {
@@ -58,6 +58,109 @@
       "event": "the board outside: his knuckle on the wood when he picks a level. File 1 when he moves to a level, file 2 when he takes it, or either",
       "rate": 24000,
       "quality": 2
+    },
+    "land_hay": {
+      "files": [
+        "land_hay_1.ogg",
+        "land_hay_2.ogg",
+        "land_hay_3.ogg"
+      ],
+      "gain": 0.204,
+      "seconds": [
+        0.454,
+        0.428,
+        0.425
+      ],
+      "peak_ms": [
+        115,
+        33,
+        90
+      ],
+      "event": "he lands in hay (land, mat hay), at the ear: alone, nothing under it. Gain 0.5 + 0.5 * speed / 10, or by the speed as land is",
+      "rate": 32000,
+      "quality": 2
+    },
+    "step_hay": {
+      "files": [
+        "step_hay_1.ogg",
+        "step_hay_2.ogg",
+        "step_hay_3.ogg",
+        "step_hay_4.ogg"
+      ],
+      "gain": 0.137,
+      "seconds": [
+        0.18,
+        0.167,
+        0.19,
+        0.182
+      ],
+      "peak_ms": [
+        78,
+        92,
+        45,
+        65
+      ],
+      "event": "a boot in loose hay (footstep, mat hay), alone, in place of step_dirt; a quiet step at a quarter, as every step. Never the same file twice running",
+      "rate": 32000,
+      "quality": 2
+    },
+    "barn_owl": {
+      "files": [
+        "barn_owl_1.ogg",
+        "barn_owl_2.ogg",
+        "barn_owl_3.ogg"
+      ],
+      "gain": 0.042,
+      "seconds": [
+        0.826,
+        0.709,
+        0.705
+      ],
+      "peak_ms": [
+        414,
+        373,
+        369
+      ],
+      "event": "the owl on the middle beam breathes a hiss: placed at the owl, reach 8 m, only while he is in the barn, one every 40 to 90 s",
+      "rate": 16000,
+      "quality": 2
+    },
+    "barn_creak": {
+      "files": [
+        "barn_creak_1.ogg",
+        "barn_creak_2.ogg",
+        "barn_creak_3.ogg"
+      ],
+      "gain": 0.106,
+      "seconds": [
+        0.82,
+        0.69,
+        0.855
+      ],
+      "peak_ms": [
+        403,
+        389,
+        203
+      ],
+      "event": "a beam gives: placed high in the roof, a new spot each time, reach 10 m, only while he is in the barn, one every 15 to 40 s; and once 0.3 s after he lands on a loft",
+      "rate": 16000,
+      "quality": 2
+    },
+    "barn_cat": {
+      "files": [
+        "barn_cat_1.ogg"
+      ],
+      "gain": 0.05,
+      "seconds": [
+        6.525
+      ],
+      "peak_ms": [
+        6007
+      ],
+      "event": "the cat asleep in the loft purrs: a loop (6.525 s, seamless), placed at the cat, reach 1.5 m, only while he is within 5 m of it",
+      "loop": true,
+      "rate": 16000,
+      "quality": 1
     }
   }
 }

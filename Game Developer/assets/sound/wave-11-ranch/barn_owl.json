@@ -1,0 +1,23 @@
+{
+  "name": "barn_owl",
+  "category": "wave-11-ranch",
+  "gain": 0.042,
+  "use": "the owl on the middle beam breathes a hiss: placed at the owl, reach 8 m, only while he is in the barn, one every 40 to 90 s",
+  "variations": [
+    {
+      "file": "barn_owl_1.wav",
+      "seconds": 0.826,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "barn_owl_2.wav",
+      "seconds": 0.709,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "barn_owl_3.wav",
+      "seconds": 0.705,
+      "peak_dbfs": -1
+    }
+  ]
+}

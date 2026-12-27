@@ -1,0 +1,28 @@
+{
+  "name": "step_hay",
+  "category": "wave-11-ranch",
+  "gain": 0.137,
+  "use": "a boot in loose hay (footstep, mat hay), alone, in place of step_dirt; a quiet step at a quarter, as every step. Never the same file twice running",
+  "variations": [
+    {
+      "file": "step_hay_1.wav",
+      "seconds": 0.18,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_hay_2.wav",
+      "seconds": 0.167,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_hay_3.wav",
+      "seconds": 0.19,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_hay_4.wav",
+      "seconds": 0.182,
+      "peak_dbfs": -1
+    }
+  ]
+}

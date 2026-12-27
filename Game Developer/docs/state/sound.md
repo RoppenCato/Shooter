@@ -467,9 +467,12 @@ recording of the US National Park Service, to be named if there is a page of tha
 
 ## His ranch (`assets/sound/wave-11-ranch/`, Hank, SD, copied 2026-12-27 from his `out\wave-11-ranch`, his commit 0694a99)
 
-**Hay under him** (2026-12-27, mine, a stand-in): a jump into hay is `bush_shake` over a soft `land`, a step in it `bush_shake` at 0.4 over a soft `step_dirt`. Asked of Hank, SD.
+**Hay under him, and the barn** (2026-12-27, Hank, SD's second drop, his commit 4b9b67c, the set now 420 KB): `land_hay` for a jump into hay, `step_hay` for a step in it, in every level that has
+hay (fetched where `world.boxes` has some; my bush over a soft landing only until the file is read). In the barn (`yard.barn` in `src/data/ranch.js`: its box, the owl, the cat) the wind goes down
+to 0.35; `barn_creak` up in the roof every 15 to 40 s and 0.3 s after he lands on a loft, `barn_owl` every 40 to 90 s, `barn_cat` as a loop within 5 m of the cat. The hens are heard at one
+of three places by turns: the coop and the two yards where Virgil, AD's walk. The windmill turns with `mill_creak`, as in Bitter Wells.
 
-321 KB, fetched with the ranch: the wind in the grass with a cricket in it (all the time), the hens at their coop (one every 5 to 14 s), his knuckle on the board when he
+Fetched with the ranch: the wind in the grass with a cricket in it (all the time), the hens (one every 5 to 14 s), his knuckle on the board when he
 picks a job. The horses are heard as everywhere. **No music yet**: three tunes wait for Robin's pick (`Sound Director\out\music\ranch-a`, `-b`, `-c`).
 
 ## The town in the snow (`assets/sound/wave-11-snow/`, Hank, SD, copied 2026-12-27 from his `out\wave-11-snow`, his commit f2f841d, without the WAV masters and the ride's MP3)

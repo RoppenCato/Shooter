@@ -63,6 +63,10 @@ export default {
     { kind: 'stick-fence', at: [-12.2, -20.2], deg: 270, seed: 8 },
     { kind: 'stick-fence', at: [-12.2, -23.2], deg: 270, seed: 9 },
     { kind: 'wreck', at: [-35.5, 1.5], deg: 70 },
+    // The windmill beside the corral (its wheel is in Virgil, AD's land/dressing.js), and two dead trees on the land
+    { kind: 'tower', at: [28.4, -0.6], deg: 0 },
+    { kind: 'deadtree', at: [-41.5, 33.5], deg: 0 },
+    { kind: 'deadtree', at: [42.5, -33], deg: 90, seed: 2 },
   ],
 
   props: [
@@ -136,9 +140,13 @@ export default {
     { kind: 'cactus', at: [38.6, 12.4] },
   ],
 
-  // Its own sound (Hank, SD's wave-11-ranch): the wind in the grass, and the hens at their coop.
+  // Its own sound (Hank, SD's wave-11-ranch): the wind in the grass; the hens at their coop and where they walk (Virgil,
+  // AD's land/dressing.js); and in the barn its beams, the owl and the cat, where they are in his plan.
   sounds: ['wave-11-ranch'],
-  yard: { hens: [-3.6, 0.4, -18.4] },
+  yard: {
+    hens: [[-3.6, 0.4, -18.4], [-2.4, 0.3, -17], [0.2, 0.3, -3.6]],
+    barn: { box: [14.6, -15.5, 25.4, -2.5], owl: [20, 5.92, -7.85], cat: [22.75, 3.93, -12.6] },
+  },
 
   enemies: [],
   pickups: [],

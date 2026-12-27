@@ -503,7 +503,10 @@ sunbeam is (`beam`). Pictures: 155 to 157.
 with a place for each of the twelve weapons, its shape painted on the wood and a paper under it (`rack.js`): what he owns hangs there, what is in his belt is a dark shape, what he has not
 found is a pale one and the paper names the level it lies in (`where` in `menu.rack()`; without it only a question mark: his, until Robin has judged it). The knife hangs there always.
 `view.setRack(menu.rack())` on every way home, after a choice and when he forgets everything. The weapons are the shapes of `assets/models/found/` (now with `weapon-revolver`), handed on by
-`things.shapes`. 2 draws, only within twelve metres. Pictures: 158, 159. Next from him: small things round the yard, then the wooden houses of Bitter Wells, the stable first.
+`things.shapes`. 2 draws, only within twelve metres. Pictures: 158, 159.
+**The yard** (the same day, his commit 9aaf337): the first town's own kit placed by him (`ranch-home` in `assets/models/land/dressing.js`): a windmill whose tower he can walk under (`tower` in
+`src/data/dressing.js`), the kitchen garden, eight hens, flowers, tools, two vultures. The worst view 650 000 triangles and 148 draws. Pictures: 160, 161. Next from him: the wooden
+houses of Bitter Wells, the stable first.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 

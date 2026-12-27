@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-27T13:48:41.228Z",
+  "made": "2026-12-27T16:45:50.051Z",
   "sounds": {
     "ranch_hens": {
       "files": [
@@ -40,6 +40,94 @@
       "gain": 0.302,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "land_hay": {
+      "files": [
+        "land_hay_1.wav",
+        "land_hay_2.wav",
+        "land_hay_3.wav"
+      ],
+      "seconds": [
+        0.454,
+        0.428,
+        0.425
+      ],
+      "loud_db": -11.9,
+      "target_db": -15,
+      "use": "he lands in hay (land, mat hay), at the ear: alone, nothing under it. Gain 0.5 + 0.5 * speed / 10, or by the speed as land is",
+      "gain": 0.204,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "step_hay": {
+      "files": [
+        "step_hay_1.wav",
+        "step_hay_2.wav",
+        "step_hay_3.wav",
+        "step_hay_4.wav"
+      ],
+      "seconds": [
+        0.18,
+        0.167,
+        0.19,
+        0.182
+      ],
+      "loud_db": -13.4,
+      "target_db": -20,
+      "use": "a boot in loose hay (footstep, mat hay), alone, in place of step_dirt; a quiet step at a quarter, as every step. Never the same file twice running",
+      "gain": 0.137,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "barn_owl": {
+      "files": [
+        "barn_owl_1.wav",
+        "barn_owl_2.wav",
+        "barn_owl_3.wav"
+      ],
+      "seconds": [
+        0.826,
+        0.709,
+        0.705
+      ],
+      "loud_db": -8.1,
+      "target_db": -25,
+      "use": "the owl on the middle beam breathes a hiss: placed at the owl, reach 8 m, only while he is in the barn, one every 40 to 90 s",
+      "gain": 0.042,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
+    },
+    "barn_creak": {
+      "files": [
+        "barn_creak_1.wav",
+        "barn_creak_2.wav",
+        "barn_creak_3.wav"
+      ],
+      "seconds": [
+        0.82,
+        0.69,
+        0.855
+      ],
+      "loud_db": -16.2,
+      "target_db": -25,
+      "use": "a beam gives: placed high in the roof, a new spot each time, reach 10 m, only while he is in the barn, one every 15 to 40 s; and once 0.3 s after he lands on a loft",
+      "gain": 0.106,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
+    },
+    "barn_cat": {
+      "files": [
+        "barn_cat_1.wav"
+      ],
+      "seconds": [
+        6.525
+      ],
+      "loud_db": -13.7,
+      "target_db": -29,
+      "use": "the cat asleep in the loft purrs: a loop (6.525 s, seamless), placed at the cat, reach 1.5 m, only while he is within 5 m of it",
+      "gain": 0.05,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -29 dB relative to it"
     }
   }
 }
