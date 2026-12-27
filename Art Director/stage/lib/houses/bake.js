@@ -26,7 +26,7 @@ const N = 40, FAN = Array.from({ length: N }, (_, i) => { const u = (i + 0.5) / 
 
 /** Three bytes for every corner of a mesh: open, lamp, corner shade. */
 export function bakeMesh(m, plan, hit) {
-  const n = m.verts, out = new Uint8Array(n * 3), memo = new Map(), lamps = plan.lamps.concat(plan.things.filter((t) => t.kind === 'lamp').map((t) => ({ x: t.x, y: t.y + 0.27, z: t.z, kind: 'table', power: 0.3 }))), rooms = plan.rooms, roomAt = (x, y, z) => { let best = null; for (const r of rooms) if (x > r.rect[0] && x < r.rect[2] && z > r.rect[1] && z < r.rect[3] && y >= r.y - 0.1 && y < r.y + r.h + 0.3 && (!best || r.y > best.y)) best = r; return best; }, homes = lamps.map((l) => roomAt(l.x, l.y, l.z));
+  const n = m.verts, out = new Uint8Array(n * 3), memo = new Map(), lamps = plan.lamps.concat(plan.things.filter((t) => t.kind === 'lamp').map((t) => ({ x: t.x, y: t.y + 0.27, z: t.z, kind: 'table', power: t.power ?? 0.3 }))), rooms = plan.rooms, roomAt = (x, y, z) => { let best = null; for (const r of rooms) if (x > r.rect[0] && x < r.rect[2] && z > r.rect[1] && z < r.rect[3] && y >= r.y - 0.1 && y < r.y + r.h + 0.3 && (!best || r.y > best.y)) best = r; return best; }, homes = lamps.map((l) => roomAt(l.x, l.y, l.z));
   for (let i = 0; i < n; i++) {
     const nx = m.nor[i * 3], ny = m.nor[i * 3 + 1], nz = m.nor[i * 3 + 2], px = m.pos[i * 3], py = m.pos[i * 3 + 1], pz = m.pos[i * 3 + 2], key = `${Math.round(px * 25)},${Math.round(py * 25)},${Math.round(pz * 25)},${Math.round(nx * 3)},${Math.round(ny * 3)},${Math.round(nz * 3)}`; let v = memo.get(key);
     if (!v) {
@@ -35,7 +35,7 @@ export function bakeMesh(m, plan, hit) {
       for (const [a, c, e] of FAN) { const dx = t[0] * a + b[0] * c + nx * e, dy = t[1] * a + b[1] * c + ny * e, dz = t[2] * a + b[2] * c + nz * e, d = hit(x, y, z, dx, dy, dz, 40), w = dy > 0.02 ? 1 : 0.5; all += w; if (d === Infinity) open += w; const g = dy < -0.02 ? y / -dy : Infinity, q = Math.min(d, g); if (q < 0.75) near += 1 - q / 0.75; }
       open /= all; const here = roomAt(x, y, z); let lit = 0;
       lamps.forEach((L, k) => { const fire = L.kind === 'fire', dx = L.x - x, dy = L.y - (fire ? -0.25 : 0.08) - y, dz = L.z - z, d = Math.hypot(dx, dy, dz); if (d > 11) return; const f = (L.power ?? 1) * (fire ? 1.5 : 1.35) / (1 + (d / 2.1) ** 2) * (1 - (d / 11) ** 2), face = (dx * nx + dy * ny + dz * nz) / d, sees = hit(x, y, z, dx / d, dy / d, dz / d, d - (fire ? 0.5 : 0.17)) === Infinity, mine = homes[k] && here === homes[k]; if (sees) lit += f * (0.22 + 0.78 * Math.max(0, face)); if (mine && L.kind !== 'table') lit += f * 0.16 + 0.05; });
-      const day = here ? Math.min(1, open * (plan.look.day ?? 2.6) + (plan.look.base ?? 0)) : Math.min(1, open * 1.05);
+      const day = here ? Math.min(1, open * (plan.look.day ?? 2.6) + (here.base ?? plan.look.base ?? 0)) : Math.min(1, open * 1.05);
       memo.set(key, v = [Math.round(day * 31) * 8.2, Math.round(Math.min(1, lit / 2) * 63) * 4.04, Math.round((1 - Math.min(1, (near / N) * 1.5)) * 31) * 8.2]);
     }
     out.set(v, i * 3);

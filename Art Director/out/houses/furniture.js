@@ -133,7 +133,15 @@ function sconceShape(m, side) { const B = W(T.brass); m.push(0, 0, 0, { n: 0, w:
 export const KINDS = Object.keys(DRAW);
 
 /** One leaf of a door, its hinge at x = 0, w wide and h high, 0.05 thick about z = 0. The handle is at the far side. */
+/** A hidden door, seen from both sides: books, a wine rack, shelves of a store, or the stones of the wall. */
+function hiddenLeaf(m, kind, w, h) {
+  const d = kind === 'stones' ? 0.09 : 0.13, t = T.walnut; if (kind === 'stones') { m.box(0, 0, -d, w, h, d, 'stone', { tint: '#c2b49c', world: true, edge: 'lrt' }); return m; }
+  m.box(0, 0, -0.02, w, h, 0.02, 'wood', W(dim(t, 0.7))); for (const s of [-1, 1]) { const a = s > 0 ? 0.02 : -d, b = s > 0 ? d : -0.02; for (const x of [0, w - 0.05]) m.box(x, 0, a, x + 0.05, h, b, 'wood', W(t)); const n = kind === 'rack' ? 6 : 5, k = (h - 0.06) / n; for (let i = 0; i <= n; i++) m.box(0.05, i * k, a, w - 0.05, i * k + 0.04, b, 'wood', W(t));
+    m.push(w / 2, 0, 0, s > 0 ? 0 : Math.PI); for (let i = 0; i < n; i++) { const y = i * k + 0.04, x = w / 2 - 0.05, z = 0.045; if (kind === 'books') m.quad([-x, y, z], [x, y, z], [x, y + k - 0.04, z], [-x, y + k - 0.04, z], 'books', { sub: [i * 0.13, (i % 2) * 0.5, Math.min(1, i * 0.13 + 0.9), (i % 2) * 0.5 + 0.47] }); else if (kind === 'shelves') pic(m, 'tins', 0, y + 0.13, z, 2 * x, 0.25); else for (let j = 0; j < 5; j++) { m.push(-x + ((j + 0.5) * 2 * x) / 5, y + 0.09, 0.05, 0, Math.PI / 2); m.lathe(0, 0, 0, [[0.045, 0], [0.045, 0.02], [0.016, 0.05], [0.016, 0.075]], 6, 'metal', { tint: j % 2 ? '#5c7a5c' : '#7a5a3a', cap: true, capTint: T.brass }); m.pop(); } } m.pop(); }
+  return m;
+}
 export function doorLeaf(m, kind, w, h, style = {}) {
+  if (['books', 'rack', 'shelves', 'stones'].includes(kind)) return hiddenLeaf(m, kind, w, h);
   const t = style.tint ?? (kind === 'plank' ? '#b08d62' : kind === 'iron' ? '#4c5256' : T.dark), z = 0.024, g = 0.012;
   if (kind === 'bars') { const I = W(T.iron); for (const [a, b] of [[g, 0.05], [w - 0.05, w - g]]) m.box(a, 0.01, -0.02, b, h - 0.01, 0.02, 'metal', I); for (const y of [0.01, 0.95, 1.4, h - 0.06]) m.box(0.05, y, -0.016, w - 0.05, y + 0.05, 0.016, 'metal', I); const n = Math.round(w / 0.13); for (let i = 1; i < n; i++) m.rod([(w * i) / n, 0.02, 0], [(w * i) / n, h - 0.02, 0], 0.014, 0.014, 5, 'metal', I); m.box(w - 0.24, 1.0, -0.035, w - 0.03, 1.4, 0.035, 'metal', W('#5a5a60')); for (const s of [-1, 1]) m.box(w - 0.15, 1.16, s > 0 ? 0.035 : -0.05, w - 0.12, 1.22, s > 0 ? 0.05 : -0.035, 'metal', W(T.brass)); return m; }
   if (kind === 'swing') { // a kitchen's door that swings: boards below, a square of slats above

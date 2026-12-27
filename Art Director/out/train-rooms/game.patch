@@ -1,8 +1,8 @@
 diff --git a/src/audio/sound.js b/src/audio/sound.js
-index 3aad198..ab37e6c 100644
+index 3833272..b20b92c 100644
 --- a/src/audio/sound.js
 +++ b/src/audio/sound.js
-@@ -536,6 +536,9 @@ export function makeSound(opts = {}) {
+@@ -538,6 +538,9 @@ export function makeSound(opts = {}) {
      },
      hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
      jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
@@ -349,10 +349,10 @@ index 256c80a..92a7260 100644
      alt: { mode: 'throw', interval: 0.75, at: 0.15, damage: 70, spread: 0, bloom: 0, kick: 0 },
      moveSpread: 0,
 diff --git a/src/sim/game.js b/src/sim/game.js
-index f1f0f98..277dffe 100644
+index 303196d..e7a0c34 100644
 --- a/src/sim/game.js
 +++ b/src/sim/game.js
-@@ -103,16 +103,21 @@ export function stepGame(g, input, dt = STEP) {
+@@ -116,16 +116,21 @@ export function stepGame(g, input, dt = STEP) {
      takePickups(g, events);
      findSecrets(g, events);
      g.prompt = findUse(g);
@@ -376,7 +376,7 @@ index f1f0f98..277dffe 100644
      const blade = {
        slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
        throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
-@@ -344,7 +349,7 @@ function findUse(g) {
+@@ -365,7 +370,7 @@ function findUse(g) {
    if (!p.alive) return null;
    if (g.carry !== null) {
      const t = g.things[g.carry];
@@ -386,21 +386,21 @@ index f1f0f98..277dffe 100644
    const seen = lookedAt(g);
    const f = lookDir(p.yaw, 0);
 diff --git a/src/sim/level.js b/src/sim/level.js
-index 83cf821..76d8058 100644
+index 58a18ce..e0b5238 100644
 --- a/src/sim/level.js
 +++ b/src/sim/level.js
-@@ -167,7 +167,9 @@ export function readLevel(data, plans = PLANS) {
-     const f = frame(front, at[0], at[1]);
+@@ -188,7 +188,9 @@ export function readLevel(data, plans = PLANS) {
+     f.up = up;
      frames.set(hid, f);
      const drawn = !!plan.drawn;
--    const tag = { building: hid, draw: !drawn };
+-    const tag = plan.even ? { building: hid, draw: !drawn, even: true } : { building: hid, draw: !drawn };
 +    const whole = plan.drawn !== 'inside'; // 'inside': he draws the rooms of a car (plan.inner), the game the rest of it
-+    const mine = { building: hid, draw: !drawn };
-+    const outer = { building: hid, draw: true };
++    const mine = { building: hid, draw: !drawn, ...(plan.even ? { even: true } : {}) };
++    const outer = { building: hid, draw: true, ...(plan.even ? { even: true } : {}) };
      const bad = (what, k, needs) => say(`${what} number ${k + 1} of the plan "${raw.plan}" needs ${needs}.`);
      for (const [k, b] of (plan.boxes ?? []).entries()) {
        if (!Array.isArray(b) || !b.slice(0, 6).every(Number.isFinite) || b.length < 6) {
-@@ -175,10 +177,12 @@ export function readLevel(data, plans = PLANS) {
+@@ -196,10 +198,12 @@ export function readLevel(data, plans = PLANS) {
          continue;
        }
        const r = f.rect(b[0], b[2], b[3], b[5]);
@@ -411,19 +411,19 @@ index 83cf821..76d8058 100644
        // there). A ninth place is the box's colour: a tint over its material, for the picture.
 -      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
 +      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, his, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
-       add(r[0], b[1], r[1], r[2], b[4], r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
+       add(r[0], b[1] + up, r[1], r[2], b[4] + up, r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
      }
      for (const [k, d] of (plan.doors ?? []).entries()) {
-@@ -216,7 +220,7 @@ export function readLevel(data, plans = PLANS) {
+@@ -241,7 +245,7 @@ export function readLevel(data, plans = PLANS) {
        const nz = Math.round(-Math.cos(yaw));
        const half = num(l.w, 0.6) / 2;
        // The space in which a body is on it: as wide as the ladder, a little way out towards the climber.
--      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0, y1: l.y1, nx, nz, w: half * 2, drawn };
-+      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0, y1: l.y1, nx, nz, w: half * 2, drawn: drawn && whole };
+-      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0 + up, y1: l.y1 + up, nx, nz, w: half * 2, drawn };
++      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0 + up, y1: l.y1 + up, nx, nz, w: half * 2, drawn: drawn && whole };
        if (nx) Object.assign(lad, { x0: Math.min(x - nx * 0.3, x + nx * 0.12), x1: Math.max(x - nx * 0.3, x + nx * 0.12), z0: z - half, z1: z + half });
        else Object.assign(lad, { x0: x - half, x1: x + half, z0: Math.min(z - nz * 0.3, z + nz * 0.12), z1: Math.max(z - nz * 0.3, z + nz * 0.12) });
        ladders.push(lad);
-@@ -241,10 +245,18 @@ export function readLevel(data, plans = PLANS) {
+@@ -266,10 +270,18 @@ export function readLevel(data, plans = PLANS) {
          say(`Thing number ${k + 1} of the plan "${raw.plan}" is a "${t.kind}" at (${t.x}, ${t.z}): the game does not know the kind (they are in src/data/things.js) or the place is no number.`);
          continue;
        }
@@ -438,13 +438,13 @@ index 83cf821..76d8058 100644
        const [px, pz] = f.pt(t.x, t.z);
        const rot = (((num(t.rot, 0) + f.deg) % 360) + 360) % 360;
        const turned = rot === 90 || rot === 270;
--      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
-+      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, look: typeof t.look === 'string' ? t.look : null, shelved: t.shelved === true, seed: n * 1000 + k });
+-      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y + up : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
++      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y + up : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, look: typeof t.look === 'string' ? t.look : null, shelved: t.shelved === true, seed: n * 1000 + k });
      }
      for (const q of plan.posts ?? []) {
        if (typeof q.name !== 'string' || ![q.x, q.y, q.z].every(Number.isFinite)) continue;
 diff --git a/src/sim/things.js b/src/sim/things.js
-index 4b33a7c..890c917 100644
+index cbd0b93..d2f1678 100644
 --- a/src/sim/things.js
 +++ b/src/sim/things.js
 @@ -44,6 +44,11 @@ export function makeThings(level) {
@@ -749,10 +749,10 @@ index 756f052..6809af5 100644
          }
          const first = Number.isNaN(s.x);
 diff --git a/src/view/train.js b/src/view/train.js
-index f3b273c..2447c6d 100644
+index c257d3f..eaee0ba 100644
 --- a/src/view/train.js
 +++ b/src/view/train.js
-@@ -443,7 +443,7 @@ function dressCars(batch, level, bare) {
+@@ -496,7 +496,7 @@ function dressCars(batch, level, bare) {
    });
  
    for (const b of level.world.boxes) {
@@ -762,7 +762,7 @@ index f3b273c..2447c6d 100644
        const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
        const cx = (b.x0 + b.x1) / 2;
 diff --git a/src/view/view.js b/src/view/view.js
-index 5be666e..e43ef86 100644
+index e528625..097eab4 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -29,6 +29,9 @@ import { makeHouses } from '../../assets/models/houses/houses.js';

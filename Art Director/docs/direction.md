@@ -147,6 +147,16 @@ Robin, 2026-12-24: "making the enemies look more detailed", and "add more guns, 
   shooting. It shouldnt affect aiming too much tho cause gaming should feel smooth". The clips kick the gun in the
   hands; the eye's kick is Wade, GD's.
 
+## The Canyon Queen
+
+**The old mansion** (Robin, 2026-12-27: "Yeah do 4"; and before it: "I like the wooden brick look. It should feel like an old
+hotel/mansion. The layout inside should mqke you wanna explore"). How I read it (mine):
+
+- Brown brick below, weathered boards above, steep roofs, one lit tower room. The last sun outside, lamps inside.
+- Below it is rich and worn: walnut, green damask, gold. The higher and the further back, the poorer: thin paper, old newspapers, laths.
+- Something always leads on: light under a door, a door ajar, a room seen before one can get into it.
+- No red in it. The red is the outlaw's and the blood's.
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**

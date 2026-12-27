@@ -1,5 +1,5 @@
 diff --git a/src/view/fx.js b/src/view/fx.js
-index cae4af1..cb0e194 100644
+index be7adff..e810bb3 100644
 --- a/src/view/fx.js
 +++ b/src/view/fx.js
 @@ -512,9 +512,9 @@ export function makeFx(scene, quality) {
@@ -9,12 +9,12 @@ index cae4af1..cb0e194 100644
 -        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.55 }));
 +        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: l.kind === 'fire' ? new THREE.Color(1.5, 0.6, 0.16) : new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: l.kind === 'fire' ? 0.24 : 0.55 }));
          s.position.set(l.x, l.y + (l.kind === 'fire' ? 0.1 : 0), l.z);
--        s.scale.setScalar(l.kind === 'fire' ? 1.6 : 1.15);
-+        s.scale.setScalar(l.kind === 'fire' ? 3.4 : 1.15);
+-        s.scale.setScalar(l.kind === 'fire' ? 1.6 : l.small ? 0.62 : 1.15);
++        s.scale.setScalar(l.kind === 'fire' ? 3.4 : l.small ? 0.62 : 1.15);
+         if (l.small) s.material.opacity = 0.4;
          s.userData.lamp = l;
          halos.add(s);
-         if (l.kind === 'fire') fires.push(l);
-@@ -527,7 +527,7 @@ export function makeFx(scene, quality) {
+@@ -528,7 +528,7 @@ export function makeFx(scene, quality) {
      glows(eye, house) {
        for (const s of halos.children) {
          const l = s.userData.lamp;
@@ -23,7 +23,7 @@ index cae4af1..cb0e194 100644
        }
      },
      /**
-@@ -623,7 +623,7 @@ export function makeFx(scene, quality) {
+@@ -624,7 +624,7 @@ export function makeFx(scene, quality) {
          p.update(dt);
        }
        for (const f of fires) {
@@ -224,7 +224,7 @@ index 9ecf363..6552d97 100644
 +  return { mesh, uniforms, set, ready };
  }
 diff --git a/src/view/view.js b/src/view/view.js
-index e43ef86..999c1b0 100644
+index 097eab4..402bd1d 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -42,14 +42,18 @@ import { makeLand } from '../../assets/models/land/land.js';
@@ -319,7 +319,7 @@ index e43ef86..999c1b0 100644
    // before it lets go; back: how fast it lets go; shake: degrees.
 @@ -310,6 +335,13 @@ export function createView(canvas, opts = {}) {
      setRoofLight(def.fill);
-     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density);
+     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
      renderer.toneMappingExposure = def.exposure;
 +    setAir(def, sunDir);
 +    blowAir(0);
@@ -356,7 +356,7 @@ index e43ef86..999c1b0 100644
 +    fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
      figures.reset(probe, dealt);
      things.reset();
-     fx.setLight(def, world.lamps, probe);
+     fx.setLight(def, world.lamps, probe, level.haze ?? 1);
 @@ -371,6 +415,30 @@ export function createView(canvas, opts = {}) {
      sun.target.updateMatrixWorld();
    }
@@ -403,10 +403,10 @@ index e43ef86..999c1b0 100644
        }
        const fire = l.kind === 'fire';
        const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
--      light.position.set(l.x, l.y + (fire ? 0.25 : -0.05), l.z);
--      light.intensity = (fire ? (l.house ? 34 : 85) : dark ? 30 : 16) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
-+      light.position.set(l.x, l.y + (fire ? 0.45 : -0.05), l.z);
-+      light.intensity = (fire ? (l.house ? 34 : 52) : dark ? 30 : 16) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+-      light.position.set(l.at[0], l.at[1] + (fire ? 0.25 : -0.05), l.at[2]);
+-      light.intensity = (fire ? (l.house ? 34 : 85) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
++      light.position.set(l.at[0], l.at[1] + (fire ? 0.45 : -0.05), l.at[2]);
++      light.intensity = (fire ? (l.house ? 34 : 52) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
        light.distance = fire ? 26 : 18;
      }
      // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
@@ -480,7 +480,7 @@ index e43ef86..999c1b0 100644
            if (ev.house) burst(town?.broke(ev.house, ev.no, ev.by), fly);
          } else if (ev.type === 'worn') {
            loose.worn(ev, fx.rnd, ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null);
-@@ -657,7 +756,8 @@ export function createView(canvas, opts = {}) {
+@@ -664,7 +763,8 @@ export function createView(canvas, opts = {}) {
        // With the eye at a telescope the picture is the round glass (the HUD lays it over); the gun is not seen.
        gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
        const open = probe(ex, ey, ez);
@@ -490,7 +490,7 @@ index e43ef86..999c1b0 100644
  
        if (shots.length) {
          // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.
-@@ -714,6 +814,8 @@ export function createView(canvas, opts = {}) {
+@@ -721,6 +821,8 @@ export function createView(canvas, opts = {}) {
        followSun(camera.position.x, 0, camera.position.z);
        lamps(dt, t);
        gunPass.enabled = false;
@@ -500,33 +500,33 @@ index e43ef86..999c1b0 100644
        draw(dt, t);
      },
 diff --git a/src/view/world.js b/src/view/world.js
-index 6d72f47..af59bca 100644
+index 6580b3c..33e8e43 100644
 --- a/src/view/world.js
 +++ b/src/view/world.js
-@@ -585,8 +585,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+@@ -639,8 +639,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
    const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
    const lamps = level.view.lights.map((l, i) => {
      const on = l.kind === 'fire' || dark || !!l.inside;
 +    let glass = null;
-     if (l.kind === 'lamp' && !l.drawn) {
+     if (l.kind === 'lamp' && !l.drawn && !l.own) {
 -      const glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
 +      glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
        glass.position.set(l.x, l.y, l.z);
        group.add(glass);
        if (l.inside) {
-@@ -595,7 +596,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
-         batch.box('iron', l.x - 0.08, l.y - 0.14, l.z - 0.08, l.x + 0.08, l.y - 0.11, l.z + 0.08, { sky: 0.4 });
+@@ -661,7 +662,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+         at[2] -= dz * (0.9 - hit.t);
        }
      }
--    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
-+    return { x: l.x, y: l.y, z: l.z, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null, glass, bare: !l.drawn, out: false };
+-    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
++    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null, glass, bare: !l.drawn, out: false };
    });
  
    // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
-@@ -626,6 +627,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
-     mats,
-     /** A train's speed, where its smoke comes from and how low its land lies (src/view/train.js), or null. */
+@@ -694,6 +695,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
      train: train?.info ?? null,
+     /** How high the ground stands at a place, as it is drawn. */
+     ground: mountain ? mountain.shape.height : (x, z) => groundHeight(level.bounds, x, z),
 +    /** A lamp goes out (shot), or burns again at a new start: its glass is gone, or there. */
 +    lampOut(lamp, out) {
 +      lamp.out = out;

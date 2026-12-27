@@ -1,0 +1,305 @@
+diff --git a/src/data/grand.js b/src/data/grand.js
+index fb8880b..994f8c6 100644
+--- a/src/data/grand.js
++++ b/src/data/grand.js
+@@ -56,7 +56,7 @@ const WEAR = {
+ const ROOM_WEAR = ['teal', 'ochre', 'sage', 'sky'];
+ 
+ function plan(name, size, paint, build) {
+-  const p = { name, drawn: false, even: true, size, paint, boxes: [], trim: [], doors: [], hatches: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [] };
++  const p = { name, drawn: false, even: true, size, paint, boxes: [], trim: [], doors: [], hatches: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [], walls: [], slabs: [], flights: [], beds: [], pictures: [], rugs: [], hangs: [] };
+   const lo = Math.min;
+   const hi = Math.max;
+   const t = {
+@@ -87,7 +87,8 @@ function plan(name, size, paint, build) {
+     room: (name, x0, z0, x1, z1, y) => p.rooms.push({ name, rect: [lo(x0, x1), lo(z0, z1), hi(x0, x1), hi(z0, z1)], y }),
+     /** A floor: a slab with its top at `top`, with holes cut in it. */
+     slab: (x0, z0, x1, z1, top, holes = [], mat = 'floor', thick = SLAB, tint = null) => {
+-      for (const r of cut([lo(x0, x1), lo(z0, z1), hi(x0, x1), hi(z0, z1)], holes)) t.box(r[0], top - thick, r[1], r[2], top, r[3], mat, null, tint);
++      p.slabs.push({ r: [lo(x0, x1), lo(z0, z1), hi(x0, x1), hi(z0, z1)], y1: top, y0: top - thick, holes, mat });
++      for (const r of cut([lo(x0, x1), lo(z0, z1), hi(x0, x1), hi(z0, z1)], holes)) { t.box(r[0], top - thick, r[1], r[2], top, r[3], mat, null, tint); p.boxes.at(-1).by = 'slab'; }
+     },
+     /**
+      * A flight of steps 0.2 m high in the rectangle, climbing `dir` (n, s, w, e) from y0 to y1. `base`: how far
+@@ -95,6 +96,9 @@ function plan(name, size, paint, build) {
+      */
+     flight: (dir, x0, z0, x1, z1, y0, y1, o = {}) => {
+       const n = Math.max(1, Math.round((y1 - y0) / 0.2));
++      p.flights.push({ dir, x0: lo(x0, x1), z0: lo(z0, z1), x1: hi(x0, x1), z1: hi(z0, z1), y0, y1, n, base: o.base ?? null, mat: o.mat ?? 'floor' });
++      const b0 = p.boxes.length;
++      queueMicrotask(() => { for (let i = b0; i < b0 + n; i++) p.boxes[i].by = 'flight'; });
+       for (let i = 0; i < n; i++) {
+         const a = i / n;
+         const b = (i + 1) / n;
+@@ -113,6 +117,8 @@ function plan(name, size, paint, build) {
+      * inside a room: `a` the face to the north or the west, `b` the one to the south or the east (WEAR).
+      */
+     wall: (axis, c, a0, a1, y0, y1, holes = [], o = {}) => {
++      p.walls.push({ axis, c, a0: lo(a0, a1), a1: hi(a0, a1), y0, y1, holes, w: o.w ?? WI, mat: o.mat ?? 'planks' });
++      const n0 = p.boxes.length;
+       const w = o.w ?? WI;
+       const half = w / 2;
+       const mat = o.mat ?? 'planks';
+@@ -170,6 +176,7 @@ function plan(name, size, paint, build) {
+         }
+       }
+       put(u, a1, y0, y1);
++      for (let i = n0; i < p.boxes.length; i++) p.boxes[i].by = 'wall';
+     },
+   };
+   build(t);
+@@ -191,6 +198,7 @@ function bed(t, x, z, y, head, wide = 1.4, tint = LINEN) {
+   t.box(x - hx, y, z - hz, x + hx, y + 0.46, z + hz, 'darkWood');
+   t.trim(x - hx + 0.04, y + 0.46, z - hz + 0.04, x + hx - 0.04, y + 0.6, z + hz - 0.04, 'cloth', tint);
+   const s = head === 'n' || head === 'w' ? -1 : 1;
++  t.p.beds.push({ x, z, y, head, wide });
+   if (alongZ) {
+     t.box(x - hx, y, z + s * (hz - 0.08), x + hx, y + 1.15, z + s * hz, 'darkWood');
+     t.trim(x - hx + 0.15, y + 0.6, z + s * (hz - 0.55), x + hx - 0.15, y + 0.72, z + s * (hz - 0.14), 'cloth', LINEN);
+@@ -204,6 +212,7 @@ function bed(t, x, z, y, head, wide = 1.4, tint = LINEN) {
+ 
+ /** A carpet or a runner: for the eye alone. */
+ const rug = (t, xa, za, xb, zb, y, tint, edge = GOLD) => {
++  t.p.rugs.push([Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), y]);
+   const [x0, x1] = [Math.min(xa, xb), Math.max(xa, xb)];
+   const [z0, z1] = [Math.min(za, zb), Math.max(za, zb)];
+   t.trim(x0, y, z0, x1, y + 0.012, z1, 'cloth', edge, 0.4);
+@@ -235,6 +244,7 @@ const PAINTED = [
+  * looks. `kind`: 0 to 3 a landscape, 'man' a portrait.
+  */
+ function picture(t, axis, face, at, y, w, h, out, kind = 0) {
++  t.p.pictures.push({ axis, face, at, y, w, h, out, kind });
+   const put = (a0, y0, a1, y1, d0, d1, mat, tint) => {
+     const f0 = face + out * d0;
+     const f1 = face + out * d1;
+@@ -267,6 +277,7 @@ function picture(t, axis, face, at, y, w, h, out, kind = 0) {
+ 
+ /** A lamp on the wall or hanging: the light, and its glass and iron for the eye. */
+ function lantern(t, x, z, y, hang = 0) {
++  t.p.hangs.push({ x, y, z, hang });
+   t.lamp(x, z, y, 'lamp', true);
+   t.trim(x - 0.08, y - 0.13, z - 0.08, x + 0.08, y + 0.13, z + 0.08, 'glow', WARM, 1);
+   t.trim(x - 0.1, y + 0.13, z - 0.1, x + 0.1, y + 0.17, z + 0.1, 'iron', BRASS);
+@@ -276,6 +287,7 @@ function lantern(t, x, z, y, hang = 0) {
+ 
+ /** A chandelier: a ring of brass with lit glasses, hung on a chain. Its light is one lamp in the middle. */
+ function chandelier(t, x, z, y, r, top) {
++  t.p.hangs.push({ x, y, z, r, top });
+   t.lamp(x, z, y, 'lamp', true);
+   t.pole(x, y + 0.1, top, z, 0.02, 'iron', BRASS);
+   t.pole(x, y - 0.05, y + 0.05, z, r, 'iron', BRASS, r);
+@@ -292,7 +304,7 @@ function chandelier(t, x, z, y, r, top) {
+ 
+ /** A table laid for a meal with chairs round it. */
+ function laid(t, x, z, y, chairs = 4) {
+-  t.thing('roundtable', x, z, y);
++  t.thing('roundtable', x, z, y, { look: 'laid-round' });
+   t.trim(x - 0.5, y + 0.77, z - 0.5, x + 0.5, y + 0.785, z + 0.5, 'cloth', LINEN);
+   const at = [[0.82, 0, 270], [-0.82, 0, 90], [0, 0.82, 0], [0, -0.82, 180]];
+   for (let k = 0; k < chairs; k++) t.thing('chair', x + at[k][0], z + at[k][1], y, { rot: at[k][2] });
+@@ -409,7 +421,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+   // The boiler room: the furnace with its fire, the coal, the wash tubs, the pipes.
+   t.box(18.2, BF, 9.6, 21.4, BF + 2.3, 12.4, 'iron', null, SOOT);
+   t.trim(19.2, BF + 0.5, 9.5, 20.4, BF + 1.2, 9.6, 'glow', [2.2, 1.0, 0.35], 1);
+-  t.lamp(19.8, 8.9, BF + 0.9, 'fire');
++  t.lamp(19.8, 9.9, BF + 0.7, 'fire');
+   p.trim.push({ up: true, x: 19.8, y0: BF + 2.3, y1: cellarTop, z: 11.0, r: 0.3, r1: 0.3, mat: 'iron', tint: SOOT, sky: 0.2 });
+   p.trim.push({ across: true, x0: 9.3, x1: 19.6, y: cellarTop - 0.45, z: 10.2, r: 0.09, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
+   p.trim.push({ along: true, x: 12.0, y: cellarTop - 0.45, z0: -0.8, z1: 10.2, r: 0.07, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
+@@ -637,7 +649,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+   // The range with its fire, the long table, the shelves, the pump.
+   t.box(-16.4, G, -12.6, -13.6, G + 0.95, -11.7, 'iron', null, SOOT);
+   t.trim(-15.6, G + 0.25, -11.7, -14.4, G + 0.6, -11.68, 'glow', [2.2, 1.0, 0.35], 1);
+-  t.lamp(-15.0, -11.2, G + 0.5, 'fire');
++  t.lamp(-15.0, -12.1, G + 0.5, 'fire');
+   p.trim.push({ up: true, x: -15.0, y0: G + 0.95, y1: F1 - SLAB, z: -12.3, r: 0.16, r1: 0.16, mat: 'iron', tint: SOOT, sky: 0.2 });
+   for (const x of [-16.0, -15.2, -14.2]) p.trim.push({ up: true, x, y0: G + 0.95, y1: G + 1.15, z: -12.1, r: 0.16, r1: 0.18, mat: 'iron', tint: x === -15.2 ? BRASS : INK, sky: 0.2 });
+   t.thing('table', -17.4, -6.6, G, { rot: 90 });
+@@ -687,7 +699,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+   t.trim(20.6, G + 0.72, 9.4, 20.9, G + 0.8, 11.7, 'cream', [1.2, 1.18, 1.1]);
+   t.thing('stool', 20.2, 10.5, G);
+   for (const [x, z] of [[12.2, 5.6], [16.0, 5.0], [19.6, 5.8], [12.4, 10.2], [16.2, 9.8]]) {
+-    t.thing('roundtable', x, z, G);
++    t.thing('roundtable', x, z, G, { look: 'cards-round' });
+     t.thing('chair', x + 0.82, z, G, { rot: 270 });
+     t.thing('chair', x - 0.82, z, G, { rot: 90 });
+     t.thing('chair', x, z + 0.82, G, { rot: 0 });
+@@ -1141,6 +1153,7 @@ const pavilion = plan('The pavilion', [8, 4.6, 8], { coat: '#d9d2bd' }, (t) => {
+ });
+ 
+ /** The plans, by the name a level builds them by. */
++hotel.drawn = true; // Virgil, AD's mansion (assets/models/queen/)
+ export const GRAND = { 'grand-hotel': hotel, 'grand-gatehouse': gatehouse, 'grand-stable': stable, 'grand-baths': baths, 'grand-chapel': chapel, 'grand-pavilion': pavilion };
+ 
+ /** How deep under the mesa the tunnels' floor lies, and how high a small house's floor is over it. */
+diff --git a/src/data/levels/canyon-queen.js b/src/data/levels/canyon-queen.js
+index 5eccda1..57a9249 100644
+--- a/src/data/levels/canyon-queen.js
++++ b/src/data/levels/canyon-queen.js
+@@ -213,8 +213,8 @@ export default {
+   id: 'canyon-queen',
+   name: 'The Canyon Queen',
+   brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the strongroom in the cellar. There are more ways into that cellar than the stairs.',
+-  sky: 'dusk',
+-  haze: 0.4, // the canyons are seen far across
++  sky: 'mansion',
++  queen: true, // Virgil, AD's land, bridge and small houses round it (assets/models/queen/queen.js)
+   // For the ear alone (src/audio/sound.js): where the air changes, after Hank, SD's table of 2026-12-27.
+   air: {
+     slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
+diff --git a/src/data/skies.js b/src/data/skies.js
+index b3fc3e8..ada6107 100644
+--- a/src/data/skies.js
++++ b/src/data/skies.js
+@@ -9,11 +9,13 @@
+ // sun: where the light comes from (azimuth in degrees from north towards east, height in degrees above the land).
+ 
+ import look from '../../assets/look/look.json' with { type: 'json' };
++import mansion from '../../assets/models/queen/sky.json' with { type: 'json' };
+ 
+ /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
+ const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1 };
+ 
+ export const SKIES = Object.fromEntries(Object.entries(look.skies).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
++SKIES.mansion = { ...mansion, sightScale: SIGHT.dusk }; // the Canyon Queen's hour (Virgil, AD); an outlaw sees as at dusk, as before
+ 
+ /** The colours things are painted in. */
+ export const PALETTE = look.palette;
+diff --git a/src/sim/level.js b/src/sim/level.js
+index e0b5238..7485b15 100644
+--- a/src/sim/level.js
++++ b/src/sim/level.js
+@@ -660,6 +660,7 @@ export function readLevel(data, plans = PLANS) {
+     // For the picture only. `haze`: how thick this place's haze is against its sky's own (a canyon is seen far across).
+     haze: Math.max(0.05, num(data.haze, 1)),
+     air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
++    queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
+     horses,
+     view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+   };
+diff --git a/src/view/mountain.js b/src/view/mountain.js
+index 53745e3..70478a9 100644
+--- a/src/view/mountain.js
++++ b/src/view/mountain.js
+@@ -13,6 +13,7 @@
+ import * as THREE from 'three';
+ import { RISE } from '../data/land.js';
+ import { GRAND } from '../data/grand.js';
++import { mine } from '../../assets/models/queen/queen.js';
+ import { skyLit, rgb } from './batch.js';
+ import { PALETTE } from '../data/skies.js';
+ import { makeRng, range, next, hash } from '../sim/rand.js';
+@@ -138,8 +139,10 @@ export function landShape(level) {
+       m = Math.min(m, s.margin + ds * 0.8);
+       w = Math.min(w, 2.5 + s.margin + ds * 0.8);
+     }
++    if (level.queen) { m *= 0.4; w = Math.min(w, 5); } // the canyon beyond the shoulder is Virgil, AD's (assets/models/queen/land.js)
+     const s = sstep(m, m + w, d);
+     const apron = e.y - 0.15 - 1.0 * sstep(0, m + 0.5, d) + 0.7 * (n3 - 0.5) * sstep(0.4, 2.5, d);
++    if (level.queen) return { y: apron + (deep - 4 - apron) * s, d, top: false };
+     return { y: apron + (far - apron) * s, d, top: rise > 0.98 };
+   };
+   const open = (x, z) => openInfo(x, z).y;
+@@ -698,11 +701,12 @@ function beam(batch, mat, a, b, w, h, o) {
+ function dress(level, batch, probe, drawTrim, bare) {
+   for (const h of level.view.houses) {
+     const plan = GRAND[h.plan];
+-    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0);
++    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0);
+   }
+   const WHITE = [1.0, 0.97, 0.9];
+   const POLISH = [1.15, 0.85, 0.62];
+   for (const b of level.world.boxes) {
++    if (level.queen && mine(b)) continue; // Virgil, AD's bridge
+     const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
+     const cx = (b.x0 + b.x1) / 2;
+     const cz = (b.z0 + b.z1) / 2;
+diff --git a/src/view/view.js b/src/view/view.js
+index 402bd1d..c722053 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -32,6 +32,10 @@ import { HOUSES } from '../data/houses.js';
+ import { CARS } from '../data/cars.js';
+ import { trainPlans, LOOKS } from '../../assets/models/train/plans.js';
+ import trainLight from '../../assets/models/train/light.bin?url';
++import { GRAND } from '../data/grand.js';
++import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
++import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
++import queenLight from '../../assets/models/queen/light.bin?url';
+ import { makeHorses } from '../../assets/models/horses/horses.js';
+ import horseFile from '../../assets/models/horses/horses.glb?url';
+ import { makeSigns } from '../../assets/models/signs/signs.js';
+@@ -181,7 +185,13 @@ export function createView(canvas, opts = {}) {
+   const things = makeThings(scene, glowTex);
+   const fx = makeFx(scene, quality);
+   // Virgil, AD's houses with rooms (assets/models/houses).
+-  const houses = makeHouses({ plans: { ...HOUSES, ...trainPlans(CARS) }, map: housePaint, light: [houseLight, trainLight], looks: LOOKS, dress: skyLit, anisotropy: 8 });
++  // Each light is read when the first plan it is for is built: not in the first load.
++  const cars = trainPlans(CARS);
++  const mansion = mansionPlans(GRAND);
++  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
++  // Virgil, AD's land round the Canyon Queen (assets/models/queen).
++  const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
++  let round = null;
+   const loose = makeLoose(scene, houses.furniture);
+   // Virgil, AD's horses (assets/models/horses).
+   const horses = makeHorses({ file: horseFile });
+@@ -317,6 +327,7 @@ export function createView(canvas, opts = {}) {
+       scene.remove(world.group);
+       world.dispose();
+       if (town) { scene.remove(town.group); town.dispose(); }
++      if (round) { scene.remove(round.group); round.dispose(); round = null; }
+       if (herd) herd.dispose();
+       if (boards) boards.dispose();
+       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
+@@ -346,10 +357,14 @@ export function createView(canvas, opts = {}) {
+     right.setFromMatrixColumn(basis, 0);
+     upv.setFromMatrixColumn(basis, 1);
+ 
++    const props = level.view.props; // the trees on the mesa of the Canyon Queen are Virgil, AD's own
++    if (level.queen) level.view.props = props.filter((p) => !myTree(p));
+     world = buildWorld(level, paint, quality, dark, signs.has, land);
++    level.view.props = props;
+     scene.add(world.group);
+     town = houses.build(level);
+     scene.add(town.group);
++    if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
+     probe = makeSkyProbe(level.world);
+     beams.build(level, {
+       sun: sunDir,
+@@ -479,6 +494,7 @@ export function createView(canvas, opts = {}) {
+     renderer.info.reset();
+     world.update(null, dt, t);
+     town?.update(null, dt, t, camera.position);
++    round?.update(camera.position, town?.here);
+     sky.uniforms.uTime.value = t;
+     finish.uniforms.uTime.value = t;
+     composer.render(dt);
+@@ -748,6 +764,7 @@ export function createView(canvas, opts = {}) {
+       lamps(dt, t);
+       world.update(g, dt, t, alpha);
+       town.update(g, dt, t, camera.position);
++      round?.update(camera.position, town?.here);
+       herd.update(g, dt, t, camera.position);
+       boards.update(dt, t, camera.position);
+       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
+diff --git a/src/view/world.js b/src/view/world.js
+index 33e8e43..4c4b857 100644
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -2,6 +2,7 @@
+ // the bushes and the dry grass, the doors that swing and the lamps. It is built once from what the level's door
+ // (src/sim/level.js) made, and it knows no level by name.
+ 
++import { mine } from '../../assets/models/queen/queen.js';
+ import { coatOf } from '../../assets/models/land/coats.js';
+ import * as THREE from 'three';
+ import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
+@@ -623,6 +624,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
+   for (const b of level.world.boxes) {
+     if (!b.draw) continue;
++    if (level.queen && mine(b)) continue; // Virgil, AD's bridge
+     const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
+     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
+     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);

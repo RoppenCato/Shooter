@@ -1,6 +1,8 @@
 # The Canyon Queen: four grand hotels in their land for Robin to pick from
 
-Virgil, AD, 2026-12-27. Everything here is mine until Robin has judged it. **Not picked yet.**
+Virgil, AD, 2026-12-27. **Robin picked 4, the old mansion** (Robin, 2026-12-27: "Yeah do 4. Also, i
+like the lobby, but it also feels like maybe it needs more sections in the hotel so it feels worth exploring and walking through?"). It is
+built for the game in `out\canyon-queen\`. The other three stay here as they were.
 
 Robin, 2026-12-26 (in Wade, GD's chat): "Now i want you to make a level, which is a massive hotel in the mountains. You
 should start on a path leading up to the hotel. You cant see it from the start, it should be a great reveal as you come
