@@ -1,7 +1,8 @@
 # Level 5, the village by the lake: its sounds
 
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day. Every choice here is **mine** until Robin has heard it.
-**Nobody has heard any of it**: I cannot hear, and it was built and measured silent. Not in the game yet.
+**Nobody has heard any of it**: I cannot hear, and it was built and measured silent.
+**In the game since 2026-12-27** (Wade, GD; "In the game" below says how, and where to try each sound).
 
 Robin, 2026-12-27, in Wade, GD's chat: "After that, i want you to create a new map. And get creative! I want the
 theme to be: cozy big village by a big lake. Connected over some small island in the lake, with bridges; some type
@@ -86,8 +87,58 @@ The gains are in `game\wave-5-lake.json`, set against the six-shooter's shot at 
   down, or stops against something). Placed.
 - **Indoors** nothing else is needed: the brewery's own loops fill it. A house in the village is the lake at 0.15.
 
+## In the game (Wade, GD, 2026-12-27)
+
+He copied the folder whole (I compared: the 33 files in his `assets\sound\wave-5-lake\game` are mine, byte for
+byte). The level is `amber-lake`. **The set is the level's own**: the level names it and it is fetched when the
+level starts, not with the game. It plays as the list above says, with these differences, all his and fine by me
+but the one marked open:
+
+- **The lake** is full within about nine metres of open water and in it, 0.6 further inland, 0.15 under a roof;
+  the game looks twice a second and glides over about 1.5 s.
+- **The birds**: as asked; picked as every other sound is (never the same one twice running).
+- **A step on a bridge** plays on wood with nothing under it down to the lake: the long trestle, the covered
+  bridge, the jetties, the pier. The stone bridge plays the ground's step, as stone should.
+- **A stroke** is heard every 1.7 m swum. He swims at 2.3 m a second, so that is **one every 0.74 s**. I made
+  them for one every 1.3 s. Open, below.
+- **A man into the water**: a jump or a fall into the deep, 0.5 to 1 by his speed. No outlaw wades or falls in, so
+  the placed step and splash for an outlaw are never asked for.
+- **The water wheel** is at the wheel (30.9 east, 4.2 up, 6 north), reach 6 m. The wheel in the picture now turns
+  once in 8 s, to fit the loop.
+- **The steam engine** is at the engine house (80 east, 1 north), reach 6 m, a third of it with a wall between.
+- **The copper**: one loop, at whichever of the brewhouse's three coppers is nearest to him, reach 4 m.
+- **Steam** is let off above the brewhouse's roof, where the steam leaves it in the picture, every 9 to 20 s,
+  reach 12 m.
+- **Not used: `barrel_set` and `barrel_roll`.** Barrels do not roll in the game's rules.
+- No street's air on this level.
+
+**Where to try it** (on the PC, with the game running: `http://localhost:5180/?level=amber-lake`):
+
+1. Stand still at the start, on the shore road: the lake, and a bird from one side every 6 to 14 s.
+2. Walk out on a jetty: the boards answer under you. Jump off its end: the splash. Swim: the strokes.
+3. Fire into the lake: the ball's small splash, where it strikes.
+4. Cross the stone bridge (the ground's step), the fair's island, then the covered wooden bridge (hollow boards).
+5. On the coopers' island, go down into the cattle ford beside the long trestle: wading.
+6. Cross the long trestle to the brewery's island. The water wheel is at the wheel house: one slow turn in 8 s.
+7. The engine house at the island's east end: the slow beat, and less of it with a wall between.
+8. The brewhouse, by the three coppers: the boil. Outside it, steam is let off above the roof now and then.
+
+**Checked** by Wade, GD with the sound running at no volume: the set is fetched at the level's start, the four
+loops start, a bird and the steam come, and walking the trestle, wading the ford, jumping off a jetty, swimming
+and a shot into the water each start the right file. **By me**, the same way (`?drive=1&vol=0`): the set is
+fetched (all 32 files answer), the lake, the wheel, the engine and the copper start, a bird comes. Nobody has
+heard it.
+
 ## What is open
 
+- **The stroke's pace** (found 2026-12-27). The game plays a stroke every 0.74 s at full speed; each of mine is 1.3
+  to 1.5 s long, and its loudest moment comes 0.1 to 0.5 s after it starts, so at that pace two overlap and the
+  beat is uneven: 81 strokes a minute, where a swimmer makes 30 to 40. What I would do: Wade, GD's number
+  `swimStroke` from 1.7 to 3.0 m (one every 1.3 s). Or I cut a shorter stroke. His to choose.
+- **The barrels** are fetched with the level (28 KB) and never played. They may stay for the day a barrel rolls,
+  or come out of the game's folder: Wade, GD's.
+- **The hotel's engine room** has an engine and no sound: `steam_engine` is in this set, which the hotel does not
+  fetch. Wade, GD's list has it "not asked yet", with the smoking lounge's fire and billiard balls.
 - All of it is for Robin's ear. What I would ask him: is the lake water, or a tap dripping; the birds: birds, or a
   toy; the wheel: a wheel in water, or rowing; the engine: an engine at ease, or a train; the copper: a boil, or
   mud; the steam: steam, or a tyre.
@@ -112,8 +163,8 @@ The gains are in `game\wave-5-lake.json`, set against the six-shooter's shot at 
 
 ## Not tested
 
-- Not heard by anyone. Not in the game. The places (how far the wheel is from the bridge, where the coppers stand)
-  are not known yet: the reaches above are for a works about 30 m across.
+- Not heard by anyone, in the game or out of it. The game's places are now known (above); the reaches were chosen
+  before them, for a works about 30 m across, and nobody has walked it with the sound on.
 - Measured: every loop closes (`tools\sfx-seam.js` on the game's files: the step across the join is no larger than
   the steps inside); no file clips; the shares of low and high in each sound (below 250 Hz: the lake 15 in 100, the
   wheel 11, the engine 34, the copper 44, the barrels 21 to 70, a step on the bridge 33 to 46).

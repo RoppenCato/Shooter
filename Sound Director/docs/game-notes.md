@@ -19,7 +19,9 @@ both barrels). The outlaws carry the same three. The guns' numbers are in the ga
   each gun.
 - **Music:** a loop of whole bars, seamless; a level's piece two to three minutes and under 2.5 MB; the title's under
   2 MB. Ambience loops of 30 to 60 seconds, under 600 KB.
-- **The first load:** under 15 MB with the art; the music comes after the game has started.
+- **The first load takes no more sound** (Wade, GD, 2026-12-27: it is 15.99 of 16 MB). A new place's sound comes as
+  its own set in its own folder, named by the level (`sounds: ['wave-5-lake']`) and fetched when the level starts.
+  The music comes after the game has started.
 - **Levels:** peak under -1 dBFS; the mix around -18 to -24 dBFS RMS; the guns are the loudest thing in the game.
 - **The speaker:** a computer's speakers or headphones.
 - The WAV masters stay out of git (`.gitignore`); the game needs only a set's `game\` folder.
@@ -548,8 +550,9 @@ changes taken as made, played by my table. His own choices: one glide of about 1
 the path and the ledge; the fountain a quarter through a wall; a long-case clock stood in the lobby against the east
 wall; my own fall starts when nothing is under me; an outlaw's cry at the low line (late, needs the rules). No
 street's air on this level. To open it: `http://localhost:5180/?level=canyon-queen`.
-**The first load is 15.88 of 16 MB: my next drop will not fit.** Before it he either fetches a level's sound with
-the level or counts the sound apart from the first load, and will say which. Ask before delivering anything new.
+The first load was then 15.88 of 16 MB; what he decided about it is in the budgets at the top and in the lake's
+section below. **The hotel's new rooms** (Robin, 2026-12-27: "basement + engine room") stand in his list as "not
+asked yet": the steam engine in the cellar's engine room, the fire in the smoking lounge, perhaps billiard balls.
 
 ## 2026-12-27: level 5, the village by the lake (Wade, GD's request the same day)
 
@@ -557,8 +560,8 @@ Robin, 2026-12-27, in Wade, GD's chat: "cozy big village by a big lake. Connecte
 lake, with bridges; some type of working facility going on (theme of the place)". Wade, GD's (mine, his): a brewery
 (Brandt's Brewery, Amber Lake), first light in early autumn, mist; west to east a village on the shore, an island
 with a bandstand, the coopers' island, the brewery's island, joined by a stone bridge, a covered wooden bridge and a
-long trestle. A man wades in the shallows and swims in the deep; the outlaws do not swim. The level is not built yet
-(Robin wants the hotel finished and playtested first).
+long trestle. A man wades in the shallows and swims in the deep; the outlaws do not swim. The level is built: `amber-lake`
+(`src\data\levels\amber-lake.js`), the fifth in the game's list.
 
 **The budget he gave** ("mine"): OGG as before, loops at the hotel's rates, the set under 500 KB. **It does not go
 into the first load**: a level's own sounds will load when the level starts, so each level's set is its own folder.
@@ -566,7 +569,21 @@ into the first load**: a level's own sounds will load when the level starts, so 
 **What I delivered** (`out\wave-5-lake\`, 32 files, 407 KB; `NOTES.md` there says how each is played): `lake_bed`
 (one side, played twice), `lake_bird` (4, singles the game plays now and then), `step_water` (5), `swim_stroke`
 (4), `splash_in` (2), `ball_water` (3), `water_wheel`, `steam_engine` (also the hotel's engine room),
-`copper_boil`, `steam_off` (2), `step_bridge` (4), `barrel_set` (3), `barrel_roll`. Not in the game yet.
+`copper_boil`, `steam_off` (2), `step_bridge` (4), `barrel_set` (3), `barrel_roll`.
+
+**In the game since 2026-12-27** (Wade, GD; I compared the files and ran it silent: the set is fetched, the four
+loops start, a bird comes). To open it: `http://localhost:5180/?level=amber-lake`. How he plays it: the lake full
+within about nine metres of open water and in it, 0.6 inland, 0.15 under a roof; a bird every 6 to 14 s;
+`step_water` on a step with the mat `water`; `step_bridge` on wood with nothing under it down to the lake (the
+trestle, the covered bridge, the jetties, the pier; the stone bridge plays the ground's step); `swim_stroke` on
+the rules' `stroke`, every 1.7 m swum (`swimStroke` in `src\data\player.js`; at 2.3 m a second that is one every
+0.74 s, and I made them for 1.3 s: open, told him); `splash_in` on `splash`, 0.5 to 1 by his speed; `ball_water`
+where a ball strikes the water. Placed by the level's `ear`: the wheel at (30.9, 4.2, -6), reach 6 m, and the
+wheel in the picture turns once in 8 s to fit the loop; the engine at (80, -1), reach 6 m, a third with a wall
+between; one copper loop at the nearest of three in the brewhouse (58.6, 62 and 65.4 east, -15.6), reach 4 m;
+steam above the brewhouse roof every 9 to 20 s, reach 12 m. Not used: the two barrel sounds (barrels do not roll
+in the rules). No outlaw wades or falls in. The hotel's engine room does not play `steam_engine`: the hotel does
+not fetch this set.
 **The level's song**: three candidates written, not rendered (`music\amber-lake\`).
 Its keys against the other places: G major (88), F major (a polka, 104) and D major (six eighths, 56 sways a
 minute). No key, meter or tempo of an earlier candidate but the six eighths, which the hotel's C has in F sharp minor.
