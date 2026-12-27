@@ -18,13 +18,17 @@ mine. Told apart by their outline first, in the dark and at thirty metres; then 
 | `hollis` | Slim Hollis, the noon train | a pale dust coat to the ankles with a cape, a bowler with goggles |
 | `rook` | Colonel Rook, the Canyon Queen | a plum coat with gold epaulettes and two rows of buttons, a sash, a sabre, a plume. Of no real army |
 | `shrike` | Ezra Shrike, Amber Lake | as wide as a door: a leather apron, bare arms, a red beard, a cooper's mallet |
-| `quill` | Ambrose Quill, the paper circus | the ringmaster: top hat, red tail coat with gold, white gloves, a waxed moustache, a whip |
+| `quill` | Ambrose Quill, the paper circus | the clown (Robin, 2026-12-27: "Like the one in the circus can be a clown"): white painted face, black diamonds over the eyes, a wide toothed grin, a red nose, teal hair in two horns, a tiny tilted top hat with a daisy, a great ruff, balloon breeches, hooped stockings, long gold shoes. Of the ringmaster he keeps the red tail coat with gold, the waistcoat and the whip. Mine |
 
-- **Each man is a file of his own**, `wanted\<name>.glb`, 0.33 to 0.56 MB (more than the 0.2 I said: they have 8 000 to 11 000
-  triangles near, about 3 500 far off, one of them in a level). It is fetched when his level starts. `outlaws.glb` is now 0.77 MB
+- **Each man is a file of his own**, `wanted\<name>.glb`, 0.33 to 0.78 MB (more than the 0.2 I said: they have 8 000 to 13 500
+  triangles near, 3 500 to 4 400 far off; the clown is the big one, one of them in a level). It is fetched when his level starts. `outlaws.glb` is now 0.77 MB
   instead of 1.77: **the first load is 1 MB lighter.**
 - `figures.reset(probe, seed, level.enemies)` asks for his file; `figures.waiting()` is true until it is here. The two lines in
   `view\view.js` that use them are in `..\star\game.patch`; the level then waits behind your dark cloth.
+- **The clown's doubles follow him:** `card-quill` in `..\circus\models\prints.bin` and `prints.webp` is the clown now, same size, same hit
+  place, same moves (the head, the gun arm, the waving arm). Copy those two with his file. The ringmaster on the gate and in the ring
+  stays: that is the face Ambrose Quill shows outside (mine). Seen in the game: among his doubles on the stage, from 14 and 30 m, and at
+  all six of his posts in the crooked house.
 - If his file cannot be read he wears the plain gunman's clothes and the level goes on. An id that is not in the table: Crane.
 - One body, one height, the same motion: where a ball hits him is as before. Coats, hat and the smith's girth are picture only.
 - What shines on a man (a candle's flame, a lantern's glass) is a new paint, `glow`; and close to a fire no man burns white any more

@@ -118,6 +118,7 @@ export function faceColour(o, S, p, n) {
   let c = C.base;
   const lay = (d, to, a = 1, soft = 0.45) => { const w = Math.min(1, Math.max(0, 0.5 - d / (2 * soft))) * a; if (w > 0) c = mix(c, to, w); };
   if (front) {
+    if (o.clown) c = mix(C.base, C.light, y > 96 ? 0.5 : 0);
     lay(stroke(X, y, [[-30, 165], [0, 168], [30, 165]], 9, 16, 9) + wob * 6, C.light, 0.8); // the brow bone catches the sun
     lay(Math.hypot((x - 44) / 1.5, (y - 88 + (x - 44) * 0.25)) - 12 + wob * 7, C.warm, 0.75); // burnt cheeks, a burnt nose
     lay(Math.hypot((X - o.bent * 0.3) / 0.95, (y - 86 + o.noseLong) / 1.25) - 11 + wob * 4, C.warm, 0.7);
@@ -125,6 +126,7 @@ export function faceColour(o, S, p, n) {
     // the shape of the socket: darker over the lid, in to the nose
     lay(stroke(x, y, [[14, 118], [20, 124], [33, 126], [46, 121]], 2, 3.6, 1.2), C.dark, 0.75);
     lay(stroke(x, y, [[17, 109], [26, 103.5], [38, 104], [46, 109]], 0.6, 1.5, 0.3), C.dark, 0.8); // the bag
+    if (o.clown) lay(Math.abs(x - 31) / 1 - 12.5 * Math.max(0, 1 - Math.abs(y - 113) / 40) ** 0.8, C.mark, 1, 0.3); // a clown's: a long black diamond over each eye
     // the eye: the white, the ring, the pupil, a glint; then the lash line over it, heavy
     const open = o.squint * 4.6, mid = 113.4 - 0.05 * (x - 31), eye = Math.max(Math.abs(y - mid) - (open + 0.5) * Math.sqrt(Math.max(0, 1 - ((x - 31.2) / 14) ** 2)), Math.abs(x - 31.2) - 13.6);
     lay(eye, C.white, 1, 0.25);
@@ -133,7 +135,7 @@ export function faceColour(o, S, p, n) {
     lay(stroke(x, y, [[19, mid - open * 0.7], [31, mid - open - 0.5], [44, mid - open * 0.5]], 0.25, 0.65, 0.25), C.line, 0.85, 0.25);
     lay(stroke(x, y, [[17.5, 118.5], [26, 121.4], [36, 121.4], [46, 116.5]], 0.3, 0.7, 0.3), C.line, 0.7, 0.3); // the fold of the lid
     // the brows: a flat wedge of hair, hung low over the nose
-    lay(stroke(x, y, [[9.5, 123.5], [21, 129.5], [36, 133.0], [51, 125.5]], 3.8, 4.2 * o.brow, 0.4) + fine * 1.6, C.hair, 1, 0.3);
+    if (!o.clown) lay(stroke(x, y, [[9.5, 123.5], [21, 129.5], [36, 133.0], [51, 125.5]], 3.8, 4.2 * o.brow, 0.4) + fine * 1.6, C.hair, 1, 0.3);
     // lines: between the brows, across the forehead, at the corner of the eye, from the nose to the mouth, over the cheek
     lay(stroke(x, y, [[5.5, 127], [6.8, 137], [5.2, 146]], 0.2, 0.9, 0.1), C.line, 0.8, 0.3);
     for (const [Y, w, k] of [[152, 34, 0.7], [161, 40, 0.65], [170, 30, 0.5]]) lay(stroke(X, y, [[-w, Y - 3], [-w * 0.4, Y + 1.4], [w * 0.1, Y], [w * 0.5, Y + 1.6], [w, Y - 3]], 0.1, k, 0.1), C.line, 0.6, 0.3);
@@ -146,6 +148,13 @@ export function faceColour(o, S, p, n) {
     // the mouth
     lay(Math.max(Math.abs(y - 45.5 + (x / 22) ** 2 * 1.6) - 6.2 * Math.sqrt(Math.max(0, 1 - (x / 24) ** 2)), x - 24), C.lip, 0.9, 0.4);
     lay(stroke(X, y, [[-25, 43.2], [-10, 45.6], [0, 44.8], [10, 45.6], [25, 42.6]], 0.7, 1.0, 0.7), C.line, 1, 0.3);
+  }
+  if (front && o.clown) { // the paint: round cheeks, a mouth from one cheek to the other with all its teeth, high thin brows
+    lay(Math.hypot(x - 55, (y - 79) * 0.95) - 11 + fine, C.red, 1, 0.4);
+    lay(stroke(X, y, [[-55, 78], [-37, 53], [0, 41], [37, 53], [55, 78]], 2.6, 14.5, 2.6), C.mark, 1, 0.3);
+    lay(stroke(X, y, [[-54, 77], [-36, 53], [0, 41], [36, 53], [54, 77]], 1.8, 12.6, 1.8), C.red, 1, 0.3);
+    const teeth = stroke(X, y, [[-45, 65], [-30, 51], [0, 42.5], [30, 51], [45, 65]], 0.4, 6.4, 0.4); lay(teeth, C.teeth, 1, 0.3); lay(Math.max(teeth, Math.min(Math.abs(((X + 400) % 8.4) - 4.2) - 0.55, Math.abs(y - 42.5 - (X / 30) ** 2 * 8.5) - 0.6)), C.mark, 1, 0.25);
+    lay(stroke(x, y, [[13, 149], [27, 161], [45, 156], [55, 141]], 1.4, 2.8, 0.4), C.mark, 1, 0.3);
   }
   // stubble: from the ear down along the jaw, over the lip; its edge is ragged
   { const top = x < 26 ? 70 : 70 - (x - 26) * 0.55 + Math.max(0, x - 52) * 2.4, lip = Math.max(Math.abs(y - 45.4) - 7.4, x - 26);

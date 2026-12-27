@@ -68,8 +68,9 @@ function serve(onDone, port = PORT) {
     let full = null;
     if (p.startsWith('/three/')) full = inside(path.join(GAME, 'node_modules', 'three'), p.slice(7));
     else if (p.startsWith('/game/')) full = inside(path.join(GAME, 'src'), p.slice(6));
+    else if (p.startsWith('/assets/')) full = inside(path.join(GAME, 'assets'), p.slice(8)); // the game's code reads some of its files from there
     else full = inside(STUDIO, p.slice(1));
-    if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end('not found: ' + p); return; }
+    if (!full || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { if (/\.(js|json)$/.test(p)) console.log('[missing]', p); res.writeHead(404); res.end('not found: ' + p); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(full).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     fs.createReadStream(full).pipe(res);
   });
