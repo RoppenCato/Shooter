@@ -136,6 +136,11 @@ are these three is the studios' reading of his words; **every number, the keys 4
   glass on its way and flies on. If what it stands in moves, opens or breaks, it falls. It is taken back by walking
   over it (1.4 m, up to 2.3 m over his feet). With the last one thrown the gun he held before comes back by itself,
   and 6 and the wheel pass the knife by until he has one again. Thrown at the sky it comes down inside the town.
+- **The keys** (Robin, 2026-12-27: "Each weapon should be assigned to a key 1-9."; "Q should make you switch between last selected"). A gun's number is
+  its `slot` in `src/data/weapons.js`: 1 six-shooter, 2 repeater, 3 coach gun, 4 sawn-off, 5 buffalo rifle, 6 knife; 7 to 9 are free. The key, its name in
+  the settings and its line on the screen follow from there. **Q** brings up the last gun used that he can take (`w.past`, newest first; `gunBefore`): at a level's
+  start the knife; with no knives left, the gun before that. Pressed again while the hand is still changing, it takes the change back at once, and so does
+  the number of the gun he is leaving.
 - **Spare rounds are kept by their kind**, not by the gun (`w.reserve[W.ammo]`): the two shotguns share one stock.
 - New events: `swing { throw, back }`, `slash { hit }`, `knifeThrown`, `knifeHit { kind, point, dir, normal, mat,
   stuck, enemy, killed }`, `knifeFell`. `enemyDied` carries `unseen`: true when the knife, cut or thrown, ended a

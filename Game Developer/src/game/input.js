@@ -7,9 +7,10 @@
 // main.js asks "leave the page?" as a last guard, and C crouches too.
 
 import { ACTIONS, sameKey } from './keys.js';
+import { WEAPON_ORDER } from '../data/weapons.js';
 
 const SENS = 0.0022; // radians a pixel at sensitivity 1
-const GUNS = ['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife', 'last'];
+const GUNS = [...WEAPON_ORDER, 'last'];
 
 export function makeInput(canvas, settings, hooks = {}) {
   const keys = new Set(); // the keys and buttons down now

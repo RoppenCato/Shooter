@@ -144,7 +144,7 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
   frame: settings, how to play, the grave), `card` (cream with a teal line: wanted, paid, the slip of the pause). Each is drawn out to the size it
   needs, its corners kept (`border-image` in `ui.css`). `node tools/boards/paint.mjs` paints them again from `tools/boards/boards.js`. No seams and no worn
   marks where words lie: a line through a word reads as struck out. All are fetched as the game opens, so no page is seen without its wood.
-- **The board with the game's name** is Virgil, AD's (`assets/menu/title`): one for Shooter and one for each of his six names. Another name is one word
+- **The board with the game's name** is Virgil, AD's (`assets/menu/title`): `long-gone.webp` (Robin, 2026-12-27), beside it the ones for the names not taken. Another name is one word
   in the import at the top of `menu.js`; only the one that hangs is loaded.
 - **The words are live letters**: his font files for names and buttons (capitals only), the computer's own book letter for sentences.
 - **The wanted men engraved**: `assets/menu/men` (Virgil, AD, 194 KB), on the wanted board and on the paid one. A man without a picture is only named.
@@ -155,7 +155,8 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
 **While playing** (`hud.js`) there are no boards: painted cream letters straight on the picture, the corners a little darker behind them. Upper left what is
 to be done, the stars, how many outlaws. The two lower corners are one shape turned round: a big number, beside it its name over what is left
 (health and its bar, red from 30 down; the gun and its rounds one by one). "Sneaking" and "Crouched" stand in the word's place; the keys he carries
-stand over it. Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
+stand over it. When he changes guns, and for five seconds as a level begins, **his guns stand in a list over the corner, each with its key**, the one
+coming up in gold, a knife he has thrown away pale; after 2.6 seconds it is gone (mine; the settings' "Tell the guns' keys and other ways" shuts it off). Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
 fights. Under the middle what E would do and at most three short words for what happened, the big ones gold. The crosshair is as wide as the gun's
 spread. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
 stand left of the middle for four seconds. The keys in every line are the ones he has set.
@@ -164,7 +165,7 @@ stand left of the middle for four seconds. The keys in every line are the ones h
 
 - The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
   halo that is seen in the dark. A stand-in until Virgil, AD's.
-- Pictures: `docs/shots/114-signs-title.jpg` to `119-signs-settings.jpg`. The paper he turned down: 109 to 113.
+- Pictures: `docs/shots/120-long-gone.jpg`, `115` to `119`, and `121-guns-and-numbers.jpg`. The paper he turned down: 109 to 113.
 
 ## The settings and the save (`src/game`)
 

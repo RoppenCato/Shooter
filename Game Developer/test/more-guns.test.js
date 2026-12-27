@@ -7,6 +7,7 @@ import { WEAPONS, WEAPON_ORDER, KNIFE, AMBUSH, falloff, scopeIn } from '../src/d
 import { ENEMIES } from '../src/data/enemies.js';
 import { PICKUPS } from '../src/data/pickups.js';
 import { giveWeapon } from '../src/sim/weapons.js';
+import { startKeys } from '../src/game/keys.js';
 import { yard, game, run, keys, walkTo, fmt } from './helpers.js';
 
 const FAR = { id: 'far', type: 'gunman', at: [-35, -35], face: 0 }; // so the place is never cleared in a test
@@ -328,5 +329,63 @@ describe('the bowie knife', () => {
   it('every gun has its key in the order 1 to 6', () => {
     expect(WEAPON_ORDER).toEqual(['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife']);
     expect(WEAPON_ORDER.map((id) => WEAPONS[id].slot)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+// Robin, 2026-12-27: "Each weapon should be assigned to a key 1-9." and "Q should make you switch between last
+// selected. So that you could go between gun and knife easily for example".
+describe('the numbers and Q', () => {
+  const quiet = () => game(place('gunman', 35, { enemies: [FAR] }));
+  /** One press of a key, and `t` seconds to let the hand change. */
+  const tap = (g, id, t = 1) => {
+    run(g, t, (i) => keys({ weapon: i === 0 ? id : null }));
+    return g.weapons.current;
+  };
+
+  it('every gun has a number of its own from 1 to 9, and that key brings it up', () => {
+    const slots = WEAPON_ORDER.map((id) => WEAPONS[id].slot);
+    expect(new Set(slots).size).toBe(slots.length);
+    expect(slots.every((n) => Number.isInteger(n) && n >= 1 && n <= 9)).toBe(true);
+    expect(Object.keys(WEAPONS).sort()).toEqual([...WEAPON_ORDER].sort());
+    for (const id of WEAPON_ORDER) expect(startKeys()[id][0]).toBe(`Digit${WEAPONS[id].slot}`);
+    const g = quiet();
+    for (const id of WEAPON_ORDER) if (!g.weapons.owned[id]) giveWeapon(g.weapons, id);
+    for (const id of [...WEAPON_ORDER].reverse()) expect(tap(g, id)).toBe(id);
+  });
+
+  it('Q goes to the knife at the start of a level, and back, and between any two after that', () => {
+    const g = quiet();
+    expect([tap(g, 'last'), tap(g, 'last'), tap(g, 'last')]).toEqual(['knife', 'revolver', 'knife']);
+    giveWeapon(g.weapons, 'shotgun');
+    tap(g, 'shotgun');
+    expect([tap(g, 'last'), tap(g, 'last')]).toEqual(['knife', 'shotgun']);
+  });
+
+  it('a second press before the hand has changed takes the first one back', () => {
+    const g = quiet();
+    const ev = [...run(g, 0.05, (i) => keys({ weapon: i === 0 ? 'last' : null })), ...run(g, 0.05, (i) => keys({ weapon: i === 0 ? 'last' : null }))];
+    expect(of(ev, 'weapon').map((e) => e.weapon)).toEqual(['revolver']);
+    run(g, 1, keys());
+    expect(g.weapons.current).toBe('revolver');
+    expect(tap(g, 'last')).toBe('knife');
+    // The number of the gun he is leaving does the same.
+    run(g, 0.05, (i) => keys({ weapon: i === 0 ? 'revolver' : null }));
+    expect(tap(g, 'knife')).toBe('knife');
+    expect(tap(g, 'last')).toBe('revolver');
+  });
+
+  it('with the knives thrown Q goes to the gun before that, and to the knife again when he has one', () => {
+    const g = quiet();
+    giveWeapon(g.weapons, 'shotgun');
+    tap(g, 'shotgun');
+    tap(g, 'knife');
+    run(g, 4, (i) => keys({ alt: i % 30 === 0, altPressed: i % 30 === 0, pitch: 0.4 }));
+    expect(g.weapons.mag.knife).toBe(0);
+    expect(g.weapons.current).toBe('shotgun');
+    expect(tap(g, 'last')).toBe('revolver');
+    expect(tap(g, 'last')).toBe('shotgun');
+    giveWeapon(g.weapons, 'knife');
+    tap(g, 'knife');
+    expect(tap(g, 'last')).toBe('shotgun');
   });
 });

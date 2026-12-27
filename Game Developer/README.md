@@ -1,6 +1,6 @@
-# Shooter: the game
+# Long Gone: the game
 
-A first-person western in levels, for a computer's browser. Working title. The design is `..\Shooter-brief.md`; how
+A first-person western in levels, for a computer's browser. "Shooter" was its working title and is still the folder's name. The design is `..\Shooter-brief.md`; how
 we work is `..\CLAUDE.md` and `CLAUDE.md` here.
 
 ## Commands (in this folder)

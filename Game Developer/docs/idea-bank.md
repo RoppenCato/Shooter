@@ -196,6 +196,20 @@ suggestions"). All Wade, GD's, none decided. Each has one thing the player does 
     Wade, GD would build first: 32 (most of it exists, and it looks like nothing else we have), then 33 (no
     level has snow), then 34.
 
+More weapons (Robin, 2026-12-27: "what interestinf could we add?"; three numbers are free, 7 to 9). All Wade, GD's, none decided. The first three are the ones
+I would take:
+
+42. **Dynamite in his own hand** (idea 6 again; the stick, its fuse and its blast are in the game since Silas Varn). Mouse 1 lights it and throws, held longer
+    it goes off sooner after it lands. Mouse 2 lays it down; a ball sets it off. Cost: small. His hand with the stick (Virgil, AD).
+43. **A lasso.** Mouse 1 throws the loop: a man is pulled off his feet, or off a roof; a bottle or a barrel comes to you. Mouse 2 catches a beam or a post and pulls
+    you up. No other gun does anything like it. Cost: the biggest here: the rope, the pull, the climb, every level looked at for where it lets you go.
+44. **Fireworks rockets**, from the paper circus. Mouse 1 sends one, whistling, and it bursts in colours: it blinds the men near it and lights up a dark place. Mouse 2 sends
+    all of them, and they go where they like. Cost: middling: the flight, the burst, men who see nothing for a while.
+45. **A pair of six-shooters.** Mouse 1 is the right hand, Mouse 2 the left. Twelve rounds, twice the noise, no careful aim, a long load. Cost: a left hand with a gun.
+46. **A bow.** Silent and far, where the knife is silent and near. Mouse 2 a burning arrow, for lamps, hay and canvas. Cost: the draw of the string; fire, if it is to spread.
+47. **The wanted men's own things.** Bring one down and what he fought with is yours: Rook's sabre, Shrike's mallet. Virgil, AD has modelled both. Cost: a swing for each hand,
+    and a save of what he has.
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.

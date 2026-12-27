@@ -2,7 +2,7 @@
   "name": "shooter",
   "private": true,
   "version": "0.1.0",
-  "description": "Shooter (working title): a first-person western shooter with levels to clear, in Three.js, for a computer's browser.",
+  "description": "Long Gone: a first-person western shooter with levels to clear, in Three.js, for a computer's browser.",
   "type": "module",
   "scripts": {
     "dev": "vite",

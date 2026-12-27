@@ -7,7 +7,7 @@ import { next } from './rand.js';
 import { lookDir } from './player.js';
 
 export function makeWeapons() {
-  const w = { current: 'revolver', last: 'revolver', owned: { revolver: true, knife: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, swing: null, cuts: 0, idle: 9, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, spent: {} };
+  const w = { current: 'revolver', past: ['knife'], owned: { revolver: true, knife: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, swing: null, cuts: 0, idle: 9, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, spent: {} };
   for (const id of WEAPON_ORDER) {
     w.mag[id] = 0;
     w.reserve[WEAPONS[id].ammo] = 0; // spare rounds are kept by their kind: two guns may take the same
@@ -55,6 +55,12 @@ export function giveAmmo(w, ammo, amount) {
 /** A gun he has and can take in his hand now (the knife only while he carries one). */
 export function usable(w, id) {
   return !!w.owned[id] && !!WEAPONS[id] && (!WEAPONS[id].melee || w.mag[id] > 0);
+}
+
+/** The gun he had before (Q): the last one used that he can take now. While the hand is still changing, the one it is leaving. */
+export function gunBefore(w) {
+  if (w.swap && usable(w, w.current)) return w.current;
+  return w.past.find((id) => id !== w.current && usable(w, id)) ?? null;
 }
 
 /** The spread of the next shot in degrees: what the crosshair shows. */
@@ -124,14 +130,15 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   w.idle += dt;
 
   // Switching
-  let want = input.weapon === 'last' ? (usable(w, w.last) ? w.last : null) : input.weapon && usable(w, input.weapon) ? input.weapon : null;
+  let want = input.weapon === 'last' ? gunBefore(w) : input.weapon && usable(w, input.weapon) ? input.weapon : null;
   if (!want && input.cycle) {
     const have = WEAPON_ORDER.filter((id) => usable(w, id));
     const at = have.indexOf(w.swap ? w.swap.to : w.current);
     want = have[(at + (input.cycle > 0 ? 1 : have.length - 1)) % have.length];
   }
-  if (want && want !== w.current && (!w.swap || w.swap.to !== want)) {
-    w.swap = { to: want, t: w.beat ? BEAT.holster : 0.16 };
+  // The gun he is leaving may be asked for again before the hand has changed: then it comes back up at once.
+  if (want && want !== (w.swap ? w.swap.to : w.current)) {
+    w.swap = { to: want, t: want === w.current ? 0 : w.beat ? BEAT.holster : 0.16 };
     w.reload = null;
     w.swing = null; // a cut or a throw that had not landed yet is not made
   }
@@ -140,7 +147,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     player.aimSlow = 0;
     w.swap.t -= dt;
     if (!over(w.swap.t)) return;
-    w.last = w.current;
+    if (w.swap.to !== w.current) w.past = [w.current, ...w.past.filter((id) => id !== w.current && id !== w.swap.to)];
     w.current = w.swap.to;
     w.swap = null;
     W = guns[w.current];
@@ -167,7 +174,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
         blade.throwKnife(origin, fwd, W, W.alt);
         if (w.mag[w.current] <= 0) {
           // The last one is gone: back to the gun he held before.
-          const to = w.last !== w.current && usable(w, w.last) ? w.last : WEAPON_ORDER.find((id) => id !== w.current && usable(w, id));
+          const to = gunBefore(w) ?? WEAPON_ORDER.find((id) => id !== w.current && usable(w, id));
           if (to) w.swap = { to, t: w.beat ? 2 * BEAT.step : 0.3 };
         }
       }

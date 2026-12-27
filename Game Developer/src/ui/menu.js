@@ -6,12 +6,12 @@
 //
 // The keyboard works everywhere: the arrows go from one thing to the next, Enter presses it, Esc goes back.
 
-import { WEAPONS } from '../data/weapons.js';
+import { WEAPONS, WEAPON_ORDER } from '../data/weapons.js';
 import { DIFFICULTY, ENEMIES } from '../data/enemies.js';
 import { ACTIONS, bind, keyless, keyName, keysOf, mayBind, sameKey, startKeys } from '../game/keys.js';
 import { DEFAULTS, RANGE } from '../game/settings.js';
 import { HOW_HARD, PAGES } from './settings-pages.js';
-import titleBoard from '../../assets/menu/title/shooter.webp';
+import titleBoard from '../../assets/menu/title/long-gone.webp';
 
 // Every board is fetched and unpacked as the game opens, so no page is ever seen with its words and not its wood. They are
 // kept in a list because a browser throws away a picture nobody holds.
@@ -253,8 +253,8 @@ export function makeMenu(root, ctx) {
             said(['jump'], 'Jump'),
             said(['sneak'], 'Sneak: slow, and not heard'),
             said(['crouch'], 'Crouch: low, steady, and small'),
-            said(['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife'], 'Your guns, and the wheel goes through them'),
-            said(['last'], 'The gun you had before'),
+            said(WEAPON_ORDER, 'Your guns, and the wheel goes through them'),
+            said(['last'], 'The gun you had before, and back again'),
             h('div', { class: 'told' }, h('div', {}, h('kbd', {}, 'Esc')), h('p', {}, 'Stop a while. It also gives the mouse back')))),
         pick('Back', () => show(back), 'small at'));
     },

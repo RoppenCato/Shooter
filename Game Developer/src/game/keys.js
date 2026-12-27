@@ -6,6 +6,8 @@
 // A key is written as the browser names it (`KeyW`, `ShiftLeft`), a mouse button as `Mouse0`, `Mouse1` and so on.
 // Shift, Ctrl and Alt count the same on both sides of the keyboard.
 
+import { WEAPONS, WEAPON_ORDER } from '../data/weapons.js';
+
 /** [id, what it is called, the keys it starts with, the heading it stands under]. The order is the page's. */
 export const ACTIONS = [
   ['fwd', 'Walk', ['KeyW', 'ArrowUp'], 'Legs'],
@@ -20,12 +22,8 @@ export const ACTIONS = [
   ['alt', "The gun's other way", ['Mouse2', null], 'Hands'],
   ['reload', 'Load', ['KeyR', 'Mouse3'], 'Hands'],
   ['last', 'The gun you had before', ['KeyQ', null], 'Guns'],
-  ['revolver', 'Six-shooter', ['Digit1', null], 'Guns'],
-  ['rifle', 'Repeater', ['Digit2', null], 'Guns'],
-  ['shotgun', 'Coach gun', ['Digit3', null], 'Guns'],
-  ['sawnoff', 'Sawn-off', ['Digit4', null], 'Guns'],
-  ['longrifle', 'Buffalo rifle', ['Digit5', null], 'Guns'],
-  ['knife', 'Bowie knife', ['Digit6', null], 'Guns'],
+  // Each gun on its own number, 1 to 9 (Robin, 2026-12-27): its `slot` in src/data/weapons.js.
+  ...WEAPON_ORDER.map((id) => [id, WEAPONS[id].name, [`Digit${WEAPONS[id].slot}`, null], 'Guns']),
   ['beat', 'Guns on the beat (a test)', ['KeyB', null], 'Guns'],
 ];
 

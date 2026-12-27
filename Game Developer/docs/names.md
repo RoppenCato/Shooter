@@ -7,7 +7,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 
 | What | Name now | Whose | Since |
 | --- | --- | --- | --- |
-| The game | Shooter | working title (open question 1) | 2026-12-22 |
+| The game | Long Gone | Robin's ("Lets call it Long Gone", in Virgil, AD's chat). Before: Shooter, the working title, still the folder's and the repo's name | 2026-12-27 |
 
 ## Places
 

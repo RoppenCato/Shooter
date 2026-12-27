@@ -1,10 +1,11 @@
-# Shooter: the brief
+# Long Gone (Shooter): the brief
 
 Robin's decisions on the game, each with his name and the date, in his words. The studios read this first every
 session. What is not decided is under "Open questions" or in `Game Developer\docs\idea-bank.md`, never here as if it
 were decided. Started 2026-12-22 from the template at `C:\dev\2D game template`.
 
-"Shooter" is the working title (the folder's and the repo's name). The real name is open question 1.
+The game is called **Long Gone** (Robin, 2026-12-27, in Virgil, AD's chat: "Lets call it Long Gone"). "Shooter" was the working title and is still
+the folder's and the repo's name. Nobody has searched whether the name is free.
 
 ## In one line
 
@@ -35,7 +36,9 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **The input** (Robin, 2026-12-22): "normal shooting with mouse1, secondary shooting with mouse 2 (some special
   behavior that makes it different from using mouse1), reloading on mouse4 and R. Use on E. Jump on space, sneak on
   shift, crouch on ctrl." Nothing of this is changed. Added by Wade, GD (mine): W A S D to move, the mouse to look,
-  1 to 6 and the wheel for the guns, Escape for the pause, C as a second crouch key.
+  the wheel for the guns, Escape for the pause, C as a second crouch key.
+- **The keys of the guns** (Robin, 2026-12-27): "Each weapon should be assigned to a key 1-9." and "Q should make you switch between last
+  selected. So that you could go between gun and knife easily for example". 1 to 6 are taken; 7, 8 and 9 wait for new ones.
 - **Mouse 2 on each gun** (Wade, GD, mine, 2026-12-22, to be played and judged): the six-shooter fans its hammer
   (three times as fast, far wilder); the repeater comes up to the shoulder (sights: steady and far, slow on the
   feet); the coach gun fires both barrels at once. For the sawn-off, the rifle with the glass and the knife,
@@ -225,12 +228,15 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   **The screen in play does not follow the menu's look**: "the UI doesnt need the same look. The UI wqs pretty okay as it were but
   could be improved."
 
+- 2026-12-27: the game is called Long Gone, in Virgil, AD's chat: "Lets call it Long Gone".
+- 2026-12-27: each weapon on a key from 1 to 9, and Q goes between the last two (his words under "How it plays").
+
 ## Open questions
 
 Numbered, so Robin can answer any of them whenever he likes. Each with who asked and when. Answered ones move up into
 their section with the date.
 
-1. The game's real name (Wade, GD, 2026-12-22). "Shooter" is the working title.
+1. Answered: Long Gone (Robin, 2026-12-27).
 2. Alone only, or with friends later (Wade, GD, 2026-12-22).
 3. Browser only, or a desktop app as well later (Wade, GD, 2026-12-22).
 4. The screen he judges on, and the weakest computer it must run on (Wade, GD, 2026-12-22).

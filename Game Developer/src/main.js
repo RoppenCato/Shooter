@@ -25,7 +25,7 @@ import { makeHud } from './ui/hud.js';
 import { makeMenu } from './ui/menu.js';
 import { makeSound } from './audio/sound.js';
 
-const TITLE = 'Shooter'; // the working title (docs/names.md)
+const TITLE = 'Long Gone'; // Robin, 2026-12-27 (docs/names.md)
 
 const params = new URLSearchParams(location.search);
 const driving = params.get('drive') === '1';

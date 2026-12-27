@@ -4,16 +4,17 @@
 // changes them. A key is named as the player has set it (src/game/keys.js). The words are in
 // docs/names.md.
 
-import { WEAPONS, scopeIn } from '../data/weapons.js';
+import { WEAPONS, WEAPON_ORDER, scopeIn } from '../data/weapons.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
-import { spreadNow } from '../sim/weapons.js';
+import { spreadNow, usable } from '../sim/weapons.js';
 import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import { keyOf } from '../game/keys.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass' };
+const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
 
 /** What is to be done, in a line: the wanted man, and once he is down the gold stars still to find and where they are. */
@@ -56,6 +57,7 @@ export function makeHud(root, settings) {
     reserve: $('#ammo .left'),
     gun: $('#ammo .gun'),
     pips: $('#ammo .pips'),
+    guns: $('#guns'),
     tip: $('#tip'),
     prompt: $('#prompt'),
     feed: $('#feed'),
@@ -65,7 +67,7 @@ export function makeHud(root, settings) {
   };
   /** `{fire}` and its like in a line, as the keys stand now. */
   const keyed = (text) => text.replace(/\{(\w+)\}/g, (_, id) => keyOf(settings.keys, id));
-  const st = { gap: 12, hintT: 0, hintGun: '', hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
+  const st = { gap: 12, hintT: 0, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
 
   /** Writes a text only when it changed (the page is not touched sixty times a second for nothing). */
   const put = (key, node, text) => {
@@ -107,6 +109,7 @@ export function makeHud(root, settings) {
       st.hitT = 9;
       st.hurtA = 0;
       st.introT = 0;
+      st.listGun = '';
       st.bossId = level.goal.type === 'boss' ? level.goal.enemy : null;
       for (const a of st.arcs) a.div.remove();
       for (const f of st.feed) f.div.remove();
@@ -254,6 +257,30 @@ export function makeHud(root, settings) {
         st.last.tip = tip;
         el.tip.hidden = !tip;
         if (tip) keyLine(el.tip, dry ? 'reload' : 'alt', tip);
+      }
+      // His guns, each by its number, while he changes: the one that is coming up in gold.
+      const coming = w.swap ? w.swap.to : w.current;
+      if (st.listGun !== coming) {
+        st.listT = st.listGun ? LIST_TIME : 5; // longer as the level begins
+        st.listGun = coming;
+      }
+      st.listT = Math.max(0, st.listT - dt);
+      const listed = settings.hints && p.alive && st.listT > 0;
+      if (st.last.listed !== listed) el.guns.classList.toggle('on', (st.last.listed = listed));
+      if (listed) {
+        const has = WEAPON_ORDER.filter((id) => w.owned[id]);
+        const row = has.map((id) => `${id}${keyOf(settings.keys, id)}${id === coming}${usable(w, id)}`).join();
+        if (st.last.guns !== row) {
+          st.last.guns = row;
+          el.guns.replaceChildren(...has.map((id) => {
+            const div = document.createElement('div');
+            div.className = id === coming ? 'up' : usable(w, id) ? '' : 'none';
+            const cap = document.createElement('b');
+            cap.textContent = keyOf(settings.keys, id);
+            div.append(WEAPONS[id].name, cap);
+            return div;
+          }));
+        }
       }
       const all = g.level.goal.stars ?? 0;
       const found = all - starsLeft(g);
