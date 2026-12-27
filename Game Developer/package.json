@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "bot": "node tools/bot.mjs"
+    "bot": "node tools/bot.mjs",
+    "bot:many": "node tools/bot-many.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

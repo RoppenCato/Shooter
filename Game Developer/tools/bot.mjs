@@ -6,11 +6,15 @@
 //
 // The same thing runs in the tests (test/bot.test.js); `?bot=1` on the page shows the bot playing in the picture.
 
-import { readLevel } from '../src/sim/level.js';
-import { createGame, stepGame, outlawsLeft } from '../src/sim/game.js';
-import { makeBot, botInput } from '../src/sim/bot.js';
-import { LEVELS } from '../src/data/levels/index.js';
-import { DIFFICULTY } from '../src/data/enemies.js';
+import { open } from './load.mjs';
+
+// Through Vite, as the tests do: plain node cannot read src/data (tools/load.mjs says why).
+const game = await open();
+const { readLevel } = await game.load('/src/sim/level.js');
+const { createGame, stepGame, outlawsLeft } = await game.load('/src/sim/game.js');
+const { makeBot, botInput } = await game.load('/src/sim/bot.js');
+const { LEVELS } = await game.load('/src/data/levels/index.js');
+const { DIFFICULTY } = await game.load('/src/data/enemies.js');
 
 const [wantLevel, wantDifficulty = 'normal', wantSeed] = process.argv.slice(2);
 const levels = wantLevel ? LEVELS.filter((l) => l.id === wantLevel) : LEVELS;
@@ -45,3 +49,5 @@ for (const data of levels) {
   }
   console.log(`  cleared ${cleared} of ${seeds.length}`);
 }
+
+await game.close();

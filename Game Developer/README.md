@@ -36,7 +36,9 @@ src\ui\               hud, menu
 src\audio\sound.js    the stand-in sounds, one per event
 assets\look\          Virgil, AD's look file: the light of each time of day and the palette
 test\                 the tests (docs\tests.md)
-tools\bot.mjs         the bot from the command line
+tools\bot.mjs         the bot from the command line (npm run bot)
+tools\bot-many.mjs    the bot on one level and many seeds at once, for tuning (npm run bot:many)
+tools\load.mjs        how a tool reads the game's modules: through Vite
 docs\                 platform, chapters and the plan, tests, names, demands on art and sound, state\ per system
 ```
 

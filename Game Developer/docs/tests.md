@@ -13,7 +13,11 @@ earlier games made, so the pane and Robin's device are part of the check.
    screen, before every commit.
 3. **The bot** (`test/bot.test.js`, `npm run bot`): a sensible player through every level on several seeds and the
    three difficulties; prints where it stood and the numbers; every balance change runs it. When the bot shows a
-   wall, check the bot before the game.
+   wall, check the bot before the game. **To tune a level, `npm run bot:many -- <level> [easy|normal|hard]
+   [seeds]`**: one level on 16 seeds (or more), every run in its own process, the biggest level in under a
+   minute. Six seeds are too few to tune by (`docs/lessons.md`, 18). Both tools read the game through Vite
+   (`tools/load.mjs`), because `src/data` uses Vite's own `import.meta.glob`; `npm run bot` had been broken
+   under plain node since the houses' plans came, and is mended.
 4. **The pane at 1280 × 720** (`docs\platform.md`) with `?mute=1`: a screenshot, the console and the page's own
    error box read, a scripted playthrough with `?drive=1` for what Node cannot see (`docs\state\pages.md`). The pane
    cannot take the mouse and a hidden pane draws no frames by itself: `dev.frames(n)`.

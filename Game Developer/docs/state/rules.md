@@ -412,7 +412,14 @@ With Virgil, AD's rooms in and his tougher cover (2026-12-27, later: a crate tak
 three): Bitter Wells, Lantern Gulch, the Noon Train and the Canyon Queen are cleared 6 of 6 on all three
 difficulties. The Canyon Queen, with the lobby's furniture felt: Greenhorn in 241 to 386 seconds (81 to 100
 health left), Gunslinger in 256 to 288 (46 to 100 left, its lowest moment 34), Desperado in 252 to 311 (43 to
-100 left, its lowest moment 18). A bot that cannot fall clears Amber Lake in 437 to 546 seconds, as before.
+100 left, its lowest moment 18).
+
+Amber Lake with the tougher cover, on 16 seeds a difficulty (`npm run bot:many`, 2026-12-27): Greenhorn 16 of
+16, Gunslinger 15 of 16 (375 to 578 seconds, its lowest moment 9 to 70; the one fall at the trestle's head),
+Desperado 8 of 16 (it falls on the fair island and in the brewery's yard). On the test's own six seeds that
+reads 6, 5 and 3 of 6. A tonic at the trestle's head and a revolver for the rifle at the bridge's far end were
+tried the same day and made it worse on 16 seeds (12 of 16, two runs not through in 600 seconds): both were
+taken out again. A bot that cannot fall clears the lake in 437 to 546 seconds, as before.
 
 Amber Lake (2026-12-27, 44 outlaws): cleared 6 of 6 on Greenhorn (399 to 476 seconds, 36 to 41 of the 44 down,
 69 to 100 health left), 6 of 6 on Gunslinger (397 to 578 seconds, 52 to 84 health left, its lowest moment 9 to

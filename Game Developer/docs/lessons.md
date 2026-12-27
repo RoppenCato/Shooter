@@ -98,9 +98,14 @@ date. A number he has not judged is marked "pending".
 17. **What is drawn solid must be felt, and what is felt must be drawn.** His hearth stood where my sofa's box
     was, and my other sofa's box lay unseen across a door. Rule: after a studio dresses a room, run its list
     of "drawn and not solid" and of "solid and not drawn", and settle each one.
+18. **Six seeds are too few to tune a level by.** After the cover rule changed, the lake read 5 of 6 on
+    Gunslinger where it had read 6 of 6. I added a tonic, changed a rifle, moved a man: each change shuffled
+    which seed fell, and on 16 seeds the level I had "fixed" was worse (12 of 16) than the one I started from
+    (15 of 16). Rule: before a level is tuned, and after, the bot plays it on 16 seeds or more
+    (`npm run bot:many`); one fall in six is not a finding.
 
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
 - 2026-12-27: the lake's lessons 11 to 14 (the template's mistakes 111 to 113, and a line in its `CHANGELOG.md`).
-- 2026-12-27: lessons 15 to 17, from taking in Virgil, AD's art (the template's mistakes 114 to 116, and a line in its `CHANGELOG.md`).
+- 2026-12-27: lessons 15 to 18, from taking in Virgil, AD's art (the template's mistakes 114 to 117, and two lines in its `CHANGELOG.md`).

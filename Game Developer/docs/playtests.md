@@ -64,6 +64,7 @@ E)" (2026-12-26). Nobody here plays as he does; his own round is still to come.
 | A tree of mine stood on his paved path to the winter garden's door. | Moved two metres north. | When a studio dresses a place, its notes' list for me is settled the same day. |
 | The first load was 16.13 MB with it all, over the 16. | The train's four long loops and the hotel's set are fetched when their level starts: 15.36 MB. | A level's long sounds are the level's own. |
 | The bot with cover that takes eight balls where it took three: every older level cleared 6 of 6 on all three difficulties; the hotel in 241 to 386 seconds with the new boxes in. | Nothing to do. | A change of a studio's to the rules is played through by the bot on every level before it is committed. |
+| The lake read 5 of 6 on Gunslinger after the cover change (it had read 6 of 6). A tonic, a changed rifle and a moved man each shuffled which seed fell; on 16 seeds the tuned lake was worse (12 of 16) than the untouched one (15 of 16). | The tuning was taken out. `npm run bot:many` plays a level on 16 seeds in under a minute. | A level is tuned on 16 seeds or more; one fall in six is not a finding. |
 | Looked at: every room of the hotel he dressed, the train's five rooms, the town and the lake under the new light. Done with the driving hooks: a crate lifted with E, put down with Mouse 2 and with E, thrown with Mouse 1. | Nothing to do. | |
 
 Not found by this, and his to feel: whether nine balls for a barrel feels right, whether the mansion is too
