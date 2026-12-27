@@ -23,7 +23,14 @@ eval File.read('C:\dev\Shooter\Sound Director\music\_lib.rb')
 STEM = :full
 PASSES = 1
 SEED = 5200
-MASTER = 0.6                           # to be set by measurement: peak under -1 dBFS, RMS -22 to -18
+MASTER = 0.6
+# each part's gain from a bar on, set by measurement (tools/balance.js, music/_roles.json)
+DESK = { part_clarinet: [[1, 1.041], [9, 0.935], [17, 1.037], [25, 1.022]],
+         part_trumpet: [[1, 2.088], [17, 1.451]],
+         part_banjo: [[1, 4.659]],
+         part_bass: [[1, 1.574]],
+         part_pad: [[1, 0.601], [9, 0.675], [17, 0.601]],
+         part_perc: [[1, 2.255]] }
 
 use_bpm 104
 set_sched_ahead_time! 1
@@ -139,21 +146,21 @@ marker
 
 in_thread(name: :room) do
   with_fx :reverb, mix: 0.26, room: 0.6, damp: 0.5 do            # a bandstand, heard across the water
-    in_thread { use_random_seed SEED + 1; PASSES.times { part_clarinet } }
-    in_thread { use_random_seed SEED + 2; PASSES.times { part_trumpet } }
-    in_thread { use_random_seed SEED + 3; PASSES.times { part_banjo } }
-    in_thread { use_random_seed SEED + 4; PASSES.times { part_pad } }
+    in_thread { use_random_seed SEED + 1; desk(:part_clarinet) { part_clarinet } }
+    in_thread { use_random_seed SEED + 2; desk(:part_trumpet) { part_trumpet } }
+    in_thread { use_random_seed SEED + 3; desk(:part_banjo) { part_banjo } }
+    in_thread { use_random_seed SEED + 4; desk(:part_pad) { part_pad } }
     sleep PASSES * TOTAL + 8
   end
 end
 
 in_thread(name: :close) do
   with_fx :reverb, mix: 0.16, room: 0.45, damp: 0.6 do
-    in_thread { use_random_seed SEED + 5; PASSES.times { part_perc } }
+    in_thread { use_random_seed SEED + 5; desk(:part_perc) { part_perc } }
     sleep PASSES * TOTAL + 8
   end
 end
 
 in_thread(name: :dry) do
-  in_thread { use_random_seed SEED + 6; PASSES.times { part_bass } }
+  in_thread { use_random_seed SEED + 6; desk(:part_bass) { part_bass } }
 end

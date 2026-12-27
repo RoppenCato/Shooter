@@ -1,0 +1,20 @@
+{
+  "name": "amber-lake-c",
+  "bpm": 168,
+  "bars": 28,
+  "beats": 6,
+  "loop_seconds": 60,
+  "sample_rate": 48000,
+  "loop_frames": 2880000,
+  "rendered": "2026-12-27T19:57:52.963Z",
+  "seamless": true,
+  "stems": {
+    "full": {
+      "file": "full.wav",
+      "peak_dbfs": -5.2,
+      "rms_dbfs": -21.1,
+      "gain_peace": 1,
+      "gain_danger": 1
+    }
+  }
+}

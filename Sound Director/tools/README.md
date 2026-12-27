@@ -11,6 +11,9 @@ One line and the command for each. `tools\paths.json` says where Sonic Pi and ff
 | `appmute.ps1` | mutes or unmutes one program's Windows audio session (the per-app volume), nothing else | `powershell -ExecutionPolicy Bypass -File tools\appmute.ps1 mute\|unmute\|list "Sonic Pi - SuperSonic"` |
 | `unmute.cmd` | unmutes the engine after a silent run that died before unmuting (an engine must be running) | `tools\unmute.cmd` |
 | `render-track.js` | the track renderer: records two passes, cuts the seamless loop at the marker, measures, prints the loudness of every bar, writes `manifest.json`; `--quick` one pass, no seam; `--deliver` copies to `out\music\<name>\` | `node tools\render-track.js music\<place>\<name>.rb [--quick] [--deliver] [--out DIR] [--audible]` |
+| `render-many.js` | several tracks recorded side by side, each by its own muted engine; prints for each if it ran, any error, the LUFS, the peak and every bar | `node tools\render-many.js [--quick] [--at-once 12] FILE.rb ...` |
+| `render-parts.js` | every part of a track recorded alone, so the balance can be measured | `node tools\render-parts.js FILE.rb ...` |
+| `balance.js` | sets a track's `DESK` (each part's gain, section by section) from those recordings and `music\_roles.json`; prints the mix it will make | `node tools\balance.js [--write] [--lufs -18.5] FILE.rb ...` |
 | `render-sfx.js` | records a sound source once, splits it at the silences into its variations, trims and normalises each, writes a manifest; `--deliver` copies to `out\sfx\<category>\` | `node tools\render-sfx.js sfx\<category>\<name>.rb [--deliver]` |
 | `wavtool.js` | the measurements and cuts: info, onset, loopcut, cut, seam, bars, trim, split, diff, sum (run it bare for the list) | `node tools\wavtool.js info FILE.wav` |
 | `sfx-level.js` | levels a set against itself: mono, held to length, peak -1 dBFS, a gain per sound from a spec of targets; `--weighted` as the ear hears, `--anchor FILE:GAIN` against a sound the game already plays; in the spec `"loop": true` (a loop: never cut or faded) and `"even": true` (a sound's files as loud as its quietest) | `node tools\sfx-level.js out\sfx\<set> sfx\<set>\_levels.json --weighted --anchor out\sfx\<first>\<name>_1.wav:1.0` |
@@ -35,4 +38,4 @@ One line and the command for each. `tools\paths.json` says where Sonic Pi and ff
 | `film-check.js` | is every sound in a film where it was laid, and how loud did it come out: finds each sound's own wave in the film's sound (ms early or late, how sure), the film's peak and clipped samples | `node tools\film-check.js FILM.mp4 --set out\<set>\game LIST.json [LIST.json ...]` (a list: `{ seconds, sounds: [{ t, name, k }] }`, Virgil, AD's `work\fx\arms-<gun>\sounds.json`) |
 | `fetch-common-sounds.mjs` | fetches sounds from the common library (`library\INDEX.md`); written by Clive, GD | see its header |
 
-Not in this folder: `work\queue.sh` (made per game, `docs\pipeline.md`) runs renders one after another, since only one engine can run at a time.
+Several renders at once: `render-many.js` (`docs\pipeline.md`). The old `work\queue.sh`, one after another, is not needed any more.

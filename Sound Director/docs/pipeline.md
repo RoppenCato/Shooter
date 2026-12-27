@@ -84,10 +84,23 @@ first sample, so the step is small whatever is sounding. Still, write the last b
 crosses the loop point (`docs\rules.md`). `--quick` renders one pass and cuts from the onset: for a first listen and
 the levels, in half the time; not seamless.
 
-**Many renders in a row.** Only one engine can run at a time. A small `work\queue.sh` runs the lines of
-`work\queue.txt` one after another (each a render command) and stops at a line `END`; lines are added before `END` while
-it runs. Start it in the background with its log: `bash work\queue.sh > work\queue.log 2>&1`. Read each finished job's
-bar table before writing its notes.
+**Many renders at once** (since 2026-12-27; before that they ran one after another). Several muted engines record side by
+side without disturbing each other: `node tools\render-many.js [--quick] [--at-once 12] FILE.rb ...`. Tried: the same song
+alone and beside another gave the same bar table within 1 dB; eighteen at
+once take about a third of this PC. Each has its own Sonic Pi home (`SP_SLOT`, `work\sp-home-2` ...), and the mute is one
+for all: each leaves its number in `work\sp-running\`, and only the last one out unmutes. Never start a second
+`render-many` while one runs: the homes would be shared. Robin's own open Sonic Pi app is another matter: leave it alone.
+
+**The balance is measured, not guessed.** A first render of a song is never in balance: in the first twelve the guitar and
+the hands lay 16 dB under the tune and a piano 12 dB over it. So:
+
+1. `node tools\render-parts.js FILE.rb ...` records every part alone (`work\<name>--<part>\`). A part that hits the ceiling
+   alone (a piano) is recorded again turned down; `--only <name>--<part>,...` for some of them.
+2. `music\_roles.json` says how far under the tune each part lies in each section, in dB as the ear weighs it (the tune
+   0, its figure -6 to -8, bass -8, drums -7 to -12, a held line -9, a pad -15).
+3. `node tools\balance.js --write FILE.rb ...` works out the gains, prints the mix it will make (LUFS, each part's peak,
+   every bar) and writes the `DESK` table into the song; `desk` in `music\_lib.rb` is the fader that plays it.
+4. Render again and check that the bars are as foretold. A plucked string has a sharp front: watch its peak.
 
 **A ramp and a loop.** A boss or a fight that ramps up is two sources: `<name>-intro.rb` (rendered with
 `--quick --out work\<name>-intro`) and `<name>.rb` (rendered with `--deliver`); the delivery holds both and a
@@ -217,8 +230,8 @@ keep time. `npm install` in the studio folder once.
   option (a timer instead of a sound card) boots and runs the code but **records an empty file** (its audio clock
   stands still). So: no music is rendered until Robin switches a screen on or plugs in headphones. The effects, the
   beds and the films' soundtracks are built offline in Node and do not need it.
-- **Two engines.** Robin's open Sonic Pi app and a studio render fight over the device: use `sonicpi-gui.cmd` while his
-  app is open, or wait.
+- **Robin's open Sonic Pi app and a studio render**: use `sonicpi-gui.cmd` while his app is open, or wait: a silent run
+  mutes every engine by its name, his too. (Two of the studio's own muted engines are fine: "Many renders at once".)
 - **Long tracks and the log.** Sonic Pi logs every synth call; a long track writes more than 1 MB, which was Node's
   default buffer; the renderers allow 1 GB. A render that dies with no error in the log: look here first.
 - **A very long take may not save** (a 555 s recording ran to the end and then failed to save). Keep a take under about

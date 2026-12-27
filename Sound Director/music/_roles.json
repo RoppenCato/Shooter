@@ -1,0 +1,15 @@
+{
+  "_about": "How far each part lies under the tune, in dB as the ear weighs it (LUFS), section by section; null: it is silent there. tools/balance.js measures every part alone (tools/render-parts.js) and writes the gains into the song's DESK line. Mine, by the rules: one tune in front, one figure under it, bass, light drums, a pad you do not notice.",
+  "bitter-wells-a": { "sections": [1, 9, 17], "lead": [0, -4, 0], "fiddle": [null, -7, -9], "guitar": [-8, -10, -8], "bass": [-8, -7, -8], "pad": [-16, -13, -16], "perc": [-11, -11, -11] },
+  "bitter-wells-b": { "sections": [1, 9, 17], "lead": [0, 0, 0], "banjo": [-7, -6, -7], "guitar": [-10, -10, -10], "bass": [-8, -8, -8], "perc": [-12, -12, -12] },
+  "bitter-wells-c": { "sections": [1, 9, 17], "lead": [0, null, 0], "fiddle": [null, 0, -9], "guitar": [-7, -6, -7], "bass": [-9, -9, -9], "pad": [-16, -14, -16], "perc": [-8, -8, -8] },
+  "noon-train-a": { "sections": [1, 9, 17], "lead": [0, 0, 0], "banjo": [-8, -7, -8], "bass": [-8, -8, -8], "perc": [-7, -7, -7] },
+  "noon-train-b": { "sections": [1, 9, 17], "trumpet": [0, null, 0], "fiddle": [null, 0, null], "guitar": [-6, -6, -6], "bass": [-9, -9, -9], "perc": [-7, -7, -7] },
+  "noon-train-c": { "sections": [1, 13], "riff": [0, -5], "tune": [null, 0], "stabs": [-9, -10], "bass": [-7, -7], "perc": [-8, -8] },
+  "canyon-queen-a": { "sections": [1, 17, 25, 33], "piano": [0, null, 0, -7], "fiddle": [null, 0, -8, 0], "guitar": [-6, -7, -8, -9], "bass": [-7, -8, -9, -9], "pad": [-11, -13, -14, -14], "perc": [-9, -10, -10, -10] },
+  "canyon-queen-b": { "sections": [1, 9, 13], "clarinet": [0, 0, -8], "trumpet": [null, null, 0], "guitar": [-9, -9, -9], "bass": [-8, -8, -8], "pad": [-15, -14, -15], "perc": [-7, -7, -7] },
+  "canyon-queen-c": { "sections": [1, 17, 25], "box": [0, null, 0], "fiddle": [null, 0, -9], "harp": [-9, -9, -9], "bass": [-8, -8, -8], "pad": [-12, -12, -12], "perc": [-11, -11, -11] },
+  "amber-lake-a": { "sections": [1, 9, 15], "fiddle": [0, -9, 0], "flute": [null, 0, -8], "guitar": [-7, -7, -7], "bass": [-9, -9, -9], "pad": [-15, -15, -15], "perc": [-11, -11, -11] },
+  "amber-lake-b": { "sections": [1, 9, 17, 25], "clarinet": [0, -4, 0, 0], "trumpet": [null, 0, -9, null], "banjo": [-7, -7, -7, -7], "bass": [-7, -7, -7, -7], "pad": [-16, -15, -16, -16], "perc": [-9, -9, -9, -9] },
+  "amber-lake-c": { "sections": [1, 9, 17, 25], "flute": [0, null, 0, 0], "fiddle": [null, 0, -9, null], "harp": [-7, -7, -7, -7], "bass": [-8, -8, -8, -8], "pad": [-11, -12, -12, -11], "perc": [-11, -11, -11, -11] }
+}

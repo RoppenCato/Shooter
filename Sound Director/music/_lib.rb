@@ -16,6 +16,31 @@ define :marker do
   synth :beep, note: 96, release: 0.006, amp: 0.5
 end
 
+# ---- the desk (Hank, SD, 2026-12-27) ---------------------------------------------------------------------
+# Each part's gain, bar by bar, in one table: DESK = { part_lead: [[1, 1.4], [9, 2.0]], ... } (from bar 1, from bar 9).
+# The numbers are measured, never guessed: tools/render-parts.js records each part alone, tools/balance.js writes the table.
+# desk(:part_lead) { part_lead } plays all the PASSES through a fader that moves just before the bar. A part that is not
+# in the table plays at 1.
+define :desk do |part, &blk|
+  moves = (defined?(DESK) && DESK[part]) || [[1, 1.0]]
+  bar_beats = TOTAL.to_f / BARS
+  with_fx :level, amp: moves[0][1], amp_slide: 0.1 do |fader|
+    in_thread do
+      now = 0.0
+      PASSES.times do |pass|
+        moves.each do |bar, g|
+          at = [pass * TOTAL + (bar - 1) * bar_beats - 0.12, 0.0].max
+          sleep at - now
+          now = at
+          control fader, amp: g
+        end
+      end
+    end
+    PASSES.times { blk.call }
+    sleep 8                                 # the fader stays until the room has rung out
+  end
+end
+
 # ---- notation -------------------------------------------------------------------------------------------
 # The game's notation: "F5:q. E5:e r:q Bb4+D5:h@70 | ..." -> [[notes or nil, beats, vel 0..1], ...]
 # lengths w h q e s (4 2 1 0.5 0.25 beats), a dot is one and a half, r is a rest, + stacks a chord, @ is velocity 0..127

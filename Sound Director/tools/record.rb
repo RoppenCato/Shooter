@@ -26,13 +26,32 @@ until args.empty?
     # silent: the engine's Windows audio session is muted (its per-app volume) right after boot and unmuted at the end,
     # so it records without being heard. Its logs go to the studio's own Sonic Pi home (work/sp-home), apart from Robin's.
     $silent = true
-    ENV["SONIC_PI_HOME"] = File.expand_path("../work/sp-home", __dir__)
+    # SP_SLOT=2 (3, ...) gives a second recorder beside the first a home of its own (tools/render-many.js).
+    ENV["SONIC_PI_HOME"] = File.expand_path("../work/sp-home#{ENV["SP_SLOT"] ? "-" + ENV["SP_SLOT"] : ""}", __dir__)
+    FileUtils.mkdir_p(ENV["SONIC_PI_HOME"])
   else abort "Unknown argument: #{flag}\n#{USAGE}"
   end
 end
 require "#{PATHS["sonic_pi"]}/app/server/ruby/bin/headless_boot"
 
 APPMUTE = File.expand_path("appmute.ps1", __dir__)
+# Several silent recorders may run at once, and the mute is one for all of them: each leaves a file with its number here
+# while it runs, and only the last one out unmutes.
+RUNNING = File.expand_path("../work/sp-running", __dir__)
+def others_running?
+  Dir.glob("#{RUNNING}/*").map { |p| File.basename(p).to_i }.reject { |pid| pid == Process.pid }.any? do |pid|
+    begin
+      Process.kill(0, pid); true
+    rescue StandardError
+      File.delete("#{RUNNING}/#{pid}") rescue nil
+      false
+    end
+  end
+end
+if $silent
+  FileUtils.mkdir_p(RUNNING)
+  File.write("#{RUNNING}/#{Process.pid}", "")
+end
 def app_mute(action)
   out = `powershell -NoProfile -ExecutionPolicy Bypass -File "#{APPMUTE}" #{action} "#{PATHS["engine_session"]}" 2>&1`
   out.lines.last.to_s.strip
@@ -54,7 +73,11 @@ unless booter.join(45)
   exit 3
 end
 if $silent
-  at_exit { app_mute("unmute") }
+  at_exit do
+    others = others_running?
+    File.delete("#{RUNNING}/#{Process.pid}") rescue nil
+    app_mute("unmute") unless others
+  end
   boot.say "SILENT: #{app_mute('mute')}"
 end
 boot.eval_client.send("/start-recording", boot.token)

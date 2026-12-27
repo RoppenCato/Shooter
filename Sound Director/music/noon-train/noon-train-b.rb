@@ -22,7 +22,13 @@ eval File.read('C:\dev\Shooter\Sound Director\music\_lib.rb')
 STEM = :full
 PASSES = 1
 SEED = 3200
-MASTER = 0.6                           # to be set by measurement: peak under -1 dBFS, RMS -22 to -18
+MASTER = 0.6
+# each part's gain from a bar on, set by measurement (tools/balance.js, music/_roles.json)
+DESK = { part_trumpet: [[1, 1.532], [17, 1.432]],
+         part_fiddle: [[1, 3.181]],
+         part_guitar: [[1, 2.665]],
+         part_bass: [[1, 1.289]],
+         part_perc: [[1, 1.641]] }
 
 use_bpm 100
 set_sched_ahead_time! 1
@@ -126,20 +132,20 @@ marker
 
 in_thread(name: :room) do
   with_fx :reverb, mix: 0.34, room: 0.75, damp: 0.5 do
-    in_thread { use_random_seed SEED + 1; PASSES.times { part_trumpet } }
-    in_thread { use_random_seed SEED + 2; PASSES.times { part_fiddle } }
+    in_thread { use_random_seed SEED + 1; desk(:part_trumpet) { part_trumpet } }
+    in_thread { use_random_seed SEED + 2; desk(:part_fiddle) { part_fiddle } }
     sleep PASSES * TOTAL + 8
   end
 end
 
 in_thread(name: :close) do
   with_fx :reverb, mix: 0.16, room: 0.45, damp: 0.6 do
-    in_thread { use_random_seed SEED + 3; PASSES.times { part_guitar } }
-    in_thread { use_random_seed SEED + 5; PASSES.times { part_perc } }
+    in_thread { use_random_seed SEED + 3; desk(:part_guitar) { part_guitar } }
+    in_thread { use_random_seed SEED + 5; desk(:part_perc) { part_perc } }
     sleep PASSES * TOTAL + 8
   end
 end
 
 in_thread(name: :dry) do
-  in_thread { use_random_seed SEED + 6; PASSES.times { part_bass } }
+  in_thread { use_random_seed SEED + 6; desk(:part_bass) { part_bass } }
 end

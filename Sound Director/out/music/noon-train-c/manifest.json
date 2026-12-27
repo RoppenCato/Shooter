@@ -1,0 +1,20 @@
+{
+  "name": "noon-train-c",
+  "bpm": 100,
+  "bars": 24,
+  "beats": 4,
+  "loop_seconds": 57.6,
+  "sample_rate": 48000,
+  "loop_frames": 2764800,
+  "rendered": "2026-12-27T20:03:26.256Z",
+  "seamless": true,
+  "stems": {
+    "full": {
+      "file": "full.wav",
+      "peak_dbfs": -0.9,
+      "rms_dbfs": -20.5,
+      "gain_peace": 1,
+      "gain_danger": 1
+    }
+  }
+}

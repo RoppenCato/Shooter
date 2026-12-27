@@ -1,0 +1,20 @@
+{
+  "name": "canyon-queen-a",
+  "bpm": 144,
+  "bars": 48,
+  "beats": 3,
+  "loop_seconds": 60,
+  "sample_rate": 48000,
+  "loop_frames": 2880000,
+  "rendered": "2026-12-27T20:03:27.743Z",
+  "seamless": true,
+  "stems": {
+    "full": {
+      "file": "full.wav",
+      "peak_dbfs": -1.8,
+      "rms_dbfs": -21,
+      "gain_peace": 1,
+      "gain_danger": 1
+    }
+  }
+}
