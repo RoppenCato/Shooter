@@ -82,4 +82,23 @@ gun chosen, back: it was off the wall.
 
 **Not tested:** a weapon really found in a level and then seen at home (I told the game what is kept).
 
+## The yard (`ranch-yard.jpg`)
+
+Wade, GD: "the small things that stop nobody round the yard". **Mine** until Robin has judged it. All of it is the first town's own kit
+(`models\land\kit.js`, already in the game); only the places are new.
+
+- A **windmill** beside the corral; its wheel turns. Flowers on the porch and under the windows, a guitar, a broom, lanterns by the doors.
+- The kitchen garden behind the house is full: corn, beans, cabbages, pumpkins, a crow on the fence. Eight hens walk about and run from him.
+- Tools, wheels, wood and a ladder against the barn; sunflowers along the road; two buzzards in the sky and tumbleweed far out.
+
+**How the game uses it**
+
+1. `models\land\dressing.js` to `assets\models\land\dressing.js` (one entry more, `ranch-home`; Bitter Wells is untouched).
+2. `ranch.patch`, against your `src` with the wall in it: `data\dressing.js` (the four legs of the windmill's tower stop a man; he can walk
+   under it) and `data\ranch.js` (the tower and two dead trees, far out).
+
+**Numbers:** about 50 000 triangles more in the widest view, a few draws; the worst view is 650 000 triangles and 148 draws. The 368 tests pass.
+
+**Not tested:** a weak laptop. Hank, SD's hen sounds come from the coop only, not from where the hens walk.
+
 Everything is drawn from nothing; no photo and no other game's board.
