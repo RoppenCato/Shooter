@@ -44,6 +44,7 @@ export function makePlayer(spawn) {
     wet: 0, // how deep his feet are under the water, in metres (0: dry)
     swim: false, // he swims: the water carries him, and his hands are full of it
     float: 0, // 0 upright to 1 lying in the water
+    pull: null, // the lasso holds and pulls him: where to (src/sim/hands.js)
   };
 }
 
@@ -98,6 +99,12 @@ export function stepPlayer(world, p, input, dt, events) {
     p.eye += (Math.min(p.eye, P.swimEye) - p.eye) * p.float;
   }
   p.sneaking = !!input.sneak;
+
+  // The rope pulls him: his keys do nothing but let go of it (Space, Ctrl).
+  if (p.pull) {
+    onRope(world, p, input, dt);
+    return;
+  }
 
   // Where the keys want him to go.
   let f = input.fwd || 0;
@@ -243,6 +250,52 @@ export function stepPlayer(world, p, input, dt, events) {
   else if (p.sneaking) p.noise = P.noiseSneak;
   else if (p.crouching) p.noise = P.noiseCrouch;
   else p.noise = P.noiseRun;
+}
+
+/** One step on the rope: up to over what it holds, then onto it; or straight up to it, where there is nothing to stand on. */
+function onRope(world, p, input, dt) {
+  const k = p.pull;
+  k.t += dt;
+  const up = k.over !== null && p.y < k.over - 0.04 && !k.up;
+  if (k.over !== null && !up) k.up = true;
+  const [tx, ty, tz] = up ? [k.wx, k.over, k.wz] : [k.x, k.over !== null ? p.y : k.y, k.z];
+  const dx = tx - p.x;
+  const dy = ty - p.y;
+  const dz = tz - p.z;
+  const d = Math.hypot(dx, dy, dz) || 1e-6;
+  const go = Math.min(d, Math.min(k.speed, 3 + k.t * 30) * dt);
+  const [x, y, z] = [p.x, p.y, p.z];
+  moveBody(world, p, (dx / d) * go, (dy / d) * go, (dz / d) * go, k.up ? P.stepHeight : 0, false);
+  // His head meets the edge from under it: he swings out from it.
+  if (up && p.hitHead) {
+    k.wx -= k.ix * dt * 3;
+    k.wz -= k.iz * dt * 3;
+  }
+  const went = Math.hypot(p.x - x, p.y - y, p.z - z);
+  k.stuck = went < go * 0.3 ? k.stuck + dt : 0;
+  p.vx = (p.x - x) / dt;
+  p.vy = (p.y - y) / dt;
+  p.vz = (p.z - z) / dt;
+  p.onGround = false;
+  p.ground = null;
+  p.air = P.coyote;
+  p.jumpBuf = 0;
+  p.speed = 0;
+  p.stride = 0;
+  p.noise = 0;
+  const there = !up && d < (k.over !== null ? 0.12 : 0.35);
+  if (!there && !input.jump && !input.crouch && k.stuck < 0.35 && k.t < 3) return;
+  p.pull = null;
+  if (there && k.over !== null) {
+    p.vx = 0;
+    p.vy = 0;
+    p.vz = 0;
+  } else {
+    // Let go of: some of the pull stays with him, and a hop.
+    p.vx *= 0.6;
+    p.vz *= 0.6;
+    p.vy = Math.max(-1, Math.min(4.5, p.vy * 0.6 + (input.jump ? 1.5 : 0)));
+  }
 }
 
 /**

@@ -34,7 +34,7 @@ describe('the sawn-off', () => {
     giveWeapon(g.weapons, 'shotgun');
     giveWeapon(g.weapons, 'sawnoff');
     const shells = WEAPONS.shotgun.startReserve + WEAPONS.sawnoff.startReserve;
-    expect(g.weapons.reserve.shotgun).toBe(shells);
+    expect(g.weapons.reserve.shells).toBe(shells);
     take(g, 'sawnoff');
     const t = [];
     run(g, 0.5, keys({ fire: true, firePressed: true, pitch: chest(8) }), (ev) => {
@@ -46,7 +46,7 @@ describe('the sawn-off', () => {
     // It clicks, opens by itself and takes two of the shared shells.
     run(g, 2.2, keys({ fire: true, firePressed: true, pitch: 1.2 }));
     run(g, 1.5, keys({ pitch: 1.2 }));
-    const left = g.weapons.reserve.shotgun;
+    const left = g.weapons.reserve.shells;
     expect(g.weapons.reload).toBe(null);
     const both = of(run(g, 0.1, keys({ alt: true, altPressed: true, pitch: chest(8) })), 'shot')[0];
     console.log(`sawn-off: the second barrel ${fmt(t[1] - t[0])} s after the first (coach gun ${WEAPONS.shotgun.primary.interval}); Mouse 2 sends ${both.hits.length} pellets with a kick of ${both.kick}°; a reload takes ${WEAPONS.sawnoff.reload.time} s; ${left} shells left of ${shells}, shared with the coach gun`);
@@ -94,7 +94,7 @@ describe('the buffalo rifle', () => {
     const g = game(place('boss', 35));
     giveWeapon(g.weapons, 'longrifle');
     take(g, 'longrifle');
-    const spare = g.weapons.reserve.longrifle;
+    const spare = g.weapons.reserve.big;
     expect(g.weapons.mag.longrifle).toBe(1);
     const t0 = g.t;
     const ev = run(g, 0.05, keys({ fire: true, firePressed: true, pitch: 1.2 }));
@@ -105,12 +105,12 @@ describe('the buffalo rifle', () => {
       if (!began && e.some((x) => x.type === 'reloadStart')) began = g.t - t0;
       if (!ready && g.weapons.mag.longrifle === 1 && !g.weapons.reload && g.weapons.cool === 0) ready = g.t - t0;
     });
-    console.log(`buffalo rifle: its reload begins ${fmt(began)} s after the shot by itself; the next shot is ready after ${fmt(ready)} s; ${g.weapons.reserve.longrifle} spare of ${spare}`);
+    console.log(`buffalo rifle: its reload begins ${fmt(began)} s after the shot by itself; the next shot is ready after ${fmt(ready)} s; ${g.weapons.reserve.big} spare of ${spare}`);
     expect(began).toBeGreaterThan(0.4);
     expect(began).toBeLessThan(0.55);
     expect(ready).toBeGreaterThan(1.9);
     expect(ready).toBeLessThan(2.3);
-    expect(g.weapons.reserve.longrifle).toBe(spare - 1);
+    expect(g.weapons.reserve.big).toBe(spare - 1);
   });
 
   it('Mouse 2 held looks through the glass: slow on the feet, and the ball goes where the wires cross', () => {
@@ -326,10 +326,6 @@ describe('the bowie knife', () => {
     expect(walled.enemies[1].state).toBe('idle');
   });
 
-  it('every gun has its key in the order 1 to 6', () => {
-    expect(WEAPON_ORDER).toEqual(['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife']);
-    expect(WEAPON_ORDER.map((id) => WEAPONS[id].slot)).toEqual([1, 2, 3, 4, 5, 6]);
-  });
 });
 
 // Robin, 2026-12-27: "Each weapon should be assigned to a key 1-9." and "Q should make you switch between last
@@ -342,13 +338,19 @@ describe('the numbers and Q', () => {
     return g.weapons.current;
   };
 
-  it('every gun has a number of its own from 1 to 9, and that key brings it up', () => {
-    const slots = WEAPON_ORDER.map((id) => WEAPONS[id].slot);
-    expect(new Set(slots).size).toBe(slots.length);
-    expect(slots.every((n) => Number.isInteger(n) && n >= 1 && n <= 9)).toBe(true);
+  it('the knife is on 1 and the six-shooter on 2; what he takes along and what he finds comes after, each on its own number', () => {
     expect(Object.keys(WEAPONS).sort()).toEqual([...WEAPON_ORDER].sort());
-    for (const id of WEAPON_ORDER) expect(startKeys()[id][0]).toBe(`Digit${WEAPONS[id].slot}`);
+    for (let n = 1; n <= 9; n++) expect(startKeys()[`slot${n}`][0]).toBe(`Digit${n}`);
     const g = quiet();
+    expect(g.weapons.slots).toEqual(['knife', 'revolver']);
+    expect(g.weapons.current).toBe('revolver');
+    expect([tap(g, 1), tap(g, 2), tap(g, 3)]).toEqual(['knife', 'revolver', 'revolver']); // nothing hangs on 3 yet
+    giveWeapon(g.weapons, 'shotgun');
+    expect(tap(g, 3)).toBe('shotgun');
+    const h = game(place('gunman', 35, { enemies: [FAR] }), { carry: ['knife', 'heavy', 'lasso', 'rifle'] });
+    expect(h.weapons.current).toBe('heavy');
+    expect([tap(h, 4), tap(h, 3), tap(h, 2), tap(h, 1)]).toEqual(['rifle', 'lasso', 'heavy', 'knife']);
+    // With all of them in the belt every one can be taken by its name (the wheel goes through all).
     for (const id of WEAPON_ORDER) if (!g.weapons.owned[id]) giveWeapon(g.weapons, id);
     for (const id of [...WEAPON_ORDER].reverse()) expect(tap(g, id)).toBe(id);
   });

@@ -1,0 +1,23 @@
+{
+  "name": "pair_left",
+  "category": "wave-10-weapons",
+  "gain": 1,
+  "use": "two six-shooters: the LEFT hand's shot (Mouse 2). The right hand plays revolver_shot as it is",
+  "variations": [
+    {
+      "file": "pair_left_1.wav",
+      "seconds": 0.993,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pair_left_2.wav",
+      "seconds": 0.936,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pair_left_3.wav",
+      "seconds": 0.965,
+      "peak_dbfs": -1
+    }
+  ]
+}

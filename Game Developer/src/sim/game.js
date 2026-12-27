@@ -8,15 +8,17 @@ import { raycast, rayBox, moveBody, clearLine } from './collide.js';
 import { cloneNav } from './nav.js';
 import { makeRng, next } from './rand.js';
 import { makePlayer, stepPlayer, lookDir } from './player.js';
-import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife } from './weapons.js';
+import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife, ofUse } from './weapons.js';
+import { stepRope, throwRope, dropRope } from './hands.js';
+import { bodyBox, headBox } from './shape.js';
 import { slash, throwKnife, stepKnives } from './knife.js';
-import { makeEnemy, stepEnemy, startCombat, startle, callTo } from './enemies.js';
-import { fightHurt, flyingHit, burst, stepFlying } from './bosses.js';
+import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from './enemies.js';
+import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
-import { AMBUSH, WEAPONS, falloff } from '../data/weapons.js';
+import { AMMO, AMBUSH, DOWN_HURT, WEAPONS, START_GUNS, falloff } from '../data/weapons.js';
 import { ENEMIES, ENEMY_BODY as B, STARTLE } from '../data/enemies.js';
 import { PICKUPS, BOUNTY } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
@@ -24,6 +26,10 @@ import { SKIES } from '../data/skies.js';
 export const STEP = 1 / 60;
 const SWEPT = 250; // metres behind a train's level that its land carries what fell off, before it lets it lie
 
+/**
+ * opts: { seed, difficulty, carry (what he took along from the ranch, in the order of the keys; the knife and the
+ * six-shooter when nothing is said), loadout (more guns on top: a test's, `?guns=1`) }.
+ */
 export function createGame(level, opts = {}) {
   const g = {
     level,
@@ -37,7 +43,8 @@ export function createGame(level, opts = {}) {
     step: 0,
     status: 'playing', // playing, cleared, dead
     player: makePlayer(level.spawn),
-    weapons: makeWeapons(),
+    weapons: makeWeapons(opts.carry ?? START_GUNS),
+    rope: null, // the lasso's rope while it is out (src/sim/hands.js)
     enemies: level.enemies.map((e, i) => makeEnemy(e, i)),
     doors: level.doors.map((d) => ({ ...d })),
     things: makeThings(level),
@@ -63,8 +70,8 @@ export function createGame(level, opts = {}) {
   g.world.dyn = g.dyn;
   g.world.cards = g.cards;
   settle(g);
-  // The guns he starts with: the level's, and any a test asks for (`?guns=1` in the page gives them all).
-  for (const id of [...(level.loadout ?? []), ...(opts.loadout ?? [])]) if (WEAPONS[id]) giveWeapon(g.weapons, id);
+  // Beside what he took along: any a test asks for (`?guns=1` in the page gives them all).
+  for (const id of opts.loadout ?? []) if (WEAPONS[id] && !g.weapons.owned[id]) giveWeapon(g.weapons, id);
   return g;
 }
 
@@ -87,6 +94,7 @@ export function stepGame(g, input, dt = STEP) {
       shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw');
       strikeCards(g, ox, oy, oz, dx, dy, dz, maxT, events, 'outlaw');
     },
+    trip: (e, seconds, speed, near) => tripEnemy(g, e, seconds, events, speed, near),
     call: (o, e) => callTo(g, o, e, events, api),
     hitThing: (t, damage) => damageThing(g, t, damage, events, api, 'outlaw'),
   };
@@ -139,6 +147,7 @@ export function stepGame(g, input, dt = STEP) {
     }
     else if (input.use && g.prompt) {
       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
+      else if (g.prompt.kind === 'place') events.push({ type: 'opens', id: g.prompt.id, page: g.prompt.opens });
       else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
       else putDown(g, events);
     }
@@ -151,15 +160,23 @@ export function stepGame(g, input, dt = STEP) {
     const blade = {
       slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
       throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
+      throwStick: (origin, dir, fuse) => throwStick(g, origin, dir, fuse, events),
+      layStick: () => layStick(g, events),
+      goesOff: () => burst(g, throwStick(g, [p.x, p.y + p.eye - 0.3, p.z], [0, 0, 0], 0, []), events, api, 'blast'),
+      throwRope: (climb) => throwRope(g, climb, events),
     };
     stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step, blade);
+    if (g.rope) stepRope(g, lookDir(p.yaw, p.pitch), dt, events, api);
     for (const ev of events) {
       if (ev.type !== 'shot') continue;
       g.stats.shots += 1;
       if (ev.hits.some((h) => h.kind === 'enemy' || h.kind === 'head')) g.stats.hits += 1;
       g.noise = { x: p.x, y: p.y, z: p.z, r: ev.noise, step: g.step };
     }
-  } else g.prompt = null;
+  } else {
+    g.prompt = null;
+    dropRope(g);
+  }
 
   if (g.cards.length) stepCards(g, dt, events);
   stepThings(g, input, dt, events, api);
@@ -201,6 +218,7 @@ export function stepGame(g, input, dt = STEP) {
 /** Is the wanted man down (or, in a level without one, every outlaw)? */
 export function goalDown(g) {
   const goal = g.level.goal;
+  if (goal.type === 'home') return false; // his own place: nothing to finish
   return goal.type === 'boss' ? !g.enemies.find((e) => e.id === goal.enemy)?.alive : outlawsLeft(g) === 0;
 }
 
@@ -221,7 +239,8 @@ function count(g, events) {
   for (const ev of events) {
     if (ev.type === 'shot') {
       for (const h of ev.hits) if (h.killed) down(ev.weapon, h.enemy);
-    } else if (ev.type === 'slash' && ev.hit?.killed) down(ev.weapon, ev.hit.enemy);
+    } else if (ev.type === 'blast' && ev.mine) for (const id of ev.killed) down('dynamite', id);
+    else if (ev.type === 'slash' && ev.hit?.killed) down(ev.weapon, ev.hit.enemy);
     else if (ev.type === 'knifeHit' && ev.killed) down('knife', ev.enemy);
     else if (ev.type === 'smash' && ev.by !== 'outlaw') s.smashed += 1;
     else if (ev.type === 'enemyDied' && ev.id === g.level.goal.enemy) s.bossAt = g.t;
@@ -245,7 +264,13 @@ export function bountyOf(g) {
 
 const BOX = { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0 };
 
-function shoot(g, origin, dir, W, spec, events, api) {
+/**
+ * One ball. `after`: it has gone through a man already ({ far: metres flown, left: the part of its strength, not: him }). The
+ * heavy revolver's ball goes on through one man into what is behind him; then the answer is a list of hits.
+ */
+function shoot(g, origin, dir, W, spec, events, api, after = null) {
+  const flown = after?.far ?? 0;
+  const power = after?.left ?? 1;
   const [ox, oy, oz] = origin;
   const [dx, dy, dz] = dir;
   let wall = raycast(g.world, ox, oy, oz, dx, dy, dz, W.range);
@@ -262,25 +287,14 @@ function shoot(g, origin, dir, W, spec, events, api) {
   let who = null;
   let head = false;
   for (const e of g.enemies) {
-    if (!e.alive) continue;
-    BOX.x0 = e.x - B.bodyHalf;
-    BOX.x1 = e.x + B.bodyHalf;
-    BOX.z0 = e.z - B.bodyHalf;
-    BOX.z1 = e.z + B.bodyHalf;
-    BOX.y0 = e.y;
-    BOX.y1 = e.y + B.bodyTop;
-    let t = rayBox(BOX, ox, oy, oz, dx, dy, dz, best, null);
+    if (!e.alive || e.id === after?.not) continue;
+    let t = rayBox(bodyBox(e, BOX), ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
       who = e;
       head = false;
     }
-    BOX.x0 = e.x - B.headHalf;
-    BOX.x1 = e.x + B.headHalf;
-    BOX.z0 = e.z - B.headHalf;
-    BOX.z1 = e.z + B.headHalf;
-    BOX.y0 = e.y + B.bodyTop;
-    BOX.y1 = e.y + B.headTop;
+    if (!headBox(e, BOX)) continue;
     t = rayBox(BOX, ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
@@ -295,7 +309,7 @@ function shoot(g, origin, dir, W, spec, events, api) {
     who = null;
   }
   const point = [ox + dx * best, oy + dy * best, oz + dz * best];
-  const strength = spec.damage * falloff(W, best);
+  const strength = spec.damage * falloff(W, flown + best) * power;
   // Glass, a bottle, a chair in the way: struck, and the ball flies on.
   shootSoft(g, ox, oy, oz, dx, dy, dz, best, strength, events, api, 'shot');
   if (g.cards.length) strikeCards(g, ox, oy, oz, dx, dy, dz, best, events, 'shot');
@@ -304,10 +318,14 @@ function shoot(g, origin, dir, W, spec, events, api) {
     return { kind: 'world', point, normal: [-dx, -dy, -dz], mat: 'wood', on: null, broke: true };
   }
   if (who) {
-    let damage = spec.damage * falloff(W, best) * (head ? W.head : 1);
-    if (who.wasUnaware) damage *= AMBUSH;
+    let damage = strength * (head ? W.head : 1);
+    // From behind his back (the lady's pistol) it is worth more still.
+    if (who.wasUnaware) damage *= W.alt.mode === 'hide' && g.weapons.hide > 0.5 ? W.alt.ambush : AMBUSH;
+    if (who.down > 0) damage *= DOWN_HURT;
     const killed = hurtEnemy(g, who, damage, head, events, api);
-    return { kind: head ? 'head' : 'enemy', point, enemy: who.id, killed, damage };
+    const hit = { kind: head ? 'head' : 'enemy', point, enemy: who.id, killed, damage };
+    if (!W.pierce || after) return hit;
+    return [hit, shoot(g, point, dir, W, spec, events, api, { far: best, left: W.pierce, not: who.id })];
   }
   if (wall) {
     // `on`: the door or the thing it struck, so the mark it leaves goes when that moves. `broke`: the thing is in pieces.
@@ -338,6 +356,7 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
   e.deadT = 0;
   e.aiming = false;
   e.act = null;
+  e.down = 0;
   e.vx = 0;
   e.vz = 0;
   const T = ENEMIES[e.type];
@@ -350,6 +369,8 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
   // Every dead man leaves the rounds he had for his gun (Robin, 2026-12-23), and the wanted man his tonic.
   const rounds = `ammo-${T.weapon}`;
   if (PICKUPS[rounds]) drop(g, rounds, e.x + 0.5, e.y, e.z + 0.3, LEFT_BY_DEAD[rounds]);
+  // A rifleman has a few heavy rounds too, for a player who carries a gun that takes them.
+  if (T.weapon === 'rifle' && g.weapons.slots.some((id) => WEAPONS[id].ammo === 'big')) drop(g, 'ammo-longrifle', e.x + 0.3, e.y, e.z - 0.4, 2);
   if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
   events.push({ type: 'enemyDied', id: e.id, head, name: e.name, unseen: quiet && unseen, peaceful: !!T.peaceful });
   // The ones near him know now.
@@ -392,11 +413,13 @@ function takePickups(g, events) {
     if (Math.hypot(p.x - k.x, p.z - k.z) > PICKUP_REACH || p.y > k.y + 1.6 || p.y + p.h < k.y - 0.2) continue;
     const def = PICKUPS[k.kind];
     let took = false;
+    let fresh = null; // a weapon he did not carry until now
     let text = def.text;
     if (def.ammo) {
-      const n = giveAmmo(w, def.ammo, k.amount ?? def.amount);
+      const [kind, amount] = ofUse(w, def.ammo, k.amount ?? def.amount);
+      const n = giveAmmo(w, kind, amount);
       took = n > 0;
-      text = `${def.text} +${n}`;
+      text = `${AMMO[kind].name} +${n}`;
     }
     else if (def.health) {
       if (p.health < P.health) {
@@ -408,6 +431,7 @@ function takePickups(g, events) {
     } else if (def.weapon) {
       took = true;
       if (giveWeapon(w, def.weapon)) {
+        fresh = def.weapon;
         w.swap = { to: def.weapon, t: 0.16 };
         w.reload = null;
         w.swing = null;
@@ -422,7 +446,7 @@ function takePickups(g, events) {
     if (took) {
       k.taken = true;
       if (def.star) events.push({ type: 'star', id: k.id, n: g.stats.stars, of: g.level.goal.stars });
-      else events.push({ type: 'pickup', id: k.id, kind: k.kind, text });
+      else events.push({ type: 'pickup', id: k.id, kind: k.kind, text, ...(fresh ? { weapon: fresh, key: w.slots.indexOf(fresh) + 1 } : {}) });
     }
   }
 }
@@ -470,6 +494,13 @@ function findUse(g) {
       bestScore = score;
       best = d;
     }
+  }
+  // The board or the rack at home: near it, and looking at it.
+  const e = lookDir(p.yaw, p.pitch);
+  for (const s of g.level.places) {
+    const [dx, dy, dz] = [s.x - p.x, s.y - p.y - p.eye, s.z - p.z];
+    const d = Math.hypot(dx, dy, dz);
+    if (d < 2.8 && (dx * e[0] + dy * e[1] + dz * e[2]) / (d || 1) > 0.75) return { kind: 'place', id: s.id, opens: s.opens, text: s.text, can: true };
   }
   if (seen && (!best || seen.dist < Math.hypot(best.cx - p.x, best.cz - p.z))) return { kind: 'thing', thing: seen.thing, id: seen.thing.id, text: `Pick up the ${THINGS[seen.thing.kind].name}`, can: true };
   if (!best) return null;

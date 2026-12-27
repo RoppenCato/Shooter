@@ -4,7 +4,7 @@
 // changes them. A key is named as the player has set it (src/game/keys.js). The words are in
 // docs/names.md.
 
-import { WEAPONS, WEAPON_ORDER, scopeIn } from '../data/weapons.js';
+import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
@@ -13,12 +13,13 @@ import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import { keyOf } from '../game/keys.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
-const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass' };
+const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof' };
 const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
 
 /** What is to be done, in a line: the wanted man, and once he is down the gold stars still to find and where they are. */
 function todo(g, boss) {
+  if (g.level.goal.type === 'home') return g.level.goal.said ?? '';
   if (!goalDown(g)) return boss ? (boss.fight?.where ?? `Bring down ${boss.name}`) : 'Clear out the outlaws';
   const down = boss ? `${boss.name} is down. ` : '';
   const left = g.pickups.filter((k) => k.kind === 'star' && !k.taken).map((k) => k.where);
@@ -147,7 +148,11 @@ export function makeHud(root, settings) {
           const e = g.enemies.find((o) => o.id === ev.id);
           const p = g.player;
           if (e && ev.type === 'spotted') arc('seen', -(Math.atan2(-(e.x - p.x), -(e.z - p.z)) - p.yaw), 0.9);
-        } else if (ev.type === 'pickup') say(ev.text);
+        } else if (ev.type === 'pickup') {
+          say(ev.text);
+          // A weapon he did not have: the list of his belt shows which key it took.
+          if (ev.weapon) st.listT = LIST_TIME * 2;
+        }
         else if (ev.type === 'secret') say(`You found ${ev.name.replace(/^The /, 'the ')}`, true, 3.4);
         else if (ev.type === 'star') {
           say(ev.n >= ev.of ? 'The last gold star' : `A gold star. ${ev.of - ev.n === 1 ? 'One more' : `${['', '', 'Two', 'Three'][ev.of - ev.n] ?? ev.of - ev.n} more`}`, true, 3.4);
@@ -233,17 +238,19 @@ export function makeHud(root, settings) {
       put('stance', el.healthLab, p.sneaking ? 'Sneaking' : p.crouching ? 'Crouched' : 'Health');
       put('gun', el.gun, W.name);
       const mag = w.mag[w.current];
-      const reserve = w.reserve[W.ammo];
+      const own = !!W.melee || !!W.hand; // a knife, a stick, a rope: what he has is in his hand and his belt, no spare rounds
+      const reserve = own ? 0 : w.reserve[W.ammo];
       const key = `${w.current}:${mag}:${reserve}`;
       if (st.last.ammo !== key) {
         st.last.ammo = key;
         el.num.textContent = String(mag);
-        el.reserve.textContent = W.melee ? '' : String(reserve);
-        el.reserve.hidden = !!W.melee;
+        el.num.hidden = W.ammo === null; // the rope never runs out
+        el.reserve.textContent = own ? '' : String(reserve);
+        el.reserve.hidden = own;
         el.ammo.classList.toggle('empty', mag === 0);
         el.pips.classList.toggle('many', W.mag > 6);
-        el.pips.classList.toggle('blades', !!W.melee);
-        count(el.pips, W.mag, mag, '', 'spent');
+        el.pips.classList.toggle('blades', own);
+        count(el.pips, W.ammo === null ? 0 : W.mag, mag, '', 'spent');
       }
       // What a gun's other way is, for a moment when it comes into the hand; an empty gun says how it is loaded.
       if (st.hintGun !== w.current) {
@@ -268,15 +275,17 @@ export function makeHud(root, settings) {
       const listed = settings.hints && p.alive && st.listT > 0;
       if (st.last.listed !== listed) el.guns.classList.toggle('on', (st.last.listed = listed));
       if (listed) {
-        const has = WEAPON_ORDER.filter((id) => w.owned[id]);
-        const row = has.map((id) => `${id}${keyOf(settings.keys, id)}${id === coming}${usable(w, id)}`).join();
+        const key = (id) => keyOf(settings.keys, `slot${w.slots.indexOf(id) + 1}`);
+        const has = w.slots;
+        const row = has.map((id) => `${id}${key(id)}${id === coming}${usable(w, id)}`).join();
         if (st.last.guns !== row) {
           st.last.guns = row;
           el.guns.replaceChildren(...has.map((id) => {
             const div = document.createElement('div');
             div.className = id === coming ? 'up' : usable(w, id) ? '' : 'none';
             const cap = document.createElement('b');
-            cap.textContent = keyOf(settings.keys, id);
+            cap.textContent = key(id);
+            cap.style.visibility = w.slots.indexOf(id) < 9 ? '' : 'hidden'; // past the ninth: the wheel only
             div.append(WEAPONS[id].name, cap);
             return div;
           }));
@@ -292,7 +301,7 @@ export function makeHud(root, settings) {
       const goal = todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null);
       put('goal', el.goal, goal);
       if (st.last.long !== goal.length > 44) el.goal.classList.toggle('long', (st.last.long = goal.length > 44)); // a sentence is not set in capitals
-      put('left', el.left, g.status === 'cleared' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
+      put('left', el.left, g.status === 'cleared' || g.level.goal.type === 'home' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
       const keys = Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(', ');
       if (st.last.keys !== keys) el.keys.hidden = !keys;
       put('keys', el.keys, keys);

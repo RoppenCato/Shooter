@@ -37,6 +37,9 @@ export const PROPS = {
     ],
     mat: 'wood',
   },
+  // At his ranch: the board the work hangs on, its face to +z, and the gate of the road.
+  jobboard: { boxes: [{ w: 2.3, h: 2.5, d: 0.16 }], mat: 'wood' },
+  gate: { boxes: [{ w: 0.32, h: 4.3, d: 0.32, ox: -2.55 }, { w: 0.32, h: 4.3, d: 0.32, ox: 2.55 }, { w: 5.9, h: 0.3, d: 0.3, y: 3.75 }], mat: 'wood' },
   tent: { boxes: [{ w: 2.6, h: 1.7, d: 3.0 }], mat: 'cloth' },
   // Seen, not felt
   campfire: { solid: false, light: { y: 0.5, kind: 'fire' } },

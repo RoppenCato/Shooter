@@ -24,6 +24,7 @@ import { makeThings } from './things.js';
 import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
 import { makeBossView } from './bosses.js';
+import { makeRope } from './rope.js';
 import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { DARK, headshots } from '../data/feel.js';
@@ -41,6 +42,9 @@ import { GRAND } from '../data/grand.js';
 import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
 import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
 import queenLight from '../../assets/models/queen/light.bin?url';
+import { makeLake } from '../../assets/models/lake/door.js';
+import { AIR } from '../../assets/look/air.js';
+import { LAKE } from '../data/lake.js';
 import { makeHorses } from '../../assets/models/horses/horses.js';
 import horseFile from '../../assets/models/horses/horses.glb?url';
 import { makeSigns } from '../../assets/models/signs/signs.js';
@@ -69,7 +73,8 @@ export const QUALITY = {
  * How big each gun's fire and smoke are, against the six-shooter's (Virgil, AD, 2026-12-24: one barrel of the coach
  * gun 1.5 times it, the sawn-off 1.65, both barrels a third more again). The two rifles' are Wade, GD's.
  */
-const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65 };
+// The new ones' (2026-12-27) are mine too.
+const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65, heavy: 1.5, pair: 0.95, derringer: 0.6 };
 const BOTH = 1.33;
 /** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
 const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
@@ -200,6 +205,8 @@ export function createView(canvas, opts = {}) {
   const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
+  // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
+  const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
   let round = null;
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
@@ -212,7 +219,31 @@ export function createView(canvas, opts = {}) {
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
-  const bossView = makeBossView(scene, fx);
+  const bossView = makeBossView(scene, fx, figures);
+  const rope = makeRope(scene);
+  /**
+   * A man off his feet (the lasso, a blow with the heavy revolver: e.down in src/sim/enemies.js): he is tipped onto his face
+   * and up again as he stands. Wade, GD's stand-in, until Virgil, AD's men can fall and rise by themselves.
+   */
+  const tipped = new Map();
+  const lay = (g) => {
+    for (const e of g.enemies) {
+      const down = e.alive && e.down > 0;
+      if (!down && !tipped.has(e.id)) continue;
+      const root = tipped.get(e.id) ?? scene.getObjectByName(`outlaw ${e.id}`);
+      if (!root) continue;
+      if (!down) {
+        root.rotation.x = 0;
+        tipped.delete(e.id);
+        continue;
+      }
+      tipped.set(e.id, root);
+      const k = Math.min(1, (e.downLen - e.down) / 0.22) * Math.min(1, e.down / 0.55);
+      root.rotation.order = 'YXZ';
+      root.rotation.x = (Math.PI / 2) * k * k * (3 - 2 * k);
+      root.position.y += 0.17 * k;
+    }
+  };
   const blastAt = new THREE.Vector3();
   const vm = makeViewmodel();
   // Virgil, AD's beams: the sun coming in through windows and open doors (assets/look/beams.js).
@@ -375,12 +406,24 @@ export function createView(canvas, opts = {}) {
 
     const props = level.view.props; // the trees on the mesa of the Canyon Queen are Virgil, AD's own
     if (level.queen) level.view.props = props.filter((p) => !myTree(p));
+    if (level.lake) level.view.props = props.filter((p) => p.kind !== 'tree'); // Virgil, AD's birches, willows and firs stand in their places
     world = buildWorld(level, paint, quality, dark, signs.has, land);
     level.view.props = props;
     scene.add(world.group);
     town = houses.build(level.circus ? { ...level, view: { ...level.view, houses: [] } } : level); // the circus draws its houses itself
     scene.add(town.group);
     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
+    if (level.lake) {
+      // The houses are built once more when their plans are there.
+      round = lake.build(level, world, def, () => {
+        scene.remove(town.group);
+        town.dispose();
+        town = houses.build(level);
+        scene.add(town.group);
+        return town;
+      });
+      scene.add(round.group);
+    }
     probe = makeSkyProbe(level.world);
     beams.build(level, {
       sun: sunDir,
@@ -518,7 +561,7 @@ export function createView(canvas, opts = {}) {
     world.update(null, dt, t);
     paper?.update(null, 1, dt, t);
     town?.update(null, dt, t, camera.position);
-    round?.update(camera.position, town?.here);
+    round?.update(camera.position, town?.here, world.time.value);
     sky.uniforms.uTime.value = t;
     finish.uniforms.uTime.value = t;
     composer.render(dt);
@@ -566,6 +609,7 @@ export function createView(canvas, opts = {}) {
       for (const l of world.lamps) if (l.out) world.lampOut(l, false);
       paper?.reset();
       knives.reset();
+      tipped.clear();
       fx.setLight(def, world.lamps);
       thrown.clear();
       falls.length = 0;
@@ -580,7 +624,7 @@ export function createView(canvas, opts = {}) {
     ready: menReady,
     /** True while something of the level is still being fetched (the circus): nobody should be let in yet. */
     get waiting() {
-      return !!paper?.waiting || figures.waiting();
+      return !!paper?.waiting || !!round?.waiting || figures.waiting();
     },
     /**
      * `fn(what, at, speed, id)`: an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at
@@ -744,6 +788,16 @@ export function createView(canvas, opts = {}) {
         else if (ev.type === 'thud') fx.thud(ev);
         else if (ev.type === 'door') fx.forget(ev.id);
         else if (ev.type === 'throw') cam.kick -= 0.012;
+        else if (ev.type === 'lit') vm.onEvent(ev, g);
+        else if (ev.type === 'thrown' || ev.type === 'stickLaid') {
+          vm.onEvent(ev, g);
+          if (ev.kind === 'stick') cam.kick -= 0.012;
+        } else if (ev.type === 'rope') {
+          // It has hold of something: he feels it in the arm.
+          if (ev.what === 'man' || ev.what === 'load' || ev.what === 'thing') cam.kick += 0.018;
+          else if (ev.what === 'post') cam.dip = Math.max(cam.dip, 0.03);
+          if (ev.what === 'post' || ev.what === 'miss') fx.thump(ev.x, ev.y, ev.z, 0);
+        } else if (ev.type === 'enemyDown') fx.thump(ev.x, ev.y, ev.z, 0.5);
         else if (ev.type === 'swing') vm.onEvent(ev, g);
         else if (ev.type === 'slash') {
           vm.onEvent(ev, g);
@@ -831,7 +885,7 @@ export function createView(canvas, opts = {}) {
       lamps(dt, t);
       world.update(g, dt, t, alpha);
       town.update(g, dt, t, camera.position);
-      round?.update(camera.position, town?.here);
+      round?.update(camera.position, town?.here, world.time.value);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
@@ -839,6 +893,7 @@ export function createView(canvas, opts = {}) {
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       figures.seen = town.seen;
       figures.sync(g, alpha, dt, t, camera);
+      lay(g);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);
       knives.sync(g, alpha, dt, t);
@@ -852,6 +907,7 @@ export function createView(canvas, opts = {}) {
       const open = probe(ex, ey, ez);
       light(g, dt, t, lit, open);
       vm.update(g, dt, t, camera, lit * eye.sunny, open, lampAtEye);
+      rope.sync(g, alpha, t, g.rope ? muzzleNow() : null, camera);
 
       if (shots.length) {
         // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.

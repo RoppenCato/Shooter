@@ -176,6 +176,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .job { display: flex; align-items: center; justify-content: space-between; width: 38rem; height: 4.8rem; padding: 0 4.2rem 0.35rem; font: 1.85rem/1 var(--slab); text-shadow: 0 0.08em 0 rgba(18, 9, 6, 0.85); outline: none; }
 .job .stars { font-size: 1.35rem; }
 .job:hover, .job:focus-visible, .job.on { color: var(--gold); }
+.belt { left: 6rem; padding-top: 5rem; gap: 1.3rem; }
+.guns { display: grid; gap: 0.95rem 1.2rem; }
+.guns.two { grid-template-rows: repeat(6, auto); grid-auto-flow: column; }
+.gun { width: 29.5rem; height: 4.5rem; padding: 0 2.4rem 0.35rem 3.6rem; font-size: 1.7rem; }
+.gun::before, .gun::after { border-width: 1.35rem 2.8rem 1.55rem; }
+.gun kbd { text-shadow: none; }
+.gun.on kbd { background: var(--gold); }
+.gun.none { color: var(--bone); }
+.gun.none:hover, .gun.none:focus-visible { color: var(--cream); }
+.fixed { color: var(--gold); }
+#menu .room { font-size: 1.3rem; text-shadow: 0 0.07em 0.2em rgba(18, 9, 6, 0.95), 0 0 0.6em rgba(18, 9, 6, 0.8); }
+#menu .what { margin: 1.1rem 0 1.3rem; font-size: 1.5rem; line-height: 1.3; text-align: center; }
+#menu .told-gun h3 { font-size: 4.4rem; }
+.ways { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.2rem; align-items: center; padding: 1.2rem 0; border: solid rgba(43, 26, 17, 0.35); border-width: 0.12rem 0; }
+#menu .ways p + p, #menu .ways p { margin: 0; }
+.ways kbd { background: var(--teal); color: var(--cream); box-shadow: none; }
+#menu .takes { margin-top: 1.1rem; }
+.takes b { font: 1.35rem/1 var(--slab); font-weight: normal; color: var(--ox); }
 .wanted { right: 6rem; padding-top: 5rem; }
 .wanted .card { width: 40rem; }
 .card h3 { font: 5.4rem/0.9 var(--show); text-align: center; color: var(--ox); text-shadow: 0.03em 0.035em 0 rgba(193, 143, 60, 0.75); }
@@ -279,4 +297,4 @@ input[type='range']:hover::-webkit-slider-thumb, input[type='range']:focus-visib
 .paid .face strong { position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%) rotate(-12deg); padding: 0.45rem 1.3rem 0.2rem; border: 0.35rem solid currentColor; font: 4rem/1 var(--slab); color: #a8361f; }
 
 #log { position: fixed; left: 8px; bottom: 8px; max-width: 60vw; max-height: 40vh; overflow: auto; padding: 8px 10px; background: rgba(0, 0, 0, 0.8); font: 12px/1.35 Consolas, monospace; color: #ffd7c8; white-space: pre-wrap; z-index: 9; }
-@media (max-aspect-ratio: 3/2) { .front, .jobs, .pause, .grave { left: 2.5rem; } .wanted, .so-far { right: 2.5rem; } }
+@media (max-aspect-ratio: 3/2) { .front, .jobs, .belt, .pause, .grave { left: 2.5rem; } .wanted, .so-far { right: 2.5rem; } }

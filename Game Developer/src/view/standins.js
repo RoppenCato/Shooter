@@ -1,0 +1,116 @@
+// The five new weapons in his hand (Robin, 2026-12-27) as boxes and tubes: Wade, GD's stand-ins, each only until Virgil,
+// AD's model is in. The same form as the other block guns (src/view/viewmodel.js), which hands its helpers over:
+//   group    the whole of it; muzzle: where the fire leaves
+//   cyl, hammer, fan   a revolver's; barrels, shells: a gun that breaks open
+//   rest, turn         where it is held in the gun camera; reloadPos, reloadRot: how it leans while it is loaded
+// and what is new:
+//   right, left        the two guns of the pair, each kicking on its own; barrel(ev): whose fire it was
+//   stick, spark       the dynamite and the end of its fuse, seen while it burns
+//   coil, loop         the rope in his hand, and the loop that swings before it is thrown
+
+import * as THREE from 'three';
+
+const at = (x, y, z) => {
+  const o = new THREE.Object3D();
+  o.position.set(x, y, z);
+  return o;
+};
+
+/** kit: { box, tube, hand, buildRevolver } of viewmodel.js. */
+export function buildHeavy(M, kit) {
+  const g = new THREE.Group();
+  const r = kit.buildRevolver(M, false);
+  r.group.scale.set(1.24, 1.2, 1.42);
+  g.add(r.group);
+  kit.hand(g, M, 0.004, -0.044, 0.05, 0.42, 0.3, 0);
+  return { ...r, group: g, rest: [0.15, -0.14, -0.36] };
+}
+
+export function buildPair(M, kit) {
+  const g = new THREE.Group();
+  const right = kit.buildRevolver(M);
+  const left = kit.buildRevolver(M, false);
+  kit.hand(left.group, M, -0.004, -0.034, 0.038, 0.42, -0.3, 0, true);
+  left.group.position.x = -0.33;
+  left.group.rotation.y = -0.13;
+  right.group.position.x = 0.03;
+  g.add(right.group, left.group);
+  return { group: g, muzzle: right.muzzle, cyl: right.cyl, hammer: right.hammer, fan: right.fan, right: right.group, left: left.group, barrel: (ev) => (ev.alt ? left.muzzle : right.muzzle), rest: right.rest, turn: right.turn, reloadPos: [0, -0.12, 0.04], reloadRot: [0.9, 0, 0] };
+}
+
+export function buildDerringer(M, kit) {
+  const g = new THREE.Group();
+  const barrels = new THREE.Group();
+  barrels.position.set(0, 0.014, -0.03);
+  g.add(barrels);
+  kit.tube(barrels, M.steel, 0.0105, 0.075, 0, 0.028, -0.036);
+  kit.tube(barrels, M.steel, 0.0105, 0.075, 0, 0.006, -0.036);
+  kit.box(barrels, M.steel, 0.004, 0.01, 0.07, 0, 0.017, -0.036);
+  kit.box(barrels, M.brass, 0.003, 0.006, 0.006, 0, 0.041, -0.068);
+  const shells = new THREE.Group();
+  barrels.add(shells);
+  kit.tube(shells, M.brass, 0.008, 0.02, 0, 0.028, 0.012, 8);
+  kit.tube(shells, M.brass, 0.008, 0.02, 0, 0.006, 0.012, 8);
+  shells.visible = false;
+  kit.box(g, M.steel, 0.021, 0.042, 0.036, 0, 0.026, -0.012);
+  kit.box(g, M.steel, 0.007, 0.018, 0.008, 0, 0.054, 0.004, -0.4);
+  kit.box(g, M.steel, 0.004, 0.012, 0.004, 0, -0.002, -0.014, 0.3);
+  kit.box(g, M.cuff, 0.022, 0.056, 0.03, 0, -0.012, 0.024, -0.5);
+  kit.hand(g, M, 0.004, -0.03, 0.034, 0.42, 0.3, 0);
+  const muzzle = at(0, 0.04, -0.12);
+  g.add(muzzle);
+  return { group: g, muzzle, barrels, shells, rest: [0.12, -0.115, -0.32], turn: [0.02, 0.06, 0], reloadPos: [-0.05, 0.03, 0.02], reloadRot: [0.4, 0.3, 0.3] };
+}
+
+export function buildDynamite(M, kit) {
+  const g = new THREE.Group();
+  const stick = new THREE.Group();
+  g.add(stick);
+  stick.rotation.x = -0.25;
+  stick.scale.setScalar(0.8);
+  const paper = new THREE.MeshStandardMaterial({ color: '#8d2b1e', roughness: 0.9 });
+  for (const [x, z] of [[-0.013, 0.007], [0.013, 0.007], [0, -0.015]]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0125, 0.0125, 0.17, 10), paper);
+    m.position.set(x, 0.045, z);
+    stick.add(m);
+  }
+  const cord = new THREE.MeshStandardMaterial({ color: '#b39a6c', roughness: 1 });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.014, 12), cord);
+  band.position.y = 0.09;
+  stick.add(band);
+  const fuse = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.07, 5), cord);
+  fuse.position.set(0.008, 0.16, 0);
+  fuse.rotation.z = -0.25;
+  stick.add(fuse);
+  const spark = new THREE.Group();
+  spark.position.set(0.017, 0.196, 0);
+  for (const [r, c, o] of [[0.006, '#fff3c4', 1], [0.013, '#ffb347', 0.55], [0.026, '#ff7a1e', 0.22]]) spark.add(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })));
+  spark.visible = false;
+  stick.add(spark);
+  kit.hand(g, M, 0.004, -0.012, 0.012, 0.3, 0.3, 0);
+  const muzzle = at(0, 0.18, -0.03);
+  g.add(muzzle);
+  return { group: g, muzzle, stick, spark, rest: [0.14, -0.13, -0.36], turn: [0.05, 0.1, 0], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
+}
+
+export function buildLasso(M, kit) {
+  const g = new THREE.Group();
+  const hemp = new THREE.MeshStandardMaterial({ color: '#a98452', roughness: 1 });
+  const coil = new THREE.Group();
+  g.add(coil);
+  for (let i = 0; i < 5; i++) {
+    const t = new THREE.Mesh(new THREE.TorusGeometry(0.078 + 0.004 * (i % 3), 0.0062, 6, 26), hemp);
+    t.position.set(-0.008 + i * 0.006, -0.085 + 0.004 * (i % 2), -0.01 + 0.004 * (i % 3));
+    t.rotation.set(0.1 * (i - 2) * 0.4, Math.PI / 2 + 0.05 * (i - 2), 0);
+    coil.add(t);
+  }
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.006, 6, 30), hemp);
+  loop.position.set(-0.05, 0.16, -0.12);
+  loop.rotation.x = 1.35;
+  loop.visible = false;
+  g.add(loop);
+  kit.hand(g, M, 0.004, -0.012, 0.012, 0.35, 0.3, 0);
+  const muzzle = at(-0.01, 0.01, -0.05);
+  g.add(muzzle);
+  return { group: g, muzzle, coil, loop, rest: [0.15, -0.1, -0.38], turn: [0.02, 0.12, 0], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
+}

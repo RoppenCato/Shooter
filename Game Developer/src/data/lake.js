@@ -1140,3 +1140,6 @@ export const LAKE = {
 
 /** The brewhouse's own measures, for the level that sets it into the hill (the lake level in src/data/levels). */
 export const BREWHOUSE = BW;
+
+// Virgil, AD draws all of them (assets/models/lake/plans.js).
+for (const p of Object.values(LAKE)) p.drawn = true;

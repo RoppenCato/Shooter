@@ -469,8 +469,10 @@ code and are seen only while his files load.
 **The menu** is painted boards in the style of the town's signs (Robin, 2026-12-27: "Wooden, western."; "those "signs style""): painted by me with Virgil, AD's sign
 shop (`tools/boards/shop.js`, a copy), the board with the name by him (`assets/menu/title`), his letters (`assets/letters`), his six engraved men
 (`assets/menu/men`; the notes there still tell of the paper bill they were made for). `docs/state/client.md` tells how.
-**In the six fights** the dynamite, the glint on the sabre, the steam and the cask in his arms are my shapes (`src/view/bosses.js`), and a man's pose for
-raising, throwing and striking is one of the clips he had. Asked of Virgil, AD the same day.
+**The five new weapons** (2026-12-27) are blocks of mine in the hand and on the ground (`src/view/standins.js`, `src/view/things.js`), and a man off his feet is only tipped
+over. Asked of Virgil, AD, one at a time: heavy revolver, pair, lady's pistol, dynamite, lasso, the fallen man.
+**His ranch** (2026-12-27): his house plan `ranch`, his horses, plants and small things; mine are the barn (a plain wooden building), the job board and the gate
+(`jobboard`, `gate` in `src/view/props.js`). Asked of Virgil, AD the same day.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 
@@ -537,17 +539,11 @@ the shut rooms' furniture under sheets and boarded windows, the winter garden (i
 the palms, the hanging baskets, the leaves before the hole; its basin), the court's paving, sundial and beds,
 the tower room.
 
-## The village by the lake: all of it a stand-in (Wade, GD, 2026-12-27)
+## The village by the lake (`assets/models/lake/`, Virgil, AD, copied 2026-12-27 from his `out\amber-lake`, his commit 63dee1e)
 
-Amber Lake has nothing of Virgil, AD's yet but his plants, his painted men and his things. Mine, in code: the
-sky `dawn`, the water, the banks, the green of the grass, the bluff behind the village, and all 34 plans in
-`src/data/lake.js` (the cottages in three sizes, the bakery, the inn, the school, the church, the jetties with
-their boats, the three bridges, the fair with its bandstand, stalls and beer tents, the cooperage, the cask
-yards, the wheel house and its wheel, the brewhouse with its coppers, mash tuns, mill and bottle rack, the
-engine house, the pier and its barge, the beer garden, the malt house, the hop rows, the brewer's house, the ice
-house). The brick reads orange at first light. His three looks for the lake are in
-`Art Director\out\concepts-lake\` and wait for Robin's pick (he would pick the second); the one picked dresses
-the level on the plan as it stands.
+The village on stilts, built by him on my plan: houses, bridges, the fair, the brewery, the water and the light of the morning. His `NOTES.md` lies beside it. It
+came with a patch to the level, its plans, its sky and the land (`src/data/lake.js`, `skies.js`, `levels/amber-lake.js`, `src/view/mountain.js`), taken in whole. The level carries
+`lake: true`, and `view.js` fetches his part when it opens. My plans in `src/data/lake.js` stay the walls his are folded round.
 
 ## The six wanted men and the gold star (Virgil, AD, 2026-12-27, his commit 5741f5e)
 
@@ -561,6 +557,8 @@ the level on the plan as it stands.
   cannot be read a plain gunman stands in for him.
 - **The gold star**: `assets/models/star/star.js`, code alone, 584 triangles. Its light is its own, so it is the same gold in a
   cellar and beside a lamp. `src/view/things.js` moves it; when it is taken it whirls up and flies apart in sparks (0.9 s).
+- **Their own moves** (his `out\boss-fights`, 2026-12-27): the throw, the sabre raised, the cask lifted, the mallet, the clown's laugh, each a clip of its own
+  (`gang-acts.js`, `gang-things.js`), with his stick, steam and glint in `src/view/bosses.js`. My one change there: a stick can be the player's too.
 - The films of the outlaws (`.mp4`) stay in his folder.
 
 ## The circus: all of it by Virgil, AD (2026-12-27, his commit db31607)

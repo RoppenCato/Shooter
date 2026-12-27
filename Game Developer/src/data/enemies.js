@@ -114,6 +114,14 @@ export const SHOUT = 9;
  */
 export const GO_LOOK = 14;
 
+/**
+ * A man pulled or knocked off his feet (the lasso, a blow with the heavy revolver). A fall faster than `safe` metres a
+ * second hurts him by `per` for each metre a second over it: from a porch roof that is the end of him.
+ */
+export const DOWN = { safe: 7, per: 16 };
+/** A lit stick near him: he sees it after `see` seconds and runs, until it is `far` metres off. */
+export const RUN_FROM = { near: 5, see: 0.45, far: 6.5, speed: 1.35 };
+
 /** The men this near a friend who falls come to see (it was 10). */
 export const STARTLE = 7;
 

@@ -456,6 +456,20 @@ out. Started in the pane without an error; **nobody has heard them**. For Robin'
 tire; is the dynamite big enough; a bugle or a whistle for Rook. The blast is made from a recording of the National Park Service, who ask to be
 named if there is a page of thanks.
 
+## Five weapons more, a man off his feet, a weapon found (`assets/sound/wave-10-weapons/`, Hank, SD, copied 2026-12-27 from his `out\wave-10-weapons`, his commits 0694a99 and 7a6d956)
+
+427 KB, none of it in the first load: a weapon's sounds are fetched when it is in the belt or lies in the level (`WITH`, `weaponsOwn` in `src/audio/sound.js`), and
+dynamite brings Varn's fuse and blast along. His table in `NOTES.md` is followed as written. Mine: the pair's right hand is the six-shooter's own shot a
+quarter to the right; a man off his feet also gets the fall, 0.2 s after his breath; the barrel against wood is `thud_boards`, against stone
+his `heavy_stone`. Started by name in the pane, every one; **nobody has heard them**. For Robin's
+ear: is the heavy revolver heavy enough, do two guns sound like two, is the lasso a rope or only air. The cannon in the heavy shot is a
+recording of the US National Park Service, to be named if there is a page of thanks.
+
+## His ranch (`assets/sound/wave-11-ranch/`, Hank, SD, copied 2026-12-27 from his `out\wave-11-ranch`, his commit 0694a99)
+
+321 KB, fetched with the ranch: the wind in the grass with a cricket in it (all the time), the hens at their coop (one every 5 to 14 s), his knuckle on the board when he
+picks a job. The horses are heard as everywhere. **No music yet**: three tunes wait for Robin's pick (`Sound Director\out\music\ranch-a`, `-b`, `-c`).
+
 ## The settings
 
 How loud all of it is, how loud the place is (wind, water, train: the `around` bus), and silence when another window is in front (Settings →

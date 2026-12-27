@@ -7,15 +7,17 @@
 // · ?seed=<n> the same luck every time.
 
 import { LEVELS, TRIALS } from './data/levels/index.js';
+import RANCH from './data/ranch.js';
 import { SKIES } from './data/skies.js';
 import { HOLD_AGAIN } from './data/feel.js';
 import { readLevel, PLANS } from './sim/level.js';
 import { HOUSES } from './data/houses.js';
 import { createGame, stepGame, outlawsLeft, starsLeft, STEP } from './sim/game.js';
-import { WEAPONS, WEAPON_ORDER } from './data/weapons.js';
+import { WEAPONS } from './data/weapons.js';
 import { DIFFICULTY } from './data/enemies.js';
 import { makeBot, botInput } from './sim/bot.js';
-import { newSave, recordClear, recordTry } from './sim/progress.js';
+import { makeWeapons } from './sim/weapons.js';
+import { carried, newSave, recordClear, recordFound, recordTry, setBelt } from './sim/progress.js';
 import { createView, QUALITY } from './view/view.js';
 import { makeInput } from './game/input.js';
 import { loadSettings, saveSettings } from './game/settings.js';
@@ -55,6 +57,15 @@ for (const data of TRIALS) {
   else report(`The trial "${data.id}" cannot be read:\n  ${r.errors.join('\n  ')}`);
 }
 const order = levels.map((l) => l.id);
+// His ranch, where he is between the levels (Robin, 2026-12-27). It is no level: it is in no list and nothing is won there.
+let ranch = null;
+{
+  const r = readLevel(RANCH);
+  if (r.ok) ranch = r.level;
+  else report(`The ranch cannot be read:\n  ${r.errors.join('\n  ')}`);
+}
+/** `?guns=1`: every weapon there is, the new ones on the keys and the rest on the wheel. */
+const ALL_GUNS = ['knife', 'revolver', 'heavy', 'pair', 'derringer', 'dynamite', 'lasso', 'rifle', 'shotgun', 'sawnoff', 'longrifle'];
 
 const settings = loadSettings();
 let save = loadSave();
@@ -144,9 +155,15 @@ const menu = makeMenu(document.getElementById('menu'), {
   /** The game as it stands, for the pause. */
   now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, par: g.level.par, hard: DIFFICULTY[g.difficulty].name }),
   start,
+  home,
+  atHome: () => !!g && g.level === ranch,
   resume,
-  restart: () => (keepTry(), start(levelIndex)),
+  restart: () => (keepTry(), begin(g?.level ?? levels[levelIndex])),
   leave,
+  setBelt(ids) {
+    save = setBelt(save, ids);
+    storeSave(save);
+  },
   set(key, value) {
     settings[key] = value;
     saveSettings(settings);
@@ -172,18 +189,32 @@ const menu = makeMenu(document.getElementById('menu'), {
     sound.unlock();
     sound.click();
   },
+  knock() {
+    sound.unlock();
+    sound.knock();
+  },
 });
 
 function start(i) {
-  const level = levels[i];
-  if (!level) return;
+  if (!levels[i]) return;
+  keepTry();
   levelIndex = i;
+  begin(levels[i]);
+}
+
+/** To his ranch. */
+function home() {
+  if (!ranch) return leave();
+  keepTry();
+  begin(ranch);
+}
+
+function begin(level) {
   const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
   // The seed deals the gang too: other men each time a level starts, the same men with `?seed=`.
   if (view.level !== level) view.setLevel(level, seed);
   else view.restart(seed);
-  // `?guns=1`: every gun from the start, to try them.
-  g = createGame(level, { seed, difficulty: settings.difficulty, loadout: params.get('guns') === '1' ? WEAPON_ORDER : [] });
+  g = createGame(level, { seed, difficulty: settings.difficulty, carry: params.get('guns') === '1' ? ALL_GUNS : carried(save) });
   bot = botPlays ? makeBot() : null;
   acc = 0;
   held = 0;
@@ -201,7 +232,7 @@ function start(i) {
   menu.hide();
   mode = 'playing';
   sound.unlock();
-  sound.ambience(level.sky, level.train ?? level.air ?? level.water);
+  sound.ambience(level.sky, level.train ?? level.air ?? level.water ?? level.yard);
   if (!free) input.lock(settings.fullscreen);
 }
 
@@ -211,8 +242,18 @@ function pause() {
   menu.show('pause');
 }
 
+/** The board or the rack at his ranch: the page he opened there, over the place itself, which stands still meanwhile. */
+function opens(page) {
+  if (mode !== 'playing' || bot) return;
+  mode = 'paused';
+  input.unlock();
+  menu.show(page);
+}
+
 function resume() {
   if (mode !== 'paused') return;
+  // At home he hangs in his belt what he chose, loaded.
+  if (g.level === ranch && params.get('guns') !== '1') g.weapons = makeWeapons(carried(save));
   menu.hide();
   mode = 'playing';
   unlockedT = 0;
@@ -221,7 +262,7 @@ function resume() {
 
 /** What a try brought though it did not end well: the stars found. */
 function keepTry() {
-  if (!g || g.status === 'cleared') return;
+  if (!g || g.status === 'cleared' || g.level === ranch) return;
   const next = recordTry(save, g.level.id, g.stats.stars);
   if (next === save) return;
   save = next;
@@ -237,7 +278,7 @@ function leave() {
   sound.hush();
   input.unlock();
   view.restart();
-  menu.show('levels', levelIndex);
+  menu.show('title');
 }
 
 function devInput() {
@@ -266,7 +307,12 @@ function step() {
   hud.onEvents(g, events);
   sound.onEvents(g, events);
   for (const ev of events) {
-    if (ev.type === 'cleared') {
+    if (ev.type === 'opens') opens(ev.page);
+    else if (ev.type === 'pickup' && ev.weapon) {
+      // Found is his for good, whatever becomes of him here ("mine", Wade, GD).
+      const next = recordFound(save, ev.weapon);
+      if (next !== save) storeSave((save = next));
+    } else if (ev.type === 'cleared') {
       const level = g.level;
       const before = save.levels[level.id]?.bestBounty ?? null;
       save = recordClear(save, level.id, ev.stats, g.difficulty);
@@ -386,7 +432,7 @@ if (free) {
     game: () => g,
     view,
     levels,
-    start: (id) => start(Math.max(0, order.indexOf(id))),
+    start: (id) => (id === ranch?.id ? home() : start(Math.max(0, order.indexOf(id)))),
     /**
      * A level and house plans that are in no file of the game, to try them: `data` in the shape of a file in
      * src/data/levels, `plans` in the shape of houses.json's "plans" (they are laid over the game's own).
@@ -424,6 +470,11 @@ if (free) {
     pause,
     /** One of the end sheets, with the numbers it is told. */
     sheet: (kind, data) => menu.show(kind, data),
+    /** What is kept, to look at or to try (`dev.keep({ found, belt })`); not written down. */
+    save: () => save,
+    keep(more) {
+      save = { ...save, ...more };
+    },
     step(n = 1) {
       for (let i = 0; i < n; i++) step();
     },
@@ -448,6 +499,7 @@ view.resize();
 setBeat(beat, { tell: false, keep: false });
 menu.show('title');
 const wanted = params.get('level');
-if (wanted && order.includes(wanted)) start(order.indexOf(wanted));
+if (wanted && wanted === ranch?.id) home();
+else if (wanted && order.includes(wanted)) start(order.indexOf(wanted));
 else if (free) start(0);
 requestAnimationFrame(loop);

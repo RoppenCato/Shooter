@@ -323,9 +323,9 @@ export default {
     { kind: 'ammo-rifle', at: [13, 21], y: 3.54 }, // on the jail's roof: up the ladder in the passage and out of the hatch, or up the one at the back
     // The new guns (Robin, 2026-12-24); where they lie is Wade, GD's. The buffalo rifle is up on the jail's roof, with
     // the whole street under it; the sawn-off is behind the hotel's desk; two spare knives lie about.
-    { kind: 'weapon-longrifle', at: [12.9, 19.5], y: 3.54 },
+    { kind: 'knife', at: [12.9, 19.5], y: 3.54 },
     { kind: 'ammo-longrifle', at: [13, 25.6], y: 3.54 },
-    { kind: 'weapon-sawnoff', at: [-4.2, -17.4], y: 0.3 },
+    { kind: 'ammo-shotgun', at: [-4.2, -17.4], y: 0.3 },
     { kind: 'knife', at: [-12.2, -4.6] },
     { kind: 'knife', at: [9, -43] },
     { kind: 'weapon-shotgun', at: [-20.1, 3] },

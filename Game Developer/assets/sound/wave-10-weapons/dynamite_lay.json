@@ -1,0 +1,18 @@
+{
+  "name": "dynamite_lay",
+  "category": "wave-10-weapons",
+  "gain": 0.328,
+  "use": "at `stickLaid`, at the ear",
+  "variations": [
+    {
+      "file": "dynamite_lay_1.wav",
+      "seconds": 0.215,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dynamite_lay_2.wav",
+      "seconds": 0.208,
+      "peak_dbfs": -1
+    }
+  ]
+}

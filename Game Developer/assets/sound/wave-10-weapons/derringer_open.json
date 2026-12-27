@@ -1,0 +1,13 @@
+{
+  "name": "derringer_open",
+  "category": "wave-10-weapons",
+  "gain": 0.216,
+  "use": "its barrels tipped up, two small cases out. Loudest at 0.04 s",
+  "variations": [
+    {
+      "file": "derringer_open_1.wav",
+      "seconds": 0.262,
+      "peak_dbfs": -1
+    }
+  ]
+}

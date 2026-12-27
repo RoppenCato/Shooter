@@ -15,7 +15,6 @@ export default {
   bounds: [-62, -62, 62, 62],
   spawn: { at: [0, 56], yaw: 0 },
   goal: { type: 'all' },
-  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'],
   roads: [
     { from: [0, 62], to: [0, 8], width: 9 },
     { from: [-52, 12.5], to: [52, 12.5], width: 8 },

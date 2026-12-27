@@ -1,0 +1,13 @@
+{
+  "name": "dynamite_draw",
+  "category": "wave-10-weapons",
+  "gain": 0.207,
+  "use": "a stick comes up (0.35 s): a coat and waxed paper",
+  "variations": [
+    {
+      "file": "dynamite_draw_1.wav",
+      "seconds": 0.266,
+      "peak_dbfs": -1
+    }
+  ]
+}

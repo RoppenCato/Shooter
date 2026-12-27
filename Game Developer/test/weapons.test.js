@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WEAPONS, WEAPONS_BEAT, BEAT, falloff, AMBUSH } from '../src/data/weapons.js';
+import { WEAPONS, WEAPONS_BEAT, BEAT, falloff, AMBUSH, isHeld } from '../src/data/weapons.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { giveWeapon, landsOn } from '../src/sim/weapons.js';
 import { yard, game, run, keys, fmt } from './helpers.js';
@@ -37,9 +37,9 @@ describe('the guns', () => {
       if (!tFull && !g.weapons.reload) tFull = g.t;
     });
     const R = WEAPONS.revolver.reload;
-    console.log(`six-shooter: a full reload takes ${fmt(R.start + 6 * R.round + R.end)} s by the table; ${g.weapons.mag.revolver} in, ${g.weapons.reserve.revolver} spare`);
+    console.log(`six-shooter: a full reload takes ${fmt(R.start + 6 * R.round + R.end)} s by the table; ${g.weapons.mag.revolver} in, ${g.weapons.reserve.rounds} spare`);
     expect(g.weapons.mag.revolver).toBe(6);
-    expect(g.weapons.reserve.revolver).toBe(WEAPONS.revolver.startReserve - 6);
+    expect(g.weapons.reserve.rounds).toBe(WEAPONS.revolver.startReserve - 6);
     // Break it off: fire three, start a reload, shoot after two rounds are in.
     run(g, 1.3, keys({ fire: true, firePressed: true, pitch: 1.2 }));
     const left = g.weapons.mag.revolver;
@@ -111,7 +111,7 @@ describe('the guns', () => {
 
   it('prints what each gun does to each outlaw (shots to bring him down)', () => {
     const rows = [];
-    const guns = Object.values(WEAPONS).filter((W) => !W.melee); // the knife has its own tests (test/more-guns.test.js)
+    const guns = Object.values(WEAPONS).filter((W) => !W.melee && !W.hand); // the knife, the dynamite and the lasso have their own tests
     for (const W of guns) {
       for (const [type, T] of Object.entries(ENEMIES)) {
         const per = W.primary.damage * W.primary.pellets;
@@ -162,7 +162,7 @@ describe('the guns on the beat', () => {
     expect(BEAT.step).toBeCloseTo(60 / BEAT.bpm / 4, 9);
     for (const k of ['holster', 'afterDry', 'afterBrokenReload', 'afterBreakShut']) expect(whole(BEAT[k]), k).toBe(true);
     for (const [id, W] of Object.entries(WEAPONS_BEAT)) {
-      const times = [W.primary.interval, W.draw, W.alt.mode === 'aim' ? W.alt.time : W.alt.interval, ...Object.values(W.reload).filter((v) => typeof v === 'number')];
+      const times = [W.primary.interval, W.draw, isHeld(W) ? W.alt.time : W.alt.interval, ...Object.values(W.reload).filter((v) => typeof v === 'number')];
       for (const t of times) expect(whole(t), `${id} ${t}`).toBe(true);
       const strip = (X) => JSON.stringify({ ...X, draw: 0, primary: { ...X.primary, interval: 0 }, alt: { ...X.alt, interval: 0, time: 0 }, reload: { style: X.reload.style } });
       expect(strip(W)).toBe(strip(WEAPONS[id]));
@@ -223,7 +223,7 @@ describe('the guns on the beat', () => {
       giveWeapon(g.weapons, id);
       g.weapons.current = id;
       g.weapons.mag[id] = 0;
-      g.weapons.reserve[id] = 40;
+      g.weapons.reserve[WEAPONS[id].ammo] = 40;
       run(g, 5 / 60, keys({ pitch: 1.2, beat: 2 }));
       const all = [];
       run(g, 6, (i) => keys({ pitch: 1.2, beat: 2, reload: i === 0 }), (ev) => {

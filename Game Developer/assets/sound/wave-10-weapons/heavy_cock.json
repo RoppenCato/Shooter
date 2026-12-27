@@ -1,0 +1,23 @@
+{
+  "name": "heavy_cock",
+  "category": "wave-10-weapons",
+  "gain": 0.408,
+  "use": "the big hammer thumbed back: 0.35 s after a shot, and at the end of the reload. Its loudest click is 0.14 s in",
+  "variations": [
+    {
+      "file": "heavy_cock_1.wav",
+      "seconds": 0.195,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_cock_2.wav",
+      "seconds": 0.197,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_cock_3.wav",
+      "seconds": 0.198,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,650 @@
+{
+  "about": "The wave-10-weapons sounds for the game: OGG Vorbis, 24 to 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis, each at its own rate and quality",
+  "channels": 1,
+  "sounds": {
+    "heavy_shot": {
+      "files": [
+        "heavy_shot_1.ogg",
+        "heavy_shot_2.ogg",
+        "heavy_shot_3.ogg"
+      ],
+      "gain": 0.902,
+      "seconds": [
+        1.909,
+        1.843,
+        1.853
+      ],
+      "peak_ms": [
+        18,
+        9,
+        7
+      ],
+      "event": "the heavy revolver fired. At the ear, on the shot. Never the same file twice running",
+      "rate": 32000,
+      "quality": 1
+    },
+    "heavy_draw": {
+      "files": [
+        "heavy_draw_1.ogg"
+      ],
+      "gain": 0.468,
+      "seconds": [
+        0.381
+      ],
+      "peak_ms": [
+        326
+      ],
+      "event": "the heavy revolver comes up (0.42 s): the hammer is back at 0.33 s",
+      "rate": 32000,
+      "quality": 2
+    },
+    "heavy_dry": {
+      "files": [
+        "heavy_dry_1.ogg",
+        "heavy_dry_2.ogg"
+      ],
+      "gain": 0.302,
+      "seconds": [
+        0.092,
+        0.092
+      ],
+      "peak_ms": [
+        2,
+        2
+      ],
+      "event": "the heavy revolver, empty",
+      "rate": 24000,
+      "quality": 2
+    },
+    "heavy_open": {
+      "files": [
+        "heavy_open_1.ogg"
+      ],
+      "gain": 0.299,
+      "seconds": [
+        0.39
+      ],
+      "peak_ms": [
+        178
+      ],
+      "event": "the heavy revolver's reload begins (its start is 0.5 s; on the beat 0.45): half cock, the gate, the empties out",
+      "rate": 32000,
+      "quality": 2
+    },
+    "heavy_round": {
+      "files": [
+        "heavy_round_1.ogg",
+        "heavy_round_2.ogg",
+        "heavy_round_3.ogg",
+        "heavy_round_4.ogg",
+        "heavy_round_5.ogg",
+        "heavy_round_6.ogg"
+      ],
+      "gain": 0.363,
+      "seconds": [
+        0.201,
+        0.201,
+        0.201,
+        0.201,
+        0.201,
+        0.201
+      ],
+      "peak_ms": [
+        121,
+        121,
+        121,
+        121,
+        121,
+        121
+      ],
+      "event": "one heavy round in. Six files, IN ORDER, each a shade higher (it holds five). It seats 0.12 s in: land that moment",
+      "rate": 24000,
+      "quality": 2
+    },
+    "heavy_gate": {
+      "files": [
+        "heavy_gate_1.ogg"
+      ],
+      "gain": 0.437,
+      "seconds": [
+        0.12
+      ],
+      "peak_ms": [
+        3
+      ],
+      "event": "the heavy revolver's reload ends: the gate shut. heavy_cock 0.2 s after it",
+      "rate": 24000,
+      "quality": 2
+    },
+    "heavy_cock": {
+      "files": [
+        "heavy_cock_1.ogg",
+        "heavy_cock_2.ogg",
+        "heavy_cock_3.ogg"
+      ],
+      "gain": 0.408,
+      "seconds": [
+        0.195,
+        0.197,
+        0.198
+      ],
+      "peak_ms": [
+        140,
+        138,
+        139
+      ],
+      "event": "the big hammer thumbed back: 0.35 s after a shot, and at the end of the reload. Its loudest click is 0.14 s in",
+      "rate": 24000,
+      "quality": 2
+    },
+    "heavy_swing": {
+      "files": [
+        "heavy_swing_1.ogg",
+        "heavy_swing_2.ogg"
+      ],
+      "gain": 0.219,
+      "seconds": [
+        0.34,
+        0.373
+      ],
+      "peak_ms": [
+        101,
+        113
+      ],
+      "event": "the blow with the barrel (Mouse 2), started with the press: the iron passes at about 0.11 s, the blow lands at 0.15",
+      "rate": 24000,
+      "quality": 2
+    },
+    "heavy_hit": {
+      "files": [
+        "heavy_hit_1.ogg",
+        "heavy_hit_2.ogg",
+        "heavy_hit_3.ogg"
+      ],
+      "gain": 0.563,
+      "seconds": [
+        0.164,
+        0.192,
+        0.157
+      ],
+      "peak_ms": [
+        23,
+        24,
+        12
+      ],
+      "event": "the barrel meets a man, at the blow. Placed at him, reach 8 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "heavy_stone": {
+      "files": [
+        "heavy_stone_1.ogg",
+        "heavy_stone_2.ogg"
+      ],
+      "gain": 0.368,
+      "seconds": [
+        0.15,
+        0.152
+      ],
+      "peak_ms": [
+        5,
+        3
+      ],
+      "event": "the blow with the barrel meets stone, adobe or iron. Placed where it lands, reach 8 m. On wood thud_boards, on the ground thud_dirt",
+      "rate": 24000,
+      "quality": 2
+    },
+    "pair_left": {
+      "files": [
+        "pair_left_1.ogg",
+        "pair_left_2.ogg",
+        "pair_left_3.ogg"
+      ],
+      "gain": 0.94,
+      "seconds": [
+        0.993,
+        0.936,
+        0.965
+      ],
+      "peak_ms": [
+        5,
+        8,
+        3
+      ],
+      "event": "two six-shooters: the LEFT hand's shot (Mouse 2). The right hand plays revolver_shot as it is",
+      "rate": 32000,
+      "quality": 2
+    },
+    "pair_draw": {
+      "files": [
+        "pair_draw_1.ogg"
+      ],
+      "gain": 0.427,
+      "seconds": [
+        0.351
+      ],
+      "peak_ms": [
+        291
+      ],
+      "event": "both six-shooters come up (0.4 s)",
+      "rate": 32000,
+      "quality": 2
+    },
+    "pair_reload": {
+      "files": [
+        "pair_reload_1.ogg"
+      ],
+      "gain": 0.437,
+      "seconds": [
+        3.121
+      ],
+      "peak_ms": [
+        2672
+      ],
+      "event": "both loaded in one move, started with the reload (3.2 s, on the beat 3.15): gates 0.21, empties 0.33 to 0.7, rounds 1.08 to 2.3, gates 2.56 and 2.67, hammers back 3.05. If the reload is broken off, stop it in 0.05 s",
+      "rate": 32000,
+      "quality": 1
+    },
+    "derringer_shot": {
+      "files": [
+        "derringer_shot_1.ogg",
+        "derringer_shot_2.ogg",
+        "derringer_shot_3.ogg"
+      ],
+      "gain": 0.496,
+      "seconds": [
+        0.267,
+        0.259,
+        0.248
+      ],
+      "peak_ms": [
+        5,
+        9,
+        5
+      ],
+      "event": "the lady's pistol fired. At the ear",
+      "rate": 32000,
+      "quality": 2
+    },
+    "derringer_draw": {
+      "files": [
+        "derringer_draw_1.ogg"
+      ],
+      "gain": 0.155,
+      "seconds": [
+        0.145
+      ],
+      "peak_ms": [
+        42
+      ],
+      "event": "the lady's pistol comes up (0.12 s): almost nothing",
+      "rate": 24000,
+      "quality": 1
+    },
+    "derringer_dry": {
+      "files": [
+        "derringer_dry_1.ogg",
+        "derringer_dry_2.ogg"
+      ],
+      "gain": 0.263,
+      "seconds": [
+        0.032,
+        0.032
+      ],
+      "peak_ms": [
+        3,
+        3
+      ],
+      "event": "the lady's pistol, empty",
+      "rate": 24000,
+      "quality": 2
+    },
+    "derringer_open": {
+      "files": [
+        "derringer_open_1.ogg"
+      ],
+      "gain": 0.216,
+      "seconds": [
+        0.262
+      ],
+      "peak_ms": [
+        44
+      ],
+      "event": "its barrels tipped up, two small cases out. Loudest at 0.04 s",
+      "rate": 32000,
+      "quality": 2
+    },
+    "derringer_round": {
+      "files": [
+        "derringer_round_1.ogg",
+        "derringer_round_2.ogg"
+      ],
+      "gain": 0.2,
+      "seconds": [
+        0.062,
+        0.062
+      ],
+      "peak_ms": [
+        40,
+        37
+      ],
+      "event": "one small round in: file 1, then file 2",
+      "rate": 32000,
+      "quality": 2
+    },
+    "derringer_shut": {
+      "files": [
+        "derringer_shut_1.ogg"
+      ],
+      "gain": 0.468,
+      "seconds": [
+        0.067
+      ],
+      "peak_ms": [
+        3
+      ],
+      "event": "its barrels shut. Loudest at once",
+      "rate": 32000,
+      "quality": 2
+    },
+    "dynamite_draw": {
+      "files": [
+        "dynamite_draw_1.ogg"
+      ],
+      "gain": 0.207,
+      "seconds": [
+        0.266
+      ],
+      "peak_ms": [
+        41
+      ],
+      "event": "a stick comes up (0.35 s): a coat and waxed paper",
+      "rate": 24000,
+      "quality": 2
+    },
+    "dynamite_match": {
+      "files": [
+        "dynamite_match_1.ogg",
+        "dynamite_match_2.ogg"
+      ],
+      "gain": 0.272,
+      "seconds": [
+        0.599,
+        0.616
+      ],
+      "peak_ms": [
+        63,
+        15
+      ],
+      "event": "at the event `lit`, at the ear: the match, and the fuse catches. dynamite_fuse from 0.25 s after it",
+      "rate": 24000,
+      "quality": 2
+    },
+    "dynamite_fuse": {
+      "files": [
+        "dynamite_fuse_1.ogg"
+      ],
+      "gain": 0.151,
+      "seconds": [
+        2
+      ],
+      "peak_ms": [
+        857
+      ],
+      "event": "the fuse in his own hand, a loop, from 0.25 s after `lit` until he throws it or it goes off. On the thrown stick it is boss_fuse",
+      "loop": true,
+      "rate": 24000,
+      "quality": 1
+    },
+    "dynamite_throw": {
+      "files": [
+        "dynamite_throw_1.ogg",
+        "dynamite_throw_2.ogg"
+      ],
+      "gain": 0.295,
+      "seconds": [
+        0.262,
+        0.268
+      ],
+      "peak_ms": [
+        57,
+        62
+      ],
+      "event": "at `stickThrown`, at the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "dynamite_lay": {
+      "files": [
+        "dynamite_lay_1.ogg",
+        "dynamite_lay_2.ogg"
+      ],
+      "gain": 0.328,
+      "seconds": [
+        0.215,
+        0.208
+      ],
+      "peak_ms": [
+        49,
+        10
+      ],
+      "event": "at `stickLaid`, at the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "lasso_draw": {
+      "files": [
+        "lasso_draw_1.ogg"
+      ],
+      "gain": 0.12,
+      "seconds": [
+        0.357
+      ],
+      "peak_ms": [
+        265
+      ],
+      "event": "the lasso comes up (0.35 s): leather, and the coil in his hand",
+      "rate": 24000,
+      "quality": 2
+    },
+    "lasso_whirl": {
+      "files": [
+        "lasso_whirl_1.ogg",
+        "lasso_whirl_2.ogg"
+      ],
+      "gain": 0.151,
+      "seconds": [
+        0.177,
+        0.17
+      ],
+      "peak_ms": [
+        88,
+        88
+      ],
+      "event": "the lasso, at the press (event `swing`): the loop round once, past his ear at 0.10 s",
+      "rate": 24000,
+      "quality": 1
+    },
+    "lasso_throw": {
+      "files": [
+        "lasso_throw_1.ogg",
+        "lasso_throw_2.ogg"
+      ],
+      "gain": 0.145,
+      "seconds": [
+        0.259,
+        0.261
+      ],
+      "peak_ms": [
+        66,
+        61
+      ],
+      "event": "at `rope` `throw`: the loop let go",
+      "rate": 24000,
+      "quality": 1
+    },
+    "lasso_run": {
+      "files": [
+        "lasso_run_1.ogg",
+        "lasso_run_2.ogg"
+      ],
+      "gain": 0.07,
+      "seconds": [
+        0.514,
+        0.56
+      ],
+      "peak_ms": [
+        187,
+        154
+      ],
+      "event": "with `throw`: the rope runs out through his hand. Stop it in 0.05 s when the loop lands (`man`, `thing`, `load`, `post`, `miss`)",
+      "rate": 24000,
+      "quality": 1
+    },
+    "lasso_man": {
+      "files": [
+        "lasso_man_1.ogg",
+        "lasso_man_2.ogg"
+      ],
+      "gain": 0.412,
+      "seconds": [
+        0.417,
+        0.414
+      ],
+      "peak_ms": [
+        237,
+        4
+      ],
+      "event": "at `rope` `man`: the loop shuts on him. Placed at the loop, reach 14 m, with lasso_pull at the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "lasso_wood": {
+      "files": [
+        "lasso_wood_1.ogg",
+        "lasso_wood_2.ogg"
+      ],
+      "gain": 0.463,
+      "seconds": [
+        0.436,
+        0.438
+      ],
+      "peak_ms": [
+        8,
+        4
+      ],
+      "event": "at `rope` `post`: the loop bites on wood. Placed at the loop, reach 14 m. At half its gain for `thing` and `load`",
+      "rate": 24000,
+      "quality": 2
+    },
+    "lasso_pull": {
+      "files": [
+        "lasso_pull_1.ogg",
+        "lasso_pull_2.ogg"
+      ],
+      "gain": 0.385,
+      "seconds": [
+        0.523,
+        0.539
+      ],
+      "peak_ms": [
+        109,
+        58
+      ],
+      "event": "the rope snaps straight and creaks, at the ear: 0.05 s after `man`, and at `post`",
+      "rate": 24000,
+      "quality": 2
+    },
+    "lasso_miss": {
+      "files": [
+        "lasso_miss_1.ogg",
+        "lasso_miss_2.ogg"
+      ],
+      "gain": 0.248,
+      "seconds": [
+        0.342,
+        0.342
+      ],
+      "peak_ms": [
+        12,
+        60
+      ],
+      "event": "at `rope` `miss`: the loop falls in the dust. Placed at the loop, reach 10 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "outlaw_pulled": {
+      "files": [
+        "outlaw_pulled_1.ogg",
+        "outlaw_pulled_2.ogg",
+        "outlaw_pulled_3.ogg"
+      ],
+      "gain": 0.38,
+      "seconds": [
+        0.353,
+        0.346,
+        0.351
+      ],
+      "peak_ms": [
+        66,
+        69,
+        63
+      ],
+      "event": "a man off his feet, by the rope or the barrel: the breath knocked out of him, no cry. Placed at him, reach 10 m. outlaw_fall (or _wood, _hard) when he meets the ground",
+      "rate": 24000,
+      "quality": 1
+    },
+    "outlaw_dragged": {
+      "files": [
+        "outlaw_dragged_1.ogg",
+        "outlaw_dragged_2.ogg"
+      ],
+      "gain": 0.18,
+      "seconds": [
+        1.461,
+        1.461
+      ],
+      "peak_ms": [
+        95,
+        136
+      ],
+      "event": "he is dragged over the ground: while e.drag > 0 and he lies. Goes with him, reach 8 m. Stop it in 0.1 s when he lies still",
+      "rate": 24000,
+      "quality": 1
+    },
+    "outlaw_rise": {
+      "files": [
+        "outlaw_rise_1.ogg",
+        "outlaw_rise_2.ogg"
+      ],
+      "gain": 0.221,
+      "seconds": [
+        0.968,
+        0.994
+      ],
+      "peak_ms": [
+        873,
+        868
+      ],
+      "event": "he gets up: started when 0.95 s is left of his time on the ground, so his last boot comes down as he stands. Placed at him, reach 8 m",
+      "rate": 24000,
+      "quality": 1
+    },
+    "weapon_found": {
+      "files": [
+        "weapon_found_1.ogg"
+      ],
+      "gain": 0.219,
+      "seconds": [
+        2.296
+      ],
+      "peak_ms": [
+        312
+      ],
+      "event": "a weapon found for the first time: his for good. At the ear, instead of the pickup's own sound",
+      "rate": 24000,
+      "quality": 2
+    }
+  }
+}

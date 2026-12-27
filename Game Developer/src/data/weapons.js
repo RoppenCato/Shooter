@@ -5,16 +5,34 @@
 // Robin, 2026-12-24 (in Virgil, AD's chat): "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with
 // right click), knife (throw with right click)". The coach gun is his shotgun and the repeater his rifle. New:
 // the sawn-off, the buffalo rifle with a telescope (his sniper) and the bowie knife.
+//
+// Robin, 2026-12-27: "Do dynamite, lasso, six-shooters and a small pistol (like a lady would use). I also want a heavy
+// revolver. Maybe instead, you would start with knife on 1, six shooter on 2. Then before each level you would choose
+// a loadout. And 1-2 new weapons on each map." A gun has no number of its own: its key is its place in his belt
+// (`slots` in src/sim/weapons.js). And: "there needs to be different ammo, but also some sharing ammo so its not
+// bothersome to use weapons": the four kinds are in AMMO below; which gun takes which is its `ammo`.
+
+/** What the guns are loaded with. `max`: the most spare ones he can carry of the kind. */
+export const AMMO = {
+  rounds: { name: 'Rounds', max: 96 }, // the six-shooter, the pair, the lady's pistol and the repeater: one round for all, as many carried it in 1880
+  shells: { name: 'Shells', max: 30 }, // both shotguns
+  big: { name: 'Heavy rounds', max: 24 }, // the buffalo rifle and the heavy revolver
+  sticks: { name: 'Dynamite', max: 0 }, // each stick is in his hand or his belt: there are no spare ones beside `mag`
+  knife: { name: 'Bowie knife', max: 0 },
+};
+
+/** What everybody starts with, and always has: the knife on 1 and the six-shooter on 2 (Robin, 2026-12-27). */
+export const START_GUNS = ['knife', 'revolver'];
+/** How many he takes along from the ranch beside the knife ("mine"). What he finds in the level comes on top. */
+export const CARRY = 4;
 
 export const WEAPONS = {
   revolver: {
     id: 'revolver',
     name: 'Six-shooter',
-    slot: 1,
-    ammo: 'revolver',
+    ammo: 'rounds',
     mag: 6,
     startReserve: 30,
-    maxReserve: 72,
     // Mouse 1: cock and fire, one careful shot. Held, it keeps shooting at this pace.
     primary: { interval: 0.4, pellets: 1, damage: 34, spread: 0.7, bloom: 0.8, kick: 2.2 },
     // Mouse 2: fan the hammer. Three times as fast, and it goes where it likes.
@@ -35,11 +53,9 @@ export const WEAPONS = {
   rifle: {
     id: 'rifle',
     name: 'Repeater',
-    slot: 2,
-    ammo: 'rifle',
+    ammo: 'rounds',
     mag: 12,
     startReserve: 12,
-    maxReserve: 60,
     // Mouse 1: a shot, then the lever.
     primary: { interval: 0.62, pellets: 1, damage: 58, spread: 1.6, aimedSpread: 0.1, bloom: 0.5, kick: 3.0 },
     // Mouse 2 held: shoulder the rifle and look down the sights. Steady and far, but slow on the feet.
@@ -56,11 +72,9 @@ export const WEAPONS = {
   shotgun: {
     id: 'shotgun',
     name: 'Coach gun',
-    slot: 3,
-    ammo: 'shotgun',
+    ammo: 'shells',
     mag: 2,
     startReserve: 8,
-    maxReserve: 30,
     // Mouse 1: one barrel.
     primary: { interval: 0.3, pellets: 9, damage: 11, spread: 4.6, bloom: 0, kick: 5.0 },
     // Mouse 2: both barrels at once. Twice the shot, wider, and a kick like a mule.
@@ -79,11 +93,9 @@ export const WEAPONS = {
   sawnoff: {
     id: 'sawnoff',
     name: 'Sawn-off',
-    slot: 4,
-    ammo: 'shotgun',
+    ammo: 'shells',
     mag: 2,
     startReserve: 6,
-    maxReserve: 30,
     // Mouse 1: one barrel; the second follows faster than the coach gun's.
     primary: { interval: 0.2, pellets: 9, damage: 11, spread: 8.5, bloom: 0, kick: 6.5 },
     // Mouse 2: both barrels at once.
@@ -102,11 +114,9 @@ export const WEAPONS = {
   longrifle: {
     id: 'longrifle',
     name: 'Buffalo rifle',
-    slot: 5,
-    ammo: 'longrifle',
+    ammo: 'big',
     mag: 1,
     startReserve: 7,
-    maxReserve: 20,
     // Mouse 1: the shot. From the hip it goes anywhere; through the glass, where the wires cross.
     primary: { interval: 0.45, pellets: 1, damage: 150, spread: 3.5, aimedSpread: 0, bloom: 0, kick: 8 },
     // Mouse 2 held: look through the glass (Robin: "aim with right click"). `zoom` 0.22 makes things 4.5 times
@@ -126,11 +136,9 @@ export const WEAPONS = {
   knife: {
     id: 'knife',
     name: 'Bowie knife',
-    slot: 6,
     ammo: 'knife',
     mag: 3,
     startReserve: 0,
-    maxReserve: 0,
     melee: true,
     // Mouse 1: a cut, forehand then backhand in turn. It lands `at` seconds after the press (the blade passing),
     // on the man within `reach` of the eye and within `arc` degrees of where he looks. `things`: what it does to
@@ -147,7 +155,109 @@ export const WEAPONS = {
     noise: 0,
     draw: 0.3,
   },
+  // Heavy: five rounds, slow, a kick like a mule, and the ball goes through a man into what is behind him.
+  heavy: {
+    id: 'heavy',
+    name: 'Heavy revolver',
+    ammo: 'big',
+    mag: 5,
+    startReserve: 10,
+    primary: { interval: 0.72, pellets: 1, damage: 92, spread: 0.6, bloom: 1.4, kick: 7 },
+    pierce: 0.7, // the part of its strength left when it has gone through a man
+    // Mouse 2: a blow with the barrel. Quiet, and it knocks a man off his feet for `down` seconds.
+    alt: { mode: 'blow', interval: 0.7, at: 0.15, damage: 30, reach: 1.9, arc: 34, ambush: 3, things: 70, down: 2.2, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 1.8,
+    bloomRecover: 5,
+    reload: { style: 'rounds', start: 0.5, round: 0.36, end: 0.44 },
+    head: 2.2,
+    falloff: [30, 80, 0.6],
+    range: 160,
+    noise: 60,
+    draw: 0.42,
+  },
+  // Two six-shooters: Mouse 1 is the right hand, Mouse 2 the left, and both may go at once. Twelve rounds and no careful aim.
+  pair: {
+    id: 'pair',
+    name: 'Two six-shooters',
+    ammo: 'rounds',
+    mag: 12,
+    startReserve: 24,
+    primary: { interval: 0.3, pellets: 1, damage: 34, spread: 1.9, bloom: 0.7, kick: 1.8 },
+    alt: { mode: 'pair', interval: 0.3, pellets: 1, damage: 34, spread: 1.9, bloom: 0.7, kick: 1.8 },
+    moveSpread: 1.2,
+    bloomRecover: 6,
+    reload: { style: 'break', time: 3.2 },
+    head: 2.2,
+    falloff: [18, 50, 0.45],
+    range: 120,
+    noise: 48,
+    draw: 0.4,
+  },
+  // The lady's pistol: two barrels, hardly heard, up in a blink, no use past ten metres.
+  derringer: {
+    id: 'derringer',
+    name: "Lady's pistol",
+    ammo: 'rounds',
+    mag: 2,
+    startReserve: 8,
+    primary: { interval: 0.24, pellets: 1, damage: 48, spread: 1.4, bloom: 1, kick: 2 },
+    // Mouse 2 held: it is hidden behind his back. A man who has not made up his mind takes `slow` times as long over it,
+    // and the first ball from there does `ambush` times as much to one who has noticed nothing.
+    alt: { mode: 'hide', time: 0.22, slow: 3.5, ambush: 3 },
+    moveSpread: 0.6,
+    bloomRecover: 7,
+    reload: { style: 'break', time: 1.1 },
+    head: 2.2,
+    falloff: [6, 16, 0.25],
+    range: 40,
+    noise: 14,
+    draw: 0.12,
+  },
+  // Dynamite: `mag` is how many sticks he has. Mouse 1 lights one: held it burns, let go it is thrown; too long, and it
+  // goes off in his hand. Mouse 2 lays one down that is not lit: a ball, or another blast, sets it off.
+  dynamite: {
+    id: 'dynamite',
+    name: 'Dynamite',
+    ammo: 'sticks',
+    mag: 5,
+    start: 3, // how many he starts a level with
+    startReserve: 0,
+    hand: 'dynamite', // no gun: its own rules in src/sim/hands.js
+    primary: { interval: 0.6, pellets: 1, damage: 0, spread: 0, bloom: 0, kick: 0, at: 0.16, fuse: 2.6, speed: 14, up: 2.2 },
+    alt: { mode: 'lay', interval: 0.6, damage: 0, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1,
+    falloff: [2, 3, 1],
+    range: 30,
+    noise: 0,
+    draw: 0.35,
+  },
+  // The lasso: Mouse 1 throws the loop. A man is pulled off his feet towards him, or off a roof; a bottle, a barrel or a
+  // box of rounds comes to his hand. Mouse 2 catches a post, a beam or the edge of a roof and pulls him up to it.
+  lasso: {
+    id: 'lasso',
+    name: 'Lasso',
+    ammo: null,
+    mag: 1,
+    startReserve: 0,
+    hand: 'lasso',
+    primary: { interval: 0.55, damage: 8, spread: 0, bloom: 0, kick: 0, at: 0.18, speed: 26, reach: 13, wide: 0.62, down: 2.4, drag: 8, near: 2.2 },
+    alt: { mode: 'climb', interval: 0.5, spread: 0, bloom: 0, kick: 0, at: 0.12, speed: 34, reach: 14, pull: 9 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1,
+    falloff: [2, 3, 1],
+    range: 13,
+    noise: 0,
+    draw: 0.35,
+  },
 };
+
+/** What the loop of the lasso slides off when he means to climb: earth, rock, cloth, glass, paper. Everything else holds it. */
+export const ROPE_SLIDES = ['ground', 'edge', 'rock', 'cloth', 'glass', 'water', 'plant', 'hay', 'paper'];
 
 /**
  * The thrown knife ("mine"). It flies where he looks at `speed`, with a little `lift` so that it keeps to the
@@ -204,23 +314,30 @@ export const BEAT = {
     longrifle: { primary: 0.45, aim: 0.3, draw: 0.6, reload: { time: 1.5 } },
     // knife: a cut every 3 steps (0.40); after a throw the next knife is in the hand 5 steps on
     knife: { primary: 0.45, alt: 0.75, draw: 0.3 },
+    heavy: { primary: 0.75, alt: 0.75, draw: 0.45, reload: { start: 0.45, round: 0.3, end: 0.45 } },
+    pair: { primary: 0.3, alt: 0.3, draw: 0.45, reload: { time: 3.15 } },
+    derringer: { primary: 0.3, aim: 0.15, draw: 0.15, reload: { time: 1.05 } },
+    dynamite: { primary: 0.6, alt: 0.6, draw: 0.3 },
+    lasso: { primary: 0.6, alt: 0.45, draw: 0.3 },
   },
 };
+
+/** Is Mouse 2 of this gun a thing that is held (the sights, the pistol behind his back) and not a shot? */
+export function isHeld(W) {
+  return W.alt.mode === 'aim' || W.alt.mode === 'hide';
+}
+
+/** Every weapon, in the order the lists of the game show them. */
+export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'lasso'];
 
 /** The same guns with their times on the beat. Nothing but the times differs. */
 export const WEAPONS_BEAT = Object.fromEntries(
   Object.entries(WEAPONS).map(([id, W]) => {
     const T = BEAT.times[id];
-    const alt = W.alt.mode === 'aim' ? { ...W.alt, time: T.aim } : { ...W.alt, interval: T.alt };
+    const alt = isHeld(W) ? { ...W.alt, time: T.aim } : { ...W.alt, interval: T.alt };
     return [id, { ...W, primary: { ...W.primary, interval: T.primary }, alt, reload: { ...W.reload, ...T.reload }, draw: T.draw }];
   }),
 );
-
-export const WEAPON_ORDER = ['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife'];
-
-/** The most spare rounds of each kind he can carry. Two guns may take the same kind (the coach gun and the sawn-off). */
-export const AMMO_MAX = {};
-for (const W of Object.values(WEAPONS)) AMMO_MAX[W.ammo] = Math.max(AMMO_MAX[W.ammo] ?? 0, W.maxReserve);
 
 /** How far the eye is at the glass, 0 to 1, for a gun with a telescope (`aim` is 0 at the hip to 1 at the eye). */
 export function scopeIn(weapon, aim) {
@@ -231,6 +348,9 @@ export function scopeIn(weapon, aim) {
 
 /** A shot at an outlaw who has not noticed the player does this much more (the reward for sneaking). */
 export const AMBUSH = 1.5;
+
+/** What strikes a man who lies on the ground does this much more; a cut there is as good as one from behind. */
+export const DOWN_HURT = 1.5;
 
 /** How much of its damage a shot still does at a distance. */
 export function falloff(weapon, dist) {

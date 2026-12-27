@@ -16,7 +16,6 @@ export default {
   spawn: { at: [0, 27], yaw: 0 },
   front: { at: [7, -57], y: 1.7, yaw: 34, pitch: 5 }, // the cabin in the hollow, a light in its window
   goal: { type: 'boss', enemy: 'varn', said: "Throws dynamite. Hit him as he throws, and it lands at his own feet." },
-  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found in Bitter Wells comes along
   roads: [
     { from: [0, 32], to: [0, -36], width: 7 },
     { from: [0, -36], to: [-15.5, -39], width: 3 },
@@ -105,16 +104,19 @@ export default {
   ],
 
   pickups: [
-    { kind: 'ammo-rifle', at: [-5, 14] },
+    { kind: 'weapon-lasso', at: [-5, 14] }, // left on the first rock: there are two men on the ledges ahead
+    { kind: 'ammo-rifle', at: [-12.8, -14.4] },
     { kind: 'tonic', at: [8.6, 6] },
     { kind: 'ammo-revolver', at: [-2, -6.6] },
     { kind: 'ammo-shotgun', at: [11, -11] },
     { kind: 'tonic', at: [-8.5, -26.5] },
-    { kind: 'ammo-revolver', at: [4.4, -19] },
+    { kind: 'weapon-dynamite', at: [4.4, -19] }, // by the camp's crates: Varn's
+    { kind: 'ammo-revolver', at: [4.6, -20.4] },
     { kind: 'canteen', at: [13.6, -26] },
     { kind: 'tonic', at: [-17.6, -37.6] },
     { kind: 'ammo-revolver', at: [-15.4, -56.4] },
     { kind: 'ammo-rifle', at: [8.4, -68] },
+    { kind: 'ammo-dynamite', at: [-6.6, -76.4] },
     { kind: 'ammo-shotgun', in: 'cabin', at: [-1.6, 0.6], y: 0.3 },
     { kind: 'tonic', at: [-5.2, -80.4] },
   ],

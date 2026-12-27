@@ -34,7 +34,7 @@ export const gunInHand = (hand, grip = 'pistol') => { const [g, w] = GRIPS[grip]
 /** Several places and turns by their shares; the first is the ground the others are laid on. */
 const blend = (list) => { let f = null; for (const [w, g] of list) { if (!f) { f = g; continue; } if (w <= 0) continue; f = new Frame(f.o.clone().lerp(g.o, w), f.q.clone().slerp(g.q, w)); } return f; };
 
-const turn = (t = [0, 0, 0]) => new THREE.Quaternion().setFromEuler(new THREE.Euler((t[1] ?? 0) * DEG, (t[0] ?? 0) * DEG, (t[2] ?? 0) * DEG, 'YXZ')); // yaw, pitch, roll
+export const turn = (t = [0, 0, 0]) => new THREE.Quaternion().setFromEuler(new THREE.Euler((t[1] ?? 0) * DEG, (t[0] ?? 0) * DEG, (t[2] ?? 0) * DEG, 'YXZ')); // yaw, pitch, roll
 /** Two bones from a to c, the joint pushed towards `hint`; the frames lie with y along the bone and x towards the hint. */
 function two(a, c, l1, l2, hint) {
   const d = c.clone().sub(a), L = clamp(d.length(), Math.abs(l1 - l2) + 0.02, (l1 + l2) * 0.9995), way = d.normalize(), k = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L);
@@ -48,6 +48,7 @@ function two(a, c, l1, l2, hint) {
  *   footL, footR: [x, z, yaw, up, pitch, roll], kneeL, kneeR: [x, y, z] ways,
  *   gun: { at: [x, y, z], aim: [yaw, pitch, roll], on: 'world' | 'chest' }   and / or  handR: { at, fingers, back, on }
  *   handL: { at, fingers, back, on: 'world' | 'chest' | 'hips' | 'gun' }, elbowL, elbowR: ways (in the chest's turn), grip,
+ *   away: [share, { at, aim, on }]: the gun is not in his hand but there (its holster)
  *   gun, handR and handL may each be a list [[share, that], ...]: every next one is laid over those before it by its share
  *   hat: { at: [x, y, z], turn: [..], } from its place on the head, in the world's ways;  skirt: [[out, side, hem], ...] degrees }
  */
@@ -76,6 +77,7 @@ export function standing(p) {
   const hand = blend(right);
   const way = (v) => V(...v).applyQuaternion(F.chest.q), shR = F.chest.at(-L.shoulderW, L.shoulderY - L.chestY, 0), armR = two(shR, hand.o, L.upper, L.fore, way(p.elbowR ?? [-0.5, -0.6, -0.6]));
   F.handR = new Frame(armR.c.clone(), hand.q); F.upperR = armR.upper; F.foreR = armR.fore; J.armR = armR; F.gun = gunInHand(F.handR, grip);
+  if (p.away?.[0] > 0) { const h = p.away[1], S = space(h); F.gun = blend([[1, F.gun], [p.away[0], new Frame(S.at(...h.at), S.q.clone().multiply(turn(h.aim)))]]); }
   const left = blend(many(p.handL).map(([w, h]) => [w, place(h)])), armL = two(F.chest.at(L.shoulderW, L.shoulderY - L.chestY, 0), left.o, L.upper, L.fore, way(p.elbowL ?? [0.5, -0.4, -0.8]));
   F.handL = new Frame(armL.c.clone(), left.q); F.upperL = armL.upper; F.foreL = armL.fore; J.armL = armL;
   // the skirt: each chain hangs from the hips; `out` swings it away from the legs, `side` round them, `hem` bends its lower half further

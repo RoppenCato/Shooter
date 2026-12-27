@@ -30,13 +30,14 @@ and returns the events of that step. The screen and the sound read `g` and the e
 | `sim/player.js` | the body: walk, sneak, crouch, jump (with a little forgiveness before and after an edge), fall |
 | `sim/weapons.js` | fire, each gun's Mouse 2, spread and bloom, reloading (a shot breaks off a round-by-round reload), switching |
 | `sim/enemies.js` | an outlaw: idle at his post, alert (goes to look), combat (keeps his distance, aims, shoots), his leash |
+| `sim/hands.js` | what is no gun: the stick of dynamite in his hand, the lasso's rope (`g.rope`) |
 | `sim/knife.js` | the bowie knife: the cut at arm's length; the thrown knife that flies, sticks, falls and is taken back |
 | `sim/things.js` | the things that can be handled: breaking, glass a ball goes through, carrying, stacking, throwing, the cart |
 | `sim/collide.js` | the world as boxes: moving a body with steps up, rays, lines of sight; what opens or moves is in `world.dyn` |
 | `sim/nav.js` | a grid of where a man can walk, and the path through it (doors that are locked block it) |
 | `sim/level.js` | reads a level file, builds its boxes, and says in plain words what is wrong with it |
 | `sim/bot.js` | a player made of rules, for the tests: only presses what a player can press |
-| `sim/progress.js` | the save: version 1, levels cleared with best time and bounty; a broken save gives a new one. Every level can be picked from the start (Robin, 2026-12-27) |
+| `sim/progress.js` | the save: version 3, levels cleared with best time and bounty, the weapons found and the belt; a broken save gives a new one. Every level can be picked from the start (Robin, 2026-12-27) |
 | `data/*.js` | the numbers: `player`, `weapons`, `enemies` (and the three difficulties), `pickups`, `props`, `things`, `skies` |
 | `data/levels/*.js` | the levels, as plain data; `index.js` is their order |
 
@@ -116,11 +117,11 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
 
 Robin, in Virgil, AD's chat: "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with right click),
 knife (throw with right click)". The coach gun is his shotgun and the repeater his rifle. Three are new. That they
-are these three is the studios' reading of his words; **every number, the keys 4 5 6 and where they lie are mine**.
+are these three is the studios' reading of his words; **every number and where they lie are mine**.
 
-| | Sawn-off (key 4) | Buffalo rifle (key 5) | Bowie knife (key 6) |
+| | Sawn-off | Buffalo rifle | Bowie knife |
 | --- | --- | --- | --- |
-| Holds | 2 shells, the coach gun's own (one stock for both guns) | 1 round, its own kind, 20 at most | 3 knives, from the start of every level |
+| Holds | 2 shells, the coach gun's own (one stock for both guns) | 1 heavy round, 24 spare at most | 3 knives, from the start of every level |
 | Mouse 1 | one barrel: 9 balls of 11, 8.5° wide; the second 0.20 s after (coach gun 0.30) | one ball of 150: any outlaw but the wanted man (two, or one to the head) | a cut: 55, lands 0.12 s after the press, reaches 1.9 m, one every 0.40 s, forehand then backhand |
 | Mouse 2 | both barrels, 11° wide | held: the eye to the glass in 0.30 s, 4.5 times bigger, the ball where the wires cross; walks at 1.6 m/s | throws it: leaves the hand 0.15 s after the press, the next knife is up 0.75 s after |
 | Reload | 1.20 s (coach gun 1.55) | 1.50 s, begins by itself 0.45 s after every shot; the eye is off the glass meanwhile | none: a thrown knife is walked over to take it back |
@@ -135,11 +136,10 @@ are these three is the studios' reading of his words; **every number, the keys 4
   and cloth; stone, adobe and iron throw it back and it falls, and that is heard 9 m off (in wood 5 m). It breaks
   glass on its way and flies on. If what it stands in moves, opens or breaks, it falls. It is taken back by walking
   over it (1.4 m, up to 2.3 m over his feet). With the last one thrown the gun he held before comes back by itself,
-  and 6 and the wheel pass the knife by until he has one again. Thrown at the sky it comes down inside the town.
-- **The keys** (Robin, 2026-12-27: "Each weapon should be assigned to a key 1-9."; "Q should make you switch between last selected"). A gun's number is
-  its `slot` in `src/data/weapons.js`: 1 six-shooter, 2 repeater, 3 coach gun, 4 sawn-off, 5 buffalo rifle, 6 knife; 7 to 9 are free. The key, its name in
-  the settings and its line on the screen follow from there. **Q** brings up the last gun used that he can take (`w.past`, newest first; `gunBefore`): at a level's
-  start the knife; with no knives left, the gun before that. Pressed again while the hand is still changing, it takes the change back at once, and so does
+  and its key and the wheel pass the knife by until he has one again. Thrown at the sky it comes down inside the town.
+- **The keys** (Robin, 2026-12-27: "Each weapon should be assigned to a key 1-9."; "Q should make you switch between last selected"): a weapon's key is its
+  place in the belt (the next section). **Q** brings up the last one used that he can take (`w.past`, newest first; `gunBefore`): at a level's start the
+  knife; with no knives left, the gun before that. Pressed again while the hand is still changing, it takes the change back at once, and so does
   the number of the gun he is leaving.
 - **Spare rounds are kept by their kind**, not by the gun (`w.reserve[W.ammo]`): the two shotguns share one stock.
 - New events: `swing { throw, back }`, `slash { hit }`, `knifeThrown`, `knifeHit { kind, point, dir, normal, mat,
@@ -147,6 +147,43 @@ are these three is the studios' reading of his words; **every number, the keys 4
   man who had not noticed the player (he goes down without a cry: Hank, SD's sound). New pickups: `weapon-sawnoff`, `weapon-longrifle`, `ammo-longrifle` (5),
   `knife` (one more, left lying when he has three).
 - On the beat test: the sawn-off 0.15 / 0.45 / 1.20, the buffalo rifle 0.45 / 0.30 / 1.50, the knife 0.45 / 0.75.
+
+## The belt, five weapons more, and the rounds (Robin, 2026-12-27)
+
+Robin: "Do dynamite, lasso, six-shooters and a small pistol (like a lady would use). I also want a heavy revolver. Maybe instead, you would start with
+knife on 1, six shooter on 2. Then before each level you would choose a loadout. And 1-2 new weapons on each map." and "there needs to be different
+ammo, but also some sharing ammo so its not bothersome to use weapons." **Every number and rule below is mine.**
+
+- **The belt** is `w.slots`: the knife first, always; then up to four of his choice (`CARRY`) in the order he took them; then what he finds in the level, on
+  the next free key. The wheel goes through all of it.
+- **Found is his**: the moment he picks a weapon up it is kept in the save (`recordFound`), also if the try ends badly, and it goes into the belt for the
+  next level when there is room. A weapon he owns already gives its rounds.
+- **The rounds** (`AMMO`): `rounds` (96 spare at most) for the six-shooter, the pair, the lady's pistol and the repeater; `shells` (30) for both
+  shotguns; `big` (24) for the buffalo rifle and the heavy revolver. A box he has no gun for becomes rounds.
+- **Where they lie**: Bitter Wells repeater and coach gun; Lantern Gulch lasso and dynamite; the Noon Train sawn-off and lady's pistol; the Canyon Queen
+  heavy revolver; Amber Lake buffalo rifle; the Paper Circus the pair. Every level can be done with the knife and the six-shooter alone (the bot, below).
+
+| | Mouse 1 | Mouse 2 | Holds, loads | Heard |
+| --- | --- | --- | --- | --- |
+| Heavy revolver | 92, one every 0.72 s; goes through a man at 0.7 of its strength | a blow with the barrel: 30, no noise, he is off his feet for 2.2 s | 5, round by round (0.36 s each) | 60 m |
+| Two six-shooters | the right hand: 34, one every 0.30 s, wider than one gun | the left hand, on its own time: both at once is twice as fast | 12, all in one move of 3.2 s | 48 m |
+| Lady's pistol | 48 close, a quarter of it past 16 m; up in 0.12 s | held: behind his back. A man who has not made up his mind takes 3.5 times as long over it, and the first ball from there does three times as much to one who has noticed nothing | 2, in 1.1 s | 14 m |
+| Dynamite | pressed it is lit, let go it is thrown; 2.6 s of fuse in all, in his hand too | lays a stick down, not lit: a ball or another blast sets it off | 3 at a level's start, 5 at most | the blast |
+| Lasso | the loop, 13 m: a man is off his feet for 2.4 s and dragged to 2.2 m before him, or falls off his roof; a thing or a box of rounds comes to his hand | a rope to a wall, a post or a roof's edge, 14 m: it pulls him up; rock and iron let it slide off (`ROPE_SLIDES`) | | not at all |
+
+- **A man off his feet** (`e.down`, `tripEnemy` in `sim/enemies.js`) lies, does nothing, and what strikes him does half as much again (`DOWN_HURT`); a cut there is
+  as good as one from behind. A wanted man stands: the rope burns him and that is all.
+- `sim/shape.js` is the one place that says how tall a man is as he stands, crouches or lies, for the balls, the knife and the rope.
+- New events: `lit`, `thrown { kind: 'stick' }`, `stickLaid`, `rope { what }` (throw, man, thing, load, post, miss), `enemyDown { rope }`, `enemyUp`; `swing` and `slash`
+  carry `blow`; `pickup` carries `weapon` and `key` when it is new to him.
+
+## His ranch (Robin, 2026-12-27)
+
+"I think in between levels we could have that you are on your ranch (and your house). Then you go to a board outside to pick a level or something."
+
+`src/data/ranch.js`, id `ranch-home`: a level like any other with the goal `home`: nobody to fight, it never ends, and it is in no list of levels. What a place does
+when he presses E there is `places: [{ at, y, text, opens }]`; the event is `opens { page }`: the board by the gate opens the levels, the rack in the house what
+goes along. North of the yard is a range to try weapons on: bottles, crates, a barrel. Leaving the belt's page gives every weapon loaded again.
 
 ## No swarm (Robin, 2026-12-24)
 
@@ -506,7 +543,11 @@ numbers in `src/data/player.js`). The level says so on its card.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-**The newest, with bosses, stars and every door open to the outlaws** (`npm run bot:many -- all all 16`, 2026-12-27; games
+**With only the knife and the six-shooter** (2026-12-27, the belt; `test/bot.test.js`, cleared of 6 seeds on Greenhorn / Gunslinger / Desperado): Bitter Wells
+6, 6, 5, Lantern Gulch 6, 6, 6, the Noon Train 6, 6, 6, the Canyon Queen 6, 5, 4, Amber Lake 6, 6, 1, the Paper Circus 6, 4, 1. The bot uses no dynamite and no rope. On
+Desperado the lake and the circus want more than a six-shooter, and that is meant: they can be played last, with what the others gave him.
+
+**Before the belt, with bosses, stars and every door open to the outlaws** (`npm run bot:many -- all all 16`, 2026-12-27; games
 cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunslinger). The bot fetches the three stars too.
 
 | Level | G / G / D | Time | Par |

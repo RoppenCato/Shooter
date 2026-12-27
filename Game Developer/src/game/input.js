@@ -7,10 +7,10 @@
 // main.js asks "leave the page?" as a last guard, and C crouches too.
 
 import { ACTIONS, sameKey } from './keys.js';
-import { WEAPON_ORDER } from '../data/weapons.js';
 
 const SENS = 0.0022; // radians a pixel at sensitivity 1
-const GUNS = [...WEAPON_ORDER, 'last'];
+/** What a gun key asks the rules for: the place in the belt, or 'last'. */
+const gunOf = (id) => (id === 'last' ? id : /^slot\d$/.test(id) ? Number(id.slice(4)) : null);
 
 export function makeInput(canvas, settings, hooks = {}) {
   const keys = new Set(); // the keys and buttons down now
@@ -35,7 +35,7 @@ export function makeInput(canvas, settings, hooks = {}) {
     } else if (id === 'sneak') stays.sneak = settings.sneakToggle && !stays.sneak;
     else if (id === 'crouch') stays.crouch = settings.crouchToggle && !stays.crouch;
     else if (id === 'jump' || id === 'reload' || id === 'use' || id === 'beat') st[id] = true;
-    else if (GUNS.includes(id)) st.weapon = id;
+    else if (gunOf(id) !== null) st.weapon = gunOf(id);
   }
 
   const onMove = (e) => {

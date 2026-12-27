@@ -27,6 +27,8 @@ when the AI tests.
 - `dev.paused = true` stops the game's clock · `dev.god = true` keeps the player alive
 - `dev.view.setFinish({ steps: [0, 0, 0, 0, 0.16, 0.4, 0.72, 1], stepLamps: false })` tries the light in steps (look 2) in the
   running game; `dev.view.setFinish(null)` is the smooth light again
+- `dev.start('ranch-home')` or `?level=ranch-home`: his ranch · `?guns=1`: every weapon in the belt · `dev.keep({ found: [...], belt: [...] })` changes the save in
+  memory only, `dev.save()` shows it
 - `dev.beat(2)` sets the beat test (0 off, 1 in time, 2 locked) without keeping it
 - `dev.state()` where the player is, the stats, what the last frame cost · `dev.game()` the whole state
 

@@ -38,7 +38,18 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   shift, crouch on ctrl." Nothing of this is changed. Added by Wade, GD (mine): W A S D to move, the mouse to look,
   the wheel for the guns, Escape for the pause, C as a second crouch key.
 - **The keys of the guns** (Robin, 2026-12-27): "Each weapon should be assigned to a key 1-9." and "Q should make you switch between last
-  selected. So that you could go between gun and knife easily for example". 1 to 6 are taken; 7, 8 and 9 wait for new ones.
+  selected. So that you could go between gun and knife easily for example". Since the same day a gun has no number of its own: its key is
+  its place in the belt (next).
+- **The weapons he owns, and the belt** (Robin, 2026-12-27): "Do dynamite, lasso, six-shooters and a small pistol (like a lady would use). I also
+  want a heavy revolver. Maybe instead, you would start with knife on 1, six shooter on 2. Then before each level you would choose a loadout. And
+  1-2 new weapons on each map." How it is done is Wade, GD's (mine): the knife is always 1; up to four more of his choice on 2 to 5; what he finds in
+  a level takes the next key at once and is his for good; which weapon lies on which map.
+- **The rounds** (Robin, 2026-12-27): "there needs to be different ammo, but also some sharing ammo so its not bothersome to use weapons." Mine:
+  three kinds. Rounds for the six-shooter, the pair, the lady's pistol and the repeater; shells for both shotguns; heavy rounds for the buffalo
+  rifle and the heavy revolver. A box he has no gun for counts as rounds.
+- **His ranch between the levels** (Robin, 2026-12-27): "I think in between levels we could have that you are on your ranch (and your house). Then you go
+  to a board outside to pick a level or something." What stands there is mine: the house with a gun rack, a barn, a corral, a place to shoot, the
+  board by the gate.
 - **Mouse 2 on each gun** (Wade, GD, mine, 2026-12-22, to be played and judged): the six-shooter fans its hammer
   (three times as fast, far wilder); the repeater comes up to the shoulder (sights: steady and far, slow on the
   feet); the coach gun fires both barrels at once. For the sawn-off, the rifle with the glass and the knife,
@@ -230,6 +241,9 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 
 - 2026-12-27: the game is called Long Gone, in Virgil, AD's chat: "Lets call it Long Gone".
 - 2026-12-27: each weapon on a key from 1 to 9, and Q goes between the last two (his words under "How it plays").
+- 2026-12-27: five more weapons (dynamite, a lasso, two six-shooters, a lady's small pistol, a heavy revolver); everybody starts with the knife on 1 and
+  the six-shooter on 2, chooses what goes along before each level, and finds one or two new ones on each map; rounds of different kinds, some of
+  them shared; his ranch, with his house and a board to pick a level from, between the levels (his words under "How it plays").
 
 ## Open questions
 
@@ -241,7 +255,8 @@ their section with the date.
 3. Browser only, or a desktop app as well later (Wade, GD, 2026-12-22).
 4. The screen he judges on, and the weakest computer it must run on (Wade, GD, 2026-12-22).
 5. Where it is published, and when friends play (Wade, GD, 2026-12-22).
-6. Do guns and rounds carry over from one level to the next, or does each level start with its own (Wade, GD).
+6. Answered for the guns: what he finds is his, and he chooses before each level (Robin, 2026-12-27). Rounds do not carry over: each level starts with
+   the same few for each gun (Wade, GD, mine).
 7. What a fall costs: the level again from its start, or from a checkpoint (Wade, GD).
 8. How the player is guided: a line of text for the goal as now, or more, or less (Wade, GD).
 9. Every level its own time of day, as now, or one day that passes through the game (Wade, GD).

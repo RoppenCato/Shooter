@@ -1,0 +1,13 @@
+{
+  "name": "derringer_shut",
+  "category": "wave-10-weapons",
+  "gain": 0.468,
+  "use": "its barrels shut. Loudest at once",
+  "variations": [
+    {
+      "file": "derringer_shut_1.wav",
+      "seconds": 0.067,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -705,11 +705,21 @@ export function readLevel(data, plans = PLANS) {
   }
 
   // The goal
-  const goal = data.goal?.type === 'boss' ? { type: 'boss', enemy: data.goal.enemy, said: data.goal.said ?? null } : { type: 'all' };
-  if (data.goal && data.goal.type !== 'boss' && data.goal.type !== 'all') say(`The goal "${data.goal.type}" does not exist; it is "boss" (bring down one named outlaw) or "all".`);
+  const goal = data.goal?.type === 'boss' ? { type: 'boss', enemy: data.goal.enemy, said: data.goal.said ?? null } : { type: data.goal?.type === 'home' ? 'home' : 'all' };
+  if (data.goal && !['boss', 'all', 'home'].includes(data.goal.type)) say(`The goal "${data.goal.type}" does not exist; it is "boss" (bring down one named outlaw), "all" or "home" (nobody to fight, and it never ends).`);
+  if (goal.type === 'home') goal.said = data.goal.said ?? null;
   if (goal.type === 'boss' && !enemyIds.has(goal.enemy)) say(`The goal is to bring down "${goal.enemy}", but no outlaw has that id.`);
   goal.stars = stars;
-  if (!enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
+  if (goal.type !== 'home' && !enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
+
+  // Places where E opens a page of the menu: the board and the rack at home. { id, at, y, text, opens }.
+  const places = [];
+  for (const [n, raw] of (data.places ?? []).entries()) {
+    const s = local(raw, `Place number ${n + 1}`);
+    const at = twoNumbers(s.at);
+    if (!at || !s.text || !s.opens) say(`Place number ${n + 1} needs "at": [x, z], "text" and "opens".`);
+    else places.push({ id: s.id ?? `place${n + 1}`, x: at[0], y: num(s.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1]))) + 1.4, z: at[1], text: s.text, opens: s.opens });
+  }
 
   // Every lock has a key somewhere.
   for (const d of doors) {
@@ -796,7 +806,6 @@ export function readLevel(data, plans = PLANS) {
     sky,
     seed: num(data.seed, 1),
     par: num(data.par, 300),
-    loadout: (data.loadout ?? []).filter((id) => typeof id === 'string'),
     bounds,
     spawn,
     world,
@@ -808,6 +817,7 @@ export function readLevel(data, plans = PLANS) {
     enemies,
     pickups,
     secrets,
+    places,
     goal,
     // Where the title's picture is taken from: [x, z], the eye's height, which way (degrees), how near.
     front: data.front ? { x: data.front.at[0], z: data.front.at[1], y: data.front.y ?? 1.7, yaw: ((data.front.yaw ?? 0) * Math.PI) / 180, pitch: ((data.front.pitch ?? 0) * Math.PI) / 180, zoom: data.front.zoom ?? 0.8, drift: data.front.drift ?? 0.6 } : null,
@@ -821,9 +831,11 @@ export function readLevel(data, plans = PLANS) {
     haze: Math.max(0.05, num(data.haze, 1)),
     air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
     ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
+    yard: data.yard ?? null, // for the ear alone: his ranch, and where the hens are heard
     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
     circus: data.circus === true, // Virgil, AD draws all of it (assets/models/circus/circus.js)
     queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
+    lake: data.lake === true, // and here the water, the far land and the houses (assets/models/lake/amber.js)
     horses,
     cards,
     sets,

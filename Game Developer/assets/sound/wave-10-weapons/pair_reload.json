@@ -1,0 +1,13 @@
+{
+  "name": "pair_reload",
+  "category": "wave-10-weapons",
+  "gain": 0.437,
+  "use": "both loaded in one move, started with the reload (3.2 s, on the beat 3.15): gates 0.21, empties 0.33 to 0.7, rounds 1.08 to 2.3, gates 2.56 and 2.67, hammers back 3.05. If the reload is broken off, stop it in 0.05 s",
+  "variations": [
+    {
+      "file": "pair_reload_1.wav",
+      "seconds": 3.121,
+      "peak_dbfs": -1
+    }
+  ]
+}

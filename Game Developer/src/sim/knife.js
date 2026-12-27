@@ -13,6 +13,7 @@
 
 import { raycast, rayBox, clearLine } from './collide.js';
 import { shootSoft, damageThing } from './things.js';
+import { shapeOf, bodyBox, headBox } from './shape.js';
 import { AMBUSH, KNIFE, WEAPONS } from '../data/weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
 import { PICKUP_REACH } from '../data/things.js';
@@ -45,7 +46,7 @@ export function slash(g, origin, dir, W, spec, events, api) {
     const flat = Math.hypot(fx, fz);
     if (flat - B.bodyHalf > spec.reach) continue;
     // The height at which the line of the look meets him, kept on his body.
-    const ty = clamp(oy + (dy / level) * flat, e.y + 0.25, e.y + B.bodyTop - 0.03);
+    const ty = clamp(oy + (dy / level) * flat, e.y + 0.25, e.y + shapeOf(e).top - 0.03);
     const fy = ty - oy;
     const d = Math.hypot(flat, fy) || 1e-6;
     if (d - B.bodyHalf > spec.reach) continue;
@@ -58,8 +59,11 @@ export function slash(g, origin, dir, W, spec, events, api) {
     at = [ox + fx * k, ty, oz + fz * k];
   }
   if (who) {
-    const damage = spec.damage * (who.wasUnaware ? spec.ambush : 1);
-    const killed = api.strike(who, damage, false, true, who.wasUnaware);
+    // A man on the ground is as easy as one who looks the other way.
+    const easy = who.wasUnaware || who.down > 0;
+    const damage = spec.damage * (easy ? spec.ambush : 1);
+    const killed = api.strike(who, damage, false, true, easy);
+    if (!killed && spec.down) api.trip(who, spec.down);
     return { kind: 'enemy', point: at, enemy: who.id, killed, damage };
   }
   const wall = raycast(g.world, ox, oy, oz, dx, dy, dz, spec.reach);
@@ -163,24 +167,13 @@ function fly(g, k, dt, events, api) {
   let head = false;
   for (const e of g.enemies) {
     if (!e.alive) continue;
-    BOX.x0 = e.x - B.bodyHalf;
-    BOX.x1 = e.x + B.bodyHalf;
-    BOX.z0 = e.z - B.bodyHalf;
-    BOX.z1 = e.z + B.bodyHalf;
-    BOX.y0 = e.y;
-    BOX.y1 = e.y + B.bodyTop;
-    let t = rayBox(BOX, k.x, k.y, k.z, dx, dy, dz, best, null);
+    let t = rayBox(bodyBox(e, BOX), k.x, k.y, k.z, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
       who = e;
       head = false;
     }
-    BOX.x0 = e.x - B.headHalf;
-    BOX.x1 = e.x + B.headHalf;
-    BOX.z0 = e.z - B.headHalf;
-    BOX.z1 = e.z + B.headHalf;
-    BOX.y0 = e.y + B.bodyTop;
-    BOX.y1 = e.y + B.headTop;
+    if (!headBox(e, BOX)) continue;
     t = rayBox(BOX, k.x, k.y, k.z, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;

@@ -164,3 +164,19 @@ Robin, 2026-12-27: "The second one". Every screen looked at in the running game 
 Not found by this, and his to feel: whether the slips take too much of the screen in a fight, whether the words are big enough on his screen.
 
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._
+
+## Not Robin's: 2026-12-27, five weapons, the belt and the ranch, played by the bot and walked by Wade, GD
+
+Robin, 2026-12-27: "Do dynamite, lasso, six-shooters and a small pistol (like a lady would use). I also want a heavy revolver." and "in between levels we
+could have that you are on your ranch". The bot with only the knife and the six-shooter: 108 whole games, 92 cleared (Greenhorn 36 of 36, Gunslinger 33, Desperado 23;
+the table is in `docs/state/rules.md`). Every new weapon used by hand at the ranch or in Bitter Wells, at 1920 x 1080, with every sound started by name.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| The bottles to practise on stood in the west, before the low sun. | The range lies north of the yard, the sun at his back. | What is to be aimed at never stands before the sun. |
+| He stood at home with a porch post over a third of the picture. | A step off the porch, yard, board and gate in one look. | The first look at a place is chosen, as a picture is. |
+| Varn's fuse and blast were never fetched for the player's own dynamite. | Each sound is asked for once, by its own name. | A sound is checked by the list of what was started, not by "no error". |
+| The barn was empty. | Two stalls, hay, a table and a chair; the rest is Virgil, AD's. | |
+
+Not found by this, and his to feel: whether the lasso is fun or fiddly, whether dynamite is too strong, whether the walk to the board is a pleasure or in the way
+on the tenth time (the menu's "Levels" goes there at once).

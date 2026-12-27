@@ -56,6 +56,15 @@ export function makeThings(scene, glowTexture) {
     box(g, metal, 0.035, 0.018, 0.018, 0.022, -0.035, 0);
     g.scale.setScalar(1.5);
   };
+  /** A revolver on its side, `k` times its own size so it is seen across a room. */
+  const revolver = (g, k) => {
+    box(g, M.steel, 0.018, 0.018, 0.19, 0, 0.03, -0.14);
+    drum(g, M.steel, 0.022, 0.022, 0.045, 0, 0.022, -0.03, Math.PI / 2);
+    box(g, M.steel, 0.02, 0.045, 0.08, 0, 0.018, -0.02);
+    box(g, M.walnut, 0.024, 0.09, 0.036, 0, -0.035, 0.035).rotation.x = -0.36;
+    g.rotation.x = 0.35;
+    g.scale.setScalar(k);
+  };
   const MAKE = {
     'ammo-revolver': rounds(M.red),
     'ammo-rifle': rounds(M.blue),
@@ -111,6 +120,49 @@ export function makeThings(scene, glowTexture) {
       box(g, M.walnut, 0.024, 0.032, 0.11, 0, 0, 0.065);
       g.rotation.x = 0.9;
       g.scale.setScalar(1.3);
+    },
+    'ammo-dynamite': (g) => {
+      for (const [x, z] of [[-0.027, 0.015], [0.027, 0.015], [0, -0.031]]) drum(g, M.red, 0.026, 0.026, 0.24, x, 0, z);
+      drum(g, M.cork, 0.064, 0.064, 0.03);
+      drum(g, M.cork, 0.006, 0.006, 0.1, 0, 0.17, 0);
+      g.rotation.z = 0.35;
+    },
+    'weapon-dynamite': (g) => {
+      box(g, M.walnut, 0.34, 0.16, 0.24, 0, -0.05, 0);
+      for (const x of [-0.1, -0.034, 0.034, 0.1]) for (const z of [-0.05, 0.05]) drum(g, M.red, 0.026, 0.026, 0.2, x, 0.06, z);
+      box(g, M.cream, 0.345, 0.07, 0.12, 0, -0.05, 0);
+    },
+    'weapon-lasso': (g) => {
+      for (let i = 0; i < 5; i++) {
+        const t = new THREE.Mesh(new THREE.TorusGeometry(0.15 + 0.008 * (i % 3), 0.013, 6, 22), M.cork);
+        t.position.set(0, 0, -0.024 + i * 0.012);
+        t.rotation.z = i;
+        t.castShadow = true;
+        g.add(t);
+      }
+      g.rotation.x = 0.5;
+    },
+    'weapon-heavy': (g) => {
+      revolver(g, 1.75);
+    },
+    'weapon-pair': (g) => {
+      const a = new THREE.Group();
+      const b = new THREE.Group();
+      revolver(a, 1.3);
+      revolver(b, 1.3);
+      a.position.set(-0.05, 0, 0.02);
+      b.position.set(0.05, 0, -0.02);
+      b.rotation.set(-0.5, Math.PI, 0);
+      a.rotation.x = 0.5;
+      g.add(a, b);
+    },
+    'weapon-derringer': (g) => {
+      box(g, M.steel, 0.02, 0.022, 0.09, 0, 0.03, -0.05);
+      box(g, M.steel, 0.02, 0.022, 0.09, 0, 0.006, -0.05);
+      box(g, M.brass, 0.024, 0.05, 0.04, 0, 0.014, 0.01);
+      box(g, M.cream, 0.024, 0.075, 0.034, 0, -0.03, 0.045).rotation.x = -0.45;
+      g.rotation.x = 0.35;
+      g.scale.setScalar(1.9);
     },
     'key-iron': key(M.iron),
     'key-brass': key(M.brass),

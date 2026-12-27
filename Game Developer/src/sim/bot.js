@@ -57,19 +57,18 @@ export function botInput(g, bot, dt) {
   }
   // With nothing left to shoot with, it does not stand and look at him: it goes for rounds.
   // The knife is not counted: the bot does not use it.
-  const armed = ['revolver', 'rifle', 'shotgun'].some((id) => w.owned[id] && w.mag[id] + w.reserve[id] > 0);
+  // Something in it, or something to put in it. Dynamite and the lasso it leaves in the belt.
+  const has = (id) => w.owned[id] && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0;
+  const GUNS = ['revolver', 'pair', 'heavy', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'derringer'];
+  const armed = GUNS.some(has);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
 
   if (target) {
     const d = Math.hypot(target.x - ex, target.z - ez);
     // The gun for the distance, of those with something in them.
-    const has = (id) => w.owned[id] && w.mag[id] + w.reserve[id] > 0;
-    let gun = has('revolver') ? 'revolver' : null;
-    if (d < 9 && has('shotgun')) gun = 'shotgun';
-    else if (d > 24 && has('rifle')) gun = 'rifle';
-    gun = gun ?? ['rifle', 'shotgun', 'revolver'].find(has) ?? w.current;
+    const gun = (d < 9 ? ['shotgun', 'sawnoff', 'pair'] : d > 24 ? ['rifle', 'longrifle'] : []).concat(GUNS).find(has) ?? w.current;
     if (gun !== w.current && !w.swap) input.weapon = gun;
-    const aimY = target.y + (d < 20 && w.current !== 'shotgun' ? B.bodyTop + 0.14 : 1.05);
+    const aimY = target.y + (d < 20 && !w.current.match(/shotgun|sawnoff/) ? B.bodyTop + 0.14 : 1.05);
     if (target.id !== bot.lastTarget) {
       bot.lastTarget = target.id;
       bot.seenT = 0;
@@ -115,7 +114,7 @@ export function botInput(g, bot, dt) {
     fromDynamite(g, bot, input);
   } else {
     const W = WEAPONS[w.current];
-    if (w.mag[w.current] < W.mag && w.reserve[w.current] > 0 && !w.reload) input.reload = true;
+    if (w.mag[w.current] < W.mag && (w.reserve[W.ammo] ?? 0) > 0 && !w.reload) input.reload = true;
     const goal = chooseGoal(g, bot);
     // A thing it has walked at for a long while and come no nearer to (it cuts a doorway's corner now and then):
     // leave it for a minute and want something else. A long walk that gets shorter is no reason to give up: in
@@ -441,7 +440,7 @@ function chooseGoal(g, bot) {
   let bestD = Infinity;
   const wanted = (k) => {
     const def = PICKUPS[k.kind];
-    return def.star || (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && w.owned[def.ammo] && w.mag[def.ammo] + w.reserve[def.ammo] < 14);
+    return def.star || (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && def.ammo !== 'sticks' && (w.mag.revolver + w.reserve.rounds < 14 || w.slots.some((id) => WEAPONS[id].ammo === def.ammo && w.mag[id] + w.reserve[def.ammo] < 6)));
   };
   // What he set out for he goes on wanting while it is worth having. A man who weighs two boxes anew at every
   // step can walk between them for good: at the veranda's steps one was nearer from the boards and the other

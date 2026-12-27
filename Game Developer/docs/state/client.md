@@ -148,6 +148,10 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
   in the import at the top of `menu.js`; only the one that hangs is loaded.
 - **The words are live letters**: his font files for names and buttons (capitals only), the computer's own book letter for sentences.
 - **The wanted men engraved**: `assets/menu/men` (Virgil, AD, 194 KB), on the wanted board and on the paid one. A man without a picture is only named.
+- **The way through** (Robin, 2026-12-27: his ranch between the levels, a loadout before each): the title's first board leads to his ranch; there E at the board
+  opens the levels, a picked level opens "Your belt" when he owns more than two weapons, and that page's "Ride out" starts it. A level that ends, well or
+  badly, leads home. The rack in his house opens the same page with "That will do". The page (`belt` in `menu.js`, the words in `weapon-words.js`): his weapons
+  as planks, the ones that go along with their key; beside them what the one under the mouse does and which guns it shares rounds with.
 - **The pages** (`menu.js`): the title, the place itself behind it (`front` in the level; the eye looks half a screen past the thing, so it stands
   beside the boards); the levels, with the picked one's wanted board; settings; how to play; the pause, with a board of how it stands; "Paid in
   full"; "Here lies a stranger".
@@ -161,11 +165,15 @@ fights. Under the middle what E would do and at most three short words for what 
 spread. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
 stand left of the middle for four seconds. The keys in every line are the ones he has set.
 
+**The five new weapons in the hand** (`src/view/standins.js`, block shapes until Virgil, AD's): their movements are in `viewmodel.js` (the blow, the pistol behind his
+back, the stick raised with its fuse, the lasso whirled, two guns each with its own kick). The rope in the world is `src/view/rope.js`: a band that turns to the eye. A man off
+his feet is tipped onto his face and up again (`lay` in `view.js`), also a stand-in.
+
 1 rem is 16 dots at 1080 and follows the height, or the width on a screen narrower than 16 by 10.
 
 - The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
   halo that is seen in the dark. A stand-in until Virgil, AD's.
-- Pictures: `docs/shots/120-long-gone.jpg`, `115` to `119`, and `121-guns-and-numbers.jpg`. The paper he turned down: 109 to 113.
+- Pictures: `docs/shots/120-long-gone.jpg`, `115` to `119`, `121-guns-and-numbers.jpg`, and of the ranch, the belt and the new weapons `122` to `126`. The paper he turned down: 109 to 113.
 
 ## The settings and the save (`src/game`)
 
@@ -182,8 +190,9 @@ how it was from the start. Five pages (`src/ui/settings-pages.js`), every row an
 - **Game**: how hard the outlaws are, the crosshair's kind and size, the mark when you hit, the size of the words, the gun's other way
   told or not, the beat test, and forgetting what is cleared (asks once more).
 
-`storage.js`: the save under `shooter.save` (what a save is: `src/sim/progress.js`, **version 2 since 2026-12-27**: the gold stars found also in a
-try that failed, and the hardest a level was cleared on; a save of version 1 is read and brought up).
+`storage.js`: the save under `shooter.save` (what a save is: `src/sim/progress.js`, **version 3 since 2026-12-27**: the weapons he has found and his
+belt; version 2: the gold stars found also in a try that failed, and the hardest a level was cleared on. Older saves are read and brought up: one that has cleared
+levels owns the weapons that lie on them).
 
 ## A train's picture (`src/view/train.js`, Wade, GD, 2026-12-26; the outsides a stand-in until Virgil, AD's)
 

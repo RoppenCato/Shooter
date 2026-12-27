@@ -19,6 +19,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `canyon-queen` | The Canyon Queen (level 4, a grand hotel on a mesa over the canyons at dusk; ordered by Robin 2026-12-26, the name is mine). Its boss: Colonel Rook. Its hidden doors, as the game names them: the wine rack, the loose stones, the shelf, the coal bunker, the bookcase. Hidden places since 2026-12-27: The coal chute, The shut rooms, The tower room. A hidden door since then: the tall bookcase ("Push the tall bookcase"). More rooms: library, shut rooms, winter garden, court, tower room. Its rooms, as the level's data calls them: restaurant, kitchen, saloon, office, ballroom, band's balcony, cards and billiards, smoking lounge, storage, wine cellar, engine room, vault (restaurant, storage, vault and engine room are Robin's words of 2026-12-27; no room's name is shown on the screen yet) | mine | 2026-12-27 |
 | `amber-lake` | Amber Lake (level 5, a village by a lake at first light, joined over islands by three bridges to a brewery; ordered by Robin 2026-12-27, the names are mine). The works: Brandt's Brewery. Its boss: Ezra Shrike, $900. On its card: "First light". Its hidden door, as the game names it: the bottle rack. Hidden places: The brewer's vault, The ice house, The bell loft, The rock off the fair island. | mine | 2026-12-27 |
 | `paper-circus` | The Paper Circus (level 6, a circus of card by night; ordered by Robin 2026-12-27, the names are mine). Its boss: Ambrose Quill, $1000, a clown since 2026-12-27 (Robin's; the name is mine). On its card: "Night". Its locked door, as the game names it: the prize door ("Shoot down every target to open it"). Hidden places: The gallery's prizes, The other side of the paper sky, The rope walker's perch, The ringmaster's caravan. While it is fetched: "Lighting the lamps" (every other level: "Saddling up"). The signs on its houses (Boarding House, 13, 31) are Virgil, AD's. | mine | 2026-12-27 |
+| `ranch-home` | Your ranch (between the levels; ordered by Robin 2026-12-27). On its places: "Read the board", "Choose what goes along". The sign over the gate has no word yet: the ranch has no name | mine | 2026-12-27 |
 | `trial-houses` | The new houses (a trial, no level of the game: the seven house plans round a street) | mine | 2026-12-24 |
 | signs in Bitter Wells | GENERAL STORE, SALOON, FREIGHT & HAULING and the others in `src/data/levels/bitter-wells.js` | mine | 2026-12-22 |
 
@@ -37,7 +38,11 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | doors of a house | "Open the door", "Open the cell door", "Open the hatch" (and "Close ...") by E | mine | 2026-12-24 |
 | furniture (`THINGS`) | table, round table, small table, dresser, wardrobe, washstand, bench, trunk, screen, stool, lamp, jug, plate, mirror (not shown on screen) | Virgil, AD's kinds | 2026-12-24 |
 | `tonic`, `canteen` | Tonic (+25 health), Canteen (+10) | mine | 2026-12-22 |
-| `ammo-*` | Revolver rounds, Rifle rounds, Shotgun shells, Buffalo rounds | mine | 2026-12-22, 2026-12-24 |
+| `heavy` | Heavy revolver | Robin's word | 2026-12-27 |
+| `pair` | Two six-shooters | mine, from Robin's "six-shooters" | 2026-12-27 |
+| `derringer` | Lady's pistol | mine, from Robin's "a small pistol (like a lady would use)" | 2026-12-27 |
+| `dynamite`, `lasso` | Dynamite, Lasso | Robin's words | 2026-12-27 |
+| `ammo-*` | Rounds (six-shooter, pair, lady's pistol, repeater), Shells (both shotguns), Heavy rounds (buffalo rifle, heavy revolver), Dynamite | mine | 2026-12-27 |
 | `key-iron`, `key-brass` | Iron key, Brass key | mine | 2026-12-22 |
 | difficulties | Greenhorn, Gunslinger, Desperado | mine | 2026-12-22 |
 
@@ -70,7 +75,8 @@ picture: when the number changes, Virgil, AD paints the bill again.
 As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. All mine, rewritten 2026-12-27 after Robin's "Right now it looka very
 "ai"". The voice: a man of 1880 who says it once. Short, plain, dry. No slogans, no exclamation but in a fight, no word a computer would use.
 
-- Title: "Ride out" / "Continue" · "<level>: <name>, $…" · "Levels" · "Settings" · "How to play"
+- The ranch and the belt (2026-12-27): "The work hangs on the board by the gate" · "Read the board" · "Choose what goes along" · "Your belt" · "Ride out" · "That will do" · "Home to the ranch"
+- Title: "Start" / "Continue" · "<level>: <name>, $…" · "Levels" · "Settings" · "How to play"
 - The levels: "Levels" · the board: "Wanted" / "Paid" · the level and its hour · the story · how he fights · "Best time" · "Most money" · "Ride out"
 - Playing: "Bring down <name>" · "<n> outlaws" · "Health", "Sneaking", "Crouched" · "R loads it" · "Mouse 2 fans the hammer" and one for each gun · "Open the door" · "Put the X
   down. Mouse 1 throws it" · "You found the …" · "A gold star. Two more" · "The last gold star"

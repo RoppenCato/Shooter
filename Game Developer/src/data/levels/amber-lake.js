@@ -234,7 +234,8 @@ export default {
   id: 'amber-lake',
   name: 'Amber Lake',
   brief: "On the morning of the harvest fair Shrike came over the bridges and took Brandt's Brewery. The village ran. He sits at the top of the brewhouse, where the malt is kept. You can wade the shallows and swim the deep, but not with a gun in your hand.",
-  sky: 'dawn',
+  sky: 'lake',
+  lake: true, // Virgil, AD draws the water, the far land and the houses (assets/models/lake/amber.js)
   haze: 0.75,
   seed: 1886,
   par: 900,
@@ -242,10 +243,9 @@ export default {
   spawn: { at: [-86, -59], y: L, yaw: 180 }, // on the shore road, coming into the village from the north
   front: { at: [-58, 6], y: 9, yaw: 291, pitch: 3, zoom: 0.52 }, // over the water to the brewery
   goal: { type: 'boss', enemy: 'shrike', said: "Throws full barrels. Shoot them in the air. When the mallet comes down, jump." },
-  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   land,
   water: { y: WATER },
-  scatter: { chamisa: 70, grass: 900 },
+  scatter: { chamisa: 20, grass: 220 }, // the green grass of the banks is Virgil, AD's (assets/models/lake/grown.js)
   houses,
   boxes: built,
   // For the picture alone: the great wheel that turns in the race, and where smoke and steam leave the works.
@@ -262,7 +262,7 @@ export default {
   stacks: [
     { at: [ENGINE[0] + 4.7, L + 18.1, ENGINE[1] - 3.8], kind: 'smoke', size: 1.5 }, // the engine house's chimney
     { at: [MALT[0] + 5.1, HILL + 11.0, MALT[1]], kind: 'smoke', size: 0.9, pale: 0.6 }, // the kiln's cowl
-    { at: [BREW[0], L + BREWHOUSE.top + 5.0, BREW[1]], kind: 'steam', size: 1.3 }, // the coppers' steam, out of the roof
+    // The coppers' steam rises beside the tower: Virgil, AD draws it (assets/models/lake/smoke.js).
   ],
 
   props: [
@@ -427,7 +427,7 @@ export default {
     { kind: 'ammo-rifle', in: 'home3', at: [-3.0, 2.3], y: 0.3 },
     { kind: 'ammo-shotgun', in: 'bakery', at: [2.4, 1.9], y: 0.3 },
     { kind: 'tonic', in: 'inn', at: [4.4, -1.3], y: 0.3 },
-    { kind: 'ammo-revolver', in: 'inn', at: [-0.4, 0.9], y: 3.3 },
+    { kind: 'weapon-longrifle', in: 'inn', at: [-0.4, 0.9], y: 3.3 }, // upstairs, where the windows look over the water
     { kind: 'ammo-rifle', at: [-74.4, 27.6], y: L },
     { kind: 'ammo-revolver', in: 'school', at: [2.6, -2.2], y: 0.3 },
     // The fair and the coopers.
@@ -446,7 +446,7 @@ export default {
     { kind: 'ammo-revolver', at: [45.6, 6.6], y: L },
     { kind: 'ammo-shotgun', in: 'wheelhouse', at: [2.6, -0.2], y: 0.3 },
     { kind: 'tonic', in: 'engine', at: [0.4, 1.6], y: 0.3 },
-    { kind: 'ammo-rifle', in: 'pier', at: [1.2, 8.4], y: 0 },
+    { kind: 'ammo-dynamite', in: 'pier', at: [1.2, 8.4], y: 0 }, // somebody fishes the quick way
     { kind: 'tonic', at: [80.4, 8.9], y: L },
     { kind: 'tonic', at: [34.5, 9.6], y: L },
     // The brewhouse.

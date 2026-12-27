@@ -1,0 +1,23 @@
+{
+  "name": "heavy_shot",
+  "category": "wave-10-weapons",
+  "gain": 0.902,
+  "use": "the heavy revolver fired. At the ear, on the shot. Never the same file twice running",
+  "variations": [
+    {
+      "file": "heavy_shot_1.wav",
+      "seconds": 1.909,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_shot_2.wav",
+      "seconds": 1.843,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_shot_3.wav",
+      "seconds": 1.853,
+      "peak_dbfs": -1
+    }
+  ]
+}

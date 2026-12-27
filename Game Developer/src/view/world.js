@@ -738,7 +738,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   }
   for (const mesh of batch.build(mats)) group.add(mesh);
   const doors = buildDoors(level, group, paint);
-  const wheels = buildWheels(level, group, paint);
+  const wheels = level.lake ? [] : buildWheels(level, group, paint); // Virgil, AD's own wheel turns there
   const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);
   if (!train && !mountain) group.add(buildMesas(level));
 

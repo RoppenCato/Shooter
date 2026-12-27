@@ -237,7 +237,6 @@ export default {
   spawn: { at: [-36, 106], y: 8, yaw: 0 }, // at the foot of the path, looking up it
   front: { at: [2.2, 27], y: 21.9, yaw: 8, pitch: 9 }, // out of the slot: the bridge and the house
   goal: { type: 'boss', enemy: 'rook', said: "Runs at you with his sabre, in a straight line. Step aside." },
-  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   land,
   scatter: { sage: 260, chamisa: 90, grass: 520 },
   houses,
@@ -456,7 +455,7 @@ export default {
     { kind: 'canteen', in: 'pavilion', at: [-2.6, -2.4], y: UNDER.floor },
     // The hotel
     inHotel(-7.9, 5.6, G, { kind: 'tonic' }),
-    inHotel(8.2, 4.0, G, { kind: 'ammo-revolver' }),
+    inHotel(8.2, 4.0, G, { kind: 'weapon-heavy' }),
     inHotel(-21.0, 11.9, G, { kind: 'ammo-rifle' }),
     inHotel(-20.6, -7.6, G, { kind: 'canteen' }),
     inHotel(21.6, -0.2, G, { kind: 'ammo-shotgun' }),
@@ -476,7 +475,7 @@ export default {
     inHotel(-21.5, -15.0, F1, { kind: 'ammo-rifle' }), // on the west wing's roof
     // The cellar: the key to the colonel's rooms lies by the safe.
     inHotel(20.2, -4.6, BF, { kind: 'key-iron' }),
-    inHotel(16.5, -10.2, BF, { kind: 'ammo-revolver' }),
+    inHotel(16.5, -10.2, BF, { kind: 'ammo-dynamite' }),
     inHotel(1.6, 7.0, BF, { kind: 'tonic' }),
     inHotel(-19.6, 7.2, BF, { kind: 'canteen' }),
     inHotel(11.4, 9.8, BF, { kind: 'ammo-shotgun' }),

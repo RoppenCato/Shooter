@@ -1,0 +1,13 @@
+{
+  "name": "pair_draw",
+  "category": "wave-10-weapons",
+  "gain": 0.427,
+  "use": "both six-shooters come up (0.4 s)",
+  "variations": [
+    {
+      "file": "pair_draw_1.wav",
+      "seconds": 0.351,
+      "peak_dbfs": -1
+    }
+  ]
+}

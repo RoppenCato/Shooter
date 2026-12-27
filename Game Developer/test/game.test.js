@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readLevel } from '../src/sim/level.js';
 import { stepGame, bountyOf } from '../src/sim/game.js';
 import { makeBot, botInput } from '../src/sim/bot.js';
-import { newSave, readSave, recordClear, recordTry, SAVE_VERSION } from '../src/sim/progress.js';
+import { newSave, readSave, recordClear, recordTry, SAVE_VERSION, owned, carried, setBelt, recordFound } from '../src/sim/progress.js';
 import { LEVELS } from '../src/data/levels/index.js';
 import { yard, game, run, keys, walkTo, fmt } from './helpers.js';
 
@@ -101,8 +101,30 @@ describe('the save', () => {
     for (const junk of ['', 'not json', '{"version":"x"}', '[]', 'null', JSON.stringify({ version: SAVE_VERSION + 5, levels: {} }), JSON.stringify({ version: 1, levels: 7 })]) {
       expect(readSave(junk)).toEqual(newSave());
     }
-    expect(readSave({ version: 1, levels: { a: { cleared: 1, bestTime: 'x' }, b: null } })).toEqual({ version: SAVE_VERSION, levels: { a: { cleared: true, bestTime: null, bestBounty: null, stars: 3, on: null } } });
+    expect(readSave({ version: 1, levels: { a: { cleared: 1, bestTime: 'x' }, b: null } }).levels).toEqual({ a: { cleared: true, bestTime: null, bestBounty: null, stars: 3, on: null } });
     // A save from before 2026-12-27: what it knew is kept, and a cleared level had its three stars.
     expect(readSave({ version: 1, levels: { a: { cleared: true, bestTime: 90, bestBounty: 700 }, b: { cleared: false, bestTime: null, bestBounty: null } } }).levels).toEqual({ a: { cleared: true, bestTime: 90, bestBounty: 700, stars: 3, on: null }, b: { cleared: false, bestTime: null, bestBounty: null, stars: 0, on: null } });
+  });
+  it('a weapon found is his for good, and the belt holds four beside the knife', () => {
+    let s = newSave();
+    expect(owned(s)).toEqual(['revolver']);
+    expect(carried(s)).toEqual(['knife', 'revolver']);
+    for (const id of ['rifle', 'shotgun', 'lasso', 'heavy']) s = recordFound(s, id);
+    expect(s.found).toEqual(['rifle', 'shotgun', 'lasso', 'heavy']);
+    expect(carried(s)).toEqual(['knife', 'revolver', 'rifle', 'shotgun', 'lasso']); // the fifth stays at home
+    expect(recordFound(s, 'rifle')).toBe(s);
+    expect(recordFound(s, 'knife')).toBe(s);
+    s = setBelt(s, ['heavy', 'heavy', 'pair', 'rifle']); // the pair is not his yet
+    expect(carried(s)).toEqual(['knife', 'heavy', 'rifle']);
+    expect(readSave(JSON.stringify(s))).toEqual(s);
+    expect(carried(setBelt(s, []))).toEqual(['knife']); // the knife alone, if he dares
+    expect(readSave({ ...s, found: ['rifle', 'nonsense', 7], belt: ['nonsense', 'rifle', 'pair'] })).toEqual({ ...s, found: ['rifle'], belt: ['rifle'] });
+  });
+  it('a save from before the belt keeps the guns every level gave him then', () => {
+    const old = readSave({ version: 2, levels: { a: { cleared: true, bestTime: 90, bestBounty: 700, stars: 3, on: 'easy' } } });
+    expect(old.levels.a.on).toBe('easy');
+    expect(carried(old)).toEqual(['knife', 'revolver', 'rifle', 'shotgun', 'longrifle']);
+    expect(owned(old)).toContain('sawnoff');
+    expect(carried(readSave({ version: 2, levels: {} }))).toEqual(['knife', 'revolver']);
   });
 });

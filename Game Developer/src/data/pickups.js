@@ -1,16 +1,24 @@
 // What lies about to be picked up by walking over it. The words are stand-ins (docs/names.md).
 
 export const PICKUPS = {
-  'ammo-revolver': { ammo: 'revolver', amount: 12, text: 'Revolver rounds' },
-  'ammo-rifle': { ammo: 'rifle', amount: 8, text: 'Rifle rounds' },
-  'ammo-shotgun': { ammo: 'shotgun', amount: 6, text: 'Shotgun shells' },
-  'ammo-longrifle': { ammo: 'longrifle', amount: 5, text: 'Buffalo rounds' },
+  // The kinds are in AMMO (src/data/weapons.js). Rounds he has no gun for turn into rounds for the six-shooter, so
+  // nothing he walks over is ever of no use ("mine", after Robin's "not bothersome", 2026-12-27).
+  'ammo-revolver': { ammo: 'rounds', amount: 12, text: 'Rounds' },
+  'ammo-rifle': { ammo: 'rounds', amount: 8, text: 'Rounds' },
+  'ammo-shotgun': { ammo: 'shells', amount: 6, text: 'Shells' },
+  'ammo-longrifle': { ammo: 'big', amount: 5, text: 'Heavy rounds' },
+  'ammo-dynamite': { ammo: 'sticks', amount: 2, text: 'Dynamite' },
   tonic: { health: 25, text: 'Tonic' },
   canteen: { health: 10, text: 'Canteen' },
   'weapon-rifle': { weapon: 'rifle', text: 'Repeater' },
   'weapon-shotgun': { weapon: 'shotgun', text: 'Coach gun' },
   'weapon-sawnoff': { weapon: 'sawnoff', text: 'Sawn-off' },
   'weapon-longrifle': { weapon: 'longrifle', text: 'Buffalo rifle' },
+  'weapon-heavy': { weapon: 'heavy', text: 'Heavy revolver' },
+  'weapon-pair': { weapon: 'pair', text: 'Two six-shooters' },
+  'weapon-derringer': { weapon: 'derringer', text: "Lady's pistol" },
+  'weapon-dynamite': { weapon: 'dynamite', text: 'Dynamite' },
+  'weapon-lasso': { weapon: 'lasso', text: 'Lasso' },
   knife: { weapon: 'knife', text: 'Bowie knife' }, // one more knife, if he carries fewer than three
   'key-iron': { key: 'iron', text: 'Iron key' },
   'key-brass': { key: 'brass', text: 'Brass key' },

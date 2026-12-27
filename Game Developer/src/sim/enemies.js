@@ -8,7 +8,8 @@ import { findPath } from './nav.js';
 import { next, range } from './rand.js';
 import { makeFight, stepFight, fightFired, fightAim, steamBetween } from './bosses.js';
 import { FIGHTS } from '../data/bosses.js';
-import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, FIRST_AIM } from '../data/enemies.js';
+import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, FIRST_AIM, DOWN, RUN_FROM } from '../data/enemies.js';
+import { WEAPONS } from '../data/weapons.js';
 
 export function makeEnemy(spec, i) {
   const T = ENEMIES[spec.type];
@@ -84,6 +85,12 @@ export function makeEnemy(spec, i) {
     moving: 0,
     hurtT: 0,
     deadT: 0,
+    down: 0, // seconds he still lies, pulled or knocked off his feet; downLen: how long in all
+    downLen: 0,
+    drag: 0, // seconds the rope still pulls him, dragV metres a second, until he is dragNear metres from the player
+    dragV: 0,
+    dragNear: 0,
+    dread: 0, // how long he has had a lit stick by him
     shotT: 9,
   };
 }
@@ -120,6 +127,10 @@ export function stepEnemy(g, e, dt, events, api) {
     e.moving = 0;
     return;
   }
+  if (e.down > 0) {
+    lying(g, e, dt, events, api);
+    return;
+  }
   const dx = p.x - e.x;
   const dz = p.z - e.z;
   const dy = p.y + p.eye - 0.3 - (e.y + B.eye);
@@ -154,7 +165,9 @@ export function stepEnemy(g, e, dt, events, api) {
     if (e.hasLos) {
       // A look takes `react` up close and up to four times that at the edge of what he can see: time to duck back.
       const far = Math.min(1, dist / (T.sight * g.sightScale));
-      e.notice += (dt / (T.react * (1 + 3 * far * far))) * (e.state === 'alert' ? 1.6 : 1);
+      // A pistol held behind his back: he does not look like a man with a gun.
+      const hidden = 1 + ((WEAPONS[g.weapons.current].alt.slow ?? 1) - 1) * g.weapons.hide;
+      e.notice += (dt / (T.react * hidden * (1 + 3 * far * far))) * (e.state === 'alert' ? 1.6 : 1);
       faceYaw = Math.atan2(-dx, -dz);
       if (e.notice >= 1) startCombat(g, e, events, api);
     } else e.notice = Math.max(0, e.notice - dt * 0.5);
@@ -174,7 +187,7 @@ export function stepEnemy(g, e, dt, events, api) {
   }
 
   // A wanted man does first what is his own (src/sim/bosses.js).
-  const order = e.fight ? stepFight(g, e, dt, events, api) : null;
+  const order = e.fight ? stepFight(g, e, dt, events, api) : fromStick(g, e, dt);
   if (order) {
     if (e.hasLos) {
       e.lastX = p.x;
@@ -385,6 +398,96 @@ export function stepEnemy(g, e, dt, events, api) {
   } else e.stuckT = 0;
 
   if (faceYaw !== null) e.yaw = turnToward(e.yaw, faceYaw, dt * (e.state === 'combat' ? 9 : 3.5));
+}
+
+/** A lit stick of the player's near him: when he has seen it he runs from it, and does not shoot. */
+function fromStick(g, e, dt) {
+  let o = null;
+  for (const s of g.flying) if (s.kind === 'stick' && !s.laid && Math.hypot(s.x - e.x, s.y - e.y, s.z - e.z) < (e.dread > RUN_FROM.see ? RUN_FROM.far : RUN_FROM.near)) o = s;
+  if (!o || e.hold) {
+    e.dread = 0;
+    return null;
+  }
+  e.dread += dt;
+  if (e.dread <= RUN_FROM.see) return null;
+  const d = Math.hypot(e.x - o.x, e.z - o.z) || 1;
+  // Away from it, bending to the side where a wall is in the way.
+  const a = Math.atan2(e.x - o.x, e.z - o.z);
+  for (const turn of [0, 0.7, -0.7, 1.3, -1.3]) {
+    const [ux, uz] = [Math.sin(a + turn), Math.cos(a + turn)];
+    if (!raycast(g.world, e.x, e.y + 0.6, e.z, ux, 0, uz, 1.4)) return { tx: e.x + ux * 3, tz: e.z + uz * 3, ty: e.y, speed: ENEMIES[e.type].speed * RUN_FROM.speed, face: d < 1 ? null : Math.atan2(-ux, -uz) };
+  }
+  return null;
+}
+
+/** He is off his feet: the rope pulls him, he falls where nothing is under him, he lies, and he gets up. */
+function lying(g, e, dt, events, api) {
+  const p = g.player;
+  e.down -= dt;
+  e.aiming = false;
+  e.moving = 0;
+  e.hasLos = false;
+  let mx = 0;
+  let mz = 0;
+  if (e.drag > 0) {
+    e.drag -= dt;
+    const d = Math.hypot(p.x - e.x, p.z - e.z);
+    if (d <= e.dragNear) e.drag = 0;
+    else {
+      mx = ((p.x - e.x) / d) * e.dragV * dt;
+      mz = ((p.z - e.z) / d) * e.dragV * dt;
+    }
+  }
+  e.vy = Math.max(-28, e.vy - 20 * dt);
+  const fall = -e.vy;
+  const flew = !e.onGround;
+  moveBody(g.world, e, mx, e.vy * dt, mz, 0.4, e.onGround && !mx && !mz);
+  if (e.onGround) {
+    e.vy = 0;
+    if (flew && fall > DOWN.safe) {
+      e.down = Math.max(e.down, 1);
+      api.hurtEnemy(e, (fall - DOWN.safe) * DOWN.per);
+    }
+  } else e.down = Math.max(e.down, 0.4);
+  if (!e.alive || e.down > 0) return;
+  e.down = 0;
+  e.drag = 0;
+  e.cool = Math.max(e.cool, 0.5);
+  e.path = null;
+  events.push({ type: 'enemyUp', id: e.id });
+}
+
+/**
+ * Pulls or knocks him off his feet for `seconds`; with `speed` the rope drags him to within `near` metres of the player. He
+ * knows the player from now on, but he has no breath to shout. A wanted man stands: false.
+ */
+export function tripEnemy(g, e, seconds, events, speed = 0, near = 0) {
+  if (!e.alive || e.peaceful || e.fight) return false;
+  const p = g.player;
+  e.down = seconds;
+  e.downLen = seconds;
+  e.drag = speed ? 1.4 : 0;
+  e.dragV = speed;
+  e.dragNear = near;
+  e.aiming = false;
+  e.vx = 0;
+  e.vz = 0;
+  e.vy = speed ? 1.5 : 0;
+  e.onGround = false;
+  e.yaw = Math.atan2(-(p.x - e.x), -(p.z - e.z));
+  if (e.state !== 'combat') {
+    e.state = 'combat';
+    e.notice = 1;
+    e.shots = 0;
+    e.cool = range(g.rng, FIRST_AIM[0], FIRST_AIM[1]);
+  }
+  e.lastX = p.x;
+  e.lastY = p.y;
+  e.lastZ = p.z;
+  e.lostT = 0;
+  e.path = null;
+  events.push({ type: 'enemyDown', id: e.id, x: e.x, y: e.y, z: e.z, rope: speed > 0 });
+  return true;
 }
 
 /** How many outlaws stand and aim at this moment. */

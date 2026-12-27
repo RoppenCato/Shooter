@@ -26,7 +26,6 @@ export default {
   spawn: { at: [0, at('caboose')[1] + 2.6], y: 1.2, yaw: 0 }, // in the caboose, looking up the train
   front: { at: [7, -93], y: 2.0, yaw: 152, pitch: 5 }, // beside the engine, the whole train behind it
   goal: { type: 'boss', enemy: 'hollis', said: "Opens the valve when he is losing, and runs along the boiler. Steam burns." },
-  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   // Metres a second (about 47 km an hour), and the length of a rail: a joint knocks under the wheels every 0.6 s,
   // which is one beat of the level's music at 100 beats a minute (Hank, SD's number: his wheels keep that time).
   train: { speed: 13, rail: 7.8 },
@@ -74,14 +73,14 @@ export default {
     { kind: 'tonic', in: 'stock', at: [1.85, -4.1], y: 2.2 }, // on the hay
     { kind: 'ammo-rifle', in: 'stock', at: [1.2, 3.2], y: 1.2 },
     { kind: 'ammo-longrifle', in: 'box', at: [0, 2.5], y: 4.2 }, // on the roof, for those who go over the top
-    { kind: 'ammo-revolver', in: 'box', at: [-1.2, 3.0], y: 1.2 },
+    { kind: 'weapon-sawnoff', in: 'box', at: [-1.2, 3.0], y: 1.2 }, // the guard's
     { kind: 'ammo-rifle', in: 'flat', at: [-1.65, 3.3], y: 1.75 }, // on the low stack of timber
     { kind: 'canteen', in: 'coach', at: [1.5, -3.25], y: 1.67 }, // on a seat
     { kind: 'ammo-revolver', in: 'coach', at: [-1.5, 3.55], y: 1.67 },
     { kind: 'knife', in: 'coach', at: [0, -1.0], y: 4.55 }, // on the roof
     { kind: 'tonic', in: 'diner', at: [-0.9, 5.2], y: 1.2 }, // in the kitchen
     { kind: 'ammo-shotgun', in: 'diner', at: [2.05, 2.95], y: 2.15 }, // on the sideboard
-    { kind: 'ammo-revolver', in: 'sleeper', at: [-0.5, -5.0], y: 1.2 }, // in the first room
+    { kind: 'weapon-derringer', in: 'sleeper', at: [-0.5, -5.0], y: 1.2 }, // in the first room: a lady left in a hurry
     { kind: 'tonic', in: 'sleeper', at: [-1.3, 1.6], y: 1.7 }, // on a bunk in the third
     { kind: 'ammo-longrifle', in: 'sleeper', at: [-0.5, 5.4], y: 1.2 }, // in the last
     { kind: 'ammo-rifle', in: 'sleeper', at: [0, 3.0], y: 4.55 }, // on the roof
@@ -90,7 +89,7 @@ export default {
     { kind: 'ammo-revolver', in: 'saloon', at: [-0.4, 3.2], y: 1.2 },
     { kind: 'tonic', in: 'express', at: [-0.6, -3.2], y: 1.2 }, // in the cage, with the money
     { kind: 'ammo-longrifle', in: 'express', at: [-1.8, -4.1], y: 2.8 }, // on the safe
-    { kind: 'ammo-rifle', in: 'express', at: [1.6, 1.45], y: 2.3 }, // on the clerk's counter
+    { kind: 'ammo-dynamite', in: 'express', at: [1.6, 1.45], y: 2.3 }, // on the clerk's counter
     { kind: 'ammo-rifle', in: 'tender', at: [1.5, 0.6], y: 3.4 },
     { kind: 'tonic', in: 'tender', at: [-0.4, 3.9], y: 1.2 },
   ],

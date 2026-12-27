@@ -1,0 +1,23 @@
+{
+  "name": "derringer_shot",
+  "category": "wave-10-weapons",
+  "gain": 0.496,
+  "use": "the lady's pistol fired. At the ear",
+  "variations": [
+    {
+      "file": "derringer_shot_1.wav",
+      "seconds": 0.267,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "derringer_shot_2.wav",
+      "seconds": 0.259,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "derringer_shot_3.wav",
+      "seconds": 0.248,
+      "peak_dbfs": -1
+    }
+  ]
+}

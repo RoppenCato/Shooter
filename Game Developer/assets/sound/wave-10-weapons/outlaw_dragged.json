@@ -1,0 +1,18 @@
+{
+  "name": "outlaw_dragged",
+  "category": "wave-10-weapons",
+  "gain": 0.18,
+  "use": "he is dragged over the ground: while e.drag > 0 and he lies. Goes with him, reach 8 m. Stop it in 0.1 s when he lies still",
+  "variations": [
+    {
+      "file": "outlaw_dragged_1.wav",
+      "seconds": 1.461,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_dragged_2.wav",
+      "seconds": 1.461,
+      "peak_dbfs": -1
+    }
+  ]
+}

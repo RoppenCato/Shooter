@@ -830,7 +830,7 @@ function beam(batch, mat, a, b, w, h, o) {
 
 /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
 function dress(level, batch, probe, drawTrim, bare) {
-  const theirs = new Set(level.view.houses.filter((h) => GRAND[h.plan]?.drawn).map((h) => h.id));
+  const theirs = new Set(level.view.houses.filter((h) => OWN[h.plan]?.drawn).map((h) => h.id));
   for (const h of level.view.houses) {
     const plan = OWN[h.plan];
     if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);

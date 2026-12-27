@@ -124,6 +124,9 @@ export const FIGHTS = {
 /** What flies: how it is thrown (metres a second over the ground, the pull down), and what it does where it ends. */
 export const FLYING = {
   dynamite: { speed: 9, g: 13, most: 1.3, size: 0.13, fuse: 2.3, bounce: 0.32, r: 3.7, damage: 48, men: 80, things: 130, noise: 45, push: 3 },
+  // The player's own stick (Robin, 2026-12-27: "Do dynamite"): thrown by src/sim/hands.js. It reaches a little farther
+  // than Silas Varn's and does more to men; it does not spare the one who threw it.
+  stick: { speed: 14, g: 13, most: 1.3, size: 0.13, fuse: 2.6, bounce: 0.3, r: 4.4, damage: 60, men: 150, things: 220, noise: 45, push: 4 },
   cask: { speed: 13, g: 9, most: 1.4, size: 0.34, fuse: 5, bounce: 0, r: 1.5, damage: 24, men: 30, things: 60, noise: 14, push: 0 },
 };
 

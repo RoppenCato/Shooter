@@ -252,12 +252,12 @@ describe('the cart', () => {
 describe('rounds', () => {
   it('are taken from a step away', () => {
     const g = game(yard({ pickups: [{ kind: 'ammo-revolver', at: [0, 30 - PICKUP_REACH + 0.05] }, { kind: 'ammo-revolver', at: [0, 30 - PICKUP_REACH - 0.3] }] }), { seed: 5 });
-    const before = g.weapons.reserve.revolver;
+    const before = g.weapons.reserve.rounds;
     const ev = stepGame(g, keys());
     const took = ev.filter((e) => e.type === 'pickup');
     expect(took.length).toBe(1);
-    expect(took[0].text).toBe('Revolver rounds +12');
-    expect(g.weapons.reserve.revolver).toBe(before + 12);
+    expect(took[0].text).toBe('Rounds +12');
+    expect(g.weapons.reserve.rounds).toBe(before + 12);
   });
 
   it('every dead outlaw leaves the rounds for his gun', () => {

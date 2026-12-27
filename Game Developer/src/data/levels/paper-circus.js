@@ -111,7 +111,6 @@ export default {
   spawn: { at: [0, 54.5], yaw: 0 },
   front: { at: [0, 57.5], y: 1.7, yaw: 6, pitch: 17, zoom: 0.9 }, // the jester's mouth
   goal: { type: 'boss', enemy: 'quill', said: "A clown. When it goes badly he runs for the crooked house and laughs. Follow the laugh." },
-  loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   sounds: ['wave-7-circus', 'wave-9-bosses/boss_laugh'], // this level's own set of sound: fetched when it starts, not with the first load
   // Where its machines are heard from: the carousel, the big wheel's axle, the clockworks; and the big tent's floor.
   ear: {
@@ -273,14 +272,14 @@ export default {
     { kind: 'tonic', in: 'bottles', at: [-1.5, -0.6], y: 0.1 },
     { kind: 'ammo-revolver', in: 'masks', at: [-1.4, -0.4], y: 0.1 },
     // At the gallery's counter: a box for the one who plays.
-    { kind: 'ammo-revolver', in: 'gallery', at: [-3.4, 2.7], y: 0 },
+    { kind: 'weapon-pair', in: 'gallery', at: [-3.4, 2.7], y: 0 }, // the trick shooter's
     { kind: 'ammo-rifle', in: 'gallery', at: [-1.2, 2.7], y: 0 },
     { kind: 'tonic', in: 'gallery', at: [-1.4, -3.6], y: 0.12 },
     { kind: 'ammo-longrifle', in: 'gallery', at: [-3.4, -3.6], y: 0.12 },
     { kind: 'ammo-shotgun', in: 'gallery', at: [0.4, -3.6], y: 0.12 },
     // The theatre.
     { kind: 'tonic', in: 'theatre', at: [4.6, -1.9], y: 0.9 },
-    { kind: 'ammo-rifle', in: 'theatre', at: [3.0, -3.6], y: 0.9 },
+    { kind: 'ammo-dynamite', in: 'theatre', at: [3.0, -3.6], y: 0.9 },
     // The carousel, the menagerie, the wheel.
     { kind: 'ammo-revolver', at: [10.4, 8.4] },
     { kind: 'canteen', at: [-15.4, 0.6] },

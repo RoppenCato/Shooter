@@ -1,60 +1,83 @@
 // The guns in the player's hands: Mouse 1 (fire), Mouse 2 (each gun's second way of shooting), reloading
 // (R or Mouse 4), switching. Pure: it asks the game to shoot a ray and tells what happened as events.
-// The numbers are in src/data/weapons.js.
+// The numbers are in src/data/weapons.js; dynamite and the lasso, which are no guns, are in src/sim/hands.js.
+//
+// His belt is w.slots: the place of a weapon in it is the key it answers to, 1 to 9 (Robin, 2026-12-27: "Each weapon should
+// be assigned to a key 1-9"; "start with knife on 1, six shooter on 2"). What he finds takes the next free place.
 
-import { WEAPONS, WEAPONS_BEAT, BEAT, WEAPON_ORDER, AMMO_MAX } from '../data/weapons.js';
+import { WEAPONS, WEAPONS_BEAT, BEAT, WEAPON_ORDER, AMMO, START_GUNS, isHeld } from '../data/weapons.js';
+import { stepDynamite } from './hands.js';
 import { next } from './rand.js';
 import { lookDir } from './player.js';
 
-export function makeWeapons() {
-  const w = { current: 'revolver', past: ['knife'], owned: { revolver: true, knife: true }, mag: {}, reserve: {}, cool: 0, bloom: 0, aim: 0, reload: null, swap: null, swing: null, cuts: 0, idle: 9, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, spent: {} };
+/** `carry`: what he took along, in the order of the keys. */
+export function makeWeapons(carry = START_GUNS) {
+  const w = { current: 'knife', past: [], slots: [], owned: {}, mag: {}, reserve: {}, cool: 0, coolL: 0, bloom: 0, aim: 0, hide: 0, lit: null, reload: null, swap: null, swing: null, cuts: 0, idle: 9, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, spent: {} };
+  for (const kind of Object.keys(AMMO)) w.reserve[kind] = 0; // spare rounds are kept by their kind: guns share them
   for (const id of WEAPON_ORDER) {
     w.mag[id] = 0;
-    w.reserve[WEAPONS[id].ammo] = 0; // spare rounds are kept by their kind: two guns may take the same
     w.spent[id] = 0; // fired cases still in the gun: they leave it when the next reload begins
   }
-  w.mag.revolver = WEAPONS.revolver.mag;
-  w.reserve.revolver = WEAPONS.revolver.startReserve;
-  w.mag.knife = WEAPONS.knife.mag; // he starts with his knives
+  for (const id of carry) if (WEAPONS[id]) giveWeapon(w, id);
+  // The first gun is in his hand, and Q goes to the knife.
+  w.current = w.slots.find((id) => !WEAPONS[id].melee) ?? w.slots[0] ?? 'knife';
+  w.past = w.slots.filter((id) => id !== w.current);
   return w;
 }
 
 /** One more knife in the belt; false when he carries all he can. */
 export function giveKnife(w) {
   const W = WEAPONS.knife;
-  w.owned.knife = true;
+  if (!w.owned.knife) {
+    w.owned.knife = true;
+    w.slots.push('knife');
+  }
   if (w.mag.knife >= W.mag) return false;
   w.mag.knife += 1;
   return true;
 }
 
-/** Gives the player a gun (loaded, with its first spare rounds), or its rounds if he has one already. */
+/** Gives the player a gun (loaded, with its first spare rounds) on the next free key, or its rounds if he has one already. */
 export function giveWeapon(w, id) {
   const W = WEAPONS[id];
-  if (W.melee) {
-    giveKnife(w);
-    return false;
+  const had = !!w.owned[id];
+  if (!had) {
+    w.owned[id] = true;
+    w.slots.push(id);
+    w.mag[id] = W.start ?? W.mag;
+    if (W.startReserve) giveAmmo(w, W.ammo, W.startReserve);
+    return true;
   }
-  if (w.owned[id]) {
-    w.reserve[W.ammo] = Math.min(AMMO_MAX[W.ammo], w.reserve[W.ammo] + W.mag);
-    return false;
-  }
-  w.owned[id] = true;
-  w.mag[id] = W.mag;
-  w.reserve[W.ammo] = Math.min(AMMO_MAX[W.ammo], w.reserve[W.ammo] + W.startReserve);
-  return true;
+  if (W.melee) giveKnife(w);
+  else if (W.ammo) giveAmmo(w, W.ammo, W.mag);
+  return false;
 }
 
-/** Adds rounds of a kind; returns how many were taken (0 when he is full). */
+/** Adds rounds of a kind; returns how many were taken (0 when he is full). A stick of dynamite goes straight to the belt. */
 export function giveAmmo(w, ammo, amount) {
+  if (ammo === 'sticks') {
+    const took = Math.min(amount, WEAPONS.dynamite.mag - w.mag.dynamite);
+    w.mag.dynamite += took;
+    return took;
+  }
   const before = w.reserve[ammo] ?? 0;
-  w.reserve[ammo] = Math.min(AMMO_MAX[ammo] ?? 0, before + amount);
+  w.reserve[ammo] = Math.min(AMMO[ammo]?.max ?? 0, before + amount);
   return w.reserve[ammo] - before;
 }
 
-/** A gun he has and can take in his hand now (the knife only while he carries one). */
+/**
+ * The kind and the count a box of rounds is worth to him. What none of his guns take is worth rounds for the first gun he
+ * carries, so nothing he walks over is ever of no use (Robin, 2026-12-27: "some sharing ammo so its not bothersome").
+ */
+export function ofUse(w, ammo, amount) {
+  if (w.slots.some((id) => WEAPONS[id].ammo === ammo)) return [ammo, amount];
+  const kind = w.slots.map((id) => WEAPONS[id].ammo).find((k) => AMMO[k]?.max > 0) ?? 'rounds';
+  return [kind, kind === 'rounds' ? Math.max(4, amount) : kind === 'shells' ? Math.max(2, Math.ceil(amount / 2)) : Math.max(1, Math.ceil(amount / 3))];
+}
+
+/** A gun he has and can take in his hand now (the knife and the dynamite only while he carries one). */
 export function usable(w, id) {
-  return !!w.owned[id] && !!WEAPONS[id] && (!WEAPONS[id].melee || w.mag[id] > 0);
+  return !!w.owned[id] && !!WEAPONS[id] && (!(WEAPONS[id].melee || WEAPONS[id].hand) || w.mag[id] > 0);
 }
 
 /** The gun he had before (Q): the last one used that he can take now. While the hand is still changing, the one it is leaving. */
@@ -66,26 +89,27 @@ export function gunBefore(w) {
 /** The spread of the next shot in degrees: what the crosshair shows. */
 export function spreadNow(w, player, alt) {
   const W = WEAPONS[w.current];
-  const spec = alt && W.alt.mode !== 'aim' ? W.alt : W.primary;
+  const spec = alt && !isHeld(W) && W.alt.mode !== 'blow' ? W.alt : W.primary;
   let s = spec.spread;
   if (spec.aimedSpread !== undefined) s += (spec.aimedSpread - spec.spread) * w.aim;
   const moving = Math.min(1, player.speed / 5.4);
   s += W.moveSpread * moving * (1 - 0.6 * w.aim);
-  if (W.melee) return s;
+  if (W.melee || W.hand) return s;
   if (!player.onGround) s += 2;
   if (player.crouch > 0.5) s *= 0.75;
   return s + w.bloom;
 }
 
 /**
- * input: { fire, firePressed, alt, altPressed (held and pressed-this-step), reload (pressed), weapon (an id to
- * switch to, 'last' for the gun before, or null), cycle (+1 / -1 for the wheel), beat (the beat test: 0 off, 1 the
+ * input: { fire, firePressed, alt, altPressed (held and pressed-this-step), reload (pressed), weapon (a key's number, 1 to 9,
+ * or an id to switch to, 'last' for the gun before, or null), cycle (+1 / -1 for the wheel), beat (the beat test: 0 off, 1 the
  * guns' times on the music's small step and a press remembered, 2 every time also ends on a step; see BEAT in the
  * data) }.
  * `tick` is the count of the game's steps so far: the music's clock, for setting 2.
- * shoot(origin, dir, weapon, spec) → { kind: 'none'|'world'|'enemy'|'head', point, normal, mat, enemy } is the game's.
+ * shoot(origin, dir, weapon, spec) → { kind: 'none'|'world'|'enemy'|'head', point, normal, mat, enemy } is the game's, or a list
+ * of them when the ball went through a man.
  * blade: { slash(origin, dir, weapon, spec) → the same kind of hit, throwKnife(origin, dir, weapon, spec) } is the
- * game's too: what the knife does (src/sim/knife.js).
+ * game's too: what the knife does (src/sim/knife.js), and { throwStick, layStick, goesOff, throwRope } (src/sim/hands.js).
  * Events pushed: shot, dry, reloadStart, reloadRound, reloadEnd, weapon, swing (a cut or a throw begins), slash
  * (the cut lands, with its hit).
  */
@@ -120,22 +144,25 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   const resting = w.cool > 0 || w.snap;
   if (w.beat) {
     w.want = input.firePressed ? BEAT.remember : Math.max(0, w.want - dt);
-    w.wantAlt = input.altPressed && W.alt.mode !== 'aim' ? BEAT.remember : Math.max(0, w.wantAlt - dt);
+    w.wantAlt = input.altPressed && !isHeld(W) ? BEAT.remember : Math.max(0, w.wantAlt - dt);
   } else {
     w.want = 0;
     w.wantAlt = 0;
   }
+  w.coolL = Math.max(0, w.coolL - dt);
   w.bloom = Math.max(0, w.bloom - W.bloomRecover * dt);
   w.kickT = Math.max(0, w.kickT - dt);
   w.idle += dt;
 
   // Switching
-  let want = input.weapon === 'last' ? gunBefore(w) : input.weapon && usable(w, input.weapon) ? input.weapon : null;
+  const asked = typeof input.weapon === 'number' ? w.slots[input.weapon - 1] : input.weapon;
+  let want = asked === 'last' ? gunBefore(w) : asked && usable(w, asked) ? asked : null;
   if (!want && input.cycle) {
-    const have = WEAPON_ORDER.filter((id) => usable(w, id));
+    const have = w.slots.filter((id) => usable(w, id));
     const at = have.indexOf(w.swap ? w.swap.to : w.current);
     want = have[(at + (input.cycle > 0 ? 1 : have.length - 1)) % have.length];
   }
+  if (w.lit !== null) want = null; // a lit stick is thrown first
   // The gun he is leaving may be asked for again before the hand has changed: then it comes back up at once.
   if (want && want !== (w.swap ? w.swap.to : w.current)) {
     w.swap = { to: want, t: want === w.current ? 0 : w.beat ? BEAT.holster : 0.16 };
@@ -144,6 +171,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   }
   if (w.swap) {
     w.aim = Math.max(0, w.aim - dt / 0.1);
+    w.hide = Math.max(0, w.hide - dt / 0.1);
     player.aimSlow = 0;
     w.swap.t -= dt;
     if (!over(w.swap.t)) return;
@@ -152,11 +180,18 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     w.swap = null;
     W = guns[w.current];
     rest(W.draw);
+    w.coolL = W.draw;
     w.bloom = 0;
     w.cuts = 0;
     events.push({ type: 'weapon', weapon: w.current });
     return;
   }
+
+  /** The last knife or stick is gone: back to the gun he held before. */
+  const putAway = () => {
+    const to = gunBefore(w) ?? w.slots.find((id) => id !== w.current && usable(w, id));
+    if (to) w.swap = { to, t: w.beat ? 2 * BEAT.step : 0.3 };
+  };
 
   // The knife: a cut or a throw that was begun lands a moment later, where he looks then.
   if (w.swing) {
@@ -167,15 +202,13 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
       const origin = [player.x, player.y + player.eye, player.z];
       const fwd = lookDir(player.yaw, player.pitch);
       if (!s.throw) {
-        const hit = blade?.slash ? blade.slash(origin, fwd, W, W.primary) : { kind: 'none', point: origin };
-        events.push({ type: 'slash', weapon: w.current, back: s.back, origin, dir: fwd, hit });
+        const hit = blade?.slash ? blade.slash(origin, fwd, W, s.blow ? W.alt : W.primary) : { kind: 'none', point: origin };
+        events.push({ type: 'slash', weapon: w.current, back: s.back, blow: !!s.blow, origin, dir: fwd, hit });
       } else if (w.mag[w.current] > 0 && blade?.throwKnife) {
         w.mag[w.current] -= 1;
         blade.throwKnife(origin, fwd, W, W.alt);
         if (w.mag[w.current] <= 0) {
-          // The last one is gone: back to the gun he held before.
-          const to = gunBefore(w) ?? WEAPON_ORDER.find((id) => id !== w.current && usable(w, id));
-          if (to) w.swap = { to, t: w.beat ? 2 * BEAT.step : 0.3 };
+          putAway();
         }
       }
     }
@@ -187,9 +220,25 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   w.aim += Math.max(-da, Math.min(da, (aiming ? 1 : 0) - w.aim));
   player.aimSlow = W.alt.mode === 'aim' ? w.aim * (1 - W.alt.moveFactor) : 0;
 
+  // Mouse 2 on the lady's pistol: behind his back.
+  const dh = dt / (W.alt.mode === 'hide' ? W.alt.time : 0.1);
+  w.hide += Math.max(-dh, Math.min(dh, (W.alt.mode === 'hide' && input.alt && !w.reload && !resting ? 1 : 0) - w.hide));
+
   const id = w.current;
-  const wantAlt = !!input.alt && W.alt.mode !== 'aim';
-  const pressed = !!input.firePressed || (!!input.altPressed && W.alt.mode !== 'aim');
+  const wantAlt = !!input.alt && !isHeld(W);
+  const pressed = !!input.firePressed || (!!input.altPressed && !isHeld(W));
+
+  // Dynamite and the lasso (src/sim/hands.js).
+  if (W.hand) {
+    if (W.hand === 'dynamite') {
+      const t = stepDynamite(w, W, input, dt, !resting, [player.x, player.y + player.eye, player.z], lookDir(player.yaw, player.pitch), blade, events);
+      if (t) {
+        rest(t);
+        if (w.mag[id] <= 0) putAway();
+      }
+    } else if (!resting && (input.firePressed || input.altPressed) && blade.throwRope(!input.firePressed)) rest(input.firePressed ? W.primary.interval : W.alt.interval);
+    return;
+  }
 
   // The knife in the hand: Mouse 1 cuts (held, it keeps cutting), a press of Mouse 2 throws.
   if (W.melee) {
@@ -214,6 +263,40 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     }
     return;
   }
+
+  /** One shot, of one barrel or two, from the eye the way he looks. */
+  const fire = (spec, alt, shells) => {
+    const pellets = spec.pellets * shells;
+    const spread = (spreadNow(w, player, alt) * Math.PI) / 180;
+    const origin = [player.x, player.y + player.eye, player.z];
+    const fwd = lookDir(player.yaw, player.pitch);
+    // Two directions across the line of sight, to lay the spread in.
+    const rx = Math.cos(player.yaw);
+    const rz = -Math.sin(player.yaw);
+    const ux = fwd[1] * rz;
+    const uy = fwd[2] * rx - fwd[0] * rz;
+    const uz = -fwd[1] * rx;
+    const hits = [];
+    for (let k = 0; k < pellets; k++) {
+      const ang = Math.tan(spread * Math.sqrt(next(rng)));
+      const phi = next(rng) * Math.PI * 2;
+      const a = Math.cos(phi) * ang;
+      const b = Math.sin(phi) * ang;
+      let dx = fwd[0] + rx * a + ux * b;
+      let dy = fwd[1] + uy * b;
+      let dz = fwd[2] + rz * a + uz * b;
+      const l = Math.hypot(dx, dy, dz);
+      dx /= l;
+      dy /= l;
+      dz /= l;
+      for (const h of [shoot(origin, [dx, dy, dz], W, spec)].flat()) hits.push(h);
+    }
+    w.mag[id] -= shells;
+    w.spent[id] = Math.min(W.mag, w.spent[id] + shells);
+    w.bloom = Math.min(8, w.bloom + spec.bloom);
+    w.kickT = 0.12;
+    events.push({ type: 'shot', weapon: id, alt, shells, origin, dir: fwd, hits, kick: spec.kick * (shells === 2 || !alt || W.alt.mode !== 'both' ? 1 : 0.5), noise: W.noise });
+  };
 
   // Reloading. A gun that takes one round (the buffalo rifle) reloads by itself once the shot is over.
   const spare = w.reserve[W.ammo] ?? 0;
@@ -262,7 +345,38 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   // Shooting
   // A press remembered (the beat test): a click a moment too early still fires, on the step the gun is ready.
   const remembered = w.want > 0 || w.wantAlt > 0;
-  const altNow = wantAlt || (w.wantAlt > 0 && !input.fire);
+  // A blow with the barrel of the heavy revolver.
+  if (W.alt.mode === 'blow' && (input.altPressed || w.wantAlt > 0) && !input.fire) {
+    if (resting || w.swing) return;
+    w.wantAlt = 0;
+    w.swing = { t: W.alt.at, throw: false, back: false, blow: true };
+    rest(W.alt.interval);
+    events.push({ type: 'swing', weapon: id, throw: false, back: false, blow: true });
+    return;
+  }
+  // Two guns: the left hand has its own time, so both may go at once.
+  if (W.alt.mode === 'pair') {
+    if (w.mag[id] <= 0) {
+      if (!resting && (pressed || remembered)) {
+        events.push({ type: 'dry', weapon: id });
+        rest(w.beat ? BEAT.afterDry : 0.2);
+        if (spare > 0) startReload(w, W, events);
+      }
+      return;
+    }
+    if (!resting && (input.fire || w.want > 0)) {
+      w.want = 0;
+      fire(W.primary, false, 1);
+      rest(W.primary.interval);
+    }
+    if (w.coolL <= 0 && w.mag[id] > 0 && (input.alt || w.wantAlt > 0)) {
+      w.wantAlt = 0;
+      fire(W.alt, true, 1);
+      w.coolL = W.alt.interval;
+    }
+    return;
+  }
+  const altNow = W.alt.mode !== 'blow' && (wantAlt || (w.wantAlt > 0 && !input.fire));
   if (resting || !(input.fire || altNow || remembered)) return;
   w.want = 0;
   w.wantAlt = 0;
@@ -277,37 +391,8 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   const alt = altNow;
   const spec = alt ? W.alt : W.primary;
   const shells = alt && W.alt.mode === 'both' ? Math.min(2, w.mag[id]) : 1;
-  const pellets = spec.pellets * shells;
-  const spread = (spreadNow(w, player, alt) * Math.PI) / 180;
-  const origin = [player.x, player.y + player.eye, player.z];
-  const fwd = lookDir(player.yaw, player.pitch);
-  // Two directions across the line of sight, to lay the spread in.
-  const rx = Math.cos(player.yaw);
-  const rz = -Math.sin(player.yaw);
-  const ux = fwd[1] * rz;
-  const uy = fwd[2] * rx - fwd[0] * rz;
-  const uz = -fwd[1] * rx;
-  const hits = [];
-  for (let k = 0; k < pellets; k++) {
-    const ang = Math.tan(spread * Math.sqrt(next(rng)));
-    const phi = next(rng) * Math.PI * 2;
-    const a = Math.cos(phi) * ang;
-    const b = Math.sin(phi) * ang;
-    let dx = fwd[0] + rx * a + ux * b;
-    let dy = fwd[1] + uy * b;
-    let dz = fwd[2] + rz * a + uz * b;
-    const l = Math.hypot(dx, dy, dz);
-    dx /= l;
-    dy /= l;
-    dz /= l;
-    hits.push(shoot(origin, [dx, dy, dz], W, spec));
-  }
-  w.mag[id] -= shells;
-  w.spent[id] = Math.min(W.mag, w.spent[id] + shells);
+  fire(spec, alt, shells);
   rest(alt && W.alt.mode === 'both' && shells < 2 ? W.primary.interval : spec.interval);
-  w.bloom = Math.min(8, w.bloom + spec.bloom);
-  w.kickT = 0.12;
-  events.push({ type: 'shot', weapon: id, alt, shells, origin, dir: fwd, hits, kick: spec.kick * (shells === 2 || !alt || W.alt.mode !== 'both' ? 1 : 0.5), noise: W.noise });
 }
 
 /**

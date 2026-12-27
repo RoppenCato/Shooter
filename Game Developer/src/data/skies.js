@@ -10,6 +10,7 @@
 
 import look from '../../assets/look/look.json' with { type: 'json' };
 import mansion from '../../assets/models/queen/sky.json' with { type: 'json' };
+import lake from '../../assets/models/lake/sky.json' with { type: 'json' };
 import circus from '../../assets/models/circus/sky.json' with { type: 'json' };
 
 /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
@@ -35,6 +36,7 @@ const STAND_INS = {
 
 export const SKIES = Object.fromEntries(Object.entries({ ...STAND_INS, ...look.skies }).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
 SKIES.mansion = { ...mansion, sightScale: SIGHT.dusk }; // the Canyon Queen's hour (Virgil, AD); an outlaw sees as at dusk, as before
+SKIES.lake = { ...lake, sightScale: SIGHT.dawn }; // the village on the lake, in the hour before the sun (Virgil, AD); an outlaw sees as in the stand-in's dawn, as before
 
 SKIES.circus = { ...circus, sightScale: SIGHT.night }; // the Paper Circus' night (Virgil, AD)
 

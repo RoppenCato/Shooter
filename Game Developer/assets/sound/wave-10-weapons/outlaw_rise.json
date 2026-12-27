@@ -1,0 +1,18 @@
+{
+  "name": "outlaw_rise",
+  "category": "wave-10-weapons",
+  "gain": 0.221,
+  "use": "he gets up: started when 0.95 s is left of his time on the ground, so his last boot comes down as he stands. Placed at him, reach 8 m",
+  "variations": [
+    {
+      "file": "outlaw_rise_1.wav",
+      "seconds": 0.968,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_rise_2.wav",
+      "seconds": 0.994,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "heavy_hit",
+  "category": "wave-10-weapons",
+  "gain": 0.563,
+  "use": "the barrel meets a man, at the blow. Placed at him, reach 8 m",
+  "variations": [
+    {
+      "file": "heavy_hit_1.wav",
+      "seconds": 0.164,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_hit_2.wav",
+      "seconds": 0.192,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_hit_3.wav",
+      "seconds": 0.157,
+      "peak_dbfs": -1
+    }
+  ]
+}

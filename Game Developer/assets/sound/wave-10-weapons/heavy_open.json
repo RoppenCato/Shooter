@@ -1,0 +1,13 @@
+{
+  "name": "heavy_open",
+  "category": "wave-10-weapons",
+  "gain": 0.299,
+  "use": "the heavy revolver's reload begins (its start is 0.5 s; on the beat 0.45): half cock, the gate, the empties out",
+  "variations": [
+    {
+      "file": "heavy_open_1.wav",
+      "seconds": 0.39,
+      "peak_dbfs": -1
+    }
+  ]
+}

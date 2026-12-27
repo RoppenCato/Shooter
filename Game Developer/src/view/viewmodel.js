@@ -10,6 +10,7 @@ import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
 import { roofLight } from './batch.js';
 import { loadArms } from './arms.js';
 import { loadSixgun } from './sixgun.js';
+import { buildDerringer, buildDynamite, buildHeavy, buildLasso, buildPair } from './standins.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const WHITE = new THREE.Color(1, 1, 1);
@@ -49,7 +50,7 @@ function hand(parent, M, x, y, z, rx, ry, rz, left = false) {
   return g;
 }
 
-function buildRevolver(M) {
+function buildRevolver(M, held = true) {
   const g = new THREE.Group();
   box(g, M.steel, 0.022, 0.044, 0.078, 0, 0.03, -0.02);
   const cyl = new THREE.Group();
@@ -74,7 +75,7 @@ function buildRevolver(M) {
   box(g, M.steel, 0.008, 0.022, 0.003, 0, 0.006, -0.034);
   box(g, M.steel, 0.004, 0.014, 0.004, 0, 0.004, -0.012, 0.3);
   box(g, M.walnut, 0.026, 0.09, 0.038, 0, -0.032, 0.032, -0.36);
-  hand(g, M, 0.004, -0.034, 0.038, 0.42, 0.3, 0);
+  if (held) hand(g, M, 0.004, -0.034, 0.038, 0.42, 0.3, 0);
   // The left hand that fans the hammer: it comes over the top only for Mouse 2.
   const fan = new THREE.Group();
   g.add(fan);
@@ -261,6 +262,8 @@ export function makeViewmodel() {
   rig.rotation.order = 'YXZ';
   scene.add(rig);
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
+  const kit = { box, tube, hand, buildRevolver };
+  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), lasso: buildLasso(M, kit) });
   for (const g of Object.values(guns)) {
     g.group.visible = false;
     rig.add(g.group);
@@ -289,6 +292,13 @@ export function makeViewmodel() {
     swingT: 9, // seconds since a cut or a throw of the knife began
     swingThrow: false,
     swingBack: false,
+    blowT: 9, // seconds since a blow with the heavy revolver's barrel began
+    handT: 9, // and since he threw or laid down a stick, or threw the rope
+    handLow: false, // he laid it down
+    rightK: 0, // the pair: each gun's own kick
+    leftK: 0,
+    hideK: 0,
+    litK: 0,
     lastYaw: null,
     lastPitch: 0,
     shade: 1,
@@ -321,6 +331,8 @@ export function makeViewmodel() {
     st.reloadK = 0;
     st.breakK = 0;
     st.swingT = 9;
+    st.blowT = 9;
+    st.handT = 9;
     st.raise = 0;
     if (g.hands) {
       // A gun with clips of its own comes up by its own draw.
@@ -387,7 +399,8 @@ export function makeViewmodel() {
       if (held?.hands && ev.weapon === st.shown) held.hands.event(ev, g);
       if (ev.type === 'shot') {
         const k = ev.kick;
-        st.kickRot += k * 0.042;
+        if (held?.left) st[ev.alt ? 'leftK' : 'rightK'] += k * 0.07;
+        else st.kickRot += k * 0.042;
         st.kickPos += k * 0.011;
         st.kickSide = (((ev.origin[0] * 31 + ev.origin[2] * 17 + st.cylGoal) % 1) - 0.5) * k * 0.012;
         st.flashT = 0;
@@ -395,16 +408,23 @@ export function makeViewmodel() {
         // A gun with two barrels: the fire leaves by the one that was shot. The fire itself is Virgil, AD's thrown
         // paint, drawn in the world (view.js); here only its light on the hands.
         if (held?.barrel && ev.weapon === st.shown) held.muzzle = held.barrel(ev, g);
-        if (ev.weapon === 'revolver') {
+        if (held?.cyl) {
           st.hammer = 0;
           st.cylGoal += Math.PI / 3;
           st.altT = ev.alt ? 0 : 9;
         }
       } else if (ev.type === 'reloadRound') {
         st.jolt = 1;
-        if (ev.weapon === 'revolver') st.cylGoal += Math.PI / 3;
+        if (held?.cyl) st.cylGoal += Math.PI / 3;
       } else if (ev.type === 'dry') st.jolt = 0.6;
-      else if (ev.type === 'swing') {
+      else if (ev.type === 'swing' && ev.blow) st.blowT = 0;
+      else if (ev.type === 'swing' && ev.weapon === 'lasso') st.handT = 0;
+      else if (ev.type === 'thrown' || ev.type === 'stickLaid') {
+        if (st.shown === 'dynamite' && (ev.kind ?? 'stick') === 'stick') {
+          st.handT = 0;
+          st.handLow = ev.type === 'stickLaid';
+        }
+      } else if (ev.type === 'swing') {
         st.swingT = 0;
         st.swingThrow = !!ev.throw;
         st.swingBack = !!ev.back;
@@ -490,6 +510,10 @@ export function makeViewmodel() {
       st.shotT += dt;
       st.altT += dt;
       st.swingT += dt;
+      st.blowT += dt;
+      st.handT += dt;
+      st.rightK *= Math.exp(-dt * 11);
+      st.leftK *= Math.exp(-dt * 11);
       const reloading = !!w.reload && w.current === st.shown;
       st.reloadK += ((reloading ? 1 : 0) - st.reloadK) * Math.min(1, dt * 9);
 
@@ -537,6 +561,25 @@ export function makeViewmodel() {
         G.turn[2] + p.crouch * 0.05 * loose + G.reloadRot[2] * rk * own - st.swayX * 0.5,
       );
 
+      // What the new ones do with the whole hand. Hidden: down and behind him. A blow: up, over, and down.
+      st.hideK = W.alt.mode === 'hide' ? w.hide : 0;
+      if (st.hideK > 0 && own) {
+        const k = ease(st.hideK);
+        rig.position.y -= 0.27 * k;
+        rig.position.x += 0.1 * k;
+        rig.position.z += 0.1 * k;
+        rig.rotation.x -= 0.5 * k;
+      }
+      if (st.blowT < 0.6 && own) {
+        const up = st.blowT < 0.12 ? ease(st.blowT / 0.12) : 1 - ease((st.blowT - 0.12) / 0.08);
+        const down = st.blowT < 0.12 ? 0 : st.blowT < 0.22 ? ease((st.blowT - 0.12) / 0.1) : 1 - ease((st.blowT - 0.22) / 0.38);
+        rig.position.y += 0.09 * up - 0.03 * down;
+        rig.position.z += 0.05 * up - 0.24 * down;
+        rig.position.x -= 0.1 * down;
+        rig.rotation.x += 0.95 * up - 0.55 * down;
+        rig.rotation.z += 0.35 * down;
+      }
+
       // The parts that move on their own.
       if (G.hands) {
         G.hands.update(g, dt, aim);
@@ -550,7 +593,13 @@ export function makeViewmodel() {
         G.hammer.rotation.x = st.hammer;
         st.cyl += (st.cylGoal - st.cyl) * Math.min(1, dt * 16);
         G.cyl.rotation.z = st.cyl;
-        const fanning = st.altT < 0.28;
+        const fanning = st.shown === 'revolver' && st.altT < 0.28;
+        if (G.left) {
+          G.right.rotation.x = st.rightK;
+          G.left.rotation.x = st.leftK;
+          G.right.position.z = st.rightK * 0.16;
+          G.left.position.z = st.leftK * 0.16;
+        }
         G.fan.visible = fanning;
         if (fanning) {
           const slap = Math.sin(Math.min(1, st.altT / 0.13) * Math.PI);
@@ -575,6 +624,38 @@ export function makeViewmodel() {
           const u = ease((k - 0.3) / 0.2);
           G.round.position.set(0.03 * (1 - u), 0.07 + 0.04 * (1 - u), 0.1 - 0.09 * u);
         }
+      } else if (G.stick) {
+        // The stick: held up and back while its fuse burns, then thrown overarm, or set down before his feet.
+        const lit = w.lit !== null;
+        st.litK += ((lit ? 1 : 0) - st.litK) * Math.min(1, dt * (lit ? 8 : 30));
+        rig.position.y += 0.07 * st.litK;
+        rig.position.z += 0.07 * st.litK;
+        rig.rotation.x += 0.4 * st.litK;
+        G.spark.visible = lit;
+        if (lit) G.spark.scale.setScalar(0.8 + 0.5 * Math.random() + w.lit * 0.25);
+        const k = st.handT / 0.5;
+        if (k < 1) {
+          const go = k < 0.3 ? ease(k / 0.3) : 1 - ease((k - 0.3) / 0.7);
+          rig.position.y += (st.handLow ? -0.2 : -0.06) * go;
+          rig.position.z -= (st.handLow ? 0.05 : 0.2) * go;
+          rig.rotation.x -= (st.handLow ? 0.5 : 1) * go;
+        }
+        G.stick.visible = lit || (w.mag.dynamite > 0 && k > 0.55);
+      } else if (G.coil) {
+        // The rope: the loop goes round over his hand, then the arm is out until it is home.
+        const mode = g.rope?.mode;
+        G.loop.visible = mode === 'swing';
+        if (mode === 'swing') {
+          G.loop.position.set(-0.03 + 0.1 * Math.cos(t * 26), 0.19, -0.1 + 0.1 * Math.sin(t * 26));
+          rig.position.y += 0.05;
+          rig.rotation.x += 0.35;
+        }
+        st.litK += ((mode && mode !== 'swing' ? 1 : 0) - st.litK) * Math.min(1, dt * 14);
+        rig.position.z -= 0.1 * st.litK;
+        rig.position.y += 0.035 * st.litK;
+        rig.rotation.x -= 0.25 * st.litK;
+        if (mode === 'man' || mode === 'thing' || mode === 'load') rig.position.z += 0.09 * Math.sin(Math.min(1, g.rope.t / 0.2) * Math.PI);
+        for (let i = 0; i < G.coil.children.length; i++) G.coil.children[i].visible = i < 5 - 3 * st.litK;
       } else if (G.blade) {
         // The knife. A cut sweeps across, forehand then backhand; a throw draws back, whips forward and lets go,
         // and the next knife comes up from the belt.

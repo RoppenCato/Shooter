@@ -1,0 +1,18 @@
+{
+  "name": "dynamite_match",
+  "category": "wave-10-weapons",
+  "gain": 0.272,
+  "use": "at the event `lit`, at the ear: the match, and the fuse catches. dynamite_fuse from 0.25 s after it",
+  "variations": [
+    {
+      "file": "dynamite_match_1.wav",
+      "seconds": 0.599,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dynamite_match_2.wav",
+      "seconds": 0.616,
+      "peak_dbfs": -1
+    }
+  ]
+}

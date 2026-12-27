@@ -15,6 +15,7 @@ import { range } from './rand.js';
 import { damageThing, shootSoft } from './things.js';
 import { FIGHTS, FLYING, STEAM } from '../data/bosses.js';
 import { ENEMIES, ENEMY_BODY as B, DIFFICULTY } from '../data/enemies.js';
+import { WEAPONS } from '../data/weapons.js';
 
 const harm = (g) => (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).damage;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -173,6 +174,37 @@ function launch(g, e, kind, tx, ty, tz, events, dropped = false) {
   const o = { id: `f${g.flyN}`, kind, by: e.id, x, y, z, px: x, py: y, pz: z, vx: (tx - x) * k, vy: dropped ? 0.5 : (ty - y + 0.5 * K.g * t * t) / t, vz: (tz - z) * k, t: 0, fuse: dropped ? K.fuse * 0.55 : K.fuse, lies: false };
   g.flying.push(o);
   events.push({ type: 'thrown', id: o.id, kind, x, y, z });
+}
+
+/** The player's stick leaves his hand, `fuse` seconds before it goes off. */
+export function throwStick(g, origin, dir, fuse, events) {
+  const S = WEAPONS.dynamite.primary;
+  g.flyN += 1;
+  const p = g.player;
+  const x = origin[0] + dir[0] * 0.3;
+  const y = origin[1] - 0.1 + dir[1] * 0.3;
+  const z = origin[2] + dir[2] * 0.3;
+  // His own run goes with it.
+  const o = { id: `f${g.flyN}`, kind: 'stick', by: 'player', x, y, z, px: x, py: y, pz: z, vx: dir[0] * S.speed + p.vx * 0.6, vy: dir[1] * S.speed + S.up, vz: dir[2] * S.speed + p.vz * 0.6, t: FLYING.stick.fuse - fuse, fuse: FLYING.stick.fuse, lies: false };
+  g.flying.push(o);
+  events.push({ type: 'thrown', id: o.id, kind: 'stick', x, y, z });
+  return o;
+}
+
+/** He lays one down before his feet, not lit: it waits for a ball or another blast. */
+export function layStick(g, events) {
+  const p = g.player;
+  g.flyN += 1;
+  const d = p.r + 0.35;
+  let x = p.x - Math.sin(p.yaw) * d;
+  let z = p.z - Math.cos(p.yaw) * d;
+  if (raycast(g.world, p.x, p.y + 0.3, p.z, -Math.sin(p.yaw), 0, -Math.cos(p.yaw), d + 0.1)) {
+    x = p.x;
+    z = p.z;
+  }
+  const y = p.y + 0.35;
+  g.flying.push({ id: `f${g.flyN}`, kind: 'stick', by: 'player', x, y, z, px: x, py: y, pz: z, vx: 0, vy: 0, vz: 0, t: 0, fuse: Infinity, lies: false, laid: true });
+  events.push({ type: 'stickLaid', id: `f${g.flyN}`, x, y: p.y, z });
 }
 
 const FIGHT = {
@@ -472,7 +504,7 @@ export function flyingHit(g, ox, oy, oz, dx, dy, dz, maxT) {
   let best = null;
   for (const o of g.flying) {
     // A stick of dynamite is a small mark: a hand's breadth beside it is a hit too.
-    const r = FLYING[o.kind].size + (o.kind === 'dynamite' ? 0.1 : 0.04);
+    const r = FLYING[o.kind].size + (o.kind === 'cask' ? 0.04 : 0.1);
     const t = (o.x - ox) * dx + (o.y - oy) * dy + (o.z - oz) * dz;
     if (t < 0 || t > maxT || (best && t >= best[0])) continue;
     if (Math.hypot(ox + dx * t - o.x, oy + dy * t - o.y, oz + dz * t - o.z) < r) best = [t, o];
@@ -480,12 +512,18 @@ export function flyingHit(g, ox, oy, oz, dx, dy, dz, maxT) {
   return best;
 }
 
-/** It goes off, or bursts: whoever and whatever stands near it. `by`: 'outlaw', or 'shot' when the player hit it. */
+/**
+ * It goes off, or bursts: whoever and whatever stands near it. `by`: 'outlaw', or 'shot' when the player hit it. The event
+ * says whose it was (`mine`) and which men it ended (`killed`).
+ */
 export function burst(g, o, events, api, by = 'outlaw') {
   const K = FLYING[o.kind];
   const p = g.player;
   o.gone = true;
-  events.push({ type: 'blast', kind: o.kind, x: o.x, y: o.y, z: o.z, r: K.r });
+  const mine = o.kind === 'stick';
+  if (mine) by = 'blast';
+  const told = { type: 'blast', kind: mine ? 'dynamite' : o.kind, id: o.id, mine, killed: [], x: o.x, y: o.y, z: o.z, r: K.r };
+  events.push(told);
   if (o.kind === 'cask') events.push({ type: 'smash', cask: true, id: o.id, kind: 'barrel', mat: 'wood', x: o.x, y: o.y - 0.4, z: o.z, w: 0.6, h: 0.8, d: 0.6, by });
   if (!g.noise || g.noise.step !== g.step || g.noise.r < K.noise) g.noise = { x: o.x, y: o.y, z: o.z, r: K.noise, step: g.step };
   const y = o.y + 0.25; // looked at from a hand over it, so the floor it lies on does not hide it
@@ -510,12 +548,20 @@ export function burst(g, o, events, api, by = 'outlaw') {
   for (const e of g.enemies) {
     if (!e.alive || e.peaceful || (o.kind === 'cask' && e.id === o.by)) continue;
     const k = at(e.x, e.z, e.y, B.h);
-    if (k > 0) api.hurtEnemy(e, K.men * k);
+    if (k > 0 && api.hurtEnemy(e, K.men * k)) told.killed.push(e.id);
   }
   for (const t of g.things) {
     if (!t.alive || t.held) continue;
     const d = Math.hypot(t.x - o.x, t.y + t.h / 2 - o.y, t.z - o.z);
     if (d < K.r) damageThing(g, t, K.things * (1 - (d / K.r) * 0.7), events, api, by);
+  }
+  // Another stick near it goes off a moment after: a row of them runs along.
+  if (o.kind !== 'cask') {
+    for (const s of g.flying) {
+      if (s === o || s.gone || s.kind === 'cask' || Math.hypot(s.x - o.x, s.y - o.y, s.z - o.z) > K.r * 0.8) continue;
+      s.fuse = Math.min(s.fuse, s.t + 0.12);
+      s.laid = false;
+    }
   }
 }
 
@@ -537,7 +583,7 @@ export function stepFlying(g, dt, events, api) {
         const [dx, dy, dz] = [(o.vx * dt) / n, (o.vy * dt) / n, (o.vz * dt) / n];
         const h = l > 0 ? raycast(g.world, o.x, o.y, o.z, dx, dy, dz, l + K.size * 0.6) : null;
         // A window, a bottle in its way: it goes through and takes them along.
-        if (l > 0) shootSoft(g, o.x, o.y, o.z, dx, dy, dz, h ? h.t : l, 90, events, api, 'outlaw');
+        if (l > 0) shootSoft(g, o.x, o.y, o.z, dx, dy, dz, h ? h.t : l, 90, events, api, o.kind === 'stick' ? 'throw' : 'outlaw');
         if (!h) {
           o.x += o.vx * dt;
           o.y += o.vy * dt;
@@ -555,7 +601,7 @@ export function stepFlying(g, dt, events, api) {
           o.vx = (o.vx - h.nx * into * (1 + K.bounce)) * 0.6;
           o.vy = (o.vy - h.ny * into * (1 + K.bounce)) * 0.6;
           o.vz = (o.vz - h.nz * into * (1 + K.bounce)) * 0.6;
-          if (-into > 1.5) events.push({ type: 'boss', what: 'knock', id: o.by, x: o.x, y: o.y, z: o.z, text: null });
+          if (-into > 1.5 && !o.laid) events.push({ type: 'boss', what: 'knock', id: o.by, x: o.x, y: o.y, z: o.z, text: null });
           if (h.ny > 0.7 && Math.hypot(o.vx, o.vy, o.vz) < 0.9) o.lies = true;
         }
         // A barrel that meets the player has come where it was going.

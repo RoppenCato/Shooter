@@ -6,7 +6,8 @@
 // A key is written as the browser names it (`KeyW`, `ShiftLeft`), a mouse button as `Mouse0`, `Mouse1` and so on.
 // Shift, Ctrl and Alt count the same on both sides of the keyboard.
 
-import { WEAPONS, WEAPON_ORDER } from '../data/weapons.js';
+/** How many places the belt has a key for. */
+export const SLOTS = 9;
 
 /** [id, what it is called, the keys it starts with, the heading it stands under]. The order is the page's. */
 export const ACTIONS = [
@@ -22,8 +23,9 @@ export const ACTIONS = [
   ['alt', "The gun's other way", ['Mouse2', null], 'Hands'],
   ['reload', 'Load', ['KeyR', 'Mouse3'], 'Hands'],
   ['last', 'The gun you had before', ['KeyQ', null], 'Guns'],
-  // Each gun on its own number, 1 to 9 (Robin, 2026-12-27): its `slot` in src/data/weapons.js.
-  ...WEAPON_ORDER.map((id) => [id, WEAPONS[id].name, [`Digit${WEAPONS[id].slot}`, null], 'Guns']),
+  // The numbers are the places in his belt (Robin, 2026-12-27: "start with knife on 1, six shooter on 2. Then before each
+  // level you would choose a loadout"): what hangs in each is w.slots in src/sim/weapons.js.
+  ...Array.from({ length: SLOTS }, (_, i) => [`slot${i + 1}`, `Weapon ${i + 1} in your belt`, [`Digit${i + 1}`, null], 'Guns']),
   ['beat', 'Guns on the beat (a test)', ['KeyB', null], 'Guns'],
 ];
 
