@@ -16,3 +16,7 @@ The snare, the big drum and the bell are Sonic Pi's own recorded samples (`:drum
 104 notes of "VSCO 2 Community Edition" (Versilian Studios; recorded by Sam Gossner and Simon Dalzell; **CC0 1.0**;
 https://github.com/sgossner/VSCO-2-CE), each cut at its start, brought to one level and stored mono, 3.7 MB. `band.json`: the file, the note it was,
 its pitch as measured. Made by `_vsco.js` from `_vsco-notes.json`; played by `music\_band.js`.
+
+**81 more on 2026-12-28**, for the three quick songs: trumpet (held 7, short 14), a solo violin's short strokes (30), a double bass plucked (6), a tenor trombone's short notes (7), and
+a rattle (2), a slapstick (3), a tambourine (8), claves (3), a cymbal swelling (1). `band\` is now 185 files, 4.9 MB. The guitar and the whistle are not recordings:
+`music\_hands.js` makes them. The gang's "huh" there is six yells from `sfx\ref\yell\` (HaelDB, CC0).

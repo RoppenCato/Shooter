@@ -57,7 +57,9 @@ When Sonic Pi cannot start (no sound device awake), or when a piece should be pl
 that plays single recorded notes (`music\_band.js`; the example is `music\silver-stair\build.js`, first used 2026-12-27).
 
 - **Who can play:** fiddle, horn (soft, loud), cello (held, short), shivering violins, double bass, clarinet, upright piano, organ, big drums, army
-  snare, tenor and hand drum, anvil. `music\samples\band\band.json` has every note with its true pitch. Another instrument of the library (trumpet,
+  snare, tenor and hand drum, anvil. `music\samples\band\band.json` has every note with its true pitch. Since 2026-12-28 also a trumpet
+  (held, short), short fiddle strokes, a plucked bass, a short trombone, a whip, a rattle, a tambourine and claves; and, made in code by `music\_hands.js`, **a strummed
+  and a picked guitar, a whistled line, six men's "huh"** (the example: `music\snappy\build.js`). Another instrument of the library (harmon trumpet,
   flute, oboe, bassoon, harp, timpani, 2.2 GB in all) is added by its path in `music\samples\_vsco-notes.json` and a line in `WHAT`, then
   `node music\samples\_vsco.js` fetches and cuts it.
 - **Write:** `S.part(who, { db, pan, send })`, `part.tune(bar, beats a bar, ['d4:2 a4:2', ...])`, `part.note(...)`, `drum.hit(...)`. `db` is against the lead,

@@ -79,6 +79,7 @@ for its name).
 | a hit on the head | `rubberduck\wood_hit_04`, `07.ogg`, `flesh\punch_2463`, `2465`, `2468`, `splat_1`, `3`, `6` |
 | the player hit | the hit's own layers (`flesh\`); `yell\1yell2`, `1yell7`, `1yell9` |
 | the player fallen | the hit's layers; `yell\2yell6`; `bsb\bsb_2454.flac`; the dust is noise |
+| the gang's "huh" in the song Rail Gang | `yell\yell7`, `yell13`, `2yell1`, `1yell2`, `3grunt3`, `1yell7`, lowered and cut short (`music\_hands.js`) |
 | an outlaw's shout; his "huh" | `yell\yell7`, `yell13`, `3yell12`; `yell\3grunt5`, `1yell6` |
 
 ## What the doors and the pickups use (wave 1, the world)

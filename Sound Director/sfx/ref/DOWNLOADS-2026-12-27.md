@@ -267,3 +267,9 @@ only these were taken:
 
 Every path and size: `music\samples\_vsco-notes.json`. The whole files are in `work\vsco\raw\` on this PC (not in the repository); what the songs use is
 in `music\samples\band\`, 3.7 MB.
+
+## The band, 81 notes more, 29.4 MB (2026-12-28)
+
+The same library, the same licence (**CC0 1.0**), fetched the same way: a trumpet held with vibrato (7) and short (14), a solo violin's short strokes (30), a
+double bass plucked (6), a tenor trombone short (7), a vibraslap (2), a slapstick (3), a tambourine (8), claves (3), a cymbal's swell (1). Every path and size:
+`music\samples\_vsco-notes.json`.
