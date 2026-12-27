@@ -72,6 +72,9 @@ date. A number he has not judged is marked "pending".
    level left it standing at a locked door in the first level, and its numbers there fell from 6 of 6 to 4 of 6
    with every test still green (the balance is printed, not asserted). Rule: after any change to the bot, read
    the printed balance of every level against the last one in `docs/state/rules.md`, not only the test's tick.
+10. **More doors, more ways to dither.** A new side door gave the bot a second way to a box, and a walk that
+    had worked for days became a walk to and fro. What a walker wants must not change with every step it takes
+    toward it. Rule: a new way into a house is a change to the bot's test; run the whole run before the commit.
 
 ## Harvested
 

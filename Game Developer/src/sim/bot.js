@@ -103,7 +103,9 @@ export function botInput(g, bot, dt) {
       }
       bot.wantT += dt;
       if (bot.wantT > 20) {
-        bot.avoid[goal.id] = g.t + 60;
+        // Longer each time it is given up: a box that fell where no man can reach is not worth a third walk.
+        const times = ((bot.gaveUp ??= {})[goal.id] = (bot.gaveUp[goal.id] ?? 0) + 1);
+        bot.avoid[goal.id] = g.t + 60 * 2 ** (times - 1);
         bot.wantT = 0;
       }
     }
@@ -148,6 +150,10 @@ export function botInput(g, bot, dt) {
         bot.yaw = turnToward(bot.yaw, Math.atan2(-(wx - p.x), -(wz - p.z)), 10 * dt);
         bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
         input.fwd = 1;
+      } else if (p.ladder && Number.isFinite(goal.y) && goal.y > p.y + 0.5) {
+        // On a ladder right under the place: keep climbing (he hung there for good, under the bell, 2026-12-27).
+        bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
+        input.fwd = 1;
       }
     }
     // A shut door in the way that can be opened: open it.
@@ -187,11 +193,19 @@ function chooseGoal(g, bot) {
   // A gun lying about first, then health when hurt.
   let best = null;
   let bestD = Infinity;
+  const wanted = (k) => {
+    const def = PICKUPS[k.kind];
+    return (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && w.owned[def.ammo] && w.mag[def.ammo] + w.reserve[def.ammo] < 14);
+  };
+  // What he set out for he goes on wanting while it is worth having. A man who weighs two boxes anew at every
+  // step can walk between them for good: at the veranda's steps one was nearer from the boards and the other
+  // from the ground (2026-12-27).
+  const kept = bot.wantId ? g.pickups.find((k) => k.id === bot.wantId) : null;
+  if (kept && !kept.taken && !(bot.avoid[kept.id] > g.t) && wanted(kept)) return kept;
   for (const k of g.pickups) {
     if (k.taken || k.y > p.y + 1.2 || bot.avoid[k.id] > g.t) continue;
     const def = PICKUPS[k.kind];
-    const want = (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && w.owned[def.ammo] && w.mag[def.ammo] + w.reserve[def.ammo] < 14);
-    if (!want) continue;
+    if (!wanted(k)) continue;
     const d = (Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8) * (def.key || def.weapon ? 0.5 : 1);
     if (d < bestD && d < 60) {
       best = k;

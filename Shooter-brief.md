@@ -82,6 +82,12 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   size bedrooms (although some can be same size ofc); lounges. Outdoor areas to sit". Where each goes is Wade,
   GD's with Virgil, AD (his map: `Art Director\out\canyon-queen\sections.jpg`; the ideas are in the idea
   bank). Robin has not said yes or no by name to the ballroom, the two wings or the attic.
+  And when it stands (Robin, 2026-12-27): "After the hotel is done, i want you to fill it with enemies and
+  playtest it." How many, who stands where and what the playtest changes are Wade, GD's (mine).
+- **A village by a lake** (Robin, 2026-12-27): "After that, i want you to create a new map. And get creative! I
+  want the theme to be: cozy big village by a big lake. Connected over some small island in the lake, with
+  bridges; some type of working facility going on (theme of the place)". Which works it is, what the islands
+  hold, the time of day, the names and what water does to a man are Wade, GD's (mine), to be shown and judged.
 - **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
   pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
   bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up
@@ -187,6 +193,12 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-26: a level that is a massive hotel in the mountains, hidden from the start and revealed up the path,
   over great canyons, with a big basement, smaller houses, secret tunnels, a grand reception and grand stairs;
   not square or empty, it should feel immersive (Robin's words under "How it plays").
+- 2026-12-27: the hotel is an old mansion with more sections to explore, and holds the places of his list (a
+  restaurant, a kitchen, bars, games rooms, stables, storage, a vault, joined hallways and many entrances, hidden
+  places to crawl through, a basement with an engine room, bedrooms of different sizes, lounges, places to sit
+  out of doors); when it stands it is filled with outlaws and playtested (Robin's words under "How it plays").
+- 2026-12-27: a new level: a cozy big village by a big lake, joined over small islands by bridges, with a works
+  of some kind as the theme of the place; "get creative" (Robin's words under "How it plays").
 
 ## Open questions
 

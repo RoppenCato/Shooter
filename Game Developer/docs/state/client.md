@@ -192,7 +192,9 @@ pictures: "Make sure its not so square and empty. It should feel immersive".
   second (`view.js`), so slopes and stairs do not judder. Mine; Robin's to feel.
 - **The level's haze**: `haze: 0.4` thins the dusk's haze so the canyons are seen across.
 - In the pane on 2026-12-26: about 780 000 triangles in the whole scene (the land 150 000 of them, the plants
-  130 000), 560 to 850 draws by where he stands. Not measured as frames a second on Robin's machine.
+  130 000), 560 to 850 draws by where he stands. On 2026-12-27, with the ballroom, the games room, the lounge
+  and the rest of part 1: 803 000 (the budget is 900 000; counted by walking the scene, not by the count on the
+  `?fps=1` line, which adds the shadows' pass and read 947 000). Not measured as frames a second on Robin's machine.
 
 ## Not checked
 

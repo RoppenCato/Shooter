@@ -302,14 +302,24 @@ A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each a
   north again up a slot 5 m wide and 46 m long, and comes out on a ledge: the hotel stands across a bridge of
   22 m, on a mesa with canyon all round. From the start and the first corner no line of sight reaches the hotel
   (a test holds it). On the mesa: the gatehouse, the stable, the bath house, the chapel with its bell tower, the
-  pavilion on the north headland, a fountain, trees. The hotel is 46 by 26 m on four floors and a roof: a cellar
-  (stores, wine cellar, boiler room, a strongroom behind bars with the iron key), the ground floor (a veranda,
-  the lobby open through three floors with galleries, the reception desk, the grand stairs, dining room,
-  kitchen, saloon, office), two floors of guests' rooms, the colonel's suite behind a locked door on the second
-  floor, the roof by a ladder. Five hidden doors: four in the cellar, each to a tunnel that comes up by a ladder
+  pavilion on the north headland, a fountain, trees. The hotel is 46 by 26 m on four floors and a roof. The
+  basement: storage, the wine cellar, the engine room (the boiler and a steam engine), the vault behind bars
+  with the iron key. The ground floor: a veranda with tables, the lobby open through three floors with
+  galleries, the reception desk, the grand stairs, the restaurant, the kitchen (its door in the west wall), the
+  saloon (a side door east), the office. The first floor (since 2026-12-27, after Robin's list of places and
+  Virgil, AD's map): west a ballroom two floors high with a bar, a buffet and its own stair up to the band's
+  balcony; east a room for cards and billiards and a smoking lounge with a fire; north of the corridors a small
+  bedroom and a big one (west) and a family's two rooms joined by a door (east). The second floor: the band's
+  balcony, four bedrooms, the colonel's suite behind a locked door; the roof by a ladder. Doors lead from the
+  ballroom and the lounge onto the balcony over the veranda, and from the lobby's gallery into the ballroom and
+  the games room, so one walks in rings. A coal chute 1.2 m high runs from behind the coal in the engine room
+  to a shaft under a hatch in the east yard: only a crouched man gets through (Ctrl), and the outlaws know no
+  way through it. Still to build of Robin's list: the two wings north with a court to sit in, the attic and
+  the crawl behind the gables (`docs/idea-bank.md`, 31). Five hidden doors: four in the cellar, each to a tunnel that comes up by a ladder
   under one of the small houses (the north one also opens as a window in the cliff, and branches to the
-  chapel), and the office bookcase, to a ladder down into the strongroom. 29 outlaws, the last of them Colonel
-  Rook; 28 pickups; 5 hidden places; par 780 s. Every number and name in it is mine.
+  chapel), and the office bookcase, to a ladder down into the vault. 31 outlaws, the last of them Colonel
+  Rook (two came with the new rooms: one in the games room, a rifleman on the band's balcony); 28 pickups; 6
+  hidden places; par 780 s. Every number and name in it is mine.
 - **The Noon Train** (noon), since 2026-12-26: eleven cars, 163 m, running north. From the rear: the caboose
   (he starts in it), the stock car (two horses in its stalls, a gunman), the box car (two gunmen, one at its
   open door), the flat car of sawn timber (a shotgunner), the passenger car with its seats (two gunmen, and a
@@ -343,9 +353,12 @@ A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each a
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-The Canyon Queen (2026-12-27): cleared 6 of 6 on Greenhorn and Gunslinger and 5 of 6 on Desperado, in 280 to 535
-seconds (the par is 780), with 20 to 26 of the 29 down and hurt 0 to 58. The one try it did not finish ran out
-of its ten minutes with the key in its pocket on the stairs; it never fell and never died. The bot does not
+The Canyon Queen (2026-12-27, with the ballroom and the other new rooms, 31 outlaws): cleared 6 of 6 on all
+three, in 315 to 382 seconds (the par is 780), with 21 to 23 of the 31 down and 70 to 100 health left. Before
+the bot learnt three things that day it stuck on half its tries: it weighed two boxes anew at every step and
+walked between them at the veranda's steps (now it keeps to the one it set out for), it hung on a ladder right
+under the place it wanted (now it climbs on), and it wanted a dropped box no man can reach (now it leaves a
+thing longer each time it gives it up). All four levels 6 of 6 on all three after that. The bot does not
 find hidden doors, climbs no ladder for a man on the roof, and walks the long way for the key, so the men in
 the tunnels and on the roof are never met. A person who finds a tunnel may be faster. The outlaws were placed
 once and not tuned; whether 29 is too many is Robin's to feel. Bitter Wells the same day, after the bot's

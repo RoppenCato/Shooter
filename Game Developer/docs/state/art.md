@@ -481,7 +481,16 @@ first train: `43-noon-train.jpg`).
 The Canyon Queen has nothing of Virgil, AD's yet but his sky, his plants and his painted men. Mine, in code:
 the rock and its bands, the canyon, the six houses' boards, roofs and paint (cream boards, white trim, slates),
 the lobby's floor of black and white squares, the rails, the hidden doors' looks, the tunnels' timbers. Asked of
-him on 2026-12-26 as big work (three stills first): `docs/art-demands.md`.
+him on 2026-12-26 as big work (three stills first): `docs/art-demands.md`. Robin picked his fourth look, the
+old mansion (2026-12-27, in Virgil, AD's chat); he dresses the rooms in it, on the plan as it stands.
+
+Since 2026-12-27 also mine, as stand-ins, in `src/data/grand.js`: the ballroom (its paper, gilt bands, curtains,
+tall mirrors, the bar, the buffet, the band's piano, stands, bass and drum), the games room (the billiard table
+and its lamp, two poker tables, a faro table, a chess table), the smoking lounge (the stone fire, stuffed seats,
+a case of books, a globe), the bedrooms (a small one, a big one, a family's two with a rocking horse), tables on
+the veranda, the coal yard. The steam engine is a box that stops a man, 2.4 by 1.2 by 1.4 m on the cellar's
+floor at plan x 14.4 to 16.8, z 3.2 to 4.4, with a cylinder and a wheel of mine in it: Virgil, AD draws the
+engine into that box.
 
 ## Budgets
 

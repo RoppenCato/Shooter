@@ -143,7 +143,17 @@ hold and he must not move without asking: the walked ground and its heights (`la
 country (all of it is picture only), the houses' paint and trim, roofs, the lobby's floor and columns, the
 chandelier, the hidden doors' looks (they must be findable by a player who looks), the bridge, plants and
 trees. No red indoors unless he says so. Budget, mine: the whole scene under 900 000 triangles and 1 000 draws,
-the land under 200 000 triangles, no new texture over 1 024 px, the first load stays under 16 MB (it is 15.5).
+the land under 200 000 triangles, no new texture over 1 024 px, the first load stays under 16 MB (it is 15.9).
+
+**The rooms, 2026-12-27.** Robin picked Virgil, AD's fourth look, the old mansion, and listed the places the
+hotel should hold (the brief). Virgil, AD's map is `Art Director\out\canyon-queen\sections.jpg`. Built of it
+(part 1): the ballroom with its bar and the band's balcony, cards and billiards, the smoking lounge, bedrooms
+of three kinds, the steam engine's box, the coal chute, a side door to the saloon, the kitchen's door moved to
+the west wall, tables on the veranda. To come: part 2, the two wings north (library and shut wing west, winter
+garden east) with the court between; part 3, the attic, the crawl behind the gables and the tower room, which
+wait for his roof's section (the eave's height, the pitch, the ridge, where a man can stand). His now: to
+dress every room that stands. The wings must be plain: he says what the winter garden's glass and plants cost
+before filling it.
 
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 

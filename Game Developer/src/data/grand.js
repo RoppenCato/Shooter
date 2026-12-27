@@ -51,9 +51,21 @@ const WEAR = {
   sage: { paper: SAGE, dado: [1.1, 0.95, 0.8] },
   sky: { paper: SKY, dado: [1.1, 0.95, 0.8] },
   suite: { paper: [0.36, 0.5, 0.5], dado: [0.85, 0.7, 0.55] },
+  ball: { paper: [1.08, 1.0, 0.8], dado: [1.25, 1.1, 0.9] },
+  ballTop: { paper: [1.08, 1.0, 0.8], dado: null },
+  games: { paper: [0.36, 0.52, 0.42], dado: [0.82, 0.64, 0.5] },
+  smoke: { paper: [0.62, 0.46, 0.32], dado: [0.72, 0.54, 0.42] },
   plain: { paper: [0.98, 0.95, 0.86], dado: null },
 };
 const ROOM_WEAR = ['teal', 'ochre', 'sage', 'sky'];
+const GILT = [1.25, 0.95, 0.45];
+const GX = 18.2; // on the first floor east: where the games room ends and the smoking lounge begins
+const BALC = 4.4; // how far south the band's balcony reaches over the ballroom
+const KERB = 0.12; // the coal yard's ground over the mesa
+const ENGINE_BOX = [14.4, 3.2, 16.8, 4.4]; // the steam engine in the cellar: x0, z0, x1, z1
+/** The coal chute: the crawl's middle line and the shaft's middle; and the ground in the yard that is the plan's own. */
+const CHUTE = { z: 1.7, shaft: 26.4 };
+export const COAL_YARD = [CHUTE.shaft - 1.6, CHUTE.z - 1.5, CHUTE.shaft + 2.2, CHUTE.z + 1.5];
 
 function plan(name, size, paint, build) {
   const p = { name, drawn: false, even: true, size, paint, boxes: [], trim: [], doors: [], hatches: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [] };
@@ -232,7 +244,7 @@ const PAINTED = [
 /**
  * A picture in a gilt frame on a wall (for the eye only). `axis` 'x': the wall runs east and west and its face is
  * at z = `face`, the picture's middle at x = `at`; 'z' the other way round. `out`: +1 or -1, the way the wall
- * looks. `kind`: 0 to 3 a landscape, 'man' a portrait.
+ * looks. `kind`: 0 to 3 a landscape, 'man' a portrait, 'glass' a mirror.
  */
 function picture(t, axis, face, at, y, w, h, out, kind = 0) {
   const put = (a0, y0, a1, y1, d0, d1, mat, tint) => {
@@ -248,6 +260,10 @@ function picture(t, axis, face, at, y, w, h, out, kind = 0) {
   put(-w / 2, b, -w / 2 + b, h - b, 0, 0.06, 'darkWood', gilt);
   put(w / 2 - b, b, w / 2, h - b, 0, 0.06, 'darkWood', gilt);
   const ih = h - 2 * b;
+  if (kind === 'glass') {
+    put(-w / 2 + b, b, w / 2 - b, h - b, 0, 0.02, 'cream', [0.6, 0.72, 0.8]);
+    return;
+  }
   if (kind === 'man') {
     put(-w / 2 + b, b, w / 2 - b, h - b, 0, 0.02, 'cream', [0.24, 0.19, 0.15]);
     put(-w * 0.26, b, w * 0.26, b + ih * 0.42, 0.02, 0.026, 'cream', [0.1, 0.1, 0.12]); // his coat
@@ -325,10 +341,133 @@ function guestRoom(t, x0, z0, x1, z1, y, far, k) {
   lantern(t, cx, (z0 + z1) / 2, y + 2.75, 0.3);
 }
 
+/** A palm in a tub: the tub stops a man, the leaves are for the eye. */
+function palm(t, x, z, y) {
+  t.box(x - 0.3, y, z - 0.3, x + 0.3, y + 0.55, z + 0.3, 'darkWood', null, [0.7, 0.5, 0.4]);
+  for (let k = 0; k < 7; k++) {
+    const a = k * 0.9;
+    t.trim(x + Math.cos(a) * 0.1 - 0.05, y + 0.55, z + Math.sin(a) * 0.1 - 0.05, x + Math.cos(a) * 0.55 + 0.05, y + 1.3 + (k % 3) * 0.3, z + Math.sin(a) * 0.55 + 0.05, 'cloth', [0.36, 0.5, 0.32], 0.5);
+  }
+}
+
+/** Curtains either side of a window or a door, under a pelmet (for the eye). As `picture`; `h` is from `y` up. */
+function drape(t, axis, face, at, y, w, h, out, tint = [0.24, 0.42, 0.44]) {
+  const put = (a0, y0, a1, y1, d0, d1, c) => {
+    const f0 = face + out * d0;
+    const f1 = face + out * d1;
+    if (axis === 'x') t.trim(at + a0, y + y0, f0, at + a1, y + y1, f1, 'cloth', c, 0.4);
+    else t.trim(f0, y + y0, at + a0, f1, y + y1, at + a1, 'cloth', c, 0.4);
+  };
+  put(-w / 2 - 0.32, 0.05, -w / 2 + 0.02, h, 0.045, 0.12, tint);
+  put(w / 2 - 0.02, 0.05, w / 2 + 0.32, h, 0.045, 0.12, tint);
+  put(-w / 2 - 0.38, h - 0.04, w / 2 + 0.38, h + 0.28, 0.045, 0.16, GOLD);
+}
+
+/** A stuffed seat `w` wide, an armchair or a sofa, its back to `back` (n, s, w, e): cover that does not break. */
+function seat(t, x, z, y, back, w = 0.8, tint = BROWN) {
+  const s = back === 'n' || back === 'w' ? -1 : 1;
+  const hw = w / 2;
+  const d = 0.42; // half its depth
+  const arm = [tint[0] * 0.8, tint[1] * 0.8, tint[2] * 0.8];
+  if (back === 'w' || back === 'e') {
+    t.box(x - d, y, z - hw, x + d, y + 0.44, z + hw, 'cloth', null, tint);
+    t.box(x + s * (d - 0.2), y + 0.44, z - hw, x + s * d, y + 1.0, z + hw, 'cloth', null, tint);
+    for (const e of [-1, 1]) t.trim(x - d, y + 0.44, z + e * (hw - 0.14), x + d, y + 0.68, z + e * hw, 'cloth', arm, 0.4);
+  } else {
+    t.box(x - hw, y, z - d, x + hw, y + 0.44, z + d, 'cloth', null, tint);
+    t.box(x - hw, y + 0.44, z + s * (d - 0.2), x + hw, y + 1.0, z + s * d, 'cloth', null, tint);
+    for (const e of [-1, 1]) t.trim(x + e * (hw - 0.14), y + 0.44, z - d, x + e * hw, y + 0.68, z + d, 'cloth', arm, 0.4);
+  }
+}
+
+/** A small room for one: a narrow bed, a washstand, a trunk, a chair, pegs on the wall. The window is north. */
+function smallRoom(t, x0, z0, x1, z1, y) {
+  bed(t, x0 + 0.62, z0 + 1.2, y, 'n', 1.0, [0.95, 0.9, 0.78]);
+  t.thing('sidetable', x0 + 1.5, z0 + 0.45, y);
+  t.thing('lamp', x0 + 1.5, z0 + 0.45, y + 0.66);
+  t.thing('trunk', x0 + 0.62, z0 + 2.75, y);
+  t.thing('washstand', x1 - 0.42, z0 + 3.6, y, { rot: 90 });
+  t.thing('jug', x1 - 0.42, z0 + 3.6, y + 0.8);
+  t.thing('mirror', x1 - 0.14, z0 + 3.6, y + 1.25, { rot: 90 });
+  t.thing('chair', x1 - 0.5, z0 + 5.4, y, { rot: 270 });
+  // Pegs on the wall with a coat and a hat.
+  t.trim(x0, y + 1.6, z0 + 5.0, x0 + 0.03, y + 1.68, z0 + 6.6, 'darkWood', PALE, 0.3);
+  t.trim(x0 + 0.03, y + 0.75, z0 + 5.3, x0 + 0.12, y + 1.62, z0 + 5.75, 'cloth', [0.3, 0.3, 0.34], 0.3);
+  t.trim(x0 + 0.03, y + 1.3, z0 + 6.1, x0 + 0.2, y + 1.42, z0 + 6.45, 'cloth', BROWN, 0.3);
+  picture(t, 'z', x1, z0 + 7.6, y + 1.5, 0.8, 0.6, -1, 3);
+  rug(t, x0 + 1.25, z0 + 1.0, x1 - 1.0, z0 + 3.0, y, SKY);
+  lantern(t, (x0 + x1) / 2, (z0 + z1) / 2, y + 2.75, 0.3);
+}
+
+/** A big room: a wide bed, two wardrobes, a dresser with its mirror, a sofa and a table by the door, a desk. */
+function bigRoom(t, x0, z0, x1, z1, y) {
+  const bx = x0 + 2.3;
+  bed(t, bx, z0 + 1.2, y, 'n', 1.9, [0.62, 0.72, 0.6]);
+  for (const s of [-1, 1]) {
+    t.thing('sidetable', bx + s * 1.3, z0 + 0.45, y);
+    t.thing('lamp', bx + s * 1.3, z0 + 0.45, y + 0.66);
+  }
+  t.thing('trunk', bx - 0.5, z0 + 2.75, y);
+  t.thing('trunk', bx + 0.55, z0 + 2.75, y);
+  t.thing('wardrobe', x1 - 0.48, z0 + 3.4, y, { rot: 90 });
+  t.thing('wardrobe', x1 - 0.48, z0 + 4.8, y, { rot: 90 });
+  t.thing('washstand', x1 - 0.42, z0 + 0.9, y, { rot: 90 });
+  t.thing('jug', x1 - 0.42, z0 + 0.9, y + 0.8);
+  t.thing('screen', x1 - 1.5, z0 + 1.9, y);
+  t.thing('dresser', x0 + 0.4, z0 + 4.6, y, { rot: 90 });
+  t.thing('mirror', x0 + 0.14, z0 + 4.6, y + 1.3, { rot: 90 });
+  t.thing('jug', x0 + 0.4, z0 + 4.3, y + 0.95);
+  // By the door: a sofa against the wall, a round table and two chairs; a desk under a picture.
+  seat(t, x0 + 0.47, z1 - 3.6, y, 'w', 2.0, SAGE);
+  t.thing('roundtable', x0 + 2.0, z1 - 3.6, y);
+  t.thing('chair', x0 + 2.82, z1 - 3.6, y, { rot: 270 });
+  t.thing('chair', x0 + 2.0, z1 - 2.78, y, { rot: 0 });
+  t.thing('bottle', x0 + 2.1, z1 - 3.7, y + 0.77);
+  t.thing('glass', x0 + 1.8, z1 - 3.5, y + 0.77);
+  t.thing('table', x1 - 0.55, z1 - 2.6, y, { rot: 90 });
+  t.thing('chair', x1 - 1.3, z1 - 2.6, y, { rot: 90 });
+  t.thing('lamp', x1 - 0.5, z1 - 2.2, y + 0.77);
+  picture(t, 'z', x1, z1 - 2.6, y + 1.5, 1.0, 0.7, -1, 1);
+  picture(t, 'z', x0, z1 - 3.6, y + 1.6, 1.4, 0.9, 1, 0);
+  rug(t, x0 + 1.0, z0 + 2.4, x1 - 1.3, z1 - 1.6, y, GREEN);
+  lantern(t, bx, z0 + 4.2, y + 2.75, 0.3);
+  lantern(t, (x0 + x1) / 2, z1 - 3.2, y + 2.75, 0.3);
+}
+
+/** A room with two narrow beds, for the children of the family next door: a rocking horse, blocks on the floor. */
+function twinRoom(t, x0, z0, x1, z1, y) {
+  for (const x of [x0 + 0.62, x1 - 0.62]) bed(t, x, z0 + 1.2, y, 'n', 1.0, [1.0, 0.92, 0.7]);
+  t.thing('sidetable', (x0 + x1) / 2, z0 + 0.45, y);
+  t.thing('lamp', (x0 + x1) / 2, z0 + 0.45, y + 0.66);
+  t.thing('trunk', x0 + 0.62, z0 + 2.75, y);
+  t.thing('trunk', x1 - 0.62, z0 + 2.75, y);
+  t.thing('washstand', x1 - 0.42, z0 + 4.6, y, { rot: 90 });
+  t.thing('jug', x1 - 0.42, z0 + 4.6, y + 0.8);
+  t.thing('mirror', x1 - 0.14, z0 + 4.6, y + 1.25, { rot: 90 });
+  t.thing('wardrobe', x1 - 0.48, z0 + 6.4, y, { rot: 90 });
+  t.thing('roundtable', x1 - 1.4, z1 - 2.2, y);
+  t.thing('stool', x1 - 2.25, z1 - 2.2, y);
+  t.thing('stool', x1 - 1.4, z1 - 3.05, y);
+  // The rocking horse.
+  const hx = x0 + 1.3;
+  const hz = z0 + 5.2;
+  t.trim(hx - 0.42, y + 0.42, hz - 0.11, hx + 0.3, y + 0.66, hz + 0.11, 'darkWood', [1.2, 1.05, 0.85], 0.3);
+  t.trim(hx + 0.2, y + 0.6, hz - 0.07, hx + 0.36, y + 0.95, hz + 0.07, 'darkWood', [1.2, 1.05, 0.85], 0.3);
+  t.trim(hx + 0.26, y + 0.86, hz - 0.07, hx + 0.56, y + 1.0, hz + 0.07, 'darkWood', [1.2, 1.05, 0.85], 0.3);
+  for (const dx of [-0.32, 0.2]) for (const dz of [-0.1, 0.1]) t.pole(hx + dx, y + 0.07, y + 0.44, hz + dz, 0.025, 'darkWood', PALE);
+  for (const dz of [-0.13, 0.13]) t.trim(hx - 0.6, y, hz + dz - 0.025, hx + 0.6, y + 0.07, hz + dz + 0.025, 'darkWood', TEAL, 0.3);
+  t.trim(hx - 0.2, y + 0.66, hz - 0.12, hx + 0.08, y + 0.7, hz + 0.12, 'cloth', OCHRE, 0.3);
+  for (const [dx, dz, c] of [[1.0, 0.5, OCHRE], [1.2, 0.3, TEAL], [1.15, 0.75, LINEN], [0.8, 0.9, SAGE]]) t.trim(hx + dx, y, hz + dz, hx + dx + 0.1, y + 0.1, hz + dz + 0.1, 'darkWood', c, 0.3);
+  picture(t, 'z', x1, z1 - 2.2, y + 1.5, 0.8, 0.6, -1, 1);
+  rug(t, x0 + 1.4, z0 + 1.2, x1 - 1.4, z0 + 4.2, y, OCHRE);
+  lantern(t, (x0 + x1) / 2, (z0 + z1) / 2, y + 2.75, 0.3);
+}
+
 // ---------------------------------------------------------------------------------------------------------
 // The hotel. From the front: a veranda with the balcony over it, the lobby through all three floors with the
 // grand stairs at its back, the dining room and the kitchen to the west, the saloon and the office to the east,
-// the guests' rooms on two floors above, the owner's suite on the second floor to the east, a flat roof with a
+// above them a ballroom two floors high, rooms for cards and for smoking, bedrooms of more sizes than one, and
+// the owner's suite on the second floor to the east; a flat roof with a
 // glass lantern over the lobby and a tower at each corner. Under all of it the cellar.
 // ---------------------------------------------------------------------------------------------------------
 
@@ -345,7 +484,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   t.wall('x', -Z + CW / 2, -X, X, BF, G - SLAB, [hid('north', 0, 'rack', 'wine rack')], stone);
   t.wall('x', Z - CW / 2, -X, X, BF, G - SLAB, [hid('south', 5, 'stone', 'loose stones')], stone);
   t.wall('z', -X + CW / 2, -Z, Z, BF, G - SLAB, [hid('west', 2, 'shelf', 'shelf')], stone);
-  t.wall('z', X - CW / 2, -Z, Z, BF, G - SLAB, [hid('east', 6, 'stone', 'coal bunker')], stone);
+  t.wall('z', X - CW / 2, -Z, Z, BF, G - SLAB, [hid('east', 6, 'stone', 'coal bunker'), { at: CHUTE.z, w: 0.9, y0: BF, y1: BF + 1.2, frame: false }], stone);
   // Its rooms: the stores under the kitchen and the dining room, the wine cellar under the lobby, the boiler room
   // under the saloon, and under the office the strongroom behind its bars.
   const cellarTop = G - SLAB;
@@ -357,10 +496,10 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   t.box(13.96, BF, -6.4, 14.04, BF + 2.5, -1.15, 'iron', 'bars');
   t.box(13.9, BF + 2.5, -Z + CW, 14.1, cellarTop, -1.15, 'stone');
   p.doors.push({ id: 'cage', x: 14, y: BF, z: -7, w: 1.2, h: 2.5, along: 'z', kind: 'bars' });
-  t.room('stores', -X, -Z, -9, Z, BF);
+  t.room('storage', -X, -Z, -9, Z, BF);
   t.room('wine cellar', -9, -Z, 9, Z, BF);
-  t.room('boiler room', 9, -1, X, Z, BF);
-  t.room('strongroom', 14, -Z, X, -1, BF);
+  t.room('engine room', 9, -1, X, Z, BF);
+  t.room('vault', 14, -Z, X, -1, BF);
   // Stone piers under the lobby's columns, and beams under the floor.
   for (const s of [-1, 1]) for (const z of [9.5, 3.5, -2.5]) t.box(s * 6.5 - 0.35, BF, z - 0.35, s * 6.5 + 0.35, cellarTop, z + 0.35, 'stone');
   for (let x = -21; x <= 21; x += 3) t.trim(x - 0.1, cellarTop - 0.22, -Z + CW, x + 0.1, cellarTop, Z - CW, 'darkWood', null, 0.2);
@@ -413,7 +552,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   p.trim.push({ up: true, x: 19.8, y0: BF + 2.3, y1: cellarTop, z: 11.0, r: 0.3, r1: 0.3, mat: 'iron', tint: SOOT, sky: 0.2 });
   p.trim.push({ across: true, x0: 9.3, x1: 19.6, y: cellarTop - 0.45, z: 10.2, r: 0.09, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
   p.trim.push({ along: true, x: 12.0, y: cellarTop - 0.45, z0: -0.8, z1: 10.2, r: 0.07, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
-  for (const [x, z, h] of [[21.6, 3.0, 0.7], [20.7, 2.4, 0.5], [21.7, 1.6, 0.9], [20.6, 1.2, 0.4], [21.8, 0.4, 0.6]]) t.box(x - 0.6, BF, z - 0.6, x + 0.6, BF + h, z + 0.6, 'iron', null, [0.16, 0.16, 0.17]);
+  for (const [x, z, h] of [[21.7, 4.3, 0.7], [20.7, 3.0, 0.5], [21.6, 3.2, 0.9], [20.5, 0.5, 0.4], [21.8, 0.2, 0.6]]) t.box(x - 0.6, BF, z - 0.6, x + 0.6, BF + h, z + 0.6, 'iron', null, [0.16, 0.16, 0.17]);
   for (const x of [10.6, 12.4]) {
     t.box(x - 0.55, BF, 11.4, x + 0.55, BF + 0.75, 12.4, 'darkWood', null, PALE);
     t.trim(x - 0.47, BF + 0.7, 11.48, x + 0.47, BF + 0.72, 12.32, 'cream', [0.5, 0.62, 0.68], 0.2);
@@ -424,7 +563,56 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   t.thing('barrel', 15.2, 11.6, BF);
   t.thing('barrel', 16.0, 11.9, BF);
 
-  // The strongroom: the safe, the strong boxes, shelves of ledgers; the ladder from the office comes down here.
+  // The steam engine beside the boiler (Robin, 2026-12-27: "basement + engine room"): it turns the shaft under
+  // the ceiling that drives the pump and the wash house. The box is what stops a man; the rest is for the eye,
+  // a stand-in (Virgil, AD draws the engine into this box: 2.4 by 1.2 by 1.4 m).
+  {
+    const [x0, z0, x1, z1] = ENGINE_BOX;
+    const zc = (z0 + z1) / 2;
+    const grey = [0.7, 0.7, 0.72];
+    t.box(x0, BF, z0, x1, BF + 1.4, z1, 'iron', 'hid');
+    t.trim(x0, BF, z0, x1, BF + 0.3, z1, 'stone', grey, 0.2);
+    p.trim.push({ across: true, x0: x0 + 0.2, x1: x0 + 1.2, y: BF + 0.72, z: zc, r: 0.3, mat: 'iron', tint: [0.24, 0.34, 0.3], sky: 0.2 });
+    for (const x of [x0 + 0.2, x0 + 1.2]) p.trim.push({ across: true, x0: x - 0.04, x1: x + 0.04, y: BF + 0.72, z: zc, r: 0.34, mat: 'iron', tint: BRASS, sky: 0.2 });
+    p.trim.push({ across: true, x0: x0 + 1.2, x1: x1 - 0.4, y: BF + 0.72, z: zc, r: 0.035, mat: 'iron', tint: grey, sky: 0.2 });
+    p.trim.push({ along: true, x: x1 - 0.4, y: BF + 0.95, z0: z0 + 0.1, z1: z0 + 0.22, r: 0.62, mat: 'iron', tint: SOOT, sky: 0.2 });
+    p.trim.push({ along: true, x: x1 - 0.4, y: BF + 0.95, z0: z0 + 0.06, z1: z0 + 0.26, r: 0.12, mat: 'iron', tint: BRASS, sky: 0.2 });
+    p.trim.push({ along: true, x: x1 - 0.4, y: BF + 0.95, z0: z0 + 0.1, z1: z1 - 0.1, r: 0.05, mat: 'iron', tint: grey, sky: 0.2 });
+    for (const z of [zc - 0.25, z1 - 0.2]) t.trim(x1 - 0.55, BF + 0.3, z - 0.08, x1 - 0.25, BF + 0.98, z + 0.08, 'iron', [0.24, 0.34, 0.3], 0.2);
+    t.pole(x0 + 0.7, BF + 1.02, BF + 1.5, zc, 0.02, 'iron', BRASS);
+    for (const s of [-1, 1]) t.pole(x0 + 0.7 + s * 0.14, BF + 1.3, BF + 1.4, zc, 0.05, 'iron', BRASS, 0.05, 0.2);
+    // The belt up to the shaft, and the steam pipe from the boiler.
+    t.trim(x1 - 0.44, BF + 1.5, z0 + 0.13, x1 - 0.36, cellarTop - 0.3, z0 + 0.19, 'cloth', BROWN, 0.2);
+    p.trim.push({ across: true, x0: 9.3, x1: x1 + 0.2, y: cellarTop - 0.3, z: z0 + 0.16, r: 0.04, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
+    t.pole(x0 + 0.35, BF + 0.9, cellarTop - 0.45, z1 - 0.15, 0.05, 'iron', [0.5, 0.36, 0.26]);
+    p.trim.push({ along: true, x: x0 + 0.35, y: cellarTop - 0.45, z0: z1 - 0.15, z1: 10.2, r: 0.05, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
+    t.thing('barrel', x0 - 0.6, z1 - 0.3, BF);
+    t.trim(x1 + 0.3, BF, z0 + 0.2, x1 + 0.75, BF + 0.34, z0 + 0.6, 'iron', [0.3, 0.42, 0.26], 0.2);
+  }
+
+  // The coal chute (Robin, 2026-12-27: "Hidden places you crawl through"): a hole in the wall behind the coal,
+  // 1.2 m high, so only a crouched man gets in (Ctrl). It runs under the yard to a shaft with a ladder, and the
+  // shaft comes up under a hatch in the yard east of the house. The outlaws do not use it.
+  {
+    const z = CHUTE.z;
+    const xs = CHUTE.shaft;
+    t.box(X, BF - 0.3, z - 0.85, xs + 0.85, BF, z + 0.85, 'stone');
+    t.box(X, BF, z - 0.75, xs - 0.55, -0.8, z - 0.45, 'stone');
+    t.box(X, BF, z + 0.45, xs - 0.55, -0.8, z + 0.75, 'stone');
+    t.box(X, BF + 1.2, z - 0.45, xs - 0.55, -0.8, z + 0.45, 'stone');
+    t.box(xs - 0.55, BF, z - 0.85, xs + 0.85, -0.8, z - 0.55, 'stone');
+    t.box(xs - 0.55, BF, z + 0.55, xs + 0.85, -0.8, z + 0.85, 'stone');
+    t.box(xs + 0.55, BF, z - 0.55, xs + 0.85, -0.8, z + 0.55, 'stone');
+    // The yard's ground round the shaft's mouth, a hand higher than the mesa, and what the coal man left.
+    for (const r of cut(COAL_YARD, [[xs - 0.55, z - 0.55, xs + 0.55, z + 0.55]])) t.box(r[0], -0.8, r[1], r[2], KERB, r[3], 'stone');
+    p.ladders.push({ id: 'coal', x: xs + 0.5, z, y0: BF, y1: KERB, face: 'e' });
+    p.hatches.push({ id: 'coal', x: xs, y: KERB, z, w: 1.1, d: 1.1 });
+    for (const [dx, dz, h] of [[1.55, -0.85, 0.5], [1.7, 0.1, 0.32]]) t.box(xs + dx - 0.45, KERB, z + dz - 0.45, xs + dx + 0.45, KERB + h, z + dz + 0.45, 'iron', null, [0.16, 0.16, 0.17]);
+    for (const [dx, dz] of [[-1.15, 1.0], [-0.5, 1.12]]) t.box(xs + dx - 0.3, KERB, z + dz - 0.2, xs + dx + 0.3, KERB + 0.42, z + dz + 0.2, 'cloth', null, [0.5, 0.42, 0.32]);
+    t.thing('barrel', xs + 1.5, z + 1.05, KERB);
+  }
+
+  // The vault: the safe, the strong boxes, shelves of ledgers; the ladder from the office comes down here.
   t.box(21.2, BF, -6.4, 22.4, BF + 1.7, -5.2, 'iron', null, [0.3, 0.32, 0.34]);
   t.trim(21.14, BF + 0.75, -5.95, 21.2, BF + 0.95, -5.65, 'iron', BRASS);
   for (const [x, z] of [[16.2, -11.8], [17.4, -11.9], [16.7, -11.75]]) t.thing('trunk', x, z, x === 16.7 ? BF + 0.56 : BF);
@@ -471,11 +659,20 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
     t.thing('bench', x, Z + 0.5, G);
     t.thing('sidetable', x + 1.2, Z + 0.5, G);
   }
+  // Tables to sit at on the veranda (Robin, 2026-12-27: "Outdoor areas to sit").
+  for (const x of [-20.9, -7.2, 7.2, 20.9]) {
+    t.thing('roundtable', x, Z + 1.5, G);
+    t.thing('chair', x - 0.82, Z + 1.5, G, { rot: 90 });
+    t.thing('chair', x + 0.82, Z + 1.5, G, { rot: 270 });
+    t.thing(x > 0 ? 'bottle' : 'jug', x + 0.1, Z + 1.45, G + 0.77);
+    t.thing('glass', x - 0.2, Z + 1.6, G + 0.77);
+  }
   for (const x of [-9, 9]) lantern(t, x, Z + 0.35, G + 2.6);
   for (const x of [-1.9, 1.9]) lantern(t, x, Z + 0.3, G + 2.9);
   t.trim(-3.2, F1 + 1.05, pz - 0.03, 3.2, F1 + 1.75, pz + 0.03, 'darkWood', PALE);
   t.trim(-3.0, F1 + 1.13, pz + 0.03, 3.0, F1 + 1.67, pz + 0.04, 'cream', [0.3, 0.42, 0.42]);
-  for (const x of [-16, -8, 8, 16]) t.thing('chair', x, Z + 1.4, F1, { rot: 0 });
+  for (const x of [-19, -13, -8.5, 8, 14.5, 17.5]) t.thing('chair', x, Z + 1.4, F1, { rot: 0 });
+  for (const x of [-18.2, 15.3]) t.thing('sidetable', x, Z + 1.4, F1);
 
   // ---- The lobby: the reception, through all three floors, with a gallery round it on each floor above.
   const lobby = WEAR.lobby;
@@ -486,7 +683,12 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
     t.wall('z', s * 9, -Z, -1, G, F1, [arch(G, -3.3, 1.6, 2.6)], wing(WEAR.hall));
     t.wall('z', s * 9, -1, Z, G, F1, [door(G, 6, { w: 2.0, h: 2.4, open: true })], s < 0 ? { a: WEAR.dining, b: lobby } : { a: lobby, b: WEAR.saloon });
     // Above: an arch to the stair hall, an arch to the corridor.
-    for (const [y, top] of [[F1, F2], [F2, RF]]) t.wall('z', s * 9, -Z, Z, y, top, [arch(y, -3.3, 1.4, 2.3), arch(y, 0, 2.0, 2.4)], wing(WEAR.hall));
+    for (const [y, top] of [[F1, F2], [F2, RF]]) {
+      t.wall('z', s * 9, -Z, 1.3, y, top, [arch(y, -3.3, 1.4, 2.3), arch(y, 0, 2.0, 2.4)], wing(WEAR.hall));
+      // South of the corridor: the ballroom on both floors (west); the games room, and over it the suite (east).
+      const room = s < 0 ? (y === F1 ? WEAR.ball : WEAR.ballTop) : y === F1 ? WEAR.games : WEAR.suite;
+      t.wall('z', s * 9, 1.3, Z, y, top, y === F1 ? [door(y, s < 0 ? 11.6 : 8.6, { open: true })] : [], wing(room));
+    }
   }
   // Its front wall: the great door, tall windows, the balcony's door above.
   t.wall('x', zs, -9, 9, G, F1, [door(G, 0, { id: 'front', w: 2.4, h: 2.7 }), pane(G, -5.2, 1.8, 0.9, 3.5), pane(G, 5.2, 1.8, 0.9, 3.5)], { w: WO, a: lobby });
@@ -630,10 +832,10 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   rug(t, -21.2, 0.6, -10.4, 11.6, G, [0.3, 0.44, 0.42]);
   for (const [x, z] of [[-17.5, 2.6], [-17.5, 8.5]]) chandelier(t, x, z, F1 - 1.5, 0.7, F1 - SLAB);
   t.trim(-22.68, G + 1.6, -0.2, -22.66, G + 3.0, 1.8, 'darkWood', [0.7, 0.62, 0.5]);
-  t.room('dining room', -X, -1, -9, Z, G);
+  t.room('restaurant', -X, -1, -9, Z, G);
 
-  t.wall('x', -zs, -X, -13, G, F1, [door(G, -17, { id: 'kitchen', w: 1.1 }), pane(G, -20.5, 1.2, 1.2, 2.6)], { w: WO, b: WEAR.kitchen });
-  t.wall('z', -xe, -Z, -1, G, F1, [pane(G, -11.2, 1.0, 1.4, 2.6)], { w: WO, b: WEAR.kitchen });
+  t.wall('x', -zs, -X, -13, G, F1, [pane(G, -17, 1.2, 1.2, 2.6), pane(G, -20.5, 1.2, 1.2, 2.6)], { w: WO, b: WEAR.kitchen });
+  t.wall('z', -xe, -Z, -1, G, F1, [door(G, -11.4, { id: 'kitchen', w: 1.1 })], { w: WO, b: WEAR.kitchen });
   // The range with its fire, the long table, the shelves, the pump.
   t.box(-16.4, G, -12.6, -13.6, G + 0.95, -11.7, 'iron', null, SOOT);
   t.trim(-15.6, G + 0.25, -11.7, -14.4, G + 0.6, -11.68, 'glow', [2.2, 1.0, 0.35], 1);
@@ -648,21 +850,25 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   for (const y of [0.6, 1.25]) t.trim(-14.32, G + y, -8.62, -13.15, G + y + 0.05, -4.58, 'darkWood', [0.8, 0.7, 0.6]);
   t.thing('barrel', -13.7, -1.75, G);
   t.thing('barrel', -19.6, -12.2, G);
-  t.thing('crate', -21.9, -11.9, G);
+  t.thing('crate', -20.7, -12.1, G);
   for (const x of [-19.4, -18.6, -17.8]) {
     t.pole(x, F1 - SLAB - 0.9, F1 - SLAB, -9.0, 0.008, 'iron', INK);
     t.pole(x, F1 - SLAB - 1.15, F1 - SLAB - 0.9, -9.0, 0.13, 'iron', x === -18.6 ? BRASS : [0.3, 0.3, 0.31], 0.1);
   }
   lantern(t, -17.4, -5.8, F1 - 1.4, 0.9);
   t.room('kitchen', -X, -Z, -13, -1, G);
-  // The steps down from the kitchen's door to the terrace behind the house.
-  t.box(-18, 0, -Z - 0.5, -16, G, -Z, 'stone');
-  t.box(-18, 0, -Z - 0.9, -16, 0.4, -Z - 0.5, 'stone');
-  t.box(-18, 0, -Z - 1.3, -16, 0.2, -Z - 0.9, 'stone');
+  // The kitchen's door is in the west wall (the back wall is where the west wing will stand): steps down to the yard.
+  t.box(-X - 0.5, 0, -12.4, -X, G, -10.4, 'stone');
+  t.box(-X - 0.9, 0, -12.4, -X - 0.5, 0.4, -10.4, 'stone');
+  t.box(-X - 1.3, 0, -12.4, -X - 0.9, 0.2, -10.4, 'stone');
 
   // ---- The saloon and the office, east.
   t.wall('x', zs, 9, X, G, F1, [12.5, 16, 19.5].map((x) => pane(G, x, 1.6, 0.9, 3.3)), { w: WO, a: WEAR.saloon });
-  t.wall('z', xe, -1, Z, G, F1, [3.5, 9].map((z) => pane(G, z, 1.6, 0.9, 3.3)), { w: WO, a: WEAR.saloon });
+  t.wall('z', xe, -1, Z, G, F1, [pane(G, 3.5, 1.6, 0.9, 3.3), door(G, 6.25, { id: 'side', w: 1.1 }), pane(G, 9, 1.6, 0.9, 3.3)], { w: WO, a: WEAR.saloon });
+  // A side door out to the east yard (Robin, 2026-12-27: "multiple entrances"), and its steps.
+  t.box(X, 0, 5.25, X + 0.5, G, 7.25, 'stone');
+  t.box(X + 0.5, 0, 5.25, X + 0.9, 0.4, 7.25, 'stone');
+  t.box(X + 0.9, 0, 5.25, X + 1.3, 0.2, 7.25, 'stone');
   t.wall('x', -1, 13, X, G, F1, [], { a: WEAR.office, b: WEAR.saloon });
   // The bar along the back wall, the shelves of bottles behind it, the hatch to the cellar at its end.
   t.box(10.6, G, 1.3, 19.0, G + 1.12, 1.85, 'darkWood', null, [1.15, 0.95, 0.75]);
@@ -721,39 +927,67 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   lantern(t, 17.0, -6.0, F1 - 1.4, 0.9);
   t.room('office', 13, -Z, X, -1, G);
 
-  // ---- The two floors of rooms. A corridor runs down the middle of each wing from the gallery to a window at
-  // its end; three rooms look south, two north beside the stair hall. On the second floor the whole south side
-  // of the east wing is the owner's suite, behind a locked door.
+  // ---- The two floors above. A corridor runs down the middle of each wing from the gallery to a window at
+  // its end. North of it, beside the stair hall, the bedrooms, of more sizes than one (Robin, 2026-12-27:
+  // "different size bedrooms"): on the first floor a small one and a big one west, two joined by a door for a
+  // family east; on the second two alike on each side. South of it the big rooms: west the ballroom, two
+  // floors high, with the band's balcony where the second floor would be; east on the first floor the room for
+  // cards and billiards and the smoking lounge beyond it, and over them, behind a locked door, the owner's
+  // suite. (The ballroom, the split at x 18.2 and the bedrooms' sizes are Virgil, AD's, 2026-12-27.)
   [[F1, F2], [F2, RF]].forEach(([y, top], floor) => {
     for (const s of [-1, 1]) {
       const suite = floor === 1 && s > 0;
+      const ball = s < 0;
+      const games = floor === 0 && s > 0;
+      const odd = floor === 0 && s < 0; // a small bedroom and a big one
       const lit = (k) => ((k + floor + (s > 0 ? 1 : 0)) % 3 ? 1 : 0);
       const xs = [9, 13.67, 18.33, 23];
+      const mid = (k) => s * ((xs[k] + xs[k + 1]) / 2);
+      const [xa, xb] = s < 0 ? [-X, -9] : [9, X];
       const hall = WEAR.hall;
-      // The corridor's walls and its doors.
-      const south = suite ? [door(y, s * 16, { id: 'suite', w: 1.3, locked: 'iron' })] : [0, 1, 2].map((k) => door(y, s * ((xs[k] + xs[k + 1]) / 2), { open: (k + floor) % 2 === 0 }));
-      t.wall('x', 1.2, s < 0 ? -X : 9, s < 0 ? -9 : X, y, top, south, { a: hall, b: suite ? WEAR.suite : WEAR.plain });
-      t.wall('x', -1.2, s < 0 ? -X : 9, s < 0 ? -9 : X, y, top, [arch(y, s * 11, 1.4, 2.3), door(y, s * 15.5, { open: floor === 0 }), door(y, s * 20.5)], { a: WEAR.plain, b: hall });
-      // The outer walls and their windows.
-      t.wall('x', zs, s < 0 ? -X : 9, s < 0 ? -9 : X, y, top, [0, 1, 2].map((k) => pane(y, s * ((xs[k] + xs[k + 1]) / 2), 1.3, 0.9, 2.5, lit(k) ? -1 : 0)), { w: WO, a: suite ? WEAR.suite : WEAR.plain });
-      t.wall('x', -zs, s < 0 ? -X : 13, s < 0 ? -13 : X, y, top, [pane(y, s * 15.5, 1.3, 0.9, 2.5, lit(3) ? 1 : 0), pane(y, s * 20.5, 1.3, 0.9, 2.5, lit(4) ? 1 : 0)], { w: WO, b: WEAR.plain });
-      t.wall('z', s * xe, -Z, Z, y, top, [pane(y, -7, 1.2, 0.9, 2.5, lit(5) ? -s : 0), pane(y, 0, 1.2, 0.9, 2.5), pane(y, 7, 1.2, 0.9, 2.5, lit(6) ? -s : 0)], { w: WO, ...(s < 0 ? { b: WEAR.plain } : { a: WEAR.plain }) });
-      // The walls between the rooms, each room in its own paper.
+      const big = ball ? (floor ? WEAR.ballTop : WEAR.ball) : suite ? WEAR.suite : WEAR.smoke; // what the room at the wing's end wears
+      const win = (k) => pane(y, mid(k), 1.3, 0.9, 2.5, lit(k) ? -1 : 0);
+      // The corridor's south wall and its doors; the front wall, its windows and the doors onto the balcony.
+      if (games) {
+        t.wall('x', 1.2, 9, GX, y, top, [door(y, 11.5, { open: true })], { a: hall, b: WEAR.games });
+        t.wall('x', 1.2, GX, X, y, top, [door(y, 20.6)], { a: hall, b: WEAR.smoke });
+        t.wall('x', zs, 9, GX, y, top, [win(0), win(1)], { w: WO, a: WEAR.games });
+        t.wall('x', zs, GX, X, y, top, [door(y, 20.6, { id: 'lounge', w: 1.4, h: 2.3 })], { w: WO, a: WEAR.smoke });
+        t.wall('z', GX, 1.2, Z, y, top, [door(y, 10.6, { open: true })], { a: WEAR.games, b: WEAR.smoke });
+      } else {
+        const way = suite ? door(y, 16, { id: 'suite', w: 1.3, locked: 'iron' }) : floor ? door(y, -16, { open: true }) : door(y, -16, { w: 2.0, h: 2.4, open: true });
+        t.wall('x', 1.2, xa, xb, y, top, [way], { a: hall, b: big });
+        t.wall('x', zs, xa, xb, y, top, [0, 1, 2].map((k) => (ball && floor === 0 && k === 1 ? door(y, -16, { id: 'ballroom', w: 1.6, h: 2.3 }) : win(k))), { w: WO, a: big });
+      }
+      // The corridor's north wall: the way to the stairs, the bedrooms' doors; the back wall and their windows.
+      const nd = odd ? [-16.2, -21.2] : [s * 15.5, s * 20.5];
+      const split = odd ? -19.4 : s * 18;
+      t.wall('x', -1.2, xa, xb, y, top, [arch(y, s * 11, 1.4, 2.3), door(y, nd[0], { open: floor === 0 }), door(y, nd[1])], { a: WEAR.plain, b: hall });
+      t.wall('x', -zs, s < 0 ? -X : 13, s < 0 ? -13 : X, y, top, nd.map((x, k) => pane(y, x, 1.3, 0.9, 2.5, lit(3 + k) ? 1 : 0)), { w: WO, b: WEAR.plain });
+      // The wing's end wall.
+      const inside = (w) => (s < 0 ? { b: w } : { a: w });
+      t.wall('z', s * xe, -Z, 1.3, y, top, [pane(y, -7, 1.2, 0.9, 2.5, lit(5) ? -s : 0), pane(y, 0, 1.2, 0.9, 2.5)], { w: WO, ...inside(WEAR.plain) });
+      t.wall('z', s * xe, 1.3, Z, y, top, [pane(y, 7, 1.2, 0.9, 2.5, lit(6) ? -s : 0)], { w: WO, ...inside(big) });
+      // The walls between the bedrooms, each room in its own paper; the family's two rooms have a door between.
       const wear = (k) => WEAR[ROOM_WEAR[(k + floor * 2 + (s > 0 ? 1 : 0)) % 4]];
-      if (!suite) for (const k of [1, 2]) t.wall('z', s * xs[k], 1.2, Z, y, top, [], s < 0 ? { a: wear(k), b: wear(k - 1) } : { a: wear(k - 1), b: wear(k) });
       t.wall('z', s * 13, -Z, -1.2, y, top, [], s < 0 ? { a: wear(3), b: hall } : { a: hall, b: wear(3) });
-      t.wall('z', s * 18, -Z, -1.2, y, top, [], s < 0 ? { a: wear(4), b: wear(3) } : { a: wear(3), b: wear(4) });
-      // The floors.
+      t.wall('z', split, -Z, -1.2, y, top, games ? [door(y, -2.4)] : [], s < 0 ? { a: wear(4), b: wear(3) } : { a: wear(3), b: wear(4) });
+      // The floors: over the ballroom only the corridor and the band's balcony have one.
       t.slab(s * 13, -Z, s * X, -1.2, y);
-      t.slab(s * 9, -1.2, s * X, Z, y);
+      t.slab(s * 9, -1.2, s * X, ball && floor ? BALC : Z, y);
       rug(t, s * 9.4, -0.6, s * 22.4, 0.6, y, TEAL);
       for (const x of [12.5, 17, 21.5]) lantern(t, s * x, 0, y + 2.75, 0.3);
       t.room(`${floor ? 'second' : 'first'} floor, ${s < 0 ? 'west' : 'east'}`, s * 9, -Z, s * X, Z, y);
-      // The rooms.
+      // The bedrooms.
       const fit = (a, b) => [Math.max(Math.min(s * a, s * b) + 0.1, -X + WO + 0.04), Math.min(Math.max(s * a, s * b) - 0.1, X - WO - 0.04)];
-      if (!suite) for (let k = 0; k < 3; k++) guestRoom(t, fit(xs[k], xs[k + 1])[0], 1.3, fit(xs[k], xs[k + 1])[1], Z - WO, y, 's', k + floor * 5 + (s > 0 ? 2 : 0));
-      guestRoom(t, fit(13, 18)[0], -Z + WO, fit(13, 18)[1], -1.3, y, 'n', 3 + floor * 5 + (s > 0 ? 2 : 0));
-      guestRoom(t, fit(18, X)[0], -Z + WO, fit(18, X)[1], -1.3, y, 'n', 4 + floor * 5 + (s > 0 ? 2 : 0));
+      if (odd) {
+        smallRoom(t, -X + WO + 0.04, -Z + WO, -19.5, -1.3, y);
+        bigRoom(t, -19.3, -Z + WO, -13.1, -1.3, y);
+      } else {
+        guestRoom(t, fit(13, 18)[0], -Z + WO, fit(13, 18)[1], -1.3, y, 'n', 3 + floor * 5 + (s > 0 ? 2 : 0));
+        if (games) twinRoom(t, fit(18, X)[0], -Z + WO, fit(18, X)[1], -1.3, y);
+        else guestRoom(t, fit(18, X)[0], -Z + WO, fit(18, X)[1], -1.3, y, 'n', 4 + floor * 5 + (s > 0 ? 2 : 0));
+      }
     }
   });
 
@@ -783,6 +1017,207 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   chandelier(t, 15.5, 7.0, RF - 1.25, 0.8, RF - SLAB);
   t.room('suite', 9, 1.2, X, Z, F2);
 
+  // ---- The ballroom, west on the first floor and two floors high (the room is Virgil, AD's idea, 2026-12-27;
+  // Robin the same day: "bars", "lounges"). Under the band's balcony a bar and a buffet; a stair up to the
+  // balcony along the lobby's wall; doors to the corridor, to the lobby's gallery and out onto the balcony over
+  // the veranda, and from the band's balcony to the second floor's corridor: one walks in rings.
+  {
+    const y = F1;
+    const wallS = Z - WO; // the front wall's face
+    const wallW = -X + WO;
+    // The balcony's posts and rail, and the stair up to it.
+    for (const x of [-20.8, -17.6, -14.4, -11.4]) {
+      t.box(x - 0.13, y, BALC - 0.36, x + 0.13, F2 - SLAB, BALC - 0.1, 'post');
+      t.trim(x - 0.2, y, BALC - 0.43, x + 0.2, y + 0.22, BALC - 0.03, 'darkWood', PALE);
+      t.trim(x - 0.2, F2 - SLAB - 0.25, BALC - 0.43, x + 0.2, F2 - SLAB, BALC - 0.03, 'darkWood', PALE);
+    }
+    t.rail(wallW, BALC - 0.08, -10.4, BALC, F2);
+    t.trim(wallW, F2 - SLAB - 0.03, BALC - 0.02, -9.1, F2 + 0.03, BALC + 0.05, 'darkWood', GILT, 0.5);
+    t.flight('n', -10.3, BALC, -9.1, 10.2, y, F2);
+    climbRail(t, 'z', -10.34, 10.2, BALC, y, F2, 6);
+    t.box(-10.46, y, 10.2, -10.22, y + 1.3, 10.44, 'darkWood', null, PALE);
+    // The dance floor: a dark band round it and a star of pale wood in the middle.
+    const [dx0, dz0, dx1, dz1] = [-21.4, 5.0, -11.0, 11.7];
+    for (const [a, b, c, d] of [[dx0, dz0, dx1, dz0 + 0.18], [dx0, dz1 - 0.18, dx1, dz1], [dx0, dz0, dx0 + 0.18, dz1], [dx1 - 0.18, dz0, dx1, dz1]]) t.trim(a, y, b, c, y + 0.006, d, 'darkWood', [0.6, 0.45, 0.35], 0.4);
+    t.pole(-16.2, y, y + 0.006, 8.35, 1.5, 'darkWood', PALE, 1.5, 0.4);
+    t.pole(-16.2, y + 0.006, y + 0.01, 8.35, 0.9, 'darkWood', [0.6, 0.45, 0.35], 0.9, 0.4);
+    t.pole(-16.2, y + 0.01, y + 0.014, 8.35, 0.35, 'iron', BRASS, 0.35, 0.4);
+    // The bar under the balcony: the counter, the shelves of bottles behind it, the stools.
+    t.box(-22.7, y, 2.9, -18.2, y + 1.12, 3.4, 'darkWood', null, [1.15, 0.95, 0.75]);
+    t.trim(-22.7, y + 1.12, 2.8, -18.1, y + 1.17, 3.5, 'darkWood', PALE);
+    p.trim.push({ across: true, x0: -22.6, x1: -18.3, y: y + 0.22, z: 3.53, r: 0.025, mat: 'iron', tint: BRASS, sky: 0.3 });
+    t.box(-22.6, y, 1.3, -18.6, y + 1.0, 1.68, 'darkWood', null, PALE);
+    t.box(-22.6, y + 1.0, 1.3, -18.6, y + 2.5, 1.44, 'darkWood', null, PALE);
+    for (const h of [1.0, 1.5, 2.0]) {
+      t.trim(-22.6, y + h, 1.44, -18.6, y + h + 0.04, 1.68, 'darkWood', PALE);
+      if (h === 1.0) for (let x = -22.3; x < -18.8; x += 0.5) t.thing(Math.round(x * 20) % 3 ? 'bottle' : 'glass', x, 1.56, y + 1.04);
+      else for (let x = -22.4; x < -18.7; x += 0.4) t.trim(x - 0.035, y + h + 0.04, 1.52, x + 0.035, y + h + 0.3, 1.59, 'iron', Math.round(x * 10) % 3 ? [0.3, 0.42, 0.26] : [0.6, 0.4, 0.2], 0.4);
+    }
+    for (const x of [-21.4, -20.2, -18.9]) t.thing('stool', x, 4.0, y);
+    t.thing('bottle', -21.0, 3.15, y + 1.12);
+    t.thing('glass', -20.4, 3.2, y + 1.12);
+    t.thing('glass', -19.3, 3.1, y + 1.12);
+    // The buffet: two tables under one cloth, a bowl of punch, plates and glasses.
+    t.thing('table', -13.6, 1.95, y);
+    t.thing('table', -12.1, 1.95, y);
+    t.trim(-14.4, y + 0.77, 1.5, -11.3, y + 0.782, 2.4, 'cloth', LINEN);
+    t.pole(-12.9, y + 0.782, y + 0.98, 1.95, 0.16, 'cream', [0.6, 0.72, 0.8], 0.26, 0.3);
+    for (const [x, z, k] of [[-14.0, 1.8, 'plate'], [-13.5, 2.1, 'glass'], [-13.3, 1.75, 'glass'], [-12.3, 2.1, 'glass'], [-12.0, 1.8, 'plate'], [-11.7, 2.05, 'bottle']]) t.thing(k, x, z, y + 0.79);
+    // Seats along the walls, mirrors between the windows, curtains, palms.
+    seat(t, -22.26, 9.6, y, 'w', 2.0, TEAL);
+    seat(t, -22.26, 5.3, y, 'w', 1.6, TEAL);
+    for (const x of [-21.2, -19.6, -19.0, -17.4, -14.6, -13.0, -12.4]) t.thing('chair', x, 12.3, y, { rot: 0 });
+    for (const x of [-18.33, -13.67]) picture(t, 'x', wallS, x, y + 0.5, 1.0, 2.5, -1, 'glass');
+    for (const x of [-20.665, -11.335]) drape(t, 'x', wallS, x, y, 1.3, 2.9, -1);
+    drape(t, 'x', wallS, -16, y, 1.6, 2.9, -1);
+    for (const x of [-20.665, -16, -11.335]) drape(t, 'x', wallS, x, F2 + 0.5, 1.3, 2.4, -1);
+    drape(t, 'z', wallW, 7, y, 1.2, 2.9, 1);
+    drape(t, 'z', wallW, 7, F2 + 0.5, 1.2, 2.4, 1);
+    palm(t, -22.25, 12.25, y);
+    palm(t, -11.2, 12.25, y);
+    // A gilt band where the second floor would be, and one under the ceiling.
+    for (const [y0, y1] of [[F2 - 0.18, F2 + 0.06], [RF - SLAB - 0.3, RF - SLAB]]) {
+      t.trim(wallW, y0, wallS - 0.08, -9.1, y1, wallS, 'darkWood', GILT, 0.5);
+      t.trim(wallW, y0, BALC, wallW + 0.08, y1, wallS, 'darkWood', GILT, 0.5);
+      t.trim(-9.18, y0, BALC, -9.1, y1, wallS, 'darkWood', GILT, 0.5);
+    }
+    picture(t, 'z', -9.1, 6.6, F2 + 0.7, 1.7, 1.2, -1, 0);
+    picture(t, 'z', -9.1, 9.8, F2 + 0.7, 1.7, 1.2, -1, 2);
+    picture(t, 'x', 1.3, -11.6, F2 + 1.4, 1.0, 1.3, 1, 'man');
+    // The light: two great chandeliers over the floor, lamps under the balcony.
+    for (const x of [-19.0, -13.4]) chandelier(t, x, 8.35, F2 + 0.5, 1.15, RF - SLAB);
+    for (const [x, z] of [[-20.4, 2.3], [-16, 2.9], [-12.7, 3.1]]) lantern(t, x, z, F2 - SLAB - 0.45, 0.25);
+    // The band's balcony: the piano, chairs and music stands, a bass in the corner, a drum.
+    t.box(-21.8, F2, 1.3, -20.2, F2 + 1.25, 1.95, 'darkWood', null, [0.55, 0.4, 0.3]);
+    t.trim(-21.7, F2 + 0.7, 1.95, -20.3, F2 + 0.76, 2.2, 'cream', [1.2, 1.18, 1.1]);
+    t.thing('stool', -21.0, 2.6, F2);
+    for (const [x, z] of [[-18.6, 2.3], [-17.3, 3.0], [-14.6, 3.0], [-13.2, 2.3]]) {
+      t.thing('chair', x, z, F2, { rot: 180 });
+      t.pole(x, F2, F2 + 1.08, z + 0.75, 0.012, 'iron', INK);
+      t.trim(x - 0.2, F2 + 1.05, z + 0.73, x + 0.2, F2 + 1.32, z + 0.77, 'darkWood', PALE, 0.3);
+      t.trim(x - 0.15, F2 + 1.1, z + 0.72, x + 0.15, F2 + 1.3, z + 0.73, 'cream', LINEN, 0.3);
+    }
+    t.trim(-10.25, F2 + 0.15, 1.4, -9.75, F2 + 1.25, 1.62, 'darkWood', [0.9, 0.6, 0.4], 0.3);
+    t.trim(-10.05, F2 + 1.25, 1.47, -9.95, F2 + 1.95, 1.55, 'darkWood', INK, 0.3);
+    p.trim.push({ along: true, x: -11.6, y: F2 + 0.42, z0: 1.5, z1: 1.9, r: 0.4, mat: 'cream', tint: LINEN, sky: 0.3 });
+    for (const z of [1.5, 1.9]) p.trim.push({ along: true, x: -11.6, y: F2 + 0.42, z0: z - 0.02, z1: z + 0.02, r: 0.42, mat: 'iron', tint: BRASS, sky: 0.3 });
+    palm(t, -22.3, 3.9, F2);
+    lantern(t, -16, 2.8, RF - SLAB - 1.0, 0.8);
+    t.room('ballroom', -X, 1.2, -9, Z, F1);
+    t.room("band's balcony", -X, 1.2, -9, BALC, F2);
+  }
+
+  // ---- Cards and billiards, east on the first floor (Robin, 2026-12-27: "a cards/games rooms of the time").
+  // Doors to the corridor, to the lobby's gallery and to the smoking lounge.
+  {
+    const y = F1;
+    const green = [0.2, 0.46, 0.3];
+    // The billiard table under its long lamp, the rack of cues, the board to keep the score.
+    const [bx0, bz0, bx1, bz1] = [10.6, 5.2, 13.4, 6.7];
+    t.box(bx0, y, bz0, bx1, y + 0.8, bz1, 'darkWood', null, [0.7, 0.5, 0.36]);
+    t.trim(bx0 + 0.1, y + 0.8, bz0 + 0.1, bx1 - 0.1, y + 0.812, bz1 - 0.1, 'cloth', green, 0.5);
+    for (const [a, b, c, d] of [[bx0, bz0, bx1, bz0 + 0.1], [bx0, bz1 - 0.1, bx1, bz1], [bx0, bz0, bx0 + 0.1, bz1], [bx1 - 0.1, bz0, bx1, bz1]]) t.trim(a, y + 0.8, b, c, y + 0.86, d, 'darkWood', PALE);
+    for (const x of [bx0 + 0.1, (bx0 + bx1) / 2, bx1 - 0.1]) for (const z of [bz0 + 0.1, bz1 - 0.1]) t.pole(x, y + 0.812, y + 0.865, z, 0.07, 'iron', INK, 0.07, 0.3);
+    for (const [dx, dz, c] of [[0.6, 0.5, LINEN], [1.9, 0.7, OCHRE], [2.0, 0.9, [0.2, 0.3, 0.5]], [2.1, 0.62, INK], [1.4, 1.1, BRASS]]) t.pole(bx0 + dx, y + 0.812, y + 0.87, bz0 + dz, 0.03, 'cream', c, 0.03, 0.3);
+    p.trim.push({ across: true, x0: bx0 + 0.3, x1: bx0 + 1.7, y: y + 0.83, z: bz0 + 0.32, r: 0.012, mat: 'darkWood', tint: PALE, sky: 0.3 });
+    t.lamp(12.0, 5.95, y + 1.85, 'lamp', true);
+    t.trim(11.0, y + 1.9, 5.6, 13.0, y + 2.06, 6.3, 'iron', [0.2, 0.36, 0.26], 0.3);
+    t.trim(11.1, y + 1.88, 5.7, 12.9, y + 1.9, 6.2, 'glow', WARM, 1);
+    for (const x of [11.3, 12.7]) t.pole(x, y + 2.06, F2 - SLAB, 5.95, 0.012, 'iron', BRASS);
+    t.trim(12.5, y + 0.95, 1.3, 13.7, y + 1.9, 1.34, 'darkWood', PALE, 0.3);
+    for (let k = 0; k < 5; k++) t.pole(12.7 + k * 0.2, y + 0.3, y + 1.75, 1.38, 0.012, 'darkWood', k % 2 ? PALE : [0.9, 0.7, 0.5]);
+    t.trim(9.1, y + 1.4, 3.6, 9.13, y + 1.9, 4.8, 'darkWood', INK, 0.3);
+    for (const dy of [0.12, 0.3]) for (let k = 0; k < 8; k++) t.trim(9.13, y + 1.4 + dy, 3.7 + k * 0.13, 9.15, y + 1.47 + dy, 3.76 + k * 0.13, 'cream', k < 5 ? LINEN : OCHRE, 0.3);
+    // Two round tables for poker: cards, chips, a bottle and glasses.
+    for (const [x, z, k] of [[15.9, 4.0, 0], [15.6, 10.2, 1]]) {
+      t.thing('roundtable', x, z, y);
+      t.pole(x, y + 0.77, y + 0.776, z, 0.46, 'cloth', green, 0.46, 0.4);
+      t.thing('chair', x + 0.82, z, y, { rot: 270 });
+      t.thing('chair', x - 0.82, z, y, { rot: 90 });
+      t.thing('chair', x, z + 0.82, y, { rot: 0 });
+      t.thing('chair', x, z - 0.82, y, { rot: 180 });
+      for (let i = 0; i < 5; i++) t.trim(x - 0.3 + i * 0.075, y + 0.776, z + 0.2, x - 0.24 + i * 0.075, y + 0.779, z + 0.29, 'cream', LINEN, 0.4);
+      for (let i = 0; i < 3; i++) t.trim(x + 0.12 + i * 0.07, y + 0.776, z - 0.34, x + 0.18 + i * 0.07, y + 0.779, z - 0.25, 'cream', i === 1 && k ? [0.3, 0.4, 0.6] : LINEN, 0.4);
+      for (const [dx, dz, h, c] of [[-0.05, -0.05, 0.05, BRASS], [0.03, 0.04, 0.03, [0.3, 0.4, 0.6]], [-0.1, 0.06, 0.02, LINEN], [0.25, 0.12, 0.04, BRASS]]) t.pole(x + dx, y + 0.776, y + 0.776 + h, z + dz, 0.022, 'cream', c, 0.022, 0.3);
+      t.thing(k ? 'bottle' : 'jug', x - 0.3, z - 0.2, y + 0.78);
+      t.thing('glass', x + 0.3, z + 0.28, y + 0.78);
+      t.thing('glass', x - 0.12, z + 0.36, y + 0.78);
+      lantern(t, x, z, y + 2.2, 1.1);
+    }
+    // The faro table by the window: thirteen cards laid out on the cloth, the dealer's box, the case keeper.
+    t.thing('table', 11.6, 11.3, y);
+    t.trim(10.9, y + 0.77, 10.92, 12.3, y + 0.776, 11.68, 'cloth', green, 0.4);
+    for (let i = 0; i < 13; i++) t.trim(10.98 + i * 0.097, y + 0.776, i % 2 ? 11.08 : 11.22, 11.045 + i * 0.097, y + 0.779, i % 2 ? 11.18 : 11.32, 'cream', LINEN, 0.4);
+    t.trim(12.0, y + 0.776, 11.45, 12.14, y + 0.82, 11.56, 'iron', BRASS, 0.3);
+    t.trim(11.0, y + 0.776, 11.5, 11.4, y + 0.98, 11.54, 'darkWood', PALE, 0.3);
+    t.thing('chair', 11.6, 12.15, y, { rot: 0 });
+    t.thing('stool', 11.1, 10.5, y);
+    t.thing('stool', 12.1, 10.45, y);
+    // A table for chess by the wall, a sideboard with the bottles.
+    t.thing('roundtable', 17.2, 7.2, y);
+    t.trim(16.9, y + 0.77, 6.9, 17.5, y + 0.776, 7.5, 'cream', LINEN, 0.4);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) t.trim(16.9 + i * 0.15, y + 0.776, 6.9 + j * 0.15, 17.05 + i * 0.15, y + 0.778, 7.05 + j * 0.15, 'cream', INK, 0.4);
+    for (const [dx, dz, c] of [[0.07, 0.07, LINEN], [0.22, 0.37, INK], [0.52, 0.22, LINEN], [0.37, 0.52, INK]]) t.pole(16.9 + dx, y + 0.778, y + 0.84, 6.9 + dz, 0.02, 'cream', c, 0.012, 0.3);
+    t.thing('chair', 17.2, 6.38, y, { rot: 180 });
+    t.thing('chair', 17.2, 8.02, y, { rot: 0 });
+    t.thing('dresser', 15.4, 1.62, y);
+    for (const [x, k] of [[15.05, 'bottle'], [15.3, 'bottle'], [15.55, 'glass'], [15.75, 'glass']]) t.thing(k, x, 1.6, y + 0.95);
+    for (const [x, z] of [[9.5, 2.0], [17.6, 12.2]]) t.pole(x, y, y + 0.22, z, 0.1, 'iron', BRASS, 0.14);
+    picture(t, 'x', 1.3, 16.9, y + 1.5, 1.1, 1.4, 1, 'man');
+    picture(t, 'z', 9.1, 11.2, y + 1.6, 1.5, 1.0, 1, 3);
+    picture(t, 'z', GX - WI / 2, 3.6, y + 1.6, 1.5, 1.0, -1, 1);
+    rug(t, 14.3, 2.6, 17.6, 5.5, y, GREEN);
+    rug(t, 14.0, 8.9, 17.4, 11.8, y, GREEN);
+    t.room('cards and billiards', 9, 1.2, GX, Z, F1);
+  }
+
+  // ---- The smoking lounge beyond it (Robin, 2026-12-27: "lounges"): a fire, deep chairs, a door out onto the
+  // balcony over the veranda.
+  {
+    const y = F1;
+    const fx = GX + WI / 2; // the face of the wall to the games room
+    // The fire: a chimney breast of stone, the grate, the mantel with a bottle and a lamp on it.
+    t.box(fx, y, 5.5, fx + 0.5, y + 1.15, 5.95, 'stone');
+    t.box(fx, y, 7.05, fx + 0.5, y + 1.15, 7.5, 'stone');
+    t.box(fx, y + 1.15, 5.5, fx + 0.5, F2 - SLAB, 7.5, 'stone');
+    t.box(fx, y, 5.95, fx + 0.12, y + 1.15, 7.05, 'stone', null, SOOT);
+    t.box(fx, y + 1.15, 5.38, fx + 0.66, y + 1.23, 7.62, 'darkWood', null, PALE);
+    t.trim(fx + 0.14, y + 0.04, 6.2, fx + 0.3, y + 0.28, 6.8, 'glow', [1.7, 0.75, 0.28], 1);
+    for (const dz of [-0.2, 0.15]) p.trim.push({ along: true, x: fx + 0.3, y: y + 0.1, z0: 6.2 + dz, z1: 6.75 + dz, r: 0.07, mat: 'darkWood', tint: INK, sky: 0.2 });
+    t.lamp(fx + 0.32, 6.5, y + 0.1, 'lamp', true); // a small fire: a lamp's light, low in the grate
+    t.trim(fx + 0.5, y, 5.4, fx + 1.05, y + 0.02, 7.6, 'stone', [0.8, 0.8, 0.8], 0.3);
+    t.thing('bottle', fx + 0.4, 5.75, y + 1.23);
+    t.thing('lamp', fx + 0.4, 7.25, y + 1.23);
+    picture(t, 'z', fx + 0.5, 6.5, y + 1.55, 1.1, 1.3, 1, 'man');
+    // Deep chairs before the fire, a low table between them; a sofa by the window; a glass on every table.
+    seat(t, 20.75, 5.5, y, 'e', 0.85);
+    seat(t, 20.75, 7.5, y, 'e', 0.85);
+    t.thing('sidetable', 19.9, 6.5, y);
+    t.thing('glass', 19.85, 6.45, y + 0.66);
+    t.thing('bottle', 20.0, 6.6, y + 0.66);
+    seat(t, 22.26, 10.3, y, 'e', 2.0);
+    t.thing('sidetable', 22.35, 8.85, y);
+    t.thing('lamp', 22.35, 8.85, y + 0.66);
+    seat(t, 19.2, 12.2, y, 's', 0.85);
+    // The cabinet of cigars and bottles, a case of books, a globe, a stand for the ash.
+    t.thing('dresser', 19.2, 1.62, y);
+    for (const [x, k] of [[18.9, 'jug'], [19.2, 'bottle'], [19.5, 'glass']]) t.thing(k, x, 1.6, y + 0.95);
+    t.box(22.34, y, 2.0, X - WO, y + 2.1, 4.6, 'darkWood', null, [0.9, 0.75, 0.6]);
+    for (const h of [0.2, 0.68, 1.16, 1.64]) for (let k = 0; k < 15; k++) t.trim(22.31, y + h, 2.1 + k * 0.16, 22.34, y + h + 0.3 + (k % 3) * 0.04, 2.22 + k * 0.16, 'cloth', [GREEN, BROWN, TEAL, OCHRE][(k + Math.round(h * 10)) % 4], 0.3);
+    t.pole(18.85, y, y + 0.75, 12.15, 0.03, 'darkWood', PALE);
+    t.pole(18.85, y + 0.75, y + 1.2, 12.15, 0.24, 'cream', [0.4, 0.55, 0.6], 0.24, 0.3);
+    for (const [x, z] of [[21.4, 6.5], [20.2, 11.6]]) {
+      t.pole(x, y, y + 0.62, z, 0.015, 'iron', BRASS);
+      t.pole(x, y + 0.62, y + 0.66, z, 0.1, 'iron', BRASS, 0.12, 0.3);
+    }
+    drape(t, 'z', X - WO, 7, y, 1.2, 2.9, -1, [0.3, 0.24, 0.18]);
+    drape(t, 'x', Z - WO, 20.6, y, 1.4, 2.9, -1, [0.3, 0.24, 0.18]);
+    rug(t, fx + 1.1, 4.9, 21.4, 8.1, y, BROWN);
+    lantern(t, 20.5, 3.4, y + 2.75, 0.3);
+    lantern(t, 20.5, 10.2, y + 2.75, 0.3);
+    t.room('smoking lounge', GX, 1.2, X, Z, F1);
+  }
+
   // ---- The long-case clock in the lobby, against the east wall between the saloon's door and the front
   // (Hank, SD, 2026-12-27: its tick has a place; the level's `air.clock` says where).
   t.box(8.5, G, 8.3, 8.9, G + 2.25, 8.9, 'darkWood', null, [0.8, 0.6, 0.45]);
@@ -810,7 +1245,6 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   picture(t, 'z', -9.1, 2.4, G + 1.7, 1.6, 1.1, -1, 2);
   picture(t, 'z', -9.1, 10.0, G + 1.7, 1.6, 1.1, -1, 1);
   // The saloon: over the piano, and by the door to the lobby.
-  picture(t, 'z', 22.7, 6.25, G + 2.0, 1.5, 1.0, -1, 0);
   picture(t, 'z', 22.7, 11.6, G + 1.7, 1.0, 1.3, -1, 'man');
   picture(t, 'z', 9.1, 3.4, G + 1.7, 1.4, 1.0, 1, 3);
   picture(t, 'z', 9.1, 10.0, G + 1.7, 1.6, 1.1, 1, 0);
@@ -913,7 +1347,10 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
   t.post('strongroom', 18.5, -8.5, 90, BF);
   t.post('first west', -16, 0, 270, F1);
   t.post('first east', 16, 0, 90, F1);
-  t.post('first room', -11.4, 8.5, 0, F1);
+  t.post('ballroom', -15.5, 8.4, 0, F1);
+  t.post('band', -13.6, 3.6, 180, F2);
+  t.post('games', 14.8, 8.6, 90, F1);
+  t.post('lounge', 20.4, 9.0, 0, F1);
   t.post('second west', -17, 0, 270, F2);
   t.post('second hall', 11, -3.0, 180, F2);
   t.post('suite door', 13.4, 0, 90, F2);

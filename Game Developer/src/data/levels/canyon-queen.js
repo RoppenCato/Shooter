@@ -14,7 +14,7 @@
 // and the small houses are plans in src/data/grand.js. The layout, the outlaws and every number are Wade, GD's
 // ("mine"); the names are stand-ins (docs/names.md).
 
-import { CELLAR_DOORS, GRAND, HOTEL, SHAFTS, UNDER } from '../grand.js';
+import { CELLAR_DOORS, COAL_YARD, GRAND, HOTEL, SHAFTS, UNDER } from '../grand.js';
 import { cut, landFloor } from '../land.js';
 
 const TOP = 20; // the mesa's top, over the canyon's floor
@@ -39,6 +39,7 @@ const footprint = (h) => {
 };
 const BODY = [H[0] - HOTEL.X, H[1] - HOTEL.Z, H[0] + HOTEL.X, H[1] + HOTEL.Z]; // the hotel's cellar
 const hotelGround = [BODY[0], BODY[1], BODY[2], BODY[3] + HOTEL.porch]; // and its veranda
+const coalYard = [H[0] + COAL_YARD[0], H[1] + COAL_YARD[1], H[0] + COAL_YARD[2], H[1] + COAL_YARD[3]]; // the coal chute's mouth, in the yard east of the house
 
 // ---- The land. The mesa is no square: a body, a south end where the bridge lands, a headland to the north.
 const MESA = [
@@ -70,7 +71,7 @@ const land = {
     { rect: [-40, 18, 0, 70.5], top: 34 }, // and north of it, west of the slot
     { rect: [0, 18, 64, 75.5], top: 31 }, // east of the slot
   ],
-  holes: [hotelGround, ...houses.slice(1).map(footprint)],
+  holes: [hotelGround, coalYard, ...houses.slice(1).map(footprint)],
   // For the picture alone (src/view/mountain.js).
   deep: -70, // the canyon's floor far down
   mouths: [{ rect: [-0.9, -84.7, 0.9, -83.9], y0: FLOOR, y1: ROOF }], // where a tunnel opens in the cliff
@@ -212,7 +213,7 @@ const { BF, G, F1, F2 } = HOTEL;
 export default {
   id: 'canyon-queen',
   name: 'The Canyon Queen',
-  brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the strongroom in the cellar. There are more ways into that cellar than the stairs.',
+  brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the vault in the basement. There are more ways into that basement than the stairs.',
   sky: 'dusk',
   haze: 0.4, // the canyons are seen far across
   // For the ear alone (src/audio/sound.js): where the air changes, after Hank, SD's table of 2026-12-27.
@@ -403,7 +404,9 @@ export default {
     // The galleries and the floors of rooms.
     { id: 'gallery', type: 'rifleman', post: 'hotel/gallery west' },
     { id: 'first', type: 'gunman', post: 'hotel/first east' },
-    { id: 'guest', type: 'gunman', post: 'hotel/first room' },
+    { id: 'guest', type: 'gunman', post: 'hotel/ballroom' },
+    { id: 'fiddler', type: 'rifleman', post: 'hotel/band', hold: true }, // on the band's balcony, over the dance floor
+    { id: 'gambler', type: 'gunman', post: 'hotel/games' },
     { id: 'second', type: 'gunman', post: 'hotel/second west' },
     { id: 'guard', type: 'shotgunner', post: 'hotel/suite door' },
     { id: 'roof', type: 'rifleman', post: 'hotel/roof', hold: true },
@@ -438,7 +441,7 @@ export default {
     inHotel(15.5, -12.0, G, { kind: 'tonic' }), // in the passage behind the bookcase
     inHotel(-16.0, -7.0, F1, { kind: 'ammo-revolver' }),
     inHotel(16.0, 7.5, F1, { kind: 'tonic' }),
-    inHotel(-20.0, 6.5, F2, { kind: 'ammo-rifle' }),
+    inHotel(-19.4, 3.4, F2, { kind: 'ammo-rifle' }), // on the band's balcony
     inHotel(11.0, -8.6, F2 - 1.8, { kind: 'ammo-shotgun' }), // on the east stairs' top landing
     inHotel(20.0, 4.4, F2, { kind: 'tonic' }),
     inHotel(6, -6, HOTEL.RF, { kind: 'ammo-rifle' }),
@@ -456,5 +459,6 @@ export default {
     { id: 'west', at: [-31, west[1]], size: [6, 1.8], y: FLOOR, name: 'The tunnel to the stable' },
     { id: 'east', at: [31, east[1]], size: [6, 1.8], y: FLOOR, name: 'The tunnel to the bath house' },
     { id: 'window', at: [north[0], MOUTH + 2.2], size: [1.8, 4], y: FLOOR, name: 'The window in the cliff' },
+    { id: 'chute', at: [H[0] + 24.4, H[1] + 1.7], size: [2.8, 0.9], y: FLOOR, name: 'The coal chute' },
   ],
 };

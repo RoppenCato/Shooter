@@ -187,6 +187,11 @@ hush for indoors (a big wooden house at dusk: a clock, boards); a hidden door (s
 a hinge that is never oiled); a man's fall into the canyon, far and short; the fountain. A song for the level is
 three versions (Robin, 2026-11-04) and waits until the PC can play sound.
 
+**Wanted for the new rooms (2026-12-27), not asked yet:** the steam engine's slow beat in the engine room, the
+fire in the smoking lounge, perhaps billiard balls. Not asked because the first load has 0.1 MB left
+(`docs/platform.md`): first I decide whether a level's sound is fetched when the level starts or sound is
+counted apart from the first load, as I told Hank, SD I would.
+
 ## Wave 2 (chapter 2): the night camp
 
 The repeater and the coach gun are in (above). Still to come: the gulch at night (crickets, a fire, wind in rock);

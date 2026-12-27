@@ -134,3 +134,86 @@ describe('the hotel on the mesa', () => {
     expect(events.some((e) => e.type === 'fell' || e.type === 'died' || e.type === 'lost')).toBe(true);
   });
 });
+
+// Robin, 2026-12-27 (in Virgil, AD's chat): "There should also be places like: a restaurant, a kitchen, bars, a
+// cards/games rooms of the time... connected hallways and multiple entrances. Hidden places you crawl through...
+// basement + engine room... different size bedrooms... lounges. Outdoor areas to sit".
+describe('the rooms of the hotel', () => {
+  const HZ = -43; // the hotel's middle is at (0, -43); its floors are at 20.6, 25 and 28.6
+  const long = (p) => p.slice(1).reduce((sum, q, i) => sum + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
+  const way = (nav, a, b) => findPath(nav, a[0], a[1], a[2], b[0], b[1], b[2], 250000);
+
+  test('the hotel has the places he listed, by name', () => {
+    const names = level.view.houses.find((h) => h.id === 'hotel').rooms.map((r) => r.name);
+    for (const n of ['restaurant', 'kitchen', 'saloon', 'cards and billiards', 'smoking lounge', 'ballroom', 'storage', 'vault', 'engine room', 'wine cellar']) expect(names, n).toContain(n);
+  });
+
+  test('the ballroom is two floors high, and its own stair goes up to the band’s balcony', () => {
+    const up = raycast(level.world, -16, 25.2, HZ + 8.35, 0, 1, 0, 12);
+    expect(up.t).toBeGreaterThan(6.4);
+    const g = createGame(level, { seed: 1 });
+    const p = way(g.nav, [-16, 25, HZ + 8.35], [-16, 28.6, HZ + 3.0]);
+    expect(p && p.length > 1).toBe(true);
+    const e = p[p.length - 1];
+    expect(Math.abs(e[2] - 28.6)).toBeLessThan(0.5);
+    expect(long(p), 'by its own stair, not round by the stair hall').toBeLessThan(26);
+  });
+
+  test('every big room upstairs has more than one way out', () => {
+    const g = createGame(level, { seed: 1 });
+    // From the lobby's gallery straight into the ballroom and the games room, and from there to the lounge.
+    for (const [name, a, b, most] of [
+      ['gallery to ballroom', [-7.6, 25, HZ + 11.6], [-12, 25, HZ + 11.4], 8],
+      ['gallery to games room', [7.6, 25, HZ + 8.6], [10.4, 25, HZ + 8.6], 6],
+      ['games room to lounge', [16.5, 25, HZ + 10.6], [20, 25, HZ + 10.6], 6],
+      ['lounge to corridor', [20.6, 25, HZ + 3], [20.6, 25, HZ + 0], 6],
+      ['family room to family room', [16.5, 25, HZ - 2.4], [19.5, 25, HZ - 2.4], 6],
+    ]) {
+      const p = way(g.nav, a, b);
+      expect(p && p.length > 0, name).toBe(true);
+      expect(long(p), name).toBeLessThan(most);
+    }
+    // And out onto the balcony over the veranda from the ballroom and from the lounge.
+    for (const id of ['hotel-ballroom', 'hotel-lounge', 'hotel-balcony']) expect(g.doors.find((d) => d.id === id), id).toBeTruthy();
+  });
+
+  test('there are more ways into the house than the front door', () => {
+    const g = createGame(level, { seed: 1 });
+    for (const [id, out, inn] of [
+      ['hotel-kitchen', [-25.6, 20, HZ - 11.4], [-20, 20.6, HZ - 8]],
+      ['hotel-side', [25.6, 20, HZ + 6.25], [18, 20.6, HZ + 8]],
+    ]) {
+      expect(g.doors.find((d) => d.id === id), id).toBeTruthy();
+      const p = way(g.nav, out, inn);
+      expect(p && p.length > 0, id).toBe(true);
+      expect(long(p), id).toBeLessThan(16);
+    }
+  });
+
+  test('the coal chute lets a crouched man through and no man standing; the outlaws know no way through it', () => {
+    const g = createGame(level, { seed: 1 });
+    alone(g);
+    const p = g.player;
+    const east = (270 * Math.PI) / 180;
+    const put = () => {
+      p.x = p.px = 21.9;
+      p.z = p.pz = HZ + 1.7;
+      p.y = p.py = CELLAR;
+      p.vx = p.vy = p.vz = 0;
+    };
+    put();
+    run(g, 3, keys({ yaw: east, fwd: 1 }));
+    expect(p.x, 'standing').toBeLessThan(22.6);
+    put();
+    run(g, 0.4, keys({ yaw: east, crouch: true }));
+    run(g, 5, keys({ yaw: east, fwd: 1, crouch: true }));
+    expect(p.x, 'crouched').toBeGreaterThan(25.9);
+    expect(Math.abs(p.z - (HZ + 1.7))).toBeLessThan(0.5);
+    // In the crawl he cannot stand up; in the shaft he can.
+    const ladder = level.ladders.find((l) => Math.hypot(l.x - 26.9, l.z - (HZ + 1.7)) < 0.3);
+    expect(ladder, 'the ladder in the shaft').toBeTruthy();
+    expect(ladder.y1).toBeGreaterThan(20);
+    expect(g.doors.find((d) => d.id === 'hotel-coal')?.kind).toBe('hatch');
+    expect(reaches(g.nav, [16, CELLAR, HZ + 6], [26.4, CELLAR, HZ + 1.7])).toBe(false);
+  });
+});
