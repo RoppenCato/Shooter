@@ -70,13 +70,12 @@ picture: when the number changes, Virgil, AD paints the bill again.
 As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. All mine, rewritten 2026-12-27 after Robin's "Right now it looka very
 "ai"". The voice: a man of 1880 who says it once. Short, plain, dry. No slogans, no exclamation but in a fight, no word a computer would use.
 
-- Title: "Six places, six wanted men, one six-shooter" · "Ride out" / "Continue" · "<level>, <its hour>" · "<name>, $…" · "Levels" · "Settings" ·
-  "How to play" · "Printed in Bitter Wells"
-- The levels: "Six wanted men" · the bill: "Wanted" / "Paid" · the level and its hour · the story · how he fights · "Gold stars" · "Best time" · "Most money" · "Hardest" · "Ride out"
+- Title: "Ride out" / "Continue" · "<level>: <name>, $…" · "Levels" · "Settings" · "How to play"
+- The levels: "Levels" · the board: "Wanted" / "Paid" · the level and its hour · the story · how he fights · "Best time" · "Most money" · "Ride out"
 - Playing: "Bring down <name>" · "<n> outlaws" · "Health", "Sneaking", "Crouched" · "R loads it" · "Mouse 2 fans the hammer" and one for each gun · "Open the door" · "Put the X
   down. Mouse 1 throws it" · "You found the …" · "A gold star. Two more" · "The last gold star"
-- Pause: "Paused" · "Back to it" · "Start again" · "Settings" · "How to play" · "Leave" · on the slip: the level's name · "A quick man needs …" · "<n> outlaws left"
-- Paid: "Paid in full" · "For <name>, of <level>, and the men with him" · "More than you ever got here" · "A quick man needs" · "Busiest gun" ·
+- Pause: "Paused" · "Back to it" · "Start again" · "Settings" · "How to play" · "Leave" · on the small board: the level's name · "Gold stars" · "Outlaws left" · "Time" · "A quick man needs" · "The outlaws"
+- Paid: "Paid in full" · the man's name · "More than you ever got here" · "A quick man needs" · "Busiest gun" ·
   "On to …" · "Do it again" · "Levels" · the stamp: "Paid"
 - Fallen: "Here lies a stranger" · "Nine outlaws still standing." · "Get up" · "Levels"; off the train: "Left behind" · "The train went on without you."
 - How hard: "Greenhorn" · "Gunslinger" ("They shoot as well as you would.") · "Desperado"

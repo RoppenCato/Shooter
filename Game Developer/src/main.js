@@ -23,7 +23,6 @@ import { readLayout } from './game/keys.js';
 import { loadSave, storeSave } from './game/storage.js';
 import { makeHud } from './ui/hud.js';
 import { makeMenu } from './ui/menu.js';
-import { layPapers } from './ui/print.js';
 import { makeSound } from './audio/sound.js';
 
 const TITLE = 'Shooter'; // the working title (docs/names.md)
@@ -65,7 +64,7 @@ const canvas = document.getElementById('view');
 const view = createView(canvas, { quality: qualityNow, fov: settings.fov, bright: settings.bright, sharp: settings.sharp, shake: settings.shake });
 const hud = makeHud(document.getElementById('hud'), settings);
 hud.size();
-layPapers();
+for (const face of ['Fork', 'Slab', 'Slab Thin']) document.fonts?.load(`16px 'Shooter ${face}'`); // so no word is first seen in other letters
 readLayout();
 // ?vol=0: the sound runs and nothing is heard (the AI's check that the sound's own code holds; docs/tests.md).
 // With ?drive=1 every file the sound starts is written down by name in `dev.heard`, with when it starts.

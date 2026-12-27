@@ -1,7 +1,7 @@
-// What lies over the picture while playing: the crosshair (as wide as the gun's spread right now), and slips of paper torn
-// out of a printed bill: the place, its stars and what is to be done; the wanted man while he fights; health; rounds;
-// what E would do; short words for what just happened. Drawn by src/ui/print.js, hung by ui.css. It reads the game's state
-// and events and never changes them. A key is named as the player has set it (src/game/keys.js). The words are in
+// What is written over the picture while playing: the crosshair (as wide as the gun's spread right now), what is to be done
+// and the stars, the wanted man while he fights, health, rounds, what E would do, and short words for what just happened.
+// Painted letters straight on the picture, no boards (Robin, 2026-12-27). It reads the game's state and events and never
+// changes them. A key is named as the player has set it (src/game/keys.js). The words are in
 // docs/names.md.
 
 import { WEAPONS, scopeIn } from '../data/weapons.js';
@@ -11,7 +11,6 @@ import { SKIES } from '../data/skies.js';
 import { spreadNow } from '../sim/weapons.js';
 import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import { keyOf } from '../game/keys.js';
-import { blade, hand, line, shell, star } from './print.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass' };
@@ -41,7 +40,6 @@ export function makeHud(root, settings) {
     hit: $('#hit'),
     hurt: $('#hurt'),
     arcs: $('#arcs'),
-    place: $('#objective .place'),
     goal: $('#objective .goal'),
     left: $('#objective .count'),
     stars: $('#objective .stars'),
@@ -51,10 +49,11 @@ export function makeHud(root, settings) {
     health: $('#health'),
     healthNum: $('#health .num'),
     healthLab: $('#health .lab'),
-    blocks: $('#health .blocks'),
+    healthBar: $('#health .bar i'),
     keys: $('#keys'),
     ammo: $('#ammo'),
     num: $('#ammo .num'),
+    reserve: $('#ammo .left'),
     gun: $('#ammo .gun'),
     pips: $('#ammo .pips'),
     tip: $('#tip'),
@@ -74,21 +73,15 @@ export function makeHud(root, settings) {
     st.last[key] = text;
     node.textContent = text;
   };
-  /** The same for a drawn thing: `make` gives the drawing, only when what it shows has changed. */
-  const draw = (key, node, value, make) => {
-    if (st.last[key] === value) return;
-    st.last[key] = value;
-    node.innerHTML = make(value);
-  };
-  /** A key in its black field, and what it does. */
+  /** A row of small things, the first `n` of them there: rounds, stars. */
+  const count = (node, of, n, yes, no) => node.replaceChildren(...Array.from({ length: of }, (_, i) => Object.assign(document.createElement('i'), { className: i < n ? yes : no })));
+  /** A key in its light field, and what it does. */
   const keyLine = (node, id, text) => node.replaceChildren(Object.assign(document.createElement('b'), { textContent: keyOf(settings.keys, id) }), text);
   const say = (text, big = false, hold = 2.6) => {
     const div = document.createElement('div');
-    div.className = 'slip';
     div.textContent = text;
     if (big) {
-      div.className = 'slip big';
-      div.insertAdjacentHTML('afterbegin', hand(42));
+      div.className = 'big';
       st.introT = 9; // the level's name makes room
     }
     el.feed.appendChild(div);
@@ -119,11 +112,9 @@ export function makeHud(root, settings) {
       for (const f of st.feed) f.div.remove();
       st.arcs = [];
       st.feed = [];
-      const long = level.name.length > 13;
-      el.place.innerHTML = line(level.name, { face: long ? 'tall' : 'fork', cap: 34 });
       el.stars.classList.remove('new');
       el.intro.querySelector('.when').textContent = SKIES[level.sky]?.name ?? '';
-      el.intro.querySelector('.name').innerHTML = line(level.name, { face: long ? 'tall' : 'fork', cap: 110, fit: 640 });
+      el.intro.querySelector('.name').textContent = level.name;
       el.intro.querySelector('.brief').textContent = level.brief;
       el.boss.hidden = true;
     },
@@ -233,8 +224,8 @@ export function makeHud(root, settings) {
 
       // The corners
       const health = Math.ceil(p.health);
-      draw('health', el.healthNum, health, (v) => line(v, { face: 'tall', cap: 80 }));
-      draw('blocks', el.blocks, Math.ceil((10 * health) / PLAYER.health), (v) => Array.from({ length: 10 }, (_, i) => `<i${i < v ? ' class="on"' : ''}></i>`).join(''));
+      if (st.last.healthW !== health) el.healthBar.style.width = `${(100 * (st.last.healthW = health)) / PLAYER.health}%`;
+      put('health', el.healthNum, String(health));
       if (st.last.low !== health <= 30) el.health.classList.toggle('low', (st.last.low = health <= 30));
       put('stance', el.healthLab, p.sneaking ? 'Sneaking' : p.crouching ? 'Crouched' : 'Health');
       put('gun', el.gun, W.name);
@@ -243,10 +234,13 @@ export function makeHud(root, settings) {
       const key = `${w.current}:${mag}:${reserve}`;
       if (st.last.ammo !== key) {
         st.last.ammo = key;
-        el.num.innerHTML = line(mag, { face: 'tall', cap: 70 }) + (W.melee ? '' : line(reserve, { face: 'slab', cap: 27 }));
+        el.num.textContent = String(mag);
+        el.reserve.textContent = W.melee ? '' : String(reserve);
+        el.reserve.hidden = !!W.melee;
         el.ammo.classList.toggle('empty', mag === 0);
         el.pips.classList.toggle('many', W.mag > 6);
-        el.pips.innerHTML = Array.from({ length: W.mag }, (_, i) => (W.melee ? blade : shell)(i < mag)).join('');
+        el.pips.classList.toggle('blades', !!W.melee);
+        count(el.pips, W.mag, mag, '', 'spent');
       }
       // What a gun's other way is, for a moment when it comes into the hand; an empty gun says how it is loaded.
       if (st.hintGun !== w.current) {
@@ -266,7 +260,7 @@ export function makeHud(root, settings) {
       const row = `${found}/${all}`;
       if (st.last.stars !== row) {
         st.last.stars = row;
-        el.stars.innerHTML = Array.from({ length: all }, (_, i) => star(i < found)).join('');
+        count(el.stars, all, found, 'star on', 'star');
       }
       const goal = todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null);
       put('goal', el.goal, goal);
@@ -293,7 +287,7 @@ export function makeHud(root, settings) {
       const showBoss = !!boss && boss.alive && boss.state === 'combat';
       if (el.boss.hidden === showBoss) el.boss.hidden = !showBoss;
       if (showBoss) {
-        draw('bossName', el.bossName, boss.name, (v) => line(v, { face: 'slab', cap: 34, fit: 400 }));
+        put('bossName', el.bossName, boss.name);
         const k = Math.round((100 * Math.max(0, boss.health)) / boss.max);
         if (st.last.bossW !== k) {
           st.last.bossW = k;

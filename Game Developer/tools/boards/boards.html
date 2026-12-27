@@ -1,0 +1,19 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>The menu's boards</title>
+<script type="module">
+  import { BOARDS } from './boards.js';
+  const post = (path, body) => fetch(path, { method: 'POST', body });
+  const only = new URLSearchParams(location.search).get('only') ?? '';
+  try {
+    for (const [name, make, quality] of BOARDS) {
+      if (!name.startsWith(only)) continue;
+      const c = make();
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/webp', quality ?? 0.86));
+      await post(`/save?name=${name}&size=${c.width}x${c.height}`, blob);
+    }
+    await post('/done', '');
+  } catch (e) {
+    await post('/done', String(e.stack ?? e));
+  }
+</script>

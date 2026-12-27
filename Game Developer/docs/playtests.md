@@ -135,6 +135,20 @@ The Canyon Queen 16, Amber Lake 13, The Paper Circus 15, of 16 each); 168 fights
 
 Not found by this, and his to feel: whether each fight reads without being told, whether the clown's house is fun or a search, whether the look is right.
 
+## Robin, 2026-12-27: the paper menu
+
+"No that menu looks awful. Do something more clean. Wooden, western. Also the UI doesnt need the same look. The UI wqs pretty okay as it were but could be
+improved." and then "Yeah better with those "signs style" i think".
+
+| His words | Done | Rule |
+| --- | --- | --- |
+| "awful", "more clean" | The torn paper is gone. Plain boards, one kind of letter for every button, one thing painted at a time. | Clean means few kinds of things on a page: one board, one letter, one colour for what is pointed at. |
+| "Wooden, western", "signs style" | Boards painted by the shop that painted the town's signs. | A look he already likes in the game is the first idea for the screens. |
+| "the UI doesnt need the same look" | The screen in play has painted letters and no boards, put in order: two lower corners alike, bars with an edge, darker corners. | What is read in a fight is not dressed. |
+
+Looked at by Wade, GD in the running game at 1920 × 1080 (every page) and 1280 × 720 (title, levels). Found and mended: a page could be seen before its
+boards had come; seams in the wood ran through the words; the level's name lay on "Locked". Not tried: a real mouse in play, a weak laptop, a screen of 4 to 3.
+
 ## Not Robin's: 2026-12-27, the bill on the wall, looked at by Wade, GD
 
 Robin, 2026-12-27: "The second one". Every screen looked at in the running game at 1920 × 1080, the pause, the settings and the screen in play at

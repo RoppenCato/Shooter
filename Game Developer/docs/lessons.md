@@ -118,6 +118,9 @@ date. A number he has not judged is marked "pending".
 22. **A drop that says "one ball breaks it" is shot at once.** Virgil, AD's mirrors took two: in a list the same word stood
     twice, and the last one counts. All 275 tests passed. Rule: every "what is new" in a delivery's notes is done once in
     the running game before it is committed, and gets a test if it is a rule.
+23. **A look picked from a still was turned down when it stood.** Robin picked the paper menu of three stills; all seven screens were built, and
+    it was "awful" the same hour. The boards like the town's own signs, which he already liked, were right at once. Rule: of three ideas for the screens
+    one is made of what he already likes in the game; and a picked look is built as **one** page and shown before the others are.
 
 ## Harvested
 
@@ -126,3 +129,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-27: lessons 19 to 21, from the playtest of all six levels (the template's mistakes 119 to 121).
 - 2026-12-27: lessons 15 to 18, from taking in Virgil, AD's art (the template's mistakes 114 to 117, and two lines in its `CHANGELOG.md`).
 - 2026-12-27: lesson 22, from Virgil, AD's circus (the template's mistake 122).
+- 2026-12-27: lesson 23, from the menu he turned down (the template's mistake 123).

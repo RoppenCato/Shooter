@@ -133,34 +133,38 @@ Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of th
 
 ## The screens and the words (`src/ui`)
 
-Robin, 2026-12-27: "Update the texts and UI so it looks much better. Right now it looka very "ai". Try to give it an art
-direction." Of Virgil, AD's three looks he picked "The second one" the same day: **the bill on the wall**. A tall printed bill
-hangs over the left of the screen, torn off, older bills under it; the game stands in the right half. Each line is in letters of
-its own and as wide as it is asked to be. **One blue, for what the hand points at; gold for the stars alone; red for danger and the
-stamp.** In play: slips of paper torn out of a bill. No see-through boxes, no glow.
+Robin, 2026-12-27, of the menu: "Do something more clean. Wooden, western." and "better with those "signs style"". Of the screen in play: "the UI
+doesnt need the same look. The UI wqs pretty okay as it were but could be improved". The torn paper bill that stood here for some hours is
+turned down; its painter lies in `archive/ui`.
 
-- **`print.js`, the printer's shop**: everything printed or torn is drawn in code after Virgil, AD's page
-  (`stage/menu-ideas.html` of his studio): `line` (letters cut wider or narrower until the line fits; past 0.86 of a letter's own
-  width the line gets lower instead, so nothing is crushed), `wall` (the torn bill), `slip`, `hand`, `shell`, `blade`, `star`. The
-  letters are his painter (`assets/letters/letters.js`). It loads no picture and costs about 7 thousandths of a second a page. Its
-  measure is the dot of a screen 1080 high.
-- **`ui.css`** says where things hang. 1 rem is 16 dots at 1080 and follows the height, or the width on a screen narrower than
-  16 by 10. Small words are in his font files (capitals only); what is read as a sentence is in the computer's own book letter.
-- **The wanted men engraved**: `assets/menu/men` (Virgil, AD, six files, 194 KB). A man without a picture is only named.
-- **While playing** (`hud.js`): upper left the place, its stars, what is to be done and how many outlaws; lower left health as a number
-  and ten blocks (red from 30 down; "Sneaking" and "Crouched" stand in the word's place), over it the keys he carries; lower
-  right the rounds one by one, the count, the spare ones and the gun, over it for seven seconds what Mouse 2 does with it, or
-  what loads it when it is empty; upper right the wanted man while he fights; low in the middle what E would do and at most
-  three short words for what happened, the big ones with the hand. The crosshair is as wide as the gun's spread. A cream arc
-  shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and its story lie on
-  a big piece of the bill as it starts, and make room when the fight begins. The keys in every line are the ones he has set.
-- **The menu** (`menu.js`): the title, with the next place and its man, the place itself behind (`front` in the level: where the
-  eye stands, which way, how near; it looks half a screen past the thing, so the thing stands beside the bill); the levels, with
-  the picked man on a bill of his own; settings; how to play; the pause, with a slip of how it stands; "Paid in full" with the man
-  stamped; "Here lies a stranger". The mouse and the arrow keys move the same hand; Enter presses the line it points at, Esc goes back.
+**The menu hangs as painted boards on two chains**, by the sign shop that painted SALOON and HOTEL. A board is bare brown wood with cream letters;
+the one the mouse or the arrow keys stand on turns blue and gold, and Enter presses it. Nothing else on the page is painted blue but the headings.
+
+- **The boards** are seven small pictures (`assets/menu/signs`, 53 KB): `plank` and `first` with a painted side each, `head`, `panel` (dark wood in a
+  frame: settings, how to play, the grave), `card` (cream with a teal line: wanted, paid, the slip of the pause). Each is drawn out to the size it
+  needs, its corners kept (`border-image` in `ui.css`). `node tools/boards/paint.mjs` paints them again from `tools/boards/boards.js`. No seams and no worn
+  marks where words lie: a line through a word reads as struck out. All are fetched as the game opens, so no page is seen without its wood.
+- **The board with the game's name** is Virgil, AD's (`assets/menu/title`): one for Shooter and one for each of his six names. Another name is one word
+  in the import at the top of `menu.js`; only the one that hangs is loaded.
+- **The words are live letters**: his font files for names and buttons (capitals only), the computer's own book letter for sentences.
+- **The wanted men engraved**: `assets/menu/men` (Virgil, AD, 194 KB), on the wanted board and on the paid one. A man without a picture is only named.
+- **The pages** (`menu.js`): the title, the place itself behind it (`front` in the level; the eye looks half a screen past the thing, so it stands
+  beside the boards); the levels, with the picked one's wanted board; settings; how to play; the pause, with a board of how it stands; "Paid in
+  full"; "Here lies a stranger".
+
+**While playing** (`hud.js`) there are no boards: painted cream letters straight on the picture, the corners a little darker behind them. Upper left what is
+to be done, the stars, how many outlaws. The two lower corners are one shape turned round: a big number, beside it its name over what is left
+(health and its bar, red from 30 down; the gun and its rounds one by one). "Sneaking" and "Crouched" stand in the word's place; the keys he carries
+stand over it. Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
+fights. Under the middle what E would do and at most three short words for what happened, the big ones gold. The crosshair is as wide as the gun's
+spread. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
+stand left of the middle for four seconds. The keys in every line are the ones he has set.
+
+1 rem is 16 dots at 1080 and follows the height, or the width on a screen narrower than 16 by 10.
+
 - The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
   halo that is seen in the dark. A stand-in until Virgil, AD's.
-- Pictures: `docs/shots/109-bill-title.jpg`, `110-bill-paused.jpg`, `111-slips-in-play.jpg`, `112-bill-wanted.jpg`, `113-bill-paid.jpg`.
+- Pictures: `docs/shots/114-signs-title.jpg` to `119-signs-settings.jpg`. The paper he turned down: 109 to 113.
 
 ## The settings and the save (`src/game`)
 

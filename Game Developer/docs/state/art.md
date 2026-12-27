@@ -466,8 +466,9 @@ they lie to be picked up, pickups, smoke and dust, the running text on the scree
 book letter). My block guns in the hand and my knife of three boxes are still in the
 code and are seen only while his files load.
 
-**The look of every screen** is Virgil, AD's "bill on the wall" (Robin, 2026-12-27: "The second one"), built by me from his page: his letters
-(`assets/letters`), his six engraved men (`assets/menu`, the numbers in its NOTES.md), the paper and the hand redrawn in `src/ui/print.js`; `docs/state/client.md` tells how.
+**The menu** is painted boards in the style of the town's signs (Robin, 2026-12-27: "Wooden, western."; "those "signs style""): painted by me with Virgil, AD's sign
+shop (`tools/boards/shop.js`, a copy), the board with the name by him (`assets/menu/title`), his letters (`assets/letters`), his six engraved men
+(`assets/menu/men`; the notes there still tell of the paper bill they were made for). `docs/state/client.md` tells how.
 **In the six fights** the dynamite, the glint on the sabre, the steam and the cask in his arms are my shapes (`src/view/bosses.js`), and a man's pose for
 raising, throwing and striking is one of the clips he had. Asked of Virgil, AD the same day.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
