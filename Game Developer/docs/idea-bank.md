@@ -161,6 +161,38 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
     scene is at 780 000 of 900 000 triangles, so the wings must be plain; the bot's ways and the sight lines in a
     fight are not checked. Robin's to say whether all three.
 
+Ten more places, asked for by Robin, 2026-12-27 ("What other places could make good levels? Give me 10
+suggestions"). All Wade, GD's, none decided. Each has one thing the player does nowhere else.
+
+32. **The riverboat** (night). A three-deck paddle steamer: casino, ballroom, cabins, engine room, the wheel
+    turning at the stern. Fight up to the pilot house. Overboard he swims for a rope before the boat is gone.
+    Cost: middling. The land that runs past (the train) and the swimming (the lake) exist, never used together.
+33. **The pass in the snow** (white morning). A snowbound station, a stuck train, snow sheds, a frozen lake. A
+    loud shot under the wrong slope brings the snow down, on them or on him; the knife is quiet. Cost: snow as
+    a look, the slide, ice that breaks.
+34. **The harbour of left ships** (fog, before dawn). A gold-rush port where the crews ran off and the ships
+    became houses: a hull as a saloon, one as a jail, planks and rigging between. Cost: ships, a wharf town; the
+    water exists.
+35. **The copper works** (night, lit by the furnace). Furnace hall, molten metal on rails, ore buckets on a cable
+    over a gorge: ride one across under fire. Cost: the cable ride, the furnace.
+36. **The opera house** (evening, a show on). Boxes, balcony, trapdoors, ropes and painted scenery behind the
+    stage; cut a rope and a backdrop or a chandelier falls. Cost: things that fall when shot; rooms as in the
+    hotel.
+37. **The circus** (night, lanterns). A big top, a high wire, animal wagons, a house of mirrors where he shoots
+    at the wrong man. Cost: mirrors are dear to draw (perhaps painted men in frames instead).
+38. **The hot springs** (sunrise, steam). A fine bath house among geysers and coloured pools. The geysers blow on
+    a beat: cover, a hurt, or a lift to a roof. Fits the beat switch. Cost: steam that hides men from both sides.
+39. **The night of candles** (a border town on the Day of the Dead). Thousands of candles, marigolds, a parade,
+    a graveyard on the hill. The outlaws wear the same painted masks as the townsfolk. Cost: people who are not
+    outlaws (question 13).
+40. **The oil field** (dusk, one well burning). Wooden derricks, mud, barrels, black pools. A shot lights the oil
+    and the fire spreads and shuts ways off. Cost: fire that spreads, the biggest new rule here.
+41. **The stockyards** (noon, dust). Pens, chutes, catwalks over the backs of a thousand cattle, an auction ring.
+    Open the right gates and the herd runs through the gang. Cost: a herd that moves and is cheap to draw.
+
+    Wade, GD would build first: 32 (most of it exists, and it looks like nothing else we have), then 33 (no
+    level has snow), then 34.
+
 ## Decided (moved to the brief; kept here as a record)
 
 - Nothing yet.
