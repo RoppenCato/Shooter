@@ -313,4 +313,5 @@ Nothing was downloaded.
 | Sound | Recordings |
 | --- | --- |
 | a gold star found (`star`), the last one (`star_last`) | `strings\gonze_string_d.flac` at 1.5 to 4 times its speed, twice, a little apart; `circus\bsb_2531.ogg` (a counter bell) tuned; under the last one `strings\gonze_chord_d_open.flac` |
+| a hidden place found (`secret`) | `strings\gonze_string_d.flac` at 0.5 to 2.2 times its speed; `circus\bsb_2531.ogg` lowered, faint |
 | the level finished (`cleared`) | the same string and bell, the three chords, `music\samples\stomp1`, `stomp2`, `clap1.wav` |

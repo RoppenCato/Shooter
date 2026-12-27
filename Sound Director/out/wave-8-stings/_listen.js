@@ -7,6 +7,9 @@
 //   14 s  the other way round: the shot that drops the boss, and the level is finished (14.75)
 //   19 s  what the game plays today: a star, and the level's end (22 s): Wade, GD's tones, redrawn from his code
 // Then the new files alone and louder: 27 s star 1, 29 s star 2, 31 s the third, 33 s the end, 37 s the third and the end.
+// work\stings-secret.wav (18 s): a hidden place found. As loud as the game: 0 s the hidden stone door (the hotel's) opens,
+// 2 s he steps in, the new sound; 6 s the door again, 8 s what the game plays today (Wade, GD's tones). Then louder:
+// 11 s the new one, 13.5 s again, 15.5 s the first star after it, to hear that they are kin.
 // And a WAV for every row of the phone page (work\page\wave-8-stings\).
 'use strict';
 const fs = require('fs'), K = require('../../tools/sfxkit.js');
@@ -29,5 +32,11 @@ add(game('star_1'), 27, 0.7); add(game('star_2'), 29, 0.7); add(game('star_last_
 add(game('star_last_1'), 37, 0.62); add(game('cleared_1'), 37 + END, 0.7);
 console.log('with each alone: peak ' + K.toDb(K.peakOf(y).peak).toFixed(1) + ' dBFS');
 K.save('work/stings-listen.wav', y);
+y.fill(0);
+const DOOR = K.load('out/wave-4-hotel/secret_stone_1.wav'), DG = JSON.parse(fs.readFileSync('out/wave-4-hotel/game/wave-4-hotel.json', 'utf8')).sounds.secret_stone.gain;
+add(DOOR, 0, DG); add(game('secret_1'), 2, G.secret.gain); add(DOOR, 6, DG);
+[523, 659, 784, 1047].forEach((f, i) => tone(8 + i * 0.09, 0.22, 0.13, f));
+add(game('secret_1'), 11, 0.7); add(game('secret_1'), 13.5, 0.7); add(game('star_1'), 15.5, 0.7);
+K.save('work/stings-secret.wav', y.subarray(0, 18 * SR));
 fs.mkdirSync('work/page/wave-8-stings', { recursive: true });
-for (const n of ['star_1', 'star_2', 'star_last_1', 'cleared_1']) K.save('work/page/wave-8-stings/' + n + '.wav', game(n));
+for (const n of ['star_1', 'star_2', 'star_last_1', 'cleared_1', 'secret_1']) K.save('work/page/wave-8-stings/' + n + '.wav', game(n));

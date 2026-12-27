@@ -14,5 +14,10 @@
     "target": -10,
     "max": 3.9,
     "use": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level"
+  },
+  "secret": {
+    "target": -13,
+    "max": 1.36,
+    "use": "every level: a hidden place found, as he steps into it. At the ear, not placed"
   }
 }

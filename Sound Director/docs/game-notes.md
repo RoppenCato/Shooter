@@ -633,4 +633,6 @@ Every level has a boss and three gold stars; when he is down and they are found,
 (Robin, 2026-12-27). The rules' events: `star` with `n` (how many found) and `of` (3), then `cleared`; both can come in
 one step of the game. The page with the numbers comes 2.4 s after `cleared`. The set is `wave-8-stings`, in the first
 load (59 KB, the budget 60; about 15.64 of 16 MB with everything of mine in): `star` (file by `n - 1`), `star_last` when
-`n` is `of`, `cleared` 0.75 s after its event. All at the ear, all in D. `secret` is still Wade, GD's tones.
+`n` is `of`, `cleared` 0.75 s after its event. All at the ear, all in D. In the game the same day.
+`secret` (one file, 12 KB more) followed, for his event `secret`: the player steps into a hidden place. Four levels have them:
+Bitter Wells (the roof of the general store), the hotel, the lake and the circus.

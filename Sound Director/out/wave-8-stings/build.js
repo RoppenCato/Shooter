@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// The gold stars and the end of a level (Hank, SD, 2026-12-27; all "mine" until Robin has heard it).
+// The gold stars, the end of a level and a hidden place found (Hank, SD, 2026-12-27; all "mine" until Robin has heard it).
 // Asked by Wade, GD the same day, on Robin's words: "add three golden stars to be found on each level... once you kill
-// the boss and find the golden stars, the level is finished." Heard at the ear, in every level: the first load,
-// 60 KB for all.     node sfx\wave-8-stings\build.js [name ...]   writes work\sfx\wave-8-stings\<name>_<n>.wav
+// the boss and find the golden stars, the level is finished." `secret` came after, the same day. Heard at the ear, in
+// every level: the first load, 60 KB for the first three, about 11 more for secret.     node sfx\wave-8-stings\build.js [name ...]   writes work\sfx\wave-8-stings\<name>_<n>.wav
 //
 // What they are: a real guitar's strings, struck up quickly the way a mandolin player shows off, and a small brass
 // bell touched on the last one: gold. No synthesizer, nothing from an arcade: strings and a bell are what a town of
@@ -14,6 +14,7 @@
 //     star 2        D  F# A       asks again, higher
 //     star_last     F# A  D       is answered, with the big strings under it
 //     cleared       a short tune on the same strings, home to a whole chord on D
+//     secret        D  A  E       on the low strings, slower, and neither glad nor sad: what is in here?
 // So the ear counts the stars, and the same small tune is never heard twice in a level.
 //
 // The time is the game's beat of 100: a sixteenth is 0.15 s. star_last's own last note comes at 0.15 s; `cleared`
@@ -39,6 +40,9 @@ function string(name, lenMs, fallMs, v) {
   const x = K.mix([[one(-3 - (v || 0), 0), 0, 0], [one(4, 0), 9 + (v || 0) * 2, -4]], lenMs);
   return K.norm(K.fade(K.shape(x, 0, 60, fallMs), 0.5, 15), 0);
 }
+// the same string rounder: its own note lifted (the hum's filter takes some of it) and the top taken down, as a low
+// string plucked with the thumb is
+const round = (x, name) => K.norm(K.lp(K.peak(x, NOTE[name], 3, 1.6), 4000), 0);
 // A string played four times quicker dies four times quicker, and so does the bell: a note that is to ring is lifted
 // again as it falls, dbPerSec for the first overMs (a hand on a volume knob; the strike itself is untouched).
 const ring = (x, dbPerSec, overMs) => { const y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = x[i] * K.lin(dbPerSec * Math.max(0, Math.min(i / K.SR, overMs / 1000) - 0.04)); return y; };
@@ -93,8 +97,21 @@ const SOUNDS = {
     L.push([ring(ding('D6', 2300, 3600), 26, 800), t(8) + 6, -9], [ring(ding('A6', 1900, 2600), 26, 700), t(10), -14], [ring(ding('D7', 1700, 2600), 26, 700), t(12), -14]);
     return finish(K.cut(wood(K.mix(L)), 0, 3700), 700);
   } },
+
+  // A hidden place found: the player has just stepped into it. Kin to a star (three strings going up), but on the
+  // guitar's low strings, twice as slow, and not glad: D, A, E, each a fifth over the last, so there is no third and it
+  // does not come home. Then the place answers: the last string an octave up, twice, the second time softer and duller,
+  // with a touch of the bell in it.
+  secret: { count: 1, make: () => {
+    const t = [0, SIX, 2 * SIX].map((ms) => PRE + ms), up = string('E5', 620, 1500, 1);
+    const again = (lpHz) => K.fade(K.lp(K.lp(up, lpHz), lpHz), 5, 200);
+    return finish(K.cut(wood(K.mix([
+      [round(string('D3', 1000, 1500, 0), 'D3'), t[0], -3], [round(string('A3', 900, 1400, 1), 'A3'), t[1], -2], [ring(round(string('E4', 1000, 2200, 2), 'E4'), 8, 600), t[2], 0],
+      [again(3000), t[2] + 2 * SIX, -10], [ring(ding('E5', 600, 1500), 24, 500), t[2] + 2 * SIX + 4, -17],
+      [again(1500), t[2] + 4 * SIX, -19]])), 0, 1330), 300);
+  } },
 };
-NOTE.B5 = 987.77;
+NOTE.B5 = 987.77; NOTE.E5 = 659.26;
 
 const want = process.argv.slice(2);
 for (const [name, s] of Object.entries(SOUNDS)) {

@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-27T11:12:44.705Z",
+  "made": "2026-12-27T11:19:19.254Z",
   "sounds": {
     "star": {
       "files": [
@@ -17,9 +17,7 @@
       "loud_db": -10.4,
       "target_db": -12,
       "use": "every level: a gold star found, the first (file 1) and the second (file 2, a step higher), in that order: index n - 1. At the ear, not placed. The third is star_last",
-      "gain": 0.243,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "gain": 0.243
     },
     "star_last": {
       "files": [
@@ -31,9 +29,7 @@
       "loud_db": -8.4,
       "target_db": -11,
       "use": "every level: the last gold star found (n equals of): the same climb a step higher, home on D. At the ear, in place of star",
-      "gain": 0.216,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.216
     },
     "cleared": {
       "files": [
@@ -45,9 +41,21 @@
       "loud_db": -10,
       "target_db": -10,
       "use": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level",
-      "gain": 0.292,
+      "gain": 0.292
+    },
+    "secret": {
+      "files": [
+        "secret_1.wav"
+      ],
+      "seconds": [
+        1.307
+      ],
+      "loud_db": -7.5,
+      "target_db": -13,
+      "use": "every level: a hidden place found, as he steps into it. At the ear, not placed",
+      "gain": 0.155,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
     }
   }
 }
