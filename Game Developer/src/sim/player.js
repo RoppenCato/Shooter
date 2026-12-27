@@ -56,7 +56,7 @@ export function makePlayer(spawn) {
 
 /**
  * input: { fwd, strafe (-1..1), yaw, pitch (radians, where he looks), jump (pressed this step), crouch, sneak (held) }.
- * Events pushed: jump, land { speed, hurt }, footstep { quiet, mat }, rung (a hand and a foot on a ladder), and in
+ * Events pushed: jump, land { speed, hurt, mat }, footstep { quiet, mat }, rung (a hand and a foot on a ladder), and in
  * water: splash { x, y, z, speed } (he comes into it from above), stroke (a swimmer's arm), footstep with mat "water".
  */
 export function stepPlayer(world, p, input, dt, events) {
@@ -232,7 +232,7 @@ export function stepPlayer(world, p, input, dt, events) {
     if (!wasGround && !p.swim) {
       landed = fallSpeed;
       const hurt = fallSpeed > P.fallHurtSpeed ? Math.round((fallSpeed - P.fallHurtSpeed) * P.fallHurtPerSpeed) : 0;
-      events.push({ type: 'land', speed: fallSpeed, hurt });
+      events.push({ type: 'land', speed: fallSpeed, hurt, mat: p.ground?.mat ?? 'ground' });
     }
     p.vy = 0;
   }

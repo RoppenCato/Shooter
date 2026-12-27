@@ -1791,6 +1791,7 @@ export function makeSound(opts = {}) {
         if (!sample('step_water', { gain: k })) noise({ dur: 0.16, gain: 0.14 * k, from: 1600, to: 500 });
         return;
       }
+      if (ev.mat === 'hay' && sample('bush_shake', { gain: 0.4 * k })) return void sample('step_dirt', { gain: 0.35 * k });
       if (g.level.snow && !riding(g) && !covered(g) && sample('step_snow', { gain: k })) return;
       if (wood && overWater(g) && sample('step_bridge', { gain: k })) return;
       if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
@@ -1810,6 +1811,8 @@ export function makeSound(opts = {}) {
     },
     land: (g, ev) => {
       const k = Math.min(1, ev.speed / 10);
+      // Into the hay: it rustles and takes him. Hank, SD's bush over his landing, softer, until there is one for hay (mine).
+      if (ev.mat === 'hay' && sample('bush_shake', { gain: 0.5 + 0.5 * k })) return void sample('land', { gain: 0.4 * k });
       if (g.level.snow && !covered(g) && sample('land_snow', { gain: k })) return;
       if (sample('land', { gain: k })) return;
       noise({ dur: 0.12, gain: 0.3 * k, from: 600, to: 120 });

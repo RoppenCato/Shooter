@@ -13,7 +13,7 @@ const FRAG = `precision highp float; varying vec3 vP; varying vec3 vW; flat vary
 void main() {
   vec3 d = vP - vE, way = vW - cameraPosition; d += step( abs( d ), vec3( 1e-5 ) ) * 1e-5; vec3 a = - vE / d, b = ( 1.0 - vE ) / d, lo = min( a, b ), hi = max( a, b );
   float t0 = max( max( lo.x, lo.y ), max( lo.z, 0.0 ) ), t1 = min( hi.x, min( hi.y, hi.z ) );
-  if ( way.y < 0.0 ) t1 = min( t1, ( vB.y - cameraPosition.y ) / way.y ); // not through the floor
+  if ( way.y < 0.0 && cameraPosition.y > vB.y ) t1 = min( t1, ( vB.y - cameraPosition.y ) / way.y ); // not through the floor
   float m = length( way ), deep = max( t1 - t0, 0.0 ) * m; vec3 q = vE + d * mix( t0, t1, 0.5 );
   float bars = vB.z > 0.5 ? 1.0 - 0.35 * ( 1.0 - smoothstep( 0.02, 0.05, abs( q.x - 0.5 ) ) ) : 1.0; // the window's cross
   float streak = 0.86 + 0.14 * sin( q.x * 23.0 + sin( q.y * 9.0 + uTime * 0.13 ) * 1.4 );
@@ -33,7 +33,7 @@ export function makeBeams() {
     build(level, { sun, def, ray, sky }) {
       list = []; const b = def.air?.beams ?? {}; uniforms.uColor.value.set(b.color ?? def.sun.color).multiplyScalar(b.power ?? 0); uniforms.uSun.value.copy(sun); mesh.visible = (b.power ?? 0) > 0; if (!mesh.visible) { mesh.count = 0; return; }
       const holes = level.things.filter((p) => p.kind === 'pane').map((p) => { const alongX = p.w > p.d; return { alongX, x: p.x, z: p.z, w: alongX ? p.w : p.d, y0: p.y, y1: p.y + p.h, door: -1 }; });
-      level.doors.forEach((d, i) => { if (!d.flat && d.kind !== 'bars') holes.push({ alongX: d.alongX, x: (d.x0 + d.x1) / 2, z: (d.z0 + d.z1) / 2, w: d.width, y0: d.y0, y1: d.y1, door: i }); });
+      level.doors.forEach((d, i) => { if (!d.flat && d.kind !== 'bars') holes.push({ alongX: d.alongX, x: (d.x0 + d.x1) / 2, z: (d.z0 + d.z1) / 2, w: d.width, y0: d.y0, y1: d.y1, door: i, much: d.beam }); });
       for (const h of holes) {
         const face = h.alongX ? sun.z : sun.x, s = Math.sign(face); if (Math.abs(face) < 0.1 || list.length >= MAX) continue;
         const nx = h.alongX ? 0 : s, nz = h.alongX ? s : 0, ux = h.alongX ? 1 : 0, uz = h.alongX ? 0 : 1, my = (h.y0 + h.y1) / 2;
@@ -42,8 +42,9 @@ export function makeBeams() {
         let lo = 9, hi = -1, far = 0; const N = 7, seen = (u, y) => ray(h.x + ux * u + nx * 0.25, y, h.z + uz * u + nz * 0.25, sun.x, sun.y, sun.z, 140) === Infinity;
         for (let k = 0; k < N; k++) { const y = h.y0 + ((k + 0.5) / N) * (h.y1 - h.y0); if ([-0.3, 0, 0.3].filter((u) => seen(u * h.w, y)).length >= 2) { lo = Math.min(lo, k); hi = Math.max(hi, k); } }
         if (hi < 0) continue; const H = h.y1 - h.y0, y0 = h.y0 + (lo / N) * H, y1 = h.y0 + ((hi + 1) / N) * H; if (y1 - y0 < 0.25) continue;
-        let floor = Infinity; for (const u of [-0.35, 0, 0.35]) for (const y of [y0 + 0.1, y1 - 0.1]) { const t = ray(h.x + ux * u * h.w - nx * 0.25, y, h.z + uz * u * h.w - nz * 0.25, -sun.x, -sun.y, -sun.z, 12); far = Math.max(far, Math.min(t, 12) + 0.25); if (t < 12) floor = Math.min(floor, y - sun.y * t); }
-        list.push({ at: [h.x - ux * h.w * 0.47, y0, h.z - uz * h.w * 0.47], u: [ux * h.w * 0.94, uz * h.w * 0.94], v: y1 - y0, far, floor: floor === Infinity ? h.y0 : floor, door: h.door, k: h.door < 0 ? 1 : 0 });
+        let floor = Infinity, low = null; for (const u of [-0.35, 0, 0.35]) for (const y of [y0 + 0.1, y1 - 0.1]) { const t = ray(h.x + ux * u * h.w - nx * 0.25, y, h.z + uz * u * h.w - nz * 0.25, -sun.x, -sun.y, -sun.z, 12); far = Math.max(far, Math.min(t, 12) + 0.25); if (t < 12 && y - sun.y * t < floor) { floor = y - sun.y * t; low = [h.x + ux * u * h.w - nx * 0.25 - sun.x * (t - 0.1), h.z + uz * u * h.w - nz * 0.25 - sun.z * (t - 0.1)]; } }
+        if (low) { const d = ray(low[0], floor + sun.y * 0.1, low[1], 0, -1, 0, 9); if (d < 9) floor += sun.y * 0.1 - d; } // it met a wall: the floor under that
+        list.push({ at: [h.x - ux * h.w * 0.47, y0, h.z - uz * h.w * 0.47], u: [ux * h.w * 0.94, uz * h.w * 0.94], v: y1 - y0, far, floor: floor === Infinity ? h.y0 : floor, door: h.door, k: h.door < 0 ? 1 : 0, much: h.much ?? 1 });
       }
       list.forEach((q, i) => { U.set(q.u[0], 0, q.u[1]); V.set(0, q.v, 0); W.copy(sun).multiplyScalar(-q.far); M.makeBasis(U, V, W); M.setPosition(q.at[0], q.at[1], q.at[2]); if (M.determinant() < 0) { M.makeBasis(U.negate(), V, W); M.setPosition(q.at[0] + q.u[0], q.at[1], q.at[2] + q.u[1]); } mesh.setMatrixAt(i, M); data.setXYZW(i, q.k, q.floor + 0.02, q.door < 0 ? 1 : 0, 0); });
       mesh.count = list.length; mesh.instanceMatrix.needsUpdate = data.needsUpdate = true;
@@ -51,7 +52,7 @@ export function makeBeams() {
     /** `sunny`: how much of the sun is out (a cloud over the house takes the beams with it). */
     update(dt, t, open, sunny = () => 1) {
       uniforms.uTime.value = t; let change = false;
-      for (let i = 0; i < list.length; i++) { const q = list[i], want = q.door < 0 ? 1 : open(q.door) ? 1 : 0; if (Math.abs(q.k - want) > 0.004) q.k += (want - q.k) * Math.min(1, dt * 6); else q.k = want; const v = q.k * sunny(q.at[0], q.at[1], q.at[2]); if (Math.abs(v - data.getX(i)) > 0.004) { data.setX(i, v); change = true; } }
+      for (let i = 0; i < list.length; i++) { const q = list[i], want = q.door < 0 ? 1 : open(q.door) ? 1 : 0; if (Math.abs(q.k - want) > 0.004) q.k += (want - q.k) * Math.min(1, dt * 6); else q.k = want; const v = q.k * q.much * sunny(q.at[0], q.at[1], q.at[2]); if (Math.abs(v - data.getX(i)) > 0.004) { data.setX(i, v); change = true; } }
       if (change) data.needsUpdate = true;
     },
   };

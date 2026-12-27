@@ -467,6 +467,8 @@ recording of the US National Park Service, to be named if there is a page of tha
 
 ## His ranch (`assets/sound/wave-11-ranch/`, Hank, SD, copied 2026-12-27 from his `out\wave-11-ranch`, his commit 0694a99)
 
+**Hay under him** (2026-12-27, mine, a stand-in): a jump into hay is `bush_shake` over a soft `land`, a step in it `bush_shake` at 0.4 over a soft `step_dirt`. Asked of Hank, SD.
+
 321 KB, fetched with the ranch: the wind in the grass with a cricket in it (all the time), the hens at their coop (one every 5 to 14 s), his knuckle on the board when he
 picks a job. The horses are heard as everywhere. **No music yet**: three tunes wait for Robin's pick (`Sound Director\out\music\ranch-a`, `-b`, `-c`).
 

@@ -97,4 +97,14 @@ describe('the player moves', () => {
     expect(a.hurt).toBe(0);
     expect(b.hurt).toBeGreaterThan(5);
   });
+
+  it('a landing says what he came down on', () => {
+    const on = (x) => {
+      const g = game(yard({ spawn: { at: [5, 30], yaw: 0 }, props: [{ kind: 'hay', at: [9, 30] }] }));
+      Object.assign(g.player, { x, px: x, y: 2.5, py: 2.5, onGround: false });
+      return run(g, 1.5, keys({})).find((e) => e.type === 'land')?.mat;
+    };
+    expect(on(9)).toBe('hay');
+    expect(on(5)).toBe('ground');
+  });
 });

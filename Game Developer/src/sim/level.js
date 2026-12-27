@@ -23,6 +23,7 @@ import { PAPER } from '../data/paper.js';
 import { sideOf, tentBoxes } from '../data/tents.js';
 import { CIRCUS } from '../data/circus.js';
 import { CLIFF } from '../data/cliff.js';
+import { HOME } from '../data/home.js';
 import { wayOf, placeOn } from './lifts.js';
 import { makeRng, next, range, hash } from './rand.js';
 
@@ -31,7 +32,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -228,6 +229,8 @@ export function readLevel(data, plans = PLANS) {
       // nobody but the player opens it, and the outlaws know no way through it until he has.
       const secret = d.kind === 'secret';
       const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : secret ? 'secret' : 'door', side: alongX ? 's' : 'e', alongX, locked: d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y + up, y1: d.y + up + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
+      if (d.beam) door.beam = d.beam; // how thick the sunbeam through it is, 1 if not said
+      if (d.high) door.high = true; // the door of a hay loft: it opens on the air, and nobody walks through it
       if (secret) Object.assign(door, { secret: true, found: !!d.open, look: typeof d.look === 'string' ? d.look : 'panel', name: typeof d.name === 'string' ? d.name : 'panel' });
       if (alongX) Object.assign(door, { x0: cx - w / 2, x1: cx + w / 2, z0: cz - 0.04, z1: cz + 0.04 });
       else Object.assign(door, { x0: cx - 0.04, x1: cx + 0.04, z0: cz - w / 2, z1: cz + w / 2 });
@@ -819,7 +822,7 @@ export function readLevel(data, plans = PLANS) {
     const through = cloneNav(nav);
     for (const d of doors) for (const c of d.cells) through.blocked[c] = 0;
     for (const d of doors) {
-      if (d.kind === 'hatch' || d.flat) continue;
+      if (d.kind === 'hatch' || d.flat || d.high) continue;
       const side = (q) => {
         for (const far of [0.7, 0.9, 1.1, 1.4]) for (const off of [0, 0.25, -0.25]) {
           const i = standAt(through, d.cx + (d.alongX ? off : q * far), d.y0 + 0.1, d.cz + (d.alongX ? q * far : off));

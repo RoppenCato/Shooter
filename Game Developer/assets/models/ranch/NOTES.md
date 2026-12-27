@@ -25,4 +25,35 @@ The words are two lines at the top of `ranch.js` (`WORDS`).
 
 **Not tested:** a man paid by really clearing his level (I told the board who is paid); a weak laptop.
 
+## The barn (`ranch-barn.jpg`)
+
+Wade, GD: "the inside of the barn (two stalls, hay, a workbench; it is bare)". It is a real barn now, the same size and in the same place, its big
+door to the yard as before. What is in it is **mine**.
+
+- **Outside**: grey-brown boards of their own widths, a broken roof of shingles with a few of tin, a cream horseshoe on the gable, a hoist with its
+  rope over the hay door, a little tower for the air with a running horse that shows the wind. No red: red is the neckerchief's.
+- **Below**: a heap of hay in the middle, two stalls (a piebald stands in the first; the second is open), a feed bin and sacks; on the sunny side the
+  workbench under its window, a vice, a plane, tools on nails, a grindstone, wheels, two saddles and bridles.
+- **Up the ladder**: two lofts and a walk over the big door that joins them; hay, a trunk, a cradle, a bedroll with a lantern by the hay door, from
+  where he sees the whole yard. **He can jump from the loft into the hay, or out of the hay door.** A cat sleeps up there. An owl sits on a beam.
+
+**How the game uses it**
+
+1. `models\ranch\` whole to `assets\models\ranch\` (new: `barn.js`, `plans.js`, `ranch.json`, `light.bin`).
+2. `models\houses\furniture.js` to `assets\models\houses\` (one new door leaf, `barn`; nothing else changed).
+3. `look\beams.js` to `assets\look\`: a door may say how thick its sunbeam is (`beam` in the plan), and two faults are gone that showed here: a
+   beam that met a wall before the floor was cut off in mid-air.
+4. `ranch.patch`, against your `src` with the board in it: `src\data\home.js` (new, four lines: the plans, as `cars.js` does it), `sim\level.js`
+   (the plans; `high` on a door that opens on the air, so the check does not ask whether one can walk through it), `view\view.js` (the plans
+   and their light), `data\ranch.js` (the barn is a house now; what can be handled in it; a horse in the stall; the wagon beside the barn
+   instead of before its door).
+
+**Numbers:** the drawing 32 684 triangles in one piece and its doors, 2 draws; 39 KB of code and 58 KB of plan and light (read with the ranch, not
+in the first load). The worst view at the ranch: 145 draws, 600 000 triangles. The 367 tests pass with it in a copy of the game. Walked in the game: the big door,
+the ladder, both lofts and the walk, the jump into the hay (he stands on it), the jump out of the hay door (no harm).
+
+**Not tested:** a gunfight in it (nobody fights at the ranch); a weak laptop.
+
+After a change: `node tools\ranch-export.mjs` writes the plan and the light again.
+
 Everything is drawn from nothing; no photo and no other game's board.

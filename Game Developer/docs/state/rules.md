@@ -401,7 +401,7 @@ numbers in `src/data/player.js`). The level says so on its card.
 
 - **Wading.** From the shin up the water slows him, more the deeper: at the deepest he can still stand in
   (1.3 m) he walks at half his speed. He cannot crouch in water deeper than 0.6 m. His step is the water's own
-  (`footstep` with `mat: 'water'`).
+  (`footstep` with `mat: 'water'`). A `land` says what he came down on the same way.
 - **Swimming.** Where the water is deeper than 1.3 m he swims: 2.3 m a second (he runs at 5.4), no jump, no shot,
   no knife, nothing carried (what he held he lets go of). He floats with his eyes a hand over the water, and
   **lies low** (1.5 m long in the water, not 1.8 tall), so he goes under a jetty or a low bridge. `stroke` every

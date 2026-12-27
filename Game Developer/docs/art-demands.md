@@ -207,6 +207,14 @@ roof's section (the eave's height, the pitch, the ridge, where a man can stand):
 dress every room that stands. The wings must be plain: he says what the winter garden's glass and plants cost
 before filling it.
 
+## The wooden houses of the first town (Wade, GD, 2026-12-27, mine; asked of Virgil, AD the same day)
+
+The stable where the first level begins is the first room Robin sees in the game, and it is a bare box of mine; so are the saloon, the store, the bank,
+the assay office and the freight office where Josiah Crane waits. Beside the barn at the ranch they look empty (Robin, 2026-12-26, of the hotel: "Make sure its not so
+square and empty. It should feel immersive"). Wanted: house plans as the barn's, in the same places and sizes, with the same doors. In this order: the stable, the saloon,
+the freight office, the rest. The fight must stay as it is: cover, the outlaws' posts and the ways through are the Game Developer's. Budget as the barn's: 35 000
+triangles and 3 draws each. After the wall for his weapons; not big work.
+
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 
 The repeater and the coach gun in the hand are in (above). Still to come: the rifleman, the shotgunner and the wanted man; the rock, the cliff, the

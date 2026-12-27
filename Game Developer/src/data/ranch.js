@@ -29,18 +29,14 @@ export default {
     { id: 'rack', at: [-9.5, -13.1], y: 0.3, text: 'Choose what goes along', opens: 'belt' },
   ],
 
-  houses: [{ id: 'home', plan: 'ranch', at: [-8, -10], front: 's' }],
-
-  buildings: [
-    {
-      id: 'barn', kind: 'wood', at: [20, -9], size: [11, 13], height: 4.4, floor: 0, front: 'w', falseFront: 0,
-      doors: [{ side: 'w', offset: 0, width: 2.8, open: true }, { side: 's', offset: 2.5, width: 1.2 }],
-      windows: [{ side: 'w', offset: -4.2, width: 1.1 }, { side: 'w', offset: 4.2, width: 1.1 }, { side: 'e', offset: 0, width: 1.4 }],
-    },
+  houses: [
+    { id: 'home', plan: 'ranch', at: [-8, -10], front: 's' },
+    { id: 'barn', plan: 'barn', at: [20, -9], front: 'w' },
   ],
 
   horses: [
     { id: 'his', at: [6.9, 9.2], deg: 178, tied: [6.9, 0.88, 11.1] }, // saddled, by the board
+    { id: 'stall', at: [16.1, -13.3], deg: 180 }, // in the barn, in the first stall
     { id: 'corral1', at: [17.6, 9.4], deg: 118 },
     { id: 'corral2', at: [22.6, 6.2], deg: 4 }, // at the trough
   ],
@@ -54,8 +50,7 @@ export default {
     { kind: 'chopping', at: [-18.2, -13.6], deg: 0, seed: 3 },
     { kind: 'coop', at: [-3.6, -18.4], deg: 180 },
     { kind: 'barrow', at: [10.8, -4.4], deg: 60 },
-    { kind: 'anvil', at: [16.9, -13.0], deg: 90 },
-    { kind: 'chopping', at: [16.4, -14.4], deg: 40, seed: 6 },
+    { kind: 'anvil', at: [17.9, -5.5], deg: 90 },
     { kind: 'horno', at: [-16.4, -9.8], deg: 90 },
     { kind: 'coop', at: [-1.2, -19.4], deg: 200, seed: 2 },
     // A kitchen garden behind the house
@@ -86,33 +81,24 @@ export default {
     { kind: 'fence', at: [13.8, 4.2], size: [0.12, 1.1, 3.2] },
     { kind: 'trough', at: [22.6, 3.6] },
     { kind: 'hay', at: [26.6, 10.2], rot: 90 },
-    // The barn
-    { kind: 'hay', at: [24.4, -14.2] },
-    { kind: 'hay', at: [23.0, -14.2] },
-    { kind: 'hay', at: [23.7, -14.2], y: 0.8 },
-    { kind: 'hay', at: [24.6, -4.0], rot: 90 },
-    { kind: 'barrel', at: [16.0, -5.0] },
-    { kind: 'crate', at: [21.6, -3.6] },
-    { kind: 'crate', at: [20.6, -3.7] },
-    { kind: 'crate', at: [21.1, -3.6], y: 0.9 },
-    // its two stalls, hay before them, and what a barn gathers
-    { kind: 'fence', at: [23.9, -7.4], size: [3, 1.3, 0.12] },
-    { kind: 'fence', at: [23.9, -10.8], size: [3, 1.3, 0.12] },
-    { kind: 'trough', at: [24.9, -9.1], rot: 90 },
-    { kind: 'hay', at: [22.6, -6.6], rot: 90 },
-    { kind: 'hay', at: [19.2, -14.6] },
-    { kind: 'barrel', at: [17.9, -14.8] },
-    { kind: 'barrel', at: [15.4, -11.6] },
-    { kind: 'chair', at: [17.6, -11.9], rot: 120 },
-    { kind: 'table', at: [15.6, -13.2] },
-    { kind: 'lantern', at: [15.6, -13.2], y: 0.78 },
-    { kind: 'bottle', at: [15.2, -13.0], y: 0.78 },
+    // What can be handled in the barn; the rest of it is in Virgil, AD's plan (stalls, bench, lofts, the heap of hay)
+    { kind: 'hay', at: [24.6, -14.6] },
+    { kind: 'hay', at: [23.2, -14.6] },
+    { kind: 'hay', at: [23.9, -14.6], y: 0.8 },
+    { kind: 'crate', at: [24.8, -3.3] },
+    { kind: 'crate', at: [24.8, -4.3] },
+    { kind: 'crate', at: [24.8, -3.8], y: 0.9 },
+    { kind: 'barrel', at: [24.8, -5.4] },
+    { kind: 'barrel', at: [20.9, -2.95] },
+    { kind: 'chair', at: [16.0, -5.0], rot: 60 },
+    { kind: 'lantern', at: [18.9, -2.9], y: 0.88 },
+    { kind: 'bottle', at: [16.6, -2.95], y: 0.88 },
     // The fire under the big tree, where the evenings are spent
     { kind: 'campfire', at: [-11.8, 6.0] },
     { kind: 'crate', at: [-13.4, 7.2], rot: 30 },
     { kind: 'chair', at: [-10.2, 7.2], rot: 215 },
     { kind: 'bedroll', at: [-13.8, 4.8], rot: 70 },
-    { kind: 'wagon', at: [11.6, -9.4], rot: 90 },
+    { kind: 'wagon', at: [12.0, -16.2], rot: 65 }, // beside the barn: the big door is free
     // The yard
     { kind: 'well', at: [6.2, 1.8] },
     { kind: 'trough', at: [4.6, -4.7] },
