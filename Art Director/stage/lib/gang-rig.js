@@ -129,6 +129,8 @@ export const CARRY = {
   body: (p) => { if (p.y > 0.93) return spine(p); const w = 0.55 * smooth(p.y, 0.92, 0.78) * smooth(Math.abs(p.x), 0.01, 0.09); return [['hips', 1 - w], [p.x > 0 ? 'thighL' : 'thighR', w]]; },
   armL: limb('chest', 'L'), armR: limb('chest', 'R'), legL: limb('hips', 'L'), legR: limb('hips', 'R'),
   coat: (p) => (p.y > SKIRT_Y + 0.02 ? spine(p) : skirt(p)),
+  // an apron: one sheet over both thighs, each knee lifts its own side, the shins hold its hem back a little
+  apron: (p) => { if (p.y > 0.95) return spine(p); const low = smooth(p.y, 0.95, 0.72), l = smooth(p.x, -0.11, 0.11), hem = 0.55 * smooth(p.y, 0.56, 0.40); return [['hips', 1 - low], ['thighL', low * l * (1 - hem)], ['thighR', low * (1 - l) * (1 - hem)], ['shinL', low * l * hem], ['shinR', low * (1 - l) * hem]]; },
   neck: (p) => { const w = smooth(p.y, 1.44, 1.54); return w < 0.5 ? [['chest', 1 - 2 * w], ['neck', 2 * w]] : [['neck', 2 - 2 * w], ['head', 2 * w - 1]]; },
   mask: (p) => { const w = smooth(p.y, 1.50, 1.56); return [['chest', 1 - w], ['head', w]]; }, // the cloth over his face, down to his chest
   // a blanket over the shoulders: the chest holds it, an arm under it lifts its side

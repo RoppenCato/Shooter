@@ -17,13 +17,28 @@ import { makeOutlaws } from './lib/outlaws.js';
 
 const q = query(), view = q.view ?? 'wanted', look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = 1920, H = 1080;
 const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, ...q, plain: 1 } });
-const t0 = performance.now(), kit = wardrobe(); log('made in', Math.round(performance.now() - t0), 'ms');
+const t0 = performance.now(), kit = wardrobe(q.who ? { bosses: q.who.split(',') } : {}); log('made in', Math.round(performance.now() - t0), 'ms');
 for (const b of kit.bosses) log(b.name, b.triangles, 'near', b.far.attributes.position.count / 3, 'far');
 { const u = st.lit.sun, c = u.shadow.camera, way = u.position.clone().sub(u.target.position); u.target.position.set(3.2, 0.5, 14); u.position.copy(u.target.position).add(way); u.target.updateMatrixWorld(); c.left = c.bottom = -7; c.right = c.top = 7; c.updateProjectionMatrix(); }
 const draw = () => { st.renderer.render(st.scene, st.cam); return finishStill(st); };
 const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
 const eyeAt = (x, y, z, yaw, d, fov, up = 0) => { st.cam.position.set(x + Math.sin(yaw) * d, y + up, z + Math.cos(yaw) * d); st.cam.fov = fov; st.cam.lookAt(x, y, z); st.cam.updateProjectionMatrix(); };
-if (view === 'wanted') {
+if (view === 'walk') { // each of the wanted men, walking and running towards us: four moments of his step
+  const n = kit.bosses.length, w = W / 12, h = H / Math.ceil(n / 2);
+  for (let i = 0; i < n; i++) { const gang = makeOutlaws(st.scene, { ...kit, bosses: [kit.bosses[i]] }), m = gang.man('b' + i, 'boss'), yaw = 0.25, run = q.run ? 3.6 : 1.5, s = { x: 3, y: 0, z: 12, yaw: yaw + Math.PI, ready: true, aiming: false, shots: 0, alive: true }; let shot = 0;
+    for (let k = 0; k < 160; k++) { s.x += Math.sin(yaw) * run / 60; s.z += Math.cos(yaw) * run / 60; m.update(1 / 60, s, null); if (k >= 90 && (k - 90) % Math.round(q.run ? 6 : 9) === 0 && shot < 6) { st.scene.updateMatrixWorld(true); eyeAt(s.x, 1.0, s.z, yaw + (shot % 2 ? 1.2 : 0.3), 6.6, 21); const c = draw(), sw = H * w / h; g.drawImage(c, (W - sw) / 2, 0, sw, H, ((i % 2) * 6 + shot) * w, Math.floor(i / 2) * h, w, h); shot++; } } gang.clear(); }
+} else if (view === 'down') { // each of them shot: falling and lying, his hat off
+  const n = kit.bosses.length, w = W / 6, h = H / Math.ceil(n / 2);
+  for (let i = 0; i < n; i++) { const gang = makeOutlaws(st.scene, { ...kit, bosses: [kit.bosses[i]], seed: 3 + i }), m = gang.man('b' + i, 'boss'), yaw = 0.25, s = { x: 3, y: 0, z: 14, yaw: yaw + Math.PI, ready: true, aiming: true, shots: 0, alive: true }; for (let k = 0; k < 40; k++) m.update(1 / 60, s, null); m.die({ dir: [-Math.sin(yaw), 0, -Math.cos(yaw)], head: i % 2 === 1, late: 0 }); s.alive = false; let shot = 0;
+    for (let k = 0; k < 130; k++) { m.update(1 / 60, s, null); if ([16, 34, 125].includes(k)) { st.scene.updateMatrixWorld(true); st.cam.position.set(3 + Math.sin(yaw - 1.1) * 5.6, 2.6, 14 + Math.cos(yaw - 1.1) * 5.6); st.cam.fov = 36; st.cam.lookAt(3 - 0.3, 0.55, 13.6); st.cam.updateProjectionMatrix(); const c = draw(), sw = H * w / h; g.drawImage(c, (W - sw) / 2, 0, sw, H, ((i % 2) * 3 + shot) * w, Math.floor(i / 2) * h, w, h); shot++; } } gang.clear(); }
+} else if (view === 'bosses') { // each whole, from the front and from behind, and his face
+  const n = kit.bosses.length, w = W / n, back = Number(q.b ?? 2.7);
+  for (let i = 0; i < n; i++) {
+    const gang = makeOutlaws(st.scene, { ...kit, bosses: [kit.bosses[i]] }), m = gang.man('b' + i, 'boss'), yaw = 0.15, s = { x: 3.0, y: 0, z: 14, yaw: yaw + Math.PI, ready: q.pose !== 'idle', aiming: q.pose === 'aim', shots: 0, alive: true }; for (let k = 0; k < 90; k++) m.update(1 / 60, s, null); st.scene.updateMatrixWorld(true);
+    const put = (dx, h, y) => g.drawImage(draw(), (W - w * H / h) / 2, 0, w * H / h, H, i * w + dx, y, w, h); if (n > 3) { eyeAt(3, 1.02, 14, yaw + 0.3, 6.6, 20); g.drawImage(draw(), (W - w) / 2, 0, w, H, i * w, 0, w, H); }
+    else { eyeAt(3, 1.02, 14, yaw + 0.3, 6.6, 20); g.drawImage(draw(), (W - w / 3) / 2, 0, w / 3, H, i * w, 0, w / 3, H); eyeAt(3, 1.02, 14, yaw + back, 6.6, 20); g.drawImage(draw(), (W - w / 3) / 2, 0, w / 3, H, i * w + w / 3, 0, w / 3, H); eyeAt(3, 1.60, 14, yaw + 0.35, 3, 15); g.drawImage(draw(), (W - w / 3) / 2, 0, w / 3, H, i * w + (2 * w) / 3, 0, w / 3, H); } gang.clear();
+  }
+} else if (view === 'wanted') {
   const n = kit.bosses.length, w = W / (n * 2), only = kit.bosses;
   for (let i = 0; i < n; i++) {
     const gang = makeOutlaws(st.scene, { ...kit, bosses: [only[i]] }), m = gang.man('b' + i, 'boss'), yaw = 0.15, s = { x: 3.0, y: 0, z: 14, yaw: yaw + Math.PI, ready: true, aiming: i !== 1, shots: 0, alive: true }; for (let k = 0; k < 90; k++) m.update(1 / 60, s, null); st.scene.updateMatrixWorld(true);

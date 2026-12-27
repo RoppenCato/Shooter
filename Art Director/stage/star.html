@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8"><title>The gold star</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The gold star near, turning, and as it is found, on dark and on sand.   node tools/shot.js "stage/star.html"   -> work\star\star.png       Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { log, save, done } from './lib/boot.js';
+import { makeStar } from '/out/star/star.js';
+const W = 1920, H = 960, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.autoClear = false; r.setScissorTest(true); document.body.append(r.domElement);
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100), scenes = ['#0c0a12', '#d8a458'].map((c) => { const s = new THREE.Scene(); s.background = new THREE.Color(c); return s; });
+r.setClearColor(0); r.clear();
+for (let row = 0; row < 2; row++) { const s = scenes[row]; for (let i = 0; i < 8; i++) { const star = makeStar(); s.add(star.root); const n = i < 5 ? i * 42 + 6 : 30; let t = 3; for (let k = 0; k < n; k++) star.update((t += 1 / 60), 1 / 60, cam.position.set(0, 0.1, i === 4 ? 5 : 1.75)); if (i >= 5) { star.take(); for (let k = 0; k < [6, 16, 34][i - 5]; k++) star.update((t += 1 / 60), 1 / 60, cam.position.set(0, 0.25, 3.2)); } cam.lookAt(0, i >= 5 ? 0.25 : 0, 0); r.setViewport(i * 240, (1 - row) * 480, 240, 480); r.setScissor(i * 240, (1 - row) * 480, 240, 480); cam.aspect = 0.5; cam.fov = 38; cam.updateProjectionMatrix(); r.render(s, cam); s.remove(star.root); if (!i && !row) log(star.triangles); } }
+await save(r.domElement, 'work/star/star.png'); await done();
+</script>

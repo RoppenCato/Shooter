@@ -120,7 +120,7 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 	return mix( shade, light, firm( uAt.x, d ) * inLight );
 }`)
       .replace('#include <lights_fragment_begin>', begin())
-      .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, uDarkInk, uDark );\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', '{ vec3 L = outgoingLight / max( diffuseColor.rgb, vec3( 0.004 ) ); float m = max( L.r, max( L.g, L.b ) ); if ( m > 1.5 ) outgoingLight *= ( 1.5 + ( m - 1.5 ) / ( 1.0 + ( m - 1.5 ) * 1.2 ) ) / m; } // close to a fire he does not burn away to white\noutgoingLight += vColor.rgb * 1.7 * step( 0.12, vColor.a ) * step( vColor.a, 0.4 ); // a flame, a lantern\'s glass\noutgoingLight = mix( outgoingLight, uDarkInk, uDark );\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'outlaws' + (map ? '-map' : '');
   return m;
