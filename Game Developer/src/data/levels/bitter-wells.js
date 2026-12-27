@@ -46,6 +46,7 @@ export default {
     // The old wooden houses, drawn by Virgil, AD (assets/models/town)
     { id: 'stable', plan: 'bw-stable', at: [-16, 38.5], front: 'e' }, // the livery by the start, its doors open
     { id: 'saloon', plan: 'bw-saloon', at: [-15, 2], front: 'e' },
+    { id: 'freight', plan: 'bw-freight', at: [0, -48], front: 's' }, // the north end, locked; its shelf of parcels is in its plan
   ],
 
   // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
@@ -137,12 +138,6 @@ export default {
       id: 'bank', kind: 'stone', at: [15, 3], size: [11, 12], height: 3.8, front: 'w', falseFront: 1.0, sign: 'BANK',
       doors: [{ side: 'w', offset: 0, width: 1.3 }],
       windows: [{ side: 'w', offset: -3.6 }, { side: 'w', offset: 3.6 }],
-    },
-    // The north end: the freight office, locked
-    {
-      id: 'freight', kind: 'wood', at: [0, -48], size: [22, 14], height: 4.6, floor: 0, front: 's', falseFront: 1.8, sign: 'FREIGHT & HAULING',
-      doors: [{ side: 's', offset: 0, width: 2.2, locked: 'iron' }],
-      windows: [{ side: 's', offset: -6.5, width: 1.4 }, { side: 's', offset: 6.5, width: 1.4 }, { side: 'e', offset: 0, width: 1.4 }, { side: 'w', offset: 0, width: 1.4 }],
     },
   ],
 
@@ -252,7 +247,6 @@ export default {
     { kind: 'crate', at: [1.5, -44.6] },
     { kind: 'barrel', at: [-8.5, -43] },
     { kind: 'barrel', at: [-9.3, -43.3] },
-    { kind: 'shelf', at: [10.4, -52], size: [0.5, 2.2, 4] },
     { kind: 'table', at: [2.5, -52.6] },
     // The land round the town
     { kind: 'rock', at: [-40, -24], size: [4, 2.2, 3] },

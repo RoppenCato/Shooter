@@ -511,7 +511,11 @@ found is a pale one and the paper names the level it lies in (`where` in `menu.r
 door, a buggy; its door is 2.5 m high and opens inwards. **The saloon**: green paper, a tin ceiling, a long bar whose bottles break, a wheel lamp, a stove, a piano, two high windows
 over the bar. At most 25 200 triangles and 3 draws each; the town's views 184 to 341 draws. The light line under the eaves of the stone houses is closed (`shell.js`). His models, `light.bin` files and `shell.js`
 belong together: copy them together. Played on screen: a fight with both men in the saloon. Mine: the hand cart that had stood on the saloon's floor since the town was laid
-out anew is in the lane west of the hotel now, and `test/things.test.js` keeps every cart out of the houses. Pictures: 162 to 165. Next from him: the freight office, then the store, the bank, the assay office.
+out anew is in the lane west of the hotel now, and `test/things.test.js` keeps every cart out of the houses. Pictures: 162 to 165. 
+**The freight office** (the same day, his commit bbd1f86, `bw-freight`), where Josiah Crane waits: a hall of heavy timbers, a crate in slings from a rail (2.35 m up, it stops a ball), a rug, a map and a safe
+in his corner, blue on the lower walls so that the men stand out, the sun from the west. The posts, the cover, the locked door and the finds are where they were; the safe behind the table is the one new
+thing to crouch behind, the shelf holds parcels and nothing on it breaks. 19 100 triangles, 3 draws. The duel was measured before and after (`tools/fight.mjs boss`, 48 fights each): the same,
+8 s, 20 harm on Gunslinger and 34 on Desperado; and played once on screen. Pictures: 166 to 169. Next from him: a ladder to the stable's loft, then the store, the bank, the assay office.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 

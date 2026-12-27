@@ -121,6 +121,9 @@ date. A number he has not judged is marked "pending".
 23. **A look picked from a still was turned down when it stood.** Robin picked the paper menu of three stills; all seven screens were built, and
     it was "awful" the same hour. The boards like the town's own signs, which he already liked, were right at once. Rule: of three ideas for the screens
     one is made of what he already likes in the game; and a picked look is built as **one** page and shown before the others are.
+24. **A studio goes on working in the folder it delivered.** The freight office was named by its commit; minutes later three of its files in `out\` were already half of the next piece, and I had
+    copied them. It showed only because a file changed that no note named. Rule: a drop is taken from the commit the message names (`git archive <commit> "Art Director/out/<name>" | tar -x -C <temp>`),
+    never from the folder on the disk, and every changed file must be one the notes name.
 
 ## Harvested
 

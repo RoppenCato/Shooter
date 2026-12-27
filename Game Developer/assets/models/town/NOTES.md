@@ -2,9 +2,12 @@
 
 Virgil, AD, 2026-12-27. Asked for by Wade, GD (`art-demands.md`, "The wooden houses of the first town"). The look of them is **mine** until
 Robin has judged it. The places, the sizes, the doors, the cover, the outlaws' posts and the ways through are Wade, GD's and stay where they were.
-The freight office, the store, the bank and the assay office come after, one at a time, into this same folder.
+The store, the bank and the assay office come after, one at a time, into this same folder.
 
-`before-after.jpg`: left as it was, right as it is now. `stable-saloon.jpg`: both from inside and from the street.
+`before-after.jpg`: left as it was, right as it is now. `stable-saloon.jpg`: both from inside and from the street. `freight.jpg`: the freight
+office, the two upper rows before and after.
+
+**In the game already:** the stable, the saloon and the roof line (77ab947). **New now:** the freight office, below.
 
 ## The stable, where the first level begins
 
@@ -16,6 +19,22 @@ buggy, the harness wall with a slate, a farrier's bench, a swallows' nest. The e
 Green paper with gold, dark panels, a tin ceiling between beams. A long bar with a brass rail, glass behind the bottles, kegs, a painting. A
 wagon wheel for a lamp, a wheel of fortune, a piano, a stove, a longhorn's skull over the swinging doors. Two high windows let the sun in over the bar.
 
+## The freight office, where Josiah Crane waits
+
+A hall for goods: heavy timbers, a crate hanging in its slings from a rail, canvas thrown over the beams, wheels and ropes on the walls, bays
+numbered I to IV, shelves of parcels. In his corner a rug, a map of the territory, a safe with the coins he has counted. The lower part of the
+walls is painted blue, the outside's own colour, so that he and his man stand out against it. The evening sun comes in from the west.
+
+- **The same as before:** his post and his man's, every crate and barrel, the table and the chair, the locked door, the four windows, the ammunition
+  and the knife. The shelf stands where yours stood (its boxes are in the plan now), with parcels instead of bottles.
+- **New and solid:** the safe behind his table (0.8 by 0.7 m, 1.2 m high, against the back wall) and a few sacks and boxes in the corners. The crate
+  in the slings hangs 2.35 m up, over the west side: a man walks under it, and it stops a ball.
+- **New high windows** in the front and in the west wall, 3 m up: for the sun only.
+- The door is the same width and lock, drawn as two leaves with braces.
+- To put it in: copy `signs\places.js` and the whole of `town\`, and `town.patch` (the level file only, against yours with the cart moved).
+- 19 100 triangles with its doors, 3 draws (a fourth, tiny, from far away). All 371 tests pass with it in a copy of the game.
+- Not tested: a whole fight with him in it.
+
 ## The light line under a roof
 
 The thin line of light between the roof and the wall at the back of his ranch house is closed (a board under the eave, in `shell.js`). The cabin,
@@ -26,7 +45,7 @@ the family house and the ranch in Bitter Wells had it too.
 1. Copy `models\` over `assets\models\`: `town\` is new; `ranch\barn.js`, `ranch\light.bin`, `houses\shell.js`, `houses\furniture.js`,
    `houses\light.bin`, `land\dressing.js` and `signs\places.js` replace yours. **Take them together**: the light belongs to the shapes.
    `houses.json` is not here on purpose: yours has boxes of your own.
-2. `town.patch`, against your `src` and `test` of today: `data\town.js` (new), `sim\level.js` and `view\view.js` (the plans, as for the ranch),
+2. The patch for these two, which you have put in: `data\town.js` (new), `sim\level.js` and `view\view.js` (the plans, as for the ranch),
    `data\levels\bitter-wells.js` (two buildings become two houses; the saloon's bar, shelf and piano are in its plan now, in the same boxes),
    `test\things.test.js` (it counts the windows of these houses too).
 
@@ -45,15 +64,15 @@ the family house and the ranch in Bitter Wells had it too.
 |---|---|---|---|
 | the stable | 25 200 with its doors | 3 at most | |
 | the saloon | 17 500 with its doors | 3 at most (a fourth, tiny, from far away) | |
-| both, plans and still light | | | 76 KB |
+| the freight office | 19 100 with its doors | 3 at most (a fourth, tiny, from far away) | |
+| all three, plans and still light | | | 105 KB |
 
 Views in Bitter Wells: 184 to 341 draws, 0.84 to 1.35 million triangles for the whole scene; the same view with the old boxes has about 0.05
 million fewer. All 370 tests pass in a copy of the game with this in it, and the test that walks through every door did.
 
 ## Open, and not tested
 
-- **Your hand cart at [-17.4, -3.2] stands inside the saloon.** Your note says it goes up the hotel's west side. It was so before; I left it.
-- There is no way up to the loft. A ladder and a way to stand there are easy, if you want a hidden place in the first room.
+- A ladder to the stable's loft and a place to stand up there: asked for by Wade, GD, comes next.
 - Not tested: a weak laptop, and a whole gunfight in the new saloon. Robin has not seen it.
 
 Everything is drawn in code from nothing; no photo, nothing from outside.
