@@ -168,6 +168,18 @@ lakes, `out\concepts-lake\`; and before it: "cozy big village by a big lake"). H
 - It is the darkest of the levels. An outlaw always has a lamp, a window or the bright water behind him.
 - No red in it. The red is the outlaw's and the blood's.
 
+## The Paper Circus
+
+**Old circus prints, cut out and stood in layers** (Robin, 2026-12-27, with five pictures of his own: "For the paper im thinking
+this kind of style"; and before it: "lots of those "papercut figures" style if you know what i mean. With moving parts and
+layers"). How I read it (mine), still to be said yes to on `out\concepts-circus\4.jpg`:
+
+- Engraved ink lines that follow the form, a pale cut edge round every card, a shadow on the card behind.
+- Faded print colours: wine red, old gold, sea green, cream. A violet night with ruled lines and rays.
+- Rows of small glass lamps in amber, sea green, rose and violet.
+- Here the cloth may be wine red, and a nose may be red. Everywhere else red stays the outlaw's and the blood's.
+- His pictures are a board. Nothing in them is copied, and they never go into git.
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**

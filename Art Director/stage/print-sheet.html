@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>The prints</title><script type="module">
+// The engraved figures laid flat, to judge the drawing: node tools/shot.js "stage/print-sheet.html?only=elephant&s=220&t=0"   -> work\paper\print-<name>.png
+import { log, save, done, query } from './lib/boot.js';
+import { CAST } from './lib/paper/prints.js';
+import { area } from './lib/paper/scissors.js';
+import { engrave } from './lib/paper/engrave.js';
+const q = query(), s = Number(q.s ?? 220), t = Number(q.t ?? 0), names = (q.only ?? Object.keys(CAST).join(',')).split(',');
+for (const n of names) {
+  const f = CAST[n](), t0 = performance.now(), A = engrave(f.cards.map((c) => ({ pitch: f.pitch, border: f.border, line: f.line, rim: f.rim, ...c })), { s }), ms = performance.now() - t0; let B = [1e9, 1e9, -1e9, -1e9]; for (const c of f.cards) for (const l of c.cut) for (const [x, y] of l) B = [Math.min(B[0], x), Math.min(B[1], y), Math.max(B[2], x), Math.max(B[3], y)];
+  const W = Math.ceil((B[2] - B[0] + 0.6) * s), H = Math.ceil((B[3] - B[1] + 0.6) * s), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = q.back ?? '#2b2146'; g.fillRect(0, 0, W, H);
+  f.cards.map((k, i) => [k, i]).sort((a, b) => a[0].z - b[0].z).forEach(([k, i]) => { g.save(); g.setTransform(s, 0, 0, -s, (0.3 - B[0]) * s, H - (0.3 - B[1]) * s); if (k.pin && k.swing && !q.still) { g.translate(...k.pin); g.rotate((k.swing.deg * Math.PI / 180) * Math.sin(6.2832 * (t / k.swing.every + k.swing.phase))); g.translate(-k.pin[0], -k.pin[1]); }
+    g.shadowColor = 'rgba(5,4,20,0.6)'; g.shadowOffsetX = 0.03 * s; g.shadowOffsetY = 0.04 * s; g.shadowBlur = 3; const [u0, v0] = A.uv(i, 0, 0), [u1, v1] = A.uv(i, 1, 1), kx = (u1 - u0) * A.W, ky = (v1 - v0) * A.H, m = new Path2D(); for (const l0 of k.cut) { const l = area(l0) > 0 ? l0 : [...l0].reverse(), p = new Path2D(); l.forEach((e, j) => (j ? p.lineTo(...e) : p.moveTo(...e))); p.closePath(); m.addPath(p); } for (const l0 of k.holes ?? []) { const l = area(l0) > 0 ? [...l0].reverse() : l0, p = new Path2D(); l.forEach((e, j) => (j ? p.lineTo(...e) : p.moveTo(...e))); p.closePath(); m.addPath(p); } g.fill(m); g.shadowColor = 'transparent'; g.clip(m);
+    g.transform(1 / kx, 0, 0, -1 / ky, 0, 0); g.drawImage(A.canvas, -u0 * A.W, -(1 - v0) * A.H); g.restore(); });
+  await save(c, `work/paper/print-${n}.png`); if (q.atlas) await save(A.canvas, `work/paper/atlas-${n}.png`); log(n, `${W}x${H}`, `sheet ${A.W}x${A.H}`, Math.round(ms) + ' ms');
+}
+await done();
+</script>

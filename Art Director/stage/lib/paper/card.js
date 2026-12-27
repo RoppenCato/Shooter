@@ -3,7 +3,7 @@
 // a draw of its own; the game draws a whole kind at once and moves it in the shader. Virgil, AD, 2026-12-27.
 import * as THREE from 'three';
 import { area } from './scissors.js';
-const LAMPS = 12, TAU = Math.PI * 2;
+export const LAMPS = 12; const TAU = Math.PI * 2;
 
 export const light = { uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoon: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uLampAt: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3(0, -99, 0)) }, uLampOf: { value: Array.from({ length: LAMPS }, () => new THREE.Color(0, 0, 0)) }, uReach: { value: 3.2 }, uHaze: { value: new THREE.Color() }, uThick: { value: 0.006 }, uGlowing: { value: 1.25 }, uSteps: { value: 5 } };
 const VERT = `varying vec3 vW, vN, vP; varying float vEdge; attribute float edge; void main() { vP = position; vEdge = edge; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
@@ -31,7 +31,7 @@ export function paper(color, { glow = 0, lamp = null, edge = null, behind = null
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, uniforms: { ...light, uColor: { value: new THREE.Color(color) }, uEdge: { value: new THREE.Color(edge ?? color).lerp(new THREE.Color('#fff4dc'), edge ? 0 : 0.5) }, uBehind: { value: new THREE.Color(behind ?? color) }, uGlow: { value: glow }, uSelf: { value: self }, uAt: { value: new THREE.Vector3(...(lamp ?? [0, 0, 0])) } } });
   Object.assign(m, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); kept.set(key, m); return m;
 }
-const dark = new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec4 uInk; void main() { gl_FragColor = uInk; }', uniforms: { uInk: { value: new THREE.Vector4(0.006, 0.03, 0.05, 0.5) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
+export const dark = new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec4 uInk; void main() { gl_FragColor = uInk; }', uniforms: { uInk: { value: new THREE.Vector4(0.006, 0.03, 0.05, 0.5) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp });
 export const shadowInk = dark.uniforms.uInk.value;
 
 const v2 = (l) => l.map((q) => new THREE.Vector2(q[0], q[1]));
@@ -41,6 +41,13 @@ export function sheet(cut, z, t, fineHole = 0.13) {
   for (const f of tri) for (const i of f) put(all[i][0], all[i][1], z, [0, 0, 1], 0); const flat = pos.length / 3;
   if (t > 0) for (const [k, l] of [out, ...holes].entries()) { if (k && Math.sqrt(Math.abs(area(l))) < fineHole) continue; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [(b[1] - a[1]) / d, -(b[0] - a[0]) / d, 0]; for (const [q, w] of [[a, z], [a, z - t], [b, z], [b, z], [a, z - t], [b, z - t]]) put(q[0], q[1], w, n, 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1)); g.userData.flat = flat; return g;
+}
+const A = new THREE.Matrix4(), B = new THREE.Matrix4();
+/** Where part p is at time t, written into M. */
+export function motion(p, t, M) {
+  M.identity(); if (p.slide) M.makeTranslation(p.slide.x * Math.sin((TAU * t) / p.slide.every), p.slide.y * Math.sin((TAU * t) / p.slide.every + 1), 0);
+  if (p.pin && (p.swing || p.turn)) { let [x, y] = p.pin, a = p.swing ? (p.swing.deg * Math.PI / 180) * Math.sin(TAU * (t / p.swing.every + p.swing.phase)) : (TAU * t) / p.turn.every; if (p.in === 'wheel') { const c = Math.cos(a), q = Math.sin(a); M.multiply(A.makeTranslation(x * c - y * q - x, x * q + y * c - y, 0)); a = 0.09 * Math.sin(t * 1.3 + x); } M.multiply(A.makeTranslation(x, y, 0)).multiply(B.makeRotationZ(a)).multiply(A.makeTranslation(-x, -y, 0)); }
+  return M;
 }
 const built = new Map();
 /** A figure in the scene. o: thick (metres of card), shadow (how far a sheet's shadow falls beside it, 0: none), way [x, y]. */
@@ -53,11 +60,6 @@ export function stand(fig, o = {}) {
     let s = null; const below = zs[zs.indexOf(p.z) - 1]; if (shadow && below !== undefined && p.k !== 'eye' && !p.noShadow) { const d = Math.min(0.12 * Math.max(1, k * 0.8), (p.z - below) * layers) * shadow + 0.012; s = new THREE.Mesh(geos[i], dark); s.userData.by = [way[0] * d, way[1] * d, -thick - 0.004]; s.matrixAutoUpdate = false; s.renderOrder = 2; body.add(s); }
     movers.push({ p, m, s });
   });
-  const A = new THREE.Matrix4(), B = new THREE.Matrix4();
-  root.update = (time) => { const t = time + late; for (const { p, m, s } of movers) {
-    const M = m.matrix.identity(); if (p.slide) M.makeTranslation(p.slide.x * Math.sin((TAU * t) / p.slide.every), p.slide.y * Math.sin((TAU * t) / p.slide.every + 1), 0);
-    if (p.pin && (p.swing || p.turn)) { let [x, y] = p.pin, a = p.swing ? (p.swing.deg * Math.PI / 180) * Math.sin(TAU * (t / p.swing.every + p.swing.phase)) : (TAU * t) / p.turn.every; if (p.in === 'wheel') { const c = Math.cos(a), q = Math.sin(a); M.multiply(A.makeTranslation(x * c - y * q - x, x * q + y * c - y, 0)); a = 0.09 * Math.sin(t * 1.3 + x); } M.multiply(A.makeTranslation(x, y, 0)).multiply(B.makeRotationZ(a)).multiply(A.makeTranslation(-x, -y, 0)); }
-    if (s) s.matrix.makeTranslation(...s.userData.by).multiply(M);
-  } };
+  root.update = (time) => { for (const { p, m, s } of movers) { motion(p, time + late, m.matrix); if (s) s.matrix.makeTranslation(...s.userData.by).multiply(m.matrix); } };
   root.update(0); root.tris = tris; return root;
 }

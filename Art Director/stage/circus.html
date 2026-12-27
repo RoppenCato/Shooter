@@ -4,7 +4,8 @@
 <style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 <script type="module">
-// The circus midway by night in one of three papers (1 coloured card, 2 black with light behind, 3 white with lamps inside).
+// The circus midway by night in one of three papers (1 coloured card, 2 black with light behind, 3 white with lamps inside, 4 old
+// engraved prints cut out, after Robin's board).
 //   node tools/shot.js "stage/circus.html?look=1"                       work\paper\1.png, 1920 by 1080
 //   ...&x=0&y=1.65&z=0&yaw=0&pitch=5&fov=60&t=2&name=near&plain=1        another view (yaw 0 looks north, 90 west)
 //   ...&film=8                                                           8 seconds, every frame, into work\paper\film-1\ (tools\paper-film.py makes the mp4)
@@ -12,10 +13,11 @@ import { log, save, done, query } from './lib/boot.js';
 import { loadLook } from './lib/look.js';
 import { finishStill } from './lib/still.js';
 import { circus } from './lib/paper/show.js';
-const q = query(), L = Number(q.look ?? 1), size = q.size ? q.size.split('x').map(Number) : q.film ? [1280, 720] : [1920, 1080], T = await circus({ look: await loadLook(), L, size, plain: q.plain === '1' });
+import { circus4 } from './lib/paper/show4.js';
+const q = query(), L = Number(q.look ?? 1), size = q.size ? q.size.split('x').map(Number) : q.film ? [1280, 720] : [1920, 1080], T = await (L === 4 ? circus4 : circus)({ look: await loadLook(), L, size, plain: q.plain === '1' });
 const see = (x, y, z, yaw, pitch, fov) => { T.cam.position.set(x, y, z); T.cam.rotation.set(pitch * Math.PI / 180, yaw * Math.PI / 180, 0); T.cam.fov = fov; T.cam.updateProjectionMatrix(); }, N = (k, d) => Number(q[k] ?? d);
 const draw = () => { T.renderer.render(T.scene, T.cam); return finishStill(T); };
-if (q.film) { const fps = 30, n = Math.round(Number(q.film) * fps); for (let i = 0; i < n; i++) { const t = i / fps, u = i / (n - 1), e = u * u * (3 - 2 * u); see(-1.1 + 2.0 * e, 1.65 + Math.sin(t * 5.2) * 0.012, 1.4 - 3.4 * e, 8 - 14 * e, 5.2, 60); T.at(t + 1); await save(draw(), `work/paper/film-${L}/${String(i).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); } }
+if (q.film) { const fps = 30, n = Math.round(Number(q.film) * fps); for (let i = 0; i < n; i++) { const t = i / fps, u = i / (n - 1), e = u * u * (3 - 2 * u); if (L === 4) see(-0.9 + 1.2 * e, 1.65 + Math.sin(t * 5.2) * 0.014, 1.5 - 8.6 * e, 13 - 15 * e, 5.5 + 5.5 * e, 60); else see(-1.1 + 2.0 * e, 1.65 + Math.sin(t * 5.2) * 0.012, 1.4 - 3.4 * e, 8 - 14 * e, 5.2, 60); T.at(t + 1); await save(draw(), `work/paper/film-${L}/${String(i).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); } }
 else { see(N('x', 0.1), N('y', 1.65), N('z', 0), N('yaw', 0), N('pitch', 5.5), N('fov', 60)); T.at(N('t', 1.2)); const c = draw(); await save(c, `work/paper/${q.name ?? L}.png`); log('drawn', T.renderer.info.render.triangles, 'triangles', T.renderer.info.render.calls, 'draws; the paper alone', Math.round(T.tris), T.kinds); document.body.appendChild(c); }
 await done();
 </script>
