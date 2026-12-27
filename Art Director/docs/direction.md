@@ -157,6 +157,17 @@ hotel/mansion. The layout inside should mqke you wanna explore"). How I read it 
 - Something always leads on: light under a door, a door ajar, a room seen before one can get into it.
 - No red in it. The red is the outlaw's and the blood's.
 
+## Amber Lake
+
+**The village on stilts** (Robin, 2026-12-27: "I guess village on stilts, for the earlier question"; he picked it from three
+lakes, `out\concepts-lake\`; and before it: "cozy big village by a big lake"). How I read it (mine):
+
+- The hour before the sun. A blue lake, snow mountains, and warm windows everywhere: the cozy is the light in the houses.
+- Painted board houses on piles, no two the same colour, boardwalks, boats, lamps on posts.
+- The brewery is a timber tower with a great water wheel, and the wheel turns everything inside.
+- It is the darkest of the levels. An outlaw always has a lamp, a window or the bright water behind him.
+- No red in it. The red is the outlaw's and the blood's.
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**

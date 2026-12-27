@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The paper figures, flat</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The paper figures drawn flat, one beside the other, to judge their outlines.   node tools/shot.js "stage/paper-sheet.html?look=0"   work\paper\sheet-0.png
+// look 0: only the outlines; 1 to 3: as that look makes them. &only=elephant,lion&t=1.5
+import { log, save, done, query } from './lib/boot.js';
+import { FIGURES } from './lib/paper/figures.js';
+const q = query(), L = Number(q.look ?? 0), t = Number(q.t ?? 0), W = 1920, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = ['#6d8f93', '#2b5b62', '#e3b15e', '#1d4b5a'][L]; g.fillRect(0, 0, W, H);
+const names = q.only ? q.only.split(',') : Object.keys(FIGURES), cols = Math.ceil(Math.sqrt(names.length * 1.5)), rows = Math.ceil(names.length / cols), cw = W / cols, ch = H / rows;
+const make = L ? (await import('./lib/paper/looks.js')).make : null, COL = { skin: '#efe0bd', skin2: '#b9a988', cloth: '#2f8f94', cloth2: '#205f68', gold: '#e2a93b', eye: '#10252d', ink: '#10252d', coat: '#5b3a5e', coat2: '#33233c', mane: '#a5703a', ivory: '#fff6df', trunk: '#e2d0a6', ear: '#d8c08e' };
+let tris = 0;
+names.forEach((n, i) => { const f = L ? make(L, n) : FIGURES[n](), y0 = Math.min(...f.parts.flatMap((p) => (p.l ?? p.cut[0]).map((a) => a[1]))), xs = f.parts.flatMap((p) => (p.l ?? p.cut[0]).map((a) => a[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.max(...f.parts.flatMap((p) => (p.l ?? p.cut[0]).map((a) => a[1]))), k = Math.min((cw - 30) / (x1 - x0), (ch - 30) / (y1 - y0)), ox = (i % cols) * cw + cw / 2 - ((x0 + x1) / 2) * k, oy = (Math.floor(i / cols) + 1) * ch - 15 + y0 * k;
+  for (const p of [...f.parts].sort((a, b) => a.z - b.z)) { g.save(); g.translate(ox, oy); g.scale(k, -k); if (p.pin) { const a = p.swing ? p.swing.deg * Math.PI / 180 * Math.sin((t / p.swing.every + p.swing.phase) * 6.283) : p.turn && !p.in ? 6.283 * t / p.turn.every : 0; g.translate(...p.pin); g.rotate(a); g.translate(-p.pin[0], -p.pin[1]); }
+    g.beginPath(); for (const l of p.cut ?? [p.l, ...(p.holes ?? [])]) { l.forEach((a, j) => (j ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]))); g.closePath(); tris += l.length; } g.fillStyle = p.color ?? COL[p.k] ?? '#88a5a0'; g.shadowColor = L === 2 ? 'transparent' : 'rgba(5,30,40,0.55)'; g.shadowBlur = 3; g.shadowOffsetX = 3; g.shadowOffsetY = 4; g.fill('evenodd'); g.restore(); }
+  g.fillStyle = '#fff'; g.font = '16px sans-serif'; g.fillText(n, (i % cols) * cw + 8, Math.floor(i / cols) * ch + 20); });
+log('points', tris); await save(c, `work/paper/sheet-${L}${q.name ?? ''}.png`); document.body.appendChild(c); await done();
+</script>

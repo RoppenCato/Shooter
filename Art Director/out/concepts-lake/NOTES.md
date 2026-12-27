@@ -1,6 +1,7 @@
 # Amber Lake: three villages by the lake for Robin to pick from
 
-Virgil, AD, 2026-12-27. **Waits for Robin's pick.** Nothing here is built for the game yet.
+Virgil, AD, 2026-12-27. **Robin picked 2, the village on stilts** (Robin, 2026-12-27): "I guess village on
+stilts, for the earlier question". 1 and 3 stay here as they are and are not built.
 
 Robin, 2026-12-27 (in Wade, GD's chat): "After the hotel is done, i want you to fill it with enemies and playtest it. After
 that, i want you to create a new map. And get creative! I want the theme to be: cozy big village by a big lake. Connected
