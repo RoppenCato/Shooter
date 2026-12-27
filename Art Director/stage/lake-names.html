@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>the lake's names</title><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+// The names painted on the lake's boards, the paint alone: work\lake\names\<id>.png, then: python tools/lake-names.py.   Virgil, AD, 2026-12-27.
+import { Sign, BEND } from './lib/signs/shop.js';
+import { log, save, done } from './lib/boot.js';
+const NAMES = {
+  brewery: [9.8, 1.16, 104, (s) => s.word("BRANDT'S BREWERY", { face: 'fork', h: 0.72, w: 9.0, y: -0.02, gap: 0.2, space: 0.5, fill: '#ffe7ae', shade: '#8a4f2c', deep: 0.09 })],
+};
+for (const [id, [w, h, ppm, draw]] of Object.entries(NAMES)) { const s = new Sign(id, w, h, { ppm, cut: true, dry: true, wear: 0.1 }); draw(s); await save(s.finish().canvas, `work/lake/names/${id}.png`); log(id); }
+done();
+</script>

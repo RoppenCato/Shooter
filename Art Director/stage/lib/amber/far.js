@@ -16,7 +16,7 @@ export function country({ ground, y, box, lap = 26 }) {
   const raw = Array.from({ length: NA }, (_, i) => { const a = (i / NA) * TAU; let r = 60; while (off(c0[0] + sin(a) * r, c0[1] - cos(a) * r) < 14) r += 2; if (ground(c0[0] + sin(a) * r, c0[1] - cos(a) * r) > y) return r; return 268 + 70 * noise(cos(a) * 1.9 + 9, sin(a) * 1.9 + 4) + 26 * noise(cos(a) * 6 + 2, sin(a) * 6); });
   const from = (a) => { const t = ((a / TAU) % 1 + 1) % 1 * NA, i = floor(t), f = t - i; return lerp(raw[i % NA], raw[(i + 1) % NA], f); }, inland = (x, z) => { const dx = x - c0[0], dz = z - c0[1]; return hypot(dx, dz) - from(Math.atan2(dx, -dz)); };
   const high = (x, z) => { const s = inland(x, z), b = off(x, z), g = b < 90 ? ground(x, z) : 0, mine = s < 0 ? max(-6, s * 0.3) : y + 0.9 + rise(x, z, s); return g > y ? lerp(g - 0.7, max(mine, y + 1), sm(lap, lap + 55, b)) : mine; };
-  return { c0, off, inland, high, NA };
+  return { c0, off, inland, high, NA, box };
 }
 
 export function farLand(T, skyLit, C) {

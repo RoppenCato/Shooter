@@ -1,0 +1,176 @@
+diff --git a/src/data/lake.js b/src/data/lake.js
+index 03a557a..29be0e9 100644
+--- a/src/data/lake.js
++++ b/src/data/lake.js
+@@ -1140,3 +1140,6 @@ export const LAKE = {
+ 
+ /** The brewhouse's own measures, for the level that sets it into the hill (the lake level in src/data/levels). */
+ export const BREWHOUSE = BW;
++
++// Virgil, AD draws all of them (assets/models/lake/plans.js).
++for (const p of Object.values(LAKE)) p.drawn = true;
+diff --git a/src/data/levels/amber-lake.js b/src/data/levels/amber-lake.js
+index 14260b1..5f7dd78 100644
+--- a/src/data/levels/amber-lake.js
++++ b/src/data/levels/amber-lake.js
+@@ -234,7 +234,8 @@ export default {
+   id: 'amber-lake',
+   name: 'Amber Lake',
+   brief: "On the morning of the harvest fair Shrike came over the bridges and took Brandt's Brewery. The village ran. He sits at the top of the brewhouse, where the malt is kept. You can wade the shallows and swim the deep, but not with a gun in your hand.",
+-  sky: 'dawn',
++  sky: 'lake',
++  lake: true, // Virgil, AD draws the water, the far land and the houses (assets/models/lake/amber.js)
+   haze: 0.75,
+   seed: 1886,
+   par: 900,
+@@ -245,7 +246,7 @@ export default {
+   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
+   land,
+   water: { y: WATER },
+-  scatter: { chamisa: 70, grass: 900 },
++  scatter: { chamisa: 20, grass: 220 }, // the green grass of the banks is Virgil, AD's (assets/models/lake/grown.js)
+   houses,
+   boxes: built,
+   // For the picture alone: the great wheel that turns in the race, and where smoke and steam leave the works.
+@@ -262,7 +263,7 @@ export default {
+   stacks: [
+     { at: [ENGINE[0] + 4.7, L + 18.1, ENGINE[1] - 3.8], kind: 'smoke', size: 1.5 }, // the engine house's chimney
+     { at: [MALT[0] + 5.1, HILL + 11.0, MALT[1]], kind: 'smoke', size: 0.9, pale: 0.6 }, // the kiln's cowl
+-    { at: [BREW[0], L + BREWHOUSE.top + 5.0, BREW[1]], kind: 'steam', size: 1.3 }, // the coppers' steam, out of the roof
++    // The coppers' steam rises beside the tower: Virgil, AD draws it (assets/models/lake/smoke.js).
+   ],
+ 
+   props: [
+diff --git a/src/data/skies.js b/src/data/skies.js
+index 4f6c727..b8d1270 100644
+--- a/src/data/skies.js
++++ b/src/data/skies.js
+@@ -10,6 +10,7 @@
+ 
+ import look from '../../assets/look/look.json' with { type: 'json' };
+ import mansion from '../../assets/models/queen/sky.json' with { type: 'json' };
++import lake from '../../assets/models/lake/sky.json' with { type: 'json' };
+ import circus from '../../assets/models/circus/sky.json' with { type: 'json' };
+ 
+ /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
+@@ -35,6 +36,7 @@ const STAND_INS = {
+ 
+ export const SKIES = Object.fromEntries(Object.entries({ ...STAND_INS, ...look.skies }).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
+ SKIES.mansion = { ...mansion, sightScale: SIGHT.dusk }; // the Canyon Queen's hour (Virgil, AD); an outlaw sees as at dusk, as before
++SKIES.lake = { ...lake, sightScale: SIGHT.dawn }; // the village on the lake, in the hour before the sun (Virgil, AD); an outlaw sees as in the stand-in's dawn, as before
+ 
+ SKIES.circus = { ...circus, sightScale: SIGHT.night }; // the Paper Circus' night (Virgil, AD)
+ 
+diff --git a/src/sim/level.js b/src/sim/level.js
+index c16cc67..11a7677 100644
+--- a/src/sim/level.js
++++ b/src/sim/level.js
+@@ -824,6 +824,7 @@ export function readLevel(data, plans = PLANS) {
+     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
+     circus: data.circus === true, // Virgil, AD draws all of it (assets/models/circus/circus.js)
+     queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
++    lake: data.lake === true, // and here the water, the far land and the houses (assets/models/lake/amber.js)
+     horses,
+     cards,
+     sets,
+diff --git a/src/view/mountain.js b/src/view/mountain.js
+index b718ec0..1e01896 100644
+--- a/src/view/mountain.js
++++ b/src/view/mountain.js
+@@ -830,7 +830,7 @@ function beam(batch, mat, a, b, w, h, o) {
+ 
+ /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
+ function dress(level, batch, probe, drawTrim, bare) {
+-  const theirs = new Set(level.view.houses.filter((h) => GRAND[h.plan]?.drawn).map((h) => h.id));
++  const theirs = new Set(level.view.houses.filter((h) => OWN[h.plan]?.drawn).map((h) => h.id));
+   for (const h of level.view.houses) {
+     const plan = OWN[h.plan];
+     if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
+diff --git a/src/view/view.js b/src/view/view.js
+index 293c9d8..4e06dc1 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -41,6 +41,9 @@ import { GRAND } from '../data/grand.js';
+ import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
+ import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
+ import queenLight from '../../assets/models/queen/light.bin?url';
++import { makeLake } from '../../assets/models/lake/door.js';
++import { AIR } from '../../assets/look/air.js';
++import { LAKE } from '../data/lake.js';
+ import { makeHorses } from '../../assets/models/horses/horses.js';
+ import horseFile from '../../assets/models/horses/horses.glb?url';
+ import { makeSigns } from '../../assets/models/signs/signs.js';
+@@ -200,6 +203,8 @@ export function createView(canvas, opts = {}) {
+   const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
+   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
++  // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
++  const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
+   let round = null;
+   const loose = makeLoose(scene, houses.furniture);
+   // Virgil, AD's horses (assets/models/horses).
+@@ -375,12 +380,24 @@ export function createView(canvas, opts = {}) {
+ 
+     const props = level.view.props; // the trees on the mesa of the Canyon Queen are Virgil, AD's own
+     if (level.queen) level.view.props = props.filter((p) => !myTree(p));
++    if (level.lake) level.view.props = props.filter((p) => p.kind !== 'tree'); // Virgil, AD's birches, willows and firs stand in their places
+     world = buildWorld(level, paint, quality, dark, signs.has, land);
+     level.view.props = props;
+     scene.add(world.group);
+     town = houses.build(level.circus ? { ...level, view: { ...level.view, houses: [] } } : level); // the circus draws its houses itself
+     scene.add(town.group);
+     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
++    if (level.lake) {
++      // The houses are built once more when their plans are there.
++      round = lake.build(level, world, def, () => {
++        scene.remove(town.group);
++        town.dispose();
++        town = houses.build(level);
++        scene.add(town.group);
++        return town;
++      });
++      scene.add(round.group);
++    }
+     probe = makeSkyProbe(level.world);
+     beams.build(level, {
+       sun: sunDir,
+@@ -518,7 +535,7 @@ export function createView(canvas, opts = {}) {
+     world.update(null, dt, t);
+     paper?.update(null, 1, dt, t);
+     town?.update(null, dt, t, camera.position);
+-    round?.update(camera.position, town?.here);
++    round?.update(camera.position, town?.here, world.time.value);
+     sky.uniforms.uTime.value = t;
+     finish.uniforms.uTime.value = t;
+     composer.render(dt);
+@@ -580,7 +597,7 @@ export function createView(canvas, opts = {}) {
+     ready: menReady,
+     /** True while something of the level is still being fetched (the circus): nobody should be let in yet. */
+     get waiting() {
+-      return !!paper?.waiting || figures.waiting();
++      return !!paper?.waiting || !!round?.waiting || figures.waiting();
+     },
+     /**
+      * `fn(what, at, speed, id)`: an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at
+@@ -831,7 +848,7 @@ export function createView(canvas, opts = {}) {
+       lamps(dt, t);
+       world.update(g, dt, t, alpha);
+       town.update(g, dt, t, camera.position);
+-      round?.update(camera.position, town?.here);
++      round?.update(camera.position, town?.here, world.time.value);
+       herd.update(g, dt, t, camera.position);
+       boards.update(dt, t, camera.position);
+       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
+diff --git a/src/view/world.js b/src/view/world.js
+index 664a2bd..f956f77 100644
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -738,7 +738,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+   }
+   for (const mesh of batch.build(mats)) group.add(mesh);
+   const doors = buildDoors(level, group, paint);
+-  const wheels = buildWheels(level, group, paint);
++  const wheels = level.lake ? [] : buildWheels(level, group, paint); // Virgil, AD's own wheel turns there
+   const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);
+   if (!train && !mountain) group.add(buildMesas(level));
+ 
