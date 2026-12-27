@@ -181,6 +181,8 @@ export function makeThings(scene, glowTexture) {
   };
   // His shapes by the game's own names, each with how it floats (`show`), and their one paint.
   const his = {};
+  let told;
+  const shapes = new Promise((ok) => { told = ok; }); // for who else shows them: the wall in his house
   let paint = null;
   new GLTFLoader().load(
     foundFile,
@@ -190,6 +192,7 @@ export function makeThings(scene, glowTexture) {
         his[o.userData.name ?? o.name] = o.geometry;
         paint ??= stepLit(new THREE.MeshLambertMaterial({ map: o.material.map, vertexColors: true }));
       });
+      told(his);
       clear(false); // what lies there already is made again of them
     },
     undefined,
@@ -212,6 +215,7 @@ export function makeThings(scene, glowTexture) {
   let last = 0;
 
   return {
+    shapes,
     reset() {
       clear();
       items = new Map();

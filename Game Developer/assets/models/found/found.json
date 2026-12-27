@@ -105,6 +105,18 @@
         "scale": 1.15
       }
     },
+    "weapon-revolver": {
+      "triangles": 1670,
+      "size": [
+        0.055,
+        0.139,
+        0.279
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.7
+      }
+    },
     "weapon-pair": {
       "triangles": 3340,
       "size": [

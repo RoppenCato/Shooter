@@ -163,6 +163,7 @@ const menu = makeMenu(document.getElementById('menu'), {
   setBelt(ids) {
     save = setBelt(save, ids);
     storeSave(save);
+    view.setRack(menu.rack());
   },
   set(key, value) {
     settings[key] = value;
@@ -183,6 +184,7 @@ const menu = makeMenu(document.getElementById('menu'), {
       save = newSave();
       storeSave(save);
       view.setWork(menu.work()); // no man on his board is paid any more
+      view.setRack(menu.rack());
     }
   },
   again: () => location.reload(),
@@ -207,6 +209,7 @@ function start(i) {
 function home() {
   if (!ranch) return leave();
   view.setWork(menu.work());
+  view.setRack(menu.rack());
   keepTry();
   begin(ranch);
 }

@@ -186,7 +186,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .gun.none { color: var(--bone); }
 .gun.none:hover, .gun.none:focus-visible { color: var(--cream); }
 .fixed { color: var(--gold); }
-#menu .room { font-size: 1.3rem; text-shadow: 0 0.07em 0.2em rgba(18, 9, 6, 0.95), 0 0 0.6em rgba(18, 9, 6, 0.8); }
+#menu .room { font-size: 1.3rem; text-shadow: 0 0.07em 0.2em rgba(18, 9, 6, 0.95), 0 0 0.6em rgba(18, 9, 6, 0.8); padding: 0.3em 0.75em; background: rgba(20, 10, 6, 0.6); border-radius: 0.2em; }
 #menu .what { margin: 1.1rem 0 1.3rem; font-size: 1.5rem; line-height: 1.3; text-align: center; }
 #menu .told-gun h3 { font-size: 4.4rem; }
 .ways { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.2rem; align-items: center; padding: 1.2rem 0; border: solid rgba(43, 26, 17, 0.35); border-width: 0.12rem 0; }

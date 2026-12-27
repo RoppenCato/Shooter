@@ -498,7 +498,12 @@ when he forgets everything in the settings). A paid man gets the red stamp, a kn
 **The barn is his too** (the same day, his commit 32de701): a house plan of its own (`barn` in `assets/models/ranch/ranch.json`, read as `HOME` by `src/data/home.js`), 32 684
 triangles in 2 draws, its light in `light.bin`, both fetched apart from the first load. Below two stalls, a workbench, a heap of hay; a ladder to two lofts and a walk between them; the hay
 door over the big one opens on the air (`high` on a door: the check asks no way through it). What can be handled in it is in `src/data/ranch.js`. A door may say how thick its
-sunbeam is (`beam`). Pictures: 155 to 157. Next from him: the wall in the house where his weapons hang.
+sunbeam is (`beam`). Pictures: 155 to 157.
+**The wall for his weapons is his** (the same day, his commit 6f2ce8d): his house has a plan of its own now, `home`, beside `barn` in `ranch.json` (Bitter Wells keeps the plan `ranch`). A board
+with a place for each of the twelve weapons, its shape painted on the wood and a paper under it (`rack.js`): what he owns hangs there, what is in his belt is a dark shape, what he has not
+found is a pale one and the paper names the level it lies in (`where` in `menu.rack()`; without it only a question mark: his, until Robin has judged it). The knife hangs there always.
+`view.setRack(menu.rack())` on every way home, after a choice and when he forgets everything. The weapons are the shapes of `assets/models/found/` (now with `weapon-revolver`), handed on by
+`things.shapes`. 2 draws, only within twelve metres. Pictures: 158, 159. Next from him: small things round the yard, then the wooden houses of Bitter Wells, the stable first.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 

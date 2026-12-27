@@ -480,6 +480,12 @@ export function makeMenu(root, ctx) {
       const man = boss(l);
       return { name: man?.name ?? l.name, worth: man ? worth(man) : 0, place: l.name, picture: man ? picture(man) : null, tall: !!man && !!hat(man), paid: !!ctx.save().levels[l.id]?.cleared };
     }),
+    /** The wall in his house: every weapon there is, whether he has it, whether it hangs in his belt, and where it is said to be. */
+    rack: () => {
+      const save = ctx.save();
+      const mine = owned(save);
+      return Object.keys(WORDS).map((id) => ({ id, name: WEAPONS[id].name, have: id === 'knife' || mine.includes(id), belt: id !== 'knife' && save.belt.includes(id), where: ctx.levels.find((l) => l.pickups?.some((p) => p.kind === `weapon-${id}`))?.name ?? null }));
+    },
     get screen() {
       return root.hidden ? null : screen;
     },

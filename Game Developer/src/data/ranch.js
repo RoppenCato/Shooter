@@ -26,11 +26,11 @@ export default {
 
   places: [
     { id: 'board', at: [4.1, 11.6], y: 0, text: 'Read the board', opens: 'levels' },
-    { id: 'rack', at: [-9.5, -13.1], y: 0.3, text: 'Choose what goes along', opens: 'belt' },
+    { id: 'rack', at: [-9.3, -13.8], y: 0.3, text: 'Choose what goes along', opens: 'belt' },
   ],
 
   houses: [
-    { id: 'home', plan: 'ranch', at: [-8, -10], front: 's' },
+    { id: 'home', plan: 'home', at: [-8, -10], front: 's' },
     { id: 'barn', plan: 'barn', at: [20, -9], front: 'w' },
   ],
 

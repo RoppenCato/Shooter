@@ -224,9 +224,10 @@ export function createView(canvas, opts = {}) {
   // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
   const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean: !!quality.lean });
   // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
-  const ranch = makeRanch({ skyLit, paint: houses.own });
+  const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
   let work = []; // the men on the board, in the order of the levels
   let round = null;
+  let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
   const horses = makeHorses({ file: horseFile });
@@ -414,7 +415,7 @@ export function createView(canvas, opts = {}) {
     scene.add(town.group);
     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
     if (level.snow) { round = alpine.build(level, world.group, def); scene.add(round.group); }
-    if (home) { round = ranch.build(level); round.show(work); scene.add(round.group); }
+    if (home) { round = ranch.build(level); round.show(work); round.arm(rack); scene.add(round.group); }
     if (level.lake) {
       // The houses are built once more when their plans are there.
       round = lake.build(level, world, def, () => {
@@ -577,6 +578,8 @@ export function createView(canvas, opts = {}) {
     setLevel,
     /** The bills on the board at his ranch: [{ name, worth, place, picture, paid, tall }]. */
     setWork(men) { work = men; round?.show?.(men); },
+    /** The wall for his weapons in the house: [{ id, name, have, belt, where }]. */
+    setRack(list) { rack = list; round?.arm?.(list); },
     resize,
     get zoom() {
       return zoomNow;

@@ -56,4 +56,30 @@ the ladder, both lofts and the walk, the jump into the hay (he stands on it), th
 
 After a change: `node tools\ranch-export.mjs` writes the plan and the light again.
 
+## The wall for his weapons (`ranch-wall.jpg`)
+
+Wade, GD: "a gun rack in the house that could one day show what he owns". It does. All of it is **mine** until Robin has judged it.
+
+- In the living room, where the gun rack and the bookcase stood: a long cabinet and over it a board, a place for each of the twelve weapons, each
+  with its shape painted on the wood, as in a workshop, and a paper under it with its name.
+- **What he owns hangs there.** What he has put in his belt is off the wall: the dark shape shows where it belongs. It changes at once when he
+  chooses. **What he has not found is a pale shape**, and the paper says where to look: "Silver Stair ?". If Robin wants that kept secret, leave
+  `where` out in `menu.rack()` and the paper shows only a question mark.
+- The bookcase moved to the north wall; a second lamp hangs before the board.
+
+**How the game uses it**
+
+1. `models\ranch\` whole to `assets\models\ranch\` (new: `rack.js`; changed: `ranch.js`, `plans.js`, `ranch.json`, `light.bin`).
+2. `out\found\found.glb` and `found.json` to `assets\models\found\`: one shape more, `weapon-revolver`, the six-shooter alone.
+3. `ranch.patch`, against your `src` with the barn in it: `view\things.js` (`shapes`: a promise of the shapes, when they are read), `view\view.js`
+   (`setRack(list)`, as `setWork`), `ui\menu.js` (`rack()`: every weapon, whether he has it, whether it is in his belt, the level it lies in),
+   `main.js` (tells the view at home, after a choice and after "forget everything"), `data\ranch.js` (the house has a plan of its own, `home`,
+   so Bitter Wells keeps its ranch house as it was; the place to press E is before the middle of the board).
+
+**Numbers:** the wall and the cabinet are in the house's own drawing (1 000 triangles, no draw); the weapons and the papers 2 draws, up to 18 000
+triangles, only when he is within twelve metres. The 368 tests pass with it in a copy of the game. Tried in the running game: E at the board, the coach
+gun chosen, back: it was off the wall.
+
+**Not tested:** a weapon really found in a level and then seen at home (I told the game what is kept).
+
 Everything is drawn from nothing; no photo and no other game's board.
