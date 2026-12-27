@@ -1,0 +1,80 @@
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -46,6 +46,7 @@
+ import queenLight from '../../assets/models/queen/light.bin?url';
+ import { makeLake } from '../../assets/models/lake/door.js';
+ import { makeAlpine } from '../../assets/models/alpine/alpine.js';
++import { makeRanch } from '../../assets/models/ranch/ranch.js';
+ import { AIR } from '../../assets/look/air.js';
+ import { LAKE } from '../data/lake.js';
+ import { makeHorses } from '../../assets/models/horses/horses.js';
+@@ -219,6 +220,9 @@
+   const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
+   // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
+   const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean: !!quality.lean });
++  // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
++  const ranch = makeRanch({ skyLit, paint: houses.own });
++  let work = []; // the men on the board, in the order of the levels
+   let round = null;
+   const loose = makeLoose(scene, houses.furniture);
+   // Virgil, AD's horses (assets/models/horses).
+@@ -398,6 +402,8 @@
+     const props = level.view.props; // the trees on the mesa of the Canyon Queen are Virgil, AD's own
+     if (level.queen) level.view.props = props.filter((p) => !myTree(p));
+     if (level.lake) level.view.props = props.filter((p) => p.kind !== 'tree'); // Virgil, AD's birches, willows and firs stand in their places
++    const home = level.goal.type === 'home';
++    if (home) level.view.props = props.filter((p) => !ranch.mine(p));
+     world = buildWorld(level, paint, quality, dark, signs.has, land);
+     level.view.props = props;
+     scene.add(world.group);
+@@ -405,6 +411,7 @@
+     scene.add(town.group);
+     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
+     if (level.snow) { round = alpine.build(level, world.group, def); scene.add(round.group); }
++    if (home) { round = ranch.build(level); round.show(work); scene.add(round.group); }
+     if (level.lake) {
+       // The houses are built once more when their plans are there.
+       round = lake.build(level, world, def, () => {
+@@ -565,6 +572,8 @@
+     camera,
+     quality,
+     setLevel,
++    /** The bills on the board at his ranch: [{ name, worth, place, picture, paid, tall }]. */
++    setWork(men) { work = men; round?.show?.(men); },
+     resize,
+     get zoom() {
+       return zoomNow;
+--- a/src/main.js
++++ b/src/main.js
+@@ -205,6 +205,7 @@
+ /** To his ranch. */
+ function home() {
+   if (!ranch) return leave();
++  view.setWork(menu.work());
+   keepTry();
+   begin(ranch);
+ }
+--- a/src/ui/menu.js
++++ b/src/ui/menu.js
+@@ -475,6 +475,11 @@
+   });
+ 
+   return {
++    /** What hangs on the board at his ranch, one bill for each level. */
++    work: () => ctx.levels.map((l) => {
++      const man = boss(l);
++      return { name: man?.name ?? l.name, worth: man ? worth(man) : 0, place: l.name, picture: man ? picture(man) : null, tall: !!man && !!hat(man), paid: !!ctx.save().levels[l.id]?.cleared };
++    }),
+     get screen() {
+       return root.hidden ? null : screen;
+     },
+--- a/src/data/ranch.js
++++ b/src/data/ranch.js
+@@ -74,7 +74,6 @@
+     // The gate, the board and the fence along the road
+     { kind: 'gate', at: [0, 14.6] },
+     { kind: 'jobboard', at: [4.1, 12.2], rot: 180 },
+-    { kind: 'lamppost', at: [2.55, 12.2] },
+     { kind: 'hitch', at: [7.2, 11.1] },
+     { kind: 'fence', at: [8.2, 14.6], size: [11, 1.1, 0.12] },
+     { kind: 'fence', at: [-8.2, 14.6], size: [11, 1.1, 0.12] },
