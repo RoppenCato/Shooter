@@ -1,13 +1,14 @@
-# The old houses of the first town: the stable and the saloon
+# The old houses of the first town: the stable, the saloon, the freight office and the store
 
 Virgil, AD, 2026-12-27. Asked for by Wade, GD (`art-demands.md`, "The wooden houses of the first town"). The look of them is **mine** until
 Robin has judged it. The places, the sizes, the doors, the cover, the outlaws' posts and the ways through are Wade, GD's and stay where they were.
-The store, the bank and the assay office come after, one at a time, into this same folder.
+The bank and the assay office come after, one at a time, into this same folder.
 
 `before-after.jpg`: left as it was, right as it is now. `stable-saloon.jpg`: both from inside and from the street. `freight.jpg`: the freight
-office, the two upper rows before and after.
+office, the two upper rows before and after. `store.jpg`: the store, the two upper rows before and after, its porch, and the ladder in the stable.
 
-**In the game already:** the stable, the saloon and the roof line (77ab947). **New now:** the freight office, below.
+**In the game already:** the stable, the saloon and the roof line (77ab947), and the freight office on its way in. **New now:** the store, and the
+ladder to the stable's loft.
 
 ## The stable, where the first level begins
 
@@ -34,6 +35,28 @@ walls is painted blue, the outside's own colour, so that he and his man stand ou
 - To put it in: copy `signs\places.js` and the whole of `town\`, and `town.patch` (the level file only, against yours with the cart moved).
 - 19 100 triangles with its doors, 3 draws (a fourth, tiny, from far away). All 371 tests pass with it in a copy of the game.
 - Not tested: a whole fight with him in it.
+
+## The general store
+
+Everything a town needs, on one wall: seed drawers, jars, bolts of cloth, tins, flour sacks, crockery, bottles. A long counter with a show case, a
+scale, a coffee mill, sweets in jars. Boots, pans, lanterns and hams on a rail over it; tools on the south wall, coats and hats on a shelf, a case of
+quilts at the back, the town's post in pigeonholes. Sage green and cream, so that a man in a dark coat stands out against it.
+
+- **The same as before:** the counter and the shelf in the same boxes, both doors, the three windows, the porch, what lies there to be picked up, the
+  barrel in the corner, and the roof: a man can stand on it as before (y 3.7).
+- **New and solid:** the case of quilts against the back wall (1.8 by 0.36 m, 2.1 m high) and some sacks in the south-west corner.
+- The rail hangs 2.3 m up and more: nobody walks into it. Jars, bottles and crockery break.
+- 22 900 triangles with its doors, 3 draws (a fourth, tiny, from far away).
+- To put it in: copy `signs\places.js`, `houses\furniture.js` (one word: its lamp glass may be used by others; without it the saloon will not load)
+  and the whole of `town\`, and `town.patch` (the level file only, against yours with the freight office in it).
+
+## The ladder to the stable's loft
+
+- The ladder stands at world [-17.8, 39.5], on the aisle's side of the loft, climbed looking west. The way past it is still about 2.2 m wide.
+- The loft's floor is at y 2.75. **A man can stand** from x -20.5 to -17.95 and from z 38.1 to 40.65. The rest of the loft is hay, and solid.
+- By the gable's window, at about [-20.4, 39.45], stands a box, 0.52 by 0.36 m and 0.36 m high, with a candle end on it: a place for the find, if
+  you want one. Folded blankets lie beside it: somebody has slept here.
+- Climbed in the running game: up from the aisle, across to the window, off the edge and down again. It works.
 
 ## The light line under a roof
 
@@ -65,14 +88,14 @@ the family house and the ranch in Bitter Wells had it too.
 | the stable | 25 200 with its doors | 3 at most | |
 | the saloon | 17 500 with its doors | 3 at most (a fourth, tiny, from far away) | |
 | the freight office | 19 100 with its doors | 3 at most (a fourth, tiny, from far away) | |
-| all three, plans and still light | | | 105 KB |
+| the store | 22 900 with its doors | 3 at most (a fourth, tiny, from far away) | |
+| all four, plans and still light | | | 145 KB |
 
 Views in Bitter Wells: 184 to 341 draws, 0.84 to 1.35 million triangles for the whole scene; the same view with the old boxes has about 0.05
-million fewer. All 370 tests pass in a copy of the game with this in it, and the test that walks through every door did.
+million fewer. All 371 tests pass in a copy of the game with all this in it, and the test that walks through every door did.
 
 ## Open, and not tested
 
-- A ladder to the stable's loft and a place to stand up there: asked for by Wade, GD, comes next.
 - Not tested: a weak laptop, and a whole gunfight in the new saloon. Robin has not seen it.
 
 Everything is drawn in code from nothing; no photo, nothing from outside.

@@ -1,31 +1,33 @@
 --- a/src/data/levels/bitter-wells.js
 +++ b/src/data/levels/bitter-wells.js
-@@ -46,6 +46,7 @@
-     // The old wooden houses, drawn by Virgil, AD (assets/models/town)
+@@ -47,6 +47,7 @@
      { id: 'stable', plan: 'bw-stable', at: [-16, 38.5], front: 'e' }, // the livery by the start, its doors open
      { id: 'saloon', plan: 'bw-saloon', at: [-15, 2], front: 'e' },
-+    { id: 'freight', plan: 'bw-freight', at: [0, -48], front: 's' }, // the north end, locked; its shelf of parcels is in its plan
+     { id: 'freight', plan: 'bw-freight', at: [0, -48], front: 's' }, // the north end, locked; its shelf of parcels is in its plan
++    { id: 'store', plan: 'bw-store', at: [-15, 22], front: 'e' }, // its counter and its shelves are in its plan; its roof is the hidden place
    ],
  
    // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
-@@ -137,12 +138,6 @@
-       id: 'bank', kind: 'stone', at: [15, 3], size: [11, 12], height: 3.8, front: 'w', falseFront: 1.0, sign: 'BANK',
-       doors: [{ side: 'w', offset: 0, width: 1.3 }],
-       windows: [{ side: 'w', offset: -3.6 }, { side: 'w', offset: 3.6 }],
--    },
--    // The north end: the freight office, locked
--    {
--      id: 'freight', kind: 'wood', at: [0, -48], size: [22, 14], height: 4.6, floor: 0, front: 's', falseFront: 1.8, sign: 'FREIGHT & HAULING',
--      doors: [{ side: 's', offset: 0, width: 2.2, locked: 'iron' }],
--      windows: [{ side: 's', offset: -6.5, width: 1.4 }, { side: 's', offset: 6.5, width: 1.4 }, { side: 'e', offset: 0, width: 1.4 }, { side: 'w', offset: 0, width: 1.4 }],
-     },
-   ],
+@@ -121,12 +122,6 @@
  
-@@ -252,7 +247,6 @@
-     { kind: 'crate', at: [1.5, -44.6] },
-     { kind: 'barrel', at: [-8.5, -43] },
-     { kind: 'barrel', at: [-9.3, -43.3] },
--    { kind: 'shelf', at: [10.4, -52], size: [0.5, 2.2, 4] },
-     { kind: 'table', at: [2.5, -52.6] },
-     // The land round the town
-     { kind: 'rock', at: [-40, -24], size: [4, 2.2, 3] },
+   buildings: [
+     // West side of the street, fronts to the east
+-    {
+-      id: 'store', kind: 'wood', at: [-15, 22], size: [12, 10], height: 3.2, front: 'e', falseFront: 1.5, sign: 'GENERAL STORE',
+-      porch: { side: 'e', depth: 2.2 },
+-      doors: [{ side: 'e', offset: 0, width: 1.3 }, { side: 'w', offset: 2, width: 1.1 }],
+-      windows: [{ side: 'e', offset: -3 }, { side: 'e', offset: 3 }, { side: 's', offset: 0 }],
+-    },
+     {
+       id: 'assay', kind: 'wood', at: [-27, -27.5], size: [8, 8], height: 3.0, front: 'e', falseFront: 1.2, sign: 'ASSAY OFFICE',
+       porch: { side: 'e', depth: 2.2 },
+@@ -214,9 +209,6 @@
+     { kind: 'barrel', at: [-22.9, 22.3] },
+     { kind: 'privy', at: [-26, 27] },
+     { kind: 'privy', at: [-25, -3] },
+-    // Inside the store
+-    { kind: 'bar', at: [-16.5, 19.6], size: [6, 1.05, 0.8] },
+-    { kind: 'shelf', at: [-15, 17.6], size: [8, 2.0, 0.5], back: 'n' },
+     { kind: 'barrel', at: [-10.2, 26.0] },
+     // Inside the saloon (its bar, its shelf of bottles and its piano are in its plan)
+     { kind: 'table', at: [-13, 6] },

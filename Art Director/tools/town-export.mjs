@@ -8,7 +8,7 @@ import { buildLeaves } from '../stage/lib/houses/leaves.js';
 import { buildHouse } from '../stage/lib/houses/shell.js';
 import { plans } from '../stage/lib/town-plans.js';
 import { townPlans } from '../stage/lib/town/plans.js';
-const DIR = 'out/bitter-wells/models/town', raw = plans(), P = townPlans(raw), meshes = (id) => ({ ...(P[id].build ? P[id].build() : buildHouse(P[id])), leaves: buildLeaves(P[id]).mesh });
+const DIR = process.env.TOWN_DIR ?? 'out/bitter-wells/models/town', raw = plans(), P = townPlans(raw), meshes = (id) => ({ ...(P[id].build ? P[id].build() : buildHouse(P[id])), leaves: buildLeaves(P[id]).mesh });
 if (isMainThread) {
   mkdirSync(DIR, { recursive: true }); 
   const write = (more = '') => { const text = `{ "plans": {\n${Object.entries(raw).map(([id, q]) => `${JSON.stringify(id)}: ${JSON.stringify(q)}`).join(',\n')}\n}${more} }\n`; writeFileSync(`${DIR}/town.json`, text); return text; };

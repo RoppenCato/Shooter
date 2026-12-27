@@ -1,8 +1,10 @@
 // The plans of the old houses of Bitter Wells (the boxes a body feels), written into out\bitter-wells by tools\town-export.mjs.   Virgil, AD, 2026-12-27.
 import { Plan, D, W } from './houses/plan.js';
-import { S, STALLS, LAMPS, BUGGY, roofAt } from './town/stable.js';
+import { S, STALLS, LAMPS, BUGGY, LADDER, NEST, roofAt } from './town/stable.js';
 import * as SA from './town/saloon.js';
 import * as FR from './town/freight.js';
+import * as ST from './town/store.js';
+import * as BA from './town/bank.js';
 const { min, max } = Math;
 export function stable() {
   const own = { style: 'boards', shine: 'own', day: 2.3, base: 0.17, lamp: ['#ffdcb4', 2.1] }, p = new Plan('bw-stable', { name: 'The livery stable', ext: 0.2, mat: 'planks', paint: own }), X = { ext: true, h: S.side };
@@ -11,7 +13,7 @@ export function stable() {
   p.wx(g, -4.9, -2, 2, [W(0, { w: 1.2, sill: 0.05, top: 0.93 })], { ext: true, h: 1.35 }); // high in the back gable: the evening sun
   for (const z of [-4.9, 4.9]) for (let i = -9; i < 9; i++) { const a = i * 0.5, b = a + 0.5; p.solid([a, z < 0 && i > -5 && i < 4 ? S.side + 1.35 : S.side, z - 0.1, b, max(S.side + 0.02, min(roofAt(a), roofAt(b)) - 0.1), z + 0.1], 'planks', null); }
   for (const s of [-1, 1]) for (let i = 0; i < 10; i++) { const a = i * 0.5, b = a + 0.5; p.solid([min(s * a, s * b), roofAt(b) - 0.1, -5.5, max(s * a, s * b), roofAt(a), 5.5], 'roof', null); }
-  p.slab(S.loft, 0.12, [-4.3, -4.8, 4.3, S.edge]); p.solid([-4.1, S.loft, -4.7, -0.7, S.loft + 0.8, -2.1], 'hay', null).solid([0.7, S.loft, -4.7, 4.0, S.loft + 0.6, -2.1], 'hay', null);
+  p.slab(S.loft, 0.12, [-4.3, -4.8, 4.3, S.edge]); p.ladder(...LADDER, 'n', 0, S.loft); p.solid([-1.21, S.loft, -4.6, -0.69, S.loft + 0.36, -4.24], 'wood', null).solid([-4.2, S.loft, -4.7, NEST[0], S.loft + 0.8, -2.1], 'hay', null).solid([0.7, S.loft, -4.7, 4.0, S.loft + 0.6, -2.1], 'hay', null);
   for (const z of [-1.85, 1.35]) for (const s of [-1, 1]) p.solid([s * S.post - 0.1, 0, z - 0.1, s * S.post + 0.1, 5, z + 0.1], 'wood', null);
   for (const [x0, z, x1] of STALLS) p.solid([x0, 0, z - 0.05, x1, 1.6, z + 0.05], 'planks', null); p.solid([1.55, 0, 1.4, 1.65, 1.3, 4.8], 'planks', null).solid([1.55, 0, -0.2, 1.65, 1.3, 1.3], 'planks', null);
   p.solid([-4.3, 0, -1.2, -3.62, 0.87, 1.15], 'planks', null).solid([3.65, 0, -4.6, 4.3, 0.9, -2.3], 'planks', null).solid([0.85, 0, -4.8, 2.3, 0.4, -4.25], 'cloth', null).solid([-4.3, 0, -4.8, -3.1, 0.7, -3.85], 'hay', null);
@@ -56,5 +58,30 @@ export function freight() {
   for (const [x, yy, z, k] of FR.LAMPS) p.lamp(x, yy, z, { power: k, room: 'freight', f: 0, hang: FR.H - yy });
   p.at(f, 'safe', 1.75, -6.4, 0); const q = p.finish(); Object.assign(q.rooms[0].paint, { wood: '#6d8c90', dado: ['bead', '#7fa3aa', '#7fa3aa'], high: 1.2 }); lift(q, 0.018); return q;
 }
-export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon, 'bw-freight': freight };
+export function store() {
+  const win = { w: 1.1, sill: 0.95, top: 2.05, curtain: 'none' };
+  const { p, f, F } = street('bw-store', 'The general store', { size: [10, 12], h: ST.H, ff: 1.5, porch: 2.2, coat: '#d3b67c', trim: '#f5e2c4', rooms: (x, z) => ({ store: [-x, -z, x, z, { wall: 'cream', dado: 'green', floor: ['plank', '#cdbfa8'], ceil: ['bead', '#a9b6ab'], lamp: false }] }),
+    holes: { s: [D(0, { w: 1.3 }), W(-3, win), W(3, win)], n: [D(-2, { w: 1.1 })], w: [W(0, win)] } });
+  const [a, b, c, d] = ST.BAR; p.solid([a, F, b, c, F + ST.TOP, d], 'wood', null);
+  // the shelves as the level's own were: a back, ends, boards; a ball goes between them
+  const [x0, z0, x1, z1] = ST.SHELF; p.solid([x1 - 0.055, F, z0, x1, F + 2, z1], 'wood', null); for (const z of [z0, z1 - 0.06]) p.solid([x0, F, z, x1, F + 2, z + 0.06], 'wood', null); for (const y of [...ST.ROWS, 1.96]) p.solid([x0, F + y, z0, x1, F + y + 0.04, z1], 'wood', null);
+  const [q0, r0, q1, r1] = ST.BACK; p.solid([q0, F, r0, q1, F + 2.1, r1], 'wood', null);
+  const R = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }; let i = 0;
+  for (const y of [1.56, 1.08]) for (let u = 2.2; u < 3.86; u += 0.2 + 0.12 * R(i, 1)) { i++; p.things.push({ kind: 'bottle', x: x0 + 0.24, y: F + y, z: u, rot: 0, shelved: true }); }
+  for (const [z, x] of [[-4.2, 2.45], [-0.62, 2.35], [-0.42, 2.5]]) p.things.push({ kind: 'bottle', x, y: F + ST.TOP, z, rot: 40 });
+  p.at(f, 'sacks', -4.2, -5.42, 0); for (const [k, x, z, t] of [['basket', -4.5, 1.2, 0], ['bucket', -4.5, 1.62, 0], ['bucket', -4.48, 2.02, 30], ['hatbox', 1.2, 5.5, 0], ['case', 4.4, 5.4, 90]]) p.at(f, k, x, z, t);
+  for (const [x, y, z, k] of ST.LAMPS) p.lamp(x, F + y, z, { power: k, room: 'store', f: 0, hang: ST.H - y });
+  const q = p.finish(); Object.assign(q.rooms[0].paint, { wood: '#7f9b86', high: 1.1 }); return q;
+}
+export function bank() {
+  const win = { w: 1.1, sill: 0.95, top: 2.05, curtain: 'drape' };
+  const { p, f } = street('bw-bank', 'The bank', { size: [12, 11], floor: 0, h: BA.H, ff: 1.0, mat: 'stone', style: 'stone', front: 'parapet', coat: '#f2e8d6', trim: '#5b4636', rooms: (x, z) => ({ bank: [-x, -z, x, z, { wall: 'paperC', dado: 'dark', ceil: ['plaster', '#d9d0ba'], lamp: false }] }),
+    holes: { s: [D(0, { w: 1.3 }), W(-3.6, win), W(3.6, win)] } });
+  const [a, b, c, d] = BA.BAR; p.solid([a, 0, b, c, BA.TOP, d], 'wood', null); p.solid([BA.VAULT[0], 0, BA.VAULT[1], BA.VAULT[2], 2.8, BA.VAULT[3] + 0.16], 'iron', null).solid([BA.BOXES[0], 0, BA.BOXES[1], BA.BOXES[2], 2.5, BA.BOXES[3]], 'wood', null).solid([BA.STAND[0], 0, BA.STAND[1], BA.STAND[2], 1.1, BA.STAND[3]], 'wood', null);
+  p.at(f, 'desk', 3.75, -4.86, 0); p.at(f, 'clock', 5.6, -1.7, 270); p.at(f, 'safe', 5.35, -4.85, 0); p.at(f, 'palm', -5.35, 4.8); p.at(f, 'palm', 5.35, 4.8); p.at(f, 'bench', 5.52, 2.6, 270); p.at(f, 'spittoon', 5.5, 1.5);
+  p.put(f, 'bank', 'picture', 'w', 0.2, { v: 2, big: 1.4 }); p.put(f, 'bank', 'papers', 'w', 2.6, { v: 0 }); p.put(f, 'bank', 'picture', 'e', 2.6, { v: 0, big: 1.5 }); p.put(f, 'bank', 'picture', 'n', 3.75, { v: 3 }); p.put(f, 'bank', 'papers', 'w', -3.0, { v: 1 });
+  BA.LAMPS.forEach(([x, y, z, k], j) => p.lamp(x, y, z, { power: k, room: 'bank', f: 0, ...(j ? { hang: BA.H - y } : { own: true, unseen: true }) }));
+  const q = p.finish(); lift(q, 0.018); return q;
+}
+export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon, 'bw-freight': freight, 'bw-store': store, 'bw-bank': bank };
 export const plans = () => Object.fromEntries(Object.entries(MAKERS).map(([id, make]) => [id, { ...make(), drawn: true }]));
