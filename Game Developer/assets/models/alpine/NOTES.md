@@ -76,3 +76,37 @@ All windows are one material that shines of itself, lit and dark alike, so the s
 
 The sky "alpine" in `look.json` changed a little with it: the sun `#ffe8b6`, the fill from the sky `#78a8ec`, so that snow in the sun is white and
 not pink.
+
+# The two carts, the mine's front door, the bear trap
+
+`carts.jpg` (and `carts.mp4`, the two rides as a film). Virgil, AD, 2026-12-27, for Robin's "Would be cool with a cart that goes into the
+mountain also" and picture 1. All sizes are Wade, GD's: where he stands, what stops him, where the brake is.
+
+`models\alpine\carts.js` (38 KB of code, no picture of its own: it borrows a clean board out of `siding.webp`):
+
+| part | what | triangles | draws |
+|---|---|---|---|
+| the cable cart | painted boards outside (his ochre with a 1, the other green with a 2), bare wood inside, four bent irons, the truck with two grooved wheels on the rope, a brake with a toothed bow, a lantern on an arm, a crate with a blanket and the spare rope to duck behind, a snow shovel, snow and icicles | 5 700 | 3 (were 6) |
+| the ore cart | boards in iron, spoked wheels, a plank to sit on with a sheepskin, some silver ore left in it, a lantern over the bow | 3 000 | 5 (were 9) |
+| the mine's front door | two posts, a beam, a roof under thick snow, icicles, a lantern | 1 330 | 2 (new) |
+| a bear trap | jaws with teeth that fit into each other, two springs, a pan, a chain to a stake | 1 440 | 3 (were 20 each) |
+
+**The traps save about 180 draws**: the ten of them were 200 and are 30. Six views at 1920 by 1080 now: 311 to 579 draws, 672 000 to 762 000
+triangles.
+
+## Two faults the film showed, mended
+
+1. **He rode through a sheet of rock.** The land itself (yours as well as mine) stood across the tunnel's mouth. `alpine.js` and `rock.js` now
+   cut a box out of the rock at every mouth marked `track`. Only the picture; nothing that stops a ball or a man was there.
+2. **The mine was dark.** By day the lamps out of doors do not burn, and those in the mountain counted as out of doors. A lamp that sees
+   none of the sky burns now, in a level with `snow`. The ore cart's lantern is a real light too, that goes along with it.
+
+## How the game uses it
+
+Copy `models\alpine`; put in `carts.patch` (against your `src` of this afternoon: `view\snow.js`, `rails.js`, `world.js`, `fx.js`). Your three
+builders go out, `makeCarts` comes in with the same return values, so the gates fall, the wheels turn and the jaws shut as before. With it
+in a copy of the game all 365 tests pass.
+
+## Not tested
+
+The weakest laptop. The carts by a player's own hand (I moved the cart along its way and drew each frame). A man in the crate's shelter.

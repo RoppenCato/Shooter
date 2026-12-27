@@ -533,7 +533,7 @@ export function createView(canvas, opts = {}) {
       const fire = l.kind === 'fire';
       const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
       light.position.set(l.at[0], l.at[1] + (fire ? 0.45 : -0.05), l.at[2]);
-      light.intensity = (fire ? (l.house ? 34 : 52) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+      light.intensity = (fire ? (l.house ? 34 : l.pale ? 14 : 52) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
       light.distance = fire ? 26 : 18;
     }
     // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,

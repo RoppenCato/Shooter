@@ -709,7 +709,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85) });
   const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
   const lamps = level.view.lights.map((l, i) => {
-    const on = l.kind === 'fire' || dark || !!l.inside;
+    // Under the rock it is always dark: a lamp in a cave burns by day too (Virgil, AD).
+    const on = l.kind === 'fire' || dark || !!l.inside || (!!level.snow && probe(l.x, l.y, l.z) < 0.1);
     let glass = null;
     if (l.kind === 'lamp' && !l.drawn && !l.own) {
       glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
@@ -733,7 +734,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
         at[2] -= dz * (0.9 - hit.t);
       }
     }
-    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null, glass, bare: !l.drawn, out: false };
+    // A fire out in the morning sun is pale: at its night's strength it made the white snow beside it glare.
+    const pale = l.kind === 'fire' && !!level.snow && !dark && !l.inside && probe(l.x, l.y + 0.5, l.z) > 0.4;
+    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, pale, phase: i * 1.7, house: l.drawn ? l.inside : null, glass, bare: !l.drawn, out: false };
   });
 
   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
@@ -755,6 +758,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   for (const mesh of batch.build(mats)) group.add(mesh);
   const snow = level.snow ? makeSnow(level, mats, probe) : null;
   if (snow) group.add(snow.group);
+  if (snow) lamps.push(...snow.lamps);
   const doors = buildDoors(level, group, paint);
   const wheels = level.lake ? [] : buildWheels(level, group, paint); // Virgil, AD's own wheel turns there
   const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);

@@ -616,9 +616,13 @@ Built by `view.js` for a level with `snow`; it finds the meshes `land-rock` and 
 goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist lies at the cloud's height, so the two move together. `lean` (the low quality) thins it.
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
 
-**Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, both carts and the track
-(`src/view/snow.js`, `rails.js`), the ice axe, the traps, the ice. Virgil, AD makes them next, in this order: the two carts, the ice axe,
-the bear trap; then the ranch.
+**Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
+(`src/view/snow.js`, `rails.js`), the ice axe, the ice. Virgil, AD makes the ice axe next, then the ranch.
+
+**The two carts, the mine's front door and the bear trap are his** (the same day, his commit 3341167, `carts.js`): `makeCarts({ Batch, mats })` gives `cable`, `ore`, `portal`
+and `trap`, with what `snow.js` moves (the gate's hinge, the wheels, the jaws). About 180 draws fewer: a trap was 20 and is 3. My old ones are in `archive/view/snow-carts.js`.
+The rock is cut open at a mouth marked `track` (only in the picture). A lamp that sees none of the sky burns by day too, in a level with `snow`, and the ore cart's lantern is
+a real light that goes along (`makeSnow(...).lamps`). Mine: a fire in the open burns paler there (`pale` in `world.js`), and the heaps of snow are a little less white, since both glared.
 
 **The houses' boards and windows are his** (the same day, `siding.webp`, `windows.webp`, 23 KB): lapped boards, pale, 1.6 m a square, tinted with the plan's coat measured
 against their own colour `#e4dccb`; four painted windows, lit and dark, on every window that is only seen (`sham()` in `cliff.js` gives a trim `window`, `drawTrim` in

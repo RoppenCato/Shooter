@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { Batch, stepLit } from './batch.js';
 import { beam } from './beam.js';
 import { signTexture } from './paint.js';
-import { buildOreCart, buildRails } from './rails.js';
+import { buildRails } from './rails.js';
+import { makeCarts } from '../../assets/models/alpine/carts.js';
 import { SLIDE } from '../data/snow.js';
 import { slideFloor } from '../sim/snow.js';
 import { makeRng, range, next } from '../sim/rand.js';
@@ -197,90 +198,6 @@ function cloudSea(level) {
   return m;
 }
 
-function buildCart(l, mats, high) {
-  const group = new THREE.Group();
-  const batch = new Batch(() => 1);
-  const [x0, z0, x1, z1] = l.floor;
-  const O = { sky: 1 };
-  const IN = { sky: 0.5 }; // no snow lies in it
-  const gates = new Batch(() => 1);
-  for (const b of l.boxes) {
-    if (b.how === 'air' || b.mat === 'edge') continue;
-    const into = b.gate ? gates : batch;
-    // Sides of three planks, each its own shade.
-    const n = b.y1 > 0.9 ? 4 : 1;
-    for (let i = 0; i < n; i++) {
-      const [a, c] = [b.y0 + ((b.y1 - b.y0) * i) / n, b.y0 + ((b.y1 - b.y0) * (i + 1)) / n];
-      const k = 0.82 + 0.26 * hash2(i * 7 + Math.round(b.x0 * 10), Math.round(b.z0 * 10));
-      into.box(b.mat === 'wood' ? 'darkWood' : 'planks', b.x0, a, b.z0, b.x1, c, b.z1, { ...IN, tint: [k * 0.95, k * 0.8, k * 0.68], scale: 1.4 });
-    }
-    if (n > 1) into.box('iron', b.x0 - 0.02, b.y1 - 0.02, b.z0 - 0.02, b.x1 + 0.02, b.y1 + 0.05, b.z1 + 0.02, { ...O, tint: IRON });
-  }
-  for (const x of [x0, x1]) for (const z of [z0, z1]) batch.box('iron', x - 0.045, -0.2, z - 0.045, x + 0.045, 1.08, z + 0.045, { ...O, tint: IRON });
-  for (const z of [z0 + 0.3, 0, z1 - 0.3]) batch.box('darkWood', x0 - 0.06, -0.34, z - 0.12, x1 + 0.06, -0.16, z + 0.12, { ...O, tint: DARK });
-  // The hanger: a post at each corner, from them four arms up to the claw on the rope.
-  for (const z of [z0 + 0.12, z1 - 0.12]) {
-    for (const s of [-1, 1]) {
-      beam(batch, 'iron', [s * (x1 + 0.03), -0.1, z], [s * (x1 + 0.03), 2.15, z], 0.05, 0.05, IRON, 1);
-      beam(batch, 'iron', [s * (x1 + 0.03), 2.15, z], [s * 0.5, high - 0.12, z * 0.3], 0.05, 0.05, IRON, 1);
-    }
-  }
-  for (const s of [-1, 1]) beam(batch, 'iron', [s * (x1 + 0.03), 2.1, z0 + 0.12], [s * (x1 + 0.03), 2.1, z1 - 0.12], 0.04, 0.05, IRON, 1);
-  beam(batch, 'iron', [-0.55, high - 0.12, 0], [0.55, high - 0.12, 0], 0.08, 0.1, IRON, 1);
-  batch.box('iron', -0.09, high - 0.13, -0.34, 0.09, high + 0.1, 0.34, { ...O, tint: IRON });
-  // The brake on its post, and a lantern.
-  batch.box('iron', -0.98, 0, z0 + 0.32, -0.92, 0.96, z0 + 0.38, { ...O, tint: IRON });
-  beam(batch, 'iron', [-0.95, 0.94, z0 + 0.35], [-0.95, 1.34, z0 + 0.18], 0.05, 0.05, [0.7, 0.24, 0.16], 1);
-  const lx = x1 - 0.1;
-  beam(batch, 'iron', [x1, 1.7, z0 + 0.12], [lx - 0.25, 1.72, z0 + 0.12], 0.04, 0.04, IRON, 1);
-  batch.box('glow', lx - 0.32, 1.36, z0 + 0.05, lx - 0.18, 1.58, z0 + 0.19, { ...O, tint: [2.2, 1.5, 0.75] });
-  batch.box('iron', lx - 0.34, 1.58, z0 + 0.03, lx - 0.16, 1.64, z0 + 0.21, { ...O, tint: IRON });
-  batch.box('iron', lx - 0.34, 1.31, z0 + 0.03, lx - 0.16, 1.36, z0 + 0.21, { ...O, tint: IRON });
-  for (const m of batch.build(mats)) group.add(m);
-  const gate = new THREE.Group();
-  for (const m of gates.build(mats)) gate.add(m);
-  group.add(gate);
-  // The gate falls outwards about its foot when the cart has come.
-  const gb = l.boxes.find((b) => b.gate);
-  const hinge = new THREE.Group();
-  const gz = gb ? (gb.z0 + gb.z1) / 2 : 0;
-  hinge.position.z = gz;
-  gate.position.z = -gz;
-  group.remove(gate);
-  hinge.add(gate);
-  group.add(hinge);
-  return { group, hinge, out: Math.sign(gz) };
-}
-
-function buildTrap() {
-  const g = new THREE.Group();
-  const mat = stepLit(new THREE.MeshLambertMaterial({ color: '#4b4744' }));
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 10), mat);
-  plate.position.y = 0.03;
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.03, 0.06), mat);
-  bar.position.y = 0.02;
-  g.add(plate, bar);
-  const jaws = [-1, 1].map((s) => {
-    const j = new THREE.Group();
-    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.022, 5, 16, Math.PI), mat);
-    j.add(arch);
-    for (let i = 1; i < 9; i++) {
-      const a = (i / 9) * Math.PI;
-      const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.075, 4), mat);
-      tooth.position.set(Math.cos(a) * 0.275, Math.sin(a) * 0.275, 0);
-      tooth.rotation.z = a + Math.PI / 2;
-      j.add(tooth);
-    }
-    j.position.y = 0.035;
-    j.userData.s = s;
-    g.add(j);
-    return j;
-  });
-  g.traverse((o) => { o.castShadow = o.isMesh; });
-  g.userData.jaws = jaws;
-  return g;
-}
-
 const FLAKES = 900;
 const ROOM = [34, 22, 34];
 
@@ -298,11 +215,25 @@ export function makeSnow(level, mats, probe) {
   group.add(shell);
 
   // The carts, and the wheels the rope goes round.
+  // Virgil, AD's, and his traps. A cart's lantern that lights the way is a lamp like the others, only that it goes along.
+  const made = makeCarts({ Batch, mats });
+  const lamps = [];
   const carts = level.lifts.map((l) => {
-    const c = l.rail ? buildOreCart(level.rails[l.id].under, mats) : buildCart(l, mats, S.high);
+    const c = l.rail ? made.ore(level.rails[l.id].under) : made.cable(l, S.high);
     group.add(c.group);
-    return { ...c, open: 0 };
+    const light = c.lamp ? { x: 0, y: 0, z: 0, at: [0, 0, 0], small: true, kind: 'lamp', on: true, phase: 0, house: null, glass: null, bare: false, out: false } : null;
+    if (light) lamps.push(light);
+    return { ...c, open: 0, light };
   });
+  for (const m of level.land?.mouths ?? []) if (m.track) group.add(made.portal(m));
+  /** Its light goes to where its lantern is now. */
+  const carry = (c) => {
+    if (!c.light) return;
+    c.group.updateMatrixWorld();
+    V.set(...c.shine).applyMatrix4(c.group.matrixWorld).toArray(c.light.at);
+    V.set(...c.lamp).applyMatrix4(c.group.matrixWorld);
+    [c.light.x, c.light.y, c.light.z] = [V.x, V.y, V.z];
+  };
   const wheels = S.wheels.map((w) => {
     const b = new Batch(() => 0.4);
     b.add('iron', new THREE.TorusGeometry(w.r, 0.1, 6, 40).rotateX(Math.PI / 2), new THREE.Matrix4(), { tint: IRON, sky: 0.4 });
@@ -354,7 +285,7 @@ export function makeSnow(level, mats, probe) {
   }
 
   // Banks of shovelled snow, and the ice he can climb.
-  const heap = snowy();
+  const heap = snowy({ color: '#ccd3df' }); // its steep sides meet the low sun square on: at the full white they glared
   for (const [x, z, w, d, y] of S.banks ?? []) {
     const g = new THREE.IcosahedronGeometry(1, 3);
     const P = g.attributes.position;
@@ -478,6 +409,7 @@ void main() {
 
   return {
     group,
+    lamps,
     /** How deep in the cloud the eye is, 0 to 1. */
     thick(y) {
       const t = Math.min(1, Math.max(0, (S.cloud + 2.6 - y) / 4.6));
@@ -499,6 +431,7 @@ void main() {
         if (!l) {
           const p = def.wayOf.points[def.twin ? def.wayOf.points.length - 1 : 0];
           c.group.position.set(p.x, p.y, p.z);
+          carry(c);
           return;
         }
         c.group.position.set(l.px + (l.x - l.px) * alpha, l.py + (l.y - l.py) * alpha, l.pz + (l.z - l.pz) * alpha);
@@ -507,6 +440,7 @@ void main() {
           c.group.rotation.x = -Math.atan(l.pfall + (l.fall - l.pfall) * alpha);
           for (const w of c.wheels) w.rotation.x = -l.k / c.r;
         }
+        carry(c);
         const gate = l.boxes.find((b) => b.gate);
         c.open += ((gate && !gate.solid ? 1 : 0) - c.open) * Math.min(1, dt * 4);
         c.hinge.rotation.x = c.out * c.open * 1.5;
@@ -516,7 +450,7 @@ void main() {
       // Traps
       const list = g?.traps ?? [];
       while (traps.length < list.length) {
-        const m = buildTrap();
+        const m = made.trap();
         m.rotation.y = next(rng) * 6;
         traps.push(m);
         group.add(m);

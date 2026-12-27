@@ -538,6 +538,7 @@ export function makeFx(scene, quality) {
     glows(eye, house) {
       for (const s of halos.children) {
         const l = s.userData.lamp;
+        if (l.kind === 'lamp') s.position.set(l.x, l.y, l.z); // one may hang on a cart that goes
         s.visible = l.out ? false : l.house ? l.house === house && Math.abs(l.y - eye.y) < 4.6 : Math.hypot(l.x - eye.x, l.z - eye.z) < 60;
       }
     },
