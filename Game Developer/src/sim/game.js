@@ -15,6 +15,8 @@ import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from './enemies.js';
 import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
+import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
+import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
@@ -49,6 +51,10 @@ export function createGame(level, opts = {}) {
     doors: level.doors.map((d) => ({ ...d })),
     things: makeThings(level),
     cards: makeCards(level), // the cards that move: targets, men of card, sliding scenery (src/sim/cards.js)
+    lifts: makeLifts(level), // what hangs on a cable and carries men (src/sim/lifts.js)
+    pulls: level.pulls.map((q) => ({ ...q, done: false })), // a brake, a bell's rope
+    slides: makeSlides(level), // the snow that can come down, and the traps in it (src/sim/snow.js)
+    traps: makeTraps(level),
     carry: null, // the number of the thing in his arms, or null
     knives: [], // the knives out of his hand: in the air, in a wall, in a man, on the ground (src/sim/knife.js)
     knifeN: 0,
@@ -66,7 +72,7 @@ export function createGame(level, opts = {}) {
     stats: { time: 0, shots: 0, hits: 0, kills: 0, headshots: 0, damageTaken: 0, secrets: 0, stars: 0, bossAt: null, longest: 0, guns: {}, smashed: 0, bounty: 0 },
   };
   // What opens or moves, as the body and the ball feel it: the doors, then the things.
-  g.dyn = [...g.doors, ...g.things];
+  g.dyn = [...g.doors, ...g.things, ...g.lifts.flatMap((l) => l.boxes)];
   g.world.dyn = g.dyn;
   g.world.cards = g.cards;
   settle(g);
@@ -100,6 +106,7 @@ export function stepGame(g, input, dt = STEP) {
   };
 
   const before = events.length;
+  p.axe = g.weapons.current === 'axe' && !g.weapons.swap && !!input.alt; // it holds in ice: he climbs with it
   stepPlayer(g.world, p, g.status === 'playing' ? input : {}, dt, events);
   for (let k = before; k < events.length; k++) if (events[k].type === 'land' && events[k].hurt > 0) hurtPlayer(g, events[k].hurt, p.x, p.z, events);
   // On a train the land runs past: who comes down on it is left behind, and the train goes on without him. From
@@ -147,6 +154,7 @@ export function stepGame(g, input, dt = STEP) {
     }
     else if (input.use && g.prompt) {
       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
+      else if (g.prompt.kind === 'pull') pull(g, g.prompt.pull, events);
       else if (g.prompt.kind === 'place') events.push({ type: 'opens', id: g.prompt.id, page: g.prompt.opens });
       else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
       else putDown(g, events);
@@ -183,6 +191,9 @@ export function stepGame(g, input, dt = STEP) {
   stepKnives(g, dt, events, api);
   stepFlying(g, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
+  if (g.lifts.length) stepLifts(g, dt, events);
+  if (g.slides.length) stepSlides(g, dt, events, api);
+  if (g.traps.length) stepTraps(g, dt, events, api);
   // An outlaw who comes down on the land beside a train is gone the same way.
   if (train) {
     for (const e of g.enemies) {
@@ -331,6 +342,7 @@ function shoot(g, origin, dir, W, spec, events, api, after = null) {
     // `on`: the door or the thing it struck, so the mark it leaves goes when that moves. `broke`: the thing is in pieces.
     const b = wall.box;
     const broke = b.thing ? damageThing(g, b, strength, events, api, 'shot', point) : false;
+    if (g.traps.length) shootTraps(g, ...point, events);
     return { kind: 'world', point, normal: [wall.nx, wall.ny, wall.nz], mat: b.mat, on: b.id ?? null, broke };
   }
   return { kind: 'none', point };
@@ -495,8 +507,10 @@ function findUse(g) {
       best = d;
     }
   }
-  // The board or the rack at home: near it, and looking at it.
+  // The board or the rack at home, a brake, a bell's rope: near it, and looking at it.
   const e = lookDir(p.yaw, p.pitch);
+  const q = g.pulls.length ? pullSeen(g, e) : null;
+  if (q) return { kind: 'pull', pull: q, id: q.id, text: q.text, can: true };
   for (const s of g.level.places) {
     const [dx, dy, dz] = [s.x - p.x, s.y - p.y - p.eye, s.z - p.z];
     const d = Math.hypot(dx, dy, dz);
@@ -516,6 +530,20 @@ function findUse(g) {
 
 /** What a door says that no key opens, but a row of targets (level.sets, src/sim/cards.js), or null. */
 const hintOf = (g, d) => (g.level.sets ?? []).find((s) => s.opens === d.id)?.hint ?? null;
+
+/** A brake let off, a bell rung. */
+function pull(g, q, events) {
+  const [x, y, z] = pullAt(g, q);
+  events.push({ type: 'pulled', id: q.id, sound: q.sound ?? null, x, y, z });
+  if (q.fast) {
+    const l = g.lifts.find((o) => o.id === q.fast);
+    l.quick = true;
+    events.push({ type: 'ride', id: l.id, what: 'fast', x: l.x, y: l.y, z: l.z });
+  }
+  if (q.slide) letGo(g, q.slide, events);
+  if (q.seat) sit(g, q.seat, events);
+  if (!q.again) q.done = true;
+}
 
 function useDoor(g, d, events) {
   if (d.locked) {

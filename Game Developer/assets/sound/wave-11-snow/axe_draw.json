@@ -1,0 +1,13 @@
+{
+  "name": "axe_draw",
+  "category": "wave-11-snow",
+  "gain": 0.248,
+  "use": "the ice axe in the hand (0.29 s): leather, and its head rings at 0.18 s",
+  "variations": [
+    {
+      "file": "axe_draw_1.wav",
+      "seconds": 0.294,
+      "peak_dbfs": -1
+    }
+  ]
+}

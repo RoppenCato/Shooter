@@ -1,0 +1,18 @@
+{
+  "name": "land_snow",
+  "category": "wave-11-snow",
+  "gain": 0.254,
+  "use": "down into snow from a jump or a drop",
+  "variations": [
+    {
+      "file": "land_snow_1.wav",
+      "seconds": 0.296,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "land_snow_2.wav",
+      "seconds": 0.359,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "slide_run",
+  "category": "wave-11-snow",
+  "gain": 1,
+  "use": "the slide (6.3 s). LOUDEST AT 3.0 TO 3.2 S: start it with slide_crack (the game's wait is 3.2 s). Not placed, or a reach of 60 m",
+  "variations": [
+    {
+      "file": "slide_run_1.wav",
+      "seconds": 6.3,
+      "peak_dbfs": -1
+    }
+  ]
+}

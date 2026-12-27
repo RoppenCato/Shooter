@@ -6,7 +6,7 @@ import { mine } from '../../assets/models/queen/queen.js';
 import { coatOf } from '../../assets/models/land/coats.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
+import { Batch, chill, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
 import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
 import { signTexture, grassTexture } from './paint.js';
 import { blockedAt, raycast } from '../sim/collide.js';
@@ -14,6 +14,7 @@ import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
 import { buildTrain, carCoat, drawTrim } from './train.js';
 import { buildMountain, landCoat } from './mountain.js';
+import { buildSnowStill, makeSnow } from './snow.js';
 import { PLANS } from '../sim/level.js';
 
 const DIRT = PALETTE.dirt.map((c) => rgb(c, 1.18));
@@ -657,6 +658,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   group.name = `level:${level.id}`;
   const time = { value: 0 };
   const mats = makeMaterials(paint);
+  if (level.snow) chill(mats.rock);
   const probe = makeSkyProbe(level.world);
   const batch = new Batch(probe);
   const lay = layout(level);
@@ -736,7 +738,10 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       else batch.box(wood, l.x - half, y - 0.02, l.z - 0.02, l.x + half, y + 0.02, l.z + 0.02, {});
     }
   }
+  if (level.snow) buildSnowStill(level, batch);
   for (const mesh of batch.build(mats)) group.add(mesh);
+  const snow = level.snow ? makeSnow(level, mats, probe) : null;
+  if (snow) group.add(snow.group);
   const doors = buildDoors(level, group, paint);
   const wheels = level.lake ? [] : buildWheels(level, group, paint); // Virgil, AD's own wheel turns there
   const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);
@@ -745,6 +750,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   return {
     group,
     plants,
+    /** A town in the snow: the cloud, the carts, the flakes (src/view/snow.js), or null. */
+    snow,
     lamps,
     time,
     mats,
@@ -775,6 +782,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     dispose() {
       plants?.dispose();
       mountain?.dispose();
+      snow?.dispose();
       group.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
       });

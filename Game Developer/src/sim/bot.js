@@ -9,6 +9,7 @@ import { findPath, standAt, nearestOpen } from './nav.js';
 import { goalDown } from './game.js';
 import { turnToward } from './enemies.js';
 import { steamBetween } from './bosses.js';
+import { riding } from './lifts.js';
 import { makeRng, next } from './rand.js';
 import { WEAPONS } from '../data/weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
@@ -258,6 +259,23 @@ export function botInput(g, bot, dt) {
     }
   }
   if (!target) fromDynamite(g, bot, input);
+  // In a cart on its cable he stands and shoots.
+  if (g.lifts.length && riding(g)) {
+    input.fwd = 0;
+    input.strafe = 0;
+    input.jump = false;
+    bot.stuckT = 0;
+  }
+  // A bear trap before his feet: round it.
+  for (const t of g.traps) {
+    if (!t.set || !input.fwd || Math.abs(t.y - p.y) > 0.6) continue;
+    const [dx, dz] = [t.x - p.x, t.z - p.z];
+    const ahead = -Math.sin(bot.yaw) * dx - Math.cos(bot.yaw) * dz;
+    const right = Math.cos(bot.yaw) * dx - Math.sin(bot.yaw) * dz;
+    if (ahead < 0 || ahead > 1.6 || Math.abs(right) > 0.85) continue;
+    input.strafe = right > 0 ? -1 : 1;
+    if (ahead < 0.9) input.fwd = 0;
+  }
   input.yaw = bot.yaw;
   input.pitch = bot.pitch;
   return input;
@@ -282,7 +300,7 @@ function fromDynamite(g, bot, input) {
 function stepDown(g) {
   const p = g.player;
   const nav = g.nav;
-  const { x, y, z } = g.level.spawn;
+  const { x, y, z } = g.level.foot;
   const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, x, y, z))];
   const own = standAt(nav, p.x, p.y, p.z);
   if (own < 0 || nav.piece[own] === main) return null;
@@ -342,7 +360,7 @@ function swim(g, bot, input, dt) {
     const cols = Math.ceil(bx1 - bx0);
     const rows = Math.ceil(bz1 - bz0);
     const nav = g.nav;
-    const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, g.level.spawn.x, g.level.spawn.y, g.level.spawn.z))];
+    const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, g.level.foot.x, g.level.foot.y, g.level.foot.z))];
     // Where in its square he passes: another place in it when the first finds no way (between two piles). And an
     // islet nothing leads on from (the ice house's) is no shore, unless there is no other.
     for (const [at, islets] of [[0.37, false], [0.63, false], [0.5, false], [0.15, false], [0.85, false], [0.37, true]]) {

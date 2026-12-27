@@ -9,6 +9,9 @@
 //           it is solid (left out: all the way); a mesa with tunnels under it is a slab.
 //   ramps   [{ rect, dir: n | s | w | e (the way it climbs), y0, y1, mat? }]: ground that climbs from y0 to y1
 //   rock    [{ rect, top }]: rock that stands up to `top`, wherever no flat and no ramp lies in it
+//   caves   [{ rect, y, top }]: a room or a run cut into the rock, from its floor to its roof. Where two touch, a man
+//           walks from one into the other; where one reaches the side of a ledge it is open there (say so for the picture
+//           with a "mouth")
 //   holes   [rect]: where a flat is left open, because a house with its own floor and cellar stands there
 // }
 // and what else it carries (`deep`, `rims`, ...) is for the picture alone (src/view/mountain.js).
@@ -74,6 +77,9 @@ export function landFaults(land) {
   (land.rock ?? []).forEach((r, n) => {
     if (!four(r?.rect) || !Number.isFinite(r.top)) out.push(`Rock number ${n + 1} of the land needs "rect" and "top".`);
   });
+  (land.caves ?? []).forEach((c, n) => {
+    if (!four(c?.rect) || !Number.isFinite(c.y) || !(c.top > c.y + 1.8)) out.push(`Cave number ${n + 1} of the land needs "rect", "y" (its floor) and "top" (its roof), high enough for a man.`);
+  });
   (land.holes ?? []).forEach((r, n) => {
     if (!four(r)) out.push(`Hole number ${n + 1} of the land needs [west, north, east, south].`);
   });
@@ -99,6 +105,17 @@ export function landBoxes(land) {
   for (const k of land.rock ?? []) {
     for (const r of cut(k.rect, walked)) out.push({ x0: r[0], y0: 0, z0: r[1], x1: r[2], y1: k.top, z1: r[3], mat: 'rock', noStand: true });
   }
+  return (land.caves ?? []).reduce((list, c) => list.flatMap((b) => carve(b, c)), out);
+}
+
+/** What is left of a block when a cave is cut through it. */
+function carve(b, c) {
+  const [x0, z0, x1, z1] = c.rect;
+  if (x0 >= b.x1 || x1 <= b.x0 || z0 >= b.z1 || z1 <= b.z0 || c.y >= b.y1 || c.top <= b.y0) return [b];
+  const out = cut([b.x0, b.z0, b.x1, b.z1], [c.rect]).map((r) => ({ ...b, x0: r[0], z0: r[1], x1: r[2], z1: r[3] }));
+  const inside = { ...b, x0: Math.max(b.x0, x0), z0: Math.max(b.z0, z0), x1: Math.min(b.x1, x1), z1: Math.min(b.z1, z1) };
+  if (c.y > b.y0) out.push({ ...inside, y1: c.y, mat: 'rock', noStand: false });
+  if (c.top < b.y1) out.push({ ...inside, y0: c.top });
   return out;
 }
 

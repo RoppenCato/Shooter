@@ -12,7 +12,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { makeSky, sunVector } from './sky.js';
 import { makePaint, dabTexture } from './paint.js';
 import { buildWorld, groundHeight } from './world.js';
-import { makeSkyProbe, setRoofLight, setSunSteps, skyLit, stepped } from './batch.js';
+import { makeSkyProbe, setRoofLight, setSunSteps, skyLit, snowOn, stepped } from './batch.js';
 import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
@@ -25,6 +25,7 @@ import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
 import { makeBossView } from './bosses.js';
 import { makeRope } from './rope.js';
+import { riding } from '../sim/lifts.js';
 import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { DARK, headshots } from '../data/feel.js';
@@ -134,6 +135,7 @@ function sstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
+const CLOUD_GREY = new THREE.Color('#c6cfda');
 export function createView(canvas, opts = {}) {
   const quality = QUALITY[opts.quality] ?? QUALITY.high;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -374,6 +376,7 @@ export function createView(canvas, opts = {}) {
     setRoofLight(def.fill);
     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
     under = false;
+    snowOn.value = level.snow ? 1 : 0;
     renderer.toneMappingExposure = def.exposure * own.bright;
     setAir(def, sunDir);
     blowAir(0);
@@ -828,7 +831,7 @@ export function createView(canvas, opts = {}) {
       // after, so stairs and slopes do not judder. Mine.
       const feet = p.py + (p.y - p.py) * alpha;
       const stepped = cam.feet === null ? 0 : feet - cam.feet;
-      if (p.onGround && Math.abs(stepped) > 0.015 && Math.abs(stepped) < 0.45) cam.rise -= stepped;
+      if (p.onGround && !(g.lifts.length && riding(g)) && Math.abs(stepped) > 0.015 && Math.abs(stepped) < 0.45) cam.rise -= stepped;
       cam.rise = Math.abs(stepped) >= 0.45 ? 0 : Math.max(-0.4, Math.min(0.4, cam.rise)) * Math.exp(-dt * 13);
       cam.feet = feet;
       const ey = p.py + p.peye + (p.y + p.eye - p.py - p.peye) * alpha + cam.rise;
@@ -856,6 +859,13 @@ export function createView(canvas, opts = {}) {
         under = sunk;
         scene.fog.color.set(under ? '#1f4a4a' : def.haze.color);
         scene.fog.density = under ? 0.2 : def.haze.density * (level.haze ?? 1);
+      }
+      // In the thick of the cloud under a town on a cliff one sees a few steps; over it the air is clear.
+      if (world.snow) {
+        const k = world.snow.thick(camera.position.y);
+        scene.fog.color.set(def.haze.color).lerp(CLOUD_GREY, k);
+        const thin = def.haze.density * (level.haze ?? 1);
+        scene.fog.density = thin + (level.snow.thick - thin) * k * k;
       }
       camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2] + sway);
       zoomNow = vm.zoom(g);
@@ -886,6 +896,7 @@ export function createView(canvas, opts = {}) {
       gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
       const open = probe(ex, ey, ez);
       light(g, dt, t, lit, open);
+      world.snow?.update(g, alpha, dt, t, camera, open, fx, renderer.domElement.height);
       vm.update(g, dt, t, camera, lit * eye.sunny, open, lampAtEye);
       rope.sync(g, alpha, t, g.rope ? muzzleNow() : null, camera, g.rope?.mode === 'man' ? figures.waist(g.rope.who) : null);
 

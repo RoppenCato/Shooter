@@ -1,0 +1,13 @@
+{
+  "name": "cable_start",
+  "category": "wave-11-snow",
+  "gain": 0.531,
+  "use": "the cable cart goes (lift 'go'): the lever, and at 0.33 s the rope takes the weight. He stands in it: at the ear",
+  "variations": [
+    {
+      "file": "cable_start_1.wav",
+      "seconds": 1.916,
+      "peak_dbfs": -1
+    }
+  ]
+}

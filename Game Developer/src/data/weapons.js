@@ -254,6 +254,28 @@ export const WEAPONS = {
     noise: 0,
     draw: 0.35,
   },
+  // The miner's ice axe, from the town on the cliff in the snow ("mine"). Mouse 1 chops, slow and hard; it breaks what the
+  // knife only scratches.
+  // Mouse 2 bites: held before ice it holds there, and he climbs (`ice` in a level, src/sim/player.js); with no ice before
+  // him it hooks a man off his feet.
+  axe: {
+    id: 'axe',
+    name: 'Ice axe',
+    ammo: null,
+    mag: 1,
+    startReserve: 0,
+    hand: 'axe',
+    primary: { interval: 0.62, at: 0.2, pellets: 1, damage: 82, reach: 2.1, arc: 30, ambush: 4, things: 150, spread: 0, bloom: 0, kick: 0 },
+    alt: { mode: 'bite', interval: 0.8, at: 0.2, damage: 22, reach: 2.3, arc: 32, ambush: 1.5, things: 60, down: 2, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1.5,
+    falloff: [2, 3, 1],
+    range: 2.1,
+    noise: 0,
+    draw: 0.38,
+  },
 };
 
 /** What the loop of the lasso slides off when he means to climb: earth, rock, cloth, glass, paper. Everything else holds it. */
@@ -319,6 +341,7 @@ export const BEAT = {
     derringer: { primary: 0.3, aim: 0.15, draw: 0.15, reload: { time: 1.05 } },
     dynamite: { primary: 0.6, alt: 0.6, draw: 0.3 },
     lasso: { primary: 0.6, alt: 0.45, draw: 0.3 },
+    axe: { primary: 0.6, alt: 0.75, draw: 0.45 },
   },
 };
 
@@ -328,7 +351,7 @@ export function isHeld(W) {
 }
 
 /** Every weapon, in the order the lists of the game show them. */
-export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'lasso'];
+export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'lasso', 'axe'];
 
 /** The same guns with their times on the beat. Nothing but the times differs. */
 export const WEAPONS_BEAT = Object.fromEntries(

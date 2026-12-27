@@ -247,6 +247,10 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-27: one more level, "Something that feels different from the othera". Of five ideas he took the snow: "Snow seems great! Ideas for that? Whats a good
   location that would look bequtiful but also exciting to explorr?" Of three places he picked the second the
   same day: "I like town on a cliff. Would be cool if you enter by going in on a cable cart up the mountain". What stands in the town is Wade, GD's (mine).
+- 2026-12-27: the same town: "Also make the city be part of the mountain too, and have caves going in the mountain and connect to different places. / I like the
+  big beams under the houses making it look fragile yet well built."
+- 2026-12-27: how that town looks, of Virgil, AD's three pictures the first, the town on stilts, in Virgil, AD's chat: "This ideq looks the best so far. Would be
+  cool with a cart that goes into the mountain also." And of the level as it stood in the game, with that same picture: "It should be more like this look".
 
 ## Open questions
 

@@ -160,6 +160,14 @@ export function makeThings(scene, glowTexture) {
       a.rotation.x = 0.5;
       g.add(a, b);
     },
+    'weapon-axe': (g) => {
+      box(g, M.walnut, 0.03, 0.62, 0.04, 0, 0, 0);
+      box(g, M.steel, 0.036, 0.06, 0.07, 0, 0.3, 0);
+      box(g, M.steel, 0.02, 0.045, 0.16, 0, 0.3, -0.1).rotation.x = -0.15;
+      box(g, M.steel, 0.012, 0.024, 0.13, 0, 0.268, -0.225).rotation.x = -0.4;
+      box(g, M.steel, 0.08, 0.016, 0.1, 0, 0.3, 0.075).rotation.x = 0.12;
+      g.rotation.x = 0.5;
+    },
     'weapon-derringer': (g) => {
       box(g, M.steel, 0.02, 0.022, 0.09, 0, 0.03, -0.05);
       box(g, M.steel, 0.02, 0.022, 0.09, 0, 0.006, -0.05);

@@ -10,7 +10,7 @@ import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
 import { roofLight } from './batch.js';
 import { loadArms } from './arms.js';
 import { loadSixgun } from './sixgun.js';
-import { buildDerringer, buildDynamite, buildHeavy, buildLasso, buildPair } from './standins.js';
+import { buildAxe, buildDerringer, buildDynamite, buildHeavy, buildLasso, buildPair } from './standins.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const WHITE = new THREE.Color(1, 1, 1);
@@ -263,7 +263,7 @@ export function makeViewmodel() {
   scene.add(rig);
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
   const kit = { box, tube, hand, buildRevolver };
-  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), lasso: buildLasso(M, kit) });
+  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
   for (const g of Object.values(guns)) {
     g.group.visible = false;
     rig.add(g.group);
@@ -666,6 +666,18 @@ export function makeViewmodel() {
         rig.rotation.x -= 0.25 * st.litK;
         if (mode === 'man' || mode === 'thing' || mode === 'load') rig.position.z += 0.09 * Math.sin(Math.min(1, g.rope.t / 0.2) * Math.PI);
         for (let i = 0; i < G.coil.children.length; i++) G.coil.children[i].visible = i < 5 - 3 * st.litK;
+      } else if (G.axe) {
+        // The ice axe: drawn back over the shoulder, down in front; held in the ice it stays up where it bit.
+        const p = g.player;
+        st.biteK = (st.biteK ?? 0) + ((p.bite || p.axe ? 1 : 0) - (st.biteK ?? 0)) * Math.min(1, dt * 12);
+        const k = st.swingT;
+        const back = k < 0.09 ? ease(k / 0.09) : k < 0.2 ? 1 - ease((k - 0.09) / 0.11) : 0;
+        const down = k < 0.09 ? 0 : k < 0.2 ? ease((k - 0.09) / 0.11) : k < 0.27 ? 1 : 1 - ease((k - 0.27) / 0.3);
+        rig.rotation.x += 0.75 * back - 1.15 * down - 0.6 * st.biteK;
+        rig.rotation.z += 0.25 * back + 0.3 * down;
+        rig.position.x -= 0.1 * down + 0.05 * st.biteK;
+        rig.position.y += 0.12 * back + 0.06 * down + (0.12 + (p.bite ? 0.035 * Math.sin(p.y * 5) : 0)) * st.biteK;
+        rig.position.z += 0.06 * back - 0.14 * down - 0.12 * st.biteK;
       } else if (G.blade) {
         // The knife. A cut sweeps across, forehand then backhand; a throw draws back, whips forward and lets go,
         // and the next knife comes up from the belt.

@@ -4,6 +4,7 @@
 // day. The real sounds replace the stand-ins one by one (docs/sound-demands.md has the list, by the same event
 // names); a file that has not loaded yet falls back to its stand-in. Off altogether with ?mute=1 (how the AI tests).
 
+import { riding } from '../sim/lifts.js';
 import { ARMS, breakMoments } from '../data/arms.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
 import { headshots } from '../data/feel.js';
@@ -26,7 +27,7 @@ const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kin
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
 const GUN = {
   revolver: 'revolver', rifle: 'rifle', shotgun: 'shotgun', sawnoff: 'sawnoff', longrifle: 'sniper', knife: 'knife',
-  heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso',
+  heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso', axe: 'axe',
 };
 /**
  * The sounds that go with a weapon (wave-10-weapons), as the starts of their names: fetched when it is on his belt or lies
@@ -38,6 +39,7 @@ const WITH = {
   derringer: ['wave-10-weapons/derringer_'],
   dynamite: ['wave-10-weapons/dynamite_', 'wave-9-bosses/boss_fuse', 'wave-9-bosses/boss_blast'],
   lasso: ['wave-10-weapons/lasso_', 'wave-10-weapons/outlaw_'],
+  axe: ['wave-11-snow/axe_', 'wave-10-weapons/outlaw_'],
 };
 /** A gun loaded round by round, its hammer the last thing heard. */
 const BY_ROUND = new Set(['revolver', 'heavy']);
@@ -414,6 +416,8 @@ export function makeSound(opts = {}) {
     else if (lake) lakeStop();
     if (g.level.ear?.carousel) fairground(g, now);
     else if (fair) fairStop();
+    if (g.level.snow) cliff(g, now);
+    else if (snow) snowStop();
     if (!drum.level) return;
     for (; drum.zero + drum.next * STEP < now + 0.14; drum.next += 1) {
       const when = drum.zero + drum.next * STEP;
@@ -1109,6 +1113,80 @@ export function makeSound(opts = {}) {
     }
     if (fair.canvas) fair.canvas.gn.gain.setTargetAtTime(inRect(e.tent, p.x, p.z) ? SAMPLES.canvas.gain : 0, now, 0.5);
   }
+  // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
+  // the rope's hum while he rides the cable cart, and the ore cart's wheels on their irons (a stand-in until his lands).
+  let snow = null;
+  function snowStop() {
+    if (!snow) return;
+    const all = [snow.cloud, snow.wind, snow.cable, snow.ore].filter(Boolean);
+    snow = null;
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  /** Is there anything but sky over his head? */
+  const covered = (g) => {
+    const p = g.player;
+    const h = raycast(g.world, p.x, p.y + p.eye, p.z, 0, 1, 0, 40);
+    return !!h && h.box.mat !== 'edge';
+  };
+  function oreLoop(now) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 180;
+    f.Q.value = 0.7;
+    const gn = ctx.createGain();
+    gn.gain.value = 0;
+    src.connect(f).connect(gn).connect(around);
+    src.start(now);
+    return { srcs: [src], gn, f };
+  }
+  /** Once a frame in the snow. */
+  function cliff(g, now) {
+    const p = g.player;
+    if (!snow) snow = { cloud: null, wind: null, cable: null, ore: null, look: 0, roof: false, joint: 0 };
+    const when = now + 0.03;
+    if (!snow.cloud) snow.cloud = airLoop('cloud_wind', when, false);
+    if (!snow.wind) snow.wind = airLoop('cliff_wind', when, false);
+    if (now >= snow.look) {
+      snow.look = now + 0.4;
+      snow.roof = covered(g);
+    }
+    const inCloud = p.y < g.level.snow.cloud - 1;
+    const k = snow.roof ? 0.3 : 1;
+    if (snow.cloud) snow.cloud.gn.gain.setTargetAtTime(inCloud ? SAMPLES.cloud_wind.gain * k : 0, now, 1);
+    if (snow.wind) snow.wind.gn.gain.setTargetAtTime(inCloud ? 0 : SAMPLES.cliff_wind.gain * k, now, 1);
+    const l = riding(g);
+    const hangs = l && !l.def.rail && l.moving;
+    if (hangs && !snow.cable) snow.cable = airLoop('cable_bed', when, false);
+    if (snow.cable) {
+      snow.cable.gn.gain.setTargetAtTime(hangs ? SAMPLES.cable_bed.gain : 0, now, hangs ? 0.3 : 0.12);
+      for (const s of snow.cable.srcs) s.playbackRate.setTargetAtTime(l?.quick ? 1.35 : 1, now, 0.5);
+    }
+    // The ore cart: at the ear when he sits in it.
+    const ore = l?.def.rail && l.moving ? l : null;
+    if (ore && !snow.ore) snow.ore = oreLoop(now);
+    if (snow.ore) {
+      const v = ore ? ore.v / 8 : 0;
+      snow.ore.gn.gain.setTargetAtTime(0.5 * v ** 0.7 * (snow.roof ? 1.4 : 1), now, 0.1);
+      snow.ore.f.frequency.setTargetAtTime(140 + 330 * v, now, 0.1);
+      if (ore && Math.abs(ore.k - snow.joint) > 4) {
+        snow.joint = ore.k;
+        for (const at of [0, 1.2 / Math.max(2, ore.v)]) {
+          noise({ at, dur: 0.05, gain: 0.2 + 0.16 * v, type: 'bandpass', from: 700 + 400 * v, q: 2 });
+          tone({ at, dur: 0.08, gain: 0.16, from: 150, to: 80, type: 'triangle' });
+        }
+      }
+    }
+  }
   /** Boards with air and water under them (a wooden bridge, a jetty): nothing under his feet down to the lake. */
   function overWater(g) {
     const p = g.player;
@@ -1262,6 +1340,40 @@ export function makeSound(opts = {}) {
   }
 
   const PLAY = {
+    // The carts of a town in the snow, the bell and what it brings down, the traps (Hank, SD's wave-11-snow).
+    ride: (g, ev) => {
+      const l = g.lifts.find((o) => o.id === ev.id);
+      const mine = l && riding(g) === l || ev.what === 'stop' && Math.hypot(ev.x - g.player.x, ev.z - g.player.z) < 2;
+      const w = mine ? { k: 1, pan: 0 } : place(g, ev.x, ev.z, 14);
+      if (l?.def.rail) {
+        if (ev.what === 'in') sample('lift_wood', { gain: 0.8 });
+        else noise({ dur: ev.what === 'stop' ? 0.5 : 0.25, gain: 0.3 * w.k, type: 'bandpass', from: ev.what === 'stop' ? 2400 : 500, to: ev.what === 'stop' ? 900 : 260, q: 3, pan: w.pan });
+        if (ev.what === 'stop') tone({ at: 0.4, dur: 0.18, gain: 0.4 * w.k, from: 110, to: 50, pan: w.pan });
+        opts.heard?.push(`ore cart ${ev.what} stand-in`);
+        return;
+      }
+      if (sample({ go: 'cable_start', stop: 'cable_stop', tower: 'cable_tower', fast: 'cable_fast' }[ev.what], { gain: w.k, pan: w.pan })) return;
+      noise({ dur: 0.25, gain: 0.25 * w.k, type: 'bandpass', from: 700, to: 300, q: 2, pan: w.pan });
+    },
+    pulled: (g, ev) => {
+      if (ev.sound !== 'bell') return;
+      const w = place(g, ev.x, ev.z, 40);
+      if (!sample('bell_snow', { gain: w.k, pan: w.pan })) tone({ dur: 2.5, gain: 0.3 * w.k, from: 330, to: 326, type: 'triangle', pan: w.pan });
+    },
+    slide: (g, ev) => {
+      if (ev.what === 'crack') {
+        sample('slide_crack', { at: 0.5 });
+        if (!sample('slide_run', { at: 0.5 })) noise({ at: 0.5, dur: 6, gain: 0.5, type: 'lowpass', from: 160, to: 420, attack: 2.6 });
+      } else if (ev.what === 'over') sample('slide_after');
+    },
+    trap: (g, ev) => {
+      const w = ev.by === 'player' ? { k: 1, pan: 0 } : place(g, ev.x, ev.z, 14);
+      if (sample(ev.by === 'shot' ? 'trap_shot' : 'trap_snap', { gain: w.k, pan: w.pan })) return;
+      click(0, 0.4 * w.k, 1900, w.pan);
+    },
+    bite: () => {
+      if (!sample('axe_ice', { gain: 0.8 })) click(0, 0.2, 3200);
+    },
     // The targets of a gallery fall with a small bell in them; a man of card falls with the ball's own sound (the
     // picture tells that one). He snaps up on a spring. And all of them down: the gallery's own chime.
     cardDown: (g, ev) => {
@@ -1572,6 +1684,7 @@ export function makeSound(opts = {}) {
         if (!sample('lasso_whirl')) noise({ dur: 0.18, gain: 0.08, type: 'bandpass', from: 500, to: 1300, q: 1, attack: 0.06 });
         return;
       }
+      if (ev.weapon === 'axe' && sample('axe_swing')) return;
       if (ev.blow && sample('heavy_swing')) return;
       const K = WEAPONS.knife;
       if (sample(ev.throw ? 'knife_throw' : 'knife_slash', { land: (peak) => Math.max(0, (ev.throw ? K.alt.at : K.primary.at) - peak) })) return;
@@ -1585,6 +1698,12 @@ export function makeSound(opts = {}) {
       laid = [sample('knife_draw', { land: (peak) => Math.max(0, KNIFE_NEXT - peak) })].filter(Boolean);
     },
     slash: (g, ev) => {
+      if (ev.weapon === 'axe' && ev.hit.kind !== 'none' && ev.hit.mat !== 'edge' && ev.hit.point) {
+        const w = place(g, ev.hit.point[0], ev.hit.point[2], 8);
+        const man = ev.hit.kind === 'enemy' || ev.hit.kind === 'head';
+        const name = man ? 'axe_flesh' : ev.hit.mat === 'ice' ? 'axe_ice' : KNIFE_SOFT.has(ev.hit.mat) ? 'thud_dirt' : KNIFE_WOOD.has(ev.hit.mat) ? 'axe_wood' : 'axe_stone';
+        if (sample(name, { gain: 0.4 + 0.6 * w.k, pan: w.pan })) return;
+      }
       if (ev.blow) {
         // The barrel: into a man, or against what stands there.
         if (ev.hit.kind === 'none' || ev.hit.mat === 'edge' || !ev.hit.point) return;
@@ -1652,6 +1771,7 @@ export function makeSound(opts = {}) {
         if (!sample('step_water', { gain: k })) noise({ dur: 0.16, gain: 0.14 * k, from: 1600, to: 500 });
         return;
       }
+      if (g.level.snow && !riding(g) && !covered(g) && sample('step_snow', { gain: k })) return;
       if (wood && overWater(g) && sample('step_bridge', { gain: k })) return;
       if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
@@ -1670,6 +1790,7 @@ export function makeSound(opts = {}) {
     },
     land: (g, ev) => {
       const k = Math.min(1, ev.speed / 10);
+      if (g.level.snow && !covered(g) && sample('land_snow', { gain: k })) return;
       if (sample('land', { gain: k })) return;
       noise({ dur: 0.12, gain: 0.3 * k, from: 600, to: 120 });
       tone({ dur: 0.12, gain: 0.35 * k, from: 110, to: 45 });
@@ -1883,6 +2004,7 @@ export function makeSound(opts = {}) {
     steam: (g, ev) => {
       const w = place(g, ev.x, ev.z, 20);
       const gain = 0.3 + 0.7 * w.k;
+      if (ev.snow && sample('snow_whirl', { gain, pan: w.pan })) return;
       if (sample('boss_steam', { gain, pan: w.pan })) return;
       if (sample('steam_off', { gain, pan: w.pan })) return;
       noise({ dur: 4.5, gain: 0.3 * gain, type: 'highpass', from: 2200, to: 3800, pan: w.pan });
@@ -2189,6 +2311,7 @@ export function makeSound(opts = {}) {
       peakStop();
       lakeStop();
       fairStop();
+      snowStop();
       yardStop();
       horseWait = [];
       if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.033);

@@ -119,6 +119,27 @@ export const FIGHTS = {
     chase: '%s runs for %to. After him!',
     goal: '%s is in %to. Follow his laugh',
   },
+  // The trapper in white fur, in the town on the cliff: a man you do not see. One slow, hard shot, then he must load: that is
+  // the moment. He throws up the snow, and when it falls he is somewhere else; where he stood lies a trap.
+  snow: {
+    health: 440,
+    phases: [0.67, 0.34],
+    keep: 0.08,
+    open: 1.6,
+    first: 5,
+    every: [9, 13], // seconds between two of his flights
+    close: 4, // nearer than this he does not wait for that
+    rest: 3.5, // but never sooner than this after the last one
+    whirl: 0.55,
+    cloud: { r: 3.4, time: 4.2 },
+    traps: 7, // no more than this many of his own lie about
+    run: 6,
+    lost: 7,
+    leash: 2,
+    shot: { aim: 0.95, damage: 26 }, // his warning is long and his ball is hard
+    reload: 1.7,
+    says: { whirl: '%s is gone in the snow. Mind his traps!' },
+  },
 };
 
 /** What flies: how it is thrown (metres a second over the ground, the pull down), and what it does where it ends. */

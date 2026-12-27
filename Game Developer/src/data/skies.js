@@ -14,7 +14,7 @@ import lake from '../../assets/models/lake/sky.json' with { type: 'json' };
 import circus from '../../assets/models/circus/sky.json' with { type: 'json' };
 
 /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
-const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1, dawn: 0.9 };
+const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1, dawn: 0.9, alpine: 1 };
 
 // Skies the look does not have yet: stand-ins of Wade, GD's ("mine"), each in the look's own form. A sky of the
 // same name in Virgil, AD's look.json takes its place the day it lands.
@@ -30,6 +30,18 @@ const STAND_INS = {
     fill: { sky: '#9dbcea', ground: '#b9b78c', power: 2.1, roof: { above: 0.6, below: 0.7 } },
     haze: { color: '#d8d2c8', density: 0.0046 },
     exposure: 1,
+    stars: 0,
+  },
+  //   alpine: sunrise in the snow, over the clouds (Robin, 2026-12-27: "Snow seems great!"). The sun low behind the cart as
+  //   it climbs, so the town on its cliff stands in the light; the shade on the snow is blue.
+  alpine: {
+    name: 'Sunrise in the snow',
+    sun: { azimuth: 148, height: 11.5, color: '#ffc896', power: 6.2 },
+    sky: { top: '#12465f', mid: '#2f8a94', low: '#9fc6b8', horizon: '#ffd0a4', glow: '#ffc890', ground: '#8fa0b8' },
+    clouds: { cover: 0.5, much: 0.7, lit: '#fff0dc', shade: '#8fa6c4', rim: '#ffd6b0' },
+    fill: { sky: '#86a8e0', ground: '#b4c4e0', power: 1.9, roof: { above: 0.6, below: 0.7 } },
+    haze: { color: '#c9d3e2', density: 0.0014 },
+    exposure: 0.92,
     stars: 0,
   },
 };

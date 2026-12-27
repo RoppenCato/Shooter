@@ -309,7 +309,7 @@ export function stepEnemy(g, e, dt, events, api) {
             if (aimingNow(g) >= (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).shooters) e.cool = range(g.rng, 0.2, 0.5);
             else {
               e.aiming = true;
-              e.aimT = T.aim;
+              e.aimT = shotOf(e)?.aim ?? T.aim;
               events.push({ type: 'aim', id: e.id });
             }
           }
@@ -537,6 +537,9 @@ export function startCombat(g, e, events, api) {
   }
 }
 
+/** A wanted man's own ball, if he has one: how long he aims, how hard it hits. */
+const shotOf = (e) => (e.fight ? FIGHTS[e.fight.kind].shot : null);
+
 function fire(g, e, T, dist, flat, dx, dz, events, api) {
   const p = g.player;
   const diff = DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal;
@@ -555,7 +558,7 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   let damage = 0;
   if (hit) {
     to = [p.x, p.y + p.eye - 0.35, p.z];
-    damage = Math.max(1, Math.round(T.damage * diff.damage * range(g.rng, 0.8, 1.2)));
+    damage = Math.max(1, Math.round((shotOf(e)?.damage ?? T.damage) * diff.damage * range(g.rng, 0.8, 1.2)));
     const ax = to[0] - from[0];
     const ay = to[1] - from[1];
     const az = to[2] - from[2];

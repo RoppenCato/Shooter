@@ -84,9 +84,9 @@ describe('every level has its boss and its stars', () => {
       expect(boss?.type).toBe('boss');
       expect(boss.name).toBeTruthy();
       expect(stars.length).toBe(3);
-      const far = length(l.spawn, boss);
+      const far = length(l.foot ?? l.spawn, boss);
       const apart = [length(stars[0], stars[1]), length(stars[1], stars[2]), length(stars[0], stars[2])];
-      console.log(`${data.id}: ${boss.name} is ${far} m in; the stars are ${apart.join(', ')} m from one another and ${stars.map((s) => length(l.spawn, s)).join(', ')} m from the start`);
+      console.log(`${data.id}: ${boss.name} is ${far} m in; the stars are ${apart.join(', ')} m from one another and ${stars.map((s) => length(l.foot ?? l.spawn, s)).join(', ')} m from the start`);
       expect(far).toBeGreaterThan(90);
       expect(Math.min(...apart)).toBeGreaterThan(40);
     });

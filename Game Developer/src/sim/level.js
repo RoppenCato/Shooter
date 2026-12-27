@@ -22,6 +22,8 @@ import { landBoxes, landFaults, landFloor } from '../data/land.js';
 import { PAPER } from '../data/paper.js';
 import { sideOf, tentBoxes } from '../data/tents.js';
 import { CIRCUS } from '../data/circus.js';
+import { CLIFF } from '../data/cliff.js';
+import { wayOf, placeOn } from './lifts.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
@@ -29,7 +31,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -554,6 +556,23 @@ export function readLevel(data, plans = PLANS) {
     });
   }
 
+  // Ice he can climb with the ice axe: a ladder for that hand alone. { at: [x, z], y0, y1, face (the way he looks), wide }.
+  for (const [n, q] of (data.ice ?? []).entries()) {
+    const at = twoNumbers(q.at);
+    if (!at || !SIDES.includes(q.face) || !(q.y1 > q.y0)) {
+      say(`Ice number ${n + 1} needs "at": [x, z], "y0", "y1" (the floor one steps off onto) and "face": n, s, w or e.`);
+      continue;
+    }
+    const yaw = (YAW[q.face] * Math.PI) / 180;
+    const nx = Math.round(-Math.sin(yaw));
+    const nz = Math.round(-Math.cos(yaw));
+    const half = num(q.wide, 2) / 2;
+    const lad = { id: `ice${n + 1}`, ice: true, x: at[0], z: at[1], y0: q.y0, y1: q.y1, nx, nz, w: half * 2, drawn: true };
+    if (nx) Object.assign(lad, { x0: Math.min(at[0] - nx * 0.4, at[0] + nx * 0.12), x1: Math.max(at[0] - nx * 0.4, at[0] + nx * 0.12), z0: at[1] - half, z1: at[1] + half });
+    else Object.assign(lad, { x0: at[0] - half, x1: at[0] + half, z0: Math.min(at[1] - nz * 0.4, at[1] + nz * 0.12), z1: Math.max(at[1] - nz * 0.4, at[1] + nz * 0.12) });
+    ladders.push(lad);
+  }
+
   const world = makeWorld(boxes, 4);
   world.ladders = ladders;
   // Water: "water": { "y": the height of its surface }. Whatever lies lower is under it (src/sim/player.js).
@@ -604,7 +623,49 @@ export function readLevel(data, plans = PLANS) {
     if ((d.locked || (d.secret && !d.found)) && !d.flat) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells, d.y0 - 0.5, d.y0 + 1);
   }
 
-  // The start
+  // What hangs on a cable and carries men, and the things one pulls (src/sim/lifts.js has the form of both).
+  const lifts = [];
+  for (const [n, raw] of (data.lifts ?? []).entries()) {
+    const lid = raw.id ?? `lift${n + 1}`;
+    const good = Array.isArray(raw.way) && raw.way.length >= 2 && raw.way.every(threeNumbers) && Array.isArray(raw.boxes) && raw.boxes.every((b) => Array.isArray(b) && b.length >= 7 && b.slice(0, 6).every(Number.isFinite));
+    if (!good || (!raw.twin && !(raw.speed > 0))) {
+      say(`The lift "${lid}" needs "way": two places or more [x, y, z], "speed" and "boxes".`);
+      continue;
+    }
+    const made = raw.boxes.map(([x0, y0, z0, x1, y1, z1, mat, how]) => ({ x0, y0, z0, x1, y1, z1, mat, see: how === 'see' || how === 'air' || how === 'gate', gate: how === 'gate', how: how ?? null }));
+    const flat = made.filter((b) => b.y1 <= 0.01);
+    if (!flat.length) say(`The lift "${lid}" has no floor (a box with its top at 0).`);
+    const floor = [Math.min(...flat.map((b) => b.x0)), Math.min(...flat.map((b) => b.z0)), Math.max(...flat.map((b) => b.x1)), Math.max(...flat.map((b) => b.z1))];
+    lifts.push({ id: lid, look: raw.look ?? 'cart', way: raw.way, wayOf: wayOf(raw.way, num(raw.sag, 0), !!raw.rail), speed: num(raw.speed, 1), fast: num(raw.fast, num(raw.speed, 1)), wait: num(raw.wait, 1.5), back: !!raw.back, rail: !!raw.rail, twin: raw.twin ?? null, boxes: made, floor });
+  }
+  for (const l of lifts) if (l.twin && !lifts.some((o) => o.id === l.twin && !o.twin)) say(`The lift "${l.id}" hangs with "${l.twin}", which the level does not have.`);
+  /** Where a lift's floor is as the level begins. */
+  const liftAt = (lid) => {
+    const l = lifts.find((o) => o.id === lid);
+    return l ? placeOn(l.wayOf, l.twin ? l.wayOf.length : 0) : null;
+  };
+  const pulls = [];
+  for (const [n, q] of (data.pulls ?? []).entries()) {
+    const o = local(q, `The pull number ${n + 1}`);
+    const at = twoNumbers(o.at);
+    if (!at || typeof q.text !== 'string' || (q.on && !liftAt(q.on)) || (q.fast && !liftAt(q.fast)) || (q.seat && !lifts.some((l) => l.id === q.seat && l.rail)) || (q.slide && !(data.slides ?? []).some((s) => s.id === q.slide))) say(`The pull number ${n + 1} needs "at", "text", and a "fast", an "on" or a "slide" the level has.`);
+    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, slide: q.slide ?? null, again: !!q.again, sound: q.sound ?? null });
+  }
+  // The snow that can come down, and the traps that lie in it (src/sim/snow.js).
+  const slides = [];
+  for (const [n, s] of (data.slides ?? []).entries()) {
+    if (!twoNumbers(s.x) || !Array.isArray(s.way) || !s.way.length || !s.way.every(threeNumbers)) say(`Slide number ${n + 1} needs "x": [west, east] and "way": the ledges it comes over, [[north, south, height], ...].`);
+    else slides.push({ id: s.id ?? `slide${n + 1}`, x: s.x, way: s.way, text: s.text ?? null });
+  }
+  const traps = [];
+  for (const [n, t] of (data.traps ?? []).entries()) {
+    const at = twoNumbers(t.at);
+    if (!at || !inside(at[0], at[1])) say(`Trap number ${n + 1} needs "at": [x, z] inside the level.`);
+    else traps.push({ x: at[0], y: num(t.y, base(at[0], at[1])), z: at[1] });
+  }
+
+  // The start. `then`: [x, z, y], where he sets foot when he comes in some other way than on foot (a cart on a cable):
+  // from there everything must be walked to.
   const sp = data.spawn ?? {};
   const spawnAt = twoNumbers(sp.at);
   const spawn = { x: spawnAt ? spawnAt[0] : (bx0 + bx1) / 2, y: 0, z: spawnAt ? spawnAt[1] : (bz0 + bz1) / 2, yaw: (num(sp.yaw, 0) * Math.PI) / 180 };
@@ -613,12 +674,18 @@ export function readLevel(data, plans = PLANS) {
   else if (!inside(spawn.x, spawn.z)) say(`The start (${spawn.x}, ${spawn.z}) is outside the level's bounds.`);
   else if (blockedAt(world, spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight) || inThing(spawn.x, spawn.y, spawn.z, PLAYER.radius, PLAYER.standHeight)) say(`The start (${spawn.x}, ${spawn.z}) is inside something solid.`);
 
+  const foot = threeNumbers(sp.then) ? { x: sp.then[0], z: sp.then[1], y: sp.then[2] } : spawn;
+
   // The outlaws
   const enemies = [];
   const enemyIds = new Set();
   for (const [n, rawEnemy] of (data.enemies ?? []).entries()) {
     const eid = rawEnemy.id ?? `outlaw${n + 1}`;
-    const e = local(rawEnemy, `The outlaw "${eid}"`);
+    let e = local(rawEnemy, `The outlaw "${eid}"`);
+    // A man in a cart on a cable: his place is round its middle, and he stays in it.
+    const car = rawEnemy.on ? liftAt(rawEnemy.on) : null;
+    if (rawEnemy.on && !car) say(`The outlaw "${eid}" is on the lift "${rawEnemy.on}", which the level does not have.`);
+    if (car && twoNumbers(e.at)) e = { ...e, at: [car.x + e.at[0], car.z + e.at[1]], y: car.y, hold: true };
     const at = twoNumbers(e.at);
     if (!ENEMIES[e.type]) {
       say(`The outlaw "${eid}" is a "${e.type}", which the game does not know; the kinds are ${Object.keys(ENEMIES).join(', ')}.`);
@@ -633,7 +700,7 @@ export function readLevel(data, plans = PLANS) {
     const y = num(e.y, floorAt(world, at[0], at[1], ENEMY_BODY.r, base(at[0], at[1])));
     if (!inside(at[0], at[1])) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
     else if (blockedAt(world, at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h) || inThing(at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) stands inside something solid.`);
-    else if (!blockedAt(world, at[0], y - 0.3, at[1], ENEMY_BODY.r, 0.25)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) has nothing under his feet at height ${y}.`);
+    else if (!car && !blockedAt(world, at[0], y - 0.3, at[1], ENEMY_BODY.r, 0.25)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) has nothing under his feet at height ${y}.`);
     // His round: [x, z], or [x, z, y] for a stop on another floor.
     const patrol = (e.patrol ?? []).filter((q) => Array.isArray(q) && q.length >= 2 && q.every(Number.isFinite)).map((q) => [q[0], q[1], num(q[2], y)]);
     if (e.carries && !PICKUPS[e.carries]) say(`The outlaw "${eid}" carries "${e.carries}", which the game does not know.`);
@@ -735,7 +802,7 @@ export function readLevel(data, plans = PLANS) {
     for (const d of doors) if (!d.secret) for (const c of d.cells) open.blocked[c] = 0;
     for (const e of enemies) {
       if (e.hold || ENEMIES[e.type].peaceful) continue;
-      const way = findPath(open, spawn.x, spawn.y, spawn.z, e.x, e.y, e.z, 400000);
+      const way = findPath(open, foot.x, foot.y, foot.z, e.x, e.y, e.z, 400000);
       const there = way && Math.abs(way[way.length - 1][2] - e.y) < 0.6;
       // A man above the ground with no stair to him holds his post (a roof, a balcony reached by a ladder); a
       // man on the ground must be reachable.
@@ -778,13 +845,13 @@ export function readLevel(data, plans = PLANS) {
     for (const d of doors) if (!d.secret && !sets.some((s) => s.opens === d.id)) for (const c of d.cells) plain.blocked[c] = 0;
     for (const p of pickups) {
       if (p.kind !== 'star') continue;
-      const way = findPath(plain, spawn.x, spawn.y, spawn.z, p.x, p.y, p.z, 400000);
+      const way = findPath(plain, foot.x, foot.y, foot.z, p.x, p.y, p.z, 400000);
       const end = way?.[way.length - 1];
       if (!end || Math.hypot(end[0] - p.x, end[1] - p.z) > PICKUP_REACH - 0.4 || Math.abs(end[2] - p.y) > 0.8) say(`The gold star ${p.where} at (${p.x}, ${p.z}), height ${p.y}, cannot be walked to from the start.`);
     }
     for (const p of pickups) {
       if (p.y > 0.6 || p.kind === 'star') continue;
-      if (!findPath(open, spawn.x, spawn.y, spawn.z, p.x, p.y, p.z, 400000)) say(`The ${p.kind} at (${p.x}, ${p.z}) cannot be walked to from the start.`);
+      if (!findPath(open, foot.x, foot.y, foot.z, p.x, p.y, p.z, 400000)) say(`The ${p.kind} at (${p.x}, ${p.z}) cannot be walked to from the start.`);
     }
   }
   for (const e of enemies) delete e.perch;
@@ -818,6 +885,11 @@ export function readLevel(data, plans = PLANS) {
     pickups,
     secrets,
     places,
+    lifts,
+    pulls,
+    slides,
+    traps,
+    foot,
     goal,
     // Where the title's picture is taken from: [x, z], the eye's height, which way (degrees), how near.
     front: data.front ? { x: data.front.at[0], z: data.front.at[1], y: data.front.y ?? 1.7, yaw: ((data.front.yaw ?? 0) * Math.PI) / 180, pitch: ((data.front.pitch ?? 0) * Math.PI) / 180, zoom: data.front.zoom ?? 0.8, drift: data.front.drift ?? 0.6 } : null,
@@ -836,6 +908,8 @@ export function readLevel(data, plans = PLANS) {
     circus: data.circus === true, // Virgil, AD draws all of it (assets/models/circus/circus.js)
     queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
     lake: data.lake === true, // and here the water, the far land and the houses (assets/models/lake/amber.js)
+    rails: data.rails ?? null, // the picture of a track (src/view/rails.js)
+    snow: data.snow === true ? {} : data.snow ?? null, // the picture: snow on all that lies open, snow in the air (src/view/snow.js)
     horses,
     cards,
     sets,

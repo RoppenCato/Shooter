@@ -114,3 +114,25 @@ export function buildLasso(M, kit) {
   g.add(muzzle);
   return { group: g, muzzle, coil, loop, rest: [0.15, -0.1, -0.38], turn: [0.02, 0.12, 0], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
 }
+
+/** The ice axe: an ash shaft, a head with a long pick before and an adze behind. */
+export function buildAxe(M, kit) {
+  const g = new THREE.Group();
+  const axe = new THREE.Group();
+  g.add(axe);
+  axe.scale.set(0.86, 0.8, 0.86);
+  const ash = new THREE.MeshStandardMaterial({ color: '#8a6238', roughness: 0.75 });
+  kit.box(axe, ash, 0.022, 0.46, 0.03, 0, 0.13, 0);
+  kit.box(axe, M.cuff, 0.026, 0.13, 0.034, 0, 0.0, 0);
+  kit.box(axe, M.steel, 0.028, 0.05, 0.05, 0, 0.345, 0);
+  // The pick: three lengths, each a little lower and thinner than the last.
+  kit.box(axe, M.steel, 0.016, 0.036, 0.08, 0, 0.35, -0.06, -0.08);
+  kit.box(axe, M.steel, 0.012, 0.026, 0.08, 0, 0.338, -0.132, -0.24);
+  kit.box(axe, M.steel, 0.008, 0.015, 0.07, 0, 0.314, -0.198, -0.42);
+  kit.box(axe, M.steel, 0.06, 0.012, 0.075, 0, 0.348, 0.055, 0.12);
+  kit.box(axe, M.brass, 0.028, 0.012, 0.036, 0, -0.1, 0);
+  kit.hand(g, M, 0.004, -0.012, 0.012, 0.3, 0.3, 0);
+  const muzzle = at(0, 0.3, -0.24);
+  g.add(muzzle);
+  return { group: g, muzzle, axe, rest: [0.215, -0.225, -0.5], turn: [-0.28, 0.32, -0.16], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
+}

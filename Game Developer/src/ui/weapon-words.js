@@ -13,4 +13,5 @@ export const WORDS = {
   sawnoff: ['For a very small room.', 'One barrel, and the next at once', 'Both barrels'],
   dynamite: ['Three sticks to start with, five at the most.', 'Light it, hold it, let go to throw. Do not hold it too long', 'Lay one down. A ball sets it off'],
   lasso: ['It never runs out.', 'Pull a man off his feet or off a roof, or fetch a thing that lies about', 'Catch a roof or a beam and be pulled up to it'],
+  axe: ['Quiet and heavy. The only thing that holds in ice.', 'Chop', 'Hold it in ice and climb. Or hook a man off his feet'],
 };

@@ -1,0 +1,13 @@
+{
+  "name": "bell_snow",
+  "category": "wave-11-snow",
+  "gain": 0.631,
+  "use": "the church bell, rung once by his own hand or by a ball (5 s). Placed at the bell, reach 40 m",
+  "variations": [
+    {
+      "file": "bell_snow_1.wav",
+      "seconds": 5,
+      "peak_dbfs": -1
+    }
+  ]
+}

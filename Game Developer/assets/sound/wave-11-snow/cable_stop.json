@@ -1,0 +1,13 @@
+{
+  "name": "cable_stop",
+  "category": "wave-11-snow",
+  "gain": 0.654,
+  "use": "it bumps in, on its first sample (lift 'stop'); the big wheel runs down behind it for 2.7 s. At the ear",
+  "variations": [
+    {
+      "file": "cable_stop_1.wav",
+      "seconds": 2.751,
+      "peak_dbfs": -1
+    }
+  ]
+}

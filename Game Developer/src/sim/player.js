@@ -44,6 +44,12 @@ export function makePlayer(spawn) {
     wet: 0, // how deep his feet are under the water, in metres (0: dry)
     swim: false, // he swims: the water carries him, and his hands are full of it
     float: 0, // 0 upright to 1 lying in the water
+    axe: false, // the ice axe is in his hand and Mouse 2 held: ice holds him as a ladder does
+    bite: false, // it holds in the ice now
+    snared: 0, // seconds a bear trap still holds him
+    seat: null, // the cart on rails he sits in (src/sim/lifts.js)
+    seatOff: null, // how far he still is from its seat as he gets in
+    seatTurn: 0, // and how far he still has to turn to its front
     pull: null, // the lasso holds and pulls him: where to (src/sim/hands.js)
   };
 }
@@ -85,7 +91,7 @@ export function stepPlayer(world, p, input, dt, events) {
   // Crouching: down at once, up only where there is room to stand. Not in water over the knee: his head stays out.
   if (input.crouch && p.wet <= P.wadeCrouch) p.crouching = true;
   else if (p.crouching && !blockedAt(world, p.x, p.y, p.z, p.r, P.standHeight)) p.crouching = false;
-  const target = p.crouching ? 1 : 0;
+  const target = p.crouching ? 1 : p.seat ? 0.42 : 0; // in a cart he sits: his eyes over its side
   const dc = dt / P.crouchTime;
   p.crouch += Math.max(-dc, Math.min(dc, target - p.crouch));
   p.h = P.standHeight + (P.crouchHeight - P.standHeight) * p.crouch;
@@ -99,6 +105,16 @@ export function stepPlayer(world, p, input, dt, events) {
     p.eye += (Math.min(p.eye, P.swimEye) - p.eye) * p.float;
   }
   p.sneaking = !!input.sneak;
+
+  // In the cart on its rails: it takes him along (src/sim/lifts.js).
+  if (p.seat) {
+    p.pull = null;
+    p.ladder = null;
+    p.vx = p.vy = p.vz = 0;
+    p.onGround = true;
+    p.noise = 0;
+    return;
+  }
 
   // The rope pulls him: his keys do nothing but let go of it (Space, Ctrl).
   if (p.pull) {
@@ -116,6 +132,7 @@ export function stepPlayer(world, p, input, dt, events) {
   }
   let top = p.crouching ? P.crouchSpeed : p.sneaking ? P.sneakSpeed : P.runSpeed;
   top *= (1 - p.aimSlow) * (1 - p.burden);
+  if (p.snared > 0) top = 0; // a trap holds his leg
   if (p.swim) top = Math.min(top, P.swimSpeed);
   else if (p.wet > 0.15) top *= 1 - P.wadeSlow * Math.min(1, p.wet / P.swimDepth);
   const sin = Math.sin(p.yaw);
@@ -134,7 +151,7 @@ export function stepPlayer(world, p, input, dt, events) {
   p.vz += az;
 
   // Jumping: a press a moment before landing still counts, and so does one a moment after walking off an edge.
-  p.jumpBuf = input.jump && !p.swim ? P.jumpBuffer : Math.max(0, p.jumpBuf - dt);
+  p.jumpBuf = input.jump && !p.swim && !(p.snared > 0) ? P.jumpBuffer : Math.max(0, p.jumpBuf - dt);
   // On a ladder Space lets go of it.
   p.offLadder = Math.max(0, p.offLadder - dt);
   if (p.ladder && !p.onGround && input.jump) {
@@ -156,6 +173,9 @@ export function stepPlayer(world, p, input, dt, events) {
   // a barrel in both arms.
   const lad = jumped || p.offLadder > 0 || p.burden > 0 ? null : ladderAt(world, p);
   p.ladder = false;
+  const bitten = !!lad?.ice;
+  if (bitten && !p.bite) events.push({ type: 'bite', x: p.x, y: p.y + p.eye, z: p.z });
+  p.bite = bitten;
   if (lad) {
     const push = top > 0 ? (wx * lad.nx + wz * lad.nz) / top : 0;
     let way = 0;
@@ -306,6 +326,7 @@ function ladderAt(world, p) {
   if (!list) return null;
   for (let k = 0; k < list.length; k++) {
     const l = list[k];
+    if (l.ice && !p.axe) continue; // too smooth for bare hands
     if (p.x + p.r > l.x0 && p.x - p.r < l.x1 && p.z + p.r > l.z0 && p.z - p.r < l.z1 && p.y <= l.y1 + 0.05 && p.y + p.h > l.y0) return l;
   }
   return null;

@@ -7,10 +7,11 @@ import noonTrain from './noon-train.js';
 import canyonQueen from './canyon-queen.js';
 import amberLake from './amber-lake.js';
 import paperCircus from './paper-circus.js';
+import silverStair from './silver-stair.js';
 import trialHouses from './trial-houses.js';
 import { PICKUPS } from '../pickups.js';
 
-export const LEVELS = [bitterWells, lanternGulch, noonTrain, canyonQueen, amberLake, paperCircus];
+export const LEVELS = [bitterWells, lanternGulch, noonTrain, canyonQueen, amberLake, paperCircus, silverStair];
 
 // Trials: places to try a thing in, no levels of the game. One is on no card of the menu and comes after the
 // levels only when its own link names it (?level=<its id>).

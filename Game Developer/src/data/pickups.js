@@ -19,6 +19,7 @@ export const PICKUPS = {
   'weapon-derringer': { weapon: 'derringer', text: "Lady's pistol" },
   'weapon-dynamite': { weapon: 'dynamite', text: 'Dynamite' },
   'weapon-lasso': { weapon: 'lasso', text: 'Lasso' },
+  'weapon-axe': { weapon: 'axe', text: 'Ice axe' },
   knife: { weapon: 'knife', text: 'Bowie knife' }, // one more knife, if he carries fewer than three
   'key-iron': { key: 'iron', text: 'Iron key' },
   'key-brass': { key: 'brass', text: 'Brass key' },

@@ -1,0 +1,13 @@
+{
+  "name": "trap_shot",
+  "category": "wave-11-snow",
+  "gain": 0.759,
+  "use": "a ball sets one off (trap, by 'shot'): the ball on iron, then the jaws. Placed, reach 14 m",
+  "variations": [
+    {
+      "file": "trap_shot_1.wav",
+      "seconds": 0.282,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -267,6 +267,35 @@ const roofFill = (c) => `#include <lights_fragment_begin>
 }
 #endif`;
 
+/** Turns a warm rock's paint into cold grey stone with a breath of violet: for a mountain in the snow. */
+export function chill(material) {
+  const inner = material.onBeforeCompile;
+  const key = material.customProgramCacheKey.bind(material);
+  material.onBeforeCompile = (shader, renderer) => {
+    inner.call(material, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float chillK = dot( diffuseColor.rgb, vec3( 0.5, 0.4, 0.1 ) );
+  diffuseColor.rgb = mix( vec3( chillK ), diffuseColor.rgb, 0.16 ) * vec3( 0.98, 1.04, 1.34 );
+}`);
+  };
+  material.customProgramCacheKey = () => `cold-${key()}`;
+  return material;
+}
+
+/** Snow on all that looks up and lies open to the sky: 0 none, 1 all (a level's "snow"). The far slopes and a room have none. */
+export const snowOn = { value: 0 };
+const SNOW_AT = '#include <normal_fragment_maps>';
+const SNOW = `${SNOW_AT}
+#ifndef NO_SNOW
+if ( uSnow > 0.0 ) {
+  float snowUp = ( vec4( normal, 0.0 ) * viewMatrix ).y;
+  float snowRough = sin( vSnowAt.x * 1.7 + vSnowAt.z * 0.9 ) * sin( vSnowAt.z * 2.3 - vSnowAt.x * 0.6 + vSnowAt.y ) + 0.5 * sin( vSnowAt.x * 5.1 + vSnowAt.y * 3.0 ) * sin( vSnowAt.z * 4.3 );
+  float snowK = uSnow * smoothstep( 0.44, 0.62, snowUp + 0.1 * snowRough ) * smoothstep( 0.5, 0.78, vSkyVis + 0.06 * snowRough );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.86, 0.96 ) * ( 0.97 + 0.03 * snowRough ), snowK );
+}
+#endif`;
+
 /**
  * Makes a material take the fill light by the rule above. With no uniform, each corner's own number is used (the
  * batches above); with a uniform { value }, one number for the whole thing (a man, a door).
@@ -282,10 +311,12 @@ export function skyLit(material, uniform = null) {
         .replace('#include <lights_fragment_begin>', roofFill('skyVisAll'));
     } else {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float skyVis;\nvarying float vSkyVis;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyVis = skyVis;');
+        .replace('#include <common>', '#include <common>\nattribute float skyVis;\nvarying float vSkyVis;\nvarying vec3 vSnowAt;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyVis = skyVis;\nvSnowAt = ( modelMatrix * vec4( position, 1.0 ) ).xyz;');
+      shader.uniforms.uSnow = snowOn;
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying float vSkyVis;\n${ROOF_PARS}`)
+        .replace('#include <common>', `#include <common>\nvarying float vSkyVis;\nvarying vec3 vSnowAt;\nuniform float uSnow;\n${ROOF_PARS}`)
+        .replace(SNOW_AT, SNOW)
         .replace('#include <lights_fragment_begin>', roofFill('vSkyVis'));
     }
     stepped(shader);

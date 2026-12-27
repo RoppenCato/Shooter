@@ -236,6 +236,17 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
         rest(t);
         if (w.mag[id] <= 0) putAway();
       }
+    } else if (W.hand === 'axe') {
+      // The ice axe: Mouse 1 chops, held it keeps chopping. Mouse 2 hooks a man, or holds in the ice before him: then the
+      // hand is busy (src/sim/player.js).
+      const hook = !!input.altPressed && !input.firePressed && !player.ladder;
+      if (resting || w.swing || player.bite || !(hook || input.fire || w.want > 0)) return;
+      w.want = 0;
+      w.wantAlt = 0;
+      const S = hook ? W.alt : W.primary;
+      w.swing = { t: S.at, throw: false, back: false, blow: hook };
+      rest(S.interval);
+      events.push({ type: 'swing', weapon: id, throw: false, back: false, blow: hook });
     } else if (!resting && (input.firePressed || input.altPressed) && blade.throwRope(!input.firePressed)) rest(input.firePressed ? W.primary.interval : W.alt.interval);
     return;
   }

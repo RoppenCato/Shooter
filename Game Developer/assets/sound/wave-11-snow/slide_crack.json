@@ -1,0 +1,13 @@
+{
+  "name": "slide_crack",
+  "category": "wave-11-snow",
+  "gain": 0.832,
+  "use": "the snow lets go high up (slide 'crack'), half a second to a second after the bell. Not placed, or placed high with a very long reach",
+  "variations": [
+    {
+      "file": "slide_crack_1.wav",
+      "seconds": 1.761,
+      "peak_dbfs": -1
+    }
+  ]
+}

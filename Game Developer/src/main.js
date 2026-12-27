@@ -65,7 +65,7 @@ let ranch = null;
   else report(`The ranch cannot be read:\n  ${r.errors.join('\n  ')}`);
 }
 /** `?guns=1`: every weapon there is, the new ones on the keys and the rest on the wheel. */
-const ALL_GUNS = ['knife', 'revolver', 'heavy', 'pair', 'derringer', 'dynamite', 'lasso', 'rifle', 'shotgun', 'sawnoff', 'longrifle'];
+const ALL_GUNS = ['knife', 'revolver', 'heavy', 'pair', 'derringer', 'dynamite', 'lasso', 'axe', 'rifle', 'shotgun', 'sawnoff', 'longrifle'];
 
 const settings = loadSettings();
 let save = loadSave();
@@ -308,6 +308,11 @@ function step() {
   sound.onEvents(g, events);
   for (const ev of events) {
     if (ev.type === 'opens') opens(ev.page);
+    else if (ev.type === 'turned') {
+      // The cart he sits in goes round a bend, and his look with it.
+      input.setLook(input.yaw + ev.by, input.pitch);
+      dev.yaw += ev.by;
+    }
     else if (ev.type === 'pickup' && ev.weapon) {
       // Found is his for good, whatever becomes of him here ("mine", Wade, GD).
       const next = recordFound(save, ev.weapon);

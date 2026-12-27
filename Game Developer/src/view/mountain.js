@@ -14,9 +14,11 @@ import * as THREE from 'three';
 import { RISE } from '../data/land.js';
 import { GRAND } from '../data/grand.js';
 import { LAKE } from '../data/lake.js';
+import { CLIFF } from '../data/cliff.js';
 import { SKIES } from '../data/skies.js';
 import { mine } from '../../assets/models/queen/queen.js';
-import { skyLit, rgb } from './batch.js';
+import { chill, skyLit, rgb } from './batch.js';
+import { buildCaves } from './caves.js';
 import { PALETTE } from '../data/skies.js';
 import { makeRng, range, next, hash } from '../sim/rand.js';
 
@@ -26,7 +28,7 @@ const GRASS = PALETTE.grass.map((c) => rgb(c, 1.18));
 const MEADOW = PALETTE.leaves.map((c) => rgb(c, 1.3)); // by water the grass is green (a stand-in of Wade, GD's)
 const MUD = [0.13, 0.2, 0.21]; // the lake's bed
 /** The plans this picture knows how to dress: the mountain hotel's and the lake village's. */
-const OWN = { ...GRAND, ...LAKE };
+const OWN = { ...GRAND, ...LAKE, ...CLIFF };
 
 const sstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -177,6 +179,12 @@ export function landShape(level) {
     const s = sstep(m, m + w, d);
     const apron = e.y - 0.15 - 1.0 * sstep(0, m + 0.5, d) + 0.7 * (n3 - 0.5) * sstep(0.4, 2.5, d);
     if (level.queen) return { y: apron + (deep - 4 - apron) * s, d, top: false };
+    if (level.snow) {
+      // Over the cloud far off other mountains stand, sharp, in ranks.
+      const ridge = (f, o) => 1 - Math.abs(vnoise(x * f + o, z * f + o * 1.3) * 2 - 1);
+      const high = 300 * ridge(0.0021, 11.3) ** 2.4 * (0.35 + 0.9 * vnoise(x * 0.0009 + 4, z * 0.0009 + 8)) + 60 * ridge(0.0075, 3.7) ** 2;
+      return { y: apron + (deep + high * sstep(190, 620, d) - apron) * s, d, top: false };
+    }
     return { y: apron + (far - apron) * s, d, top: rise > 0.98 };
   };
   const open = (x, z) => openInfo(x, z).y;
@@ -185,7 +193,7 @@ export function landShape(level) {
     const t = r.dir === 'n' ? (z1 - z) / (z1 - z0) : r.dir === 's' ? (z - z0) / (z1 - z0) : r.dir === 'w' ? (x1 - x) / (x1 - x0) : (x - x0) / (x1 - x0);
     return Math.min(r.y1, Math.max(r.y0, r.y0 + (r.y1 - r.y0) * Math.min(1, Math.max(0, t)) + RISE / 2));
   };
-  const rockTop = (k, x, z) => k.top + Math.min(80, 0.3 * beyond(x, z)) + 4.5 * vnoise(x * 0.07 + 2, z * 0.07 + 6) + 1.5 * vnoise(x * 0.23, z * 0.23);
+  const rockTop = (k, x, z) => k.top + (level.snow ? Math.min(330, 0.85 * beyond(x, z)) + 26 * sstep(20, 140, beyond(x, z)) * vnoise(x * 0.016 + 9, z * 0.016 + 4) : Math.min(80, 0.3 * beyond(x, z))) + 4.5 * vnoise(x * 0.07 + 2, z * 0.07 + 6) + 1.5 * vnoise(x * 0.23, z * 0.23);
 
   /** What kind of land a place is: { hole } | { flat } | { ramp } | { rock } | { open }. */
   const kind = (x, z) => {
@@ -257,12 +265,12 @@ function lines(lo, hi, own, far) {
 }
 
 /** The rock's bands, low to high: a strip of colours the material reads by height. Each is a tint over the rock's paint. */
-function strataTexture(seed, calm = false) {
+function strataTexture(seed, calm = false, cold = false) {
   const rng = makeRng(hash(`strata:${seed}`));
   const N = 512;
   const SPAN = 200; // metres the strip covers, from -100 to 100
   // `calm`: a bank by a lake is earth and stone in a few quiet courses, not a canyon's wall.
-  const tints = calm ? [[1.0, 1.0, 1.0], [0.92, 0.92, 0.9], [1.06, 1.04, 1.0], [0.86, 0.86, 0.88]] : [
+  const tints = cold ? [[1.0, 1.0, 1.02], [0.9, 0.9, 0.96], [1.12, 1.08, 1.06], [0.82, 0.82, 0.92], [1.04, 0.98, 1.0]] : calm ? [[1.0, 1.0, 1.0], [0.92, 0.92, 0.9], [1.06, 1.04, 1.0], [0.86, 0.86, 0.88]] : [
     [1.0, 1.0, 1.0],
     [1.0, 1.0, 1.0],
     [1.28, 1.16, 0.98],
@@ -402,6 +410,14 @@ void main() {
   });
 }
 
+/** The ground of a level in the snow brings its own colour of snow: the paint over all things leaves it be. */
+function trodden(ground) {
+  const m = skyLit(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  m.defines = { ...(m.defines ?? {}), NO_SNOW: 1 };
+  m.name = `${ground.name || 'ground'}-snow`;
+  return m;
+}
+
 class Part {
   constructor() {
     this.pos = [];
@@ -516,6 +532,12 @@ function buildLand(level, shape, mats, probe, time) {
     const n2 = vnoise(x * 0.19 + 9, z * 0.19 + 3);
     const n3 = vnoise(x * 0.8, z * 0.8);
     const walked = !!(k.flat || k.ramp);
+    if (level.snow) {
+      // Snow, blue in its hollows; where they walk it is trodden grey.
+      const t = walked ? sstep(0.34, 0.62, n2 * 0.6 + n1 * 0.4 + (y > 30 ? 0.05 : -0.2)) * 0.55 : 0;
+      const v = 0.94 + 0.08 * n3;
+      return [(0.8 - 0.3 * t) * v, (0.86 - 0.34 * t) * v, (0.96 - 0.38 * t) * v];
+    }
     const g = lake ? sstep(0.12, 0.34, n1 + (walked ? 0.22 : 0.4)) : sstep(0.36, 0.6, n1 + (walked ? 0.04 : 0.2)) * (y < deep + 30 ? 0.35 : 1);
     const wet = lake ? 1 - sstep(lake.y - 0.7, lake.y + 0.15, y) : 0;
     const r = walked ? shape.road(k, x, z) : 0;
@@ -788,15 +810,16 @@ function buildLand(level, shape, mats, probe, time) {
   river.position.set((bx0 + bx1) / 2, lake ? lake.y : deep + (land.river ?? 4.2), (bz0 + bz1) / 2);
   river.name = lake ? 'land-lake' : 'land-river';
   if (lake) river.renderOrder = 2;
-  const strata = strataTexture(level.id, !!lake);
-  const cliff = cliffMaterial(mats.rock.map, strata);
-  const top = ground.mesh(mats.ground, 'land');
+  const strata = strataTexture(level.id, !!lake, !!level.snow);
+  const cliff = level.snow ? chill(cliffMaterial(mats.rock.map, strata)) : cliffMaterial(mats.rock.map, strata);
+  const top = ground.mesh(level.snow ? trodden(mats.ground) : mats.ground, 'land');
   top.receiveShadow = true;
   const side = rock.mesh(cliff, 'land-rock');
   side.receiveShadow = true;
   side.castShadow = true;
+  if (level.snow) river.visible = false; // the cloud lies over it
   return {
-    meshes: [top, side, river],
+    meshes: [top, side, river, ...(land.caves?.length ? [buildCaves(land, mats.rock.map)] : [])],
     dispose() {
       strata.tex.dispose();
       cliff.dispose();

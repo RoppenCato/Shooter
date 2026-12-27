@@ -16,6 +16,7 @@ import { damageThing, shootSoft } from './things.js';
 import { FIGHTS, FLYING, STEAM } from '../data/bosses.js';
 import { ENEMIES, ENEMY_BODY as B, DIFFICULTY } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
+import { layTrap } from './snow.js';
 
 const harm = (g) => (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).damage;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -46,6 +47,7 @@ export function fightHurt(e, damage) {
 /** He has fired: the next of the row follows at once, or his gun is empty. */
 export function fightFired(e) {
   const f = e.fight;
+  if (f.kind === 'snow') begin(e, 'reload', FIGHTS.snow.reload);
   if (f.kind !== 'duel') return;
   const F = f.phase > 0 ? { ...FIGHTS.duel, ...FIGHTS.duel.late } : FIGHTS.duel;
   f.rounds -= 1;
@@ -296,6 +298,47 @@ const FIGHT = {
       return { face: s.lastFace };
     }
     return null;
+  },
+
+  snow(g, e, f, F, dt, events, api, s, done) {
+    if (!f.begun) {
+      f.begun = true;
+      e.hold = true; // between two places he stands still
+      f.cool = F.first;
+    }
+    f.cool -= dt;
+    f.mark += dt; // since he last was gone
+    if (f.run) {
+      const order = running(g, e, F, dt);
+      if (order) return order;
+    }
+    if (e.act === 'whirl') {
+      if (!done()) return { face: s.face };
+      end(e);
+      g.clouds.push({ x: e.x, y: e.y + 1, z: e.z, r: F.cloud.r, t: 0, time: F.cloud.time, hurt: 0, snow: true });
+      events.push({ type: 'steam', snow: true, x: e.x, y: e.y + 1, z: e.z, r: F.cloud.r, time: F.cloud.time });
+      if (e.onGround && g.traps.length - g.level.traps.length < F.traps) layTrap(g, e.x, e.y, e.z);
+      f.cool = range(g.rng, ...F.every);
+      f.mark = 0;
+      if (f.posts.length) {
+        runTo(e, nextPost(g, e));
+        return running(g, e, F, dt);
+      }
+      f.hold = null;
+    }
+    if (f.due || (f.posts.length && e.hasLos && f.mark > F.rest && (f.cool <= 0 || (s.flat < F.close && Math.abs(s.up) < 2)))) {
+      if (f.due || f.phase === 0) tell(e, 'whirl', events);
+      f.due = false;
+      begin(e, 'whirl', F.whirl);
+      return { face: s.face };
+    }
+    if (e.act === 'reload') {
+      if (!done()) return { face: s.face };
+      end(e);
+    }
+    // He does not come nearer: he waits at his place till he sees somebody.
+    if (e.hasLos) return Math.hypot(e.homeX - e.x, e.homeZ - e.z) > 0.8 ? { tx: e.homeX, tz: e.homeZ, ty: e.homeY, speed: ENEMIES.boss.speed, face: s.face } : null;
+    return Math.hypot(e.homeX - e.x, e.homeZ - e.z) > 0.7 ? { tx: e.homeX, tz: e.homeZ, ty: e.homeY, speed: ENEMIES.boss.speed, byPath: true } : { face: s.lastFace };
   },
 
   steam(g, e, f, F, dt, events, api, s, done) {
@@ -618,7 +661,7 @@ export function stepFlying(g, dt, events, api) {
     for (const c of g.clouds) {
       c.t += dt;
       c.hurt -= dt;
-      if (c.hurt > 0 || c.t > c.time - 1.2 || !p.alive) continue;
+      if (c.snow || c.hurt > 0 || c.t > c.time - 1.2 || !p.alive) continue;
       if (Math.hypot(p.x - c.x, p.y + 1 - c.y, p.z - c.z) < c.r * 0.8) {
         c.hurt = STEAM.every;
         api.hurtPlayer(Math.max(1, Math.round(STEAM.damage * harm(g))), c.x, c.z);

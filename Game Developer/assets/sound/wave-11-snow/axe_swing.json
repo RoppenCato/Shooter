@@ -1,0 +1,18 @@
+{
+  "name": "axe_swing",
+  "category": "wave-11-snow",
+  "gain": 0.204,
+  "use": "the axe through the air, started with the press: it passes at about 0.08 s",
+  "variations": [
+    {
+      "file": "axe_swing_1.wav",
+      "seconds": 0.342,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "axe_swing_2.wav",
+      "seconds": 0.371,
+      "peak_dbfs": -1
+    }
+  ]
+}
