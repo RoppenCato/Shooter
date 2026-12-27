@@ -669,7 +669,7 @@ fuse, a blast as Varn's; the lasso leaves the hand at 0.18 s (0.12 to climb), fl
 His `sample()` has no playback rate: a sound that is to be higher or lower is a file of its own from here (`pair_left`).
 
 **The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
-a level is picked. Budget: small, with their levels, nothing in the first load. No windmill there; no music until Robin has picked one. The sets are `wave-10-weapons` (431 KB) and
+a level is picked. Budget: small, with their levels, nothing in the first load. A windmill beside the corral since that evening (its turn is told within 25 m: at the well, the barn and the corral, not at the board); no music until Robin has picked one. The sets are `wave-10-weapons` (431 KB) and
 `wave-11-ranch` (420 KB). A step or a landing in hay comes as `footstep` or `land` with mat `hay`, in every level. His gravity is 20 m a second a second: from the barn's loft he lands at about 9 m a second.
 
 ## The town on the cliff, in the snow (level 7; "Silver Stair" is Wade, GD's working name), 2026-12-27

@@ -44,8 +44,10 @@ through the hay; 0:16 the barn standing quiet: a beam, the horse, the owl at 0:1
 
 **420 KB in all**, fetched with the ranch.
 
-**What the game has already:** the horses there make their own sounds, as everywhere. There is no windmill at the ranch (Wade, GD),
-so the preview's windmill at 0:08 is not in the game; if one is built, `mill_creak` belongs to it. A place is calm when each thing has
+**What the game has already:** the horses there make their own sounds, as everywhere. There is a windmill beside the corral
+since the same evening: it turns with `mill_creak`, as in Bitter Wells. Its picture tells of a turn only when he is within 25 m of it, so he hears it at the
+well, the barn and the corral, not at the board (27 m) or before the house. In the barn (12 m from it) I would play it at a third, or it turns every 3 to 6 s
+over the owl and the beams (mine). A place is calm when each thing has
 its own spot and its own time: never two in the same second.
 
 **The tune** is its own thing: `out\music\ranch-a`, `-b`, `-c`, for Robin to pick from.
@@ -64,7 +66,7 @@ its own spot and its own time: never two in the same second.
 
 ## Not tested, and open
 
-- Not heard by anybody; the hay and the barn are not in the game yet.
+- In the game since 2026-12-27 (Wade, GD), all of it. Not heard by anybody yet.
 - For Robin: does it feel like coming home? Does the hay take you when you jump? The owl: cosy, or does it scare you at home?
 
 All recordings are CC0 (BigSoundBank, Joseph Sardin; Kenney; rubberduck): `sfx\ref\README.md`.
