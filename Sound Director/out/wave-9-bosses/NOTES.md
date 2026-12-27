@@ -72,7 +72,7 @@ Two things to look at in the game:
 
 ## For Robin's ear
 
-- The clown: funny, or creepy? Which way should it go? And does it tire?
+- The clown: **"Clown is funny and creepy." (Robin, 2026-12-27, in my chat).** The laugh stays as it is. Still open: does it tire over a whole fight?
 - The dynamite: big enough, or should it hurt more?
 - Rook: a bugle, or should he have a whistle?
 
