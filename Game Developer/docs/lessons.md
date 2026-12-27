@@ -103,3 +103,4 @@ date. A number he has not judged is marked "pending".
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
 - 2026-12-27: the lake's lessons 11 to 14 (the template's mistakes 111 to 113, and a line in its `CHANGELOG.md`).
+- 2026-12-27: lessons 15 to 17, from taking in Virgil, AD's art (the template's mistakes 114 to 116, and a line in its `CHANGELOG.md`).
