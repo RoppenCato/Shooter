@@ -119,6 +119,7 @@ for (const name of Object.keys(CLIPS)) {
   }
   const tracks = [];
   nodes.forEach((nd, k) => {
+    if (c.half && !rig.sides[c.half].includes(nd)) return; // a clip of one hand alone says nothing of the other: two such clips play side by side
     const r = rows[k];
     for (const [key, Track, eps, bind] of [['p', THREE.VectorKeyframeTrack, 1e-6, rest[k].p], ['q', THREE.QuaternionKeyframeTrack, 1e-6, rest[k].q], ['s', THREE.VectorKeyframeTrack, 1e-6, rest[k].s]]) {
       const still = r[key].every((v) => same(v, r[key][0], eps));
@@ -129,7 +130,7 @@ for (const name of Object.keys(CLIPS)) {
     }
   });
   clips.push(new THREE.AnimationClip(name, c.len, tracks));
-  data.clips[name] = { seconds: c.len, loops: !!c.loop, tracks: tracks.length };
+  data.clips[name] = { seconds: c.len, loops: !!c.loop, tracks: tracks.length, ...(c.half ? { hand: c.half } : {}) };
   if (c.moments) (data.moments ??= {})[name] = c.moments;
 }
 poseClip(root, 'idle', 0);
@@ -139,7 +140,7 @@ const size = box.getSize(new THREE.Vector3()), gs = gunBox.getSize(new THREE.Vec
 const mm = (v) => Math.round(v * 1000);
 const at = (o) => root.worldToLocal(o.getWorldPosition(new THREE.Vector3())).toArray().map((v) => Math.round(v * 10000) / 10000);
 Object.assign(data, {
-  file: `${id}.glb`, madeBy: 'Virgil, AD', made: '2026-12-24', units: 'metres, y up, the muzzle towards +z, the origin where the hand holds it',
+  file: `${id}.glb`, madeBy: 'Virgil, AD', made: def.made ?? '2026-12-24', units: 'metres, y up, the muzzle towards +z, the origin where the hand holds it',
   sizeMm: { gun: [mm(gs.x), mm(gs.y), mm(gs.z)], withHandsAndSleeves: [mm(size.x), mm(size.y), mm(size.z)] },
   drawCalls: groups.size, parts: new Set([...bones, ...softBones]).size,
   hold: { at: REST.at, turn: REST.turn, ...(def.aim ? { aim: def.aim } : {}) }, ...(def.holds ? { holds: def.holds } : {}), ...(def.scope ? { scope: def.scope } : {}),

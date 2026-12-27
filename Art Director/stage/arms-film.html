@@ -50,6 +50,26 @@ const FIGHTS = {
     p: [[0, 'draw'], [0.9, 'fire'], [1.45, 'fireB'], [2.75, 'alt'], [3.2, 'draw'], [4.1, 'alt'], [4.55, 'draw']],
     cuts: [[1.02, 0, 1.3], [1.57, 0, 1.5, 1]], throws: [[2.9, 1, 1.35, 1], [4.25, null]],
     snd: (f) => [S(0.09, 'knife_draw'), S(1.02, 'knife_slash', 0), S(1.03, 'knife_cut', 0), S(1.57, 'knife_slash', 1), S(1.58, 'knife_cut', 1), S(2.9, 'knife_throw', 0), S(f[0], 'knife_stuck_man', 0), S(3.29, 'knife_draw'), S(4.25, 'knife_throw', 1), S(f[1], 'knife_stuck_wood', 0), S(4.64, 'knife_draw')] },
+  // ---- the five of 2026-12-27. over: a clip of one hand alone, laid over the rest; side: which hole the fire leaves
+  heavy: { len: 6.6, eye: [[5.6, 28.4], [5.7, 27.2]], men: [[4.1, 22.3], [2.9, 16.0]], kick: 2.0, fire: 1.35, aim: [],
+    p: [[0, 'draw'], [0.8, 'fire'], [1.75, 'fire'], [2.75, 'alt'], [3.6, 'reloadStart'], [4.28, 'reloadRound'], [4.62, 'reloadRoundB'], [4.96, 'reloadRound'], [5.3, 'reloadLast'], [5.64, 'reloadEnd']],
+    shots: [[0.8, 0, 1.35, 1], [1.75, 1, 1.35, 1]],
+    snd: () => [S(0.33, 'heavy_draw'), S(0.8, 'heavy_shot', 0), S(1.29, 'heavy_cock', 0), S(1.75, 'heavy_shot', 1), S(2.24, 'heavy_cock', 1), S(2.86, 'heavy_swing', 0), S(3.8, 'heavy_open'), ...[0, 1, 2, 3].map((i) => S(4.4 + 0.34 * i, 'heavy_round', i)), S(5.72, 'heavy_gate'), S(6.0, 'heavy_cock', 2)] },
+  pair: { len: 7.6, eye: [[5.6, 28.8], [5.5, 26.6]], men: [[4.1, 22.3], [6.6, 20.0]], kick: 0.8, aim: [],
+    p: [[0, 'draw'], [3.1, 'reload']], over: [[0.8, 'fireR'], [1.02, 'fireL'], [1.34, 'fireR'], [1.56, 'fireL'], [2.2, 'fireR'], [2.2, 'fireL'], [6.9, 'fireR'], [7.05, 'fireL']],
+    shots: [[0.8, 0, 1.2, 0, 1, 'muzzleR'], [1.02, 0, 1.3, 0, 1, 'muzzleL'], [1.34, 0, 1.4, 0, 1, 'muzzleR'], [1.56, 0, 1.45, 1, 1, 'muzzleL'], [2.2, 1, 1.25, 0, 1, 'muzzleR'], [2.2, 1, 1.45, 1, 1, 'muzzleL'], [6.9, 1, 1.0, 2, 1, 'muzzleR'], [7.05, 1, 1.6, 2, 1, 'muzzleL']],
+    snd: () => [S(0.29, 'pair_draw'), ...[0.8, 1.34, 2.2, 6.9].map((t, i) => S(t, 'revolver_shot', i)), ...[1.02, 1.56, 2.21, 7.05].map((t, i) => S(t, 'pair_left', i)), S(3.1 + 2.672, 'pair_reload')] },
+  derringer: { len: 6.4, eye: [[5.2, 25.6], [5.0, 24.8]], men: [[4.1, 22.3], [2.9, 19.3]], kick: 0.8, fire: 0.75, aim: [],
+    p: [[0, 'hidden'], [0.9, 'show'], [1.12, 'fire'], [1.42, 'fireB'], [2.1, 'reload'], [3.5, 'hide'], [3.7, 'hidden'], [5.0, 'show'], [5.22, 'fire']], after: { 1.12: 'idle1', 1.42: 'idle0', 5.22: 'idle1' },
+    shots: [[1.12, 0, 1.3, 0, 1, 'muzzle'], [1.42, 0, 1.58, 1, 1, 'muzzleB'], [5.22, 1, 1.58, 1, 1, 'muzzle']],
+    snd: () => [S(0.95, 'derringer_draw'), S(1.12, 'derringer_shot', 0), S(1.42, 'derringer_shot', 1), S(2.25, 'derringer_open'), S(2.63, 'derringer_round', 0), S(2.67, 'derringer_round', 1), S(2.89, 'derringer_shut'), S(5.05, 'derringer_draw'), S(5.22, 'derringer_shot', 2)] },
+  dynamite: { len: 6.4, eye: [[5.6, 28.8], [5.6, 28.2]], men: [[4.4, 19.4], [2.9, 18.4]], kick: 1.2, aim: [],
+    p: [[0, 'draw'], [0.8, 'light'], [1.1, 'burn'], [1.9, 'throw'], [2.3, 'draw'], [4.7, 'lay'], [5.3, 'draw']], after: { 1.9: 'empty', 4.7: 'empty' },
+    sticks: [[1.935, 0, 3.4]], laid: 4.86,
+    snd: () => [S(0.05, 'dynamite_draw'), S(0.9, 'dynamite_match', 0), S(1.9, 'dynamite_fuse'), S(1.95, 'dynamite_throw', 0), S(2.35, 'dynamite_draw'), S(3.4, 'boss_blast', 0), S(4.86, 'dynamite_lay', 0), S(5.35, 'dynamite_draw')] },
+  lasso: { len: 5.6, eye: [[5.3, 27.4], [5.3, 27.2]], men: [[4.75, 18.6], [2.2, 15.0]], kick: 0, aim: [],
+    p: [[0, 'draw'], [1.3, 'throw'], [1.86, 'pull'], [2.46, 'pull'], [3.6, 'home']], after: { 1.3: 'throw', 2.46: 'throw' }, rope: { gone: 1.48, on: 1.80, jerk: 1.96, off: 3.5, back: 3.72 },
+    snd: () => [S(0.27, 'lasso_draw'), S(1.36, 'lasso_whirl', 0), S(1.5, 'lasso_throw', 0), S(1.65, 'lasso_run', 0), S(1.84, 'lasso_man', 0), S(1.96, 'lasso_pull', 0), S(2.02, 'outlaw_pulled', 0), S(2.56, 'lasso_pull', 1), S(2.62, 'outlaw_dragged', 0)] },
 };
 const F = FIGHTS[id];
 
@@ -92,12 +112,14 @@ function struck(m, t, point, dir, kill) {
   const flat = dir.clone().setY(0).normalize(), across = V(-flat.z, 0, flat.x).multiplyScalar(-m.side);
   m.hat = { obj: hat, v: flat.multiplyScalar(1.6).addScaledVector(across, 1.5).add(V(0, 4.6, 0)), axis: across.clone().applyAxisAngle(V(0, 1, 0), 0.6).normalize(), spin: 11, down: false };
 }
+/** Pulled off his feet towards the eye: he goes down on his face, is dragged on, lies. */
+function pulled(m, tau) { const u = clamp(tau / 0.5), fall = u * u * (3 - 2 * u), way = V(EYE0.x - F.men[0][0], 0, EYE0.z - F.men[0][1]).normalize(), far = 0.7 * smooth(tau / 0.45) + 0.7 * smooth((tau - 0.6) / 0.35); m.obj.position.set(F.men[0][0] + way.x * far, 0.10 * fall, F.men[0][1] + way.z * far); m.obj.rotation.set((Math.PI / 2 - 0.05) * fall, m.yaw, 0.05 * Math.sin(tau * 9) * (1 - clamp(tau / 1.4))); if (tau > 0.48 && !m.landed) { m.landed = true; fx.thud(m.obj.position.clone().add(way.clone().multiplyScalar(1.1))); } }
 const chest = (m, y) => m.obj.position.clone().setY(y).add(V(Math.sin(m.yaw), 0, Math.cos(m.yaw)).multiplyScalar(0.12));
 
 // ---- the eye: walks a little, turns to what it is about to hit, is kicked a little by a shot (Robin, 2026-12-24: "a
 // light recoil ... more with shotgun ... It shouldnt affect aiming too much")
 const WOOD = V(7.4, 1.6, 15.9); // the lamp post by the sheriff's, for the knife that is thrown at wood
-const acts = [...(F.shots ?? []).map(([t, who, y, kill, n]) => ({ t, kind: 'shot', who, y, kill, n: n ?? 1 })), ...(F.cuts ?? []).map(([t, who, y, kill]) => ({ t, kind: 'cut', who, y, kill })), ...(F.throws ?? []).map(([t, who, y, kill]) => ({ t, kind: 'throw', who, y, kill }))].sort((a, b) => a.t - b.t);
+const acts = [...(F.shots ?? []).map(([t, who, y, kill, n, from]) => ({ t, kind: 'shot', who, y, kill: kill === 1, wide: kill === 2, from, n: n ?? 1 })), ...(F.sticks ?? []).map(([t, who, end]) => ({ t, kind: 'stick', who, y: 1.3, end })), ...(F.rope ? [{ t: F.rope.gone, kind: 'rope', who: 0, y: 1.25 }] : []), ...(F.cuts ?? []).map(([t, who, y, kill]) => ({ t, kind: 'cut', who, y, kill })), ...(F.throws ?? []).map(([t, who, y, kill]) => ({ t, kind: 'throw', who, y, kill }))].sort((a, b) => a.t - b.t);
 for (const a of acts) a.to = a.who === null ? WOOD.clone() : chest(men[a.who], a.y);
 if (id === 'knife') { const ray = new THREE.Raycaster(EYE1.clone(), WOOD.clone().sub(EYE1).normalize()), h = ray.intersectObject(town, true)[0]; if (h) { acts[acts.length - 1].to = h.point; acts[acts.length - 1].normal = h.face.normal.clone().transformDirection(h.object.matrixWorld); } }
 const kick = (tau) => (tau < 0 ? 0 : tau < 0.05 ? smooth(tau / 0.05) : Math.exp(-(tau - 0.05) * 13));
@@ -115,14 +137,20 @@ const aimed = (t) => { let w = 0; for (const [a, b] of F.aim) w = Math.max(w, Ma
 
 // ---- the clips, and what is held between them
 const plan = F.p.map(([t, name]) => ({ t, name }));
-for (let i = plan.length - 1; i >= 0; i--) { const it = plan[i], end = it.t + len(it.name), next = plan[i + 1]; it.fade = /^(reloadRound|fire|alt|draw)/.test(it.name) ? 0 : 0.05; if (!next || next.t > end + 0.03) plan.splice(i + 1, 0, { t: end, name: F.after?.[it.t] ?? 'idle', fade: 0.12 }); }
+for (let i = plan.length - 1; i >= 0; i--) { const it = plan[i], end = it.t + len(it.name), next = plan[i + 1]; it.fade = /^(reloadRound|fire|alt|draw)/.test(it.name) ? 0 : 0.05; if (!next || next.t > end + 0.03) plan.splice(i + 1, 0, { t: end, name: F.after?.[it.t] ?? 'idle', held: F.after?.[it.t] && !data.clips[F.after[it.t]].loops, fade: 0.12 }); }
 const parts = []; gun.traverse((o) => { if (!o.isSkinnedMesh) parts.push(o); });
 const grab = () => parts.map((o) => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
+const overs = (F.over ?? []).map(([t, name]) => ({ t, name })), loops = (n) => data.clips[n].loops && !n.startsWith('idle');
+const own = {}; for (const { name } of overs) own[name] ??= new Set(gun.userData.glb.actions[name].getClip().tracks.map((k) => k.name.split('.')[0]));
 function pose(t) {
+  const now = overs.filter((o) => t >= o.t - 1e-6 && t < o.t + len(o.name)), kept = now.map((o) => { poseGlb(gun, o.name, t - o.t); return parts.map((n) => [n, n.position.clone(), n.quaternion.clone(), n.scale.clone()]).filter(([n]) => own[o.name].has(n.name)); });
+  base(t); for (const [n, p, r, sc] of kept.flat()) { n.position.copy(p); n.quaternion.copy(r); n.scale.copy(sc); } gun.updateMatrixWorld(true);
+}
+function base(t) {
   let i = 0; for (let k = 0; k < plan.length; k++) if (plan[k].t <= t + 1e-9) i = k;
   const it = plan[i], w = it.fade && i ? (t - it.t) / it.fade : 1; let from = null;
   if (w < 1) { poseGlb(gun, plan[i - 1].name, t - plan[i - 1].t); from = grab(); }
-  poseGlb(gun, it.name, t - it.t);
+  poseGlb(gun, it.name, loops(it.name) ? (t - it.t) % len(it.name) : it.held ? len(it.name) : t - it.t);
   if (from) { const k = smooth(w); parts.forEach((o, n) => { const [p, r, s] = from[n]; o.position.lerpVectors(p, o.position, k); const to = o.quaternion.clone(); o.quaternion.copy(r).slerp(to, k); o.scale.lerpVectors(s, o.scale, k); }); }
   const a = aimed(t);
   hold.position.fromArray(REST.at); hold.rotation.set(...REST.turn);
@@ -135,9 +163,23 @@ let thrownKnife = null; const flying = [];
 if (F.throws) { const g = await new GLTFLoader().loadAsync('/out/knife/knife-thrown.glb'); thrownKnife = g.scene; thrownKnife.traverse((o) => { if (o.isMesh) { const p = data.paint[o.material.name]; o.material = stepPaint({ name: o.material.name, color: o.material.color, map: o.material.map, steps: p.steps, shine: p.shine }); o.castShadow = true; } }); }
 const SPEED = 21, knifeLands = acts.filter((a) => a.kind === 'throw').map((a) => a.t + eyeAt(a.t).distanceTo(a.to) / SPEED);
 
-const mark = (n) => gun.getObjectByName(n) ?? gun.getObjectByName('muzzle'), muzzleAt = () => { if (scoped) return cam.localToWorld(V(0.1, -0.56, -4)); /* through the glass the fire only licks up from below, so the hit is seen */ const n = id === 'shotgun' || id === 'sawnoff' ? ['muzzle0', 'muzzle1'] : ['muzzle'], p = V(); if (!mark(n[0])) return cam.localToWorld(V(0.2, -0.15, -0.6)); for (const k of n) p.add(mark(k).getWorldPosition(V())); return p.multiplyScalar(1 / n.length); };
-let frame = 0, scoped = false;
+const mark = (n) => gun.getObjectByName(n) ?? gun.getObjectByName('muzzle'), muzzleAt = () => { if (leaves?.isVector3) return leaves.clone(); if (leaves && mark(leaves)) return mark(leaves).getWorldPosition(V()); if (scoped) return cam.localToWorld(V(0.1, -0.56, -4)); /* through the glass the fire only licks up from below, so the hit is seen */ const n = id === 'shotgun' || id === 'sawnoff' ? ['muzzle0', 'muzzle1'] : ['muzzle'], p = V(); if (!mark(n[0])) return cam.localToWorld(V(0.2, -0.15, -0.6)); for (const k of n) p.add(mark(k).getWorldPosition(V())); return p.multiplyScalar(1 / n.length); };
+let frame = 0, scoped = false, leaves = null; // leaves: where this shot's fire comes from, when the gun has more than one hole
 const fx = makeFx(st, 1, { muzzle: muzzleAt, gap: () => muzzleAt().addScaledVector(cam.getWorldDirection(V()), -0.3) });
+// ---- the stick in the air and on the ground, and the rope to the man
+const copy = (name) => { const g = new THREE.Group(), from = gun.getObjectByName(name), inv = from.matrixWorld.clone().invert(); from.updateMatrixWorld(true); inv.copy(from.matrixWorld).invert(); from.traverse((o) => { if (!o.isMesh) return; const m = new THREE.Mesh(o.geometry, o.material); m.applyMatrix4(inv.clone().multiply(o.matrixWorld)); m.castShadow = true; g.add(m); }); return g; };
+let cord = null, rope3 = null; const air = [];
+if (F.sticks) { poseGlb(gun, 'idle', 0); cord = copy('stick'); }
+const ROPE = new THREE.MeshLambertMaterial({ color: '#b98a48' }); // the game draws its own (Wade, GD's src/view/rope.js); this one is only for the film
+function drawRope(t) {
+  const R = F.rope; if (rope3) { rope3.removeFromParent(); rope3.traverse((o) => o.geometry?.dispose()); rope3 = null; } if (!R || t < R.gone || t > R.back) return;
+  const m = men[0], from = mark('rope').getWorldPosition(V()), on = m.obj.localToWorld(V(0, 1.28, 0.02)), u = t < R.on ? (t - R.gone) / (R.on - R.gone) : t < R.off ? 1 : 1 - (t - R.off) / (R.back - R.off), to = from.clone().lerp(on, smooth(u) * 0.35 + u * 0.65), tight = t > R.jerk && t < R.off ? 1 : 0; rope3 = new THREE.Group();
+  const pts = []; for (let i = 0; i <= 24; i++) { const k = i / 24; pts.push(from.clone().lerp(to, k).add(V(0.05 * (1 - tight) * Math.sin(k * 7 + t * 14) * k * (1 - k) * 4, (t < R.on ? 0.3 : t > R.off ? -0.2 : -0.10 * (1 - tight)) * 4 * k * (1 - k), 0))); }
+  const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0085, 5), ROPE), r = t < R.on ? 0.34 : t < R.off ? 0.215 : 0.2, ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.010, 5, 26), ROPE); ring.position.copy(to); if (t < R.on || t > R.off) { ring.rotation.set(Math.PI / 2 - 0.35, 0, 0); } else { m.obj.getWorldQuaternion(ring.quaternion); ring.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)); ring.scale.set(1, 0.8, 1); } rope3.add(line, ring); scene.add(rope3); rope3.traverse((o) => { o.castShadow = true; });
+}
+let sparks = null; // the burning end: the game draws its own at the mark 'spark'
+function spark(t) { if (!F.sticks) return; if (!sparks) { sparks = new THREE.Group(); for (const [c, r] of [['#ff9a1f', 0.030], ['#ffd23c', 0.021], ['#fff6da', 0.011]]) { const sh = new THREE.Shape(); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, k = i % 2 ? 0.42 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * k, Math.sin(a) * r * k); } const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: c, fog: false, toneMapped: false })); m.position.z = 0.001 * sparks.children.length; sparks.add(m); } scene.add(sparks); }
+  const lit = F.sticks[0], inHand = t > 0.9 && t < lit[0], a = air[0]; sparks.visible = inHand || (!!a && !a.done); if (inHand) mark('spark').getWorldPosition(sparks.position); else if (a) a.g.localToWorld(sparks.position.set(0, 0.17, 0)); sparks.quaternion.copy(cam.quaternion); const n = Math.floor(t * 24); sparks.children.forEach((m, i) => { m.rotation.z = n * 2.4 + i; m.scale.setScalar((inHand ? 1 : 3.4) * (0.75 + 0.5 * Math.abs(Math.sin(n * 7.3 + i)))); }); if (!inHand && sparks.position.y < 0.12) sparks.position.y = 0.12; }
 function step() {
   const t = frame * DT, eye = eyeAt(t), [yaw, pitch] = look2(t, eye), now = acts.filter((a) => a.t >= t - 1e-6 && a.t < t + DT - 1e-6);
   const a = aimed(t); scoped = !!F.scope && a > 0.86;
@@ -147,6 +189,9 @@ function step() {
   pose(t); cam.updateMatrixWorld(true);
   for (const s of now) {
     const from = cam.getWorldPosition(V()), dir = s.to.clone().sub(from).normalize();
+    if (s.kind === 'rope') continue;
+    if (s.kind === 'stick') { const g = cord.clone(true); g.scale.setScalar(1.9); scene.add(g); air.push({ g, t0: t, end: s.end, from: cam.localToWorld(V(0.12, 0.10, -0.7)), to: men[0].obj.position.clone().lerp(men[1].obj.position, 0.5).add(V(0.25, 0.05, 0.8)) }); continue; }
+    leaves = s.from ?? null; if (s.wide) { s.to = s.to.clone().add(V(1.2, 0.5, -8)); fx.shot(s.to, F.fire ?? 1); continue; }
     if (s.kind === 'shot') { fx.shot(s.to, (F.fire ?? 1) * (s.n > 1 ? 1.35 : 1)); struck(men[s.who], t, s.to, dir, s.kill); }
     else if (s.kind === 'cut') struck(men[s.who], t, s.to, dir, s.kill);
     else { const g = thrownKnife.clone(true); g.scale.setScalar(1.4); scene.add(g); flying.push({ g, from: cam.localToWorld(V(0.10, 0.02, -0.75)), to: s.to, t0: s.t, t1: knifeLands[flying.length], s, stuck: false, dir }); }
@@ -157,9 +202,13 @@ function step() {
     (f.was ??= [f.from]).push(f.g.position.clone()); if (u < 1) fx.trail(f.was[Math.max(0, f.was.length - 9)], f.g.position.clone(), 0.0045 * Math.max(1.5, f.g.position.distanceTo(eye)), DT * 1.5); // a pale streak behind it, as wide on the screen near and far
     if (u >= 1) { f.stuck = true; f.rx = f.g.rotation.x + 0.12; f.g.position.addScaledVector(f.dir, 0.05); if (f.s.who === null) { fx.hitWood(f.to, f.s.normal ?? V(0, 0, 1)); } else { men[f.s.who].obj.attach(f.g); struck(men[f.s.who], t, f.to, f.dir, f.s.kill); } }
   }
-  poseMen(t); fx.update(DT); frame++; return t;
+  leaves = null;
+  for (const a of air) { if (a.done) continue; const u = clamp((t - a.t0) / 0.95), roll = clamp((t - a.t0 - 0.95) / 0.4); a.g.position.lerpVectors(a.from, a.to, u).add(V(0, 8.0 * u * (1 - u) * 0.5 + 0.18 * Math.sin(Math.PI * roll), 0.5 * -roll)); a.g.rotation.set((1 - u) * 17, 0.6, u >= 1 ? Math.PI / 2 : 0.7 * u); fx.trail(a.was ?? a.g.position.clone(), a.g.position.clone(), 0.02, 0.10); a.was = a.g.position.clone();
+    if (t >= a.end - 1e-6) { a.done = true; a.g.visible = false; for (const [dx, dy, dz, k] of [[0, 3, 0.4, 4.2], [-2, 1.4, 1, 2.6], [2, 1.6, 0.6, 2.6]]) { leaves = a.to.clone().add(V(0, 0.35, 0)); fx.shot(a.to.clone().add(V(dx, dy, dz)), k); } leaves = null; for (let i = 0; i < 5; i++) fx.hitDirt?.(a.to.clone().add(V(Math.cos(i * 1.3) * 0.7, 0, Math.sin(i * 1.3) * 0.7)), V(0, 1, 0)); for (const m of men) struck(m, t, chest(m, 1.2), m.obj.position.clone().sub(a.to).setY(0.35).normalize(), 1); a.shake = t; } }
+  if (F.laid && t >= F.laid && !cord.parent) { scene.add(cord); cord.scale.setScalar(1.25); cord.position.set(eye.x - 0.25, 0.03, eye.z - 1.3); cord.rotation.set(0, 0.7, Math.PI / 2); }
+  poseMen(t); if (F.rope && t > F.rope.jerk) pulled(men[0], t - F.rope.jerk); drawRope(t); spark(t); fx.update(DT); frame++; return t;
 }
-const TITLE = { rifle: 'The rifle', shotgun: 'The shotgun', sawnoff: 'The sawn-off', longrifle: 'The sniper: a buffalo rifle', knife: 'The knife' }[id];
+const TITLE = { rifle: 'The rifle', shotgun: 'The shotgun', sawnoff: 'The sawn-off', longrifle: 'The sniper: a buffalo rifle', knife: 'The knife', heavy: 'The heavy revolver', pair: 'Two six-shooters', derringer: 'The lady’s pistol', dynamite: 'Dynamite', lasso: 'The lasso' }[id];
 function draw(t) {
   renderer.render(scene, cam); const c = finishStill(st), g = c.getContext('2d'), [W, H] = size, u = W / 1280;
   if (scoped) { const s = H; g.fillStyle = 'rgb(13,11,16)'; g.fillRect(0, 0, (W - s) / 2 + 1, H); g.fillRect((W + s) / 2 - 1, 0, (W - s) / 2 + 1, H); g.drawImage(scopePic, (W - s) / 2, 0, s, s); }

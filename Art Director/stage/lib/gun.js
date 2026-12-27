@@ -188,7 +188,9 @@ function side(outline, width, o = {}) {
  * A shape turned on a lathe round the Z axis. `runs` is a list of runs; a run is a list of [radius, z, wear]; the
  * surface is smooth inside a run and has a hard edge between two runs. Go from the back to the front on the outside.
  */
+let LOW = false; // a gun of which two are held (arms-pair.js): the same shapes with fewer sides
 function turned(runs, segs = 16) {
+  if (LOW) segs = Math.max(6, Math.round(segs * 0.62));
   const pos = [], nor = [], uv = [], col = [];
   for (const run of runs) {
     const m = run.length;
@@ -339,35 +341,36 @@ const GRIP_HALF = [9.3, 10.4, 11.5, 12.2, 12.8, 13.8, 15.4, 16.2]; // half the g
 function fluted() {
   const R = 20.8, D = 3.0, d0 = 14.5 * DEG;
   // each station: z along the cylinder (the back at -20.5), the radius of the round part, how deep the flutes are
-  const st = [[-20.5, R - 0.6, 0], [-19.8, R, 0], [-6.5, R, 0], [-5.0, R, 0.3], [-2.8, R, 0.62], [0.2, R, 0.88], [4.0, R, 1], [19.5, R, 1], [20.5, R - 1.0, 1]];
+  const st = LOW ? [[-20.5, R - 0.6, 0], [-19.8, R, 0], [-6.5, R, 0], [-3.4, R, 0.55], [2.0, R, 0.95], [19.5, R, 1], [20.5, R - 1.0, 1]] : [[-20.5, R - 0.6, 0], [-19.8, R, 0], [-6.5, R, 0], [-5.0, R, 0.3], [-2.8, R, 0.62], [0.2, R, 0.88], [4.0, R, 1], [19.5, R, 1], [20.5, R - 1.0, 1]];
+  const FL = LOW ? [-1, 0, 1] : [-1, -0.5, 0, 0.5, 1], LAND = LOW ? 3 : 4, ROW = FL.length + LAND, end = st.length - 1;
   const rings = st.map(([z, r, f]) => {
     const ring = [];
     const dl = d0 * (0.3 + 0.7 * Math.sqrt(f));
     for (let k = 0; k < 6; k++) {
       const a0 = k * 60 * DEG, a1 = (k + 1) * 60 * DEG;
-      for (const s of [-1, -0.5, 0, 0.5, 1]) {
+      for (const s of FL) {
         const a = a0 + s * dl;
         const rr = Math.min(r, R - D * f * Math.pow(Math.max(0, Math.cos((s * Math.PI) / 2)), 0.9));
         ring.push(V(rr * Math.cos(a), rr * Math.sin(a), z));
       }
-      for (let m = 0; m < 4; m++) { const a = a0 + dl + ((a1 - dl - (a0 + dl)) * m) / 3; ring.push(V(r * Math.cos(a), r * Math.sin(a), z)); }
+      for (let m = 0; m < LAND; m++) { const a = a0 + dl + ((a1 - dl - (a0 + dl)) * m) / (LAND - 1); ring.push(V(r * Math.cos(a), r * Math.sin(a), z)); }
     }
     return ring;
   });
   const wear = (i, j) => {
-    const jj = j % 9, f = st[i][2];
-    if (i === 8) return jj >= 5 ? 0.9 : 0.45;
+    const jj = j % ROW, f = st[i][2], F = FL.length;
+    if (i === end) return jj >= F ? 0.9 : 0.45;
     if (i === 0) return 0.5;
-    if (jj === 5 || jj === 8) return 0.75 * f + (i === 7 ? 0.2 : 0);
-    if (jj === 0 || jj === 4) return 0.35 * f;
-    return i === 7 ? 0.25 : 0;
+    if (jj === F || jj === ROW - 1) return 0.75 * f + (i === end - 1 ? 0.2 : 0);
+    if (jj === 0 || jj === F - 1) return 0.35 * f;
+    return i === end - 1 ? 0.25 : 0;
   };
-  const body = loft(rings, { skip: (j) => j % 9 === 4 || j % 9 === 8, wear, startFlat: true, endFlat: true });
+  const body = loft(rings, { skip: (j) => j % ROW === FL.length - 1 || j % ROW === ROW - 1, wear, startFlat: true, endFlat: true });
   const parts = [body];
   for (let k = 0; k < 6; k++) {
     // the mouth of each chamber, dark, on the front face
     const a = (30 + k * 60) * DEG;
-    const hole = new THREE.CircleGeometry(5.85, 10);
+    const hole = new THREE.CircleGeometry(5.85, LOW ? 7 : 10);
     hole.translate(13.5 * Math.cos(a), 13.5 * Math.sin(a), 20.56);
     parts.push(paint(hole, () => -0.9));
     // the stop notch on the plain band at the back
@@ -435,7 +438,7 @@ function buildRevolver(mat, o) {
     g.translate(sgn * half, Y, Z);
     return g;
   };
-  for (const sgn of [1, -1]) {
+  for (const sgn of LOW ? [] : [1, -1]) {
     steel.push(screw(HAMMER_PIVOT[2], HAMMER_PIVOT[1], 2.6, sgn, 8.2));
     steel.push(screw(TRIGGER_PIVOT[2], TRIGGER_PIVOT[1], 2.0, sgn, 8.2));
     steel.push(screw(-29.0, -40.5, 2.0, sgn, 8.2));
@@ -443,11 +446,11 @@ function buildRevolver(mat, o) {
   }
 
   // ---- brass: the trigger guard with its plate under the frame, the back strap, the butt and the front strap
-  brass.push(side([[-61.5, -45.9], [-8.0, -45.9], [-5.5, -46.6], [-4.8, -48.0], [-6.0, -49.6], [-61.5, -49.6]], 16.5, { bevel: 0.6, crease: 50 }));
+  brass.push(side([[-61.5, -45.9], [-8.0, -45.9], [-5.5, -46.6], [-4.8, -48.0], [-6.0, -49.6], [-61.5, -49.6]], 16.5, { bevel: LOW ? 0 : 0.6, crease: 50 }));
   // the bow of the guard: an oval hanging under the plate
-  const bow = (k) => [[-55.0 - k, -48.6 + k * 0.6], ...arc(-39.5, -54.0, 15.5 + k, 17.6 + k, 180, 360, 14), [-24.0 + k, -48.6 + k * 0.6]];
-  brass.push(side(bow(3.1), 12.0, { holes: [bow(0)], bevel: 1.1, crease: 60 }));
-  const back = spline([[-68.2, -9.5], ...BACK], 2), front = spline([...FRONT].reverse().concat([[-58.6, -46.6]]), 2);
+  const bow = (k) => [[-55.0 - k, -48.6 + k * 0.6], ...arc(-39.5, -54.0, 15.5 + k, 17.6 + k, 180, 360, LOW ? 8 : 14), [-24.0 + k, -48.6 + k * 0.6]];
+  brass.push(side(bow(3.1), 12.0, { holes: [bow(0)], bevel: LOW ? 0 : 1.1, crease: 60 }));
+  const back = spline([[-68.2, -9.5], ...BACK], LOW ? 1 : 2), front = spline([...FRONT].reverse().concat([[-58.6, -46.6]]), LOW ? 1 : 2);
   const ringOut = [...back, ...BUTT, ...front];
   brass.push(side(ringOut, 12.7, { holes: [inset(ringOut, 2.6)], bevel: 0.8, crease: 60 }));
   brass.push(side([
@@ -468,7 +471,7 @@ function buildRevolver(mat, o) {
     if (i === BACK.length - 1) c.addScaledVector(w, -0.5);
     const a = len / 2 - 0.35, h = GRIP_HALF[i];
     const ring = [];
-    for (let j = 0; j < 16; j++) { const [p, q] = squircle((j / 16) * TAU, 2.5); ring.push(c.clone().addScaledVector(u, a * p).addScaledVector(X, h * q)); }
+    for (let j = 0; j < (LOW ? 10 : 16); j++) { const [p, q] = squircle((j / (LOW ? 10 : 16)) * TAU, 2.5); ring.push(c.clone().addScaledVector(u, a * p).addScaledVector(X, h * q)); }
     return ring;
   });
   const wood = loft(rings, { startFlat: true, endFlat: true });
@@ -505,7 +508,7 @@ function buildRevolver(mat, o) {
   ];
   const teeth = [];
   const spurLen = spurTop.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - spurTop[i][0], p[1] - spurTop[i][1]), 0);
-  const nTeeth = 13;
+  const nTeeth = LOW ? 5 : 13;
   const under = [];
   for (let k = 0; k <= nTeeth; k++) {
     const s = 0.6 + ((spurLen - 1.2) * k) / nTeeth;
@@ -517,7 +520,7 @@ function buildRevolver(mat, o) {
   }
   const ridges = side([...teeth, ...under], 7.2, { bevel: 0, crease: 10 });
   paint(ridges, (p, n) => (n.y > 0.3 ? 0.55 : -0.3));
-  hammer.add(mesh('hammer-steel', mat.steel, [wears('barrel', side(hammerLine, 8.8, { bevel: 0.55, wear: 0.85, crease: 38 })), ridges], HAMMER_PIVOT));
+  hammer.add(mesh('hammer-steel', mat.steel, [wears('barrel', side(hammerLine, 8.8, { bevel: LOW ? 0 : 0.55, wear: 0.85, crease: 38 })), ridges], HAMMER_PIVOT));
   group.add(hammer);
 
   // ---- the trigger, turning about its screw
@@ -526,7 +529,7 @@ function buildRevolver(mat, o) {
   trigger.position.set(TRIGGER_PIVOT[0] * MM, TRIGGER_PIVOT[1] * MM, TRIGGER_PIVOT[2] * MM);
   const T = (dz, dy) => [TRIGGER_PIVOT[2] + dz, TRIGGER_PIVOT[1] + dy];
   const trigLine = [T(3.4, 2.0), T(-4.4, 2.0), T(-5.2, -5.0), T(-5.2, -9.5), T(-4.6, -15.0), T(-2.8, -20.5), T(-0.6, -24.4), T(1.4, -26.4), T(3.0, -26.6), T(3.6, -25.2), T(3.0, -22.0), T(1.9, -18.0), T(1.2, -14.0), T(1.2, -9.5), T(2.2, -5.5), T(3.4, -2.0)];
-  trigger.add(mesh('trigger-steel', mat.steel, side(trigLine, 5.8, { bevel: 0.5, wear: 0.7, crease: 40 }), TRIGGER_PIVOT));
+  trigger.add(mesh('trigger-steel', mat.steel, side(trigLine, 5.8, { bevel: LOW ? 0 : 0.5, wear: 0.7, crease: 40 }), TRIGGER_PIVOT));
   group.add(trigger);
 
   const cock = Number(o.cock ?? 0) || 0;
@@ -686,10 +689,12 @@ export function buildGun(opts = {}) {
   const mat = materials(opts.materials && typeof opts.materials === 'object' ? opts.materials : {});
   const root = new THREE.Group();
   root.name = 'gun-in-hand';
-  root.add(buildRevolver(mat, opts));
+  LOW = !!opts.low; root.add(buildRevolver(mat, opts)); LOW = false;
   if (String(opts.hand ?? '1') !== '0') root.add(buildHand(mat), buildArm(mat));
   return root;
 }
 
 // The shapes and the tools they are made with, for the other guns (arms-kit.js).
 export { side, extrude, turned, loft, tube, spline, arc, inset, along, paint, squircle, through, WEAR };
+// The lines of the grip and the two screws, so another gun can be made to fit the same hand (arms-heavy.js).
+export { BACK, FRONT, BUTT, GRIP_HALF, HAMMER_PIVOT, TRIGGER_PIVOT, norm2 };

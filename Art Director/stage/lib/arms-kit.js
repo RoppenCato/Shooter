@@ -154,9 +154,10 @@ export function piece(sheet, name, material, geos, pivot = [0, 0, 0]) {
     if (!g.attributes.normal) g.computeVertexNormals();
     const pos = g.attributes.position, nor = g.attributes.normal, col = g.attributes.color, uv = new Float32Array(n * 2), r = sheet.at[part];
     for (let i = 0; i < n; i++) {
-      const c = col ? col.getX(i) : 1, w = c >= 1 ? (c - 1) / (WEAR[0] - 1) : c - 1;
+      const own = g0.userData.lay, c = col ? col.getX(i) : 1, w = c >= 1 ? (c - 1) / (WEAR[0] - 1) : c - 1;
       let at;
       if (part[0] === '#') at = sheet.swatch(part.slice(1));
+      else if (own && !(material.name === 'steel' && Math.abs(w) > 0.3)) at = sheet.uv(part, ...own(pos.getX(i), pos.getY(i), pos.getZ(i), g.attributes.uv?.getX(i), g.attributes.uv?.getY(i))); // the shape says itself where it lies on its drawing (a cylinder unrolled)
       else if (part === 'steel' || (material.name === 'steel' && Math.abs(w) > 0.3)) at = sheet.strip(w);
       else { // seen from the side; over the top and round the ends the drawing folds on, so it never smears into stripes
         const x = pos.getX(i), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i)), sideOn = !r.fold || Math.abs(nor.getX(i)) >= Math.max(ny, nz) * 0.8;
@@ -223,6 +224,7 @@ export const KNUCKLES = { R: V(-1, 0, 98), L: V(1, 0, 98) }; // the middle of th
 export function gripOf(def, name) { const own = def.grips[name], g = { ...(own.like ? def.grips[own.like] : {}), ...own }, s = GRIPS[`${def.solved ?? def.id}.${own.like ?? name}`]; return { on: 'gun', ...g, ...(s && !own.fixed ? { k: s.k, pose: s.pose } : {}) }; }
 
 export function makeRig(def, o = {}) {
+  if (def.make) return def.make(def, o); // a gun with a rig of its own (arms-six.js: one gun in each hand)
   const root = new THREE.Group(); root.name = def.id;
   const group = (parent, name) => { const g = new THREE.Group(); g.name = name; parent.add(g); return g; };
   const aim = group(root, 'aim'), B = def.build(o), gun = B.gun; aim.add(gun);
@@ -314,9 +316,9 @@ function apply(rig, s) {
 
 /** Sets the whole rig to a clip at a time (seconds). A looping clip wraps; the others hold their last pose. */
 export function poseClip(root, name, t) {
-  const rig = root.userData.rig, c = rig.def.clips[name] ?? rig.def.clips.idle, tt = c.loop ? ((t % c.len) + c.len) % c.len : clamp(t, 0, c.len), s = base(); s.t = tt;
+  const rig = root.userData.rig, c = rig.def.clips[name] ?? rig.def.clips.idle, tt = c.loop ? ((t % c.len) + c.len) % c.len : clamp(t, 0, c.len), s = (rig.base ?? base)(); s.t = tt;
   c.fn(s, tt);
-  const up = root.parent; root.parent = null; apply(rig, s); root.parent = up; root.updateWorldMatrix(true, true);
+  const up = root.parent; root.parent = null; (rig.apply ?? apply)(rig, s); root.parent = up; root.updateWorldMatrix(true, true);
   return root;
 }
 export function grab(root) { return root.userData.rig.nodes.map((n) => ({ p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() })); }
@@ -343,7 +345,7 @@ export const inFingers = (node, hand, behind = 0, key = 'round', by = PINCH) => 
   n.position.copy(PALM.head).lerp(HEAD, w).addScaledVector(WAY, ((r.at ?? 0) - behind) * MM); n.quaternion.setFromUnitVectors(V(0, 0, 1), PALM.way).slerp(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), WAY), w);
 } }; };
 /** Where the hand is when the round it holds lies at `head` (gun space) pointing along `way`; `spin`: turned about the round. */
-function pinchFrame(side, { head, way, spin = 0, by = PINCH }) {
+export function pinchFrame(side, { head, way, spin = 0, by = PINCH }) {
   const m = side === 'L' ? -1 : 1, WAY = V(...by.way).normalize(), W = V(...way).normalize(), q = new THREE.Quaternion().setFromUnitVectors(V(WAY.x * m, WAY.y, WAY.z), W);
   q.premultiply(new THREE.Quaternion().setFromAxisAngle(W, spin * DEG));
   return [q, V(...head).sub(V(by.head[0] * m, by.head[1], by.head[2]).applyQuaternion(q))];

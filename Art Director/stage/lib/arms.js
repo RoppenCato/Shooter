@@ -1,9 +1,14 @@
-// The armoury: every gun but the six-shooter, by the name the game knows it by.   Virgil, AD, 2026-12-24.
+// The armoury: every gun but the six-shooter, by the name the game knows it by.   Virgil, AD, 2026-12-24; the second five 2026-12-27.
 import { makeRig } from './arms-kit.js';
 import rifle from './arms-rifle.js';
 import { shotgun, sawnoff } from './arms-shotgun.js';
 import longrifle from './arms-longrifle.js';
 import knife from './arms-knife.js';
-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife };
+import pair from './arms-pair.js';
+import heavy from './arms-heavy.js';
+import derringer from './arms-derringer.js';
+import dynamite from './arms-dynamite.js';
+import lasso from './arms-lasso.js';
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, pair, heavy, derringer, dynamite, lasso };
 /** For stage/lib/still.js (gunlib=arms) and the pages: buildGun({ gun: 'rifle' }). */
 export function buildGun(o = {}) { return makeRig(ARMS[o.gun ?? 'rifle'], { clip: o.clip, t: o.t0 }); }

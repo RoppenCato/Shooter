@@ -514,3 +514,6 @@ export function gunPoints(root) {
   const m = root.userData.rig.marks, at = (o) => o.getWorldPosition(V());
   return { muzzle: at(m.muzzle), gap: at(m.gap), gate: at(m.mouth) };
 }
+
+// The same parts, thumb and rounds for the two guns that are built like this one (arms-six.js: the pair, the heavy revolver).
+export { HOLD, THUMB, REACH, PINCH, LEFT, SPARES, DOME, CHANNEL, CHANNEL_R, GATE_PIVOT, GATE_OPEN, ROD_TRAVEL, gripFrame, gatePlate, patch, domeZ };
