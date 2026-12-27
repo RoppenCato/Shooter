@@ -177,6 +177,24 @@
       "rate": 24000,
       "quality": 2
     },
+    "heavy_stone": {
+      "files": [
+        "heavy_stone_1.ogg",
+        "heavy_stone_2.ogg"
+      ],
+      "gain": 0.368,
+      "seconds": [
+        0.15,
+        0.152
+      ],
+      "peak_ms": [
+        5,
+        3
+      ],
+      "event": "the blow with the barrel meets stone, adobe or iron. Placed where it lands, reach 8 m. On wood thud_boards, on the ground thud_dirt",
+      "rate": 24000,
+      "quality": 2
+    },
     "pair_left": {
       "files": [
         "pair_left_1.ogg",
@@ -330,6 +348,21 @@
       "rate": 32000,
       "quality": 2
     },
+    "dynamite_draw": {
+      "files": [
+        "dynamite_draw_1.ogg"
+      ],
+      "gain": 0.207,
+      "seconds": [
+        0.266
+      ],
+      "peak_ms": [
+        41
+      ],
+      "event": "a stick comes up (0.35 s): a coat and waxed paper",
+      "rate": 24000,
+      "quality": 2
+    },
     "dynamite_match": {
       "files": [
         "dynamite_match_1.ogg",
@@ -397,6 +430,21 @@
         10
       ],
       "event": "at `stickLaid`, at the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "lasso_draw": {
+      "files": [
+        "lasso_draw_1.ogg"
+      ],
+      "gain": 0.12,
+      "seconds": [
+        0.357
+      ],
+      "peak_ms": [
+        265
+      ],
+      "event": "the lasso comes up (0.35 s): leather, and the coil in his hand",
       "rate": 24000,
       "quality": 2
     },

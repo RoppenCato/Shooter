@@ -2,8 +2,8 @@
 
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day. Robin, 2026-12-27, in Wade, GD's chat: "I think in
 between levels we could have that you are on your ranch (and your house). Then you go to a board outside to pick a level or
-something." Every choice here is **mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. Not in the
-game yet.
+something." Every choice here is **mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. **Wired in
+the game the same day** (Wade, GD): the air, the hens and the board.
 
 ## To listen
 
@@ -21,8 +21,8 @@ game yet.
 
 **321 KB in all**, fetched with the ranch.
 
-**What the game has already, and should place here too:** `mill_creak` at the windmill (one every 9 to 15 s, reach 14 m), and
-`horse_snort`, `horse_stamp` at the horse (one of them every 12 to 25 s, reach 12 m). A place is calm when each thing has
+**What the game has already:** the horses there make their own sounds, as everywhere. There is no windmill at the ranch (Wade, GD),
+so the preview's windmill at 0:08 is not in the game; if one is built, `mill_creak` belongs to it. A place is calm when each thing has
 its own spot and its own time: never two in the same second.
 
 **The tune** is its own thing: `out\music\ranch-a`, `-b`, `-c`, for Robin to pick from.
@@ -37,7 +37,7 @@ its own spot and its own time: never two in the same second.
 
 ## Not tested, and open
 
-- Not heard by anybody, and not tried in the game.
+- Not heard by anybody.
 - For Robin: does it feel like coming home?
 
 All recordings are CC0 (BigSoundBank, Joseph Sardin; Kenney; rubberduck): `sfx\ref\README.md`.

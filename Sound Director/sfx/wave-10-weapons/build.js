@@ -178,6 +178,12 @@ const SOUNDS = {
     return end(K.mix([[body, PRE, 0], K.onPeak(iron, PRE + at, -7), K.onPeak(bone, PRE + at, -8)]), 7500, -44);
   } },
 
+  // The same blow against stone, adobe or iron: the barrel rings short and dull, and a little of the wall comes off.
+  heavy_stone: { count: 2, make(v) {
+    const iron = click(MED([0, 3][v - 1]), 90, [0.78, 0.72][v - 1], 260), ring = K.lp(click('rubberduck/metal_hit_0' + [4, 5][v - 1] + '.ogg', 120, 0.62, 500), 3600), rock = K.lp(hit('stone/stone_' + [1, 5][v - 1] + '.flac', 130, 1.1, 100), 5000);
+    return end(K.mix([[iron, PRE, 0], [ring, PRE + 0.2, -9], [rock, PRE, -4], [K.lp(grit(2380 + v, 170, 10), 5000), PRE + 30, -15]]), 8000, -44, 90, 40);
+  } },
+
   // ================= two six-shooters =================
   // Both drawn at once: two leathers, a hair apart, the hammers back left and then right.
   pair_draw: { count: 1, make() {
@@ -216,6 +222,11 @@ const SOUNDS = {
   derringer_shut: { count: 1, make: () => end(K.mix([[click('bsb/bsb_1236.ogg', 26, 1.4, 700), PRE, 0], [click(MED(3), 40, 1.5, 500), PRE + 0.2, -5], [tick(2, 1.6, 1500), PRE + 52, -11]]), 9000) },
 
   // ================= dynamite in his own hand =================
+  // A stick out of the belt: his coat, and the waxed paper of it against the others.
+  dynamite_draw: { count: 1, make() {
+    const paper = K.norm(K.shape(K.lp(K.hp(K.head(rec('kenney/bookFlip2.ogg'), 190, 2, 26), 600), 5200), 15, 50, 150), 0);
+    return end(K.mix([[cloth(2, 170, 0.95), PRE, -2], [paper, PRE + 70, -4], [K.lp(hit('kenney/bookPlace1.ogg', 90, 1.25, 70), 2600), PRE + 210, 0]]), 6000, -42, 90, 40);
+  } },
   // A match on a boot heel: the scratch, the flare, and the fuse catching it. The loudest moment is the flare.
   dynamite_match: { count: 2, make(v) {
     const strike = v === 1 ? part('ropes/bsb_1271.ogg', 4240, 420, 1, 4, 160) : part('ropes/bsb_0004.ogg', 280, 260, 0.92, 4, 110);
@@ -243,6 +254,11 @@ const SOUNDS = {
   } },
 
   // ================= the lasso =================
+  // The coil off his belt: leather, the rope's rounds rubbing on each other, and it hangs in his hand.
+  lasso_draw: { count: 1, make() {
+    const rub = part('ropes/bsb_1818.ogg', 420, 200, 0.9, 40, 90), sag = K.lp(part('ropes/bsb_3421.ogg', 740, 150, 0.8, 8, 90), 4500);
+    return end(K.mix([[soft('kenney/handleSmallLeather2.ogg', 150, 3400, 10), PRE, -6], [rub, PRE + 50, -4], [sag, PRE + 200, 0], [cloth(1, 150, 0.9), PRE + 190, -5]]), 6500, -42, 100, 40);
+  } },
   // The loop round once over his head: a real rope swung (BigSoundBank's whoosh made with a long rope), quick, because the loop
   // leaves his hand 0.18 s after the press: past his ear at 0.10 s, and the throw's own sound takes over.
   lasso_whirl: { count: 2, make(v) {

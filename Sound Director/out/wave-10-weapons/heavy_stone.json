@@ -1,0 +1,18 @@
+{
+  "name": "heavy_stone",
+  "category": "wave-10-weapons",
+  "gain": 0.368,
+  "use": "the blow with the barrel meets stone, adobe or iron. Placed where it lands, reach 8 m. On wood thud_boards, on the ground thud_dirt",
+  "variations": [
+    {
+      "file": "heavy_stone_1.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_stone_2.wav",
+      "seconds": 0.152,
+      "peak_dbfs": -1
+    }
+  ]
+}

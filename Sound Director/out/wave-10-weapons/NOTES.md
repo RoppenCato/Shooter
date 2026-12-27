@@ -2,7 +2,8 @@
 
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day. Robin, 2026-12-27, in Wade, GD's chat: "Do dynamite,
 lasso, six-shooters and a small pistol (like a lady would use). I also want a heavy revolver." Every choice here is **mine**
-until Robin has heard it. **Nobody has heard any of it**: I cannot hear. Not in the game yet.
+until Robin has heard it. **Nobody has heard any of it**: I cannot hear. **Wired in the game the same day** (Wade, GD; every sound
+on its event), but for the three added after: `heavy_stone`, `dynamite_draw`, `lasso_draw`.
 
 ## To listen
 
@@ -22,7 +23,7 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 
 | Key | Files | Length | Gain | When |
 | --- | --- | --- | --- | --- |
-| **The heavy revolver** (128 KB) | | | | |
+| **The heavy revolver** (136 KB) | | | | |
 | `heavy_shot` | 3 | 1.9 s | 0.902 | the shot |
 | `heavy_draw` | 1 | 0.38 s | 0.468 | it comes up |
 | `heavy_dry` | 2 | 0.09 s | 0.302 | empty |
@@ -32,6 +33,7 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 | `heavy_cock` | 3 | 0.20 s | 0.408 | the hammer back, 0.35 s after a shot; its loudest click is at 0.14 s |
 | `heavy_swing` | 2 | 0.35 s | 0.219 | the blow, **from the press**: the iron passes at 0.11 s, the blow lands at 0.15 |
 | `heavy_hit` | 3 | 0.17 s | 0.563 | the blow meets a man. At him, reach 8 m |
+| `heavy_stone` | 2 | 0.15 s | 0.368 | **added**: the blow meets stone, adobe or iron, in place of `thud_boards`. Where it lands, reach 8 m. Wood and ground stay as Wade, GD has them |
 | **Two six-shooters** (58 KB) | | | | |
 | (`revolver_shot`) | | | 1 | the right hand (Mouse 1): your own file as it is |
 | `pair_left` | 3 | 0.96 s | 0.94 | the left hand (Mouse 2): the same gun 7 % lower. If it is cheap, the right a little to the right and the left a little to the left (0.25) |
@@ -44,12 +46,14 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 | `derringer_open` | 1 | 0.26 s | 0.216 | the barrels tipped up, two small cases out. Loudest at 0.04 s |
 | `derringer_round` | 2, in order | 0.06 s | 0.2 | a round in, loudest at 0.04 s. Leave the second out for one round |
 | `derringer_shut` | 1 | 0.07 s | 0.468 | shut |
-| **Dynamite** (43 KB) | | | | |
+| **Dynamite** (48 KB) | | | | |
+| `dynamite_draw` | 1 | 0.27 s | 0.207 | **added**: a stick comes up (0.35 s): a coat, waxed paper |
 | `dynamite_match` | 2 | 0.6 s | 0.272 | `lit` |
 | `dynamite_fuse` | 1 | 2.0 s, a loop | 0.151 | from 0.25 s after `lit` until he lets go or it goes off |
 | `dynamite_throw` | 2 | 0.26 s | 0.295 | `stickThrown`. On the flying stick, `boss_fuse`; then `boss_blast` |
 | `dynamite_lay` | 2 | 0.21 s | 0.328 | `stickLaid`. A stick that is not lit makes no sound after it |
-| **The lasso** (77 KB) | | | | |
+| **The lasso** (82 KB) | | | | |
+| `lasso_draw` | 1 | 0.36 s | 0.12 | **added**: the lasso comes up (0.35 s): leather, and the coil in his hand |
 | `lasso_whirl` | 2 | 0.17 s | 0.151 | `swing`, at the press |
 | `lasso_throw` | 2 | 0.26 s | 0.145 | `rope` `throw` |
 | `lasso_run` | 2 | 0.54 s | 0.07 | with `throw`; stop it in 0.05 s when the loop lands |
@@ -64,7 +68,7 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 | **His for good** (11 KB) | | | | |
 | `weapon_found` | 1 | 2.3 s | 0.219 | a weapon found for the first time, instead of the pickup's own sound |
 
-**408 KB in all.** Every file is far under 60 KB. Nothing belongs in the first load: a level names what it holds, a weapon's
+**427 KB in all.** Every file is far under 60 KB. Nothing belongs in the first load: a level names what it holds, a weapon's
 sounds go with the weapon he takes along ("wave-10-weapons/heavy_shot").
 
 ## What each one is, and why
@@ -86,7 +90,7 @@ sounds go with the weapon he takes along ("wave-10-weapons/heavy_shot").
 
 ## Not tested, and open
 
-- Not heard by anybody, and not tried in the game.
+- Not heard by anybody. In the game Wade, GD has checked that each one starts at its event, with the sound at nought.
 - For Robin: is the heavy revolver heavy enough? Do two guns sound like two? Is the lasso a rope or only air?
 - One recording in the heavy shot asks for its maker to be named: **the cannon, US National Park Service**. It is already
   in `boss_blast`. The rest is CC0 or the studio's own; the list is in `sfx\ref\README.md` and

@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-27T13:48:41.129Z",
+  "made": "2026-12-27T14:02:52.615Z",
   "sounds": {
     "heavy_shot": {
       "files": [
@@ -19,9 +19,7 @@
       "loud_db": -8.5,
       "target_db": 1.3,
       "use": "the heavy revolver fired. At the ear, on the shot. Never the same file twice running",
-      "gain": 0.902,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target 1.3 dB relative to it"
+      "gain": 0.902
     },
     "heavy_draw": {
       "files": [
@@ -33,9 +31,7 @@
       "loud_db": -16.1,
       "target_db": -12,
       "use": "the heavy revolver comes up (0.42 s): the hammer is back at 0.33 s",
-      "gain": 0.468,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "gain": 0.468
     },
     "heavy_dry": {
       "files": [
@@ -49,9 +45,7 @@
       "loud_db": -14.3,
       "target_db": -14,
       "use": "the heavy revolver, empty",
-      "gain": 0.302,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.302
     },
     "heavy_open": {
       "files": [
@@ -63,9 +57,7 @@
       "loud_db": -13.2,
       "target_db": -13,
       "use": "the heavy revolver's reload begins (its start is 0.5 s; on the beat 0.45): half cock, the gate, the empties out",
-      "gain": 0.299,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+      "gain": 0.299
     },
     "heavy_round": {
       "files": [
@@ -87,9 +79,7 @@
       "loud_db": -15.4,
       "target_db": -13.5,
       "use": "one heavy round in. Six files, IN ORDER, each a shade higher (it holds five). It seats 0.12 s in: land that moment",
-      "gain": 0.363,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -13.5 dB relative to it"
+      "gain": 0.363
     },
     "heavy_gate": {
       "files": [
@@ -101,9 +91,7 @@
       "loud_db": -14.5,
       "target_db": -11,
       "use": "the heavy revolver's reload ends: the gate shut. heavy_cock 0.2 s after it",
-      "gain": 0.437,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.437
     },
     "heavy_cock": {
       "files": [
@@ -119,9 +107,7 @@
       "loud_db": -15.4,
       "target_db": -12.5,
       "use": "the big hammer thumbed back: 0.35 s after a shot, and at the end of the reload. Its loudest click is 0.14 s in",
-      "gain": 0.408,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12.5 dB relative to it"
+      "gain": 0.408
     },
     "heavy_swing": {
       "files": [
@@ -135,9 +121,7 @@
       "loud_db": -11.5,
       "target_db": -14,
       "use": "the blow with the barrel (Mouse 2), started with the press: the iron passes at about 0.11 s, the blow lands at 0.15",
-      "gain": 0.219,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.219
     },
     "heavy_hit": {
       "files": [
@@ -153,9 +137,23 @@
       "loud_db": -13.7,
       "target_db": -8,
       "use": "the barrel meets a man, at the blow. Placed at him, reach 8 m",
-      "gain": 0.563,
+      "gain": 0.563
+    },
+    "heavy_stone": {
+      "files": [
+        "heavy_stone_1.wav",
+        "heavy_stone_2.wav"
+      ],
+      "seconds": [
+        0.15,
+        0.152
+      ],
+      "loud_db": -12,
+      "target_db": -10,
+      "use": "the blow with the barrel meets stone, adobe or iron. Placed where it lands, reach 8 m. On wood thud_boards, on the ground thud_dirt",
+      "gain": 0.368,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
     },
     "pair_left": {
       "files": [
@@ -171,9 +169,7 @@
       "loud_db": -11.7,
       "target_db": 0,
       "use": "two six-shooters: the LEFT hand's shot (Mouse 2). The right hand plays revolver_shot as it is",
-      "gain": 1,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target 0 dB relative to it"
+      "gain": 1
     },
     "pair_draw": {
       "files": [
@@ -185,9 +181,7 @@
       "loud_db": -15.8,
       "target_db": -12.5,
       "use": "both six-shooters come up (0.4 s)",
-      "gain": 0.427,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12.5 dB relative to it"
+      "gain": 0.427
     },
     "pair_reload": {
       "files": [
@@ -199,9 +193,7 @@
       "loud_db": -15.5,
       "target_db": -12,
       "use": "both loaded in one move, started with the reload (3.2 s, on the beat 3.15): gates 0.21, empties 0.33 to 0.7, rounds 1.08 to 2.3, gates 2.56 and 2.67, hammers back 3.05. If the reload is broken off, stop it in 0.05 s",
-      "gain": 0.437,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "gain": 0.437
     },
     "derringer_shot": {
       "files": [
@@ -217,9 +209,7 @@
       "loud_db": -11.6,
       "target_db": -7,
       "use": "the lady's pistol fired. At the ear",
-      "gain": 0.496,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+      "gain": 0.496
     },
     "derringer_draw": {
       "files": [
@@ -231,9 +221,7 @@
       "loud_db": -16.5,
       "target_db": -22,
       "use": "the lady's pistol comes up (0.12 s): almost nothing",
-      "gain": 0.155,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -22 dB relative to it"
+      "gain": 0.155
     },
     "derringer_dry": {
       "files": [
@@ -247,9 +235,7 @@
       "loud_db": -17.1,
       "target_db": -18,
       "use": "the lady's pistol, empty",
-      "gain": 0.263,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+      "gain": 0.263
     },
     "derringer_open": {
       "files": [
@@ -261,9 +247,7 @@
       "loud_db": -13.4,
       "target_db": -16,
       "use": "its barrels tipped up, two small cases out. Loudest at 0.04 s",
-      "gain": 0.216,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+      "gain": 0.216
     },
     "derringer_round": {
       "files": [
@@ -277,9 +261,7 @@
       "loud_db": -13.7,
       "target_db": -17,
       "use": "one small round in: file 1, then file 2",
-      "gain": 0.2,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.2
     },
     "derringer_shut": {
       "files": [
@@ -291,9 +273,21 @@
       "loud_db": -19.1,
       "target_db": -15,
       "use": "its barrels shut. Loudest at once",
-      "gain": 0.468,
+      "gain": 0.468
+    },
+    "dynamite_draw": {
+      "files": [
+        "dynamite_draw_1.wav"
+      ],
+      "seconds": [
+        0.266
+      ],
+      "loud_db": -15,
+      "target_db": -18,
+      "use": "a stick comes up (0.35 s): a coat and waxed paper",
+      "gain": 0.207,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
     },
     "dynamite_match": {
       "files": [
@@ -307,9 +301,7 @@
       "loud_db": -13.4,
       "target_db": -14,
       "use": "at the event `lit`, at the ear: the match, and the fuse catches. dynamite_fuse from 0.25 s after it",
-      "gain": 0.272,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.272
     },
     "dynamite_fuse": {
       "files": [
@@ -322,9 +314,7 @@
       "target_db": -17,
       "use": "the fuse in his own hand, a loop, from 0.25 s after `lit` until he throws it or it goes off. On the thrown stick it is boss_fuse",
       "loop": true,
-      "gain": 0.151,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.151
     },
     "dynamite_throw": {
       "files": [
@@ -338,9 +328,7 @@
       "loud_db": -16.1,
       "target_db": -16,
       "use": "at `stickThrown`, at the ear",
-      "gain": 0.295,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+      "gain": 0.295
     },
     "dynamite_lay": {
       "files": [
@@ -354,9 +342,21 @@
       "loud_db": -16,
       "target_db": -15,
       "use": "at `stickLaid`, at the ear",
-      "gain": 0.328,
+      "gain": 0.328
+    },
+    "lasso_draw": {
+      "files": [
+        "lasso_draw_1.wav"
+      ],
+      "seconds": [
+        0.357
+      ],
+      "loud_db": -10.3,
+      "target_db": -18,
+      "use": "the lasso comes up (0.35 s): leather, and the coil in his hand",
+      "gain": 0.12,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
     },
     "lasso_whirl": {
       "files": [
@@ -370,9 +370,7 @@
       "loud_db": -11.3,
       "target_db": -17,
       "use": "the lasso, at the press (event `swing`): the loop round once, past his ear at 0.10 s",
-      "gain": 0.151,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.151
     },
     "lasso_throw": {
       "files": [
@@ -386,9 +384,7 @@
       "loud_db": -8.9,
       "target_db": -15,
       "use": "at `rope` `throw`: the loop let go",
-      "gain": 0.145,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "gain": 0.145
     },
     "lasso_run": {
       "files": [
@@ -402,9 +398,7 @@
       "loud_db": -7.6,
       "target_db": -20,
       "use": "with `throw`: the rope runs out through his hand. Stop it in 0.05 s when the loop lands (`man`, `thing`, `load`, `post`, `miss`)",
-      "gain": 0.07,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+      "gain": 0.07
     },
     "lasso_man": {
       "files": [
@@ -418,9 +412,7 @@
       "loud_db": -14,
       "target_db": -11,
       "use": "at `rope` `man`: the loop shuts on him. Placed at the loop, reach 14 m, with lasso_pull at the ear",
-      "gain": 0.412,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.412
     },
     "lasso_wood": {
       "files": [
@@ -434,9 +426,7 @@
       "loud_db": -15,
       "target_db": -11,
       "use": "at `rope` `post`: the loop bites on wood. Placed at the loop, reach 14 m. At half its gain for `thing` and `load`",
-      "gain": 0.463,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.463
     },
     "lasso_pull": {
       "files": [
@@ -450,9 +440,7 @@
       "loud_db": -15.4,
       "target_db": -13,
       "use": "the rope snaps straight and creaks, at the ear: 0.05 s after `man`, and at `post`",
-      "gain": 0.385,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+      "gain": 0.385
     },
     "lasso_miss": {
       "files": [
@@ -466,9 +454,7 @@
       "loud_db": -12.6,
       "target_db": -14,
       "use": "at `rope` `miss`: the loop falls in the dust. Placed at the loop, reach 10 m",
-      "gain": 0.248,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.248
     },
     "outlaw_pulled": {
       "files": [
@@ -484,9 +470,7 @@
       "loud_db": -11.3,
       "target_db": -9,
       "use": "a man off his feet, by the rope or the barrel: the breath knocked out of him, no cry. Placed at him, reach 10 m. outlaw_fall (or _wood, _hard) when he meets the ground",
-      "gain": 0.38,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+      "gain": 0.38
     },
     "outlaw_dragged": {
       "files": [
@@ -500,9 +484,7 @@
       "loud_db": -10.8,
       "target_db": -15,
       "use": "he is dragged over the ground: while e.drag > 0 and he lies. Goes with him, reach 8 m. Stop it in 0.1 s when he lies still",
-      "gain": 0.18,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "gain": 0.18
     },
     "outlaw_rise": {
       "files": [
@@ -516,9 +498,7 @@
       "loud_db": -13.6,
       "target_db": -16,
       "use": "he gets up: started when 0.95 s is left of his time on the ground, so his last boot comes down as he stands. Placed at him, reach 8 m",
-      "gain": 0.221,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+      "gain": 0.221
     },
     "weapon_found": {
       "files": [
@@ -530,9 +510,7 @@
       "loud_db": -8.5,
       "target_db": -11,
       "use": "a weapon found for the first time: his for good. At the ear, instead of the pickup's own sound",
-      "gain": 0.219,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.219
     }
   }
 }

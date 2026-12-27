@@ -1,0 +1,13 @@
+{
+  "name": "lasso_draw",
+  "category": "wave-10-weapons",
+  "gain": 0.12,
+  "use": "the lasso comes up (0.35 s): leather, and the coil in his hand",
+  "variations": [
+    {
+      "file": "lasso_draw_1.wav",
+      "seconds": 0.357,
+      "peak_dbfs": -1
+    }
+  ]
+}
