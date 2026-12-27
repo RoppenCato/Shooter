@@ -190,7 +190,7 @@ the hotel's set and the train's long loops became their levels' own).
 In the game since 2026-12-27 (`docs/state/sound.md`): a ball through card, a target falling, the gallery won, a card man snapping up,
 the clockwork, the carousel, the big wheel, the canvas. The game already asks for each by its name
 (`docs/state/sound.md`). Budget, mine: the level's own set, fetched when it starts, under 0.5 MB. The barrel organ's
-song is three versions, Robin's pick.
+song: The card parade, Robin's pick of three (2026-12-27), in the game the same day.
 
 ## A gold star found (Robin, 2026-12-27; asked of Hank, SD the same day, in the game since the same day)
 

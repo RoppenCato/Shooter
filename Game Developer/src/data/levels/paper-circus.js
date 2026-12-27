@@ -111,13 +111,14 @@ export default {
   spawn: { at: [0, 54.5], yaw: 0 },
   front: { at: [0, 57.5], y: 1.7, yaw: 6, pitch: 17, zoom: 0.9 }, // the jester's mouth
   goal: { type: 'boss', enemy: 'quill', said: "A clown. When it goes badly he runs for the crooked house and laughs. Follow the laugh." },
-  sounds: ['wave-7-circus', 'wave-9-bosses/boss_laugh'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-7-circus', 'circus-organ', 'wave-9-bosses/boss_laugh'], // this level's own set of sound: fetched when it starts, not with the first load
   // Where its machines are heard from: the carousel, the big wheel's axle, the clockworks; and the big tent's floor.
   ear: {
     carousel: [RIDE[0], 2, RIDE[1]],
     bigwheel: [-41, 6, -26],
     clocks: [[-26.6, 1.2, 24], [27.5, 1.6, 23], [-12, 1.6, -52], [-35.4, 0.8, -26]],
     tent: [-17.5, -46.5, 17.5, -19.5],
+    indoors: [[24.6, -17.9, 46.6, -1]], // the crooked house: its roof is in the picture only
   },
   roads: [
     { from: [0, 58], to: [0, 9], width: 8 },

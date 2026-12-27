@@ -1,0 +1,13 @@
+{
+  "about": "The carousel's barrel organ in The Paper Circus: The card parade (Hank, SD; Robin's pick of three, 2026-12-27). Written by Wade, GD from Hank, SD's notes.",
+  "sounds": {
+    "circus_organ": {
+      "files": ["circus_organ_1.ogg"],
+      "gain": 0.3,
+      "seconds": [57.6],
+      "event": "level 6: a loop of 48 whole bars, one side; placed at the carousel, reach 20 m, never under 0.12 of its gain, duller with the distance",
+      "loop": true,
+      "rate": 24000
+    }
+  }
+}

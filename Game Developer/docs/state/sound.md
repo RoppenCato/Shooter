@@ -437,7 +437,14 @@ were started by name in the pane with the sound running silent (`dev.heard`); no
 7 m), `wheel_creak` at the big wheel's axle (9 m), `clockwork` at the nearest of four machines (5 m); `canvas` twice,
 one copy to each side, inside the big tent only. `paper_hit` for a ball through card, half as loud through canvas,
 and at most one in 0.03 s; `target_down` for a gallery's target; `card_up` as a man of card starts to rise;
-`gallery_won` 0.35 s after the last target. Open: the barrel organ's song (three versions, Robin's pick).
+`gallery_won` 0.35 s after the last target.
+
+**The barrel organ** plays The card parade from the carousel (`assets/sound/circus-organ/`, Hank, SD's `out\music\circus-organ-b`, copied
+2026-12-27; Robin's pick of three, 2026-12-27: "use the card parade tune for the circus"). One loop of 57.6 s, 226 KB, fetched with the level;
+`circus-organ.json` is Wade, GD's. Hank, SD's numbers: gain 0.3, reach 20 m, never under 0.12 of its gain, a low-pass from 8 kHz beside it to
+2.5 kHz at 60 m. Mine: under another roof than the carousel's own it is half as loud and duller. The crooked house has no roof in the
+rules, so the level's `ear.indoors` gives its outline. It is in the world, so "how loud the place is" in Settings turns it down with the
+rest. Read off in the running game (its own gain): beside the carousel 0.26, 25 m off 0.12, at the gate 0.04, in the big top 0.035.
 
 ## A gold star, the end of a level, a hidden place (`assets/sound/wave-8-stings/`, Hank, SD, copied 2026-12-27 from his `out\wave-8-stings`, his commits bbd8242 and a492c6c)
 

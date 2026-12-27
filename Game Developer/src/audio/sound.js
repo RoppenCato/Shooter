@@ -1117,11 +1117,13 @@ export function makeSound(opts = {}) {
     }
   }
   // ---- A fair (Hank, SD's wave-7-circus, 2026-12-27): the carousel, the big wheel and the clockwork each turn where
-  // they stand (the level's `ear`), and in the big tent the canvas breathes round him.
+  // they stand (the level's `ear`), and in the big tent the canvas breathes round him. The carousel's organ plays The card
+  // parade (Robin's pick of three, 2026-12-27): full beside it, faint and dull from anywhere else on the grounds.
+  const ORGAN = { reach: 20, least: 0.12, near: 8000, far: 2500, away: 60, indoors: 0.5 }; // Hank, SD's numbers; `indoors` is mine
   let fair = null;
   function fairStop() {
     if (!fair) return;
-    const all = [fair.carousel, fair.creak, fair.clocks, fair.canvas].filter(Boolean);
+    const all = [fair.carousel, fair.organ, fair.creak, fair.clocks, fair.canvas].filter(Boolean);
     fair = null;
     for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     setTimeout(() => {
@@ -1136,10 +1138,20 @@ export function makeSound(opts = {}) {
   function fairground(g, now) {
     const p = g.player;
     const e = g.level.ear;
-    if (!fair) fair = { carousel: null, creak: null, clocks: null, canvas: null };
+    if (!fair) fair = { carousel: null, organ: null, dull: null, look: 0, roof: false, creak: null, clocks: null, canvas: null };
     // His files come in after the level began: each loop starts by itself when its file is in.
     const when = now + 0.03;
     if (!fair.carousel && e.carousel) fair.carousel = airLoop('carousel', when, false);
+    if (!fair.organ && e.carousel) {
+      fair.organ = airLoop('circus_organ', when, false);
+      if (fair.organ) {
+        fair.dull = ctx.createBiquadFilter();
+        fair.dull.type = 'lowpass';
+        fair.dull.frequency.value = ORGAN.far;
+        fair.organ.gn.disconnect();
+        fair.organ.gn.connect(fair.dull).connect(fair.organ.pan);
+      }
+    }
     if (!fair.creak && e.bigwheel) fair.creak = airLoop('wheel_creak', when, false);
     if (!fair.clocks && e.clocks?.length) fair.clocks = airLoop('clockwork', when, false);
     if (!fair.canvas && e.tent) fair.canvas = airLoop('canvas', when, true);
@@ -1150,6 +1162,19 @@ export function makeSound(opts = {}) {
       l.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
     };
     at(fair.carousel, 'carousel', e.carousel, 7);
+    if (fair.organ) {
+      const d = Math.hypot(e.carousel[0] - p.x, e.carousel[2] - p.z);
+      // Under another roof than the carousel's own it comes through the wall. Looked at twice a second.
+      if (now >= fair.look) {
+        fair.look = now + 0.5;
+        fair.roof = d > 9 && (covered(g) || !!e.indoors?.some((r) => inRect(r, p.x, p.z)));
+      }
+      const w = placed(g, e.carousel, ORGAN.reach);
+      const in_ = fair.roof ? ORGAN.indoors : 1;
+      fair.organ.gn.gain.setTargetAtTime(SAMPLES.circus_organ.gain * Math.max(ORGAN.least, w.k) * in_, now, 0.3);
+      fair.organ.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+      fair.dull.frequency.setTargetAtTime(ORGAN.near * (ORGAN.far / ORGAN.near) ** Math.min(1, d / ORGAN.away) * in_, now, 0.3);
+    }
     at(fair.creak, 'wheel_creak', e.bigwheel, 9);
     if (fair.clocks) {
       // One machine is heard: the nearest.
