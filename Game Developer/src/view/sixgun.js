@@ -177,7 +177,7 @@ function makeHands(root, clips) {
         // The round is counted when this count runs out: the clip starts so that it seats then.
         const ahead = until(g, r.t);
         if (ahead <= AT.seat) {
-          const last = w.mag.revolver + 1 >= WEAPONS.revolver.mag || w.reserve.revolver <= 1;
+          const last = w.mag.revolver + 1 >= WEAPONS.revolver.mag || w.reserve[WEAPONS.revolver.ammo] <= 1;
           play(round(last, w.beat), { at: AT.seat - ahead, rest: Infinity });
           laid.round = true;
         }

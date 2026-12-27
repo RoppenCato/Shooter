@@ -1,6 +1,7 @@
-// Virgil, AD's five guns in the hands (assets/models/rifle, shotgun, sawnoff, longrifle, knife; 2026-12-24): each
-// model with its own clips, and when each clip plays. They are painted as the six-shooter is (his steppaint.js) and
-// take the place of Wade, GD's block guns one by one as their files come in.
+// Virgil, AD's weapons in the hands (assets/models/rifle, shotgun, sawnoff, longrifle, knife of 2026-12-24; heavy, pair,
+// derringer, dynamite, lasso of 2026-12-27): each model with its own clips, and when each clip plays. They are painted
+// as the six-shooter is (his steppaint.js). A file is fetched when its weapon is on the belt or lies in the level; until
+// it is in, Wade, GD's block gun holds its place. The pair, the dynamite and the lasso have hands of their own (tricks.js).
 //
 // As with the six-shooter (src/view/sixgun.js): the rules say when a thing happens, each clip has the moment that
 // goes with it (his data files, read in src/data/arms.js), and a clip is started, or played a little faster or
@@ -10,15 +11,27 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ARMS, breakMoments } from '../data/arms.js';
 import { landsOn } from '../sim/weapons.js';
+import { WEAPONS } from '../data/weapons.js';
+import { makeActs, makeLayer, takeOut } from './clips.js';
 import { dress } from './sixgun.js';
+import { makeDynamite, makeLasso, makePair } from './tricks.js';
 import rifleFile from '../../assets/models/rifle/rifle.glb?url';
 import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
 import sawnoffFile from '../../assets/models/sawnoff/sawnoff.glb?url';
 import longrifleFile from '../../assets/models/longrifle/longrifle.glb?url';
 import knifeFile from '../../assets/models/knife/knife.glb?url';
+import heavyFile from '../../assets/models/heavy/heavy.glb?url';
+import pairFile from '../../assets/models/pair/pair.glb?url';
+import derringerFile from '../../assets/models/derringer/derringer.glb?url';
+import dynamiteFile from '../../assets/models/dynamite/dynamite.glb?url';
+import lassoFile from '../../assets/models/lasso/lasso.glb?url';
 import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
 
-const FILES = { rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile };
+const FILES = {
+  rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
+  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile,
+};
+const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso };
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
 const FADE = 0.1; // back into the hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -26,55 +39,30 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** The clips of one gun and when they play. `root` is the model, `group` what holds it (turned as the gun is held). */
 function makeHands(id, root, clips, group) {
   const A = ARMS[id];
-  const mixer = new THREE.AnimationMixer(root);
-  const acts = {};
-  for (const c of clips) {
-    const a = mixer.clipAction(c);
-    a.clampWhenFinished = true;
-    if (!A.clips[c.name]?.loops) a.setLoop(THREE.LoopOnce, 1);
-    acts[c.name] = a;
-  }
+  const isHold = (name) => !!A.clips[name]?.loops;
+  const { mixer, acts } = makeActs(root, clips, isHold);
+  const L = makeLayer(acts, isHold);
+  const play = L.play;
   const len = (name) => acts[name]?.getClip().duration ?? 0;
   const at = (clip, moment, or = 0) => A.moments[clip]?.[moment] ?? or;
   const turn = A.hold.turn;
   const aimTurn = A.hold.aim?.turn ?? turn;
-  let now = null; // the clip that plays
-  let back = Infinity; // seconds until the hold comes back
-  let fresh = false; // a clip was started this frame: it is shown from where it was started
-  let rounds = 0; // rounds put in since this reload began (the repeater)
+  let rounds = 0; // rounds put in since this reload began (the repeater, the heavy revolver)
+  let behind = 0; // how far the lady's pistol was behind his back a frame ago (w.hide)
+  let hide = 0; // how many of the empties do not fall in this reload (the heavy revolver)
   const laid = { round: false, end: false };
+  const cases = acts.reloadLast ? [0, 1, 2, 3, 4].map((i) => root.getObjectByName('case' + i)).filter(Boolean) : [];
 
-  /** The hold to breathe in. The two shotguns show their shots: a fired hammer stays down. */
-  const hold = (g) => (A.holds && g ? (A.holds[clamp(g.weapons.mag[id], 0, 2)] ?? 'idle') : 'idle');
-  const isHold = (name) => !!A.clips[name]?.loops;
-
-  /**
-   * Starts a clip. fade: seconds to run in from the clip before (0: at once); speed: 1 is its own; at: where in the
-   * clip to start, in its own seconds; rest: how long its last pose is held before the hold comes back.
-   */
-  function play(name, { fade = 0, speed = 1, at: from = 0, rest = 0 } = {}) {
-    const a = acts[name];
-    if (!a) return;
-    const prev = now && acts[now] !== a ? acts[now] : null;
-    for (const o of Object.values(acts)) if (o !== a && o !== prev) o.stop();
-    a.reset();
-    a.setEffectiveTimeScale(speed);
-    a.setEffectiveWeight(1);
-    a.time = clamp(from, 0, a.getClip().duration);
-    a.play();
-    if (prev) {
-      if (fade > 0) a.crossFadeFrom(prev, fade, false);
-      else prev.stop();
-    }
-    now = name;
-    back = isHold(name) ? Infinity : (a.getClip().duration - a.time) / speed + rest;
-    fresh = true;
-  }
+  /** The hold to breathe in. The two shotguns and the lady's pistol show their shots: a fired hammer stays down. */
+  const hold = (g) => {
+    if (acts.hidden && g.weapons.hide > 0 && (L.now === 'hide' || L.now === 'hidden')) return 'hidden';
+    return A.holds ? (A.holds[clamp(g.weapons.mag[id], 0, 2)] ?? 'idle') : 'idle';
+  };
 
   /** Seconds from now until a count of the rules with `t` left runs out (on the beat: until its small step). */
   const until = (g, t) => (landsOn(g.weapons, g.step, t, TICK) - g.step) * TICK;
-  /** The repeater's rounds go in by two clips in turn, so no two in a row look the same. */
-  const round = () => (rounds++ % 2 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound');
+  /** The rounds go in by two clips in turn, so no two in a row look the same; the heavy revolver has one for the last. */
+  const round = (last) => (rounds++, last && acts.reloadLast ? 'reloadLast' : rounds % 2 === 0 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound');
 
   return {
     /** The gun comes up. */
@@ -86,11 +74,12 @@ function makeHands(id, root, clips, group) {
     },
     stop() {
       mixer.stopAllAction();
-      now = null;
-      back = Infinity;
+      L.stop();
       laid.round = false;
       laid.end = false;
       rounds = 0;
+      behind = 0;
+      hide = 0;
     },
     /** What the rules said this step about this gun. */
     event(ev, g) {
@@ -99,16 +88,19 @@ function makeHands(id, root, clips, group) {
         if (A.holds) {
           // The right barrel first, then the left; or both at once. A quick second barrel cuts into the first.
           const before = w.mag[id] + (ev.shells ?? 1);
-          play(ev.shells === 2 ? 'alt' : before >= 2 ? 'fire' : 'fireB', { fade: now === 'fire' ? 0.03 : 0 });
+          play(ev.shells === 2 ? 'alt' : before >= 2 ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
         } else play('fire');
       } else if (ev.type === 'dry') play('dry');
       else if (ev.type === 'swing') {
         // The knife: a slash and a backhand in turn, or the throw. After a throw the next knife is drawn.
-        play(ev.throw ? 'alt' : ev.back ? 'fireB' : 'fire', { fade: now === 'fire' || now === 'fireB' ? 0.04 : 0 });
+        // The heavy revolver: the blow with its barrel.
+        play(ev.throw || ev.blow ? 'alt' : ev.back ? 'fireB' : 'fire', { fade: L.now === 'fire' || L.now === 'fireB' ? 0.04 : 0 });
       } else if (ev.type === 'reloadStart') {
         laid.round = false;
         laid.end = false;
         rounds = 0;
+        // As many empties fall as were fired; one always does, the one that sticks.
+        hide = Math.min(cases.length - 1, Math.max(0, cases.length - (ev.empties ?? cases.length)));
         if (ev.style === 'break') {
           // One clip for the whole reload, as long as the rules' reload.
           const m = breakMoments(id, ev.empties, w.reload?.t ?? len('reload'));
@@ -120,10 +112,10 @@ function makeHands(id, root, clips, group) {
         }
       } else if (ev.type === 'reloadRound') {
         // Its clip was started a moment before, to seat the round now. If it was not (a long frame), from the seat.
-        if (!laid.round) play(round(), { at: at('reloadRound', 'seat'), rest: Infinity });
+        if (!laid.round) play(round(w.reload?.phase === 'end'), { at: at('reloadRound', 'seat'), rest: Infinity });
         laid.round = false;
       } else if (ev.type === 'reloadEnd') {
-        if (acts.reloadEnd && now !== 'reloadEnd') {
+        if (acts.reloadEnd && L.now !== 'reloadEnd') {
           // A shot broke the reload off, or a long frame: the hand comes home from where it is.
           play('reloadEnd', { at: ev.broken ? 0 : at('reloadEnd', 'home'), speed: ev.broken ? 1.6 : 1 });
         }
@@ -142,7 +134,7 @@ function makeHands(id, root, clips, group) {
         const seat = at('reloadRound', 'seat');
         const ahead = until(g, r.t);
         if (ahead <= seat) {
-          play(round(), { at: seat - ahead, rest: Infinity });
+          play(round(w.mag[id] + 1 >= WEAPONS[id].mag || w.reserve[WEAPONS[id].ammo] <= 1), { at: seat - ahead, rest: Infinity });
           laid.round = true;
         }
       } else if (r && r.phase === 'end' && !laid.end && acts.reloadEnd) {
@@ -150,73 +142,118 @@ function makeHands(id, root, clips, group) {
         const home = at('reloadEnd', 'home', len('reloadEnd'));
         const ahead = until(g, r.t);
         if (ahead <= home) {
-          play('reloadEnd', { at: home - ahead });
+          // The heavy revolver's hand is still on its way from the last round: the one move runs into the other.
+          play('reloadEnd', { at: home - ahead, fade: L.now === 'reloadLast' ? 0.08 : 0 });
           laid.end = true;
         }
       }
+      // Mouse 2 on the lady's pistol: behind his back, and out again. A shot from there needs no way back: it is up.
+      if (acts.hide && w.current === id && !w.swap) {
+        if (w.hide > behind && L.now !== 'hide' && L.now !== 'hidden') play('hide', { fade: 0.04, at: len('hide') * behind, speed: len('hide') / WEAPONS[id].alt.time });
+        else if (w.hide < behind && (L.now === 'hide' || L.now === 'hidden')) play('show', { fade: 0.03, at: len('show') * (1 - behind) });
+        behind = w.hide;
+      }
       // A reload dropped without a word (the gun was put away): no pose is left hanging.
-      if (!r && (now === 'reloadStart' || now === 'reloadRound' || now === 'reloadRoundB')) back = 0;
-      if (!fresh) back -= dt;
-      if (back <= 0 && !isHold(now)) {
+      if (!r && (L.now === 'reloadStart' || L.now === 'reloadRound' || L.now === 'reloadRoundB' || L.now === 'reloadLast')) L.back = 0;
+      L.count(dt);
+      if (L.back <= 0 && !isHold(L.now)) {
         // After a throw the hand is empty and out of the picture: the next knife comes up, if there is one.
-        if (id === 'knife' && now === 'alt') {
+        if (id === 'knife' && L.now === 'alt') {
           if (w.mag.knife > 0) play('draw');
-          else back = Infinity;
+          else L.back = Infinity;
         } else play(hold(g), { fade: FADE });
-      } else if (isHold(now) && now !== hold(g)) play(hold(g), { fade: FADE }); // a shell more or less than the hold shows
-      mixer.update(fresh ? 0 : dt);
-      fresh = false;
+      } else if (isHold(L.now) && L.now !== hold(g)) play(hold(g), { fade: FADE }); // a shell more or less than the hold shows
+      mixer.update(L.fresh ? 0 : dt);
+      L.fresh = false;
+      if (hide && L.now === 'reloadStart') for (let i = 0; i < hide; i++) cases[i].scale.setScalar(0.001);
     },
   };
 }
 
 /**
- * Loads the five guns one after another and hands each over as it is in, in the shape the gun scene keeps its guns
- * in: done(id, { group, muzzle, rest, turn, aim, barrel, reloadPos, reloadRot, hands }). A gun whose
- * file fails keeps its stand-in.
+ * The weapons' files. want(ids) asks for some of them; they come one after another, each handed over as it is in, in the
+ * shape the gun scene keeps its guns in: done(id, { group, muzzle, rest, turn, aim, barrel, reloadPos, reloadRot, hands,
+ * loose }). Nothing is fetched before begin(): the hand's picture they borrow is the six-shooter's. A weapon whose file
+ * fails keeps its stand-in.
  */
 export function loadArms(done) {
   const loader = new GLTFLoader();
-  const ids = Object.keys(FILES);
-  const next = (i) => {
-    if (i >= ids.length) return;
-    const id = ids[i];
-    const A = ARMS[id];
+  const asked = new Set();
+  const queue = [];
+  let ready = false;
+  let busy = false;
+  function next() {
+    if (!ready || busy || !queue.length) return;
+    busy = true;
+    const id = queue.shift();
     loader.load(
       FILES[id],
       (gltf) => {
-        const model = gltf.scene;
-        dress(model, A.paint ?? {}, A.light ?? {});
-        // The model points at +z and the eye looks along -z.
-        model.rotation.y = Math.PI;
-        const group = new THREE.Group();
-        group.rotation.set(A.hold.turn[0], A.hold.turn[1], A.hold.turn[2]);
-        group.add(model);
-        const part = (name) => model.getObjectByName(name);
-        const muzzle = part('muzzle') ?? part('tip') ?? group;
-        const barrels = [part('muzzle0'), part('muzzle1')];
-        done(id, {
-          group,
-          muzzle,
-          rest: A.hold.at,
-          turn: [0, 0, 0],
-          aim: A.hold.aim?.at,
-          /** Which muzzle a shot leaves by: the right barrel first, then the left, the middle for both. */
-          barrel: barrels[0] && barrels[1] ? (ev, g) => (ev.shells === 2 ? muzzle : g.weapons.mag[id] + 1 >= 2 ? barrels[0] : barrels[1]) : null,
-          reloadPos: [0, 0, 0],
-          reloadRot: [0, 0, 0],
-          hands: makeHands(id, model, gltf.animations, group),
-        });
-        next(i + 1);
+        done(id, weaponOf(id, gltf));
+        busy = false;
+        next();
       },
       undefined,
       (err) => {
         console.warn(`The ${id} did not load; the stand-in stays.`, err);
-        next(i + 1);
+        busy = false;
+        next();
       },
     );
+  }
+  return {
+    want(ids) {
+      for (const id of ids) {
+        if (!FILES[id] || asked.has(id)) continue;
+        asked.add(id);
+        queue.push(id);
+      }
+      next();
+    },
+    begin() {
+      ready = true;
+      next();
+    },
   };
-  next(0);
+}
+
+/** One file made into a weapon in the hands. */
+function weaponOf(id, gltf) {
+  const A = ARMS[id];
+  const model = gltf.scene;
+  dress(model, A.paint ?? {}, A.light ?? {});
+  const loose = id === 'dynamite' ? takeOut(model, 'stick', ['burning', 'spark']) : null; // the stick for the air and the ground
+  // The model points at +z and the eye looks along -z.
+  model.rotation.y = Math.PI;
+  const group = new THREE.Group();
+  group.rotation.set(A.hold.turn[0], A.hold.turn[1], A.hold.turn[2]);
+  group.add(model);
+  const part = (name) => model.getObjectByName(name);
+  // Where the fire leaves; of the dynamite and the lasso, where the fuse burns and the rope begins.
+  const muzzle = part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
+  return {
+    group,
+    muzzle,
+    rest: A.hold.at,
+    turn: [0, 0, 0],
+    aim: A.hold.aim?.at,
+    barrel: barrelOf(id, part, muzzle),
+    reloadPos: [0, 0, 0],
+    reloadRot: [0, 0, 0],
+    hands: (HANDS[id] ?? ((root, clips) => makeHands(id, root, clips, group)))(model, gltf.animations),
+    loose,
+  };
+}
+
+/** Which muzzle a shot leaves by, for a weapon with more than one: (ev, g) => the mark. */
+function barrelOf(id, part, muzzle) {
+  // The coach gun and the sawn-off: the right barrel first, then the left, the middle for both.
+  const [a, b] = [part('muzzle0'), part('muzzle1')];
+  if (a && b) return (ev, g) => (ev.shells === 2 ? muzzle : g.weapons.mag[id] + 1 >= 2 ? a : b);
+  // The lady's pistol: the upper, then the lower. Two six-shooters: the hand that shot.
+  if (part('muzzleB')) return (ev, g) => (g.weapons.mag[id] + 1 >= 2 ? muzzle : part('muzzleB'));
+  if (part('muzzleL')) return (ev) => (ev.alt ? part('muzzleL') : muzzle);
+  return null;
 }
 
 /**

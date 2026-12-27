@@ -44,6 +44,7 @@ tools\roam.mjs        a wandering player who looks for holes, traps and errors (
 tools\bot-worker.mjs  plays the games of the bot's test, several at once
 tools\paper.html      every papercut figure on one sheet, moving: http://localhost:5180/tools/paper.html
                       (?kind=lion,bear shows only those, ?back=1 their backs)
+tools\film.js         a weapon's move as a sheet of moments, in the browser pane
 tools\load.mjs        how a tool reads the game's modules: through Vite
 docs\                 platform, chapters and the plan, tests, names, demands on art and sound, state\ per system
 ```

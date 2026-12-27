@@ -165,8 +165,8 @@ fights. Under the middle what E would do and at most three short words for what 
 spread. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
 stand left of the middle for four seconds. The keys in every line are the ones he has set.
 
-**The five new weapons in the hand** (`src/view/standins.js`, block shapes until Virgil, AD's): their movements are in `viewmodel.js` (the blow, the pistol behind his
-back, the stick raised with its fuse, the lasso whirled, two guns each with its own kick). The rope in the world is `src/view/rope.js`: a band that turns to the eye. A man off
+**The five new weapons in the hand** are Virgil, AD's with his clips (`src/view/arms.js`, `tricks.js`; `docs/state/art.md`). My block shapes (`src/view/standins.js`, their
+movements in `viewmodel.js`) show only until his files are in. The rope in the world is `src/view/rope.js`: a band that turns to the eye. A man off
 his feet is tipped onto his face and up again (`lay` in `view.js`), also a stand-in.
 
 1 rem is 16 dots at 1080 and follows the height, or the width on a screen narrower than 16 by 10.

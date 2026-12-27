@@ -1,9 +1,9 @@
 // The gun in the player's hands. It is drawn in its own small scene over the world (so it never pokes through a
 // wall), lit by the same sun and sky. Every move is worked out from the game's state and events: the kick of a
 // shot, the thumb on the hammer, the lever, the break of the coach gun, the reload, the sights, the sway of a
-// walk. The guns are Virgil, AD's models with their own clips: the six-shooter (src/view/sixgun.js) and the
-// repeater, the coach gun, the sawn-off, the buffalo rifle and the knife (src/view/arms.js). The guns built here
-// from boxes and tubes are Wade, GD's stand-ins: each shows only until its file is in.
+// walk. The guns are Virgil, AD's models with their own clips: the six-shooter (src/view/sixgun.js) and the other ten
+// (src/view/arms.js, src/view/tricks.js). The guns built here from boxes and tubes are Wade, GD's stand-ins: each shows
+// only until its file is in, and a file is fetched when the weapon is on his belt or lies in the level.
 
 import * as THREE from 'three';
 import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
@@ -304,6 +304,7 @@ export function makeViewmodel() {
     shade: 1,
     sky: 1,
     lamp: 0,
+    armed: '', // the level and the belt the files were last asked for
   };
   const sunBase = new THREE.Color();
   let sunPower = 1;
@@ -324,6 +325,7 @@ export function makeViewmodel() {
       guns[st.shown].hands?.stop();
     }
     st.shown = id;
+    arms.want([id]);
     const g = guns[id];
     g.group.visible = true;
     st.kickRot = 0;
@@ -342,7 +344,7 @@ export function makeViewmodel() {
   }
 
   // Virgil, AD's guns take the block guns' places, each as soon as its file is in: the six-shooter first, then
-  // the other five one after another.
+  // the others he has or can find, one after another.
   function swapIn(id, real) {
     const was = st.shown === id;
     if (was) st.shown = null;
@@ -353,9 +355,10 @@ export function makeViewmodel() {
     guns[id] = real;
     if (was) show(id);
   }
+  const arms = loadArms(swapIn);
   loadSixgun((real) => {
     swapIn('revolver', real);
-    loadArms(swapIn);
+    arms.begin();
   });
 
   return {
@@ -421,6 +424,7 @@ export function makeViewmodel() {
       else if (ev.type === 'swing' && ev.weapon === 'lasso') st.handT = 0;
       else if (ev.type === 'thrown' || ev.type === 'stickLaid') {
         if (st.shown === 'dynamite' && (ev.kind ?? 'stick') === 'stick') {
+          held?.hands?.event(ev, g);
           st.handT = 0;
           st.handLow = ev.type === 'stickLaid';
         }
@@ -440,6 +444,11 @@ export function makeViewmodel() {
     update(g, dt, t, mainCamera, lit, sky, lamp = 0) {
       const w = g.weapons;
       const p = g.player;
+      const armed = `${g.level.id} ${w.slots}`;
+      if (armed !== st.armed) {
+        st.armed = armed;
+        arms.want([...w.slots, ...g.pickups.filter((k) => k.kind.startsWith('weapon-')).map((k) => k.kind.slice(7))]);
+      }
       // With a thing in his arms the gun is put away, and while he swims: his hands are in the water.
       const want = !p.alive || g.carry !== null || p.swim ? null : w.swap ? w.swap.to : w.current;
       if (want !== st.shown) {
@@ -493,7 +502,8 @@ export function makeViewmodel() {
       scene.environmentIntensity = 0.51 + 0.14 * c;
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;
-      flashLight.intensity = st.flashT < 0.07 ? 3.5 : 0;
+      // The fire of a shot on the hands; a burning fuse lends them a little, and it flickers.
+      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && st.shown === 'dynamite' ? 0.35 + 0.3 * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
       if (!st.shown) return;
       const G = guns[st.shown];
       const W = (g.weapons.beat ? WEAPONS_BEAT : WEAPONS)[st.shown];
@@ -708,11 +718,15 @@ export function makeViewmodel() {
       }
       flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
     },
-    /** Where the muzzle is on the screen (-1 to 1 each way), for the smoke and the streak of the shot. */
-    muzzleOnScreen(out) {
+    /** The muzzle the last shot left by: kept with the shot, for two guns have two. */
+    mouth: () => (st.shown ? guns[st.shown].muzzle : null),
+    /** Where the muzzle (or that one, `mouth`) is on the screen (-1 to 1 each way), for the smoke and the streak of the shot. */
+    muzzleOnScreen(out, mouth = null) {
       if (!st.shown) return out.set(0.3, -0.4, 0.5);
-      return out.setFromMatrixPosition(guns[st.shown].muzzle.matrixWorld).project(camera);
+      return out.setFromMatrixPosition((mouth ?? guns[st.shown].muzzle).matrixWorld).project(camera);
     },
+    /** Virgil, AD's stick of dynamite out of the hand, once his file is in. */
+    stick: () => guns.dynamite.loose ?? null,
     /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
     zoom(g) {
       const W = WEAPONS[g.weapons.current];

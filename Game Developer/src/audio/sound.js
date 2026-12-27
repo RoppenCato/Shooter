@@ -41,8 +41,6 @@ const WITH = {
 };
 /** A gun loaded round by round, its hammer the last thing heard. */
 const BY_ROUND = new Set(['revolver', 'heavy']);
-// The lady's pistol tipped open, a round, a round, shut: the loudest moment of each, as a part of the reload's time (mine).
-const DERRINGER = { open: 0.12, in: [0.44, 0.64], shut: 0.9 };
 const RISE = 0.95; // a man off his feet is heard getting up this long before he stands (Hank, SD)
 /**
  * A gun that loads in one move (the coach gun, the sawn-off, the buffalo rifle): the sounds of its reload. Where
@@ -54,6 +52,8 @@ const BREAK = {
   sawnoff: { open: 'sawnoff_open', shell: 'shotgun_shell', shut: 'sawnoff_shut', cock: 'shotgun_cock' },
   longrifle: { open: 'sniper_open', shell: 'sniper_round', shut: 'sniper_shut', cock: 'sniper_cock' },
 };
+// The heavy revolver: its hammer after a shot, the gate shut and the hammer at the reload's end (his clips).
+const HEAVY = ARMS.heavy.moments;
 // The repeater's lever after a shot: at the bottom of its swing, and home (his clip `fire`: 0.165 and 0.315 s).
 const LEVER = ARMS.rifle.moments.fire;
 const KNIFE_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door', 'darkWood', 'plant']);
@@ -502,7 +502,7 @@ export function makeSound(opts = {}) {
       const one = sample('rifle_end', { land: (peak) => Math.max(0, left - peak) });
       if (one) ending = [one];
     } else if (r.phase === 'end' && !ending) {
-      const gap = w.beat ? STEP : id === 'heavy' ? 0.2 : SHUT;
+      const gap = w.beat ? STEP : id === 'heavy' ? HEAVY.reloadEnd.cocked - HEAVY.reloadEnd.shut : SHUT;
       const laid = [sample(`${id}_gate`, { land: (peak) => Math.max(0, left - gap - peak) }), sample(`${id}_cock`, { land: (peak) => Math.max(0, left - peak) })];
       if (laid[0] || laid[1]) ending = laid;
     }
@@ -1375,8 +1375,8 @@ export function makeSound(opts = {}) {
           return;
         }
         if (!((both && sample(`${name}_both`)) || sample(`${name}_shot`))) gunshot(ev.weapon, 1, 0, 0, both);
-        // The heavy revolver's hammer, thumbed back a third of a second after the shot (Hank, SD).
-        if (ev.weapon === 'heavy') cock((peak) => small(g, 4, 0.35, peak), 'heavy_cock');
+        // The heavy revolver's hammer, thumbed back as the clip shows it.
+        if (ev.weapon === 'heavy') cock((peak) => small(g, 4, Math.max(0, HEAVY.fire.cocked - peak), peak), 'heavy_cock');
         if (ev.weapon === 'rifle') {
           // The lever after every shot, on the clip's own two moments (on the beat: the first and second small step).
           if (!sample('rifle_lever_down', { land: (peak) => small(g, 1, Math.max(0, LEVER.lever - peak), peak) })) click(small(g, 1, 0.2), 0.2, 1900);
@@ -1474,13 +1474,13 @@ export function makeSound(opts = {}) {
         if (laid.length) return;
       }
       if (id === 'derringer' && bank.derringer_open?.[0]) {
-        const T = g.weapons.reload?.t ?? WEAPONS.derringer.reload.time;
+        const m = breakMoments(id, ev.empties, g.weapons.reload?.t ?? WEAPONS.derringer.reload.time);
         const two = Math.min(WEAPONS.derringer.mag - g.weapons.mag.derringer, g.weapons.reserve.rounds) > 1;
         laid = [
-          sample('derringer_open', { land: land(g, T * DERRINGER.open) }),
-          sample('derringer_round', { index: 0, land: land(g, T * DERRINGER.in[0]) }),
-          two && sample('derringer_round', { index: 1, land: land(g, T * DERRINGER.in[1]) }),
-          sample('derringer_shut', { land: land(g, T * DERRINGER.shut) }),
+          sample('derringer_open', { land: land(g, m.open) }),
+          sample('derringer_round', { index: 0, land: land(g, m.in[0]) }),
+          two && sample('derringer_round', { index: 1, land: (peak) => land(g, m.in[0])(peak) + 0.07 }), // both go in with one move of the hand
+          sample('derringer_shut', { land: land(g, m.shut) }),
         ].filter(Boolean);
         return;
       }

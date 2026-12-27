@@ -1,9 +1,10 @@
 // The lasso's rope in the world, from his hand to where the loop is (g.rope, src/sim/hands.js): a thin band that always
 // turns its side to the eye, hanging a little when it is slack, with the loop at its end. Wade, GD's; the coil in his
-// hand is src/view/standins.js.
+// hand is Virgil, AD's (src/view/tricks.js).
 
 import * as THREE from 'three';
 import { stepLit } from './batch.js';
+import { ROPE_HOME } from './tricks.js';
 
 const PARTS = 22;
 const WIDE = 0.016; // half of the rope, in metres: more than life, or it is gone at ten metres
@@ -13,7 +14,7 @@ export function makeRope(scene) {
   group.name = 'rope';
   group.visible = false;
   scene.add(group);
-  const mat = stepLit(new THREE.MeshLambertMaterial({ color: '#c39a5e', side: THREE.DoubleSide }));
+  const mat = stepLit(new THREE.MeshLambertMaterial({ color: '#c9a866', emissive: '#33240f', side: THREE.DoubleSide }));
   const geo = new THREE.BufferGeometry();
   const pos = new Float32Array((PARTS + 1) * 6);
   const nor = new Float32Array((PARTS + 1) * 6);
@@ -39,10 +40,15 @@ export function makeRope(scene) {
     /** `from`: his hand, in the world. */
     sync(g, alpha, t, from, camera) {
       const r = g?.rope;
-      group.visible = !!r && r.mode !== 'swing';
+      // Home, it is in his hand again: from there on the loop he holds is drawn with the hand.
+      group.visible = !!r && r.mode !== 'swing' && !(r.mode === 'home' && r.t >= ROPE_HOME);
       if (!group.visible) return;
       a.copy(from);
       b.set(r.px + (r.x - r.px) * alpha, r.py + (r.y - r.py) * alpha, r.pz + (r.z - r.pz) * alpha);
+      // It leaves from his hand, not from his eye, and opens as it goes.
+      const gone = r.mode === 'out' ? Math.min(1, r.t / 0.16) : 1;
+      if (gone < 1) b.lerpVectors(a, b, gone);
+      if (r.mode === 'home') b.lerp(a, Math.min(1, r.t / ROPE_HOME) ** 2);
       const far = a.distanceTo(b);
       // Flying it whips, holding it is taut, coming home it hangs.
       const slack = r.mode === 'out' ? 0.05 : r.mode === 'home' ? 0.16 : r.mode === 'post' || r.mode === 'man' ? 0.01 : 0.04;
@@ -73,7 +79,7 @@ export function makeRope(scene) {
       geo.attributes.normal.needsUpdate = true;
       loop.position.copy(b);
       // Open in the air, drawn tight round what it caught.
-      const tight = r.mode === 'out' ? 1 : r.mode === 'man' ? 0.72 : 0.4;
+      const tight = r.mode === 'out' ? 0.2 + 0.8 * gone : r.mode === 'man' ? 0.72 : 0.4;
       loop.scale.setScalar(tight);
       loop.rotation.set(Math.PI / 2 + (r.mode === 'out' ? 0.25 * Math.sin(t * 18) : 0), 0, 0);
     },

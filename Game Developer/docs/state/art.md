@@ -127,6 +127,22 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
   the same day, after I found it stayed half on in the noon sun). His pictures: `room-light.jpg` beside the
   model, and the noon hand in the things' `second-cut.jpg`.
 
+## The five new weapons in the hands (`assets/models/heavy`, `pair`, `derringer`, `dynamite`, `lasso`; Virgil, AD, 2026-12-27)
+
+Copied whole from `Art Director\out\<name>\` (his commit 7009cf2) but for the films; his notes with every moment lie beside each. How they look and move is **his own choice**
+until Robin has judged it. 304 to 690 KB each, 6 900 to 12 000 triangles, 4 to 6 draws.
+
+- **Fetched when needed** (all ten but the six-shooter, since the same day): a file comes when its weapon is on the belt or lies in the level (`want` in `src/view/arms.js`), so a new
+  player's first load holds the knife and the six-shooter alone. Until it is in, my block shape shows.
+- **Which clip plays**: `src/view/clips.js` is the player of clips, `src/view/arms.js` the guns, `src/view/tricks.js` the three whose hands do more:
+  - Heavy revolver: as the six-shooter. The fifth round has its own clip, and as many empties fall as were fired. The blow lands at 0.15 s, as the rules land it.
+  - Two six-shooters: each hand is a layer of its own, so both shoot at once; the draw and the reload take both. Each shot's fire leaves its own gun.
+  - Lady's pistol: the hammers show the shots left; Mouse 2 plays `hide`, `hidden` (his open left hand), `show`. A shot from behind his back is up at once.
+  - Dynamite: `light` (at his cigar), `burn` once, as long as the rules' fuse, `throw`, `lay`. The fire on the fuse is mine, drawn as in his film (three stars, 24 times a second), and it
+    lends the hand a little light. In the air and on the ground it is the stick taken out of the same file (`takeOut`), 1.5 times its size (mine).
+  - Lasso: the rope in the air starts at his mark `rope`, leaves from the hand and is home in 0.22 s, when the loop is in his hand again.
+- Pictures: `docs/shots/128-five-weapons-by-virgil.jpg`, `129-lasso-at-night.jpg`. Looked at in the ranch by day, in the ranch house and in Lantern Gulch by night.
+
 ## The five other guns in the hands (`assets/models/rifle`, `shotgun`, `sawnoff`, `longrifle`, `knife`; Virgil, AD, 2026-12-24)
 
 Robin, 2026-12-24: "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with right click), knife
@@ -135,7 +151,7 @@ Robin, 2026-12-24: "add more guns, like shotgun, sawn off shotgun, rifle, sniper
 brass-framed lever repeater, a coach gun with two tall hammers, the same gun sawn short in one hand, a buffalo
 rifle with a brass telescope, a bowie knife.
 
-- **How they are shown**: `src/view/arms.js` loads the five one after another once the six-shooter is in, paints
+- **How they are shown**: `src/view/arms.js` loads those he has or can find, once the six-shooter is in, paints
   them with the six-shooter's own step paint (`steppaint.js`, unchanged; the steps from each gun's data file) and
   puts each in place of my block gun as its file comes in. Held at his `hold.at`, turned by `hold.turn`.
 - **The clips, and when each plays** (the moments are read from his data files in `src/data/arms.js`, and
@@ -469,8 +485,8 @@ code and are seen only while his files load.
 **The menu** is painted boards in the style of the town's signs (Robin, 2026-12-27: "Wooden, western."; "those "signs style""): painted by me with Virgil, AD's sign
 shop (`tools/boards/shop.js`, a copy), the board with the name by him (`assets/menu/title`), his letters (`assets/letters`), his six engraved men
 (`assets/menu/men`; the notes there still tell of the paper bill they were made for). `docs/state/client.md` tells how.
-**The five new weapons** (2026-12-27) are blocks of mine in the hand and on the ground (`src/view/standins.js`, `src/view/things.js`), and a man off his feet is only tipped
-over. Asked of Virgil, AD, one at a time: heavy revolver, pair, lady's pistol, dynamite, lasso, the fallen man.
+**The five new weapons** (2026-12-27) are Virgil, AD's in the hand since the same day (next part); on the ground they are still blocks of mine (`src/view/things.js`), and a
+man off his feet is only tipped over. He makes those next, then the pieces of the ranch.
 **His ranch** (2026-12-27): his house plan `ranch`, his horses, plants and small things; mine are the barn (a plain wooden building), the job board and the gate
 (`jobboard`, `gate` in `src/view/props.js`). Asked of Virgil, AD the same day.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until

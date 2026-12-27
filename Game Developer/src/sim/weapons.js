@@ -358,7 +358,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   if (W.alt.mode === 'pair') {
     if (w.mag[id] <= 0) {
       if (!resting && (pressed || remembered)) {
-        events.push({ type: 'dry', weapon: id });
+        events.push({ type: 'dry', weapon: id, alt: !input.firePressed && !(w.want > 0) });
         rest(w.beat ? BEAT.afterDry : 0.2);
         if (spare > 0) startReload(w, W, events);
       }

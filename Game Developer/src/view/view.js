@@ -219,7 +219,7 @@ export function createView(canvas, opts = {}) {
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
-  const bossView = makeBossView(scene, fx, figures);
+  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow());
   const rope = makeRope(scene);
   /**
    * A man off his feet (the lasso, a blow with the heavy revolver: e.down in src/sim/enemies.js): he is tipped onto his face
@@ -334,8 +334,8 @@ export function createView(canvas, opts = {}) {
   const camRight = new THREE.Vector3();
   const camUp = new THREE.Vector3();
   /** Where the gun's mouth is in the world now, as it is seen on the screen. */
-  const muzzleNow = () => {
-    vm.muzzleOnScreen(muzzle);
+  const muzzleNow = (mouth = null) => {
+    vm.muzzleOnScreen(muzzle, mouth);
     v2.set(muzzle.x, muzzle.y, 0.5).unproject(camera).sub(camera.position).normalize();
     return muzzle.copy(camera.position).addScaledVector(v2, 0.8);
   };
@@ -746,7 +746,7 @@ export function createView(canvas, opts = {}) {
           cam.roll += way * ev.kick * RECOIL.roll * glass;
           cam.open = Math.min(4.5, cam.open + ev.kick * RECOIL.open);
           cam.flash = 0;
-          shots.push(ev);
+          shots.push({ ev, mouth: vm.mouth() });
           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
           smallBy = 'shot';
           world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
@@ -911,14 +911,14 @@ export function createView(canvas, opts = {}) {
 
       if (shots.length) {
         // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.
-        v.copy(muzzleNow());
         // Through the glass the muzzle is out in front and under the line of the eye, and the same smoke would
         // fill the whole glass and hide the hit: a wisp at its lower edge, no fire.
         const glass = !gunPass.enabled;
-        if (glass) v.copy(camera.position).addScaledVector(v2.set(0, 0, -1).applyQuaternion(camera.quaternion), 2.2).addScaledVector(v2.set(0, -1, 0).applyQuaternion(camera.quaternion), 0.2);
+        const low = glass && new THREE.Vector3().copy(camera.position).addScaledVector(v2.set(0, 0, -1).applyQuaternion(camera.quaternion), 2.2).addScaledVector(v2.set(0, -1, 0).applyQuaternion(camera.quaternion), 0.2);
         camRight.setFromMatrixColumn(camera.matrixWorld, 0);
         camUp.setFromMatrixColumn(camera.matrixWorld, 1);
-        for (const ev of shots) {
+        for (const { ev, mouth } of shots) {
+          v.copy(low || muzzleNow(mouth));
           fx.shot(ev);
           // One streak: to where the ball struck; of a scattergun down the middle, as far as its first ball went.
           const first = ev.hits[0]?.point;
@@ -927,7 +927,7 @@ export function createView(canvas, opts = {}) {
             const far = Math.hypot(first[0] - ev.origin[0], first[1] - ev.origin[1], first[2] - ev.origin[2]);
             to = [ev.origin[0] + ev.dir[0] * far, ev.origin[1] + ev.dir[1] * far, ev.origin[2] + ev.dir[2] * far];
           }
-          thrown.shot({ from: v, dir: ev.dir, to, right: camRight, up: camUp, big: (FIRE[ev.weapon] ?? 1) * (ev.shells === 2 ? BOTH : 1), thin: glass, follow: glass ? null : muzzleNow });
+          thrown.shot({ from: v, dir: ev.dir, to, right: camRight, up: camUp, big: (FIRE[ev.weapon] ?? 1) * (ev.shells === 2 ? BOTH : 1), thin: glass, follow: glass ? null : () => muzzleNow(mouth) });
         }
         shots.length = 0;
         muzzleLight.position.copy(v);

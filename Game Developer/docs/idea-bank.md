@@ -196,6 +196,17 @@ suggestions"). All Wade, GD's, none decided. Each has one thing the player does 
     Wade, GD would build first: 32 (most of it exists, and it looks like nothing else we have), then 33 (no
     level has snow), then 34.
 
+    **One more level asked for** (Robin, 2026-12-27: "Lets add one more level. Any ideas? Something that feels different from the othera"). Offered to him that day, one to be
+    picked: 33 (the snow, Wade, GD's first choice), 32 with a twist (the boat is sinking: the water climbs behind him, deck by deck, and the floors lean), and three new or changed:
+
+46. **The camp in the big trees** (green morning light, mist). A logging camp built up in giant trees: huts on platforms, rope bridges, lifts on ropes. The fight goes up and down
+    instead of forward; the lasso is at home here. The boss is a woodsman who fells the tree one stands in. The way out is a ride down the log flume. Cost: a forest as a look, trees that
+    fall, the ride.
+47. **They come to your ranch** (idea 19, now that he has a ranch; night, a storm). His own yard, attacked: a while to push carts, carry crates and lay dynamite, then three rushes, and
+    the boss with the last. What burns stays burnt till the next day. Cost: least of all; a goal "hold out", men who arrive in rushes.
+48. **The ghost town in the dust** (idea 27 grown). A dead town in a sandstorm, brown and nearly blind: one hears them before one sees them, a bell gives the way, and the storm opens and
+    shuts. The boss is never seen whole until the wind drops. Cost: sight that ends at 15 m for both sides, the wind.
+
 More weapons (Robin, 2026-12-27: "what interestinf could we add?"; 42, 43 and 45, dynamite, the lasso and the pair, are decided
 and built). The rest are Wade, GD's, none decided:
 

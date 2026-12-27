@@ -1,0 +1,182 @@
+// Three of Virgil, AD's weapons of 2026-12-27 whose hands do more than fire and load: two six-shooters (each hand its own
+// clips, so both may go at once), dynamite (lit at a cigar, burning, thrown or laid down) and the lasso. As with his
+// other guns (src/view/arms.js) the rules say when a thing happens and each clip has the moment that goes with it.
+
+import * as THREE from 'three';
+import { ARMS } from '../data/arms.js';
+import { WEAPONS } from '../data/weapons.js';
+import { makeActs, makeLayer } from './clips.js';
+
+const FADE = 0.1; // back into the hold
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** Two six-shooters. A clip that ends in R or L moves that hand alone; the draw and the reload move both. */
+export function makePair(root, clips) {
+  const A = ARMS.pair;
+  const loops = (name) => !!A.clips[name]?.loops;
+  const { mixer, acts } = makeActs(root, clips, loops);
+  const only = (names) => Object.fromEntries(names.filter((n) => acts[n]).map((n) => [n, acts[n]]));
+  const one = { R: makeLayer(only(['idleR', 'fireR', 'dryR']), loops), L: makeLayer(only(['idleL', 'fireL', 'dryL']), loops) };
+  const both = makeLayer(only(['draw', 'reload']), loops);
+  const layers = [one.R, one.L, both];
+
+  /** One hand's clip. If both were busy with one move, that move is over and the other hand goes to its hold. */
+  function hand(H, name, fade) {
+    const broke = both.now !== null;
+    if (broke) {
+      const f = Math.max(fade, 0.03);
+      both.out(f);
+      for (const o of ['R', 'L']) one[o].play(o === H ? name + o : 'idle' + o, { fade: f, rise: true });
+    } else one[H].play(name + H, { fade });
+  }
+  function together(name, opts) {
+    one.R.out(opts.fade);
+    one.L.out(opts.fade);
+    both.play(name, { ...opts, rise: true });
+  }
+
+  return {
+    draw() {
+      together('draw', { fade: 0 });
+    },
+    stop() {
+      mixer.stopAllAction();
+      for (const l of layers) l.stop();
+    },
+    event(ev, g) {
+      if (ev.type === 'shot') hand(ev.alt ? 'L' : 'R', 'fire', 0);
+      else if (ev.type === 'dry') hand(ev.alt ? 'L' : 'R', 'dry', 0);
+      else if (ev.type === 'reloadStart') together('reload', { fade: 0.06, speed: A.clips.reload.seconds / (g.weapons.reload?.t ?? A.clips.reload.seconds) });
+    },
+    update(g, dt) {
+      const w = g.weapons;
+      const r = w.current === 'pair' && !w.swap ? w.reload : null;
+      // A reload dropped without a word (the guns were put away): no pose is left hanging.
+      if (!r && both.now === 'reload' && both.back > 0.3) both.back = 0;
+      const fresh = layers.some((l) => l.fresh);
+      for (const l of layers) l.count(dt);
+      if (both.now && both.back <= 0) {
+        both.out(FADE);
+        for (const H of ['R', 'L']) one[H].play('idle' + H, { fade: FADE, rise: true });
+      }
+      for (const H of ['R', 'L']) if (one[H].now && one[H].back <= 0) one[H].play('idle' + H, { fade: FADE });
+      mixer.update(fresh ? 0 : dt);
+      for (const l of layers) l.fresh = false;
+    },
+  };
+}
+
+/** The fire on the fuse, as in Virgil, AD's film: three stars one in the other, another shape 24 times a second. */
+function makeSpark() {
+  const g = new THREE.Group();
+  for (const [colour, r] of [['#ff9a1f', 0.026], ['#ffd23c', 0.018], ['#fff6da', 0.0095]]) {
+    const s = new THREE.Shape();
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const k = i % 2 ? 0.42 : 1;
+      s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * k, Math.sin(a) * r * k);
+    }
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+    m.renderOrder = g.children.length + 1;
+    m.position.z = 0.002 * g.children.length;
+    g.add(m);
+  }
+  g.visible = false;
+  return g;
+}
+
+/** Dynamite: the stick in his right hand, a cigar in his left. */
+export function makeDynamite(root, clips) {
+  const A = ARMS.dynamite;
+  const P = WEAPONS.dynamite.primary;
+  const loops = (name) => !!A.clips[name]?.loops;
+  const { mixer, acts } = makeActs(root, clips, loops);
+  const L = makeLayer(acts, loops);
+  const mark = root.getObjectByName('spark');
+  const spark = makeSpark();
+  root.add(spark); // it turns to the eye, so it does not hang on the mark itself
+  const q = new THREE.Quaternion();
+  let t = 0;
+  const hold = (g) => (g.weapons.mag.dynamite > 0 ? 'idle' : 'empty');
+
+  return {
+    draw() {
+      L.play('draw');
+    },
+    stop() {
+      mixer.stopAllAction();
+      L.stop();
+      spark.visible = false;
+    },
+    event(ev) {
+      if (ev.type === 'lit') L.play('light', { fade: 0.03 });
+      else if (ev.type === 'thrown') L.play('throw', { fade: 0.03 });
+      else if (ev.type === 'stickLaid') L.play('lay', { fade: 0.04 });
+    },
+    update(g, dt) {
+      const w = g.weapons;
+      L.count(dt);
+      const lit = w.lit !== null && w.current === 'dynamite';
+      if (L.back <= 0) {
+        // Lit, it burns until the fuse is gone, as long as the rules' own; a stick gone from the hand, the next comes up.
+        if (L.now === 'light' && lit) L.play('burn', { speed: A.clips.burn.seconds / Math.max(0.1, P.fuse - w.lit), rest: Infinity });
+        else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag.dynamite > 0 ? 'draw' : 'empty');
+        else if (!loops(L.now)) L.play(hold(g), { fade: FADE });
+      }
+      // It went off in his hand.
+      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag.dynamite > 0 ? 'draw' : 'empty');
+      else if (loops(L.now) && L.now !== hold(g)) L.play(L.now === 'empty' ? 'draw' : 'empty', { fade: FADE });
+      mixer.update(L.fresh ? 0 : dt);
+      L.fresh = false;
+      t += dt;
+      spark.visible = lit && w.lit >= A.moments.light.lit;
+      if (!spark.visible) return;
+      root.updateWorldMatrix(true, true);
+      root.worldToLocal(mark.getWorldPosition(spark.position));
+      spark.quaternion.copy(root.getWorldQuaternion(q).invert()); // the gun's own camera looks along -z: flat to it
+      const n = Math.floor(t * 24);
+      spark.children.forEach((m, i) => {
+        m.rotation.z = n * 2.4 + i;
+        m.scale.setScalar((0.75 + 0.5 * Math.abs(Math.sin(n * 12.9 + i * 4.1))) * (1 + 0.5 * clamp(w.lit / P.fuse, 0, 1)));
+      });
+    },
+  };
+}
+
+/** The lasso: the loop in his right hand, the coil in his left. The rope in the air is src/view/rope.js. */
+export function makeLasso(root, clips) {
+  const A = ARMS.lasso;
+  const loops = (name) => !!A.clips[name]?.loops;
+  const { mixer, acts } = makeActs(root, clips, loops);
+  const L = makeLayer(acts, loops);
+
+  return {
+    draw() {
+      L.play('draw');
+    },
+    stop() {
+      mixer.stopAllAction();
+      L.stop();
+    },
+    event(ev) {
+      if (ev.type !== 'swing') return;
+      // The loop leaves the hand as the rules let it go: sooner when he means to climb.
+      const at = (ev.climb ? WEAPONS.lasso.alt : WEAPONS.lasso.primary).at;
+      L.play('throw', { fade: 0.04, speed: A.moments.throw.gone / at, rest: Infinity });
+    },
+    update(g, dt) {
+      const r = g.weapons.current === 'lasso' ? g.rope : null;
+      const mode = r?.mode;
+      L.count(dt);
+      if (mode === 'man' || mode === 'thing' || mode === 'load' || mode === 'post') {
+        if (L.now !== 'pull') L.play('pull', { fade: 0.06 });
+      } else if ((L.now === 'throw' || L.now === 'pull') && (!r || (mode === 'home' && r.t >= ROPE_HOME - A.moments.home.caught))) L.play('home', { fade: 0.05 });
+      else if (L.back <= 0 && !loops(L.now)) L.play('idle', { fade: FADE });
+      mixer.update(L.fresh ? 0 : dt);
+      L.fresh = false;
+    },
+  };
+}
+
+/** Seconds the rope takes home: then the loop is in his hand again (the clip `home`, its moment `caught`). */
+export const ROPE_HOME = 0.22;
