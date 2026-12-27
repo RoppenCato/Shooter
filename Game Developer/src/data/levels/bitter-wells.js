@@ -49,6 +49,7 @@ export default {
     { id: 'freight', plan: 'bw-freight', at: [0, -48], front: 's' }, // the north end, locked; its shelf of parcels is in its plan
     { id: 'store', plan: 'bw-store', at: [-15, 22], front: 'e' }, // its counter and its shelves are in its plan; its roof is the hidden place
     { id: 'bank', plan: 'bw-bank', at: [15, 3], front: 'w' }, // its counter is in its plan
+    { id: 'assay', plan: 'bw-assay', at: [-27, -27.5], front: 'e' },
   ],
 
   // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
@@ -121,16 +122,7 @@ export default {
     { kind: 'mast', at: [38, 10.8], deg: 90, seed: 3 },
   ],
 
-  buildings: [
-    // West side of the street, fronts to the east
-    {
-      id: 'assay', kind: 'wood', at: [-27, -27.5], size: [8, 8], height: 3.0, front: 'e', falseFront: 1.2, sign: 'ASSAY OFFICE',
-      porch: { side: 'e', depth: 2.2 },
-      doors: [{ side: 'e', offset: 0, width: 1.2 }],
-      windows: [{ side: 'e', offset: -2.6, width: 1.0 }, { side: 'e', offset: 2.6, width: 1.0 }],
-    },
-    // East side, fronts to the west
-  ],
+  buildings: [], // none of Wade, GD's plain ones is left: every house of the town is drawn by Virgil, AD ("houses", above)
 
   props: [
     // The street: things to stand behind

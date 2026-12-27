@@ -16,6 +16,7 @@ export default {
       { sign: 'FREIGHT & HAULING', in: 'freight', at: [0, 5.5, 7], face: 's', off: 0.012, thick: 0.07 },
       { sign: 'GENERAL STORE', in: 'store', at: [0, 4.25, 6], face: 's', off: 0.012, thick: 0.07 },
       { sign: 'BANK', in: 'bank', at: [0, 4.3, 5.5], face: 's', off: 0.012, thick: 0.07 },
+      { sign: 'ASSAY OFFICE', in: 'assay', at: [0, 3.9, 4], face: 's', off: 0.012, thick: 0.07 },
     ],
     posts: [{ sign: 'town', at: [8.9, 1.95, 41.6], face: 'w', tilt: -1.5 }], // behind the corral's fence, across from the livery's doors
     arms: [

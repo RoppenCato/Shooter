@@ -213,8 +213,8 @@ The stable where the first level begins is the first room Robin sees in the game
 the assay office and the freight office where Josiah Crane waits. Beside the barn at the ranch they look empty (Robin, 2026-12-26, of the hotel: "Make sure its not so
 square and empty. It should feel immersive"). Wanted: house plans as the barn's, in the same places and sizes, with the same doors. In this order: the stable, the saloon,
 the freight office, the rest. The fight must stay as it is: cover, the outlaws' posts and the ways through are the Game Developer's. Budget as the barn's: 35 000
-triangles and 3 draws each. After the wall for his weapons; not big work. **All but the assay office are in (2026-12-27)**, and the ladder to the
-stable's loft, for a hidden thing in the first room.
+triangles and 3 draws each. After the wall for his weapons; not big work. **All six are in (2026-12-27)**, and the ladder to the stable's loft, for a
+hidden thing in the first room.
 
 ## Wave 2 (chapter 2): the other outlaws, the night camp
 
