@@ -1,14 +1,15 @@
-# The old houses of the first town: the stable, the saloon, the freight office and the store
+# The old houses of the first town: the stable, the saloon, the freight office, the store and the bank
 
 Virgil, AD, 2026-12-27. Asked for by Wade, GD (`art-demands.md`, "The wooden houses of the first town"). The look of them is **mine** until
 Robin has judged it. The places, the sizes, the doors, the cover, the outlaws' posts and the ways through are Wade, GD's and stay where they were.
-The bank and the assay office come after, one at a time, into this same folder.
+The assay office comes after, into this same folder.
 
 `before-after.jpg`: left as it was, right as it is now. `stable-saloon.jpg`: both from inside and from the street. `freight.jpg`: the freight
-office, the two upper rows before and after. `store.jpg`: the store, the two upper rows before and after, its porch, and the ladder in the stable.
+office, the two upper rows before and after. `store.jpg`: the store, the two upper rows before and after, its porch, and the ladder in the stable. `bank.jpg`: the bank, the two
+upper rows before and after.
 
-**In the game already:** the stable, the saloon and the roof line (77ab947), and the freight office on its way in. **New now:** the store, and the
-ladder to the stable's loft.
+**In the game already:** the stable, the saloon and the roof line (77ab947), and the freight office (476c02e). **New now:** the store, the
+ladder to the stable's loft, and the bank. `town.patch` puts in the store and the bank together.
 
 ## The stable, where the first level begins
 
@@ -50,6 +51,19 @@ quilts at the back, the town's post in pigeonholes. Sage green and cream, so tha
 - To put it in: copy `signs\places.js`, `houses\furniture.js` (one word: its lamp glass may be used by others; without it the saloon will not load)
   and the whole of `town\`, and `town.patch` (the level file only, against yours with the freight office in it).
 
+## The bank
+
+A floor of cream and dark green, walnut and brass, a marble counter with arches of brass bars. Straight ahead of the door, behind the outlaw's post,
+the round door of the vault: he stands in front of it like a target. A wall of small brass doors, three of them broken open; a safe, a tall clock, a
+desk; papers on the floor, because the gang has been in. The walls are a pale grey-green, so that every coat stands out.
+
+- **The same as before:** the counter's box, the door, the two windows, his post, the canteen and the cartridges, the sun through the windows.
+- **New and solid, all along the walls:** the vault's front (3.1 m wide, 0.4 m deep, behind him), the brass doors, the desk, the safe and the clock at
+  the back; a writing desk, a bench and two palms at the front.
+- **Only drawn:** the brass bars, the posts and the beam over the counter (2.5 m up). A ball goes through them, as over the counter before.
+- The vault does not open. It is a picture on a wall; if the game wants a way in some day, that is a new piece of work.
+- 16 200 triangles with its doors, 3 draws (a fourth, tiny, from far away).
+
 ## The ladder to the stable's loft
 
 - The ladder stands at world [-17.8, 39.5], on the aisle's side of the loft, climbed looking west. The way past it is still about 2.2 m wide.
@@ -89,7 +103,8 @@ the family house and the ranch in Bitter Wells had it too.
 | the saloon | 17 500 with its doors | 3 at most (a fourth, tiny, from far away) | |
 | the freight office | 19 100 with its doors | 3 at most (a fourth, tiny, from far away) | |
 | the store | 22 900 with its doors | 3 at most (a fourth, tiny, from far away) | |
-| all four, plans and still light | | | 145 KB |
+| the bank | 16 200 with its doors | 3 at most (a fourth, tiny, from far away) | |
+| all five, plans and still light | | | 175 KB |
 
 Views in Bitter Wells: 184 to 341 draws, 0.84 to 1.35 million triangles for the whole scene; the same view with the old boxes has about 0.05
 million fewer. All 371 tests pass in a copy of the game with all this in it, and the test that walks through every door did.

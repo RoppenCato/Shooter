@@ -5,6 +5,7 @@ import * as SA from './town/saloon.js';
 import * as FR from './town/freight.js';
 import * as ST from './town/store.js';
 import * as BA from './town/bank.js';
+import * as AS from './town/assay.js';
 const { min, max } = Math;
 export function stable() {
   const own = { style: 'boards', shine: 'own', day: 2.3, base: 0.17, lamp: ['#ffdcb4', 2.1] }, p = new Plan('bw-stable', { name: 'The livery stable', ext: 0.2, mat: 'planks', paint: own }), X = { ext: true, h: S.side };
@@ -75,13 +76,22 @@ export function store() {
 }
 export function bank() {
   const win = { w: 1.1, sill: 0.95, top: 2.05, curtain: 'drape' };
-  const { p, f } = street('bw-bank', 'The bank', { size: [12, 11], floor: 0, h: BA.H, ff: 1.0, mat: 'stone', style: 'stone', front: 'parapet', coat: '#f2e8d6', trim: '#5b4636', rooms: (x, z) => ({ bank: [-x, -z, x, z, { wall: 'paperC', dado: 'dark', ceil: ['plaster', '#d9d0ba'], lamp: false }] }),
+  const { p, f } = street('bw-bank', 'The bank', { size: [12, 11], floor: 0, h: BA.H, ff: 1.0, mat: 'stone', style: 'stone', front: 'parapet', coat: '#f2e8d6', trim: '#5b4636', rooms: (x, z) => ({ bank: [-x, -z, x, z, { wall: ['plaster', '#a3b7ae'], dado: 'dark', ceil: ['plaster', '#d3cfbd'], lamp: false }] }),
     holes: { s: [D(0, { w: 1.3 }), W(-3.6, win), W(3.6, win)] } });
   const [a, b, c, d] = BA.BAR; p.solid([a, 0, b, c, BA.TOP, d], 'wood', null); p.solid([BA.VAULT[0], 0, BA.VAULT[1], BA.VAULT[2], 2.8, BA.VAULT[3] + 0.16], 'iron', null).solid([BA.BOXES[0], 0, BA.BOXES[1], BA.BOXES[2], 2.5, BA.BOXES[3]], 'wood', null).solid([BA.STAND[0], 0, BA.STAND[1], BA.STAND[2], 1.1, BA.STAND[3]], 'wood', null);
   p.at(f, 'desk', 3.75, -4.86, 0); p.at(f, 'clock', 5.6, -1.7, 270); p.at(f, 'safe', 5.35, -4.85, 0); p.at(f, 'palm', -5.35, 4.8); p.at(f, 'palm', 5.35, 4.8); p.at(f, 'bench', 5.52, 2.6, 270); p.at(f, 'spittoon', 5.5, 1.5);
   p.put(f, 'bank', 'picture', 'w', 0.2, { v: 2, big: 1.4 }); p.put(f, 'bank', 'papers', 'w', 2.6, { v: 0 }); p.put(f, 'bank', 'picture', 'e', 2.6, { v: 0, big: 1.5 }); p.put(f, 'bank', 'picture', 'n', 3.75, { v: 3 }); p.put(f, 'bank', 'papers', 'w', -3.0, { v: 1 });
   BA.LAMPS.forEach(([x, y, z, k], j) => p.lamp(x, y, z, { power: k, room: 'bank', f: 0, ...(j ? { hang: BA.H - y } : { own: true, unseen: true }) }));
-  const q = p.finish(); lift(q, 0.018); return q;
+  const q = p.finish(); lift(q, 0.018); Object.assign(q.rooms[0].paint, { wood: '#6a4431' }); return q;
 }
-export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon, 'bw-freight': freight, 'bw-store': store, 'bw-bank': bank };
+export function assay() {
+  const win = { w: 1.0, sill: 0.95, top: 2.05, curtain: 'none' };
+  const { p, f, F } = street('bw-assay', 'The assay office', { size: [8, 8], h: AS.H, ff: 1.2, porch: 2.2, coat: '#a3a892', trim: '#f0dfc2', rooms: (x, z) => ({ assay: [-x, -z, x, z, { wall: 'cream', dado: 'green', floor: ['plank', '#b9b0a0'], ceil: ['bead', '#b4bbb2'], lamp: false }] }),
+    holes: { s: [D(0, { w: 1.2 }), W(-2.6, win), W(2.6, win)], n: [W(2.2, { w: 1.5, sill: 1.95, top: 2.6, curtain: 'none' })] } }); // the high one: the evening sun
+  const box = ([a, b, c, d], h, mat = 'wood') => p.solid([a, F, b, c, F + h, d], mat, null); box(AS.FIRE, 1.1, 'stone'); box(AS.BENCH, 0.92); box(AS.SHELF, 2.2); box(AS.MILL, 1.0, 'iron');
+  p.at(f, 'flatdesk', 2.75, 2.55, 0); p.at(f, 'chair', 2.75, 3.3, 180); p.at(f, 'sacks', 1.55, 3.45, 90); p.at(f, 'stool', -2.65, 0.4, 20); p.at(f, 'bucket', -2.0, -3.45, 0);
+  for (const [x, y, z, k] of AS.LAMPS) p.lamp(x, F + y, z, { power: k, room: 'assay', f: 0, hang: AS.H - y }); p.lamp((AS.FIRE[0] + AS.FIRE[2]) / 2, F + 0.6, AS.FIRE[3] + 0.1, { kind: 'fire', room: 'assay', f: 0 });
+  const q = p.finish(); Object.assign(q.rooms[0].paint, { wall: ['plaster', '#d3d6c8'], wood: '#4a6e73', dado: ['bead', '#4d7378', '#4d7378'], high: 1.05 }); return q;
+}
+export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon, 'bw-freight': freight, 'bw-store': store, 'bw-bank': bank, 'bw-assay': assay };
 export const plans = () => Object.fromEntries(Object.entries(MAKERS).map(([id, make]) => [id, { ...make(), drawn: true }]));

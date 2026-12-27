@@ -1,27 +1,39 @@
 --- a/src/data/levels/bitter-wells.js
 +++ b/src/data/levels/bitter-wells.js
-@@ -47,6 +47,7 @@
+@@ -47,6 +47,8 @@
      { id: 'stable', plan: 'bw-stable', at: [-16, 38.5], front: 'e' }, // the livery by the start, its doors open
      { id: 'saloon', plan: 'bw-saloon', at: [-15, 2], front: 'e' },
      { id: 'freight', plan: 'bw-freight', at: [0, -48], front: 's' }, // the north end, locked; its shelf of parcels is in its plan
 +    { id: 'store', plan: 'bw-store', at: [-15, 22], front: 'e' }, // its counter and its shelves are in its plan; its roof is the hidden place
++    { id: 'bank', plan: 'bw-bank', at: [15, 3], front: 'w' }, // its counter is in its plan
    ],
  
    // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
-@@ -121,12 +122,6 @@
- 
+@@ -122,23 +124,12 @@
    buildings: [
      // West side of the street, fronts to the east
--    {
+     {
 -      id: 'store', kind: 'wood', at: [-15, 22], size: [12, 10], height: 3.2, front: 'e', falseFront: 1.5, sign: 'GENERAL STORE',
 -      porch: { side: 'e', depth: 2.2 },
 -      doors: [{ side: 'e', offset: 0, width: 1.3 }, { side: 'w', offset: 2, width: 1.1 }],
 -      windows: [{ side: 'e', offset: -3 }, { side: 'e', offset: 3 }, { side: 's', offset: 0 }],
 -    },
-     {
+-    {
        id: 'assay', kind: 'wood', at: [-27, -27.5], size: [8, 8], height: 3.0, front: 'e', falseFront: 1.2, sign: 'ASSAY OFFICE',
        porch: { side: 'e', depth: 2.2 },
-@@ -214,9 +209,6 @@
+       doors: [{ side: 'e', offset: 0, width: 1.2 }],
+       windows: [{ side: 'e', offset: -2.6, width: 1.0 }, { side: 'e', offset: 2.6, width: 1.0 }],
+     },
+     // East side, fronts to the west
+-    {
+-      id: 'bank', kind: 'stone', at: [15, 3], size: [11, 12], height: 3.8, front: 'w', falseFront: 1.0, sign: 'BANK',
+-      doors: [{ side: 'w', offset: 0, width: 1.3 }],
+-      windows: [{ side: 'w', offset: -3.6 }, { side: 'w', offset: 3.6 }],
+-    },
+   ],
+ 
+   props: [
+@@ -214,9 +205,6 @@
      { kind: 'barrel', at: [-22.9, 22.3] },
      { kind: 'privy', at: [-26, 27] },
      { kind: 'privy', at: [-25, -3] },
@@ -31,3 +43,11 @@
      { kind: 'barrel', at: [-10.2, 26.0] },
      // Inside the saloon (its bar, its shelf of bottles and its piano are in its plan)
      { kind: 'table', at: [-13, 6] },
+@@ -232,7 +220,6 @@
+     { kind: 'chair', at: [-15.5, -2.75], rot: 170 },
+     // Inside the bank and the freight office
+     { kind: 'chair', at: [2.4, -51.75] },
+-    { kind: 'bar', at: [15, 3], size: [0.8, 1.1, 7] },
+     // The yard before the freight office, and inside it
+     { kind: 'watertower', at: [13, -31] },
+     { kind: 'crate', at: [-7, -37] },

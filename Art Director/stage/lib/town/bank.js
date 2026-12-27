@@ -8,8 +8,8 @@ import { cut } from '../houses/layers.js';
 import { panel, column } from './saloon.js';
 
 export const H = 3.8, BAR = [-3.5, -0.4, 3.5, 0.4], TOP = 1.1, VAULT = [-1.55, -5.28, 1.55, -5.02], BOXES = [-4.95, -5.28, -2.05, -5.08], STAND = [-5.78, 1.75, -5.34, 3.45];
-export const LAMPS = [[0, 2.55, 2.7, 1.5], [-2.2, 2.75, -2.4, 0.9], [2.3, 2.75, -2.4, 0.9], [-4.5, 2.6, 0.3, 0.5], [4.5, 2.6, 0.3, 0.5]];
-const WAL = '#5f3d2b', MID = '#7d5236', BRASS = '#d0a552', MARBLE = '#e9e2d0', GREEN = '#466660', STEEL = '#7f8b8f', DSTEEL = '#5b676b', w = (tint, o = {}) => ({ tint, ...o });
+export const LAMPS = [[0, 2.55, 2.7, 1.5], [-2.4, 2.75, -2.6, 1.0], [2.4, 2.75, -2.6, 1.0], [-4.5, 2.6, 0.3, 0.5], [4.5, 2.6, 0.3, 0.5]];
+const WAL = '#5f3d2b', MID = '#7d5236', BRASS = '#d0a552', MARBLE = '#e9e2d0', GREEN = '#466660', STEEL = '#87999d', DSTEEL = '#4f636b', w = (tint, o = {}) => ({ tint, ...o });
 
 function floor(m) { const n = 0.578, y = 0.018; for (let i = 0; i < 20; i++) for (let k = 0; k < 19; k++) { const x = -5.78 + i * n, z = -5.28 + k * 0.5558, d = (i + k) % 2; m.quad([x, y, z + 0.5558], [x + n, y, z + 0.5558], [x + n, y, z], [x, y, z], 'plaster', { tint: dim(d ? '#4e6f69' : '#ded4bb', 0.93 + 0.12 * some(i, k)), edge: true, uv: [i * 1.7, k * 2.3] }); } }
 
@@ -19,7 +19,7 @@ function ceiling(m) {
 }
 
 function counter(m) {
-  const [x0, z0, x1, z1] = BAR, n = 7, g = (x1 - x0) / n; m.box(x0 + 0.02, 0, z0 + 0.06, x1 - 0.02, 1.0, z1 - 0.1, 'wood', w(MID, { faces: 'ew', split: 0.7 })); m.box(x0, 0, z1 - 0.12, x1, 0.14, z1 - 0.04, 'wood', w(WAL, { faces: 'sewu', split: 0.9 }));
+  const [x0, z0, x1, z1] = BAR, n = 7, g = (x1 - x0) / n; m.box(x0 + 0.02, 0, z0 + 0.06, x1 - 0.02, 1.03, z1 - 0.105, 'wood', w(MID, { faces: 'sew', split: 0.7 })); m.box(x0, 0, z1 - 0.12, x1, 0.14, z1 - 0.04, 'wood', w(WAL, { faces: 'sewu', split: 0.9 }));
   for (let i = 0; i < n; i++) { const a = x0 + g * i + 0.07, b = x0 + g * (i + 1) - 0.07; panel(m, a, b, 0.14, 0.96, z1 - 0.1, MID); m.push((a + b) / 2, 0.55, z1 - 0.076, 0, PI / 2); m.lathe(0, 0, 0, [[0.1, 0], [0.085, 0.012], [0.03, 0.02], [0, 0.03]], 12, 'metal', { tint: BRASS }); m.pop(); } for (let i = 0; i <= n; i++) { const x = max(x0 + 0.08, min(x1 - 0.08, x0 + g * i)); column(m, x, 0.0, 1.03, z1 - 0.1, 0.055, WAL); }
   for (let i = 0; i < 7; i++) m.box(x0 - 0.05 + (i * (x1 - x0 + 0.1)) / 7, 1.03, z0, x0 - 0.05 + ((i + 1) * (x1 - x0 + 0.1)) / 7, TOP, z1 + 0.03, 'plaster', w(dim(MARBLE, 0.95 + 0.08 * some(i, 2)), { faces: 'uns' + (i ? '' : 'w') + (i === 6 ? 'e' : '') }));
   // the teller's side: drawers, one pulled out
@@ -35,14 +35,14 @@ function counter(m) {
 }
 
 function vault(m) {
-  const [x0, z, x1, z1] = VAULT, y1 = 2.75, C = [0, 1.36], R = 1.08; m.box(x0, 0, z, x1, y1, z1 - 0.06, 'metal', w(DSTEEL, { faces: 'sewu', split: 0.7 })); for (const [a, b, c, d] of [[x0, 0, x0 + 0.16, y1], [x1 - 0.16, 0, x1, y1], [x0 + 0.16, y1 - 0.16, x1 - 0.16, y1], [x0 + 0.16, 0, x1 - 0.16, 0.12]]) m.box(a, b, z1 - 0.06, c, d, z1 - 0.02, 'metal', w(STEEL, { faces: 'sewud', split: 0.8 }));
-  const riv = (x, y, q) => { m.push(x, y, q, 0, PI / 2); m.lathe(0, 0, 0, [[0.026, 0], [0.018, 0.014], [0, 0.018]], 6, 'metal', { tint: '#98a4a7' }); m.pop(); }; for (let i = 0; i < 9; i++) for (const x of [x0 + 0.08, x1 - 0.08]) riv(x, 0.2 + i * 0.3, z1 - 0.02); for (let i = 1; i < 9; i++) riv(lerp(x0 + 0.08, x1 - 0.08, i / 9), y1 - 0.08, z1 - 0.02);
+  const [x0, z, x1, z1] = VAULT, y1 = 2.75, C = [0, 1.36], R = 1.08; m.box(x0, 0, z, x1, y1, z1 - 0.06, 'plaster', w(DSTEEL, { faces: 'sewu', split: 0.7 })); for (const [a, b, c, d] of [[x0, 0, x0 + 0.16, y1], [x1 - 0.16, 0, x1, y1], [x0 + 0.16, y1 - 0.16, x1 - 0.16, y1], [x0 + 0.16, 0, x1 - 0.16, 0.12]]) m.box(a, b, z1 - 0.06, c, d, z1 - 0.02, 'plaster', w(STEEL, { faces: 'sewud', split: 0.8 }));
+  const riv = (x, y, q) => { m.push(x, y, q, 0, PI / 2); m.lathe(0, 0, 0, [[0.026, 0], [0.018, 0.014], [0, 0.018]], 6, 'plaster', { tint: '#c9d6d4' }); m.pop(); }; for (let i = 0; i < 9; i++) for (const x of [x0 + 0.08, x1 - 0.08]) riv(x, 0.2 + i * 0.3, z1 - 0.02); for (let i = 1; i < 9; i++) riv(lerp(x0 + 0.08, x1 - 0.08, i / 9), y1 - 0.08, z1 - 0.02);
   m.box(x0 - 0.06, y1, z, x1 + 0.06, y1 + 0.12, z1 + 0.05, 'wood', w(WAL)); // a door of steel in rings, brass between them
-  m.push(C[0], C[1], z1 - 0.06, 0, PI / 2); m.lathe(0, 0, 0, [[R, 0], [R, 0.1], [R - 0.09, 0.13]], 28, 'metal', { tint: STEEL }); m.lathe(0, 0.125, 0, [[R - 0.09, 0], [R - 0.13, 0.012]], 28, 'metal', { tint: BRASS }); m.lathe(0, 0.1, 0, [[R - 0.13, 0.036], [R - 0.17, 0.0], [R - 0.42, 0.0], [R - 0.44, 0.05]], 28, 'metal', { tint: DSTEEL }); m.lathe(0, 0.15, 0, [[R - 0.44, 0], [R - 0.48, 0.02], [0, 0.03]], 28, 'metal', { tint: '#8c989b' }); m.lathe(0, 0.17, 0, [[0.13, 0], [0.12, 0.06], [0.05, 0.1], [0, 0.11]], 14, 'metal', { tint: BRASS }); m.pop();
-  const Z = z1 + 0.06; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.13, r = R - 0.29, c = cos(a), s = sin(a); m.rod([c * (r - 0.1), C[1] + s * (r - 0.1), Z], [c * (r + 0.13), C[1] + s * (r + 0.13), Z], 0.034, 0.034, 7, 'metal', { tint: '#b7c1c2', caps: true }); m.push(c * r, C[1] + s * r, Z - 0.02, 0, 0, a); m.box(-0.045, -0.055, 0, 0.045, 0.055, 0.075, 'metal', w(BRASS)); m.pop(); }
+  m.push(C[0], C[1], z1 - 0.06, 0, PI / 2); m.lathe(0, 0, 0, [[R, 0], [R, 0.1], [R - 0.09, 0.13]], 28, 'plaster', { tint: STEEL }); m.lathe(0, 0.125, 0, [[R - 0.09, 0], [R - 0.13, 0.012]], 28, 'metal', { tint: BRASS }); m.lathe(0, 0.1, 0, [[R - 0.13, 0.036], [R - 0.17, 0.0], [R - 0.42, 0.0], [R - 0.44, 0.05]], 28, 'plaster', { tint: DSTEEL }); m.lathe(0, 0.15, 0, [[R - 0.44, 0], [R - 0.48, 0.02], [0, 0.03]], 28, 'plaster', { tint: '#a9bcbd' }); m.lathe(0, 0.17, 0, [[0.13, 0], [0.12, 0.06], [0.05, 0.1], [0, 0.11]], 14, 'metal', { tint: BRASS }); m.pop();
+  const Z = z1 + 0.06; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU + 0.13, r = R - 0.29, c = cos(a), s = sin(a); m.rod([c * (r - 0.1), C[1] + s * (r - 0.1), Z], [c * (r + 0.13), C[1] + s * (r + 0.13), Z], 0.034, 0.034, 7, 'plaster', { tint: '#dbe6e2', caps: true }); m.push(c * r, C[1] + s * r, Z - 0.02, 0, 0, a); m.box(-0.045, -0.055, 0, 0.045, 0.055, 0.075, 'metal', w(BRASS)); m.pop(); }
   // the wheel to open it, five spokes, and two dials
   const W = 0.36, q = z1 + 0.22; m.rod([0, C[1], z1 + 0.1], [0, C[1], q], 0.035, 0.03, 8, 'metal', { tint: BRASS }); for (let i = 0; i < 18; i++) { const F = (k) => [cos((k / 18) * TAU) * W, C[1] + sin((k / 18) * TAU) * W, q]; m.rod(F(i), F(i + 1), 0.024, 0.024, 6, 'metal', { tint: BRASS }); } for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + 0.3, c = cos(a), s = sin(a); m.rod([0, C[1], q], [c * W, C[1] + s * W, q], 0.017, 0.015, 5, 'metal', { tint: BRASS }); m.rod([c * W, C[1] + s * W, q], [c * (W + 0.12), C[1] + s * (W + 0.12), q], 0.02, 0.026, 6, 'metal', { tint: '#e2c27a', caps: true }); }
-  for (const s of [-1, 1]) { m.push(s * 0.0, C[1] + s * 0.5, z1 + 0.12, 0, PI / 2); m.pop(); } for (const y of [C[1] - 0.62, C[1] + 0.62]) { m.box(-R - 0.24, y - 0.13, z1 - 0.04, -R + 0.1, y + 0.13, z1 + 0.05, 'metal', w(STEEL)); m.rod([-R - 0.2, y - 0.17, z1 + 0.05], [-R - 0.2, y + 0.17, z1 + 0.05], 0.06, 0.06, 9, 'metal', { tint: '#98a4a7', caps: true }); }
+  for (const s of [-1, 1]) { m.push(s * 0.0, C[1] + s * 0.5, z1 + 0.12, 0, PI / 2); m.pop(); } for (const y of [C[1] - 0.62, C[1] + 0.62]) { m.box(-R - 0.24, y - 0.13, z1 - 0.04, -R + 0.1, y + 0.13, z1 + 0.05, 'plaster', w(STEEL)); m.rod([-R - 0.2, y - 0.17, z1 + 0.05], [-R - 0.2, y + 0.17, z1 + 0.05], 0.06, 0.06, 9, 'metal', { tint: '#98a4a7', caps: true }); }
 }
 
 function around(m) {
