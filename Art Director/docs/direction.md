@@ -193,6 +193,7 @@ range. How I do it (mine):
 looks awful. Do something more clean. Wooden, western.", and to the signs: "Yeah better with those "signs style" i think". The screen in
 play does not have to match: "the UI doesnt need the same look. The UI wqs pretty okay as it were but could be improved".
 
+- **The game is called Long Gone** (Robin, 2026-12-27: "Lets call it Long Gone"). On the board it is one long line, with no ornament: the letters are the picture. (the line is mine)
 - One title board on chains, the shape and the gilding of the town's SALOON (`out\menu\title\`), and plain painted boards under it. (mine and Wade, GD's)
 - Clean: planks, one gold line, big gilt letters, almost no wear, two ornaments at most. (mine)
 - What the bill taught: a clever idea with many papers, tears and sizes of letter was too much. A menu is one thing, said once.

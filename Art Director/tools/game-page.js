@@ -170,3 +170,6 @@ export async function room(house, name, from = 'sw', file = `${house}-${name}`, 
   if (!best) throw new Error(`no free place in ${name}`); const tx = from.includes('w') ? x1 : from.includes('e') ? x0 : (x0 + x1) / 2, tz = from.includes('n') ? z1 : from.includes('s') ? z0 : (z0 + z1) / 2, c = T.cos, s = T.sin, put = (x, z) => [T.h.at[0] + x * c + z * s, T.h.at[1] - x * s + z * c], [px, pz] = put(best.x, best.z), [qx, qz] = put(tx, tz);
   return shot(file, [px, pz, (Math.atan2(-(qx - px), -(qz - pz)) * 180) / Math.PI, look, y]);
 }
+
+/** Where the studio folder is served from: g.studio + "/out/..." is a file of mine, to try in the running game. */
+export const studio = new URL(import.meta.url).origin;

@@ -11,6 +11,8 @@ const star = () => A.star(INK.giltLit, INK.gilt, INK.giltDark, INK.night);
 /** id: [how the crown stands, what is painted]. No more than two ornaments on any. */
 export const TITLES = {
   'shooter': (s) => { s.word('SHOOTER', G(1.0, 4.9, 0.2, { gap: 0.33, bend: BEND.swell(0.34) })); scrolls(s, 2.72, 0.24, 0.8); },
+  // Robin, 2026-12-27: "Lets call it Long Gone". One long line, no ornament: the letters are the picture.
+  'long-gone': (s) => { s.word('LONG GONE', G(1.05, 6.66, 0.2, { gap: 0.245, space: 0.4, bend: BEND.swell(0.38) })); },
   'gunpowder-waltz': (s) => { s.word('GUNPOWDER', top(6.3)); s.word('WALTZ', foot(3.3)); scrolls(s, 2.42, 0.55, 0.84); },
   'six-feet-west': (s) => { s.word('SIX FEET', top(5.6, { gap: 0.24, space: 0.46 })); s.word('WEST', foot(3.0, { gap: 0.3 })); two((k) => { s.line(k * 2.5 - 0.7, 0.55, k * 2.5 + 0.7, 0.05, INK.gilt); s.art(A.gem(INK.giltLit), k * 2.5, 0.55, 0.32); }); },
   'six-bad-men': (s) => { s.word('SIX', G(0.66, 2.0, -0.53, { gap: 0.32 })); two((k) => s.art(star(), k * 1.94, -0.33, 0.58)); s.word('BAD MEN', G(0.82, 6.0, 0.43, { gap: 0.24, space: 0.46 })); },
@@ -20,7 +22,7 @@ export const TITLES = {
 };
 /** One board, finished, as a canvas of 1520 by 520 with clear ground; its thickness shows below. */
 export function title(id) {
-  const shape = SHAPES.brow(W, H, 0.34, 0.5).map(([x, y]) => [x, y + UP]), s = new Sign(id, 7.6, 2.6, { shape, ppm: 200, wear: -0.14, dry: true, seams: 5 });
+  const shape = SHAPES.brow(W, H, 0.34, 0.5).map(([x, y]) => [x, y + UP]), s = new Sign(id, 7.6, 2.6, { shape, ppm: 200, wear: -0.14, dry: true, seams: 5, over: true });
   s.ground(INK.night, '#21333e').rule(0.05, 0.06, INK.gilt).rule(0.15, 0.016, INK.gilt); TITLES[id](s); const top = s.finish().canvas, c = document.createElement('canvas'); c.width = top.width; c.height = top.height; const x = c.getContext('2d'), p = s.path(); x.translate(c.width / 2, c.height / 2); x.scale(200, 200);
   for (let i = 15; i >= 1; i--) { x.save(); x.translate(0, (THICK * i) / 15); x.fillStyle = i > 13 ? '#1c1418' : '#4a3226'; x.fill(p); x.restore(); } x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(top, 0, 0); return c;
 }

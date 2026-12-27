@@ -27,7 +27,7 @@ export const SHAPES = {
   arrow: (w, h) => [[-w / 2, -h / 2], [w / 2 - h * 0.75, -h / 2], [w / 2, 0], [w / 2 - h * 0.75, h / 2], [-w / 2, h / 2], [-w / 2 + h * 0.3, 0]],
 };
 export class Sign {
-  /** what: { shape: points, ppm: points a metre, cut: only the paint is there (on a wall), wood, seams: boards high, seed } */
+  /** what: { shape: points, ppm: points a metre, cut: only the paint is there (on a wall), wood, seams: boards high, over: no seam through the letters, seed } */
   constructor(id, w, h, what = {}) {
     Object.assign(this, { id, w, h, ppm: 150, wood: INK.wood, seams: max(1, Math.round(h / 0.24)), seed: [...id].reduce((s, c) => s * 31 + c.charCodeAt(0) | 0, 7), wear: 0.5, ...what }); this.outline = what.shape ?? SHAPES.plain(w, h);
     this.W = Math.ceil(w * this.ppm) * SS; this.H = Math.ceil(h * this.ppm) * SS; this.k = this.ppm * SS;
@@ -74,7 +74,7 @@ export class Sign {
       const ga = this.cut ? 0 : G.data[j + 3] / 255; let r = wood[0], g = wood[1], b = wood[2]; a = this.cut ? 0 : E[j + 3];
       if (ga && !bare) { r = G.data[j]; g = G.data[j + 1]; b = G.data[j + 2]; }
       const aa = off ? 0 : A.data[j + 3] / 255; if (aa) { if (this.cut) { r = A.data[j]; g = A.data[j + 1]; b = A.data[j + 2]; a = max(a, aa * 255); } else { r += (A.data[j] - r) * aa; g += (A.data[j + 1] - g) * aa; b += (A.data[j + 2] - b) * aa; } } else if (this.cut) { r = A.data[j] || hex(this.under ?? INK.woodDark)[0]; g = A.data[j + 1] || hex(this.under ?? INK.woodDark)[1]; b = A.data[j + 2] || hex(this.under ?? INK.woodDark)[2]; }
-      if (!this.cut && this.seams > 1) { if (seam < 0.0045) { r *= 0.52; g *= 0.52; b *= 0.55; } else if (inrow < 0.016) { r = min(255, r * 1.07); g = min(255, g * 1.06); b = min(255, b * 1.03); } } // the gap between two boards, and its lit lip
+      if (!this.cut && this.seams > 1 && !(this.over && aa > 0.5)) { if (seam < 0.0045) { r *= 0.52; g *= 0.52; b *= 0.55; } else if (inrow < 0.016) { r = min(255, r * 1.07); g = min(255, g * 1.06); b = min(255, b * 1.03); } } // the gap between two boards, and its lit lip
       const rain = this.dry ? 0 : N(X * 14, Y * 0.8, s + 31) > 0.70 && Y < this.h * (0.25 + 0.6 * N(X * 9, 3, s + 37)) ? 0.07 : 0, tone = 1 - rain - (N((X + shift) * 0.9, Y * 9, s + 41) > 0.6 ? 0.045 : 0); r *= tone; g *= tone; b *= tone;
       O.data[j] = r; O.data[j + 1] = g; O.data[j + 2] = b; O.data[j + 3] = a;
     }

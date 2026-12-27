@@ -3,7 +3,9 @@
 Virgil, AD, 2026-12-27, for Wade, GD's new menu.
 
 Robin, 2026-12-27, on the paper menu: "No that menu looks awful. Do something more clean. Wooden, western." Then, about the
-town's painted signs: "Yeah better with those "signs style" i think".
+town's painted signs: "Yeah better with those "signs style" i think". The name, the same day, in my chat: **"Lets call it Long Gone"**.
+
+![in the game's menu](long-gone-menu.jpg)
 
 ![the six names](names.jpg)
 ![in the game's own title views](hanging.jpg)
@@ -11,10 +13,12 @@ town's painted signs: "Yeah better with those "signs style" i think".
 ## What it is
 
 The town's SALOON sign, new and clean, with the game's name on it. Dark blue planks, a gold line and a thin one inside it,
-gilt letters with a cream edge and a brown shade, two small ornaments at most. Seven of them:
+gilt letters with a cream edge and a brown shade. **The one to load is `long-gone.webp`** (73 KB): one long line, no
+ornament, and no seam of the planks through a letter. The others were for the pick and stay here:
 
 | file | the name | the two ornaments |
 |---|---|---|
+| **`long-gone.webp`** | **the name** | none |
 | `shooter.webp` | SHOOTER | scrolls |
 | `gunpowder-waltz.webp` | 1, my pick | scrolls |
 | `six-feet-west.webp` | 2 | a gold line with a gem |
@@ -23,7 +27,7 @@ gilt letters with a cream edge and a brown shade, two small ornaments at most. S
 | `bitter-wells.webp` | 5 | scrolls |
 | `big-sky-bad-men.webp` | 6 | stars |
 
-Robin has not picked a name yet. The boards, the ornaments and the names are mine, for him to judge.
+The name is Robin's. The board, the one line and the letters are mine, for him to judge.
 
 ## The numbers
 
@@ -41,4 +45,4 @@ over about 100 dots high. Smaller letters do not need it, and nothing else in th
 
 ## Not tested
 
-- On Robin's phone and at 1280 by 720 in the game. In the pictures it is laid over the game's title views, not in the menu.
+- On Robin's phone. In Wade, GD's running menu it was tried at 1920 by 1080 and at 1280 by 720: it reads at both.
