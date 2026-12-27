@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8"><title>Off his feet</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// A man pulled over by the rope, or knocked down, who gets up again (stage/lib/gang-down.js), as moments on a sheet.
+//   node tools/shot.js "stage/down.html?how=rope&at=0.07,0.2,0.36,0.6,1.2,1.7,1.95,2.2,2.4"     -> work\down\rope.jpg
+//   &how=blow, &who=rifleman, &yaw=1.4 from which side (0 from before him), &d=5 how far, &len=2.4 how long, &pull=8 how fast he is dragged,
+//   &die=1.0 shot dead as he lies, &hit=1.0 only struck, &size=480x400, &cols=5, &step=0.25 a step of that height behind him
+// Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage } from './lib/still.js';
+import { wardrobe } from './lib/gang-out.js';
+import { makeOutlaws } from './lib/outlaws.js';
+const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, [W, H] = (q.size ?? '480x400').split('x').map(Number), how = q.how ?? 'rope', len = +(q.len ?? (how === 'rope' ? 2.4 : 2.2));
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, plain: 1 } }), S = st.scene, R = st.renderer, kit = wardrobe({ bosses: [] });
+{ const u = st.lit.sun, c = u.shadow.camera, way = u.position.clone().sub(u.target.position); u.target.position.set(3, 0.6, 14); u.position.copy(u.target.position).add(way); u.target.updateMatrixWorld(); c.left = c.bottom = -4; c.right = c.top = 4; c.updateProjectionMatrix(); }
+R.setRenderTarget(null); R.setPixelRatio(1); R.setSize(W, H, false); const cam = new THREE.PerspectiveCamera(+(q.fov ?? 30), W / H, 0.1, 300);
+const high = +(q.step ?? 0), ground = (x, y, z) => (z < 14 - 0.45 && high ? high : 0); if (high) { const b = new THREE.Mesh(new THREE.BoxGeometry(3, high, 2), new THREE.MeshLambertMaterial({ color: '#8f683c' })); b.position.set(3, high / 2, 14 - 0.45 - 1); b.receiveShadow = true; S.add(b); }
+const at = (q.at ?? '0.07,0.2,0.36,0.6,1.2,1.7,1.95,2.2,2.4').split(',').map(Number), cols = +(q.cols ?? 5), sheet = document.createElement('canvas'); sheet.width = W * Math.min(cols, at.length); sheet.height = H * Math.ceil(at.length / cols); const g = sheet.getContext('2d');
+const gang = makeOutlaws(S, { ...kit, seed: q.seed ?? 'a', ground }), m = gang.man(q.id ?? 'a', q.who ?? 'gunman'), pull = +(q.pull ?? (how === 'rope' ? 8 : 0)), s = { x: 3, y: 0, z: 14 - pull * 0.35, yaw: Math.PI, ready: true, aiming: true, shots: 0, alive: true, down: 0, downLen: 0 }, dt = 1 / 60, said = []; if (pull) s.z = 14 - +(q.far ?? 2.4);
+m.on = (what, p, v) => { if (what !== 'drag' || said.at(-1)?.slice(0, 4) !== 'drag') said.push(what + ' ' + T.toFixed(2)); }; let T = 0; for (let k = 0; k < 90; k++) m.update(dt, s, null); let shot = 0, low = 9;
+// the quickest any bone moves or turns in one frame, by the clock: a jump shows as a number out of line
+const before = new Map(), worst = { move: [], turn: [] }; function look2(t) { const F = m.stance.F; for (const [n, f] of Object.entries(F)) { if (/coat|hem|hat/.test(n)) continue; const b = before.get(n); if (b) { worst.move.push([f.o.distanceTo(b.o) * 60, n, t]); worst.turn.push([(f.q.angleTo(b.q) * 180) / Math.PI, n, t]); } before.set(n, { o: f.o.clone(), q: f.q.clone() }); if (/hand|foot|head/.test(n) && f.o.y < low) { low = f.o.y; worst.low = [low.toFixed(3), n, t.toFixed(2)]; } } }
+for (let i = 0; shot < at.length && i < 600; i++) { T = i * dt; s.down = Math.max(0, len - T); s.downLen = len; s.roped = how === 'rope'; s.aiming = T > len + 0.3; if (pull && s.z < 14 && T < 1.4) s.z = Math.min(14, s.z + pull * dt);
+  if (q.die && T >= +q.die && s.alive) { s.alive = false; m.struck({ dir: [0, -0.4, -1] }); m.die({ dir: [0, -0.4, -1] }); } if (q.hit && Math.abs(T - +q.hit) < dt / 2) m.struck({ dir: [0, -0.4, -1] });
+  m.update(dt, s, null); S.updateMatrixWorld(true); if (q.check) look2(T);
+  while (shot < at.length && T >= at[shot] - 1e-6) { const yaw = +(q.yaw ?? 1.35), d = +(q.d ?? 5), y = +(q.y ?? 0.62); cam.position.set(3 + Math.sin(yaw) * d, y + +(q.up ?? 0.5), s.z + Math.cos(yaw) * d); cam.lookAt(3, y, s.z); R.render(S, cam); const x = W * (shot % cols), yy = H * Math.floor(shot / cols); g.drawImage(R.domElement, x, yy); g.fillStyle = '#fff'; g.font = '18px sans-serif'; g.fillText(`${how} ${at[shot]}`, x + 8, yy + 22); shot++; } }
+if (q.check) { for (const k of ['move', 'turn']) log(k, worst[k].sort((a, b) => b[0] - a[0]).slice(0, 7).map(([v, n, t]) => `${n} ${v.toFixed(1)} at ${t.toFixed(2)}`).join('; ')); log('lowest', worst.low); } log(said.join('; ')); await save(sheet, `work/down/${q.tag ?? how}.jpg`, 'image/jpeg', 0.9); await done();
+</script>

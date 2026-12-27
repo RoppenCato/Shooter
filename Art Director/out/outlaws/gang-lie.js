@@ -75,6 +75,12 @@ export function wayDown({ how, side, at, yaw, tall, drift = [0, 0], others = [],
   }
 }
 
+/** How the ground lies under a man who is down but not dead: { tilt, rise } or null. What is far under him or over him does not count. */
+export function lieOf({ how, side, at, yaw, tall, ground }) {
+  if (!ground) return null; const [px, py, pz] = at, pts = []; for (const p of rest(how, side)) { const [x, z] = place(p, yaw, tall), y = ground(px + x, py + SEE, pz + z); if (y !== null && y !== undefined && Math.abs(y - py) < 0.6) pts.push([x, z, y - py]); }
+  if (pts.length < 4) return null; const { a, b, c, tilt } = floorOf(pts); return tilt > 38 ? null : { tilt: new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(-b, 1, -c).normalize()), rise: clamp(a, -0.3, 0.3) };
+}
+
 /** Where the man's own place is at a moment of his fall: root's position and turn, from where he stood. */
 export function follow(plan, t, from, yaw, root, q = new THREE.Quaternion()) {
   const w = smooth(t, 0.06, Math.min(plan.down, plan.over ? plan.over.air : 9) * 0.95), o = plan.over; let x = plan.push[0] * w, y = 0, z = plan.push[1] * w; root.quaternion.setFromAxisAngle(V(0, 1, 0), yaw + plan.turn * DEG * w);

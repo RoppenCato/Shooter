@@ -63,7 +63,7 @@ function arm() {
 // The light on skin and cloth: the shade a plum brown, the half light warm, then the full sun.
 export const LIGHT = {
   skin: { steps: [['#524a66', -1], ['#685870', -0.4], ['#b09a9a', 0.05], ['#f4edea', 0.46]] },
-  cuff: { steps: [['#3b4458', -1], ['#4c566b', -0.3], ['#8f93a0', 0.05], ['#ffffff', 0.36]] },
+  cuff: { steps: [['#3b4458', -1], ['#4c566b', -0.3], ['#8f93a0', 0.05], ['#d6cfc4', 0.36]] },
   sleeve: { steps: [['#3a3442', -1], ['#4c434c', -0.3], ['#93857f', 0.08], ['#ffffff', 0.45]] },
 };
 export const CLOTH = { cuff: '#d8cfb4', sleeve: '#6a5540' };

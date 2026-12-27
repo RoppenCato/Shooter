@@ -39,7 +39,7 @@ export const turn = (t = [0, 0, 0]) => new THREE.Quaternion().setFromEuler(new T
 function two(a, c, l1, l2, hint) {
   const d = c.clone().sub(a), L = clamp(d.length(), Math.abs(l1 - l2) + 0.02, (l1 + l2) * 0.9995), way = d.normalize(), k = (l1 * l1 + L * L - l2 * l2) / (2 * l1 * L);
   const h = hint.clone().addScaledVector(way, -hint.dot(way)).normalize(), b = a.clone().addScaledVector(way, l1 * k).addScaledVector(h, l1 * Math.sqrt(Math.max(0, 1 - k * k))), end = a.clone().addScaledVector(way, L);
-  const along = (p, q) => { const Y = q.clone().sub(p).normalize(), X = h.clone().addScaledVector(Y, -h.dot(Y)).normalize(), Z = X.clone().cross(Y); return new Frame(p.clone(), new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z))); };
+  const n = way.clone().cross(h), along = (p, q) => { const Y = q.clone().sub(p).normalize(), X = n.clone().cross(Y).normalize(), Z = X.clone().cross(Y); return new Frame(p.clone(), new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z))); };
   return { a, b, c: end, hint: h, upper: along(a, b), fore: along(b, end) };
 }
 
@@ -49,6 +49,7 @@ function two(a, c, l1, l2, hint) {
  *   gun: { at: [x, y, z], aim: [yaw, pitch, roll], on: 'world' | 'chest' }   and / or  handR: { at, fingers, back, on }
  *   handL: { at, fingers, back, on: 'world' | 'chest' | 'hips' | 'gun' }, elbowL, elbowR: ways (in the chest's turn), grip,
  *   away: [share, { at, aim, on }]: the gun is not in his hand but there (its holster)
+ *   handR may also say where the gun is, { at, aim, on }: the hand goes with it
  *   gun, handR and handL may each be a list [[share, that], ...]: every next one is laid over those before it by its share
  *   hat: { at: [x, y, z], turn: [..], } from its place on the head, in the world's ways;  skirt: [[out, side, hem], ...] degrees }
  */
@@ -73,7 +74,7 @@ export function standing(p) {
   const place = (h) => { const S = space(h), f = Frame.ways(V(...h.at), V(...h.fingers), V(...h.back)); return new Frame(S.at(f.o.x, f.o.y, f.o.z), S.q.clone().multiply(f.q)); };
   const many = (h) => (Array.isArray(h) ? h : [[1, h]]), grip = p.grip ?? 'pistol', right = [];
   if (p.gun) for (const [w, h] of many(p.gun)) { const S = space(h); right.push([w, handOnGun(new Frame(S.at(...h.at), S.q.clone().multiply(turn(h.aim))), grip)]); }
-  if (p.handR) for (const [w, h] of many(p.handR)) right.push([w, place(h)]);
+  if (p.handR) for (const [w, h] of many(p.handR)) { if (!h.aim) { right.push([w, place(h)]); continue; } const S = space(h); right.push([w, handOnGun(new Frame(S.at(...h.at), S.q.clone().multiply(turn(h.aim))), grip)]); }
   const hand = blend(right);
   const way = (v) => V(...v).applyQuaternion(F.chest.q), shR = F.chest.at(-L.shoulderW, L.shoulderY - L.chestY, 0), armR = two(shR, hand.o, L.upper, L.fore, way(p.elbowR ?? [-0.5, -0.6, -0.6]));
   F.handR = new Frame(armR.c.clone(), hand.q); F.upperR = armR.upper; F.foreR = armR.fore; J.armR = armR; F.gun = gunInHand(F.handR, grip);

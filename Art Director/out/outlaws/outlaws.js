@@ -5,12 +5,14 @@
 //     pieces, guns, bosses   from readOutlaws(gltf) (outlaws.glb)        ground(x, y, z)   the height under a place, or null
 //   const m = gang.man(id, kind, who)       made when first asked for; kind: gunman, rifleman, shotgunner, boss, prisoner; who: which wanted man
 //   m.update(dt, s, eye)                    each frame. s: { x, y, z, yaw (the game's: 0 looks along -z), ready, aiming, pitch, look,
-//                                           shots (a count: one more is a shot), alive, act, actK (gang-acts.js) }; eye: where the camera is
+//                                           shots (a count: one more is a shot), alive, act, actK (gang-acts.js),
+//                                           down, downLen (off his feet, not dead: seconds he still lies, and in all), roped (pulled over by a rope; else a blow) }; eye: where the camera is
 //   m.struck({ dir, head, dark })           a ball in him: which way it flew [x, y, z]; dark: seconds he stands as one dark shape
 //   m.die({ dir, head, late })              he goes down, where there is room to lie, or over a high edge; late: seconds he stands
 //                                           first, the dark ones counted in.  m.muzzle(): the end of his barrel, in the world;
 //                                           m.tip(): the fuse of the stick or the point of the sabre in his hand, or null
 //   m.on = (what, at) => {}                 'hat' and 'gun' touch the ground, 'down': his body does. at: [x, y, z]
+//                                           'fell': he hits the ground alive, off his feet; 'drag', with a speed: every half metre he is dragged
 //                                           (what, at, speed) 'step': a boot comes down while he walks or runs; speed: metres a second
 //   gang.remove(id)  gang.clear()
 // Virgil, AD, 2026-12-24.
@@ -19,7 +21,7 @@ import { V, DEG, TAU, smooth, clamp } from './gang-frame.js';
 import { makeBones, standing, place, turned, BONE } from './gang-rig.js';
 import { makeMotion, FALLS } from './gang-motion.js';
 import { makeBag, dress, outlawPaint, random } from './gang-dress.js';
-import { wayDown, follow } from './gang-lie.js';
+import { wayDown, follow, lieOf } from './gang-lie.js';
 import { thing, held, HOME, TIP } from './gang-things.js';
 
 /** Opens outlaws.glb (as three.js's GLTFLoader gives it) into what makeOutlaws wants: { pieces, guns, bosses }. */
@@ -73,7 +75,7 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
     root.name = 'outlaw ' + id; root.scale.setScalar(w.tall); root.add(bones[0]); for (const m of [near, far]) { root.add(m); m.bind(skeleton, new THREE.Matrix4()); m.bindMode = 'attached'; m.boundingSphere = BOX; } bones[BONE.gun].add(gun); gun.frustumCulled = false; for (const m of [near, far, gun]) { m.castShadow = true; m.receiveShadow = true; } far.visible = false; group.add(root);
     const mats = metal === paint ? [paint] : [paint, metal], uDark = (v, ink) => mats.forEach((m) => { m.userData.dark.value = v; if (ink) m.userData.ink.value.set(ink); }), floor = (v) => mats.forEach((m) => { m.userData.floor.value = v; });
     const mv = makeMotion({ gun: w.gun, seed: seed + '/' + id, girth: w.girth, boss: !!boss });
-    let last = null, lag = 0, shots = null, dark = 0, dead = false, wait = 0, plan = null, from = null, face = 0, hat = null, arm = null, fall = null, own = [], lastDir = [0, 0, 1], owed = 0, told = false, skyTo = 1, J = null;
+    let last = null, lag = 0, shots = null, dark = 0, dead = false, wait = 0, plan = null, from = null, face = 0, hat = null, arm = null, fall = null, own = [], lastDir = [0, 0, 1], owed = 0, told = false, skyTo = 1, J = null, off = null;
     // what he takes in his hands in his own fight, and what hangs at his hip till then
     const hangs = boss ? HOME[boss.name] : null, things = new Map(), show = (kind, f) => { let m = things.get(kind); if (!m) { m = new THREE.Mesh(thing(kind), metal); m.castShadow = gun.castShadow; m.receiveShadow = true; m.frustumCulled = false; root.add(m); things.set(kind, m); } m.visible = true; m.position.copy(f.o); m.quaternion.copy(f.q); return m; };
     const carries = () => { for (const m of things.values()) m.visible = false; const h = dead ? [] : mv.acts.hold; for (const { kind, by } of h) show(kind, held(J.F, by)); for (const o of own) show(o.kind, o.f); if (hangs && ![...h, ...own].some((o) => o.kind === hangs.takes)) show(hangs.kind, { o: J.F.hips.at(...hangs.at.o.toArray()), q: J.F.hips.q.clone().multiply(hangs.at.q) }); };
@@ -81,6 +83,18 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
     const inv = new THREE.Quaternion(), under = (p) => { if (!ground) return 0; const v = home.localToWorld(p.clone()), y = ground(v.x, v.y + 0.3, v.z); return y === null || y === undefined || y > v.y + 0.295 ? null : (y - home.position.y) / w.tall; };
     const swap = (f, a, b) => ({ o: b.worldToLocal(a.localToWorld(f.o.clone())), q: b.quaternion.clone().invert().multiply(a.quaternion).multiply(f.q) }); // the same place, seen from another
     const local = (d) => V(...d).applyQuaternion(inv.copy(root.quaternion).invert()), world = (v) => root.localToWorld(v.clone()).toArray();
+    const tq = new THREE.Quaternion(), flat = new THREE.Quaternion();
+    /** A man off his feet: he turns where there is room to lie, and lies as the ground does; as he gets up it all goes back. */
+    function lay(dt, s) {
+      const o = mv.off; if (!o) { off = null; return; } const f = root.rotation.y, at = [root.position.x, s.y, root.position.z];
+      if (!off) { off = { turn: 0, push: [0, 0], tilt: new THREE.Quaternion(), rise: 0, to: null, wait: 0, gone: 0, last: at }; if (o.how === 'blow') { const w = wayDown({ how: 'blow', side: o.side, at, yaw: f, tall: w0.tall, ground, R, mayGo: false }); off.turn = w.turn; off.push = w.push; } }
+      if ((off.wait -= dt) <= 0) { off.wait = 0.12; off.to = lieOf({ how: o.how, side: o.side, at: [at[0] + off.push[0], at[1], at[2] + off.push[1]], yaw: f + off.turn * DEG, tall: w0.tall, ground }); }
+      const e = 1 - Math.exp(-12 * dt), k = smooth(o.t, 0.04, FALLS[o.how].down) * o.keep; off.tilt.slerp(off.to?.tilt ?? flat, e); off.rise += ((off.to?.rise ?? 0) - off.rise) * e;
+      root.quaternion.setFromAxisAngle(UP, f + off.turn * DEG * k).premultiply(tq.identity().slerp(off.tilt, k)); root.position.x += off.push[0] * k; root.position.z += off.push[1] * k; root.position.y += off.rise * k;
+      const step = Math.hypot(at[0] - off.last[0], at[2] - off.last[2]); off.last = at; if (M.on && o.t > 0.3 && step < 1 && (off.gone += step) > 0.5) { off.gone = 0; root.updateMatrixWorld(); M.on('drag', world(J.F.chest.o), step / Math.max(dt, 1e-3)); }
+      if (o.landed && M.on) { root.updateMatrixWorld(); M.on('fell', world(J.F.chest.o)); }
+    }
+    const w0 = w;
     const M = {
       id, kind, root, wears: w, motion: mv, sky, paint, on: null,
       get mesh() { return near; }, get dead() { return dead; }, get stance() { return J; }, get plan() { return plan; },
@@ -91,16 +105,17 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
         if (dead && mv.dead > 4) { if (eye) { far.visible = Math.hypot(eye.x - s.x, eye.z - s.z) > FAR; near.visible = !far.visible; } return; } // he lies still
         if (dark > 0) { dark -= dt; if (wait > 0) wait -= dt; if (dark > 0) return; uDark(0); }
         const d = eye ? Math.hypot(eye.x - s.x, eye.z - s.z) : 0; far.visible = d > FAR; near.visible = !far.visible;
-        if (!dead) { if (s.yaw !== undefined) root.rotation.y = s.yaw + Math.PI; const f = root.rotation.y; root.position.set(s.x - Math.sin(f) * lag, s.y, s.z - Math.cos(f) * lag); } // running he leans ahead; the man stands back by it, so his head is where the game has it
+        if (!dead) { root.rotation.set(0, s.yaw !== undefined ? s.yaw + Math.PI : face, 0); face = root.rotation.y; const f = root.rotation.y; root.position.set(s.x - Math.sin(f) * lag, s.y, s.z - Math.cos(f) * lag); } // running he leans ahead; the man stands back by it, so his head is where the game has it
         owed += dt; if (d > SLOW && n % 2 === Math.floor(performance.now() / 16) % 2 && owed < 0.05) return; dt = Math.min(0.1, owed); owed = 0; if (dt <= 0 && J) return;
         const v = last && dt > 0 ? local([(s.x - last[0]) / dt, 0, (s.z - last[1]) / dt]) : V(); if (v.length() > 9) v.set(0, 0, 0); last = [s.x, s.z]; if (!dead) lag += (clamp(v.z * w.tall, -4, 4) * 0.036 - lag) * Math.min(1, dt * 7);
         if (shots !== null && (s.shots ?? 0) > shots && !dead) mv.fire(); shots = s.shots ?? 0;
         if (s.alive === false && !dead) M.die({});
         if (wait > 0) { wait -= dt; if (wait > 0) return; }
-        const p = mv.step(dt, { fwd: v.z / w.tall, side: v.x / w.tall, ready: s.ready, aiming: s.aiming, pitch: s.pitch, look: s.look, near: s.near, fear: s.fear, act: s.act, actK: s.actK }); J = turned(standing(p), p.spin ?? 0);
+        if (s.down > 0 && !dead && (!mv.off || s.down > mv.off.left + 0.5 && s.roped !== mv.off.roped)) { mv.trip({ how: s.roped ? 'rope' : 'blow', side: R() < 0.5 ? 1 : -1 }); mv.off.roped = s.roped; off = null; } if (mv.off) mv.off.left = s.down ?? 0;
+        const p = mv.step(dt, { fwd: v.z / w.tall, side: v.x / w.tall, ready: s.ready, aiming: s.aiming, pitch: s.pitch, look: s.look, down: s.down, downLen: s.downLen, near: s.near, fear: s.fear, act: s.act, actK: s.actK }); J = turned(standing(p), p.spin ?? 0);
         if (M.on) for (const f of mv.trod) M.on('step', world(J.F[f].o), Math.hypot(v.x, v.z));
-        if (dead) {
-          const t = mv.dead, F = FALLS[fall.how]; follow(plan, t, from, face, root); root.updateMatrixWorld();
+        if (!dead) lay(dt, s); else {
+          const t = mv.dead, F = FALLS[fall.how]; if (!plan.stays) follow(plan, t, from, face, root); root.updateMatrixWorld();
           if (!hat && w.hat !== false && t >= (fall.head ? 0 : plan.over ? F.air + 0.12 : F.down - 0.06)) { const a = R() * TAU, k = fall.head; hat = loose(swap(J.F.hat, root, home), k ? local(lastDir).setY(0).multiplyScalar(1.7).add(V(Math.sin(a) * 1.1, 5.4 + R() * 0.8, Math.cos(a) * 0.5)) : V(Math.sin(a) * 0.9, 1.5, -0.8 * Math.sign(J.F.head.o.z ? -J.F.head.o.z : 1)), V(-7 - R() * 6, 3 * (R() - 0.5), 5 * (R() - 0.5)).multiplyScalar(k ? 1 : 0.5), hatFlat, under, 0.012); }
           if (own.length && !own[0].o && t >= F.drop) for (const o of own) o.o = loose(swap(o.f, root, home), V(0.5 * R(), 1.2 + R(), 0.9).add(plan.over ? local(plan.over.way).multiplyScalar(2) : V()), V(3 + 3 * R(), 2 * (R() - 0.5), 4 * (R() - 0.5)), o.kind === 'cask' ? (q) => align(q, X) : (q) => align(q, X), under, o.kind === 'cask' ? 0.27 : 0.02);
           for (const o of own) { if (o.o) { o.o.step(dt); o.f = swap(o.o.f, home, root); } else o.f = held(J.F, o.by); }
@@ -115,11 +130,13 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
       /** Which way he goes down is read from the shot: a ball from behind throws him on his face, one from the side turns him. */
       die({ dir = null, head = false, late = 0, how: asked = null } = {}) {
         if (dead) return null; dead = true; if (dir) lastDir = dir; wait = late; const l = local(lastDir).setY(0).normalize(), r = R();
-        const how = asked ? asked : head ? (l.z > 0.3 ? 'strings' : r < 0.62 ? 'post' : 'strings') : l.z > 0.35 ? 'front' : Math.abs(l.x) > 0.75 ? 'spin' : r < 0.46 ? 'back' : r < 0.74 ? 'spin' : 'front', side = Math.abs(l.x) > 0.3 ? Math.sign(l.x) : R() < 0.5 ? 1 : -1;
+        const as = mv.off?.low < 0.6 && mv.off.t > 0.3 ? mv.off : null, soft = as ? 0.12 + 0.4 * Math.max(0, as.low - 0.13) : undefined, how = as ? as.how + 'Stay' : asked ? asked : head ? (l.z > 0.3 ? 'strings' : r < 0.62 ? 'post' : 'strings') : l.z > 0.35 ? 'front' : Math.abs(l.x) > 0.75 ? 'spin' : r < 0.46 ? 'back' : r < 0.74 ? 'spin' : 'front', side = as ? as.side : Math.abs(l.x) > 0.3 ? Math.sign(l.x) : R() < 0.5 ? 1 : -1;
         root.updateMatrixWorld(); if (boss && J) own = mv.acts.hold.map(({ kind, by }) => ({ kind, by, f: held(J.F, by), o: null })); from = root.position.clone(); face = root.rotation.y; home.position.copy(from); home.quaternion.copy(root.quaternion); home.updateMatrixWorld();
-        plan = wayDown({ how, side, at: from.toArray(), yaw: face, tall: w.tall, drift: mv.carried, others: asked ? [] : head ? ['post', 'strings'].filter((x) => x !== how) : ['back', 'front', 'spin'].filter((x) => x !== how), ground, R, mayGo: !asked });
-        fall = { how: plan.how, head }; mv.die({ how: plan.how, side: plan.side, until: plan.over ? plan.down : 0 }); floor(0); for (const m of [near, far]) m.boundingSphere = WIDE; return plan.how;
+        plan = as ? { how, side, down: soft, stays: true } : wayDown({ how, side, at: from.toArray(), yaw: face, tall: w.tall, drift: mv.carried, others: asked ? [] : head ? ['post', 'strings'].filter((x) => x !== how) : ['back', 'front', 'spin'].filter((x) => x !== how), ground, R, mayGo: !asked });
+        fall = { how: plan.how, head }; mv.die({ how: plan.how, side: plan.side, until: plan.over ? plan.down : 0, soft }); floor(0); for (const m of [near, far]) m.boundingSphere = WIDE; return plan.how;
       },
+      /** Where the rope goes round him: { at, q } in the world; its axis is y. */
+      waist() { root.updateMatrixWorld(true); const b = bones[BONE.chest], o = b.localToWorld(V(0, -0.02, 0)); return { at: o, q: b.getWorldQuaternion(new THREE.Quaternion()) }; },
       muzzle() { if (!w.gun) return root.localToWorld(V(0, 1.2, 0.3)); return bones[BONE.gun].localToWorld(V(0, 0, guns[w.gun].muzzle)); },
       /** What he has in his hand now: { kind, at, q } in the world, or null. */
       held() { const h = dead ? null : mv.acts?.hold[0], o = h && things.get(h.kind); return o ? { kind: h.kind, at: o.getWorldPosition(V()), q: o.getWorldQuaternion(new THREE.Quaternion()) } : null; },

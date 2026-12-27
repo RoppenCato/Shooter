@@ -11,6 +11,7 @@
 //   node tools/shot.js "stage/arms-film.html?gun=rifle&film=1" --wait 600     work\fx\arms-rifle\0001.jpg ... and sounds.json
 //   &sounds=1 in place of film=1: only the list of sounds, when the pictures have not changed
 //   node tools/shot.js "stage/arms-film.html?gun=rifle&at=0.8,2.5"            those moments side by side, work\fx\arms-rifle.jpg
+//   &fight=lasso-down (with gun=lasso) or heavy-down (gun=heavy): with the outlaws of the game, taken off their feet and up again; frames in work\fx\arms-lasso-down
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -21,8 +22,9 @@ import { makeFx } from './lib/fx.js';
 import { buildOutlaw } from './lib/figure.js';
 import { poseGlb } from './lib/sixgun-glb.js';
 import { stepPaint } from './lib/steppaint.js';
+import { makeOutlaws, readOutlaws } from './lib/outlaws.js';
 
-const q = query(), id = q.gun || 'rifle', FPS = Number(q.fps || 60), DT = 1 / FPS, size = q.big ? [1920, 1080] : [1280, 720];
+const q = query(), id = q.gun || 'rifle', fight = q.fight || id, FPS = Number(q.fps || 60), DT = 1 / FPS, size = q.big ? [1920, 1080] : [1280, 720];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), DEG = Math.PI / 180;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); }, outq = (x) => 1 - (1 - clamp(x)) ** 3;
 const pulse = (tau, len) => (tau < 0 || tau > len ? 0 : Math.sin((tau / len) * Math.PI));
@@ -70,8 +72,15 @@ const FIGHTS = {
   lasso: { len: 5.6, eye: [[5.3, 27.4], [5.3, 27.2]], men: [[4.75, 18.6], [2.2, 15.0]], kick: 0, aim: [],
     p: [[0, 'draw'], [1.3, 'throw'], [1.86, 'pull'], [2.46, 'pull'], [3.6, 'home']], after: { 1.3: 'throw', 2.46: 'throw' }, rope: { gone: 1.48, on: 1.80, jerk: 1.96, off: 3.5, back: 3.72 },
     snd: () => [S(0.27, 'lasso_draw'), S(1.36, 'lasso_whirl', 0), S(1.5, 'lasso_throw', 0), S(1.65, 'lasso_run', 0), S(1.84, 'lasso_man', 0), S(1.96, 'lasso_pull', 0), S(2.02, 'outlaw_pulled', 0), S(2.56, 'lasso_pull', 1), S(2.62, 'outlaw_dragged', 0)] },
+  // the outlaws of the game: pulled over, dragged, up again; knocked down, up again, shot
+  'lasso-down': { len: 5.3, eye: [[5.3, 27.4], [5.3, 27.3]], men: [[4.75, 18.6], [2.2, 13.0]], kinds: [['gunman', 'b'], ['rifleman', 'c']], kick: 0, aim: [], title: 'The rope: he goes down, and gets up again',
+    p: [[0, 'draw'], [1.3, 'throw'], [1.86, 'pull'], [2.46, 'pull'], [3.0, 'home']], after: { 1.3: 'throw', 2.46: 'throw' }, rope: { gone: 1.48, on: 1.80, jerk: 1.94, off: 2.86, back: 3.10 }, down: { t: 1.94, len: 2.4, roped: true, pull: 8, near: 2.6 }, looks: [[2.75, 0.45], [4.5, 1.25]],
+    snd: () => [S(0.27, 'lasso_draw'), S(1.36, 'lasso_whirl', 0), S(1.5, 'lasso_throw', 0), S(1.65, 'lasso_run', 0), S(1.84, 'lasso_man', 0), S(1.96, 'lasso_pull', 0), S(2.02, 'outlaw_pulled', 0), S(2.36, 'outlaw_dragged', 0), S(3.62, 'outlaw_rise', 0)] },
+  'heavy-down': { len: 4.4, eye: [[5.0, 24.3], [5.05, 24.5]], men: [[4.6, 22.4], [2.2, 13.0]], kinds: [['shotgunner', 'd'], ['rifleman', 'c']], kick: 2.0, fire: 1.35, aim: [], title: 'The heavy revolver: a blow with the barrel',
+    p: [[0, 'draw'], [0.9, 'alt']], down: { t: 1.06, len: 2.2, roped: false }, looks: [[1.06, 1.45], [1.7, 0.5], [3.3, 1.3]],
+    snd: () => [S(0.33, 'heavy_draw'), S(1.02, 'heavy_swing', 0), S(1.06, 'heavy_hit', 0), S(2.35, 'outlaw_rise', 0)] },
 };
-const F = FIGHTS[id];
+const F = FIGHTS[fight];
 
 const look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default;
 const st = await setStage({ look, level, hand: HANDS['2'], time: q.time || 'golden', q: { gunlib: 'sixgun-glb', glb: `/out/${id}/${id}.glb`, glove: '0', brass: '0', walnut: '0' }, size });
@@ -89,6 +98,12 @@ const men = [st.man, buildOutlaw({})].map((obj, i) => {
   const yaw = Math.atan2(EYE0.x - obj.position.x, EYE0.z - obj.position.z) + (i ? -0.2 : 0.1); obj.rotation.y = yaw;
   return { obj, yaw, hits: [], dead: null, side: i ? -1 : 1, hat: null, landed: false, meshes, flat: null };
 });
+// the game's own men, when the fight names them
+if (F.kinds) { const kit = readOutlaws(await new GLTFLoader().loadAsync('/out/outlaws/outlaws.glb')), gang = makeOutlaws(scene, { ...kit, seed: 'film', ground: (x, y, z) => 0 }); men.forEach((m, i) => { m.obj.visible = false; const [kind, who] = F.kinds[i]; m.real = gang.man(who, kind); m.s = { x: F.men[i][0], y: 0, z: F.men[i][1], yaw: m.yaw + Math.PI, ready: true, aiming: false, shots: 0, alive: true, down: 0, downLen: 0 }; m.obj = new THREE.Object3D(); m.obj.position.set(m.s.x, 0, m.s.z); m.obj.rotation.y = m.yaw; m.meshes = []; m.real.on = (what, at) => { if (what === 'fell' || what === 'down') fx.thud(V(at[0], 0.03, at[2])); if (what === 'drag') fx.hitDirt?.(V(at[0], 0.04, at[2]), V(0, 1, 0)); }; for (let k = 0; k < 60; k++) m.real.update(1 / 60, m.s, null); }); }
+function realMen(t) {
+  men.forEach((m, i) => { const D = F.down, s = m.s; if (!i && D && t >= D.t - 1e-6 && s.alive) { s.down = Math.max(0, D.t + D.len - t); s.downLen = D.len; s.roped = D.roped; const dx = EYE0.x - s.x, dz = EYE0.z - s.z, d = Math.hypot(dx, dz); if (D.pull && s.down > 0 && d > D.near) { const go = Math.min(d - D.near, D.pull * DT); s.x += (dx / d) * go; s.z += (dz / d) * go; } }
+    s.aiming = s.down <= 0 && t > (D ? D.t + D.len + 0.1 : 0.6); s.pitch = 0; m.real.update(DT, s, null); m.obj.position.set(s.x, 0, s.z); }); scene.updateMatrixWorld(true);
+}
 const FLAT = { cream: new THREE.MeshBasicMaterial({ color: '#f6ecd2', fog: false }), ink: new THREE.MeshBasicMaterial({ color: '#1d1410', fog: false }) }, HELD = 2 / 24 - 0.001;
 const jolt = (tau) => (tau < 0 ? 0 : tau < 0.085 ? 1 : Math.exp(-(tau - 0.085) * 7));
 function poseMen(t) {
@@ -106,7 +121,7 @@ function poseMen(t) {
   }
 }
 function struck(m, t, point, dir, kill) {
-  fx.hitMan(point, dir, !!kill, m.side);
+  fx.hitMan(point, dir, !!kill, m.side); if (m.real) { m.real.struck({ dir: dir.toArray() }); if (kill) { m.s.alive = false; m.s.down = 0; m.real.die({ dir: dir.toArray(), how: 'back' }); } return; }
   if (!kill) { m.hits.push(t); return; }
   m.dead = t; const hat = m.obj.getObjectByName('hat'); if (!hat) return; scene.attach(hat);
   const flat = dir.clone().setY(0).normalize(), across = V(-flat.z, 0, flat.x).multiplyScalar(-m.side);
@@ -119,8 +134,9 @@ const chest = (m, y) => m.obj.position.clone().setY(y).add(V(Math.sin(m.yaw), 0,
 // ---- the eye: walks a little, turns to what it is about to hit, is kicked a little by a shot (Robin, 2026-12-24: "a
 // light recoil ... more with shotgun ... It shouldnt affect aiming too much")
 const WOOD = V(7.4, 1.6, 15.9); // the lamp post by the sheriff's, for the knife that is thrown at wood
-const acts = [...(F.shots ?? []).map(([t, who, y, kill, n, from]) => ({ t, kind: 'shot', who, y, kill: kill === 1, wide: kill === 2, from, n: n ?? 1 })), ...(F.sticks ?? []).map(([t, who, end]) => ({ t, kind: 'stick', who, y: 1.3, end })), ...(F.rope ? [{ t: F.rope.gone, kind: 'rope', who: 0, y: 1.25 }] : []), ...(F.cuts ?? []).map(([t, who, y, kill]) => ({ t, kind: 'cut', who, y, kill })), ...(F.throws ?? []).map(([t, who, y, kill]) => ({ t, kind: 'throw', who, y, kill }))].sort((a, b) => a.t - b.t);
+const acts = [...(F.shots ?? []).map(([t, who, y, kill, n, from]) => ({ t, kind: 'shot', who, y, kill: kill === 1, wide: kill === 2, from, n: n ?? 1 })), ...(F.sticks ?? []).map(([t, who, end]) => ({ t, kind: 'stick', who, y: 1.3, end })), ...(F.rope ? [{ t: F.rope.gone, kind: 'rope', who: 0, y: 1.25 }] : []), ...(F.looks ?? []).map(([t, y]) => ({ t, kind: 'look', who: 0, y })), ...(F.cuts ?? []).map(([t, who, y, kill]) => ({ t, kind: 'cut', who, y, kill })), ...(F.throws ?? []).map(([t, who, y, kill]) => ({ t, kind: 'throw', who, y, kill }))].sort((a, b) => a.t - b.t);
 for (const a of acts) a.to = a.who === null ? WOOD.clone() : chest(men[a.who], a.y);
+if (F.down?.pull) for (const a of acts) if (a.kind === 'look') { const d = EYE0.clone().sub(men[0].obj.position).setY(0), far = d.length() - F.down.near; a.to.addScaledVector(d.normalize(), far); }
 if (id === 'knife') { const ray = new THREE.Raycaster(EYE1.clone(), WOOD.clone().sub(EYE1).normalize()), h = ray.intersectObject(town, true)[0]; if (h) { acts[acts.length - 1].to = h.point; acts[acts.length - 1].normal = h.face.normal.clone().transformDirection(h.object.matrixWorld); } }
 const kick = (tau) => (tau < 0 ? 0 : tau < 0.05 ? smooth(tau / 0.05) : Math.exp(-(tau - 0.05) * 13));
 const eyeAt = (t) => { const e = EYE0.clone().lerp(EYE1, smooth(t / F.len)); if (F.scope) return e; return e.add(V(0, 0.014 * Math.sin((t / 0.6) * Math.PI * 2), 0)); };
@@ -173,9 +189,9 @@ if (F.sticks) { poseGlb(gun, 'idle', 0); cord = copy('stick'); }
 const ROPE = new THREE.MeshLambertMaterial({ color: '#b98a48' }); // the game draws its own (Wade, GD's src/view/rope.js); this one is only for the film
 function drawRope(t) {
   const R = F.rope; if (rope3) { rope3.removeFromParent(); rope3.traverse((o) => o.geometry?.dispose()); rope3 = null; } if (!R || t < R.gone || t > R.back) return;
-  const m = men[0], from = mark('rope').getWorldPosition(V()), on = m.obj.localToWorld(V(0, 1.28, 0.02)), u = t < R.on ? (t - R.gone) / (R.on - R.gone) : t < R.off ? 1 : 1 - (t - R.off) / (R.back - R.off), to = from.clone().lerp(on, smooth(u) * 0.35 + u * 0.65), tight = t > R.jerk && t < R.off ? 1 : 0; rope3 = new THREE.Group();
+  const m = men[0], from = mark('rope').getWorldPosition(V()), ring0 = m.real?.waist(), on = ring0?.at ?? m.obj.localToWorld(V(0, 1.28, 0.02)), u = t < R.on ? (t - R.gone) / (R.on - R.gone) : t < R.off ? 1 : 1 - (t - R.off) / (R.back - R.off), to = from.clone().lerp(on, smooth(u) * 0.35 + u * 0.65), tight = t > R.jerk && t < R.off ? 1 : 0; rope3 = new THREE.Group();
   const pts = []; for (let i = 0; i <= 24; i++) { const k = i / 24; pts.push(from.clone().lerp(to, k).add(V(0.05 * (1 - tight) * Math.sin(k * 7 + t * 14) * k * (1 - k) * 4, (t < R.on ? 0.3 : t > R.off ? -0.2 : -0.10 * (1 - tight)) * 4 * k * (1 - k), 0))); }
-  const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0085, 5), ROPE), r = t < R.on ? 0.34 : t < R.off ? 0.215 : 0.2, ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.010, 5, 26), ROPE); ring.position.copy(to); if (t < R.on || t > R.off) { ring.rotation.set(Math.PI / 2 - 0.35, 0, 0); } else { m.obj.getWorldQuaternion(ring.quaternion); ring.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)); ring.scale.set(1, 0.8, 1); } rope3.add(line, ring); scene.add(rope3); rope3.traverse((o) => { o.castShadow = true; });
+  const line = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0085, 5), ROPE), r = t < R.on ? 0.34 : t < R.off ? 0.215 : 0.2, ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.010, 5, 26), ROPE); ring.position.copy(to); if (t < R.on || t > R.off) { ring.rotation.set(Math.PI / 2 - 0.35, 0, 0); } else { if (ring0) ring.quaternion.copy(ring0.q); else m.obj.getWorldQuaternion(ring.quaternion); ring.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)); ring.scale.set(1, 0.8, 1); } rope3.add(line, ring); scene.add(rope3); rope3.traverse((o) => { o.castShadow = true; });
 }
 let sparks = null; // the burning end: the game draws its own at the mark 'spark'
 function spark(t) { if (!F.sticks) return; if (!sparks) { sparks = new THREE.Group(); for (const [c, r] of [['#ff9a1f', 0.030], ['#ffd23c', 0.021], ['#fff6da', 0.011]]) { const sh = new THREE.Shape(); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, k = i % 2 ? 0.42 : 1; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * k, Math.sin(a) * r * k); } const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: c, fog: false, toneMapped: false })); m.position.z = 0.001 * sparks.children.length; sparks.add(m); } scene.add(sparks); }
@@ -189,7 +205,7 @@ function step() {
   pose(t); cam.updateMatrixWorld(true);
   for (const s of now) {
     const from = cam.getWorldPosition(V()), dir = s.to.clone().sub(from).normalize();
-    if (s.kind === 'rope') continue;
+    if (s.kind === 'rope' || s.kind === 'look') continue;
     if (s.kind === 'stick') { const g = cord.clone(true); g.scale.setScalar(1.9); scene.add(g); air.push({ g, t0: t, end: s.end, from: cam.localToWorld(V(0.12, 0.10, -0.7)), to: men[0].obj.position.clone().lerp(men[1].obj.position, 0.5).add(V(0.25, 0.05, 0.8)) }); continue; }
     leaves = s.from ?? null; if (s.wide) { s.to = s.to.clone().add(V(1.2, 0.5, -8)); fx.shot(s.to, F.fire ?? 1); continue; }
     if (s.kind === 'shot') { fx.shot(s.to, (F.fire ?? 1) * (s.n > 1 ? 1.35 : 1)); struck(men[s.who], t, s.to, dir, s.kill); }
@@ -206,9 +222,9 @@ function step() {
   for (const a of air) { if (a.done) continue; const u = clamp((t - a.t0) / 0.95), roll = clamp((t - a.t0 - 0.95) / 0.4); a.g.position.lerpVectors(a.from, a.to, u).add(V(0, 8.0 * u * (1 - u) * 0.5 + 0.18 * Math.sin(Math.PI * roll), 0.5 * -roll)); a.g.rotation.set((1 - u) * 17, 0.6, u >= 1 ? Math.PI / 2 : 0.7 * u); fx.trail(a.was ?? a.g.position.clone(), a.g.position.clone(), 0.02, 0.10); a.was = a.g.position.clone();
     if (t >= a.end - 1e-6) { a.done = true; a.g.visible = false; for (const [dx, dy, dz, k] of [[0, 3, 0.4, 4.2], [-2, 1.4, 1, 2.6], [2, 1.6, 0.6, 2.6]]) { leaves = a.to.clone().add(V(0, 0.35, 0)); fx.shot(a.to.clone().add(V(dx, dy, dz)), k); } leaves = null; for (let i = 0; i < 5; i++) fx.hitDirt?.(a.to.clone().add(V(Math.cos(i * 1.3) * 0.7, 0, Math.sin(i * 1.3) * 0.7)), V(0, 1, 0)); for (const m of men) struck(m, t, chest(m, 1.2), m.obj.position.clone().sub(a.to).setY(0.35).normalize(), 1); a.shake = t; } }
   if (F.laid && t >= F.laid && !cord.parent) { scene.add(cord); cord.scale.setScalar(1.25); cord.position.set(eye.x - 0.25, 0.03, eye.z - 1.3); cord.rotation.set(0, 0.7, Math.PI / 2); }
-  poseMen(t); if (F.rope && t > F.rope.jerk) pulled(men[0], t - F.rope.jerk); drawRope(t); spark(t); fx.update(DT); frame++; return t;
+  if (F.kinds) realMen(t); else { poseMen(t); if (F.rope && t > F.rope.jerk) pulled(men[0], t - F.rope.jerk); } drawRope(t); spark(t); fx.update(DT); frame++; return t;
 }
-const TITLE = { rifle: 'The rifle', shotgun: 'The shotgun', sawnoff: 'The sawn-off', longrifle: 'The sniper: a buffalo rifle', knife: 'The knife', heavy: 'The heavy revolver', pair: 'Two six-shooters', derringer: 'The lady’s pistol', dynamite: 'Dynamite', lasso: 'The lasso' }[id];
+const TITLE = F.title ?? { rifle: 'The rifle', shotgun: 'The shotgun', sawnoff: 'The sawn-off', longrifle: 'The sniper: a buffalo rifle', knife: 'The knife', heavy: 'The heavy revolver', pair: 'Two six-shooters', derringer: 'The lady’s pistol', dynamite: 'Dynamite', lasso: 'The lasso' }[id];
 function draw(t) {
   renderer.render(scene, cam); const c = finishStill(st), g = c.getContext('2d'), [W, H] = size, u = W / 1280;
   if (scoped) { const s = H; g.fillStyle = 'rgb(13,11,16)'; g.fillRect(0, 0, (W - s) / 2 + 1, H); g.fillRect((W + s) / 2 - 1, 0, (W - s) / 2 + 1, H); g.drawImage(scopePic, (W - s) / 2, 0, s, s); }
@@ -218,14 +234,14 @@ function draw(t) {
 }
 const sounds = F.snd(knifeLands);
 let last = document.createElement('p');
-if (q.film || q.sounds) await fetch('/save?file=' + encodeURIComponent(`work/fx/arms-${id}/sounds.json`), { method: 'POST', body: new Blob([JSON.stringify({ gun: id, seconds: F.len, fps: FPS, frames: Math.round(F.len * FPS), sounds })]) });
+if (q.film || q.sounds) await fetch('/save?file=' + encodeURIComponent(`work/fx/arms-${fight}/sounds.json`), { method: 'POST', body: new Blob([JSON.stringify({ gun: id, seconds: F.len, fps: FPS, frames: Math.round(F.len * FPS), sounds })]) });
 if (q.film) {
   const n = Math.round(F.len * FPS), jobs = [];
-  for (let i = 0; i < n; i++) { const t = step(); last = draw(t); await save(last, `work/fx/arms-${id}/${String(i + 1).padStart(4, '0')}.jpg`, 'image/jpeg', 0.92); }
+  for (let i = 0; i < n; i++) { const t = step(); last = draw(t); await save(last, `work/fx/arms-${fight}/${String(i + 1).padStart(4, '0')}.jpg`, 'image/jpeg', 0.92); }
 } else if (!q.sounds) {
   const at = String(q.at ?? '1').split(',').map(Number).sort((a, b) => a - b), cols = Number(q.cols || Math.min(3, at.length)), sheet = document.createElement('canvas'), cw = Math.round(1920 / cols), ch = Math.round((cw * 9) / 16); sheet.width = 1920; sheet.height = ch * Math.ceil(at.length / cols); const g = sheet.getContext('2d');
   at.forEach((want, i) => { let t = 0; while (frame * DT <= want + 1e-6) t = step(); g.drawImage(draw(t), (i % cols) * cw, Math.floor(i / cols) * ch, cw, ch); }); last = sheet;
-  await save(sheet, `work/fx/arms-${id}.jpg`, 'image/jpeg', 0.9);
+  await save(sheet, `work/fx/arms-${fight}.jpg`, 'image/jpeg', 0.9);
 }
 document.body.appendChild(last); await done();
 </script>
