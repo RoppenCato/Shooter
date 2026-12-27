@@ -75,6 +75,17 @@ const WARM = [1.7, 1.35, 0.8];
 const PALE = [1.3, 1.2, 1.05]; // light wood, over the dark wood
 const CEIL = [1.0, 0.97, 0.88];
 
+/** Virgil, AD's rooms (assets/models/train): he draws all that stands inside the walls of these five, the game the rest. */
+const ROOMS = ['coach', 'diner', 'sleeper', 'saloon', 'express'];
+
+/** Does a box, a piece of trim or a bar stand inside its car's walls, under its roof? */
+function within(p, q) {
+  const e = 0.004;
+  const z = p.len / 2 - C.porch - W + e;
+  const [x0, y0, z0, x1, y1, z1] = Array.isArray(q) ? q : q.up ? [q.x, q.y0, q.z, q.x, q.y1, q.z] : q.along ? [q.x, q.y, q.z0, q.x, q.y, q.z1] : [q.x0, q.y, q.z, q.x1, q.y, q.z];
+  return x0 > -IN - e && x1 < IN + e && z0 > -z && z1 < z && y0 > F - e && y1 < C.top + e;
+}
+
 function plan(car, name, len, paint, build) {
   const p = { name, car, len, paint, drawn: false, size: [H * 2, C.roof, len], boxes: [], trim: [], doors: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [], rattle: [], piano: null };
   const lo = Math.min;
@@ -106,6 +117,11 @@ function plan(car, name, len, paint, build) {
     lamp: (x, z, y = C.top - 0.25, kind = 'lamp') => p.lamps.push({ x, y, z, kind }),
   };
   build(t);
+  if (ROOMS.includes(car)) {
+    p.drawn = 'inside';
+    p.inner = new Set(p.boxes.filter((b) => within(p, b))); // felt here, drawn by him
+    p.trim = p.trim.filter((q) => !within(p, q));
+  }
   return p;
 }
 
@@ -164,11 +180,22 @@ function body(t, holes = () => [], o = {}) {
     if (z1 > z) t.box(xa, F, z, xb, C.top, z1, 'planks');
   }
   // The roof ends flush with the end walls, so a man on a ladder has nothing over his head.
-  t.box(-H - 0.12, C.top, z0 + 0.02, H + 0.12, C.roof, z1 - 0.02, 'roof');
-  if (o.raised) {
+  if (!o.raised) t.box(-H - 0.12, C.top, z0 + 0.02, H + 0.12, C.roof, z1 - 0.02, 'roof');
+  else {
+    // The raised strip is open from inside, with a roof of its own (Virgil, AD).
     const a = z0 + 1.3;
     const b = z1 - 1.3;
-    t.box(-C.riseHalf, C.roof, a, C.riseHalf, C.roof + C.rise, b, 'roof');
+    const r = C.riseHalf;
+    const y = C.roof + C.rise;
+    t.box(-H - 0.12, C.top, z0 + 0.02, H + 0.12, C.roof, a, 'roof');
+    t.box(-H - 0.12, C.top, b, H + 0.12, C.roof, z1 - 0.02, 'roof');
+    for (const s of [-1, 1]) {
+      t.box(s * r, C.top, a, s * (H + 0.12), C.roof, b, 'roof');
+      t.box(s * (r - 0.06), C.top, a, s * r, y - 0.06, b, 'roof');
+    }
+    t.box(-r, C.top, a, r, y - 0.06, a + 0.06, 'roof');
+    t.box(-r, C.top, b - 0.06, r, y - 0.06, b, 'roof');
+    t.box(-r, y - 0.06, a, r, y, b, 'roof');
     t.trim(-C.riseHalf - 0.12, C.roof + C.rise, a - 0.12, C.riseHalf + 0.12, C.roof + C.rise + 0.03, b + 0.12, 'roof', [0.8, 0.8, 0.8]);
     // The little panes in its sides.
     for (const s of [-1, 1]) {
@@ -217,7 +244,12 @@ function outside(t, holes, kind = 'coach') {
       t.trim(x, h.y0, h.b, out(0.045), h.y1, h.b + 0.08, 'cream', edge);
     }
   }
-  for (let z = z0 + 0.9; z < z1 - 0.5; z += 1.6) t.trim(-H - 0.12, C.roof, z, H + 0.12, C.roof + 0.02, z + 0.07, 'roof', [0.72, 0.72, 0.72]);
+  // The ribs of the roof; under a raised strip that is open from inside they stop at its sides.
+  const open = t.p.boxes.some((b) => b[6] === 'roof' && b[4] === C.roof + C.rise);
+  for (let z = z0 + 0.9; z < z1 - 0.5; z += 1.6) {
+    const over = open && z > z0 + 1.2 && z < z1 - 1.3;
+    for (const s of over ? [-1, 1] : [0]) t.trim(s ? s * C.riseHalf : -H - 0.12, C.roof, z, (s || 1) * (H + 0.12), C.roof + 0.02, z + 0.07, 'roof', [0.72, 0.72, 0.72]);
+  }
 }
 
 /**
@@ -566,7 +598,22 @@ const coach = plan('coach', 'The passenger car', 18, { coat: '#70683f', trim: [1
   outside(t, holes);
   lining(t, holes, { paper: [0.66, 0.75, 0.6], curtain: OCHRE, runner: [0.5, BROWN] });
   // Seats for three each side of the aisle, their backs high enough to crouch behind; a rack for bags over them.
-  for (const k of rows) for (const s of [-1, 1]) seat(t, s * 0.7, s * 2.28, zOf(k), 1, TEAL);
+  // Each is a thing that breaks (Robin, 2026-12-26), drawn by Virgil, AD's room: its low half and its back.
+  for (const k of rows)
+    for (const s of [-1, 1]) {
+      const [a, b] = s > 0 ? [0.7, IN - 0.02] : [-IN + 0.02, -0.7];
+      const z = zOf(k);
+      t.thing('seat', s * 1.49, z + 0.25, F, { boxes: [[a, F, z, b, F + 0.47, z + 0.5], [a, F, z + 0.5, b, F + 1.12, z + 0.6]] });
+    }
+  // What the passengers left: on the racks, on the seats and beside them. All of it can be picked up and thrown.
+  const LEFT = [
+    ['bag', 'case', 'hatbox', 'bedroll', 'case', 'bag', 'basket', 'case', 'bag', 'hatbox'],
+    ['case', 'bedroll', 'bag', 'case', 'basket', 'hatbox', 'case', 'bag', 'bedroll', 'case'],
+  ];
+  LEFT.forEach((row, n) => row.forEach((kind, i) => t.thing(kind, (n ? 1 : -1) * (IN - 0.25), -7.1 + i * 1.32 + ((i * 7 + n * 3) % 5) * 0.07, C.top - 0.63, { rot: 90, shelved: true })));
+  for (const [kind, s, k, x] of [['bag', -1, 0, 1.9], ['hat', 1, 1, 1.2], ['basket', -1, 2, 1.1], ['hat', -1, 3, 1.95], ['bedroll', 1, 3, 1.7], ['hatbox', 1, 5, 1.95], ['hat', -1, 5, 1.3], ['bag', 1, 6, 1.2], ['basket', 1, 7, 1.9]]) t.thing(kind, s * x, zOf(k) + 0.24, F + 0.47);
+  for (const [kind, s, k] of [['case', 1, 0], ['bag', -1, 1], ['case', -1, 4], ['bag', 1, 4], ['case', 1, 6], ['case', -1, 7]]) t.thing(kind, s * 1.95, zOf(k) - 0.42, F);
+  t.thing('case', 1.1, -7.75, F);
   for (const s of [-1, 1]) {
     const xi = s * IN;
     t.trim(xi, C.top - 0.66, -7.6, xi - s * 0.42, C.top - 0.63, 6.0, 'darkWood', PALE);
@@ -606,11 +653,11 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
   // does not"); the east side stops one short to leave the way to the corridor.
   for (const s of [-1, 1]) {
     for (const z of s > 0 ? tables.slice(0, 4) : tables) {
-      t.thing('table', s * 1.55, z);
+      t.thing('table', s * 1.55, z, F, { look: s > 0 ? 'laid-east' : 'laid-west' });
       t.p.rattle.push([s * 1.55, z]); // the glasses on a laid table are heard (src/audio/sound.js)
       for (const x of [1.2, 1.9]) {
-        t.thing('chair', s * x, z - 0.66, F, { rot: 180 });
-        t.thing('chair', s * x, z + 0.66, F, { rot: 0 });
+        t.thing('chair', s * x, z - 0.66, F, { rot: 180, look: 'bentwood' });
+        t.thing('chair', s * x, z + 0.66, F, { rot: 0, look: 'bentwood' });
       }
       // Laid for dinner.
       t.trim(s * 0.84, F + 0.772, z - 0.4, s * 2.26, F + 0.778, z + 0.4, 'cream', LINEN);
@@ -621,6 +668,7 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
       t.thing(z === -2.1 || z === 2.5 ? 'jug' : 'bottle', s * 2.1, z, F + 0.78);
     }
   }
+  for (const s of [-1, 1]) for (const z of s > 0 ? tables.slice(0, 4) : tables) if (!((s < 0 && z === -4.4) || (s > 0 && z === -2.1))) t.thing('jug', s * 1.55, z, F + 0.78, { look: 'vase' });
   t.thing('lamp', -1.55, -4.4, F + 0.78);
   t.thing('lamp', 1.55, -2.1, F + 0.78);
   // The kitchen, across the rear of the car, with a hatch to hand the plates through; the corridor passes it.
@@ -646,7 +694,11 @@ const diner = plan('diner', 'The dining car', 18, { coat: '#3f5140', trim: [1.0,
   t.thing('jug', -0.05, 6.4, F + 0.96);
   t.thing('bottle', -1.2, 6.45, F + 0.96);
   t.thing('barrel', -1.95, 5.0);
-  sack(t, 0.45, 5.0, F, true);
+  t.thing('pot', -2.05, 6.15, F + 0.94);
+  t.thing('pot', -1.72, 6.2, F + 0.94);
+  t.thing('bucket', -1.15, 5.75, F);
+  t.thing('sack', 0.5, 4.95, F);
+  t.thing('sack', 0.02, 4.9, F);
   for (const [x, r] of [[-2.1, 0.13], [-1.75, 0.1], [-1.45, 0.15]]) {
     t.trim(x - 0.008, C.top - 0.95, 6.58, x + 0.008, C.top - 0.4, 6.6, 'iron', INK);
     t.cross(x - 0.02, x + 0.02, C.top - 1.0, 6.59, r, 'cream', [0.75, 0.42, 0.25]);
@@ -709,6 +761,8 @@ const sleeper = plan('sleeper', 'The sleeping car', 18, { coat: '#a47f36', trim:
     t.thing('sidetable', 0.55, z + 1.0);
     t.thing(k % 2 ? 'bottle' : 'lamp', 0.55, z + 1.0, F + 0.66);
     t.thing('chair', -1.0, z + 2.0);
+    t.thing(k % 2 ? 'case' : 'bag', -2.05, z + 1.35, F, { rot: 90 });
+    t.thing('hat', -1.0, z + 2.0, F + 0.47, { shelved: true });
     t.trim(-1.9, F, z + 1.2, 0.2, F + 0.012, z + 2.9, 'cloth', blankets[(k + 2) % 4]); // a rug
     t.lamp(-0.7, mid, C.top - 0.3);
   });
@@ -752,37 +806,35 @@ const saloon = plan('saloon', 'The saloon car', 18, { coat: '#5a2a26', trim: [1.
   t.trim(-IN + 0.02, F + 0.98, -3.7, -IN + 0.03, F + 2.42, -0.9, 'cream', BRASS);
   for (let z = -5.2; z < 0.8; z += 0.42) {
     t.thing(Math.round(z * 10) % 3 ? 'bottle' : 'jug', -2.23, z, F + 0.95);
-    if (z < -3.8 || z > -0.9) t.thing('bottle', -2.24, z + 0.15, F + 1.49);
-    if (Math.round(z * 10) % 2 && (z < -3.8 || z > -0.9)) t.thing('glass', -2.24, z, F + 1.99);
+    if (z < -3.8 || z > -0.9) {
+      t.thing('bottle', -2.24, z + 0.15, F + 1.49);
+      if (z < 0.4) t.thing('bottle', -2.24, z + 0.32, F + 1.49);
+      t.thing(Math.round(z * 10) % 2 ? 'glass' : 'bottle', -2.24, z, F + 1.99);
+      if (z < 0.5) t.thing('bottle', -2.24, z + 0.2, F + 1.99);
+    }
   }
   for (const [z, kind] of [[-4.8, 'bottle'], [-4.5, 'glass'], [-3.1, 'glass'], [-2.2, 'bottle'], [-1.9, 'glass'], [-0.4, 'glass'], [0.5, 'jug']]) t.thing(kind, -0.93, z, F + 1.15);
-  for (const z of [-4.6, -3.2, -1.8, -0.4]) t.thing('stool', -0.4, z);
+  for (const z of [-4.6, -3.2, -1.8, -0.4]) t.thing('stool', -0.4, z, F, { look: 'barstool' });
   // Card tables down the east side.
   for (const [z, deal] of [[-5.6, 0], [-3.0, 1], [-0.4, 2]]) {
-    t.thing('roundtable', 1.6, z);
-    t.thing('chair', 1.6, z - 0.85);
-    t.thing('chair', 1.6, z + 0.85, F, { rot: 180 });
-    t.thing('chair', 0.78, z, F, { rot: 90 });
+    t.thing('roundtable', 1.6, z, F, { look: 'cardtable' });
+    t.thing('chair', 1.6, z - 0.85, F, { look: 'bentwood2' });
+    t.thing('chair', 1.6, z + 0.85, F, { rot: 180, look: 'bentwood2' });
+    t.thing('chair', 0.78, z, F, { rot: 90, look: 'bentwood2' });
     t.thing(deal === 1 ? 'bottle' : 'glass', 1.45, z + 0.15, F + 0.77);
     t.thing('glass', 1.8, z - 0.2, F + 0.77);
     for (const [dx, dz] of [[0.1, 0.25], [-0.2, -0.15], [0.3, -0.05]]) t.trim(1.6 + dx - 0.045, F + 0.772, z + dz - 0.03, 1.6 + dx + 0.045, F + 0.776, z + dz + 0.03, 'cream', LINEN); // cards
     t.trim(1.52, F + 0.772, z - 0.08, 1.64, F + 0.79, z + 0.02, 'cream', BRASS); // the pot
   }
   // The rear of the car: a sofa and two easy chairs round a low table, the piano, the stove.
-  t.box(-IN, F, 2.2, -1.6, F + 0.42, 4.2, 'cloth', null, TEAL);
-  t.box(-IN, F, 2.2, -2.18, F + 0.95, 4.2, 'cloth', null, TEAL);
-  for (const z of [2.2, 4.06]) t.box(-IN, F, z, -1.6, F + 0.62, z + 0.14, 'darkWood');
-  for (const z of [1.9, 3.9]) {
-    t.box(0.75, F, z, 1.45, F + 0.42, z + 0.7, 'cloth', null, GREEN);
-    t.box(1.33, F, z, 1.45, F + 0.92, z + 0.7, 'cloth', null, GREEN);
-  }
+  t.thing('sofa', -1.94, 3.2, F, { boxes: [[-IN, F, 2.2, -1.6, F + 0.62, 4.2], [-IN, F + 0.62, 2.2, -2.18, F + 0.95, 4.2]] });
+  for (const z of [1.9, 3.9]) t.thing('armchair', 1.09, z + 0.35, F, { boxes: [[0.75, F, z, 1.33, F + 0.5, z + 0.7], [1.2, F, z, 1.45, F + 0.92, z + 0.7]] });
   t.thing('sidetable', -1.15, 3.2);
   t.thing('lamp', -1.15, 3.2, F + 0.66);
   t.trim(-1.5, F, 1.9, 1.6, F + 0.012, 4.7, 'cloth', [0.42, 0.2, 0.2]);
-  t.box(1.75, F, 5.1, IN, F + 1.28, 6.6, 'darkWood'); // the piano
+  t.thing('piano', 1.95, 5.85, F, { boxes: [[1.75, F, 5.1, IN, F + 1.28, 6.6], [1.42, F, 5.15, 1.75, F + 0.78, 6.55]] });
   t.p.piano = [1.75, F, 5.1, IN, F + 1.28, 6.6]; // a ball into it is heard
   for (const z of [-4.6, -2.3, 0]) t.p.rattle.push([-0.93, z]); // the bottles and glasses along the bar
-  t.box(1.42, F + 0.68, 5.15, 1.75, F + 0.76, 6.55, 'darkWood');
   t.trim(1.44, F + 0.76, 5.2, 1.72, F + 0.775, 6.5, 'cream', LINEN);
   for (let z = 5.26; z < 6.48; z += 0.105) t.trim(1.58, F + 0.775, z, 1.72, F + 0.785, z + 0.05, 'cream', INK);
   for (const z of [5.2, 6.5]) t.trim(1.45, F, z - 0.04, 1.53, F + 0.68, z + 0.04, 'darkWood', PALE);
@@ -792,7 +844,11 @@ const saloon = plan('saloon', 'The saloon car', 18, { coat: '#5a2a26', trim: [1.
   stove(t, -1.95, 7.4);
   t.thing('barrel', -1.95, 6.3);
   t.thing('crate', 1.85, 7.45);
-  t.pole(-0.75, F, F + 0.22, 1.5, 0.11, 'cream', BRASS, 0.14); // a spittoon
+  t.thing('spittoon', -0.75, 1.5, F);
+  t.thing('spittoon', 0.62, -4.3, F);
+  t.thing('hat', -0.93, -3.7, F + 1.15);
+  t.thing('hat', 1.35, -0.62, F + 0.77);
+  t.thing('bag', -2.0, 5.0, F, { rot: 90 });
   // Pictures, lamps on the walls, and a brass ring of lamps over the tables.
   picture(t, 1, -5.2, F + 2.1, 0.5, 0.35, [0.45, 0.4, 0.3]);
   picture(t, -1, 1.7, F + 1.5, 0.6, 0.75, [0.5, 0.36, 0.3]);
@@ -844,17 +900,14 @@ const express = plan('express', 'The express car', 14, { coat: '#4c5a46', trim: 
   t.thing('trunk', -1.8, -1.6);
   t.thing('trunk', -1.8, -1.6, F + 0.56);
   t.thing('trunk', -0.6, -1.55);
-  for (const [x, z] of [[-1.9, -2.6], [-1.5, -2.9], [-1.95, -3.1]]) {
-    t.box(x - 0.2, F, z - 0.2, x + 0.2, F + 0.42, z + 0.2, 'cloth', null, BURLAP); // a money sack
-    t.trim(x - 0.12, F + 0.42, z - 0.12, x + 0.12, F + 0.5, z + 0.12, 'cloth', BURLAP);
-  }
+  for (const [x, z] of [[-1.9, -2.55], [-1.42, -2.9], [-1.95, -3.12], [-0.9, -2.2]]) t.thing('sack', x, z, F); // the money
   for (let k = 0; k < 4; k++) t.trim(-0.5, F + 0.56 + k * 0.045, -1.75 + k * 0.02, -0.2, F + 0.6 + k * 0.045, -1.62 + k * 0.02, 'cream', BRASS); // bars of gold on a trunk
   // The mail: pigeon holes along the west wall, the sorting table, sacks; the clerk's counter across the east.
   t.box(-IN, F, 0.2, -1.95, F + 2.2, 4.6, 'wood');
   for (let y = F + 0.4; y < F + 2.2; y += 0.36) t.trim(-1.95, y, 0.2, -1.93, y + 0.03, 4.6, 'darkWood', PALE);
   for (let z = 0.2; z <= 4.61; z += 0.44) t.trim(-1.95, F + 0.4, z - 0.015, -1.93, F + 2.2, z + 0.015, 'darkWood', PALE);
   for (const [y, z, tint] of [[F + 0.8, 0.7, LINEN], [F + 1.16, 1.6, [0.9, 0.8, 0.6]], [F + 1.52, 2.9, LINEN], [F + 0.8, 3.8, [0.8, 0.7, 0.6]], [F + 1.88, 1.1, LINEN], [F + 1.16, 3.4, LINEN]]) t.trim(-1.95, y, z, -1.9, y + 0.2, z + 0.3, 'cream', tint);
-  t.thing('table', -1.2, 2.2, F, { rot: 90 });
+  t.thing('table', -1.2, 2.2, F, { rot: 90, look: 'mailtable' });
   for (const [x, z, tint] of [[-1.3, 1.8, LINEN], [-1.1, 2.3, [0.9, 0.8, 0.6]], [-1.25, 2.7, LINEN]]) t.trim(x - 0.12, F + 0.772, z - 0.08, x + 0.12, F + 0.79, z + 0.08, 'cream', tint);
   t.thing('lamp', -1.3, 1.6, F + 0.77);
   sack(t, -1.8, 5.2);
@@ -864,6 +917,10 @@ const express = plan('express', 'The express car', 14, { coat: '#4c5a46', trim: 
   t.trim(0.55, F + 1.05, 1.15, IN, F + 1.09, 1.75, 'darkWood', PALE);
   t.thing('lamp', 1.9, 1.45, F + 1.09);
   t.thing('stool', 1.6, 2.4);
+  t.thing('sack', -1.0, 4.85, F);
+  t.thing('bag', 1.45, 1.45, F + 1.09);
+  t.thing('bucket', -0.55, 5.2, F);
+  t.thing('hat', -1.15, 2.95, F + 0.77);
   for (const [x, z, y] of [[1.85, 3.6, F], [1.85, 4.5, F], [1.85, 4.05, F + 0.9], [1.85, 5.5, F]]) t.thing('crate', x, z, y);
   t.thing('barrel', 1.95, -5.5);
   t.thing('crate', -1.85, -5.5);

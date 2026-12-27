@@ -51,4 +51,22 @@ does; his own round is still to come.
 Not found by this, and his to feel: how slow the swimming is, whether 44 is too many, whether the fair is too
 hard from the bridge, whether the brewery reads as a brewery, whether the hidden places are too easy or too hard.
 
+## Not Robin's: 2026-12-27, Virgil, AD's rooms and light in, played by the bot and looked at by Wade, GD
+
+Robin, in Virgil, AD's chat: "Yeah do 4" (the hotel as an old mansion, 2026-12-27); "Do work on the lighting in
+the game so it looks nice and immersive" (2026-12-26); "make a lot of things destructible by gun shots...
+Obvious cover spots should take more hits" and "grab with E then throw it with mouse1 or drop with mouse2(or
+E)" (2026-12-26). Nobody here plays as he does; his own round is still to come.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| The hearth he drew in the lobby stood where my sofa's box was; my other sofa's box lay unseen across the saloon's door; his easy chairs, trunks and globe were air. | The hearth and the furniture are felt, the unseen seat is gone. | What is drawn solid is felt, and what is felt is drawn. |
+| A tree of mine stood on his paved path to the winter garden's door. | Moved two metres north. | When a studio dresses a place, its notes' list for me is settled the same day. |
+| The first load was 16.13 MB with it all, over the 16. | The train's four long loops and the hotel's set are fetched when their level starts: 15.36 MB. | A level's long sounds are the level's own. |
+| The bot with cover that takes eight balls where it took three: every older level cleared 6 of 6 on all three difficulties; the hotel in 241 to 386 seconds with the new boxes in. | Nothing to do. | A change of a studio's to the rules is played through by the bot on every level before it is committed. |
+| Looked at: every room of the hotel he dressed, the train's five rooms, the town and the lake under the new light. Done with the driving hooks: a crate lifted with E, put down with Mouse 2 and with E, thrown with Mouse 1. | Nothing to do. | |
+
+Not found by this, and his to feel: whether nine balls for a barrel feels right, whether the mansion is too
+dark or too rich, whether the sun in the eyes is too much, how the frame rate is on his own machine.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._

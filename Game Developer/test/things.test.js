@@ -61,21 +61,27 @@ describe('glass', () => {
 });
 
 describe('things that break', () => {
-  it('a crate takes three balls from a six-shooter, gives up what it holds, and what stood on it falls', () => {
+  it('a crate is cover: it takes eight balls from a six-shooter, says how far gone it is, gives up what it holds, and what stood on it falls', () => {
     const g = game(yard({ props: [{ kind: 'crate', at: [0, 25], holds: 'ammo-rifle' }, { kind: 'crate', at: [0, 25], y: 0.9 }] }), { seed: 5 });
     const [low, high] = of(g, 'crate');
     const look = aim(g, 0, 0.45, 25.45);
     const before = g.pickups.length;
     let shots = 0;
     let broke = 0;
-    run(g, 1.5, (i) => keys({ ...look, fire: i % 30 === 0, firePressed: i % 30 === 0 }), (ev) => {
+    const worn = [];
+    run(g, 5, (i) => keys({ ...look, fire: i % 30 === 0, firePressed: i % 30 === 0 }), (ev) => {
+      g.weapons.mag.revolver = 6; // the test is about the crate, not about loading
       for (const e of ev) {
+        if (e.type === 'worn' && e.id === low.id) worn.push(e.left);
         if (e.type === 'shot' && low.alive) shots += 1;
         if (e.type === 'shot' && !low.alive && !broke) broke = shots + 1;
       }
     });
     expect(low.alive).toBe(false);
     expect(broke).toBe(Math.ceil(THINGS.crate.health / 34));
+    expect(broke).toBeGreaterThanOrEqual(8);
+    expect(worn.length).toBe(broke - 1);
+    expect(worn.every((left, i) => left > 0 && left < (i ? worn[i - 1] : 1))).toBe(true);
     expect(g.pickups.length).toBe(before + 1);
     expect(g.pickups.at(-1).kind).toBe('ammo-rifle');
     run(g, 1, keys(look));
@@ -107,9 +113,7 @@ describe('carrying, stacking, throwing', () => {
     expect(ev.some((e) => e.type === 'lift' && e.id === a.id)).toBe(true);
     expect(g.carry).toBe(a.i);
     expect(g.player.burden).toBeGreaterThan(0);
-    // The gun is down: Mouse 2 does nothing.
-    ev = run(g, 0.3, keys({ yaw: 0, alt: true, altPressed: true }));
-    expect(ev.some((e) => e.type === 'shot')).toBe(false);
+    run(g, 0.3, keys({ yaw: 0 }));
     expect(g.prompt.kind).toBe('put');
     ev = run(g, 0.05, (i) => keys({ yaw: 0, use: i === 0 }));
     expect(ev.some((e) => e.type === 'putDown')).toBe(true);
@@ -121,6 +125,36 @@ describe('carrying, stacking, throwing', () => {
     expect(a.y).toBeCloseTo(0.9, 2);
     expect(a.rest).toBe(true);
     expect(a.solid).toBe(true);
+  });
+
+  it('Mouse 2 puts it down as E does, and the same press does not fan the gun (Robin, 2026-12-26)', () => {
+    const g = game(yard({ props: [{ kind: 'crate', at: [0, 28.6] }] }), { seed: 5 });
+    const crate = of(g, 'crate')[0];
+    run(g, 0.05, (i) => keys({ ...aim(g, 0, 0.45, 28.6), use: i === 0 }));
+    expect(g.carry).toBe(crate.i);
+    let ev = run(g, 1, (i) => keys({ yaw: 0, alt: true, altPressed: i === 0 }));
+    expect(ev.some((e) => e.type === 'putDown')).toBe(true);
+    expect(ev.some((e) => e.type === 'throw' || e.type === 'shot')).toBe(false);
+    expect(g.carry).toBe(null);
+    // Let go and pressed again, it is the gun's second way as ever.
+    run(g, 0.2, keys({ yaw: 0 }));
+    ev = run(g, 0.4, (i) => keys({ yaw: 0, alt: true, altPressed: i === 0 }));
+    expect(ev.some((e) => e.type === 'shot')).toBe(true);
+  });
+
+  it('a hat, a bag and a suitcase are picked up and thrown; a bag and a suitcase land whole', () => {
+    for (const kind of ['bag', 'case', 'hat', 'bucket', 'sack', 'spittoon']) {
+      const level = yard();
+      level.things.push({ kind, x: 0, y: 0, z: 28.8, w: THINGS[kind].w, h: THINGS[kind].h, d: THINGS[kind].d, holds: null, axis: null, rot: 0, seed: 1 });
+      const g = game(level, { seed: 5 });
+      const t = of(g, kind)[0];
+      run(g, 0.05, (i) => keys({ ...aim(g, 0, t.h / 2, 28.8), use: i === 0 }));
+      expect(g.carry, kind).toBe(t.i);
+      const ev = run(g, 2, (i) => keys({ yaw: 0, pitch: 0.1, fire: i === 5, firePressed: i === 5 }));
+      expect(ev.some((e) => e.type === 'throw'), kind).toBe(true);
+      expect(28.8 - t.z, kind).toBeGreaterThan(2);
+      expect(t.alive && t.rest, kind).toBe(true);
+    }
   });
 
   it('two crates make a step up: he jumps onto the first and from it onto the second', () => {

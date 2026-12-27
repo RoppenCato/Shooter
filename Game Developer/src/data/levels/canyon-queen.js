@@ -216,9 +216,10 @@ export default {
   id: 'canyon-queen',
   name: 'The Canyon Queen',
   brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the vault in the basement. There are more ways into that basement than the stairs.',
-  sky: 'dusk',
-  haze: 0.4, // the canyons are seen far across
+  sky: 'mansion',
+  queen: true, // Virgil, AD's land, bridge and small houses round it (assets/models/queen/queen.js)
   // For the ear alone (src/audio/sound.js): where the air changes, after Hank, SD's table of 2026-12-27.
+  sounds: ['wave-4-hotel'], // this level's own set of sound: fetched when it starts, not with the first load
   air: {
     slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
     bridge: [[-3, -4, 3, 18]],
@@ -327,7 +328,7 @@ export default {
     { kind: 'tree', at: [-26.5, -52] },
     { kind: 'tree', at: [9.5, -74.5] },
     { kind: 'tree', at: [-7.4, -67.6] }, // in the court behind the house
-    { kind: 'tree', at: [7.6, -61.6] },
+    { kind: 'tree', at: [7.6, -63.6] }, // two metres north of where it stood: off the paved path to the winter garden's door (Virgil, AD)
     { kind: 'cactus', at: [-47.2, -33] },
     { kind: 'cactus', at: [47.4, -52] },
     { kind: 'cactus', at: [-12, -81.4] },

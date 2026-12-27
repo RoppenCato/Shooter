@@ -88,6 +88,16 @@ date. A number he has not judged is marked "pending".
 14. **A level's own sound is fetched when the level starts.** The first load was full (16 MB); the lake's sounds
     are named by the level (`sounds: [...]`) and come in when it starts. Rule: a new place brings its sound as
     its own set, never into the first load.
+15. **A studio's patch goes in from the repo's root.** `git apply` run inside `Game Developer` said nothing,
+    ended well and skipped every file, because the patch's paths start at the repo's root. Rule: from the
+    root, `git apply --directory="Game Developer" <patch>`, then read `git status`: a patch that changed
+    nothing was not applied.
+16. **When the look changes, every level is looked at again.** Look 1.3 put great clouds before the lake's low
+    sun and hid it; Virgil, AD had seen it and set the lake's sky to have none. Rule: after a drop that
+    touches the sky or the light, open every level in the pane, not only the one the drop was made for.
+17. **What is drawn solid must be felt, and what is felt must be drawn.** His hearth stood where my sofa's box
+    was, and my other sofa's box lay unseen across a door. Rule: after a studio dresses a room, run its list
+    of "drawn and not solid" and of "solid and not drawn", and settle each one.
 
 ## Harvested
 

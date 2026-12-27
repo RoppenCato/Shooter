@@ -142,7 +142,7 @@ walked ground and the water's height (`land` and `water` in the level), every wa
 beer tents and the bell loft's shutters (they stop a rifle's line over the water). His to choose: the sky and
 the water, the far shore, the banks, every house's paint, brick and roof, the wheel, the coppers, the fair's
 dressing, the boats, plants and trees. Budget, mine: the whole scene under 900 000 triangles counted by walking
-the scene, no new texture over 1 024 px, and **nothing more in the first load** (it is 15.99 of 16 MB): a new
+the scene, no new texture over 1 024 px, and **little more in the first load** (it is 15.36 of 16 MB): a new
 model or picture for this place must come as the level's own, fetched when it starts, or be asked for first.
 
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
@@ -158,6 +158,9 @@ country (all of it is picture only), the houses' paint and trim, roofs, the lobb
 chandelier, the hidden doors' looks (they must be findable by a player who looks), the bridge, plants and
 trees. No red indoors unless he says so. Budget, mine: the whole scene under 900 000 triangles (it is at 851 000) and 1 600 draws a frame counted with the shadows' pass (it is at 1 510; I wrote 1 000 before I had counted that pass, and a frame takes 3.4 ms on Robin's PC),
 the land under 200 000 triangles, no new texture over 1 024 px, the first load stays under 16 MB (it is 15.9).
+**In the game since 2026-12-27** (`docs/state/art.md`): by his count of 1 644 pictures the middle one has
+620 000 triangles and the worst 918 000 (3 of them over the 900 000), 423 to 514 draws; the first load is
+15.36 MB with it.
 
 **The rooms, 2026-12-27.** Robin picked Virgil, AD's fourth look, the old mansion, and listed the places the
 hotel should hold (the brief). Virgil, AD's map is `Art Director\out\canyon-queen\sections.jpg`. Built of it

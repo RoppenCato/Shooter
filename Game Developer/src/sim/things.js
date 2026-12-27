@@ -44,6 +44,11 @@ export function makeThings(level) {
       vz: 0,
       solid: !!T.solid,
       see: !!T.see,
+      fixed: !!s.fixed, // it stands where it is for good and is drawn with its house: `house` its id, `no` its number in the plan
+      house: s.house ?? null,
+      no: s.no ?? -1,
+      whole: i, // of a piece made of several boxes: the first of them, which has the health
+      shelf: !!s.shelved,
       mat: T.mat,
       health: T.health ?? 0,
       alive: true,
@@ -66,6 +71,9 @@ export function makeThings(level) {
       seed: s.seed ?? i,
     };
     sync(t);
+    return t;
+  }).map((t, i, all) => {
+    if (t.fixed) t.whole = all.findIndex((o) => o.fixed && o.house === t.house && o.no === t.no);
     return t;
   });
 }
@@ -102,11 +110,16 @@ function open(g, t) {
 /** Something changed here: what lies near is looked at again (what stood on it falls). */
 function wake(g, x, z, r = 1.7) {
   for (const t of g.things) {
-    if (!t.alive || !t.rest || t.held || t.shelved || t.kind === 'pane' || t.kind === 'cart') continue;
+    if (!t.alive || !t.rest || t.held || t.shelved || t.fixed || t.kind === 'pane' || t.kind === 'cart') continue;
     if (Math.abs(t.x - x) > r || Math.abs(t.z - z) > r) continue;
     t.rest = false;
     t.still = 0;
   }
+}
+
+/** What a plan laid on a thing that is gone (a hat on a chair) falls now. S: where the thing stood and its size. */
+function release(g, S) {
+  for (const o of g.things) if (o.shelf && o.shelved && Math.abs(o.x - S.x) < S.w / 2 && Math.abs(o.z - S.z) < S.d / 2 && o.y > S.y - 0.05 && o.y < S.y + S.h + 0.1) o.shelved = false;
 }
 
 function toRest(g, t) {
@@ -146,8 +159,23 @@ export function breakThing(g, t, events, api, by) {
     g.player.burden = 0;
   }
   open(g, t);
-  wake(g, t.x, t.z);
-  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: t.x, y: t.y, z: t.z, w: t.w, h: t.h, d: t.d, alongX: t.alongX, by, stood });
+  let S = t;
+  if (t.fixed) {
+    // Every box of it goes at once, and what it was is as big as all of them.
+    const parts = g.things.filter((o) => o.fixed && o.whole === t.whole);
+    const lo = (k) => Math.min(...parts.map((o) => o[k]));
+    const hi = (k) => Math.max(...parts.map((o) => o[k]));
+    const b = { x0: lo('x0'), y0: lo('y0'), z0: lo('z0'), x1: hi('x1'), y1: hi('y1'), z1: hi('z1') };
+    S = { x: (b.x0 + b.x1) / 2, y: b.y0, z: (b.z0 + b.z1) / 2, w: b.x1 - b.x0, h: b.y1 - b.y0, d: b.z1 - b.z0 };
+    for (const o of parts) {
+      o.alive = false;
+      o.solid = false;
+      open(g, o);
+    }
+  }
+  release(g, S);
+  wake(g, S.x, S.z, Math.max(1.7, S.w / 2 + 0.5, S.d / 2 + 0.5));
+  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: S.x, y: S.y, z: S.z, w: S.w, h: S.h, d: S.d, alongX: t.alongX, by, stood, ...(t.fixed ? { house: t.house, no: t.no } : {}) });
   if (t.holds) {
     // What was in it lies on whatever was under it.
     const under = raycast(g.world, t.x, t.y + 0.05, t.z, 0, -1, 0, 12);
@@ -160,6 +188,7 @@ export function breakThing(g, t, events, api, by) {
 /** A ball, or a blow: `by` is who did it (shot, outlaw, throw, fall). Returns true when the thing broke. */
 export function damageThing(g, t, amount, events, api, by, at = null) {
   if (!t.alive) return false;
+  if (t.fixed && t.whole !== t.i) t = g.things[t.whole];
   const T = THINGS[t.kind];
   if (!T.health) return false;
   if (t.kind === 'pane') {
@@ -172,7 +201,10 @@ export function damageThing(g, t, amount, events, api, by, at = null) {
     return breakThing(g, t, events, api, by);
   }
   t.health -= amount;
-  return t.health <= 0 ? breakThing(g, t, events, api, by) : false;
+  if (t.health <= 0) return breakThing(g, t, events, api, by);
+  // It stands, and shows what it has taken: `left` 1 whole, 0 gone.
+  events.push({ type: 'worn', id: t.id, kind: t.kind, mat: t.mat, left: t.health / T.health, x: at ? at[0] : t.x, y: at ? at[1] : t.y + t.h / 2, z: at ? at[2] : t.z, by, ...(t.fixed ? { house: t.house, no: t.no } : {}) });
+  return false;
 }
 
 const PAD = { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0 };
@@ -273,6 +305,7 @@ function findPlace(g, t) {
 
 export function lift(g, t, events) {
   open(g, t);
+  release(g, t);
   wake(g, t.x, t.z);
   t.held = true;
   t.solid = false;
@@ -373,11 +406,11 @@ function fly(g, t, dt, events, api) {
   const speed = Math.hypot(flat, t.vy);
   const fast = speed > H.hurtSpeed;
   if (fast) {
-    // A window in its way gives.
+    // A window in its way gives, and so do the bottles, glasses, lamps and plates it flies through.
     const ax = Math.abs(t.vx * dt) + 0.02;
     const ay = Math.abs(t.vy * dt) + 0.02;
     const az = Math.abs(t.vz * dt) + 0.02;
-    for (const o of g.things) if (o.alive && o.kind === 'pane' && overlaps(o, t.x0 - ax, t.y0 - ay, t.z0 - az, t.x1 + ax, t.y1 + ay, t.z1 + az)) breakThing(g, o, events, api, 'throw');
+    for (const o of g.things) if (o.alive && o !== t && !o.held && (o.kind === 'pane' || THINGS[o.kind].brittle) && overlaps(o, t.x0 - ax, t.y0 - ay, t.z0 - az, t.x1 + ax, t.y1 + ay, t.z1 + az)) breakThing(g, o, events, api, 'throw');
   }
   const was = t.solid;
   t.solid = false;

@@ -1,10 +1,77 @@
 # look  (Virgil, AD, 2026-12-22)
 
 What it is: `look.json`, the light of the four times of day (golden hour, dusk, night, high noon) and the colours
-of things, and `tone.js`, the last step that turns the scene's light into colour on the screen. **Version 1.2.**
-`four-times.jpg` is the four times of day on a stand-in street of plain boxes the size of Bitter Wells;
+of things; `tone.js`, the last step that turns the scene's light into colour on the screen; and since 1.3 `clouds.webp`,
+`air.js`, `beams.js` and `fire.js`. **Version 1.3.** `four-times.jpg` is the four times of day in the game's own street;
+`before-after-1.3.jpg` is the game before and after 1.3; `light.mp4` (not in git) is half a minute of it moving;
 `before-after-1.2.jpg` is the game itself before and after 1.2; `before-after-1.1.jpg` is the stage's street
 before and after the four colours of 1.1.
+
+## Version 1.3 (2026-12-26): the light made rich
+
+Robin, 2026-12-26: "Do work on the lighting in the game so it looks nice and immersive". Everything below is mine until
+he has judged it. The aim was the still he picked (look 2, the big sky), which the game had not reached: its sky was
+thin wisps, its shade was grey, its rooms were lit alike in every corner and its night was black on one side.
+
+**What is new**
+
+| What | Where | What one sees |
+| --- | --- | --- |
+| Cloud towers | `clouds.webp`, the game's `src/view/sky.js` | great heaped clouds once round the sky and a far row on the land's edge, lit in three firm steps from where the sun stands, with a bright edge against it. The same picture serves every hour: it holds shapes, not colours |
+| Sun and moon | `sky.js` | three flat rings of glow round each; a band of far stars at night |
+| Teal shade | `look.json`, `fill` | shade in the street is teal at golden hour and noon, violet at dusk; never grey |
+| Air | `air.js` | the haze glows towards the sun and stays clear away from it; mist on the ground at night; the shade of clouds drifts over the land and sweeps over the train as it runs; ground, roofs and shoulders shine when seen against the light |
+| Beams | `beams.js` | the sun comes in through every window and open door it stands on, as a beam of lit dust. Open a door on the sun's side and a beam falls in |
+| The eye | `view.js`, `light()` | out of a dark room the street is too bright for a moment; into a room it is too dark for a moment. With the sun in the eyes a soft veil lies on the picture |
+| Lamps go out | `view.js`, `world.js`, my `houses.js` | shoot a lamp: its glow, its light and its share of the light on the walls of that room are gone until the level starts anew. The plain lanterns too |
+| Flames | `fire.js` | the camp's fire has painted flames in three flat colours. The puffs that stood for them are gone out of doors |
+| Night | `look.json` | the moon stands in front of the player at the start (335 degrees, 28 high), no longer behind him, so men stand dark against lit mist |
+| Noon | `look.json` | the sun stands lower and further west (245 degrees, 47 high, was 200 and 58), so it reaches into the train through its windows |
+| The finish | `view.js`, `FINISH` | a little more depth and strength of colour, in the pass the game already has |
+
+By day the lamps in the houses give a quarter less, so the sun has something to stand against.
+
+**How to take it in**
+
+1. First `out\train-rooms\` with its `game.patch`, as its notes say. This drop was made on top of it.
+2. This folder whole into `assets/look/`; `out\houses\` and `out\outlaws\gang-dress.js` again (both changed today:
+   lamps that go out; the shade of clouds on a man).
+3. `game.patch` (five files: `src/view/view.js`, `sky.js`, `world.js`, `fx.js`; and one line in `src/data/skies.js`). **Made new on 2026-12-27 for the
+   game with the lake level in it**, after the train rooms' patch: both go in, and the result is my copy exactly. The line in `skies.js` takes the
+   great clouds out of the lake's dawn, where they stood before the sun; it goes when the lake gets its own sky.
+
+`air.js` changes three.js's own shader words once, before the first frame, as `tone.js` does. If a later three.js words
+them otherwise it says so in the console and the game looks plain, not broken.
+
+**The new numbers in `look.json`**, each time of day: `air.glow` (color, bright, tight, much, thick), `air.shade` (dark, size
+in metres, cover, soft, wind in metres a second), `air.mist` (color, thick, high in metres, at), `air.skim`, `air.beams` (color,
+power), `air.veil` (color, much), `air.eye` (much), `clouds.much`, and `finish` (deep, rich, vignette). Leave one out and that
+thing is off. `clouds.cover` is no longer read by the sky.
+
+**What it costs** (old light against new, the same places, frame time in ms)
+
+| | Old | New |
+| --- | --- | --- |
+| Robin's PC, High, 1920 by 1080: street / against the sun / lobby / room | 7.7 / 7.4 / 7.4 / 7.3 | 7.8 / 7.5 / 7.4 / 7.4 |
+| no graphics card, Low, 1280 by 720: street / against the sun / lobby / room | 235 / 195 / 277 / 231 | 242 / 202 / 296 / 243 |
+| the same, the canyon: start / camp | 115 / 107 | 119 / 114 |
+| no graphics card, Medium: street / against the sun / lobby / room | 707 / 552 / 704 / 537 | 817 / 548 / 713 / 593 |
+
+The rows without a graphics card are Chrome drawing on the processor alone: good for comparing old with new, far slower than
+a laptop's own chip. They wander by some per cent from run to run. On Low the shade of clouds and the skimming light are left
+out (`lean` in `QUALITY`). One or two draws more. `clouds.webp` is 196 KB. These numbers were taken before the flames went
+in. **Please measure on the weakest laptop, Wade, GD.** If Medium is too dear there, give it `lean` too.
+
+**What was tried:** 180 tests pass in my copy, the build works, all three levels looked at, and all four times of day in the town. A shot lantern and a shot house lamp go dark, and a new start lights them again.
+**What was not:** a real laptop; a person playing it; how the eye's moment of glare feels in a fight.
+
+**Open**
+- A lamp shot out changes the picture only. Whether an outlaw sees worse in a dark room is Wade, GD's and Robin's.
+- A lamp going out rewrites the light on one room's walls in one go: the frame it happens in took 20 to 45 ms with two
+  others, on Robin's PC. On a weak laptop it may be felt as a hitch.
+- A beam does not stop at a table that stands in it, and fades as one steps into it.
+- Dusk is ready and no level uses it.
+- The clouds were painted by `tools\clouds-paint.py`, my own work; nothing from outside.
 
 ## Version 1.2 (2026-12-22): dark colours keep their colour, and the light under a roof
 
@@ -54,12 +121,20 @@ your own, Wade, GD, `toneGlsl()` in `tone.js` is the whole of it. The stage uses
 
 What it costs: a few more sums a pixel in a pass that already runs. Not measured in frames.
 
-How I saw it: the game's own page (`localhost:5180`, `?mute=1&drive=1`) in the browser pane, with `tone.js` and
-`look.json` 1.2 loaded into the running page from this folder; no file of the game was changed. So it is seen in
-the game, but **not built into the game yet**.
+**In the game since 2026-12-22** (Wade, GD), and judged from his pictures `09-look-1.2-room-before-after.jpg` and
+`10-look-1.2-porch-and-street.jpg`: the saloon's room is brown wood with the lamp the warm thing in it; under the
+porch the wall and the boards are one family, no blue and no mustard; the shaded fronts read as wood; the sunlit
+dirt, the sky and the teal on the ground did not move. It stays.
 
-Not tested in 1.2: a built game (only the dev page); the frame rate; the menus; Lantern Gulch (night was looked at
-on Bitter Wells); dusk and noon were looked at small; nothing on Robin's screen.
+He hands `installTone` only `{ ShaderChunk, NeutralToneMapping, CustomToneMapping }`, not the whole of three.js:
+handing over all of it made the built game 190 kB bigger. The function reads only those three.
+
+Tested by Wade, GD: a built game (both levels, the same picture as the dev page, no errors); Lantern Gulch at
+night (the ground a grey-green, less olive than it was). The menus are drawn by the page over the picture, so the
+tone step does not touch them. Before it was built I saw it in the game's dev page with `tools\game-page.js`.
+
+Not tested in 1.2: the frame rate (it waits for Robin's `?fps=1`); dusk and noon were looked at small; nothing on
+Robin's screen.
 
 Drop-in: changed: `look.json` (`version`, `tone`, `fill.roof` four times), `four-times.jpg`, this file; new:
 `tone.js`, `before-after-1.2.jpg`.
@@ -115,7 +190,7 @@ game gets the same picture if it reads them the same way):
 | `sky.top`, `mid`, `low`, `horizon` | the sky's colour at 70 degrees up and above, at 28, at 9, and at the land's edge, blended smoothly |
 | `sky.glow` | the colour round the sun: wide and low along the land, tight round the disc |
 | `sky.ground` | the sky dome under the land's edge |
-| `clouds.cover` | 0 to 1, how much cloud; `lit`, `shade`, `rim` its sunny side, its underside, its bright edge |
+| `clouds.cover` | not read by the game's sky since 1.3 (`clouds.much` is); once 0 to 1, how much cloud; `lit`, `shade`, `rim` its sunny side, its underside, its bright edge |
 | `stars` | 0 or 1 |
 | `moon.azimuth`, `moon.height` | where the moon's disc is drawn. At night `sun` is the moon's light and no sun is drawn |
 

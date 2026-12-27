@@ -29,6 +29,13 @@ import { makeHouses } from '../../assets/models/houses/houses.js';
 import housePaint from '../../assets/models/houses/surfaces.webp?url';
 import houseLight from '../../assets/models/houses/light.bin?url';
 import { HOUSES } from '../data/houses.js';
+import { CARS } from '../data/cars.js';
+import { trainPlans, LOOKS } from '../../assets/models/train/plans.js';
+import trainLight from '../../assets/models/train/light.bin?url';
+import { GRAND } from '../data/grand.js';
+import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
+import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
+import queenLight from '../../assets/models/queen/light.bin?url';
 import { makeHorses } from '../../assets/models/horses/horses.js';
 import horseFile from '../../assets/models/horses/horses.glb?url';
 import { makeSigns } from '../../assets/models/signs/signs.js';
@@ -39,14 +46,18 @@ import { makeLand } from '../../assets/models/land/land.js';
 import { makeDress } from '../../assets/models/land/dress.js';
 import DRESSING from '../../assets/models/land/dressing.js';
 import { installTone } from '../../assets/look/tone.js';
+import { installAir, setAir, blowAir, shadeAt } from '../../assets/look/air.js';
+import { makeBeams } from '../../assets/look/beams.js';
+import { makeFires } from '../../assets/look/fire.js';
 import { raycast } from '../sim/collide.js';
 
 /** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
 export const QUALITY = {
-  low: { name: 'Low', shadow: 1024, samples: 0, bloom: false, ratio: 1, scatter: 0.5, bushShadows: false, motes: 0, lights: 3, paint: [260, 96] },
+  low: { name: 'Low', shadow: 1024, samples: 0, bloom: false, ratio: 1, scatter: 0.5, bushShadows: false, motes: 0, lights: 3, paint: [260, 96], lean: true },
   medium: { name: 'Medium', shadow: 2048, samples: 2, bloom: true, ratio: 1, scatter: 1, bushShadows: false, motes: 250, lights: 4, paint: [420, 160] },
   high: { name: 'High', shadow: 4096, samples: 4, bloom: true, ratio: 1.5, scatter: 1, bushShadows: true, motes: 450, lights: 5, paint: [420, 160] },
 };
+// lean: the air without the shade of clouds and the light that skims (assets/look/air.js).
 // paint: how many pieces of Virgil, AD's thrown paint may be in the air at once, and how many marks of it stay.
 
 /**
@@ -78,18 +89,28 @@ const RECOIL = {
 };
 
 const FINISH = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.34 }, uGrain: { value: 0.022 } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uVignette: { value: 0.34 }, uGrain: { value: 0.022 }, uDeep: { value: 0 }, uRich: { value: 1 }, uSun: { value: new THREE.Vector4(0, 0, 0, 1) }, uVeil: { value: new THREE.Color() } },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
   `,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
-    uniform float uTime, uVignette, uGrain;
+    uniform float uTime, uVignette, uGrain, uDeep, uRich;
+    uniform vec4 uSun; // where the sun stands on the picture, how much of it reaches the eye, the picture's shape
+    uniform vec3 uVeil;
     varying vec2 vUv;
     float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     void main() {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
+      // The sun in the eyes: a soft veil round it, laid over the picture as light on a glass.
+      if (uSun.z > 0.0) {
+        float far = length((vUv - uSun.xy) * vec2(uSun.w, 1.0));
+        c = 1.0 - (1.0 - c) * (1.0 - uVeil * uSun.z * (exp(-far * 2.6) * 0.75 + 0.12));
+      }
+      // The look's own depth and strength of colour: darks a little deeper, lights a little lighter, never clipped.
+      c = mix(c, c * c * (3.0 - 2.0 * c), uDeep);
+      c = clamp(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uRich), 0.0, 1.0);
       vec2 d = vUv - 0.5;
       c *= 1.0 - uVignette * smoothstep(0.1, 0.6, dot(d, d));
       c += (hash(vUv * vec2(1711.0, 963.0) + fract(uTime) * 91.0) - 0.5) * uGrain;
@@ -113,6 +134,8 @@ export function createView(canvas, opts = {}) {
   // colour they had. It changes three.js's shader text, so it is set here, before anything is drawn.
   // It is handed the three things it uses, not the whole of three.js: the whole would add 190 kB to the build.
   installTone({ ShaderChunk: THREE.ShaderChunk, NeutralToneMapping: THREE.NeutralToneMapping, CustomToneMapping: THREE.CustomToneMapping }, renderer, TONE);
+  // Virgil, AD's air (assets/look/air.js): haze that glows towards the sun, mist, the shade of clouds. The same rule.
+  installAir({ lean: !!quality.lean });
   // The steps of the light, when the look file carries them (look 2, "the big sky").
   setSunSteps(LOOK_FINISH);
   renderer.info.autoReset = false;
@@ -162,7 +185,13 @@ export function createView(canvas, opts = {}) {
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
   // Virgil, AD's houses with rooms (assets/models/houses).
-  const houses = makeHouses({ plans: HOUSES, map: housePaint, light: houseLight, dress: skyLit, anisotropy: 8 });
+  // Each light is read when the first plan it is for is built: not in the first load.
+  const cars = trainPlans(CARS);
+  const mansion = mansionPlans(GRAND);
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  // Virgil, AD's land round the Canyon Queen (assets/models/queen).
+  const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
+  let round = null;
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
   const horses = makeHorses({ file: horseFile });
@@ -175,6 +204,12 @@ export function createView(canvas, opts = {}) {
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
   const vm = makeViewmodel();
+  // Virgil, AD's beams: the sun coming in through windows and open doors (assets/look/beams.js).
+  const beams = makeBeams();
+  scene.add(beams.mesh);
+  // And his flames, on every fire out of doors (those in the houses are drawn with the hearth).
+  const fires = makeFires();
+  scene.add(fires.mesh);
   const pmrem = new THREE.PMREMGenerator(renderer);
 
   const size = new THREE.Vector2(2, 2);
@@ -207,6 +242,8 @@ export function createView(canvas, opts = {}) {
   let lampsOn = [];
   let dark = false;
   let lampAtEye = 0;
+  // The eye: what it has got used to (0 a dark room, 1 the open street), and how much of the sun's glare is in it.
+  const eye = { used: 1, glare: 0, sunny: 1 };
   const sunDir = new THREE.Vector3(0, 1, 0);
   const right = new THREE.Vector3();
   const upv = new THREE.Vector3();
@@ -215,6 +252,7 @@ export function createView(canvas, opts = {}) {
   const v2 = new THREE.Vector3();
   const basis = new THREE.Matrix4();
   const ORIGIN = new THREE.Vector3();
+  const cameraTurn = new THREE.Quaternion();
   const UP = new THREE.Vector3(0, 1, 0);
   // What a hit does to the picture (src/data/feel.js). punch: degrees it is closed in; hold: seconds it stays so
   // before it lets go; back: how fast it lets go; shake: degrees.
@@ -290,6 +328,7 @@ export function createView(canvas, opts = {}) {
       scene.remove(world.group);
       world.dispose();
       if (town) { scene.remove(town.group); town.dispose(); }
+      if (round) { scene.remove(round.group); round.dispose(); round = null; }
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
@@ -309,15 +348,37 @@ export function createView(canvas, opts = {}) {
     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
     under = false;
     renderer.toneMappingExposure = def.exposure;
+    setAir(def, sunDir);
+    blowAir(0);
+    const f = finish.uniforms;
+    f.uDeep.value = def.finish?.deep ?? 0;
+    f.uRich.value = def.finish?.rich ?? 1;
+    f.uVignette.value = def.finish?.vignette ?? 0.34;
+    f.uVeil.value.set(def.air?.veil?.color ?? def.sun.color).multiplyScalar(def.air?.veil?.much ?? 0);
     basis.lookAt(sunDir, ORIGIN, UP);
     right.setFromMatrixColumn(basis, 0);
     upv.setFromMatrixColumn(basis, 1);
 
+    const props = level.view.props; // the trees on the mesa of the Canyon Queen are Virgil, AD's own
+    if (level.queen) level.view.props = props.filter((p) => !myTree(p));
     world = buildWorld(level, paint, quality, dark, signs.has, land);
+    level.view.props = props;
     scene.add(world.group);
     town = houses.build(level);
     scene.add(town.group);
+    if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
     probe = makeSkyProbe(level.world);
+    beams.build(level, {
+      sun: sunDir,
+      def,
+      sky: probe,
+      ray: (x, y, z, dx, dy, dz, far) => {
+        const h = raycast(level.world, x, y, z, dx, dy, dz, far, true);
+        return h && h.box.mat !== 'edge' ? h.t : Infinity;
+      },
+    });
+    eye.used = probe(level.spawn.x, (level.spawn.y ?? 0) + 1.6, level.spawn.z);
+    eye.glare = 0;
     herd = horses.build(level, { sky: probe });
     herd.on = (what, at, strength, id) => onHorse?.(what, at, strength, id);
     scene.add(herd.group);
@@ -332,6 +393,7 @@ export function createView(canvas, opts = {}) {
     if (world.plants) world.plants.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
     scene.add(small.group);
     lampsOn = world.lamps.filter((l) => l.on);
+    fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
     figures.reset(probe, dealt);
     things.reset();
     fx.setLight(def, world.lamps, probe, level.haze ?? 1);
@@ -371,6 +433,30 @@ export function createView(canvas, opts = {}) {
     sun.target.updateMatrixWorld();
   }
 
+  /**
+   * What the light does to the eye (Virgil, AD). Out of a dark room the street is too bright for a moment, and a room
+   * is dark for a moment after the street: `used` follows how much sky is over him a little late, and the difference
+   * is the picture's brightness. With the sun in the eyes and nothing before it, a veil of light lies on the picture.
+   */
+  function light(g, dt, t, sun, open) {
+    const E = def.air?.eye ?? {};
+    const quick = open > eye.used ? (E.toLight ?? 1.6) : (E.toDark ?? 1.1);
+    eye.used += (open - eye.used) * Math.min(1, dt * quick);
+    renderer.toneMappingExposure = def.exposure * 2 ** Math.max(-0.7, Math.min(0.7, (open - eye.used) * (E.much ?? 0)));
+    const land = world.train && g ? -(g.t * world.train.speed) : 0;
+    blowAir(t, 0, land);
+    eye.sunny = shadeAt(camera.position.x, camera.position.y, camera.position.z);
+    v.copy(sunDir).applyQuaternion(cameraTurn.copy(camera.quaternion).invert());
+    const ahead = -v.z;
+    const want = ahead > 0.05 ? sun * eye.sunny * sstep(0.25, 0.95, ahead) : 0;
+    eye.glare += (want - eye.glare) * Math.min(1, dt * 9);
+    const half = Math.tan((camera.fov * Math.PI) / 360);
+    if (ahead > 0.05) finish.uniforms.uSun.value.set(0.5 + v.x / ahead / half / camera.aspect / 2, 0.5 + v.y / ahead / half / 2, 0, camera.aspect);
+    finish.uniforms.uSun.value.z = ahead > 0.05 ? eye.glare : 0;
+    fires.update(t);
+    beams.update(dt, t, (i) => !!g?.doors[i].open, shadeAt);
+  }
+
   function lamps(dt, t) {
     // The few real lights go to the lamps nearest the eye; each fades out before it is dropped, so none pops.
     // A lamp in one of Virgil, AD's houses lights the men and the things only while the eye is in that house, and
@@ -379,8 +465,8 @@ export function createView(canvas, opts = {}) {
     fx.glows(camera.position, here?.house ?? null);
     for (const l of lampsOn) {
       l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
-      const on = !l.house || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
-      l.k = (l.k ?? 0) + ((on ? 1 : 0) - (l.k ?? 0)) * Math.min(1, dt * 6);
+      const on = l.out ? false : !l.house || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
+      l.k = l.out ? 0 : (l.k ?? 0) + ((on ? 1 : 0) - (l.k ?? 0)) * Math.min(1, dt * 6);
       l.sort = l.d + (l.k < 0.02 ? 1000 : 0);
     }
     lampsOn.sort((a, b) => a.sort - b.sort);
@@ -393,8 +479,8 @@ export function createView(canvas, opts = {}) {
       }
       const fire = l.kind === 'fire';
       const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
-      light.position.set(l.at[0], l.at[1] + (fire ? 0.25 : -0.05), l.at[2]);
-      light.intensity = (fire ? (l.house ? 34 : 85) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
+      light.position.set(l.at[0], l.at[1] + (fire ? 0.45 : -0.05), l.at[2]);
+      light.intensity = (fire ? (l.house ? 34 : 52) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
       light.distance = fire ? 26 : 18;
     }
     // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
@@ -411,6 +497,7 @@ export function createView(canvas, opts = {}) {
     renderer.info.reset();
     world.update(null, dt, t);
     town?.update(null, dt, t, camera.position);
+    round?.update(camera.position, town?.here);
     sky.uniforms.uTime.value = t;
     finish.uniforms.uTime.value = t;
     composer.render(dt);
@@ -448,6 +535,8 @@ export function createView(canvas, opts = {}) {
       figures.reset(probe, dealt);
       things.reset();
       loose.reset();
+      town?.reset();
+      for (const l of world.lamps) if (l.out) world.lampOut(l, false);
       knives.reset();
       fx.setLight(def, world.lamps);
       thrown.clear();
@@ -495,10 +584,46 @@ export function createView(canvas, opts = {}) {
      */
     onEvents(events, g) {
       let hold = 0;
+      /** What broke of the pictures, lamps and pans in Virgil, AD's rooms: their shards, their pieces, their sound. */
+      const burst = (list, way) => {
+        for (const b of list ?? []) {
+          if (b.mat !== 'cloth') fx.smash(b, null, way);
+          loose.smash(b, fx.rnd, way);
+          if (/lamp/.test(b.kind ?? '')) lampOut(b);
+          if (b.sound) onSmall?.(b.sound, [b.x, b.y + b.h / 2, b.z], 1, smallBy);
+        }
+      };
+      /** A lamp was shot: the one that hung there burns no longer, and the walls lose its light (Virgil, AD). */
+      const lampOut = (b) => {
+        const y = b.y + b.h / 2;
+        let best = null;
+        let far = 0.9;
+        for (const l of world.lamps) {
+          const d = Math.hypot(l.x - b.x, l.y - y, l.z - b.z);
+          if (l.kind === 'lamp' && !l.out && d < far) {
+            far = d;
+            best = l;
+          }
+        }
+        if (best) world.lampOut(best, true);
+        for (const h of level.view.houses ?? []) if (town.dark(h.id, b.x, y, b.z)) break;
+      };
+      /** The plain lanterns no house draws, which a ball can put out too: how near it passed, along `way`, `far` metres. */
+      const lanterns = (from, way, far) => {
+        for (const l of world.lamps) {
+          if (!l.bare || l.out || l.kind !== 'lamp') continue;
+          const t = (l.x - from[0]) * way[0] + (l.y - from[1]) * way[1] + (l.z - from[2]) * way[2];
+          if (t < 0 || t > far + 0.1) continue;
+          if (Math.hypot(from[0] + way[0] * t - l.x, from[1] + way[1] * t - l.y, from[2] + way[2] * t - l.z) < 0.15) burst([{ type: 'smash', id: 'bit', kind: 'bit-lamp', mat: 'glass', sound: 'glass', x: l.x, y: l.y - 0.11, z: l.z, w: 0.13, h: 0.22, d: 0.13 }], way);
+        }
+      };
       /** A ball flew from here to there: what small thing it met on its way. */
       const shotAt = (from, to) => {
         const l = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
-        small?.struck(from, [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l], l);
+        const way = [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l];
+        small?.struck(from, way, l);
+        burst(town?.struck(from, way, l, smallBy), way);
+        lanterns(from, way, l);
       };
       // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
       // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
@@ -549,7 +674,10 @@ export function createView(canvas, opts = {}) {
           smallBy = 'shot';
           world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
           for (const h of ev.hits) shotAt(ev.origin, h.point);
-          if (!ev.hits.length) small?.struck(ev.origin, ev.dir, 200);
+          if (!ev.hits.length) {
+            small?.struck(ev.origin, ev.dir, 200);
+            lanterns(ev.origin, ev.dir, 200);
+          }
           smallBy = null;
           boards?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
         } else if (ev.type === 'enemyShot') {
@@ -572,6 +700,11 @@ export function createView(canvas, opts = {}) {
           const fly = ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null;
           fx.smash(ev, loose.tint(ev.id), fly);
           loose.smash(ev, fx.rnd, fly);
+          if (ev.kind === 'lamp') lampOut(ev);
+          if (ev.house) burst(town?.broke(ev.house, ev.no, ev.by), fly);
+        } else if (ev.type === 'worn') {
+          loose.worn(ev, fx.rnd, ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null);
+          if (ev.house) town?.worn(ev.house, ev.no, 1 - ev.left);
         } else if (ev.type === 'crack') fx.crack(ev);
         else if (ev.type === 'thud') fx.thud(ev);
         else if (ev.type === 'door') fx.forget(ev.id);
@@ -580,6 +713,7 @@ export function createView(canvas, opts = {}) {
         else if (ev.type === 'slash') {
           vm.onEvent(ev, g);
           fx.blade(ev.hit);
+          if (ev.hit.point) shotAt(ev.origin, ev.hit.point);
           felt(thrown.struck([ev.hit], ev.dir, ev.origin), [ev.hit]);
           // The blade meeting something is felt: a small tilt the way of the cut.
           if (ev.hit.kind !== 'none') cam.roll += (ev.back ? -1 : 1) * 0.014;
@@ -641,13 +775,15 @@ export function createView(canvas, opts = {}) {
       lamps(dt, t);
       world.update(g, dt, t, alpha);
       town.update(g, dt, t, camera.position);
+      round?.update(camera.position, town?.here);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
+      figures.seen = town.seen;
       figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
-      loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
+      loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);
       knives.sync(g, alpha, dt, t);
 
       // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
@@ -656,7 +792,8 @@ export function createView(canvas, opts = {}) {
       // With the eye at a telescope the picture is the round glass (the HUD lays it over); the gun is not seen.
       gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
       const open = probe(ex, ey, ez);
-      vm.update(g, dt, t, camera, lit, open, lampAtEye);
+      light(g, dt, t, lit, open);
+      vm.update(g, dt, t, camera, lit * eye.sunny, open, lampAtEye);
 
       if (shots.length) {
         // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.
@@ -713,6 +850,8 @@ export function createView(canvas, opts = {}) {
       followSun(camera.position.x, 0, camera.position.z);
       lamps(dt, t);
       gunPass.enabled = false;
+      const seen = raycast(level.world, camera.position.x, camera.position.y, camera.position.z, sunDir.x, sunDir.y, sunDir.z, 140);
+      light(null, dt, t, seen && seen.box.mat !== 'edge' ? 0 : 1, probe(camera.position.x, camera.position.y, camera.position.z));
       fx.update(dt, t, camera, size.y);
       draw(dt, t);
     },

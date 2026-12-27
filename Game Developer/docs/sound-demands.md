@@ -182,8 +182,8 @@ it.
 air, four birds, the wading step, the stroke, the splash, a ball in the water, the water wheel, the steam
 engine, a copper on the boil, steam let off, the step on a bridge's boards, and two for barrels that the rules
 do not use yet. Open: the level's song (his three morning pieces wait for Robin's pick). **Budget, mine: a new
-place's sound comes as its own set, fetched when the level starts; the first load takes no more sound** (it is
-15.99 of 16 MB).
+place's sound comes as its own set, fetched when the level starts** (the first load is 15.36 of 16 MB since
+the hotel's set and the train's long loops became their levels' own).
 
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Hank, SD the same day)
 
@@ -196,10 +196,15 @@ hush for indoors (a big wooden house at dusk: a clock, boards); a hidden door (s
 a hinge that is never oiled); a man's fall into the canyon, far and short; the fountain. A song for the level is
 three versions (Robin, 2026-11-04) and waits until the PC can play sound.
 
-**Wanted for the new rooms (2026-12-27), not asked yet:** the steam engine's slow beat in the engine room, the
-fire in the smoking lounge, perhaps billiard balls. Not asked because the first load has 0.1 MB left
-(`docs/platform.md`): first I decide whether a level's sound is fetched when the level starts or sound is
-counted apart from the first load, as I told Hank, SD I would.
+**Asked of Hank, SD on 2026-12-27, for the hotel's own set** (decided: a level's sound is fetched when the
+level starts): the steam engine's slow beat at hotel (10.5, 3.7) in the cellar, the pond in the winter garden
+at (17, -19.9), the clock in the lobby at (8.7, 8.6), the fire in the hearths (lobby, smoking lounge, the
+colonel's rooms), perhaps billiard balls. The places are Virgil, AD's.
+
+**Asked the same day, for every level (the first load, under 0.15 MB in all):** what Virgil, AD's breaking
+things want (`assets/models/train/NOTES.md`): a ball into cloth (a sofa, a bag), a ball into wood that stands,
+a spittoon falling, a suitcase landing, a lamp going out. Stand-ins until then: a lamp, a picture's glass and
+a pot use `smash_glass`; a picture, a hatbox and a shelf use `smash_chair`, quietly.
 
 ## Wave 2 (chapter 2): the night camp
 

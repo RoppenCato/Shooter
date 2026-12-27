@@ -86,8 +86,13 @@ export const STEPS = {
   skin: { deep: '#4a4260', shade: '#6a5a72', open: '#877580', half: '#b9a39e', lit: '#f2eeec' },
   cloth: { deep: '#3a4560', shade: '#566482', open: '#758298', half: '#a8a2a6', lit: '#fdf6ee' },
 };
-const begin = THREE.ShaderChunk.lights_fragment_begin.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[\s\S]*?: 1\.0);/, 'gCast = $1;');
-if (begin === THREE.ShaderChunk.lights_fragment_begin) console.error('outlaws: three.js has changed its light loop');
+/** three.js's own light loop with the shadow kept as a number (gCast). Read when it is first needed, so the game's air (the shade of clouds, assets/look/air.js) is in it. */
+let begun = null;
+const begin = () => {
+  if (begun) return begun; const C = THREE.ShaderChunk.lights_fragment_begin;
+  begun = C.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\( directionalShadowMap[\s\S]*?: 1\.0);/, 'gCast = $1;').replace('directLight.color *= airShade( cameraPosition + vAirWay );', 'gCast *= airShade( cameraPosition + vAirWay );').replace('reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * (', 'reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * gCast * 1.6 * (');
+  if (begun === C) console.error('outlaws: three.js has changed its light loop'); return begun;
+};
 /**
  * Hard planes in flat steps of light. A shadow cast on him is a colour too, and his shade has planes of its own, from a
  * second soft light out of the open sky. sky: { value } 0..1, how much open sky is over him (the game's roof number).
@@ -114,7 +119,7 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 	vec3 light = mix( mix( c_half, s_half, f ), mix( c_lit, s_lit, f ), firm( uAt.y, d ) );
 	return mix( shade, light, firm( uAt.x, d ) * inLight );
 }`)
-      .replace('#include <lights_fragment_begin>', begin)
+      .replace('#include <lights_fragment_begin>', begin())
       .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, uDarkInk, uDark );\n#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'outlaws' + (map ? '-map' : '');

@@ -4,7 +4,7 @@
 
 | What | Where | From | Since |
 | --- | --- | --- | --- |
-| The look, version 1.2. `look.json`: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the two numbers for the light under a roof; the numbers for the last step; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…). `tone.js`: the last step, how the scene's light becomes colour on the screen | `assets/look/` (`look.json`, `tone.js`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`, `before-after-1.2.jpg`), copied whole from `Art Director\out\look\` | Virgil, AD | 2026-12-22 |
+| The look, version 1.3 (Robin, 2026-12-26, in Virgil, AD's chat: "Do work on the lighting in the game so it looks nice and immersive"; every part of 1.3 is Virgil, AD's until Robin has judged it). New in 1.3: great heaped clouds lit from where the sun stands (`clouds.webp`, one picture for every hour), three flat rings round the sun and the moon, teal shade in the street, air that glows towards the sun and mist at night (`air.js`), the sun through every window and open door as a beam of lit dust (`beams.js`), painted flames (`fire.js`), a lamp that goes out when it is shot, an eye that needs a moment when it comes out of a dark room. The lake's first light has none of the great clouds (his line `much: 0`: they stood before that sun) until the lake has its own sky. `look.json`: sun, sky, clouds, fill, haze and exposure for golden hour, dusk, night and high noon; the two numbers for the light under a roof; the numbers for the last step; the palette (dirt, planks, adobe, stone, sage, chamisa, cream, red, blue…). `tone.js`: the last step, how the scene's light becomes colour on the screen | `assets/look/` (`look.json`, `tone.js`, `NOTES.md`, `four-times.jpg`, `before-after-1.1.jpg`, `before-after-1.2.jpg`, `before-after-1.3.jpg`, `clouds.webp`, `air.js`, `beams.js`, `fire.js`), copied whole from `Art Director\out\look\` but for his patch and his film | Virgil, AD | 2026-12-22; 1.3 on 2026-12-27. Pictures: `docs/shots/86-train-roofs-look-1.3.jpg`, `87-bitter-wells-look-1.3.jpg`, `88-lake-look-1.3.jpg` |
 | The six-shooter in two hands, made anew after an outside review (Robin asked Virgil, AD for it, 2026-12-23). `six-shooter.glb`: a hand of one skin, sculpted and painted, that holds the gun; a painted gun; eleven clips; `steppaint.js`, his paint. 11 988 triangles, 6 things to draw, 1.25 MB. (The first cut, in the game from 2026-12-22, was 7 958 triangles and 627 KB.) | `assets/models/six-shooter/` (the model, `six-shooter.json`, `steppaint.js`, `NOTES.md`, `REVIEW.md`, `sheet.jpg`, `before-after.jpg`; his three films stay in his folder, they are 26 MB) | `Art Director\out\six-shooter\`, his commit 2c3b6ce | 2026-12-23 |
 
 **The colours** (1.1): planks, floor, stone and sage are greyer than in version 1. The wood reads as weathered boards
@@ -275,6 +275,10 @@ more blood if its a headshot, and give an extra effect that you can really see a
 Robin's pick (2026-12-24, in Virgil, AD's chat): "1 and 2 as you said. Make some variations to them so they dont
 all look the same when spawned random". Still 1 is the gang, still 2 the wanted man.
 
+Copied again on 2026-12-27 (`figures.js`, `gang-dress.js`): a man under a cloud's shade stands in shadow, and one
+seen against the sun or the moon has a bright edge. A man behind walls, in a room that is not drawn, is not
+drawn either; within 6 m or by a door he always shows. The rules see no difference.
+
 - Copied whole but for the film: `outlaws.glb` (1.6 MB: the clothes and bodies in a near and a far shape, three
   guns, three wanted men with a picture each), `figures.js` (the game's door to them), `outlaws.js`, the four
   `gang-*.js`, `outlaws.json`, his notes and pictures. Never edited here.
@@ -302,6 +306,10 @@ all look the same when spawned random". Still 1 is the gang, still 2 the wanted 
 Robin, 2026-12-24, in Virgil, AD's chat: houses of at least three rooms with furniture of the time, a hotel four
 storeys high in the middle of the town, a jail with prisoners behind bars. All of it is Virgil, AD's; his
 `NOTES.md` is in the folder. Copied whole but for his patch, his draft of the town, his picture and his film.
+
+Copied again on 2026-12-27, with the train's rooms and look 1.3. Furniture that stands for good (a sofa, a
+desk, a bar) is drawn with its house and shows every ball it takes: `wear.js` paints the holes. A lamp can go
+out. The still light (`light.bin`, 0.48 MB) is fetched when a level with his houses opens.
 
 - `houses.json`: seven plans (casa, cabin, family, balcony, ranch, jail, hotel), now `"drawn": true`. The game
   reads them in `src/data/houses.js`; the form is written there; the rules are in `docs/state/rules.md`,
@@ -470,21 +478,47 @@ paints are mine: caboose red, stock and box car brown, passenger car olive, dini
 ochre (a blue read as black on the boards), saloon car wine, express car grey-green, the engine blue-grey with
 brass and red wheels. Inside, by Virgil, AD's call of the same day: no red on a seat, a runner or a wall (teal,
 ochre and brown; "the one red belongs to the outlaws' neckerchiefs and to blood"), and chairs at the dining
-tables in place of benches. His own five insides are pictures so far (`..\Art Director\out\train-rooms`,
-nothing of them in the game; he moves his things to the plans' places), and his three trains wait for
-Robin's pick. Asked of Virgil, AD the same day, and told the new sizes (`docs/art-demands.md`, "The
+tables in place of benches. **His own five insides are in the game since 2026-12-27** (the next section). The
+outsides, the engine and the land stay mine until Robin has picked one of his three trains. Asked of Virgil, AD the same day, and told the new sizes (`docs/art-demands.md`, "The
 train"). Its pictures: `docs/shots/44-train-outside.jpg`, `45-train-cars.jpg`, `46-train-rooms.jpg` (the
 first train: `43-noon-train.jpg`).
 
-## The hotel in the mountains: all of it a stand-in (Wade, GD, 2026-12-26)
+## The train's rooms (`assets/models/train/`, Virgil, AD, copied 2026-12-27 from his `out\train-rooms`)
 
-The Canyon Queen has nothing of Virgil, AD's yet but his sky, his plants and his painted men. Mine, in code:
-the rock and its bands, the canyon, the six houses' boards, roofs and paint (cream boards, white trim, slates),
-the lobby's floor of black and white squares, the rails, the hidden doors' looks, the tunnels' timbers. Asked of
-him on 2026-12-26 as big work (three stills first): `docs/art-demands.md`. Robin picked his fourth look, the
-old mansion (2026-12-27, in Virgil, AD's chat); he dresses the rooms in it, on the plan as it stands.
+Five cars drawn inside by him, on my plans' places: the passenger car, the dining car, the sleeping car, the
+saloon car and the express car (`inside.js`, `rooms.js`, `plans.js`, the still light `light.bin`; his
+`NOTES.md` is in the folder). The plans say `drawn: 'inside'`: his rooms inside, my boards outside. Loose
+things stay the game's own. Triangles, by his count: 7 000 to 17 500 a car, budget 40 000. With it came his
+wish list from Robin (2026-12-26, in Virgil, AD's chat): things that break under gunfire and things to grab,
+throw and put down (`docs/state/rules.md`, "A place you can handle"). After a wall, a window or a door of a
+car moves, the light is made again in his folder (`node tools\train-light.mjs <cars.js>`): ask him.
+Pictures: `docs/shots/84-train-saloon-car.jpg`, `85-train-coach.jpg`.
 
-Since 2026-12-27 also mine, as stand-ins, in `src/data/grand.js`: the ballroom (its paper, gilt bands, curtains,
+## The hotel in the mountains: Virgil, AD's old mansion (`assets/models/queen/`, copied 2026-12-27 from his `out\canyon-queen`)
+
+Robin, 2026-12-27, in Virgil, AD's chat, of his four looks: "Yeah do 4". The hotel is drawn by his code now
+(16 files, the still light `light.bin`, the hour `sky.json`): brown brick, weathered boards, steep shingle
+roofs, a square tower with a lit room, ivy; and every room of parts 1 to 3 dressed. The level's hour is his
+`mansion` ("The lamps are lit": the last sun; an outlaw sees as at dusk, as before). The hotel is drawn in 20
+parts, only those the eye can reach; chairs, plates and outlaws in a room that is not drawn are not drawn.
+Where he changed the picture Robin picked (his, Robin judges): the south-east turret ends a floor lower with a
+small room of boards on it, the great timbered gable stands 1.7 m further west, and there is a loft of his
+under the east roof. Still mine, in code: the rock and its bands, the canyon, the bridge, the five small
+houses, the tunnels' timbers. After a wall, a door or a lamp of the hotel moves, the light is made again in
+his folder (`node tools\queen-light.mjs <grand.js>`): ask him.
+Pictures: `docs/shots/78-queen-mansion-reveal.jpg`, `79-queen-mansion-lobby.jpg`,
+`80-queen-mansion-ballroom.jpg`, `81-queen-mansion-hearth.jpg`, `82-queen-mansion-library.jpg`,
+`83-queen-mansion-winter-garden.jpg`.
+
+**What a man feels is still `src/data/grand.js`**, and where his picture and my boxes did not meet I changed
+the boxes (2026-12-27, mine): nine boxes keep a man out of his steep roofs (his `roof.patch`); the lobby's
+hearth, its easy chairs, the chairs under sheets, the trunks, the globe, a small table and a bookcase on
+either side wall are felt now, as are the colonel's hearth, the smoking lounge's and the loft's trunk and
+heap; no seat stands across the saloon's door any more; a tree in the court moved two metres off the paved
+path to the winter garden's door. The band's stands, bass and cases stay air (light things, his call). His
+tool `tools\queen-shots\solid.mjs` lists what is drawn and not felt.
+
+My stand-ins that his rooms now cover, still in `src/data/grand.js` as boxes and trim: the ballroom (its paper, gilt bands, curtains,
 tall mirrors, the bar, the buffet, the band's piano, stands, bass and drum), the games room (the billiard table
 and its lamp, two poker tables, a faro table, a chess table), the smoking lounge (the stone fire, stuffed seats,
 a case of books, a globe), the bedrooms (a small one, a big one, a family's two with a rocking horse), tables on
@@ -508,6 +542,10 @@ house). The brick reads orange at first light. His three looks for the lake are 
 the level on the plan as it stands.
 
 ## Budgets
+
+**Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
+budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
+him the same day to look for the rest.
 
 In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 9000 triangles near
 and about 2000 past 25 m, prop under 1500, gun in hand under 12 000, building piece under 2000; tiling textures 512 or 1024 WebP under 300 KB.

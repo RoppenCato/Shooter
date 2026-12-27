@@ -522,9 +522,9 @@ export function makeFx(scene, quality) {
       fires = [];
       for (const l of lamps) {
         if (!l.on) continue;
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.55 }));
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: l.kind === 'fire' ? new THREE.Color(1.5, 0.6, 0.16) : new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: l.kind === 'fire' ? 0.24 : 0.55 }));
         s.position.set(l.x, l.y + (l.kind === 'fire' ? 0.1 : 0), l.z);
-        s.scale.setScalar(l.kind === 'fire' ? 1.6 : l.small ? 0.62 : 1.15);
+        s.scale.setScalar(l.kind === 'fire' ? 3.4 : l.small ? 0.62 : 1.15);
         if (l.small) s.material.opacity = 0.4;
         s.userData.lamp = l;
         halos.add(s);
@@ -538,7 +538,7 @@ export function makeFx(scene, quality) {
     glows(eye, house) {
       for (const s of halos.children) {
         const l = s.userData.lamp;
-        s.visible = l.house ? l.house === house && Math.abs(l.y - eye.y) < 4.6 : Math.hypot(l.x - eye.x, l.z - eye.z) < 60;
+        s.visible = l.out ? false : l.house ? l.house === house && Math.abs(l.y - eye.y) < 4.6 : Math.hypot(l.x - eye.x, l.z - eye.z) < 60;
       }
     },
     /**
@@ -662,7 +662,7 @@ export function makeFx(scene, quality) {
         }
       }
       for (const f of fires) {
-        if (rnd() < dt * 34) glow.spawn(f.x + r2(-0.18, 0.18), f.y - 0.42, f.z + r2(-0.18, 0.18), r2(-0.15, 0.15), r2(0.9, 1.7), r2(-0.15, 0.15), r2(0.35, 0.6), 0.42, 0.05, 2.6, r2(0.9, 1.4), 0.25, 0.9, 0.6, 0);
+        if (f.house && rnd() < dt * 34) glow.spawn(f.x + r2(-0.18, 0.18), f.y - 0.42, f.z + r2(-0.18, 0.18), r2(-0.15, 0.15), r2(0.9, 1.7), r2(-0.15, 0.15), r2(0.35, 0.6), 0.42, 0.05, 2.6, r2(0.9, 1.4), 0.25, 0.9, 0.6, 0);
         if (rnd() < dt * 5) glow.spawn(f.x + r2(-0.1, 0.1), f.y - 0.2, f.z + r2(-0.1, 0.1), r2(-0.5, 0.5), r2(1.4, 2.6), r2(-0.5, 0.5), r2(0.6, 1.3), 0.03, 0.012, 3, 1.5, 0.4, 1, 0.3, -0.4);
         if (rnd() < dt * 7) smoke.spawn(f.x, f.y + 0.3, f.z, r2(-0.2, 0.2), r2(0.8, 1.3), r2(-0.2, 0.2), r2(2, 3.4), 0.3, r2(1.2, 2), 0.2 * lit.r, 0.2 * lit.g, 0.2 * lit.b, 0.3, 0.3, -0.1);
       }

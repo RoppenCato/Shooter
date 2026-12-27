@@ -296,8 +296,11 @@ is counted in the game's time, which falls behind the sound's by the length of e
 must then last a whole small step (0.15 s), or stop only the picture and not the game's clock, or the guns on the
 beat drift off the music.
 
-**The first load**: the train's sound is 1.1 MB of it. The whole build is 15.4 MB (`docs/platform.md`). The
-sound's files come in after the game has started and hold no level up (mine).
+**The first load**: the train's four long loops (the bed, the wind, the engine, the rattle: 0.95 MB) are the
+train level's own since 2026-12-27 and are fetched when it starts (the level's `sounds` names them one by one,
+as `wave-3-train/train_bed`). The rest of the set stays in the first load, because other places use it (a
+plate breaking, a fall). The first load is 15.36 MB (`docs/platform.md`). The sound's files come in after
+the game has started and hold no level up (mine).
 
 Not heard by anyone. Checked in the pane with the sound running silent: the three loops start once as the level
 does, the long whistle at 1.5 s, the plate between the caboose and the box car, a fall; no error. A song for the
@@ -342,7 +345,9 @@ versions, his, waiting for a playback device).
 
 Thirteen sounds in 32 files, 0.42 MB. **This set is the level's own**: the level names it (`sounds:
 ['wave-5-lake']`) and it is fetched when the level starts, not with the first load (`loadSet` in
-`src/audio/sound.js`; each sound knows its set from its folder). Any level may name sets this way. Until a file
+`src/audio/sound.js`; each sound knows its set from its folder). Any level may name sets this way, or single
+sounds of a set (`set/sound`). Since 2026-12-27 the hotel's set (`wave-4-hotel`, 0.41 MB) is the hotel
+level's own too; the lake names it as well, for the bottle rack's sound. Until a file
 is in, nothing or a stand-in of noise plays.
 
 - `lake_bed`: the still lake, played twice (one copy to each side, as the hotel's beds). Full within about nine

@@ -135,7 +135,7 @@ export const WEAPONS = {
     // Mouse 1: a cut, forehand then backhand in turn. It lands `at` seconds after the press (the blade passing),
     // on the man within `reach` of the eye and within `arc` degrees of where he looks. `things`: what it does to
     // a crate or a pane of glass.
-    primary: { interval: 0.4, at: 0.12, pellets: 1, damage: 55, reach: 1.9, arc: 32, ambush: 4, things: 30, spread: 0, bloom: 0, kick: 0 },
+    primary: { interval: 0.4, at: 0.12, pellets: 1, damage: 55, reach: 1.9, arc: 32, ambush: 4, things: 80, spread: 0, bloom: 0, kick: 0 },
     // Mouse 2: throw it (Robin: "throw with right click"). It leaves the hand `at` seconds after the press.
     alt: { mode: 'throw', interval: 0.75, at: 0.15, damage: 70, spread: 0, bloom: 0, kick: 0 },
     moveSpread: 0,

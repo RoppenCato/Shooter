@@ -29,6 +29,9 @@ export default {
   // Metres a second (about 47 km an hour), and the length of a rail: a joint knocks under the wheels every 0.6 s,
   // which is one beat of the level's music at 100 beats a minute (Hank, SD's number: his wheels keep that time).
   train: { speed: 13, rail: 7.8 },
+  // This level's own sounds, fetched when it starts and not with the first load: the train's long loops (the
+  // rest of that set is heard in other places too: a plate breaking, a fall).
+  sounds: ['wave-3-train/train_bed', 'wave-3-train/train_wind', 'wave-3-train/train_engine', 'wave-3-train/car_rattle'],
   hear: 0.6, // over the wheels and the wind the outlaws hear less far than in a street
   houses,
 

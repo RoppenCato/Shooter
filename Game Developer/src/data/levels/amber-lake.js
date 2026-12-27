@@ -251,7 +251,7 @@ export default {
   // (One turn of the wheel is Hank, SD's loop of eight seconds and eight paddles.)
   wheels: [{ at: [WHEELHOUSE[0] + WHEEL.x, L + WHEEL.y, WHEELHOUSE[1]], r: WHEEL.r, wide: WHEEL.wide, axis: 'x', turn: (2 * Math.PI) / 8 }],
   // For the ear alone (src/audio/sound.js): the level's own set of sounds, and where the works are heard from.
-  sounds: ['wave-5-lake'],
+  sounds: ['wave-5-lake', 'wave-4-hotel'], // the hotel's set for the bottle rack's sound (a hidden door)
   ear: {
     wheel: [WHEELHOUSE[0] + WHEEL.x, L + WHEEL.y, WHEELHOUSE[1]],
     engine: [ENGINE[0], L + 1.5, ENGINE[1]],

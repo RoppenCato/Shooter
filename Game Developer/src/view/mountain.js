@@ -15,6 +15,7 @@ import { RISE } from '../data/land.js';
 import { GRAND } from '../data/grand.js';
 import { LAKE } from '../data/lake.js';
 import { SKIES } from '../data/skies.js';
+import { mine } from '../../assets/models/queen/queen.js';
 import { skyLit, rgb } from './batch.js';
 import { PALETTE } from '../data/skies.js';
 import { makeRng, range, next, hash } from '../sim/rand.js';
@@ -172,8 +173,10 @@ export function landShape(level) {
       m = Math.min(m, s.margin + ds * 0.8);
       w = Math.min(w, 2.5 + s.margin + ds * 0.8);
     }
+    if (level.queen) { m *= 0.4; w = Math.min(w, 5); } // the canyon beyond the shoulder is Virgil, AD's (assets/models/queen/land.js)
     const s = sstep(m, m + w, d);
     const apron = e.y - 0.15 - 1.0 * sstep(0, m + 0.5, d) + 0.7 * (n3 - 0.5) * sstep(0.4, 2.5, d);
+    if (level.queen) return { y: apron + (deep - 4 - apron) * s, d, top: false };
     return { y: apron + (far - apron) * s, d, top: rise > 0.98 };
   };
   const open = (x, z) => openInfo(x, z).y;
@@ -827,13 +830,15 @@ function beam(batch, mat, a, b, w, h, o) {
 
 /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
 function dress(level, batch, probe, drawTrim, bare) {
+  const theirs = new Set(level.view.houses.filter((h) => GRAND[h.plan]?.drawn).map((h) => h.id));
   for (const h of level.view.houses) {
     const plan = OWN[h.plan];
-    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
+    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
   }
   const WHITE = [1.0, 0.97, 0.9];
   const POLISH = [1.15, 0.85, 0.62];
   for (const b of level.world.boxes) {
+    if ((level.queen && mine(b)) || theirs.has(b.building)) continue; // Virgil, AD's bridge, and the rails and bars of a house he draws
     const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
     const cx = (b.x0 + b.x1) / 2;
     const cz = (b.z0 + b.z1) / 2;

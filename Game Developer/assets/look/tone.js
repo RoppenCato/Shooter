@@ -17,6 +17,8 @@
 // How to use it, in the game and in the stage alike, once, before the first frame is drawn:
 //   import { installTone } from './tone.js';
 //   installTone(THREE, renderer, look.tone);
+// THREE need not be the whole of three.js: { ShaderChunk, NeutralToneMapping, CustomToneMapping } is all it reads,
+// and handing over only those keeps a built game small (Wade, GD, 2026-12-22: 190 kB).
 // It sets renderer.toneMapping itself. A picture finished by three.js's OutputPass takes it with no more work.
 // With no "tone" in the look file, or a three.js that has changed its shader, it falls back to plain Neutral.
 

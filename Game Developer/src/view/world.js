@@ -2,6 +2,7 @@
 // the bushes and the dry grass, the doors that swing and the lamps. It is built once from what the level's door
 // (src/sim/level.js) made, and it knows no level by name.
 
+import { mine } from '../../assets/models/queen/queen.js';
 import { coatOf } from '../../assets/models/land/coats.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -669,6 +670,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
   for (const b of level.world.boxes) {
     if (!b.draw) continue;
+    if (level.queen && mine(b)) continue; // Virgil, AD's bridge
     const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
@@ -685,8 +687,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
   const lamps = level.view.lights.map((l, i) => {
     const on = l.kind === 'fire' || dark || !!l.inside;
+    let glass = null;
     if (l.kind === 'lamp' && !l.drawn && !l.own) {
-      const glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
+      glass = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.22, 0.13), on ? lit : unlit);
       glass.position.set(l.x, l.y, l.z);
       group.add(glass);
       if (l.inside) {
@@ -707,7 +710,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
         at[2] -= dz * (0.9 - hit.t);
       }
     }
-    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null };
+    return { x: l.x, y: l.y, z: l.z, at, small: !!l.own, kind: l.kind, on, phase: i * 1.7, house: l.drawn ? l.inside : null, glass, bare: !l.drawn, out: false };
   });
 
   // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
@@ -741,6 +744,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     train: train?.info ?? null,
     /** How high the ground stands at a place, as it is drawn. */
     ground: mountain ? mountain.shape.height : (x, z) => groundHeight(level.bounds, x, z),
+    /** A lamp goes out (shot), or burns again at a new start: its glass is gone, or there. */
+    lampOut(lamp, out) {
+      lamp.out = out;
+      if (lamp.glass) lamp.glass.visible = !out;
+    },
     /** Swings the doors towards what the game says, lets the wind blow, and runs a train's land past. */
     update(g, dt, t, alpha = 1) {
       time.value = t;

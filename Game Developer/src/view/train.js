@@ -520,7 +520,7 @@ function dressCars(batch, level, bare) {
   });
 
   for (const b of level.world.boxes) {
-    if (b.bars) {
+    if (b.bars && !b.his) {
       // Iron bars a hand apart between flat bars at the foot, the hip and the top.
       const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
       const cx = (b.x0 + b.x1) / 2;

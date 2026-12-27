@@ -11,6 +11,15 @@ box on the page (`#log`), so a screenshot from any device shows it.
 
 ## The picture (`src/view`)
 
+**Look 1.3 (Virgil, AD, in the game since 2026-12-27; his patch to `sky.js`, `view.js`, `world.js`, `fx.js`).**
+The sky paints his cloud picture (`assets/look/clouds.webp`: shapes only, lit in three steps from where the
+sun stands) and three rings round the sun and the moon. `assets/look/air.js` is the haze that glows towards
+the sun, the mist at night and the shade of clouds that drifts over the land. `assets/look/beams.js` lays a
+beam of lit dust in every window and open door the sun stands on. `view.js` `light()` lets the eye need a
+moment out of a dark room and into one. A lamp that is shot goes out until the level starts anew (the glow,
+its light and its share of the walls' still light). A sky may say `clouds.much: 0` to have none of the great
+clouds (the lake's first light does). Not measured on a weak laptop.
+
 - `view.js`: the renderer, the camera, the passes. The world, then the gun in hand over it (its own small scene, so
   it never pokes through a wall), then a soft bloom, then the screen's own finish (a light vignette and grain).
 - **The light** is the level's time of day from Virgil, AD's `assets/look/look.json`, read as his notes say: the sun
@@ -137,7 +146,14 @@ Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of th
 `settings.js`: kept in the browser under `shooter.settings.v1`. `storage.js`: the save under `shooter.save`
 (what a save is: `src/sim/progress.js`, version 1). The picture setting takes hold when the page is opened again.
 
-## A train's picture (`src/view/train.js`, Wade, GD, 2026-12-26; a stand-in until Virgil, AD's)
+## A train's picture (`src/view/train.js`, Wade, GD, 2026-12-26; the outsides a stand-in until Virgil, AD's)
+
+**Since 2026-12-27 five cars are drawn inside by Virgil, AD** (`assets/models/train/`): a car's plan says
+`drawn: 'inside'`, his house painter draws the room with its still light, and my boards are drawn outside
+only. Furniture that stands for good is drawn with the car and shows the holes of every ball
+(`assets/models/houses/wear.js`). By his count on Robin's PC: 267 to 298 draws inside a car, 306 on the roof,
+750 000 to 810 000 triangles with the shadows' pass, 2.5 to 3.1 ms a frame; most of the triangles are my
+outsides and the land.
 
 For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas of its own. In their place:
 
@@ -163,7 +179,15 @@ For a level with `train`, `buildWorld` draws no ground, plants or ring of mesas 
   car (the first train: 230 and 600 000). The street of level 1 takes 318 to 363 draws. The frame rate on
   Robin's machine and on the weak laptop: not measured.
 
-## A mountain's picture (`src/view/mountain.js`, Wade, GD, 2026-12-26; a stand-in until Virgil, AD's)
+## A mountain's picture (`src/view/mountain.js`, Wade, GD, 2026-12-26; the land a stand-in until Virgil, AD's)
+
+**Since 2026-12-27 the hotel itself is drawn by Virgil, AD's code** (`assets/models/queen/`; the plan says
+`drawn: true`). It is drawn in 20 parts, only those the eye can reach. `mountain.js` leaves my hand rails and
+bars out for a house he draws; `loose.js` draws the chairs, plates and lamps of a room only when that room is
+drawn, or out of doors; his `figures.js` leaves out a man behind walls unless he is within 6 m or by a door.
+By his count of 1 644 pictures: 423 to 514 draws, 620 000 triangles in the middle picture, the worst 918 000.
+In the pane on 2026-12-27 the ballroom drew 299 calls and 478 000 triangles. What a man feels is still the
+boxes of `src/data/grand.js` (`docs/state/art.md` says where they were made to meet his picture).
 
 For a level with `land`. Robin, 2026-12-26: "The hotel should overlook great canyons around", and of the first
 pictures: "Make sure its not so square and empty. It should feel immersive".

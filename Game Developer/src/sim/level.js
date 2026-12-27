@@ -189,7 +189,9 @@ export function readLevel(data, plans = PLANS) {
     f.up = up;
     frames.set(hid, f);
     const drawn = !!plan.drawn;
-    const tag = plan.even ? { building: hid, draw: !drawn, even: true } : { building: hid, draw: !drawn };
+    const whole = plan.drawn !== 'inside'; // 'inside': he draws the rooms of a car (plan.inner), the game the rest of it
+    const mine = { building: hid, draw: !drawn, ...(plan.even ? { even: true } : {}) };
+    const outer = { building: hid, draw: true, ...(plan.even ? { even: true } : {}) };
     const bad = (what, k, needs) => say(`${what} number ${k + 1} of the plan "${raw.plan}" needs ${needs}.`);
     for (const [k, b] of (plan.boxes ?? []).entries()) {
       if (!Array.isArray(b) || !b.slice(0, 6).every(Number.isFinite) || b.length < 6) {
@@ -197,10 +199,12 @@ export function readLevel(data, plans = PLANS) {
         continue;
       }
       const r = f.rect(b[0], b[2], b[3], b[5]);
+      const his = drawn && (whole || plan.inner.has(b));
+      const tag = whole || his ? mine : outer;
       // "see" stops a body and lets a ball and a look through; "rail" is that, drawn as a hand rail by the picture,
       // and "bars" is that, drawn as iron bars; "hid" is felt and not drawn (the picture has a shape of its own
       // there). A ninth place is the box's colour: a tint over its material, for the picture.
-      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
+      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, his, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
       add(r[0], b[1] + up, r[1], r[2], b[4] + up, r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
     }
     for (const [k, d] of (plan.doors ?? []).entries()) {
@@ -242,7 +246,7 @@ export function readLevel(data, plans = PLANS) {
       const nz = Math.round(-Math.cos(yaw));
       const half = num(l.w, 0.6) / 2;
       // The space in which a body is on it: as wide as the ladder, a little way out towards the climber.
-      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0 + up, y1: l.y1 + up, nx, nz, w: half * 2, drawn };
+      const lad = { id: `${hid}-${l.id ?? `ladder${k + 1}`}`, building: hid, x, z, y0: l.y0 + up, y1: l.y1 + up, nx, nz, w: half * 2, drawn: drawn && whole };
       if (nx) Object.assign(lad, { x0: Math.min(x - nx * 0.3, x + nx * 0.12), x1: Math.max(x - nx * 0.3, x + nx * 0.12), z0: z - half, z1: z + half });
       else Object.assign(lad, { x0: x - half, x1: x + half, z0: Math.min(z - nz * 0.3, z + nz * 0.12), z1: Math.max(z - nz * 0.3, z + nz * 0.12) });
       ladders.push(lad);
@@ -267,10 +271,18 @@ export function readLevel(data, plans = PLANS) {
         say(`Thing number ${k + 1} of the plan "${raw.plan}" is a "${t.kind}" at (${t.x}, ${t.z}): the game does not know the kind (they are in src/data/things.js) or the place is no number.`);
         continue;
       }
+      // Furniture that stands for good: one thing for each of its boxes, all under one number.
+      if (Array.isArray(t.boxes)) {
+        for (const b of t.boxes) {
+          const r = f.rect(b[0], b[2], b[3], b[5]);
+          loose.push({ kind: t.kind, x: (r[0] + r[2]) / 2, y: b[1], z: (r[1] + r[3]) / 2, w: r[2] - r[0], h: b[4] - b[1], d: r[3] - r[1], holds: null, axis: null, rot: 0, look: null, seed: n * 1000 + k, fixed: true, house: hid, no: k });
+        }
+        continue;
+      }
       const [px, pz] = f.pt(t.x, t.z);
       const rot = (((num(t.rot, 0) + f.deg) % 360) + 360) % 360;
       const turned = rot === 90 || rot === 270;
-      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y + up : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, seed: n * 1000 + k });
+      loose.push({ kind: t.kind, x: px, y: Number.isFinite(t.y) ? t.y + up : null, z: pz, w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: PICKUPS[t.holds] ? t.holds : null, axis: T.push ? (turned ? 'z' : 'x') : null, rot, look: typeof t.look === 'string' ? t.look : null, shelved: t.shelved === true, seed: n * 1000 + k });
     }
     for (const q of plan.posts ?? []) {
       if (typeof q.name !== 'string' || ![q.x, q.y, q.z].every(Number.isFinite)) continue;
@@ -659,6 +671,7 @@ export function readLevel(data, plans = PLANS) {
     air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
     ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
+    queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
     horses,
     view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks) },
   };

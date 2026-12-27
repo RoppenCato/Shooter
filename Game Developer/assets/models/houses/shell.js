@@ -20,10 +20,10 @@ const CELL = 0.7; // no wall cell bigger than this: the light is told corner by 
 export function buildHouse(plan) {
   const K = plan.look, chunks = {}, M = (n) => (chunks[n] ??= new Mesh()), out = M('out'), style = K.style, trim = TRIM[K.trim] ?? C.dark, grand = !!K.grand, rooms = plan.rooms, tintW = K.tint ? K.tint.map((v) => v * 255) : [255, 255, 255];
   const [WL, WT] = style === 'siding' ? ['siding', tintW] : [WALLS[K.wall]?.[0] ?? 'boards', (WALLS[K.wall]?.[1] ? hex(WALLS[K.wall][1]) : tintW)];
-  const outer = { siding: ['siding', tintW], boards: ['boards', tintW], adobe: ['adobe', tintW], stone: ['stone', tintW] }[style];
-  const shaft = /^(stairs|service|well|lobby|gallery)/, chunkOf = (r) => (r ? (shaft.test(r.name) ? M('core') : M(`f${r.floor}`)) : out);
+  const outer = { siding: ['siding', tintW], boards: ['boards', tintW], adobe: ['adobe', tintW], stone: ['stone', tintW] }[style] ?? ['boards', tintW];
+  const shaft = /^(stairs|service|well|lobby|gallery)/, pick = (v, table) => (Array.isArray(v) ? v : table[v]), chunkOf = (r) => (r?.paint.skip ? M('none') : r?.part ? M(r.part) : r ? (shaft.test(r.name) ? M('core') : M(`f${r.floor}`)) : out);
   const roomAt = (x, y, z) => { let best = null; for (const r of rooms) if (x > r.rect[0] && x < r.rect[2] && z > r.rect[1] && z < r.rect[3] && y >= r.y - 0.02 && y < r.y + r.h + 0.45 && (!best || r.y > best.y)) best = r; return best; };
-  const dadoOf = (r) => (r?.paint.dado ? DADO[r.paint.dado] : null), woodOf = (r) => (!r ? trim : r.paint.dado === 'white' ? C.cream : r.paint.dado === 'dark' ? C.dark : r.paint.dado === 'green' ? '#7f9474' : r.paint.dado === 'blue' ? '#7396a2' : r.paint.wall === 'cream' || r.paint.wall === 'paperA' ? C.cream : r.paint.wall?.startsWith('paper') ? C.dark : '#8a6a4a');
+  const dadoOf = (r) => (r?.paint.dado ? pick(r.paint.dado, DADO) : null), woodOf = (r) => (!r ? trim : r.paint.wood ? r.paint.wood : r.paint.dado === 'white' ? C.cream : r.paint.dado === 'dark' ? C.dark : r.paint.dado === 'green' ? '#7f9474' : r.paint.dado === 'blue' ? '#7396a2' : r.paint.wall === 'cream' || r.paint.wall === 'paperA' ? C.cream : r.paint.wall?.startsWith('paper') ? C.dark : '#8a6a4a');
 
   // ---- the walls
   for (const w of K.walls) {
@@ -46,7 +46,7 @@ export function buildHouse(plan) {
           if (w.mat === 'stone' && style !== 'stone') field(v0, v1, 'stone'); else field(v0, v1, outer[0], { tint: outer[1] });
           continue;
         }
-        const top = v1, wall = WALLS[r.paint.wall] ?? WALLS.lime, d = dadoOf(r), dh = r.y + 0.95, wood = woodOf(r), paper = /paper|cream/.test(r.paint.wall ?? ''), hasTop = Math.abs(v1 - (r.y + r.h)) < 0.06, base = Math.abs(v0 - r.y) < 0.02;
+        const top = v1, wall = pick(r.paint.wall, WALLS) ?? WALLS.lime, d = dadoOf(r), dh = r.y + (r.paint.high ?? 0.95), wood = woodOf(r), paper = /paper|cream/.test(r.paint.wall ?? ''), hasTop = Math.abs(v1 - (r.y + r.h)) < 0.06, base = Math.abs(v0 - r.y) < 0.02;
         if (d && base) {
           for (const [x0, y0, x1, y1] of cutRects([u0, v0, u1, dh], holes)) face(m, x0, x1, y0, y1, d[0], { tint: d[1], uv: [(X ? s > 0 : s < 0) ? x0 : -x1, y0 - r.y] });
           if (d[2]) for (const [a, b] of free(dh - 0.05, dh + 0.05)) { box(m, a, b, dh - 0.035, dh + 0.035, q, q + s * 0.045, 'wood', { tint: d[2] }); }
@@ -58,7 +58,7 @@ export function buildHouse(plan) {
       // round the holes, on this side
       for (const h of w.holes) {
         const r = near((h.u0 + h.u1) / 2, h.y0), m = chunkOf(r), wood = r ? woodOf(r) : trim, door = h.hole === 'door', win = h.hole === 'window', wide = r ? 0.1 : grand ? 0.15 : 0.11, d = r ? 0.03 : 0.045, qa = q, qb = q + s * d;
-        if (h.kind === 'breach') { breach(m, out, w, h, s, q, X, box); continue; }
+        if (h.kind === 'breach') { breach(m, out, w, h, s, q, X, box); continue; } if (h.kind === 'hidden') continue;
         const heavy = r ? /lime|stone/.test(r.paint.wall ?? '') : style === 'adobe' || style === 'stone';
         if (heavy) { // a thick beam over the hole, and a sill of stone
           box(m, h.u0 - 0.2, h.u1 + 0.2, h.y1, h.y1 + 0.2, q - s * 0.02, q + s * 0.045, style === 'stone' && !r ? 'wood' : 'wood', { tint: style === 'stone' ? '#6f5138' : '#83603f' });
@@ -73,7 +73,7 @@ export function buildHouse(plan) {
         }
         if (r && win && h.curtain && h.curtain !== 'none') curtains(m, h, s, q, X, r);
         if (!r && win && h.shutters) for (const e of [-1, 1]) { const u = e < 0 ? h.u0 : h.u1, hw = (h.u1 - h.u0) / 2, a = u + e * (heavy ? 0.03 : wide + 0.01), b = a + e * hw, t = TRIM[h.shutters] ?? C.blue; box(out, a, b, h.y0, h.y1, q + s * 0.02, q + s * 0.055, 'boards', { tint: dim(t, 1.5) }); for (const v of [0.18, 0.82]) box(out, a + e * 0.02, b - e * 0.02, h.y0 + (h.y1 - h.y0) * v - 0.04, h.y0 + (h.y1 - h.y0) * v + 0.04, q + s * 0.055, q + s * 0.08, 'wood', { tint: dim(t, 0.85) }); }
-        if (win && !r && h.kind !== 'bars') { const m = M(`far${w.f}`); m.shine = 30; blind(m, h, w.at + s * (w.t / 2 - 0.05) * 0 - s * (w.t / 2 + 0.03), s, X, pt, h.curtain); m.shine = 0; }
+        if (win && !r && h.kind !== 'bars' && K.blinds !== false) { const m = M(`far${w.f}`); m.shine = 30; blind(m, h, w.at + s * (w.t / 2 - 0.05) * 0 - s * (w.t / 2 + 0.03), s, X, pt, h.curtain); m.shine = 0; }
       }
     }
     // an end that shows out of doors, at a corner where the other wall stops against this one: the house's own face goes round it
@@ -82,7 +82,7 @@ export function buildHouse(plan) {
     for (const e of [-1, 1]) { const u = e < 0 ? w.u0 : w.u1, x = u + e * 0.04, y = (w.y0 + w.y1) / 2; if (K.walls.some((o) => o !== w && o.y0 < y && o.y1 > y && (o.ax === w.ax ? Math.abs(o.at - w.at) < 0.05 && x > o.u0 && x < o.u1 : Math.abs(o.at - x) < o.t / 2 + 0.03 && w.at > o.u0 - 0.05 && w.at < o.u1 + 0.05))) continue; const r = roomAt(...pt(x + e * 0.1, w.y0 + 0.3, w.at + 0.12)) ?? roomAt(...pt(x + e * 0.1, w.y0 + 0.3, w.at - 0.12)); if (!r) continue; box(chunkOf(r), Math.min(u - e * 0.09, u + e * 0.022), Math.max(u - e * 0.09, u + e * 0.022), w.y0, w.y1, w.at - w.t / 2 - 0.022, w.at + w.t / 2 + 0.022, 'wood', { tint: r ? woodOf(r) : trim, grain: 'y', split: CELL }); }
     // inside the holes: the cheeks, and what a window is made of
     for (const h of w.holes) {
-      if (h.kind === 'breach') continue; const p = pt((h.u0 + h.u1) / 2, h.y0 + 0.3, w.at + w.t), p2 = pt((h.u0 + h.u1) / 2, h.y0 + 0.3, w.at - w.t), r = roomAt(...p) ?? roomAt(...p2), m = w.ext ? out : chunkOf(r), thick = w.t > 0.3, L = thick ? (style === 'stone' ? 'stone' : 'plaster') : 'wood', tint = thick ? (style === 'stone' ? tintW : '#e8d6b4') : w.ext ? trim : woodOf(r), a = w.at - w.t / 2, b = w.at + w.t / 2, e = w.ext ? 0.012 : 0.004, o = { tint, edge: false };
+      if (h.kind === 'breach') continue; const p = pt((h.u0 + h.u1) / 2, h.y0 + 0.3, w.at + w.t), p2 = pt((h.u0 + h.u1) / 2, h.y0 + 0.3, w.at - w.t), r = roomAt(...p) ?? roomAt(...p2), m = w.ext && K.style !== 'mansion' ? out : chunkOf(r), thick = w.t > 0.3, L = thick ? (style === 'stone' ? 'stone' : 'plaster') : 'wood', tint = thick ? (style === 'stone' ? tintW : '#e8d6b4') : w.ext ? trim : woodOf(r), a = w.at - w.t / 2, b = w.at + w.t / 2, e = w.ext ? 0.012 : 0.004, o = { tint, edge: false };
       if (X) { m.quad([h.u0, h.y0, b], [h.u0, h.y0, a], [h.u0, h.y1, a], [h.u0, h.y1, b], L, o); m.quad([h.u1, h.y0, a], [h.u1, h.y0, b], [h.u1, h.y1, b], [h.u1, h.y1, a], L, o); m.quad([h.u0, h.y1, a], [h.u1, h.y1, a], [h.u1, h.y1, b], [h.u0, h.y1, b], L, o); if (h.y0 > (w.y0 + 0.05)) m.quad([h.u0, h.y0, b], [h.u1, h.y0, b], [h.u1, h.y0, a], [h.u0, h.y0, a], L, o); else m.box(h.u0, h.y0 - 0.005, a - e, h.u1, h.y0 + 0.018, b + e, 'wood', { tint: C.dark, faces: 'uns' }); }
       else { m.quad([a, h.y0, h.u0], [b, h.y0, h.u0], [b, h.y1, h.u0], [a, h.y1, h.u0], L, o); m.quad([b, h.y0, h.u1], [a, h.y0, h.u1], [a, h.y1, h.u1], [b, h.y1, h.u1], L, o); m.quad([a, h.y1, h.u0], [b, h.y1, h.u0], [b, h.y1, h.u1], [a, h.y1, h.u1], L, { ...o }); if (h.y0 > (w.y0 + 0.05)) m.quad([a, h.y0, h.u1], [b, h.y0, h.u1], [b, h.y0, h.u0], [a, h.y0, h.u0], L, o); else m.box(a - e, h.y0 - 0.005, h.u0, b + e, h.y0 + 0.018, h.u1, 'wood', { tint: C.dark, faces: 'uew' }); }
       if (h.hole === 'window') { if (h.kind === 'bars') { const n = Math.max(3, Math.round((h.u1 - h.u0) / 0.14)); for (let i = 1; i < n; i++) { const u = h.u0 + ((h.u1 - h.u0) * i) / n; out.rod(pt(u, h.y0, w.at), pt(u, h.y1, w.at), 0.014, 0.014, 5, 'metal', { tint: C.iron }); } for (const v of [0.12, 0.5, 0.88]) box(out, h.u0, h.u1, h.y0 + (h.y1 - h.y0) * v - 0.02, h.y0 + (h.y1 - h.y0) * v + 0.02, w.at - 0.012, w.at + 0.012, 'metal', { tint: C.iron }); }
@@ -102,13 +102,14 @@ export function buildHouse(plan) {
   // ---- floors and ceilings, room by room
   const slabs = K.slabs, holesAt = (y, up) => slabs.filter((s) => !s.porch && !s.porchroof && !s.landing && Math.abs((up ? s.y0 : s.y1) - y) < 0.06).flatMap((s) => s.holes);
   for (const r of rooms) {
-    const m = chunkOf(r), [x0, z0, x1, z1] = r.rect, F = r.paint.floor ? FLOORS[r.paint.floor] : null, along = x1 - x0 > z1 - z0;
+    const m = chunkOf(r), [x0, z0, x1, z1] = r.rect, F = r.paint.floor ? pick(r.paint.floor, FLOORS) : null, along = x1 - x0 > z1 - z0;
     if (F) for (const [a, b, c, d] of cutRects(r.rect, holesAt(r.y, false))) m.quad([a, r.y, d], [c, r.y, d], [c, r.y, b], [a, r.y, b], F[0], { tint: F[1], split: CELL, ...(along ? { uv: [a, -d] } : { uv: [a, -d], turn: true }) });
-    const top = r.y + r.h, H = holesAt(top, true), S = CEILS[r.paint.ceil ?? 'plaster'], above = slabs.some((s) => Math.abs(s.y0 - top) < 0.4 && !s.porch && !s.porchroof && !s.landing); if (!above) continue;
+    if (r.paint.ceil === 'none') continue; // another room over the same floor draws it
+    const top = r.y + r.h, H = holesAt(top, true), S = pick(r.paint.ceil ?? 'plaster', CEILS), above = slabs.some((s) => Math.abs(s.y0 - top) < 0.4 && !s.porch && !s.porchroof && !s.landing); if (!above) continue;
     const yc = slabs.filter((s) => !s.porch && !s.porchroof && !s.landing && s.y0 > top - 0.06).reduce((v, s) => Math.min(v, s.y0), 99);
     if (yc - top > 0.45) continue;
     for (const [a, b, c, d] of cutRects(r.rect, H.concat(holesAt(yc, true)))) m.quad([a, yc, b], [c, yc, b], [c, yc, d], [a, yc, d], S[0], { tint: S[1], split: CELL, ...(along ? { uv: [a, b] } : { uv: [a, b], turn: S[0] === 'boards' }) });
-    if (r.paint.ceil === 'beams' || r.paint.ceil === 'vigas') { const L = along ? x1 - x0 : z1 - z0, n = Math.max(2, Math.round(L / (r.paint.ceil === 'vigas' ? 0.85 : 1.15))); for (let i = 0; i < n; i++) { const u = (along ? x0 : z0) + ((i + 0.5) * L) / n; if (H.concat(holesAt(yc, true)).some((h) => (along ? u > h[0] - 0.1 && u < h[2] + 0.1 && h[3] > z0 && h[1] < z1 : u > h[1] - 0.1 && u < h[3] + 0.1 && h[2] > x0 && h[0] < x1))) continue; const v = r.paint.ceil === 'vigas'; if (v) { const y = yc - 0.08; m.rod(along ? [u, y, z0] : [x0, y, u], along ? [u, y, z1] : [x1, y, u], 0.095, 0.085, 7, 'wood', { tint: '#8f6b48' }); } else if (along) m.box(u - 0.08, yc - 0.19, z0, u + 0.08, yc, z1, 'wood', { tint: '#7c5a3c', faces: 'ewd', split: CELL }); else m.box(x0, yc - 0.19, u - 0.08, x1, yc, u + 0.08, 'wood', { tint: '#7c5a3c', faces: 'nsd', split: CELL }); } }
+    if (r.paint.ceil === 'beams' || r.paint.ceil === 'vigas' || r.paint.beams) { const L = along ? x1 - x0 : z1 - z0, n = Math.max(2, Math.round(L / (r.paint.ceil === 'vigas' ? 0.85 : 1.15))); for (let i = 0; i < n; i++) { const u = (along ? x0 : z0) + ((i + 0.5) * L) / n; if (H.concat(holesAt(yc, true)).some((h) => (along ? u > h[0] - 0.1 && u < h[2] + 0.1 && h[3] > z0 && h[1] < z1 : u > h[1] - 0.1 && u < h[3] + 0.1 && h[2] > x0 && h[0] < x1))) continue; const v = r.paint.ceil === 'vigas'; if (v) { const y = yc - 0.08; m.rod(along ? [u, y, z0] : [x0, y, u], along ? [u, y, z1] : [x1, y, u], 0.095, 0.085, 7, 'wood', { tint: '#8f6b48' }); } else if (along) m.box(u - 0.08, yc - 0.19, z0, u + 0.08, yc, z1, 'wood', { tint: r.paint.beam ?? r.paint.wood ?? '#7c5a3c', faces: 'ewd', split: CELL }); else m.box(x0, yc - 0.19, u - 0.08, x1, yc, u + 0.08, 'wood', { tint: r.paint.beam ?? r.paint.wood ?? '#7c5a3c', faces: 'nsd', split: CELL }); } }
   }
   // the ends of the roof logs of an adobe house, out through the front and the back
   if (style === 'adobe') { const y = Math.max(...rooms.map((r) => r.y + r.h)) - 0.12, x0 = Math.min(...xs), x1 = Math.max(...xs); for (let x = x0 + 0.7; x < x1 - 0.4; x += 1.05) for (const [z, s] of [[Math.min(...zs), -1], [Math.max(...zs), 1]]) { const q = z + s * 0.2; out.rod([x, y, q], [x, y + 0.01, q + s * (0.36 + out.any(0.12))], 0.095, 0.09, 7, 'wood', { tint: '#8f6b48', caps: true, capTint: '#c39c6c' }); } }
@@ -138,13 +139,14 @@ export function buildHouse(plan) {
   for (const f of K.flights) stairs(f.outside ? out : M('core'), f, f.outside ? trim : C.dark, grand);
   for (const q of K.rails) rail(q.y > 1 && inside(q) ? M('core') : out, q, inside(q) ? C.dark : trim);
   function inside(q) { return !!roomAt((q.x0 + q.x1) / 2, q.y + 0.1, (q.z0 + q.z1) / 2); }
-  for (const l of plan.ladders) { const ins = roomAt(l.x, l.y0 + 0.5, l.z), m = ins ? M(`f${ins.floor}`) : out, y1 = l.y1 + (ins ? -0.12 : 0.95), Z = l.face === 'n' || l.face === 's', p = (a, y) => (Z ? [l.x + a, y, l.z] : [l.x, y, l.z + a]); for (const a of [-0.24, 0.24]) m.rod(p(a, l.y0), p(a, y1), 0.032, 0.028, 5, 'wood', { tint: C.pine, caps: true }); for (let y = l.y0 + 0.28; y < y1 - 0.1; y += 0.29) m.rod(p(-0.24, y), p(0.24, y), 0.02, 0.02, 5, 'wood', { tint: C.oak }); }
-  for (const c of K.extra) if (c.cage) cage(M('f0'), c);
+  for (const l of plan.ladders) { const ins = roomAt(l.x, l.y0 + 0.5, l.z), m = ins ? chunkOf(ins) : out, y1 = l.y1 + (ins ? -0.12 : 0.95), Z = l.face === 'n' || l.face === 's', p = (a, y) => (Z ? [l.x + a, y, l.z] : [l.x, y, l.z + a]); for (const a of [-0.24, 0.24]) m.rod(p(a, l.y0), p(a, y1), 0.032, 0.028, 5, 'wood', { tint: C.pine, caps: true }); for (let y = l.y0 + 0.28; y < y1 - 0.1; y += 0.29) m.rod(p(-0.24, y), p(0.24, y), 0.02, 0.02, 5, 'wood', { tint: C.oak }); }
+  for (const c of K.extra) if (c.cage) cage(M(c.part ?? 'f0'), c);
   for (const o of K.roofs) gable(out, o, outer, trim, style, plan);
   for (const s of K.solids) solid(out, M, s, { trim, style, outer, grand, roomAt, tintW });
   for (const s of K.signs) signBoard(out, s);
   // the furniture that stands still, and the lamps
   for (const p of K.pieces) { const r = roomAt(p.x, p.y + 0.3, p.z), m = r ? chunkOf(r) : out; m.push(p.x, p.y, p.z, (p.rot * Math.PI) / 180); drawPiece(m, p, r); m.pop(); }
+  for (const q of K.draw ?? []) { const r = roomAt(q.x, q.y + 0.3, q.z), m = q.part ? M(q.part) : r ? chunkOf(r) : out; m.push(q.x, q.y, q.z, q.turn ?? 0); q.draw(m); m.pop(); } // what a plan draws its own way
   for (const l of plan.lamps) if (l.kind === 'lamp' && !l.unseen) { const r = roomAt(l.x, l.y - 0.4, l.z), m = r ? chunkOf(r) : out; m.push(l.x, l.y, l.z); if (l.on) sconce(m, l.on); else lampBody(m, l.hang ?? 0); m.pop(); }
   return chunks;
 }

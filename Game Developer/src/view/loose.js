@@ -15,19 +15,24 @@ import KIT from '../../assets/models/things/things.json';
 import kitFile from '../../assets/models/things/things.glb?url';
 import panesFile from '../../assets/models/things/panes.webp?url';
 import { glassy } from '../../assets/models/things/glass.js';
+import { worn } from '../../assets/models/houses/wear.js';
 
 // The furniture and the small things of a room (2026-12-24): plain boxes of their own size until Virgil, AD's
 // pictures of them land; they keep the turn the plan gives them.
-const ROOM = ['table', 'roundtable', 'sidetable', 'dresser', 'wardrobe', 'washstand', 'bench', 'trunk', 'screen', 'stool', 'lamp', 'jug', 'plate', 'mirror'];
+const ROOM = ['table', 'roundtable', 'sidetable', 'dresser', 'wardrobe', 'washstand', 'bench', 'trunk', 'screen', 'stool', 'lamp', 'jug', 'plate', 'mirror', 'bag', 'case', 'hatbox', 'basket', 'bedroll', 'hat', 'sack', 'bucket', 'spittoon', 'pot'];
 const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass', ...ROOM];
 const QUARTER = Math.PI / 2;
 const TAU = Math.PI * 2;
 /** After how much of a turn a tumbling thing stands in its box again: there it comes to rest, the short way. */
 const SAME = { crate: QUARTER, barrel: Math.PI, chair: TAU, cart: TAU, bottle: TAU, glass: TAU };
-const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0 };
+const TUMBLE = { crate: 2.6, barrel: 2.2, chair: 6, bottle: 13, glass: 13, cart: 0, stool: 7, lamp: 9, jug: 9, plate: 12, bag: 5, case: 5, hatbox: 7, basket: 6, bedroll: 6, hat: 9, sack: 2, bucket: 7, spittoon: 8, pot: 8, sidetable: 3, trunk: 2 };
+/** The cloth that flies out of a thing, where it is not the cream ticking of the pieces' own picture. */
+const CLOTH = { seat: [0.42, 0.86, 1.7], sofa: [0.42, 0.86, 1.7], armchair: [0.62, 0.95, 1.0], 'bit-cloth': [0.8, 0.95, 1.5], billiard: [0.4, 0.85, 1.0], bag: [0.8, 0.75, 0.9], hat: [0.8, 0.78, 0.95], case: [0.75, 0.65, 0.8] };
+/** What people carry is of many colours: which one, by its seed. */
+const DYES = { bag: ['#ffffff', '#b9d8e4', '#ffe0a8', '#c8d8a4'], case: ['#ffffff', '#ffe6c0', '#b8b4b4'], hatbox: ['#ffffff', '#b8dce0', '#f0d8a0'], hat: ['#ffffff', '#f7e2b4', '#8c8684', '#d8b88c'], bedroll: ['#ffffff', '#cfe4e4', '#f4dcA8'], sack: ['#ffffff', '#ece0c4'] };
 /** How many of each broken piece can lie about at once (three broken things of a kind), and for how long. */
 const POOL = { 'piece-plank': 24, 'piece-frame': 12, 'piece-stave': 21, 'piece-hoop': 6, 'piece-leg': 9, 'piece-slat': 9, 'piece-neck': 24 };
-const HOUSE_POOL = { 'piece-top': 16, 'piece-board': 24, 'piece-field': 9, 'piece-drawer': 9, 'piece-turned': 12, 'piece-cloth': 6, 'piece-shard': 24, 'piece-blue': 12, 'piece-mirror': 15, 'piece-brass': 6 };
+const HOUSE_POOL = { 'piece-top': 24, 'piece-board': 40, 'piece-field': 9, 'piece-drawer': 9, 'piece-turned': 16, 'piece-cloth': 18, 'piece-shard': 32, 'piece-blue': 14, 'piece-mirror': 24, 'piece-brass': 10 };
 const BOXES = 48; // the stand-in's planks
 const LIES = 9;
 /** Which colour of glass a bottle is: the names as often as Virgil, AD's list says. */
@@ -139,7 +144,7 @@ function loadKit(done) {
         console.warn('The things file is not as its notes say; the stand-ins stay.');
         return;
       }
-      const things = skyLit(new THREE.MeshLambertMaterial({ map: maps.things, vertexColors: true }));
+      const things = worn(skyLit(new THREE.MeshLambertMaterial({ map: maps.things, vertexColors: true })));
       // Glass: the same paint, then his own few lines last (how a bottle takes the light). Solid, nothing to sort.
       const glass = skyLit(new THREE.MeshLambertMaterial({ map: maps.glass, vertexColors: true }));
       const lay = glass.onBeforeCompile;
@@ -304,6 +309,51 @@ export function makeLoose(scene, furniture = null) {
   let probe = null;
   let st = null; // per thing: what was last drawn
   const tints = [];
+  let culled = null; // for which picture of the houses the lists were last sorted; null: sort them again
+
+  /**
+   * Puts what can be seen first in its shape's list and draws no more than that; and of those, what stands under the
+   * open sky before what stands in a room, so that only the first throw a shadow of the sun (Virgil, AD, 2026-12-27).
+   */
+  function sort(seen) {
+    const swap = (at, a, b) => {
+      const k = at.itemSize;
+      const v = at.array;
+      for (let j = 0; j < k; j++) [v[a * k + j], v[b * k + j]] = [v[b * k + j], v[a * k + j]];
+      at.needsUpdate = true;
+    };
+    for (const set of sets) {
+      if (set.wheels) continue;
+      const own = [...set.meshes.flatMap((m) => [m.instanceMatrix, m.instanceColor]), set.sky, set.lamp, set.wear].filter(Boolean);
+      const shows = (n) => {
+        const s = st[set.list[n]];
+        return s.shown && (s.moving || Number.isNaN(s.x) || seen(s.x, s.y + 0.1, s.z));
+      };
+      const open = (n) => st[set.list[n]].moving || set.sky.getX(n) > 0.35;
+      const first = (test, end) => {
+        let a = 0;
+        let b = end - 1;
+        while (a <= b) {
+          if (test(a)) a += 1;
+          else if (!test(b)) b -= 1;
+          else {
+            for (const at of own) swap(at, a, b);
+            [set.list[a], set.list[b]] = [set.list[b], set.list[a]];
+            where[set.list[a]].n = a;
+            where[set.list[b]].n = b;
+          }
+        }
+        return a;
+      };
+      const drawn = first(shows, set.list.length);
+      const sunny = first(open, drawn);
+      for (const m of set.meshes) {
+        m.count = drawn;
+        m.onBeforeShadow = () => { m.count = sunny; };
+        m.onAfterShadow = () => { m.count = drawn; };
+      }
+    }
+  }
 
   loadKit((k) => {
     kit = k;
@@ -322,8 +372,8 @@ export function makeLoose(scene, furniture = null) {
     feet = null;
   }
 
-  /** Which shape a thing is drawn with. */
-  const shapeOf = (t) => (kit && t.kind === 'bottle' ? KIT.bottles.shapes[Math.floor(luck(t.seed, 3) * KIT.bottles.shapes.length)] : t.kind);
+  /** Which shape a thing is drawn with: a look of its own if its plan gives it one (a laid table), else its kind's. */
+  const shapeOf = (t) => (t.look && furniture?.shape(t.look) ? t.look : kit && t.kind === 'bottle' ? KIT.bottles.shapes[Math.floor(luck(t.seed, 3) * KIT.bottles.shapes.length)] : t.kind);
 
   function instanced(geometry, material, count, sky, name, shadow) {
     geometry.setAttribute('skyVis', sky);
@@ -367,15 +417,24 @@ export function makeLoose(scene, furniture = null) {
       const small = kind === 'bottle' || kind === 'glass';
       const sky = skyOf(list.length);
       const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
+      // What a thing that stands has taken: how far gone, and a number of its own.
+      if (THINGS[kind].health > 34) {
+        set.wear = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2);
+        set.wear.setUsage(THREE.DynamicDrawUsage);
+        list.forEach((i, n) => set.wear.setY(n, luck(things[i].seed, 9)));
+      }
       const own = furniture?.shape(name);
       if (own) {
         const g = own.clone();
         set.lamp = skyOf(list.length);
         g.setAttribute('lampVis', set.lamp);
+        if (set.wear) g.setAttribute('wear', set.wear);
         set.meshes.push(instanced(g, furniture.material, list.length, sky, `things:${name}`, false)); // indoors: its shade is in its paint
       } else if (kit && KIT.models[name]) {
         const glass = KIT.models[name].material === 'glass';
-        set.meshes.push(instanced(kit.shapes[name].clone(), glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
+        const g = kit.shapes[name].clone();
+        if (set.wear) g.setAttribute('wear', set.wear);
+        set.meshes.push(instanced(g, glass ? kit.glass : kit.things, list.length, sky, `things:${name}`, !small));
         if (kind === 'cart' && kit.shapes[KIT.cart.wheel]) {
           const wsky = skyOf(list.length * 2);
           set.wheels = { mesh: instanced(kit.shapes[KIT.cart.wheel].clone(), kit.things, list.length * 2, wsky, 'things:cart-wheel', true), sky: wsky };
@@ -402,6 +461,7 @@ export function makeLoose(scene, furniture = null) {
           const c = GLASS[Math.floor(luck(t.seed, 11) * 4)];
           C.setRGB(c[0] * 1.5, c[1] * 1.5, c[2] * 1.5);
         } else if (kind === 'glass') C.setRGB(GLASS[4][0], GLASS[4][1], GLASS[4][2]);
+        else if (DYES[kind]) C.set(DYES[kind][Math.floor(luck(t.seed, 8) * DYES[kind].length)]);
         else if (kit) C.setRGB(1, 1, 1);
         else C.setScalar(0.86 + 0.26 * luck(t.seed, 0));
         if (small) tints[i] = [C.r, C.g, C.b];
@@ -465,7 +525,8 @@ export function makeLoose(scene, furniture = null) {
       pg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pg.attributes.position.count * 3).fill(1), 3));
       pool('box', pg, mats.planks, BOXES);
     }
-    pieces = { pools, all, live: 0 };
+    pieces = { pools, all, live: 0, drawn: true };
+    culled = null;
 
     // The jagged foot of a bottle or a glass, left standing where it stood: one for each, shown when it breaks.
     if (kit && kit.shapes['piece-foot']) {
@@ -476,6 +537,7 @@ export function makeLoose(scene, furniture = null) {
       if (small.length) {
         const sky = skyOf(small.length);
         feet = { mesh: instanced(kit.shapes['piece-foot'].clone(), kit.glass, small.length, sky, 'things:piece-foot', false), sky, at: new Map(small.map((i, n) => [i, n])) };
+        feet.mesh.visible = false; // until the first one breaks
       }
     }
     if (st) for (const s of st) Object.assign(s, { x: NaN, shown: true, moving: false });
@@ -577,6 +639,12 @@ export function makeLoose(scene, furniture = null) {
     p.pool.mesh.instanceColor.needsUpdate = true;
   }
 
+  /** How high the floor is under a place, for a chip that falls from the middle of a thing. */
+  const floorUnder = (x, y, z) => {
+    const hit = last ? raycast(last.level.world, x, y, z, 0, -1, 0, 12) : null;
+    return hit ? y - hit.t : y - 1;
+  };
+
   return {
     /** Builds the things of a level. `mats`: the level's own paints. `light`: the colour of the day on glass. */
     set(level, mats, skyProbe, light3) {
@@ -599,8 +667,10 @@ export function makeLoose(scene, furniture = null) {
     /** The same level from the start: everything stands whole again. */
     reset() {
       if (!st) return;
+      culled = null;
       for (const s of st) {
         Object.assign(s, { x: NaN, spin: 0, roll: 0, yaw: s.yaw0, moving: false, shown: true, cell: -1 });
+        s.jolt = 0;
         s.base.identity();
       }
       if (pieces) {
@@ -613,6 +683,7 @@ export function makeLoose(scene, furniture = null) {
       }
       if (feet) {
         for (const n of feet.at.values()) feet.mesh.setMatrixAt(n, HIDE);
+        feet.mesh.visible = false;
         feet.mesh.instanceMatrix.needsUpdate = true;
       }
     },
@@ -726,6 +797,35 @@ export function makeLoose(scene, furniture = null) {
     },
 
     /**
+     * A thing took a ball and stands: holes with a pale edge open in it, it jumps a little, and a chip or two flies.
+     * `ev.left`: 1 whole, 0 gone.
+     */
+    worn(ev, rnd, dir) {
+      const i = Number(String(ev.id).slice(1));
+      const w = where[i];
+      if (w?.set.wear) {
+        w.set.wear.setX(w.n, 1 - ev.left);
+        w.set.wear.needsUpdate = true;
+        st[i].jolt = 0.14;
+      }
+      const name = ev.mat === 'cloth' ? 'piece-cloth' : 'piece-board';
+      const pl = pieces?.pools[name];
+      if (!pl) return;
+      const sky = probe ? probe(ev.x, ev.y + 0.2, ev.z) : 1;
+      for (let k = 0; k < (rnd() < 0.5 ? 1 : 2); k++) {
+        const p = pl.d[pl.head];
+        pl.head = (pl.head + 1) % pl.d.length;
+        p.sx = p.sy = p.sz = 0.3 + rnd() * 0.3;
+        p.flat = QUARTER;
+        p.lift = 0.01;
+        pl.mesh.setColorAt(p.n, C.setRGB(1.25, 1.2, 1.1));
+        toss(p, { x: ev.x, y: ev.y, z: ev.z, w: 0.1, h: 0.1, d: 0.1 }, rnd, dir ? [-dir[0] * 0.8, 0, -dir[2] * 0.8] : null, sky);
+        p.floor = floorUnder(ev.x - (dir ? dir[0] * 0.3 : 0), ev.y, ev.z - (dir ? dir[2] * 0.3 : 0));
+      }
+      pieces.live = 1;
+    },
+
+    /**
      * A thing broke: its pieces fly, fall and lie a while (Virgil, AD's list says which and how many). A bottle
      * that stood still leaves its jagged foot standing. `dir`: the way the ball flew, if a ball did it.
      */
@@ -756,6 +856,7 @@ export function makeLoose(scene, furniture = null) {
       const into = KIT.breaksInto[ev.kind] ?? furniture?.breaksInto[ev.kind] ?? (ROOM.includes(ev.kind) && ev.mat === 'wood' ? KIT.breaksInto.crate : null);
       if (!into) return;
       const tint = tints[i];
+      const under = ev.id === 'bit' ? floorUnder(ev.x, ev.y + ev.h / 2, ev.z) : null; // it hung on a wall: its pieces fall to the floor
       for (const [name, count] of Object.entries(into)) {
         if (name === 'piece-foot') {
           // Left where it stood, for the rest of the level: a shelf after a gunfight is a row of broken feet.
@@ -764,6 +865,7 @@ export function makeLoose(scene, furniture = null) {
           const k = ev.kind === 'glass' ? 0.85 : 1;
           M.compose(P.set(ev.x, ev.y, ev.z), Q.setFromAxisAngle(UP, st[i].yaw), S.set(k, k, k));
           feet.mesh.setMatrixAt(n, M);
+          feet.mesh.visible = true;
           feet.mesh.setColorAt(n, tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.set(KIT.bottles.glass));
           feet.sky.setX(n, sky);
           feet.sky.needsUpdate = true;
@@ -782,18 +884,19 @@ export function makeLoose(scene, furniture = null) {
           // At rest it lies on its broad side: its thin way (z in his shapes; a neck's width) is up.
           p.flat = QUARTER;
           p.lift = ((KIT.models[name] ?? { box: furniture.pieces[name] }).box[2] * size) / 2;
-          pl.mesh.setColorAt(p.n, KIT.models[name]?.material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.setRGB(1, 1, 1));
+          pl.mesh.setColorAt(p.n, KIT.models[name]?.material === 'glass' && tint ? C.setRGB(tint[0], tint[1], tint[2]) : name === 'piece-cloth' && CLOTH[ev.kind] ? C.setRGB(...CLOTH[ev.kind]) : C.setRGB(1, 1, 1));
           toss(p, ev, rnd, dir, sky);
+          if (under !== null) p.floor = under;
         }
       }
       pieces.live = 1;
     },
 
     /**
-     * One frame. (fx, fy, fz): the player's feet now; `eye` how high his eye is; `look` where he looks.
+     * One frame. (fx, fy, fz): the player's feet now; `eye` how high his eye is; `houses`: the houses with rooms, which know what is drawn; `look` where he looks.
      * `forget(id)`: called when a thing moves, so the marks on it go.
      */
-    sync(g, alpha, dt, look, fx, fy, fz, eye, forget) {
+    sync(g, alpha, dt, look, fx, fy, fz, eye, forget, houses = null) {
       if (!st) return;
       const things = g.things;
       for (let i = 0; i < things.length; i++) {
@@ -859,11 +962,19 @@ export function makeLoose(scene, furniture = null) {
           if (s.moving) {
             s.moving = false;
             light(i, x, y + t.h, z);
+            culled = null; // it may have gone from a room to the open, or back
+          }
+          // Struck, it jumps where it stands; the marks on it stay.
+          if (s.jolt > 0) {
+            s.jolt -= dt;
+            const k = Math.max(0, s.jolt) * 0.09;
+            place(i, x + Math.sin(s.jolt * 160) * k, y, z + Math.cos(s.jolt * 130) * k, s);
           }
           continue;
         }
         const first = Number.isNaN(s.x);
         if (!s.moving && !first) forget(t.id);
+        if (!s.moving && !first && where[i] && where[i].n >= (where[i].set.meshes[0]?.count ?? 0)) culled = null; // knocked about where nobody was looking: it may come into sight
         s.moving = !first;
         s.shown = true;
         s.x = x;
@@ -875,6 +986,11 @@ export function makeLoose(scene, furniture = null) {
         if (t.kind === 'cart') s.roll = (x - s.x0) * Math.cos(s.yaw) - (z - s.z0) * Math.sin(s.yaw);
         place(i, x, y, z, s);
         if (first) light(i, x, y + t.h, z);
+      }
+
+      if (houses && (culled === null || culled !== houses.stamp)) {
+        sort(houses.seen);
+        culled = houses.stamp;
       }
 
       if (panes) {
@@ -890,6 +1006,10 @@ export function makeLoose(scene, furniture = null) {
         if (changed) panes.cell.needsUpdate = true;
       }
 
+      if (pieces && pieces.drawn !== pieces.live > 0) {
+        pieces.drawn = pieces.live > 0;
+        for (const p of Object.values(pieces.pools)) p.mesh.visible = pieces.drawn;
+      }
       if (pieces && pieces.live > 0) {
         let live = 0;
         for (const p of pieces.all) {

@@ -116,9 +116,13 @@ export function stepGame(g, input, dt = STEP) {
     takePickups(g, events);
     findSecrets(g, events);
     g.prompt = findUse(g);
-    // With a thing in his arms the gun is down: E puts it down, Mouse 1 throws it.
+    // With a thing in his arms the gun is down: Mouse 1 throws it, Mouse 2 or E puts it down (Robin, 2026-12-26).
     const full = g.carry !== null;
     if (full && input.firePressed) throwIt(g, events);
+    else if (full && input.altPressed) {
+      putDown(g, events);
+      g.altSpent = true; // the same press is not the gun's second way when his hands are free again
+    }
     else if (input.use && g.prompt) {
       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
       else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
@@ -127,7 +131,9 @@ export function stepGame(g, input, dt = STEP) {
     for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
     // A swimmer's hands are in the water: no gun, no knife, nothing carried (what he held he lets go of).
     if (p.swim && g.carry !== null) putDown(g, events);
-    const hands = full || g.carry !== null || p.swim ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
+    if (!input.alt) g.altSpent = false;
+    const busy = full || g.carry !== null || p.swim;
+    const hands = g.altSpent && !busy ? { ...input, alt: false, altPressed: false } : busy ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
     const blade = {
       slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
       throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
@@ -376,7 +382,7 @@ function findUse(g) {
   if (!p.alive) return null;
   if (g.carry !== null) {
     const t = g.things[g.carry];
-    return { kind: 'put', id: t.id, text: `Put the ${THINGS[t.kind].name} down  ·  Mouse 1: throw it`, can: true };
+    return { kind: 'put', id: t.id, text: `or Mouse 2: put the ${THINGS[t.kind].name} down  ·  Mouse 1: throw it`, can: true };
   }
   const seen = lookedAt(g);
   const f = lookDir(p.yaw, 0);

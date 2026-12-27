@@ -102,9 +102,11 @@ export function makeSound(opts = {}) {
   // Hank, SD's files, fetched and unpacked once the sound may start. Until a file is in, its stand-in plays.
   const bank = {};
   const lastPick = {};
-  // A level's own sounds (its `sounds`: the names of his sets) are fetched when that level starts: the first
-  // load stays under its budget (docs/platform.md) however many places the game gets.
+  // A level's own sounds (its `sounds`: the names of his sets, or one sound of a set as "set/sound") are fetched
+  // when that level starts: the first load stays under its budget (docs/platform.md) however many places the
+  // game gets.
   const LATE = new Set(LEVELS.flatMap((l) => l.sounds ?? []));
+  const levelsOwn = (name, s) => LATE.has(s.set) || LATE.has(`${s.set}/${name}`);
   const fetched = new Set();
   function fetchSound(name, s) {
     s.files.forEach((f, i) => {
@@ -123,14 +125,14 @@ export function makeSound(opts = {}) {
   function load() {
     for (const [name, s] of Object.entries(SAMPLES)) {
       bank[name] = s.files.map(() => null);
-      if (!LATE.has(s.set)) fetchSound(name, s);
+      if (!levelsOwn(name, s)) fetchSound(name, s);
     }
   }
   function loadSet(set) {
     if (fetched.has(set)) return;
     fetched.add(set);
     opts.heard?.push(`set ${set}`);
-    for (const [name, s] of Object.entries(SAMPLES)) if (s.set === set) fetchSound(name, s);
+    for (const [name, s] of Object.entries(SAMPLES)) if (s.set === set || `${s.set}/${name}` === set) fetchSound(name, s);
   }
 
   /**
@@ -555,6 +557,9 @@ export function makeSound(opts = {}) {
     },
     hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
     jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
+    // A lamp, a glass, a picture on the wall of a room (Virgil, AD's houses and train): Hank, SD's glass and chair until he gives them their own.
+    glass: { file: 'smash_glass', breaks: true, gain: () => 1 },
+    wood: { file: 'smash_chair', breaks: true, gain: () => 0.55 },
     bush: {
       file: 'bush_shake', end: 25, again: 0.2, gain: (k) => 0.3 + 0.7 * Math.min(1, k),
       standIn: (at, loud, pan) => noise({ at, dur: 0.14, gain: 0.07 * loud, type: 'bandpass', from: 2600, to: 1300, q: 0.6, attack: 0.02, pan }),

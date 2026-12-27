@@ -116,15 +116,15 @@ cover; windows to shoot/crack/break; objects to break; bottles/glasses to shoot 
 pick up and throw; barrels/boxes etc you can pick up and place to jump on to reach places like roofs/balconies etc.;
 ammo around you can pick up (automatically when nearby) and also from dead enemies; shooting at things and walls
 should leave marks". How each works, and every number, is Wade, GD's ("mine") until he has played it. The numbers
-are in `data/things.js`; the rules in `sim/things.js`; 15 tests in `test/things.test.js`.
+are in `data/things.js`; the rules in `sim/things.js`; 17 tests in `test/things.test.js`.
 
 | His wish | How it works now |
 | --- | --- |
 | A cart to push as cover | A hand cart (2.4 m long, 1.25 high: over a crouched man's head, under a standing man's eye). Walk into either end and it rolls along its length at 2.6 m/s; let go and it rolls on about 2.6 m. It stops at a wall, a thing, an outlaw. It cannot be pushed from its side or broken, and it stops every ball. What stands on it rides along |
 | Windows | Every window has glass. A man cannot go through it; a ball and a look can. The first ball cracks it, the second breaks it; a thrown thing breaks it at once. An outlaw's ball does the same |
-| Things that break | A crate takes 90 (three balls of the six-shooter), a barrel 130, a chair 30. The outlaws' misses wear them down too, so cover does not last. What stood on a broken thing falls. A crate may hold rounds (the level says which) |
+| Things that break | Robin, 2026-12-26, in Virgil, AD's chat: "Also make a lot of things destructible by gun shots. Like glasses, plates, chairs etc. Obvious cover spots should take more hits tho so you can take cover". The numbers are Virgil, AD's, to be felt (`data/things.js`; his table is in `assets/models/train/NOTES.md`): what is small goes at the first ball; a chair or a stool takes 1 to 2; a table, a crate (270, eight balls of the six-shooter; it was 90), a barrel (300; it was 130), a trunk or a train seat 7 to 9; a sofa, a desk or a wardrobe 10 to 12; the piano and the billiard table 15 and more; bars, counters, beds, safes and stoves never. A thing that took a ball and stands says so (the event `worn`, with what is left of it from 1 to 0), and the picture shows the hole. Furniture that stands for good (a sofa, a seat, a desk) is one thing with one health, drawn with its house. A thing thrown fast breaks the glass, lamps and plates it flies through. The knife cuts things harder (80, was 30), so a crate still opens in four cuts. The outlaws' misses wear things down too, so cover does not last for ever. What stood on a broken thing falls. A crate may hold rounds (the level says which) |
 | Bottles and glasses | Every table, bar and shelf is set with real ones, by luck from the level's own seed. One ball breaks one; the ball flies on. A shelf is its back and its boards, so a ball goes between the boards |
-| Pick up and throw | E on the thing looked at, within 2.4 m: a crate or a barrel in both arms (30% slower), a chair, a bottle or a glass in one hand. The gun is put away meanwhile. Mouse 1 throws it where he looks. A thrown crate does 40 to an outlaw it strikes, a barrel 45, a chair 22, a bottle 14. Glass breaks where it lands, and an outlaw who hears it goes there to look (a bottle is heard at 14 m) |
+| Pick up and throw | E on the thing looked at, within 2.4 m: a crate or a barrel in both arms (30% slower), a chair, a bottle or a glass in one hand. The gun is put away meanwhile. Mouse 1 throws it where he looks; **Mouse 2 or E puts it down** (Robin, 2026-12-26, in Virgil, AD's chat: "You grab with E then throw it with mouse1 or drop with mouse2(or E)"), and the press that puts it down does not fan the gun or aim the rifle. To grab since then also: bags, suitcases, hatboxes, baskets, bedrolls, hats, sacks, buckets, spittoons, copper pots, side tables and trunks. A thrown crate does 40 to an outlaw it strikes, a barrel 45, a chair 22, a bottle 14. Glass breaks where it lands, and an outlaw who hears it goes there to look (a bottle is heard at 14 m) |
 | Stack to reach a roof | E again sets it down where it is held: look up to hold it high, down to hold it low. Set down half onto another crate or barrel, it is squared up on it. A crate is 0.9 m and the jump 1.05 m: one crate and a pile of two beside it reach a porch roof |
 | Rounds by walking, and from the dead | Everything that can be picked up is taken from 1.4 m (it was 0.95). Every dead outlaw leaves rounds for his own gun: 6 for a six-shooter, 4 for a repeater, 2 shells. The wanted man leaves his tonic as well |
 | Marks | Every ball into the world leaves one, the player's and the outlaws'; the picture keeps the newest 640 (`docs/state/client.md`) |
@@ -407,6 +407,12 @@ numbers in `src/data/player.js`). The level says so on its card.
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
+
+With Virgil, AD's rooms in and his tougher cover (2026-12-27, later: a crate takes eight balls where it took
+three): Bitter Wells, Lantern Gulch, the Noon Train and the Canyon Queen are cleared 6 of 6 on all three
+difficulties. The Canyon Queen, with the lobby's furniture felt: Greenhorn in 241 to 386 seconds (81 to 100
+health left), Gunslinger in 256 to 288 (46 to 100 left, its lowest moment 34), Desperado in 252 to 311 (43 to
+100 left, its lowest moment 18). A bot that cannot fall clears Amber Lake in 437 to 546 seconds, as before.
 
 Amber Lake (2026-12-27, 44 outlaws): cleared 6 of 6 on Greenhorn (399 to 476 seconds, 36 to 41 of the 44 down,
 69 to 100 health left), 6 of 6 on Gunslinger (397 to 578 seconds, 52 to 84 health left, its lowest moment 9 to
