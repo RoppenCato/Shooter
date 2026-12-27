@@ -6,6 +6,7 @@
 //   --port 5199: a game served on another port
 //   --q low: the game's picture setting (low, medium, high)     --soft: drawn without the graphics card, as a weak laptop does it (slow: for measuring)
 //   --men: with the outlaws of out\outlaws in place of the game's own figures.js, and the paint of out\effects, only in this page
+//   await pic('name') in the lines: the whole page, the menus and the slips over the picture too, into work\game\name.jpg
 //   --try: with the guns as they lie in out\ (their .glb files), in place of the ones the game has
 //
 // The pictures land in work\game\. What the lines return is printed.
@@ -48,7 +49,9 @@ const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
       process.on('exit', () => console.log('tried from out:', [...given].join(', ') || 'NOTHING'));
     }
     await send('Emulation.setDeviceMetricsOverride', { width: +size[0], height: +size[1], deviceScaleFactor: 1, mobile: false });
-    const expression = `(async () => { for (let i = 0; i < 100 && !window.dev?.view?.scene; i++) await new Promise((ok) => setTimeout(ok, 100)); await new Promise((ok) => setTimeout(ok, 1200)); const g = await import('http://localhost:${stage}/tools/game-page.js'); return await (async () => { ${code} })(); })()`;
+    { const before = ws.onmessage; await send('Runtime.enable'); await send('Runtime.addBinding', { name: '__pic' }); // await pic('name'): the whole page with its menus and slips, as it is seen, into work\\game\\name.jpg
+      ws.onmessage = async (m) => { const d = JSON.parse(m.data); if (d.method !== 'Runtime.bindingCalled') return before(m); const file = path.join(__dirname, '..', 'work', 'game', d.params.payload + '.jpg'), r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 90 }); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, Buffer.from(r.result.data, 'base64')); send('Runtime.evaluate', { expression: 'window.__seen()' }); }; }
+    const expression = `(async () => { const pic = (n) => new Promise((ok) => { window.__seen = ok; setTimeout(() => window.__pic(n), 120); }); for (let i = 0; i < 100 && !window.dev?.view?.scene; i++) await new Promise((ok) => setTimeout(ok, 100)); await new Promise((ok) => setTimeout(ok, 1200)); const g = await import('http://localhost:${stage}/tools/game-page.js'); return await (async () => { ${code} })(); })()`;
     const r = await Promise.race([send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }), nap(wait * 1000).then(() => ({ late: true }))]);
     if (r.late) throw new Error(`nothing after ${wait} seconds`);
     if (!r.result) throw new Error('the page was loaded again while it was working (the game was just changed): run it once more ' + JSON.stringify(r.error ?? r).slice(0, 300));
