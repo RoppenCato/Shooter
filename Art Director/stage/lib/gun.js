@@ -165,7 +165,7 @@ function mesh(name, material, geos, pivot = [0, 0, 0]) {
 function extrude(outline, width, o = {}) {
   const shape = new THREE.Shape(outline.map((p) => new THREE.Vector2(p[0], p[1])));
   for (const h of o.holes ?? []) shape.holes.push(new THREE.Path(h.map((p) => new THREE.Vector2(p[0], p[1]))));
-  const bevel = o.bevel ?? 0.5;
+  const bevel = LOW === 2 ? 0 : o.bevel ?? 0.5;
   const depth = width - 2 * bevel;
   const g = new THREE.ExtrudeGeometry(shape, {
     depth, steps: 1, curveSegments: 1, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: o.bevelSegments ?? 1,
@@ -190,7 +190,7 @@ function side(outline, width, o = {}) {
  */
 let LOW = false; // a gun of which two are held (arms-pair.js): the same shapes with fewer sides
 function turned(runs, segs = 16) {
-  if (LOW) segs = Math.max(6, Math.round(segs * 0.62));
+  if (LOW) segs = Math.max(6, Math.round(segs * (LOW === 2 ? 0.5 : 0.62)));
   const pos = [], nor = [], uv = [], col = [];
   for (const run of runs) {
     const m = run.length;
@@ -689,12 +689,14 @@ export function buildGun(opts = {}) {
   const mat = materials(opts.materials && typeof opts.materials === 'object' ? opts.materials : {});
   const root = new THREE.Group();
   root.name = 'gun-in-hand';
-  LOW = !!opts.low; root.add(buildRevolver(mat, opts)); LOW = false;
+  const was = LOW; LOW = was || !!opts.low; root.add(buildRevolver(mat, opts)); LOW = was;
   if (String(opts.hand ?? '1') !== '0') root.add(buildHand(mat), buildArm(mat));
   return root;
 }
 
 // The shapes and the tools they are made with, for the other guns (arms-kit.js).
+/** 2: every shape without slanted edges and with half the sides, for a gun that lies in the world (found.js). false: as they are. */
+export const lowly = (v) => { LOW = v; }, isLow = () => LOW === 2;
 export { side, extrude, turned, loft, tube, spline, arc, inset, along, paint, squircle, through, WEAR };
 // The lines of the grip and the two screws, so another gun can be made to fit the same hand (arms-heavy.js).
 export { BACK, FRONT, BUTT, GRIP_HALF, HAMMER_PIVOT, TRIGGER_PIVOT, norm2 };

@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8"><title>What lies about to be found</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The weapons, the ammunition, the tonic, the canteen and the keys as they float in the game to be picked up.
+//   node tools/shot.js "stage/found.html"                 all of them in the street, near       -> work\found\found.jpg
+//   node tools/shot.js "stage/found.html?turn=1.2&time=night&only=weapon-heavy,ammo-revolver"   turned, at night, those alone
+//   node tools/shot.js "stage/found.html?mode=export"     writes out\found\found.glb and found.json; then tools/glb-small.mjs
+// Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage, finishStill } from './lib/still.js';
+import { foundThings, SHOW } from './lib/found.js';
+const q = query(), F = foundThings(), tris = (g) => g.index.count / 3; let sum = 0;
+for (const [k, g] of Object.entries(F.shapes)) { sum += tris(g); const s = g.boundingBox.getSize(new THREE.Vector3()); log(k.padEnd(18), tris(g), 'triangles', g.attributes.position.count, 'points', s.toArray().map((v) => v.toFixed(3)).join(' x ')); } log('all', sum);
+if (q.mode === 'export') {
+  const map = new THREE.CanvasTexture(F.picture); map.flipY = false; map.colorSpace = THREE.SRGBColorSpace; map.userData = { mimeType: 'image/webp' };
+  const root = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ name: 'found', map, vertexColors: true, roughness: 1, metalness: 0 }); root.name = 'found'; const models = {};
+  for (const [name, g0] of Object.entries(F.shapes)) { const g = g0.clone(), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); const m = new THREE.Mesh(g, mat); m.name = name; root.add(m); const s = g0.boundingBox.getSize(new THREE.Vector3()); models[name] = { triangles: tris(g), size: s.toArray().map((v) => +v.toFixed(3)), show: { tilt: SHOW[name][0], scale: SHOW[name][1] } }; }
+  const buf = await new Promise((ok, no) => new GLTFExporter().parse(root, ok, no, { binary: true }));
+  await fetch('/save?file=' + encodeURIComponent('out/found/found.glb'), { method: 'POST', body: new Blob([buf]) });
+  await fetch('/save?file=' + encodeURIComponent('out/found/found.json'), { method: 'POST', body: new Blob([JSON.stringify({ file: 'found.glb', madeBy: 'Virgil, AD', made: '2026-12-27', units: 'metres at its real size, y up, a gun\'s muzzle towards +z, each round its own middle', material: 'found: the picture times the colours of the corners, no metal', show: 'how it floats: turned `tilt` about x inside the turning, and `scale` times its size', same: { 'ammo-rifle': 'ammo-revolver' }, models }, null, 2)]) });
+  log('glb', buf.byteLength); await done();
+} else {
+  const st = await setStage({ look: await loadLook(), level: (await import('/game/data/levels/bitter-wells.js')).default, hand: structuredClone(HANDS['2']), time: q.time ?? 'golden', q: { cx: 5.7, cz: 29.2, yaw: 12, pitch: -7, fov: 50, plain: 1, ...q } });
+  const map = new THREE.CanvasTexture(F.picture); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const mat = new THREE.MeshLambertMaterial({ map, vertexColors: true }); st.lay?.(mat);
+  const names = q.only ? q.only.split(',') : Object.keys(F.shapes), cols = Number(q.cols ?? Math.min(6, names.length)), fw = new THREE.Vector3(), rt = new THREE.Vector3(); st.man && (st.man.visible = false); st.cam.updateMatrixWorld(true); st.cam.getWorldDirection(fw).setY(0).normalize(); rt.set(-fw.z, 0, fw.x);
+  names.forEach((k, i) => { const spin = new THREE.Group(), m = new THREE.Mesh(F.shapes[k], mat), [tilt, scale] = SHOW[k], c = i % cols, r = Math.floor(i / cols), far = Number(q.far ?? 2.0) + r * 0.95, wide = (0.62 + r * 0.22) * Number(q.wide ?? 1); m.rotation.x = tilt; m.scale.setScalar(scale); m.castShadow = m.receiveShadow = true; spin.add(m); spin.rotation.y = Math.atan2(-fw.x, -fw.z) + (k.startsWith('weapon') || k === 'knife' ? (k === 'weapon-dynamite' || k === 'weapon-pair' ? 0.5 : 1.25) : 0.45) + Number(q.turn ?? 0); if (k === 'weapon-pair' || k === 'weapon-lasso') spin.rotation.y += 1.0; spin.position.copy(st.cam.position).setY(0.36 + Number(q.up ?? 0)).addScaledVector(fw, far).addScaledVector(rt, (c - (cols - 1) / 2) * wide); st.scene.add(spin); });
+  st.renderer.render(st.scene, st.cam); const c = finishStill(st); document.body.appendChild(c); await save(c, `work/found/${q.tag ?? 'found'}.jpg`, 'image/jpeg', 0.92); await done();
+}
+</script>

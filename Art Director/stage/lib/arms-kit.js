@@ -13,7 +13,7 @@
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { WEAR, LIGHT as METAL, loft, squircle } from './gun.js';
+import { WEAR, LIGHT as METAL, loft, squircle, isLow } from './gun.js';
 import { STEEL } from './gunpicture.js';
 import { stepPaint } from './steppaint.js';
 import { buildHand, poseHand, mixPose, aimArm, handMaterials } from './hands.js';
@@ -132,7 +132,7 @@ export { side, extrude, turned, loft, tube, spline, arc, inset, along, paint, sq
 
 /** A long body along a line in the middle of the gun. stations: [z, y, half its height, half its width, squareness, x]. */
 export function limb(st, o = {}) {
-  const N = o.sides ?? 12, n = st.length;
+  const N = isLow() ? 7 : o.sides ?? 12, n = st.length;
   const rings = st.map(([z, y, h, w, e = 2.6, x = 0], i) => {
     const a = st[Math.max(0, i - 1)], b = st[Math.min(n - 1, i + 1)], T = V(0, b[1] - a[1], b[0] - a[0]).normalize();
     if (o.upright) T.set(0, 0, Math.sign(b[0] - a[0]) || 1);

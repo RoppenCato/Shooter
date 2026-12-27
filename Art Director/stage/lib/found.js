@@ -1,0 +1,129 @@
+// What lies about to be found, one shape a kind, by the names the game has for them (Wade, GD's src/data/pickups.js):
+// the weapons, their ammunition, the tonic, the canteen, the keys. Real sizes, in metres, each round its own middle.
+//
+//   const F = foundThings();   F.shapes['weapon-heavy'] (a geometry), F.picture (a canvas), F.show['weapon-heavy'] { tilt, scale }
+//
+// The weapons are the guns of the hand themselves, made with half the sides and no slanted edges (gun.js, lowly), and
+// their paint is read off their pictures into the corners of the shape. The boxes wear labels from one small picture.
+// One paint for all of it: the picture times the colour of the corners.   Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ARMS } from './arms.js';
+import { makeRig } from './arms-kit.js';
+import { lowly } from './gun.js';
+
+const TAU = Math.PI * 2, DEG = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const INK = '#2b211b', BUFF = '#d9c491', GREEN = '#48573f', BLUE = '#2f5563', BRASS = '#c79a45', BRASSD = '#8d6a30', LEAD = '#878c90', PINE = '#b98a52', PINED = '#8f683c', IRON = '#66707a', PAPER = '#a5763f', CORD = '#cdb98a', FUSE = '#d8c79c', ROPE = '#bd9c5f', ROPED = '#7f6037', AMBER = '#9a5a1e', WOOL = '#58707a', STRAW = '#d3ab55';
+
+// ------------------------------------------------------------------------------------------------------- the picture
+const N = 512, AT = { white: [0, 0, 12, 12], rounds: [16, 0, 200, 84], roundsLid: [16, 88, 200, 128], shells: [220, 0, 200, 84], shellsLid: [220, 88, 200, 128], big: [16, 220, 220, 60], bigLid: [240, 220, 220, 110], crate: [16, 284, 220, 96], tonic: [424, 0, 88, 120], canyon: [240, 334, 120, 170], canteen: [364, 334, 146, 146] };
+export function picture() {
+  const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, N, N);
+  const box = (k, paper, draw) => { const [x, y, w, h] = AT[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); g.fillStyle = paper; g.fillRect(0, 0, w, h); draw(w, h); g.restore(); };
+  const say = (t, x, y, size, w, ink = INK, font = 'Georgia, serif') => { g.save(); g.translate(x, y); g.fillStyle = ink; g.font = `900 ${size}px ${font}`; g.textAlign = 'center'; g.textBaseline = 'middle'; const m = g.measureText(t).width; if (w) g.scale(Math.min(1.4, w / m), 1); g.fillText(t, 0, 0); g.restore(); };
+  const rule = (x, y, w, h, ink) => { g.fillStyle = ink; g.fillRect(x, y, w, h); }, frame = (w, h, ink, d = 5, l = 3) => { g.strokeStyle = ink; g.lineWidth = l; g.strokeRect(d, d, w - 2 * d, h - 2 * d); };
+  const cartridge = (x, y, l, h, ink) => { g.fillStyle = ink; g.beginPath(); g.moveTo(x, y - h * 0.62); g.lineTo(x + l * 0.06, y - h * 0.62); g.lineTo(x + l * 0.06, y - h / 2); g.lineTo(x + l * 0.62, y - h / 2); g.quadraticCurveTo(x + l * 0.94, y - h * 0.44, x + l, y); g.quadraticCurveTo(x + l * 0.94, y + h * 0.44, x + l * 0.62, y + h / 2); g.lineTo(x + l * 0.06, y + h / 2); g.lineTo(x + l * 0.06, y + h * 0.62); g.lineTo(x, y + h * 0.62); g.fill(); };
+  // the six-shooter's, the lady's pistol's and the repeater's: buff paper, brown ink
+  box('rounds', BUFF, (w, h) => { frame(w, h, INK); say('ROUNDS', w / 2, 36, 44, 168); rule(24, 60, w - 48, 3, INK); say('FOR RIFLE & PISTOL', w / 2, 70, 12, 140); });
+  box('roundsLid', BUFF, (w, h) => { frame(w, h, INK); frame(w, h, INK, 11, 1.5); say('MESA', w / 2, 32, 26, 84); say('CARTRIDGE Co.', w / 2, 53, 14, 120); cartridge(46, 80, 108, 24, INK); say('FOR RIFLE & PISTOL', w / 2, 110, 13, 150); });
+  // the shotguns': green
+  box('shells', GREEN, (w, h) => { frame(w, h, BUFF); say('SHELLS', w / 2, 36, 44, 160, BUFF); rule(24, 60, w - 48, 3, BUFF); say('FOR SHOTGUNS', w / 2, 70, 12, 110, BUFF); });
+  box('shellsLid', GREEN, (w, h) => { frame(w, h, BUFF); g.fillStyle = BUFF; g.beginPath(); g.ellipse(w / 2, 58, 74, 38, 0, 0, TAU); g.fill(); g.fillStyle = GREEN; g.beginPath(); g.moveTo(w / 2 - 50, 62); g.quadraticCurveTo(w / 2 - 14, 40, w / 2 + 14, 54); g.lineTo(w / 2 + 44, 34); g.lineTo(w / 2 + 34, 58); g.quadraticCurveTo(w / 2 + 20, 80, w / 2 - 20, 76); g.lineTo(w / 2 - 56, 82); g.lineTo(w / 2 - 38, 70); g.fill(); g.beginPath(); g.arc(w / 2 + 26, 47, 8, 0, TAU); g.fill(); say('QUAIL BRAND', w / 2, 110, 19, 140, BUFF); });
+  // the buffalo rifle's and the heavy revolver's: blue
+  box('big', BLUE, (w, h) => { frame(w, h, BUFF, 4, 2.5); say('HEAVY ROUNDS', w / 2, 31, 30, 186, BUFF); });
+  box('bigLid', BLUE, (w, h) => { frame(w, h, BUFF); cartridge(24, 40, 172, 26, BUFF); say('HEAVY ROUNDS', w / 2, 82, 24, 160, BUFF); });
+  box('crate', PINE, (w, h) => { for (let i = 0; i < 26; i++) { g.fillStyle = i % 3 ? PINED : '#cda067'; g.globalAlpha = 0.4; g.fillRect((i * 83) % w, (i * 37) % h, 30 + ((i * 29) % 60), 1.6); } g.globalAlpha = 1; rule(0, h / 2 - 1.5, w, 3, '#5b3f25'); say('CANYON QUEEN', w / 2, 24, 23, 176); say('DYNAMITE', w / 2, 71, 38, 184); });
+  box('tonic', '#e6d6ab', (w, h) => { frame(w, h, INK, 4, 2); say('OLD HOLLOW', w / 2, 22, 12, 68); say('TONIC', w / 2, 48, 28, 72); g.fillStyle = INK; g.beginPath(); g.arc(w / 2, 82, 13, 0, TAU); g.fill(); g.fillStyle = '#e6d6ab'; for (let i = 0; i < 8; i++) { g.save(); g.translate(w / 2, 82); g.rotate((i * TAU) / 8); g.fillRect(-1.2, -11, 2.4, 7); g.restore(); } say('for the nerves', w / 2, 107, 10, 62); });
+  box('canyon', PAPER, (w, h) => { for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? '#8d6233' : '#bb8b51'; g.globalAlpha = 0.35; g.fillRect((i * 47) % w, (i * 71) % h, 5 + (i % 5) * 3, 3); } g.globalAlpha = 1; for (const x of [0, w / 2]) { g.fillStyle = '#e2d2a4'; g.fillRect(x + 5, 40, w / 2 - 10, 76); g.strokeStyle = INK; g.lineWidth = 1.6; g.strokeRect(x + 8, 43, w / 2 - 16, 70); say('No.1', x + w / 4, 84, 26, 40); say('CANYON', x + w / 4, 54, 9, 38); say('QUEEN', x + w / 4, 64, 9, 34); } });
+  box('canteen', WOOL, (w, h) => { for (const [r, k] of [[70, '#4b6069'], [56, '#667f89'], [42, WOOL], [28, '#667f89'], [14, WOOL]]) { g.fillStyle = k; g.beginPath(); g.arc(w / 2, h / 2, r, 0, TAU); g.fill(); } });
+  return c;
+}
+// ---------------------------------------------------------------------------------------------------------- the shapes
+const uvOf = (k, u, v) => { const [x, y, w, h] = AT[k], e = 1.5; return [(x + e + u * (w - 2 * e)) / N, 1 - (y + e + (1 - v) * (h - 2 * e)) / N]; }, WHITE = uvOf('white', 0.5, 0.5);
+/** A shape in one colour, or with a piece of the picture on the faces that `on` picks: (normal, uv, position) => [name, u, v] or null. */
+function dress(g0, color, on = null, flat = true) {
+  let g = g0.index ? g0.toNonIndexed() : g0; if (flat) { g.deleteAttribute('normal'); g.computeVertexNormals(); }
+  const p = g.attributes.position, nn = g.attributes.normal, uv0 = g.attributes.uv, n = p.count, uv = new Float32Array(n * 2), col = new Float32Array(n * 3), k = new THREE.Color(color);
+  for (let i = 0; i < n; i++) { const f = i - (i % 3), at = on?.([nn.getX(f), nn.getY(f), nn.getZ(f)], uv0 ? [uv0.getX(i), uv0.getY(i)] : [0, 0], [p.getX(i), p.getY(i), p.getZ(i)]); uv.set(at ? uvOf(at[0], at[1], at[2]) : WHITE, i * 2); col.set(at ? [1, 1, 1] : [k.r, k.g, k.b], i * 3); }
+  const out = new THREE.BufferGeometry(); out.setAttribute('position', p.clone()); out.setAttribute('normal', nn.clone()); out.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); out.setAttribute('color', new THREE.BufferAttribute(col, 3)); return out;
+}
+const box = (w, h, d, x, y, z, color, on, turn) => { const g = new THREE.BoxGeometry(w, h, d); if (turn) turn(g); g.translate(x, y, z); return dress(g, color, on); };
+const rod = (r0, r1, h, x, y, z, color, n = 7, open = false) => dress(new THREE.CylinderGeometry(r1, r0, h, n, 1, open).translate(x, y + h / 2, z), color);
+/** A carton with its lid thrown back: its front and its lid say what is in it. */
+function carton(w, h, d, color, front, lid, dark) {
+  const t = 0.004, out = [], face = (k) => (nn, uv) => (Math.abs(nn[2]) > 0.9 && nn[2] > 0 ? [k, uv[0], uv[1]] : null);
+  out.push(box(w, h, t, 0, h / 2, d / 2 - t / 2, color, face(front)), box(w, h, t, 0, h / 2, -d / 2 + t / 2, color), box(t, h, d, -w / 2 + t / 2, h / 2, 0, color), box(t, h, d, w / 2 - t / 2, h / 2, 0, color), box(w - t, 0.004, d - t, 0, h * 0.62, 0, dark));
+  const L = new THREE.BoxGeometry(w, d * 0.94, t); L.translate(0, d * 0.47, 0); const g = dress(L, color, (nn, uv) => (nn[2] > 0.9 ? [lid, uv[0], uv[1]] : null)); g.rotateX(-16 * DEG); g.translate(0, h - 0.004, -d / 2 + 0.002); out.push(g); return out;
+}
+const HOLD = { rounds: [4, 3, 0.0125], shells: [3, 2, 0.022] };
+function heads(kind, w, h, d) { const [nx, nz, r] = HOLD[kind], out = []; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = ((i + 0.5) / nx - 0.5) * (w - 0.02), z = ((j + 0.5) / nz - 0.5) * (d - 0.016), up = 0.006 * ((i * 5 + j * 3) % 3); out.push(rod(r, r, 0.03, x, h - 0.022 + up, z, BRASS, 8), rod(r * 0.36, r * 0.36, 0.0012, x, h + 0.008 + up, z, BRASSD, 6)); } return out; }
+/** A long round standing: case, neck and lead. */
+const longRound = (x, y, z, lean) => { const g = mergeGeometries([[0.0125, 0.0125, 0.066, 0, BRASS], [0.0125, 0.0095, 0.010, 0.066, BRASS], [0.0092, 0.0085, 0.018, 0.076, LEAD], [0.0085, 0.0035, 0.016, 0.094, LEAD]].map(([a, b, l, up, k]) => rod(a, b, l, 0, up, 0, k, 7, up < 0.09))); g.rotateZ(lean); g.translate(x, y, z); return g; };
+/** A stick of dynamite standing from y = 0, its label round it, its fuse bent over. */
+function stick(L = 0.196, r = 0.0165, spin = 0, bend = 0.03) {
+  const out = [], body = new THREE.CylinderGeometry(r, r, L, 8, 1, true).translate(0, L / 2, 0); out.push(dress(body, '#ffffff', (nn, uv) => ['canyon', uv[0], uv[1]]), rod(r, r * 0.45, 0.007, 0, L, 0, PAPER, 8), dress(new THREE.CylinderGeometry(r, r * 0.45, 0.006, 8).translate(0, -0.003, 0), PAPER));
+  const pts = [[0, L + 0.004, 0], [bend * 0.3, L + 0.03, 0], [bend, L + 0.055, 0.004]]; out.push(tube(pts, 0.0028, 5, () => FUSE)); const g = mergeGeometries(out); g.rotateY(spin); return g;
+}
+/** A cord through points, five-sided, its colour by the step and the side: so a rope shows its twist. */
+function tube(pts, r, sides, color, shut = false) {
+  const P = pts.map((p) => V(...p)), n = P.length, rings = P.map((p, i) => { const a = P[shut ? (i + n - 1) % n : Math.max(0, i - 1)], b = P[shut ? (i + 1) % n : Math.min(n - 1, i + 1)], T = b.clone().sub(a).normalize(), u = V(0, 0, 1).addScaledVector(T, -T.z); if (u.lengthSq() < 1e-4) u.set(1, 0, 0).addScaledVector(T, -T.x); u.normalize(); const v = T.clone().cross(u); return Array.from({ length: sides }, (_, j) => p.clone().addScaledVector(u, r * Math.cos((j / sides) * TAU)).addScaledVector(v, r * Math.sin((j / sides) * TAU))); });
+  const by = new Map(), m = shut ? n : n - 1; for (let i = 0; i < m; i++) for (let j = 0; j < sides; j++) { const a = rings[i][j], b = rings[i][(j + 1) % sides], c = rings[(i + 1) % n][(j + 1) % sides], d = rings[(i + 1) % n][j], k = color(i, j); if (!by.has(k)) by.set(k, []); by.get(k).push(...[a, b, c, a, c, d].flatMap((p) => p.toArray())); }
+  return mergeGeometries([...by].map(([k, xs]) => dress(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(xs, 3)), k)));
+}
+const strands = (i, j) => ((i + j) % 3 === 0 ? ROPED : ROPE);
+
+// ------------------------------------------------------------------------------- the guns, read off those in the hand
+const pixels = new Map(), look = (c) => { if (!pixels.has(c)) pixels.set(c, c.getContext('2d').getImageData(0, 0, c.width, c.height)); return pixels.get(c); };
+const SKIP = /hand|arm$|round|case\d|case$|seated|spare|cigar|^in\d|^out\d|burning|line|coil|loop|sleeve|cuff|^[RL]_/;
+/** The shape of a gun of the hand at rest, half its sides, its paint in its corners. light: the pictures are painted for the light on the hand; out here they need more. */
+function gunShape(id, light = 1.55) {
+  lowly(2); const root = makeRig(ARMS[id]); lowly(false); root.updateMatrixWorld(true); const out = [], back = root.matrixWorld.clone().invert();
+  root.traverse((o) => { if (!o.isMesh || !o.material.map) return; for (let p = o; p && p !== root; p = p.parent) if ((id === 'pair' && /^(gate|rod)[RL]?$/.test(p.name)) || SKIP.test(p.name) && !/^gun|^barrels|^cylinder/.test(p.name)) return;
+    const m = back.clone().multiply(o.matrixWorld), s = V().setFromMatrixScale(m); if (s.x < 0.1) return;
+    const img = look(o.material.map.image), g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()), uv = g.attributes.uv, n = uv.count, col = new Float32Array(n * 3), white = new Float32Array(n * 2), c = new THREE.Color();
+    for (let i = 0; i < n; i++) { // a small patch of the picture round the corner
+      const u = uv.getX(i), v = uv.getY(i), X = Math.round(u * img.width), Y = Math.round((o.material.map.flipY ? 1 - v : v) * img.height); let r = 0, gg = 0, b = 0, k = 0;
+      for (let y = -4; y <= 4; y += 2) for (let x = -4; x <= 4; x += 2) { const at = (Math.min(img.height - 1, Math.max(0, Y + y)) * img.width + Math.min(img.width - 1, Math.max(0, X + x))) * 4; r += img.data[at]; gg += img.data[at + 1]; b += img.data[at + 2]; k++; }
+      c.setRGB(r / k / 255, gg / k / 255, b / k / 255, THREE.SRGBColorSpace); col.set([c.r, c.g, c.b].map((q) => Math.min(1, q * light)), i * 3); white.set(WHITE, i * 2);
+    }
+    const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal']) q.setAttribute(k, g.attributes[k].clone()); q.setAttribute('uv', new THREE.BufferAttribute(white, 2)); q.setAttribute('color', new THREE.BufferAttribute(col, 3)); q.applyMatrix4(m); out.push(q);
+  });
+  return mergeGeometries(out);
+}
+const middle = (g) => { g.computeBoundingBox(); const c = g.boundingBox.getCenter(V()); g.translate(-c.x, -c.y, -c.z); return g; };
+
+const MAKE = {
+  'weapon-rifle': () => gunShape('rifle'), 'weapon-shotgun': () => gunShape('shotgun'), 'weapon-sawnoff': () => gunShape('sawnoff'), 'weapon-longrifle': () => gunShape('longrifle'), 'weapon-heavy': () => gunShape('heavy', 1.25), 'weapon-derringer': () => gunShape('derringer', 1.0), knife: () => gunShape('knife'),
+  // two of them, crossed: one behind the other, the grips down and out
+  'weapon-pair': () => { const all = gunShape('pair'), p = all.attributes.position, pick = (left) => { const keep = []; for (let i = 0; i < p.count; i += 3) if ((p.getX(i) > 0) === left) keep.push(i, i + 1, i + 2); const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv', 'color']) { const a = all.attributes[k], s = a.itemSize, xs = new Float32Array(keep.length * s); keep.forEach((i, n) => { for (let j = 0; j < s; j++) xs[n * s + j] = a.array[i * s + j]; }); g.setAttribute(k, new THREE.BufferAttribute(xs, s)); } return middle(g); };
+    const a = pick(true), b = pick(false); a.rotateX(-0.62).translate(0.024, 0, 0); b.rotateY(Math.PI).rotateX(0.62).translate(-0.024, 0, 0); return mergeGeometries([a, b]); },
+  'weapon-lasso': () => { const out = []; for (let k = 0; k < 4; k++) { const R = 0.150 + 0.007 * ((k * 2) % 3), x = -0.021 + k * 0.014, n = 22; out.push(tube(Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU + k; return [x + 0.004 * Math.sin(a * 2 + k), R * Math.cos(a), R * 0.94 * Math.sin(a)]; }), 0.0085, 5, strands, true)); }
+    for (let i = 0; i < 4; i++) out.push(tube(Array.from({ length: 7 }, (_, j) => { const a = (j / 7) * TAU; return [0.036 * Math.cos(a), 0.153 + 0.022 * Math.sin(a), -0.024 + i * 0.016]; }), 0.0085, 5, strands, true)); // the wraps that hold the coil together
+    out.push(tube([[0.03, 0.15, 0.03], [0.036, 0.09, 0.05], [0.03, 0.02, 0.062], [0.034, -0.05, 0.055]], 0.0085, 5, strands)); out.push(dress(new THREE.TorusGeometry(0.017, 0.008, 5, 8).rotateY(Math.PI / 2).translate(0.034, -0.07, 0.052), '#7a4f31')); return mergeGeometries(out); },
+  'weapon-dynamite': () => { const w = 0.34, h = 0.15, d = 0.22, t = 0.014, out = [], side = (nn, uv) => (Math.abs(nn[2]) > 0.9 ? ['crate', uv[0], uv[1]] : null); out.push(box(w, h, t, 0, h / 2, d / 2 - t / 2, PINED, side), box(w, h, t, 0, h / 2, -d / 2 + t / 2, PINED, side), box(t, h, d - 2 * t, -w / 2 + t / 2, h / 2, 0, PINED), box(t, h, d - 2 * t, w / 2 - t / 2, h / 2, 0, PINED), box(w - 2 * t, 0.01, d - 2 * t, 0, h * 0.60, 0, STRAW));
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, g = new THREE.BoxGeometry(0.05 + 0.03 * ((i * 7) % 3) / 2, 0.003, 0.005).rotateZ(0.25 * Math.sin(i * 3.1)).rotateY(a).translate((((i * 61) % 100) / 100 - 0.5) * (w - 0.08), h * 0.66 + 0.012 * ((i * 5) % 4) / 3, (((i * 37) % 100) / 100 - 0.5) * (d - 0.07)); out.push(dress(g, i % 3 ? STRAW : '#b98d3f')); }
+    for (let i = 0; i < 4; i++) { const g = stick(0.19, 0.0175, 1.2 + i, 0.03); g.rotateZ(-Math.PI / 2 + 0.05); g.translate(-0.115 + 0.006 * i, h * 0.80 + 0.004 * (i % 2), -0.066 + i * 0.043); out.push(g); }
+    for (const x of [-1, 1]) out.push(box(0.02, 0.028, d * 0.6, x * (w / 2 + 0.01), h * 0.62, 0, PINED)); return mergeGeometries(out); },
+  'ammo-dynamite': () => { const out = [-1, 1].map((s) => stick(0.196, 0.0185, s > 0 ? 0.5 : -2.4, 0.034).translate(s * 0.0186, 0.002 * s, 0)); for (const y of [0.052, 0.140]) out.push(tube(Array.from({ length: 10 }, (_, j) => { const a = (j / 10) * TAU, c = Math.cos(a); return [(c > 0 ? 1 : -1) * 0.0186 * (Math.abs(c) > 0.2 ? 1 : 0) + 0.0205 * c, y, 0.0205 * Math.sin(a)]; }), 0.0032, 4, () => CORD, true)); const g = mergeGeometries(out); return g; },
+  'ammo-revolver': () => { const w = 0.150, h = 0.072, d = 0.104; return mergeGeometries([...carton(w, h, d, BUFF, 'rounds', 'roundsLid', '#6b5433'), ...heads('rounds', w, h, d)]); },
+  'ammo-shotgun': () => { const w = 0.156, h = 0.080, d = 0.110; return mergeGeometries([...carton(w, h, d, GREEN, 'shells', 'shellsLid', '#26331f'), ...heads('shells', w, h, d)]); },
+  'ammo-longrifle': () => { const w = 0.182, h = 0.052, d = 0.062; return mergeGeometries([...carton(w, h, d, BLUE, 'big', 'bigLid', '#1c343d').slice(0, 5), ...[0, 1, 2, 3, 4].map((i) => longRound((i - 2) * 0.033, h * 0.62 - 0.02, 0, [0.05, -0.04, 0, 0.06, -0.07][i]))]); },
+  tonic: () => { const out = [rod(0.030, 0.030, 0.100, 0, 0, 0, AMBER, 8), rod(0.030, 0.0125, 0.022, 0, 0.100, 0, '#b8722b', 8), rod(0.0115, 0.0115, 0.028, 0, 0.122, 0, AMBER, 8), rod(0.0155, 0.0155, 0.009, 0, 0.147, 0, '#7a4516', 8), rod(0.0095, 0.011, 0.018, 0, 0.156, 0, '#c29a66', 7)]; out.push(dress(new THREE.CylinderGeometry(0.0306, 0.0306, 0.074, 8, 1, true).translate(0, 0.050, 0), '#ffffff', (nn, uv) => ['tonic', (uv[0] * 2) % 1.0001, uv[1]])); return mergeGeometries(out); },
+  canteen: () => { const face = (k) => (nn, uv, p) => (Math.abs(nn[2]) > 0.55 ? ['canteen', 0.5 + (p[0] / 0.098) * 0.48, 0.5 + (p[1] / 0.098) * 0.48] : null), n = 14, out = [];
+    out.push(dress(new THREE.CylinderGeometry(0.096, 0.096, 0.026, n, 1, true).rotateX(Math.PI / 2), '#4b6069')); for (const s of [1, -1]) out.push(dress(new THREE.CylinderGeometry(s > 0 ? 0.060 : 0.096, s > 0 ? 0.096 : 0.060, 0.016, n, 1, false).rotateX(Math.PI / 2).translate(0, 0, s * 0.021), WOOL, face(s)));
+    out.push(rod(0.014, 0.012, 0.022, 0, 0.092, 0, '#a9aeb0', 7), rod(0.010, 0.012, 0.016, 0, 0.114, 0, '#c29a66', 7), tube([[0.012, 0.126, 0], [0.026, 0.118, 0.006], [0.030, 0.10, 0.010], [0.026, 0.088, 0.012]], 0.0022, 4, () => '#8f979b'));
+    out.push(tube(Array.from({ length: 15 }, (_, i) => { const a = -0.95 + (i / 14) * (Math.PI + 1.9); return [0.101 * Math.cos(a) * (Math.sin(a) > 0.4 ? 1 + (Math.sin(a) - 0.4) * 0.22 : 1), 0.101 * Math.sin(a) + (Math.sin(a) > 0.5 ? (Math.sin(a) - 0.5) * 0.17 : 0), 0]; }), 0.0085, 4, () => '#8a5a34')); return mergeGeometries(out); },
+  'key-iron': () => key(IRON, '#4c555e', 0), 'key-brass': () => key(BRASS, BRASSD, 1),
+};
+/** A door's key: the bow, the collar, the shank, the bit with its cuts. */
+function key(k, dark, kind) {
+  const out = []; if (kind) for (const [x, y] of [[-0.013, 0.070], [0.013, 0.070], [0, 0.090]]) out.push(dress(new THREE.TorusGeometry(0.0125, 0.0042, 5, 10).translate(x, y, 0), k)); else out.push(dress(new THREE.TorusGeometry(0.021, 0.0050, 5, 12).scale(1.12, 0.9, 1).translate(0, 0.076, 0), k));
+  out.push(rod(0.0085, 0.0085, 0.006, 0, 0.050, 0, dark, 7), rod(0.0052, 0.0052, 0.110, 0, -0.055, 0, k, 6), rod(0.0072, 0.0072, 0.004, 0, 0.042, 0, k, 7));
+  const teeth = kind ? [[0.005, -0.052], [0.028, -0.052], [0.028, -0.040], [0.018, -0.040], [0.018, -0.034], [0.028, -0.034], [0.028, -0.022], [0.005, -0.022]] : [[0.005, -0.053], [0.026, -0.053], [0.026, -0.046], [0.016, -0.046], [0.016, -0.041], [0.030, -0.041], [0.030, -0.034], [0.016, -0.034], [0.016, -0.029], [0.026, -0.029], [0.026, -0.021], [0.005, -0.021]];
+  out.push(dress(new THREE.ExtrudeGeometry(new THREE.Shape(teeth.map(([x, y]) => new THREE.Vector2(x, y))), { depth: 0.005, bevelEnabled: false }).translate(0, 0, -0.0025), k)); return mergeGeometries(out);
+}
+/** How it is shown while it floats and turns: tilt (radians about x, before the turn) and how many times its own size, so it is seen across a street. */
+export const SHOW = { 'weapon-rifle': [-0.35, 1.0], 'weapon-shotgun': [-0.35, 1.1], 'weapon-sawnoff': [-0.35, 1.35], 'weapon-longrifle': [-0.35, 0.95], 'weapon-heavy': [-0.35, 1.7], 'weapon-pair': [0, 1.45], 'weapon-derringer': [-0.35, 2.4], 'weapon-dynamite': [0, 1.15], 'weapon-lasso': [0, 1.25], knife: [-0.7, 1.5], 'ammo-revolver': [0, 1.5], 'ammo-shotgun': [0, 1.5], 'ammo-longrifle': [0, 1.4], 'ammo-dynamite': [0.3, 1.35], tonic: [0, 1.45], canteen: [0, 1.25], 'key-iron': [0, 2.1], 'key-brass': [0, 2.1] };
+/** Corners that differ by less than can be seen are made one: a third of the file. */
+const weld = (g) => { for (const [k, n] of [['normal', 40], ['color', 48], ['position', 20000]]) { const a = g.attributes[k].array; for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * n) / n; } const out = mergeVertices(g, 1e-5); out.normalizeNormals(); out.computeBoundingBox(); return out; };
+export function foundThings() { const shapes = {}; for (const [k, make] of Object.entries(MAKE)) shapes[k] = weld(middle(make())); return { shapes, picture: picture() }; }

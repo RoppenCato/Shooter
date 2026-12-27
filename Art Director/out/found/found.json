@@ -1,0 +1,229 @@
+{
+  "file": "found.glb",
+  "madeBy": "Virgil, AD",
+  "made": "2026-12-27",
+  "units": "metres at its real size, y up, a gun's muzzle towards +z, each round its own middle",
+  "material": "found: the picture times the colours of the corners, no metal",
+  "show": "how it floats: turned `tilt` about x inside the turning, and `scale` times its size",
+  "same": {
+    "ammo-rifle": "ammo-revolver"
+  },
+  "models": {
+    "weapon-rifle": {
+      "triangles": 1240,
+      "size": [
+        0.04,
+        0.166,
+        1.086
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1
+      }
+    },
+    "weapon-shotgun": {
+      "triangles": 1264,
+      "size": [
+        0.059,
+        0.177,
+        1.105
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.1
+      }
+    },
+    "weapon-sawnoff": {
+      "triangles": 1107,
+      "size": [
+        0.059,
+        0.149,
+        0.433
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.35
+      }
+    },
+    "weapon-longrifle": {
+      "triangles": 1536,
+      "size": [
+        0.055,
+        0.209,
+        1.22
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 0.95
+      }
+    },
+    "weapon-heavy": {
+      "triangles": 1974,
+      "size": [
+        0.055,
+        0.155,
+        0.302
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.7
+      }
+    },
+    "weapon-derringer": {
+      "triangles": 844,
+      "size": [
+        0.024,
+        0.095,
+        0.134
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 2.4
+      }
+    },
+    "knife": {
+      "triangles": 252,
+      "size": [
+        0.022,
+        0.067,
+        0.387
+      ],
+      "show": {
+        "tilt": -0.7,
+        "scale": 1.5
+      }
+    },
+    "weapon-pair": {
+      "triangles": 3340,
+      "size": [
+        0.101,
+        0.267,
+        0.259
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.45
+      }
+    },
+    "weapon-lasso": {
+      "triangles": 1270,
+      "size": [
+        0.083,
+        0.353,
+        0.324
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.25
+      }
+    },
+    "weapon-dynamite": {
+      "triangles": 796,
+      "size": [
+        0.38,
+        0.164,
+        0.22
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.15
+      }
+    },
+    "ammo-dynamite": {
+      "triangles": 360,
+      "size": [
+        0.101,
+        0.263,
+        0.045
+      ],
+      "show": {
+        "tilt": 0.3,
+        "scale": 1.35
+      }
+    },
+    "ammo-revolver": {
+      "triangles": 744,
+      "size": [
+        0.15,
+        0.162,
+        0.131
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.5
+      }
+    },
+    "ammo-shotgun": {
+      "triangles": 408,
+      "size": [
+        0.156,
+        0.176,
+        0.138
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.5
+      }
+    },
+    "ammo-longrifle": {
+      "triangles": 410,
+      "size": [
+        0.182,
+        0.122,
+        0.062
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.4
+      }
+    },
+    "tonic": {
+      "triangles": 172,
+      "size": [
+        0.061,
+        0.174,
+        0.061
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.45
+      }
+    },
+    "canteen": {
+      "triangles": 332,
+      "size": [
+        0.217,
+        0.29,
+        0.058
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.25
+      }
+    },
+    "key-iron": {
+      "triangles": 244,
+      "size": [
+        0.059,
+        0.154,
+        0.016
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 2.1
+      }
+    },
+    "key-brass": {
+      "triangles": 408,
+      "size": [
+        0.059,
+        0.161,
+        0.016
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 2.1
+      }
+    }
+  }
+}
