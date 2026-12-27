@@ -251,6 +251,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   big beams under the houses making it look fragile yet well built."
 - 2026-12-27: how that town looks, of Virgil, AD's three pictures the first, the town on stilts, in Virgil, AD's chat: "This ideq looks the best so far. Would be
   cool with a cart that goes into the mountain also." And of the level as it stood in the game, with that same picture: "It should be more like this look".
+- 2026-12-27: how the train looks from outside, of Virgil, AD's three, in Virgil, AD's chat: "The lady", the green and gold passenger train through golden
+  grass. The sun stands lower and in the west there, so that the sides of the train shine (Virgil, AD's and mine).
 
 ## Open questions
 
