@@ -13,6 +13,11 @@ import { log, save, done, query } from './lib/boot.js';
 import { loadLook } from './lib/look.js';
 import { finishStill } from './lib/still.js';
 import { grounds } from './lib/circus/grounds.js';
+import { plans } from './lib/houses/index.js';
+import { usePlans } from './lib/circus/works.js';
+import { CIRCUS } from '/game/data/circus.js';
+import './lib/paper/prints3.js';
+usePlans({ ...plans(), ...CIRCUS });
 const q = query(), size = (q.size ?? '1920x1080').split('x').map(Number), N = (k, d) => Number(q[k] ?? d), name = q.place ?? 'funhouse', o = { look: await loadLook(), size, plain: q.plain === '1', quick: q.quick === '1' }; let T, views;
 if (name === 'all') { const { event } = await import('./lib/circus/event.js'); const e = await event(); T = await grounds({ ...o, ...e }); views = e.views; }
 else { const m = await import(`./lib/circus/${q.file ?? name}.js`), P = await m[q.fn ?? name](); T = await grounds({ ...o, sets: [{ P, at: [0, 0], deg: 0 }], ground: 34}); views = P.views; log(P.id, P.boxes.length, 'boxes', P.lamps.length, 'lamps', P.bulbs.length, 'bulbs', P.figs.length, 'figures'); }

@@ -170,14 +170,21 @@ lakes, `out\concepts-lake\`; and before it: "cozy big village by a big lake"). H
 
 ## The Paper Circus
 
-**Old circus prints, cut out and stood in layers** (Robin, 2026-12-27, with five pictures of his own: "For the paper im thinking
-this kind of style"; and before it: "lots of those "papercut figures" style if you know what i mean. With moving parts and
-layers"). How I read it (mine), still to be said yes to on `out\concepts-circus\4.jpg`:
+**Old circus prints, cut out and stood in layers.** Robin sent five pictures of his own (2026-12-27: "For the paper im thinking
+this kind of style"; before it: "lots of those "papercut figures" style if you know what i mean. With moving parts and layers"),
+and said yes to the still made from them, `out\concepts-circus\4.jpg` (Robin, 2026-12-27): "Yeah thia paper looks much better. Now
+it needs to be connected and fit with circusbuildings, tents and normal buildings so you cqn build a big circus event level", with
+a fun house ("scale is weird. Optical illusions. Uneven. Walking inside feels weird and crooked"), a mirror house and a shooting
+range. How I do it (mine):
 
 - Engraved ink lines that follow the form, a pale cut edge round every card, a shadow on the card behind.
+- Houses, tents, floors and doors in the same ink: every wall is a printed sheet, every corner has its cut edge, every flat piece is
+  a card. Nothing in the place is painted in the town's way but the men, the guns and the glass.
 - Faded print colours: wine red, old gold, sea green, cream. A violet night with ruled lines and rays.
-- Rows of small glass lamps in amber, sea green, rose and violet.
+- Rows of small glass lamps in amber, sea green, rose and violet. Lamps are what one walks towards.
 - Here the cloth may be wine red, and a nose may be red. Everywhere else red stays the outlaw's and the blood's.
+- What tricks the eye keeps the hand honest: a floor that looks crooked is walked as it is, a mirror breaks with one ball, and a way
+  through is never hidden by a trick alone.
 - His pictures are a board. Nothing in them is copied, and they never go into git.
 
 ## What "beautiful and historical" means on the screen

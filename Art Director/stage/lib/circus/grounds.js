@@ -11,17 +11,13 @@ import { standPrint, lampRow } from '../paper/print.js';
 import '../paper/prints2.js';
 import { wardrobe } from '../gang-out.js';
 import { makeOutlaws } from '../outlaws.js';
-import { inkMat, shape, bake, readInk } from './mat.js';
+import { inkMat, shape, readInk } from './mat.js';
+import { bake } from './bake.js';
 import { Mesh } from './kit.js';
+import { nightSky } from './night.js';
+import { floor } from './floor.js';
 const D = Math.PI / 180;
 
-function nightSky(scene, look) {
-  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d'), X = 1024, Y = 830; g.fillStyle = '#1b1540'; g.fillRect(0, 0, 2048, 1024); for (let i = 0; i < 40; i += 2) { const a = (i / 40) * Math.PI * 2, b = ((i + 1) / 40) * Math.PI * 2; g.fillStyle = '#4a2f63'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(a) * 2400, Y + Math.sin(a) * 2400); g.lineTo(X + Math.cos(b) * 2400, Y + Math.sin(b) * 2400); g.fill(); }
-  const r = g.createRadialGradient(X, Y, 60, X, Y, 1150); r.addColorStop(0, 'rgba(190,96,120,0.75)'); r.addColorStop(0.3, 'rgba(120,64,120,0.42)'); r.addColorStop(1, 'rgba(16,12,40,0.55)'); g.fillStyle = r; g.fillRect(0, 0, 2048, 1024); g.fillStyle = '#120e2a'; for (let y = 0, k = 0; y < 1024; y += 7, k++) { const w = 1.0 + 2.6 * (1 - y / 1024); g.beginPath(); for (let x = 0; x <= 2048; x += 16) g.lineTo(x, y + Math.sin(x * 0.013 + k * 0.9) * 0.8); for (let x = 2048; x >= 0; x -= 16) g.lineTo(x, y + w + Math.sin(x * 0.013 + k * 0.9) * 0.8 + Math.sin(x * 0.05 + k) * 0.3); g.fill(); }
-  for (let i = 0; i < 90; i++) { const x = (i * 733.7) % 2048, y = ((i * 397.3) % 760), R = 2.5 + (i * 7 % 5); g.fillStyle = '#e8d9b0'; g.beginPath(); for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2, q = k % 2 ? R * 0.35 : R * 1.5; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); }
-  g.globalCompositeOperation = 'destination-in'; const f = g.createLinearGradient(0, 0, 0, 1024); for (const [u, a] of [[0, 0], [0.3, 1], [1, 1]]) f.addColorStop(u, `rgba(0,0,0,${a})`); g.fillStyle = f; g.fillRect(0, 0, 2048, 1024);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.x = -2; const m = new THREE.Mesh(new THREE.CylinderGeometry(900, 900, 900, 64, 1, true, 0, Math.PI * 2), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, transparent: true, depthWrite: false })); t.offset.x = 0.5; m.position.y = 450 - 170; m.renderOrder = -9; scene.add(m);
-}
 /** sets: [{ P: a Place, at: [x, z], deg, y }]; figs: paper figures of the grounds in the form of show4's PLACE; lamps: [{ x, y, z, c, power, reach }]; bulbs: [[x, y, z, color, r]]; ground: half its size. */
 export async function grounds({ look, size = [1920, 1080], sets = [], figs = [], lamps = [], bulbs = [], men = [], plain = false, quick = false, ground = 60, gun: weapon = true, ink = '/work/circus/ink.webp', }) {
   const [W, H] = size, sky = structuredClone(look.skies.night), Pal = look.palette, hand = structuredClone(HANDS[2]); hand.finish = { glow: 0.42, vignette: 0.4, grain: 0.03, filter: 'saturate(1.06) contrast(1.07)' };
@@ -29,7 +25,7 @@ export async function grounds({ look, size = [1920, 1080], sets = [], figs = [],
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, stencil: true }); renderer.info.autoReset = false; renderer.setSize(W, H, false); const scene = new THREE.Scene(), kit = makeKit(Pal, 'bold');
   const lit = applyLook(renderer, scene, sky, { clouds: paintClouds(sky, { hand: 'bold', heroes: [], seed: 5 }), land: paintLand(sky, { rock: Pal.rock }), middle: new THREE.Vector3(0, 0, -14), shadowBox: 30, shadowSize: 2048, shadowSoft: 0.6 });
   light.uMoonDir.value.copy(lit.sunWay); light.uMoon.value.set('#b7a6f2').multiplyScalar(0.34); light.uSky.value.set('#8d83d8').multiplyScalar(0.56); light.uLow.value.set('#8a4f86').multiplyScalar(0.5); light.uHaze.value.set(sky.haze.color); light.uThick.value = sky.haze.density; light.uReach.value = 3.6; shadowInk.set(0.018, 0.012, 0.06, 0.58);
-  nightSky(scene, sky); await readInk(ink); const t0 = performance.now(), mat = inkMat(0), cam = new THREE.PerspectiveCamera(60, W / H, 0.03, 6000); cam.rotation.order = 'YXZ'; scene.add(cam);
+  scene.add(nightSky()); await readInk(ink); const t0 = performance.now(), mat = inkMat(0), cam = new THREE.PerspectiveCamera(60, W / H, 0.03, 6000); cam.rotation.order = 'YXZ'; scene.add(cam);
   const all = [...lamps], alive = [], strings = [], turn = [], eyes = [], rows = new Map(), counts = {}, gang = makeOutlaws(scene, { ...wardrobe(), seed: 4 }), guys = [];
   for (const s of sets) { s.cos = Math.cos((s.deg ?? 0) * D); s.sin = Math.sin((s.deg ?? 0) * D); s.y ??= 0; s.to = ([x, y, z]) => [s.at[0] + x * s.cos + z * s.sin, y + s.y, s.at[1] - x * s.sin + z * s.cos]; s.from = ([x, y, z]) => { const a = x - s.at[0], b = z - s.at[1]; return [a * s.cos - b * s.sin, y - s.y, a * s.sin + b * s.cos]; }; for (const l of s.P.lamps) { const [x, y, z] = s.to([l.x, l.y, l.z]); all.push({ ...l, x, y, z, set: s }); } for (const [x, y, z, c, r] of s.P.bulbs) bulbs.push([...s.to([x, y, z]), c, r]); }
   const shift = (m, at) => (at ? Object.assign(Object.create(Mesh.prototype), m, { pos: m.pos.map((v, i) => v + at[i % 3]) }) : m);
@@ -40,8 +36,7 @@ export async function grounds({ look, size = [1920, 1080], sets = [], figs = [],
     for (const m of s.P.men) { const p = s.to(m.at); guys.push({ room: s.P.id, ...m, x: p[0], y: p[1], z: p[2], yaw: m.yaw + (s.deg ?? 0) * D }); }
   }
   // the ground: trodden earth with the lamps' light on it and the shade of what stands there
-  { const g = new Mesh(), n = Math.round(ground / 0.6), R = ground, holes = sets.flatMap((s) => s.P.floors ?? []); const N = Math.min(n, 170), st = (2 * R) / N; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = -R + i * st, z = -R + j * st; g.quad([x, 0, z + st], [x + st, 0, z + st], [x + st, 0, z], [x, 0, z], 'ground', { uv: [x + 200, -z + 200] }); } void holes;
-    const far = 380; for (const [a, b, c, d] of [[-far, -far, far, -R], [-far, R, far, far], [-far, -R, -R, R], [R, -R, far, R]]) g.quad([a, 0, d], [c, 0, d], [c, 0, b], [a, 0, b], 'ground', { uv: [a + 400, -d + 400] });
+  { const g = floor(ground);
     const block = sets.map((s) => { const m = Object.assign(new Mesh(), {}); for (const e of s.still) { const v = m.verts; for (let i = 0; i < e.verts; i++) { m.pos.push(...s.to([e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]])); m.own.push(e.own[i]); } for (const k of e.idx) m.idx.push(k + v); } return m; }); const B = bake([g], all, { quick, block, room: 0.02 }), m = new THREE.Mesh(shape(g, B[0]), mat); m.name = 'ground'; scene.add(m); }
   for (const [name, x, z, a, k = 1, late = 0, y = 0, mirror = 0, o = {}] of figs) { const f = standPrint(name, { ...o, k, late }); f.position.set(x, y, z); f.rotation.y = a * D; if (o.tilt) f.rotation.z = o.tilt; if (o.flat) { f.rotation.set(Math.PI / 2, 0, a * D); f.scale.set(1, -1, 1); } if (mirror) f.scale.x = -1; scene.add(f); alive.push(f); }
   for (const b of bulbs) { const r = (b[4] ?? 0.05).toFixed(3); if (!rows.has(r)) rows.set(r, []); rows.get(r).push(b.slice(0, 4)); } for (const [r, list] of rows) { const l = lampRow(list, 0, Number(r), undefined, { run: 5 }); scene.add(l); strings.push(l); }

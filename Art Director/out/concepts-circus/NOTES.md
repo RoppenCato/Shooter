@@ -1,6 +1,6 @@
 # The circus of paper
 
-Virgil, AD, 2026-12-27. **Waits for Robin's word on picture 4.** Nothing here is built for the game yet.
+Virgil, AD, 2026-12-27. **Picture 4 is the pick** (Robin, 2026-12-27: "Yeah thia paper looks much better"). Built for the game in `..\circus\`.
 
 ## 4: old prints, cut out (after Robin's own pictures)
 

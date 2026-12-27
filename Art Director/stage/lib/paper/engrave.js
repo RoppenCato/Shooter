@@ -79,5 +79,5 @@ function draw(card, s, pad) {
 export function engrave(cards, { s = 180, pad = 6, wide = 2048 } = {}) {
   const D = cards.map((q) => (q.same !== undefined ? null : draw(q, s * (q.fine ?? 1), pad))), order = D.map((d, i) => i).filter((i) => D[i]).sort((a, b) => D[b].H - D[a].H), P = []; let x = 0, y = 0, row = 0, W = 64; const full = max(wide, ...D.filter(Boolean).map((d) => d.W));
   for (const i of order) { const d = D[i]; if (x + d.W > full) { x = 0; y += row; row = 0; } P[i] = [x, y]; x += d.W; row = max(row, d.H); W = max(W, x); } const H = y + row, c = canvas(W, H), g = c.getContext('2d'); for (const i of order) g.drawImage(D[i].c, P[i][0], P[i][1]);
-  return { canvas: c, W, H, uv(i, X, Y) { const j = cards[i].same ?? i, d = D[j], k = s * (cards[j].fine ?? 1), sx = cards[i].mirror ? 2 * (cards[i].axis ?? 0) - X : X; return [(P[j][0] + pad + (sx - d.at[0]) * k) / W, 1 - (P[j][1] + d.H - pad - (Y - d.at[1]) * k) / H]; } };
+  return { canvas: c, W, H, rect: (i) => { const j = cards[i].same ?? i; return [P[j][0], P[j][1], D[j].W, D[j].H, j]; }, uv(i, X, Y) { const j = cards[i].same ?? i, d = D[j], k = s * (cards[j].fine ?? 1), sx = cards[i].mirror ? 2 * (cards[i].axis ?? 0) - X : X; return [(P[j][0] + pad + (sx - d.at[0]) * k) / W, 1 - (P[j][1] + d.H - pad - (Y - d.at[1]) * k) / H]; } };
 }

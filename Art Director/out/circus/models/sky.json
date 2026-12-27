@@ -1,0 +1,68 @@
+{
+ "name": "The circus by night",
+ "sun": {
+  "azimuth": 228,
+  "height": 38,
+  "color": "#c3b4ee",
+  "power": 2.1
+ },
+ "sky": {
+  "top": "#100d26",
+  "mid": "#231b45",
+  "low": "#43305f",
+  "horizon": "#7b4c6c",
+  "glow": "#7a5480",
+  "ground": "#1a1428"
+ },
+ "clouds": {
+  "cover": 0,
+  "much": 0,
+  "lit": "#8a7cc0",
+  "shade": "#2a2148",
+  "rim": "#b9a4e0"
+ },
+ "fill": {
+  "sky": "#6a5fc0",
+  "ground": "#5a3a5c",
+  "power": 0.95,
+  "roof": {
+   "above": 0.6,
+   "below": 0.7
+  }
+ },
+ "haze": {
+  "color": "#2c2248",
+  "density": 0.0075
+ },
+ "exposure": 1.06,
+ "stars": 0.6,
+ "air": {
+  "glow": {
+   "color": "#7a5480",
+   "bright": 1,
+   "tight": 4,
+   "much": 0.3,
+   "thick": 0.6
+  },
+  "shade": {
+   "dark": 0
+  },
+  "skim": 0.4,
+  "beams": {
+   "color": "#b7a6f2",
+   "power": 0
+  },
+  "veil": {
+   "color": "#7a5480",
+   "much": 0
+  },
+  "eye": {
+   "much": 0.3
+  }
+ },
+ "finish": {
+  "deep": 0.2,
+  "rich": 1.08,
+  "vignette": 0.36
+ }
+}

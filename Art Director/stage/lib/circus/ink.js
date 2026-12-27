@@ -102,9 +102,9 @@ const OWN = {
   eye: () => plate(2, 2, [P('#c9953f', box(0, 0, 2, 2), { flat: 1, dark: 0.1 }), P('#d9a94e', oval(1, 1, 1.25), { bend: 0.3 }), ...ring(1, 1, 0.56, 46, (x, y, a) => leaf(x, y, a, 0.36 + 0.12 * sin(a * 9), 0.05)).map((l) => P(Q.olive, l, { line: 0.004 })), P(Q.ink, oval(1, 1, 0.5, 0.62), { flat: 1, dark: 0.95 }), P(Q.ivory, oval(0.84, 1.28, 0.1, 0.13, 18), { flat: 1, dark: 0, line: 0 })], { pitch: 0.03 }),
   pips: () => { const at = { 1: [[0, 0]], 2: [[-1, 1], [1, -1]], 3: [[-1, 1], [0, 0], [1, -1]], 4: [[-1, 1], [1, 1], [-1, -1], [1, -1]], 5: [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]], 6: [[-1, 1], [1, 1], [-1, 0], [1, 0], [-1, -1], [1, -1]] }; return plate(3, 3, Array.from({ length: 9 }, (_, i) => { const n = (i % 6) + 1, x = (i % 3) + 0.5, y = floor(i / 3) + 0.5; return [P(Q.ivory, box(x - 0.5, y - 0.5, x + 0.5, y + 0.5), { a: 0.8, round: 0.25, line: 0 }), ...at[n].map(([a, b]) => P(n === 1 ? Q.wine : Q.ink, oval(x + a * 0.26, y + b * 0.26, n === 1 ? 0.17 : 0.1, n === 1 ? 0.17 : 0.1, 20), { dark: 0.4 }))]; }).flat(), { pitch: 0.035 }); },
 };
-export const SHEET = [...LAYERS, ...MORE];
+export { SHEET, ACROSS } from './sheet.js';
+import { SHEET, ACROSS } from './sheet.js';
 /** One surface of the circus, 512 px square. */
 export function inked(name) { if (OWN[name]) return OWN[name](); const h = HOW[name]; if (!h) throw new Error(`no ink for "${name}"`); return cut(paintLayer(name), h); }
-export const ACROSS = 6;
 /** All of them on one sheet, six across, in the order of the names. */
 export function inkSheet() { const c = canvas(S * ACROSS, S * Math.ceil(SHEET.length / ACROSS)), g = c.getContext('2d'); SHEET.forEach((l, i) => g.drawImage(inked(l.name), (i % ACROSS) * S, floor(i / ACROSS) * S)); return c; }

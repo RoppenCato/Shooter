@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The circus, written out for the game</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// node tools/shot.js "stage/circus-export.html?part=prints,light,ink&k=0.5" --wait 600   -> work\circus\out\: prints.webp (the figures' sheet), prints.raw, light.raw, ink.webp, plans.json
+// tools\circus-out.mjs then packs them and copies the game's code beside them.   Virgil, AD, 2026-12-27.
+import { log, save, done, query } from './lib/boot.js';
+import * as THREE from 'three';
+import { LAYOUT, FIGS, OPEN } from './lib/circus/event.js';
+import { plans } from './lib/houses/index.js';
+import { usePlans } from './lib/circus/works.js';
+import { CIRCUS } from '/game/data/circus.js';
+import { KINDS } from './lib/circus/kinds.js';
+import { floor } from './lib/circus/floor.js';
+import { bake } from './lib/circus/bake.js';
+import { print } from './lib/paper/print.js';
+import { moves } from './lib/paper/moves.js';
+import { CAST } from './lib/paper/prints3.js';
+const q = query(), part = (q.part ?? 'prints,light,ink,plans').split(','), K = Number(q.k ?? 0.5), D = Math.PI / 180, all = plans(); usePlans({ ...all, ...CIRCUS }); const sets = LAYOUT().map(([make, at, deg]) => ({ P: make(), at, deg }));
+const put = (name, u8) => fetch('/save?file=' + encodeURIComponent(name), { method: 'POST', body: u8 });
+const pack = (head, ...arrays) => { const h = new TextEncoder().encode(JSON.stringify(head)), n = 4 + h.length + ((4 - (h.length % 4)) % 4), u = new Uint8Array(n + arrays.reduce((s, a) => s + a.byteLength, 0)); new DataView(u.buffer).setUint32(0, h.length, true); u.set(h, 4); let at = n; for (const a of arrays) { u.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), at); at += a.byteLength; } return u; };
+
+if (part.includes('prints')) {
+  // every picture once, at the finest it is asked for
+  const want = new Map(), ask = (name, o = {}) => { const k = o.key ?? name, w = want.get(k); if (!w) want.set(k, { name, ...o, s: o.s ?? 180 }); else w.s = Math.max(w.s, o.s ?? 180); };
+  for (const s of sets) for (const f of s.P.figs) ask(f.name, f.print); for (const f of FIGS) ask(f[0], f[8]); for (const [name, , o] of Object.values(KINDS)) ask(name, o);
+  const only = q.only?.split(','), list = [...want].filter(([k]) => !only || only.includes(k)).map(([key, o]) => ({ key, o, P: print(o.name, { ...o, key }) })), rects = new Map();
+  for (const e of list) e.at = e.P.cards.map((_, i) => { const [x, y, w, h, j] = e.P.rect(i), id = e.key + '/' + j; if (!rects.has(id)) rects.set(id, { from: e.P.canvas, x, y, w, h, W: Math.max(2, Math.round(w * K)), H: Math.max(2, Math.round(h * K)) }); return rects.get(id); });
+  // onto one sheet, card by card, the tall ones first; each into the lowest place it fits (a skyline)
+  const W = 4096, gap = 3, R = [...rects.values()].sort((a, b) => b.H - a.H || b.W - a.W), sky = [[0, 0, W]]; let H = 0;
+  for (const r of R) { let best = null; for (let i = 0; i < sky.length; i++) { const x = sky[i][0]; if (x + r.W + gap > W) break; let y = 0, need = r.W + gap; for (let j = i; j < sky.length && need > 0; j++) { y = Math.max(y, sky[j][1]); need -= sky[j][2]; } if (!best || y + r.H < best[1] + r.H) best = [x, y]; } r.X = best[0]; r.Y = best[1]; H = Math.max(H, r.Y + r.H + gap); const a = r.X, b = r.X + r.W + gap, out = []; for (const [x, y, w] of sky) { if (x + w <= a || x >= b) out.push([x, y, w]); else { if (x < a) out.push([x, y, a - x]); if (x + w > b) out.push([b, y, x + w - b]); } } out.push([a, r.Y + r.H + gap, b - a]); out.sort((p, q) => p[0] - q[0]); sky.splice(0, sky.length, ...out); }
+  const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'); g.fillStyle = '#dccba4'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; for (const r of R) g.drawImage(r.from, r.x, r.y, r.w, r.h, r.X, r.Y, r.W, r.H);
+  const pts = [], tris = [], prints = {}; const hex = (e) => e.pieces.map((p) => [p.c, Math.abs(p.l.reduce((s, a, i) => { const b = p.l[(i + 1) % p.l.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0))]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '#dccba4', r4 = (v) => Math.round(v * 1e5) / 1e5;
+  for (const { key, P, at } of list) { const cards = P.cards.map((e, i) => { const U = P.geos[i].userData, r = at[i], to = (x, y) => { const [u, v] = P.uv(i, x, y); return [r.X + ((u * P.size[0] - r.x) * r.W) / r.w, r.Y + (((1 - v) * P.size[1] - r.y) * r.H) / r.h]; }, [u0, v0] = to(0, 0), [u1, v1] = to(1, 1), m = moves(e); for (const l of [...U.L, ...U.H]) for (const p of l) pts.push(Math.round(p[0] * 1000), Math.round(p[1] * 1000)); tris.push(...U.tris);
+      return { z: r4(e.z), ...(e.glow ? { g: e.glow } : {}), c: hex(e), l: U.L.map((l) => l.length), h: U.H.map((l) => l.length), t: U.tris.length / 3, m: [...m.own, ...m.on, ...m.slide].map(r4), uv: [u0 / W, (u1 - u0) / W, 1 - v0 / H, (v0 - v1) / H].map((v) => Math.round(v * 1e7) / 1e7), ...(e.lamps ? { lamps: e.lamps.map((p) => p.map((v) => (typeof v === 'number' ? r4(v) : v))) } : {}) }; }); prints[key] = { w: P.f.w, h: P.f.h, ...(P.f.hang ? { hang: 1 } : {}), thick: P.thick, cards }; }
+  log('prints', list.length, `sheet ${W}x${H}`, (W * H / 1e6).toFixed(1) + 'M texels', 'points', pts.length / 2, 'triangles', tris.length / 3, 'most in one', Math.max(...tris)); await save(c, 'work/circus/out/prints.png'); await put('work/circus/out/prints.raw', pack({ sheet: [W, H], points: pts.length / 2, tris: tris.length / 3, prints }, Int16Array.from(pts), Uint16Array.from(tris)));
+}
+if (part.includes('light')) {
+  const t0 = performance.now(), lamps = OPEN.lamps.map((l) => ({ ...l })), head = {}, bytes = []; let at = 0; const add = (id, name, B) => { (head[id] ??= {})[name] = [at, B.lamp.length / 3]; bytes.push(B.lamp, B.air); at += B.lamp.length + B.air.length; };
+  for (const s of sets) { s.cos = Math.cos(s.deg * D); s.sin = Math.sin(s.deg * D); s.to = ([x, y, z]) => [s.at[0] + x * s.cos + z * s.sin, y, s.at[1] - x * s.sin + z * s.cos]; s.from = ([x, y, z]) => { const a = x - s.at[0], b = z - s.at[1]; return [a * s.cos - b * s.sin, y, a * s.sin + b * s.cos]; }; for (const l of s.P.lamps) { const [x, y, z] = s.to([l.x, l.y, l.z]); lamps.push({ ...l, x, y, z }); } }
+  const quick = !!q.quick; for (const s of sets) { const near = lamps.map((l) => { const [x, y, z] = s.from([l.x, l.y, l.z]); return { ...l, x, y, z }; }), T0 = Object.fromEntries(s.P.turning.map((t) => [t.mesh, t])), names = Object.keys(s.P.meshes).filter((n) => s.P.meshes[n].idx.length), moved = (n) => { const a = T0[n]?.at ?? (s.P.eye?.mesh === n ? s.P.eye.at : null), m = s.P.meshes[n]; return a ? Object.assign(Object.create(Object.getPrototypeOf(m)), m, { pos: m.pos.map((v, i) => v + a[i % 3]) }) : m; }; const B = bake(names.map(moved), near, { quick }); names.forEach((n, i) => add(s.P.id, n, B[i])); s.still = names.filter((n) => !T0[n] && s.P.eye?.mesh !== n).map((n) => s.P.meshes[n]); log(s.P.id, Math.round(performance.now() - t0) + ' ms'); }
+  const g = floor(OPEN.ground), block = sets.map((s) => { const m = { pos: [], own: [], idx: [] }; for (const e of s.still) { const v = m.pos.length / 3; for (let i = 0; i < e.verts; i++) { m.pos.push(...s.to([e.pos[i * 3], e.pos[i * 3 + 1], e.pos[i * 3 + 2]])); m.own.push(e.own[i]); } for (const k of e.idx) m.idx.push(k + v); } return m; }), B = bake([g], lamps, { quick, block, room: 0.02 }); add('open', 'ground', B[0]);
+  log('light', at, 'bytes', Math.round(performance.now() - t0) + ' ms'); await put('work/circus/out/light.raw', pack(head, ...bytes));
+}
+if (part.includes('plans')) {
+  const r3 = (v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v), out = {}; for (const s of sets) { const P = s.P; out[P.id] = { size: P.size ?? null, boxes: P.boxes.map((b) => b.map((v) => (Array.isArray(v) ? v.map(r3) : r3(v)))), lamps: P.lamps.map((l) => ({ x: r3(l.x), y: r3(l.y), z: r3(l.z) })), posts: P.posts, men: P.men.map((m) => ({ at: m.at?.map(r3), yaw: r3(m.yaw) })), mirrors: P.mirrors, at: s.at, deg: s.deg }; }
+  await put('work/circus/out/places.json', new TextEncoder().encode(JSON.stringify(out))); await put('work/circus/out/houses.json', new TextEncoder().encode(JSON.stringify(Object.fromEntries(['family', 'balcony', 'casa'].map((k) => [k, all[k]])))));
+}
+await done();
+</script>

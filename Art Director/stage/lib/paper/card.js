@@ -3,9 +3,10 @@
 // a draw of its own; the game draws a whole kind at once and moves it in the shader. Virgil, AD, 2026-12-27.
 import * as THREE from 'three';
 import { area } from './scissors.js';
-export const LAMPS = 12; const TAU = Math.PI * 2;
+import { LAMPS, light } from './light.js';
+import { moves } from './moves.js';
+export { LAMPS, light }; const TAU = Math.PI * 2;
 
-export const light = { uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoon: { value: new THREE.Color() }, uSky: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uLampAt: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3(0, -99, 0)) }, uLampOf: { value: Array.from({ length: LAMPS }, () => new THREE.Color(0, 0, 0)) }, uReach: { value: 3.2 }, uHaze: { value: new THREE.Color() }, uThick: { value: 0.006 }, uGlowing: { value: 1.25 }, uSteps: { value: 5 } };
 const VERT = `varying vec3 vW, vN, vP; varying float vEdge; attribute float edge; void main() { vP = position; vEdge = edge; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = `precision highp float; varying vec3 vW, vN, vP; varying float vEdge;
 uniform vec3 uColor, uEdge, uBehind, uMoonDir, uMoon, uSky, uLow, uHaze; uniform vec3 uLampAt[${LAMPS}], uLampOf[${LAMPS}]; uniform float uSelf; uniform float uReach, uThick, uGlow, uGlowing, uSteps; uniform vec3 uAt;
@@ -43,11 +44,10 @@ export function sheet(cut, z, t, fineHole = 0.13) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1)); g.userData.flat = flat; return g;
 }
 const A = new THREE.Matrix4(), B = new THREE.Matrix4();
-/** Where part p is at time t, written into M. */
+/** Where part p is at time t, written into M. A card that hangs on another (`on`) goes where that one goes. */
 export function motion(p, t, M) {
-  M.identity(); if (p.slide) M.makeTranslation(p.slide.x * Math.sin((TAU * t) / p.slide.every), p.slide.y * Math.sin((TAU * t) / p.slide.every + 1), 0);
-  if (p.pin && (p.swing || p.turn)) { let [x, y] = p.pin, a = p.swing ? (p.swing.deg * Math.PI / 180) * Math.sin(TAU * (t / p.swing.every + p.swing.phase)) : (TAU * t) / p.turn.every; if (p.in === 'wheel') { const c = Math.cos(a), q = Math.sin(a); M.multiply(A.makeTranslation(x * c - y * q - x, x * q + y * c - y, 0)); a = 0.09 * Math.sin(t * 1.3 + x); } M.multiply(A.makeTranslation(x, y, 0)).multiply(B.makeRotationZ(a)).multiply(A.makeTranslation(-x, -y, 0)); }
-  return M;
+  const w = moves(p); M.identity(); const turn = ([x, y, deg, phase, rate, spin], to) => { const a = deg * Math.sin(TAU * (t * rate + phase)) + TAU * t * spin; if (deg || spin) to.multiply(A.makeTranslation(x, y, 0)).multiply(B.makeRotationZ(a)).multiply(A.makeTranslation(-x, -y, 0)); };
+  turn(w.on, M); if (w.slide[2]) M.multiply(A.makeTranslation(w.slide[0] * Math.sin(TAU * t * w.slide[2]), w.slide[1] * Math.sin(TAU * t * w.slide[2] + 1), 0)); turn(w.own, M); return M;
 }
 const built = new Map();
 /** A figure in the scene. o: thick (metres of card), shadow (how far a sheet's shadow falls beside it, 0: none), way [x, y]. */

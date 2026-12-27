@@ -2,6 +2,7 @@
 // gathers its meshes, its lamps, the paper figures that belong to it and the boxes that stop a body. Rooms may lean, swell and
 // shrink: they are drawn straight and then moved (push a turned frame, or warp).  Metres, y up, the front to +z.
 // Virgil, AD, 2026-12-27.
+import { KINDS } from './kinds.js';
 import { Mesh, dim } from '../houses/mesh.js';
 import { drawPiece } from '../houses/furniture.js';
 import { cutRects } from '../houses/shell.js';
@@ -86,3 +87,8 @@ export function tent(P, t, o = {}) {
   for (const [x, z] of t.peaks) { const h = y0 + t.peak; m.lathe(x, h - 0.35, z, [[0.34, 0], [0.26, 0.25], [0.1, 0.42], [0.2, 0.62], [0.24, 0.8], [0.14, 0.98], [0.03, 1.2], [0.028, 3.0]], 8, 'wood', { tint: t.trim }); P.fig('pennant', x, h + 1.55, z, o.flag ?? 0, (o.flagK ?? 1), { print: { s: 90, coarse: 1.3, self: 0.25, args: [o.flagC ?? t.trim] , key: 'pennant' + (o.flagC ?? t.trim) } }); if (o.pole !== 0) inn.rod([x, y0, z], [x, h, z], 0.13, 0.1, 8, 'wood', { tint: T.cream }); }
   return { ringAt, roofP };
 }
+/** A great printed bill on an outer wall: rays in a frame, the paper figures before it ([kind, right, up, size]), a row of bulbs and a light above. x, z: the wall's face; turn: which way it looks (0 is +z). */
+export function bill(P, m, x, z, turn, w, y0, y1, frame, figs, glow = GLOW.warm) { const a = (turn * Math.PI) / 180, S = Math.sin(a), C = Math.cos(a), at = (u, out) => [x + C * u + S * out, z - S * u + C * out];
+  within(m, [x + S * 0.07, 0, z + C * 0.07, a], () => { face(m, -w / 2, w / 2, [[y0, y1, 'rays', '#ffffff', { whole: true }]], [], { split: 1.5 }); for (const [l, b, r, t] of [[-w / 2 - 0.09, y0 - 0.09, w / 2 + 0.09, y0], [-w / 2 - 0.09, y1, w / 2 + 0.09, y1 + 0.09], [-w / 2 - 0.09, y0, -w / 2, y1], [w / 2, y0, w / 2 + 0.09, y1]]) m.box(l, b, -0.05, r, t, 0.07, 'wood', { tint: frame }); });
+  for (const [kind, u, v, k, more = {}] of figs) { const [name, , print] = KINDS[kind], [X, Z] = at(u, 0.16); P.fig(name, X, v, Z, turn, k, { ...more, print }); }
+  const n = Math.round(w / 0.38), [lx, lz] = at(0, 1.3); P.row(Array.from({ length: n }, (_, i) => { const [X, Z] = at(-w / 2 + ((i + 0.5) * w) / n, 0.14); return [X, y1 + 0.14, Z]; }), 0.4, { r: 0.05 }); P.lamp(lx, y1 - 0.5, lz, { c: glow, power: 2.2, reach: 3.4 }); return P; }

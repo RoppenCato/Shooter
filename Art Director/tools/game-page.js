@@ -47,7 +47,7 @@ export async function shot(name, place) {
 /** Draws one frame (n: some more first) and saves it as it is, with nothing moved. type 'jpg': small ones, for a film; dt: a frame's length. */
 export async function snap(name, n = 1, type = 'png', dt = 1 / 60) {
   const d = dev(), was = d.paused; d.paused = false; d.frames(n, dt); d.paused = true; // the game's own clock stands still while the picture is saved
-  const blob = await new Promise((ok) => d.view.renderer.domElement.toBlob(ok, type === 'jpg' ? 'image/jpeg' : 'image/png', 0.93));
+  const c = d.view.renderer.domElement, blob = type === 'jpg' ? new Blob([Uint8Array.from(atob(c.toDataURL('image/jpeg', 0.93).slice(23)), (k) => k.charCodeAt(0))]) : await new Promise((ok) => c.toBlob(ok, 'image/png')); // toBlob waits for an idle moment, a second and more when another Chrome is busy
   await fetch(`${HOME}save?file=work/game/${name}.${type}`, { method: 'POST', mode: 'no-cors', body: new Blob([await blob.arrayBuffer()]) });
   d.paused = was;
 }
