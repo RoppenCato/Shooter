@@ -682,3 +682,8 @@ slide runs 3.2 s after the crack at 13 m a second; a trap holds him 1.6 s.
 **All sounds are one flat list in the game, by name, over every set** (`src\audio\samples.js`): a name used twice takes the first one away
 in every level. He asked for `cart_start` and `cart_stop`, which are the street's runaway cart (`wave-1-things`); so the cable cart's are
 `cable_`. Check a new name against every `game\*.json` in `out\` before a set goes out.
+
+The ore cart (Robin, 2026-12-27, in Virgil, AD's chat), as it stood at 16:10 that day: 150 m in 31.8 s; 2.4 to 4.7 m a second over the roofs and the
+cloud, into the rock at 19 s, 7.2 at the fastest, out in the hall at 27 s, brakes for the last 2.5 s; two axles 1.2 m apart. Events: `lift` `in`, `go` 0.9 s
+later, `stop`; no event for the brake, the mouth or the hall's wall. **The track moves while the level is built** (107 m and 22 s an hour earlier), so no sound may
+hang on its length. `node sfx\wave-11-snow\_ride.js` prints these numbers from his code and renders the ride again. The set is 1079 KB now.

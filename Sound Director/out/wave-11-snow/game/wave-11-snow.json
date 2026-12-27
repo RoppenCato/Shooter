@@ -45,6 +45,48 @@
       "rate": 32000,
       "quality": 0
     },
+    "ore_bed": {
+      "files": [
+        "ore_bed.ogg"
+      ],
+      "gain": 0.2,
+      "seconds": [
+        14
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "he rides the ore cart in the open, looped; not placed. By the speed v (m a second): rate 0.72 + 0.07 v; of this gain (v / 4) ^ 0.8 up to 4, then 0.06 more for each metre a second",
+      "rate": 24000,
+      "quality": 1
+    },
+    "ore_rock": {
+      "files": [
+        "ore_rock.ogg"
+      ],
+      "gain": 0.34,
+      "seconds": [
+        14
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "the same wheels inside the rock: START IT IN THE SAME FRAME AS ore_bed AND GIVE IT THE SAME RATE, always; at the mouth one goes down as the other comes up, in about 0.3 s, and back in the hall. The same rule for its gain",
+      "rate": 24000,
+      "quality": 1
+    },
+    "hall_bed": {
+      "files": [
+        "hall_bed.ogg"
+      ],
+      "gain": 0.12,
+      "seconds": [
+        32
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "the great hall inside the mountain, looped; not placed. 0.4 of it in the tunnels. cliff_wind at 0.12 under it. The fire is not in it",
+      "rate": 24000,
+      "quality": 0
+    },
     "cable_start": {
       "files": [
         "cable_start_1.ogg"
@@ -105,6 +147,72 @@
         3
       ],
       "event": "the brake let off (lift 'fast'): the lever, the shoe barks, the wheel runs away. Then the loop plays faster",
+      "rate": 24000,
+      "quality": 2
+    },
+    "ore_start": {
+      "files": [
+        "ore_start_1.ogg"
+      ],
+      "gain": 0.398,
+      "seconds": [
+        2.902
+      ],
+      "peak_ms": [
+        810
+      ],
+      "event": "he gets into the ore cart (lift 'in'): two boots on iron, the block knocked away at 0.80 s, it rolls from 0.90 s (the game's own wait) and has given way to the loop at 2.9 s. At the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "ore_joint": {
+      "files": [
+        "ore_joint_1.ogg",
+        "ore_joint_2.ogg",
+        "ore_joint_3.ogg"
+      ],
+      "gain": 0.457,
+      "seconds": [
+        0.125,
+        0.138,
+        0.15
+      ],
+      "peak_ms": [
+        9,
+        10,
+        16
+      ],
+      "event": "one pair of wheels over a joint in the irons: played twice, the back wheels 1.2 / v s after the front (at 0.75 of the gain). Of this gain 0.65 at 2.4 m a second, all of it at 8; a quarter more in the rock. Never the same file twice running",
+      "rate": 32000,
+      "quality": 2
+    },
+    "ore_brake": {
+      "files": [
+        "ore_brake_1.ogg"
+      ],
+      "gain": 0.531,
+      "seconds": [
+        2.602
+      ],
+      "peak_ms": [
+        395
+      ],
+      "event": "the brake bites and grinds, 2.6 s, falling all the way. Start it as the cart's own braking begins (l.v * l.v >= 5.2 * the metres left), and fade it out in 0.05 s at 'stop'. At the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "ore_stop": {
+      "files": [
+        "ore_stop_1.ogg"
+      ],
+      "gain": 0.563,
+      "seconds": [
+        0.494
+      ],
+      "peak_ms": [
+        5
+      ],
+      "event": "the cart against the timber (lift 'stop'), on its first sample; the empty box jumps, and it is still. At the ear",
       "rate": 24000,
       "quality": 2
     },

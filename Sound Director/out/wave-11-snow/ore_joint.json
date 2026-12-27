@@ -1,0 +1,23 @@
+{
+  "name": "ore_joint",
+  "category": "wave-11-snow",
+  "gain": 0.457,
+  "use": "one pair of wheels over a joint in the irons: played twice, the back wheels 1.2 / v s after the front (at 0.75 of the gain). Of this gain 0.65 at 2.4 m a second, all of it at 8; a quarter more in the rock. Never the same file twice running",
+  "variations": [
+    {
+      "file": "ore_joint_1.wav",
+      "seconds": 0.125,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ore_joint_2.wav",
+      "seconds": 0.138,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ore_joint_3.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    }
+  ]
+}

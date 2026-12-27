@@ -2,8 +2,8 @@
 
 **Robin, 2026-12-27, in his chat with Hank, SD: "Download sounds you need".**
 
-144 recordings, 85.6 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
-weapons and the ranch; 20 in the evening for the town in the snow). And 104 single notes of real instruments, 151.6 MB, the last
+164 recordings, 106.7 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
+weapons and the ranch; 20 in the evening for the town in the snow, 20 more for its ore cart). And 104 single notes of real instruments, 151.6 MB, the last
 part of this page. The recordings are all from BigSoundBank (https://bigsoundbank.com), each from
 `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`. **Licence: CC0, free for any use, no credit needed.** No sign-in and
 nothing accepted. The whole files are kept in `work\bsb\` on this PC (not in the repository); the parts a sound uses
@@ -200,6 +200,33 @@ The whole files are in `work\bsb\w10\`; the eighteen that are used (the two matc
 | 3224 | Wind turbine, contact #1 | Joseph Sardin, Axeline T. | 838 KB | `cable_bed`, `cable_start`, `cable_stop`, `cable_fast` |
 
 The whole files are in `work\bsb\snow\`; the thirteen that are used, unchanged, in `snow\`.
+
+## The ore cart into the mountain: 20 files, 21.1 MB
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0212 | Car micheline | gamin | 3.1 MB | not used |
+| 0303 | Grinding Metal Gate #1 | DenisChardonnet | 42 KB | not used |
+| 0304 | Grinding metal gate #2 | DenisChardonnet | 34 KB | not used |
+| 0322 | Small metal grinding #1 | DavidGreck | 31 KB | not used |
+| 0683 | Grinding metal gate | Joseph Sardin | 645 KB | `ore_brake` |
+| 0857 | Metal grinding #2 | Joseph Sardin | 850 KB | not used |
+| 1043 | Metal grinding #3 | Joseph Sardin | 1.1 MB | not used |
+| 1231 | Squeaks of trailer handbrake | Joseph Sardin | 312 KB | not used |
+| 1384 | Drops of water #1 | Joseph Sardin | 633 KB | not used |
+| 1385 | Drops of water #2 | Joseph Sardin | 679 KB | `hall_bed` |
+| 1386 | Drops of Water #3 | Joseph Sardin | 679 KB | not used |
+| 1387 | Drops of water #4 | Joseph Sardin | 672 KB | `hall_bed` |
+| 2135 | Cave #1 | Joseph Sardin | 5.6 MB | not used |
+| 3010 | Steam locomotive, tunnel #1 | Joseph Sardin | 1.0 MB | not used |
+| 3012 | Steam locomotive, tunnel #2 | Joseph Sardin | 321 KB | not used |
+| 3039 | Metro: Stopping and starting #1 | Joseph Sardin | 939 KB | `ore_brake` |
+| 3040 | Old metro, interior | Joseph Sardin | 2.2 MB | not used |
+| 3043 | Metro: Stopping and Leaving | Joseph Sardin | 1.5 MB | not used |
+| 3341 | Freight train crossing | Joseph Sardin and Axeline T. | 631 KB | `ore_bed`, `ore_rock`, `ore_start` |
+| 3539 | Tram Passing #1 | Joseph Sardin | 268 KB | not used |
+
+The whole files are in `work\bsb\ore\`; the five that are used, unchanged, in `ore\`.
 
 ## The band: 104 single notes, 151.6 MB
 

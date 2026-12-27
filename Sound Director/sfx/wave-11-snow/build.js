@@ -7,6 +7,10 @@
 // The cable cart (cable_: cart_start and cart_stop are the street's runaway cart), the place (cloud_wind, cliff_wind, step_snow, land_snow), the church bell and the slide of snow it brings down
 // (bell_snow, slide_), the ice axe in the hand (axe_), the trapper (trap_, snow_whirl). Real recordings wherever there is one;
 // what nobody could record, the slide, is thunder, falling stones, clods and noise. Recordings and licences: sfx\ref\README.md.
+//
+// And the ore cart he rides into the mountain (ore_, hall_bed; the same day). Robin, in Virgil, AD's chat: "Would be cool with a cart
+// that goes into the mountain also." The ride as Wade, GD's code runs it: 150 m in 32 s; 2.4 to 4.7 m a second in the open, up to 7.2 in
+// the rock and the hall, the brake for the last 2.5 s (_ride.js says what it is today).
 'use strict';
 const K = require('../../tools/sfxkit.js');
 const OUT = 'work/sfx/wave-11-snow', REF = 'sfx/ref/', PRE = 2;
@@ -53,6 +57,24 @@ function pawl(ms, from, to, r, seed, dbFrom, dbTo) { const L = [], q = K.rng(see
 const chips = (seed, n, span, r) => { const q = K.rng(seed), at = [412, 508, 890, 1240, 1324], L = []; for (let i = 0; i < n; i++) L.push([K.fade(K.cut(K.rate(K.hp(K.cut(rec('snow/bsb_2205.ogg'), at[Math.floor(q() * 5)] + 30 * q(), 60), 1800), r * (0.8 + 0.6 * q())), 0, 30), 0.5, 20), span * Math.pow(q(), 1.4), -4 - 14 * (i / n)]); return K.norm(K.mix(L), 0); };
 const powder = (seed, ms, a, h, f, lp) => K.norm(K.shape(K.wobble(K.lp(K.hp(K.noise(ms, 'pink', seed), 1100), lp || 6000), 0.6, 26, seed + 1), a, h, f), 0);
 
+// ---- the ore cart ----
+// a recording played at a speed that changes: [ms of the result, speed], straight between
+function vary(file, fromMs, pts, lenMs) { const x = rec(file), y = new Float32Array(K.n(lenMs)); let p = fromMs * 48, k = 0; for (let i = 0; i < y.length; i++) { const t = i / 48; while (k < pts.length - 2 && t > pts[k + 1][0]) k++; const [a, ra] = pts[k], [b, rb] = pts[k + 1], u = Math.max(0, Math.min(1, (t - a) / (b - a))); const j = Math.floor(p), f = p - j; y[i] = (x[j] || 0) * (1 - f) + (x[j + 1] || 0) * f; p += ra + (rb - ra) * u; } return y; }
+const at20 = (x) => K.gain(x, -20 - K.toDb(K.rms(x)));
+const IRON = 'ore/bsb_3341.ogg', DOLLY = 'cart/bsb_1316.ogg', SHEET = (i) => 'rubberduck/metal_sheet_0' + (1 + ((i % 6) + 6) % 6) + '.ogg';
+// iron wheels on iron: a freight train going by, slowed to the weight of one cart
+const wheels = (from, ms, r, hp, lp) => at20(K.lp(K.hp(K.hp(K.rate(K.cut(rec(IRON), from, ms * r + 20), r), hp), hp), lp));
+// walls round a sound: its echo alone, brought to -20 dB rms, so its place under the dry sound is one number
+function walls(x, seed, fall, fromHz, toHz, near) { const ir = K.shape(K.glide(K.noise(fall, 'white', seed), fromHz, toHz, 'lp', 0.7), 3, 0, fall); (near || []).forEach(([ms, db], i) => { const a = K.n(ms), b = K.lp(K.shape(K.noise(5, 'white', seed + 20 + i), 0, 0, 5), 2600); for (let j = 0; j < b.length; j++) ir[a + j] += b[j] * K.lin(db) * 9; }); return at20(K.cut(K.convolve(x, ir), 0, x.length / 48)); }
+const ORE = 14000, OFOLD = 2000, SLEEPER = ORE / 94, TURN = ORE / 51;
+// What both loops are made of, so that one may be faded into the other at any moment: the wheels, the iron box shaking, a timber under
+// the irons every 0.6 m, one dry wheel that complains once a turn, and comes and goes. As at 4 m a second.
+function rolling(side) { const all = ORE + OFOLD, q = K.rng(3201), L = [];
+  L.push([wheels(9700, all, 0.72, 90, 5200), 0, 0], [wheels(side < 0 ? 16800 : 13300, all, 0.72, 160, 5200), 0, -4], [at20(K.lp(K.hp(K.rate(K.cut(rec(DOLLY), side < 0 ? 300 : 5200, all * 0.6 + 20), 0.6), 320), 3600)), 0, -7]);
+  for (let i = 0; i * SLEEPER < all; i++) { const g = -15 - 5 * K.rng(3300 + i % 94)(); L.push([K.shape(softThud(i % 94, 110, 0.9, 260), 6, 20, 90), i * SLEEPER, g]); }
+  for (let i = 0; i * TURN < all; i++) { const u = (i % 51) / 51, g = -30 + 8 * Math.sin(2 * Math.PI * u) * Math.sin(2 * Math.PI * 3 * u + 1); L.push([K.lp(K.hp(part('cart/bsb_2516.ogg', 1240 + 25 * (i % 3), 120, 0.62, 25, 70), 700), 3000), i * TURN + 9 * (K.rng(3400 + i % 51)() - 0.5), g + (side < 0 ? 0 : -4)]); }
+  return K.mix(L, all); }
+
 const STEREO = {
   // ================= the cable cart =================
   // Riding up: the rope hums (a real one: a wind turbine's mast at low speed, recorded on the iron), the cart sways on its irons (a
@@ -84,6 +106,31 @@ const STEREO = {
       return fold(K.mix([[wind, 0, 0], [bed('snow/bsb_0153.ogg', b, all, 110, 5200), 0, -9], [whistle, 0, w], [K.gain(snow, -29 - K.toDb(K.rms(snow))), 0, 0]], all), len, f); };
     return pair(mk(0, 66000, -9, 3001), mk(66000, 0, -14, 3011), -5);
   },
+  // ================= the ore cart =================
+  // Out over the roofs: wheels on irons, timber under them, and air on both sides. 14 s, as at 4 m a second; the game plays it by the speed.
+  ore_bed: () => {
+    const all = ORE + OFOLD, mk = (side) => { const own = side < 0 ? [[creak(2, 480, 620, 0.55), 3900, -21], [creak(0, 220, 560, 0.5), 11200, -22]] : [[creak(3, 260, 700, 0.55), 7300, -21]]; return fold(K.mix([[K.loshelf(rolling(side), 140, -3), 0, 0], ...own], all), ORE, OFOLD); };
+    return pair(mk(-1), mk(1), -3);
+  },
+  // In the rock: the very same wheels, and the walls an arm's length off on both sides, throwing every bit of it back. Heavier below.
+  ore_rock: () => {
+    const mk = (side) => { const dry = rolling(side); return fold(K.peak(K.mix([[dry, 0, 0], [K.loshelf(walls(dry, 3500 + side, 620, 2600, 260, [[6 - side, 2], [8.5 + side, 0], [15, -3], [23 + side, -5]]), 150, 2), 0, 3 + K.toDb(K.rms(dry)) + 20]]), 125, 4, 0.9), ORE, OFOLD); };
+    return pair(mk(-1), mk(1), -3);
+  },
+  // The great hall (30 by 18 by 13 m): still, cold air with the mountain's wind far off in the tunnels, the frozen fall dripping on one
+  // side, a drop now and then somewhere else, the ice and the timber giving a little. The fire is not in it: that has a place of its own. 32 s.
+  hall_bed: () => {
+    const len = 32000, f = 4000, all = len + f, q = K.rng(3601), D = [[], []], DROPS = [['1385', 13324], ['1385', 11860], ['1385', 17744], ['1387', 16543], ['1387', 12413], ['1385', 7460]];
+    const put = (x, at, db, side) => { for (const a of at < f ? [at, at + len] : [at]) { D[0].push([x, a, db - (side > 0 ? 8 * side : 0)]); D[1].push([x, a, db + (side < 0 ? 8 * side : 0)]); } };
+    const drop = (i, r) => { const [n, a] = DROPS[i % 6]; return K.lp(K.hp(K.norm(K.shape(K.rate(K.cut(rec('ore/bsb_' + n + '.ogg'), a - 3, 170 * r), r), 1, 60, 150), 0), 240), 4200); };
+    for (let i = 0; i < 13; i++) put(drop(i * 5 + (i % 4), 0.8 + 0.25 * q()), 700 + i * 2430 + 700 * (q() - 0.5), -12 - 5 * q(), -0.8);         // the fall
+    [[2900, 0.62, 0.9], [9800, 0.7, 0.3], [15400, 0.55, 1], [21700, 0.75, 0.6], [28300, 0.6, 0.9]].forEach(([t, r, side], i) => put(drop(i + 2, r), t, -16 - 2 * (i % 2), side));
+    [[6100, 170, -0.6], [18600, 480, -0.9], [25900, 800, -0.5]].forEach(([t, from, side]) => put(K.lp(K.norm(K.shape(K.rate(K.cut(rec('snow/bsb_2206.ogg'), from, 220), 0.6), 3, 60, 240), 0), 3000), t, -20, side));
+    [[12700, 1, 0.7], [23500, 3, 0.2]].forEach(([t, n, side]) => put(creak(n, 260, 760, 0.42), t, -23, side));
+    const mk = (i) => { const dry = K.mix(D[i], all), wet = walls(dry, 3610 + i, 2700, 3200, 420), air = K.wobble(bed('snow/bsb_1714.ogg', [4000, 60000][i], all, 45, 230), 0.4, 0.7, 3620 + i), draught = K.wobble(K.peak(bed('snow/bsb_0153.ogg', [20000, 80000][i], all, 130, 420), 215, 7, 2.2), 0.7, 0.4, 3630 + i);
+      return fold(K.mix([[dry, 0, -4], [wet, 0, 3 + K.toDb(K.rms(dry)) + 20], [air, 0, -9], [draught, 0, -15]], all), len, f); };
+    return pair(mk(0), mk(1), -5);
+  },
 };
 
 const SOUNDS = {
@@ -109,6 +156,38 @@ const SOUNDS = {
     const bark = K.lp(K.hp(part('cart/bsb_2516.ogg', 1205, 400, 0.4, 12, 220), 600), 3800);
     const rush = K.shape(K.glide(bed('snow/bsb_0153.ogg', 12000, 1900, 200, 6000), 500, 3800, 'lp', 0.8, 1700), 1300, 150, 700), hum = K.shape(K.peak(K.loshelf(part('snow/bsb_3224.ogg', 30000, 1900, 1.25, 700, 400), 160, -6), 400, 6, 1), 1100, 250, 900);
     return end(K.mix([[slam(0.9, 90), PRE, -1], [bark, PRE + 60, -6], [chain(0, 260, 0.9), PRE + 90, -9], [pawl(1650, 210, 26, 0.8, 3031, -9, -11), PRE + 140, 0], [K.norm(rush, 0), PRE + 100, -8], [hum, PRE + 100, -11]]), 7500, -44, 60, 300);
+  } },
+
+  // ================= the ore cart =================
+  // On the game's "in", 0.9 s before it goes: one boot on the iron floor, the other, the block knocked from under the wheel (0.80 s), it
+  // skids off over the timber, the axle turns with a groan and the wheels take hold; gone again at 2.9 s, when the loop has come up.
+  ore_start: { count: 1, make() {
+    const boot = (i, r) => K.mix([[softThud(i, 150, 0.95, 520), 0, -2], [K.lp(click(SHEET(i), 170, 0.55 * r, 110), 1700), 1, 0], [K.lp(click('kenney/footstep_wood_00' + i + '.ogg', 90, 0.9, 200), 3200), 0, -7]]);
+    const knock = K.mix([[hit('rubberduck/wood_hammer_01.ogg', 150, 0.78, 130), 0, 0], [K.lp(click(MED(1), 70, 0.6, 200), 3600), 1, -8], [K.lp(click(WOOD(3), 130, 0.7, 90), 1800), 1, -3]]);
+    const roll = K.norm(ride(K.lp(K.hp(vary(IRON, 12000, [[0, 0.3], [2000, 0.62]], 2000), 80), 4200), [[0, -26], [500, -13], [1300, -2], [1500, 0], [2000, -30]]), 0), box = K.norm(ride(K.lp(K.hp(vary(DOLLY, 6900, [[0, 0.3], [2000, 0.6]], 2000), 300), 3200), [[0, -22], [1200, -3], [1500, 0], [2000, -30]]), 0);
+    return end(K.mix([[boot(1, 1), PRE, -6], [cloth(2, 220, 0.85), PRE + 60, -13], [boot(3, 0.92), PRE + 330, -4], [cloth(3, 180, 0.9), PRE + 400, -14], [knock, PRE + 800, 0], [K.lp(hit('rubberduck/wood_falling_01.ogg', 380, 0.85, 330), 2800), PRE + 880, -11],
+      [K.lp(K.hp(part('cart/bsb_2516.ogg', 1205, 420, 0.36, 60, 220), 260), 2400), PRE + 930, -14], [slam(0.5, 150), PRE + 960, -10], [roll, PRE + 900, -5], [box, PRE + 900, -13]]), 6500, -46, 45, 300);
+  } },
+  // One pair of wheels over a joint in the irons: a dull knock with iron on its front, the timber under it, the box shaken. The game plays
+  // it twice, for the front wheels and the back ones.
+  ore_joint: { count: 3, make(v) { const r = [1, 0.93, 1.06][v - 1];
+    return end(K.mix([[K.lp(click(MED(v), 110, 0.6 * r, 140), 4600), PRE, 0], [K.lp(K.hp(click('rubberduck/metal_hit_02.ogg', 110, 0.62 * r, 500), 700), 4200), PRE + 0.3, -4], [K.lp(click(WOOD(v), 130, 0.55 * r, 80), 1100), PRE + 1, -3], [softThud(v, 120, 0.8 * r, 300), PRE, -8], [K.shape(K.lp(click(SHEET(v + 2), 260, 0.62 * r, 260), 2400), 8, 50, 260), PRE + 12, -8], [K.shape(K.lp(K.hp(K.rate(K.cut(rec(DOLLY), 2000 + 4100 * v, 200), 0.75), 400), 3200), 10, 40, 190), PRE + 20, -2]]), 5200, -40, 60, 70);
+  } },
+  // The brake bites: iron on iron, a roar with a howl in it, both lower and rougher as the wheels slow (it catches and lets go, quicker
+  // than one can count at first, then slower). 2.6 s; the game cuts it off as the cart stands.
+  ore_brake: { count: 1, make() {
+    const T = 2600, sp = (t) => Math.max(0, 1 - t / T);                       // how fast it still goes, 1 to 0
+    const judder = (x, depth) => { const y = new Float32Array(x.length), q = K.rng(3701); let ph = 0, a = 1; for (let i = 0; i < x.length; i++) { const u = sp(i / 48); ph += (8 + 26 * u) / 48000; if (ph >= 1) { ph -= 1; a = 0.6 + 0.4 * q(); } const d = depth * (1 - 0.6 * u); y[i] = x[i] * (1 - d + d * a * Math.pow(1 - ph, 1.6)); } return y; };
+    const grind = K.norm(ride(judder(K.peak(K.lp(K.hp(K.hp(vary('ore/bsb_3039.ogg', 13000, [[0, 1.15], [T, 0.42]], T), 260), 260), 5200), 1500, 4, 0.7), 0.6), [[0, -20], [70, 0], [1300, -1], [2300, -4], [T, -14]]), 0);
+    const howl = (from, a, b, env) => K.norm(ride(judder(K.lp(K.sat(K.norm(vary('ore/bsb_0683.ogg', from, [[0, a], [T, b]], T), 0), 3), 4200), 0.75), env), 0);
+    const h1 = howl(20970, 0.74, 0.4, [[0, -30], [160, -5], [500, 0], [1500, -4], [2100, -16], [T, -40]]), h2 = howl(18760, 0.7, 0.5, [[0, -40], [900, -40], [1050, -6], [1700, 0], [2200, -10], [2500, -40], [T, -40]]);
+    const shake = K.norm(ride(judder(K.lp(K.hp(vary(DOLLY, 8800, [[0, 0.95], [T, 0.4]], T), 280), 3600), 0.4), [[0, -14], [200, 0], [1800, -3], [T, -12]]), 0);
+    return end(K.mix([[K.lp(click(MED(4), 90, 0.7, 180), 3600), PRE, -7], [grind, PRE, -2], [h1, PRE, -9], [h2, PRE, -11], [shake, PRE, -10]]), 6500, -46, 45, 60);
+  } },
+  // And it stands: the cart against the timber, the empty box jumping, once back and still.
+  ore_stop: { count: 1, make() {
+    const bump = K.mix([[K.lp(click(WOOD(0), 210, 0.55, 60), 1500), 0, 0], [slam(0.56, 190), 1, -3], [softThud(1, 200, 0.75, 380), 0, -3], [K.lp(click(SHEET(4), 260, 0.55, 150), 2200), 6, -7]]);
+    return end(K.mix([[bump, PRE, 0], [K.lp(bump, 1200), PRE + 210, -13], [K.shape(K.lp(K.hp(K.rate(K.cut(rec(DOLLY), 6100, 500), 0.7), 320), 3000), 5, 90, 420), PRE + 18, -8], [creak(1, 700, 500, 0.55), PRE + 90, -13]]), 6500, -46, 45, 160);
   } },
 
   // Steps: the crunch Robin picked for the Survival game's snow (four of them), and two more of the same boots. On that recording the
