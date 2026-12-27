@@ -515,7 +515,11 @@ out anew is in the lane west of the hotel now, and `test/things.test.js` keeps e
 **The freight office** (the same day, his commit bbd1f86, `bw-freight`), where Josiah Crane waits: a hall of heavy timbers, a crate in slings from a rail (2.35 m up, it stops a ball), a rug, a map and a safe
 in his corner, blue on the lower walls so that the men stand out, the sun from the west. The posts, the cover, the locked door and the finds are where they were; the safe behind the table is the one new
 thing to crouch behind, the shelf holds parcels and nothing on it breaks. 19 100 triangles, 3 draws. The duel was measured before and after (`tools/fight.mjs boss`, 48 fights each): the same,
-8 s, 20 harm on Gunslinger and 34 on Desperado; and played once on screen. Pictures: 166 to 169. Next from him: a ladder to the stable's loft, then the store, the bank, the assay office.
+8 s, 20 harm on Gunslinger and 34 on Desperado; and played once on screen. Pictures: 166 to 169. 
+**The store, the bank and the loft** (the same evening, his commits 89b4a83 and 39d206b, `bw-store`, `bw-bank`): the store with a long counter, full shelves, tools and pots, its two doors and the roof one can
+stand on where they were (22 900 triangles); the bank with a tiled floor, a marble counter, a vault door that does not open and brass bars that are only drawn, so a ball goes through (16 200). 3 draws each.
+The stable has a ladder to a loft: the second hidden place of the level, `stable-loft`, with shells on a box and rounds (mine). Played on screen: the climb, and a fight in the bank.
+Pictures: 172 to 176. Next from him: the assay office, the last one.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 

@@ -47,6 +47,8 @@ export default {
     { id: 'stable', plan: 'bw-stable', at: [-16, 38.5], front: 'e' }, // the livery by the start, its doors open
     { id: 'saloon', plan: 'bw-saloon', at: [-15, 2], front: 'e' },
     { id: 'freight', plan: 'bw-freight', at: [0, -48], front: 's' }, // the north end, locked; its shelf of parcels is in its plan
+    { id: 'store', plan: 'bw-store', at: [-15, 22], front: 'e' }, // its counter and its shelves are in its plan; its roof is the hidden place
+    { id: 'bank', plan: 'bw-bank', at: [15, 3], front: 'w' }, // its counter is in its plan
   ],
 
   // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
@@ -122,23 +124,12 @@ export default {
   buildings: [
     // West side of the street, fronts to the east
     {
-      id: 'store', kind: 'wood', at: [-15, 22], size: [12, 10], height: 3.2, front: 'e', falseFront: 1.5, sign: 'GENERAL STORE',
-      porch: { side: 'e', depth: 2.2 },
-      doors: [{ side: 'e', offset: 0, width: 1.3 }, { side: 'w', offset: 2, width: 1.1 }],
-      windows: [{ side: 'e', offset: -3 }, { side: 'e', offset: 3 }, { side: 's', offset: 0 }],
-    },
-    {
       id: 'assay', kind: 'wood', at: [-27, -27.5], size: [8, 8], height: 3.0, front: 'e', falseFront: 1.2, sign: 'ASSAY OFFICE',
       porch: { side: 'e', depth: 2.2 },
       doors: [{ side: 'e', offset: 0, width: 1.2 }],
       windows: [{ side: 'e', offset: -2.6, width: 1.0 }, { side: 'e', offset: 2.6, width: 1.0 }],
     },
     // East side, fronts to the west
-    {
-      id: 'bank', kind: 'stone', at: [15, 3], size: [11, 12], height: 3.8, front: 'w', falseFront: 1.0, sign: 'BANK',
-      doors: [{ side: 'w', offset: 0, width: 1.3 }],
-      windows: [{ side: 'w', offset: -3.6 }, { side: 'w', offset: 3.6 }],
-    },
   ],
 
   props: [
@@ -214,9 +205,6 @@ export default {
     { kind: 'barrel', at: [-22.9, 22.3] },
     { kind: 'privy', at: [-26, 27] },
     { kind: 'privy', at: [-25, -3] },
-    // Inside the store
-    { kind: 'bar', at: [-16.5, 19.6], size: [6, 1.05, 0.8] },
-    { kind: 'shelf', at: [-15, 17.6], size: [8, 2.0, 0.5], back: 'n' },
     { kind: 'barrel', at: [-10.2, 26.0] },
     // Inside the saloon (its bar, its shelf of bottles and its piano are in its plan)
     { kind: 'table', at: [-13, 6] },
@@ -232,7 +220,6 @@ export default {
     { kind: 'chair', at: [-15.5, -2.75], rot: 170 },
     // Inside the bank and the freight office
     { kind: 'chair', at: [2.4, -51.75] },
-    { kind: 'bar', at: [15, 3], size: [0.8, 1.1, 7] },
     // The yard before the freight office, and inside it
     { kind: 'watertower', at: [13, -31] },
     { kind: 'crate', at: [-7, -37] },
@@ -327,6 +314,9 @@ export default {
     { kind: 'tonic', at: [-16, 23], y: 3.7 },
     { kind: 'ammo-rifle', at: [-17, 20.5], y: 3.7 },
     { kind: 'ammo-longrifle', at: [-13, 24], y: 3.7 },
+    // The other one, in the very first room: up the ladder to the stable's loft (Wade, GD, 2026-12-27)
+    { kind: 'ammo-shotgun', at: [-20.4, 39.45], y: 3.11 }, // on the box by the window; without a shotgun he gets rounds for it (ofUse)
+    { kind: 'ammo-revolver', at: [-18.5, 38.6], y: 2.75 },
   ],
 
   // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
@@ -336,5 +326,8 @@ export default {
     { post: 'hotel/room4', where: "on the hotel's top floor" },
   ],
 
-  secrets: [{ id: 'store-roof', name: 'The roof of the general store', at: [-15, 22], size: [11, 9], y: 3.7 }],
+  secrets: [
+    { id: 'store-roof', name: 'The roof of the general store', at: [-15, 22], size: [11, 9], y: 3.7 },
+    { id: 'stable-loft', name: "The stable's loft", at: [-19.2, 39.4], size: [2.6, 2.6], y: 2.75 },
+  ],
 };

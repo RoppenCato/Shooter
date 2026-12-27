@@ -2,7 +2,8 @@
 // here are the long bar and the carved back bar with its glass, the wheel of lamps, the wheel of fortune, the stove, the kegs.
 // In the saloon's own metres: the front looks to +z (in the town: east), its floor is at F.                                     Virgil, AD, 2026-12-27.
 import { dim } from '../houses/mesh.js';
-import { glow, wheel, skull, some, pick, lerp, sin, cos, PI, TAU, abs, min, max, IRON } from '../ranch/bits.js';
+import { glow as lampGlass } from '../houses/furniture.js';
+import { wheel, skull, some, pick, lerp, sin, cos, PI, TAU, abs, min, max, IRON } from '../ranch/bits.js';
 import { cut } from '../houses/layers.js';
 
 export const F = 0.3, H = 3.6, BAR = [-5.5, -4.5, 3.5, -3.5], SHELF = [-5, -5.78, 2, -5.28], TOP = 1.1;
@@ -11,9 +12,9 @@ export const LAMPS = [[-1.0, 2.75, 1.2, 1.5], [-3.2, 2.7, -3.9, 0.8], [1.4, 2.7,
 const WAL = '#6d4630', MID = '#87583a', OAK = '#b98550', BRASS = '#d0a552', CREAM = '#eadcb9', TEAL = '#3f6f73', w = (tint, o = {}) => ({ tint, ...o });
 
 /** A panel with a frame round a raised field, on a face at z looking to +z. */
-function panel(m, a, b, y0, y1, z, t) { m.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], 'wood', w(dim(t, 0.82), { edge: true })); const k = 0.075; m.box(a + k, y0 + k, z, b - k, y1 - k, z + 0.022, 'wood', w(dim(t, 1.12), { faces: 'sewud' })); }
+export function panel(m, a, b, y0, y1, z, t) { m.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], 'wood', w(dim(t, 0.82), { edge: true })); const k = 0.075; m.box(a + k, y0 + k, z, b - k, y1 - k, z + 0.022, 'wood', w(dim(t, 1.12), { faces: 'sewud' })); }
 /** A half column with a foot and a head. */
-function column(m, x, y0, y1, z, r, t) { m.box(x - r * 1.25, y0, z, x + r * 1.25, y0 + 0.13, z + r * 1.2, 'wood', w(t, { faces: 'sewud' })); m.lathe(x, y0 + 0.13, z + r * 0.35, [[r, 0], [r * 0.8, 0.05], [r * 0.72, (y1 - y0) * 0.5], [r * 0.66, y1 - y0 - 0.34], [r * 0.95, y1 - y0 - 0.28]], 9, 'wood', { tint: dim(t, 1.15) }); m.box(x - r * 1.3, y1 - 0.15, z, x + r * 1.3, y1, z + r * 1.35, 'wood', w(dim(t, 1.1), { faces: 'sewud' })); }
+export function column(m, x, y0, y1, z, r, t) { m.box(x - r * 1.25, y0, z, x + r * 1.25, y0 + 0.13, z + r * 1.2, 'wood', w(t, { faces: 'sewud' })); m.lathe(x, y0 + 0.13, z + r * 0.35, [[r, 0], [r * 0.8, 0.05], [r * 0.72, (y1 - y0) * 0.5], [r * 0.66, y1 - y0 - 0.34], [r * 0.95, y1 - y0 - 0.28]], 9, 'wood', { tint: dim(t, 1.15) }); m.box(x - r * 1.3, y1 - 0.15, z, x + r * 1.3, y1, z + r * 1.35, 'wood', w(dim(t, 1.1), { faces: 'sewud' })); }
 
 function bar(m) {
   const [x0, z0, x1, z1] = BAR, n = 9, g = (x1 - x0) / n; m.push(0, F, 0);
@@ -55,7 +56,7 @@ function backBar(m) {
 /** The wheel of lamps: an old wagon wheel on three chains, six lamps round its rim. */
 function lamps(m) {
   const [x, y, z] = LAMPS[0]; m.push(x, y - 0.12, z, 0.3); m.push(0, 0, 0, 0, PI / 2); wheel(m, 0.92, { tint: '#8a6547', n: 20, spokes: 10 }); m.pop(); for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU + 0.3; m.rod([cos(a) * 0.86, 0.02, sin(a) * 0.86], [0, 0.98, 0], 0.01, 0.01, 4, 'metal', { tint: IRON }); } m.rod([0, 0.95, 0], [0, F + H - y + 0.12, 0], 0.014, 0.014, 5, 'metal', { tint: IRON });
-  m.mark('lamp', () => { for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, X = cos(a) * 0.87, Z = sin(a) * 0.87; m.lathe(X, 0.03, Z, [[0.05, 0], [0.075, 0.03], [0.075, 0.075], [0.03, 0.1]], 8, 'metal', { tint: BRASS }); glow(m, 170, () => m.lathe(X, 0.125, Z, [[0.03, 0], [0.055, 0.045], [0.045, 0.1], [0.026, 0.13]], 8, 'plaster', { tint: '#fff3dc' })); m.lathe(X, 0.25, Z, [[0.026, 0], [0.022, 0.09]], 7, 'plaster', { tint: '#f6edd6' }); } }); m.pop();
+  m.mark('lamp', () => { for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, X = cos(a) * 0.87, Z = sin(a) * 0.87; m.lathe(X, 0.03, Z, [[0.05, 0], [0.075, 0.03], [0.075, 0.075], [0.03, 0.1]], 8, 'metal', { tint: BRASS }); m.push(X, 0, Z); lampGlass(m, 0.056, 0.125, 0.13); m.pop(); m.lathe(X, 0.25, Z, [[0.026, 0], [0.022, 0.09]], 7, 'plaster', { tint: '#f6edd6' }); } }); m.pop();
 }
 
 /** The wheel of fortune on the north wall (x = +): turned by hand, a leather tongue at its top. */
