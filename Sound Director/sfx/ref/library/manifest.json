@@ -77,7 +77,7 @@
     "read": [
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\free\\CREDITS.md"
     ],
-    "taken": "2026-12-24"
+    "taken": "2026-12-27"
   },
   "hit_w": {
     "from": "C:/dev/SG/Sound Director/out/sfx/flesh",
@@ -225,7 +225,7 @@
     "read": [
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
     ],
-    "taken": "2026-12-26"
+    "taken": "2026-12-27"
   },
   "wave_v": {
     "from": "C:/dev/SG/Sound Director/out/sfx/chapter1",
@@ -482,6 +482,37 @@
     "use": "the club's swing (from F): dB relative to E",
     "read": [
       "C:\\dev\\SG\\Sound Director\\out\\sfx\\combat\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "step_snow_b": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "step_snow_b_1.wav",
+      "step_snow_b_2.wav",
+      "step_snow_b_3.wav",
+      "step_snow_b_4.wav"
+    ],
+    "gain": 0.15,
+    "use": "a footstep in snow, a longer crunch",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "rock_split_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "rock_split_a_1.wav"
+    ],
+    "gain": 0.378,
+    "use": "the Stone-biter: a rock cracking whole (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
     ],
     "taken": "2026-12-27"
   }

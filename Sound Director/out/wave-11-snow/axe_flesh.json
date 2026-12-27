@@ -1,0 +1,18 @@
+{
+  "name": "axe_flesh",
+  "category": "wave-11-snow",
+  "gain": 0.55,
+  "use": "it goes into a man, at the blow. Placed at him, reach 8 m",
+  "variations": [
+    {
+      "file": "axe_flesh_1.wav",
+      "seconds": 0.334,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "axe_flesh_2.wav",
+      "seconds": 0.335,
+      "peak_dbfs": -1
+    }
+  ]
+}

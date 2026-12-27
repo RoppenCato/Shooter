@@ -1,0 +1,18 @@
+{
+  "name": "cable_tower",
+  "category": "wave-11-snow",
+  "gain": 0.669,
+  "use": "over a tower's wheels (lift 'tower'): iron at 0 and at 0.27 s, and the cart shakes. At the ear; for a cart he only sees, placed, reach 14 m",
+  "variations": [
+    {
+      "file": "cable_tower_1.wav",
+      "seconds": 0.892,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "cable_tower_2.wav",
+      "seconds": 0.995,
+      "peak_dbfs": -1
+    }
+  ]
+}

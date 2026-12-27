@@ -1,0 +1,13 @@
+{
+  "name": "cable_fast",
+  "category": "wave-11-snow",
+  "gain": 0.692,
+  "use": "the brake let off (lift 'fast'): the lever, the shoe barks, the wheel runs away. Then the loop plays faster",
+  "variations": [
+    {
+      "file": "cable_fast_1.wav",
+      "seconds": 1.956,
+      "peak_dbfs": -1
+    }
+  ]
+}

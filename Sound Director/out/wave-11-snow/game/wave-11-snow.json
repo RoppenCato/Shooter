@@ -1,0 +1,376 @@
+{
+  "about": "The wave-11-snow sounds for the game: OGG Vorbis, 16 to 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis, each at its own rate and quality",
+  "channels": 1,
+  "sounds": {
+    "cable_bed": {
+      "files": [
+        "cable_bed.ogg"
+      ],
+      "gain": 0.18,
+      "seconds": [
+        24
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "he rides the cable cart, looped from the first jerk to the stop; not placed. With the brake off play it at a rate of 1.35 (up from 1 in a second and a half)",
+      "rate": 24000,
+      "quality": 1
+    },
+    "cloud_wind": {
+      "files": [
+        "cloud_wind.ogg"
+      ],
+      "gain": 0.1,
+      "seconds": [
+        26
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "inside the cloud, looped; not placed. Over to cliff_wind in about 3 s as he comes out on top",
+      "rate": 16000,
+      "quality": 1
+    },
+    "cliff_wind": {
+      "files": [
+        "cliff_wind.ogg"
+      ],
+      "gain": 0.13,
+      "seconds": [
+        36
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "out of the cloud, the town: looped for the rest of the level; not placed. Under a roof at 0.3",
+      "rate": 32000,
+      "quality": 0
+    },
+    "cable_start": {
+      "files": [
+        "cable_start_1.ogg"
+      ],
+      "gain": 0.531,
+      "seconds": [
+        1.916
+      ],
+      "peak_ms": [
+        333
+      ],
+      "event": "the cable cart goes (lift 'go'): the lever, and at 0.33 s the rope takes the weight. He stands in it: at the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "cable_stop": {
+      "files": [
+        "cable_stop_1.ogg"
+      ],
+      "gain": 0.654,
+      "seconds": [
+        2.751
+      ],
+      "peak_ms": [
+        15
+      ],
+      "event": "it bumps in, on its first sample (lift 'stop'); the big wheel runs down behind it for 2.7 s. At the ear",
+      "rate": 24000,
+      "quality": 2
+    },
+    "cable_tower": {
+      "files": [
+        "cable_tower_1.ogg",
+        "cable_tower_2.ogg"
+      ],
+      "gain": 0.669,
+      "seconds": [
+        0.892,
+        0.995
+      ],
+      "peak_ms": [
+        4,
+        3
+      ],
+      "event": "over a tower's wheels (lift 'tower'): iron at 0 and at 0.27 s, and the cart shakes. At the ear; for a cart he only sees, placed, reach 14 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "cable_fast": {
+      "files": [
+        "cable_fast_1.ogg"
+      ],
+      "gain": 0.692,
+      "seconds": [
+        1.956
+      ],
+      "peak_ms": [
+        3
+      ],
+      "event": "the brake let off (lift 'fast'): the lever, the shoe barks, the wheel runs away. Then the loop plays faster",
+      "rate": 24000,
+      "quality": 2
+    },
+    "step_snow": {
+      "files": [
+        "step_snow_1.ogg",
+        "step_snow_2.ogg",
+        "step_snow_3.ogg",
+        "step_snow_4.ogg",
+        "step_snow_5.ogg",
+        "step_snow_6.ogg"
+      ],
+      "gain": 0.219,
+      "seconds": [
+        0.189,
+        0.29,
+        0.276,
+        0.234,
+        0.258,
+        0.255
+      ],
+      "peak_ms": [
+        9,
+        5,
+        8,
+        37,
+        39,
+        7
+      ],
+      "event": "his step in snow; never the same file twice running. An outlaw's the same, placed",
+      "rate": 24000,
+      "quality": 1
+    },
+    "land_snow": {
+      "files": [
+        "land_snow_1.ogg",
+        "land_snow_2.ogg"
+      ],
+      "gain": 0.254,
+      "seconds": [
+        0.296,
+        0.359
+      ],
+      "peak_ms": [
+        43,
+        22
+      ],
+      "event": "down into snow from a jump or a drop",
+      "rate": 24000,
+      "quality": 1
+    },
+    "bell_snow": {
+      "files": [
+        "bell_snow_1.ogg"
+      ],
+      "gain": 0.631,
+      "seconds": [
+        5
+      ],
+      "peak_ms": [
+        57
+      ],
+      "event": "the church bell, rung once by his own hand or by a ball (5 s). Placed at the bell, reach 40 m",
+      "rate": 32000,
+      "quality": 2
+    },
+    "slide_crack": {
+      "files": [
+        "slide_crack_1.ogg"
+      ],
+      "gain": 0.832,
+      "seconds": [
+        1.761
+      ],
+      "peak_ms": [
+        5
+      ],
+      "event": "the snow lets go high up (slide 'crack'), half a second to a second after the bell. Not placed, or placed high with a very long reach",
+      "rate": 24000,
+      "quality": 2
+    },
+    "slide_run": {
+      "files": [
+        "slide_run_1.ogg"
+      ],
+      "gain": 0.95,
+      "seconds": [
+        6.3
+      ],
+      "peak_ms": [
+        3218
+      ],
+      "event": "the slide (6.3 s). LOUDEST AT 3.0 TO 3.2 S: start it with slide_crack (the game's wait is 3.2 s). Not placed, or a reach of 60 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "slide_after": {
+      "files": [
+        "slide_after_1.ogg"
+      ],
+      "gain": 0.243,
+      "seconds": [
+        3.292
+      ],
+      "peak_ms": [
+        120
+      ],
+      "event": "bits falling after it (slide 'over'), 3.3 s, quiet",
+      "rate": 24000,
+      "quality": 1
+    },
+    "axe_draw": {
+      "files": [
+        "axe_draw_1.ogg"
+      ],
+      "gain": 0.248,
+      "seconds": [
+        0.294
+      ],
+      "peak_ms": [
+        57
+      ],
+      "event": "the ice axe in the hand (0.29 s): leather, and its head rings at 0.18 s",
+      "rate": 32000,
+      "quality": 2
+    },
+    "axe_swing": {
+      "files": [
+        "axe_swing_1.ogg",
+        "axe_swing_2.ogg"
+      ],
+      "gain": 0.204,
+      "seconds": [
+        0.342,
+        0.371
+      ],
+      "peak_ms": [
+        74,
+        80
+      ],
+      "event": "the axe through the air, started with the press: it passes at about 0.08 s",
+      "rate": 24000,
+      "quality": 1
+    },
+    "axe_ice": {
+      "files": [
+        "axe_ice_1.ogg",
+        "axe_ice_2.ogg",
+        "axe_ice_3.ogg"
+      ],
+      "gain": 0.531,
+      "seconds": [
+        0.338,
+        0.337,
+        0.326
+      ],
+      "peak_ms": [
+        4,
+        7,
+        9
+      ],
+      "event": "it bites in ice: Mouse 2, and each grip as he climbs (then at gain 0.7). Never the same file twice running",
+      "rate": 32000,
+      "quality": 2
+    },
+    "axe_flesh": {
+      "files": [
+        "axe_flesh_1.ogg",
+        "axe_flesh_2.ogg"
+      ],
+      "gain": 0.55,
+      "seconds": [
+        0.334,
+        0.335
+      ],
+      "peak_ms": [
+        16,
+        18
+      ],
+      "event": "it goes into a man, at the blow. Placed at him, reach 8 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "axe_wood": {
+      "files": [
+        "axe_wood_1.ogg",
+        "axe_wood_2.ogg"
+      ],
+      "gain": 0.496,
+      "seconds": [
+        0.208,
+        0.234
+      ],
+      "peak_ms": [
+        4,
+        5
+      ],
+      "event": "it goes into wood",
+      "rate": 24000,
+      "quality": 2
+    },
+    "axe_stone": {
+      "files": [
+        "axe_stone_1.ogg",
+        "axe_stone_2.ogg"
+      ],
+      "gain": 0.432,
+      "seconds": [
+        0.109,
+        0.106
+      ],
+      "peak_ms": [
+        3,
+        5
+      ],
+      "event": "it glances off stone or iron",
+      "rate": 32000,
+      "quality": 2
+    },
+    "trap_snap": {
+      "files": [
+        "trap_snap_1.ogg",
+        "trap_snap_2.ogg"
+      ],
+      "gain": 0.862,
+      "seconds": [
+        0.305,
+        0.288
+      ],
+      "peak_ms": [
+        34,
+        33
+      ],
+      "event": "a bear trap shuts (trap, by 'player'): the pan at 0, the jaws at 0.03 s. At the ear; on another man placed, reach 14 m",
+      "rate": 32000,
+      "quality": 2
+    },
+    "trap_shot": {
+      "files": [
+        "trap_shot_1.ogg"
+      ],
+      "gain": 0.759,
+      "seconds": [
+        0.282
+      ],
+      "peak_ms": [
+        3
+      ],
+      "event": "a ball sets one off (trap, by 'shot'): the ball on iron, then the jaws. Placed, reach 14 m",
+      "rate": 32000,
+      "quality": 2
+    },
+    "snow_whirl": {
+      "files": [
+        "snow_whirl_1.ogg"
+      ],
+      "gain": 0.295,
+      "seconds": [
+        1.194
+      ],
+      "peak_ms": [
+        189
+      ],
+      "event": "the trapper throws up the snow and is gone (1.2 s). Placed at him, reach 14 m",
+      "rate": 24000,
+      "quality": 2
+    }
+  }
+}

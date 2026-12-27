@@ -1,0 +1,21 @@
+{
+  "cable_start": {"target": -7, "max": 2.1, "use": "the cable cart goes (lift 'go'): the lever, and at 0.33 s the rope takes the weight. He stands in it: at the ear"},
+  "cable_stop": {"target": -6, "max": 3, "use": "it bumps in, on its first sample (lift 'stop'); the big wheel runs down behind it for 2.7 s. At the ear"},
+  "cable_tower": {"target": -6, "max": 1.1, "even": true, "use": "over a tower's wheels (lift 'tower'): iron at 0 and at 0.27 s, and the cart shakes. At the ear; for a cart he only sees, placed, reach 14 m"},
+  "cable_fast": {"target": -6, "max": 2.1, "use": "the brake let off (lift 'fast'): the lever, the shoe barks, the wheel runs away. Then the loop plays faster"},
+  "step_snow": {"target": -20, "max": 0.35, "even": true, "use": "his step in snow; never the same file twice running. An outlaw's the same, placed"},
+  "land_snow": {"target": -13, "max": 0.45, "even": true, "use": "down into snow from a jump or a drop"},
+  "bell_snow": {"target": -3, "max": 5.1, "use": "the church bell, rung once by his own hand or by a ball (5 s). Placed at the bell, reach 40 m"},
+  "slide_crack": {"target": -4, "max": 2, "use": "the snow lets go high up (slide 'crack'), half a second to a second after the bell. Not placed, or placed high with a very long reach"},
+  "slide_run": {"target": -1, "max": 6.4, "use": "the slide (6.3 s). LOUDEST AT 3.0 TO 3.2 S: start it with slide_crack (the game's wait is 3.2 s). Not placed, or a reach of 60 m"},
+  "slide_after": {"target": -14, "max": 3.5, "use": "bits falling after it (slide 'over'), 3.3 s, quiet"},
+  "axe_draw": {"target": -14, "max": 0.35, "use": "the ice axe in the hand (0.29 s): leather, and its head rings at 0.18 s"},
+  "axe_swing": {"target": -14, "max": 0.42, "even": true, "use": "the axe through the air, started with the press: it passes at about 0.08 s"},
+  "axe_ice": {"target": -9, "max": 0.4, "even": true, "use": "it bites in ice: Mouse 2, and each grip as he climbs (then at gain 0.7). Never the same file twice running"},
+  "axe_flesh": {"target": -8, "max": 0.4, "even": true, "use": "it goes into a man, at the blow. Placed at him, reach 8 m"},
+  "axe_wood": {"target": -10, "max": 0.3, "even": true, "use": "it goes into wood"},
+  "axe_stone": {"target": -10, "max": 0.2, "even": true, "use": "it glances off stone or iron"},
+  "trap_snap": {"target": -5, "max": 0.4, "even": true, "use": "a bear trap shuts (trap, by 'player'): the pan at 0, the jaws at 0.03 s. At the ear; on another man placed, reach 14 m"},
+  "trap_shot": {"target": -6, "max": 0.4, "use": "a ball sets one off (trap, by 'shot'): the ball on iron, then the jaws. Placed, reach 14 m"},
+  "snow_whirl": {"target": -9, "max": 1.3, "use": "the trapper throws up the snow and is gone (1.2 s). Placed at him, reach 14 m"}
+}

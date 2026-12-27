@@ -2,11 +2,11 @@
 
 **Robin, 2026-12-27, in his chat with Hank, SD: "Download sounds you need".**
 
-124 recordings, 62.4 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
-weapons and the ranch). All from BigSoundBank (https://bigsoundbank.com), each from
+144 recordings, 85.6 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
+weapons and the ranch; 20 in the evening for the town in the snow). All from BigSoundBank (https://bigsoundbank.com), each from
 `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`. **Licence: CC0, free for any use, no credit needed.** No sign-in and
 nothing accepted. The whole files are kept in `work\bsb\` on this PC (not in the repository); the parts a sound uses
-are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\`, `boss\`, `ropes\` and `ranch\` beside this file.
+are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\`, `boss\`, `ropes\`, `ranch\` and `snow\` beside this file.
 
 ## The circus: 21 files, 13.1 MB
 
@@ -169,6 +169,33 @@ The whole files are in `work\bsb\boss\`; the thirteen that are used, unchanged, 
 | 3423 | Rope #4 | Joseph Sardin, Axeline T. | 29 KB | `lasso_pull` |
 | 3424 | Rope #5 | Joseph Sardin, Axeline T. | 8 KB | `lasso_pull` |
 | 3425 | Rope #6 | Joseph Sardin, Axeline T. | 10 KB | `lasso_man`, `lasso_wood` |
-| 3426 | Big rope | Joseph Sardin, Axeline T. | 384 KB | not used |
+| 3426 | Big rope | Joseph Sardin, Axeline T. | 384 KB | `cable_bed` (the snow level) |
 
 The whole files are in `work\bsb\w10\`; the eighteen that are used (the two matches no longer), unchanged, in `ropes\` (fifteen) and `ranch\` (three).
+
+## The town in the snow: 20 files, 23.2 MB
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0135 | Church Bell | Joseph Sardin | 471 KB | `bell_snow` |
+| 0153 | Strong wind #3 | Joseph Sardin | 3.8 MB | `cliff_wind`, `cable_bed`, `cable_fast` |
+| 0154 | Strong wind #4 | Joseph Sardin | 1.4 MB | `cloud_wind` |
+| 0155 | Whistling of the Wind #2 | Joseph Sardin | 1.2 MB | `cliff_wind` |
+| 0359 | Heavy chain | DenisChardonnet | 126 KB | `cable_`, `trap_` |
+| 0830 | 1 church bell | Joseph Sardin | 2.4 MB | not used |
+| 0901 | Manual winch #1 | Joseph Sardin | 286 KB | not used |
+| 0902 | Manual winch #2 | Joseph Sardin | 546 KB | `cable_stop`, `cable_fast` |
+| 1022 | Fall of Stone | Joseph Sardin | 767 KB | `slide_run`, `slide_after` |
+| 1051 | Wind and tree squeaks | Joseph Sardin | 4.0 MB | not used |
+| 1134 | Manual chain hoist, downhill | Joseph Sardin | 789 KB | not used |
+| 1714 | Wind from inside #1 | Joseph Sardin | 6.7 MB | `cloud_wind` |
+| 2115 | Bell #3 | Joseph Sardin | 73 KB | not used |
+| 2205 | Cracking ice #1 | Joseph Sardin | 76 KB | `axe_ice` |
+| 2206 | Cracking ice #2 | Joseph Sardin | 54 KB | `axe_ice` |
+| 2207 | Cracking ice #3 | Joseph Sardin | 38 KB | `axe_ice` |
+| 2208 | Cracking ice #4 | Joseph Sardin | 42 KB | `axe_ice` |
+| 2220 | Defrost #2 | Joseph Sardin | 130 KB | not used |
+| 2703 | Bronze bell #1 | Pierre Sibanarco | 33 KB | not used |
+| 3224 | Wind turbine, contact #1 | Joseph Sardin, Axeline T. | 838 KB | `cable_bed`, `cable_start`, `cable_stop`, `cable_fast` |
+
+The whole files are in `work\bsb\snow\`; the thirteen that are used, unchanged, in `snow\`.

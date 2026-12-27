@@ -1,0 +1,303 @@
+{
+  "about": "The wave-11-snow sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T14:43:26.210Z",
+  "sounds": {
+    "cable_start": {
+      "files": [
+        "cable_start_1.wav"
+      ],
+      "seconds": [
+        1.916
+      ],
+      "loud_db": -12.2,
+      "target_db": -7,
+      "use": "the cable cart goes (lift 'go'): the lever, and at 0.33 s the rope takes the weight. He stands in it: at the ear",
+      "gain": 0.531,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "cable_stop": {
+      "files": [
+        "cable_stop_1.wav"
+      ],
+      "seconds": [
+        2.751
+      ],
+      "loud_db": -13,
+      "target_db": -6,
+      "use": "it bumps in, on its first sample (lift 'stop'); the big wheel runs down behind it for 2.7 s. At the ear",
+      "gain": 0.654,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "cable_tower": {
+      "files": [
+        "cable_tower_1.wav",
+        "cable_tower_2.wav"
+      ],
+      "seconds": [
+        0.892,
+        0.995
+      ],
+      "loud_db": -13.2,
+      "target_db": -6,
+      "use": "over a tower's wheels (lift 'tower'): iron at 0 and at 0.27 s, and the cart shakes. At the ear; for a cart he only sees, placed, reach 14 m",
+      "gain": 0.669,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "cable_fast": {
+      "files": [
+        "cable_fast_1.wav"
+      ],
+      "seconds": [
+        1.956
+      ],
+      "loud_db": -13.5,
+      "target_db": -6,
+      "use": "the brake let off (lift 'fast'): the lever, the shoe barks, the wheel runs away. Then the loop plays faster",
+      "gain": 0.692,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "step_snow": {
+      "files": [
+        "step_snow_1.wav",
+        "step_snow_2.wav",
+        "step_snow_3.wav",
+        "step_snow_4.wav",
+        "step_snow_5.wav",
+        "step_snow_6.wav"
+      ],
+      "seconds": [
+        0.189,
+        0.29,
+        0.276,
+        0.234,
+        0.258,
+        0.255
+      ],
+      "loud_db": -17.5,
+      "target_db": -20,
+      "use": "his step in snow; never the same file twice running. An outlaw's the same, placed",
+      "gain": 0.219,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "land_snow": {
+      "files": [
+        "land_snow_1.wav",
+        "land_snow_2.wav"
+      ],
+      "seconds": [
+        0.296,
+        0.359
+      ],
+      "loud_db": -11.8,
+      "target_db": -13,
+      "use": "down into snow from a jump or a drop",
+      "gain": 0.254,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "bell_snow": {
+      "files": [
+        "bell_snow_1.wav"
+      ],
+      "seconds": [
+        5
+      ],
+      "loud_db": -9.7,
+      "target_db": -3,
+      "use": "the church bell, rung once by his own hand or by a ball (5 s). Placed at the bell, reach 40 m",
+      "gain": 0.631,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -3 dB relative to it"
+    },
+    "slide_crack": {
+      "files": [
+        "slide_crack_1.wav"
+      ],
+      "seconds": [
+        1.761
+      ],
+      "loud_db": -13.1,
+      "target_db": -4,
+      "use": "the snow lets go high up (slide 'crack'), half a second to a second after the bell. Not placed, or placed high with a very long reach",
+      "gain": 0.832,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4 dB relative to it"
+    },
+    "slide_run": {
+      "files": [
+        "slide_run_1.wav"
+      ],
+      "seconds": [
+        6.3
+      ],
+      "loud_db": -11.9,
+      "target_db": -1,
+      "use": "the slide (6.3 s). LOUDEST AT 3.0 TO 3.2 S: start it with slide_crack (the game's wait is 3.2 s). Not placed, or a reach of 60 m",
+      "gain": 1,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -1 dB relative to it"
+    },
+    "slide_after": {
+      "files": [
+        "slide_after_1.wav"
+      ],
+      "seconds": [
+        3.292
+      ],
+      "loud_db": -12.4,
+      "target_db": -14,
+      "use": "bits falling after it (slide 'over'), 3.3 s, quiet",
+      "gain": 0.243,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "axe_draw": {
+      "files": [
+        "axe_draw_1.wav"
+      ],
+      "seconds": [
+        0.294
+      ],
+      "loud_db": -12.6,
+      "target_db": -14,
+      "use": "the ice axe in the hand (0.29 s): leather, and its head rings at 0.18 s",
+      "gain": 0.248,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "axe_swing": {
+      "files": [
+        "axe_swing_1.wav",
+        "axe_swing_2.wav"
+      ],
+      "seconds": [
+        0.342,
+        0.371
+      ],
+      "loud_db": -10.9,
+      "target_db": -14,
+      "use": "the axe through the air, started with the press: it passes at about 0.08 s",
+      "gain": 0.204,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "axe_ice": {
+      "files": [
+        "axe_ice_1.wav",
+        "axe_ice_2.wav",
+        "axe_ice_3.wav"
+      ],
+      "seconds": [
+        0.338,
+        0.337,
+        0.326
+      ],
+      "loud_db": -14.2,
+      "target_db": -9,
+      "use": "it bites in ice: Mouse 2, and each grip as he climbs (then at gain 0.7). Never the same file twice running",
+      "gain": 0.531,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "axe_flesh": {
+      "files": [
+        "axe_flesh_1.wav",
+        "axe_flesh_2.wav"
+      ],
+      "seconds": [
+        0.334,
+        0.335
+      ],
+      "loud_db": -13.5,
+      "target_db": -8,
+      "use": "it goes into a man, at the blow. Placed at him, reach 8 m",
+      "gain": 0.55,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "axe_wood": {
+      "files": [
+        "axe_wood_1.wav",
+        "axe_wood_2.wav"
+      ],
+      "seconds": [
+        0.208,
+        0.234
+      ],
+      "loud_db": -14.6,
+      "target_db": -10,
+      "use": "it goes into wood",
+      "gain": 0.496,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "axe_stone": {
+      "files": [
+        "axe_stone_1.wav",
+        "axe_stone_2.wav"
+      ],
+      "seconds": [
+        0.109,
+        0.106
+      ],
+      "loud_db": -13.4,
+      "target_db": -10,
+      "use": "it glances off stone or iron",
+      "gain": 0.432,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "trap_snap": {
+      "files": [
+        "trap_snap_1.wav",
+        "trap_snap_2.wav"
+      ],
+      "seconds": [
+        0.305,
+        0.288
+      ],
+      "loud_db": -14.4,
+      "target_db": -5,
+      "use": "a bear trap shuts (trap, by 'player'): the pan at 0, the jaws at 0.03 s. At the ear; on another man placed, reach 14 m",
+      "gain": 0.862,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "trap_shot": {
+      "files": [
+        "trap_shot_1.wav"
+      ],
+      "seconds": [
+        0.282
+      ],
+      "loud_db": -14.3,
+      "target_db": -6,
+      "use": "a ball sets one off (trap, by 'shot'): the ball on iron, then the jaws. Placed, reach 14 m",
+      "gain": 0.759,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "snow_whirl": {
+      "files": [
+        "snow_whirl_1.wav"
+      ],
+      "seconds": [
+        1.194
+      ],
+      "loud_db": -9.1,
+      "target_db": -9,
+      "use": "the trapper throws up the snow and is gone (1.2 s). Placed at him, reach 14 m",
+      "gain": 0.295,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    }
+  }
+}

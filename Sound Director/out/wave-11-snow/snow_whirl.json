@@ -1,0 +1,13 @@
+{
+  "name": "snow_whirl",
+  "category": "wave-11-snow",
+  "gain": 0.295,
+  "use": "the trapper throws up the snow and is gone (1.2 s). Placed at him, reach 14 m",
+  "variations": [
+    {
+      "file": "snow_whirl_1.wav",
+      "seconds": 1.194,
+      "peak_dbfs": -1
+    }
+  ]
+}

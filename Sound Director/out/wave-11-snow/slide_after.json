@@ -1,0 +1,13 @@
+{
+  "name": "slide_after",
+  "category": "wave-11-snow",
+  "gain": 0.243,
+  "use": "bits falling after it (slide 'over'), 3.3 s, quiet",
+  "variations": [
+    {
+      "file": "slide_after_1.wav",
+      "seconds": 3.292,
+      "peak_dbfs": -1
+    }
+  ]
+}
