@@ -18,7 +18,8 @@ we work is `..\CLAUDE.md` and `CLAUDE.md` here.
 
 ## To play
 
-Open `http://localhost:5180`, press "Start" for your ranch, or "Levels" to pick a place at once. Every key can be changed in Settings. Mouse 1 fire · Mouse 2 the gun's second way · R or Mouse 4
+Double-click `C:\dev\Shooter\Play Long Gone.cmd`: it starts the game if it is not running and opens it in the browser
+(leave its window open while you play). Or, with the server running, open `http://localhost:5180`. Then press "Start" for your ranch, or "Levels" to pick a place at once. Every key can be changed in Settings. Mouse 1 fire · Mouse 2 the gun's second way · R or Mouse 4
 reload · E use · Space jump · Shift sneak · Ctrl or C crouch · W A S D walk · 1 to 9 or the wheel for the weapons in the belt (the knife is 1), Q between the last two · Esc pause.
 B steps through the beat test (the guns on the beat of a drum: off, in time, locked; `docs/state/rules.md`).
 

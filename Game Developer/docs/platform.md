@@ -15,6 +15,11 @@ answered yet is marked "open" with the brief's question number.
 - At home on this PC: `http://localhost:5180` while the dev server runs (the launch config `game` in
   `C:\dev\Shooter\.claude\launch.json`, or `npm run dev` in this folder). Every game has its own port: Shooter is 5180,
   the built preview 4180.
+- **By himself, without us**: he double-clicks `C:\dev\Shooter\Play Long Gone.cmd` (mine). It starts the server if it is
+  not running and opens the game. The server dies when the PC restarts, and so does the link: on 2026-12-27 Robin was
+  given a link and the PC had restarted since. **Before a link goes to him, ask it for an answer.**
+- From another computer on the home Wi-Fi: this PC's address with `:5180`, while the server runs; Windows lets it through
+  on a home ("Private") network. Tried from this PC only.
 - A link for friends: not set up. Where it is published is open (question 5), and publishing is done only on his ask.
 
 ## The size it is judged at
