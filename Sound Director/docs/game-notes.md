@@ -671,3 +671,14 @@ His `sample()` has no playback rate: a sound that is to be higher or lower is a 
 **The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
 a level is picked. Budget: small, with their levels, nothing in the first load. No windmill there; no music until Robin has picked one. The sets are `wave-10-weapons` (431 KB) and
 `wave-11-ranch` (321 KB).
+
+## The town on the cliff, in the snow (level 7; "Silver Stair" is Wade, GD's working name), 2026-12-27
+
+Robin's words are in the brief. The rest is Wade, GD's: sunrise, a sea of cloud below, up in a cable cart, a boss who is a trapper. The set is
+`wave-11-snow` (his name for it; 1.5 MB at the most without the music, it is 739 KB), fetched when the level starts. His events, read in
+`src\sim\lifts.js` and `snow.js`: `lift` { `go`, `tower`, `fast`, `stop` }, `slide` { `crack`, `run`, `over` }, `trap` { by `player` or `shot` }. The
+slide runs 3.2 s after the crack at 13 m a second; a trap holds him 1.6 s.
+
+**All sounds are one flat list in the game, by name, over every set** (`src\audio\samples.js`): a name used twice takes the first one away
+in every level. He asked for `cart_start` and `cart_stop`, which are the street's runaway cart (`wave-1-things`); so the cable cart's are
+`cable_`. Check a new name against every `game\*.json` in `out\` before a set goes out.

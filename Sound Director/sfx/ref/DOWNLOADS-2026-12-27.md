@@ -3,7 +3,8 @@
 **Robin, 2026-12-27, in his chat with Hank, SD: "Download sounds you need".**
 
 144 recordings, 85.6 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
-weapons and the ranch; 20 in the evening for the town in the snow). All from BigSoundBank (https://bigsoundbank.com), each from
+weapons and the ranch; 20 in the evening for the town in the snow). And 104 single notes of real instruments, 151.6 MB, the last
+part of this page. The recordings are all from BigSoundBank (https://bigsoundbank.com), each from
 `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`. **Licence: CC0, free for any use, no credit needed.** No sign-in and
 nothing accepted. The whole files are kept in `work\bsb\` on this PC (not in the repository); the parts a sound uses
 are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\`, `boss\`, `ropes\`, `ranch\` and `snow\` beside this file.
@@ -199,3 +200,25 @@ The whole files are in `work\bsb\w10\`; the eighteen that are used (the two matc
 | 3224 | Wind turbine, contact #1 | Joseph Sardin, Axeline T. | 838 KB | `cable_bed`, `cable_start`, `cable_stop`, `cable_fast` |
 
 The whole files are in `work\bsb\snow\`; the thirteen that are used, unchanged, in `snow\`.
+
+## The band: 104 single notes, 151.6 MB
+
+"VSCO 2 Community Edition" by Versilian Studios (recorded by Sam Gossner and Simon Dalzell), https://github.com/sgossner/VSCO-2-CE. **Licence: CC0 1.0**, read in the
+library's own `LICENSE` file. Each fetched by itself from `raw.githubusercontent.com`; no sign-in, nothing accepted. The whole library is 2.2 GB;
+only these were taken:
+
+| What | Notes |
+| --- | --- |
+| a solo violin, held | 9 |
+| a French horn, soft and loud | 10 |
+| cellos, held and short | 20 |
+| violins, shivering (tremolo) | 4 |
+| a double bass, held | 5 |
+| a clarinet | 7 |
+| an upright piano | 8 |
+| a church organ, quiet | 6 |
+| big drums, a marching snare, a tenor drum, a hand drum | 32 |
+| a hammer on an anvil | 3 |
+
+Every path and size: `music\samples\_vsco-notes.json`. The whole files are in `work\vsco\raw\` on this PC (not in the repository); what the songs use is
+in `music\samples\band\`, 3.7 MB.

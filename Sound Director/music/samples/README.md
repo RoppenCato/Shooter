@@ -10,3 +10,9 @@ Sonic Pi plays these from `music\_lib.rb` (`stomp`, `clap`, `tamb`). All CC0 or 
 
 The snare, the big drum and the bell are Sonic Pi's own recorded samples (`:drum_snare_soft`, `:drum_tom_lo_hard`,
 `:drum_bass_hard`, `:perc_bell`; CC0).
+
+## `band\`: real instruments, one note a file (2026-12-27)
+
+104 notes of "VSCO 2 Community Edition" (Versilian Studios; recorded by Sam Gossner and Simon Dalzell; **CC0 1.0**;
+https://github.com/sgossner/VSCO-2-CE), each cut at its start, brought to one level and stored mono, 3.7 MB. `band.json`: the file, the note it was,
+its pitch as measured. Made by `_vsco.js` from `_vsco-notes.json`; played by `music\_band.js`.

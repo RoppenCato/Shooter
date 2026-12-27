@@ -1,0 +1,531 @@
+{
+ "fiddle": [
+  {
+   "file": "fiddle_1.ogg",
+   "from": "LLVln_ArcoVib_G3_f.wav",
+   "hz": 195.44
+  },
+  {
+   "file": "fiddle_2.ogg",
+   "from": "LLVln_ArcoVib_A3_f.wav",
+   "hz": 219.95
+  },
+  {
+   "file": "fiddle_3.ogg",
+   "from": "LLVln_ArcoVib_C4_f.wav",
+   "hz": 259.56
+  },
+  {
+   "file": "fiddle_4.ogg",
+   "from": "LLVln_ArcoVib_E4_f.wav",
+   "hz": 330.17
+  },
+  {
+   "file": "fiddle_5.ogg",
+   "from": "LLVln_ArcoVib_G4_f.wav",
+   "hz": 393.4
+  },
+  {
+   "file": "fiddle_6.ogg",
+   "from": "LLVln_ArcoVib_A4_f.wav",
+   "hz": 445.64
+  },
+  {
+   "file": "fiddle_7.ogg",
+   "from": "LLVln_ArcoVib_C5_f.wav",
+   "hz": 523.51
+  },
+  {
+   "file": "fiddle_8.ogg",
+   "from": "LLVln_ArcoVib_E5_f.wav",
+   "hz": 665.9
+  },
+  {
+   "file": "fiddle_9.ogg",
+   "from": "LLVln_ArcoVib_G5_f.wav",
+   "hz": 787.3
+  }
+ ],
+ "horn": [
+  {
+   "file": "horn_1.ogg",
+   "from": "MOHorn_sus_G1_v2_1.wav",
+   "hz": 98.29
+  },
+  {
+   "file": "horn_2.ogg",
+   "from": "MOHorn_sus_A#1_v2_1.wav",
+   "hz": 116.87
+  },
+  {
+   "file": "horn_3.ogg",
+   "from": "MOHorn_sus_D2_v2_1.wav",
+   "hz": 146.47
+  },
+  {
+   "file": "horn_4.ogg",
+   "from": "MOHorn_sus_F2_v2_1.wav",
+   "hz": 174.46
+  },
+  {
+   "file": "horn_5.ogg",
+   "from": "MOHorn_sus_A2_v2_1.wav",
+   "hz": 219.98
+  },
+  {
+   "file": "horn_6.ogg",
+   "from": "MOHorn_sus_C3_v2_1.wav",
+   "hz": 261.08
+  }
+ ],
+ "horn_loud": [
+  {
+   "file": "horn_loud_1.ogg",
+   "from": "MOHorn_sus_D2_v3_1.wav",
+   "hz": 146.89
+  },
+  {
+   "file": "horn_loud_2.ogg",
+   "from": "MOHorn_sus_F2_v3_1.wav",
+   "hz": 174.38
+  },
+  {
+   "file": "horn_loud_3.ogg",
+   "from": "MOHorn_sus_A2_v3_1.wav",
+   "hz": 219.72
+  },
+  {
+   "file": "horn_loud_4.ogg",
+   "from": "MOHorn_sus_C3_v3_1.wav",
+   "hz": 261.4
+  }
+ ],
+ "cello": [
+  {
+   "file": "cello_1.ogg",
+   "from": "susvib_C1_v3_1.wav",
+   "hz": 65.37
+  },
+  {
+   "file": "cello_2.ogg",
+   "from": "susvib_G1_v3_1.wav",
+   "hz": 98.01
+  },
+  {
+   "file": "cello_3.ogg",
+   "from": "susvib_D2_v3_1.wav",
+   "hz": 146.91
+  },
+  {
+   "file": "cello_4.ogg",
+   "from": "susvib_A2_v3_1.wav",
+   "hz": 219.84
+  },
+  {
+   "file": "cello_5.ogg",
+   "from": "susvib_E3_v3_1.wav",
+   "hz": 329.4
+  },
+  {
+   "file": "cello_6.ogg",
+   "from": "susvib_B3_v3_1.wav",
+   "hz": 494.42
+  }
+ ],
+ "cello_short": [
+  {
+   "file": "cello_short_1.ogg",
+   "from": "spic_C1_v2_RR1.wav",
+   "hz": 65.94
+  },
+  {
+   "file": "cello_short_2.ogg",
+   "from": "spic_C1_v2_RR2.wav",
+   "hz": 66.17
+  },
+  {
+   "file": "cello_short_3.ogg",
+   "from": "spic_E1_v2_RR1.wav",
+   "hz": 82.4
+  },
+  {
+   "file": "cello_short_4.ogg",
+   "from": "spic_E1_v2_RR2.wav",
+   "hz": 82.96
+  },
+  {
+   "file": "cello_short_5.ogg",
+   "from": "spic_G1_v2_RR1.wav",
+   "hz": 97.98
+  },
+  {
+   "file": "cello_short_6.ogg",
+   "from": "spic_G1_v2_RR2.wav",
+   "hz": 98.19
+  },
+  {
+   "file": "cello_short_7.ogg",
+   "from": "spic_B1_v2_RR1.wav",
+   "hz": 123.72
+  },
+  {
+   "file": "cello_short_8.ogg",
+   "from": "spic_B1_v2_RR2.wav",
+   "hz": 124.17
+  },
+  {
+   "file": "cello_short_9.ogg",
+   "from": "spic_D2_v2_RR1.wav",
+   "hz": 147.35
+  },
+  {
+   "file": "cello_short_10.ogg",
+   "from": "spic_D2_v2_RR2.wav",
+   "hz": 147.57
+  },
+  {
+   "file": "cello_short_11.ogg",
+   "from": "spic_F2_v2_RR1.wav",
+   "hz": 174.42
+  },
+  {
+   "file": "cello_short_12.ogg",
+   "from": "spic_F2_v2_RR2.wav",
+   "hz": 174.89
+  },
+  {
+   "file": "cello_short_13.ogg",
+   "from": "spic_A2_v2_RR1.wav",
+   "hz": 220.47
+  },
+  {
+   "file": "cello_short_14.ogg",
+   "from": "spic_A2_v2_RR2.wav",
+   "hz": 220.7
+  }
+ ],
+ "shiver": [
+  {
+   "file": "shiver_1.ogg",
+   "from": "VlnEns_Trem_D3_v2.wav",
+   "hz": 293.05
+  },
+  {
+   "file": "shiver_2.ogg",
+   "from": "VlnEns_Trem_A3_v2.wav",
+   "hz": 439.76
+  },
+  {
+   "file": "shiver_3.ogg",
+   "from": "VlnEns_Trem_E4_v2.wav",
+   "hz": 658.61
+  },
+  {
+   "file": "shiver_4.ogg",
+   "from": "VlnEns_Trem_B4_v2.wav",
+   "hz": 986.99
+  }
+ ],
+ "bass": [
+  {
+   "file": "bass_1.ogg",
+   "from": "BKCtbss_SusVib_F#0_v3_rr1.wav",
+   "hz": 46.22
+  },
+  {
+   "file": "bass_2.ogg",
+   "from": "BKCtbss_SusVib_A#0_v3_rr1.wav",
+   "hz": 58.24
+  },
+  {
+   "file": "bass_3.ogg",
+   "from": "BKCtbss_SusVib_D1_v3_rr1.wav",
+   "hz": 73.41
+  },
+  {
+   "file": "bass_4.ogg",
+   "from": "BKCtbss_SusVib_F#1_v3_rr1.wav",
+   "hz": 92.53
+  },
+  {
+   "file": "bass_5.ogg",
+   "from": "BKCtbss_SusVib_A1_v3_rr1.wav",
+   "hz": 110.01
+  }
+ ],
+ "clarinet": [
+  {
+   "file": "clarinet_1.ogg",
+   "from": "DCClar_susLong_D2_v2_rr1_sum.wav",
+   "hz": 147.09
+  },
+  {
+   "file": "clarinet_2.ogg",
+   "from": "DCClar_susLong_F2_v2_rr1_sum.wav",
+   "hz": 174.75
+  },
+  {
+   "file": "clarinet_3.ogg",
+   "from": "DCClar_susLong_A#2_v2_rr1_sum.wav",
+   "hz": 233.2
+  },
+  {
+   "file": "clarinet_4.ogg",
+   "from": "DCClar_susLong_D3_v2_rr1_sum.wav",
+   "hz": 294
+  },
+  {
+   "file": "clarinet_5.ogg",
+   "from": "DCClar_susLong_F3_v2_rr1_sum.wav",
+   "hz": 350.23
+  },
+  {
+   "file": "clarinet_6.ogg",
+   "from": "DCClar_susLong_A#3_v2_rr1_sum.wav",
+   "hz": 466.8
+  },
+  {
+   "file": "clarinet_7.ogg",
+   "from": "DCClar_susLong_D4_v2_rr1_sum.wav",
+   "hz": 588.16
+  }
+ ],
+ "piano": [
+  {
+   "file": "piano_1.ogg",
+   "from": "UR1_C2_mf_RR1.wav",
+   "hz": 65.21
+  },
+  {
+   "file": "piano_2.ogg",
+   "from": "UR1_G2_mf_RR1.wav",
+   "hz": 98.16
+  },
+  {
+   "file": "piano_3.ogg",
+   "from": "UR1_C3_mf_RR1.wav",
+   "hz": 131.03
+  },
+  {
+   "file": "piano_4.ogg",
+   "from": "UR1_G3_mf_RR1.wav",
+   "hz": 196.52
+  },
+  {
+   "file": "piano_5.ogg",
+   "from": "UR1_C4_mf_RR1.wav",
+   "hz": 261.43
+  },
+  {
+   "file": "piano_6.ogg",
+   "from": "UR1_G4_mf_RR1.wav",
+   "hz": 393.54
+  },
+  {
+   "file": "piano_7.ogg",
+   "from": "UR1_C1_mf_RR2.wav",
+   "hz": 32.6
+  },
+  {
+   "file": "piano_8.ogg",
+   "from": "UR1_G1_mf_RR1.wav",
+   "hz": 48.74
+  }
+ ],
+ "organ": [
+  {
+   "file": "organ_1.ogg",
+   "from": "NT5_Man3Quiet_131_rr1.wav",
+   "hz": 110.06
+  },
+  {
+   "file": "organ_2.ogg",
+   "from": "NT5_Man3Quiet_137_rr1.wav",
+   "hz": 155.72
+  },
+  {
+   "file": "organ_3.ogg",
+   "from": "NT5_Man3Quiet_143_rr1.wav",
+   "hz": 220.5
+  },
+  {
+   "file": "organ_4.ogg",
+   "from": "NT5_Man3Quiet_149_rr1.wav",
+   "hz": 311.12
+  },
+  {
+   "file": "organ_5.ogg",
+   "from": "NT5_PedalQuiet_067_rr1.wav",
+   "hz": 78.1
+  },
+  {
+   "file": "organ_6.ogg",
+   "from": "NT5_PedalQuiet_076_rr1.wav",
+   "hz": 130.46
+  }
+ ],
+ "drum": [
+  {
+   "file": "drum_1.ogg",
+   "from": "bdrum_f_1.wav"
+  },
+  {
+   "file": "drum_2.ogg",
+   "from": "bdrum_mp_1.wav"
+  }
+ ],
+ "drum_short": [
+  {
+   "file": "drum_short_1.ogg",
+   "from": "bdrum_muted_mf_1.wav"
+  },
+  {
+   "file": "drum_short_2.ogg",
+   "from": "bdrum_muted_ff_1.wav"
+  }
+ ],
+ "drum_roll": [
+  {
+   "file": "drum_roll_1.ogg",
+   "from": "bdrum_roll_short_1.wav"
+  }
+ ],
+ "snare": [
+  {
+   "file": "snare_1.ogg",
+   "from": "snare3_f_1.wav"
+  },
+  {
+   "file": "snare_2.ogg",
+   "from": "snare3_f_2.wav"
+  }
+ ],
+ "snare_soft": [
+  {
+   "file": "snare_soft_1.ogg",
+   "from": "snare3_mp_1.wav"
+  },
+  {
+   "file": "snare_soft_2.ogg",
+   "from": "snare3_p_1.wav"
+  },
+  {
+   "file": "snare_soft_3.ogg",
+   "from": "snare3_p_2.wav"
+  },
+  {
+   "file": "snare_soft_4.ogg",
+   "from": "snare3_p_3.wav"
+  },
+  {
+   "file": "snare_soft_5.ogg",
+   "from": "snare3_p_4.wav"
+  }
+ ],
+ "snare_brush": [
+  {
+   "file": "snare_brush_1.ogg",
+   "from": "snare3_pp_1.wav"
+  },
+  {
+   "file": "snare_brush_2.ogg",
+   "from": "snare3_pp_2.wav"
+  }
+ ],
+ "hand_soft": [
+  {
+   "file": "hand_soft_1.ogg",
+   "from": "EthnicLargeHand_hit_mp_1.wav"
+  },
+  {
+   "file": "hand_soft_2.ogg",
+   "from": "EthnicLargeHand_hit_mp_2.wav"
+  },
+  {
+   "file": "hand_soft_3.ogg",
+   "from": "EthnicLargeHand_hit_mp_3.wav"
+  },
+  {
+   "file": "hand_soft_4.ogg",
+   "from": "EthnicLargeHand_hit_mp_4.wav"
+  }
+ ],
+ "hand": [
+  {
+   "file": "hand_1.ogg",
+   "from": "EthnicLargeHand_hit_f_1.wav"
+  },
+  {
+   "file": "hand_2.ogg",
+   "from": "EthnicLargeHand_hit_f_2.wav"
+  }
+ ],
+ "hand_brush": [
+  {
+   "file": "hand_brush_1.ogg",
+   "from": "EthnicLargeHand_hit_pp_1.wav"
+  },
+  {
+   "file": "hand_brush_2.ogg",
+   "from": "EthnicLargeHand_hit_pp_2.wav"
+  },
+  {
+   "file": "hand_brush_3.ogg",
+   "from": "EthnicLargeHand_hit_pp_3.wav"
+  },
+  {
+   "file": "hand_brush_4.ogg",
+   "from": "EthnicLargeHand_hit_pp_4.wav"
+  }
+ ],
+ "tenor": [
+  {
+   "file": "tenor_1.ogg",
+   "from": "tenor_mf_1.wav"
+  },
+  {
+   "file": "tenor_2.ogg",
+   "from": "tenor_mf_2.wav"
+  },
+  {
+   "file": "tenor_3.ogg",
+   "from": "tenor_mf_3.wav"
+  },
+  {
+   "file": "tenor_4.ogg",
+   "from": "tenor_mf_4.wav"
+  },
+  {
+   "file": "tenor_5.ogg",
+   "from": "tenor_f_1.wav"
+  },
+  {
+   "file": "tenor_6.ogg",
+   "from": "tenor_ff_1.wav"
+  }
+ ],
+ "anvil": [
+  {
+   "file": "anvil_1.ogg",
+   "from": "Anvil_Hit1_v1_Sum.wav"
+  },
+  {
+   "file": "anvil_2.ogg",
+   "from": "Anvil_Hit1_v2_Sum.wav"
+  },
+  {
+   "file": "anvil_3.ogg",
+   "from": "Anvil_Hit1_v3_Sum.wav"
+  }
+ ],
+ "drum_big": [
+  {
+   "file": "drum_big_1.ogg",
+   "from": "BDrumNewhit_v5_rr1_Sum.wav"
+  },
+  {
+   "file": "drum_big_2.ogg",
+   "from": "BDrumNewhit_v5_rr2_Sum.wav"
+  }
+ ]
+}

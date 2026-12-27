@@ -51,6 +51,21 @@ The source is `music\<place>\<name>.rb`, started from `music\_template.rb`. Its 
 
 The conventions learnt the hard way are in `docs\sonic-pi-notes.md`.
 
+## A track without Sonic Pi: the band
+
+When Sonic Pi cannot start (no sound device awake), or when a piece should be played by real instruments, a track is a Node script
+that plays single recorded notes (`music\_band.js`; the example is `music\silver-stair\build.js`, first used 2026-12-27).
+
+- **Who can play:** fiddle, horn (soft, loud), cello (held, short), shivering violins, double bass, clarinet, upright piano, organ, big drums, army
+  snare, tenor and hand drum, anvil. `music\samples\band\band.json` has every note with its true pitch. Another instrument of the library (trumpet,
+  flute, oboe, bassoon, harp, timpani, 2.2 GB in all) is added by its path in `music\samples\_vsco-notes.json` and a line in `WHAT`, then
+  `node music\samples\_vsco.js` fetches and cuts it.
+- **Write:** `S.part(who, { db, pan, send })`, `part.tune(bar, beats a bar, ['d4:2 a4:2', ...])`, `part.note(...)`, `drum.hit(...)`. `db` is against the lead,
+  as the ear weighs it, so the balance is in one line. The room lies `room.db` under the band, measured: 7 to 10.
+- **Render:** `node music\<place>\build.js a b c`: 10 to 20 s a piece, silent; it prints the loudness of every bar and stops on a bar with the wrong beats.
+- **Check:** `SOLO=fiddle DRY=1` renders one part without the room (is it in tune?), `RAW=1` with `SOLO=fiddle` and `SOLO=-fiddle` how far the
+  tune stands over the rest.
+
 ## Rendering a loop
 
 `node tools\render-track.js music\<place>\<name>.rb`: rewrites `PASSES = 2`, records `2L + 5` seconds to
