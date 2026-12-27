@@ -686,4 +686,6 @@ in every level. He asked for `cart_start` and `cart_stop`, which are the street'
 The ore cart (Robin, 2026-12-27, in Virgil, AD's chat), as it stood at 16:10 that day: 150 m in 31.8 s; 2.4 to 4.7 m a second over the roofs and the
 cloud, into the rock at 19 s, 7.2 at the fastest, out in the hall at 27 s, brakes for the last 2.5 s; two axles 1.2 m apart. Events: `lift` `in`, `go` 0.9 s
 later, `stop`; no event for the brake, the mouth or the hall's wall. **The track moves while the level is built** (107 m and 22 s an hour earlier), so no sound may
-hang on its length. `node sfx\wave-11-snow\_ride.js` prints these numbers from his code and renders the ride again. The set is 1079 KB now.
+hang on its length. `node sfx\wave-11-snow\_ride.js` prints these numbers from his code and renders the ride again. The set is 1094 KB now.
+Up the ice (`src\view\tricks.js`, `BITES`): a hand bites every 0.64 m, about 0.27 s at 2.4 m a second; the axe right (`axe_ice`), the spike left (`spike_ice`). Abel Marten's one-shot
+rifle is `rifle_near` and `rifle_far`, loaded with `rifle_lever_down`, `rifle_round`, `rifle_lever_up` (Wade, GD, 2026-12-27).

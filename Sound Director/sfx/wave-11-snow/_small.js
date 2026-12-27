@@ -8,7 +8,7 @@ const FFMPEG = fs.existsSync(PATHS.ffmpeg) ? PATHS.ffmpeg : 'ffmpeg';
 const run = (a) => { const r = spawnSync(FFMPEG, ['-v', 'error', '-y', ...a]); if (r.status !== 0) { console.error(String(r.stderr)); process.exit(1); } };
 const EXACT = ['-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libvorbis'];
 const TOP = [32000, 2], MID = [24000, 2], LOW = [24000, 1];
-const HOW = { bell_snow: TOP, slide_crack: MID, slide_run: MID, slide_after: LOW, axe_draw: TOP, axe_ice: TOP, axe_stone: TOP, trap_snap: TOP, trap_shot: TOP, snow_whirl: MID, ore_start: MID, ore_joint: TOP, ore_brake: MID, ore_stop: MID, step_snow: LOW, land_snow: LOW, axe_swing: LOW };
+const HOW = { bell_snow: TOP, slide_crack: MID, slide_run: MID, slide_after: LOW, axe_draw: TOP, axe_ice: TOP, spike_ice: TOP, axe_stone: TOP, trap_snap: TOP, trap_shot: TOP, snow_whirl: MID, ore_start: MID, ore_joint: TOP, ore_brake: MID, ore_stop: MID, step_snow: LOW, land_snow: LOW, axe_swing: LOW };
 const LOOPS = {
   cable_bed: { gain: 0.18, seconds: 24, rate: 24000, q: 1, event: 'he rides the cable cart, looped from the first jerk to the stop; not placed. With the brake off play it at a rate of 1.35 (up from 1 in a second and a half)' },
   cloud_wind: { gain: 0.1, seconds: 26, rate: 16000, q: 1, event: 'inside the cloud, looped; not placed. Over to cliff_wind in about 3 s as he comes out on top' },

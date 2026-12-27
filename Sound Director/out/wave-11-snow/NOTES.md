@@ -35,6 +35,15 @@ How the game plays it (v is metres a second). Nothing here hangs on how long the
 5. **`hall_bed`** from the mouth on at 0.4 of its gain, in the hall all of it, `cliff_wind` down to 0.12 of its own. The fire is not in it, since it
    burns in one place: `hearth_fire` (`wave-4-hotel`, 46 KB) set at the fire would do; say if you want it copied into this set under a name of its own.
 
+## The spike in his left hand, the last one in
+
+Wade, GD, 2026-12-27: up the ice each hand sounds on the frame it bites, the axe right, an iron spike left; the spike was `axe_ice` played 1.32 times
+as fast. It has its own three now, **`spike_ice`**. In `sound.js`, `iceSpike`: `file: 'spike_ice'`, **gain 0.7 as for the axe, and no `rate`** (the file is
+4 dB quieter by itself, as yours was). If you like, take the two in turn on the way down as well, both at your 0.36 and 0.9.
+Everything else in the set is byte for byte what it was.
+
+Listen: **`ice_climb.mp3`** (0:17, twice as loud as in the game): 0:01 the axe in both hands, as it is now; 0:06 the axe and the spike; 0:12 down again.
+
 ## To listen
 
 `preview.mp3` (0:59), as loud as the game plays it, but for the three beds, which are 6 dB up or a phone would not show them:
@@ -75,7 +84,8 @@ shows half of them.** Headphones for those.
 | `slide_after` | 1 | 3.3 s | 15 KB | 0.243 | slide `over` |
 | `axe_draw` | 1 | 0.3 s | 5 KB | 0.248 | the axe comes into the hand: leather, and its head rings at 0.18 s |
 | `axe_swing` | 2 | 0.3 s | 10 KB | 0.204 | with the press; it passes at about 0.08 s |
-| `axe_ice` | 3 | 0.3 s | 20 KB | 0.531 | it bites (Mouse 2); each grip as he climbs at 0.7 to 0.8 of the gain |
+| `axe_ice` | 3 | 0.3 s | 20 KB | 0.531 | it bites (Mouse 2); his right hand up the ice at 0.7 of the gain |
+| `spike_ice` | 3 | 0.15 to 0.2 s | 15 KB | 0.537 | the iron spike in his left hand, up the ice: 0.7 of the gain, at its own speed. Never the same file twice running |
 | `axe_flesh` | 2 | 0.3 s | 10 KB | 0.55 | at the blow, placed at the man, reach 8 m |
 | `axe_wood` | 2 | 0.2 s | 9 KB | 0.496 | it goes into wood |
 | `axe_stone` | 2 | 0.1 s | 8 KB | 0.432 | it glances off stone or iron |
@@ -83,7 +93,7 @@ shows half of them.** Headphones for those.
 | `trap_shot` | 1 | 0.3 s | 5 KB | 0.759 | trap by `shot`: the ball on iron, then the jaws. Placed, reach 14 m |
 | `snow_whirl` | 1 | 1.2 s | 9 KB | 0.295 | the trapper throws up the snow and is gone. Placed at him, reach 14 m |
 
-**1079 KB in all**, of the 1.5 MB; every effect far under 60 KB, every loop under 250 KB. Fetched when the level starts.
+**1094 KB in all**, of the 1.5 MB; every effect far under 60 KB, every loop under 250 KB. Fetched when the level starts.
 
 **The loop at another speed.** `cable_bed` needs a playback rate, as your train's bed already has (`rail.rate`): hum, creaks and air go up
 together. If you would rather have a second file, say so and I make it.
@@ -110,6 +120,9 @@ blast set it off, no bell and no wait.
   passes, eighty clods, stones, boards breaking. First only the ground, then a wall of it, then away below him.
 - **The axe.** Iron first, then the ice giving round it (real ice, broken), then splinters running down the face. The swing is
   Robin's picked swing from the Survival game.
+- **The spike.** The axe is a head with weight behind it; the spike is a thin point pushed in by a hand. So: a small bright tick of iron, one clean crack
+  of ice instead of a whole piece giving way, the heel of the hand, a few splinters. Half as long as the axe and an octave over it, and 4 dB
+  quieter at the ear, so hand over hand is heard as two tools and not as one, played fast.
 - **The trap.** A real rat trap (his pick for a trap in the Survival game) at half its speed, two jaws of iron over it, its chain.
 - **The trapper gone.** Snow thrown up with both arms, the coat, and the powder coming down where he was.
 

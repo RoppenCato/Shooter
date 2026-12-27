@@ -248,6 +248,12 @@ const SOUNDS = {
     const f = ['snow/bsb_2208.ogg', 'snow/bsb_2205.ogg', 'snow/bsb_2207.ogg'][v - 1], from = [228, 1320, 300][v - 1], ice = K.norm(K.shape(K.lp(K.rate(K.cut(rec(f), from, 230), [0.8, 0.78, 0.84][v - 1]), 7500), 0, 40, 210), 0);
     return end(K.mix([[K.lp(click(MED(v), 40, 1.15, 500), 5500), PRE, -3], [K.lp(click(WOOD(v), 70, 1.1, 180), 2400), PRE, -3], K.onPeak(ice, PRE + 5, 0), [K.shape(K.lp(K.rate(K.cut(rec('snow/bsb_2206.ogg'), [170, 480, 800][v - 1], 260), 0.85), 6000), 4, 60, 190), PRE + 16, -6], [chips(3080 + v, 10, 260, 1), PRE + 60, -5]]), 8500, -42, 140, 60);
   } },
+  // The iron spike in his left hand, up the ice: a thin point with nothing heavy behind it. A small bright tick, one clean crack of ice (where the axe
+  // has a whole piece giving way), the heel of the hand behind it, and a few splinters. Half the axe's length, an octave over it, so the two hands are two tools.
+  spike_ice: { count: 3, make(v) {
+    const point = K.lp(click('rubberduck/metal_hit_0' + [5, 4, 5][v - 1] + '.ogg', 95, [1.8, 1.95, 2.05][v - 1], 1700), 7500), ice = K.norm(K.shape(K.lp(K.hp(K.rate(K.cut(rec('snow/bsb_2205.ogg'), [694, 536, 1134][v - 1], 90), [1.0, 0.94, 1.06][v - 1]), 500), 8500), 0, 22, 70), 0);
+    return end(K.mix([[K.shape(point, 0, 8, 60), PRE, -5], K.onPeak(ice, PRE + 4, 0), [K.lp(click(WOOD(v + 1), 45, 1.45, 300), 2000), PRE, -8], [chips(3120 + v, 6, 150, 1.1), PRE + 38, -7]]), 9000, -40, 260, 30);
+  } },
   axe_flesh: { count: 2, make(v) {
     const stab = K.norm(rec('library/sacrifice_stab_a_' + [1, 3][v - 1] + '.wav'), 0), at = PRE + 12;
     return end(K.mix([K.onPeak(stab, at, 0), K.onPeak(K.lp(hit('flesh/slap_0' + [2, 6][v - 1] + '.flac', 90, 0.7, 70), 1800), at, -5), K.onPeak(softThud(v, 130, 1, 600), at, -4), [cloth(v, 120, 1), PRE, -11]]), 7000, -42, 60, 40);

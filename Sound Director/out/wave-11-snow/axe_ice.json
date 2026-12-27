@@ -2,7 +2,7 @@
   "name": "axe_ice",
   "category": "wave-11-snow",
   "gain": 0.531,
-  "use": "it bites in ice: Mouse 2, and each grip as he climbs (then at gain 0.7). Never the same file twice running",
+  "use": "it bites in ice: Mouse 2, and his right hand as he climbs (then at gain 0.7). Never the same file twice running",
   "variations": [
     {
       "file": "axe_ice_1.wav",
