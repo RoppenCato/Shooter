@@ -29,7 +29,10 @@ one after the other (tried). From `Game Developer`:
 
 Your part 1 changes `grand.js` while I write this. My lines there are few: `plan()` and its helpers note down what they
 make (walls, slabs, flights, beds, pictures, rugs, hanging lamps), the round tables get a `look`, and two fires sit in
-their hearths instead of before them. If a line does not fit, put it in by hand. **My list of rooms (`plan4.js`, `ROOMS`)
+their hearths instead of before them. Tried on a copy of your folder as it stood
+at 01:15 on 2026-12-27, part 1 half in: the train rooms and the look go in whole; mine misses in three places, to put in by hand (`git apply --reject`
+puts in the rest): the lists in `plan()` (`walls: [], slabs: []` and so on), the first line of `picture()`, and `sky: 'mansion', queen: true` in place of
+`sky: 'dusk'` and `haze` in `canyon-queen.js`. **My list of rooms (`plan4.js`, `ROOMS`)
 is of the hotel before part 1:** with part 1 in, the new rooms have no walls of mine until I have dressed them. So keep part 1 and this
 drop apart until then, or lay this in first.
 
