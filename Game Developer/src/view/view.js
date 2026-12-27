@@ -380,6 +380,7 @@ export function createView(canvas, opts = {}) {
     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
     under = false;
     snowOn.value = level.snow ? 1 : 0;
+    for (const light of pool) light.color.set(level.snow ? '#ffd690' : '#ffb060'); // a fire on blue snow goes pink: here it is yellower
     renderer.toneMappingExposure = def.exposure * own.bright;
     setAir(def, sunDir);
     blowAir(0);

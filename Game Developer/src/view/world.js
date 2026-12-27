@@ -56,6 +56,15 @@ export function groundHeight(bounds, x, z) {
   return sstep(0.5, 36, d) * (3.2 + 5 * vnoise(x * 0.028 + 3, z * 0.028 + 7) + 1.6 * vnoise(x * 0.11, z * 0.11)) + Math.max(0, d - 36) * 0.018;
 }
 
+import sidingFile from '../../assets/models/alpine/siding.webp?url';
+import windowFile from '../../assets/models/alpine/windows.webp?url';
+const picture = (file, wrap) => {
+  const t = new THREE.TextureLoader().load(file);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+};
 function makeMaterials(paint) {
   const lam = (map, extra = {}) => skyLit(new THREE.MeshLambertMaterial({ map, vertexColors: true, ...extra }));
   return {
@@ -80,6 +89,9 @@ function makeMaterials(paint) {
     water: lam(paint.plain, { color: '#27464f' }),
     // What shines of itself: a lamp's glass, a lit blind, a fire's mouth. No light falls on it; its colour is its tint.
     glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
+    // Virgil, AD's: lapped boards, pale, to be tinted (1.6 m a square), and the painted windows, lit and dark, all in one.
+    siding: lam(picture(sidingFile, true)),
+    window: new THREE.MeshBasicMaterial({ map: picture(windowFile), vertexColors: true }),
   };
 }
 
@@ -677,9 +689,10 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
-    const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
+    const clad = level.snow && coat && b.mat === 'planks'; // painted siding
+    const scale = clad || b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
     const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
-    batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
+    batch.box(clad ? 'siding' : coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
   }
   // On level ground nobody else draws what a plan has for the eye alone (the land and the trains do it themselves).
   if (!train && !mountain) {

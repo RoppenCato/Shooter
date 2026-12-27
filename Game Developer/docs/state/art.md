@@ -614,8 +614,12 @@ goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist li
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, both carts and the track
-(`src/view/snow.js`, `rails.js`), the ice axe, the traps, the ice. Virgil, AD is on the boards, the lit window and the roof's edge; then the ranch; then these.
-Abel Marten still wears an outlaw's coat: a trapper in white fur is asked for.
+(`src/view/snow.js`, `rails.js`), the ice axe, the traps, the ice. Virgil, AD makes them next, in this order: Abel Marten in white fur (he still wears an outlaw's coat),
+the two carts, the ice axe, the bear trap; then the ranch.
+
+**The houses' boards and windows are his** (the same day, `siding.webp`, `windows.webp`, 23 KB): lapped boards, pale, 1.6 m a square, tinted with the plan's coat measured
+against their own colour `#e4dccb`; four painted windows, lit and dark, on every window that is only seen (`sham()` in `cliff.js` gives a trim `window`, `drawTrim` in
+`train.js` draws it by `batch.picture`). Only in a level with `snow`. A fire's light is `#ffd690` there: the old orange turned blue snow pink.
 
 ## Budgets
 

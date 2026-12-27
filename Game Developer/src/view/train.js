@@ -285,7 +285,7 @@ export function drawTrim(batch, plan, x, z, coat, up = 0, turn = 0) {
   for (const p of plan.trim ?? []) {
     const raw = Array.isArray(p) ? p[7] : p.tint;
     const o = {};
-    if (Array.isArray(raw) && raw[0] === 'coat') o.tint = coat ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]];
+    if (Array.isArray(raw) && raw[0] === 'coat') o.tint = coat?.wall ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]];
     else if (raw) o.tint = raw;
     const sky = Array.isArray(p) ? p[8] : p.sky;
     if (sky !== undefined && sky !== null) o.sky = sky;
@@ -303,6 +303,17 @@ export function drawTrim(batch, plan, x, z, coat, up = 0, turn = 0) {
       const at = [(a[0] + b[0]) / 2, up + p.y + p.r + 0.05, (a[1] + b[1]) / 2];
       if (!!p.along === (k % 2 === 0)) along(batch, p.mat, p.r, p.r, a[0], up + p.y, Math.min(a[1], b[1]), Math.max(a[1], b[1]), { ...o, at }, p.sides ?? (p.along ? 10 : 12));
       else across(batch, p.mat, p.r, Math.min(a[0], b[0]), Math.max(a[0], b[0]), up + p.y, a[1], { ...o, at }, p.sides ?? (p.along ? 10 : 12));
+    } else if (p.window) {
+      // A painted window: { window: n | s | e | w (the way it faces), c (its wall), at, y0, y1, w, lit, k: which of the four }
+      const n = p.window;
+      const [h, out] = [p.w / 2, n === 's' || n === 'e' ? 1 : -1];
+      const at = (a, y) => {
+        const [qx, qz] = n === 's' || n === 'n' ? pt(p.at + a, p.c + out * 0.02) : pt(p.c + out * 0.02, p.at + a);
+        return [qx, up + y, qz];
+      };
+      const r = (n === 's' || n === 'w' ? 1 : -1) * h; // to the right for who stands before it
+      const v = p.lit ? 0.5 : 0;
+      batch.picture('window', [at(-r, p.y0), at(r, p.y0), at(r, p.y1), at(-r, p.y1)], [p.k / 4 + 0.002, v + 0.004, (p.k + 1) / 4 - 0.002, v + 0.496], { tint: p.lit ? [1.12, 1.06, 1] : [0.8, 0.84, 0.92] });
     } else if (p.gable) drawGable(batch, p, x, z, up, coat); // only for houses with their front to the south
     else if (p.hip) {
       if (k === 0) hip(batch, p, x, z, up, o, coat);
@@ -361,7 +372,7 @@ function hip(batch, p, x, z, up, o, coat) {
     g.computeVertexNormals();
     const end = which === 'end' && p.end;
     const raw = end ? p.end.tint : null;
-    const tint = Array.isArray(raw) && raw[0] === 'coat' ? (coat ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw;
+    const tint = Array.isArray(raw) && raw[0] === 'coat' ? (coat?.wall ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw;
     batch.add(end ? p.end.mat : p.mat, g, SAME, { ...o, ...(tint ? { tint } : {}), flat: true, sky: o.sky ?? 1 });
     g.dispose();
   }

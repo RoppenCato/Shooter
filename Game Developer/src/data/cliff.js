@@ -133,8 +133,6 @@ const lower = plan('The lower station', [11, 6, 13], { coat: '#6d5a48', post: [0
   t.post('deck', 0, -3, 0, 0.02);
 });
 
-const CURTAIN = [1.75, 1.02, 0.42]; // a curtain with a lamp behind it
-
 /** A window that is only seen: a frame, a cross, curtains with a lamp behind them or dark glass. `n`: the way it faces. */
 function sham(t, n, c, at, y0, y1, w, lit) {
   const s = n === 's' || n === 'e' ? 1 : -1;
@@ -143,8 +141,7 @@ function sham(t, n, c, at, y0, y1, w, lit) {
     else t.trim(c, b0, at + a0, c + s * out, b1, at + a1, mat, tint, sky);
   };
   const h = w / 2;
-  put(lit ? 'glow' : 'cream', -h, y0, h, y1, 0.015, lit ? [1.5, 1.15, 0.7] : [0.3, 0.46, 0.5], lit ? 1 : 0.9);
-  if (lit) for (const q of [-1, 1]) put('glow', q > 0 ? h * 0.45 : -h, y0, q > 0 ? h : -h * 0.45, y1, 0.025, CURTAIN, 1);
+  t.p.trim.push({ window: n, c, at, y0, y1, w, lit, k: Math.floor(Math.abs(Math.sin(at * 5.3 + c * 3.7 + y0) * 97)) % 4 });
   for (const q of [-1, 1]) put('cream', q * h - 0.055, y0 - 0.05, q * h + 0.055, y1 + 0.05, 0.075, CREAM);
   put('cream', -h - 0.08, y1, h + 0.08, y1 + 0.11, 0.09, CREAM);
   put('cream', -h - 0.12, y0 - 0.09, h + 0.12, y0, 0.16, CREAM);

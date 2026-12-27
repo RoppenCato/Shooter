@@ -852,7 +852,7 @@ export function landCoat(level, building, base) {
   const paint = house ? OWN[house.plan]?.paint : null;
   if (!paint?.coat) return null;
   const a = rgb(paint.coat);
-  const b = rgb(base.planks);
+  const b = rgb(level.snow ? '#e4dccb' : base.planks); // the siding's own colour, or the bare boards'
   return { wall: a.map((v, i) => v / b[i]), trim: paint.post ?? [1, 1, 1] };
 }
 
@@ -873,7 +873,7 @@ function dress(level, batch, probe, drawTrim, bare) {
   const theirs = new Set(level.view.houses.filter((h) => OWN[h.plan]?.drawn).map((h) => h.id));
   for (const h of level.view.houses) {
     const plan = OWN[h.plan];
-    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
+    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], level.snow ? { ...landCoat(level, h.id, bare), clad: true } : landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
   }
   const WHITE = [1.0, 0.97, 0.9];
   const POLISH = [1.15, 0.85, 0.62];

@@ -52,14 +52,18 @@ export function drawGable(batch, p, x, z, up, coat) {
     // The snow, thicker where the wind left it, its edge hanging a little over the eave.
     const q = (i, j) => {
       const u = a0 - 0.04 + ((a1 - a0 + 0.08) * i) / N;
-      const far = wide * (1 - j / M) + (j ? 0 : 0.1 * luck(i + seed, 3));
+      const far = wide * (1 - j / M) + (j ? 0 : 0.04 + 0.2 * luck(i + seed, 3));
       const t = thick * (0.72 + 0.6 * luck(i * 1.7 + seed, j * 2.3 + (j === M ? 0 : s)));
       return at(u, mid + s * far, line(Math.min(wide, far)) + 0.08 + t * (j ? 1 : 0.8));
     };
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < M; j++) quad('snow', q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), [0, 1, 0]);
       const [a, b] = [q(i, 0), q(i + 1, 0)];
-      quad('snow', a, b, [b[0], eave + 0.03, b[2]], [a[0], eave + 0.03, a[2]], across(s));
+      // It hangs over the eave, lower in one place than in the next, and turns under.
+      const [la, lb] = [a, b].map((c, m) => { const y0 = eave + 0.02 - 0.17 * luck(i + m + seed, 5); return [alongX ? c[0] : c[0] - s * 0.03, y0, alongX ? c[2] - s * 0.03 : c[2]]; });
+      quad('snow', a, b, lb, la, across(s));
+      const back = (c) => (alongX ? [c[0], eave + 0.02, mid + s * (wide - 0.05)] : [mid + s * (wide - 0.05), eave + 0.02, c[2]]);
+      quad('snow', la, lb, back(lb), back(la), [0, -1, 0]);
     }
     for (const [i, d] of [[0, -1], [N, 1]]) for (let j = 0; j < M; j++) {
       const [a, b] = [q(i, j), q(i, j + 1)];
@@ -76,14 +80,14 @@ export function drawGable(batch, p, x, z, up, coat) {
   }
   // The gables themselves, in the walls' own plane.
   for (const [u, d] of [[u0, -1], [u1, 1]]) quad('end', at(u, mid - half, y), at(u, mid + half, y), at(u, mid, top), null, lengthways(d));
-  const own = (raw, other) => (Array.isArray(raw) && raw[0] === 'coat' ? (coat ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw ?? other);
-  const how = { roof: ['darkWood', [0.62, 0.5, 0.42], 0.5], snow: ['cream', SNOW, 1], trim: ['cream', p.trim, 0.95], end: ['planks', own(p.end, null), 0.95] };
+  const own = (raw, other) => (Array.isArray(raw) && raw[0] === 'coat' ? (coat?.wall ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw ?? other);
+  const how = { roof: ['darkWood', [0.62, 0.5, 0.42], 0.5], snow: ['cream', SNOW, 1], trim: ['cream', p.trim, 0.95], end: [coat?.clad ? 'siding' : 'planks', own(p.end, null), 0.95] };
   for (const [which, P] of Object.entries(lists)) {
     const [mat, tint, sky] = how[which];
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.computeVertexNormals();
-    batch.add(mat, g, SAME, { ...(tint ? { tint } : {}), flat: true, sky });
+    batch.add(mat, g, SAME, { ...(tint ? { tint } : {}), ...(mat === 'siding' ? { scale: 1.6 } : {}), flat: true, sky });
     g.dispose();
   }
   // The window up in the gable.
@@ -94,7 +98,11 @@ export function drawGable(batch, p, x, z, up, coat) {
         const [A, B] = [at(u + d * 0.005, mid + va, ya), at(u + d * f, mid + vb, yb)];
         batch.box(mat, Math.min(A[0], B[0]), ya, Math.min(A[2], B[2]), Math.max(A[0], B[0]), yb, Math.max(A[2], B[2]), { ...(tint ? { tint } : {}), sky: 0.95 });
       };
-      put(p.lit ? 'glow' : 'glass', -w, lo, w, hi, 0.02, p.lit ? [1.7, 1.1, 0.5] : null);
+      if (coat?.clad) {
+        const r = (alongX ? -d : d) * w; // to the right for who stands before it
+        const v = p.lit ? 0.5 : 0;
+        batch.picture('window', [at(u + d * 0.02, mid - r, lo), at(u + d * 0.02, mid + r, lo), at(u + d * 0.02, mid + r, hi), at(u + d * 0.02, mid - r, hi)], [0.252, v + 0.004, 0.498, v + 0.496], { tint: p.lit ? [1.12, 1.06, 1] : [0.8, 0.84, 0.92] });
+      } else put(p.lit ? 'glow' : 'glass', -w, lo, w, hi, 0.02, p.lit ? [1.7, 1.1, 0.5] : null);
       for (const s of [-1, 1]) put('cream', s * w - 0.05, lo - 0.05, s * w + 0.05, hi + 0.05, 0.07, p.trim);
       put('cream', -w - 0.05, lo - 0.08, w + 0.05, lo, 0.09, p.trim);
       put('cream', -w - 0.05, hi, w + 0.05, hi + 0.08, 0.07, p.trim);

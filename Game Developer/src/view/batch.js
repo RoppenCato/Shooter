@@ -178,6 +178,23 @@ export class Batch {
   }
 
   /**
+   * A piece of a picture on a square. q: its corners seen from outside: low left, low right, high right, high left;
+   * uv: which part of the picture, [left, foot, right, top], 0 to 1.
+   */
+  picture(mat, q, uv, o = {}) {
+    const p = this.part(mat);
+    const t = o.tint ?? WHITE;
+    N.crossVectors(E1.fromArray(q[1]).sub(A.fromArray(q[0])), E2.fromArray(q[3]).sub(A)).normalize();
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      p.pos.push(...q[k]);
+      p.nor.push(N.x, N.y, N.z);
+      p.uv.push(uv[k === 1 || k === 2 ? 2 : 0], uv[k > 1 ? 3 : 1]);
+      p.col.push(t[0], t[1], t[2]);
+      p.sky.push(o.sky ?? 0.95);
+    }
+  }
+
+  /**
    * Any geometry, placed with a matrix. o: { scale, tint, sky (a fixed number, else probed once at `at`), at [x,y,z],
    * flat (hard edges), colour(y01) → [r,g,b] for a wash from the foot to the top }.
    */

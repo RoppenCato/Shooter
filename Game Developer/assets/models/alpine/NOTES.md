@@ -51,3 +51,28 @@ The weakest laptop: the balls of cloud lie over one another, so low over the clo
 ride as a moving picture.
 
 `mountain.jpg`: before and now, three places.
+
+
+# The houses: siding, windows, the snow on the eaves
+
+`town.jpg`: picture 1 beside the game. Virgil, AD, 2026-12-27. Wade, GD's houses keep their form; this is their paint.
+
+| file, in `models\alpine\` | what | size |
+|---|---|---|
+| `siding.webp` | lapped boards, pale, to be tinted; one square covers **1.6 m**; its own mean colour is `#e4dccb` (divide a house's coat by that) | 512 x 512, 6 KB |
+| `windows.webp` | four windows, above lit, below dark: curtains tied back with a lamp, straight curtains with a shelf, a half curtain with frost, one drawn half. The glass only: the frame and the cross stay your cream boards | 512 x 320, 17 KB |
+
+`houses.patch` is what I changed in a copy of the game to try them (7 files, 14 places), against your files of this afternoon:
+
+- `batch.js`: `picture(mat, corners, part, o)`, a piece of a picture on a square.
+- `world.js`: two materials, `siding` and `window`; a house's own boards wear the siding.
+- `mountain.js`: the coat is measured against the siding's colour, not the bare boards'.
+- `train.js` and `cliff.js`: `sham()` gives `{ window: n, c, at, y0, y1, w, lit, k }` in place of its glow boxes; `drawTrim` draws it.
+- `gable.js`: the gable wears siding and a painted window; the snow hangs over the eave, lower in one place than the next, and turns under.
+- `view.js`: a fire's light in the snow is `#ffd690`. The old orange turned blue snow pink.
+
+All windows are one material that shines of itself, lit and dark alike, so the siding and the windows are two meshes in your batch:
+2 to 4 draws more in the views I measured (708 before, 706 to 710 now; 904 before, 906 now; 958 before, 962 now), and somewhat fewer triangles.
+
+The sky "alpine" in `look.json` changed a little with it: the sun `#ffe8b6`, the fill from the sky `#78a8ec`, so that snow in the sun is white and
+not pink.
