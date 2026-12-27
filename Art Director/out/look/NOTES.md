@@ -225,6 +225,11 @@ Open:
   wants them they come as a piece of their own (one long WebP per time of day).
 - Lamp, fire and window light colours for dusk and night are not in yet.
 
+**Version 1.4 (2026-12-27): a sky of its own for the snow, "alpine"** (Robin, 2026-12-27, with picture 1 of the town on the
+cliff: "It should be more like this look"). A low sun from the east (128 degrees round, 24 high), cream; a deep teal sky;
+blue light in the shade; a mist that lies at the height of the sea of cloud (12.4). Pictures in `out\silver-stair\`.
+
+
 Not tested, all versions: on a laptop without a graphics card; with real textures; the moon's disc at dusk (it is
 behind the camera in the picture).
 

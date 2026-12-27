@@ -1,0 +1,158 @@
+--- a/src/view/batch.js
++++ b/src/view/batch.js
+@@ -175,4 +175,21 @@
+         p.sky.push(sky[k]);
+       }
++    }
++  }
++
++  /**
++   * A piece of a picture on a square. q: its corners seen from outside: low left, low right, high right, high left;
++   * uv: which part of the picture, [left, foot, right, top], 0 to 1.
++   */
++  picture(mat, q, uv, o = {}) {
++    const p = this.part(mat);
++    const t = o.tint ?? WHITE;
++    N.crossVectors(E1.fromArray(q[1]).sub(A.fromArray(q[0])), E2.fromArray(q[3]).sub(A)).normalize();
++    for (const k of [0, 1, 2, 0, 2, 3]) {
++      p.pos.push(...q[k]);
++      p.nor.push(N.x, N.y, N.z);
++      p.uv.push(uv[k === 1 || k === 2 ? 2 : 0], uv[k > 1 ? 3 : 1]);
++      p.col.push(t[0], t[1], t[2]);
++      p.sky.push(o.sky ?? 0.95);
+     }
+   }
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -57,4 +57,13 @@
+ }
+ 
++import sidingFile from '../../assets/models/alpine/siding.webp?url';
++import windowFile from '../../assets/models/alpine/windows.webp?url';
++const picture = (file, wrap) => {
++  const t = new THREE.TextureLoader().load(file);
++  t.colorSpace = THREE.SRGBColorSpace;
++  t.anisotropy = 8;
++  if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping;
++  return t;
++};
+ function makeMaterials(paint) {
+   const lam = (map, extra = {}) => skyLit(new THREE.MeshLambertMaterial({ map, vertexColors: true, ...extra }));
+@@ -81,4 +90,7 @@
+     // What shines of itself: a lamp's glass, a lit blind, a fire's mouth. No light falls on it; its colour is its tint.
+     glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
++    // Virgil, AD's: lapped boards, pale, to be tinted (1.6 m a square), and the painted windows, lit and dark, all in one.
++    siding: lam(picture(sidingFile, true)),
++    window: new THREE.MeshBasicMaterial({ map: picture(windowFile), vertexColors: true }),
+   };
+ }
+@@ -678,7 +690,8 @@
+     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
+     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
+-    const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
++    const clad = level.snow && coat && b.mat === 'planks'; // painted siding
++    const scale = clad || b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
+     const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
+-    batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
++    batch.box(clad ? 'siding' : coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
+   }
+   // On level ground nobody else draws what a plan has for the eye alone (the land and the trains do it themselves).
+--- a/src/view/train.js
++++ b/src/view/train.js
+@@ -304,4 +304,15 @@
+       if (!!p.along === (k % 2 === 0)) along(batch, p.mat, p.r, p.r, a[0], up + p.y, Math.min(a[1], b[1]), Math.max(a[1], b[1]), { ...o, at }, p.sides ?? (p.along ? 10 : 12));
+       else across(batch, p.mat, p.r, Math.min(a[0], b[0]), Math.max(a[0], b[0]), up + p.y, a[1], { ...o, at }, p.sides ?? (p.along ? 10 : 12));
++    } else if (p.window) {
++      // A painted window: { window: n | s | e | w (the way it faces), c (its wall), at, y0, y1, w, lit, k: which of the four }
++      const n = p.window;
++      const [h, out] = [p.w / 2, n === 's' || n === 'e' ? 1 : -1];
++      const at = (a, y) => {
++        const [qx, qz] = n === 's' || n === 'n' ? pt(p.at + a, p.c + out * 0.02) : pt(p.c + out * 0.02, p.at + a);
++        return [qx, up + y, qz];
++      };
++      const r = (n === 's' || n === 'w' ? 1 : -1) * h; // to the right for who stands before it
++      const v = p.lit ? 0.5 : 0;
++      batch.picture('window', [at(-r, p.y0), at(r, p.y0), at(r, p.y1), at(-r, p.y1)], [p.k / 4 + 0.002, v + 0.004, (p.k + 1) / 4 - 0.002, v + 0.496], { tint: p.lit ? [1.12, 1.06, 1] : [0.8, 0.84, 0.92] });
+     } else if (p.gable) drawGable(batch, p, x, z, up, coat); // only for houses with their front to the south
+     else if (p.hip) {
+--- a/src/view/gable.js
++++ b/src/view/gable.js
+@@ -53,5 +53,5 @@
+     const q = (i, j) => {
+       const u = a0 - 0.04 + ((a1 - a0 + 0.08) * i) / N;
+-      const far = wide * (1 - j / M) + (j ? 0 : 0.1 * luck(i + seed, 3));
++      const far = wide * (1 - j / M) + (j ? 0 : 0.04 + 0.2 * luck(i + seed, 3));
+       const t = thick * (0.72 + 0.6 * luck(i * 1.7 + seed, j * 2.3 + (j === M ? 0 : s)));
+       return at(u, mid + s * far, line(Math.min(wide, far)) + 0.08 + t * (j ? 1 : 0.8));
+@@ -60,5 +60,9 @@
+       for (let j = 0; j < M; j++) quad('snow', q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), [0, 1, 0]);
+       const [a, b] = [q(i, 0), q(i + 1, 0)];
+-      quad('snow', a, b, [b[0], eave + 0.03, b[2]], [a[0], eave + 0.03, a[2]], across(s));
++      // It hangs over the eave, lower in one place than in the next, and turns under.
++      const [la, lb] = [a, b].map((c, m) => { const y0 = eave + 0.02 - 0.17 * luck(i + m + seed, 5); return [alongX ? c[0] : c[0] - s * 0.03, y0, alongX ? c[2] - s * 0.03 : c[2]]; });
++      quad('snow', a, b, lb, la, across(s));
++      const back = (c) => (alongX ? [c[0], eave + 0.02, mid + s * (wide - 0.05)] : [mid + s * (wide - 0.05), eave + 0.02, c[2]]);
++      quad('snow', la, lb, back(lb), back(la), [0, -1, 0]);
+     }
+     for (const [i, d] of [[0, -1], [N, 1]]) for (let j = 0; j < M; j++) {
+@@ -77,6 +81,6 @@
+   // The gables themselves, in the walls' own plane.
+   for (const [u, d] of [[u0, -1], [u1, 1]]) quad('end', at(u, mid - half, y), at(u, mid + half, y), at(u, mid, top), null, lengthways(d));
+-  const own = (raw, other) => (Array.isArray(raw) && raw[0] === 'coat' ? (coat ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw ?? other);
+-  const how = { roof: ['darkWood', [0.62, 0.5, 0.42], 0.5], snow: ['cream', SNOW, 1], trim: ['cream', p.trim, 0.95], end: ['planks', own(p.end, null), 0.95] };
++  const own = (raw, other) => (Array.isArray(raw) && raw[0] === 'coat' ? (coat?.wall ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw ?? other);
++  const how = { roof: ['darkWood', [0.62, 0.5, 0.42], 0.5], snow: ['cream', SNOW, 1], trim: ['cream', p.trim, 0.95], end: [coat?.clad ? 'siding' : 'planks', own(p.end, null), 0.95] };
+   for (const [which, P] of Object.entries(lists)) {
+     const [mat, tint, sky] = how[which];
+@@ -84,5 +88,5 @@
+     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+     g.computeVertexNormals();
+-    batch.add(mat, g, SAME, { ...(tint ? { tint } : {}), flat: true, sky });
++    batch.add(mat, g, SAME, { ...(tint ? { tint } : {}), ...(mat === 'siding' ? { scale: 1.6 } : {}), flat: true, sky });
+     g.dispose();
+   }
+@@ -95,5 +99,9 @@
+         batch.box(mat, Math.min(A[0], B[0]), ya, Math.min(A[2], B[2]), Math.max(A[0], B[0]), yb, Math.max(A[2], B[2]), { ...(tint ? { tint } : {}), sky: 0.95 });
+       };
+-      put(p.lit ? 'glow' : 'glass', -w, lo, w, hi, 0.02, p.lit ? [1.7, 1.1, 0.5] : null);
++      if (coat?.clad) {
++        const r = (alongX ? -d : d) * w; // to the right for who stands before it
++        const v = p.lit ? 0.5 : 0;
++        batch.picture('window', [at(u + d * 0.02, mid - r, lo), at(u + d * 0.02, mid + r, lo), at(u + d * 0.02, mid + r, hi), at(u + d * 0.02, mid - r, hi)], [0.252, v + 0.004, 0.498, v + 0.496], { tint: p.lit ? [1.12, 1.06, 1] : [0.8, 0.84, 0.92] });
++      } else put(p.lit ? 'glow' : 'glass', -w, lo, w, hi, 0.02, p.lit ? [1.7, 1.1, 0.5] : null);
+       for (const s of [-1, 1]) put('cream', s * w - 0.05, lo - 0.05, s * w + 0.05, hi + 0.05, 0.07, p.trim);
+       put('cream', -w - 0.05, lo - 0.08, w + 0.05, lo, 0.09, p.trim);
+--- a/src/view/mountain.js
++++ b/src/view/mountain.js
+@@ -853,5 +853,5 @@
+   if (!paint?.coat) return null;
+   const a = rgb(paint.coat);
+-  const b = rgb(base.planks);
++  const b = rgb(level.snow ? '#e4dccb' : base.planks); // the siding's own colour, or the bare boards'
+   return { wall: a.map((v, i) => v / b[i]), trim: paint.post ?? [1, 1, 1] };
+ }
+@@ -874,5 +874,5 @@
+   for (const h of level.view.houses) {
+     const plan = OWN[h.plan];
+-    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
++    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], { ...(landCoat(level, h.id, bare) ?? {}), clad: !!level.snow }, h.y ?? 0, (h.deg ?? 0) / 90);
+   }
+   const WHITE = [1.0, 0.97, 0.9];
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -381,4 +381,5 @@
+     under = false;
+     snowOn.value = level.snow ? 1 : 0;
++    for (const light of pool) light.color.set(level.snow ? '#ffd690' : '#ffb060'); // a fire on blue snow goes pink: here it is yellower
+     renderer.toneMappingExposure = def.exposure * own.bright;
+     setAir(def, sunDir);
+--- a/src/data/cliff.js
++++ b/src/data/cliff.js
+@@ -144,6 +144,5 @@
+   };
+   const h = w / 2;
+-  put(lit ? 'glow' : 'cream', -h, y0, h, y1, 0.015, lit ? [1.5, 1.15, 0.7] : [0.3, 0.46, 0.5], lit ? 1 : 0.9);
+-  if (lit) for (const q of [-1, 1]) put('glow', q > 0 ? h * 0.45 : -h, y0, q > 0 ? h : -h * 0.45, y1, 0.025, CURTAIN, 1);
++  t.p.trim.push({ window: n, c, at, y0, y1, w, lit, k: Math.floor(Math.abs(Math.sin(at * 5.3 + c * 3.7 + y0) * 97)) % 4 });
+   for (const q of [-1, 1]) put('cream', q * h - 0.055, y0 - 0.05, q * h + 0.055, y1 + 0.05, 0.075, CREAM);
+   put('cream', -h - 0.08, y1, h + 0.08, y1 + 0.11, 0.09, CREAM);
