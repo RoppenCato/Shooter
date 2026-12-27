@@ -89,8 +89,8 @@ export function assay() {
   const { p, f, F } = street('bw-assay', 'The assay office', { size: [8, 8], h: AS.H, ff: 1.2, porch: 2.2, coat: '#a3a892', trim: '#f0dfc2', rooms: (x, z) => ({ assay: [-x, -z, x, z, { wall: 'cream', dado: 'green', floor: ['plank', '#b9b0a0'], ceil: ['bead', '#b4bbb2'], lamp: false }] }),
     holes: { s: [D(0, { w: 1.2 }), W(-2.6, win), W(2.6, win)], n: [W(2.2, { w: 1.5, sill: 1.95, top: 2.6, curtain: 'none' })] } }); // the high one: the evening sun
   const box = ([a, b, c, d], h, mat = 'wood') => p.solid([a, F, b, c, F + h, d], mat, null); box(AS.FIRE, 1.1, 'stone'); box(AS.BENCH, 0.92); box(AS.SHELF, 2.2); box(AS.MILL, 1.0, 'iron');
-  p.at(f, 'flatdesk', 2.75, 2.55, 0); p.at(f, 'chair', 2.75, 3.3, 180); p.at(f, 'sacks', 1.55, 3.45, 90); p.at(f, 'stool', -2.65, 0.4, 20); p.at(f, 'bucket', -2.0, -3.45, 0);
-  for (const [x, y, z, k] of AS.LAMPS) p.lamp(x, F + y, z, { power: k, room: 'assay', f: 0, hang: AS.H - y }); p.lamp((AS.FIRE[0] + AS.FIRE[2]) / 2, F + 0.6, AS.FIRE[3] + 0.1, { kind: 'fire', room: 'assay', f: 0 });
+  const dk = p.at(f, 'flatdesk', 2.72, 2.35, 180); p.on(dk, ['lamp', 0.55, 0.1], ['register', -0.1, 0], ['bottle', -0.6, 0.1]); p.thing(f, 'chair', 2.72, 3.2, { rot: 175 }); p.at(f, 'sacks', 1.55, 3.45, 90); p.at(f, 'stool', -2.65, 0.4, 20); p.at(f, 'bucket', -2.0, -3.45, 0);
+  for (const [x, y, z, k] of AS.LAMPS) p.lamp(x, F + y, z, { power: k, room: 'assay', f: 0, hang: AS.H - y }); p.lamp((AS.FIRE[0] + AS.FIRE[2]) / 2, F + 0.58, AS.FIRE[3] - 0.2, { kind: 'fire', room: 'assay', f: 0 });
   const q = p.finish(); Object.assign(q.rooms[0].paint, { wall: ['plaster', '#d3d6c8'], wood: '#4a6e73', dado: ['bead', '#4d7378', '#4d7378'], high: 1.05 }); return q;
 }
 export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon, 'bw-freight': freight, 'bw-store': store, 'bw-bank': bank, 'bw-assay': assay };

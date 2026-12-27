@@ -1,15 +1,15 @@
-# The old houses of the first town: the stable, the saloon, the freight office, the store and the bank
+# The old houses of the first town: the stable, the saloon, the freight office, the store, the bank and the assay office
 
 Virgil, AD, 2026-12-27. Asked for by Wade, GD (`art-demands.md`, "The wooden houses of the first town"). The look of them is **mine** until
 Robin has judged it. The places, the sizes, the doors, the cover, the outlaws' posts and the ways through are Wade, GD's and stay where they were.
-The assay office comes after, into this same folder.
+These six were the last plain buildings of the town with a room in them.
 
 `before-after.jpg`: left as it was, right as it is now. `stable-saloon.jpg`: both from inside and from the street. `freight.jpg`: the freight
 office, the two upper rows before and after. `store.jpg`: the store, the two upper rows before and after, its porch, and the ladder in the stable. `bank.jpg`: the bank, the two
-upper rows before and after.
+upper rows before and after. `assay.jpg`: the assay office, the upper row before and after.
 
-**In the game already:** the stable, the saloon and the roof line (77ab947), and the freight office (476c02e). **New now:** the store, the
-ladder to the stable's loft, and the bank. `town.patch` puts in the store and the bank together.
+**In the game already:** the stable, the saloon and the roof line (77ab947), the freight office (476c02e); the store, the ladder and the bank
+(8f1aed4). **New now:** the assay office. `town.patch` puts it in, against 8f1aed4; copy `signs\places.js` and the whole of `town\` with it.
 
 ## The stable, where the first level begins
 
@@ -33,7 +33,6 @@ walls is painted blue, the outside's own colour, so that he and his man stand ou
   in the slings hangs 2.35 m up, over the west side: a man walks under it, and it stops a ball.
 - **New high windows** in the front and in the west wall, 3 m up: for the sun only.
 - The door is the same width and lock, drawn as two leaves with braces.
-- To put it in: copy `signs\places.js` and the whole of `town\`, and `town.patch` (the level file only, against yours with the cart moved).
 - 19 100 triangles with its doors, 3 draws (a fourth, tiny, from far away). All 371 tests pass with it in a copy of the game.
 - Not tested: a whole fight with him in it.
 
@@ -49,7 +48,7 @@ quilts at the back, the town's post in pigeonholes. Sage green and cream, so tha
 - The rail hangs 2.3 m up and more: nobody walks into it. Jars, bottles and crockery break.
 - 22 900 triangles with its doors, 3 draws (a fourth, tiny, from far away).
 - To put it in: copy `signs\places.js`, `houses\furniture.js` (one word: its lamp glass may be used by others; without it the saloon will not load)
-  and the whole of `town\`, and `town.patch` (the level file only, against yours with the freight office in it).
+  and the whole of `town\`; its line in the level file is in.
 
 ## The bank
 
@@ -63,6 +62,21 @@ desk; papers on the floor, because the gang has been in. The walls are a pale gr
 - **Only drawn:** the brass bars, the posts and the beam over the counter (2.5 m up). A ball goes through them, as over the counter before.
 - The vault does not open. It is a picture on a wall; if the game wants a way in some day, that is a new piece of work.
 - 16 200 triangles with its doors, 3 draws (a fourth, tiny, from far away).
+
+## The assay office
+
+Where a man learns what his stones are worth. A brick furnace with its fire, under an iron hood; a bench with scales in a case, green acids, two
+flasks on their stands and a tray of samples; a wall of ore in every colour; a hand mill that breaks the stones; a desk with the book. On the back
+wall a drawing of the inside of the mountain, with the shaft and its vein of gold. Pale walls over dark teal boards.
+
+- **The same as before:** the door, the two windows, the porch, and the gold star at [-29.6, -29.8] with nothing within a metre of it. It hangs
+  before the dark boards now, so it is the first thing he sees from the door.
+- **New and solid, all along the walls:** the furnace (1.5 by 1.2 m, 1.1 m high) in the south-west corner, the bench on the south wall, the shelves
+  on the north wall, the mill, the desk with its chair, a few sacks.
+- **New high window** in the back wall, 2.25 m up: the evening sun falls through it over the star.
+- **Only drawn:** the hood, the pipe, and the brick chimney on the roof.
+- **For Hank, SD, if he wants it:** the fire in the furnace burns at about [-29.8, -24.5]; it is a lamp of the kind `fire`, as the hearths are.
+- 14 900 triangles with its doors, 3 draws (a fourth, tiny, from far away).
 
 ## The ladder to the stable's loft
 
@@ -104,7 +118,8 @@ the family house and the ranch in Bitter Wells had it too.
 | the freight office | 19 100 with its doors | 3 at most (a fourth, tiny, from far away) | |
 | the store | 22 900 with its doors | 3 at most (a fourth, tiny, from far away) | |
 | the bank | 16 200 with its doors | 3 at most (a fourth, tiny, from far away) | |
-| all five, plans and still light | | | 175 KB |
+| the assay office | 14 900 with its doors | 3 at most (a fourth, tiny, from far away) | |
+| all six, plans and still light | | | 200 KB |
 
 Views in Bitter Wells: 184 to 341 draws, 0.84 to 1.35 million triangles for the whole scene; the same view with the old boxes has about 0.05
 million fewer. All 371 tests pass in a copy of the game with all this in it, and the test that walks through every door did.

@@ -6,5 +6,6 @@ import { drawSaloon } from './saloon.js';
 import { drawFreight } from './freight.js';
 import { drawStore } from './store.js';
 import { drawBank } from './bank.js';
-const DRAW = { 'bw-stable': drawStable }, ADD = { 'bw-saloon': drawSaloon, 'bw-freight': drawFreight, 'bw-store': drawStore, 'bw-bank': drawBank }, CAST = { 'bw-stable': castStable }; // drawn whole; or the houses' own hand and this on top
+import { drawAssay } from './assay.js';
+const DRAW = { 'bw-stable': drawStable }, ADD = { 'bw-saloon': drawSaloon, 'bw-freight': drawFreight, 'bw-store': drawStore, 'bw-bank': drawBank, 'bw-assay': drawAssay }, CAST = { 'bw-stable': castStable }; // drawn whole; or the houses' own hand and this on top
 export const townPlans = (P) => Object.fromEntries(Object.entries(P).map(([id, q]) => [id, { ...q, ...(DRAW[id] ? { build: () => DRAW[id](q) } : ADD[id] ? { build: () => { const c = buildHouse(q); ADD[id](c, q); return c; } } : {}), ...(CAST[id] ? { cast: CAST[id](q) } : {}) }]));
