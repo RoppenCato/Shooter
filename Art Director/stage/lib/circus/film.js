@@ -1,0 +1,25 @@
+// A walk through the circus, shot by shot: 1280 by 720, 30 pictures a second.  Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { makeFx } from '../fx.js';
+import { poseClip, gunPoints } from '../sixgun.js';
+import { BROKEN, S, X0, Z0, FLOOR } from './mirrors.js';
+const V = (x, y, z) => new THREE.Vector3(x, y, z), ease = (u) => u * u * (3 - 2 * u), mix = (a, b, u) => a + (b - a) * u;
+/** The shots: how long, in which place (its number in T.sets; none: the grounds), the eye from and to [x, y, z, yaw, pitch, roll]. */
+const shots = (T) => { const H = T.sets[0].P, w = (x) => H.wave(x) + 1.65; return [
+  { id: 'gate', s: 3.0, a: [0.5, 1.65, 57.5, 0, 9], b: [0.1, 1.65, 46.6, 0, 10] }, { id: 'midway', s: 2.6, a: [0.1, 1.65, 39.0, 8, 7], b: [0.9, 1.65, 31.4, -9, 8] }, { id: 'plaza', s: 1.8, a: [24.5, 1.65, 14.0, -36, 9], b: [26.4, 1.65, 9.6, -22, 12] },
+  { id: 'hall', s: 3.0, set: 0, a: [-7.5, 2.35, 9.8, 0, 2], b: [-7.5, 3.12, 2.5, 0, 0] }, { id: 'parlour', s: 2.6, set: 0, a: [-7.3, 3.2, 0.9, 14, -4, -4], b: [-6.4, 3.05, -1.0, -62, -3, 7] }, { id: 'drum', s: 3.0, set: 0, a: [-5.2, 2.85, -2, -90, 0], b: [2.2, 2.4, -2, -90, 1] },
+  { id: 'giant', s: 2.8, set: 0, a: [7.7, 2.35, 0.35, 30, 18], b: [6.6, 2.35, 0.8, -3, 16] }, { id: 'flip', s: 2.6, set: 0, a: [6.4, 2.35, 1.9, 190, 7], b: [4.2, 2.35, 6.2, 292, 7] }, { id: 'ames', s: 4.2, set: 0, a: [2.62, 2.35, 4.4, 90, 0], b: [2.62, 2.35, 4.4, 90, 0], still: 1 }, { id: 'doors', s: 2.6, set: 0, a: [2.3, w(2.3), -6.95, 90, 0], b: [-4.4, w(-4.4), -6.95, 90, 0], y: w },
+  { id: 'maze', s: 2.4, set: 1, a: [0, 1.81, 6.2, 0, 0], b: [0, 1.81, 3.1, 8, 0] }, { id: 'break', s: 3.2, set: 1, a: [0, 1.81, 3.1, 8, 0], b: [0.0, 1.81, 2.3, 22, -1], fire: [[0.9, -1.6, 1.62, -1.6], [2.1, 0.0, 1.5, -1.6]] },
+  { id: 'range', s: 2.8, set: 2, a: [-1.6, 1.65, 3.6, 6, 3], b: [-0.8, 1.65, 3.0, -4, 3], fire: [[0.8, -1.9, 1.25, -0.62], [1.7, -0.6, 2.1, -1.5]] }, { id: 'ring', s: 2.8, a: [0.4, 1.65, -18.4, 0, 9], b: [0, 1.65, -24.4, 0, 18] },
+]; };
+export async function film(T, shoot, only = null) {
+  const town = new THREE.Group(); T.scene.add(town); const fx = makeFx({ scene: T.scene, cam: T.cam, town, lit: T.lit }, 1, { muzzle: () => gunPoints(T.gun).muzzle, gap: () => gunPoints(T.gun).gap }), DT = 1 / 30; let n = 0, clock = 1, shotAt = -9; const mz = T.sets[1].P.maze, H = T.sets[0], walker = T.men.filter((m) => m.data?.room === 'ames'), away = (m) => { m.s.y = -60; };
+  const bits = [], tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.09, 0, -0.06, -0.05, 0, 0.055, -0.07, 0], 3)); const mats = ['#e9dcc0', '#9fd2d0', '#6d6aa6', '#f0b45c'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+  const smash = (i) => { mz.set('h', i, 3, BROKEN); const s = T.sets[1]; let q = 7 + i; const R = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; for (let k = 0; k < 90; k++) { const p = s.to([X0 + (i + 0.12 + R() * 0.76) * S, FLOOR + 0.15 + R() * 2.2, Z0 + 3 * S + 0.05]), m = new THREE.Mesh(tri, mats[k % 4]); m.position.set(...p); m.scale.setScalar(0.4 + R() * 1.5); m.rotation.set(R() * 6, R() * 6, R() * 6); T.scene.add(m); bits.push({ m, v: V((R() - 0.5) * 2.2, R() * 2.6, 0.6 + R() * 2.6), w: V(R() * 9, R() * 9, R() * 9), y: s.y + FLOOR + 0.02 }); } };
+  for (const s of shots(T)) { if (only && !only.includes(s.id)) continue; const N = Math.round(s.s * 30), fire = [...(s.fire ?? [])], set = s.set !== undefined ? T.sets[s.set] : null;
+    for (let i = 0; i < N; i++, clock += DT) { const u = N > 1 ? i / (N - 1) : 0, e = s.still ? 0 : mix(u, ease(u), 0.5), q = s.a.map((v, k) => mix(v, s.b[k], e)), t = i * DT; if (s.y) q[1] = s.y(q[0]); if (!s.still) { q[1] += Math.sin(clock * 9.5) * 0.02; q[3] += Math.sin(clock * 4.75) * 0.25; } if (set) T.seeIn(set, [q[0], q[1], q[2], q[3], q[4], 60]); else T.see(q[0], q[1], q[2], q[3], q[4], 60); T.cam.rotation.z = ((q[5] ?? 0) * Math.PI) / 180;
+      if (walker.length) { const [m, other] = walker; if (other) away(other); if (s.id === 'ames') { const z = mix(2.2, 6.7, Math.min(1, Math.max(0, (t - 0.3) / 3.3))), p = H.to(H.P.ames([-1.6, 0.7, z])); m.s.x = p[0]; m.s.y = p[1]; m.s.z = p[2]; m.s.yaw = t > 3.6 ? -Math.PI / 2 : Math.PI + 0.55; m.s.aiming = t > 3.6; } }
+      T.cam.updateMatrixWorld(true); if (fire.length && t >= fire[0][0]) { const f = fire.shift(), to = V(...set.to(f.slice(1))); shotAt = clock; poseClip(T.gun, 'fire', 0.03); T.cam.updateMatrixWorld(true); fx.shot(to, 1); if (s.id === 'break') smash(f[1] < -0.8 ? 3 : 4); else fx.hitWood(to, V(1, 0, 0).applyAxisAngle(V(0, 1, 0), 0)); }
+      const g = clock - shotAt; poseClip(T.gun, g < 0.9 ? 'fire' : 'idle', g < 0.9 ? g + 0.03 : clock); for (const b of bits) { if (b.m.position.y <= b.y && b.v.y < 0) { b.m.rotation.x = Math.PI / 2; b.m.rotation.y = 0; continue; } b.v.y -= 9.8 * DT; b.m.position.addScaledVector(b.v, DT); b.m.rotation.x += b.w.x * DT; b.m.rotation.y += b.w.y * DT; } fx.update(DT); T.at(clock); await shoot(n++, s.id); } }
+  return n;
+}

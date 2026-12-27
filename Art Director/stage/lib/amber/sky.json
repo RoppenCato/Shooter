@@ -1,0 +1,13 @@
+{
+ "name": "Before the sun",
+ "sun": { "azimuth": 205, "height": 40, "color": "#a6bfff", "power": 1.55 },
+ "sky": { "top": "#123a5e", "mid": "#2f7590", "low": "#d79c94", "horizon": "#ffbd86", "glow": "#000000", "ground": "#2a3a50" },
+ "clouds": { "cover": 0.3, "much": 0.95, "lit": "#f0a596", "shade": "#49628e", "rim": "#ffd0a0" },
+ "fill": { "sky": "#6f93e2", "ground": "#626c90", "power": 2.0, "roof": { "above": 0.55, "below": 0.65 } },
+ "haze": { "color": "#a99bbd", "density": 0.00085 },
+ "exposure": 1.22,
+ "stars": 0.22,
+ "moon": 0,
+ "air": { "glow": { "color": "#8fa9cc", "bright": 0.9, "tight": 5, "much": 0.2, "thick": 0 }, "shade": { "dark": 0 }, "skim": 0.4, "mist": { "color": "#c9bbdc", "thick": 0.011, "high": 1.5, "at": 3.4 }, "beams": { "color": "#ffb070", "power": 1.2 }, "veil": { "color": "#ff9a70", "much": 0.12 }, "eye": { "much": 0.7 } },
+ "finish": { "deep": 0.24, "rich": 1.12, "vignette": 0.34 }
+}

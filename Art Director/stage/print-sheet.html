@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>The prints</title><script type="module">
 // The engraved figures laid flat, to judge the drawing: node tools/shot.js "stage/print-sheet.html?only=elephant&s=220&t=0"   -> work\paper\print-<name>.png
 import { log, save, done, query } from './lib/boot.js';
-import { CAST } from './lib/paper/prints.js';
+import { CAST } from './lib/paper/prints2.js';
 import { area } from './lib/paper/scissors.js';
 import { engrave } from './lib/paper/engrave.js';
 const q = query(), s = Number(q.s ?? 220), t = Number(q.t ?? 0), names = (q.only ?? Object.keys(CAST).join(',')).split(',');

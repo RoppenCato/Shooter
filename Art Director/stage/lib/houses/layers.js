@@ -11,7 +11,13 @@ const LIST = [
   ['rugs1', 1], ['rugs2', 1], ['art1', 1], ['art2', 1], ['odds', 1],
 ];
 export const LAYERS = LIST.map(([name, metres, high]) => ({ name, metres, high: high ?? metres }));
-export const LAYER = Object.fromEntries(LAYERS.map((l, i) => [l.name, { ...l, i }]));
+/** More surfaces, that only the circus' sheet has (lib/circus/ink.js): they come after the houses' own, so the same mesh can wear both. */
+export const MORE = [
+  ['canvas', 2.4], ['stripes', 1.6], ['harlequin', 1.6], ['checker', 1.6], ['stars', 1.6], ['damask', 1.2], ['curtain', 1.6], ['gilt', 0.4], ['tunnel', 2.4], ['sawdust', 3.2], ['ground', 6.4], ['back', 1.6],
+  // whole pictures
+  ['swirl', 1], ['bulge', 1], ['pit', 1], ['rays', 1], ['faces', 1], ['doorsA', 1], ['bills', 1], ['cards', 1], ['eye', 1], ['pips', 1],
+].map(([name, metres, high]) => ({ name, metres, high: high ?? metres }));
+export const LAYER = Object.fromEntries([...LAYERS, ...MORE].map((l, i) => [l.name, { ...l, i }]));
 /** Pieces of the whole pictures: [layer, u0, v0, u1, v1], v from the foot. */
 export const CUT = {
   rugPersian: ['rugs1', 0, 0, 0.62, 1], rugWoven: ['rugs1', 0.64, 0, 1, 1], rugRound: ['rugs2', 0, 0.36, 0.64, 1], rugRunner: ['rugs2', 0.66, 0, 1, 1], rugBraid: ['rugs2', 0, 0, 0.64, 0.34],

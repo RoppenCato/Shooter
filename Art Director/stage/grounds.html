@@ -1,0 +1,25 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The circus, to walk in</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The places of the circus one can walk into, in the night of the paper circus.
+//   node tools/shot.js "stage/grounds.html?place=funhouse&view=front,hall,ames"     into work\circus\funhouse-<view>.png
+//   ...&quick=1  light without shade, at once   &x= &y= &z= &yaw= &pitch= &fov= &name=  a view of one's own   &t= the time   &plain=1 no gun
+//   place=all&film=1&size=1280x720   the walk through it, every picture, into work\circus\film\ (film=ames,break only those; every=15 a few of them)
+//   place=all   the whole circus event (lib/circus/event.js)
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { finishStill } from './lib/still.js';
+import { grounds } from './lib/circus/grounds.js';
+const q = query(), size = (q.size ?? '1920x1080').split('x').map(Number), N = (k, d) => Number(q[k] ?? d), name = q.place ?? 'funhouse', o = { look: await loadLook(), size, plain: q.plain === '1', quick: q.quick === '1' }; let T, views;
+if (name === 'all') { const { event } = await import('./lib/circus/event.js'); const e = await event(); T = await grounds({ ...o, ...e }); views = e.views; }
+else { const m = await import(`./lib/circus/${q.file ?? name}.js`), P = await m[q.fn ?? name](); T = await grounds({ ...o, sets: [{ P, at: [0, 0], deg: 0 }], ground: 34}); views = P.views; log(P.id, P.boxes.length, 'boxes', P.lamps.length, 'lamps', P.bulbs.length, 'bulbs', P.figs.length, 'figures'); }
+log('ready', T.ms, 'ms', T.counts);
+const shoot = async (n) => { for (let i = 0; i < 3; i++) T.at(N('t', 1.2) + i / 30); T.renderer.info.reset(); T.renderer.render(T.scene, T.cam); const tri = T.renderer.info.render.triangles, calls = T.renderer.info.render.calls, c = finishStill(T); await save(c, `work/circus/${name}-${n}.png`); log(n, tri, 'triangles', calls, 'draws'); };
+if (q.film) { const { film } = await import('./lib/circus/film.js'), only = q.film === '1' ? null : q.film.split(','), every = N('every', 1), n = await film(T, async (i) => { if (i % every) return; T.renderer.render(T.scene, T.cam); await save(finishStill(T), `work/circus/film/${String(i).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); }, only); log('film', n, 'pictures'); }
+else if (q.x !== undefined) { T.see(N('x', 0), N('y', 1.65), N('z', 0), N('yaw', 0), N('pitch', 0), N('fov', 60)); await shoot(q.name ?? 'view'); }
+else for (const v of (q.view ?? Object.keys(views).join(',')).split(',')) { const e = views[v]; if (e.set !== undefined) T.seeIn(T.sets[e.set], e.v); else if (T.sets.length === 1 && name !== 'all') T.seeIn(T.sets[0], e); else T.see(...e); await shoot(v); }
+await done();
+</script>

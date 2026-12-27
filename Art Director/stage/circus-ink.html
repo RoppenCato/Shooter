@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf8"><title>The circus' surfaces</title><body></body>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Paints the circus' surfaces into work\circus\ink.webp, and a sheet to look at.  ?one=brick: one of them, two by two.  Virgil, AD
+import { save, log, done, query } from './lib/boot.js';
+import { inkSheet, inked, SHEET, ACROSS } from './lib/circus/ink.js';
+const one = query().one, t0 = performance.now();
+if (one) for (const n of one.split(',')) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), p = inked(n); for (const x of [0, 512]) for (const y of [0, 512]) g.drawImage(p, x, y); await save(c, `work/circus/ink-${n}.png`); }
+else { const c = inkSheet(); await save(c, 'work/circus/ink.webp', 'image/webp', 0.84); const t = document.createElement('canvas'); t.width = 2400; t.height = (c.height / c.width) * 2400; const g = t.getContext('2d'); g.drawImage(c, 0, 0, t.width, t.height); g.font = '700 26px sans-serif'; SHEET.forEach((l, i) => { const k = t.width / ACROSS; g.fillStyle = '#000a'; g.fillRect((i % ACROSS) * k, Math.floor(i / ACROSS) * k, 130, 34); g.fillStyle = '#fff'; g.fillText(l.name, (i % ACROSS) * k + 8, Math.floor(i / ACROSS) * k + 25); }); await save(t, 'work/circus/ink.jpg', 'image/jpeg', 0.85); log(SHEET.length, 'surfaces', Math.round(performance.now() - t0), 'ms'); }
+done();
+</script>
