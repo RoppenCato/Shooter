@@ -1,0 +1,2 @@
+# bash work/lake/both.sh kinds places out : each look its own run, at once
+cd "/c/dev/Shooter/Art Director"; W=""; for k in $1; do N=""; for p in $(echo "$2" | tr ';' ' '); do n=$3$k${p//[^a-zA-Z0-9]/}; rm -f work/game/$n.png; N="$N $n"; done; (SHEET=s$3$k bash tools/lake-shots/l.sh $k "$2" $N) & W="$W $N"; done; wait; cd work/game; L=""; for n in $W; do [ -f $n.png ] && L="$L $n.png"; done; python ../../tools/tile.py $3.jpg ${COLS:-2} ${WIDE:-900} $L
