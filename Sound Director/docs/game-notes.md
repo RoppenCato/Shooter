@@ -568,3 +568,5 @@ into the first load**: a level's own sounds will load when the level starts, so 
 (4), `splash_in` (2), `ball_water` (3), `water_wheel`, `steam_engine` (also the hotel's engine room),
 `copper_boil`, `steam_off` (2), `step_bridge` (4), `barrel_set` (3), `barrel_roll`. Not in the game yet.
 **The level's song**: three candidates written, not rendered (`music\amber-lake\`).
+Its keys against the other places: G major (88), F major (a polka, 104) and D major (six eighths, 56 sways a
+minute). No key, meter or tempo of an earlier candidate but the six eighths, which the hotel's C has in F sharp minor.
