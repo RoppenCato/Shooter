@@ -1,0 +1,6 @@
+# bash tools/town-shots/survey.sh   the town's triangles and draws from every open spot, eight ways round: the middle, the worst (LEVEL=, PORT=)
+cd "/c/dev/Shooter/Art Director"
+node tools/game-shot.js "await window.houses?.ready; await window.horses?.ready; const d=window.dev; d.god=true; d.paused=false; d.frames(40); d.paused=true; const G=d.game(), B=G.level.bounds; const all=[]; const hit=(x,z)=>G.level.world.boxes.some(b=>x>b.x0-0.4&&x<b.x1+0.4&&z>b.z0-0.4&&z<b.z1+0.4&&b.y1>0.5&&b.y0<1.6);
+const spots=[]; for(let x=B[0]+4;x<B[2];x+=${STEP:-12}) for(let z=B[1]+4;z<B[3];z+=${STEP:-12}) if(!hit(x,z)) spots.push([x,z,0.2]); for (const e of G.enemies) spots.push([e.x+0.6,e.z,e.y]);
+for (const [x,z,y] of spots) for (let k=0;k<8;k++) { d.place(x,z,k*45,0,y); d.frames(2,0); const s=d.view.stats(); all.push([s.triangles,s.calls,Math.round(x),Math.round(z),k*45,+y.toFixed(1)]); }
+all.sort((a,b)=>b[0]-a[0]); const c=all.map(a=>a[1]).sort((a,b)=>b-a); return 'bounds '+B+' views '+all.length+' middle '+all[all.length>>1][0]+' worst '+all[0]+' over 900k '+all.filter(a=>a[0]>9e5).length+' draws middle '+c[c.length>>1]+' most '+c[0]+'\n'+all.slice(0,12).map(a=>a.join(' ')).join('\n');" --level ${LEVEL:-bitter-wells} --port ${PORT:-5203} --size 1280x720 --wait 170

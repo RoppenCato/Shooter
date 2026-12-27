@@ -96,3 +96,50 @@ Measured in my copy of the game on Robin's PC, 1920 by 1080, one frame, shadows 
 - No smoke from the chimneys. Hank, SD has made the pot, the pumpkin and the washing (dd33524); hens, jar, bush and mill have none yet.
 
 Everything is drawn by code in `stage/lib/land/`; nothing from outside.
+
+## 2026-12-27: the same picture for a third fewer triangles
+
+Wade, GD: "Bitter Wells is over the 900 000 triangles." It was, and most of it was mine: far bushes a few pixels tall with fifty to a hundred
+triangles each, and plants behind the player. Four files changed, no patch, nothing of yours to touch:
+
+- `land.js`, `leaf.js`, `dress.js` from here to `assets\models\land\`
+- `houses.js` from `out\houses\` to `assets\models\houses\`
+
+Counted at quality "high" with your own counter, from open spots all over each level and every outlaw's post, eight ways round (before / now):
+
+| level | middle picture | worst | pictures over 900 000 | most draws |
+|---|---|---|---|---|
+| Bitter Wells | 992 000 / **610 000** | 1 430 000 / **908 000** | 493 of 696 / **1** | 393 / 520 |
+| Amber Lake | 841 000 / 721 000 | 1 022 000 / 903 000 | 213 of 1 088 / 2 | 667 / 728 |
+| the Canyon Queen | 520 000 / 455 000 | 865 000 / 817 000 | 0 / 0 | 466 / 496 |
+| Lantern Gulch | 375 000 / 228 000 | 435 000 / 289 000 | 0 / 0 | 133 / 242 |
+| the Noon Train | 649 000 / 645 000 | 737 000 / 734 000 | 0 / 0 | 250 / 248 |
+
+What I did:
+
+- **Far bushes.** From 60 metres a bush is eight pointed leaves in its own size and colours. Junipers, great cactuses, ocotillos, trees and rocks
+  keep their shape at any distance, and their long shadows.
+- **What is behind him.** The plain lies in squares of 42 metres and the plants round him in eight wedges; only what he looks towards is drawn.
+- **Near bushes.** Every leaf to 12 metres; from there to 30 four leaves in ten, each a little bigger. So the full plants reach their 30 metres
+  everywhere now; in the thick of the town they gave out at 21.
+- **Shadows nobody sees.** A bush throws one to about 40 metres, pots and washing to 34, the doors of a house to 22.
+- **The flying shards** of a pot have a draw of their own, which is not there while nothing is broken.
+- The price is up to 130 more draws outdoors, and 0.29 ms instead of 0.18 each time the plants round him are laid out anew.
+
+Tested against an untouched copy of 0a72d74:
+
+- **Is anything left out that he should see?** 1 440 pictures in four levels (not the train), each with the leaving-out on and off: not one dot differs. The same
+  test with the plants measured too small finds 247, so it does look.
+- **Before and after**, the same 1 440 pictures: they differ by about 1 of 255 on average. At full size and three times enlarged a far bush has fewer, bigger
+  leaves; I cannot tell the two apart in the game.
+- **Does anything jump as he walks?** Four walks of 28 metres in steps of a quarter metre, the clock stopped: no step changes noticeably more than it did before.
+- A pot run into, its shards, the hens: as before. All 230 tests pass on these files.
+
+**The weak laptop is not tested.** On this PC both are equally fast (3 to 4 ms a frame), so I can promise no gain in speed from here.
+
+**Still over 900 000,** each by less than 10 000: one picture in Bitter Wells, by the family's house with three floors of the big hotel in sight through its windows, and
+two at the lake.
+
+**The train's `light.bin`:** I changed nothing, because the built game does what the notes say. In a build I opened the menu, the lake and the train, and the
+file is fetched on the train only. The dev server does ask for `light.bin?import&url` on every page, for all three lights, but that is a line of 400 bytes with
+the address in it, not the file. If you saw the whole 116 KB somewhere else, tell me where.

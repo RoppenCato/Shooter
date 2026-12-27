@@ -214,6 +214,7 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
           if (T.e.plan.show) { const S = T.e.plan.show(x, ey, z, d, this.here?.house === T.h.id ? this.here.room : null, (i) => T.leaves.some((l) => l.door === i && (l.a > 0.01 || (g?.doors ?? level.doors)[l.index]?.open)), (i) => T.hatches[i] && (g?.doors ?? level.doors)[T.hatches[i].index]?.open); for (const [k, m] of Object.entries(T.parts)) if (k !== 'leaves') m.visible = S.has(k); } else {
           if (T.parts.core) T.parts.core.visible = d < (T.e.plan.core ?? REACH.core); for (const [k, f] of Object.entries(T.e.plan.seen ?? {})) if (T.parts[k]) T.parts[k].visible = f(x, ey, z, d);
           for (const { f, y } of T.floors) { const on = d < (T.e.plan.through && T.leaves.some((l) => l.a > 0.02 && T.e.plan.doors[l.door].outer) ? T.e.plan.through : T.e.plan.near ?? REACH.rooms) && ey < (T.e.plan.over ?? 99) && ey > y - REACH.storey - (d > 1 ? 4 : 0) && ey < y + 3 + REACH.storey; if (T.parts[`f${f}`]) T.parts[`f${f}`].visible = on; if (T.parts[`far${f}`]) T.parts[`far${f}`].visible = !on; } }
+          if (T.parts.leaves) T.parts.leaves.castShadow = d < 22; // every door of a big house, for shadows nobody sees from down the street
           let drawn = 0; for (const m of Object.values(T.parts)) drawn = drawn * 2 + (m.visible ? 1 : 0); if (drawn !== T.drawn) { T.drawn = drawn; this.stamp += 1; }
           for (const b of T.bits) if (b.was) b.was.mesh.visible = T.parts[b.part].visible;
           if (T.parts.leaves) T.parts.leaves.visible = d < 70;

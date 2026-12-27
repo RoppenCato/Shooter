@@ -127,3 +127,6 @@ together** (`wear.js` is new; `houses.json` and `light.bin` belong to each other
 eye can reach; four new hidden doors. **The light is read when the first house it is for is built**, so a level's light is not in the first load:
 `light` takes a list of `[names of the plans, address]` (a plain address still works). `houses.ready` waits for what has been asked for up
 to then. Bitter Wells and the train looked at again: as before. Copy the folder together. Virgil, AD.
+
+**2026-12-27, for fewer triangles:** `houses.js`: a house's doors throw their shadow only within 22 metres. See `out\land\NOTES.md`. Copy it with the land's
+three files. Virgil, AD.
