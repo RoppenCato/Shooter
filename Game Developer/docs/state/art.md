@@ -544,13 +544,31 @@ house). The brick reads orange at first light. His three looks for the lake are 
 `Art Director\out\concepts-lake\` and wait for Robin's pick (he would pick the second); the one picked dresses
 the level on the plan as it stands.
 
-## The circus: Wade, GD's own papercut figures (2026-12-27)
+## The circus: all of it by Virgil, AD (2026-12-27, his commit db31607)
 
-The Paper Circus has Virgil, AD's plants, painted men and things; the rest is mine, in code: 54 figures
-(`src/data/paper.js`), the stalls, the gallery, the theatre, the carousel, the wheel, the cages, the caravans and the big
-top (`src/data/circus.js`), the canvas. They are a stand-in: Robin sent Virgil, AD
-pictures of old circus prints ("For the paper im thinking this kind of style", 2026-12-27), and his engraved figures
-(`Art Director\out\concepts-circus\4.jpg`) replace mine by name when Robin has said yes to that picture.
+Robin in Virgil, AD's chat, 2026-12-27, on the engraved paper: "Yeah thia paper looks much better. Now it needs to be
+connected and fit with circusbuildings, tents and normal buildings so you cqn build a big circus event level", with a
+fun house, a mirror house and a shooting range. So the old engraved prints are Robin's yes; the houses, the rooms, the
+colours and where they stand are Virgil, AD's until Robin says otherwise. Pictures: `docs/shots/98` to `101`.
+
+`assets/models/circus/` is his `out\circus\models` whole, with his `NOTES.md`. How the game uses it:
+
+- **The door**, `door.js`: `view.js` calls `makeCircus` in place of `makePaper` for a level with `circus: true`. The
+  code, two sheets of paper and the light (2.93 MB) are fetched when the level opens; until then `view.waiting` is
+  true, the game holds still, and a dark cloth with the level's name and "Lighting the lamps" hangs before the picture
+  (`#wait`, mine). If a file cannot be read the level runs without his picture and says so in the log.
+- **The plans**, `rules.json` (written by his tool, never by hand): `dress` in `src/data/circus.js` lays it over mine.
+  His own houses come in whole (the crooked house, the mirror house, the masts and lamp posts), my figures that his
+  pictures show already fall away, and what he put in a man's way comes in. My plans stay the walls his are folded round.
+- **The mirrors**: 36 arches of the maze are panes with `mirror`. Nobody looks through one, one ball breaks it, then it
+  is a way through. Those with `clear` are plain glass: he sees the man and bumps his nose. The maze is drawn once, its
+  mirrors are worked out by the graphics card; the men in them are pictures (`figures.mirrored`).
+- **The lamps**: a ball within 32 cm of a lamp in the circus puts it out (15 cm elsewhere), and what stood in its light
+  goes dark until the level starts again.
+- `houses/shell.js` and `houses/layers.js` learnt the ink's surfaces; the other towns look as before (looked at).
+- The sky is `circus` in `src/data/skies.js` (his `sky.json`); an outlaw sees as far as at night.
+
+My 54 figures (`src/data/paper.js`, `src/view/paper.js`) still make the moving cards and stand ready for another level.
 
 ## Budgets
 

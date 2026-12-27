@@ -43,7 +43,8 @@ export function makeThings(level) {
       vy: 0,
       vz: 0,
       solid: !!T.solid,
-      see: !!T.see,
+      see: !!T.see && !(s.mirror && !s.clear),
+      mirror: s.mirror ?? null, // an arch of the mirror house: nobody looks through it until it is broken, and one ball breaks it
       fixed: !!s.fixed, // it stands where it is for good and is drawn with its house: `house` its id, `no` its number in the plan
       house: s.house ?? null,
       no: s.no ?? -1,
@@ -58,7 +59,7 @@ export function makeThings(level) {
       spent: false, // it has struck somebody on this flight
       shelved: !!s.shelved || !!T.hangs, // it stands in a shelf or hangs on a wall: it never falls, it is shot or taken
       holds: s.holds ?? null, // what is inside a crate
-      cracked: false,
+      cracked: !!s.mirror, // a window's glass cracks at the first ball and falls at the second; a mirror falls at once
       alongX: !!s.alongX,
       axis: s.axis ?? null, // a cart rolls along x or along z
       v: 0,

@@ -17,6 +17,9 @@ import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figu
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
 import { makePaper } from './paper.js';
+import { makeCircus } from '../../assets/models/circus/door.js';
+import { tentRing } from '../data/tents.js';
+import { PLANS } from '../sim/level.js';
 import { makeThings } from './things.js';
 import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
@@ -182,6 +185,7 @@ export function createView(canvas, opts = {}) {
   let small = null;
   // The papercut figures, the tents and the lit screens (src/view/paper.js).
   const card = makePaper();
+  const fair = makeCircus({ quality: opts.quality ?? 'high', plans: PLANS, rings: tentRing }); // Virgil, AD's circus: fetched when its level opens
   let paper = null;
   let smallBy = null; // whose ball is flying while the small things are asked: 'shot' the player's, 'outlaw' his
   figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
@@ -369,7 +373,7 @@ export function createView(canvas, opts = {}) {
     world = buildWorld(level, paint, quality, dark, signs.has, land);
     level.view.props = props;
     scene.add(world.group);
-    town = houses.build(level);
+    town = houses.build(level.circus ? { ...level, view: { ...level.view, houses: [] } } : level); // the circus draws its houses itself
     scene.add(town.group);
     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
     probe = makeSkyProbe(level.world);
@@ -399,7 +403,7 @@ export function createView(canvas, opts = {}) {
     scene.add(small.group);
     const P = level.view.paper;
     if (level.cards?.length || (P && (P.figures.length || P.tents.length || P.screens.length || P.rounds.length))) {
-      paper = card.build(level, { probe });
+      paper = level.circus ? fair.build(level, world.group) : card.build(level, { probe });
       paper.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
       scene.add(paper.group);
     }
@@ -476,7 +480,7 @@ export function createView(canvas, opts = {}) {
     fx.glows(camera.position, here?.house ?? null);
     for (const l of lampsOn) {
       l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
-      const on = l.out ? false : !l.house || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
+      const on = l.out ? false : !l.house || (level?.circus && Math.abs(l.y - camera.position.y) < 9) || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
       l.k = l.out ? 0 : (l.k ?? 0) + ((on ? 1 : 0) - (l.k ?? 0)) * Math.min(1, dt * 6);
       l.sort = l.d + (l.k < 0.02 ? 1000 : 0);
     }
@@ -563,6 +567,10 @@ export function createView(canvas, opts = {}) {
     },
     /** A promise: the outlaws' file is read. Until then nobody is drawn, so no level should run. */
     ready: menReady,
+    /** True while something of the level is still being fetched (the circus): nobody should be let in yet. */
+    get waiting() {
+      return !!paper?.waiting;
+    },
     /**
      * `fn(what, at, speed, id)`: an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at
      * [x, y, z], or a boot of his comes down ('step', with his speed). `id`: which outlaw. For the sound.
@@ -624,10 +632,10 @@ export function createView(canvas, opts = {}) {
       /** The plain lanterns no house draws, which a ball can put out too: how near it passed, along `way`, `far` metres. */
       const lanterns = (from, way, far) => {
         for (const l of world.lamps) {
-          if (!l.bare || l.out || l.kind !== 'lamp') continue;
+          if (!(l.bare || level.circus) || l.out || l.kind !== 'lamp') continue;
           const t = (l.x - from[0]) * way[0] + (l.y - from[1]) * way[1] + (l.z - from[2]) * way[2];
           if (t < 0 || t > far + 0.1) continue;
-          if (Math.hypot(from[0] + way[0] * t - l.x, from[1] + way[1] * t - l.y, from[2] + way[2] * t - l.z) < 0.15) burst([{ type: 'smash', id: 'bit', kind: 'bit-lamp', mat: 'glass', sound: 'glass', x: l.x, y: l.y - 0.11, z: l.z, w: 0.13, h: 0.22, d: 0.13 }], way);
+          if (Math.hypot(from[0] + way[0] * t - l.x, from[1] + way[1] * t - l.y, from[2] + way[2] * t - l.z) < (level.circus ? 0.32 : 0.15)) burst([{ type: 'smash', id: 'bit', kind: 'bit-lamp', mat: 'glass', sound: 'glass', x: l.x, y: l.y - 0.11, z: l.z, w: 0.13, h: 0.22, d: 0.13 }], way);
         }
       };
       /** A ball flew from here to there: what small thing it met on its way. */
@@ -794,7 +802,7 @@ export function createView(canvas, opts = {}) {
       round?.update(camera.position, town?.here);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
-      paper?.update(g, alpha, dt, t);
+      paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       figures.seen = town.seen;

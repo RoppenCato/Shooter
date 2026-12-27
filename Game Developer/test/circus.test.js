@@ -10,6 +10,7 @@ import { findPath } from '../src/sim/nav.js';
 import { createGame, stepGame } from '../src/sim/game.js';
 import { raycast, clearLine } from '../src/sim/collide.js';
 import { strikeCards, standing } from '../src/sim/cards.js';
+import { damageThing } from '../src/sim/things.js';
 import { keys } from './helpers.js';
 
 const read = readLevel(data, PLANS);
@@ -42,6 +43,34 @@ const step = (g, seconds, input = keys()) => {
   return events;
 };
 const hidden = (x, z) => data.secrets.some((s) => Math.abs(x - s.at[0]) <= s.size[0] / 2 + 0.6 && Math.abs(z - s.at[1]) <= s.size[1] / 2 + 0.6);
+
+describe('the mirror house', () => {
+  // Each arch asked from half a metre before it to half a metre behind it, at the height of the eyes.
+  const across = (g, t) => {
+    const [dx, dz] = t.alongX ? [0, 0.5] : [0.5, 0];
+    const [x, y, z] = [(t.x0 + t.x1) / 2, t.y0 + 1.5, (t.z0 + t.z1) / 2];
+    return clearLine(g.world, x - dx, y, z - dz, x + dx, y, z + dz);
+  };
+  test('nobody looks through a mirror until a ball breaks it, and one ball does', () => {
+    const g = alone();
+    const arches = g.things.filter((t) => t.mirror);
+    expect(arches.length).toBeGreaterThan(20);
+    const glass = arches.filter((t) => t.see);
+    const mirror = arches.filter((t) => !t.see);
+    expect(glass.length).toBeGreaterThan(0);
+    expect(mirror.length).toBeGreaterThan(0);
+    for (const t of arches) {
+      expect(t.solid).toBe(true);
+      expect(across(g, t), `${t.id}: seen through before`).toBe(t.see);
+      const events = [];
+      expect(damageThing(g, t, 1, events, {}, 'shot'), t.id).toBe(true);
+      expect(t.alive).toBe(false);
+      expect(t.solid).toBe(false);
+      expect(events.some((e) => e.type === 'crack')).toBe(false);
+      expect(across(g, t), `${t.id}: seen through once broken`).toBe(true);
+    }
+  });
+});
 
 describe('the figures of card', () => {
   test('every piece is cut whole, hangs on a piece that is there, and turns about a pin', () => {

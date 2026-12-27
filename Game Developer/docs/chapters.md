@@ -45,7 +45,8 @@ the coach gun with their real art and sound; music. Planned when chapter 1 close
   And for Amber Lake, the fifth level (2026-12-27: "create a new map. And get creative!... cozy big village by a
   big lake"): built, with stand-in art and Hank, SD's sound; it closes with chapter 3.
   And for The Paper Circus, the sixth level (2026-12-27: "Oh do the circus. I want it to have lots of those
-  "papercut figures" style"): built, with my own figures and stand-in sounds; it closes with chapter 3.
+  "papercut figures" style"): built, in Virgil, AD's engraved paper with his crooked house and mirror house, and Hank, SD's sound; it
+  closes with chapter 3.
 
   And bosses, gold stars, a page of statistics and the free choice of level in all six (2026-12-27: "add a boss to each
   level", "add three golden stars", "for now we can just have that you choose level, no order"): built, with stand-in

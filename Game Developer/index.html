@@ -75,10 +75,12 @@
       #boss span { font: 700 26px/1 var(--title); letter-spacing: 3px; text-transform: uppercase; }
       #boss div { height: 8px; margin-top: 6px; border: 1px solid rgba(230, 220, 192, 0.7); background: rgba(0, 0, 0, 0.4); }
       #boss i { display: block; height: 100%; background: var(--red); transition: width 0.15s; }
-      #intro { position: absolute; left: 0; right: 0; top: 24%; text-align: center; opacity: 0; transition: opacity 0.8s; }
+      #intro { position: absolute; left: 0; right: 0; top: 22%; padding: 26px 0 30px; text-align: center; opacity: 0; transition: opacity 0.8s; background: linear-gradient(90deg, transparent 8%, rgba(11, 8, 7, 0.72) 32%, rgba(11, 8, 7, 0.72) 68%, transparent 92%); }
       #intro .when { font-size: 15px; letter-spacing: 6px; text-transform: uppercase; opacity: 0.85; }
       #intro .name { font: 700 96px/1 var(--title); letter-spacing: 6px; text-transform: uppercase; color: var(--gold); margin: 6px 0 10px; }
       #intro .brief { font-size: 20px; max-width: 760px; margin: 0 auto; }
+      #wait { position: fixed; inset: 0; background: #0d0807; color: var(--cream); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12vh; font-size: 17px; letter-spacing: 5px; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity 0.7s; }
+      #wait.on { opacity: 1; transition: none; }
       #beat { position: absolute; left: 28px; bottom: 128px; font-size: 13px; letter-spacing: 1px; opacity: 0.75; }
       #beat b { display: inline-block; padding: 0 6px; margin-right: 8px; border: 1px solid var(--cream); font-family: var(--text); }
       #beat.on { color: var(--gold); opacity: 0.95; }
@@ -140,6 +142,7 @@
   </head>
   <body>
     <canvas id="view" tabindex="0"></canvas>
+    <div id="wait">Lighting the lamps</div>
     <div id="hud" hidden>
       <div id="scope"><i></i><b></b><i></i></div>
       <div id="hurt"></div>

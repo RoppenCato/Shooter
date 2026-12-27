@@ -476,7 +476,7 @@ export function makeLoose(scene, furniture = null) {
     // on the same side.
     const list = [];
     things.forEach((t, i) => {
-      if (t.kind === 'pane') list.push(i);
+      if (t.kind === 'pane' && !t.mirror) list.push(i); // the mirrors are the circus' own picture
     });
     if (list.length) {
       const g = new THREE.PlaneGeometry(1, 1);

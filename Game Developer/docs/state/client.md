@@ -253,15 +253,16 @@ itself throws no shadow (`NO_SHADOW`). Card near a lamp glows a little by itself
 **Lit screens** show the shadow of every living man behind them, up to eight each way. **Tents** are striped canvas,
 dim and warm from within. The carousel's round goes with its horses. A ball through card or canvas tears a hole
 (the last 200 or so stay), throws bits of its colour, and makes the figure shake.
-What the circus draws: 718 000 triangles counted by walking the scene (the budget is 900 000), 0.75 to 1.03 million
-in a frame with the shadows' pass, 270 to 520 draws. Not measured as frames a second on a laptop.
+The circus itself is Virgil, AD's picture since 2026-12-27 (`docs/state/art.md`). What it draws at 1920 × 1080: 290 to 480
+draws, 440 000 to 630 000 triangles, 3.4 ms a picture in the big top to 4.5 in the maze on Robin's PC (measured in the pane).
+Not measured on a laptop without its own graphics card.
 For a look at every figure by itself: `tools/paper.html`.
 
 ## Not checked
 
-The circus (2026-12-27): looked at in the pane at 1280 × 720 from some twenty places, the gallery shot empty and
-its prize room walked into, holes shot in the fence, no error; not played with a mouse, not fought to its end by
-hand (the bot did), not heard.
+The engraved circus (2026-12-27): looked at in the pane at 1920 × 1080 from some twenty places, every room of the crooked
+house but the drum, the maze, the three stars, a lamp and a mirror shot, no error; not played with a mouse, not fought to
+its end by hand (the bot did), not heard, not fetched over a slow line.
 
 The train (2026-12-26): looked at in the pane at 1280 × 720 from nine places, a fall off it, no error; not played
 with a mouse, and the land was not watched in motion for longer than a few seconds at a time.

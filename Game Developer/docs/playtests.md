@@ -85,6 +85,19 @@ dark or too rich, whether the sun in the eyes is too much, how the frame rate is
 Not found by this, and his to feel: whether shooting through canvas is fun or unfair, whether card men who snap up
 startle or annoy, whether 34 is too many, whether the grounds are too dark, how hard the eight targets are.
 
+## Not Robin's: 2026-12-27, the engraved circus, played by two bots and looked at by Wade, GD
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| A mirror took two balls, though it was made to break at one: the same word was written twice in one list, and the last one counts. | One ball breaks it, and a test shoots at one. | A thing said to happen is tried once in the game, not only read. |
+| The gold star under the big wheel burned white: a lamp hangs right by it. | A star is never brighter than gold. | What must be known by its colour keeps it in any light. |
+| The level's name and text could not be read before the jester's face. | A soft dark band behind them, in every level. | Words over a picture need their own ground. |
+| Every start of a level left the shapes of bottles and stars on the graphics card (seen by Virgil, AD). | They are let go: four starts, the same count. | |
+| The bot: 16, 15 and 16 of 16 cleared, 5:59 as a mean on Gunslinger. The wanderer: 400 walks, 200 minutes, no trap. | Nothing to tune. | |
+
+Not found by this, and Robin's to feel: whether the crooked house is fun or makes him ill, whether one can find the way
+out of the maze, whether shooting at a mirror instead of a man is fair, whether so much colour hides the men.
+
 ## Not Robin's: 2026-12-27, bosses and gold stars in all six levels, played by two bots and looked at by Wade, GD
 
 Robin, 2026-12-27, in Virgil, AD's chat: "playtest each level and look for bugs to fix. Make sure stars are reachable".

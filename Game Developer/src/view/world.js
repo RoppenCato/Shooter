@@ -688,7 +688,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   }
   for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));
   const loose = { sage: [], chamisa: [], grass: [] };
-  for (const p of level.view.props) if (!(land && GROWN.has(p.kind)) && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
+  for (const p of level.view.props) if (!(level.circus && ['hay', 'wagon', 'trough'].includes(p.kind)) && !(land && GROWN.has(p.kind)) && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
 
   // The lamps and fires: a fitting for each, and the list the lights are dealt from.
   const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85) });

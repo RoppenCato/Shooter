@@ -92,6 +92,7 @@ let heldAgo = 9; // seconds since such a hold began
 // The outlaws' file is read: until then nobody would be drawn, so no step of a level runs. If it cannot be read the
 // game runs on without them rather than stand still for ever, and says so.
 let menIn = false;
+const cloth = document.getElementById('wait');
 view.ready.then(
   () => {
     menIn = true;
@@ -266,7 +267,10 @@ function frame(real) {
     view.renderMenu(dt, t);
     return;
   }
-  const running = (mode === 'playing' || mode === 'over') && menIn;
+  const waiting = !menIn || view.waiting;
+  const running = (mode === 'playing' || mode === 'over') && !waiting;
+  // What a level still fetches is not looked at half built: a dark cloth, its name and a word ("mine", Wade, GD).
+  cloth.classList.toggle('on', waiting && mode === 'playing');
   if (running && !dev.paused) {
     // While the game holds, its steps wait; the picture's own things (the paint in the air, the gun in the hand)
     // go on.

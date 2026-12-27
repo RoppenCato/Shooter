@@ -7,6 +7,7 @@
 // The front of every plan is to +z. Card and canvas stop a man and hide him; a ball goes through.
 
 import { plan, door, arch, pane, bed } from './grand.js';
+import drawn from '../../assets/models/circus/rules.json' with { type: 'json' }; // Virgil, AD's, written by his tools/circus-out.mjs
 
 const WI = 0.16;
 
@@ -447,7 +448,23 @@ const bigtop = plan('The big top', [40, 15, 30], { coat: null }, (t) => {
   t.room('The big top', -15, -13, 15, 13, 0.03);
 });
 
-export const CIRCUS = {
+/**
+ * The plans as Virgil, AD draws them: his own houses (the crooked one, the mirrors, the masts and posts) come in whole. Of
+ * mine the figures his pictures show already fall away, and what his pictures put in a man's way comes in. `as`: the plan
+ * as it was, which his walls are folded round.
+ */
+const dress = (mine) => ({
+  ...drawn.plans,
+  ...Object.fromEntries(Object.entries(mine).map(([id, p]) => {
+    const d = drawn.places[id];
+    if (!d) return [id, p];
+    const shown = (f) => (d.gone === 'all' ? !d.keep?.includes(f.kind) : d.gone.includes(f.kind));
+    const paper = p.paper && { ...p.paper, figures: p.paper.figures.filter((f) => !shown(f)), rounds: [], screens: [] };
+    return [id, { ...p, paper, drawn: true, boxes: [...p.boxes, ...(d.boxes ?? [])], as: p }];
+  })),
+});
+
+export const CIRCUS = dress({
   'circus-gallery': gallery,
   'circus-theatre': theatre,
   'circus-shades': shades,
@@ -464,4 +481,4 @@ export const CIRCUS = {
   'circus-caravan-teal': caravan('The dancers’ caravan', TEAL, { sign: 'dancer', signY: 1.2, signSize: 0.75 }),
   'circus-caravan-gold': caravan('The ringmaster’s caravan', GOLD, { sign: 'star', roof: WINE }),
   'circus-bigtop': bigtop,
-};
+});

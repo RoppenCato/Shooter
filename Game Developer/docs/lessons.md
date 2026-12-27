@@ -115,6 +115,9 @@ date. A number he has not judged is marked "pending".
     game before it is believed.
 21. **Mending a way for the outlaws makes a level harder.** With the doors open the hotel fell from 16 to 10 of 16 on
     Desperado. Rule: a change to the way-finding is weighed on every level like a change to a gun.
+22. **A drop that says "one ball breaks it" is shot at once.** Virgil, AD's mirrors took two: in a list the same word stood
+    twice, and the last one counts. All 275 tests passed. Rule: every "what is new" in a delivery's notes is done once in
+    the running game before it is committed, and gets a test if it is a rule.
 
 ## Harvested
 
@@ -122,3 +125,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-27: the lake's lessons 11 to 14 (the template's mistakes 111 to 113, and a line in its `CHANGELOG.md`).
 - 2026-12-27: lessons 19 to 21, from the playtest of all six levels (the template's mistakes 119 to 121).
 - 2026-12-27: lessons 15 to 18, from taking in Virgil, AD's art (the template's mistakes 114 to 117, and two lines in its `CHANGELOG.md`).
+- 2026-12-27: lesson 22, from Virgil, AD's circus (the template's mistake 122).

@@ -374,19 +374,21 @@ numbers in `src/data/player.js`). The level says so on its card.
 ## The levels
 
 - **The Paper Circus** (night), since 2026-12-27 (Robin: "Oh do the circus. I want it to have lots of those
-  "papercut figures" style"). 116 by 121 m inside a card fence. He walks in **between the paws of a card lion** as
-  high as a house. North from there: **the midway** (a ticket booth, stalls for sweets, bottles and masks, flags and
-  paper lanterns on masts, two balloons), **the shooting gallery** to the west (four ducks, a hare, a buffalo, two
-  bullseyes; all eight down open the prize door behind it), **the paper theatre** to the east (a ship and a whale
-  on a sea of three layers that slide; men behind the sky), **the carousel** in the middle (its horses go round and
-  up and down), **the menagerie** (a lion, a bear and a peacock in wagons) and **the big wheel** to the west, **the
-  house of shades** to the east (lit screens; the men behind them throw their shadows), and **the big top** at the
-  north end: the ring, benches one can go under, two poles with a perch each, acrobats, a rope walker, and the
-  stage where Ambrose Quill ($1000) stands among card men in his own coat who slide to and fro before him. Behind
-  it the back lot with three caravans, a dressing tent and a store tent. **Hidden**: the gallery's prizes, the
-  other side of the paper sky, the rope walker's perch (a ladder), the ringmaster's caravan. **34 outlaws** (22
-  with revolvers, 7 with shotguns, 4 with rifles, Quill); 28 moving cards, five of them men of card who snap up in
-  the grounds; 277 figures. Par 10 minutes. He brings his guns.
+  "papercut figures" style"), and all in engraved paper since the same day (Virgil, AD). 116 by 121 m inside a fence. He
+  walks in **through a jester's mouth** as high as a house. North from there: **the midway** (a ticket booth, stalls for
+  sweets, bottles and masks, flags and lamps on masts, two balloons), **the shooting range** to the west (four ducks, a
+  hare, a buffalo, two bullseyes; all eight down open the prize door behind it), **the paper theatre** to the east (a
+  ship and a whale on a sea that slides; men behind the sky), **the carousel** in the middle, **the menagerie** (a lion,
+  a bear and a peacock in wagons) and **the big wheel** to the west, **a small street** of three town houses in the far
+  west, **the crooked house** to the east (Robin: "scale is weird. Optical illusions. Uneven. Walking inside feels weird
+  and crooked"; seven rooms: a hall that looks longer than it is, a leaning parlour, a drum that turns, a giant's room,
+  a room upside down, a room of wrong sizes, a hall of doors), **the mirror house** by the east fence (Robin: "mirror
+  house"; a maze of 9 by 8 arches: open, mirror or plain glass), and **the big top** at the north end: the ring, benches
+  one can go under, two poles with a perch each, and the stage where Ambrose Quill ($1000) stands among card men in his
+  own coat who slide to and fro before him. Behind it the back lot with three caravans, a dressing tent and a store
+  tent. **Hidden**: the range's prizes, the other side of the paper sky, the rope walker's perch (a ladder), the
+  ringmaster's caravan. **37 outlaws** (24 with revolvers, 8 with shotguns, 4 with rifles, Quill); five men of card snap up in the grounds. Par 10
+  minutes. He brings his guns.
 
 - **Amber Lake** (first light), since 2026-12-27 (Robin: "create a new map. And get creative!... cozy big village
   by a big lake. Connected over some small island in the lake, with bridges... some type of working facility
@@ -489,7 +491,7 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | The Noon Train | 16 / 16 / 16 | 1:00 | 7:00 |
 | The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
 | Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
-| The Paper Circus | 16 / 16 / 16 | 5:20 | 10:00 |
+| The Paper Circus (with the crooked house and the maze) | 16 / 15 / 16 | 5:59 | 10:00 |
 
 With the doors mended the outlaws came from more sides, and the hotel read 16 / 15 / 10 and the lake 16 / 12 / 6. Eased
 the same day (mine): the lake lost four men (the fair's east, two in the yard, one in the vats) and the coopers' rifle
@@ -502,7 +504,7 @@ difficulties. The Canyon Queen, with the lobby's furniture felt: Greenhorn in 24
 health left), Gunslinger in 256 to 288 (46 to 100 left, its lowest moment 34), Desperado in 252 to 311 (43 to
 100 left, its lowest moment 18).
 
-The Paper Circus on 16 seeds a difficulty (`npm run bot:many`, 2026-12-27, as first filled; nothing had to be
+The first Paper Circus, before Virgil, AD's houses, on 16 seeds a difficulty (`npm run bot:many`, 2026-12-27; nothing had to be
 tuned): Greenhorn 16 of 16 (144 to 293 seconds, its lowest moment 66 to 100, 90 as a mean), Gunslinger 15 of 16
 (127 to 336 seconds, lowest 21 to 100, mean 71), Desperado 13 of 16 (206 to 379 seconds, lowest 13 to 91, mean
 52). It falls in the big top and by the carousel. The bot goes straight for Quill and leaves about seven of the 34.

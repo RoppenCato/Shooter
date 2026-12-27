@@ -7,6 +7,17 @@ import { stepLit } from './batch.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
+/** Never brighter than gold: right beside a lamp the star would burn out to white. */
+function capped(material) {
+  const steps = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    steps(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, vec3(1.7, 1.02, 0.2));\n#include <opaque_fragment>');
+  };
+  material.customProgramCacheKey = () => 'steps-gold';
+  return material;
+}
+
 export function makeThings(scene, glowTexture) {
   const group = new THREE.Group();
   group.name = 'pickups';
@@ -24,7 +35,7 @@ export function makeThings(scene, glowTexture) {
     steel: lam('#4a4c54'),
     walnut: lam('#5a341c'),
     iron: lam('#55524c'),
-    gold: stepLit(new THREE.MeshLambertMaterial({ color: '#f2b52e', emissive: '#b8730c', flatShading: true })),
+    gold: capped(stepLit(new THREE.MeshLambertMaterial({ color: '#f2b52e', emissive: '#b8730c', flatShading: true }))),
   };
   const box = (parent, material, w, h, d, x = 0, y = 0, z = 0) => {
     const m = new THREE.Mesh(BOX, material);
@@ -136,6 +147,7 @@ export function makeThings(scene, glowTexture) {
       for (const it of items.values()) {
         group.remove(it.root);
         it.halo.material.dispose();
+        for (const m of it.parts) if (m.geometry !== BOX) m.geometry.dispose(); // or every start leaves its bottles and stars on the card (seen by Virgil, AD)
       }
       items = new Map();
     },

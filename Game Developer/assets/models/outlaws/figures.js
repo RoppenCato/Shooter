@@ -23,6 +23,12 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
     lies(e) { const m = gang?.men.get(e.id); if (!m || e.alive || !m.down) return null; const p = m.mesh.skeleton.bones[1].getWorldPosition(new THREE.Vector3()); return [p.x, p.y - 0.13, p.z]; }, // on the ground he fell to
     struck(id, hold, colour, late) { const m = gang?.men.get(id), k = known.get(id); if (!m || !k) return; k.head = true; k.late = late ? hold : 0; m.struck({ dir: k.way, head: true, dark: hold, ink: colour }); },
     muzzle(id) { const m = gang?.men.get(id); return m && !m.dead ? m.muzzle().toArray() : null; },
+    /** For a house of mirrors ({ at, from }): himself (from behind his own eyes) and the men near it, as [{ root, x, z, y, yaw }]. */
+    mirrored(g, house, camera, dt) {
+      if (!gang) return []; const near = (x, z) => { const p = house.from([x, 0, z]); return Math.abs(p[0]) < 11 && Math.abs(p[2]) < 11; }, e = camera.getWorldPosition(new THREE.Vector3()), q = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); let you = gang.men.get('you'); if (!you) { you = gang.man('you', 'gunman'); you.on = null; }
+      const s = { x: e.x, y: -50, z: e.z, yaw: q.y, pitch: (q.x * 180) / Math.PI, ready: true, aiming: true, shots: g.player.shots ?? 0, alive: true }; you.update(dt, s, null); you.root.visible = true; you.root.updateMatrixWorld(true);
+      return [{ root: you.root, x: e.x, y: -50, z: e.z, yaw: q.y }, ...g.enemies.filter((m) => near(m.x, m.z) && gang.men.has(m.id)).map((m) => ({ root: gang.men.get(m.id).root, x: m.x, y: m.y, z: m.z, yaw: m.yaw }))];
+    },
     sync(g, alpha, dt, t, camera = null) {
       if (!kit) return; start(); const p = g.player; eye.set(p.x, p.y + (p.eye ?? 1.65), p.z); void camera;
       for (const e of g.enemies) {

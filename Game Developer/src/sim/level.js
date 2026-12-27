@@ -262,7 +262,7 @@ export function readLevel(data, plans = PLANS) {
       }
       const [px, pz] = f.pt(q.x, q.z);
       const alongX = f.alongX(q.along);
-      panes.push({ alongX, c: alongX ? px : pz, m: alongX ? pz : px, w: q.w, y0: q.y + up, y1: q.y + up + q.h });
+      panes.push({ alongX, c: alongX ? px : pz, m: alongX ? pz : px, w: q.w, y0: q.y + up, y1: q.y + up + q.h, ...(q.mirror ? { mirror: q.mirror, clear: !!q.clear } : {}) });
     }
     for (const q of plan.lamps ?? []) {
       if (![q.x, q.y, q.z].every(Number.isFinite)) continue;
@@ -399,7 +399,7 @@ export function readLevel(data, plans = PLANS) {
   }
 
   // Every window has its glass.
-  for (const o of panes) loose.push({ kind: 'pane', x: o.alongX ? o.c : o.m, y: o.y0, z: o.alongX ? o.m : o.c, w: o.alongX ? o.w : 0.04, h: o.y1 - o.y0, d: o.alongX ? 0.04 : o.w, alongX: o.alongX, seed: loose.length });
+  for (const o of panes) loose.push({ kind: 'pane', x: o.alongX ? o.c : o.m, y: o.y0, z: o.alongX ? o.m : o.c, w: o.alongX ? o.w : 0.04, h: o.y1 - o.y0, d: o.alongX ? 0.04 : o.w, alongX: o.alongX, seed: loose.length, ...(o.mirror ? { mirror: o.mirror, clear: o.clear } : {}) });
 
   // A thing with no height of its own stands on the floor under it: a house's raised floor, its porch, the ground.
   const floorUnder = (x, z) => {
@@ -798,6 +798,7 @@ export function readLevel(data, plans = PLANS) {
     air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
     ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
+    circus: data.circus === true, // Virgil, AD draws all of it (assets/models/circus/circus.js)
     queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
     horses,
     cards,

@@ -1,11 +1,12 @@
 // Level 6: the paper circus, by night. Robin, 2026-12-27: "Oh do the circus. I want it to have lots of those
 // "papercut figures" style if you know what i mean. With moving parts and layers."
 //
-// Everything below is Wade, GD's ("mine") until Robin says otherwise. He comes to a fence of card and a lion's
-// head as high as a house, and walks in between its paws. Behind it: the midway with its stalls, a shooting gallery
+// Everything below is Wade, GD's ("mine") until Robin says otherwise. He comes to a fence of card and a jester's
+// face as high as a house, and walks in through its mouth. Behind it: the midway with its stalls, a shooting gallery
 // (shoot down every target and its clockwork opens the prize door), a paper theatre with a sea, a carousel, a
-// menagerie, a big wheel, a house of shades where men throw their shadows on lit screens, and the big top, where
-// the ringmaster stands on his stage among his own likenesses. Card hides a man and stops no ball.
+// menagerie, a big wheel, a crooked house and a house of mirrors, a small street of our own houses in ink, and the big
+// top, where the ringmaster stands on his stage among his own likenesses. Card hides a man and stops no ball.
+// All of it is drawn by Virgil, AD (assets/models/circus), who also moved the houses and their men to where they stand.
 //
 // The way a level is written is at the top of bitter-wells.js; the places' plans are in src/data/circus.js, the
 // figures in src/data/paper.js, the tents in src/data/tents.js. x runs east, z south, y up. The ground lies at 0.
@@ -36,13 +37,12 @@ const trees = [
   // Before the gate, and over the fence.
   [-13, 46.5, 1.25], [14.5, 47, 1.35], [-24, 49, 1.6], [26, 48.6, 1.5], [-37, 46.4, 1.4], [39, 46.6, 1.6],
   // Within.
-  [-15.5, 38, 1.0], [15.5, 39.4, 1.1], [-34, 36, 1.4], [37, 35, 1.5], [-49, 22, 1.5], [49, 20, 1.4], [-48, 8, 1.3], [49.5, 3, 1.5],
+  [-15.5, 38, 1.0], [15.5, 39.4, 1.1], [-27.6, 37.6, 1.4], [31.4, 38.2, 1.5], [-36.6, 33.4, 1.3], [49, 20, 1.4], [-48, 8, 1.3], [49.5, 3, 1.5],
   [22, -13, 1.1], [-22.5, -17, 1.2], [-49, -44, 1.5], [48.5, -26, 1.5], [22, -52, 1.3], [-20, -54, 1.4], [48, -52, 1.6],
 ].map(([x, z, size], i) => F(TREES[i % 3], x, z, z < -40 ? 180 : x < -30 ? 270 : x > 30 ? 90 : 180, { size, phase: i * 1.3 }));
 
 // ---- The midway's masts, the flags between them, and the lanterns on the same ropes.
 const MASTS = [36.5, 28, 19.5];
-const masts = MASTS.flatMap((z) => [-7, 7].map((x) => ({ at: [x, z], y: 0, size: [0.18, 6.2, 0.18], mat: 'wood' })));
 const flags = MASTS.flatMap((z, i) => [
   F('bunting-long', 0, z, 180, { y: 6.1, phase: i }),
   ...[-4.6, -1.6, 1.6, 4.6].map((x, k) => F('lantern', x, z, 180, { y: 5.9 - 1.3 * (1 - (x / 7) ** 2), size: 1.05, phase: i + k })),
@@ -74,9 +74,9 @@ const figures = [
   F('giraffe', -46.6, 1.6, 270, { size: 1.0, phase: 2 }),
   F('peacock', -27.6, -9.4, 180, { size: 0.9 }),
   F('finger', -22.4, 6.6, 90, { solid: false }),
-  // Before the house of shades.
-  F('fiddler', 33.8, 3.6, 180, { size: 1.25 }),
-  F('drummer', 36.8, 3.6, 180, { size: 1.25 }),
+  // Before the crooked house.
+  F('fiddler', 22.4, 1.6, 180, { size: 1.25 }),
+  F('drummer', 26.4, 3.0, 180, { size: 1.25 }),
   F('finger', 24.6, 4.6, 90, { solid: false, flip: true }),
   // The big top's front: its sign over the door, the players beside it.
   F('moon', 0, -17.4, 180, { y: 7.4, size: 1.5 }),
@@ -84,10 +84,7 @@ const figures = [
   F('star', 3.6, -17.4, 180, { y: 6.8, size: 1.3, phase: 3 }),
   F('ringmaster', -4.4, -16.6, 180, { size: 1.6, phase: 1 }),
   F('lion', 4.9, -16.4, 180, { size: 1.15 }),
-  // The back lot: what is not in use, and what leans on the back of the house of shades.
-  F('giraffe', 28.6, -17.3, 0, { size: 0.8, solid: false }),
-  F('strongman', 40.6, -17.2, 0, { size: 1.3, solid: false, phase: 2 }),
-  F('sun', 45.0, -17.1, 0, { y: 2.2, size: 0.7, solid: false }),
+  // The back lot: what is not in use, and what leans on the back of the crooked house.
   F('gears', -12, -52, 180, { size: 1.6 }),
   F('ship', 14.5, -51, 180, { size: 1.0 }),
   F('elephant', 33.5, -53.5, 180, { size: 0.95, phase: 2 }),
@@ -105,8 +102,9 @@ const cards = [
 export default {
   id: 'paper-circus',
   name: 'The Paper Circus',
-  brief: "Ambrose Quill's circus came in the night and set itself up outside the town: a circus of card and lamplight, with a gang in it. Go in through the lion's mouth. Half of what you see is paper. Paper hides a man, but it stops no bullet, and neither does canvas. The ringmaster is in the big top.",
-  sky: 'night',
+  brief: "Ambrose Quill's circus came in the night and set itself up outside the town: a circus of card and lamplight, with a gang in it. Go in through the jester's mouth. Half of what you see is paper. Paper hides a man, but it stops no bullet, and neither does canvas. The ringmaster is in the big top.",
+  sky: 'circus',
+  circus: true, // Virgil, AD draws all of it (assets/models/circus)
   seed: 1889,
   par: 600,
   bounds: [-58, -63, 58, 58],
@@ -128,7 +126,7 @@ export default {
     { from: [-44, -4], to: [-20, 3], width: 5 },
     { from: [24, 3], to: [30, 3], width: 5 },
   ],
-  scatter: { sage: 60, chamisa: 40, grass: 360 },
+  scatter: { sage: 0, chamisa: 0, grass: 0 },
 
   houses: [
     { id: 'booth', plan: 'circus-booth', at: [8.6, 48.6] },
@@ -138,7 +136,12 @@ export default {
     { id: 'gallery', plan: 'circus-gallery', at: [-22, 24], front: 'e' },
     { id: 'theatre', plan: 'circus-theatre', at: [25, 23], front: 'w' },
     { id: 'carousel', plan: 'circus-carousel', at: RIDE },
-    { id: 'shades', plan: 'circus-shades', at: [36, -8.6] },
+    { id: 'crooked', plan: 'circus-crooked', at: [35.6, -9.4] },
+    { id: 'mirrors', plan: 'circus-mirrors', at: [42.4, 27.6] },
+    { id: 'rigging', plan: 'circus-rigging', at: [0, 0] },
+    { id: 'boarding', plan: 'family', at: [-46.6, 18] },
+    { id: 'rosa', plan: 'balcony', at: [-34, 18] },
+    { id: 'cantina', plan: 'casa', at: [-45, 34.6], front: 'n' },
     { id: 'wheel', plan: 'circus-wheel', at: [-41, -26] },
     { id: 'lion', plan: 'circus-cage-lion', at: [-37, -11] },
     { id: 'bear', plan: 'circus-cage-bear', at: [-48, -6], front: 'e' },
@@ -148,12 +151,6 @@ export default {
     { id: 'teal', plan: 'circus-caravan-teal', at: [43, -38], front: 'w' },
     { id: 'gold', plan: 'circus-caravan-gold', at: [5, -55.2], front: 's' },
   ],
-  boxes: [
-    ...masts,
-    // Sawdust on the ground of the two small tents.
-    ...[[-34, -47, 10.4, 4.4], [-34, -47, 7.2, 7.6], [44, 14, 8.2, 3.8], [44, 14, 5.2, 7.4]].map(([x, z, w, d], i) => ({ at: [x, z], y: 0, size: [w, 0.02 + (i % 2) * 0.01, d], mat: 'adobe', tint: [0.82, 0.62, 0.38] })),
-  ],
-
   paper: {
     figures,
     cards,
@@ -172,8 +169,6 @@ export default {
     { kind: 'barrel', at: [-8.6, 50.2] },
     { kind: 'crate', at: [5.4, 50.2] },
     { kind: 'hay', at: [12.4, 51.4] },
-    { kind: 'lamppost', at: [-5.6, 47.4] },
-    { kind: 'lamppost', at: [5.6, 47.4] },
     // The midway.
     { kind: 'crate', at: [-3.4, 36.2] },
     { kind: 'barrel', at: [-4.2, 35.0] },
@@ -185,16 +180,11 @@ export default {
     { kind: 'crate', at: [-13.6, 21.4] },
     { kind: 'barrel', at: [-13.4, 27.8] },
     { kind: 'cart', at: [12.4, 18.6] },
-    { kind: 'lamppost', at: [-14.6, 17.4] },
-    { kind: 'lamppost', at: [-14.6, 30.8] },
-    { kind: 'lamppost', at: [14.4, 29.6] },
     // Round the carousel.
     { kind: 'hay', at: [-9.4, 5.8] },
     { kind: 'barrel', at: [-9.0, -1.6] },
     { kind: 'crate', at: [9.2, -1.4] },
     { kind: 'crate', at: [9.4, 7.2] },
-    { kind: 'lamppost', at: [-10.6, 2.6] },
-    { kind: 'lamppost', at: [10.6, 2.6] },
     { kind: 'trough', at: [-15.6, -2.4], rot: 90 },
     // The menagerie and the wheel.
     { kind: 'hay', at: [-33.4, -7.2] },
@@ -205,40 +195,29 @@ export default {
     { kind: 'wagon', at: [-38.6, -18.6] },
     { kind: 'crate', at: [-33.2, -20.6] },
     { kind: 'barrel', at: [-46.8, -20.8] },
-    { kind: 'lamppost', at: [-31.4, -13.6] },
-    { kind: 'lamppost', at: [-44.4, -12.4] },
-    { kind: 'lamppost', at: [-33.6, -27.4] },
-    // Before the house of shades, and the store tent.
+    // Before the crooked house, and the store tent.
     { kind: 'crate', at: [26.4, 6.8] },
     { kind: 'barrel', at: [31.8, 5.8] },
     { kind: 'hay', at: [40.8, 4.8] },
-    { kind: 'lamppost', at: [25.4, 1.2] },
     { kind: 'crate', at: [46.2, 12.4] },
     { kind: 'crate', at: [46.3, 13.5] },
     { kind: 'barrel', at: [45.4, 16.4] },
-    { kind: 'lantern', at: [44, 14], y: 0 },
     // Before the big top's door.
     { kind: 'barrel', at: [-7.0, -13.4] },
     { kind: 'crate', at: [6.6, -12.4] },
-    { kind: 'lamppost', at: [-3.4, -14.6] },
-    { kind: 'lamppost', at: [3.4, -14.6] },
     // The back lot.
     { kind: 'wagon', at: [24.4, -34.6], rot: 90 },
     { kind: 'barrel', at: [34.4, -36.4] },
     { kind: 'crate', at: [36.2, -45.4] },
     { kind: 'campfire', at: [35.6, -40.4] },
     { kind: 'hay', at: [21.6, -45.6] },
-    { kind: 'lamppost', at: [12.6, -51.8] },
-    { kind: 'lamppost', at: [-8.6, -51.4] },
     { kind: 'cart', at: [-25.2, -40.6] },
     { kind: 'crate', at: [-36.6, -49.4] },
     { kind: 'trough', at: [-22.8, -50.4] },
-    { kind: 'lantern', at: [-34, -47], y: 0 },
-    { kind: 'lamppost', at: [-25.6, -44.6] },
   ],
 
   enemies: [
-    // The gate: one asleep over his tickets, one in the lion's mouth.
+    // The gate: one asleep over his tickets, one in the jester's mouth.
     { id: 'tickets', type: 'gunman', post: 'booth/booth', leash: 6 },
     { id: 'mouth', type: 'gunman', at: [1.4, 38.6], face: 180, patrol: [[1.4, 38.6], [-1.6, 33.2]] },
     // The midway.
@@ -259,13 +238,16 @@ export default {
     { id: 'bear', type: 'shotgunner', at: [-44.6, -9.6], face: 270, leash: 9 },
     { id: 'wheel', type: 'rifleman', post: 'wheel/platform', hold: true },
     { id: 'wheel-yard', type: 'gunman', at: [-36, -22.6], face: 180, leash: 9 },
-    // The house of shades: their shadows are on the screens.
-    { id: 'shades-door', type: 'gunman', at: [28.2, 4.0], face: 90, leash: 9 },
-    { id: 'first', type: 'gunman', post: 'shades/first', leash: 5 },
-    { id: 'second', type: 'gunman', post: 'shades/second', leash: 5 },
-    { id: 'second-west', type: 'shotgunner', post: 'shades/second west', leash: 5 },
-    { id: 'third', type: 'gunman', post: 'shades/third', leash: 5 },
-    { id: 'third-east', type: 'gunman', post: 'shades/third east', leash: 5 },
+    // The crooked house and the mirror house.
+    { id: 'shades-door', type: 'gunman', at: [24.6, 5.0], face: 90, leash: 9 },
+    { id: 'first', type: 'gunman', post: 'crooked/hall', leash: 5 },
+    { id: 'second', type: 'shotgunner', post: 'crooked/parlour', leash: 5 },
+    { id: 'third', type: 'gunman', post: 'crooked/giant', leash: 5 },
+    { id: 'third-east', type: 'gunman', post: 'crooked/flip', leash: 5 },
+    { id: 'wrong', type: 'gunman', post: 'crooked/wrong', leash: 5 },
+    { id: 'doors', type: 'gunman', post: 'crooked/doors', leash: 5 },
+    { id: 'glass', type: 'gunman', post: 'mirrors/hall', leash: 5 },
+    { id: 'glass-corner', type: 'shotgunner', post: 'mirrors/corner', leash: 5 },
     // The big top.
     { id: 'top-door', type: 'gunman', at: [1.8, -13.4], face: 180, leash: 9 },
     { id: 'ring', type: 'gunman', post: 'bigtop/ring', leash: 7 },
@@ -305,10 +287,10 @@ export default {
     { kind: 'tonic', at: [-31.0, -9.4] },
     { kind: 'ammo-rifle', in: 'wheel', at: [-3.4, 0.4], y: 0.35 },
     { kind: 'tonic', at: [-46.4, -28.6] },
-    // The house of shades and the store tent.
-    { kind: 'ammo-revolver', in: 'shades', at: [8.0, 6.6], y: 0.1 },
-    { kind: 'tonic', in: 'shades', at: [-8.0, 1.4], y: 0.1 },
-    { kind: 'ammo-shotgun', in: 'shades', at: [8.0, -6.6], y: 0.1 },
+    // The crooked house, the mirror house and the store tent.
+    { kind: 'ammo-revolver', at: [30.6, 4.4] },
+    { kind: 'tonic', in: 'crooked', at: [8.6, 0.6], y: 0.72 },
+    { kind: 'ammo-shotgun', in: 'mirrors', at: [5.6, 5.6], y: 0.18 },
     { kind: 'ammo-rifle', at: [44.6, 11.6] },
     { kind: 'tonic', at: [42.6, 16.6] },
     // Before the big top, and in it.
