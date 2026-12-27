@@ -2,6 +2,7 @@
 import { Plan, D, W } from './houses/plan.js';
 import { S, STALLS, LAMPS, BUGGY, roofAt } from './town/stable.js';
 import * as SA from './town/saloon.js';
+import * as FR from './town/freight.js';
 const { min, max } = Math;
 export function stable() {
   const own = { style: 'boards', shine: 'own', day: 2.3, base: 0.17, lamp: ['#ffdcb4', 2.1] }, p = new Plan('bw-stable', { name: 'The livery stable', ext: 0.2, mat: 'planks', paint: own }), X = { ext: true, h: S.side };
@@ -42,5 +43,18 @@ export function saloon() {
   SA.LAMPS.forEach(([x, y, z, k], j) => p.lamp(x, F + y, z, { power: k, room: 'saloon', f: 0, ...(j ? { hang: SA.H - y } : { own: true, unseen: true }) }));
   return p.finish();
 }
-export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon };
+/** A floor on the ground is drawn a little above it, or the ground shows through; what a body feels stays at 0. */
+const lift = (q, d) => { for (const r of q.rooms) { r.y += d; r.h -= d; } for (const k of q.look.pieces) k.y += d; };
+export function freight() {
+  const win = { w: 1.4, sill: 0.95, top: 2.05, curtain: 'none' }, high = { w: 1.4, sill: 3.0, top: 3.65, curtain: 'none' };
+  const { p, f } = street('bw-freight', 'The freight office', { size: [22, 14], floor: 0, h: FR.H, ff: 1.8, coat: '#a69a83', trim: '#5f7a7c', rooms: (x, z) => ({ freight: [-x, -z, x, z, { wall: ['boards', '#f2ead6'], floor: ['plank', '#c2bbb0'], ceil: ['boards', '#b7a48a'], lamp: false }] }),
+    holes: { s: [D(0, { w: 2.2, lock: 'iron', kind: 'barn', swing: -1 }), W(-6.5, win), W(6.5, win), ...FR.HIGH.s.map((x) => W(x, high))], w: [W(0, win), ...FR.HIGH.w.map((z) => W(z, high))], e: [W(0, win)] } });
+  const [x0, z0, x1, z1] = FR.SHELF; p.solid([x1 - 0.055, 0, z0, x1, 2.2, z1], 'wood', null).solid([x0, 0, z0, x1, 2.2, z0 + 0.06], 'wood', null).solid([x0, 0, z1 - 0.06, x1, 2.2, z1], 'wood', null); for (const y of [0.08, 0.56, 1.04, 1.52, 2.0]) p.solid([x0, y, z0, x1, y + 0.04, z1], 'wood', null);
+  const [a, y, b, h] = FR.LOAD; p.solid([a - h, y, b - h, a + h, y + 2 * h, b + h], 'wood', null);
+  p.at(f, 'rug', 2.6, -4.1, 0, { w: 3.4, d: 2.4, v: 0 }); p.put(f, 'freight', 'deer', 'n', 0.55 - 1.15);
+  for (const [k, x, z, r] of [['sack', -10.4, 5.9, 20], ['sack', -9.95, 6.3, 70], ['sack', -10.45, 5.4, 140], ['case', -8.9, -6.5, 0], ['bag', -8.1, -6.45, 10], ['case', 9.7, 6.4, 180], ['basket', 10.3, 5.9, 0], ['bucket', -2.0, 6.4, 0]]) p.at(f, k, x, z, r);
+  for (const [x, yy, z, k] of FR.LAMPS) p.lamp(x, yy, z, { power: k, room: 'freight', f: 0, hang: FR.H - yy });
+  p.at(f, 'safe', 1.75, -6.4, 0); const q = p.finish(); Object.assign(q.rooms[0].paint, { wood: '#6d8c90', dado: ['bead', '#7fa3aa', '#7fa3aa'], high: 1.2 }); lift(q, 0.018); return q;
+}
+export const MAKERS = { 'bw-stable': stable, 'bw-saloon': saloon, 'bw-freight': freight };
 export const plans = () => Object.fromEntries(Object.entries(MAKERS).map(([id, make]) => [id, { ...make(), drawn: true }]));

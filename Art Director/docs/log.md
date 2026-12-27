@@ -92,3 +92,4 @@ when they matter), what was made and where (`out\<name>\`, the tool), what is wa
 - 2026-12-27: the wall in his house where the found weapons hang, each on its painted shape; what is in his belt is off the wall, what is not found is a pale shape with the place's name. `out\ranch\`.
 - 2026-12-27: the yard of his ranch: a windmill, a full kitchen garden, hens, flowers and tools, all of the first town's kit. `out\ranch\`.
 - 2026-12-27: the stable and the saloon of Bitter Wells, houses of their own instead of plain boxes, in the same places with the same doors; the light line under the ranch's roof closed. `out\bitter-wells\`.
+- 2026-12-27: the freight office of Bitter Wells, where Josiah Crane waits: a hall of timbers with a hoist, a map, a safe and a blue band on the walls. `out\bitter-wells\`.
