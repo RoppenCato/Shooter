@@ -593,7 +593,7 @@ const church = plan('The church', [8.4, 14.4, 15.4], { coat: '#ebe6da', post: WH
   t.box(-2.6, FL, -5.2, -2.0, FL + 1.2, -4.7, 'darkWood', null, PALE);
   lantern(t, 0, -1.0, top - 0.6, 0.6);
   lantern(t, 0, 5.7, 3.2, 0.3);
-  t.thing('trunk', 2.8, -6.2, FL);
+  t.thing('trunk', 2.98, -4.9, FL, { rot: 90 }); // under the window: it stood in the way of the vestry's door
   p.rooms.push({ name: 'church', rect: [x0, z0, x1, z1], y: FL }, { name: 'bell loft', rect: [a0, z1, a1, c1], y: BELL });
   t.post('door', 0, c1 + 1.6, 180, 0);
   t.post('aisle', 0.2, -0.6, 180, FL);
@@ -964,9 +964,9 @@ const enginehouse = plan('The engine house', [12, 19, 10.2], { coat: '#a98b6a' }
   t.p.trim.push({ along: true, x: -0.95, y: FL + 1.25, z0: -0.76, z1: -0.52, r: 0.18, mat: 'iron', tint: BRASS, sides: 10 });
   t.box(-1.3, FL + 0.6, -0.8, -0.6, FL + 2.3, -0.48, 'iron', 'hid');
   t.bar(-0.95, FL + 1.25, -1.6, -0.3, 0.06, 'iron', INK);
-  // The coal.
-  t.box(-4.0, FL, 1.4, -1.6, FL + 0.8, 3.0, 'stone', null, SOOT);
-  t.trim(-3.6, FL + 0.8, 1.8, -2.2, FL + 1.1, 2.8, 'stone', SOOT);
+  // The coal, by the fire door (it lay behind the south door, which opened onto the heap).
+  t.box(2.2, FL, 2.25, 4.25, FL + 0.8, 3.25, 'stone', null, SOOT);
+  t.trim(2.5, FL + 0.8, 2.45, 3.95, FL + 1.1, 3.1, 'stone', SOOT);
   t.thing('crate', 0.2, 2.6, FL);
   t.thing('barrel', -0.4, -2.8, FL);
   t.thing('stool', 0.6, 0.4, FL);

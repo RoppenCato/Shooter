@@ -88,11 +88,15 @@
       #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(11, 8, 7, 0.25) 0%, rgba(11, 8, 7, 0.72) 100%); }
       #menu.clear { background: none; pointer-events: none; }
       .sheet { width: min(760px, 92vw); max-height: 92vh; overflow: auto; padding: 30px 40px 28px; background: var(--panel); border: 1px solid rgba(230, 220, 192, 0.55); outline: 1px solid rgba(230, 220, 192, 0.2); outline-offset: 5px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); text-align: center; pointer-events: auto; }
-      .sheet.wide { width: min(980px, 94vw); }
+      .sheet.wide { width: min(1360px, 95vw); padding: 22px 34px 18px; }
+      .sheet, #log { scrollbar-width: thin; scrollbar-color: rgba(230, 220, 192, 0.45) transparent; }
       .sheet h1 { font: 700 104px/0.95 var(--title); letter-spacing: 8px; margin: 0; color: var(--gold); text-transform: uppercase; }
       .sheet h2 { font: 700 54px/1 var(--title); letter-spacing: 4px; margin: 0 0 6px; color: var(--gold); text-transform: uppercase; }
       .sheet .sub { font-size: 15px; letter-spacing: 5px; text-transform: uppercase; opacity: 0.8; margin-bottom: 20px; }
       .sheet p { font-size: 17px; line-height: 1.45; margin: 8px 0; }
+      .sheet.wide .rule { margin: 12px 40px; }
+      .wide .pick { align-items: center; margin: 4px 0 0; }
+      .wide .pick span { font-size: 16px; margin-right: 10px; }
       .rule { height: 1px; background: rgba(230, 220, 192, 0.4); margin: 16px 40px; position: relative; }
       .rule::after { content: '✦'; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); background: #2a1e18; padding: 0 12px; font-size: 14px; color: var(--gold); }
       button { font: 700 26px/1 var(--title); letter-spacing: 3px; text-transform: uppercase; color: var(--cream); background: rgba(160, 58, 44, 0.9); border: 1px solid rgba(230, 220, 192, 0.7); padding: 12px 30px 10px; margin: 6px; cursor: pointer; min-width: 220px; }
@@ -101,14 +105,14 @@
       button.plain:hover { background: rgba(230, 220, 192, 0.2); }
       button.small { font-size: 20px; min-width: 0; padding: 8px 18px 6px; }
       button:disabled { opacity: 0.4; cursor: default; }
-      .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin: 14px 0 8px; }
-      .level { text-align: left; padding: 16px 18px; border: 1px solid rgba(230, 220, 192, 0.45); background: rgba(230, 220, 192, 0.06); cursor: pointer; }
+      .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(370px, 1fr)); gap: 12px; margin: 10px 0 6px; }
+      .level { display: flex; flex-direction: column; text-align: left; padding: 14px 18px 12px; border: 1px solid rgba(230, 220, 192, 0.45); background: rgba(230, 220, 192, 0.06); cursor: pointer; }
       .level:hover { background: rgba(230, 220, 192, 0.16); border-color: var(--gold); }
-      .level.locked { opacity: 0.45; cursor: default; }
       .level .n { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.75; }
       .level .t { font: 700 38px/1 var(--title); letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin: 2px 0 6px; }
-      .level .b { font-size: 15px; line-height: 1.35; min-height: 3.9em; }
+      .level .b { font-size: 15px; line-height: 1.35; flex: 1; }
       .level .s { font-size: 13px; opacity: 0.85; margin-top: 8px; }
+      .level .s b { color: var(--gold); font-weight: normal; }
       .pick { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
       .pick button.on { background: var(--gold); color: var(--ink); }
       table.keys { margin: 8px auto; border-collapse: collapse; text-align: left; font-size: 16px; }
@@ -121,6 +125,14 @@
       .set .val { min-width: 54px; text-align: right; opacity: 0.85; }
       .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 26px; margin: 12px auto; max-width: 480px; font-size: 17px; text-align: left; }
       .stats div:nth-child(even) { text-align: right; color: var(--gold); }
+      /* A gold star, cut out of the colour: found, or still to find. */
+      .star { display: inline-block; width: 1em; height: 1em; margin-right: 0.22em; vertical-align: -0.1em; background: rgba(230, 220, 192, 0.26); clip-path: polygon(50% 0%, 61.8% 35%, 98% 35%, 69% 57%, 79.5% 91%, 50% 70%, 20.5% 91%, 31% 57%, 2% 35%, 38.2% 35%); }
+      .star.on { background: linear-gradient(160deg, #ffe9a0, #e0a024 70%); }
+      .stats .star { margin: 0 0 0 0.2em; }
+      .sheet .won { font-size: 46px; margin: 4px 0 0; }
+      #objective .stars { font-size: 24px; margin-top: 8px; }
+      #objective .stars.new { animation: starfound 0.9s ease-out; transform-origin: left center; }
+      @keyframes starfound { 0% { transform: scale(1); } 25% { transform: scale(1.7); } 100% { transform: scale(1); } }
       .bounty { font: 700 76px/1 var(--title); color: var(--gold); letter-spacing: 3px; margin: 6px 0; }
       .note { font-size: 13px; opacity: 0.7; margin-top: 12px; }
       #log { position: fixed; left: 8px; bottom: 8px; max-width: 60vw; max-height: 40vh; overflow: auto; padding: 8px 10px; background: rgba(0, 0, 0, 0.8); font: 12px/1.35 Consolas, monospace; color: #ffd7c8; white-space: pre-wrap; z-index: 9; }
@@ -133,7 +145,7 @@
       <div id="hurt"></div>
       <div id="arcs"></div>
       <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i><i id="hit"></i></div>
-      <div id="objective"><div class="place"></div><div class="goal"></div><div class="left"></div></div>
+      <div id="objective"><div class="place"></div><div class="goal"></div><div class="stars"></div><div class="left"></div></div>
       <div id="boss" hidden><span></span><div><i></i></div></div>
       <div id="stance"></div>
       <div id="beat"></div>

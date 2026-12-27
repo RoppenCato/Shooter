@@ -19,4 +19,16 @@
 
 const drops = import.meta.glob('../../assets/models/houses/houses.json', { eager: true, import: 'default' });
 
-export const HOUSES = Object.values(drops)[0]?.plans ?? {};
+export const HOUSES = Object.fromEntries(Object.entries(Object.values(drops)[0]?.plans ?? {}).map(([id, plan]) => [id, { ...plan, boxes: plan.boxes.filter((b) => !plan.doors?.some((d) => across(b, d))) }]));
+
+/**
+ * True for a thin bar that lies across a doorway: the plans give a window with bars its bars as boxes, and the jail's
+ * barred door got the same, so one opened it and walked into three bars nobody saw (2026-12-27). A door's bars are
+ * the door's own.
+ */
+function across(b, d) {
+  if (b[4] - b[1] > 0.06 || b[1] < d.y + 0.1 || b[4] > d.y + d.h) return false;
+  const [a0, a1, c0, c1] = d.along === 'x' ? [b[0], b[3], b[2], b[5]] : [b[2], b[5], b[0], b[3]];
+  const [mid, line] = d.along === 'x' ? [d.x, d.z] : [d.z, d.x];
+  return a0 >= mid - d.w / 2 - 0.02 && a1 <= mid + d.w / 2 + 0.02 && c0 < line && c1 > line;
+}

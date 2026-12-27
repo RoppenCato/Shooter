@@ -1584,6 +1584,11 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.08, gain: 0.14, from: 660, type: 'triangle' });
       tone({ at: 0.07, dur: 0.14, gain: 0.14, from: 880, type: 'triangle' });
     },
+    // A gold star found. The name is Hank, SD's to fill (docs/sound-demands.md); until then a bright run upwards.
+    star: (g, ev) => {
+      if (sample('star')) return;
+      [784, 988, 1175, 1568].forEach((f, i) => tone({ at: i * 0.07, dur: i === 3 ? 0.7 : 0.18, gain: 0.13, from: f * (1 + 0.06 * (ev.n - 1)), type: 'triangle' }));
+    },
     secret: () => [523, 659, 784, 1047].forEach((f, i) => tone({ at: i * 0.09, dur: 0.22, gain: 0.13, from: f, type: 'triangle' })),
     cleared: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone({ at: 0.5 + i * 0.16, dur: i === 4 ? 0.9 : 0.24, gain: 0.16, from: f, type: 'triangle' })),
   };

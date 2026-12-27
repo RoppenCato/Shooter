@@ -47,11 +47,6 @@ export function recordClear(save, levelId, stats) {
   return { ...save, levels: { ...save.levels, [levelId]: { cleared: true, bestTime, bestBounty } } };
 }
 
-/** A level can be played when it is the first, or the one before it is cleared. */
-export function unlocked(save, order, index) {
-  return index === 0 || !!save.levels[order[index - 1]]?.cleared;
-}
-
 function finite(v) {
   return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }

@@ -402,10 +402,9 @@ export default {
     // The ground floor: the reception, the stairs, the dining room and the kitchen, the saloon, the office.
     // A man of a room keeps to his room and its door (a short leash): the lobby is open through three floors, and
     // with the usual 16 m the men of two floors came down into it together (the bot's playtest, 2026-12-27).
-    { id: 'lobby', type: 'gunman', post: 'hotel/lobby' },
-    { id: 'porter', type: 'gunman', post: 'hotel/desk', leash: 10 },
+    { id: 'lobby', type: 'gunman', post: 'hotel/lobby', leash: 10 },
     { id: 'dealer', type: 'gunman', post: 'hotel/cards', leash: 8 },
-    { id: 'stairs', type: 'shotgunner', post: 'hotel/stairs' },
+    { id: 'stairs', type: 'shotgunner', post: 'hotel/stairs', leash: 7 },
     { id: 'diner', type: 'gunman', post: 'hotel/dining', leash: 8 },
     { id: 'cook', type: 'shotgunner', post: 'hotel/kitchen', leash: 8 },
     { id: 'barman', type: 'gunman', post: 'hotel/bar', leash: 8 },
@@ -419,7 +418,6 @@ export default {
     { id: 'smoker', type: 'shotgunner', post: 'hotel/lounge', leash: 7 },
     { id: 'sleeper', type: 'gunman', post: 'hotel/first west', leash: 7 },
     { id: 'upstairs', type: 'gunman', post: 'hotel/second hall', leash: 7 },
-    { id: 'second', type: 'gunman', post: 'hotel/second west', leash: 7 },
     { id: 'guard', type: 'shotgunner', post: 'hotel/suite door', leash: 5 },
     { id: 'roof', type: 'rifleman', post: 'hotel/roof', hold: true },
     { id: 'lookout', type: 'gunman', post: 'hotel/tower', hold: true }, // in the tower room, over the hatch down to the colonel
@@ -481,6 +479,13 @@ export default {
     inHotel(1.6, 7.0, BF, { kind: 'tonic' }),
     inHotel(-19.6, 7.2, BF, { kind: 'canteen' }),
     inHotel(11.4, 9.8, BF, { kind: 'ammo-shotgun' }),
+  ],
+
+  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  stars: [
+    { in: 'chapel', at: [0, -4.6], y: UNDER.floor, where: 'in the chapel' },
+    inHotel(-17, 4, BF, { where: 'down in the wine cellar' }),
+    inHotel(-20.5, 3, F2, { where: "on the band's balcony, over the ballroom" }),
   ],
 
   secrets: [

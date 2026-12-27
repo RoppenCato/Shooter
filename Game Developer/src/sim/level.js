@@ -4,13 +4,13 @@
 // game's code knows a level by name.
 
 import { makeWorld, blockedAt, gather } from './collide.js';
-import { makeNav, cloneNav, findPath, mark } from './nav.js';
+import { makeNav, cloneNav, findPath, mark, standAt, nodeX, nodeZ } from './nav.js';
 import { PROPS } from '../data/props.js';
 import { ENEMIES, ENEMY_BODY } from '../data/enemies.js';
 import { PICKUPS } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
 import { PLAYER } from '../data/player.js';
-import { THINGS } from '../data/things.js';
+import { THINGS, PICKUP_REACH } from '../data/things.js';
 import { HOUSES } from '../data/houses.js';
 import { CARS } from '../data/cars.js';
 import { GRAND } from '../data/grand.js';
@@ -656,6 +656,25 @@ export function readLevel(data, plans = PLANS) {
     pickups.push({ id: `p${n + 1}`, kind: p.kind, x: at[0], y: num(p.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1]))), z: at[1] });
   }
 
+  // The gold stars (Robin, 2026-12-27: "add three golden stars to be found on each level"): things to pick up like
+  // the rest, but the level is not finished without them. `where` is what the screen says of one still missing.
+  let stars = 0;
+  for (const [n, raw] of (data.stars ?? []).entries()) {
+    const what = `Gold star number ${n + 1}`;
+    const s = local(raw, what);
+    const at = twoNumbers(s.at);
+    if (!at) {
+      say(`${what} needs "at": [x, z], or a "post".`);
+      continue;
+    }
+    const y = num(s.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1])));
+    if (!inside(at[0], at[1])) say(`${what} at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
+    else if (blockedAt(world, at[0], y + 0.15, at[1], 0.2, 0.5) || inThing(at[0], y + 0.15, at[1], 0.2, 0.5)) say(`${what} at (${at[0]}, ${at[1]}) is inside something solid.`);
+    if (typeof s.where !== 'string') say(`${what} needs "where": a few words on where it is, like "in the church".`);
+    pickups.push({ id: `star${n + 1}`, kind: 'star', x: at[0], y, z: at[1], where: String(s.where ?? '') });
+    stars += 1;
+  }
+
   // The hidden places
   const secrets = [];
   for (const [n, s] of (data.secrets ?? []).entries()) {
@@ -672,6 +691,7 @@ export function readLevel(data, plans = PLANS) {
   const goal = data.goal?.type === 'boss' ? { type: 'boss', enemy: data.goal.enemy } : { type: 'all' };
   if (data.goal && data.goal.type !== 'boss' && data.goal.type !== 'all') say(`The goal "${data.goal.type}" does not exist; it is "boss" (bring down one named outlaw) or "all".`);
   if (goal.type === 'boss' && !enemyIds.has(goal.enemy)) say(`The goal is to bring down "${goal.enemy}", but no outlaw has that id.`);
+  goal.stars = stars;
   if (!enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
 
   // Every lock has a key somewhere.
@@ -695,8 +715,43 @@ export function readLevel(data, plans = PLANS) {
       if (!there && e.y > 0.6) e.hold = true;
       else if (!there) say(`The outlaw "${e.id}" at (${e.x}, ${e.z}) cannot be walked to from the start.`);
     }
+    // Every door leads somewhere: a man walks from the one side of it to the other in a few steps (locked and hidden
+    // ones counted as open). A bar left in the opening, a heap behind the door or a doorway too narrow is found here.
+    const through = cloneNav(nav);
+    for (const d of doors) for (const c of d.cells) through.blocked[c] = 0;
+    for (const d of doors) {
+      if (d.kind === 'hatch' || d.flat) continue;
+      const side = (q) => {
+        for (const far of [0.7, 0.9, 1.1, 1.4]) for (const off of [0, 0.25, -0.25]) {
+          const i = standAt(through, d.cx + (d.alongX ? off : q * far), d.y0 + 0.1, d.cz + (d.alongX ? q * far : off));
+          if (i >= 0 && !through.blocked[i]) return i;
+        }
+        return -1;
+      };
+      const [a, b] = [side(-1), side(1)];
+      let long = Infinity;
+      if (a >= 0 && b >= 0 && nav.piece[a] === nav.piece[b]) {
+        long = 0;
+        let from = [nodeX(nav, a), nodeZ(nav, a)];
+        for (const to of findPath(through, from[0], nav.y[a], from[1], nodeX(nav, b), nav.y[b], nodeZ(nav, b), 400000) ?? [[Infinity, 0]]) {
+          long += Math.hypot(to[0] - from[0], to[1] - from[1]);
+          from = to;
+        }
+      }
+      if (long > 5) say(`The door "${d.id}" at (${d.cx.toFixed(1)}, ${d.cz.toFixed(1)}), height ${d.y0.toFixed(1)}, cannot be walked through.`);
+    }
+    // A star must be walked to on any floor, by a man on foot: not up a crate, not through a hidden door, and not
+    // behind a door that only a row of targets opens (no man should have to be a good shot to finish a level).
+    const plain = cloneNav(nav);
+    for (const d of doors) if (!d.secret && !sets.some((s) => s.opens === d.id)) for (const c of d.cells) plain.blocked[c] = 0;
     for (const p of pickups) {
-      if (p.y > 0.6) continue;
+      if (p.kind !== 'star') continue;
+      const way = findPath(plain, spawn.x, spawn.y, spawn.z, p.x, p.y, p.z, 400000);
+      const end = way?.[way.length - 1];
+      if (!end || Math.hypot(end[0] - p.x, end[1] - p.z) > PICKUP_REACH - 0.4 || Math.abs(end[2] - p.y) > 0.8) say(`The gold star ${p.where} at (${p.x}, ${p.z}), height ${p.y}, cannot be walked to from the start.`);
+    }
+    for (const p of pickups) {
+      if (p.y > 0.6 || p.kind === 'star') continue;
       if (!findPath(open, spawn.x, spawn.y, spawn.z, p.x, p.y, p.z, 400000)) say(`The ${p.kind} at (${p.x}, ${p.z}) cannot be walked to from the start.`);
     }
   }

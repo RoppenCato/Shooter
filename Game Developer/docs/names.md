@@ -14,7 +14,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | Id (in the data) | Name shown | Whose | Since |
 | --- | --- | --- | --- |
 | `bitter-wells` | Bitter Wells (level 1, a town at golden hour) | mine | 2026-12-22 |
-| `lantern-gulch` | Lantern Gulch (level 2, a camp at night) | mine | 2026-12-22 |
+| `lantern-gulch` | Lantern Gulch (level 2, a camp at night, and the hollow behind it). Its boss since 2026-12-27: Silas Varn, $400 | mine | 2026-12-22 |
 | `noon-train` | The Noon Train (level 3, a train under way at noon; ordered by Robin 2026-12-26, the name is mine) | mine | 2026-12-26 |
 | `canyon-queen` | The Canyon Queen (level 4, a grand hotel on a mesa over the canyons at dusk; ordered by Robin 2026-12-26, the name is mine). Its boss: Colonel Rook. Its hidden doors, as the game names them: the wine rack, the loose stones, the shelf, the coal bunker, the bookcase. Hidden places since 2026-12-27: The coal chute, The shut rooms, The tower room. A hidden door since then: the tall bookcase ("Push the tall bookcase"). More rooms: library, shut rooms, winter garden, court, tower room. Its rooms, as the level's data calls them: restaurant, kitchen, saloon, office, ballroom, band's balcony, cards and billiards, smoking lounge, storage, wine cellar, engine room, vault (restaurant, storage, vault and engine room are Robin's words of 2026-12-27; no room's name is shown on the screen yet) | mine | 2026-12-27 |
 | `amber-lake` | Amber Lake (level 5, a village by a lake at first light, joined over islands by three bridges to a brewery; ordered by Robin 2026-12-27, the names are mine). The works: Brandt's Brewery. Its boss: Ezra Shrike, $900. On its card: "First light". Its hidden door, as the game names it: the bottle rack. Hidden places: The brewer's vault, The ice house, The bell loft, The rock off the fair island. | mine | 2026-12-27 |
@@ -70,8 +70,8 @@ picture: when the number changes, Virgil, AD paints the bill again.
 As written in `src/ui/menu.js` and `src/ui/hud.js`, so the voice stays one: plain, of the time, short.
 
 - Title: "A western in levels" · "Play" · "How to play" · "Settings" · "Back"
-- Level list: "Wanted" · "Pick a job" · "Not cleared yet" · "Locked: clear <level> first"
+- Level list: "Wanted" · "Pick a job" · "Wanted: <boss>" · "Not cleared yet" · "Cleared · best time … · best bounty …"
 - Playing: "Bring down <name>" / "Clear out the outlaws" · "<n> outlaws left" · "Sneaking" · "Crouched" ·
-  "Open the door" · "Close the door" · "Locked. It needs the iron key" · "A secret: <name>" · "<name> is down."
+  "Open the door" · "Close the door" · "Locked. It needs the iron key" · "A secret: <name>" · "<name> is down." · "A gold star: 1 of 3" · "One gold star is left: <where>"
 - Pause: "Paused" · "Back to it" · "Start the level again" · "Leave"
-- The end: "Level cleared" · "Bounty" · "Next level" · "Play it again" · "You fell" · "Try again"
+- The end: "Level cleared" · "Bounty" · "Choose a level" · "Play it again" · "You fell" · "0 of 3 gold stars found" · "Try again" · "Levels"

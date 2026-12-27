@@ -772,7 +772,7 @@ const sleeper = plan('sleeper', 'The sleeping car', 18, { coat: '#a47f36', trim:
   t.thing('trunk', -1.8, -7.45, F + 0.56);
   t.thing('crate', -0.8, -7.5);
   stove(t, -1.95, 7.5);
-  t.thing('bench', -0.75, 7.75);
+  t.thing('bench', -0.7, 7.04); // against the wall behind it: by the door it stood half in the doorway
   for (const z of [-4.7, -2.1, 0.45, 3.0, 5.5]) sconce(t, 1, z, F + 2.2);
   picture(t, 1, 6.6, F + 1.3, 0.5, 0.6, [0.5, 0.45, 0.35]);
   t.lamp(1.7, -4.0);

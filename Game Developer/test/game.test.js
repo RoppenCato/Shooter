@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readLevel } from '../src/sim/level.js';
 import { stepGame, bountyOf } from '../src/sim/game.js';
 import { makeBot, botInput } from '../src/sim/bot.js';
-import { newSave, readSave, recordClear, unlocked, SAVE_VERSION } from '../src/sim/progress.js';
+import { newSave, readSave, recordClear, SAVE_VERSION } from '../src/sim/progress.js';
 import { LEVELS } from '../src/data/levels/index.js';
 import { yard, game, run, keys, walkTo, fmt } from './helpers.js';
 
@@ -86,17 +86,12 @@ describe('a level, start to cleared', () => {
 });
 
 describe('the save', () => {
-  it('keeps the best time and bounty, opens the next level, and carries a version', () => {
-    const order = ['one', 'two', 'three'];
+  it('keeps the best time and bounty, and carries a version', () => {
     let s = newSave();
-    expect(unlocked(s, order, 0)).toBe(true);
-    expect(unlocked(s, order, 1)).toBe(false);
     s = recordClear(s, 'one', { time: 200, bounty: 300 });
     s = recordClear(s, 'one', { time: 250, bounty: 420 });
-    console.log(`save: version ${s.version}; level one best time ${s.levels.one.bestTime} s, best bounty $${s.levels.one.bestBounty}; level two open: ${unlocked(s, order, 1)}`);
+    console.log(`save: version ${s.version}; level one best time ${s.levels.one.bestTime} s, best bounty $${s.levels.one.bestBounty}`);
     expect(s.levels.one).toEqual({ cleared: true, bestTime: 200, bestBounty: 420 });
-    expect(unlocked(s, order, 1)).toBe(true);
-    expect(unlocked(s, order, 2)).toBe(false);
     expect(readSave(JSON.stringify(s))).toEqual(s);
   });
   it('a save that cannot be read gives a new one, never a crash', () => {

@@ -466,6 +466,9 @@ they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system 
 the computer has them, Georgia otherwise). My block guns in the hand and my knife of three boxes are still in the
 code and are seen only while his files load.
 
+**The gold star, the page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
+Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
+
 **The things that can be handled** have Virgil, AD's shapes and pictures since 2026-12-23 (above). My stand-ins
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
 and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.

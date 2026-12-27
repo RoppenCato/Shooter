@@ -17,7 +17,7 @@ const level = (id) => {
 };
 
 /** `sturdy`: a bot that cannot fall, to prove the way through. */
-function play({ id, seed, difficulty, maxSeconds = 600, sturdy = false }) {
+function play({ id, seed, difficulty, maxSeconds = Math.max(600, level(id).par), sturdy = false }) {
   const g = createGame(level(id), { seed, difficulty });
   const bot = makeBot({ seed });
   const dt = 1 / 60;

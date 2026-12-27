@@ -94,5 +94,12 @@ export default {
     { kind: 'tonic', in: 'tender', at: [-0.4, 3.9], y: 1.2 },
   ],
 
+  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  stars: [
+    { in: 'box', at: [1.2, -3.4], y: 1.2, where: 'in the box car' },
+    { in: 'sleeper', at: [-1.2, 5.2], y: 1.2, where: 'in a room of the sleeping car' },
+    { in: 'express', at: [-0.4, -4.1], y: 1.2, where: 'in the express car, with the money' },
+  ],
+
   secrets: [],
 };

@@ -136,10 +136,18 @@ Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of th
 - HUD: a crosshair as wide as the gun's spread right now (gone when a rifle is at the shoulder or the eye), the
   telescope's glass (Virgil, AD's `scope.png`, as high as the screen, its sides filled dark), the knives left as a plain number, a hit mark
   (cream a hit, gold a head, red a kill), red at the edges and an arc towards where a hit came from, a small arc when
-  an outlaw spots the player, health, the gun with its rounds as pips, the goal and how many outlaws are left, what
+  an outlaw spots the player, health, the gun with its rounds as pips, the goal, the three gold stars (dim until found), how
+  many outlaws are left, where the stars left are once the boss is down, what
   E would do, short words for what was picked up, the wanted man's health once the fight is on.
-- Menu: title, the level list with best time and bounty and locks, the three difficulties, how to play, settings
-  (mouse speed, width of view, sound, picture, mouse up looks down, whole screen), pause, "Level cleared", "You fell".
+- Menu: title, the level list (every level can be picked: Robin, 2026-12-27; each card says who is wanted, the best
+  time and bounty; six cards fit 1920 × 1080 with no scrollbar), the three difficulties, how to play, settings
+  (mouse speed, width of view, sound, picture, mouse up looks down, whole screen), pause, "You fell" (with the stars found).
+- **"Level cleared"** (Robin, 2026-12-27: "Showing some statistics"): the three stars, the bounty, time against par, when the
+  boss fell, outlaws down, shots, hits in a hundred, head shots, longest shot, best gun, things broken, hidden places,
+  health lost; Choose a level, Play it again. A stand-in until Virgil, AD's board.
+- The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
+  halo that is seen in the dark. A stand-in until Virgil, AD's.
+- Pictures: `docs/shots/94-the-hollow.jpg`, `95-gold-star.jpg`, `96-level-cleared.jpg`, `97-pick-a-job.jpg`.
 
 ## The settings and the save (`src/game`)
 

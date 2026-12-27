@@ -1,87 +1,72 @@
-// The test bot plays ONE level on MANY seeds, every run in its own process and all at once. For tuning: six seeds
-// are too few to tune a level by (one unlucky seed in six looks like a broken level; docs/lessons.md, 18).
+// The test bot plays a level on MANY seeds, on all the processor's cores. For tuning: six seeds are too few to tune
+// a level by (one unlucky seed in six looks like a broken level; docs/lessons.md, 18).
 //
 //   npm run bot:many -- amber-lake              Gunslinger, seeds 1 to 16
-//   npm run bot:many -- amber-lake hard 24      a difficulty (easy · normal · hard), seeds 1 to 24
+//   npm run bot:many -- amber-lake hard 24      a difficulty (easy · normal · hard · all), seeds 1 to 24
+//   npm run bot:many -- all all                 every level on every difficulty: one line each, and who fell where
 //
-// Sixteen runs of the biggest level take under two minutes on Robin's PC. The numbers are the honest bot's: it
-// presses only what a player can press, and it can fall. Wade, GD, 2026-12-27.
+// The numbers are the honest bot's: it presses only what a player can press, and it can fall. It gets the level's own
+// time (its par), ten minutes at the least. Wade, GD, 2026-12-27.
 
-import { spawn } from 'node:child_process';
+import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { open } from './load.mjs';
 
-const args = process.argv.slice(2);
-
-if (args[0] === '--one') {
-  // One run, one line of JSON out.
-  const [, id, difficulty, seed] = args;
-  const game = await open();
-  const { readLevel } = await game.load('/src/sim/level.js');
-  const { createGame, stepGame } = await game.load('/src/sim/game.js');
-  const { makeBot, botInput } = await game.load('/src/sim/bot.js');
-  const { LEVELS } = await game.load('/src/data/levels/index.js');
-  const g = createGame(readLevel(LEVELS.find((l) => l.id === id)).level, { seed: Number(seed), difficulty });
-  const bot = makeBot({ seed: Number(seed) });
-  const dt = 1 / 60;
-  let low = 100;
-  for (let i = 0; i < 600 * 60 && g.status === 'playing'; i++) {
-    stepGame(g, botInput(g, bot, dt), dt);
-    if (g.player.health < low) low = g.player.health;
-  }
-  const p = g.player;
-  await game.close();
-  console.log(JSON.stringify({ seed: Number(seed), status: g.status, t: Math.round(g.t), health: Math.round(p.health), low: Math.round(low), down: g.enemies.filter((e) => !e.alive).length, of: g.enemies.length, at: [Number(p.x.toFixed(1)), Number(p.z.toFixed(1))] }));
-  process.exit(0);
-}
-
-const [id, difficulty = 'normal', count = '16'] = args;
+const [id, difficulty = 'normal', count = '16'] = process.argv.slice(2);
 const game = await open();
 const { LEVELS } = await game.load('/src/data/levels/index.js');
 const { DIFFICULTY } = await game.load('/src/data/enemies.js');
 await game.close();
-if (!LEVELS.some((l) => l.id === id)) {
-  console.error(`No level is called "${id}". The levels: ${LEVELS.map((l) => l.id).join(', ')}`);
+const levels = id === 'all' ? LEVELS : LEVELS.filter((l) => l.id === id);
+const difficulties = difficulty === 'all' ? Object.keys(DIFFICULTY) : [difficulty];
+if (!levels.length) {
+  console.error(`No level is called "${id}". The levels: ${LEVELS.map((l) => l.id).join(', ')}, or all`);
   process.exit(1);
 }
-if (!DIFFICULTY[difficulty]) {
-  console.error(`No difficulty is called "${difficulty}". They are: ${Object.keys(DIFFICULTY).join(', ')}`);
+if (!difficulties.every((d) => DIFFICULTY[d])) {
+  console.error(`No difficulty is called "${difficulty}". They are: ${Object.keys(DIFFICULTY).join(', ')}, or all`);
   process.exit(1);
 }
 
-const me = fileURLToPath(import.meta.url);
-const seeds = Array.from({ length: Number(count) }, (_, i) => i + 1);
-const rows = [];
-const one = (seed) =>
-  new Promise((done) => {
-    const child = spawn(process.execPath, [me, '--one', id, difficulty, String(seed)]);
-    let out = '';
-    let err = '';
-    child.stdout.on('data', (d) => (out += d));
-    child.stderr.on('data', (d) => (err += d));
-    child.on('close', () => {
-      try {
-        rows.push(JSON.parse(out.trim().split('\n').pop()));
-      } catch {
-        rows.push({ seed, status: `no result (${err.trim().split('\n').pop() ?? 'nothing said'})` });
-      }
-      done();
-    });
-  });
-const queue = seeds.slice();
+const jobs = levels.flatMap((l) => difficulties.flatMap((d) => Array.from({ length: Number(count) }, (_, i) => ({ id: l.id, difficulty: d, seed: i + 1, maxSeconds: Math.max(600, l.par ?? 0) }))));
+const games = new Array(jobs.length);
+let given = 0;
+const worker = fileURLToPath(new URL('./bot-worker.mjs', import.meta.url));
 await Promise.all(
-  Array.from({ length: Math.min(availableParallelism(), seeds.length) }, async () => {
-    while (queue.length) await one(queue.shift());
-  }),
+  Array.from({ length: Math.min(jobs.length, Math.max(2, availableParallelism() - 3)) }, () =>
+    new Promise((done) => {
+      const child = fork(worker);
+      let mine = -1;
+      child.on('message', (m) => {
+        if (m.n !== undefined) games[m.n] = m.game ?? { status: `no result (${m.error})` };
+        mine = given < jobs.length ? given++ : -1;
+        if (mine < 0) {
+          child.disconnect();
+          done();
+        }
+        else child.send({ n: mine, ...jobs[mine] });
+      });
+      child.on('exit', () => {
+        if (mine >= 0) games[mine] = { status: 'no result (the process ended)' };
+        done();
+      });
+    }),
+  ),
 );
 
-rows.sort((a, b) => a.seed - b.seed);
-console.log(`${id}, ${DIFFICULTY[difficulty].name}, the honest bot on ${seeds.length} seeds:`);
-for (const r of rows) {
-  const tail = r.status === 'dead' ? `, fell at (${r.at[0]}, ${r.at[1]})` : r.status === 'playing' ? ', not through after 600 s' : '';
-  console.log(r.t === undefined ? `  seed ${String(r.seed).padStart(2)}: ${r.status}` : `  seed ${String(r.seed).padStart(2)}: ${r.status.padEnd(7)} after ${String(r.t).padStart(3)} s, health ${String(r.health).padStart(3)} (lowest ${String(r.low).padStart(3)}), ${r.down}/${r.of} down${tail}`);
-}
-const cleared = rows.filter((r) => r.status === 'cleared');
 const mean = (list) => (list.length ? Math.round(list.reduce((a, b) => a + b, 0) / list.length) : '-');
-console.log(`  cleared ${cleared.length} of ${rows.length}; of those, ${Math.min(...cleared.map((r) => r.t))} to ${Math.max(...cleared.map((r) => r.t))} s, lowest health ${Math.min(...cleared.map((r) => r.low))} to ${Math.max(...cleared.map((r) => r.low))} (mean ${mean(cleared.map((r) => r.low))})`);
+const n = (v, w = 3) => String(Math.round(v)).padStart(w);
+for (const l of levels) for (const d of difficulties) {
+  const rows = jobs.map((j, k) => ({ ...j, ...games[k] })).filter((r) => r.id === l.id && r.difficulty === d);
+  const won = rows.filter((r) => r.status === 'cleared');
+  const where = (r) => `seed ${r.seed} ${r.status === 'dead' ? 'fell' : r.status} at (${r.x?.toFixed(0)}, ${r.z?.toFixed(0)}) after ${n(r.t ?? 0, 1)} s`;
+  if (jobs.length > Number(count)) {
+    const lost = rows.filter((r) => r.status !== 'cleared');
+    console.log(`${l.id.padEnd(14)} ${DIFFICULTY[d].name.padEnd(10)} cleared ${String(won.length).padStart(2)} of ${rows.length}, in ${n(Math.min(...won.map((r) => r.t)))} to ${n(Math.max(...won.map((r) => r.t)))} s (mean ${mean(won.map((r) => r.t))}), hurt ${mean(rows.map((r) => r.stats?.damageTaken ?? 0))}${lost.length ? `; ${lost.map(where).join(', ')}` : ''}`);
+    continue;
+  }
+  console.log(`${l.id}, ${DIFFICULTY[d].name}, the honest bot on ${rows.length} seeds:`);
+  for (const r of rows) console.log(r.t === undefined ? `  seed ${n(r.seed, 2)}: ${r.status}` : `  seed ${n(r.seed, 2)}: ${r.status.padEnd(7)} after ${n(r.t)} s, health ${n(r.health)} (lowest ${n(r.low)}), ${r.of - r.left}/${r.of} down${r.status === 'cleared' ? '' : `, at (${r.x.toFixed(1)}, ${r.z.toFixed(1)})`}`);
+  console.log(`  cleared ${won.length} of ${rows.length}; of those, ${n(Math.min(...won.map((r) => r.t)))} to ${n(Math.max(...won.map((r) => r.t)))} s, lowest health ${n(Math.min(...won.map((r) => r.low)))} to ${n(Math.max(...won.map((r) => r.low)))} (mean ${mean(won.map((r) => r.low))})`);
+}

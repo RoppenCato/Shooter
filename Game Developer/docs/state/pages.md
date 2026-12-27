@@ -7,13 +7,12 @@ when the AI tests.
 | --- | --- |
 | `http://localhost:5180/` | the game as Robin plays it |
 | `…/?mute=1` | the same, silent |
-| `…/?mute=1&level=bitter-wells` | straight into a level (ids: `bitter-wells`, `lantern-gulch`) |
+| `…/?mute=1&level=bitter-wells` | straight into a level (ids: `bitter-wells`, `lantern-gulch`, `noon-train`, `canyon-queen`, `amber-lake`, `paper-circus`) |
 | `…/?mute=1&drive=1&level=<id>&seed=7` | no mouse lock; the game is driven from `window.dev` (below) |
 | `…/?mute=1&bot=1&level=<id>` | the test bot plays in the real picture |
 | `…&beat=0` · `1` · `2` | the beat test set for this visit: off, in time, locked (not kept; without it the saved setting holds) |
 | add `&q=low` / `medium` / `high` | the picture's setting for this visit |
 | add `&fps=1` | frames a second, draw calls, triangles and sharpness in the corner |
-| add `&all=1` | every level open in the list |
 
 ## `window.dev` (with `?drive=1` or `?bot=1`)
 

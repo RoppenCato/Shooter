@@ -11,6 +11,8 @@ we work is `..\CLAUDE.md` and `CLAUDE.md` here.
 | `npm run dev` | the game at `http://localhost:5180`; a change shows after F5, the page never reloads itself |
 | `npm test` | the rules, the levels and the bot through every level (prints the balance) |
 | `npm run bot` | the bot plays from the command line: `npm run bot -- bitter-wells easy 3` |
+| `npm run bot:many` | the bot on many seeds at once, for tuning: `npm run bot:many -- amber-lake hard 16`, or `-- all all` |
+| `npm run roam` | a player who wanders where luck takes him, looking for holes and traps: `npm run roam -- canyon-queen 320` |
 | `npm run build` | the page built into `dist\` |
 | `npm run preview` | the built page at `http://localhost:4180` |
 
@@ -38,6 +40,7 @@ assets\look\          Virgil, AD's look file: the light of each time of day and 
 test\                 the tests (docs\tests.md)
 tools\bot.mjs         the bot from the command line (npm run bot)
 tools\bot-many.mjs    the bot on one level and many seeds at once, for tuning (npm run bot:many)
+tools\roam.mjs        a wandering player who looks for holes, traps and errors (npm run roam)
 tools\bot-worker.mjs  plays the games of the bot's test, several at once
 tools\paper.html      every papercut figure on one sheet, moving: http://localhost:5180/tools/paper.html
                       (?kind=lion,bear shows only those, ?back=1 their backs)
@@ -49,4 +52,4 @@ docs\                 platform, chapters and the plan, tests, names, demands on 
 
 Copy `src\data\levels\lantern-gulch.js`, change it, add it to `src\data\levels\index.js`. The top of
 `bitter-wells.js` says how a level is written. `npm test` reads it and says in plain words what is wrong (a start
-inside a wall, an outlaw nobody can walk to), then the bot plays it.
+inside a wall, an outlaw nobody can walk to, a door nobody gets through, a star out of reach, no boss), then the bot plays it.

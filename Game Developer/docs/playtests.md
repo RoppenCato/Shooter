@@ -85,4 +85,25 @@ dark or too rich, whether the sun in the eyes is too much, how the frame rate is
 Not found by this, and his to feel: whether shooting through canvas is fun or unfair, whether card men who snap up
 startle or annoy, whether 34 is too many, whether the grounds are too dark, how hard the eight targets are.
 
+## Not Robin's: 2026-12-27, bosses and gold stars in all six levels, played by two bots and looked at by Wade, GD
+
+Robin, 2026-12-27, in Virgil, AD's chat: "playtest each level and look for bugs to fix. Make sure stars are reachable".
+The bot that plays to win: 288 games (six levels, three difficulties, 16 seeds). The one that wanders: 320 walks a level,
+half a minute each. Every one of the 18 stars looked at in the pane. Nobody here plays as he does; his own round is still to
+come.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| The jail's barred door in Bitter Wells opened, and nobody could walk through: three bars of a window stood in the doorway, drawn by nobody. | The bars are left out. | A test walks a man through every door, both ways (222 of them). |
+| Six bedroom doors of the hotel and two back doors in Bitter Wells were walls to the outlaws (two centimetres short on the map of half metres). They stood in their rooms. | The map finds the way round a door's post. | A level with a door nobody gets through is refused. |
+| Things stood in doorways: the coal in the lake's engine house, a trunk in the church's vestry, a bench in the sleeping car. | Moved. | |
+| A swimmer who came to a jetty's ladder from under the boards hung there for good. | He leans out from the ladder until his head is clear. | |
+| With their doors open the outlaws came from more sides: the hotel fell to 10 of 16 on Desperado, the lake to 12 of 16 on Gunslinger. | Two men fewer in the hotel, four on the lake, a rifle less, shorter leashes in the lobby. | A change to the way-finding is weighed on every level. |
+| The bot itself: stuck on a stove, at a doorpost, on the ice house's islet, too short a clock for the lake. | Mended. | When the bot shows a wall, check the bot before the game. |
+| Six cards in the level list needed a scrollbar at 1920 × 1080. | Three beside each other, and who is wanted on each. | |
+
+Not found by this, and his to feel: whether the stars are too easy or too hard to find, whether the line that says
+where the last ones are helps or spoils, whether the walk back for a star after the boss is dull, which numbers he
+wants on the last page.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._

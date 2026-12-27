@@ -50,7 +50,9 @@ export function createGame(level, opts = {}) {
     noise: null,
     prompt: null, // what E would do right now, for the screen
     drops: 0,
-    stats: { time: 0, shots: 0, hits: 0, kills: 0, headshots: 0, damageTaken: 0, secrets: 0, bounty: 0 },
+    // What the page at the end counts. `bossAt`: when the wanted man fell. `longest`: metres of the longest shot that
+    // brought a man down. `guns`: men brought down with each gun.
+    stats: { time: 0, shots: 0, hits: 0, kills: 0, headshots: 0, damageTaken: 0, secrets: 0, stars: 0, bossAt: null, longest: 0, guns: {}, smashed: 0, bounty: 0 },
   };
   // What opens or moves, as the body and the ball feel it: the doors, then the things.
   g.dyn = [...g.doors, ...g.things];
@@ -179,15 +181,45 @@ export function stepGame(g, input, dt = STEP) {
   }
 
   if (g.status === 'playing') {
-    const goal = g.level.goal;
-    const done = goal.type === 'boss' ? !g.enemies.find((e) => e.id === goal.enemy)?.alive : g.enemies.every((e) => !e.alive || e.peaceful);
-    if (done) {
+    count(g, events);
+    // Finished when the wanted man is down and every gold star is found, in any order (Robin, 2026-12-27).
+    if (goalDown(g) && starsLeft(g) === 0) {
       g.status = 'cleared';
       g.stats.bounty = bountyOf(g);
-      events.push({ type: 'cleared', stats: { ...g.stats } });
+      events.push({ type: 'cleared', stats: { ...g.stats, guns: { ...g.stats.guns } } });
     }
   }
   return events;
+}
+
+/** Is the wanted man down (or, in a level without one, every outlaw)? */
+export function goalDown(g) {
+  const goal = g.level.goal;
+  return goal.type === 'boss' ? !g.enemies.find((e) => e.id === goal.enemy)?.alive : outlawsLeft(g) === 0;
+}
+
+/** The gold stars still to be found. */
+export function starsLeft(g) {
+  return (g.level.goal.stars ?? 0) - g.stats.stars;
+}
+
+/** What this step adds to the page of numbers at the end. */
+function count(g, events) {
+  const s = g.stats;
+  const p = g.player;
+  const down = (gun, who) => {
+    s.guns[gun] = (s.guns[gun] ?? 0) + 1;
+    const e = g.enemies.find((o) => o.id === who);
+    if (e) s.longest = Math.max(s.longest, Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z));
+  };
+  for (const ev of events) {
+    if (ev.type === 'shot') {
+      for (const h of ev.hits) if (h.killed) down(ev.weapon, h.enemy);
+    } else if (ev.type === 'slash' && ev.hit?.killed) down(ev.weapon, ev.hit.enemy);
+    else if (ev.type === 'knifeHit' && ev.killed) down('knife', ev.enemy);
+    else if (ev.type === 'smash' && ev.by !== 'outlaw') s.smashed += 1;
+    else if (ev.type === 'enemyDied' && ev.id === g.level.goal.enemy) s.bossAt = g.t;
+  }
 }
 
 /** What is left to do, for the screen. */
@@ -364,10 +396,14 @@ function takePickups(g, events) {
     } else if (def.key) {
       g.keys[def.key] = true;
       took = true;
+    } else if (def.star) {
+      g.stats.stars += 1;
+      took = true;
     }
     if (took) {
       k.taken = true;
-      events.push({ type: 'pickup', id: k.id, kind: k.kind, text });
+      if (def.star) events.push({ type: 'star', id: k.id, n: g.stats.stars, of: g.level.goal.stars });
+      else events.push({ type: 'pickup', id: k.id, kind: k.kind, text });
     }
   }
 }

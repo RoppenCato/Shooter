@@ -107,24 +107,42 @@ export function makeNav(world, bounds, cell = 0.5, r = 0.32, h = 1.8) {
   // places side by side are joined when a body can walk from one to the other: on the flat always, and up or down
   // when its feet find a step at every tenth of a metre on the way (a stair, a porch's edge).
   const link = new Int32Array(n * 8).fill(-1);
+  const bend = new Map(); // a link that is not a straight walk but goes round a corner: the corner, by link
   const join = (i, k, back, c, row) => {
     if (c >= cols || row >= rows) return;
     const j0 = first[row * cols + c];
     const j1 = first[row * cols + c + 1];
     let best = -1;
     let bestD = Infinity;
+    let corner = null;
     for (let j = j0; j < j1; j++) {
+      let via = null;
       const d = Math.abs(y[j] - y[i]);
       if (d >= bestD || d > REACH || link[j * 8 + back] >= 0) continue;
       const lo = y[i] <= y[j] ? i : j;
       const hi = lo === i ? j : i;
-      if ((d > 1e-4 || off[i] || off[j]) && !walks(world, r, h, px[lo], pz[lo], y[lo], px[hi], pz[hi], y[hi])) continue;
+      if ((d > 1e-4 || off[i] || off[j]) && !walks(world, r, h, px[lo], pz[lo], y[lo], px[hi], pz[hi], y[hi])) {
+        // Out of a narrow doorway straight ahead first, then to the side: the slanting line between the two
+        // places can catch the post by a centimetre, where a body slides past it (the hotel's bedrooms, 2026-12-27).
+        if (!(off[i] || off[j])) continue;
+        const round = (x, z) => {
+          const mid = climb(world, r, h, px[lo], pz[lo], y[lo], x, z);
+          return mid !== null && walks(world, r, h, x, z, mid, px[hi], pz[hi], y[hi]);
+        };
+        via = round(px[lo], pz[hi]) ? [px[lo], pz[hi]] : round(px[hi], pz[lo]) ? [px[hi], pz[lo]] : null;
+        if (!via) continue;
+      }
       best = j;
       bestD = d;
+      corner = via;
     }
     if (best >= 0) {
       link[i * 8 + k] = best;
       link[best * 8 + back] = i;
+      if (corner) {
+        bend.set(i * 8 + k, corner);
+        bend.set(best * 8 + back, corner);
+      }
     }
   };
   for (let i = 0; i < n; i++) {
@@ -133,13 +151,14 @@ export function makeNav(world, bounds, cell = 0.5, r = 0.32, h = 1.8) {
     join(i, 4, 3, c + 1, row); // east, and back west
     join(i, 6, 1, c, row + 1); // south, and back north
   }
-  // Across a corner only when the four places round it are all joined to each other: no cutting a corner.
+  // Across a corner only when the four places round it are all joined to each other, straight: no cutting a corner.
   for (let i = 0; i < n; i++) {
     for (let k = 0; k < 8; k++) {
       if (!DC[k] || !DR[k]) continue;
-      const a = link[i * 8 + (DC[k] < 0 ? 3 : 4)];
-      const b = link[i * 8 + (DR[k] < 0 ? 1 : 6)];
-      if (a < 0 || b < 0) continue;
+      const [side, ahead] = [DC[k] < 0 ? 3 : 4, DR[k] < 0 ? 1 : 6];
+      const a = link[i * 8 + side];
+      const b = link[i * 8 + ahead];
+      if (a < 0 || b < 0 || bend.has(i * 8 + side) || bend.has(i * 8 + ahead) || bend.has(a * 8 + ahead) || bend.has(b * 8 + side)) continue;
       const j = link[a * 8 + (DR[k] < 0 ? 1 : 6)];
       if (j >= 0 && j === link[b * 8 + (DC[k] < 0 ? 3 : 4)]) link[i * 8 + k] = j;
     }
@@ -165,18 +184,24 @@ export function makeNav(world, bounds, cell = 0.5, r = 0.32, h = 1.8) {
     }
     pieces += 1;
   }
-  return { x0, z0, cell, cols, rows, r, h, n, first, y, at, px, pz, off, link, piece, blocked: new Uint8Array(n), ...scratch(n) };
+  return { x0, z0, cell, cols, rows, r, h, n, first, y, at, px, pz, off, link, bend, piece, blocked: new Uint8Array(n), ...scratch(n) };
 }
 
 function scratch(n) {
   return { g: new Float32Array(n), f: new Float32Array(n), from: new Int32Array(n), seen: new Uint32Array(n), done: new Uint32Array(n), stamp: 0 };
 }
 
-/**
- * True when a body walks from one place up to the next: at every tenth of a metre its feet find a top no more
- * than a step higher, and nothing is in its body there.
- */
+/** True when a body walks from one place up to the next and ends at that height. */
 function walks(world, r, h, xa, za, ya, xb, zb, yb) {
+  const y = climb(world, r, h, xa, za, ya, xb, zb);
+  return y !== null && Math.abs(y - yb) < 1e-3;
+}
+
+/**
+ * Walks a body along a line: at every tenth of a metre its feet find a top no more than a step higher, and
+ * nothing is in its body there. The height it ends at, or null when it cannot.
+ */
+function climb(world, r, h, xa, za, ya, xb, zb) {
   let y = ya;
   const n = Math.max(1, Math.ceil(Math.hypot(xb - xa, zb - za) / 0.1 - 1e-6));
   for (let s = 1; s <= n; s++) {
@@ -188,11 +213,11 @@ function walks(world, r, h, xa, za, ya, xb, zb, yb) {
       const b = near[k];
       if (b.y1 > top && b.y1 <= y + STEP + 1e-4 && b.y1 > y - STEP - 0.05 && x + r > b.x0 + 1e-4 && x - r < b.x1 - 1e-4 && z + r > b.z0 + 1e-4 && z - r < b.z1 - 1e-4) top = b.y1;
     }
-    if (top === -Infinity) return false;
-    for (let k = 0; k < near.length; k++) if (hits(near[k], x - r, top, z - r, x + r, top + h, z + r)) return false;
+    if (top === -Infinity) return null;
+    for (let k = 0; k < near.length; k++) if (hits(near[k], x - r, top, z - r, x + r, top + h, z + r)) return null;
     y = top;
   }
-  return Math.abs(y - yb) < 1e-3;
+  return y;
 }
 
 /** A copy with its own scratch space, so two games on one level never read each other's searches. */
@@ -297,7 +322,7 @@ function walkLine(nav, a, ax, az, bx, bz) {
     let to = -1;
     for (let q = 0; q < 8; q++) {
       const j = nav.link[cur * 8 + q];
-      if (j >= 0 && nav.at[j] === i && !nav.blocked[j]) to = j;
+      if (j >= 0 && nav.at[j] === i && !nav.blocked[j] && !nav.bend.has(cur * 8 + q)) to = j;
     }
     if (to < 0) return -1;
     cur = to;
@@ -385,6 +410,8 @@ export function findPath(nav, sx, sy, sz, tx, ty, tz, limit = 20000) {
         break;
       }
     }
+    // Round a corner: through the corner itself.
+    if (far === k + 1 && nav.bend.size) for (let q = 0; q < 8; q++) if (link[way[k] * 8 + q] === way[far] && nav.bend.has(way[k] * 8 + q)) out.push([...nav.bend.get(way[k] * 8 + q), nav.y[way[k]]]);
     out.push(far === way.length - 1 ? exact : [nodeX(nav, way[far]), nodeZ(nav, way[far]), nav.y[way[far]]]);
     k = far;
   }

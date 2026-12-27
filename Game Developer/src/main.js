@@ -4,7 +4,7 @@
 //
 // For testing (docs/tests.md): ?mute=1 no sound · ?level=<id> straight into a level · ?drive=1 no mouse lock, the
 // game is driven from window.dev · ?bot=1 the test bot plays in the real picture · ?q=low|medium|high · ?fps=1
-// · ?seed=<n> the same luck every time · ?all=1 every level open.
+// · ?seed=<n> the same luck every time.
 
 import { LEVELS, TRIALS } from './data/levels/index.js';
 import { SKIES } from './data/skies.js';
@@ -14,7 +14,7 @@ import { HOUSES } from './data/houses.js';
 import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
 import { WEAPON_ORDER } from './data/weapons.js';
 import { makeBot, botInput } from './sim/bot.js';
-import { recordClear, unlocked } from './sim/progress.js';
+import { recordClear } from './sim/progress.js';
 import { createView, QUALITY } from './view/view.js';
 import { makeInput } from './game/input.js';
 import { loadSettings, saveSettings } from './game/settings.js';
@@ -134,13 +134,11 @@ const menu = makeMenu(document.getElementById('menu'), {
   settings,
   qualityNow,
   save: () => save,
-  unlocked: (i) => params.get('all') === '1' || unlocked(save, order, i),
   skyName: (level) => SKIES[level.sky]?.name ?? '',
   levelName: () => g?.level.name ?? '',
   start,
   resume,
   restart: () => start(levelIndex),
-  next: () => start(Math.min(levels.length - 1, levelIndex + 1)),
   leave,
   set(key, value) {
     settings[key] = value;
@@ -241,9 +239,9 @@ function step() {
       const before = save.levels[level.id]?.bestBounty ?? null;
       save = recordClear(save, level.id, ev.stats);
       storeSave(save);
-      ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, best: before !== null && ev.stats.bounty > before, hasNext: levelIndex + 1 < levels.length } };
+      ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, stars: level.goal.stars, boss: g.enemies.find((e) => e.id === level.goal.enemy)?.name, best: before !== null && ev.stats.bounty > before } };
     } else if (ev.type === 'died') {
-      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell } };
+      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell, stars: g.level.goal.stars, found: g.stats.stars } };
     }
   }
 }
@@ -398,7 +396,7 @@ if (free) {
   });
 }
 
-view.setLevel(levels[Math.max(0, order.findIndex((id, i) => !save.levels[id]?.cleared && unlocked(save, order, i)))] ?? levels[0]);
+view.setLevel(levels[Math.max(0, order.findIndex((id) => !save.levels[id]?.cleared))] ?? levels[0]); // behind the title: the first one not cleared
 view.resize();
 setBeat(beat, { tell: false, keep: false });
 menu.show('title');

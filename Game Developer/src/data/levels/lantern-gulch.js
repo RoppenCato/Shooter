@@ -1,26 +1,60 @@
-// Level 2: what is left of the gang, camped in a gulch at night. The dark is the player's friend: an outlaw sees
-// half as far, so Shift (sneak) and Ctrl (crouch) get him close. No doors, no keys: nobody rides out.
+// Lantern Gulch: what is left of the gang, camped in a gulch at night. The dark is the player's friend: an outlaw sees
+// half as far, so Shift (sneak) and Ctrl (crouch) get him close. Behind the camp a cleft in the rock leads to a hollow
+// nobody sees from the gulch, where their leader has his cabin (2026-12-27, for Robin's "add a boss to each level that
+// you can find deep in the level somewhere").
 // The way a level is written is at the top of bitter-wells.js. Names are stand-ins; the layout is Wade, GD's.
 
 export default {
   id: 'lantern-gulch',
   name: 'Lantern Gulch',
-  brief: 'The rest of the gang is camped in the gulch. Come in quietly. Nobody rides out.',
+  brief: 'The rest of the gang is camped in the gulch. Silas Varn leads them now, from a cabin in the hollow behind it. Look for the cleft in the rock, and come in quietly.',
   sky: 'night',
   seed: 1882,
-  par: 240,
-  bounds: [-28, -46, 28, 32],
+  par: 360,
+  bounds: [-28, -90, 28, 32],
   spawn: { at: [0, 27], yaw: 0 },
-  goal: { type: 'all' },
+  goal: { type: 'boss', enemy: 'varn' },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found in Bitter Wells comes along
-  roads: [{ from: [0, 32], to: [0, -40], width: 7 }],
+  roads: [
+    { from: [0, 32], to: [0, -36], width: 7 },
+    { from: [0, -36], to: [-15.5, -39], width: 3 },
+    { from: [-15.5, -39], to: [-15.5, -55], width: 2.6 },
+    { from: [-15.5, -55], to: [0, -62], width: 3 },
+  ],
   scatter: { sage: 160, chamisa: 60, grass: 300 },
 
   props: [
     // The walls of the gulch
     { kind: 'cliff', at: [-24, -7], size: [8, 15, 78] },
     { kind: 'cliff', at: [24, -7], size: [8, 15, 78] },
-    { kind: 'cliff', at: [0, -43], size: [40, 15, 6] },
+    // The rock behind the camp, and the cleft through it: 3 m wide, in the dark corner behind the tent
+    { kind: 'cliff', at: [-18.5, -46], size: [3, 15, 12] },
+    { kind: 'cliff', at: [3, -46], size: [34, 15, 12] },
+    // The hollow: no square, its walls step in and out
+    { kind: 'cliff', at: [-24, -68], size: [8, 16, 44] },
+    { kind: 'cliff', at: [24, -68], size: [8, 14, 44] },
+    { kind: 'cliff', at: [0, -87.5], size: [40, 17, 5] },
+    { kind: 'cliff', at: [16.5, -56], size: [7, 12, 8] },
+    { kind: 'cliff', at: [-17.5, -76], size: [5, 13, 9] },
+    { kind: 'cliff', at: [-13, -83.5], size: [14, 11, 5] },
+    { kind: 'rock', at: [17.6, -71], size: [4.8, 3.6, 5] },
+    { kind: 'rock', at: [-7, -57.5], size: [3.2, 1.6, 2.2] },
+    { kind: 'rock', at: [6.4, -56], size: [2.6, 1.3, 2] },
+    { kind: 'rock', at: [-10.5, -69.5], size: [2.6, 1.5, 3] },
+    { kind: 'tree', at: [-14.6, -66] },
+    { kind: 'tree', at: [11.5, -83] },
+    { kind: 'cactus', at: [18.4, -63] },
+    { kind: 'campfire', at: [10, -64.5] },
+    { kind: 'bedroll', at: [12.2, -66.2] },
+    { kind: 'crate', at: [7.4, -66.4] },
+    { kind: 'barrel', at: [6.3, -66.6] },
+    { kind: 'wagon', at: [-8.5, -78] },
+    { kind: 'hay', at: [-4.6, -62.6] },
+    { kind: 'trough', at: [-6.2, -65.4], rot: 90 },
+    { kind: 'privy', at: [9, -80.5] },
+    { kind: 'lantern', at: [-13.4, -39.4], y: 0 }, // by the cleft: the one hint of it
+    { kind: 'lantern', at: [-12.2, -54.4], y: 0 },
+    { kind: 'lantern', at: [7.4, -66.4], y: 0.9 },
     // Ledges where a rifleman keeps watch
     { kind: 'rock', at: [-18, -10], size: [4, 2.6, 6] },
     { kind: 'rock', at: [18, -22], size: [4, 3.2, 6] },
@@ -51,6 +85,8 @@ export default {
     { kind: 'bedroll', at: [-3, -26.5] },
   ],
 
+  houses: [{ id: 'cabin', plan: 'cabin', at: [1, -73], front: 's' }],
+
   enemies: [
     { id: 'sentry', type: 'gunman', at: [1, 6], face: 180, patrol: [[4, -3]] },
     { id: 'ledge1', type: 'rifleman', at: [-18, -10], y: 2.6, face: 200 },
@@ -59,6 +95,11 @@ export default {
     { id: 'fire2', type: 'gunman', at: [2.4, -23], face: 110 },
     { id: 'fire3', type: 'gunman', at: [0.4, -27], face: 10 },
     { id: 'wagon1', type: 'shotgunner', at: [-8, -18.5], face: 180 },
+    // The hollow
+    { id: 'cleft', type: 'gunman', at: [-9.6, -60.4], face: 130, leash: 9 },
+    { id: 'fire4', type: 'gunman', at: [12, -62.6], face: 200, leash: 9 },
+    { id: 'cabin', type: 'shotgunner', post: 'cabin/front', leash: 7 },
+    { id: 'varn', type: 'boss', post: 'cabin/kitchen', name: 'Silas Varn', bounty: 400 },
   ],
 
   pickups: [
@@ -69,6 +110,18 @@ export default {
     { kind: 'tonic', at: [-8.5, -26.5] },
     { kind: 'ammo-revolver', at: [4.4, -19] },
     { kind: 'canteen', at: [13.6, -26] },
+    { kind: 'tonic', at: [-17.6, -37.6] },
+    { kind: 'ammo-revolver', at: [-15.4, -56.4] },
+    { kind: 'ammo-rifle', at: [8.4, -68] },
+    { kind: 'ammo-shotgun', in: 'cabin', at: [-1.6, 0.6], y: 0.3 },
+    { kind: 'tonic', at: [-5.2, -80.4] },
+  ],
+
+  // Three gold stars (Robin, 2026-12-27), far from one another. The places are Wade, GD's.
+  stars: [
+    { at: [-17.6, 20.4], where: 'behind a rock, near where you came in' },
+    { at: [18.2, -28], where: 'in the dark behind the east ledge' },
+    { at: [14.6, -79.4], where: 'in the far corner of the hollow' },
   ],
 
   secrets: [],

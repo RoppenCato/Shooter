@@ -7,10 +7,20 @@ import { ENEMIES } from '../data/enemies.js';
 import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
 import { spreadNow } from '../sim/weapons.js';
-import { outlawsLeft } from '../sim/game.js';
+import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'Mouse 2: fan the hammer', aim: 'Mouse 2: hold to aim', both: 'Mouse 2: both barrels', throw: 'Mouse 2: throw it', glass: 'Mouse 2: hold to look through the glass' };
+
+/** What is to be done, in a line: the wanted man, and once he is down the gold stars still to find and where they are. */
+function todo(g, boss) {
+  if (!goalDown(g)) return boss ? `Bring down ${boss.name}` : 'Clear out the outlaws';
+  const down = boss ? `${boss.name} is down. ` : '';
+  const left = g.pickups.filter((k) => k.kind === 'star' && !k.taken).map((k) => k.where);
+  if (!left.length) return down;
+  if (left.length === 1) return `${down}One gold star is left: ${left[0]}`;
+  return `${down}${['', '', 'Two', 'Three'][left.length] ?? left.length} gold stars are left: ${left.slice(0, -1).join('; ')}; and ${left[left.length - 1]}`;
+}
 
 export function makeHud(root) {
   const $ = (sel) => root.querySelector(sel);
@@ -29,6 +39,7 @@ export function makeHud(root) {
     place: $('#objective .place'),
     goal: $('#objective .goal'),
     left: $('#objective .left'),
+    stars: $('#objective .stars'),
     boss: $('#boss'),
     bossName: $('#boss span'),
     bossBar: $('#boss i'),
@@ -89,8 +100,7 @@ export function makeHud(root) {
       st.arcs = [];
       st.feed = [];
       el.place.textContent = level.name;
-      const boss = st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null;
-      el.goal.textContent = boss ? `Bring down ${boss.name}` : 'Clear out the outlaws';
+      el.stars.classList.remove('new');
       el.intro.querySelector('.when').textContent = SKIES[level.sky]?.name ?? '';
       el.intro.querySelector('.name').textContent = level.name;
       el.intro.querySelector('.brief').textContent = level.brief;
@@ -124,6 +134,12 @@ export function makeHud(root) {
           if (e && ev.type === 'spotted') arc('seen', -(Math.atan2(-(e.x - p.x), -(e.z - p.z)) - p.yaw), 0.9);
         } else if (ev.type === 'pickup') say(ev.text);
         else if (ev.type === 'secret') say(`A secret: ${ev.name}`, true, 3.4);
+        else if (ev.type === 'star') {
+          say(`A gold star: ${ev.n} of ${ev.of}`, true, 3.4);
+          el.stars.classList.remove('new');
+          void el.stars.offsetWidth; // so the swell starts again
+          el.stars.classList.add('new');
+        }
         else if (ev.type === 'locked') say(ev.text ?? `Locked. It needs the ${ev.key} key.`);
         else if (ev.type === 'setDone') say(ev.text);
         else if (ev.type === 'unlocked') say('Unlocked.');
@@ -207,6 +223,14 @@ export function makeHud(root) {
         el.pips.innerHTML = pips;
       }
       put('alt', el.alt, !W.melee && mag === 0 && reserve > 0 && !w.reload ? 'R or Mouse 4: reload' : ALT_HINT[W.alt.scope ? 'glass' : W.alt.mode]);
+      const all = g.level.goal.stars ?? 0;
+      const found = all - starsLeft(g);
+      const row = `${found}/${all}`;
+      if (st.last.stars !== row) {
+        st.last.stars = row;
+        el.stars.innerHTML = Array.from({ length: all }, (_, i) => `<i class="star${i < found ? ' on' : ''}"></i>`).join('');
+      }
+      put('goal', el.goal, todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null));
       put('left', el.left, g.status === 'cleared' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'} left`);
       put('keys', el.keys, Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(' · '));
 

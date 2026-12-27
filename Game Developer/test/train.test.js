@@ -146,7 +146,8 @@ describe('the train', () => {
     const events = run(g, 1.5, keys());
     expect(events.some((e) => e.type === 'lost' && e.id === crate.id)).toBe(true);
     expect(crate.alive).toBe(false);
-    // The leader is worth what his bill says, and that is counted when he is down.
+    // The leader is worth what his bill says, and that is counted when he is down and the gold stars are found.
+    g.stats.stars = level.goal.stars;
     const boss = g.enemies.find((e) => e.id === 'hollis');
     expect(boss.bounty).toBe(500);
     const before = g.pickups.length;
@@ -158,7 +159,7 @@ describe('the train', () => {
       const ev = stepGame(g, keys({ yaw: Math.atan2(-(boss.x - p.x), -(boss.z - p.z)), pitch: -0.1, fire: true, firePressed: i % 30 === 0 }));
       done = ev.some((e) => e.type === 'cleared');
     }
-    expect(done, 'the leader down ends the level').toBe(true);
+    expect(done, 'the leader down, with the stars found, ends the level').toBe(true);
     expect(g.pickups.length).toBeGreaterThan(before);
     expect(bountyOf(g)).toBeGreaterThanOrEqual(500);
   });

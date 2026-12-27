@@ -14,6 +14,7 @@ export const PICKUPS = {
   knife: { weapon: 'knife', text: 'Bowie knife' }, // one more knife, if he carries fewer than three
   'key-iron': { key: 'iron', text: 'Iron key' },
   'key-brass': { key: 'brass', text: 'Brass key' },
+  star: { star: true, text: 'A gold star' }, // three to a level (Robin, 2026-12-27); a level names its own under "stars"
 };
 
 /** What the score card pays, in dollars ("mine"). */

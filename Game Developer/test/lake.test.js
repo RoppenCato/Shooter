@@ -64,9 +64,11 @@ describe('the village by the lake', () => {
     for (const e of g.enemies) if (!e.hold && wayEnd(g.nav, s, [e.x, e.y, e.z]) > 1) off.push(`outlaw ${e.id}`);
     for (const k of g.pickups) if (!hidden(k.x, k.z) && wayEnd(g.nav, s, [k.x, k.y, k.z]) > 1) off.push(`${k.kind} at (${k.x.toFixed(1)}, ${k.z.toFixed(1)})`);
     expect(off).toEqual([]);
-    // And what is hidden is not on the way: up a ladder, behind the rack, over the water.
-    const far = g.pickups.filter((k) => hidden(k.x, k.z) && wayEnd(g.nav, s, [k.x, k.y, k.z]) > 1);
-    expect(far.length).toBe(g.pickups.filter((k) => hidden(k.x, k.z)).length);
+    // And what is hidden is not on the way: up a ladder, behind the rack, over the water. (A gold star is never
+    // hidden so: the church's stands under the bell loft, on the floor. test/stars.test.js walks to them all.)
+    const put = g.pickups.filter((k) => k.kind !== 'star' && hidden(k.x, k.z));
+    const far = put.filter((k) => wayEnd(g.nav, s, [k.x, k.y, k.z]) > 1);
+    expect(far.length).toBe(put.length);
     expect(far.length).toBeGreaterThanOrEqual(6);
   });
 
@@ -110,6 +112,23 @@ describe('the village by the lake', () => {
       expect(p.y, `${l.id}: up on the boards`).toBeGreaterThan(l.y1 - 0.05);
       expect(p.wet).toBe(0);
       expect((p.x - l.x) * l.nx + (p.z - l.z) * l.nz, `${l.id}: and onto them`).toBeGreaterThan(0.3);
+    }
+  });
+
+  test('a swimmer who comes to a ladder from under the boards gets up by it too, and does not hang there', () => {
+    const wet = level.world.ladders.filter((l) => l.y0 < WATER - 1 && l.y1 > WATER);
+    for (const l of wet) {
+      const g = alone();
+      const p = g.player;
+      place(g, l.x + l.nx * 1.4, FLOAT, l.z + l.nz * 1.4);
+      // He swims at a place out in front of the ladder, then turns and swims at the ladder.
+      const at = (x, z, there) => {
+        for (let s = 0; s < 12 * 60 && !there(); s++) run(g, 1 / 60, keys({ fwd: 1, yaw: Math.atan2(-(x - p.x), -(z - p.z)) }));
+        expect(there(), `${l.id}: he is at ${[p.x, p.y, p.z].map((v) => v.toFixed(1))}`).toBe(true);
+      };
+      const front = () => (p.x - l.x) * -l.nx + (p.z - l.z) * -l.nz;
+      at(l.x - l.nx * 2, l.z - l.nz * 2, () => front() > 1.4 || p.y > l.y1 - 0.05);
+      at(l.x + l.nx, l.z + l.nz, () => p.y > l.y1 - 0.05);
     }
   });
 

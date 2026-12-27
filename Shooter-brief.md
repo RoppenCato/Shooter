@@ -207,6 +207,14 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   i mean. With moving parts and layers". Of the paper's style, the same day in Virgil, AD's chat, with five pictures
   of old circus posters and paper stages: "For the paper im thinking this kind of style". Every figure, tent, rule and name in it is Wade, GD's (mine) or
   Virgil, AD's until Robin says otherwise.
+- 2026-12-27: the end of a level, in Virgil, AD's chat: "After you are done with the level, i want you to: * add a boss
+  to each level that you can find deep in the level somewhere. * add three golden stars to be found on each level. They
+  should be spread out. * once you kill the boss and find the golden stars, the level is finished. Showing some
+  statistics * for now we can just have that you choose level, no order * playtest each level and look for bugs to fix.
+  Make sure stars are reachable". Where the bosses and stars stand and which numbers are shown: Wade, GD's (mine).
+- 2026-12-27: the circus's paper is the old engraved prints, in Virgil, AD's chat: "Yeah thia paper looks much better.
+  Now it needs to be connected and fit with circusbuildings, tents and normal buildings so you cqn build a big circus
+  event level", with a fun house, a mirror house and a shooting range.
 
 ## Open questions
 

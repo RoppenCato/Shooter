@@ -160,6 +160,20 @@ the canvas, the lamps. Budget, mine: a figure under 3 000 triangles (the lion ga
 he drew them (about 25 MB on the graphics card, not 100); the theatre may take 8 000 triangles. Mine to do on his yes:
 a figure's `sheet` and each part's place on it, `lamps` on a part, a plain back.
 
+## The bosses and the gold stars (Robin, 2026-12-27, in Virgil, AD's chat; he has it)
+
+"add a boss to each level", "add three golden stars to be found on each level", "Showing some statistics". Four things, each
+with my stand-in in the game:
+
+- **The gold star**: about 0.6 m across, floats 0.85 m over the floor, turns. It must be seen from 15 m in a dark cellar and
+  in full sun, and never be taken for a sheriff's badge on a wall. Under 600 triangles, one small picture at most.
+- **Silas Varn** ($400), the boss of Lantern Gulch: no look of his own. If the six bosses are to be told apart: the same
+  body and clips, a hat, a coat and colours each; under 0.3 MB for all six.
+- **The board of statistics** after a level: three stars, the bounty, and eleven lines (the list is in
+  `docs/state/client.md`). It is a page of HTML over the picture: a frame, a paper and the type are his.
+- **The level list**: six cards that fit 1920 × 1080 without a scrollbar; more levels will come. A picture for a card:
+  40 KB each as WebP.
+
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
 
 "A massive hotel in the mountains... You cant see it from the start, it should be a great reveal as you come up

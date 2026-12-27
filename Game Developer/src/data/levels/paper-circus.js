@@ -329,6 +329,13 @@ export default {
     { kind: 'ammo-revolver', at: [-37.4, -45.4] },
   ],
 
+  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  stars: [
+    { in: 'theatre', at: [3.6, -3.6], y: 0.9, where: 'behind the paper sky of the theatre' },
+    { in: 'wheel', at: [3.2, 0.4], y: 0.35, where: 'under the big wheel' },
+    { post: 'teal/room', where: 'in the blue-green caravan' },
+  ],
+
   secrets: [
     { id: 'prizes', at: [-25.7, 24], size: [1.9, 11.4], y: 0.12, name: "The gallery's prizes" },
     { id: 'sky', at: [28.6, 23], size: [1.2, 11.4], y: 0.9, name: 'The other side of the paper sky' },

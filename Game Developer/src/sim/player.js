@@ -165,6 +165,17 @@ export function stepPlayer(world, p, input, dt, events) {
         const vn = p.vx * lad.nx + p.vz * lad.nz;
         p.vx -= vn * lad.nx;
         p.vz -= vn * lad.nz;
+        // His head meets the boards the ladder goes up past (he swam in from under the jetty): he leans out from
+        // it until he is clear of them. He hung there for good (2026-12-27).
+        if (way > 0 && blockedAt(world, p.x, p.y + 0.1, p.z, p.r, p.h)) {
+          for (let d = 0.1; d < 1.05; d += 0.1) {
+            if (blockedAt(world, p.x - lad.nx * d, p.y + 0.1, p.z - lad.nz * d, p.r, p.h)) continue;
+            p.vx -= lad.nx * 1.5;
+            p.vz -= lad.nz * 1.5;
+            p.vy = Math.min(0, p.vy);
+            break;
+          }
+        }
       }
     }
   }
@@ -234,7 +245,9 @@ export function stepPlayer(world, p, input, dt, events) {
   else p.noise = P.noiseRun;
 }
 
-/** The ladder a body is on: its space is as wide as the ladder and reaches a little way out towards the climber. */
+/**
+ * The ladder a body is on: its space is as wide as the ladder and reaches a little way out towards the climber.
+ */
 function ladderAt(world, p) {
   const list = world.ladders;
   if (!list) return null;

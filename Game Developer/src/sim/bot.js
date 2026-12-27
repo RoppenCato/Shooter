@@ -5,7 +5,8 @@
 
 import { clearLine, blockedAt, gather } from './collide.js';
 import { PLAYER as P } from '../data/player.js';
-import { findPath } from './nav.js';
+import { findPath, standAt, nearestOpen } from './nav.js';
+import { goalDown } from './game.js';
 import { turnToward } from './enemies.js';
 import { makeRng, next } from './rand.js';
 import { WEAPONS } from '../data/weapons.js';
@@ -146,7 +147,7 @@ export function botInput(g, bot, dt) {
         if (bot.path && goal.kind) {
           const end = bot.path[bot.path.length - 1];
           if (Math.hypot(end[0] - goal.x, end[1] - goal.z) > 1.5 || Math.abs(end[2] - goal.y) > 1.5) {
-            bot.avoid[goal.id] = g.t + 600;
+            bot.avoid[goal.id] = g.t + (goal.kind === 'star' ? 25 : 600); // a star can always be walked to: later
             bot.path = null;
           }
         }
@@ -168,11 +169,22 @@ export function botInput(g, bot, dt) {
       }
       let wx = goal.x;
       let wz = goal.z;
+      // Up on a stove or a table he hopped onto, where no way begins: down from it first.
+      const down = bot.path || p.ladder || !p.onGround ? null : stepDown(g);
+      if (down) [wx, wz] = down;
       if (bot.path && bot.path.length) {
         let wp = bot.path[Math.min(bot.pathI, bot.path.length - 1)];
-        if (Math.hypot(wp[0] - p.x, wp[1] - p.z) < 0.45 && bot.pathI < bot.path.length - 1) {
-          bot.pathI += 1;
-          wp = bot.path[bot.pathI];
+        const off = Math.hypot(wp[0] - p.x, wp[1] - p.z);
+        if (off < 0.45 && bot.pathI < bot.path.length - 1) {
+          const on = bot.path[bot.pathI + 1];
+          // A hand's breadth beside the point before a doorway the way on is the door's post: right up to it then
+          // (he pushed at the inn's post for five minutes, 2026-12-27).
+          const l = Math.hypot(on[0] - p.x, on[1] - p.z) || 1;
+          const q = Math.min(l, 0.4) / l;
+          if (off < 0.2 || !blockedAt(g.world, p.x + (on[0] - p.x) * q, p.y + 0.45, p.z + (on[1] - p.z) * q, 0.3, 1.2)) {
+            bot.pathI += 1;
+            wp = on;
+          }
         }
         wx = wp[0];
         wz = wp[1];
@@ -246,6 +258,25 @@ export function botInput(g, bot, dt) {
   return input;
 }
 
+/** From a top that hangs together with nothing (a stove, a wagon's bed): the nearest open step down to the ground the level is walked on. */
+function stepDown(g) {
+  const p = g.player;
+  const nav = g.nav;
+  const { x, y, z } = g.level.spawn;
+  const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, x, y, z))];
+  const own = standAt(nav, p.x, p.y, p.z);
+  if (own < 0 || nav.piece[own] === main) return null;
+  for (let far = 0.6; far < 2.7; far += 0.3) for (let a = 0; a < 16; a++) {
+    const [tx, tz] = [p.x + Math.sin((a * Math.PI) / 8) * far, p.z + Math.cos((a * Math.PI) / 8) * far];
+    const i = standAt(nav, tx, p.y, tz, 3);
+    if (i < 0 || nav.piece[i] !== main || nav.y[i] >= p.y) continue;
+    let free = true;
+    for (let q = 0.3; q <= far && free; q += 0.3) free = !blockedAt(g.world, p.x + ((tx - p.x) * q) / far, p.y + 0.05, p.z + ((tz - p.z) * q) / far, 0.3, 1.7);
+    if (free) return [tx, tz];
+  }
+  return null;
+}
+
 const UNDER = [];
 
 /** By a lake: is there ground to stand on at a place a step away, no deeper than a boot? */
@@ -290,69 +321,78 @@ function swim(g, bot, input, dt) {
     const [bx0, bz0, bx1, bz1] = g.level.bounds;
     const cols = Math.ceil(bx1 - bx0);
     const rows = Math.ceil(bz1 - bz0);
-    const from = new Int32Array(cols * rows).fill(-1);
-    const feet = new Float32Array(cols * rows);
-    const c0 = Math.min(cols - 1, Math.max(0, Math.floor(p.x - bx0)));
-    const r0 = Math.min(rows - 1, Math.max(0, Math.floor(p.z - bz0)));
-    const start = r0 * cols + c0;
-    from[start] = start;
-    feet[start] = p.y;
-    const queue = [start];
-    const near = [];
-    let out = -1;
-    // The ladders that stand in the water, each with the square a swimmer takes hold of it from.
-    const holds = new Map();
-    for (const l of world.ladders ?? []) {
-      if (l.y0 > floatY + 0.3 || l.y1 < world.water.y) continue;
-      const hx = l.x - l.nx * 0.45;
-      const hz = l.z - l.nz * 0.45;
-      if (hx > bx0 && hx < bx1 && hz > bz0 && hz < bz1) holds.set(Math.floor(hz - bz0) * cols + Math.floor(hx - bx0), { l, hx, hz });
-    }
-    let ladder = holds.get(start) ?? null;
-    if (ladder) out = start;
-    for (let q = 0; q < queue.length && out < 0; q++) {
-      const k = queue[q];
-      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const c = (k % cols) + dc;
-        const r = Math.floor(k / cols) + dr;
-        if (c < 0 || r < 0 || c >= cols || r >= rows || from[r * cols + c] >= 0) continue;
-        const x = bx0 + c + 0.37;
-        const z = bz0 + r + 0.37;
-        // The ground there that he could step up onto from where he is (and that his middle is over, not his
-        // rim alone), or the water that carries him.
-        let floor = -Infinity;
-        let mid = false;
-        near.length = 0;
-        for (const b of gather(world, x - 0.3, z - 0.3, x + 0.3, z + 0.3, near)) {
-          if (b.see || b.y1 > feet[k] + 0.42 || !(x + 0.3 > b.x0 && x - 0.3 < b.x1 && z + 0.3 > b.z0 && z - 0.3 < b.z1)) continue;
-          if (b.y1 > floor) floor = b.y1;
-          if (b.y1 > floatY && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) mid = true;
-        }
-        const y = mid ? Math.max(floor, floatY) : floatY;
-        if (blockedAt(world, x, y + 0.02, z, 0.3, y <= floatY ? P.swimHeight : P.crouchHeight)) continue;
-        const n = r * cols + c;
-        from[n] = k;
-        feet[n] = y;
-        if (y > world.water.y - 0.3) {
-          out = n;
-          break;
-        }
-        if (holds.has(n)) {
-          out = n;
-          ladder = holds.get(n);
-          break;
-        }
-        queue.push(n);
+    const nav = g.nav;
+    const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, g.level.spawn.x, g.level.spawn.y, g.level.spawn.z))];
+    // Where in its square he passes: another place in it when the first finds no way (between two piles). And an
+    // islet nothing leads on from (the ice house's) is no shore, unless there is no other.
+    for (const [at, islets] of [[0.37, false], [0.63, false], [0.5, false], [0.15, false], [0.85, false], [0.37, true]]) {
+      const from = new Int32Array(cols * rows).fill(-1);
+      const feet = new Float32Array(cols * rows);
+      const c0 = Math.min(cols - 1, Math.max(0, Math.floor(p.x - bx0)));
+      const r0 = Math.min(rows - 1, Math.max(0, Math.floor(p.z - bz0)));
+      const start = r0 * cols + c0;
+      from[start] = start;
+      feet[start] = p.y;
+      const queue = [start];
+      const near = [];
+      let out = -1;
+      // The ladders that stand in the water, each with the square a swimmer takes hold of it from.
+      const holds = new Map();
+      for (const l of world.ladders ?? []) {
+        if (l.y0 > floatY + 0.3 || l.y1 < world.water.y) continue;
+        const hx = l.x - l.nx * 0.45;
+        const hz = l.z - l.nz * 0.45;
+        if (hx > bx0 && hx < bx1 && hz > bz0 && hz < bz1) holds.set(Math.floor(hz - bz0) * cols + Math.floor(hx - bx0), { l, hx, hz });
       }
+      let ladder = holds.get(start) ?? null;
+      if (ladder) out = start;
+      for (let q = 0; q < queue.length && out < 0; q++) {
+        const k = queue[q];
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const c = (k % cols) + dc;
+          const r = Math.floor(k / cols) + dr;
+          if (c < 0 || r < 0 || c >= cols || r >= rows || from[r * cols + c] >= 0) continue;
+          const x = bx0 + c + at;
+          const z = bz0 + r + at;
+          // The ground there that he could step up onto from where he is (and that his middle is over, not his
+          // rim alone), or the water that carries him.
+          let floor = -Infinity;
+          let mid = false;
+          near.length = 0;
+          for (const b of gather(world, x - 0.3, z - 0.3, x + 0.3, z + 0.3, near)) {
+            if (b.see || b.y1 > feet[k] + 0.42 || !(x + 0.3 > b.x0 && x - 0.3 < b.x1 && z + 0.3 > b.z0 && z - 0.3 < b.z1)) continue;
+            if (b.y1 > floor) floor = b.y1;
+            if (b.y1 > floatY && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) mid = true;
+          }
+          const y = mid ? Math.max(floor, floatY) : floatY;
+          if (blockedAt(world, x, y + 0.02, z, 0.3, y <= floatY ? P.swimHeight : P.crouchHeight)) continue;
+          const n = r * cols + c;
+          from[n] = k;
+          feet[n] = y;
+          if (y > world.water.y - 0.3) {
+            const land = islets ? -1 : nearestOpen(nav, x, y, z);
+            if (land >= 0 && nav.piece[land] !== main) continue;
+            out = n;
+            break;
+          }
+          if (holds.has(n)) {
+            out = n;
+            ladder = holds.get(n);
+            break;
+          }
+          queue.push(n);
+        }
+      }
+      const way = [];
+      for (let k = out; k >= 0 && k !== start; k = from[k]) way.unshift([bx0 + (k % cols) + at, bz0 + Math.floor(k / cols) + at]);
+      // To a ladder: the last square is left out for the place he takes hold of it from, and then he pushes into it.
+      if (ladder) {
+        way.pop();
+        way.push([ladder.hx, ladder.hz], [ladder.l.x + ladder.l.nx * 0.2, ladder.l.z + ladder.l.nz * 0.2]);
+      }
+      bot.swim = { way, i: 0, ladder: ladder ? ladder.l : null, again: g.t + 1.5, t: 0, x: p.x, z: p.z };
+      if (way.length) break;
     }
-    const way = [];
-    for (let k = out; k >= 0 && k !== start; k = from[k]) way.unshift([bx0 + (k % cols) + 0.37, bz0 + Math.floor(k / cols) + 0.37]);
-    // To a ladder: the last square is left out for the place he takes hold of it from, and then he pushes into it.
-    if (ladder) {
-      way.pop();
-      way.push([ladder.hx, ladder.hz], [ladder.l.x + ladder.l.nx * 0.2, ladder.l.z + ladder.l.nz * 0.2]);
-    }
-    bot.swim = { way, i: 0, ladder: ladder ? ladder.l : null, again: g.t + 1.5, t: 0, x: p.x, z: p.z };
   }
   const s = bot.swim;
   quiet();
@@ -380,7 +420,7 @@ function chooseGoal(g, bot) {
   let bestD = Infinity;
   const wanted = (k) => {
     const def = PICKUPS[k.kind];
-    return (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && w.owned[def.ammo] && w.mag[def.ammo] + w.reserve[def.ammo] < 14);
+    return def.star || (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && w.owned[def.ammo] && w.mag[def.ammo] + w.reserve[def.ammo] < 14);
   };
   // What he set out for he goes on wanting while it is worth having. A man who weighs two boxes anew at every
   // step can walk between them for good: at the veranda's steps one was nearer from the boards and the other
@@ -390,9 +430,20 @@ function chooseGoal(g, bot) {
   for (const k of g.pickups) {
     if (k.taken || k.y > p.y + 1.2 || bot.avoid[k.id] > g.t) continue;
     const def = PICKUPS[k.kind];
-    if (!wanted(k)) continue;
+    if (def.star || !wanted(k)) continue;
     const d = (Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8) * (def.key || def.weapon ? 0.5 : 1);
     if (d < bestD && d < 60) {
+      best = k;
+      bestD = d;
+    }
+  }
+  if (best) return best;
+  // A gold star close by is fetched on the way. Once the wanted man is down they are all that is left to do.
+  const over = goalDown(g);
+  for (const k of g.pickups) {
+    if (k.kind !== 'star' || k.taken || bot.avoid[k.id] > g.t) continue;
+    const d = Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8;
+    if (d < bestD && (over || d < 18)) {
       best = k;
       bestD = d;
     }

@@ -24,6 +24,7 @@ export function makeThings(scene, glowTexture) {
     steel: lam('#4a4c54'),
     walnut: lam('#5a341c'),
     iron: lam('#55524c'),
+    gold: stepLit(new THREE.MeshLambertMaterial({ color: '#f2b52e', emissive: '#b8730c', flatShading: true })),
   };
   const box = (parent, material, w, h, d, x = 0, y = 0, z = 0) => {
     const m = new THREE.Mesh(BOX, material);
@@ -111,6 +112,20 @@ export function makeThings(scene, glowTexture) {
       g.rotation.x = 0.9;
       g.scale.setScalar(1.3);
     },
+    // The gold star: five points, thick in the middle, big enough to be seen across a yard. It glows a little of its
+    // own, for the cellars and the nights. A stand-in until Virgil, AD's.
+    star: (g) => {
+      const s = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const [a, r] = [(i * Math.PI) / 5, i % 2 ? 0.125 : 0.29];
+        s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, Math.cos(a) * r);
+      }
+      const geo = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 1, steps: 1 });
+      geo.translate(0, 0, -0.015);
+      const m = new THREE.Mesh(geo, M.gold);
+      m.castShadow = true;
+      g.add(m);
+    },
     'key-iron': key(M.iron),
     'key-brass': key(M.brass),
   };
@@ -132,13 +147,14 @@ export function makeThings(scene, glowTexture) {
           const spin = new THREE.Group();
           root.add(spin);
           (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
-          const important = k.kind.startsWith('key') || k.kind.startsWith('weapon') || k.kind === 'knife';
-          const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
-          halo.scale.setScalar(important ? 0.95 : 0.6);
+          const star = k.kind === 'star';
+          const important = star || k.kind.startsWith('key') || k.kind.startsWith('weapon') || k.kind === 'knife';
+          const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: star ? 0.26 : important ? 0.55 : 0.3 }));
+          halo.scale.setScalar(star ? 1.9 : important ? 0.95 : 0.6);
           root.add(halo);
           const parts = [];
           spin.traverse((m) => m.isMesh && parts.push(m));
-          it = { root, spin, halo, parts, shade: true, phase: items.size * 1.3 };
+          it = { root, spin, halo, parts, shade: true, phase: items.size * 1.3, up: star ? 0.85 : 0.36, seen: star ? 120 : 40 };
           items.set(k.id, it);
           group.add(root);
         }
@@ -147,14 +163,15 @@ export function makeThings(scene, glowTexture) {
         // A town of houses has many of them, each of several small parts: far off only its glint is drawn
         // (past 40 m it is a few points on the screen), and only a near one throws a shadow (within 16 m).
         const far = Math.hypot(k.x - g.player.x, k.y - g.player.y, k.z - g.player.z);
-        it.spin.visible = far < 40;
+        it.spin.visible = far < it.seen;
         const shade = far < 16;
         if (shade !== it.shade) {
           it.shade = shade;
           for (const m of it.parts) m.castShadow = shade;
         }
-        it.root.position.set(k.x, k.y + 0.36 + Math.sin(t * 2 + it.phase) * 0.045, k.z);
-        it.spin.rotation.y = t * 1.2 + it.phase;
+        it.root.position.set(k.x, k.y + it.up + Math.sin(t * 2 + it.phase) * 0.045, k.z);
+        // A star rocks to and fro with its face to the player: turning round, it would be a thin line half the time.
+        it.spin.rotation.y = k.kind === 'star' ? Math.atan2(g.player.x - k.x, g.player.z - k.z) + Math.sin(t * 1.6 + it.phase) * 0.8 : t * 1.2 + it.phase;
       }
     },
   };

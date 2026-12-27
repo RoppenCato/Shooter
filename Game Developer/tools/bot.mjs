@@ -41,7 +41,7 @@ for (const data of levels) {
     const g = createGame(read.level, { seed, difficulty: wantDifficulty });
     const bot = makeBot({ seed });
     const dt = 1 / 60;
-    for (let i = 0; i < 600 * 60 && g.status === 'playing'; i++) stepGame(g, botInput(g, bot, dt), dt);
+    for (let i = 0; i < Math.max(600, read.level.par) * 60 && g.status === 'playing'; i++) stepGame(g, botInput(g, bot, dt), dt);
     if (g.status === 'cleared') cleared += 1;
     const s = g.stats;
     const hit = s.shots ? Math.round((100 * s.hits) / s.shots) : 0;

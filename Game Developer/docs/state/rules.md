@@ -36,9 +36,46 @@ and returns the events of that step. The screen and the sound read `g` and the e
 | `sim/nav.js` | a grid of where a man can walk, and the path through it (doors that are locked block it) |
 | `sim/level.js` | reads a level file, builds its boxes, and says in plain words what is wrong with it |
 | `sim/bot.js` | a player made of rules, for the tests: only presses what a player can press |
-| `sim/progress.js` | the save: version 1, levels cleared with best time and bounty; a broken save gives a new one |
+| `sim/progress.js` | the save: version 1, levels cleared with best time and bounty; a broken save gives a new one. Every level can be picked from the start (Robin, 2026-12-27) |
 | `data/*.js` | the numbers: `player`, `weapons`, `enemies` (and the three difficulties), `pickups`, `props`, `things`, `skies` |
 | `data/levels/*.js` | the levels, as plain data; `index.js` is their order |
+
+## The end of a level (Robin, 2026-12-27)
+
+His words, in Virgil, AD's chat: "add a boss to each level that you can find deep in the level somewhere", "add three
+golden stars to be found on each level. They should be spread out", "once you kill the boss and find the golden stars,
+the level is finished. Showing some statistics", "for now we can just have that you choose level, no order", "Make
+sure stars are reachable". Which man, which places and which numbers: mine.
+
+- **Finished** when the boss is down and all three stars are found, in any order (`goalDown` and `starsLeft` in
+  `sim/game.js`). When the boss falls first, the corner of the screen says how many stars are left and where, in plain
+  words ("One gold star is left: in the church"): nobody should search a whole hotel blind (mine).
+- **A star** is a pickup of the kind `star`, written in the level as `stars: [{ at | in, y?, where }]`, three of them.
+  Walking over it takes it (`star` event, with how many are found). `sim/level.js` refuses a level whose star cannot be
+  walked to, or that has no boss.
+- **The bosses**: Bitter Wells: Josiah Crane, $250 · Lantern Gulch: Silas Varn, $400 · The Noon Train: Slim Hollis, $500 ·
+  The Canyon Queen: Colonel Rook, $750 · Amber Lake: Ezra Shrike, $900 · The Paper Circus: Ambrose Quill, $1000. All six
+  carry the six-shooter and have 240 health.
+- **The stars**: Bitter Wells: the last house to the east, the assay office, the hotel's top floor · Lantern Gulch:
+  behind a rock near the start, behind the east ledge, the hollow's far corner · the train: the box car, a room of the
+  sleeping car, the express car · the hotel: the chapel, the wine cellar, the band's balcony · the lake: upstairs at the
+  inn, the church, the brewer's house · the circus: behind the theatre's paper sky, under the big wheel, the blue-green
+  caravan.
+- **Counted for the last page** (`g.stats`): time, shots, hits, kills, headshots, health lost, hidden places, stars, when
+  the boss fell, the longest shot that felled a man, the gun that felled the most, things broken, the bounty.
+
+## Every door can be walked through (2026-12-27)
+
+Found in the playtest: six bedroom doors of the hotel, two back doors of Bitter Wells and one of the lake's could not be
+walked through by an outlaw, and the jail's barred door by nobody. Since then:
+
+- `sim/level.js` refuses a level with a door (hatches aside) whose two sides are not joined by a way of five metres or
+  less: `The door "…" cannot be walked through.`
+- `sim/nav.js` finds a way out of a narrow doorway with an L: ahead first, then to the side (the map is of half metres,
+  and the straight line caught the door's post). The corner is kept in `nav.bend` and put into the way.
+- `data/houses.js` leaves out thin bars that lie across a doorway in a house's plan (the jail's three window bars).
+- The way-finder still goes to the nearest place it can when there is no way at all, and does not say so. To know whether
+  a place can be reached compare `nav.piece` (or run `test/doors.test.js`).
 
 ## The numbers that are felt (all "mine" until Robin has played them)
 
@@ -367,7 +404,7 @@ numbers in `src/data/player.js`). The level says so on its card.
   sits ($900). Up by the stairs, or by the hoist's ladder on the yard side straight to the loft (9 m). **Other
   ways**: wade the cattle ford between the coopers' island and the yard; swim anywhere. **Hidden**: the brewer's
   vault behind the bottle rack in the cold cellar (E), the ice house (swim to its islet), the bell
-  loft (the ladder in the church), the rock off the fair island (stepping stones). **44 outlaws** (29 with
+  loft (the ladder in the church), the rock off the fair island (stepping stones). **40 outlaws** since the doors were mended (44 before: 29 with
   revolvers, 8 with shotguns, 6 with rifles, Shrike); four hold their places (the inn's balcony, the barge, the
   hoist, the bell loft). 41 pickups: rounds for four guns, 14 tonics, 2 canteens; no gun and no key lies here,
   he brings his four. Par 15 minutes. 2 069 boxes, 46 doors, 6 ladders, 476 things, 126 lamps. All 34 plans are
@@ -403,7 +440,7 @@ numbers in `src/data/player.js`). The level says so on its card.
   without the key by a man who finds it. Not built: an attic and a crawl behind gables (the roof is flat; it
   waits for Virgil, AD's roof). Six hidden doors: four in the cellar, each to a tunnel that comes up by a ladder
   under one of the small houses (the north one also opens as a window in the cliff, and branches to the
-  chapel), the office bookcase, to a ladder down into the vault, and the library's tall bookcase. 46 outlaws
+  chapel), the office bookcase, to a ladder down into the vault, and the library's tall bookcase. 44 outlaws (46 until the doors were mended)
   (Robin, 2026-12-27: "fill it with enemies"), the last of them Colonel Rook: every part of the house has its
   man or two, and a man of a room is on a short leash (5 to 10 m) so that he keeps to his room and its door;
   34 pickups; 8 hidden places; par 780 s. Every number and name in it is mine.
@@ -436,9 +473,28 @@ numbers in `src/data/player.js`). The level says so on its card.
   climb all the way; two spare knives (the saloon, the freight yard). 1 745 boxes, 99 doors, 784 things to
   handle: 155 windows, 34 crates, 24 barrels, 80 chairs, 163 bottles, 55 glasses, 2 hand carts and the furniture.
   It was, until that day: a street of eight plain buildings, 282 things, the hotel a box of two storeys.
-- **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
+- **Lantern Gulch** (night): a camp in a gulch, and since 2026-12-27 a cleft in the rock behind it, three metres wide, to
+  a hollow nobody sees from the gulch: a cabin with **Silas Varn** in its kitchen. 11 outlaws, bring Varn down. Par 6
+  minutes. Starts with every gun. (Until then: the camp alone, 7 outlaws, clear them all.)
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
+
+**The newest, with bosses, stars and every door open to the outlaws** (`npm run bot:many -- all all 16`, 2026-12-27; games
+cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunslinger). The bot fetches the three stars too.
+
+| Level | G / G / D | Time | Par |
+| --- | --- | --- | --- |
+| Bitter Wells | 16 / 16 / 16 | 1:47 | 6:00 |
+| Lantern Gulch | 16 / 16 / 16 | 1:12 | 6:00 |
+| The Noon Train | 16 / 16 / 16 | 1:00 | 7:00 |
+| The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
+| Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
+| The Paper Circus | 16 / 16 / 16 | 5:20 | 10:00 |
+
+With the doors mended the outlaws came from more sides, and the hotel read 16 / 15 / 10 and the lake 16 / 12 / 6. Eased
+the same day (mine): the lake lost four men (the fair's east, two in the yard, one in the vats) and the coopers' rifle
+became a six-shooter; the hotel lost the porter and one man on the second floor, and two men of the lobby got shorter
+leashes. What follows is older.
 
 With Virgil, AD's rooms in and his tougher cover (2026-12-27, later: a crate takes eight balls where it took
 three): Bitter Wells, Lantern Gulch, the Noon Train and the Canyon Queen are cleared 6 of 6 on all three

@@ -346,5 +346,12 @@ export default {
     { kind: 'ammo-longrifle', at: [-13, 24], y: 3.7 },
   ],
 
+  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  stars: [
+    { post: 'ranch/bunks', where: 'in the last house to the east' },
+    { at: [-29.6, -29.8], where: 'in the assay office' },
+    { post: 'hotel/room4', where: "on the hotel's top floor" },
+  ],
+
   secrets: [{ id: 'store-roof', name: 'The roof of the general store', at: [-15, 22], size: [11, 9], y: 3.7 }],
 };

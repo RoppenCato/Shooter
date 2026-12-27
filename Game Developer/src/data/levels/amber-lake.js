@@ -366,6 +366,8 @@ export default {
     P('lamppost', 76.6, -25.6),
   ],
 
+  // Four men fewer and one rifle fewer since 2026-12-27 (mine): the outlaws had been stuck behind doors they could not
+  // walk through; with those mended the fair and the yard came down on him all together.
   enemies: [
     // The village: few, and far apart. The gang is at the brewery; these were left to watch the road.
     { id: 'road', type: 'gunman', at: [-84.5, -30], y: L, face: 0, patrol: [[-84.5, -30], [-84.5, -6]] },
@@ -381,26 +383,22 @@ export default {
     { id: 'band', type: 'gunman', post: 'fair/band', leash: 10 },
     { id: 'fair-west', type: 'gunman', post: 'fair/table' },
     { id: 'stall', type: 'shotgunner', post: 'fair/stall' },
-    { id: 'fair-east', type: 'gunman', post: 'fair/east' },
     // The covered bridge and the coopers.
     { id: 'covered', type: 'shotgunner', post: 'covered/east', leash: 7 },
     { id: 'cooper', type: 'gunman', post: 'cooperage/bench', leash: 9 },
     { id: 'cooper-fire', type: 'gunman', post: 'cooperage/fire', leash: 9 },
-    { id: 'casks', type: 'rifleman', post: 'casks/yard', leash: 8 },
+    { id: 'casks', type: 'gunman', post: 'casks/yard', leash: 8 },
     { id: 'coopers-jetty', type: 'gunman', post: 'jetty2/end', leash: 8 },
     // The trestle and the yard.
     { id: 'trestle', type: 'rifleman', post: 'trestle/east', leash: 8 },
     { id: 'yard-west', type: 'gunman', at: [40, 9], y: L, face: 90, patrol: [[40, 9], [40, -6], [50, -6]] },
-    { id: 'yard-casks', type: 'gunman', post: 'casks2/yard', leash: 7 },
     { id: 'wheel', type: 'gunman', post: 'wheelhouse/door', leash: 6 },
     { id: 'gate', type: 'shotgunner', post: 'brewhouse/gate', leash: 9 },
     { id: 'barge', type: 'gunman', post: 'pier/barge', hold: true },
     { id: 'engine', type: 'gunman', post: 'engine/engine', leash: 7 },
-    { id: 'garden-east', type: 'gunman', post: 'garden/garden east', leash: 7 },
     // The brewhouse, floor by floor.
     // (Short leashes: a man of one floor stays on it. With the usual ones the whole house came down to the gate.)
     { id: 'vats', type: 'gunman', post: 'brewhouse/vats', leash: 6 },
-    { id: 'vats-west', type: 'shotgunner', post: 'brewhouse/vats west', leash: 6 },
     { id: 'cellar', type: 'gunman', post: 'brewhouse/cellar', leash: 6 },
     { id: 'cellar-deep', type: 'shotgunner', post: 'brewhouse/cellar deep', leash: 5 },
     { id: 'coppers', type: 'gunman', post: 'brewhouse/coppers', leash: 6 },
@@ -470,6 +468,13 @@ export default {
     { kind: 'ammo-longrifle', in: 'icehouse', at: [-0.9, 0.4], y: 0.05 },
     { kind: 'ammo-rifle', in: 'church', at: [0.9, 5.4], y: 6.8 },
     { kind: 'ammo-shotgun', at: STONE, y: WATER + 0.25 },
+  ],
+
+  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  stars: [
+    { in: 'inn', at: [-2.4, 0.9], y: 3.3, where: 'upstairs at the inn' },
+    { in: 'church', at: [0, 4.4], y: 0.3, where: 'in the church' },
+    { in: 'brewer', at: [-1.6, 1.0], y: 0.3, where: "in the brewer's house on the hill" },
   ],
 
   secrets: [

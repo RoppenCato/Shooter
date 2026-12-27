@@ -249,6 +249,9 @@ const BUILD = {
     const g = rockGeometry(w, h, d, 5000 + p.seed * 17, 3.0, 0.55);
     k.geo('rock', g, { scale: 5 });
     g.dispose();
+    // A core nobody sees, well inside: the light behind a cliff came through at its foot and in its corners, as a
+    // bright line, since a shadow is thrown by the side that is turned from the light and starts a hand beyond it.
+    k.box('rock', 0, -0.5, 0, w * 0.94 - 1.2, h, d * 0.94 - 1.2);
   },
   cactus(k, p, rng) {
     const tint = CACTUS[p.seed % CACTUS.length];

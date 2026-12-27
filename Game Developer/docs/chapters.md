@@ -47,6 +47,10 @@ the coach gun with their real art and sound; music. Planned when chapter 1 close
   And for The Paper Circus, the sixth level (2026-12-27: "Oh do the circus. I want it to have lots of those
   "papercut figures" style"): built, with my own figures and stand-in sounds; it closes with chapter 3.
 
+  And bosses, gold stars, a page of statistics and the free choice of level in all six (2026-12-27: "add a boss to each
+  level", "add three golden stars", "for now we can just have that you choose level, no order"): built, with stand-in
+  star and pages.
+
 - The campaign: more levels, each its own place and time of day, and what carries over between them.
 - The people: the gang, the wanted men, a line of story between the levels (a Lore Director only if it grows).
 - Friends: an alpha on a link, and whether it is ever played together (open question 2).

@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "bot": "node tools/bot.mjs",
-    "bot:many": "node tools/bot-many.mjs"
+    "bot:many": "node tools/bot-many.mjs",
+    "roam": "node tools/roam.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

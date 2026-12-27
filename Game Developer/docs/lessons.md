@@ -104,8 +104,21 @@ date. A number he has not judged is marked "pending".
     (15 of 16). Rule: before a level is tuned, and after, the bot plays it on 16 seeds or more
     (`npm run bot:many`); one fall in six is not a finding.
 
+19. **A way-finder that never says "no way" hides broken doors.** Asked for a way to a room behind a door nobody could
+    pass, it gave the way to the nearest place it could reach, and every test that asked "is there a way?" was happy.
+    Nine doors in three levels were walls for the outlaws, one for everybody (three window bars nobody saw stood in
+    it). Rule: a level is refused when the two sides of a door are not joined, and a test walks a man through every
+    door, both ways.
+20. **The bot walks the shortest way, so it never finds the holes.** A player who runs, jumps and presses E as luck has
+    it, from 320 places in each level, found a swimmer who hung under a jetty's ladder for good. Rule: beside the bot
+    that wants to win there is one that wanders (`npm run roam`), and what it calls a trap is tried again from the same
+    game before it is believed.
+21. **Mending a way for the outlaws makes a level harder.** With the doors open the hotel fell from 16 to 10 of 16 on
+    Desperado. Rule: a change to the way-finding is weighed on every level like a change to a gun.
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
 - 2026-12-27: the lake's lessons 11 to 14 (the template's mistakes 111 to 113, and a line in its `CHANGELOG.md`).
+- 2026-12-27: lessons 19 to 21, from the playtest of all six levels (the template's mistakes 119 to 121).
 - 2026-12-27: lessons 15 to 18, from taking in Virgil, AD's art (the template's mistakes 114 to 117, and two lines in its `CHANGELOG.md`).
