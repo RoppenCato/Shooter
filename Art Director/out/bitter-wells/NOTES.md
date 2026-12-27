@@ -8,8 +8,8 @@ These six were the last plain buildings of the town with a room in them.
 office, the two upper rows before and after. `store.jpg`: the store, the two upper rows before and after, its porch, and the ladder in the stable. `bank.jpg`: the bank, the two
 upper rows before and after. `assay.jpg`: the assay office, the upper row before and after.
 
-**In the game already:** the stable, the saloon and the roof line (77ab947), the freight office (476c02e); the store, the ladder and the bank
-(8f1aed4). **New now:** the assay office. `town.patch` puts it in, against 8f1aed4; copy `signs\places.js` and the whole of `town\` with it.
+**In the game, all of it:** the stable, the saloon and the roof line (77ab947), the freight office (476c02e), the store, the ladder and the bank
+(8f1aed4), the assay office (9874f0c). `town.patch` was the last step and is put in.
 
 ## The stable, where the first level begins
 
