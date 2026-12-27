@@ -439,12 +439,13 @@ one copy to each side, inside the big tent only. `paper_hit` for a ball through 
 and at most one in 0.03 s; `target_down` for a gallery's target; `card_up` as a man of card starts to rise;
 `gallery_won` 0.35 s after the last target. Open: the barrel organ's song (three versions, Robin's pick).
 
-## A gold star found, and the end of a level (`assets/sound/wave-8-stings/`, Hank, SD, copied 2026-12-27 from his `out\wave-8-stings`, his commit bbd8242)
+## A gold star, the end of a level, a hidden place (`assets/sound/wave-8-stings/`, Hank, SD, copied 2026-12-27 from his `out\wave-8-stings`, his commits bbd8242 and a492c6c)
 
 A guitar's strings struck up and a small bell; 4 files, 59 KB, in the first load. `star` file 1 for the first star, file 2 for
 the second, `star_last` for the third (each a step of the chord higher, the last one home); `cleared` 0.75 s after the
-event, one beat after the last star, and it rings on under the page of numbers. All at the ear. Started by name in the
-pane; nobody has heard them. Robin's ear: a find or a jingle? Is the end enough for a boss killed?
+event, one beat after the last star, and it rings on under the page of numbers. `secret` (12 KB, the same day) as he steps
+into a hidden place: the stars' strings, more than an octave lower, and no end to it. All at the ear. Started by name in
+the pane; nobody has heard them. Robin's ear: a find or a jingle? Is the end enough for a boss killed?
 
 ## The settings
 

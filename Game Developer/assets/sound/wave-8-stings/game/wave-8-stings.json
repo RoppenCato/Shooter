@@ -48,6 +48,20 @@
       ],
       "event": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level",
       "rate": 32000
+    },
+    "secret": {
+      "files": [
+        "secret_1.ogg"
+      ],
+      "gain": 0.155,
+      "seconds": [
+        1.307
+      ],
+      "peak_ms": [
+        348
+      ],
+      "event": "every level: a hidden place found, as he steps into it. At the ear, not placed",
+      "rate": 32000
     }
   }
 }

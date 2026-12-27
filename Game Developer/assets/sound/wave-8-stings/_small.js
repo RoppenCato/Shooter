@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The stings as the game's files, inside Wade, GD's 60 KB (Hank, SD, 2026-12-27).   node sfx\wave-8-stings\_small.js
-// Run it after tools\sfx-ogg.js on wave-8-stings, which encodes at 48 kHz, quality 4 (72 KB). At 32 kHz, quality 3,
+// The stings as the game's files, inside Wade, GD's 60 KB, and about 11 more for secret (Hank, SD, 2026-12-27).   node sfx\wave-8-stings\_small.js
+// Run it after tools\sfx-ogg.js on wave-8-stings, which encodes at 48 kHz, quality 4 (72 KB without secret). At 32 kHz, quality 3,
 // they weigh 59 KB and are nearer the masters than quality 2 at 48 kHz is (measured: 22 dB under against 20): there is
 // next to nothing above 11 kHz in them to keep. It writes "rate" and "format" into the json.
 'use strict';
@@ -18,4 +18,4 @@ for (const s of Object.values(json.sounds)) {
 }
 json.format = 'ogg vorbis q3'; json.sample_rate = 32000; json.about = json.about.replace('48 kHz', '32 kHz');
 fs.writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
-console.log((all / 1024).toFixed(1) + ' KB in all' + (all > 60 * 1024 ? '   OVER 60 KB' : ''));
+console.log((all / 1024).toFixed(1) + ' KB in all' + (all > 72 * 1024 ? '   OVER 72 KB' : ''));
