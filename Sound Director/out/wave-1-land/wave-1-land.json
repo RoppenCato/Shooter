@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T16:00:21.711Z",
+  "made": "2026-12-27T08:40:54.471Z",
   "sounds": {
     "smash_pot": {
       "files": [
@@ -19,9 +19,7 @@
       "loud_db": -16.4,
       "target_db": -10,
       "use": "view.onSmall 'pot': a clay pot breaks (a ball, or a man running into it). Placed at the pot, after the player's own shot as his other hits; gain by strength (0.5 to 1.4 by the pot's size)",
-      "gain": 0.61,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.61
     },
     "smash_pumpkin": {
       "files": [
@@ -35,9 +33,7 @@
       "loud_db": -15.2,
       "target_db": -10,
       "use": "view.onSmall 'pumpkin': a pumpkin bursts. Placed at the pumpkin, after the player's own shot as his other hits",
-      "gain": 0.531,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.531
     },
     "washing_flap": {
       "files": [
@@ -55,9 +51,7 @@
       "loud_db": -18.7,
       "target_db": -19,
       "use": "view.onSmall 'flap': a sheet snaps in the wind on its line (only within 14 m, every 2.5 to 7 s). Placed at the line; gain times (0.3 + 0.7 x strength)",
-      "gain": 0.282,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+      "gain": 0.282
     },
     "smash_jar": {
       "files": [
@@ -71,9 +65,7 @@
       "loud_db": -15.1,
       "target_db": -10,
       "use": "view.onSmall 'jar': the water jar breaks (one in the town). Placed at the jar, as a pot",
-      "gain": 0.525,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.525
     },
     "tin_over": {
       "files": [
@@ -87,9 +79,7 @@
       "loud_db": -9.2,
       "target_db": -14,
       "use": "view.onSmall 'tin': a can of flowers goes over (none stands in the town yet). Placed at the can",
-      "gain": 0.168,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.168
     },
     "bush_shake": {
       "files": [
@@ -99,15 +89,15 @@
         "bush_shake_4.wav"
       ],
       "seconds": [
-        0.312,
-        0.297,
-        0.345,
-        0.317
+        0.421,
+        0.381,
+        0.461,
+        0.402
       ],
-      "loud_db": -15.2,
+      "loud_db": -11.2,
       "target_db": -18,
       "use": "view.onSmall 'bush': a bush shaken, by a ball or by the player going through. Placed at the bush; gain times (0.3 + 0.7 x strength). A first try made without leaves",
-      "gain": 0.211,
+      "gain": 0.133,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
     },
@@ -125,9 +115,25 @@
       "loud_db": -15.9,
       "target_db": -20,
       "use": "view.onSmall 'mill': the windmill's wheel comes round (once a turn, only within 25 m). Placed at the wheel; gain times (0.3 + 0.7 x strength)",
-      "gain": 0.182,
+      "gain": 0.182
+    },
+    "hens_scatter": {
+      "files": [
+        "hens_scatter_1.wav",
+        "hens_scatter_2.wav",
+        "hens_scatter_3.wav"
+      ],
+      "seconds": [
+        1.197,
+        1.235,
+        1.034
+      ],
+      "loud_db": -10.5,
+      "target_db": -15,
+      "use": "view.onSmall 'hens': the hens scatter (a shot, or a man running at them); placed at them",
+      "gain": 0.174,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
     }
   }
 }

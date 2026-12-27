@@ -131,53 +131,24 @@ function wind() {
 // the two sides of a bed, the louder one's peak at `db`
 function pair(L, R, db) { const g = db - K.toDb(Math.max(K.peakOf(L).peak, K.peakOf(R).peak)); return [K.gain(L, g), K.gain(R, g)]; }
 
-// ---- the engine working: ten chuffs a second, four to a turn of the wheels ----------------------------------------
-const ENG = 4800, EFOLD = 800;
+// ---- the engine working --------------------------------------------------------------------------------------------
+// Real since 2026-12-27 (Robin: "Download sounds you need"): a steam locomotive under way, recorded from the first car
+// (BigSoundBank 3018). Its beat comes round every 705 ms; a sixth faster it comes every 600 ms, which is a beat of the
+// train's clock (100 to the minute), so it keeps time with the wheels, the rattle and the song. Sixteen beats.
+const ENG = 4800, ENGLOOP = 9600, EFOLD = 900;
 function engine() {
-  const r = K.rng(1870), T = [], turn = [0, -4, -1.5, -5];               // the four beats of a turn are never alike
-  for (let i = 1; i <= ENG / CHUFF; i++) {
-    const hz = 560 + 200 * r(), len = 105;
-    const puff = K.shape(K.lp(K.bp(K.noise(len, 'white', 300 + i), hz, 0.6), 2400), 5, 8, 85);            // the steam up the stack
-    const bark = K.shape(K.bp(K.noise(len, 'white', 700 + i), 1500 + 500 * r(), 1.1), 2, 2, 34);          // its sharp front
-    const whump = K.shape(K.lp(K.noise(len, 'brown', 1100 + i), 150), 6, 10, 90);                         // the weight under it
-    const c = K.mix([[K.norm(puff, 0), 0, 0], [K.norm(bark, 0), 0, -8], [K.norm(whump, 0), 0, -9]]);
-    T.push([c, i * CHUFF - 5 + (r() - 0.5) * 4, turn[i % 4] + (r() - 0.5) * 1.6]);
-    if (i % 2 === 0) T.push(K.onPeak(K.lp(hit('kenney/impactMetal_medium_00' + [1, 4][(i / 2) % 2] + '.ogg', 120, 0.6, 70), 3000), i * CHUFF + 50, -17 - 3 * ((i / 2) % 2)));   // the rods
-  }
-  const beats = wrap(K.mix(T, ENG + 600), ENG);
-  const ms = ENG + EFOLD;
-  const roar = fold(even(K.wobble(K.lp(K.hp(K.noise(ms, 'pink', 9), 60), 480), 0.3, 2.5, 4), -21), ENG, EFOLD);            // the fire's draught
-  const hiss = fold(even(K.wobble(K.hp(K.lp(K.noise(ms, 'white', 15), 8000), 3200), 0.5, 0.8, 6), -34), ENG, EFOLD);       // steam at the cylinders
-  return K.norm(round(K.mix([[beats, 0, -1], [roar, 0, 0], [hiss, 0, 0]], ENG), (x) => K.lp(K.hp(x, 45), 7000)), -1);
+  const x = K.cut(K.rate(load('train/bsb_3018.flac'), 705 / 600), 0, ENGLOOP + EFOLD);
+  return K.norm(round(fold(K.peak(K.hp(x, 85), 700, 4, 0.7), ENGLOOP, EFOLD), (y) => K.lp(y, 7000)), -1);
 }
 
-// ---- the whistle: one plain bell of the 1870s, one note ------------------------------------------------------------
-// blasts: [start ms, length ms]. The steam comes on with a breath and the note rises to its pitch; it sags as the
-// cord is let go. Two bells a hair apart for its roughness; the steam's own noise at the note and above it.
+// ---- the whistle ----------------------------------------------------------------------------------------------------
+// Real since 2026-12-27 (Robin: "Download sounds you need"): one engine's own whistle (BigSoundBank 3011, 3013, 3017,
+// 3019), which is a small French one at 1154 Hz. Played at 0.53 of its speed it sounds at 612 Hz, as a big engine's
+// plain bell of the 1870s would, and its blasts are twice as long.
+// blasts: [file, from ms, length ms (of the recording), at ms]
 function whistle(blasts, seed) {
-  const F0 = 612, total = blasts[blasts.length - 1][0] + blasts[blasts.length - 1][1] + 260, N = K.n(total + PRE);
-  const env = new Float32Array(N), hz = new Float32Array(N), chiff = new Float32Array(N);
-  for (const [at, len] of blasts) {
-    const a = K.n(at + PRE), up = K.n(55), hold = K.n(len), rel = K.n(190);
-    for (let i = 0; i < hold + rel && a + i < N; i++) {
-      const t = i / 48;                                                    // ms since the cord was pulled
-      const e = i < up ? Math.pow(i / up, 1.5) : i < hold ? 1 - 0.1 * (i - up) / (hold - up) : 0.9 * Math.pow(1 - (i - hold) / rel, 1.6);
-      env[a + i] = e; chiff[a + i] = Math.exp(-t / 45) * (i < up ? i / up : 1);
-      hz[a + i] = F0 * (1 - 0.085 * Math.exp(-t / 55)) * (i < hold ? 1 : 1 - 0.07 * (i - hold) / rel);
-    }
-  }
-  const flut = K.lp(K.noise(total + PRE, 'white', seed), 45), part = [1, 0.5, 0.33, 0.2, 0.1, 0.06, 0.03];
-  const tone = new Float32Array(N); let p1 = 0, p2 = 0;
-  for (let i = 0; i < N; i++) {
-    if (!env[i]) continue;
-    p1 += 2 * Math.PI * hz[i] / 48000; p2 += 2 * Math.PI * hz[i] * 1.013 / 48000;
-    let s = 0; for (let h = 0; h < part.length; h++) s += part[h] * (Math.sin(p1 * (h + 1)) + 0.42 * Math.sin(p2 * (h + 1) + h));
-    tone[i] = s * env[i] * (1 + 2.2 * flut[i]);
-  }
-  const white = K.noise(total + PRE, 'white', seed + 5);
-  const breath = K.mix([[K.norm(K.bp(white, F0, 5), 0), 0, 0], [K.norm(K.bp(white, F0 * 2, 6), 0), 0, -5], [K.norm(K.hp(K.lp(white, 7000), 1800), 0), 0, -9]]);
-  for (let i = 0; i < N; i++) breath[i] *= env[i] * (0.55 + 2.2 * chiff[i]);
-  const dry = K.mix([[K.norm(tone, 0), 0, 0], [K.norm(breath, 0), 0, -11]]);
+  const r = 612 / 1154, L = blasts.map(([f, from, len, at]) => [K.norm(K.fade(K.rate(K.cut(load('train/bsb_' + f + '.ogg'), from, len), r), 25, 110), 0), at + PRE, 0]);
+  const dry = K.lp(K.hp(K.mix(L), 320), 5500);
   // out over open land: two faint returns and a short roll
   const wet = K.echo(dry, { seed, returns: [[210, -24, 2400], [470, -29, 1700]], tail: { startMs: 40, fallMs: 700, db: -27, fromHz: 3000, toHz: 700 } });
   return K.fade(K.norm(K.trim(K.lp(K.hp(wet, 150), 6500), -50, PRE, 30), -1), 0, 60);
@@ -187,7 +158,7 @@ const SOUNDS = {
   train_engine: { count: 1, make() { return engine(); } },
 
   // 1: one long blast (the level starts). 2: two short ones. 3: a short and a long.
-  train_whistle: { count: 3, make(v) { return whistle([[[0, 1900]], [[0, 380], [640, 420]], [[0, 330], [600, 1150]]][v - 1], 40 + v); } },
+  train_whistle: { count: 3, make(v) { return whistle([[['3011', 860, 1250, 0]], [['3019', 1430, 240, 0], ['3017', 800, 270, 660]], [['3017', 800, 270, 0], ['3013', 3060, 600, 700]]][v - 1], 40 + v); } },
 
   // A man comes off the train onto the ground beside the rail (the player, or an outlaw shot off a roof): he hits,
   // rolls once or twice in the gravel of the roadbed, and is left behind at 13 m a second: the sound darkens and

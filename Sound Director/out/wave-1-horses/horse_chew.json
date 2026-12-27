@@ -1,0 +1,23 @@
+{
+  "name": "horse_chew",
+  "category": "wave-1-horses",
+  "gain": 0.082,
+  "use": "herd.on 'chew': one bout at the hay, near him only (12 m)",
+  "variations": [
+    {
+      "file": "horse_chew_1.wav",
+      "seconds": 1.6,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_chew_2.wav",
+      "seconds": 1.5,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_chew_3.wav",
+      "seconds": 1.7,
+      "peak_dbfs": -1
+    }
+  ]
+}

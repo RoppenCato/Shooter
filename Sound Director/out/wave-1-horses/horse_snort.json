@@ -1,0 +1,28 @@
+{
+  "name": "horse_snort",
+  "category": "wave-1-horses",
+  "gain": 0.191,
+  "use": "herd.on 'snort': the nearest two only, as the game has it",
+  "variations": [
+    {
+      "file": "horse_snort_1.wav",
+      "seconds": 0.626,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_snort_2.wav",
+      "seconds": 0.61,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_snort_3.wav",
+      "seconds": 0.595,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_snort_4.wav",
+      "seconds": 0.5,
+      "peak_dbfs": -1
+    }
+  ]
+}

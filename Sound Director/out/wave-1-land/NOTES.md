@@ -36,7 +36,8 @@ does not give: it will sound thinner there.
 | `smash_jar` | the pot's knock and shards without the earth, and its water: a splash, then the rest running out | the pot's stone and glass; **the Survival game's puddle splash** (`splash_a`; his verdict there: play) |
 | `tin_over` | thin metal falling and coming to rest, a little earth out of it | rubberduck's metal falling, at two thirds of its speed: the recording is a small thin piece, a can of earth is bigger and duller |
 | `mill_creak` | the windmill's wheel coming round: a long groan of wood and iron, an iron squeal low under it, the pump rod's clunk at the end | **the Survival game's hull creaking** (`creak_b`, his pick there) played slower; rubberduck's iron hinge, slowed; Kenney's metal impact at half speed |
-| `bush_shake` | **a first try made without leaves**: a sweep, a dry crackle, two twigs | a cloth's sweep for the branches, a hand truck's wheels on a path above 1.8 kHz for dry leaves, a grass step, the first of two wood cracks. A stand-in until there is a recording of dry leaves (asked of Robin, below) |
+| `bush_shake` | a bush shaken: dry leaves, a sweep, two twigs | **real since 2026-12-27**: feet in dry leaves (BigSoundBank 2889) a little slower, a cloth's sweep under it for the branches, two twigs |
+| `hens_scatter` | the hens scatter: a frightened cry, wings beating away, clucking after | **new 2026-12-27**, all real hens (BigSoundBank 1040, 0282, 0453, wings 2892 to 2894) |
 
 All CC0 (`ref\README.md`); nothing was downloaded; nothing is made from noise.
 
@@ -53,7 +54,8 @@ by the hearing-weighted measure; a sound's files are equally loud.
 | `washing_flap` | 4 | 0.29 to 0.36 s | 0.282 | -19 dB | `flap`: a sheet snaps, only within 14 m, every 2.5 to 7 s; strength 0 to 1 |
 | `smash_jar` | 2 | 0.70, 0.72 s | 0.525 | -10 dB | `jar`: the water jar breaks; one, by the adobe house's door; strength 1.2 |
 | `tin_over` | 2 | 0.60, 0.66 s | 0.168 | -14 dB | `tin`: a can of flowers goes over; none stands in the town yet |
-| `bush_shake` | 4 | 0.30 to 0.35 s | 0.211 | -18 dB | `bush`: a ball through it (`by` 'shot', 0.6 to 1) or the player going through (by his speed); never two closer than 0.22 s |
+| `bush_shake` | 4 | 0.38 to 0.46 s | **0.133** (was 0.211) | -18 dB | `bush`: a ball through it (`by` 'shot', 0.6 to 1) or the player going through (by his speed); never two closer than 0.22 s |
+| `hens_scatter` | 3 | 1.03 to 1.24 s | 0.174 | -15 dB | `hens`: a shot, or a man running at them. The game already looks for this name and plays it as it should |
 | `mill_creak` | 3 | 0.89 to 0.96 s | 0.182 | -20 dB | `mill`: once each turn of 3 to 6 s, only within 25 m; strength 0.2 to 1 by the wind; the wheel is 7.75 m up |
 
 Twenty OGG files, 163 KB together, the largest 11 KB (the budget is 60 KB a file). The nine files of the first
@@ -91,31 +93,11 @@ The names follow the game's `smash_` family. Wade, GD took `smash_pot`, `smash_p
 
 ## What is not made, and why
 
-- **The hens.** A cluck made without a hen would be worse than none. Seven recordings of real hens and wings are
-  listed for Robin's yes (below).
-- **The bush is a stand-in.** It has no leaf in it. Three recordings of dry leaves and twigs are listed for Robin's
-  yes (below); with them it is made again under the same name.
+- **The hens and the bush are real now.** Robin, 2026-12-27, in my chat: "Download sounds you need". The game was silent for the hens
+  and still plays the bush without leaves until Wade, GD copies this folder; that one is in
+  `out\_archive\made-before-the-recordings-2026-12-27\`.
 - **The windmill** is a creak once a turn, not a steady sound: a steady loop is a bed, and beds wait for Robin's
   word.
-
-## The download asked of Robin (nothing is downloaded yet)
-
-For the hens, from BigSoundBank, Joseph Sardin, CC0, no sign-in, 0.85 MB together (sizes of the OGG files):
-
-| Recording | Number | Length | Size |
-| --- | --- | --- | --- |
-| Hen scared | 1040 | 7 s | 190 KB |
-| Annoyed Hen | 0453 | 4 s | 68 KB |
-| Henhouse (several chickens squawking) | 0282 | 18 s | 502 KB |
-| Flight bird #1 to #4 (a bird's wings taking flight) | 2891 to 2894 | short | 27, 21, 20, 21 KB |
-
-For the bush, the same source and licence, 0.8 MB together:
-
-| Recording | Number | Length | Size |
-| --- | --- | --- | --- |
-| Feet in leaves #2 (a step in dry leaves) | 2889 | | 632 KB |
-| Broken twigs #1 (several twigs broken by hand) | 1299 | 5 s | 124 KB |
-| Broken twigs #2 | 1300 | 2 s | 42 KB |
 
 ## For Robin's ear
 
@@ -124,7 +106,8 @@ For the bush, the same source and licence, 0.8 MB together:
 3. **The washing**: a sheet on a line, or a ship's sail? Too heavy?
 4. **The jar**: is the water heard, or only a pot?
 5. **The can**: a tin can going over, or a spoon dropped?
-6. **The bush**: dry brush, or cloth? (It is made without leaves.)
+6. **The bush**: dry brush, or paper?
+6. **The hens**: hens, or a farm film?
 7. **The windmill**: a wheel groaning round, or a door? Tiring, every few seconds beside it?
 
 ## Not tested
@@ -137,5 +120,5 @@ equally loud, every file inside the budget, heard under the player's own shot.
 
 `node sfx\wave-1-land\build.js`, the masters copied from `work\sfx\wave-1-land\` into this folder, then
 `node tools\sfx-level.js out\wave-1-land sfx\wave-1-land\_levels.json --weighted --anchor out\wave-1-guns\revolver_shot_1.wav:1.0`,
-`node tools\sfx-ogg.js out\wave-1-land`, and the previews from `sfx\wave-1-land\_tour.json` and `_tour-more.json` with
+`node tools\sfx-ogg.js out\wave-1-land`, `node sfx\wave-1-horses\_voice.js` (the hens at 24 kHz), and the previews from `sfx\wave-1-land\_tour.json` and `_tour-more.json` with
 `tools\sfx-preview.js`. `build.js` here is a copy of the source.

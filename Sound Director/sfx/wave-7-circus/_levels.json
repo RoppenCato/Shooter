@@ -1,0 +1,49 @@
+{
+  "paper_hit": {
+    "target": -14,
+    "max": 0.12,
+    "even": true,
+    "use": "level 6: a ball through stiff card (a card beast, a card man, a flat of scenery, the paper sea), in place of the ground's hit; placed where it strikes, heard a moment after the shot as the other hits are. The commonest sound of the level: soft"
+  },
+  "target_down": {
+    "target": -11,
+    "max": 0.42,
+    "even": true,
+    "use": "level 6, the shooting gallery: a tin-and-card target knocked flat, a small bell in it (1 E, 2 G, 3 A: by chance, or one note a row); placed at the target"
+  },
+  "gallery_won": {
+    "target": -7,
+    "max": 2.1,
+    "use": "level 6, the shooting gallery: all of them down. Once; placed at the gallery, reach 20 m"
+  },
+  "card_up": {
+    "target": -12,
+    "max": 0.3,
+    "even": true,
+    "use": "level 6: a card man snapping up on his spring; placed at him, started as he starts to rise (its loudest moment is the card against its stop, 0.19 s in: peak_ms)"
+  },
+  "clockwork": {
+    "target": -19,
+    "max": 6,
+    "loop": true,
+    "use": "level 6: cogs and a chain, a loop of 6 s; placed at each machine (the nearest one or two), reach 5 m (a seventh at 12 m)"
+  },
+  "carousel": {
+    "target": -13,
+    "max": 8,
+    "loop": true,
+    "use": "level 6: the carousel turning, a loop of 8 s (a creak up and a creak down, 2 s each: a horse rises and falls in 4 s); placed at the carousel, reach 7 m. The organ is its own sound, placed at the same place"
+  },
+  "wheel_creak": {
+    "target": -14,
+    "max": 12,
+    "loop": true,
+    "use": "level 6: the big wheel turning slowly, a loop of 12 s, a long creak every 2 s; placed at the wheel's axle, reach 9 m"
+  },
+  "canvas": {
+    "target": -21,
+    "max": 14,
+    "loop": true,
+    "use": "level 6, inside the big tent: the canvas breathing in the night wind. A loop of 14 s with one side: play it twice at once, one copy to the left, one to the right started 7 s in and 6 in 100 slower, as the other beds"
+  }
+}

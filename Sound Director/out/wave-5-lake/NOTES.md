@@ -3,6 +3,8 @@
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day. Every choice here is **mine** until Robin has heard it.
 **Nobody has heard any of it**: I cannot hear, and it was built and measured silent.
 **In the game since 2026-12-27** (Wade, GD; "In the game" below says how, and where to try each sound).
+**Five sounds are real recordings since later that day** (Robin, 2026-12-27, in my chat: "Download sounds you need"): the lake, three birds, the
+wheel's water, the copper, the steam let off. The game plays the made ones until Wade, GD copies this folder again.
 
 Robin, 2026-12-27, in Wade, GD's chat: "After that, i want you to create a new map. And get creative! I want the
 theme to be: cozy big village by a big lake. Connected over some small island in the lake, with bridges; some type
@@ -23,7 +25,7 @@ Cozy: nothing here is sharp but a ball striking the water.
   the brewery: the steam engine nearest at 0:53, steam let off at 0:54 and 1:03, a copper on the boil nearest at
   1:00, a barrel rolled at 1:06 and set down at 1:09 · 1:11 out again · 1:16 a jump into the lake, three strokes.
 - `preview-each.mp3` (84 s): **every sound alone and loud.** 0:00 the lake · 0:11, 0:13, 0:16, 0:20 the four birds
-  (lark, sparrow, dove, crow) · 0:24 five wading steps · 0:27 four strokes · 0:33, 0:35 a man into the water · 0:37
+  (three phrases of a bird at dawn, a crow) · 0:24 five wading steps · 0:27 four strokes · 0:33, 0:35 a man into the water · 0:37
   three balls in the water · 0:40 the water wheel · 0:50 the steam engine · 0:59 the copper · 1:08, 1:10 steam ·
   1:12 four steps on a bridge · 1:15 a barrel set down, three · 1:18 a barrel rolling.
 - On the phone page: the World tab, the fourteen rows that start with "The lake village".
@@ -34,21 +36,21 @@ Cozy: nothing here is sharp but a ball striking the water.
 
 | Name | Files | Length | What | Made from | Gain | Size |
 | --- | --- | --- | --- | --- | --- | --- |
-| `lake_bed` | 1 | a loop of 16 s, 16 kHz, played twice | the still lake at first light: water on stones and piles | real oar strokes, small splashes and a small stone into a pond (the library), softened; the Survival game's wave far under; a little air (made) | 0.102 | 55.5 KB |
-| `lake_bird` | 4 | 0.98 to 3.35 s, 24 kHz | a bird far over the water: 1 a lark, 2 a sparrow, 3 a dove, 4 a crow | 1 to 3 **made**, no recording; 4 a real crow (Sonic Pi's sample), put far off | 0.032 | 27.2 KB |
+| `lake_bed` | 1 | a loop of 16 s, 16 kHz, played twice | the still lake at first light: water rippling against wood | **real**: the water under a pontoon ("Pontoon, marina", 1444), as recorded; a thread of air (made) | **0.17** (was 0.102) | 56.4 KB |
+| `lake_bird` | 4 | 0.98 to 2.87 s, 24 kHz | a bird far over the water | 1 to 3 **real**: three phrases of a bird at dawn ("Birds Waking #3", 0999); 4 a real crow (Sonic Pi's sample), put far off | **0.043** (was 0.032) | 50.5 KB |
 | `step_water` | 5 | 0.33 to 0.40 s | a wading step | the library's real splash through a puddle, an oar's swirl under it, a step in wet sand far down | 0.24 | 35.6 KB |
 | `swim_stroke` | 4 | 1.31 to 1.51 s | a swimmer's stroke | the library's real oar stroke ("Rowing slowly"), a hand going in, two drops | 0.202 | 76.3 KB |
 | `splash_in` | 2 | 1.47 to 1.48 s | a man into deep water | real pond splashes slowed to a man's size, the crew's oars for the body, rain on water for what comes down again | 0.447 | 30.0 KB |
 | `ball_water` | 3 | 0.31 to 0.31 s | a ball striking water | a real small stone into a pond, quicker, a flat slap on its front | 0.355 | 19.3 KB |
-| `water_wheel` | 1 | a loop of 8 s, 16 kHz | the brewery's water wheel, one turn | real oar strokes slowed (the paddles), heavy rain slowed (the pour), a wooden cog, the hull's creak at half speed (the axle) | 0.164 | 31.4 KB |
+| `water_wheel` | 1 | a loop of 8 s, 16 kHz | the brewery's water wheel, one turn | real oar strokes slowed (the paddles), **a real watermill's water** ("Watermill", 2768), a wooden cog, the hull's creak at half speed (the axle) | **0.174** (was 0.164) | 30.1 KB |
 | `steam_engine` | 1 | a loop of 4 s, 16 kHz | the steam engine's slow beat | **made**: noise for the breath, a low tone for the piston; the valve's tick is real iron | 0.214 | 16.6 KB |
-| `copper_boil` | 1 | a loop of 8 s, 24 kHz | a copper on the boil | the bubbles, the seething and the steam **made**; the fire is the library's crackle | 0.082 | 35.8 KB |
-| `steam_off` | 2 | 1.07 to 1.59 s | steam let off from a pipe | **made**, no recording | 0.219 | 30.6 KB |
+| `copper_boil` | 1 | a loop of 8 s, 24 kHz | a copper on the boil | **real**: a big pot of broth ("Big broth in a pot", 0491) at two thirds of its speed; the fire is the library's crackle | **0.119** (was 0.082) | 35.7 KB |
+| `steam_off` | 2 | 1.14, 1.56 s | steam let off from a pipe | **real**: a pressure cooker (0805) at under half its speed | **0.188** (was 0.219) | 28.8 KB |
 | `step_bridge` | 4 | 0.20 to 0.23 s | a step on a wooden bridge | the recordings of the game's step on boards, with a deep deck and a loose board under it | 0.191 | 21.0 KB |
 | `barrel_set` | 3 | 0.23 to 0.23 s | a barrel set down | heavy wooden blows lowered, a knock, the library's log, a hoop | 0.246 | 16.6 KB |
 | `barrel_roll` | 1 | a loop of 2.4 s, 16 kHz | a barrel rolling | the wheelbarrow's real rolling (BigSoundBank, in the studio since the cart) with a cask's hollow, staves knocking | 0.174 | 11.1 KB |
 
-**32 files, 407 KB in all** (the budget is 500 KB, and the set loads with the level, not with the game).
+**32 files, 428 KB in all** (the budget is 500 KB, and the set loads with the level, not with the game).
 The gains are in `game\wave-5-lake.json`, set against the six-shooter's shot at 1.0, as every set.
 
 ## What I did differently from the request, and why (mine)
@@ -142,20 +144,10 @@ heard it.
 - All of it is for Robin's ear. What I would ask him: is the lake water, or a tap dripping; the birds: birds, or a
   toy; the wheel: a wheel in water, or rowing; the engine: an engine at ease, or a train; the copper: a boil, or
   mud; the steam: steam, or a tyre.
-- **The made ones are the ones to doubt**: the three small birds, the steam engine, the copper's bubbles, the
-  steam. He picks the plain recording nearly every time (his rule). BigSoundBank (Joseph Sardin, CC0, no sign-in)
-  has a recording for most of them. **Nothing is downloaded; these wait for Robin's yes:**
-
-  | For | Its name there | Number | Length | Size |
-  | --- | --- | --- | --- | --- |
-  | the far birds | Birds Waking #3 | 0999 | 4:06 | 9.6 MB as MP3 (46 MB as WAV) |
-  | water against wood, for the lake | Pontoon, marina | 1444 | 2:24 | 5.6 MB (40 MB) |
-  | the water wheel | Watermill | 2768 | 2:48 | 3.9 MB (47 MB) |
-  | the copper | Big broth in a pot | 0491 | 0:07 | 0.3 MB (0.6 MB) |
-  | the steam | Pressure cooker | 0805 | 1:40 | 3.9 MB (9.3 MB) |
-
-  About 23 MB as MP3. The site has no steam engine that stands still (only trains), no wading, no swimming and no
-  barrel: those stay as they are.
+- **Still made**: the steam engine (only trains were found, none that stands still). Wading, swimming and the barrels are real
+  things put together. The five that became real have their made versions in
+  `out\_archive\made-before-the-recordings-2026-12-27\`; `out\real-recordings\preview.mp3` plays
+  each pair, the made one first.
 - The lake's level: its loudest lap is 22 dB under the shot, the air between two laps far lower. If the lake should
   be more present, that one number moves.
 - An outlaw does not swim (Wade, GD): if one falls in, `splash_in` is all that is heard of it.
@@ -171,7 +163,7 @@ heard it.
 
 ## Where it comes from
 
-Nothing was downloaded for this set. Fetched from Robin's common library with `tools\fetch-common-sounds.mjs`
+Five recordings downloaded 2026-12-27 on Robin's word (`ref\DOWNLOADS-2026-12-27.md`: names, sizes, CC0). Fetched from Robin's common library with `tools\fetch-common-sounds.mjs`
 (copies in `sfx\ref\library\`; all CC0; his verdict there in brackets): `oar_a` (BigSoundBank "Rowing slowly",
 1514; pick), `splash_a` (BigSoundBank's small splashes, 1530 to 1533; plays), `fish_plop_a` and `fish_splash_a`
 (BigSoundBank's small stones into a pond; not yet judged), `rain_water_a` ("Rain on puddle", 1290; plays),

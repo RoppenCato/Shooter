@@ -1,0 +1,23 @@
+{
+  "name": "target_down",
+  "category": "wave-7-circus",
+  "gain": 0.485,
+  "use": "level 6, the shooting gallery: a tin-and-card target knocked flat, a small bell in it (1 E, 2 G, 3 A: by chance, or one note a row); placed at the target",
+  "variations": [
+    {
+      "file": "target_down_1.wav",
+      "seconds": 0.342,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "target_down_2.wav",
+      "seconds": 0.351,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "target_down_3.wav",
+      "seconds": 0.342,
+      "peak_dbfs": -1
+    }
+  ]
+}

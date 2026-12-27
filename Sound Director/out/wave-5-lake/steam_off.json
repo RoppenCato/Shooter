@@ -1,17 +1,17 @@
 {
   "name": "steam_off",
   "category": "wave-5-lake",
-  "gain": 0.219,
+  "gain": 0.188,
   "use": "steam let off from a pipe: placed at the pipe, reach 12 m, one every 9 to 20 s; a puff in the picture with it if there is one",
   "variations": [
     {
       "file": "steam_off_1.wav",
-      "seconds": 1.065,
+      "seconds": 1.136,
       "peak_dbfs": -1
     },
     {
       "file": "steam_off_2.wav",
-      "seconds": 1.589,
+      "seconds": 1.555,
       "peak_dbfs": -1
     }
   ]

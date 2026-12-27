@@ -1,0 +1,136 @@
+{
+  "about": "The wave-7-circus sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "paper_hit": {
+      "files": [
+        "paper_hit_1.ogg",
+        "paper_hit_2.ogg",
+        "paper_hit_3.ogg"
+      ],
+      "gain": 0.463,
+      "seconds": [
+        0.12,
+        0.115,
+        0.096
+      ],
+      "peak_ms": [
+        7,
+        5,
+        4
+      ],
+      "event": "level 6: a ball through stiff card (a card beast, a card man, a flat of scenery, the paper sea), in place of the ground's hit; placed where it strikes, heard a moment after the shot as the other hits are. The commonest sound of the level: soft"
+    },
+    "target_down": {
+      "files": [
+        "target_down_1.ogg",
+        "target_down_2.ogg",
+        "target_down_3.ogg"
+      ],
+      "gain": 0.485,
+      "seconds": [
+        0.342,
+        0.351,
+        0.342
+      ],
+      "peak_ms": [
+        6,
+        6,
+        6
+      ],
+      "event": "level 6, the shooting gallery: a tin-and-card target knocked flat, a small bell in it (1 E, 2 G, 3 A: by chance, or one note a row); placed at the target"
+    },
+    "gallery_won": {
+      "files": [
+        "gallery_won_1.ogg"
+      ],
+      "gain": 0.631,
+      "seconds": [
+        2.08
+      ],
+      "peak_ms": [
+        1032
+      ],
+      "event": "level 6, the shooting gallery: all of them down. Once; placed at the gallery, reach 20 m"
+    },
+    "card_up": {
+      "files": [
+        "card_up_1.ogg",
+        "card_up_2.ogg"
+      ],
+      "gain": 0.569,
+      "seconds": [
+        0.28,
+        0.294
+      ],
+      "peak_ms": [
+        188,
+        202
+      ],
+      "event": "level 6: a card man snapping up on his spring; placed at him, started as he starts to rise (its loudest moment is the card against its stop, 0.19 s in: peak_ms)"
+    },
+    "clockwork": {
+      "files": [
+        "clockwork_1.ogg"
+      ],
+      "gain": 0.137,
+      "seconds": [
+        6
+      ],
+      "peak_ms": [
+        572
+      ],
+      "event": "level 6: cogs and a chain, a loop of 6 s; placed at each machine (the nearest one or two), reach 5 m (a seventh at 12 m)",
+      "loop": true,
+      "rate": 24000
+    },
+    "carousel": {
+      "files": [
+        "carousel_1.ogg"
+      ],
+      "gain": 0.224,
+      "seconds": [
+        8
+      ],
+      "peak_ms": [
+        2164
+      ],
+      "event": "level 6: the carousel turning, a loop of 8 s (a creak up and a creak down, 2 s each: a horse rises and falls in 4 s); placed at the carousel, reach 7 m. The organ is its own sound, placed at the same place",
+      "loop": true,
+      "rate": 16000
+    },
+    "wheel_creak": {
+      "files": [
+        "wheel_creak_1.ogg"
+      ],
+      "gain": 0.18,
+      "seconds": [
+        12
+      ],
+      "peak_ms": [
+        4526
+      ],
+      "event": "level 6: the big wheel turning slowly, a loop of 12 s, a long creak every 2 s; placed at the wheel's axle, reach 9 m",
+      "loop": true,
+      "rate": 16000
+    },
+    "canvas": {
+      "files": [
+        "canvas_1.ogg"
+      ],
+      "gain": 0.157,
+      "seconds": [
+        14
+      ],
+      "peak_ms": [
+        7190
+      ],
+      "event": "level 6, inside the big tent: the canvas breathing in the night wind. A loop of 14 s with one side: play it twice at once, one copy to the left, one to the right started 7 s in and 6 in 100 slower, as the other beds",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    }
+  }
+}

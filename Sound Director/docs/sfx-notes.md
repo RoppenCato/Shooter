@@ -292,3 +292,17 @@ What that showed here, for the next sound:
 - `kenney\bookPlace1` to `3` start soft and peak 40 to 80 ms in: cut from just before the peak when the sound
   must come at once.
 - `tools\sfx-measure.js` reads WAV only: a FLAC or an OGG is loaded with the kit and saved first.
+
+## Making a made sound again from a recording (2026-12-27)
+
+- **Fit the recording to what the game counts on**, not the game to it: find the beat (the steam engine came round every
+  705 ms) and play it so much faster that it falls on the clock (600 ms); find the note (the whistle, 1154 Hz) and play it so
+  much slower that it is the old one (612 Hz). Then the code and the song need no change.
+- **A hoof is two touches**, about 40 to 60 ms apart, the second the louder. The kit's `knock` cuts at the loudest moment, so it
+  gets the second alone: right for one short clop. For the pair, cut from the first.
+- **A recording is less bright than noise.** After the swap look at the 1 to 4 kHz share again: the real hoof had almost none
+  and got the top of a step on dirt over it.
+- **Two builds of one set in one day:** `tools\sfx-level.js --only a,b` keeps the other gains, but `tools\sfx-ogg.js` writes every file
+  of the set again. Put the untouched ones back (`git checkout -- <the files>`) so the game sees only what changed.
+- **BigSoundBank's files**: `https://bigsoundbank.com/UPLOAD/ogg/<number, four digits>.ogg`. Cut with the kit, not with ffmpeg's `-ss`
+  (its cuts in these OGGs are not exact).

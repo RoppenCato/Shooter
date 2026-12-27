@@ -1,0 +1,23 @@
+{
+  "name": "horse_cry",
+  "category": "wave-1-horses",
+  "gain": 0.221,
+  "use": "herd.on 'rear': a short cry as he rears, a shot very near",
+  "variations": [
+    {
+      "file": "horse_cry_1.wav",
+      "seconds": 1.472,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_cry_2.wav",
+      "seconds": 0.931,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_cry_3.wav",
+      "seconds": 1.322,
+      "peak_dbfs": -1
+    }
+  ]
+}

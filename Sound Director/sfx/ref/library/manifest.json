@@ -385,5 +385,72 @@
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
     ],
     "taken": "2026-12-27"
+  },
+  "book_close_c": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/ui",
+    "set": "ui",
+    "group": "ui",
+    "files": [
+      "book_close_c_1.wav",
+      "book_close_c_2.wav",
+      "book_close_c_3.wav",
+      "book_close_c_4.wav"
+    ],
+    "gain": 0.754,
+    "use": "the Lore Book shutting (Robin's C)",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\ui\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "book_page_b": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/ui",
+    "set": "ui",
+    "group": "ui",
+    "files": [
+      "book_page_b_1.wav",
+      "book_page_b_2.wav",
+      "book_page_b_3.wav",
+      "book_page_b_4.wav"
+    ],
+    "gain": 0.127,
+    "use": "a page turning (Robin's B)",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\ui\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "sail_fill_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/ships",
+    "set": "ships",
+    "group": "ships",
+    "files": [
+      "sail_fill_a_1.wav",
+      "sail_fill_a_2.wav",
+      "sail_fill_a_3.wav",
+      "sail_fill_a_4.wav"
+    ],
+    "gain": 0.606,
+    "use": "the sail catching the wind as it is set (raw flag snaps); once",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\ships\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "fish_cast_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/fishing",
+    "set": "fishing",
+    "group": "fishing",
+    "files": [
+      "fish_cast_a_1.wav",
+      "fish_cast_a_2.wav",
+      "fish_cast_a_3.wav"
+    ],
+    "gain": 0.225,
+    "use": "the cast: a rod's whip and the line hissing out (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\fishing\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
   }
 }

@@ -1,0 +1,23 @@
+{
+  "name": "horse_drink",
+  "category": "wave-1-horses",
+  "gain": 0.045,
+  "use": "herd.on 'drink': three swallows at the trough, near him only (12 m)",
+  "variations": [
+    {
+      "file": "horse_drink_1.wav",
+      "seconds": 1.237,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_drink_2.wav",
+      "seconds": 1.26,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "horse_drink_3.wav",
+      "seconds": 1.219,
+      "peak_dbfs": -1
+    }
+  ]
+}

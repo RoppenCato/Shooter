@@ -39,12 +39,14 @@ function stretch(file, fromMs, lenMs, rate, inMs, outMs) {
 }
 function finish(x, lpHz) { return K.fade(K.norm(K.trim(K.lp(K.hp(x, 40), lpHz || 7000), -55, PRE, 12), -1), 0, 8); }
 
-// the hoof itself, shared by the three: a hard dry knock (the horn and the iron), packed dirt under it, his weight
+// the hoof itself, shared by the three. Real since 2026-12-27 (Robin: "Download sounds you need"): a horse walking on
+// a path (BigSoundBank 1854), its four cleanest hoof beats, slower for the stamp; under it the grit of packed dirt (only
+// its top: the recording is nearly all between 250 and 1000 Hz) and a little of his weight. (Until then: the library's log thud for the horn and the iron.)
 function hoof(v, hard) {
-  const kn = K.hp(knock('library/logthud_v_' + [1, 3, 2, 1][v - 1] + '.wav', 150, [1.0, 0.94, 1.06, 0.9][v - 1] * (hard ? 0.88 : 1), 4), 170);
-  const dirt = K.hp(knock('kenney/footstep0' + [7, 1, 8, 0][v - 1] + '.ogg', 180, [0.9, 0.86, 0.9, 0.88][v - 1] * (hard ? 0.92 : 1), 6), 110);
+  const real = K.hp(knock('animals/bsb_1854_' + 'abcd'[v - 1] + '.flac', hard ? 190 : 160, (hard ? 0.82 : 1) * [1, 1, 1, 1.05][v - 1], 8), 90);
+  const dirt = K.hp(knock('kenney/footstep0' + [7, 1, 8, 0][v - 1] + '.ogg', 180, [0.9, 0.86, 0.9, 0.88][v - 1] * (hard ? 0.92 : 1), 8), 650);
   const weight = K.lp(take('kenney/impactSoft_heavy_00' + [1, 3, 0, 4][v - 1] + '.ogg', hard ? 240 : 170, hard ? 0.9 : 1.0), 200);
-  return K.mix([[dirt, 0, hard ? -5 : -2], [kn, 0, hard ? 0 : -1], [weight, 1, hard ? -11 : -15]]);
+  return K.mix([[real, 0, 0], [dirt, 0, hard ? -5 : -7], [weight, 7, hard ? -11 : -17]]);
 }
 // grit: a moment of a small wheel rolling on a gravel path, only what is above 1.2 kHz
 const grit = (v, lenMs) => K.hp(stretch('cart/bsb_1317.ogg', [6900, 7600, 8300, 9100][v - 1], lenMs, 1, 2, lenMs * 0.8), 1200);
@@ -86,6 +88,32 @@ const SOUNDS = {
     const leather = K.lp(stretch('kenney/clothBelt2.ogg', 90, 300, 0.8, 30, 140), 5000);
     const again = K.lp(knock('rubberduck/wood_hit_08.ogg', 110, [1.05, 1.0, 1.1][v - 1], 5), 1500);
     return finish(K.mix([[rope, PRE, -6], [rail, PRE + 22, -5], [creak, PRE + 55, 0], [leather, PRE + 120, -13], [again, PRE + [455, 520, 480][v - 1], -11]]), 6500);
+  } },
+
+  // ---- his voice and his mouth (2026-12-27, Robin: "Download sounds you need"; real horses, BigSoundBank) ----
+  // A snort: the recordings as they are.
+  horse_snort: { count: 4, make(v) {
+    const [f, from, len] = [['0286', 190, 640], ['0285', 60, 640], ['1543', 25, 600], ['0287', 25, 560]][v - 1];
+    return finish(stretch('animals/bsb_' + f + '.ogg', from, len, 1, 6, 160), 9000);
+  } },
+
+  // A short cry as he rears, frightened by a shot very near: the recordings as they are.
+  horse_cry: { count: 3, make(v) {
+    const [f, from, len] = [['0284', 20, 1500], ['1541', 90, 960], ['1542', 50, 1400]][v - 1];
+    return finish(stretch('animals/bsb_' + f + '.ogg', from, len, 1, 15, 220), 9000);
+  } },
+
+  // Chewing at the hay: a bout of it, a second and a half.
+  horse_chew: { count: 3, make(v) {
+    return finish(stretch('animals/bsb_0497.ogg', [560, 5300, 7480][v - 1], [1600, 1500, 1700][v - 1], 1, 40, 260), 8000);
+  } },
+
+  // Drinking at the trough. No recording of a horse drinking was found: a man's gulps from a gourd, slower so the
+  // throat is large, three in a row, and the water his lips move (the library's oar, softly).
+  horse_drink: { count: 3, make(v) {
+    const G = [6370, 4620, 5470, 3740], g = (n, r) => K.lp(K.hp(stretch('animals/bsb_3247.ogg', G[n], 260, r, 8, 120), 170), 2600);
+    const o = [[0, 1, 2], [1, 3, 0], [2, 0, 1]][v - 1], water = K.lp(stretch('library/oar_a_' + v + '.wav', 120, 1300, 0.95, 120, 500), 3000);
+    return finish(K.mix([[water, PRE, -10], [g(o[0], 0.7), PRE + 120, 0], [g(o[1], 0.66), PRE + 560, -1], [g(o[2], 0.72), PRE + [980, 1010, 960][v - 1], -3]]), 6000);
   } },
 
   // ---- the same three on a wooden floor (2026-12-26: Wade, GD's stock car on the Noon Train holds two of the town's

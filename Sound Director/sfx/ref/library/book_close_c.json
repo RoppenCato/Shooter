@@ -1,0 +1,28 @@
+{
+  "name": "book_close_c",
+  "category": "ui",
+  "gain": 0.754,
+  "use": "the Lore Book shutting (Robin's C)",
+  "variations": [
+    {
+      "file": "book_close_c_1.wav",
+      "seconds": 0.171,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "book_close_c_2.wav",
+      "seconds": 0.176,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "book_close_c_3.wav",
+      "seconds": 0.165,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "book_close_c_4.wav",
+      "seconds": 0.174,
+      "peak_dbfs": -1
+    }
+  ]
+}

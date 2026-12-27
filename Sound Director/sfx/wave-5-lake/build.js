@@ -94,23 +94,15 @@ function bubbles(ms, perSec, fLo, fHi, seed, ring) {
 // with a soft start and their top taken off), its small splashes slowed, now and then the small stone into a pond as
 // a drop from a pile. Under them the lake breathing: the Survival game's wave, slowed and far down, three round the
 // loop. And a little of the morning's own air, so that between two laps it is not empty.
+// Real since 2026-12-27 (Robin: "Download sounds you need"): the ripple of water under a pontoon
+// (BigSoundBank 1444), nineteen seconds of it as it is, in place of the laps laid one by one; the morning's thin air
+// a long way under it.
 const LAKE = 16000, LFOLD = 2500;
 function lake() {
-  const r = K.rng(501), L = [];
-  for (let t = 350; t < LAKE - 100; t += 750 + 1050 * r()) {
-    const kind = r(); let x, db;
-    if (kind < 0.6) { x = K.lp(piece('library/oar_a_' + (1 + Math.floor(r() * 4)) + '.wav', 60 + 280 * r(), 520 + 260 * r(), 0.76 + 0.26 * r(), 90 + 90 * r(), 330), 1800 + 1300 * r()); db = -5 - 6 * r(); }
-    else if (kind < 0.86) { x = K.lp(piece('library/splash_a_' + (3 + Math.floor(r() * 2)) + '.wav', 0, 360, 0.68 + 0.16 * r(), 45, 250), 2300 + 1000 * r()); db = -8 - 5 * r(); }
-    else { x = K.lp(piece('library/fish_plop_a_' + (1 + Math.floor(r() * 3)) + '.wav', 0, 320, 0.85 + 0.2 * r(), 6, 220), 3200); db = -12 - 6 * r(); }
-    L.push([x, t, db]);
-  }
-  const laps = wrap(K.mix(L, LAKE + 1500), LAKE);
-  const wash = wrap(K.mix([1, 3, 2].map((v, k) => [K.lp(K.fade(K.norm(K.rate(load('library/wave_v_' + v + '.wav'), 0.62), 0), 900, 1800), 1300), 400 + k * LAKE / 3, k === 2 ? -3 : 0]), LAKE + 7000), LAKE);
   const ms = LAKE + LFOLD;
-  const air = K.wobble(K.lp(K.hp(K.noise(ms, 'pink', 502), 140), 800), 0.3, 0.22, 503);
-  const thin = K.wobble(K.lp(K.hp(K.noise(ms, 'white', 504), 2400), 5200), 0.6, 0.3, 505);
-  const under = fold(K.mix([[even(air, -34), 0, 0], [even(thin, -47), 0, 0]], ms), LAKE, LFOLD);
-  return K.mix([[even(laps, -25), 0, 0], [even(wash, -28), 0, 0], [under, 0, 0]], LAKE);
+  const water = fold(K.lp(K.hp(K.cut(load('lake/bsb_1444.flac'), 100, ms), 110), 5000), LAKE, LFOLD);
+  const thin = fold(K.wobble(K.lp(K.hp(K.noise(ms, 'white', 504), 2400), 5200), 0.6, 0.3, 505), LAKE, LFOLD);
+  return K.mix([[even(water, -25), 0, 0], [even(thin, -48), 0, 0]], LAKE);
 }
 
 // ---- the far birds ----------------------------------------------------------------------------------------------------
@@ -147,7 +139,8 @@ function wheel() {
   const turn = wrap(K.mix(L, WHEEL + 3000), WHEEL);
   const ms = WHEEL + WFOLD, N = K.n(ms), hump = new Float32Array(N);
   for (let i = 0; i < N; i++) hump[i] = 0.5 + 0.5 * Math.sin(2 * Math.PI * (i / K.SR - 0.3));                                 // the pour swells once a paddle
-  const pour = fold(swell(K.lp(K.hp(K.rate(K.cut(load('library/rain_heavy_v_1.wav'), 1000, ms * 0.6 + 50), 0.6), 220), 5200), hump, 0.6, 1), WHEEL, WFOLD);
+  // Real since 2026-12-27 (Robin: "Download sounds you need"): a watermill's own water (BigSoundBank 2768)
+  const pour = fold(swell(K.lp(K.hp(K.cut(load('lake/bsb_2768.flac'), 100, ms), 160), 5200), hump, 0.6, 1), WHEEL, WFOLD);
   const mass = fold(K.lp(K.hp(K.noise(ms, 'brown', 531), 40), 95), WHEEL, WFOLD);
   return K.mix([[even(turn, -20), 0, 0], [even(pour, -24), 0, 0], [even(mass, -30), 0, 0]], WHEEL);
 }
@@ -178,17 +171,17 @@ function engine() {
 // A copper on the boil: a rolling boil in a big vessel. Large bubbles, low and slow, ringing in the copper (two
 // bands lifted, as a kettle the size of a man would); smaller ones over them; the surface seething; steam; and the
 // fire under it (the library's crackle, at two speeds so it does not come round with the loop's eighths).
+// Real since 2026-12-27 (Robin: "Download sounds you need"): a big pot of broth on the boil (BigSoundBank 0491), at two
+// thirds of its speed, so the vessel is larger; the copper's own ring lifted, the fire's crackle under it.
 const BOIL = 8000, BFOLD = 1500;
 function copper() {
-  const big = round(bubbles(BOIL, 50, 105, 420, 571, 1.5), (y) => K.peak(K.peak(y, 235, 7, 2.5), 610, 5, 3));
-  const small = bubbles(BOIL, 130, 420, 1700, 572);
   const ms = BOIL + BFOLD;
-  const seethe = fold(K.wobble(K.wobble(K.lp(K.hp(K.noise(ms, 'white', 573), 1500), 5200), 0.5, 7, 574), 0.5, 0.6, 575), BOIL, BFOLD);
-  const steam = fold(K.wobble(K.bp(K.noise(ms, 'white', 576), 4300, 0.7), 0.4, 0.35, 577), BOIL, BFOLD);
+  const broth = fold(K.peak(K.peak(K.lp(K.hp(K.cut(K.rate(load('lake/bsb_0491.ogg'), 0.67), 150, ms), 90), 6000), 235, 5, 2), 610, 4, 2), BOIL, BFOLD);
+  const steam = fold(K.wobble(K.lp(K.hp(K.cut(K.rate(load('lake/bsb_0805.flac'), 0.5), 200, 8400), 1500), 6000), 0.4, 0.35, 577), BOIL, 380);
   const tile = (x, times) => { const y = new Float32Array(K.n(BOIL)); for (let k = 0; k < times; k++) y.set(x.subarray(0, Math.min(x.length, y.length - Math.round(k * y.length / times))), Math.round(k * y.length / times)); return y; };
   const f1 = load('library/fire_burn_man_a_1.wav'), f2 = K.rate(load('library/fire_burn_man_a_2.wav'), 0.75);
   const fire = K.lp(K.mix([[tile(f1, 4), 0, 0], [tile(f2, 3), 0, -2]], BOIL), 6000);
-  return K.lp(K.sat(K.norm(K.mix([[even(big, -19), 0, 0], [even(small, -23), 0, 0], [even(seethe, -28), 0, 0], [even(steam, -39), 0, 0], [even(fire, -33), 0, 0]], BOIL), -3), 2.5), 9000);
+  return K.lp(K.sat(K.norm(K.mix([[even(broth, -19), 0, 0], [even(steam, -40), 0, 0], [even(fire, -33), 0, 0]], BOIL), -3), 2.5), 9000);
 }
 
 // A barrel rolled on its side: the wheelbarrow's real rolling (BigSoundBank, in the studio since the cart), its top
@@ -216,11 +209,10 @@ const SOUNDS = {
   // dove: coo-OO, oo, oo), all three made; 4 a crow, a real one (Sonic Pi's sample), put far off.
   lake_bird: { count: 4, make(v) {
     let x;
-    if (v === 1) x = K.mix([[chirp(190, 3500, 3150, { vib: 0.004 }), 0, -3], [chirp(260, 3050, 2500, { bend: 0.7 }), 230, 0], [chirp(150, 2900, 2950), 560, -5], [chirp(330, 2700, 2050, { bend: 0.8, vib: 0.006 }), 740, -1], [chirp(240, 2250, 1900, { hold: 0.3 }), 1110, -6]]);
-    else if (v === 2) { const L = []; for (let k = 0; k < 7; k++) L.push([chirp(46, 3750 + 50 * k, 3250, { in: 3, hold: 0.3 }), k * 78, -6 + k * 0.6]); L.push([chirp(210, 3100, 3450, { trem: 0.5, tremHz: 42 }), 610, 0], [chirp(260, 3450, 2900, { trem: 0.5, tremHz: 38 }), 860, -2]); x = K.mix(L); }
-    else if (v === 3) x = K.mix([[chirp(380, 420, 470, { h2: 0.04, in: 3 }), 0, -5], [chirp(620, 540, 455, { h2: 0.04, in: 4, bend: 1.6 }), 400, 0], [chirp(430, 450, 440, { h2: 0.04, in: 3 }), 1250, -4], [chirp(430, 450, 438, { h2: 0.04, in: 3 }), 1830, -5], [chirp(450, 448, 432, { h2: 0.04, in: 3 }), 2420, -7]]);
+    // 1 to 3: Real since 2026-12-27 (Robin: "Download sounds you need"): a bird singing at dawn (BigSoundBank 0999), three of its phrases
+    if (v < 4) x = K.fade(K.hp(K.cut(load('lake/bsb_0999_' + 'abc'[v - 1] + '.flac'), [180, 160, 160][v - 1], [2420, 2360, 1300][v - 1]), 900), 40, 260);
     else { const c = K.trim(load('sonicpi/misc_crow.flac'), -40, 5, 60); x = K.cut(c, 0, 1500); }
-    const y = v === 3 ? far(K.norm(x, 0), 1500, 250) : v === 4 ? far(K.norm(x, 0), 2600, 500) : far(K.norm(x, 0));
+    const y = v === 4 ? far(K.norm(x, 0), 2600, 500) : far(K.norm(x, 0));
     return K.fade(K.norm(K.trim(y, -50, PRE, 30), -1), 0, 120);
   } },
 
@@ -266,13 +258,14 @@ const SOUNDS = {
   // Steam let off from a pipe: the valve opens with a spit, the steam rushes and falls as the pressure goes (a band
   // that drops, a thin whistle of the pipe in it), and it sputters out. Made: no recording of steam is on this PC.
   steam_off: { count: 2, make(v) {
-    const ms = v === 1 ? 1700 : 2300, N = K.n(ms), c = new Float32Array(N), sput = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const u = i / N; c[i] = Math.pow(1 - u, 1.4); sput[i] = u < 0.62 ? 1 : 0.5 + 0.5 * Math.sin(2 * Math.PI * (13 + 9 * u) * i / K.SR); }
+    const ms = v === 1 ? 1700 : 2300, N = K.n(ms), sput = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const u = i / N; sput[i] = u < 0.62 ? 1 : 0.5 + 0.5 * Math.sin(2 * Math.PI * (13 + 9 * u) * i / K.SR); }
     const env = (x, fall) => K.shape(x, 14, v === 1 ? 240 : 420, fall);
-    const rush = env(K.hp(moan(K.noise(ms, 'white', 600 + v), 1700, 4300, 0.8, c), 700), ms * 0.75);
-    const pipe = env(moan(K.noise(ms, 'white', 610 + v), 1500, v === 1 ? 2300 : 2050, 14, c), ms * 0.55);
+    // Real since 2026-12-27 (Robin: "Download sounds you need"): the steam of a pressure cooker let off (BigSoundBank 0805), at
+    // under half its speed, so the pipe is larger
+    const rush = env(K.hp(K.cut(K.rate(load('lake/bsb_0805.flac'), [0.42, 0.36][v - 1]), [900, 2600][v - 1], ms), 500), ms * 0.75);
     const spit = K.norm(K.shape(K.lp(K.hp(K.noise(160, 'brown', 620 + v), 60), 260), 3, 30, 120), 0);
-    return finish(swell(K.mix([[K.norm(rush, 0), PRE, 0], [K.norm(pipe, 0), PRE, -12], [spit, PRE, -7]], ms), sput, 0, 1), 6500, -45);
+    return finish(swell(K.mix([[K.norm(rush, 0), PRE, 0], [spit, PRE, -7]], ms), sput, 0, 1), 6500, -45);
   } },
 
   // A step on a wooden bridge: the step on boards the game has (the same recordings: the heel's knock, the board's

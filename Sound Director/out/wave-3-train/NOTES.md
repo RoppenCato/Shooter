@@ -1,6 +1,7 @@
 # The Noon Train: being on a steam train under way (Hank, SD, 2026-12-26)
 
-**A first try, made without a recording of a train.** All of it is mine until Robin has heard it. **In the game** since Wade, GD's def6c50 (2026-12-26).
+**The engine and the whistle are a real steam train since 2026-12-27** ("Real since", below; the game still plays the
+made ones until Wade, GD copies this folder). The rest is a first try made without one. All of it is mine until Robin has heard it. **In the game** since Wade, GD's def6c50 (2026-12-26).
 
 Robin, 2026-12-26, in Wade, GD's chat: "Build a train level. A moving train that you are on. You need to progress
 all the way ti the front to take down the leader of the train." Wade, GD asked for the sound the same day: level 3,
@@ -26,8 +27,8 @@ the engine close · 0:39 the whistle, two short · 0:42.6 two shots, a man off t
 |---|---|---|---|---|---|
 | `train_bed` | `game\train_bed.ogg`, two sides | 38.400 s, a loop | 434 KB | 0.18 | the car's rumble, the wheels over the rail joints, the wooden car working (a creak, a lamp's chain, a loose board, thirteen in the loop) |
 | `train_wind` | `game\train_wind.ogg`, two sides | 36.000 s, a loop | 410 KB | 0.15 on a roof | the wind out in the open: beating on the ear, the push of the air, air past the ear; each ear its own |
-| `train_engine` | `game\train_engine_1.ogg`, mono | 4.800 s, a loop | 46 KB | 0.168 at the cab | the engine working: ten chuffs a second, four to a turn of the wheels and no two alike, the fire's draught, the rods, steam |
-| `train_whistle` | `_1` to `_3`, mono | 2.5, 1.7, 2.4 s | 22, 16, 21 KB | 0.276 | one plain bell, one note (612 Hz): 1 one long blast, 2 two short, 3 a short and a long |
+| `train_engine` | `game\train_engine_1.ogg`, mono | 9.600 s, a loop | 81 KB | 0.15 at the cab | the engine working: a real steam locomotive under way, sixteen beats |
+| `train_whistle` | `_1` to `_3`, mono | 2.8, 1.5, 2.2 s | 21, 13, 18 KB | 0.232 | a real engine's whistle, one note (612 Hz): 1 one long blast, 2 two short, 3 a short and a long |
 | `fell_off` | `_1`, `_2`, mono | 1.25, 1.31 s | 14 KB each | 0.427 | a man onto the ground beside the rail: the hit, two rolls in the gravel, left behind (it darkens and dies). No voice in it |
 | `coupling` | `_1` to `_3`, mono | 0.40, 0.30, 0.29 s | 6 to 7 KB | 0.313 | the link and pin knocking as the slack runs in, the iron plate shifting, the chain |
 
@@ -194,30 +195,30 @@ the Survival game's hull creaking (Robin's pick there) and Kenney's creaks; the 
 the fall is BigSoundBank's body falls with the grit of a hand truck on a path; the coupling is the Rubberduck pack's
 iron slam and hits and a sheet of metal.
 
-## Real recordings found, waiting for Robin's yes
+## Real since 2026-12-27: the engine and the whistle
 
-BigSoundBank has a steam train recorded in Martel, France, by Joseph Sardin: free for any use (CC0), no sign-in.
-Fourteen recordings, 7.0 MB together. On his yes the same keys are made again from them, and nothing in the game has
-to change.
+Robin, 2026-12-27, in my chat: "Download sounds you need". BigSoundBank's steam train, recorded in Martel, France, by Joseph Sardin
+(CC0). The names stay; the files, the lengths and the gains change:
 
-| What for | Recording | Length | Size |
-|---|---|---|---|
-| the engine, the bed | "Steam Locomotive #2" (3018), running, from the first car | 3:45 | 3.2 MB |
-| | "Steam locomotive #1" (3016), the same | 1:04 | 0.9 MB |
-| the engine, the coupling | "Steam locomotive, between 2 wagons" (3020) | 0:35 | 0.3 MB |
-| the whistle | "Hiss of steam train #3" to "#7" (3011, 3013, 3014, 3017, 3019): the whistle of that train | 2 to 4 s | 15 to 32 KB each |
-| | "Steam locomotive, stop" (3015): stopping and whistling | 0:06 | 55 KB |
-| the steam | "Hiss of steam train #1", "#2" (0227, 0228) | 5 s, 8 s | 87, 186 KB |
-| the wind | "Strong wind #2" (0152) | 0:50 | 1.5 MB |
-| the roll in the gravel | "Step on gravels" (0085), "Footsteps on gravels #1" (0510) | 8 s, 10 s | 246, 361 KB |
+| Sound | Was (made) | Is (real) |
+| --- | --- | --- |
+| `train_engine` | a loop of 4.8 s, gain 0.168, ten chuffs a second | a loop of **9.6 s**, gain **0.15**: "Steam Locomotive #2" (3018) a sixth faster. Its own beat, 705 ms, then comes every 600 ms, a beat of the train's clock (100 to the minute): it keeps time with the wheels, the rattle and the song |
+| `train_whistle` | gain 0.276, sines and a breath of noise | gain **0.232**: that engine's whistle (3011, 3013, 3017, 3019) at half its speed, so the small French whistle becomes a big plain bell on the same note as before; the land's echo is made |
+
+The code needs nothing: the game takes a loop's length from the file. The made ones are in `out\_archive\made-before-the-recordings-2026-12-27\`.
+
+Measured and left: 3016 and 3020 (the engine from other places) are steady rumble that the bed already is; the stop (3015),
+the steam (0227, 0228), the wind (0152) and the gravel (0085, 0510) are on disk for a day they are wanted. **The bed, the wind and the fall stay as
+they were**: the bed is laid out on Wade, GD's clock and the cars' lengths, which no recording is, and I would hear from Robin about
+the wind before I change it.
 
 ## Open, and not tested
 
 - **Nobody has heard any of it**, and I cannot hear. Every level is by measure.
-- **The whistle is the weakest**: a note made of sines with a breath of noise. It may sound like a machine's tone and
-  not like steam. The real one is in the list above.
-- The engine's chuff at ten a second is the true rate at this speed; it may read as a flutter and not as "chuff
-  chuff". If Robin wants the slow chuff of a train pulling away, that is a choice of feeling over the true number.
+- **The whistle** was the weakest and is real now. At half its speed it may sound tired; the other way is its own speed, an
+  octave higher and thinner.
+- The real engine is a steady working roar with a soft beat, not a clear "chuff chuff": that is what one is at speed. If Robin
+  wants the slow chuff of a train pulling away, that is a choice of feeling over the true thing.
 - Whether the wheels in step with the music is felt as a drum or as a fight with it: not heard, and the music is not
   rendered yet.
 - The first load is settled (Wade, GD, 2026-12-26): 14.5 of 15 MB, the lengths stay as they are.

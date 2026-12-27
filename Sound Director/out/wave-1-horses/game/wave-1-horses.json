@@ -11,18 +11,18 @@
         "horse_step_3.ogg",
         "horse_step_4.ogg"
       ],
-      "gain": 0.202,
+      "gain": 0.257,
       "seconds": [
         0.147,
-        0.155,
-        0.144,
-        0.152
+        0.147,
+        0.148,
+        0.147
       ],
       "peak_ms": [
-        7,
         9,
-        7,
-        6
+        10,
+        10,
+        10
       ],
       "event": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain times (0.5 + 0.5 x strength); the nearest three horses only"
     },
@@ -32,16 +32,16 @@
         "horse_stamp_2.ogg",
         "horse_stamp_3.ogg"
       ],
-      "gain": 0.372,
+      "gain": 0.452,
       "seconds": [
-        0.19,
-        0.198,
-        0.183
+        0.197,
+        0.205,
+        0.194
       ],
       "peak_ms": [
-        7,
-        15,
-        7
+        10,
+        10,
+        9
       ],
       "event": "herd.on 'stamp' with strength 1: a forefoot put down hard. Placed at the horse"
     },
@@ -51,16 +51,16 @@
         "horse_paw_2.ogg",
         "horse_paw_3.ogg"
       ],
-      "gain": 0.248,
+      "gain": 0.32,
       "seconds": [
-        0.466,
-        0.461,
+        0.467,
+        0.467,
         0.467
       ],
       "peak_ms": [
-        9,
-        7,
-        6
+        10,
+        10,
+        10
       ],
       "event": "herd.on 'stamp' with strength 0.5: pawing, the hoof put down and drawn back through the dirt. Placed at the horse"
     },
@@ -142,6 +142,89 @@
         7
       ],
       "event": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is"
+    },
+    "horse_snort": {
+      "files": [
+        "horse_snort_1.ogg",
+        "horse_snort_2.ogg",
+        "horse_snort_3.ogg",
+        "horse_snort_4.ogg"
+      ],
+      "gain": 0.191,
+      "seconds": [
+        0.626,
+        0.61,
+        0.595,
+        0.5
+      ],
+      "peak_ms": [
+        157,
+        238,
+        435,
+        189
+      ],
+      "event": "herd.on 'snort': the nearest two only, as the game has it",
+      "rate": 24000
+    },
+    "horse_cry": {
+      "files": [
+        "horse_cry_1.ogg",
+        "horse_cry_2.ogg",
+        "horse_cry_3.ogg"
+      ],
+      "gain": 0.221,
+      "seconds": [
+        1.472,
+        0.931,
+        1.322
+      ],
+      "peak_ms": [
+        1021,
+        684,
+        838
+      ],
+      "event": "herd.on 'rear': a short cry as he rears, a shot very near",
+      "rate": 24000
+    },
+    "horse_chew": {
+      "files": [
+        "horse_chew_1.ogg",
+        "horse_chew_2.ogg",
+        "horse_chew_3.ogg"
+      ],
+      "gain": 0.082,
+      "seconds": [
+        1.6,
+        1.5,
+        1.7
+      ],
+      "peak_ms": [
+        91,
+        755,
+        172
+      ],
+      "event": "herd.on 'chew': one bout at the hay, near him only (12 m)",
+      "rate": 24000
+    },
+    "horse_drink": {
+      "files": [
+        "horse_drink_1.ogg",
+        "horse_drink_2.ogg",
+        "horse_drink_3.ogg"
+      ],
+      "gain": 0.045,
+      "seconds": [
+        1.237,
+        1.26,
+        1.219
+      ],
+      "peak_ms": [
+        176,
+        193,
+        255
+      ],
+      "event": "herd.on 'drink': three swallows at the trough, near him only (12 m)",
+      "rate": 24000
     }
   }
 }

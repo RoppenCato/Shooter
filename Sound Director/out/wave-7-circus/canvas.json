@@ -1,0 +1,13 @@
+{
+  "name": "canvas",
+  "category": "wave-7-circus",
+  "gain": 0.157,
+  "use": "level 6, inside the big tent: the canvas breathing in the night wind. A loop of 14 s with one side: play it twice at once, one copy to the left, one to the right started 7 s in and 6 in 100 slower, as the other beds",
+  "variations": [
+    {
+      "file": "canvas_1.wav",
+      "seconds": 14,
+      "peak_dbfs": -1
+    }
+  ]
+}

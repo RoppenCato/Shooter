@@ -612,3 +612,17 @@ Delivered: `hotel_engine` (a loop of 6 s, three turns: a flywheel turns once in 
 `worn_cloth` (on `worn`), `thud_metal` (a spittoon; also a bucket, a pan, a copper pot), `thud_case` (a
 suitcase; also a trunk, a hatbox), `smash_lamp` (the game's `smash_<kind>` finds it if the kind is `lamp`).
 Three files each, 104 KB. The names are mine, after the game's own events. Not in the game yet.
+
+## 2026-12-27: the papercut circus (level 6), and the recordings
+
+**The place** (Wade, GD's request; Robin: "Oh do the circus... papercut figures... With moving parts and layers"): a deserted circus
+on a flat at night, everything driven by clockwork: card beasts nodding, a shooting gallery running, a carousel, a big
+wheel, a paper theatre with a sea. The set is `wave-7-circus`, fetched with this level only; under 0.6 MB, the organ under 0.5.
+Keys: `paper_hit`, `target_down`, `gallery_won`, `card_up` (start it as he starts to rise), and the loops `clockwork`
+(reach 5 m), `carousel` (7 m), `wheel_creak` (9 m), `canvas` (in the big tent, played twice). The organ is placed at the
+carousel when Robin has picked it: gain 0.3, reach 20 m, never under 0.12 of its gain (mine).
+
+**Real recordings under old names**: `train_engine` (9.6 s now), `train_whistle`, `horse_step`, `horse_stamp`, `horse_paw`,
+`bush_shake`, `lake_bed`, `lake_bird`, `water_wheel`, `copper_boil`, `steam_off`: new files and new gains, no change in the
+code. **New files for names the game already calls**: `horse_snort`, `horse_cry`, `horse_chew`, `horse_drink`, `hens_scatter`.
+The first load grows by 0.12 MB with them (15.36 to about 15.48 of 16; about 15.58 with `wave-6-things`).
