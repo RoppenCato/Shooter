@@ -562,7 +562,7 @@ export function makeSound(opts = {}) {
   // and a hat landing at 30 m, the reach of the fall.
   const HARD_LEAST = 0.7; // a hard landing from the lowest drop, beside one from a roof
   const SMALL_NEAR = 14;
-  let lowered = false; // down the ice: every other 0.32 m is a reach
+  let lowered = 0; // down the ice, in steps of 0.32 m: every other one is a reach, the axe and the spike in turn
   const STEP_END = 25;
   const LAND_END = 30;
   /** `w`: from `place(g, x, z, SMALL_NEAR)`. The gain of a small sound there, 0 past `end` metres. */
@@ -702,9 +702,9 @@ export function makeSound(opts = {}) {
   // within a second and a half (mine).
   const SMALL = {
     // Up the ice hand over hand, each on the frame it is seen to bite (view.js, BITES): the axe in his right, and the spike in
-    // his left, higher and thinner. Both are Hank, SD's axe_ice, at the gain he gave for a grip.
+    // his left, higher and thinner. Hank, SD's axe_ice and spike_ice, both at the gain he gave for a grip.
     iceAxe: { file: 'axe_ice', gain: () => 0.7, end: 14, standIn: (at, loud, pan) => click(at, 0.2 * loud, 3200, pan) },
-    iceSpike: { file: 'axe_ice', gain: () => 0.42, rate: 1.32, end: 14, standIn: (at, loud, pan) => click(at, 0.14 * loud, 4200, pan) },
+    iceSpike: { file: 'spike_ice', gain: () => 0.7, end: 14, standIn: (at, loud, pan) => click(at, 0.14 * loud, 4200, pan) },
     pot: {
       file: 'smash_pot', breaks: true, gain: (k) => Math.max(0.6, Math.min(1.2, k)),
       standIn: (at, loud, pan) => {
@@ -1911,7 +1911,7 @@ export function makeSound(opts = {}) {
     rung: (g) => {
       if (g.player.bite) {
         // On ice there are no rungs. Up, each hand is heard as it bites (SMALL, iceAxe); down, a soft one for every reach.
-        if (g.player.vy < 0 && (lowered = !lowered)) sample('axe_ice', { gain: 0.36, rate: 0.9 });
+        if (g.player.vy < 0 && ++lowered % 2) sample(lowered % 4 === 1 ? 'axe_ice' : 'spike_ice', { gain: 0.36, rate: 0.9 });
         return;
       }
       if (sample('ladder_rung', { gain: 0.6 })) return;

@@ -374,7 +374,28 @@
         7,
         9
       ],
-      "event": "it bites in ice: Mouse 2, and each grip as he climbs (then at gain 0.7). Never the same file twice running",
+      "event": "it bites in ice: Mouse 2, and his right hand as he climbs (then at gain 0.7). Never the same file twice running",
+      "rate": 32000,
+      "quality": 2
+    },
+    "spike_ice": {
+      "files": [
+        "spike_ice_1.ogg",
+        "spike_ice_2.ogg",
+        "spike_ice_3.ogg"
+      ],
+      "gain": 0.537,
+      "seconds": [
+        0.215,
+        0.15,
+        0.203
+      ],
+      "peak_ms": [
+        8,
+        7,
+        9
+      ],
+      "event": "the iron spike in his left hand bites, up the ice, on the frame it is seen to: gain 0.7, as the axe in his right (it is made that much quieter), at its own speed. Never the same file twice running",
       "rate": 32000,
       "quality": 2
     },

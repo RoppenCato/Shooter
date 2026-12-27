@@ -477,8 +477,8 @@ axe, the trapper gone in the snow. **The ore cart**: `ore_bed` and `ore_rock` ar
 faded into the other at the mouth; `ore_joint` every 4 m; `ore_brake` from the metre it begins to brake; `ore_stop` at the timber. `hall_bed` is the air in the mountain.
 **Abel Marten's rifle** (2026-12-27, mine): his shot is the rifle's (`weapon` in his `shot`, `src/data/bosses.js`), and his loading is three of Hank, SD's rifle files on the moments
 of his own move: `rifle_lever_down` at 0.29 s, `rifle_round` at 1.05, `rifle_lever_up` at 1.36 (the boss event `load`).
-**Up the ice** (2026-12-27, mine, after Virgil, AD's note) no ladder is heard: each hand sounds on the frame it bites (`iceAxe`, `iceSpike` in `SMALL`), Hank, SD's `axe_ice` at 0.7 for the axe, and at
-0.42 and a third higher for the spike in his left. Down the ice the same file, softer and lower, for every 0.64 m.
+**Up the ice** (2026-12-27, mine, after Virgil, AD's note) no ladder is heard: each hand sounds on the frame it bites (`iceAxe`, `iceSpike` in `SMALL`), Hank, SD's `axe_ice` for the axe and his
+`spike_ice` for the spike in his left, both at 0.7. Down the ice the two in turn, softer and lower (0.36, rate 0.9), one for about every 0.7 m.
 Which of the two is heard goes by the level's `land.caves` (`hall: true`: the walls are far off). **No music yet**: three songs wait for Robin's pick
 (`Sound Director\out\music\silver-stair-a`, `-b`, `-c`).
 

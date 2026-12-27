@@ -1,0 +1,23 @@
+{
+  "name": "spike_ice",
+  "category": "wave-11-snow",
+  "gain": 0.537,
+  "use": "the iron spike in his left hand bites, up the ice, on the frame it is seen to: gain 0.7, as the axe in his right (it is made that much quieter), at its own speed. Never the same file twice running",
+  "variations": [
+    {
+      "file": "spike_ice_1.wav",
+      "seconds": 0.215,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "spike_ice_2.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "spike_ice_3.wav",
+      "seconds": 0.203,
+      "peak_dbfs": -1
+    }
+  ]
+}

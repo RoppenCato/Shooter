@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-27T15:11:27.884Z",
+  "made": "2026-12-27T16:19:48.598Z",
   "sounds": {
     "cable_start": {
       "files": [
@@ -262,10 +262,28 @@
       ],
       "loud_db": -14.2,
       "target_db": -9,
-      "use": "it bites in ice: Mouse 2, and each grip as he climbs (then at gain 0.7). Never the same file twice running",
+      "use": "it bites in ice: Mouse 2, and his right hand as he climbs (then at gain 0.7). Never the same file twice running",
       "gain": 0.531,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "spike_ice": {
+      "files": [
+        "spike_ice_1.wav",
+        "spike_ice_2.wav",
+        "spike_ice_3.wav"
+      ],
+      "seconds": [
+        0.215,
+        0.15,
+        0.203
+      ],
+      "loud_db": -18.3,
+      "target_db": -13,
+      "use": "the iron spike in his left hand bites, up the ice, on the frame it is seen to: gain 0.7, as the axe in his right (it is made that much quieter), at its own speed. Never the same file twice running",
+      "gain": 0.537,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
     },
     "axe_flesh": {
       "files": [
