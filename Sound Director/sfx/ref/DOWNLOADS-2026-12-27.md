@@ -2,12 +2,12 @@
 
 **Robin, 2026-12-27, in his chat with Hank, SD: "Download sounds you need".**
 
-164 recordings, 106.7 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
-weapons and the ranch; 20 in the evening for the town in the snow, 20 more for its ore cart). And 104 single notes of real instruments, 151.6 MB, the last
+175 recordings, 116.6 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
+weapons and the ranch; 20 in the evening for the town in the snow, 20 more for its ore cart, 11 for the hay and the barn). And 104 single notes of real instruments, 151.6 MB, the last
 part of this page. The recordings are all from BigSoundBank (https://bigsoundbank.com), each from
 `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`. **Licence: CC0, free for any use, no credit needed.** No sign-in and
 nothing accepted. The whole files are kept in `work\bsb\` on this PC (not in the repository); the parts a sound uses
-are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\`, `boss\`, `ropes\`, `ranch\` and `snow\` beside this file.
+are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\`, `boss\`, `ropes\`, `ranch\`, `snow\`, `ore\` and `barn\` beside this file.
 
 ## The circus: 21 files, 13.1 MB
 
@@ -227,6 +227,24 @@ The whole files are in `work\bsb\snow\`; the thirteen that are used, unchanged, 
 | 3539 | Tram Passing #1 | Joseph Sardin | 268 KB | not used |
 
 The whole files are in `work\bsb\ore\`; the five that are used, unchanged, in `ore\`.
+
+## Hay and the barn at the ranch: 11 files, 9.9 MB
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0436 | Cat Purr | Joseph Sardin | 317 KB | `barn_cat` |
+| 0539 | Creaking barn door | Joseph Sardin | 741 KB | `barn_creak` |
+| 0855 | Steps in the long grass | Joseph Sardin | 940 KB | `land_hay` |
+| 0981 | Cat purring | Joseph Sardin | 3.4 MB | not used |
+| 1024 | Steps in the tall grass | Joseph Sardin | 1.3 MB | not used |
+| 1400 | Barn Owl #1 | Joseph Sardin | 266 KB | `barn_owl` |
+| 1403 | Barn owl #2 | Joseph Sardin | 1.4 MB | not used |
+| 1839 | Jumping on Grass #1 | Joseph Sardin | 44 KB | not used |
+| 1840 | Jumping on grass #2 | Joseph Sardin | 45 KB | not used |
+| 1843 | Running in the Tall Grass | Joseph Sardin | 734 KB | `step_hay`, `land_hay` |
+| 2476 | Barn owl #3 | Joseph Sardin | 911 KB | not used |
+
+The whole files are in `work\bsb\barn\`; the five that are used, unchanged, in `barn\`.
 
 ## The band: 104 single notes, 151.6 MB
 

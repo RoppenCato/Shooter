@@ -670,7 +670,7 @@ His `sample()` has no playback rate: a sound that is to be higher or lower is a 
 
 **The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
 a level is picked. Budget: small, with their levels, nothing in the first load. No windmill there; no music until Robin has picked one. The sets are `wave-10-weapons` (431 KB) and
-`wave-11-ranch` (321 KB).
+`wave-11-ranch` (420 KB). A step or a landing in hay comes as `footstep` or `land` with mat `hay`, in every level. His gravity is 20 m a second a second: from the barn's loft he lands at about 9 m a second.
 
 ## The town on the cliff, in the snow (level 7; "Silver Stair" is Wade, GD's working name), 2026-12-27
 
