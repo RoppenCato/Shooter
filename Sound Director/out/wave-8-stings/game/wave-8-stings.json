@@ -1,0 +1,53 @@
+{
+  "about": "The wave-8-stings sounds for the game: OGG Vorbis, 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q3",
+  "sample_rate": 32000,
+  "channels": 1,
+  "sounds": {
+    "star": {
+      "files": [
+        "star_1.ogg",
+        "star_2.ogg"
+      ],
+      "gain": 0.243,
+      "seconds": [
+        1.15,
+        1.15
+      ],
+      "peak_ms": [
+        176,
+        156
+      ],
+      "event": "every level: a gold star found, the first (file 1) and the second (file 2, a step higher), in that order: index n - 1. At the ear, not placed. The third is star_last",
+      "rate": 32000
+    },
+    "star_last": {
+      "files": [
+        "star_last_1.ogg"
+      ],
+      "gain": 0.216,
+      "seconds": [
+        1.169
+      ],
+      "peak_ms": [
+        173
+      ],
+      "event": "every level: the last gold star found (n equals of): the same climb a step higher, home on D. At the ear, in place of star",
+      "rate": 32000
+    },
+    "cleared": {
+      "files": [
+        "cleared_1.ogg"
+      ],
+      "gain": 0.292,
+      "seconds": [
+        3.221
+      ],
+      "peak_ms": [
+        1209
+      ],
+      "event": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level",
+      "rate": 32000
+    }
+  }
+}

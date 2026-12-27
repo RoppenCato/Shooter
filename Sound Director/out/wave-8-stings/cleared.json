@@ -1,0 +1,13 @@
+{
+  "name": "cleared",
+  "category": "wave-8-stings",
+  "gain": 0.292,
+  "use": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level",
+  "variations": [
+    {
+      "file": "cleared_1.wav",
+      "seconds": 3.221,
+      "peak_dbfs": -1
+    }
+  ]
+}

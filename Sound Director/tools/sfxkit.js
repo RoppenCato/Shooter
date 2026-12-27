@@ -187,7 +187,7 @@ function envLine(x, stepMs) { const st = n(stepMs || 10), pk = peakOf(x).peak; l
   return s; }
 
 module.exports = { SR, ROOT, n, lin, toDb, load, save, rng, noise, sweep, lp, hp, bp, peak, loshelf, hishelf, glide, gain, peakOf, rms, norm, shape, fade, sat, wobble,
-  cut, rate, reverse, onset, head, trim, events, mix, onPeak, convolve, echo, loud, envLine };
+  cut, rate, reverse, onset, head, trim, events, mix, onPeak, fft, convolve, echo, loud, envLine };
 
 if (require.main === module) {
   const [cmd, ...files] = process.argv.slice(2);

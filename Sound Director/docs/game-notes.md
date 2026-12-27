@@ -626,3 +626,11 @@ carousel when Robin has picked it: gain 0.3, reach 20 m, never under 0.12 of its
 `bush_shake`, `lake_bed`, `lake_bird`, `water_wheel`, `copper_boil`, `steam_off`: new files and new gains, no change in the
 code. **New files for names the game already calls**: `horse_snort`, `horse_cry`, `horse_chew`, `horse_drink`, `hens_scatter`.
 The first load grows by 0.12 MB with them (15.36 to about 15.48 of 16; about 15.58 with `wave-6-things`).
+
+## 2026-12-27: the gold stars and the end of a level
+
+Every level has a boss and three gold stars; when he is down and they are found, in any order, the level is finished
+(Robin, 2026-12-27). The rules' events: `star` with `n` (how many found) and `of` (3), then `cleared`; both can come in
+one step of the game. The page with the numbers comes 2.4 s after `cleared`. The set is `wave-8-stings`, in the first
+load (59 KB, the budget 60; about 15.64 of 16 MB with everything of mine in): `star` (file by `n - 1`), `star_last` when
+`n` is `of`, `cleared` 0.75 s after its event. All at the ear, all in D. `secret` is still Wade, GD's tones.

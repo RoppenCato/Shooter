@@ -1,0 +1,13 @@
+{
+  "name": "star_last",
+  "category": "wave-8-stings",
+  "gain": 0.216,
+  "use": "every level: the last gold star found (n equals of): the same climb a step higher, home on D. At the ear, in place of star",
+  "variations": [
+    {
+      "file": "star_last_1.wav",
+      "seconds": 1.169,
+      "peak_dbfs": -1
+    }
+  ]
+}

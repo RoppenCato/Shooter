@@ -1,0 +1,53 @@
+{
+  "about": "The wave-8-stings sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T11:12:44.705Z",
+  "sounds": {
+    "star": {
+      "files": [
+        "star_1.wav",
+        "star_2.wav"
+      ],
+      "seconds": [
+        1.15,
+        1.15
+      ],
+      "loud_db": -10.4,
+      "target_db": -12,
+      "use": "every level: a gold star found, the first (file 1) and the second (file 2, a step higher), in that order: index n - 1. At the ear, not placed. The third is star_last",
+      "gain": 0.243,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "star_last": {
+      "files": [
+        "star_last_1.wav"
+      ],
+      "seconds": [
+        1.169
+      ],
+      "loud_db": -8.4,
+      "target_db": -11,
+      "use": "every level: the last gold star found (n equals of): the same climb a step higher, home on D. At the ear, in place of star",
+      "gain": 0.216,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "cleared": {
+      "files": [
+        "cleared_1.wav"
+      ],
+      "seconds": [
+        3.221
+      ],
+      "loud_db": -10,
+      "target_db": -10,
+      "use": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level",
+      "gain": 0.292,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    }
+  }
+}
