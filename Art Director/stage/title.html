@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>title boards</title><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+// The game's name on a painted board, one for each name: work\menu\title\<id>.png, then: python tools/title-pack.py.   Virgil, AD, 2026-12-27.
+import { TITLES, title } from './lib/signs/title.js';
+import { log, save, done } from './lib/boot.js';
+const only = new URLSearchParams(location.search).get('only')?.split(',');
+for (const id of Object.keys(TITLES)) { if (only && !only.includes(id)) continue; await save(title(id), `work/menu/title/${id}.png`); log(id); }
+done();
+</script>

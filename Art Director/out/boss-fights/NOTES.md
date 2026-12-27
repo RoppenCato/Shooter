@@ -50,7 +50,7 @@ the head zone down with him there (to 1.15 to 1.46), and let the other three be.
 
 ## Tested
 
-- In my copy of the game with your fights, each move started by hand in its own level: all twelve seen, nobody's page broke. The stick leaves his hand, the lamps
+- In my copy of the game with your fights, each move started by hand in its own level: eleven of the twelve looked at (Quill's laugh was seen on the stage only), nobody's page broke. The stick leaves his hand, the lamps
   go out as he sweeps, the cask flies from over his head, the sabre comes at you.
 - The film of 1474 pictures: no jump from one to the next. Shot in the middle of each move: everything lies on the ground.
 - Vitest 299 of 299 in my copy.

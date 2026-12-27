@@ -13,6 +13,8 @@ const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix = 
 export { mix };
 /** How far each point inside a mask is from its edge, in points (two passes, close enough for a chisel). */
 function depth(m, w, h) { const d = new Float32Array(w * h), F = 1e6, q = Math.SQRT2; for (let i = 0; i < d.length; i++) d[i] = m[i] ? F : 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (!d[i]) continue; let v = d[i]; if (x) v = min(v, d[i - 1] + 1); if (y) { v = min(v, d[i - w] + 1); if (x) v = min(v, d[i - w - 1] + q); if (x < w - 1) v = min(v, d[i - w + 1] + q); } d[i] = v; } for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!d[i]) continue; let v = d[i]; if (x < w - 1) v = min(v, d[i + 1] + 1); if (y < h - 1) { v = min(v, d[i + w] + 1); if (x) v = min(v, d[i + w - 1] + q); if (x < w - 1) v = min(v, d[i + w + 1] + q); } d[i] = v; } return d; }
+/** The same, evened out over r points, so a big letter's chisel turns without ticks. */
+function soften(d, w, h, r) { let a = d; for (const [n, m, sn, sm] of [[h, w, w, 1], [w, h, 1, w]]) { const b = new Float32Array(w * h); for (let j = 0; j < n; j++) { let s = 0; for (let i = -r; i < m; i++) { if (i + r < m) s += a[j * sn + (i + r) * sm]; if (i - r - 1 >= 0) s -= a[j * sn + (i - r - 1) * sm]; if (i >= 0) b[j * sn + i * sm] = s / (2 * r + 1); } } a = b; } return a; }
 
 /** Outlines of boards, points in metres from the middle, y down. */
 export const SHAPES = {
@@ -40,7 +42,7 @@ export class Sign {
   /**
    * A word: its middle at x, y, its letters h high, not wider than w.  face, gap;  bend: (u, v) -> how it is bent, see BEND.
    *   fill, low (the lower half another colour), line + lineWide (an outline), shade + deep (the block shade, down and right,
-   *   deep in heights) + shade2 (its under side), cut: true (chiselled, gilt: lit, side, dark), inner (a thin line inside)
+   *   deep in heights) + shade2 (its under side), cut: true (chiselled, gilt: lit, side, dark; even: 4 for big letters, no ticks in the round ones), inner (a thin line inside)
    */
   word(str, o) {
     const F = { ...FACES[o.face ?? 'slab'], ...(o.with ?? {}) }, t = text(str, F, { gap: o.gap ?? 0.115, space: o.space ?? 0.34 }), h = o.h, natural = t.w * h, sx = o.w && natural > o.w ? o.w / natural : 1, wide = natural * sx, x = this.a, b = o.bend ?? ((u, v) => [u * wide / 2, (v - 0.5) * h]), turn = o.turn ?? 0, ct = cos(turn), st = sin(turn);
@@ -52,8 +54,8 @@ export class Sign {
     x.fillStyle = o.fill; x.fill(P);
     if (o.low || o.cut || o.inner) {
       const m = this.layer(); m.fillStyle = '#fff'; m.fill(P); const I = m.getImageData(0, 0, this.W, this.H), D = I.data, M = new Uint8Array(this.W * this.H); for (let i = 0; i < M.length; i++) M[i] = D[i * 4 + 3] > 127 ? 1 : 0;
-      const d = o.cut || o.inner ? depth(M, this.W, this.H) : null, L = o.cut ? [hex(o.cut[0]), hex(o.cut[1]), hex(o.cut[2]), hex(o.cut[3] ?? o.cut[1])] : null, lo = o.low ? hex(o.low) : null, inn = o.inner ? hex(o.inner) : null, wd = this.W, my = ((o.y ?? 0) + (o.split ?? 0.04) * h) * this.k + this.H / 2, i0 = (o.innerAt ?? 0.05) * h * this.k, i1 = i0 + (o.innerWide ?? 0.025) * h * this.k, flat = (o.flat ?? 0.085) * h * this.k;
-      for (let i = 0; i < M.length; i++) { const a = D[i * 4 + 3]; if (!a) continue; let c = null; const px = i % wd, py = (i / wd) | 0; if (lo && py > my) c = lo; if (L && M[i]) { const gx = (d[i + 2] ?? 0) - (d[i - 2] ?? 0), gy = (d[i + 2 * wd] ?? 0) - (d[i - 2 * wd] ?? 0); if (d[i] > flat) c = L[3]; else { const l = gx * 0.55 + gy; c = l > 0.9 ? L[0] : l < -0.9 ? L[2] : gx > 0.6 ? L[0] : gx < -0.6 ? L[2] : L[1]; } } if (inn && d[i] > i0 && d[i] <= i1) c = inn; if (c) { D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; } else D[i * 4 + 3] = 0; }
+      let d = o.cut || o.inner ? depth(M, this.W, this.H) : null; const e = o.even ? soften(d, this.W, this.H, o.even) : d, st = o.even ? o.even + 1 : 2, th = st / 2, L = o.cut ? [hex(o.cut[0]), hex(o.cut[1]), hex(o.cut[2]), hex(o.cut[3] ?? o.cut[1])] : null, lo = o.low ? hex(o.low) : null, inn = o.inner ? hex(o.inner) : null, wd = this.W, my = ((o.y ?? 0) + (o.split ?? 0.04) * h) * this.k + this.H / 2, i0 = (o.innerAt ?? 0.05) * h * this.k, i1 = i0 + (o.innerWide ?? 0.025) * h * this.k, flat = (o.flat ?? 0.085) * h * this.k;
+      for (let i = 0; i < M.length; i++) { const a = D[i * 4 + 3]; if (!a) continue; let c = null; const px = i % wd, py = (i / wd) | 0; if (lo && py > my) c = lo; if (L && M[i]) { const gx = ((e[i + st] ?? 0) - (e[i - st] ?? 0)) / th, gy = ((e[i + st * wd] ?? 0) - (e[i - st * wd] ?? 0)) / th; if (d[i] > flat) c = L[3]; else { const l = gx * 0.55 + gy; c = l > 0.9 ? L[0] : l < -0.9 ? L[2] : gx > 0.6 ? L[0] : gx < -0.6 ? L[2] : L[1]; } } if (inn && d[i] > i0 && d[i] <= i1) c = inn; if (c) { D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; } else D[i * 4 + 3] = 0; }
       m.putImageData(I, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(m.canvas, 0, 0);
     }
     x.restore(); this.last = { x0: (o.x ?? 0) - wide / 2, x1: (o.x ?? 0) + wide / 2, w: wide }; return this;

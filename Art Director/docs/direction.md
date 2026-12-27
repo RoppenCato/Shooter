@@ -189,13 +189,13 @@ range. How I do it (mine):
 
 ## The menus and the screen in play
 
-**The bill on the wall** (Robin, 2026-12-27, in Wade, GD's chat, to "1, 2 or 3?" under the three stills: "The second one"). A printed bill,
-torn across, over older bills; behind the tear the level itself. How it is drawn (mine):
+**The town's painted signs** (Robin, 2026-12-27, in Wade, GD's chat). He turned the paper bill down when he saw it built: "No that menu
+looks awful. Do something more clean. Wooden, western.", and to the signs: "Yeah better with those "signs style" i think". The screen in
+play does not have to match: "the UI doesnt need the same look. The UI wqs pretty okay as it were but could be improved".
 
-- Wood letters of our own, every line as wide as the paper: a long word narrow and tall, a short one broad. No two lines in the same letter.
-- One ink, `#21161f`, on paper `#eadfc2`. One second ink, the blue `#17697a`, only for what you can do now. The gold of the old bills under it.
-- The wanted men are engravings: lines cut round the form, one ink, all looking to the left, at the words.
-- In play the paper is small torn slips at the edges of the screen, never a box.
+- One title board on chains, the shape and the gilding of the town's SALOON (`out\menu\title\`), and plain painted boards under it. (mine and Wade, GD's)
+- Clean: planks, one gold line, big gilt letters, almost no wear, two ornaments at most. (mine)
+- What the bill taught: a clever idea with many papers, tears and sizes of letter was too much. A menu is one thing, said once.
 
 ## What "beautiful and historical" means on the screen
 
