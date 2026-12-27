@@ -50,6 +50,9 @@ import { makeRanch } from '../../assets/models/ranch/ranch.js';
 import { ranchPlans } from '../../assets/models/ranch/plans.js';
 import ranchLight from '../../assets/models/ranch/light.bin?url';
 import { HOME } from '../data/home.js';
+import { townPlans } from '../../assets/models/town/plans.js';
+import townLight from '../../assets/models/town/light.bin?url';
+import { TOWN } from '../data/town.js';
 import { AIR } from '../../assets/look/air.js';
 import { LAKE } from '../data/lake.js';
 import { makeHorses } from '../../assets/models/horses/horses.js';
@@ -216,7 +219,7 @@ export function createView(canvas, opts = {}) {
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
   const mansion = mansionPlans(GRAND);
-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.

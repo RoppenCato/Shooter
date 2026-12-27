@@ -4,6 +4,7 @@ import { readLevel } from '../src/sim/level.js';
 import { stepGame } from '../src/sim/game.js';
 import { LEVELS } from '../src/data/levels/index.js';
 import { HOUSES } from '../src/data/houses.js';
+import { TOWN } from '../src/data/town.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../src/data/things.js';
 
 // The place can be handled (Robin, 2026-12-23): glass and things break, things are carried, stacked and thrown, a
@@ -218,6 +219,17 @@ describe('carrying, stacking, throwing', () => {
 describe('the cart', () => {
   const CART = { props: [{ kind: 'cart', at: [0, 26], rot: 90 }] };
 
+  // Found 2026-12-27: a cart of the first town stood on the saloon's floor since the town was laid out anew.
+  it('in every level each cart stands under the sky, or under the rock of a mine: in no house', () => {
+    for (const data of LEVELS) {
+      const { level } = readLevel(data);
+      for (const c of of(game(level, { seed: 5 }), 'cart')) {
+        const over = level.world.boxes.filter((b) => b.x0 < c.x && b.x1 > c.x && b.z0 < c.z && b.z1 > c.z && b.y0 > c.y1 && b.mat !== 'ground');
+        expect(over.map((b) => b.mat), `${data.id}: over the cart at ${c.x}, ${c.z}`).toEqual([]);
+      }
+    }
+  });
+
   it('rolls when he walks into its end, rolls on a little when he lets go, and stops at a wall', () => {
     const g = game(yard(CART), { seed: 5 });
     const cart = of(g, 'cart')[0];
@@ -282,7 +294,7 @@ describe('the levels', () => {
     expect(r.errors).toEqual([]);
     const count = (kind) => r.level.things.filter((t) => t.kind === kind).length;
     // The windows of the plain buildings and of the houses built to a plan.
-    const windows = data.buildings.reduce((n, b) => n + (b.windows?.length ?? 0), 0) + (data.houses ?? []).reduce((n, h) => n + (HOUSES[h.plan].panes?.length ?? 0), 0);
+    const windows = data.buildings.reduce((n, b) => n + (b.windows?.length ?? 0), 0) + (data.houses ?? []).reduce((n, h) => n + ({ ...HOUSES, ...TOWN }[h.plan].panes?.length ?? 0), 0);
     expect(count('pane')).toBe(windows);
     expect(count('cart')).toBe(2);
     expect(count('crate')).toBeGreaterThan(20);

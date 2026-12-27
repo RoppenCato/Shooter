@@ -43,6 +43,9 @@ export default {
     { id: 'cabin', plan: 'cabin', at: [-33, 1.5], front: 's' }, // on the cross road, behind the saloon
     { id: 'casa', plan: 'casa', at: [-34, 21.5], front: 'n' }, // over the road from it
     { id: 'ranch', plan: 'ranch', at: [40, 23.5], front: 'n' }, // the last house to the east
+    // The old wooden houses, drawn by Virgil, AD (assets/models/town)
+    { id: 'stable', plan: 'bw-stable', at: [-16, 38.5], front: 'e' }, // the livery by the start, its doors open
+    { id: 'saloon', plan: 'bw-saloon', at: [-15, 2], front: 'e' },
   ],
 
   // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
@@ -56,7 +59,7 @@ export default {
     { id: 'bank1', at: [6.98, 5.35], deg: 266, tied: [8.7, 0.88, 5.3] },
     { id: 'hotel1', at: [5.75, -3.88], deg: 4, tied: [5.8, 0.88, -5.6] },
     { id: 'hotel2', at: [7.2, -3.82], deg: 355, tied: [7.0, 0.88, -5.6] },
-    { id: 'livery', at: [-12.75, 35.75], deg: 96 }, // the first thing you see
+    { id: 'livery', at: [-12.75, 35.72], deg: 167 }, // the first thing you see: in its stall, its head over the door
     { id: 'corral1', at: [15.1, 38.05], deg: 180 }, // drinks
     { id: 'corral2', at: [18.45, 37.9], deg: 2 }, // at the hay
     { id: 'freight1', at: [-10.6, -38.1], deg: 3, tied: [-10.7, 0.88, -39.85] },
@@ -124,12 +127,6 @@ export default {
       windows: [{ side: 'e', offset: -3 }, { side: 'e', offset: 3 }, { side: 's', offset: 0 }],
     },
     {
-      id: 'saloon', kind: 'wood', at: [-15, 2], size: [12, 16], height: 3.6, front: 'e', falseFront: 2.0, sign: 'SALOON',
-      porch: { side: 'e', depth: 2.2 },
-      doors: [{ side: 'e', offset: 0, width: 1.8, open: true }, { side: 'w', offset: -5, width: 1.1 }],
-      windows: [{ side: 'e', offset: -5 }, { side: 'e', offset: 5 }, { side: 'n', offset: 2 }],
-    },
-    {
       id: 'assay', kind: 'wood', at: [-27, -27.5], size: [8, 8], height: 3.0, front: 'e', falseFront: 1.2, sign: 'ASSAY OFFICE',
       porch: { side: 'e', depth: 2.2 },
       doors: [{ side: 'e', offset: 0, width: 1.2 }],
@@ -147,12 +144,6 @@ export default {
       doors: [{ side: 's', offset: 0, width: 2.2, locked: 'iron' }],
       windows: [{ side: 's', offset: -6.5, width: 1.4 }, { side: 's', offset: 6.5, width: 1.4 }, { side: 'e', offset: 0, width: 1.4 }, { side: 'w', offset: 0, width: 1.4 }],
     },
-    // By the start: the livery stable, doors open
-    {
-      id: 'stable', kind: 'wood', at: [-16, 38.5], size: [10, 9], height: 3.6, floor: 0, front: 'e', falseFront: 0, sign: 'LIVERY',
-      doors: [{ side: 'e', offset: 0, width: 2.4, open: true }],
-      windows: [{ side: 's', offset: 0, width: 1.4 }],
-    },
   ],
 
   props: [
@@ -163,7 +154,7 @@ export default {
     // Two hand carts to roll up the street as cover (Robin, 2026-12-23): the first stops at the wagon ahead of it,
     // the second goes up the hotel's west side
     { kind: 'cart', at: [-2.2, 31.5], rot: 90 },
-    { kind: 'cart', at: [-17.4, -3.2], rot: 90 },
+    { kind: 'cart', at: [-17.4, -8.4], rot: 90 },
     { kind: 'barrel', at: [-6.1, 14.6] },
     { kind: 'barrel', at: [-6.0, 15.4] },
     { kind: 'barrel', at: [6.6, 10.4] },
@@ -232,13 +223,10 @@ export default {
     { kind: 'bar', at: [-16.5, 19.6], size: [6, 1.05, 0.8] },
     { kind: 'shelf', at: [-15, 17.6], size: [8, 2.0, 0.5], back: 'n' },
     { kind: 'barrel', at: [-10.2, 26.0] },
-    // Inside the saloon
-    { kind: 'bar', at: [-19, 3], size: [1.0, 1.1, 9] },
-    { kind: 'shelf', at: [-20.53, 3.5], size: [0.5, 2.0, 7], back: 'w' },
+    // Inside the saloon (its bar, its shelf of bottles and its piano are in its plan)
     { kind: 'table', at: [-13, 6] },
     { kind: 'table', at: [-13, -1] },
     { kind: 'table', at: [-15.6, -3.6] },
-    { kind: 'piano', at: [-11, 8.8] },
     { kind: 'chair', at: [-13.9, 6.6], rot: 60 },
     { kind: 'chair', at: [-13.0, 5.15] },
     { kind: 'chair', at: [-12.0, 6.5], rot: 250 },

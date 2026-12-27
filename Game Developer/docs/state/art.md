@@ -505,8 +505,13 @@ found is a pale one and the paper names the level it lies in (`where` in `menu.r
 `view.setRack(menu.rack())` on every way home, after a choice and when he forgets everything. The weapons are the shapes of `assets/models/found/` (now with `weapon-revolver`), handed on by
 `things.shapes`. 2 draws, only within twelve metres. Pictures: 158, 159.
 **The yard** (the same day, his commit 9aaf337): the first town's own kit placed by him (`ranch-home` in `assets/models/land/dressing.js`): a windmill whose tower he can walk under (`tower` in
-`src/data/dressing.js`), the kitchen garden, eight hens, flowers, tools, two vultures. The worst view 650 000 triangles and 148 draws. Pictures: 160, 161. Next from him: the wooden
-houses of Bitter Wells, the stable first.
+`src/data/dressing.js`), the kitchen garden, eight hens, flowers, tools, two vultures. The worst view 650 000 triangles and 148 draws. Pictures: 160, 161.
+**The old houses of Bitter Wells** (2026-12-27, his commit 2d76032, `assets/models/town/`; the look is his until Robin has judged it). Plans as the barn's, read by `src/data/town.js`: `bw-stable` and
+`bw-saloon`, in the places, sizes and doors they had. **The stable**, where the first level begins: posts and beams, a loft with hay (no way up yet), two stalls, the horse with its head over the
+door, a buggy; its door is 2.5 m high and opens inwards. **The saloon**: green paper, a tin ceiling, a long bar whose bottles break, a wheel lamp, a stove, a piano, two high windows
+over the bar. At most 25 200 triangles and 3 draws each; the town's views 184 to 341 draws. The light line under the eaves of the stone houses is closed (`shell.js`). His models, `light.bin` files and `shell.js`
+belong together: copy them together. Played on screen: a fight with both men in the saloon. Mine: the hand cart that had stood on the saloon's floor since the town was laid
+out anew is in the lane west of the hotel now, and `test/things.test.js` keeps every cart out of the houses. Pictures: 162 to 165. Next from him: the freight office, then the store, the bank, the assay office.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 

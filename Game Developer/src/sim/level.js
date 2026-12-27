@@ -24,6 +24,7 @@ import { sideOf, tentBoxes } from '../data/tents.js';
 import { CIRCUS } from '../data/circus.js';
 import { CLIFF } from '../data/cliff.js';
 import { HOME } from '../data/home.js';
+import { TOWN } from '../data/town.js';
 import { wayOf, placeOn } from './lifts.js';
 import { makeRng, next, range, hash } from './rand.js';
 
@@ -32,7 +33,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter

@@ -11,6 +11,8 @@ export default {
       { sign: 'wall-bank', at: [15, 2.35, 9], face: 's' },
       { sign: 'wall-store', at: [-15, 2.25, 17], face: 'n' }, // on the cross road
       { sign: 'closed', at: [-9, 1.85, 21.05], face: 'e', tilt: -1, thick: 0.02 },
+      { sign: 'LIVERY', in: 'stable', at: [0, 3.12, 5], face: 's', thick: 0.07 }, // on the gable
+      { sign: 'SALOON', in: 'saloon', at: [0, 4.9, 6], face: 's', off: 0.012, thick: 0.07 },
     ],
     posts: [{ sign: 'town', at: [8.9, 1.95, 41.6], face: 'w', tilt: -1.5 }], // behind the corral's fence, across from the livery's doors
     arms: [
