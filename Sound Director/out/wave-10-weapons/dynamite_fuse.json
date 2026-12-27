@@ -1,0 +1,13 @@
+{
+  "name": "dynamite_fuse",
+  "category": "wave-10-weapons",
+  "gain": 0.151,
+  "use": "the fuse in his own hand, a loop, from 0.25 s after `lit` until he throws it or it goes off. On the thrown stick it is boss_fuse",
+  "variations": [
+    {
+      "file": "dynamite_fuse_1.wav",
+      "seconds": 2,
+      "peak_dbfs": -1
+    }
+  ]
+}

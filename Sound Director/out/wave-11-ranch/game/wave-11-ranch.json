@@ -1,0 +1,63 @@
+{
+  "about": "The wave-11-ranch sounds for the game: OGG Vorbis, 24 to 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis, each at its own rate and quality",
+  "channels": 1,
+  "sounds": {
+    "ranch_air": {
+      "files": [
+        "ranch_air.ogg"
+      ],
+      "gain": 0.13,
+      "seconds": [
+        40
+      ],
+      "loop": true,
+      "stereo": true,
+      "event": "the ranch, looped for as long as he is there; not placed in the world",
+      "rate": 32000,
+      "quality": 0
+    },
+    "ranch_hens": {
+      "files": [
+        "ranch_hens_1.ogg",
+        "ranch_hens_2.ogg",
+        "ranch_hens_3.ogg",
+        "ranch_hens_4.ogg"
+      ],
+      "gain": 0.085,
+      "seconds": [
+        0.799,
+        0.894,
+        1.193,
+        0.928
+      ],
+      "peak_ms": [
+        31,
+        527,
+        539,
+        686
+      ],
+      "event": "the ranch: hens at peace, placed at the yard or the coop, reach 8 m. One file every 5 to 14 s, never the same twice running",
+      "rate": 24000,
+      "quality": 1
+    },
+    "board_pick": {
+      "files": [
+        "board_pick_1.ogg",
+        "board_pick_2.ogg"
+      ],
+      "gain": 0.302,
+      "seconds": [
+        0.302,
+        0.271
+      ],
+      "peak_ms": [
+        11,
+        5
+      ],
+      "event": "the board outside: his knuckle on the wood when he picks a level. File 1 when he moves to a level, file 2 when he takes it, or either",
+      "rate": 24000,
+      "quality": 2
+    }
+  }
+}

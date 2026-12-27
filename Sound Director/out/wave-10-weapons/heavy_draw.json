@@ -1,0 +1,13 @@
+{
+  "name": "heavy_draw",
+  "category": "wave-10-weapons",
+  "gain": 0.468,
+  "use": "the heavy revolver comes up (0.42 s): the hammer is back at 0.33 s",
+  "variations": [
+    {
+      "file": "heavy_draw_1.wav",
+      "seconds": 0.381,
+      "peak_dbfs": -1
+    }
+  ]
+}

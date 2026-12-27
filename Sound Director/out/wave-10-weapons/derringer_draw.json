@@ -1,0 +1,13 @@
+{
+  "name": "derringer_draw",
+  "category": "wave-10-weapons",
+  "gain": 0.155,
+  "use": "the lady's pistol comes up (0.12 s): almost nothing",
+  "variations": [
+    {
+      "file": "derringer_draw_1.wav",
+      "seconds": 0.145,
+      "peak_dbfs": -1
+    }
+  ]
+}

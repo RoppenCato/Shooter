@@ -1,0 +1,18 @@
+{
+  "name": "lasso_throw",
+  "category": "wave-10-weapons",
+  "gain": 0.145,
+  "use": "at `rope` `throw`: the loop let go",
+  "variations": [
+    {
+      "file": "lasso_throw_1.wav",
+      "seconds": 0.259,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lasso_throw_2.wav",
+      "seconds": 0.261,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "about": "The wave-11-ranch sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T13:48:41.228Z",
+  "sounds": {
+    "ranch_hens": {
+      "files": [
+        "ranch_hens_1.wav",
+        "ranch_hens_2.wav",
+        "ranch_hens_3.wav",
+        "ranch_hens_4.wav"
+      ],
+      "seconds": [
+        0.799,
+        0.894,
+        1.193,
+        0.928
+      ],
+      "loud_db": -9.3,
+      "target_db": -20,
+      "use": "the ranch: hens at peace, placed at the yard or the coop, reach 8 m. One file every 5 to 14 s, never the same twice running",
+      "gain": 0.085,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "board_pick": {
+      "files": [
+        "board_pick_1.wav",
+        "board_pick_2.wav"
+      ],
+      "seconds": [
+        0.302,
+        0.271
+      ],
+      "loud_db": -13.3,
+      "target_db": -13,
+      "use": "the board outside: his knuckle on the wood when he picks a level. File 1 when he moves to a level, file 2 when he takes it, or either",
+      "gain": 0.302,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    }
+  }
+}

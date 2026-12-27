@@ -1,0 +1,23 @@
+{
+  "name": "heavyhit_club_v",
+  "category": "chapter1",
+  "gain": 0.51,
+  "use": "the club's heavy hit; the gap the current heavyhit has over the hit",
+  "variations": [
+    {
+      "file": "heavyhit_club_v_1.wav",
+      "seconds": 0.164,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavyhit_club_v_2.wav",
+      "seconds": 0.191,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavyhit_club_v_3.wav",
+      "seconds": 0.157,
+      "peak_dbfs": -1
+    }
+  ]
+}

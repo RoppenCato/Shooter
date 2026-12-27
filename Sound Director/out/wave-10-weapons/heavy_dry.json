@@ -1,0 +1,18 @@
+{
+  "name": "heavy_dry",
+  "category": "wave-10-weapons",
+  "gain": 0.302,
+  "use": "the heavy revolver, empty",
+  "variations": [
+    {
+      "file": "heavy_dry_1.wav",
+      "seconds": 0.092,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_dry_2.wav",
+      "seconds": 0.092,
+      "peak_dbfs": -1
+    }
+  ]
+}

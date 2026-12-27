@@ -452,5 +452,37 @@
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\fishing\\NOTES.md"
     ],
     "taken": "2026-12-27"
+  },
+  "heavyhit_club_v": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/chapter1",
+    "set": "chapter1",
+    "group": "fight",
+    "files": [
+      "heavyhit_club_v_1.wav",
+      "heavyhit_club_v_2.wav",
+      "heavyhit_club_v_3.wav"
+    ],
+    "gain": 0.51,
+    "use": "the club's heavy hit; the gap the current heavyhit has over the hit",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\chapter1\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "swish_club": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/combat",
+    "set": "combat",
+    "group": "fight",
+    "files": [
+      "swish_club_1.wav",
+      "swish_club_2.wav",
+      "swish_club_3.wav"
+    ],
+    "gain": 0.262,
+    "use": "the club's swing (from F): dB relative to E",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\combat\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
   }
 }

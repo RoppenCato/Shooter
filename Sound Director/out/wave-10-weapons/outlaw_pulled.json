@@ -1,0 +1,23 @@
+{
+  "name": "outlaw_pulled",
+  "category": "wave-10-weapons",
+  "gain": 0.38,
+  "use": "a man off his feet, by the rope or the barrel: the breath knocked out of him, no cry. Placed at him, reach 10 m. outlaw_fall (or _wood, _hard) when he meets the ground",
+  "variations": [
+    {
+      "file": "outlaw_pulled_1.wav",
+      "seconds": 0.353,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_pulled_2.wav",
+      "seconds": 0.346,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_pulled_3.wav",
+      "seconds": 0.351,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "ranch_hens",
+  "category": "wave-11-ranch",
+  "gain": 0.085,
+  "use": "the ranch: hens at peace, placed at the yard or the coop, reach 8 m. One file every 5 to 14 s, never the same twice running",
+  "variations": [
+    {
+      "file": "ranch_hens_1.wav",
+      "seconds": 0.799,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ranch_hens_2.wav",
+      "seconds": 0.894,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ranch_hens_3.wav",
+      "seconds": 1.193,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ranch_hens_4.wav",
+      "seconds": 0.928,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "lasso_wood",
+  "category": "wave-10-weapons",
+  "gain": 0.463,
+  "use": "at `rope` `post`: the loop bites on wood. Placed at the loop, reach 14 m. At half its gain for `thing` and `load`",
+  "variations": [
+    {
+      "file": "lasso_wood_1.wav",
+      "seconds": 0.436,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lasso_wood_2.wav",
+      "seconds": 0.438,
+      "peak_dbfs": -1
+    }
+  ]
+}

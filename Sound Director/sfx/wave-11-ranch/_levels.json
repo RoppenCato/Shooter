@@ -1,0 +1,4 @@
+{
+  "ranch_hens": { "target": -20, "max": 1.5, "even": true, "use": "the ranch: hens at peace, placed at the yard or the coop, reach 8 m. One file every 5 to 14 s, never the same twice running" },
+  "board_pick": { "target": -13, "max": 0.5, "even": true, "use": "the board outside: his knuckle on the wood when he picks a level. File 1 when he moves to a level, file 2 when he takes it, or either" }
+}

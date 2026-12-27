@@ -1,0 +1,18 @@
+{
+  "name": "lasso_whirl",
+  "category": "wave-10-weapons",
+  "gain": 0.151,
+  "use": "the lasso, at the press (event `swing`): the loop round once, past his ear at 0.10 s",
+  "variations": [
+    {
+      "file": "lasso_whirl_1.wav",
+      "seconds": 0.177,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lasso_whirl_2.wav",
+      "seconds": 0.17,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -2,10 +2,11 @@
 
 **Robin, 2026-12-27, in his chat with Hank, SD: "Download sounds you need".**
 
-95 recordings, 52.9 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses). All from BigSoundBank (https://bigsoundbank.com), each from
+124 recordings, 62.4 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses; 29 after them for the new
+weapons and the ranch). All from BigSoundBank (https://bigsoundbank.com), each from
 `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`. **Licence: CC0, free for any use, no credit needed.** No sign-in and
 nothing accepted. The whole files are kept in `work\bsb\` on this PC (not in the repository); the parts a sound uses
-are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\` and `boss\` beside this file.
+are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\`, `boss\`, `ropes\` and `ranch\` beside this file.
 
 ## The circus: 21 files, 13.1 MB
 
@@ -118,7 +119,7 @@ Left out on purpose: "Old merry-go-round" (2674), which has somebody's music and
 | 2105 | Delirious laughter #15 | Joseph Sardin | 216 KB | not used |
 | 1306 | Slow wick #1 | Joseph Sardin | 388 KB | not used |
 | 1307 | Slow wick #2 | Joseph Sardin | 281 KB | `boss_fuse` |
-| 1308 | Slow wick #3 | Joseph Sardin | 346 KB | not used |
+| 1308 | Slow wick #3 | Joseph Sardin | 346 KB | `dynamite_match`, `dynamite_fuse`, `dynamite_throw` |
 | 1137 | Firecracker with wick #1 | Joseph Sardin | 28 KB | `boss_blast` |
 | 1138 | Firecracker with wick #2 | Joseph Sardin | 29 KB | not used |
 | 1807 | Explosion #1 | Joseph Sardin | 10 KB | not used |
@@ -134,4 +135,40 @@ Left out on purpose: "Old merry-go-round" (2674), which has somebody's music and
 | 0129 | Sword | Joseph Sardin | 33 KB | `boss_sabre` |
 | 1588 | Gavel, 1 blow | Joseph Sardin | 10 KB | `boss_slam` |
 
-The whole files are in `work\bsb\boss\`; the twelve that are used, unchanged, in `boss\`.
+The whole files are in `work\bsb\boss\`; the thirteen that are used, unchanged, in `boss\`.
+
+## The new weapons and the ranch: 29 files, 9.5 MB
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0004 | Match #1 | Joseph Sardin | 1.2 MB | `dynamite_match` |
+| 0554 | Rope | Joseph Sardin | 815 KB | not used |
+| 0572 | Whoosh #1 | Joseph Sardin | 106 KB | not used |
+| 0573 | Whoosh #2 | Joseph Sardin | 83 KB | not used |
+| 0575 | Belt buckle | Joseph Sardin | 202 KB | not used |
+| 0908 | Wind in Tall Grass | Joseph Sardin | 2.5 MB | `ranch_air` |
+| 0976 | Hen lays #2 | Joseph Sardin | 309 KB | `ranch_hens` |
+| 0978 | Hens Lays | Joseph Sardin | 664 KB | not used |
+| 1020 | Field cricket | Joseph Sardin | 1.3 MB | `ranch_air` |
+| 1052 | Insect song #1 | Joseph Sardin | 729 KB | not used |
+| 1271 | Match #2 | Joseph Sardin | 325 KB | `dynamite_match` |
+| 1795 | Whoosh #3 | Joseph Sardin | 56 KB | `lasso_whirl` |
+| 1796 | Whoosh #4 | Joseph Sardin | 59 KB | `lasso_throw` |
+| 1797 | Whoosh #5 | Joseph Sardin | 33 KB | not used |
+| 1818 | Sliding rope #1 | Joseph Sardin | 44 KB | `lasso_run` |
+| 1819 | Sliding rope #2 | Joseph Sardin | 43 KB | `lasso_run`, `lasso_miss` |
+| 1820 | Sliding rope #3 | Joseph Sardin | 51 KB | `lasso_throw`, `lasso_run`, `lasso_man`, `lasso_wood` |
+| 1821 | Sliding rope #4 | Joseph Sardin | 170 KB | not used |
+| 1822 | Sliding rope #5 | Joseph Sardin | 204 KB | not used |
+| 1823 | Sliding rope #6 | Joseph Sardin | 207 KB | not used |
+| 1997 | Firecracker gun #1 | Joseph Sardin | 11 KB | `derringer_shot` |
+| 1998 | Firecracker gun #2 | Joseph Sardin | 11 KB | `derringer_shot` |
+| 3420 | Rope #1 | Joseph Sardin, Axeline T. | 16 KB | `lasso_pull` |
+| 3421 | Rope #2 | Joseph Sardin, Axeline T. | 25 KB | `lasso_man`, `lasso_wood` |
+| 3422 | Rope #3 | Joseph Sardin, Axeline T. | 20 KB | `lasso_pull` |
+| 3423 | Rope #4 | Joseph Sardin, Axeline T. | 29 KB | `lasso_pull` |
+| 3424 | Rope #5 | Joseph Sardin, Axeline T. | 8 KB | `lasso_pull` |
+| 3425 | Rope #6 | Joseph Sardin, Axeline T. | 10 KB | `lasso_man`, `lasso_wood` |
+| 3426 | Big rope | Joseph Sardin, Axeline T. | 384 KB | not used |
+
+The whole files are in `work\bsb\w10\`; the eighteen that are used, unchanged, in `ropes\` (fifteen) and `ranch\` (three).

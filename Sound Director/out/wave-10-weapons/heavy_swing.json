@@ -1,0 +1,18 @@
+{
+  "name": "heavy_swing",
+  "category": "wave-10-weapons",
+  "gain": 0.219,
+  "use": "the blow with the barrel (Mouse 2), started with the press: the iron passes at 0.125 s, the blow lands at 0.15",
+  "variations": [
+    {
+      "file": "heavy_swing_1.wav",
+      "seconds": 0.34,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "heavy_swing_2.wav",
+      "seconds": 0.373,
+      "peak_dbfs": -1
+    }
+  ]
+}

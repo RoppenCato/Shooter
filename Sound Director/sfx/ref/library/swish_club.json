@@ -1,0 +1,23 @@
+{
+  "name": "swish_club",
+  "category": "combat",
+  "gain": 0.262,
+  "use": "the club's swing (from F): dB relative to E",
+  "variations": [
+    {
+      "file": "swish_club_1.wav",
+      "seconds": 0.315,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swish_club_2.wav",
+      "seconds": 0.305,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swish_club_3.wav",
+      "seconds": 0.297,
+      "peak_dbfs": -1
+    }
+  ]
+}

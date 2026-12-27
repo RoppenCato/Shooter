@@ -1,0 +1,13 @@
+{
+  "name": "heavy_gate",
+  "category": "wave-10-weapons",
+  "gain": 0.437,
+  "use": "the heavy revolver's reload ends: the gate shut. heavy_cock 0.2 s after it",
+  "variations": [
+    {
+      "file": "heavy_gate_1.wav",
+      "seconds": 0.12,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "weapon_found",
+  "category": "wave-10-weapons",
+  "gain": 0.219,
+  "use": "a weapon found for the first time: his for good. At the ear, instead of the pickup's own sound",
+  "variations": [
+    {
+      "file": "weapon_found_1.wav",
+      "seconds": 2.296,
+      "peak_dbfs": -1
+    }
+  ]
+}

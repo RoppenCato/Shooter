@@ -656,3 +656,18 @@ his laugh plays at 0.8 of its gain.
 
 **Settings, Sound** (Wade, GD, the same day): one slider for everything, a second for the place alone (wind, water, train), and
 silence when another window is in front. So a bed can be turned down by the player; a warning must never lie in a bed.
+
+## 2026-12-27: five weapons more, and a ranch
+
+The numbers are Wade, GD's (`src\data\weapons.js`, read the same day while he wrote them; every time of the guns has a second value
+on the beat): heavy revolver a shot every 0.72 s, reload 0.5 + 0.36 a round + 0.44, five rounds, the blow lands at 0.15 s;
+two six-shooters 0.3 s, twelve rounds, 3.2 s in one move; the lady's pistol two rounds, 1.1 s; dynamite lit and held, 2.6 s of
+fuse, a blast as Varn's; the lasso leaves the hand at 0.18 s (0.12 to climb), flies 26 m/s for 13 m, drags a man at 8 m/s for
+1.4 s at the most. Events: `lit`, `stickThrown`, `stickLaid`, `swing`, `rope` (`throw`, `man`, `thing`, `load`, `post`, `miss`,
+`free`), `enemyUp`. A wanted man is not pulled off his feet.
+
+His `sample()` has no playback rate: a sound that is to be higher or lower is a file of its own from here (`pair_left`).
+
+**The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
+a level is picked. Budget: small, with their levels, nothing in the first load. The sets are `wave-10-weapons` (408 KB) and
+`wave-11-ranch` (321 KB).
