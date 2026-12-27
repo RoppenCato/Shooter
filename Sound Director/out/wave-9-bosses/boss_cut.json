@@ -1,0 +1,18 @@
+{
+  "name": "boss_cut",
+  "category": "wave-9-bosses",
+  "gain": 0.289,
+  "use": "the hotel: the sabre swung. Placed at him; at the event `cut`, and at `spent` when he missed. Its loudest moment is 0.06 s in. Reach 8 m",
+  "variations": [
+    {
+      "file": "boss_cut_1.wav",
+      "seconds": 0.275,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "boss_cut_2.wav",
+      "seconds": 0.272,
+      "peak_dbfs": -1
+    }
+  ]
+}

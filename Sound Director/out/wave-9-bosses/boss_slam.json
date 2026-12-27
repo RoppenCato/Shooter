@@ -1,0 +1,13 @@
+{
+  "name": "boss_slam",
+  "category": "wave-9-bosses",
+  "gain": 0.708,
+  "use": "the lake: Shrike's mallet comes down on the boards. Placed at the mallet, at the event `slam`, reach 14 m",
+  "variations": [
+    {
+      "file": "boss_slam_1.wav",
+      "seconds": 0.432,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "boss_steam",
+  "category": "wave-9-bosses",
+  "gain": 0.427,
+  "use": "the train: Hollis opens the valve in the cab: a burst, then 5 s of hiss that thins as the cloud does. Placed at the event `steam`, once, reach 10 m",
+  "variations": [
+    {
+      "file": "boss_steam_1.wav",
+      "seconds": 5.063,
+      "peak_dbfs": -1
+    }
+  ]
+}

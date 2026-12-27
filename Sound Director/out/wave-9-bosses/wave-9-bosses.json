@@ -1,0 +1,162 @@
+{
+  "about": "The wave-9-bosses sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T11:55:51.955Z",
+  "sounds": {
+    "boss_laugh": {
+      "files": [
+        "boss_laugh_1.wav",
+        "boss_laugh_2.wav",
+        "boss_laugh_3.wav",
+        "boss_laugh_4.wav"
+      ],
+      "seconds": [
+        2.126,
+        2.275,
+        2.106,
+        2.235
+      ],
+      "loud_db": -12.5,
+      "target_db": -3,
+      "use": "the circus: Quill runs to the next room. Placed at him and moving with him, reach 30 m or more. At his events `flees` and `laugh`. Never the same file twice running. Walls do not dull it: he is found by it",
+      "gain": 0.872,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -3 dB relative to it"
+    },
+    "boss_fuse": {
+      "files": [
+        "boss_fuse_1.wav"
+      ],
+      "seconds": [
+        2.2
+      ],
+      "loud_db": -13.3,
+      "target_db": -11,
+      "use": "dynamite burning, 2.2 s before it goes off: a loop, seamless, from the moment it is thrown until `blast`. Placed at the stick, reach 14 m",
+      "loop": true,
+      "gain": 0.38,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "boss_blast": {
+      "files": [
+        "boss_blast_1.wav",
+        "boss_blast_2.wav"
+      ],
+      "seconds": [
+        1.142,
+        1.092
+      ],
+      "loud_db": -7.1,
+      "target_db": 1.9,
+      "use": "at `blast` with kind dynamite. Placed, reach 25 m. Stop boss_fuse in the same moment",
+      "gain": 0.823,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target 1.9 dB relative to it"
+    },
+    "boss_steam": {
+      "files": [
+        "boss_steam_1.wav"
+      ],
+      "seconds": [
+        5.063
+      ],
+      "loud_db": -8.3,
+      "target_db": -5,
+      "use": "the train: Hollis opens the valve in the cab: a burst, then 5 s of hiss that thins as the cloud does. Placed at the event `steam`, once, reach 10 m",
+      "gain": 0.427,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "boss_whistle": {
+      "files": [
+        "boss_whistle_1.wav"
+      ],
+      "seconds": [
+        1.431
+      ],
+      "loud_db": -5.4,
+      "target_db": -5,
+      "use": "the hotel: Colonel Rook calls his guards on the bugle. At his events `whistle` and `alone`, placed at him, reach 30 m",
+      "gain": 0.306,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "boss_sabre": {
+      "files": [
+        "boss_sabre_1.wav"
+      ],
+      "seconds": [
+        0.817
+      ],
+      "loud_db": -8.6,
+      "target_db": -8,
+      "use": "the hotel: Rook draws. Placed at him, at his event `raise`, 0.8 s before he runs: the blade is free and rings 0.5 s in. Reach 14 m",
+      "gain": 0.313,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "boss_cut": {
+      "files": [
+        "boss_cut_1.wav",
+        "boss_cut_2.wav"
+      ],
+      "seconds": [
+        0.275,
+        0.272
+      ],
+      "loud_db": -8.9,
+      "target_db": -9,
+      "use": "the hotel: the sabre swung. Placed at him; at the event `cut`, and at `spent` when he missed. Its loudest moment is 0.06 s in. Reach 8 m",
+      "gain": 0.289,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "boss_cask": {
+      "files": [
+        "boss_cask_1.wav",
+        "boss_cask_2.wav"
+      ],
+      "seconds": [
+        0.872,
+        0.944
+      ],
+      "loud_db": -11.8,
+      "target_db": -4,
+      "use": "the lake: a full barrel thrown by Shrike bursts. Placed where it lands, in the landing's own moment, reach 14 m. At `blast` with kind cask; leave out the smash_barrel its `smash` event would play in the same moment",
+      "gain": 0.717,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4 dB relative to it"
+    },
+    "boss_slam": {
+      "files": [
+        "boss_slam_1.wav"
+      ],
+      "seconds": [
+        0.432
+      ],
+      "loud_db": -11.7,
+      "target_db": -4,
+      "use": "the lake: Shrike's mallet comes down on the boards. Placed at the mallet, at the event `slam`, reach 14 m",
+      "gain": 0.708,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4 dB relative to it"
+    },
+    "boss_snuff": {
+      "files": [
+        "boss_snuff_1.wav"
+      ],
+      "seconds": [
+        0.479
+      ],
+      "loud_db": -11.2,
+      "target_db": -9,
+      "use": "the gulch: Varn blows out his lamps. Placed at him, once, 0.3 s after his event `snuff`: the flames go 0.24 to 0.38 s in, so they go as `lampsOut` comes. Reach 14 m",
+      "gain": 0.376,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    }
+  }
+}

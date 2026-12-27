@@ -2,10 +2,10 @@
 
 **Robin, 2026-12-27, in his chat with Hank, SD: "Download sounds you need".**
 
-61 recordings, 48.3 MB. All from BigSoundBank (https://bigsoundbank.com), each from
+95 recordings, 52.9 MB (61 for the circus, the animals and the lake; 34 later the same day for the bosses). All from BigSoundBank (https://bigsoundbank.com), each from
 `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`. **Licence: CC0, free for any use, no credit needed.** No sign-in and
 nothing accepted. The whole files are kept in `work\bsb\` on this PC (not in the repository); the parts a sound uses
-are in `circus\`, `train\`, `animals\`, `leaves\` and `lake\` beside this file.
+are in `circus\`, `train\`, `animals\`, `leaves\`, `lake\` and `boss\` beside this file.
 
 ## The circus: 21 files, 13.1 MB
 
@@ -94,3 +94,44 @@ are in `circus\`, `train\`, `animals\`, `leaves\` and `lake\` beside this file.
 | 3249 | Drink from the gourd #3 | Joseph Sardin, Axeline T. | 120 KB | not used |
 
 Left out on purpose: "Old merry-go-round" (2674), which has somebody's music and children's voices in it.
+
+## The bosses: 34 files, 4.6 MB
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0475 | Horrible Laugh #1 | anonymous | 106 KB | not used |
+| 0489 | Strident Laughter | Joseph Sardin | 127 KB | not used |
+| 0490 | Laughter | Joseph Sardin | 186 KB | not used |
+| 2092 | Delirious laughter #2 | Joseph Sardin | 105 KB | not used |
+| 2093 | Delirious laughter #3 | Joseph Sardin | 112 KB | not used |
+| 2094 | Delirious laughter #4 | Joseph Sardin | 100 KB | `boss_laugh` |
+| 2095 | Delirious laughter #5 | Joseph Sardin | 99 KB | `boss_laugh` |
+| 2096 | Delirious laughter #6 | Joseph Sardin | 86 KB | `boss_laugh` |
+| 2097 | Delirious laughter #7 | Joseph Sardin | 85 KB | `boss_laugh` |
+| 2098 | Delirious laughter #8 | Joseph Sardin | 119 KB | not used |
+| 2099 | Delirious laughter #9 | Joseph Sardin | 82 KB | not used |
+| 2100 | Delirious laughter #10 | Joseph Sardin | 76 KB | not used |
+| 2101 | Delirious laughter #11 | Joseph Sardin | 79 KB | not used |
+| 2102 | Delirious laughter #12 | Joseph Sardin | 131 KB | not used |
+| 2103 | Delirious laughter #13 | Joseph Sardin | 282 KB | not used |
+| 2104 | Delirious laughter #14 | Joseph Sardin | 257 KB | not used |
+| 2105 | Delirious laughter #15 | Joseph Sardin | 216 KB | not used |
+| 1306 | Slow wick #1 | Joseph Sardin | 388 KB | not used |
+| 1307 | Slow wick #2 | Joseph Sardin | 281 KB | `boss_fuse` |
+| 1308 | Slow wick #3 | Joseph Sardin | 346 KB | not used |
+| 1137 | Firecracker with wick #1 | Joseph Sardin | 28 KB | `boss_blast` |
+| 1138 | Firecracker with wick #2 | Joseph Sardin | 29 KB | not used |
+| 1807 | Explosion #1 | Joseph Sardin | 10 KB | not used |
+| 1808 | Explosion #2 | Joseph Sardin | 11 KB | not used |
+| 1017 | Plastic Whistle #1 | Joseph Sardin | 152 KB | not used |
+| 1105 | Whistle, plastic #2 | Joseph Sardin | 675 KB | not used |
+| 1142 | Whistle, plastic #4 | Joseph Sardin | 195 KB | not used |
+| 3263 | Bugle Awake for Morning Call | Joseph Sardin | 171 KB | `boss_whistle` |
+| 1602 | Blow hard #1 | Joseph Sardin | 24 KB | `boss_snuff` |
+| 1603 | Blow Hard #2 | Joseph Sardin | 49 KB | not used |
+| 0127 | Sword That Cuts | Joseph Sardin | 23 KB | `boss_cut` |
+| 0128 | Sword Through the Air | Joseph Sardin | 14 KB | `boss_cut` |
+| 0129 | Sword | Joseph Sardin | 33 KB | `boss_sabre` |
+| 1588 | Gavel, 1 blow | Joseph Sardin | 10 KB | `boss_slam` |
+
+The whole files are in `work\bsb\boss\`; the twelve that are used, unchanged, in `boss\`.

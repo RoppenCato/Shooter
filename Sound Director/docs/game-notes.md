@@ -640,3 +640,13 @@ Bitter Wells (the roof of the general store), the hotel, the lake and the circus
 **The circus's new rooms, not asked for yet** (Wade, GD, 2026-12-27: he asks when Robin has walked through it). Virgil, AD's
 crooked house and mirror house are in the level; a mirror breaks with the window's sound. Three rooms could have a sound of
 their own: the drum that turns, the maze, the giant's eye at the window. The set `wave-7-circus` is 0.22 MB of its 0.5.
+
+## 2026-12-27: every boss has a fight of his own
+
+Robin's wish the same day; who does what is Wade, GD's (`src\data\bosses.js`, `src\sim\bosses.js`): Crane draws and reloads (Bitter
+Wells), **Varn throws dynamite and blows out his lamps** (Lantern Gulch), Hollis lets off steam (the train), Rook calls guards and
+charges with a sabre (the hotel), Shrike throws full barrels and slams a mallet (the lake), Quill laughs and runs (the
+circus). The set is `wave-9-bosses`, 157 KB of 160, none of it in the first load: a level names its own man's sounds one
+by one ("wave-9-bosses/boss_laugh"). Which event plays which is in the set's `NOTES.md`, read from his code while he was
+writing it, so it may have moved. The two that are easy to get wrong: `boss_snuff` starts 0.3 s after `snuff`, and `boss_cask`
+goes in place of `smash_barrel`, not on top of it.

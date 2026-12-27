@@ -1,0 +1,12 @@
+{
+  "boss_laugh": { "target": -3, "max": 2.6, "even": true, "use": "the circus: Quill runs to the next room. Placed at him and moving with him, reach 30 m or more. At his events `flees` and `laugh`. Never the same file twice running. Walls do not dull it: he is found by it" },
+  "boss_fuse": { "target": -11, "max": 2.2, "loop": true, "use": "dynamite burning, 2.2 s before it goes off: a loop, seamless, from the moment it is thrown until `blast`. Placed at the stick, reach 14 m" },
+  "boss_blast": { "target": 1.9, "max": 1.3, "use": "at `blast` with kind dynamite. Placed, reach 25 m. Stop boss_fuse in the same moment" },
+  "boss_steam": { "target": -5, "max": 5.8, "use": "the train: Hollis opens the valve in the cab: a burst, then 5 s of hiss that thins as the cloud does. Placed at the event `steam`, once, reach 10 m" },
+  "boss_whistle": { "target": -5, "max": 1.6, "use": "the hotel: Colonel Rook calls his guards on the bugle. At his events `whistle` and `alone`, placed at him, reach 30 m" },
+  "boss_sabre": { "target": -8, "max": 0.9, "use": "the hotel: Rook draws. Placed at him, at his event `raise`, 0.8 s before he runs: the blade is free and rings 0.5 s in. Reach 14 m" },
+  "boss_cut": { "target": -9, "max": 0.4, "even": true, "use": "the hotel: the sabre swung. Placed at him; at the event `cut`, and at `spent` when he missed. Its loudest moment is 0.06 s in. Reach 8 m" },
+  "boss_cask": { "target": -4, "max": 1.0, "even": true, "use": "the lake: a full barrel thrown by Shrike bursts. Placed where it lands, in the landing's own moment, reach 14 m. At `blast` with kind cask; leave out the smash_barrel its `smash` event would play in the same moment" },
+  "boss_slam": { "target": -4, "max": 0.6, "use": "the lake: Shrike's mallet comes down on the boards. Placed at the mallet, at the event `slam`, reach 14 m" },
+  "boss_snuff": { "target": -9, "max": 0.6, "use": "the gulch: Varn blows out his lamps. Placed at him, once, 0.3 s after his event `snuff`: the flames go 0.24 to 0.38 s in, so they go as `lampsOut` comes. Reach 14 m" }
+}
