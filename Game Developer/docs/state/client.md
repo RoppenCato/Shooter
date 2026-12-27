@@ -236,7 +236,24 @@ put away. The sky is `dawn` in `src/data/skies.js` (mine: the sun low in the eas
 What a frame draws on the lake level, by the frame's own count with the shadows' pass: 480 to 610 draws and 0.9
 to 1.1 million triangles, 2.0 to 2.4 ms on Robin's PC. Not measured as frames a second on a laptop.
 
+## Papercut figures and tents (`src/view/paper.js`, Wade, GD, 2026-12-27)
+
+A level with `paper` gets it. Each kind of figure is one mesh, cut from the paths in `src/data/paper.js` (an edge of
+pale board, a soft dark on the layer behind), drawn once for all its copies; every swing, turn and slide is done
+by the graphics card. A figure that looks the other way is a mirrored mesh. What hangs high or is a shadow
+itself throws no shadow (`NO_SHADOW`). Card near a lamp glows a little by itself (`glow`), so it reads by night.
+**Lit screens** show the shadow of every living man behind them, up to eight each way. **Tents** are striped canvas,
+dim and warm from within. The carousel's round goes with its horses. A ball through card or canvas tears a hole
+(the last 200 or so stay), throws bits of its colour, and makes the figure shake.
+What the circus draws: 718 000 triangles counted by walking the scene (the budget is 900 000), 0.75 to 1.03 million
+in a frame with the shadows' pass, 270 to 520 draws. Not measured as frames a second on a laptop.
+For a look at every figure by itself: `tools/paper.html`.
+
 ## Not checked
+
+The circus (2026-12-27): looked at in the pane at 1280 × 720 from some twenty places, the gallery shot empty and
+its prize room walked into, holes shot in the fence, no error; not played with a mouse, not fought to its end by
+hand (the bot did), not heard.
 
 The train (2026-12-26): looked at in the pane at 1280 × 720 from nine places, a fall off it, no error; not played
 with a mouse, and the land was not watched in motion for longer than a few seconds at a time.

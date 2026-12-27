@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Every papercut figure in rows, moving: http://localhost:5180/tools/paper.html (?kind=elephant for one, ?back=1 from behind). -->
+<meta charset="utf-8" />
+<title>The papercut figures</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1b2a3c; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import * as THREE from 'three';
+  import { makePaper } from '/src/view/paper.js';
+  import { PAPER } from '/src/data/paper.js';
+
+  const q = new URLSearchParams(location.search);
+  const only = q.get('kind')?.split(',');
+  const kinds = (only ?? Object.keys(PAPER)).filter((k) => PAPER[k]);
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+  renderer.shadowMap.enabled = true;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#22384f');
+  scene.add(new THREE.HemisphereLight('#a8c4e8', '#5a4a38', 1.6));
+  const sun = new THREE.DirectionalLight('#ffe6c0', 1.6);
+  sun.position.set(-6, 14, 18);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096);
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 });
+  scene.add(sun);
+
+  // Rows as wide as the window allows, each figure at a size to fit its cell.
+  const aspect = innerWidth / innerHeight;
+  const cols = only ? Math.ceil(Math.sqrt(kinds.length * aspect)) : 10;
+  const rows = Math.ceil(kinds.length / cols);
+  const cell = 3;
+  const figures = kinds.map((kind, i) => {
+    const f = PAPER[kind];
+    const size = (cell * 0.86) / Math.max(f.w, f.h);
+    const [cx, cy] = [(i % cols) * cell, -Math.floor(i / cols) * cell];
+    return { kind, x: cx, y: f.hang ? cy + (kind === 'acrobat' ? cell * 0.45 : 0) : cy - cell * 0.44, z: 0, face: q.get('back') ? 0 : 180, size, flip: false };
+  });
+  const paper = makePaper();
+  const shown = paper.build({ view: { paper: { figures } }, cards: [] });
+  scene.add(shown.group);
+  const [W, H] = [cols * cell, rows * cell];
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 200);
+  const size = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    cam.aspect = innerWidth / innerHeight;
+    const d = Math.max(H / 2, W / 2 / cam.aspect) / Math.tan((12 * Math.PI) / 180);
+    cam.position.set(W / 2 - cell / 2 + d * 0.06, -(H / 2 - cell / 2) + d * 0.04, d * 1.03);
+    cam.lookAt(W / 2 - cell / 2, -(H / 2 - cell / 2), 0);
+    cam.updateProjectionMatrix();
+  };
+  addEventListener('resize', size);
+  size();
+  window.paper = { shown, stats: shown.stats(), frame: (t) => { shown.update(null, 1, 0.016, t); renderer.render(scene, cam); return renderer.info.render; } };
+  const loop = (ms) => {
+    window.paper.frame(ms / 1000);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+</script>

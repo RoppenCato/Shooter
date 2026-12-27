@@ -44,6 +44,8 @@ the coach gun with their real art and sound; music. Planned when chapter 1 close
   hotel in the mountains."): built, with stand-in art and sound; it closes with chapter 3.
   And for Amber Lake, the fifth level (2026-12-27: "create a new map. And get creative!... cozy big village by a
   big lake"): built, with stand-in art and Hank, SD's sound; it closes with chapter 3.
+  And for The Paper Circus, the sixth level (2026-12-27: "Oh do the circus. I want it to have lots of those
+  "papercut figures" style"): built, with my own figures and stand-in sounds; it closes with chapter 3.
 
 - The campaign: more levels, each its own place and time of day, and what carries over between them.
 - The people: the gang, the wanted men, a line of story between the levels (a Lore Director only if it grows).

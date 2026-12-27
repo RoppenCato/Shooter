@@ -88,6 +88,9 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   want the theme to be: cozy big village by a big lake. Connected over some small island in the lake, with
   bridges; some type of working facility going on (theme of the place)". Which works it is, what the islands
   hold, the time of day, the names and what water does to a man are Wade, GD's (mine), to be shown and judged.
+- **A circus by night** (Robin, 2026-12-27): "Oh do the circus. I want it to have lots of those "papercut figures"
+  style if you know what i mean. With moving parts and layers". What stands there, what card and canvas do to a
+  ball, the shooting gallery and its prize, the names and the men are Wade, GD's (mine), to be shown and judged.
 - **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
   pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
   bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up
@@ -199,6 +202,10 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   out of doors); when it stands it is filled with outlaws and playtested (Robin's words under "How it plays").
 - 2026-12-27: a new level: a cozy big village by a big lake, joined over small islands by bridges, with a works
   of some kind as the theme of the place; "get creative" (Robin's words under "How it plays").
+- 2026-12-27: a circus level, by night, with lots of papercut figures that have moving parts and layers. Robin, of
+  Wade, GD's ten places: "Oh do the circus. I want it to have lots of those "papercut figures" style if you know what
+  i mean. With moving parts and layers". Every figure, tent, rule and name in it is Wade, GD's (mine) or
+  Virgil, AD's until Robin says otherwise.
 
 ## Open questions
 

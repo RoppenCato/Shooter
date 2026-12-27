@@ -185,6 +185,13 @@ do not use yet. Open: the level's song (his three morning pieces wait for Robin'
 place's sound comes as its own set, fetched when the level starts** (the first load is 15.36 of 16 MB since
 the hotel's set and the train's long loops became their levels' own).
 
+## The circus of paper (Robin, 2026-12-27; asked of Hank, SD the same day)
+
+His `out\wave-7-circus` is under way: a ball through card, a target falling, the gallery won, a card man snapping up,
+the clockwork, the carousel, the big wheel, the canvas. The game already asks for each by its name
+(`docs/state/sound.md`). Budget, mine: the level's own set, fetched when it starts, under 0.5 MB. The barrel organ's
+song is three versions, Robin's pick.
+
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Hank, SD the same day)
 
 **Delivered 2026-12-27** (`out\wave-4-hotel`, 402 KB, in the game; `docs/state/sound.md`): everything below but

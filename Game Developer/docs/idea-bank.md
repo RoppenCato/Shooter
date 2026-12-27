@@ -179,7 +179,9 @@ suggestions"). All Wade, GD's, none decided. Each has one thing the player does 
     stage; cut a rope and a backdrop or a chandelier falls. Cost: things that fall when shot; rooms as in the
     hotel.
 37. **The circus** (night, lanterns). A big top, a high wire, animal wagons, a house of mirrors where he shoots
-    at the wrong man. Cost: mirrors are dear to draw (perhaps painted men in frames instead).
+    at the wrong man. Cost: mirrors are dear to draw (perhaps painted men in frames instead). **Decided and built**
+    (Robin, 2026-12-27: "Oh do the circus", with papercut figures): The Paper Circus. Not in it: a house of
+    mirrors (a house of shades instead, where men throw their shadows on lit screens), and walking the high wire.
 38. **The hot springs** (sunrise, steam). A fine bath house among geysers and coloured pools. The geysers blow on
     a beat: cover, a hurt, or a lift to a roof. Fits the beat switch. Cost: steam that hides men from both sides.
 39. **The night of candles** (a border town on the Day of the Dead). Thousands of candles, marigolds, a parade,

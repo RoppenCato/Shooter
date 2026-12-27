@@ -541,6 +541,13 @@ house). The brick reads orange at first light. His three looks for the lake are 
 `Art Director\out\concepts-lake\` and wait for Robin's pick (he would pick the second); the one picked dresses
 the level on the plan as it stands.
 
+## The circus: Wade, GD's own papercut figures (2026-12-27)
+
+The Paper Circus has Virgil, AD's plants, painted men and things; the rest is mine, in code: 54 figures
+(`src/data/paper.js`), the stalls, the gallery, the theatre, the carousel, the wheel, the cages, the caravans and the big
+top (`src/data/circus.js`), the canvas. His three papers are in `Art Director\out\concepts-circus\` for Robin to
+pick from. A figure of his in the same data form takes the place of mine by its name.
+
 ## Budgets
 
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the

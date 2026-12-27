@@ -430,6 +430,15 @@ A file from `Sound Director\out\<name>\` is copied whole into `assets/sound/<nam
 its event's function in `sound.js` plays it instead of the tones. Budgets in `docs/sound-demands.md`: OGG Vorbis
 48 kHz, effects mono under 60 KB with 2 to 4 variations and a far version of each gun, music loops under 2.5 MB.
 
+## The circus (Hank, SD's `wave-7-circus`, asked for 2026-12-27; wired, not in yet)
+
+The level names the set (`sounds: ['wave-7-circus']`), so it is fetched when the level starts. Until the files are in,
+my stand-ins play for the four that need one and the loops are silent. Placed by the level's `ear`: `carousel` (reach
+7 m), `wheel_creak` at the big wheel's axle (9 m), `clockwork` at the nearest of four machines (5 m); `canvas` twice,
+one copy to each side, inside the big tent only. `paper_hit` for a ball through card, half as loud through canvas,
+and at most one in 0.03 s; `target_down` for a gallery's target; `card_up` as a man of card starts to rise;
+`gallery_won` 0.35 s after the last target. Open: the barrel organ's song (three versions, Robin's pick).
+
 ## The settings
 
 One volume (Settings → Sound), kept in the browser. "Guns on the beat (a test)" in Settings is the same switch as the

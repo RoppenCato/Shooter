@@ -14,6 +14,7 @@ import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
 import { buildTrain, carCoat, drawTrim } from './train.js';
 import { buildMountain, landCoat } from './mountain.js';
+import { PLANS } from '../sim/level.js';
 
 const DIRT = PALETTE.dirt.map((c) => rgb(c, 1.18));
 const ROAD = PALETTE.road.map((c) => rgb(c, 1.15));
@@ -677,6 +678,13 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     const scale = b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
     const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
     batch.box(coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
+  }
+  // On level ground nobody else draws what a plan has for the eye alone (the land and the trains do it themselves).
+  if (!train && !mountain) {
+    for (const h of level.view.houses ?? []) {
+      const plan = PLANS[h.plan];
+      if (plan && !plan.drawn && plan.trim) drawTrim(batch, plan, h.at[0], h.at[1], coatOf(level.id, h.id, BARE), h.y ?? 0, (h.deg ?? 0) / 90);
+    }
   }
   for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));
   const loose = { sage: [], chamisa: [], grass: [] };

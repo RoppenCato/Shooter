@@ -317,7 +317,39 @@ numbers in `src/data/player.js`). The level says so on its card.
 - **The bot** (`src/sim/bot.js`) keeps to dry ground in a fight, trusts a way the way-finder gave it, and when it
   is in the water swims to the nearest beach or ladder.
 
+## Card and canvas (Robin, 2026-12-27: "lots of those "papercut figures" style... With moving parts and layers"; every rule and number is mine)
+
+- **Card and canvas hide a man and stop no ball.** A box with `paper` stops a body and a look (`clearLine`), and a
+  ball flies through it (`raycast` in `src/sim/collide.js`). In a level or a plan: `how: 'paper'` (drawn) or
+  `'veil'` (felt, not drawn: a figure or a tent draws it). So he can shoot through a tent's wall or a paper
+  elephant, and so can they. The outlaws do not aim at a man they cannot see.
+- **A figure** (`src/data/paper.js`, 54 kinds) is cut from flat card in layers; a part may swing or turn on a pin,
+  or slide. Its `hide` rectangles are what stands in the way; a high or hanging one has none.
+- **Cards that move by the rules** (`src/sim/cards.js`): `run` (to and fro, or round), `pop` (lies flat until he is
+  near, then snaps up in 0.16 s) and `set` (a row of targets). Where a card is comes from the game's clock alone.
+  A card hides what is behind it while it is there. A card hurts nobody. A ball through it lays it flat. A
+  gallery's targets fall only to the player's own ball.
+- **A set** (`sets` in a level: `{ id, opens, hint, text }`): when all its cards lie, its door springs open and the
+  text is shown. Until then the door says the hint.
+- Events: `cardUp`, `cardDown` (with how many are `left`), `setDone`; `door` with `by: 'clockwork'`.
+- **Tents** (`src/data/tents.js`): a ring of canvas walls and a roof on one or more peaks, with openings.
+
 ## The levels
+
+- **The Paper Circus** (night), since 2026-12-27 (Robin: "Oh do the circus. I want it to have lots of those
+  "papercut figures" style"). 116 by 121 m inside a card fence. He walks in **between the paws of a card lion** as
+  high as a house. North from there: **the midway** (a ticket booth, stalls for sweets, bottles and masks, flags and
+  paper lanterns on masts, two balloons), **the shooting gallery** to the west (four ducks, a hare, a buffalo, two
+  bullseyes; all eight down open the prize door behind it), **the paper theatre** to the east (a ship and a whale
+  on a sea of three layers that slide; men behind the sky), **the carousel** in the middle (its horses go round and
+  up and down), **the menagerie** (a lion, a bear and a peacock in wagons) and **the big wheel** to the west, **the
+  house of shades** to the east (lit screens; the men behind them throw their shadows), and **the big top** at the
+  north end: the ring, benches one can go under, two poles with a perch each, acrobats, a rope walker, and the
+  stage where Ambrose Quill ($1000) stands among card men in his own coat who slide to and fro before him. Behind
+  it the back lot with three caravans, a dressing tent and a store tent. **Hidden**: the gallery's prizes, the
+  other side of the paper sky, the rope walker's perch (a ladder), the ringmaster's caravan. **34 outlaws** (22
+  with revolvers, 7 with shotguns, 4 with rifles, Quill); 28 moving cards, five of them men of card who snap up in
+  the grounds; 277 figures. Par 10 minutes. He brings his guns.
 
 - **Amber Lake** (first light), since 2026-12-27 (Robin: "create a new map. And get creative!... cozy big village
   by a big lake. Connected over some small island in the lake, with bridges... some type of working facility
@@ -413,6 +445,11 @@ three): Bitter Wells, Lantern Gulch, the Noon Train and the Canyon Queen are cle
 difficulties. The Canyon Queen, with the lobby's furniture felt: Greenhorn in 241 to 386 seconds (81 to 100
 health left), Gunslinger in 256 to 288 (46 to 100 left, its lowest moment 34), Desperado in 252 to 311 (43 to
 100 left, its lowest moment 18).
+
+The Paper Circus on 16 seeds a difficulty (`npm run bot:many`, 2026-12-27, as first filled; nothing had to be
+tuned): Greenhorn 16 of 16 (144 to 293 seconds, its lowest moment 66 to 100, 90 as a mean), Gunslinger 15 of 16
+(127 to 336 seconds, lowest 21 to 100, mean 71), Desperado 13 of 16 (206 to 379 seconds, lowest 13 to 91, mean
+52). It falls in the big top and by the carousel. The bot goes straight for Quill and leaves about seven of the 34.
 
 Amber Lake with the tougher cover, on 16 seeds a difficulty (`npm run bot:many`, 2026-12-27): Greenhorn 16 of
 16, Gunslinger 15 of 16 (375 to 578 seconds, its lowest moment 9 to 70; the one fall at the trestle's head),

@@ -145,6 +145,16 @@ dressing, the boats, plants and trees. Budget, mine: the whole scene under 900 0
 the scene, no new texture over 1 024 px, and **little more in the first load** (it is 15.36 of 16 MB): a new
 model or picture for this place must come as the level's own, fetched when it starts, or be asked for first.
 
+## The circus of paper (Robin, 2026-12-27; asked of Virgil, AD the same day)
+
+"Oh do the circus. I want it to have lots of those "papercut figures" style if you know what i mean. With moving parts
+and layers". **Big work: three stills first**; his three papers are in `Art Director\out\concepts-circus\` and wait
+for Robin's pick. Built by Wade, GD on 2026-12-27 with 54 figures of my own (`docs/state/art.md`). A figure of his
+comes in the same form: a row of `src/data/paper.js` (its layers as SVG paths in metres, colours, pins, swings).
+He keeps a figure's `hide` and `hit` as they are, or tells me. His to choose: the paper itself, every cut and colour,
+the canvas, the lamps. Budget, mine: a figure under 3 000 triangles (the lion gate 7 000), the whole scene under
+900 000 counted by walking the scene (718 000 now), nothing in the first load but code.
+
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
 
 "A massive hotel in the mountains... You cant see it from the start, it should be a great reveal as you come up

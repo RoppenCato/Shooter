@@ -16,6 +16,7 @@ import { makeSkyProbe, setRoofLight, setSunSteps, skyLit, stepped } from './batc
 import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figures.js';
 import { makeViewmodel } from './viewmodel.js';
 import { makeFx } from './fx.js';
+import { makePaper } from './paper.js';
 import { makeThings } from './things.js';
 import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
@@ -179,6 +180,9 @@ export function createView(canvas, opts = {}) {
   let onSign = null;
   let onSmall = null;
   let small = null;
+  // The papercut figures, the tents and the lit screens (src/view/paper.js).
+  const card = makePaper();
+  let paper = null;
   let smallBy = null; // whose ball is flying while the small things are asked: 'shot' the player's, 'outlaw' his
   figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
   let dealt = 1; // the seed the gang was dealt from
@@ -332,6 +336,7 @@ export function createView(canvas, opts = {}) {
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
+      if (paper) { scene.remove(paper.group); paper.dispose(); paper = null; }
     }
     level = next;
     def = SKIES[level.sky] ?? SKIES.golden;
@@ -392,6 +397,12 @@ export function createView(canvas, opts = {}) {
     };
     if (world.plants) world.plants.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
     scene.add(small.group);
+    const P = level.view.paper;
+    if (level.cards?.length || (P && (P.figures.length || P.tents.length || P.screens.length || P.rounds.length))) {
+      paper = card.build(level, { probe });
+      paper.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
+      scene.add(paper.group);
+    }
     lampsOn = world.lamps.filter((l) => l.on);
     fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
     figures.reset(probe, dealt);
@@ -496,6 +507,7 @@ export function createView(canvas, opts = {}) {
   function draw(dt, t) {
     renderer.info.reset();
     world.update(null, dt, t);
+    paper?.update(null, 1, dt, t);
     town?.update(null, dt, t, camera.position);
     round?.update(camera.position, town?.here);
     sky.uniforms.uTime.value = t;
@@ -537,6 +549,7 @@ export function createView(canvas, opts = {}) {
       loose.reset();
       town?.reset();
       for (const l of world.lamps) if (l.out) world.lampOut(l, false);
+      paper?.reset();
       knives.reset();
       fx.setLight(def, world.lamps);
       thrown.clear();
@@ -622,6 +635,7 @@ export function createView(canvas, opts = {}) {
         const l = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
         const way = [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l];
         small?.struck(from, way, l);
+        paper?.struck(from, way, l);
         burst(town?.struck(from, way, l, smallBy), way);
         lanterns(from, way, l);
       };
@@ -676,6 +690,7 @@ export function createView(canvas, opts = {}) {
           for (const h of ev.hits) shotAt(ev.origin, h.point);
           if (!ev.hits.length) {
             small?.struck(ev.origin, ev.dir, 200);
+            paper?.struck(ev.origin, ev.dir, 200);
             lanterns(ev.origin, ev.dir, 200);
           }
           smallBy = null;
@@ -689,6 +704,7 @@ export function createView(canvas, opts = {}) {
           const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
           thrown.shot({ from: figures.muzzle(ev.id) ?? ev.from, dir: [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l], to: ev.to, big: HIS_FIRE[ev.weapon] ?? 0.85 });
         }
+        else if (ev.type === 'cardDown') paper?.onEvent(ev, (ev.by === 'outlaw' ? his : ball) ?? undefined);
         else if (ev.type === 'splash') fx.splash(ev);
         else if (ev.type === 'land') {
           vm.onEvent(ev, g);
@@ -778,6 +794,7 @@ export function createView(canvas, opts = {}) {
       round?.update(camera.position, town?.here);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
+      paper?.update(g, alpha, dt, t);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       figures.seen = town.seen;
@@ -857,7 +874,7 @@ export function createView(canvas, opts = {}) {
     },
     /** For the tests in the browser pane: what the frame cost. */
     stats() {
-      return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries };
+      return { ...(paper ? { paper: paper.stats() } : {}), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries };
     },
   };
 }

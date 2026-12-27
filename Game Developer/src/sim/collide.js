@@ -2,6 +2,8 @@
 // ones fast, a body that walks, steps up onto low things and falls, and rays for bullets and for "can he see me".
 // x is east, y is up, z is south. A body stands on its feet: (x, y, z) is the point between them.
 
+import { cardBetween } from './cards.js';
+
 const E = 1e-4;
 
 /**
@@ -9,6 +11,8 @@ const E = 1e-4;
  * windows' glass) is in world.dyn, each a box of its own with `solid`; one with `see` stops a body and lets a ball
  * and a look through (glass, the bars of a cell), and so does a box of the level itself with `see`.
  * world.ladders: the spaces in which a body is on a ladder (src/sim/player.js).
+ * A box with `paper` (canvas, card) stops a body and a look, and a ball goes through it. world.cards: the cards
+ * that slide (src/sim/cards.js): they stop a look alone.
  */
 export function makeWorld(boxes, cell = 4) {
   let minX = Infinity;
@@ -300,9 +304,10 @@ const HIT = { axis: -1 };
 /**
  * The first box a ray meets within maxT, walking the grid cell by cell so a long shot looks at few boxes.
  * Returns { t, box, nx, ny, nz } (the side's normal) or null. The direction should be a unit.
- * `still`: only what never moves (the ground, the walls), not the doors and the things.
+ * `still`: only what never moves (the ground, the walls), not the doors and the things. `look`: it is a look and
+ * not a ball, so card and canvas stop it.
  */
-export function raycast(world, ox, oy, oz, dx, dy, dz, maxT, still = false) {
+export function raycast(world, ox, oy, oz, dx, dy, dz, maxT, still = false, look = false) {
   let best = maxT;
   let bestBox = null;
   let bestAxis = -1;
@@ -334,7 +339,7 @@ export function raycast(world, ox, oy, oz, dx, dy, dz, maxT, still = false) {
       const b = list[k];
       if (b.stamp === s) continue;
       b.stamp = s;
-      if (b.see) continue;
+      if (b.see || (b.paper && !look)) continue;
       const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, HIT);
       if (t >= 0 && t < best) {
         best = t;
@@ -365,7 +370,7 @@ export function raycastSlow(world, ox, oy, oz, dx, dy, dz, maxT) {
   let best = maxT;
   let bestBox = null;
   for (const b of world.boxes) {
-    if (b.see) continue;
+    if (b.see || b.paper) continue;
     const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
@@ -383,12 +388,12 @@ export function raycastSlow(world, ox, oy, oz, dx, dy, dz, maxT) {
   return bestBox ? { t: best, box: bestBox } : null;
 }
 
-/** True when nothing solid lies on the straight line between two points. */
+/** True when one can see from the one point to the other: nothing solid lies between them, no canvas and no card. */
 export function clearLine(world, ax, ay, az, bx, by, bz) {
   const dx = bx - ax;
   const dy = by - ay;
   const dz = bz - az;
   const len = Math.hypot(dx, dy, dz);
   if (len < 1e-6) return true;
-  return raycast(world, ax, ay, az, dx / len, dy / len, dz / len, len - 0.02) === null;
+  return raycast(world, ax, ay, az, dx / len, dy / len, dz / len, len - 0.02, false, true) === null && !cardBetween(world.cards, ax, ay, az, bx, by, bz);
 }

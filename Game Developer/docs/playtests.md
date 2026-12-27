@@ -70,4 +70,19 @@ E)" (2026-12-26). Nobody here plays as he does; his own round is still to come.
 Not found by this, and his to feel: whether nine balls for a barrel feels right, whether the mansion is too
 dark or too rich, whether the sun in the eyes is too much, how the frame rate is on his own machine.
 
+## Not Robin's: 2026-12-27, The Paper Circus, played by the bot and walked by Wade, GD
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| One stall and two caravans could not be entered, and the prize room had no way in: the doors were a metre wide. | 1.35 m and more. | Again: a way a man walks is 1.2 m wide or it is no way. A new level's test walks to every man and every thing. |
+| The big top was white from within: the canvas was lit as if from outside. | Its two sides are told apart; from within it is dim and warm. | A sheet seen from both sides is judged from both sides. |
+| Card men who turn round at the end of their rail vanished or read inside out. | A mirrored figure for the way back. | A flat thing that turns round needs its own back. |
+| The frame stood at 1.24 million triangles, a tenth of it the fence. | Cheaper cuts for what stands in dozens, no shadow for what hangs high: 0.72 million by the scene, 1.03 at most in a frame. | What stands in dozens is cut cheaply first. |
+| The back of the house of shades was one bare wall. | A lit screen, a giraffe, a strong man, a sun. | Every side he can walk round is a side he sees. |
+| The bot, 16 seeds a difficulty: 16, 15 and 13 cleared. | Nothing to tune. | |
+| The bot's test took over ten minutes with six levels. | Its games are shared out to several workers. | A check that takes ten minutes is a check one skips. |
+
+Not found by this, and his to feel: whether shooting through canvas is fun or unfair, whether card men who snap up
+startle or annoy, whether 34 is too many, whether the grounds are too dark, how hard the eight targets are.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._

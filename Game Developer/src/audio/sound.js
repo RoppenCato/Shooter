@@ -253,6 +253,8 @@ export function makeSound(opts = {}) {
     if (g.level.sounds) for (const set of g.level.sounds) loadSet(set);
     if (g.level.water) waters(g, now);
     else if (lake) lakeStop();
+    if (g.level.ear?.carousel) fairground(g, now);
+    else if (fair) fairStop();
     if (!drum.level) return;
     for (; drum.zero + drum.next * STEP < now + 0.14; drum.next += 1) {
       const when = drum.zero + drum.next * STEP;
@@ -565,6 +567,13 @@ export function makeSound(opts = {}) {
       standIn: (at, loud, pan) => noise({ at, dur: 0.14, gain: 0.07 * loud, type: 'bandpass', from: 2600, to: 1300, q: 0.6, attack: 0.02, pan }),
     },
     mill: { file: 'mill_creak', end: 35, gain: (k) => 0.3 + 0.7 * Math.min(1, k) },
+    // A ball through stiff card, and through canvas (Hank, SD's wave-7-circus): soft, and at most one a moment,
+    // because one ball goes through three layers.
+    card: {
+      file: 'paper_hit', end: 30, again: 0.03, gain: (k) => 0.6 + 0.4 * Math.min(1, k),
+      standIn: (at, loud, pan) => noise({ at, dur: 0.05, gain: 0.2 * loud, type: 'bandpass', from: 1500, to: 700, q: 0.9, pan }),
+    },
+    canvas: { file: 'paper_hit', or: 'card', end: 25, again: 0.03, gain: () => 0.5 },
   };
   const smallLast = {};
   const horseLast = new Map(); // when a horse last pulled, snorted or cried, by "what:id", on the game's clock
@@ -893,6 +902,48 @@ export function makeSound(opts = {}) {
       lake.steam = now + 9 + 11 * Math.random();
     }
   }
+  // ---- A fair (Hank, SD's wave-7-circus, 2026-12-27): the carousel, the big wheel and the clockwork each turn where
+  // they stand (the level's `ear`), and in the big tent the canvas breathes round him.
+  let fair = null;
+  function fairStop() {
+    if (!fair) return;
+    const all = [fair.carousel, fair.creak, fair.clocks, fair.canvas].filter(Boolean);
+    fair = null;
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  /** Once a frame at the fair. */
+  function fairground(g, now) {
+    const p = g.player;
+    const e = g.level.ear;
+    if (!fair) fair = { carousel: null, creak: null, clocks: null, canvas: null };
+    // His files come in after the level began: each loop starts by itself when its file is in.
+    const when = now + 0.03;
+    if (!fair.carousel && e.carousel) fair.carousel = airLoop('carousel', when, false);
+    if (!fair.creak && e.bigwheel) fair.creak = airLoop('wheel_creak', when, false);
+    if (!fair.clocks && e.clocks?.length) fair.clocks = airLoop('clockwork', when, false);
+    if (!fair.canvas && e.tent) fair.canvas = airLoop('canvas', when, true);
+    const at = (l, name, spot, reach) => {
+      if (!l) return;
+      const w = placed(g, spot, reach);
+      l.gn.gain.setTargetAtTime(SAMPLES[name].gain * w.k, now, 0.2);
+      l.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+    };
+    at(fair.carousel, 'carousel', e.carousel, 7);
+    at(fair.creak, 'wheel_creak', e.bigwheel, 9);
+    if (fair.clocks) {
+      // One machine is heard: the nearest.
+      const far = (c) => Math.hypot(c[0] - p.x, c[1] - p.y - p.eye, c[2] - p.z);
+      at(fair.clocks, 'clockwork', e.clocks.reduce((a, b) => (far(b) < far(a) ? b : a)), 5);
+    }
+    if (fair.canvas) fair.canvas.gn.gain.setTargetAtTime(inRect(e.tent, p.x, p.z) ? SAMPLES.canvas.gain : 0, now, 0.5);
+  }
   /** Boards with air and water under them (a wooden bridge, a jetty): nothing under his feet down to the lake. */
   function overWater(g) {
     const p = g.player;
@@ -1046,6 +1097,31 @@ export function makeSound(opts = {}) {
   }
 
   const PLAY = {
+    // The targets of a gallery fall with a small bell in them; a man of card falls with the ball's own sound (the
+    // picture tells that one). He snaps up on a spring. And all of them down: the gallery's own chime.
+    cardDown: (g, ev) => {
+      if (!ev.set) return;
+      const w = place(g, ev.x, ev.z, 14);
+      const at = late(w.d);
+      const gain = 0.35 + 0.65 * w.k;
+      if (sample('target_down', { at, gain, pan: w.pan })) return;
+      click(at, 0.2 * gain, 2300, w.pan);
+      opts.heard?.push('target_down stand-in');
+    },
+    cardUp: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 10);
+      const gain = 0.4 + 0.6 * w.k;
+      if (sample('card_up', { gain, pan: w.pan })) return;
+      noise({ dur: 0.08, gain: 0.16 * gain, type: 'bandpass', from: 700, to: 1700, q: 1, pan: w.pan });
+      opts.heard?.push('card_up stand-in');
+    },
+    setDone: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 20);
+      const gain = 0.35 + 0.65 * w.k;
+      if (sample('gallery_won', { at: 0.35, gain, pan: w.pan })) return;
+      opts.heard?.push('gallery_won stand-in');
+      for (const [i, f] of [660, 880, 1320].entries()) tone({ at: 0.35 + i * 0.11, dur: 0.35, gain: 0.1 * gain, from: f, to: f, type: 'triangle', pan: w.pan });
+    },
     // The place can be handled (Robin, 2026-12-23). Hank, SD's sounds (assets/sound/wave-1-things): breaking glass
     // and wood, a window cracking, a thing lifted, set down, thrown, landing, the cart. Under each is the stand-in
     // made in code (Wade, GD), heard only while his file is not in.
@@ -1769,6 +1845,7 @@ export function makeSound(opts = {}) {
       railStop();
       peakStop();
       lakeStop();
+      fairStop();
       horseWait = [];
       if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.033);
       if (!wind) return;

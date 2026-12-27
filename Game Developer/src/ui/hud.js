@@ -124,7 +124,8 @@ export function makeHud(root) {
           if (e && ev.type === 'spotted') arc('seen', -(Math.atan2(-(e.x - p.x), -(e.z - p.z)) - p.yaw), 0.9);
         } else if (ev.type === 'pickup') say(ev.text);
         else if (ev.type === 'secret') say(`A secret: ${ev.name}`, true, 3.4);
-        else if (ev.type === 'locked') say(`Locked. It needs the ${ev.key} key.`);
+        else if (ev.type === 'locked') say(ev.text ?? `Locked. It needs the ${ev.key} key.`);
+        else if (ev.type === 'setDone') say(ev.text);
         else if (ev.type === 'unlocked') say('Unlocked.');
         else if (ev.type === 'noRoom') say('No room for it here.');
         else if (ev.type === 'enemyDied' && ENEMIES[g.enemies.find((o) => o.id === ev.id)?.type]?.name !== ev.name) say(`${ev.name} is down.`, true, 3);

@@ -18,6 +18,9 @@ import { LAKE } from '../data/lake.js';
 import { HORSE } from '../data/horses.js';
 import { SOLID, SOLID_MAT } from '../data/dressing.js';
 import { landBoxes, landFaults, landFloor } from '../data/land.js';
+import { PAPER } from '../data/paper.js';
+import { sideOf, tentBoxes } from '../data/tents.js';
+import { CIRCUS } from '../data/circus.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
@@ -25,7 +28,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -106,7 +109,7 @@ export function readLevel(data, plans = PLANS) {
     }
     const y = num(b.y, 0);
     // "see": it stops a body and lets a ball and a look through; "hid": it is felt and nobody draws it.
-    add(at[0] - size[0] / 2, y, at[1] - size[2] / 2, at[0] + size[0] / 2, y + size[1], at[1] + size[2] / 2, b.mat ?? 'planks', { ...(b.how === 'see' || b.how === 'rail' || b.how === 'air' ? { see: true } : {}), ...(b.how === 'rail' ? { rail: true, draw: false } : {}), ...(b.how === 'air' ? { air: true, draw: false } : {}), ...(b.how === 'hid' ? { draw: false } : {}), ...(threeNumbers(b.tint) ? { tint: b.tint } : {}) });
+    add(at[0] - size[0] / 2, y, at[1] - size[2] / 2, at[0] + size[0] / 2, y + size[1], at[1] + size[2] / 2, b.mat ?? 'planks', { ...(b.how === 'see' || b.how === 'rail' || b.how === 'air' ? { see: true } : {}), ...(b.how === 'rail' ? { rail: true, draw: false } : {}), ...(b.how === 'air' ? { air: true, draw: false } : {}), ...(b.how === 'hid' ? { draw: false } : {}), ...(b.how === 'paper' || b.how === 'veil' ? { paper: true, draw: b.how === 'paper' } : {}), ...(threeNumbers(b.tint) ? { tint: b.tint } : {}) });
   }
 
   for (const [n, s] of (data.stairs ?? []).entries()) {
@@ -164,6 +167,7 @@ export function readLevel(data, plans = PLANS) {
   }
   // The houses with rooms, each built to a plan and set down turned. Their boxes are the plan's own; the picture of
   // them is the plan's too once it is "drawn", and the game's plain boxes until then.
+  const paper = { figures: [...(data.paper?.figures ?? [])], cards: [...(data.paper?.cards ?? [])], screens: [...(data.paper?.screens ?? [])], rounds: [...(data.paper?.rounds ?? [])] };
   const houses = [];
   const ladders = [];
   const frames = new Map();
@@ -204,7 +208,7 @@ export function readLevel(data, plans = PLANS) {
       // "see" stops a body and lets a ball and a look through; "rail" is that, drawn as a hand rail by the picture,
       // and "bars" is that, drawn as iron bars; "hid" is felt and not drawn (the picture has a shape of its own
       // there). A ninth place is the box's colour: a tint over its material, for the picture.
-      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, his, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : tag;
+      const how = b[7] === 'see' ? { ...tag, see: true } : b[7] === 'rail' ? { ...tag, see: true, rail: true, draw: false } : b[7] === 'bars' ? { ...tag, see: true, bars: true, his, draw: false } : b[7] === 'air' ? { ...tag, see: true, air: true, draw: false } : b[7] === 'hid' ? { ...tag, hid: true, draw: false } : b[7] === 'paper' ? { ...tag, paper: true } : b[7] === 'veil' ? { ...tag, paper: true, draw: false } : tag;
       add(r[0], b[1] + up, r[1], r[2], b[4] + up, r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
     }
     for (const [k, d] of (plan.doors ?? []).entries()) {
@@ -289,6 +293,8 @@ export function readLevel(data, plans = PLANS) {
       const [px, pz] = f.pt(q.x, q.z);
       posts.set(`${hid}/${q.name}`, { x: px, y: q.y + up, z: pz, face: (num(q.face, 180) + f.deg) % 360 });
     }
+      // The papercut figures and the moving cards of a plan are placed with those of the level, below.
+    for (const what of ['figures', 'cards', 'screens', 'rounds']) for (const o of plan.paper?.[what] ?? []) paper[what].push({ ...o, in: hid });
     const size = threeNumbers(plan.size) ?? [10, 4, 10];
     houses.push({
       id: hid,
@@ -325,6 +331,72 @@ export function readLevel(data, plans = PLANS) {
     const turn = (v) => (Number.isFinite(v) ? (v + f.deg) % 360 : v);
     return { ...o, at: f.pt(at[0], at[1]), y: Number.isFinite(o.y) ? o.y + f.up : o.y, rot: turn(o.rot), face: turn(o.face), patrol: o.patrol?.map((q) => (Array.isArray(q) && q.length >= 2 ? [...f.pt(q[0], q[1]), ...q.slice(2)] : q)) };
   };
+
+  // The papercut figures (src/data/paper.js), the cards that move by the rules (src/sim/cards.js), the lit screens
+  // and the striped tents (src/data/tents.js). What of them stands in a man's way is card or canvas: it hides him,
+  // and a ball goes through it.
+  const placeCard = (raw, what, n) => {
+    const o = local(raw, `The ${what} number ${n + 1}`);
+    const at = twoNumbers(o.at);
+    if (!at) {
+      say(`The ${what} number ${n + 1} needs "at": [x, z].`);
+      return null;
+    }
+    return { ...o, x: at[0], y: num(o.y, base(at[0], at[1])), z: at[1], face: ((num(o.face, 180) % 360) + 360) % 360, size: num(o.size, 1) };
+  };
+  const veil = (o, rects, front) => {
+    // The box is as deep as the figure's layers, and lies along x or along z: a figure that stands askew hides nobody.
+    if (o.face % 90) return;
+    const [ux, uz] = sideOf(o.face);
+    const [nx, nz] = [-uz, ux];
+    for (const [u0, v0, u1, v1] of rects) {
+      const [a, b] = o.flip ? [-u1 * o.size, -u0 * o.size] : [u0 * o.size, u1 * o.size];
+      const [d0, d1] = [-0.06, Math.max(0.12, front * o.size)];
+      add(o.x + ux * a + nx * d0, o.y + v0 * o.size, o.z + uz * a + nz * d0, o.x + ux * b + nx * d1, o.y + v1 * o.size, o.z + uz * b + nz * d1, 'cloth', { paper: true, draw: false });
+    }
+  };
+  const figures = [];
+  paper.figures.forEach((raw, n) => {
+    if (!PAPER[raw.kind]) return say(`The figure number ${n + 1} is a "${raw.kind}", which the game does not know; the kinds are in src/data/paper.js.`);
+    const o = placeCard(raw, `figure "${raw.kind}"`, n);
+    if (!o) return;
+    const f = PAPER[raw.kind];
+    if (f.hide && o.solid !== false) veil(o, f.hide, Math.max(...f.parts.map((p) => p.z)));
+    figures.push({ kind: raw.kind, x: o.x, y: o.y, z: o.z, face: o.face, size: o.size, flip: !!o.flip, ...(Number.isFinite(o.phase) ? { phase: o.phase } : {}) });
+  });
+  const cards = [];
+  paper.cards.forEach((raw, n) => {
+    if (!PAPER[raw.kind]) return say(`The card number ${n + 1} is a "${raw.kind}", which the game does not know; the kinds are in src/data/paper.js.`);
+    const o = placeCard(raw, `card "${raw.kind}"`, n);
+    if (!o) return;
+    let run = null;
+    if (raw.run) {
+      const f = raw.in !== undefined ? frames.get(raw.in) : null;
+      const [rx, rz] = [num(raw.run.x, 0), num(raw.run.z, 0)];
+      const [a, b] = f ? [f.pt(rx, rz), f.pt(0, 0)] : [[rx, rz], [0, 0]];
+      run = { x: a[0] - b[0], z: a[1] - b[1], every: Math.max(0.5, num(raw.run.every, 6)), phase: num(raw.run.phase, 0), round: !!raw.run.round };
+    }
+    cards.push({ id: raw.id ?? `card${n + 1}`, kind: raw.kind, x: o.x, y: o.y, z: o.z, face: o.face, size: o.size, run, pop: raw.pop ? { near: num(raw.pop.near, 9), wait: num(raw.pop.wait, 0) } : null, set: typeof raw.set === 'string' ? raw.set : null });
+  });
+  const screens = [];
+  paper.screens.forEach((raw, n) => {
+    const o = placeCard(raw, 'screen', n);
+    if (!o || !(o.w > 0) || !(o.h > 0) || o.face % 90) return say(`The lit screen number ${n + 1} needs "at", "w" and "h" in metres, and a "face" of 0, 90, 180 or 270.`);
+    veil(o, [[-o.w / 2, 0, o.w / 2, o.h]], 0.06);
+    screens.push({ x: o.x, y: o.y, z: o.z, face: o.face, w: o.w, h: o.h, deep: num(o.deep, 3) });
+  });
+  const rounds = paper.rounds.map((raw, n) => placeCard(raw, 'ring', n)).filter(Boolean).map((o) => ({ x: o.x, y: o.y, z: o.z, r: num(o.r, 4), n: num(o.n, 8), every: num(o.every, 20), bob: num(o.bob, 0.2), size: o.size, kinds: (o.kinds ?? []).filter((k) => PAPER[k]) }));
+  const tents = (data.paper?.tents ?? []).map((t) => ({ y: 0, ...t }));
+  for (const t of tents) {
+    const { walls, roof } = tentBoxes(t);
+    for (const b of walls) add(...b, 'cloth', { paper: true, draw: false });
+    for (const b of roof) add(...b, 'cloth', { hid: true, draw: false });
+  }
+  const sets = (Array.isArray(data.sets) ? data.sets : []).filter((s) => typeof s?.id === 'string');
+  for (const s of sets) {
+    if (!cards.some((c) => c.set === s.id)) say(`The row "${s.id}" has no targets.`);
+    if (s.opens && !doors.some((d) => d.id === s.opens)) say(`The row "${s.id}" opens the door "${s.opens}", which the level does not have.`);
+  }
 
   // Every window has its glass.
   for (const o of panes) loose.push({ kind: 'pane', x: o.alongX ? o.c : o.m, y: o.y0, z: o.alongX ? o.m : o.c, w: o.alongX ? o.w : 0.04, h: o.y1 - o.y0, d: o.alongX ? 0.04 : o.w, alongX: o.alongX, seed: loose.length });
@@ -604,7 +676,7 @@ export function readLevel(data, plans = PLANS) {
 
   // Every lock has a key somewhere.
   for (const d of doors) {
-    if (!d.locked) continue;
+    if (!d.locked || sets.some((s) => s.opens === d.id)) continue; // a row of targets opens this one
     const kind = `key-${d.locked}`;
     if (!PICKUPS[kind]) say(`The door "${d.id}" is locked with the "${d.locked}" key, which the game does not know.`);
     else if (!pickups.some((p) => p.kind === kind) && !enemies.some((e) => e.carries === kind)) say(`The door "${d.id}" is locked with the ${d.locked} key, but nobody carries one and none lies about.`);
@@ -673,7 +745,9 @@ export function readLevel(data, plans = PLANS) {
     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
     queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
     horses,
-    view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks) },
+    cards,
+    sets,
+    view: { paper: { figures, screens, rounds, tents }, buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks) },
   };
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
 }

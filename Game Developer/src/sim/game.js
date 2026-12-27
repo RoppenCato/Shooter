@@ -11,6 +11,7 @@ import { makePlayer, stepPlayer, lookDir } from './player.js';
 import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife } from './weapons.js';
 import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle } from './enemies.js';
+import { makeCards, stepCards, strikeCards } from './cards.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
@@ -39,6 +40,7 @@ export function createGame(level, opts = {}) {
     enemies: level.enemies.map((e, i) => makeEnemy(e, i)),
     doors: level.doors.map((d) => ({ ...d })),
     things: makeThings(level),
+    cards: makeCards(level), // the cards that move: targets, men of card, sliding scenery (src/sim/cards.js)
     carry: null, // the number of the thing in his arms, or null
     knives: [], // the knives out of his hand: in the air, in a wall, in a man, on the ground (src/sim/knife.js)
     knifeN: 0,
@@ -53,6 +55,7 @@ export function createGame(level, opts = {}) {
   // What opens or moves, as the body and the ball feel it: the doors, then the things.
   g.dyn = [...g.doors, ...g.things];
   g.world.dyn = g.dyn;
+  g.world.cards = g.cards;
   settle(g);
   // The guns he starts with: the level's, and any a test asks for (`?guns=1` in the page gives them all).
   for (const id of [...(level.loadout ?? []), ...(opts.loadout ?? [])]) if (WEAPONS[id]) giveWeapon(g.weapons, id);
@@ -62,6 +65,7 @@ export function createGame(level, opts = {}) {
 export function stepGame(g, input, dt = STEP) {
   const events = [];
   g.world.dyn = g.dyn;
+  g.world.cards = g.cards;
   g.step += 1;
   g.t += dt;
   const p = g.player;
@@ -73,7 +77,10 @@ export function stepGame(g, input, dt = STEP) {
     // The knife's: `quiet`, so only the friends who can see him fall come to look.
     strike: (e, damage, head, quiet, unseen) => hurtEnemy(g, e, damage, head, events, api, quiet, unseen),
     // An outlaw's ball: what it goes through, and the thing it stops in.
-    soft: (ox, oy, oz, dx, dy, dz, maxT, damage) => shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw'),
+    soft: (ox, oy, oz, dx, dy, dz, maxT, damage) => {
+      shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw');
+      strikeCards(g, ox, oy, oz, dx, dy, dz, maxT, events, 'outlaw');
+    },
     hitThing: (t, damage) => damageThing(g, t, damage, events, api, 'outlaw'),
   };
 
@@ -147,6 +154,7 @@ export function stepGame(g, input, dt = STEP) {
     }
   } else g.prompt = null;
 
+  if (g.cards.length) stepCards(g, dt, events);
   stepThings(g, input, dt, events, api);
   stepKnives(g, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
@@ -246,6 +254,7 @@ function shoot(g, origin, dir, W, spec, events, api) {
   const strength = spec.damage * falloff(W, best);
   // Glass, a bottle, a chair in the way: struck, and the ball flies on.
   shootSoft(g, ox, oy, oz, dx, dy, dz, best, strength, events, api, 'shot');
+  if (g.cards.length) strikeCards(g, ox, oy, oz, dx, dy, dz, best, events, 'shot');
   if (who) {
     let damage = spec.damage * falloff(W, best) * (head ? W.head : 1);
     if (who.wasUnaware) damage *= AMBUSH;
@@ -414,15 +423,19 @@ function findUse(g) {
   let can = true;
   if (best.locked) {
     can = !!g.keys[best.locked];
-    text = can ? `Unlock the ${name} with the ${best.locked} key` : `Locked. It needs the ${best.locked} key`;
+    text = can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? `Locked. It needs the ${best.locked} key`;
   }
   return { kind: 'door', door: best, id: best.id, text, can };
 }
 
+/** What a door says that no key opens, but a row of targets (level.sets, src/sim/cards.js), or null. */
+const hintOf = (g, d) => (g.level.sets ?? []).find((s) => s.opens === d.id)?.hint ?? null;
+
 function useDoor(g, d, events) {
   if (d.locked) {
     if (!g.keys[d.locked]) {
-      events.push({ type: 'locked', id: d.id, key: d.locked, kind: d.kind });
+      const text = hintOf(g, d);
+      events.push({ type: 'locked', id: d.id, key: d.locked, kind: d.kind, ...(text ? { text } : {}) });
       return;
     }
     d.locked = null;

@@ -38,6 +38,9 @@ assets\look\          Virgil, AD's look file: the light of each time of day and 
 test\                 the tests (docs\tests.md)
 tools\bot.mjs         the bot from the command line (npm run bot)
 tools\bot-many.mjs    the bot on one level and many seeds at once, for tuning (npm run bot:many)
+tools\bot-worker.mjs  plays the games of the bot's test, several at once
+tools\paper.html      every papercut figure on one sheet, moving: http://localhost:5180/tools/paper.html
+                      (?kind=lion,bear shows only those, ?back=1 their backs)
 tools\load.mjs        how a tool reads the game's modules: through Vite
 docs\                 platform, chapters and the plan, tests, names, demands on art and sound, state\ per system
 ```
