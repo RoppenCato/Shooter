@@ -544,6 +544,19 @@ house). The brick reads orange at first light. His three looks for the lake are 
 `Art Director\out\concepts-lake\` and wait for Robin's pick (he would pick the second); the one picked dresses
 the level on the plan as it stands.
 
+## The six wanted men and the gold star (Virgil, AD, 2026-12-27, his commit 5741f5e)
+
+- **The wanted men**: one body, one height and the same clips for all, so a ball hits them as before; the clothes are his:
+  Crane as Robin picked him, Varn a hermit with a candle on his hat, Hollis in a pale dust coat and goggles, Rook in a plum
+  uniform with a sabre, Shrike as wide as a door in a leather apron, Quill in top hat and red tails. Each is a file of his own,
+  `assets/models/outlaws/wanted/<name>.glb` (0.33 to 0.56 MB), fetched when his level starts. `figures.js` finds him by
+  his id in the level (`boss` is Crane: an id it does not know is Crane too). `figures.reset(probe, seed, level.enemies)`
+  asks for the file, `figures.waiting()` is true until it is here, and `view.waiting` says so to `main.js`. If the file
+  cannot be read a plain gunman stands in for him.
+- **The gold star**: `assets/models/star/star.js`, code alone, 584 triangles. Its light is its own, so it is the same gold in a
+  cellar and beside a lamp. `src/view/things.js` moves it; when it is taken it whirls up and flies apart in sparks (0.9 s).
+- The films of the outlaws (`.mp4`) stay in his folder.
+
 ## The circus: all of it by Virgil, AD (2026-12-27, his commit db31607)
 
 Robin in Virgil, AD's chat, 2026-12-27, on the engraved paper: "Yeah thia paper looks much better. Now it needs to be

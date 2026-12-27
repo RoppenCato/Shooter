@@ -3,7 +3,7 @@
 //
 //   const gang = makeOutlaws(scene, { pieces, guns, bosses, seed, ground, skyLight })
 //     pieces, guns, bosses   from readOutlaws(gltf) (outlaws.glb)        ground(x, y, z)   the height under a place, or null
-//   const m = gang.man(id, kind)            made when first asked for; kind: gunman, rifleman, shotgunner, boss, prisoner
+//   const m = gang.man(id, kind, who)       made when first asked for; kind: gunman, rifleman, shotgunner, boss, prisoner; who: which wanted man
 //   m.update(dt, s, eye)                    each frame. s: { x, y, z, yaw (the game's: 0 looks along -z), ready, aiming, pitch, look,
 //                                           shots (a count: one more is a shot), alive }; eye: where the camera is
 //   m.struck({ dir, head, dark })           a ball in him: which way it flew [x, y, z]; dark: seconds he stands as one dark shape
@@ -33,7 +33,7 @@ export function readOutlaws(gltf) {
     if (!m.isMesh) return; const u = m.userData, flat = () => { const g = open(m); return g.index ? g.toNonIndexed() : g; };
     if (u.piece) (out.pieces[u.piece] ??= {})[u.which] = flat();
     else if (u.gun) { const g = flat(); g.computeVertexNormals(); out.guns[u.gun] = { g, muzzle: u.muzzle }; }
-    else if (u.wanted) { const b = (byName[u.wanted] ??= { name: u.wanted, order: u.order }); if (u.which === 'near') { b.near = open(m); b.map = m.material.map; b.map.colorSpace = THREE.SRGBColorSpace; b.map.anisotropy = 4; } else { b.far = flat(); b.far.computeVertexNormals(); } (b[u.which] ?? b.near).boundingSphere = new THREE.Sphere(V(0, 0.95, 0), 1.7); }
+    else if (u.wanted) { const b = (byName[u.wanted] ??= { name: u.wanted, order: u.order, tall: u.tall, girth: u.girth }); if (u.which === 'near') { b.near = open(m); b.map = m.material.map; b.map.colorSpace = THREE.SRGBColorSpace; b.map.anisotropy = 4; } else { b.far = flat(); b.far.computeVertexNormals(); } (b[u.which] ?? b.near).boundingSphere = new THREE.Sphere(V(0, 0.95, 0), 1.7); }
   });
   out.bosses = Object.values(byName).sort((a, b) => a.order - b.order); return out;
 }
@@ -65,8 +65,8 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
   const group = new THREE.Group(); group.name = 'outlaws'; scene.add(group);
   const bag = makeBag(seed), men = new Map(); let count = 0;
 
-  function make(id, kind) {
-    const boss = kind === 'boss' && bosses.length ? bosses[Math.floor(random('boss' + seed + id)() * bosses.length)] : null, w = boss ? { kind, gun: 'six-shooter', tall: 1.015, girth: 1.05, name: boss.name } : bag.wear(kind), n = count++, R = random('man' + seed + id);
+  function make(id, kind, who = null) {
+    const boss = kind === 'boss' && bosses.length ? bosses.find((b) => b.name === who) ?? bosses[Math.floor(random('boss' + seed + id)() * bosses.length)] : null, w = boss ? { kind, gun: 'six-shooter', tall: boss.tall ?? 1.015, girth: boss.girth ?? 1.05, name: boss.name } : bag.wear(kind), n = count++, R = random('man' + seed + id);
     const sky = { value: 1 }, paint = outlawPaint({ sky, map: boss?.map ?? null }), metal = boss ? outlawPaint({ sky }) : paint, bones = makeBones(), skeleton = new THREE.Skeleton(bones), root = new THREE.Group(), near = new THREE.SkinnedMesh(boss ? boss.near : dress(pieces, w, 'near'), paint), far = new THREE.SkinnedMesh(boss ? boss.far : dress(pieces, w, 'far'), paint), gun = w.gun ? new THREE.Mesh(guns[w.gun].g, metal) : new THREE.Object3D(); // a prisoner has none
     root.name = 'outlaw ' + id; root.scale.setScalar(w.tall); root.add(bones[0]); for (const m of [near, far]) { root.add(m); m.bind(skeleton, new THREE.Matrix4()); m.bindMode = 'attached'; m.boundingSphere = BOX; } bones[BONE.gun].add(gun); gun.frustumCulled = false; for (const m of [near, far, gun]) { m.castShadow = true; m.receiveShadow = true; } far.visible = false; group.add(root);
     const mats = metal === paint ? [paint] : [paint, metal], uDark = (v, ink) => mats.forEach((m) => { m.userData.dark.value = v; if (ink) m.userData.ink.value.set(ink); }), floor = (v) => mats.forEach((m) => { m.userData.floor.value = v; });
@@ -120,7 +120,7 @@ export function makeOutlaws(scene, { pieces, guns, bosses = [], seed = 1, ground
   }
   return {
     group, men,
-    man(id, kind) { let m = men.get(id); if (!m) men.set(id, (m = make(id, kind))); return m; },
+    man(id, kind, who) { let m = men.get(id); if (!m) men.set(id, (m = make(id, kind, who))); return m; },
     remove(id) { men.get(id)?.dispose(); men.delete(id); },
     clear() { for (const m of men.values()) m.dispose(); men.clear(); },
   };

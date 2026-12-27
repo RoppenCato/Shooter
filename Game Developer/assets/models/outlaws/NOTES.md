@@ -6,10 +6,38 @@ Robin, 2026-12-24: "making the enemies look more detailed"; then, of the three s
 variations to them so they dont all look the same when spawned random". So number 1 (cut from planes) is the gang and
 number 2 (the portrait) is the wanted man. What the variations are, and how they move, is mine.
 
+## New, 2026-12-27: six wanted men, one for each level
+
+Robin: "add a boss to each level that you can find deep in the level somewhere." Names, places and ids are Wade, GD's; the looks are
+mine. Told apart by their outline first, in the dark and at thirty metres; then by colour. Picture: `wanted.jpg`.
+
+| id in the level | who | what he is |
+|---|---|---|
+| `boss` | Josiah Crane, Bitter Wells | the portrait Robin picked, unchanged: hat, long moustache, red neckerchief, waistcoat |
+| `varn` | Silas Varn, Lantern Gulch | an old hermit: grey beard and long hair, a striped blanket, a miner's lit candle on his hat, a lit lantern at his hip |
+| `hollis` | Slim Hollis, the noon train | a pale dust coat to the ankles with a cape, a bowler with goggles |
+| `rook` | Colonel Rook, the Canyon Queen | a plum coat with gold epaulettes and two rows of buttons, a sash, a sabre, a plume. Of no real army |
+| `shrike` | Ezra Shrike, Amber Lake | as wide as a door: a leather apron, bare arms, a red beard, a cooper's mallet |
+| `quill` | Ambrose Quill, the paper circus | the ringmaster: top hat, red tail coat with gold, white gloves, a waxed moustache, a whip |
+
+- **Each man is a file of his own**, `wanted\<name>.glb`, 0.33 to 0.56 MB (more than the 0.2 I said: they have 8 000 to 11 000
+  triangles near, about 3 500 far off, one of them in a level). It is fetched when his level starts. `outlaws.glb` is now 0.77 MB
+  instead of 1.77: **the first load is 1 MB lighter.**
+- `figures.reset(probe, seed, level.enemies)` asks for his file; `figures.waiting()` is true until it is here. The two lines in
+  `view\view.js` that use them are in `..\star\game.patch`; the level then waits behind your dark cloth.
+- If his file cannot be read he wears the plain gunman's clothes and the level goes on. An id that is not in the table: Crane.
+- One body, one height, the same motion: where a ball hits him is as before. Coats, hat and the smith's girth are picture only.
+- What shines on a man (a candle's flame, a lantern's glass) is a new paint, `glow`; and close to a fire no man burns white any more
+  (`gang-dress.js`): Slim Hollis stands before the open firebox.
+- **To copy:** all the `.js` files, `outlaws.glb` and the folder `wanted\`.
+- Seen: all six in their own rooms in the game, walking, running, shot down (in the stage), Ambrose Quill in the maze's mirrors, and
+  Silas Varn's file taken away on purpose (a plain gunman stood there and the level ran). Your 276 tests pass with it in.
+- Not tested: a slow line; the frame time with a wanted man in the picture; a weak laptop.
+
 ## What is here
 
-- `outlaws.glb` (1.6 MB): 32 pieces of clothing and body, each in a full and a light shape; three guns; three wanted men,
-  each with his own picture. Shapes only: the bones and the motion are code.
+- `outlaws.glb` (0.77 MB): 32 pieces of clothing and body, each in a full and a light shape; three guns. The wanted men are in
+  `wanted\`, each with his own picture. Shapes only: the bones and the motion are code.
 - `figures.js`: **made to be laid over `src\view\figures.js`**. The same doors (`reset`, `lies`, `struck`, `sync`), and two
   new ones (`muzzle`, `on`). It reads the enemies as the rules have them and changes nothing in them.
 - `outlaws.js` (reads the file, makes the men), `gang-dress.js` (who wears what, and the paint), `gang-motion.js` (walk,
@@ -24,8 +52,7 @@ Five shapes of hat, two faces, six skins, masks, scarves, beards and moustaches;
 waistcoat or a shirt; boots or long trousers, chaps, belts, bandoliers; six or seven colours of most things; and the
 build: girth, belly, a little height. Dealt like
 cards: a hat, a coat or a scarf comes back only when the others have been used, so men of one gang differ. What tells
-the kinds apart is the gun and how it is held, never a colour. The three wanted men: the moustache of the still Robin
-picked, a grey one, a ginger one with a chin beard. The seed picks which.
+the kinds apart is the gun and how it is held, never a colour. The wanted men are not dealt: see the table above.
 
 ## This instead: motion as code, not clips
 

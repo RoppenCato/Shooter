@@ -175,6 +175,7 @@ function start(i) {
   dev.pitch = 0;
   dev.once = {};
   input.setLook(level.spawn.yaw, 0);
+  cloth.firstElementChild.textContent = level.circus ? 'Lighting the lamps' : 'Saddling up'; // while something of it is still fetched
   hud.start(g);
   hud.show(true);
   menu.hide();

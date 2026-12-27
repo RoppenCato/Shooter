@@ -409,7 +409,7 @@ export function createView(canvas, opts = {}) {
     }
     lampsOn = world.lamps.filter((l) => l.on);
     fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
-    figures.reset(probe, dealt);
+    figures.reset(probe, dealt, level.enemies);
     things.reset();
     fx.setLight(def, world.lamps, probe, level.haze ?? 1);
     fx.setTrain(world.train);
@@ -548,7 +548,7 @@ export function createView(canvas, opts = {}) {
     restart(seed = dealt) {
       if (!level) return;
       dealt = seed;
-      figures.reset(probe, dealt);
+      figures.reset(probe, dealt, level.enemies);
       things.reset();
       loose.reset();
       town?.reset();
@@ -569,7 +569,7 @@ export function createView(canvas, opts = {}) {
     ready: menReady,
     /** True while something of the level is still being fetched (the circus): nobody should be let in yet. */
     get waiting() {
-      return !!paper?.waiting;
+      return !!paper?.waiting || figures.waiting();
     },
     /**
      * `fn(what, at, speed, id)`: an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at
