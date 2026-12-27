@@ -11,6 +11,8 @@ each set as rock behind the train of menu 1, the same view in all.
 5. **Bitter Wells.** The first town. Quiet, and says less about the rest.
 6. **Big Sky, Bad Men.** The look and the work. The longest.
 
+**On the bill** (Robin picked menu 2, "The second one", 2026-12-27): `on-the-bill.jpg`, the same six numbers, each with another wanted man.
+
 Looked for on the web, one plain search each, 2026-12-27: no game came up under any of the six. There is a western of
 2026 called "Six Feet Under: The Mortician's Last Stand", which is near number 2. This is no search of trade marks: that has to be
 done properly before the game is sold or put on a shop.

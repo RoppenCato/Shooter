@@ -6,7 +6,7 @@
 // Three ideas for the menus and the screen in play, as stills. Every page is one drawing of 1920 by 1080.
 //   node tools/page-shot.js "stage/menu-ideas.html?idea=1&page=main" work/menu/1-main.png        page: main, pause, play      Virgil, AD, 2026-12-27.
 import { FACES, text } from './lib/signs/letters.js';
-const q = new URLSearchParams(location.search), idea = q.get('idea') ?? '1', page = q.get('page') ?? 'main';
+const q = new URLSearchParams(location.search), idea = q.get('idea') ?? '1', page = q.get('page') ?? 'main', NAME = +(q.get('name') ?? 0); // name: 1 to 6, the bill with a name for the game and another wanted man on it
 const { sin, cos, PI, min, max, abs } = Math, rnd = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647), r1 = (v) => Math.round(v * 10) / 10;
 const path = (pts, close = true) => 'M' + pts.map(([x, y]) => r1(x) + ' ' + r1(y)).join('L') + (close ? 'Z' : ''), poly = (pts, fill, more = '') => `<path d="${path(pts)}" fill="${fill}" ${more}/>`, rect = (x, y, w, h, fill, more = '') => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" fill="${fill}" ${more}/>`, circ = (x, y, r, fill, more = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}" ${more}/>`, img = (src, x, y, w, h, more = '') => `<image href="${src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${more}/>`, G = (inner, more = '') => `<g ${more}>${inner}</g>`;
 const F = { slab: FACES.slab, slabThin: FACES.slabThin, fork: FACES.fork, wedge: FACES.wedge, block: FACES.block, blockThin: FACES.blockThin, tall: { ...FACES.slab, S: 0.15, T: 0.062, e: 0.045, h: 0.075, w: 0.5 }, wide: { ...FACES.slab, S: 0.36, T: 0.13, w: 1.5, h: 0.14 }, poster: { ...FACES.block, S: 0.235, T: 0.17, w: 0.8 } };
@@ -73,11 +73,20 @@ const wall = (edge, o = {}) => { // two bills, one over the other, torn away
   return s + poly(close(fib(edge, 20, 6)), '#7a4a2a', 'opacity=".45" transform="translate(9 7)"') + poly(close(fib(edge, 15, 8)), '#fbf3dc') + sheet('top' + page, close(edge), { seed: 5, stains: 26, big: 130, folds: [rect(-20, 536, 1400, 3, '#b98d54', 'opacity=".5"'), rect(-20, 539, 1400, 5, '#fff8e2', 'opacity=".7"')] }) + G(o.top ?? '', `clip-path="url(#top${page})"`); };
 const slip = (id, pts, inner, seed = 3) => poly(shift(pts, 7, 8), '#2a1230', 'opacity=".45"') + poly(shift(pts, 0, 0, 7, seed), '#fbf3dc') + sheet(id, pts, { seed, stains: 6, big: 50 }) + inner;
 const box = (x0, y0, x1, y1, sd, tearL = true, tearR = true, r = 5) => [...torn([x0, y0], [x1, y0], { n: 30, rough: 2.4, seed: sd }), ...(tearR ? torn([x1, y0], [x1, y1], { n: 16, rough: r * 2.4, seed: sd + 1 }) : [[x1, y1]]), ...torn([x1, y1], [x0, y1], { n: 30, rough: 2.4, seed: sd + 2 }), ...(tearL ? torn([x0, y1], [x0, y0], { n: 16, rough: r * 2.4, seed: sd + 3 }) : [])];
+// the names for the game on the bill, each with a wanted man: [title], kicker, his place, his name and bounty, the man, where he stands [x, y, share of his size], the picture behind
+const SCALE = 0.86, BILL = [null,
+  [[['GUNPOWDER', 'tall', 170, 0.10], ['WALTZ', 'wide', 118, 0.12]], 'SIX PLACES, SIX WANTED MEN, ONE SIX-SHOOTER', 'THE CANYON QUEEN, AT DUSK', 'COLONEL ROOK, $750', 'rook'],
+  [[['SIX FEET', 'tall', 170, 0.10], ['WEST', 'wide', 118, 0.12]], 'ONE SIX-SHOOTER, SIX WANTED MEN', 'BITTER WELLS, LATE SUN', 'JOSIAH CRANE, $250', 'crane'],
+  [[['SIX BAD', 'wide', 118, 0.12], ['MEN', 'fork', 170, 0.12]], 'WANTED, IN SIX PLACES OUT WEST', 'AMBER LAKE, FIRST LIGHT', 'EZRA SHRIKE, $900', 'shrike'],
+  [[['PAID IN', 'tall', 170, 0.10], ['LEAD', 'wide', 118, 0.12]], 'SIX WANTED MEN, AND WHAT THEY ARE OWED', 'LANTERN GULCH, AT NIGHT', 'SILAS VARN, $400', 'varn'],
+  [[['BITTER', 'fork', 150, 0.12], ['WELLS', 'wide', 138, 0.12]], 'SIX PLACES, SIX WANTED MEN, ONE SIX-SHOOTER', 'THE NOON TRAIN, AT NOON', 'SLIM HOLLIS, $500', 'hollis'],
+  [[['BIG SKY', 'wide', 118, 0.12], ['BAD MEN', 'tall', 170, 0.10]], 'SIX PLACES, SIX WANTED MEN, ONE SIX-SHOOTER', 'THE PAPER CIRCUS, AT NIGHT', 'AMBROSE QUILL, $1000', 'quill'],
+][NAME];
 IDEA[2] = {
   main: () => { const edge = torn([1064, -20], [846, 1100], { seed: 12, n: 120, rough: 30, bow: 34, wave: 16 }), X = 70, W = 800;
-    let t = say('SIX PLACES, SIX WANTED MEN, ONE SIX-SHOOTER', { face: 'slabThin', cap: 25, x: X, y: 86, fill: INK, fit: W }) + say('SHOOTER', { face: 'tall', cap: 300, x: X, y: 416, fill: INK, fit: W, gap: 0.09 }) + rule2(X, 440, W);
-    t += img('../work/menu/rook-engraved.png', 492, 566, 590, 688);
-    t += hand(X - 4, 494, 0.86, BLUE) + say('CONTINUE', { face: 'wide', cap: 92, x: X + 142, y: 574, fill: BLUE, fit: W - 142 }) + say('THE CANYON QUEEN, AT DUSK', { face: 'slabThin', cap: 25, x: X, y: 622, fill: BLUE, fit: 400 }) + say('COLONEL ROOK, $750', { face: 'slabThin', cap: 25, x: X, y: 660, fill: BLUE, fit: 400 });
+    let t = say(BILL?.[1] ?? 'SIX PLACES, SIX WANTED MEN, ONE SIX-SHOOTER', { face: 'slabThin', cap: 25, x: X, y: 86, fill: INK, fit: W }) + (BILL ? BILL[0].reduce((o, [w, face, cap, gap]) => ({ y: o.y + cap + 14, s: o.s + say(w, { face, cap, x: X, y: o.y + cap, fill: INK, fit: W, gap }) }), { y: 114, s: '' }).s : say('SHOOTER', { face: 'tall', cap: 300, x: X, y: 416, fill: INK, fit: W, gap: 0.09 })) + rule2(X, 440, W);
+    { const m = BILL?.[4] ?? 'rook', k = m === 'quill' ? 0.60 : SCALE; t += img(`../out/menu/men/${m}.webp`, m === 'quill' ? 572 : 470, m === 'quill' ? 590 : 392, 720 * k, 920 * k); }
+    t += hand(X - 4, 494, 0.86, BLUE) + say('CONTINUE', { face: 'wide', cap: 92, x: X + 142, y: 574, fill: BLUE, fit: W - 142 }) + say(BILL?.[2] ?? 'THE CANYON QUEEN, AT DUSK', { face: 'slabThin', cap: 25, x: X, y: 622, fill: BLUE, fit: 400 }) + say(BILL?.[3] ?? 'COLONEL ROOK, $750', { face: 'slabThin', cap: 25, x: X, y: 660, fill: BLUE, fit: 400 });
     t += rect(X, 686, 400, 4, INK) + say('LEVELS', { face: 'tall', cap: 104, x: X, y: 808, fill: INK, fit: 400 }) + say('SETTINGS', { face: 'fork', cap: 74, x: X, y: 902, fill: INK, fit: 400 }) + say('HOW TO PLAY', { face: 'block', cap: 66, x: X, y: 988, fill: INK, fit: 400 }) + rule2(X, 1008, 400) + say('PRINTED IN BITTER WELLS', { face: 'slabThin', cap: 19, x: X, y: 1052, fill: INK, fit: 400, space: 0.6 });
     t += worn(X, 60, 860, 960, 420);
     const old = G(say('CIRCUS', { face: 'wide', cap: 330, x: 640, y: 330, fill: '#8a3f2a' }) + say('SALOON', { face: 'tall', cap: 420, x: 420, y: 900, fill: '#8a3f2a' }), 'transform="rotate(-3 900 500)"') + worn(700, 0, 460, 1080, 240, OLD, 8);

@@ -187,6 +187,16 @@ range. How I do it (mine):
   through is never hidden by a trick alone.
 - His pictures are a board. Nothing in them is copied, and they never go into git.
 
+## The menus and the screen in play
+
+**The bill on the wall** (Robin, 2026-12-27, in Wade, GD's chat, to "1, 2 or 3?" under the three stills: "The second one"). A printed bill,
+torn across, over older bills; behind the tear the level itself. How it is drawn (mine):
+
+- Wood letters of our own, every line as wide as the paper: a long word narrow and tall, a short one broad. No two lines in the same letter.
+- One ink, `#21161f`, on paper `#eadfc2`. One second ink, the blue `#17697a`, only for what you can do now. The gold of the old bills under it.
+- The wanted men are engravings: lines cut round the form, one ink, all looking to the left, at the words.
+- In play the paper is small torn slips at the edges of the screen, never a box.
+
 ## What "beautiful and historical" means on the screen
 
 **Beautiful: the light does the work.**

@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8"><title>The wanted men engraved</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The six wanted men as they stand on a printed bill: one ink, lines cut round the form, as thick as the shade is deep.
+//   node tools/shot.js "stage/engrave.html" --wait 200     -> work\menu\men\<name>-print.png, twice the size;  then: python tools/menu-men.py
+// The lines are where level planes cut him, a little tipped towards us; on steep planes every second line is left out, on
+// flat ones a line is put between, so the grey stays even. Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage } from './lib/still.js';
+import { wardrobe } from './lib/gang-out.js';
+import { makeOutlaws } from './lib/outlaws.js';
+const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = 1440, H = 1840, WIDE = 0.72, TALL = 0.92, MIDDLE = 1.58, YAW = 0.42, D = 2.6;
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, plain: 1 } }), S = st.scene, R = st.renderer, kit = wardrobe();
+S.traverse((o) => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) o.visible = false; }); S.fog = null; S.background = new THREE.Color(0);
+{ const u = st.lit.sun, c = u.shadow.camera; u.target.position.set(3, 1.4, 14); u.position.set(3 - 3.4, 7.4, 14 + 6.6); u.target.updateMatrixWorld(); c.left = c.bottom = -1; c.right = c.top = 1; c.updateProjectionMatrix(); }
+R.setPixelRatio(1); R.setSize(W, H, false); const cam = new THREE.PerspectiveCamera((2 * Math.atan(TALL / 2 / D) * 180) / Math.PI, W / H, 0.1, 60); cam.position.set(3 + Math.sin(YAW) * D, MIDDLE, 14 + Math.cos(YAW) * D); cam.lookAt(3, MIDDLE, 14); cam.updateMatrixWorld();
+const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), mode = { value: 0 }, white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
+const probe = (map) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.FrontSide, uniforms: { mode, map: { value: map ?? white } }, vertexShader: `#include <common>\n#include <skinning_pars_vertex>\nin vec4 color; out vec4 vC; out vec2 vU; out vec3 vP; void main(){ vC = color; vU = uv;\n#include <skinbase_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 w = modelMatrix * vec4( transformed, 1.0 ); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `precision highp float; uniform int mode; uniform sampler2D map; in vec4 vC; in vec2 vU; in vec3 vP; out vec4 o; void main(){ vec3 n = normalize( cross( dFdx( vP ), dFdy( vP ) ) ); o = mode == 0 ? vec4( vP, 1.0 ) : mode == 1 ? vec4( n, 1.0 ) : vec4( vC.rgb * texture( map, vU ).rgb, vC.a ); }` });
+const read = (m) => { mode.value = m; R.setRenderTarget(rt); R.setClearColor(0, 0); R.clear(); R.render(S, cam); const b = new Float32Array(W * H * 4), o = new Float32Array(W * H * 4); R.readRenderTargetPixels(rt, 0, 0, W, H, b); for (let y = 0; y < H; y++) o.set(b.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4); R.setRenderTarget(null); return o; };
+const lum = (r, g, b) => r * 0.3 + g * 0.59 + b * 0.11, smooth = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const RIGHT = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), UP = new THREE.Vector3(0, 1, 0), BACK = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 2);
+for (const b of kit.bosses) { if (q.who && !q.who.includes(b.name)) continue;
+  const gang = makeOutlaws(S, { ...kit, bosses: [b] }), m = gang.man('b', 'boss'), s = { x: 3, y: 0, z: 14, yaw: Math.PI, ready: true, aiming: false, shots: 0, alive: true }; for (let k = 0; k < 90; k++) m.update(1 / 60, s, null); S.updateMatrixWorld(true);
+  // the light with its cast shadows, as the look gives it
+  R.setRenderTarget(null); R.render(S, cam); const c0 = document.createElement('canvas'); c0.width = W; c0.height = H; const g0 = c0.getContext('2d', { willReadFrequently: true }); g0.drawImage(R.domElement, 0, 0); const lit = g0.getImageData(0, 0, W, H).data; if (q.see) await save(c0, `work/menu/men/${b.name}-seen.png`);
+  const kept = new Map(); S.traverse((o) => { if (o.isMesh && o.visible) { kept.set(o, o.material); o.material = probe(o.material.map); } });
+  S.background = null; const P = read(0), NN = read(1), C = read(2); S.background = new THREE.Color(0); for (const [o, k] of kept) o.material = k; gang.clear();
+  const n = W * H, tone = new Float32Array(n), ink = new Uint8Array(n), alb = new Float32Array(n), into = (i) => P[i * 4 + 3] > 0.5;
+  // how light: what he wears, brought closer together, times the light on it
+  for (let i = 0; i < n; i++) if (into(i)) { const r = C[i * 4], g = C[i * 4 + 1], bl = C[i * 4 + 2], L = Math.pow(lum(r, g, bl), 1 / 2.2), skin = C[i * 4 + 3] > 0.6, sh = Math.min(1, Math.pow((lum(lit[i * 4], lit[i * 4 + 1], lit[i * 4 + 2]) / 255) / Math.max(0.05, L), 1)); alb[i] = L; const a = skin && b.name !== 'quill' ? Math.min(1, 0.92 + (L - 0.46) * 1.7) : smooth(L, 0.04, skin ? 0.80 : b.name === 'hollis' ? 1.0 : 0.85) * 0.94 + 0.06; tone[i] = 1 - a * (0.26 + 0.78 * smooth(sh, 0.45, 1.02)); }
+  // the eyes, the brows, the wrinkles: what is darker than the skin round it is drawn darker still
+  { const w1 = W + 1, sum = new Float64Array(w1 * (H + 1)), cnt = new Float64Array(w1 * (H + 1)), K = 20; for (let y = 0; y < H; y++) { let a = 0, c = 0; for (let x = 0; x < W; x++) { const i = y * W + x; if (into(i) && C[i * 4 + 3] > 0.6) { a += alb[i]; c++; } const j = (y + 1) * w1 + x + 1; sum[j] = sum[j - w1] + a; cnt[j] = cnt[j - w1] + c; } }
+    const box = (F, x0, y0, x1, y1) => F[y1 * w1 + x1] - F[y0 * w1 + x1] - F[y1 * w1 + x0] + F[y0 * w1 + x0]; for (let y = K; y < H - K; y++) for (let x = K; x < W - K; x++) { const i = y * W + x; if (!into(i) || C[i * 4 + 3] <= 0.6) continue; const d = box(sum, x - K, y - K, x + K, y + K) / Math.max(1, box(cnt, x - K, y - K, x + K, y + K)) - alb[i]; tone[i] += d > 0.02 ? (d - 0.02) * 6 : d < -0.05 ? (d + 0.05) * 3 : 0; if (d > (b.name === 'rook' || b.name === 'varn' ? 0.075 : 0.10)) ink[i] = 1; } }
+  const A = new THREE.Vector3(0, 0.90, 0).addScaledVector(BACK, 0.40).addScaledVector(RIGHT, 0.16).normalize(), B = new THREE.Vector3(0, 0.62, 0).addScaledVector(RIGHT, -0.72).addScaledVector(BACK, 0.30).normalize(), px = TALL / H;
+  const lines = (ax, i, p) => { const nx = NN[i * 4], ny = NN[i * 4 + 1], nz = NN[i * 4 + 2], vn = Math.max(0.06, nx * BACK.x + ny * BACK.y + nz * BACK.z), av = ax.dot(BACK), gx = ax.dot(RIGHT) - ((nx * RIGHT.x + nz * RIGHT.z) / vn) * av, gy = ax.y - (ny / vn) * av, g = Math.hypot(gx, gy), o = Math.max(-3, Math.min(3, Math.round(Math.log2(1 / Math.max(g, 1e-3))))), f = ((P[i * 4] - 3) * ax.x + P[i * 4 + 1] * ax.y + (P[i * 4 + 2] - 14) * ax.z) / p; const u = f * 2 ** o; return Math.abs(u - Math.floor(u) - 0.5) * 2; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!into(i)) continue; const skin = C[i * 4 + 3] > 0.6, p = skin ? 0.0046 : 0.0054, t = tone[i], X = ((x / W - 0.5) * WIDE) / 0.36, Y = MIDDLE + (0.5 - y / H) * TALL, low = Y - (1.165 + 0.018 * Math.sin(x / 61) + 0.010 * Math.sin(x / 23 + 1)) - 0.16 * Math.max(0, Math.abs(X) - 0.45) ** 1.2, fade = smooth(low, 0, 0.13);
+    const w = (t < 0.13 ? 0 : t < 0.27 ? 0.18 : t < 0.42 ? 0.32 : t < 0.57 ? 0.46 : t < 0.71 ? 0.60 : t < 0.86 ? 0.74 : 0.90) * fade; if (w > 0.05 && lines(A, i, p) < w) ink[i] = 1; if (t >= 0.71 && fade > 0.5 && lines(B, i, p * 1.12) < (t >= 0.86 ? 0.42 : 0.24) * fade) ink[i] = 1; tone[i] = fade; }
+  // firm edges: round him, where one thing lies over another, at a hard fold, where a colour changes
+  const line = (r, test) => { const hit = []; for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) if (test(y * W + x)) hit.push(y * W + x); for (const i of hit) { const f = tone[i] ?? 0; if (into(i) && f < 0.12) continue; const k = Math.max(0.5, r * Math.min(1, f + 0.25)), K = Math.ceil(k); for (let dy = -K; dy <= K; dy++) for (let dx = -K; dx <= K; dx++) if (dx * dx + dy * dy <= k * k) ink[i + dy * W + dx] = 1; } };
+  const deep = (i) => (P[i * 4] - cam.position.x) * BACK.x + (P[i * 4 + 2] - cam.position.z) * BACK.z, bend = (i, j) => NN[i * 4] * NN[j * 4] + NN[i * 4 + 1] * NN[j * 4 + 1] + NN[i * 4 + 2] * NN[j * 4 + 2];
+  const jump = (i, j) => { if (!into(j)) return true; const d = deep(i) - deep(j); return d > 0.014; };
+  line(2.9, (i) => into(i) && (!into(i + 1) || !into(i - 1) || !into(i + W) || !into(i - W)));
+  line(1.9, (i) => into(i) && [1, -1, W, -W].some((d) => into(i + d) && jump(i, i + d)));
+  line(1.0, (i) => into(i) && [1, W].some((d) => into(i + d) && bend(i, i + d) < 0.60));
+  line(1.1, (i) => into(i) && [2, 2 * W].some((d) => into(i + d) && Math.abs(alb[i] - alb[i + d]) > (C[i * 4 + 3] > 0.6 ? 0.10 : 0.16)));
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const o = new ImageData(W, H); for (let i = 0; i < n; i++) if (ink[i]) o.data.set([33, 21, 31, 255], i * 4); c.getContext('2d').putImageData(o, 0, 0); await save(c, `work/menu/men/${b.name}-print.png`);
+}
+await done();
+</script>
