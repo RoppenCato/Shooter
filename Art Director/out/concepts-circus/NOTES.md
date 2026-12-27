@@ -37,7 +37,7 @@ Counted in the stage, not in the game.
 
 | | triangles |
 |---|---|
-| all the paper in the view (59 pieces) | 47 000 |
+| all the paper in the view (40 pieces) | 47 000 |
 | the theatre | 7 800 |
 | the face at the gate | 3 800 |
 | the wheel, the elephant, the ringmaster | 1 600, 1 500, 1 300 |
