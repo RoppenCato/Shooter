@@ -1,5 +1,6 @@
 // The plans of his ranch (the boxes a body feels), written into out\ranch by tools\ranch-export.mjs.   Virgil, AD, 2026-12-27.
 import { Plan, D, W } from './houses/plan.js';
+import { ranch } from './houses/homes.js';
 import { B, HOLES, HEAP, LAMPS, LADDER, RAILS, STALLS, roofAt } from './ranch/barn.js';
 const { min, max, abs } = Math;
 export function barn() {
@@ -23,5 +24,5 @@ export function barn() {
   for (const [x, y, z, k] of LAMPS) p.lamp(x, y, z, { power: k, own: true });
   const q = p.finish(); q.doors = q.doors.map((d, i) => ({ ...d, id: ['big', 'side', 'hay'][i], tint: teal, turn: [1.62, 1.7, 1.75][i], ...[{ beam: 0.33 }, {}, { high: true, beam: 0.45 }][i] })); q.look = { style: 'boards', shine: 'own', day: 1.5, base: 0.1, lamp: ['#ffd2a0', 1.9], pieces: [], walls: [], hard: q.look.hard }; return q;
 }
-export const MAKERS = { barn };
+export const MAKERS = { barn, home: () => ranch(true) };
 export const plans = () => Object.fromEntries(Object.entries(MAKERS).map(([id, make]) => [id, { ...(make().finish?.() ?? make()), drawn: true }]));

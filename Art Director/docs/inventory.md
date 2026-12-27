@@ -52,7 +52,8 @@ order; this file says what exists and how good it is.
 | The two carts, the mine's front door, the bear trap | `out\silver-stair\models\alpine\carts.js`, `carts.patch` | 5 700, 3 000, 1 330 and 1 440 triangles; one paint | in the game 2026-12-27 | the lanterns on the tunnel's walls are still plain boxes |
 | The ice axe in the hand, and lying to be found | `out\axe\axe.glb`, `axe.patch`; `out\found\found.glb` | 7 266 triangles, 352 KB, 11 clips | delivered 2026-12-27 | Robin's eye |
 | His ranch: the board and the gate | `out\ranch\models\ranch\` (`ranch.js`, `bills.js`, `bits.js`) | 5 900 triangles, 5 draws, drawn in code | in the game 2026-12-27 | Robin's eye; the words are mine |
-| His ranch: the barn | `out\ranch\models\ranch\` (`barn.js`, `ranch.json`, `light.bin`) | 32 700 triangles, 2 draws, 97 KB | delivered 2026-12-27 | Robin's eye |
+| His ranch: the barn | `out\ranch\models\ranch\` (`barn.js`, `ranch.json`, `light.bin`) | 32 700 triangles, 2 draws, 97 KB | in the game 2026-12-27 | Robin's eye |
+| His ranch: the wall for his weapons | `out\ranch\models\ranch\rack.js`, the plan `home` in `ranch.json` | up to 19 000 triangles, 2 draws | delivered 2026-12-27 | Robin's eye |
 | The frozen falls of Silver Stair | `out\silver-stair\models\alpine\ice.js` | about 2 500 triangles each, one mesh | delivered 2026-12-27 | |
 | Abel Marten, the trapper | `out\outlaws\wanted\marten.glb`, `stage\lib\gang-marten.js`, moves `load` and `whirl` in `gang-acts.js` | white pelts, a wolf's head, snowshoes, traps, a red scarf, a one-shot rifle; 13 460 triangles, 0.94 MB; engraved too | delivered 2026-12-27, mine | Robin's eye; the scarf's end is stiff when he lies |
 | The wanted men engraved | `out\menu\men\`, `stage\engrave.html`, `tools\menu-men.py` | six busts in one ink for the main menu and each man's bill, 720 by 920, 29 to 37 KB | delivered 2026-12-27 | Rook's eyes are faint under his white brows; not seen in the game's own page yet |

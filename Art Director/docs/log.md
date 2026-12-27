@@ -89,3 +89,4 @@ when they matter), what was made and where (`out\<name>\`, the tool), what is wa
 - 2026-12-27: the two carts of Silver Stair, the mine's front door and the bear trap, `out\silver-stair\models\alpine\carts.js`, with a film of both rides; the tunnel's mouth cut open and the lamps in the mountain lit.
 - 2026-12-27: the ice axe in the hand (`out\axe\`): two chops, a hook, up the ice hand over hand with a spike in the left; the frozen falls painted (`ice.js`); `weapon-axe` in `out\found\found.glb`.
 - 2026-12-27: his ranch: the job board with the bills and the red PAID, the gate LONG GONE; the barn, a house of its own with stalls, a workbench, lofts and a heap of hay to jump into. `out\ranch\`.
+- 2026-12-27: the wall in his house where the found weapons hang, each on its painted shape; what is in his belt is off the wall, what is not found is a pale shape with the place's name. `out\ranch\`.

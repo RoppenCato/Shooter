@@ -5,7 +5,7 @@ sticks. All the others that were stand-ins are in it too, so the whole street sp
 
 One file, `found.glb` (one paint, one picture), with a shape for each kind **by your own names**:
 
-- **Weapons:** `weapon-rifle`, `weapon-shotgun`, `weapon-sawnoff`, `weapon-longrifle`, `weapon-heavy`, `weapon-pair` (two, crossed),
+- **Weapons:** `weapon-rifle`, `weapon-shotgun`, `weapon-sawnoff`, `weapon-longrifle`, `weapon-heavy`, `weapon-revolver` (the six-shooter alone), `weapon-pair` (two, crossed),
   `weapon-derringer`, `weapon-dynamite` (an open case with sticks in straw), `weapon-lasso` (a bound coil), `weapon-axe` (the ice axe), `knife`. They are the
   guns of his hand, made with half the sides, so what he sees on the ground is what comes up in his fist.
 - **Ammunition, told apart by the colour of the box:** `ammo-revolver` buff ("ROUNDS, for rifle & pistol"), `ammo-shotgun` green

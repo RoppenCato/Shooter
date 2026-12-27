@@ -3,10 +3,13 @@
 //   const ranch = makeRanch({ skyLit, paint: houses.own });                       once
 //   round = ranch.build(level); scene.add(round.group);                           each time the ranch is built (leave the props of `ranch.mine` out of your drawing)
 //   round.show(men)      men: [{ name, worth, place, picture, paid, tall }] in the order of the levels, up to eight; again when one is paid
+//   round.arm(list)      what hangs on the wall in his house: [{ id, name, have, belt, where }]; again when his belt changes
 //   round.update(eye, here, t);  round.dispose();
 import * as T from 'three';
 import { Mesh, dim, glow, shapeOf, log, stone, lantern, line, coil, skull, tuft, wheel, some, lerp, sin, cos, PI, abs, min, max, IRON, OLD, DARK, PALE } from './bits.js';
 import { makeBills, cellOf, GATE, HEAD } from './bills.js';
+import { makeRack } from './rack.js';
+import file from './ranch.json';
 export const WORDS = { gate: 'LONG GONE', board: 'PAYING WORK' }; // mine, until Robin has judged them
 
 /** Where the bills hang for so many men: [x, y (their middle), turn], and how big they are. */
@@ -59,18 +62,18 @@ function sign(m) {
 }
 
 /** Pictures laid out flat, for three.js: each { at: [x, y, z], turn, rz, w, h, uv, bend } in the world. */
-function sheets(list) {
+function sheets(list, vis = 1) {
   const pos = [], nor = [], uv = [], idx = []; for (const q of list) { const nx = q.bend ? 4 : 1, ny = q.bend ? 5 : 1, base = pos.length / 3, c = cos(q.turn), s = sin(q.turn), cr = cos(q.rz ?? 0), sr = sin(q.rz ?? 0), Z = (u, v) => (q.bend ? q.bend * ((max(0, 0.42 - v) ** 2) * (u < 0.5 ? q.curl[0] : q.curl[1]) * abs(u - 0.5) * 6 + 0.09 * (1 + sin(u * 9 + q.seed)) * (1 - v)) : 0);
     const P = (u, v) => { const a = (u - 0.5) * q.w, b = (v - 0.5) * q.h, x = a * cr - b * sr, y = a * sr + b * cr, z = Z(u, v); return [q.at[0] + x * c + z * s, q.at[1] + y, q.at[2] - x * s + z * c]; };
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, p = P(u, v), a = P(u + 0.02, v), b = P(u, v + 0.02), e = [a[0] - p[0], a[1] - p[1], a[2] - p[2]], f = [b[0] - p[0], b[1] - p[1], b[2] - p[2]], n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1; pos.push(...p); nor.push(n[0] / l, n[1] / l, n[2] / l); uv.push(lerp(q.uv[0], q.uv[2], u), lerp(q.uv[1], q.uv[3], v)); }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = base + j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b + 1, a, b + 1, b); } }
-  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); G.setAttribute('skyVis', new T.BufferAttribute(new Float32Array(pos.length / 3).fill(1), 1)); G.setIndex(idx); G.computeBoundingSphere(); return G;
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); G.setAttribute('skyVis', new T.BufferAttribute(new Float32Array(pos.length / 3).fill(vis), 1)); G.setIndex(idx); G.computeBoundingSphere(); return G;
 }
 
 /** The knife that holds the next man's bill: its point in the wood at (0, 0, 0). */
 function knife(m) { m.push(0, 0, 0, 0.35, -0.42, 0); m.box(-0.004, -0.016, 0.0, 0.004, 0.016, 0.075, 'metal', { tint: '#c4cbd0' }); m.box(-0.009, -0.03, 0.075, 0.009, 0.03, 0.09, 'metal', { tint: '#b08d4a' }); m.box(-0.011, -0.016, 0.09, 0.011, 0.016, 0.2, 'wood', { tint: '#6b4630', grain: 'z' }); m.box(-0.012, -0.018, 0.2, 0.012, 0.018, 0.215, 'metal', { tint: '#b08d4a' }); m.pop(); }
 
-export function makeRanch({ skyLit, paint }) {
+export function makeRanch({ skyLit, paint, indoors = paint, shapes = null }) {
   let bills = null, map = null, mat = null;
   const mine = (p) => p.kind === 'jobboard' || p.kind === 'gate';
   return { mine, build(level) {
@@ -82,7 +85,10 @@ export function makeRanch({ skyLit, paint }) {
     // what hangs in the gate moves a little in the wind
     let sway = null; if (G) { sway = new T.Group(); sway.position.set(G.x, y(G) + 3.78, G.z); sway.rotation.y = turn(G); const s = new Mesh(); sign(s); add(shapeOf(T, s), paint, 'sign', sway); add(sheets([0, PI].map((r) => ({ at: [sin(r) * 0.036, -0.61, cos(r) * 0.036], turn: r, w: 2.3, h: 2.3 * (230 / 1024), uv: GATE }))), mat, 'name', sway).castShadow = false; group.add(sway); }
     let paper = null, pin = null; const put = (x, yy, z) => { const t = turn(B); return [B.x + x * cos(t) + z * sin(t), y(B) + yy, B.z - x * sin(t) + z * cos(t)]; };
-    const q = { group, lamps, async show(men) {
+    // the wall in the house: the shapes of what lies about to be found, when they are read
+    const home = level.view.houses?.find((h) => h.plan === 'home'), slip = (map) => skyLit(new T.MeshLambertMaterial({ map, color: '#5c5a58', transparent: true, alphaTest: 0.4, emissive: '#ffdfae', emissiveMap: map, emissiveIntensity: 0.56 })); let rack = null, gone = false, last = null;
+    if (home && shapes) Promise.resolve(shapes).then((his) => { if (gone || !his) return; rack = makeRack({ T, sheets, paint: indoors, mat: slip, shapes: his, light: file.rack }, home); group.add(rack.group); if (last) rack.show(last); });
+    const q = { group, lamps, arm(list) { last = list; rack?.show(list); }, async show(men) {
       if (!B) return; const L = places(men.length), list = men.map((_, i) => { const [x, yy, r] = L.at[i]; return { at: put(x, yy, 0.056), turn: turn(B), rz: r, w: L.w, h: L.h, uv: cellOf(i), bend: 0.1, curl: [some(i, 21), some(i, 22)], seed: i * 1.7 }; });
       list.push({ at: put(0, 2.355, 0.075), turn: turn(B), w: 2.0, h: 0.2, uv: HEAD });
       if (paper) { group.remove(paper); paper.geometry.dispose(); } if (pin) { group.remove(pin); pin.geometry.dispose(); pin = null; }
@@ -90,7 +96,7 @@ export function makeRanch({ skyLit, paint }) {
       // nails, the paper's own shade on the wood, and a knife in the next one
       const n = new Mesh(), next = men.findIndex((o) => !o.paid); n.push(B.x, y(B), B.z, turn(B)); men.forEach((o, i) => { const [x, yy, r] = L.at[i]; n.push(x, yy, 0.044, 0, 0, r); n.quad([-L.w / 2 + 0.012, -L.h / 2 - 0.018, 0], [L.w / 2 + 0.016, -L.h / 2 - 0.018, 0], [L.w / 2 + 0.016, L.h / 2 - 0.02, 0], [-L.w / 2 + 0.012, L.h / 2 - 0.02, 0], 'plaster', { tint: '#4a3a3c' }); if (i === next) { n.push(0, L.h / 2 - 0.035, 0.012); knife(n); n.pop(); } else for (const s of [-1, 1]) n.box(s * (L.w / 2 - 0.035) - 0.009, L.h / 2 - 0.045, 0.006, s * (L.w / 2 - 0.035) + 0.009, L.h / 2 - 0.027, 0.022, 'metal', { tint: '#3b3638', edge: false }); n.pop(); }); n.pop();
       pin = new T.Mesh(shapeOf(T, n, lamps), paint); pin.name = 'ranch:nails'; group.add(pin); await bills.draw(men); map.needsUpdate = true; },
-    update(eye, here, t) { if (sway) sway.rotation.x = 0.03 * sin(t * 0.9) + 0.018 * sin(t * 1.73 + 1); },
-    dispose() { for (const g of own) g.dispose(); paper?.geometry.dispose(); pin?.geometry.dispose(); group.clear(); } }; return q;
+    update(eye, here, t) { rack?.update(eye); if (sway) sway.rotation.x = 0.03 * sin(t * 0.9) + 0.018 * sin(t * 1.73 + 1); },
+    dispose() { gone = true; rack?.dispose(); for (const g of own) g.dispose(); paper?.geometry.dispose(); pin?.geometry.dispose(); group.clear(); } }; return q;
   } };
 }
