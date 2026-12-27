@@ -14,7 +14,7 @@ import { landsOn } from '../sim/weapons.js';
 import { WEAPONS } from '../data/weapons.js';
 import { makeActs, makeLayer, takeOut } from './clips.js';
 import { dress } from './sixgun.js';
-import { makeDynamite, makeLasso, makePair } from './tricks.js';
+import { makeAxe, makeDynamite, makeLasso, makePair } from './tricks.js';
 import rifleFile from '../../assets/models/rifle/rifle.glb?url';
 import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
 import sawnoffFile from '../../assets/models/sawnoff/sawnoff.glb?url';
@@ -25,13 +25,14 @@ import pairFile from '../../assets/models/pair/pair.glb?url';
 import derringerFile from '../../assets/models/derringer/derringer.glb?url';
 import dynamiteFile from '../../assets/models/dynamite/dynamite.glb?url';
 import lassoFile from '../../assets/models/lasso/lasso.glb?url';
+import axeFile from '../../assets/models/axe/axe.glb?url';
 import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
 
 const FILES = {
   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
-  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile,
+  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile,
 };
-const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso };
+const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe };
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
 const FADE = 0.1; // back into the hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

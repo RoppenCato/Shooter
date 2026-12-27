@@ -13,8 +13,9 @@ import pair from '../../assets/models/pair/pair.json';
 import derringer from '../../assets/models/derringer/derringer.json';
 import dynamite from '../../assets/models/dynamite/dynamite.json';
 import lasso from '../../assets/models/lasso/lasso.json';
+import axe from '../../assets/models/axe/axe.json';
 
-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso };
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe };
 
 /**
  * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays for `empties` fired

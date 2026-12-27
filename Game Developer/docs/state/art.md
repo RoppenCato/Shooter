@@ -617,7 +617,11 @@ goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist li
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
-(`src/view/snow.js`, `rails.js`), the ice axe, the ice. Virgil, AD makes the ice axe next, then the ranch.
+(`src/view/snow.js`, `rails.js`). Virgil, AD is on the ranch next.
+
+**The ice axe and the frozen falls are his** (the same day, his commit 5d753e7): `assets/models/axe/` (352 KB, 7 300 triangles, 5 draws), its hands in `makeAxe` (`src/view/tricks.js`):
+two chops turn about, the hook, and up the ice hand over hand, by how far he has climbed and not by the clock; down, the same backwards. `BITES` counts each bite as it is seen: the
+falls (`assets/models/alpine/ice.js`, one mesh each) put a white star there, and `view.js` hands it to the sound. My block axe in `standins.js` holds the place until his is loaded.
 
 **The two carts, the mine's front door and the bear trap are his** (the same day, his commit 3341167, `carts.js`): `makeCarts({ Batch, mats })` gives `cable`, `ore`, `portal`
 and `trap`, with what `snow.js` moves (the gate's hinge, the wheels, the jaws). About 180 draws fewer: a trap was 20 and is 3. My old ones are in `archive/view/snow-carts.js`.

@@ -15,6 +15,7 @@ import { buildWorld, groundHeight } from './world.js';
 import { makeSkyProbe, setRoofLight, setSunSteps, skyLit, snowOn, stepped } from './batch.js';
 import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figures.js';
 import { makeViewmodel } from './viewmodel.js';
+import { BITES } from './tricks.js';
 import { makeFx } from './fx.js';
 import { makePaper } from './paper.js';
 import { makeCircus } from '../../assets/models/circus/door.js';
@@ -191,6 +192,7 @@ export function createView(canvas, opts = {}) {
   let onHorse = null;
   let onSign = null;
   let onSmall = null;
+  let bites = 0; // how often the axe or the spike had bitten in the ice, when last looked
   let small = null;
   // The papercut figures, the tents and the lit screens (src/view/paper.js).
   const card = makePaper();
@@ -903,6 +905,10 @@ export function createView(canvas, opts = {}) {
       light(g, dt, t, lit, open);
       world.snow?.update(g, alpha, dt, t, camera, open, fx, renderer.domElement.height);
       vm.update(g, dt, t, camera, lit * eye.sunny, open, lampAtEye);
+      if (BITES.n !== bites) {
+        bites = BITES.n;
+        onSmall?.(BITES.right ? 'iceAxe' : 'iceSpike', camera.position.toArray());
+      }
       rope.sync(g, alpha, t, g.rope ? muzzleNow() : null, camera, g.rope?.mode === 'man' ? figures.waist(g.rope.who) : null);
 
       if (shots.length) {

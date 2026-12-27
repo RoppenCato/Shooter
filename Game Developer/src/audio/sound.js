@@ -177,7 +177,7 @@ export function makeSound(opts = {}) {
    * `at` is seconds from now; or `land(peak)` gives it, told where the file's loudest moment is.
    * Returns what is playing, or null when the file is not in yet (the caller plays the stand-in).
    */
-  function sample(name, { at = 0, land, gain = 1, pan = 0, index, via = false } = {}) {
+  function sample(name, { at = 0, land, gain = 1, pan = 0, index, via = false, rate = 1 } = {}) {
     const s = SAMPLES[name];
     const bufs = bank[name];
     if (!s || !bufs) return null;
@@ -193,6 +193,7 @@ export function makeSound(opts = {}) {
     lastPick[name] = i;
     const src = ctx.createBufferSource();
     src.buffer = bufs[i];
+    if (rate !== 1) src.playbackRate.value = rate;
     const g = ctx.createGain();
     g.gain.value = s.gain * gain;
     src.g = g;
@@ -561,6 +562,7 @@ export function makeSound(opts = {}) {
   // and a hat landing at 30 m, the reach of the fall.
   const HARD_LEAST = 0.7; // a hard landing from the lowest drop, beside one from a roof
   const SMALL_NEAR = 14;
+  let lowered = false; // down the ice: every other 0.32 m is a reach
   const STEP_END = 25;
   const LAND_END = 30;
   /** `w`: from `place(g, x, z, SMALL_NEAR)`. The gain of a small sound there, 0 past `end` metres. */
@@ -699,6 +701,10 @@ export function makeSound(opts = {}) {
   // file yet: they stay silent without one (a made-up hen is worse than none), and they are not told twice
   // within a second and a half (mine).
   const SMALL = {
+    // Up the ice hand over hand, each on the frame it is seen to bite (view.js, BITES): the axe in his right, and the spike in
+    // his left, higher and thinner. Both are Hank, SD's axe_ice, at the gain he gave for a grip.
+    iceAxe: { file: 'axe_ice', gain: () => 0.7, end: 14, standIn: (at, loud, pan) => click(at, 0.2 * loud, 3200, pan) },
+    iceSpike: { file: 'axe_ice', gain: () => 0.42, rate: 1.32, end: 14, standIn: (at, loud, pan) => click(at, 0.14 * loud, 4200, pan) },
     pot: {
       file: 'smash_pot', breaks: true, gain: (k) => Math.max(0.6, Math.min(1.2, k)),
       standIn: (at, loud, pan) => {
@@ -1388,9 +1394,6 @@ export function makeSound(opts = {}) {
       if (sample(ev.by === 'shot' ? 'trap_shot' : 'trap_snap', { gain: w.k, pan: w.pan })) return;
       click(0, 0.4 * w.k, 1900, w.pan);
     },
-    bite: () => {
-      if (!sample('axe_ice', { gain: 0.8 })) click(0, 0.2, 3200);
-    },
     // The targets of a gallery fall with a small bell in them; a man of card falls with the ball's own sound (the
     // picture tells that one). He snaps up on a spring. And all of them down: the gallery's own chime.
     cardDown: (g, ev) => {
@@ -1905,7 +1908,12 @@ export function makeSound(opts = {}) {
     },
     // A hand and a boot on a ladder's rung, every 0.32 m climbed: Hank, SD's ladder_rung, 0.6 on top of its own
     // gain (7 dB under a step on boards, his measure). The knock is the stand-in while his file has not loaded.
-    rung: () => {
+    rung: (g) => {
+      if (g.player.bite) {
+        // On ice there are no rungs. Up, each hand is heard as it bites (SMALL, iceAxe); down, a soft one for every reach.
+        if (g.player.vy < 0 && (lowered = !lowered)) sample('axe_ice', { gain: 0.36, rate: 0.9 });
+        return;
+      }
       if (sample('ladder_rung', { gain: 0.6 })) return;
       noise({ dur: 0.05, gain: 0.1, from: 520, to: 170 });
     },
@@ -2200,7 +2208,7 @@ export function makeSound(opts = {}) {
       smallLast[what] = g.t;
       // His own ball: held clear of his gun, as every hit. Run into, or an outlaw's ball: at once (Hank, SD).
       const start = by === 'shot' ? late(w.d) : 0;
-      if (sample(S.file, { at: start, gain: loud, pan: w.pan })) return;
+      if (sample(S.file, { at: start, gain: loud, pan: w.pan, rate: S.rate })) return;
       // A thing without its own file yet may sound as another does (the jar as a pot).
       const as = S.or ? SMALL[S.or] : null;
       if (as && sample(as.file, { at: start, gain: loud, pan: w.pan })) return;

@@ -10,6 +10,8 @@ import { beam } from './beam.js';
 import { signTexture } from './paint.js';
 import { buildRails } from './rails.js';
 import { makeCarts } from '../../assets/models/alpine/carts.js';
+import { makeFalls } from '../../assets/models/alpine/ice.js';
+import { BITES } from './tricks.js';
 import { SLIDE } from '../data/snow.js';
 import { slideFloor } from '../sim/snow.js';
 import { makeRng, range, next } from '../sim/rand.js';
@@ -302,33 +304,10 @@ export function makeSnow(level, mats, probe) {
     m.receiveShadow = true;
     group.add(m);
   }
-  const ice = stepLit(new THREE.MeshLambertMaterial({ color: '#cfe6ee', emissive: '#2c5564', emissiveIntensity: 0.42, flatShading: true }));
-  for (const l of [...level.world.ladders.filter((o) => o.ice), ...(level.snow.falls ?? [])]) {
-    const side = [-l.nz, l.nx];
-    // A sheet of it behind, so that no rock shows between.
-    const sheet = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(side[0]) * (l.w + 0.5) + Math.abs(l.nx) * 0.3, l.y1 - l.y0, Math.abs(side[1]) * (l.w + 0.5) + Math.abs(l.nz) * 0.3), ice);
-    sheet.position.set(l.x, (l.y0 + l.y1) / 2, l.z);
-    group.add(sheet);
-    for (let i = 0; i < 26; i++) {
-      const k = (i / 25 - 0.5) * (l.w + 1.6);
-      const edge = Math.max(0, Math.abs(k) - l.w / 2);
-      const top = l.y1 + 0.15 - edge * range(rng, 0.2, 1.4);
-      const low = l.y0 - 0.1;
-      const r = range(rng, 0.16, 0.34);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * range(rng, 0.7, 1.2), r * range(rng, 0.9, 1.7), top - low, 6, 5), ice);
-      const P = m.geometry.attributes.position;
-      for (let q = 0; q < P.count; q++) {
-        const n = 0.82 + 0.4 * hash2(Math.round(P.getY(q) * 9) + i * 31, Math.round(Math.atan2(P.getZ(q), P.getX(q)) * 4));
-        P.setX(q, P.getX(q) * n);
-        P.setZ(q, P.getZ(q) * n);
-      }
-      m.geometry.computeVertexNormals();
-      const back = 0.14 + 0.14 * next(rng);
-      m.position.set(l.x + side[0] * k + l.nx * back, (top + low) / 2, l.z + side[1] * k + l.nz * back);
-      m.rotation.y = next(rng) * 6;
-      group.add(m);
-    }
-  }
+  // Virgil, AD's frozen falls: one mesh each, a star where the axe bit.
+  const ice = stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2c5564', emissiveIntensity: 0.3, flatShading: true }));
+  const falls = makeFalls(ice, [...level.world.ladders.filter((o) => o.ice), ...(level.snow.falls ?? [])]);
+  group.add(falls.group);
 
   // The day that falls through the pit in the square into the hall: a shaft of pale light, strongest at its top.
   const pit = level.snow.pit;
@@ -425,6 +404,7 @@ void main() {
       much += ((open > 0.3 ? 1 : 0) - much) * Math.min(1, dt * 3);
       flakes.material.uniforms.uMuch.value = much;
       flakes.visible = much > 0.01;
+      falls.update(dt, camera, BITES);
       level.lifts.forEach((def, i) => {
         const l = g?.lifts[i];
         const c = carts[i];
@@ -494,6 +474,7 @@ void main() {
       flakes.material.dispose();
       heap.dispose();
       ice.dispose();
+      falls.dispose();
     },
   };
 }

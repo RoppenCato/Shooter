@@ -178,5 +178,84 @@ export function makeLasso(root, clips) {
   };
 }
 
+/** How often the axe or the spike has bitten into the ice, and was it the axe, in his right: his frozen falls look at it (snow.js). */
+export const BITES = { n: 0, right: true };
+
+/**
+ * The ice axe: two chops turn about, the hook, and up the ice hand over hand, the axe in his right and a spike in his left.
+ * Hand by hand goes by how far he has climbed, not by the clock: he stops, and he hangs where he is.
+ */
+export function makeAxe(root, clips) {
+  const A = ARMS.axe;
+  const loops = (name) => !!A.clips[name]?.loops;
+  const { mixer, acts } = makeActs(root, clips, loops);
+  const L = makeLayer(acts, loops);
+  let chops = 0;
+  let since = 9; // seconds since the last chop
+  let high = null; // which hand is high in the ice: the axe's (R) or the spike's (L); null: he does not climb
+  let y = 0;
+  let due = Infinity; // seconds until the point is in
+
+  return {
+    draw() {
+      L.play('draw');
+      high = null;
+      due = Infinity;
+    },
+    stop() {
+      mixer.stopAllAction();
+      L.stop();
+      high = null;
+    },
+    event(ev) {
+      if (ev.type !== 'swing') return;
+      if (ev.blow) L.play('alt', { fade: 0.03, speed: A.moments.alt.hook / WEAPONS.axe.alt.at });
+      else {
+        // After a pause it begins with the right shoulder again.
+        if (since > 1.1) chops = 0;
+        L.play(chops++ % 2 ? 'fireB' : 'fire', { fade: 0.04, speed: A.moments.fire.chop / WEAPONS.axe.primary.at });
+        since = 0;
+      }
+    },
+    update(g, dt) {
+      const p = g.player;
+      const holds = g.weapons.current === 'axe' && p.bite;
+      since += dt;
+      L.count(dt);
+      if (holds) {
+        if (!high) {
+          L.play('bite', { fade: 0.03 });
+          high = 'R';
+          y = p.y;
+          due = A.moments.bite.bite;
+        } else if (L.back <= 0 || loops(L.now)) {
+          // Moved on since the last hold: the lower hand reaches up. On the way down the same move goes backwards.
+          const up = p.y - y;
+          y = p.y;
+          const next = high === 'R' ? 'L' : 'R';
+          if (up > 0.002) {
+            L.play('step' + next, { fade: 0.03 });
+            due = A.moments.stepL.bite;
+          } else if (up < -0.002) L.play('step' + high, { fade: 0.03, at: A.clips.stepR.seconds, speed: -1, rest: A.clips.stepR.seconds });
+          else if (!loops(L.now)) L.play(high === 'R' ? 'hangA' : 'hangB', { fade: 0.08 });
+          if (Math.abs(up) > 0.002) high = next;
+        }
+        due -= dt;
+        if (due <= 0) {
+          due = Infinity;
+          BITES.n++;
+          BITES.right = high === 'R';
+        }
+      } else if (high) {
+        L.play('off', { fade: 0.06 });
+        high = null;
+        due = Infinity;
+      } else if (L.back <= 0 && !loops(L.now)) L.play('idle', { fade: FADE });
+      mixer.update(L.fresh ? 0 : dt);
+      L.fresh = false;
+    },
+  };
+}
+
 /** Seconds the rope takes home: then the loop is in his hand again (the clip `home`, its moment `caught`). */
 export const ROPE_HOME = 0.22;
