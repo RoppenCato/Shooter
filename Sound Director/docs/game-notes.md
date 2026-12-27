@@ -131,6 +131,8 @@ file of the drums alone, to take his drum's place in the beat test.
   saloon. Quiet under wind.
 - **The second: a gulch at night** (`lantern-gulch`), chapter 2. Crickets, a fire, wind in rock.
 - **The title.**
+- **Their music** (Robin, 2026-12-27: "I like this one Bitter Wells and the title, A: The whistler."): the title has the minute he picked,
+  the first level the same tune written out to 2:34. D Dorian, 100.
 
 ## Decided
 
@@ -542,10 +544,8 @@ loops and the gusts are stored at 16 kHz, the fountain and the clock at 24 kHz. 
 **Mine, said to him:** the clock has a place and is not in the hush; the beds are short with one side, for the
 weight; the lower rates, for the weight; these files need not be in the first load.
 
-**The level's song** (2026-12-27): three candidates, recorded 2026-12-27 (`out\music\canyon-queen-a\`, `-b\`, `-c\`). Against the
-other places: Bitter Wells' three are in D Dorian, A Mixolydian and E the Spanish way at 100; the Noon Train's in
-E Dorian, D minor and G minor at 100. The hotel's are in B minor (a waltz in three, 144), C minor (a march, 84) and
-F sharp minor (six eighths, 60 sways a minute): no key, meter or tempo twice.
+**The level's song:** none yet. Three candidates turned down (Robin, 2026-12-27: "The others not so much"); in
+`out\_archive\canyon-queen-candidates-2026-12-27\`. The next three start from his example songs (`docs\studies\outlaws\`).
 
 **In the game** (Wade, GD, 2026-12-27; `peaks` in his `src\audio\sound.js`): the folder copied whole, my three
 changes taken as made, played by my table. His own choices: one glide of about 1.5 s for every change; gusts also on
@@ -586,9 +586,8 @@ between; one copper loop at the nearest of three in the brewhouse (58.6, 62 and 
 steam above the brewhouse roof every 9 to 20 s, reach 12 m. Not used: the two barrel sounds (barrels do not roll
 in the rules). No outlaw wades or falls in. The hotel's engine room does not play `steam_engine`: the hotel does
 not fetch this set.
-**The level's song**: three candidates, recorded 2026-12-27 (`out\music\amber-lake-a\`, `-b\`, `-c\`).
-Its keys against the other places: G major (88), F major (a polka, 104) and D major (six eighths, 56 sways a
-minute). No key, meter or tempo of an earlier candidate but the six eighths, which the hotel's C has in F sharp minor.
+**The level's song:** none yet; three candidates turned down the same day as the hotel's, in
+`out\_archive\amber-lake-candidates-2026-12-27\`.
 
 ## 2026-12-27: the hotel's rooms, and what takes a ball (Wade, GD's two requests the same day)
 

@@ -20,11 +20,13 @@ end
 # Each part's gain, bar by bar, in one table: DESK = { part_lead: [[1, 1.4], [9, 2.0]], ... } (from bar 1, from bar 9).
 # The numbers are measured, never guessed: tools/render-parts.js records each part alone, tools/balance.js writes the table.
 # desk(:part_lead) { part_lead } plays all the PASSES through a fader that moves just before the bar. A part that is not
-# in the table plays at 1.
+# in the table plays at 1. PLACES = { part_guitar: -0.35, ... } sets a part to the left (-1) or right (1) of the middle;
+# a song without the table is all in one point, as the first twelve were (Robin's own examples are wide, 2026-12-27).
 define :desk do |part, &blk|
   moves = (defined?(DESK) && DESK[part]) || [[1, 1.0]]
   bar_beats = TOTAL.to_f / BARS
-  with_fx :level, amp: moves[0][1], amp_slide: 0.1 do |fader|
+  back = defined?(PLACES) && PLACES[part] ? 1.414 : 1.0      # the pan takes 3 dB wherever it points: the fader gives it back
+  with_fx :level, amp: moves[0][1] * back, amp_slide: 0.1 do |fader|
     in_thread do
       now = 0.0
       PASSES.times do |pass|
@@ -32,11 +34,15 @@ define :desk do |part, &blk|
           at = [pass * TOTAL + (bar - 1) * bar_beats - 0.12, 0.0].max
           sleep at - now
           now = at
-          control fader, amp: g
+          control fader, amp: g * back
         end
       end
     end
-    PASSES.times { blk.call }
+    if defined?(PLACES) && PLACES[part]
+      with_fx(:pan, pan: PLACES[part]) { PASSES.times { blk.call } }
+    else
+      PASSES.times { blk.call }
+    end
     sleep 8                                 # the fader stays until the room has rung out
   end
 end

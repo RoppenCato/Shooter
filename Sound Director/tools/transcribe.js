@@ -11,15 +11,21 @@ if (!file) { console.error('usage: node tools/transcribe.js AUDIO [--out DIR] [-
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
 const slug = path.basename(file).replace(/\.[^.]+$/, '').replace(/^\d+\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const outDir = opt('out', path.join(__dirname, '..', 'work', 'study', slug)); fs.mkdirSync(outDir, { recursive: true });
-const MODEL = path.join(__dirname, '..', 'node_modules', '@spotify', 'basic-pitch', 'model');
+// the model and its packages: this folder's node_modules, else the ones another game's studio already has (tools/paths.json, study_modules)
+const MODULES = [path.join(__dirname, '..', 'node_modules'), require('./paths.json').study_modules].find(d => d && fs.existsSync(path.join(d, '@spotify', 'basic-pitch')));
+if (!MODULES) { console.error('Basic Pitch is not on this PC: npm install in the studio folder (ask Robin first)'); process.exit(1); }
+const need = (m) => require(require.resolve(m, { paths: [path.dirname(MODULES)] }));
+const MODEL = path.join(MODULES, '@spotify', 'basic-pitch', 'model');
 
 if (args.includes('--midi-only')) {       // rebuild the .mid from an existing notes.json
   const d = JSON.parse(fs.readFileSync(path.join(outDir, 'notes.json'), 'utf8')); fs.writeFileSync(path.join(outDir, slug + '.mid'), writeMidi(d.notes)); console.log('wrote ' + path.join(outDir, slug + '.mid')); process.exit(0);
 }
 
-const tf = require('@tensorflow/tfjs');
-const bp = require('@spotify/basic-pitch');
-const wa = require('node-web-audio-api');
+const warn = console.warn; console.warn = () => {};      // TensorFlow says of each of its 200 kernels that it is registered already
+const tf = need('@tensorflow/tfjs');
+const bp = need('@spotify/basic-pitch');
+const wa = need('node-web-audio-api');
+console.warn = warn;
 
 function loadModel() {                      // tfjs without tfjs-node has no file loader: hand it the json and the weights
   return tf.loadGraphModel({ load: async () => {

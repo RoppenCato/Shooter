@@ -94,6 +94,11 @@ for all: each leaves its number in `work\sp-running\`, and only the last one out
 **The balance is measured, not guessed.** A first render of a song is never in balance: in the first twelve the guitar and
 the hands lay 16 dB under the tune and a piano 12 dB over it. So:
 
+**Left and right** (2026-12-27): `PLACES = { part_guitar: -0.75, part_fiddle: 0.65 }` in the song sets where a part stands (`desk` does it; the tune, the
+bass and the drums near the middle). `balance.js` reads it and prints the width. Sonic Pi's `:pan` takes 3 dB from whatever goes through it and
+the fader gives it back; do not use the pan's own `amp:` for that, it counts twice. A change to `_lib.rb` is tried on a song of four
+bars first (15 s), never on a whole one (five minutes and a half).
+
 1. `node tools\render-parts.js FILE.rb ...` records every part alone (`work\<name>--<part>\`). A part that hits the ceiling
    alone (a piano) is recorded again turned down; `--only <name>--<part>,...` for some of them.
 2. `music\_roles.json` says how far under the tune each part lies in each section, in dB as the ear weighs it (the tune
@@ -239,3 +244,19 @@ keep time. `npm install` in the studio folder once.
 - **A quick and a full render start from different onsets**, so quick files are not comparable sample for sample.
 - **`work\` is scratch**: renders, takes and logs can always be made again from the sources. When it grows, gather what
   is finished into `work\_old-renders-<date>\` with a README for Robin to delete; keep `work\sp-home\` and the queue.
+
+## Robin's own songs: how they are studied, and what the tools can and cannot hear (tried 2026-12-27)
+
+They lie in `examples\` (his folder) or `Inspiration\`. Neither is in the repo, and nothing of them goes into the game: they are other
+people's music. Skill `study-song`; nothing had to be installed (the packages are read where the Survival game's studio has
+them: `study_modules` in `tools\paths.json`). Several songs at once, each command in the background:
+
+- `node tools\transcribe.js "examples\<file>.mp3" --out work\study\<slug>`: the notes, about 40 s for a minute of music.
+- `node tools\song-map.js "examples\<file>.mp3"`: every ten seconds the loudness, the bands, drums against held notes, strikes a second,
+  the width, the speed and how sure it is. Under a second. Read this first: it shows where the sections and the speeds change.
+- `node tools\song-keys.js work\study\<slug> 0-60@112 60-120@97/3`: a key, a mode and a chord a bar for each stretch.
+- `node tools\study.js work\study\<slug>`: the lines as Sonic Pi code (tell it `--bpm` and `--offset`).
+
+Tried on The whistler, whose notes I know: **the speed, the key, the mode and every chord right**. **The tune is weaker**: 16 of its 25
+notes when it is whistled over a guitar, 10 of 25 when a fiddle plays under it. No tool can name an instrument. So the speed, chords,
+form, fullness and width are to be trusted; the tune is a guess; the instruments come from Robin's words.

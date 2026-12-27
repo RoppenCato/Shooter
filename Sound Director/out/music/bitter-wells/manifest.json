@@ -1,0 +1,20 @@
+{
+  "name": "bitter-wells",
+  "bpm": 100,
+  "bars": 64,
+  "beats": 4,
+  "loop_seconds": 153.6,
+  "sample_rate": 48000,
+  "loop_frames": 7372800,
+  "rendered": "2026-12-27T22:40:40.370Z",
+  "seamless": true,
+  "stems": {
+    "full": {
+      "file": "full.wav",
+      "peak_dbfs": -2.5,
+      "rms_dbfs": -21.6,
+      "gain_peace": 1,
+      "gain_danger": 1
+    }
+  }
+}

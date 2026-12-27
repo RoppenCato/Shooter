@@ -119,5 +119,10 @@ the fight sprite) under 3 MB. The WAV masters stay out of git; the notes give ea
   candidates. Use different instruments. Around 1 min each"); every song request since (the brief, 2026-11-04). When the
   old one wins ("I think we keep what we had"), the candidates are archived.
 - **Ask before making ambience beds** (2026-11-03, beds offered for every area: "Nah we dont need ambient sound").
+- **Of twelve songs for the western he kept one, the plainest** (2026-12-27: "I like this one ... The whistler. The others
+  not so much"): one whistled tune over a guitar, boots and hands, walking, lonesome. Turned down: dances (a reel, a polka, a
+  waltz), a march, trumpets, a piano, a music box, a boat song. What it says is a guess of mine: a voice near a man's own, space round
+  the tune, and nobody dancing. The next songs start from the four he gave the same evening
+  ("songs that i like": Outlaws, 1997, by Clint Bajakian; `docs\studies\outlaws\`), not from my taste.
 - **Silence while working** (2026-10-14). **Make it easy to test** (2026-10-23). **Clear what is not wanted**
   (2026-10-23): turned-down work is archived and taken off the page.

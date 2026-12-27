@@ -47,6 +47,7 @@ for (const f of args.filter((x) => x.endsWith('.rb'))) {
   const role = ROLES[name], secs = role.sections, parts = Object.keys(role).filter((k) => k !== 'sections');
   const span = (i) => [Math.round((secs[i] - 1) * barS * 10), Math.round(((secs[i + 1] || bars + 1) - 1) * barS * 10)];
   const tune = (p) => new RegExp(`define :part_${p} do\\n\\s*a = stem_on\\?\\(:tune\\)`).test(src);
+  const place = Object.fromEntries([...((src.match(/^PLACES = \{([\s\S]*?)\}/m) || [, ''])[1]).matchAll(/part_(\w+): *(-?[\d.]+)/g)].map((m) => [m[1], +m[2]]));
   const rec = {}, gains = {};
   console.log(`\n== ${name}   (each part alone, LUFS by section, then its gain in dB)`);
   for (const p of parts) {
@@ -62,8 +63,8 @@ for (const f of args.filter((x) => x.endsWith('.rb'))) {
   const N = Math.min(...parts.map((p) => rec[p].L.length)), mL = new Float32Array(N), mR = new Float32Array(N);
   for (const p of parts) for (let i = 0; i < secs.length; i++) {
     if (gains[p][i] === null) continue;
-    const g = 10 ** (gains[p][i] / 20); rec[p].pk = rec[p].pk || 0; const a = Math.round((secs[i] - 1) * barS * 48000), b = Math.min(N, Math.round(((secs[i + 1] || bars + 1) - 1) * barS * 48000));
-    for (let k = a; k < b; k++) { mL[k] += rec[p].L[k] * g; mR[k] += rec[p].R[k] * g; rec[p].pk = Math.max(rec[p].pk, Math.abs(rec[p].L[k] * g), Math.abs(rec[p].R[k] * g)); }
+    const g = 10 ** (gains[p][i] / 20), at = p in place ? (place[p] + 1) * Math.PI / 4 : Math.PI / 4, gl = g * Math.SQRT2 * Math.cos(at), gr = g * Math.SQRT2 * Math.sin(at); rec[p].pk = rec[p].pk || 0; const a = Math.round((secs[i] - 1) * barS * 48000), b = Math.min(N, Math.round(((secs[i + 1] || bars + 1) - 1) * barS * 48000));
+    for (let k = a; k < b; k++) { mL[k] += rec[p].L[k] * gl; mR[k] += rec[p].R[k] * gr; rec[p].pk = Math.max(rec[p].pk, Math.abs(rec[p].L[k] * g), Math.abs(rec[p].R[k] * g)); }
   }
   const s = steps(mL, mR), up = WANT - loud(s, 0, s.length); let pk = 0;
   for (let k = 0; k < N; k++) pk = Math.max(pk, Math.abs(mL[k]), Math.abs(mR[k]));
@@ -75,6 +76,7 @@ for (const f of args.filter((x) => x.endsWith('.rb'))) {
     console.log(`  ${p.padEnd(9)} ${rec[p].each.map((x) => (x < -70 ? '    . ' : x.toFixed(1).padStart(6))).join(' ')}   ${gains[p].map((x) => (x === null ? '   . ' : (x + up).toFixed(1).padStart(5))).join(' ')}   peak ${(20 * Math.log10(rec[p].pk) + up).toFixed(1)}`);
   }
   console.log(`  the mix: ${WANT} LUFS, peak ${(20 * Math.log10(pk) + up).toFixed(1)} dBFS; by bar:`);
+  { let sd = 0, al = 0; for (let k = 0; k < N; k++) { sd += (mL[k] - mR[k]) ** 2; al += (mL[k] - mR[k]) ** 2 + (mL[k] + mR[k]) ** 2; } console.log(`  width ${(sd / al).toFixed(2)} (0 one point; Robin's four songs 0.25 to 0.40)`); }
   let row = ''; for (let b = 0; b < bars; b++) { row += `${String(b + 1).padStart(4)}:${(loud(s, Math.round(b * barS * 10), Math.round((b + 1) * barS * 10)) + up).toFixed(1).padStart(6)}`; if ((b + 1) % 12 === 0 || b === bars - 1) { console.log(row); row = ''; } }
   if (args.includes('--write')) {
     const line = 'DESK = { ' + Object.entries(table).map(([p, v]) => `part_${p}: [${v.map((x) => `[${x[0]}, ${x[1]}]`).join(', ')}]`).join(',\n         ') + ' }';

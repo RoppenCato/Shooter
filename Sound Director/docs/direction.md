@@ -110,15 +110,17 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 
 ## What is open, for Robin
 
-1. A song or two he likes for this game (the brief's open question 10). The first music is three different
-   one-minute pieces for the title and the first level; he picks one.
+1. Songs he likes: **four, given 2026-12-27** ("I gave you an "examples" folder with songs that i like"), from the game Outlaws
+   (1997); what they teach is in `docs\studies\outlaws\STUDY.md`. The title and the first level have his pick, The whistler. Open: which of the
+   four is closest and what in it; may the music have an electric guitar and men's voices, and may it stop and start, as they do.
 2. Do the outlaws shout words (open question 11)? Until then: grunts and yells, no words.
 3. The shots are built from recordings already on this PC (a whip's crack, thunder, drums) because his other games
    have no guns. "Yeah try to find good free gun sounds for black powder guns" (Robin, 2026-12-22): found and
    listed in `docs\sfx-notes.md` (section 11); eighteen downloaded 2026-12-24 with his yes (`sfx\ref\guns\`), none of
    them a black powder revolver; the best find needs his own sign-in.
 4. Should the music stay one mix, or rise with the fight (drums in when the shooting starts)?
-5. One beat of 100 to the minute for the music and the gun's times: the gun's felt numbers are his.
+5. One beat of 100 to the minute for the music and the gun's times: the gun's felt numbers are his. His four songs ride at 104 to
+   116.
 
 ---
 

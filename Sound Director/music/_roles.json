@@ -1,6 +1,7 @@
 {
   "_about": "How far each part lies under the tune, in dB as the ear weighs it (LUFS), section by section; null: it is silent there. tools/balance.js measures every part alone (tools/render-parts.js) and writes the gains into the song's DESK line. Mine, by the rules: one tune in front, one figure under it, bass, light drums, a pad you do not notice.",
   "bitter-wells-a": { "sections": [1, 9, 17], "lead": [0, -4, 0], "fiddle": [null, -7, -9], "guitar": [-8, -10, -8], "bass": [-8, -7, -8], "pad": [-16, -13, -16], "perc": [-11, -11, -11] },
+  "bitter-wells": { "sections": [1, 9, 17, 25, 33, 35, 37, 39, 41, 49, 57], "lead": [0, -4, 0, null, -0.5, -4, -0.5, -4, -9, -3, 0], "second": [null, null, null, null, null, null, null, null, null, null, -5], "fiddle": [null, -7, -9, 0, -9, -8, -9, -8, 0, -5, -9], "guitar": [-8, -10, -8, -7, -8, -7, -8, -7, -9, -10, -8], "bass": [-8, -7, -8, -8, -8, -7, -8, -7, -8, -7, -8], "pad": [-16, -13, -16, -15, -15, -14, -15, -14, -14, -13, -16], "perc": [-11, -11, -11, -11, -11, -10, -11, -10, -11, -11, -10] },
   "bitter-wells-b": { "sections": [1, 9, 17], "lead": [0, 0, 0], "banjo": [-7, -6, -7], "guitar": [-10, -10, -10], "bass": [-8, -8, -8], "perc": [-12, -12, -12] },
   "bitter-wells-c": { "sections": [1, 9, 17], "lead": [0, null, 0], "fiddle": [null, 0, -9], "guitar": [-7, -6, -7], "bass": [-9, -9, -9], "pad": [-16, -14, -16], "perc": [-8, -8, -8] },
   "noon-train-a": { "sections": [1, 9, 17], "lead": [0, 0, 0], "banjo": [-8, -7, -8], "bass": [-8, -8, -8], "perc": [-7, -7, -7] },

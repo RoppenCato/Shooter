@@ -26,7 +26,9 @@ One line and the command for each. `tools\paths.json` says where Sonic Pi and ff
 | `clip-moments.js` | reads the moments a sound must land on out of Virgil, AD's model: when a cylinder passes each sixth of a turn, a hammer or a gate is home, an empty case is first seen | `node tools\clip-moments.js "..\Art Director\out\six-shooter\six-shooter.glb"` |
 | `sprite.js` | packs a wave's levelled sounds into one OGG audio sprite with a spritemap JSON, plus every sound as a loose OGG | `node tools\sprite.js sfx\<set>\_sprite.json out\sfx\<set>\game` |
 | `serve.js`, `viewer.cmd` | the local viewer on http://localhost:<port>/ (serves `viewer\index.html` and `out\`) | `tools\viewer.cmd` or `node tools\serve.js [PORT]` |
-| `transcribe.js` | an inspiration track to notes (Basic Pitch on the CPU, about two minutes a song; needs `npm install`) | `node tools\transcribe.js "Inspiration\<file>.mp3"` |
+| `song-map.js` | a finished recording every ten seconds: loudness, bands, drums against held notes, strikes a second, width, speed (under a second) | `node tools\song-map.js "examples\<file>.mp3" [--step 10]` |
+| `transcribe.js` | an inspiration track to notes (Basic Pitch on the CPU, about 40 s a minute of music; nothing to install, see `study_modules` in `paths.json`) | `node tools\transcribe.js "examples\<file>.mp3" --out work\study\<slug>` |
+| `song-keys.js` | the key, the mode and a chord a bar for each stretch of a transcribed song | `node tools\song-keys.js work\study\<slug> 0-60@112 60-120@97/3` |
 | `study.js` | the notes to the piece's structure: tempo, key, chords, bass, lead, phrases, as Sonic Pi code and a report | `node tools\study.js work\study\<slug> [--bpm N]` |
 | `recreate.js` | a study's notes played with the studio's own voices, to hear a transcription | `node tools\recreate.js work\study\<slug>` |
 | `transcribe-all.cmd` | transcribes and studies every track in `Inspiration\` not yet done | `tools\transcribe-all.cmd` |
