@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8"><title>The wanted men cut out</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// The six wanted men alone on nothing (their edge is measured against black and against white), for the pages of the menu.
+//   node tools/shot.js "stage/menu-men.html" --wait 200     -> work\menu\men\<name>-bust.png, -whole.png, -aim.png        Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage } from './lib/still.js';
+import { wardrobe } from './lib/gang-out.js';
+import { makeOutlaws } from './lib/outlaws.js';
+const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = 1200, H = 1500;
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, plain: 1 } }), S = st.scene, R = st.renderer, kit = wardrobe();
+S.traverse((o) => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) o.visible = false; }); S.fog = null; for (const w of [[3, 1, 14]]) { const u = st.lit.sun, c = u.shadow.camera; u.target.position.set(...w); u.position.set(w[0] - 5.2, w[1] + 6.4, w[2] + 5.0); u.target.updateMatrixWorld(); c.left = c.bottom = -2; c.right = c.top = 2; c.updateProjectionMatrix(); }
+R.setRenderTarget(null); R.setPixelRatio(1); R.setSize(W, H, false); const cam = new THREE.PerspectiveCamera(20, W / H, 0.1, 60);
+const plate = (grey) => { S.background = new THREE.Color(grey); R.render(S, cam); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(R.domElement, 0, 0); return g.getImageData(0, 0, W, H); };
+const cut = () => { const a = plate(0x000000), b = plate(0xffffff), k0 = a.data[0], k1 = b.data[0], o = new ImageData(W, H); for (let i = 0; i < a.data.length; i += 4) { let d = 0; for (let c = 0; c < 3; c++) d += b.data[i + c] - a.data[i + c]; const al = Math.min(1, Math.max(0, 1 - d / (3 * (k1 - k0)))); for (let c = 0; c < 3; c++) o.data[i + c] = al > 0.01 ? Math.min(255, (a.data[i + c] - (1 - al) * k0) / al) : 0; o.data[i + 3] = al * 255; } const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(o, 0, 0); return c; };
+for (const b of kit.bosses) { if (q.who && !q.who.includes(b.name)) continue;
+  for (const [name, pose, yaw, y, d, fov, up = 0.05, aside = 0] of q.shot ? [q.shot.split(',').map((v, i) => (i < 2 ? v : Number(v)))] : [['bust', 'ready', 0.42, 1.50, 4.2, 19], ['whole', 'ready', 0.34, 1.00, 7.2, 17.6], ['aim', 'aim', -0.12, 1.36, 4.4, 24]]) { // name, pose, from which side, how high it looks, how far, how wide; up: the eye over that
+    const gang = makeOutlaws(S, { ...kit, bosses: [b] }), m = gang.man('b', 'boss'), s = { x: 3, y: 0, z: 14, yaw: Math.PI, ready: true, aiming: pose === 'aim', shots: 0, alive: true }; for (let k = 0; k < 90; k++) m.update(1 / 60, s, null); S.updateMatrixWorld(true);
+    cam.position.set(3 + Math.sin(yaw) * d, y + up, 14 + Math.cos(yaw) * d); cam.fov = fov; cam.lookAt(3 + aside, y, 14); cam.updateProjectionMatrix(); await save(cut(), `work/menu/men/${b.name}-${name}.png`); gang.clear(); } }
+await done();
+</script>
