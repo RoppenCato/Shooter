@@ -320,6 +320,81 @@
     "rich": 1.08,
     "vignette": 0.3
    }
+  },
+  "alpine": {
+   "name": "Sunrise in the snow",
+   "sun": {
+    "azimuth": 128,
+    "height": 24,
+    "color": "#ffe0ac",
+    "power": 4.5
+   },
+   "sky": {
+    "top": "#0f6f95",
+    "mid": "#3fa3b8",
+    "low": "#bfe0d2",
+    "horizon": "#ffe3b4",
+    "glow": "#ffe2ac",
+    "ground": "#c9d3e6"
+   },
+   "clouds": {
+    "cover": 0.24,
+    "much": 0.9,
+    "lit": "#fff3da",
+    "shade": "#9fb4d4",
+    "rim": "#ffffff"
+   },
+   "fill": {
+    "sky": "#78a0ee",
+    "ground": "#b8c4e0",
+    "power": 2.7,
+    "roof": {
+     "above": 0.6,
+     "below": 0.62
+    }
+   },
+   "haze": {
+    "color": "#cfdcea",
+    "density": 0.0008
+   },
+   "exposure": 0.9,
+   "stars": 0,
+   "sightScale": 1,
+   "air": {
+    "glow": {
+     "color": "#ffe0a8",
+     "bright": 1.0,
+     "tight": 5,
+     "much": 0.55,
+     "thick": 0.4
+    },
+    "shade": {
+     "dark": 0
+    },
+    "skim": 0.35,
+    "mist": {
+     "color": "#e6e9f4",
+     "thick": 0.009,
+     "high": 5,
+     "at": 12.4
+    },
+    "beams": {
+     "color": "#ffdca0",
+     "power": 1.0
+    },
+    "veil": {
+     "color": "#ffd9a0",
+     "much": 0.1
+    },
+    "eye": {
+     "much": 0.5
+    }
+   },
+   "finish": {
+    "deep": 0.25,
+    "rich": 1.14,
+    "vignette": 0.26
+   }
   }
  },
  "palette": {
