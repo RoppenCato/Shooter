@@ -372,8 +372,7 @@ his three morning songs wait for Robin's pick.
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
 game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is not in or has not loaded. What is
-heard as a stand-in today: a drink, the secret, a gold star found (`star`, since 2026-12-27), the cleared tune, and the
-wind at night. Nobody has judged them by ear: the AI tests with `?mute=1`, or with `?vol=0`
+heard as a stand-in today: a drink, the secret, and the wind at night. Nobody has judged them by ear: the AI tests with `?mute=1`, or with `?vol=0`
 when the sound's own code is to run. No music.
 
 **The houses with rooms** keep their stand-ins under Hank, SD's files (below): a rung is a soft knock made in code,
@@ -439,6 +438,13 @@ were started by name in the pane with the sound running silent (`dev.heard`); no
 one copy to each side, inside the big tent only. `paper_hit` for a ball through card, half as loud through canvas,
 and at most one in 0.03 s; `target_down` for a gallery's target; `card_up` as a man of card starts to rise;
 `gallery_won` 0.35 s after the last target. Open: the barrel organ's song (three versions, Robin's pick).
+
+## A gold star found, and the end of a level (`assets/sound/wave-8-stings/`, Hank, SD, copied 2026-12-27 from his `out\wave-8-stings`, his commit bbd8242)
+
+A guitar's strings struck up and a small bell; 4 files, 59 KB, in the first load. `star` file 1 for the first star, file 2 for
+the second, `star_last` for the third (each a step of the chord higher, the last one home); `cleared` 0.75 s after the
+event, one beat after the last star, and it rings on under the page of numbers. All at the ear. Started by name in the
+pane; nobody has heard them. Robin's ear: a find or a jingle? Is the end enough for a boss killed?
 
 ## The settings
 

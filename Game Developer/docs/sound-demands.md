@@ -192,7 +192,7 @@ the clockwork, the carousel, the big wheel, the canvas. The game already asks fo
 (`docs/state/sound.md`). Budget, mine: the level's own set, fetched when it starts, under 0.5 MB. The barrel organ's
 song is three versions, Robin's pick.
 
-## A gold star found (Robin, 2026-12-27; asked of Hank, SD the same day)
+## A gold star found (Robin, 2026-12-27; asked of Hank, SD the same day, in the game since the same day)
 
 "add three golden stars to be found on each level". `star`: short and bright, under 1.2 s, found three times in a level, so it
 must not tire; kin to `secret` but gladder. The third may ring one step higher: a file `star_last` if he wants it. With it the

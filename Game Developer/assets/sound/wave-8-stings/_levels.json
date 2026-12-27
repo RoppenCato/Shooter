@@ -1,0 +1,18 @@
+{
+  "star": {
+    "target": -12,
+    "max": 1.18,
+    "even": true,
+    "use": "every level: a gold star found, the first (file 1) and the second (file 2, a step higher), in that order: index n - 1. At the ear, not placed. The third is star_last"
+  },
+  "star_last": {
+    "target": -11,
+    "max": 1.18,
+    "use": "every level: the last gold star found (n equals of): the same climb a step higher, home on D. At the ear, in place of star"
+  },
+  "cleared": {
+    "target": -10,
+    "max": 3.9,
+    "use": "every level: the level is finished. Once, at the ear, 0.75 s after the event, so it falls on the beat when the last star is what finished the level"
+  }
+}
