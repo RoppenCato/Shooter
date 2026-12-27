@@ -18,7 +18,7 @@ if (isMainThread) {
   const head = { [id]: {} }, parts = []; let at = 0; for (const c of Object.keys(got).sort()) { const b = Buffer.concat(got[c].sort((p, q) => p[0] - q[0]).map((q) => q[1])), n = b.length / 3, s = new Uint8Array(b.length); head[id][c] = [at, n]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) s[k * n + i] = b[i * 3 + k]; parts.push(Buffer.from(s)); at += b.length; }
   const j = Buffer.from(JSON.stringify(head)), size = Buffer.alloc(4); size.writeUInt32LE(j.length); const z = gzipSync(Buffer.concat([size, j, ...parts]), { level: 9 }); mkdirSync('out/canyon-queen', { recursive: true }); writeFileSync('out/canyon-queen/models/light.bin', z); console.log(at / 3, 'corners, packed', Math.round(z.length / 1024), 'KB,', Math.round((Date.now() - t0) / 1000), 's');
 } else {
-  let M = null; const rays = {}; const plan = { ...P[id], boxes: P[id].solid, things: P[id].things.filter((t) => t.kind === 'lamp') };
+  let M = null; const rays = {}; const plan = { ...P[id], boxes: P[id].solid, size: P[id].span, things: P[id].things.filter((t) => t.kind === 'lamp') };
   parentPort.on('message', ([c, a, b]) => { M ??= meshes(); const m = M[c], how = P[id].lit[c], cut = { verts: b - a, nor: m.nor.slice(a * 3, b * 3), pos: m.pos.slice(a * 3, b * 3) }; if (typeof how === 'function') return parentPort.postMessage(how(cut)); if (c.startsWith('far')) return parentPort.postMessage(new Uint8Array((b - a) * 3).map((_, i) => (i % 3 === 1 ? 0 : 255)));
     const pl = how ?? plan, R = (rays[c === 'hall' ? 'hall' : 'rooms'] ??= makeRays({ ...pl, things: [] })), L = bakeMesh(cut, pl, R); if (how) for (let i = a; i < b; i++) if (m.own[i] > 40) L[(i - a) * 3 + 1] = 0; parentPort.postMessage(L); });
 }

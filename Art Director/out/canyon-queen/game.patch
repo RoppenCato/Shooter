@@ -1,17 +1,17 @@
 diff --git a/src/data/grand.js b/src/data/grand.js
-index fb8880b..994f8c6 100644
+index 51b1445..6b00739 100644
 --- a/src/data/grand.js
 +++ b/src/data/grand.js
-@@ -56,7 +56,7 @@ const WEAR = {
- const ROOM_WEAR = ['teal', 'ochre', 'sage', 'sky'];
+@@ -71,7 +71,7 @@ const CHUTE = { z: 1.7, shaft: 26.4 };
+ export const COAL_YARD = [CHUTE.shaft - 1.6, CHUTE.z - 1.5, CHUTE.shaft + 2.2, CHUTE.z + 1.5];
  
  function plan(name, size, paint, build) {
 -  const p = { name, drawn: false, even: true, size, paint, boxes: [], trim: [], doors: [], hatches: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [] };
-+  const p = { name, drawn: false, even: true, size, paint, boxes: [], trim: [], doors: [], hatches: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [], walls: [], slabs: [], flights: [], beds: [], pictures: [], rugs: [], hangs: [] };
++  const p = { name, drawn: false, even: true, size, paint, boxes: [], trim: [], doors: [], hatches: [], ladders: [], panes: [], lamps: [], things: [], posts: [], rooms: [], walls: [], slabs: [], flights: [], beds: [], pictures: [], rugs: [], hangs: [], seats: [], drapes: [], palms: [], cases: [], sheets: [], nailed: [], greens: [] };
    const lo = Math.min;
    const hi = Math.max;
    const t = {
-@@ -87,7 +87,8 @@ function plan(name, size, paint, build) {
+@@ -102,7 +102,8 @@ function plan(name, size, paint, build) {
      room: (name, x0, z0, x1, z1, y) => p.rooms.push({ name, rect: [lo(x0, x1), lo(z0, z1), hi(x0, x1), hi(z0, z1)], y }),
      /** A floor: a slab with its top at `top`, with holes cut in it. */
      slab: (x0, z0, x1, z1, top, holes = [], mat = 'floor', thick = SLAB, tint = null) => {
@@ -21,7 +21,7 @@ index fb8880b..994f8c6 100644
      },
      /**
       * A flight of steps 0.2 m high in the rectangle, climbing `dir` (n, s, w, e) from y0 to y1. `base`: how far
-@@ -95,6 +96,9 @@ function plan(name, size, paint, build) {
+@@ -110,6 +111,9 @@ function plan(name, size, paint, build) {
       */
      flight: (dir, x0, z0, x1, z1, y0, y1, o = {}) => {
        const n = Math.max(1, Math.round((y1 - y0) / 0.2));
@@ -31,7 +31,7 @@ index fb8880b..994f8c6 100644
        for (let i = 0; i < n; i++) {
          const a = i / n;
          const b = (i + 1) / n;
-@@ -113,6 +117,8 @@ function plan(name, size, paint, build) {
+@@ -128,6 +132,8 @@ function plan(name, size, paint, build) {
       * inside a room: `a` the face to the north or the west, `b` the one to the south or the east (WEAR).
       */
      wall: (axis, c, a0, a1, y0, y1, holes = [], o = {}) => {
@@ -40,7 +40,7 @@ index fb8880b..994f8c6 100644
        const w = o.w ?? WI;
        const half = w / 2;
        const mat = o.mat ?? 'planks';
-@@ -170,6 +176,7 @@ function plan(name, size, paint, build) {
+@@ -185,6 +191,7 @@ function plan(name, size, paint, build) {
          }
        }
        put(u, a1, y0, y1);
@@ -48,7 +48,7 @@ index fb8880b..994f8c6 100644
      },
    };
    build(t);
-@@ -191,6 +198,7 @@ function bed(t, x, z, y, head, wide = 1.4, tint = LINEN) {
+@@ -206,6 +213,7 @@ function bed(t, x, z, y, head, wide = 1.4, tint = LINEN) {
    t.box(x - hx, y, z - hz, x + hx, y + 0.46, z + hz, 'darkWood');
    t.trim(x - hx + 0.04, y + 0.46, z - hz + 0.04, x + hx - 0.04, y + 0.6, z + hz - 0.04, 'cloth', tint);
    const s = head === 'n' || head === 'w' ? -1 : 1;
@@ -56,7 +56,7 @@ index fb8880b..994f8c6 100644
    if (alongZ) {
      t.box(x - hx, y, z + s * (hz - 0.08), x + hx, y + 1.15, z + s * hz, 'darkWood');
      t.trim(x - hx + 0.15, y + 0.6, z + s * (hz - 0.55), x + hx - 0.15, y + 0.72, z + s * (hz - 0.14), 'cloth', LINEN);
-@@ -204,6 +212,7 @@ function bed(t, x, z, y, head, wide = 1.4, tint = LINEN) {
+@@ -219,6 +227,7 @@ function bed(t, x, z, y, head, wide = 1.4, tint = LINEN) {
  
  /** A carpet or a runner: for the eye alone. */
  const rug = (t, xa, za, xb, zb, y, tint, edge = GOLD) => {
@@ -64,15 +64,15 @@ index fb8880b..994f8c6 100644
    const [x0, x1] = [Math.min(xa, xb), Math.max(xa, xb)];
    const [z0, z1] = [Math.min(za, zb), Math.max(za, zb)];
    t.trim(x0, y, z0, x1, y + 0.012, z1, 'cloth', edge, 0.4);
-@@ -235,6 +244,7 @@ const PAINTED = [
-  * looks. `kind`: 0 to 3 a landscape, 'man' a portrait.
+@@ -250,6 +259,7 @@ const PAINTED = [
+  * looks. `kind`: 0 to 3 a landscape, 'man' a portrait, 'glass' a mirror.
   */
  function picture(t, axis, face, at, y, w, h, out, kind = 0) {
 +  t.p.pictures.push({ axis, face, at, y, w, h, out, kind });
    const put = (a0, y0, a1, y1, d0, d1, mat, tint) => {
      const f0 = face + out * d0;
      const f1 = face + out * d1;
-@@ -267,6 +277,7 @@ function picture(t, axis, face, at, y, w, h, out, kind = 0) {
+@@ -286,6 +296,7 @@ function picture(t, axis, face, at, y, w, h, out, kind = 0) {
  
  /** A lamp on the wall or hanging: the light, and its glass and iron for the eye. */
  function lantern(t, x, z, y, hang = 0) {
@@ -80,7 +80,7 @@ index fb8880b..994f8c6 100644
    t.lamp(x, z, y, 'lamp', true);
    t.trim(x - 0.08, y - 0.13, z - 0.08, x + 0.08, y + 0.13, z + 0.08, 'glow', WARM, 1);
    t.trim(x - 0.1, y + 0.13, z - 0.1, x + 0.1, y + 0.17, z + 0.1, 'iron', BRASS);
-@@ -276,6 +287,7 @@ function lantern(t, x, z, y, hang = 0) {
+@@ -295,6 +306,7 @@ function lantern(t, x, z, y, hang = 0) {
  
  /** A chandelier: a ring of brass with lit glasses, hung on a chain. Its light is one lamp in the middle. */
  function chandelier(t, x, z, y, r, top) {
@@ -88,7 +88,7 @@ index fb8880b..994f8c6 100644
    t.lamp(x, z, y, 'lamp', true);
    t.pole(x, y + 0.1, top, z, 0.02, 'iron', BRASS);
    t.pole(x, y - 0.05, y + 0.05, z, r, 'iron', BRASS, r);
-@@ -292,7 +304,7 @@ function chandelier(t, x, z, y, r, top) {
+@@ -311,7 +323,7 @@ function chandelier(t, x, z, y, r, top) {
  
  /** A table laid for a meal with chairs round it. */
  function laid(t, x, z, y, chairs = 4) {
@@ -97,7 +97,62 @@ index fb8880b..994f8c6 100644
    t.trim(x - 0.5, y + 0.77, z - 0.5, x + 0.5, y + 0.785, z + 0.5, 'cloth', LINEN);
    const at = [[0.82, 0, 270], [-0.82, 0, 90], [0, 0.82, 0], [0, -0.82, 180]];
    for (let k = 0; k < chairs; k++) t.thing('chair', x + at[k][0], z + at[k][1], y, { rot: at[k][2] });
-@@ -409,7 +421,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+@@ -346,6 +358,7 @@ function guestRoom(t, x0, z0, x1, z1, y, far, k) {
+ 
+ /** A palm in a tub: the tub stops a man, the leaves are for the eye. */
+ function palm(t, x, z, y) {
++  t.p.palms.push({ x, z, y });
+   t.box(x - 0.3, y, z - 0.3, x + 0.3, y + 0.55, z + 0.3, 'darkWood', null, [0.7, 0.5, 0.4]);
+   for (let k = 0; k < 7; k++) {
+     const a = k * 0.9;
+@@ -355,6 +368,7 @@ function palm(t, x, z, y) {
+ 
+ /** A case of books against a wall or standing free: along `axis`, its back at `back` and its front at `front`. Cover that does not break. */
+ function bookcase(t, axis, back, front, a0, a1, y, h = 2.6) {
++  t.p.cases.push({ axis, back, front, a0, a1, y, h });
+   const wood = [0.9, 0.75, 0.6];
+   if (axis === 'x') t.box(a0, y, back, a1, y + h, front, 'darkWood', null, wood);
+   else t.box(back, y, a0, front, y + h, a1, 'darkWood', null, wood);
+@@ -374,12 +388,14 @@ function bookcase(t, axis, back, front, a0, a1, y, h = 2.6) {
+ 
+ /** Something left under a dust sheet: cover that does not break. */
+ function sheeted(t, x0, z0, x1, z1, y, h) {
++  t.p.sheets.push({ x0, z0, x1, z1, y, h });
+   t.box(x0, y, z0, x1, y + h, z1, 'cloth', null, [0.82, 0.8, 0.74]);
+   t.trim(x0 - 0.06, y, z0 - 0.06, x1 + 0.06, y + h * 0.45, z1 + 0.06, 'cloth', [0.72, 0.7, 0.64], 0.4);
+ }
+ 
+ /** A window or a door nailed shut with boards, for the eye: on a wall along `axis` whose face is at `face`. */
+ function boarded(t, axis, face, at, y, w, h, out) {
++  t.p.nailed.push({ axis, face, at, y, w, h, out });
+   const put = (a0, y0, a1, y1, d, mat, tint) => {
+     if (axis === 'x') t.trim(at + a0, y + y0, face, at + a1, y + y1, face + out * d, mat, tint, 0.5);
+     else t.trim(face, y + y0, at + a0, face + out * d, y + y1, at + a1, mat, tint, 0.5);
+@@ -390,6 +406,7 @@ function boarded(t, axis, face, at, y, w, h, out) {
+ 
+ /** A bed of green in a stone kerb: the kerb stops a man, the leaves are for the eye. */
+ function plantBed(t, x0, z0, x1, z1, y, n = 3) {
++  t.p.greens.push({ x0, z0, x1, z1, y, n });
+   t.box(x0, y, z0, x1, y + 0.45, z1, 'stone');
+   t.trim(x0 + 0.06, y + 0.45, z0 + 0.06, x1 - 0.06, y + 0.5, z1 - 0.06, 'cloth', [0.3, 0.22, 0.16], 0.5);
+   const long = x1 - x0 > z1 - z0;
+@@ -407,6 +424,7 @@ function plantBed(t, x0, z0, x1, z1, y, n = 3) {
+ 
+ /** Curtains either side of a window or a door, under a pelmet (for the eye). As `picture`; `h` is from `y` up. */
+ function drape(t, axis, face, at, y, w, h, out, tint = [0.24, 0.42, 0.44]) {
++  t.p.drapes.push({ axis, face, at, y, w, h, out });
+   const put = (a0, y0, a1, y1, d0, d1, c) => {
+     const f0 = face + out * d0;
+     const f1 = face + out * d1;
+@@ -420,6 +438,7 @@ function drape(t, axis, face, at, y, w, h, out, tint = [0.24, 0.42, 0.44]) {
+ 
+ /** A stuffed seat `w` wide, an armchair or a sofa, its back to `back` (n, s, w, e): cover that does not break. */
+ function seat(t, x, z, y, back, w = 0.8, tint = BROWN) {
++  t.p.seats.push({ x, z, y, back, w });
+   const s = back === 'n' || back === 'w' ? -1 : 1;
+   const hw = w / 2;
+   const d = 0.42; // half its depth
+@@ -603,7 +622,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
    // The boiler room: the furnace with its fire, the coal, the wash tubs, the pipes.
    t.box(18.2, BF, 9.6, 21.4, BF + 2.3, 12.4, 'iron', null, SOOT);
    t.trim(19.2, BF + 0.5, 9.5, 20.4, BF + 1.2, 9.6, 'glow', [2.2, 1.0, 0.35], 1);
@@ -106,7 +161,7 @@ index fb8880b..994f8c6 100644
    p.trim.push({ up: true, x: 19.8, y0: BF + 2.3, y1: cellarTop, z: 11.0, r: 0.3, r1: 0.3, mat: 'iron', tint: SOOT, sky: 0.2 });
    p.trim.push({ across: true, x0: 9.3, x1: 19.6, y: cellarTop - 0.45, z: 10.2, r: 0.09, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
    p.trim.push({ along: true, x: 12.0, y: cellarTop - 0.45, z0: -0.8, z1: 10.2, r: 0.07, mat: 'iron', tint: [0.5, 0.36, 0.26], sky: 0.2 });
-@@ -637,7 +649,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+@@ -899,7 +918,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
    // The range with its fire, the long table, the shelves, the pump.
    t.box(-16.4, G, -12.6, -13.6, G + 0.95, -11.7, 'iron', null, SOOT);
    t.trim(-15.6, G + 0.25, -11.7, -14.4, G + 0.6, -11.68, 'glow', [2.2, 1.0, 0.35], 1);
@@ -115,7 +170,7 @@ index fb8880b..994f8c6 100644
    p.trim.push({ up: true, x: -15.0, y0: G + 0.95, y1: F1 - SLAB, z: -12.3, r: 0.16, r1: 0.16, mat: 'iron', tint: SOOT, sky: 0.2 });
    for (const x of [-16.0, -15.2, -14.2]) p.trim.push({ up: true, x, y0: G + 0.95, y1: G + 1.15, z: -12.1, r: 0.16, r1: 0.18, mat: 'iron', tint: x === -15.2 ? BRASS : INK, sky: 0.2 });
    t.thing('table', -17.4, -6.6, G, { rot: 90 });
-@@ -687,7 +699,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+@@ -953,7 +972,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
    t.trim(20.6, G + 0.72, 9.4, 20.9, G + 0.8, 11.7, 'cream', [1.2, 1.18, 1.1]);
    t.thing('stool', 20.2, 10.5, G);
    for (const [x, z] of [[12.2, 5.6], [16.0, 5.0], [19.6, 5.8], [12.4, 10.2], [16.2, 9.8]]) {
@@ -124,7 +179,45 @@ index fb8880b..994f8c6 100644
      t.thing('chair', x + 0.82, z, G, { rot: 270 });
      t.thing('chair', x - 0.82, z, G, { rot: 90 });
      t.thing('chair', x, z + 0.82, G, { rot: 0 });
-@@ -1141,6 +1153,7 @@ const pavilion = plan('The pavilion', [8, 4.6, 8], { coat: '#d9d2bd' }, (t) => {
+@@ -1120,8 +1139,8 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+     t.thing('glass', -20.4, 3.2, y + 1.12);
+     t.thing('glass', -19.3, 3.1, y + 1.12);
+     // The buffet: two tables under one cloth, a bowl of punch, plates and glasses.
+-    t.thing('table', -13.6, 1.95, y);
+-    t.thing('table', -12.1, 1.95, y);
++    t.thing('table', -13.6, 1.95, y, { look: 'buffet-bowl' });
++    t.thing('table', -12.1, 1.95, y, { look: 'buffet' });
+     t.trim(-14.4, y + 0.77, 1.5, -11.3, y + 0.782, 2.4, 'cloth', LINEN);
+     t.pole(-12.9, y + 0.782, y + 0.98, 1.95, 0.16, 'cream', [0.6, 0.72, 0.8], 0.26, 0.3);
+     for (const [x, z, k] of [[-14.0, 1.8, 'plate'], [-13.5, 2.1, 'glass'], [-13.3, 1.75, 'glass'], [-12.3, 2.1, 'glass'], [-12.0, 1.8, 'plate'], [-11.7, 2.05, 'bottle']]) t.thing(k, x, z, y + 0.79);
+@@ -1192,7 +1211,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+     for (const dy of [0.12, 0.3]) for (let k = 0; k < 8; k++) t.trim(9.13, y + 1.4 + dy, 3.7 + k * 0.13, 9.15, y + 1.47 + dy, 3.76 + k * 0.13, 'cream', k < 5 ? LINEN : OCHRE, 0.3);
+     // Two round tables for poker: cards, chips, a bottle and glasses.
+     for (const [x, z, k] of [[15.9, 4.0, 0], [15.6, 10.2, 1]]) {
+-      t.thing('roundtable', x, z, y);
++      t.thing('roundtable', x, z, y, { look: 'cards-round' });
+       t.pole(x, y + 0.77, y + 0.776, z, 0.46, 'cloth', green, 0.46, 0.4);
+       t.thing('chair', x + 0.82, z, y, { rot: 270 });
+       t.thing('chair', x - 0.82, z, y, { rot: 90 });
+@@ -1207,7 +1226,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+       lantern(t, x, z, y + 2.2, 1.1);
+     }
+     // The faro table by the window: thirteen cards laid out on the cloth, the dealer's box, the case keeper.
+-    t.thing('table', 11.6, 11.3, y);
++    t.thing('table', 11.6, 11.3, y, { look: 'faro' });
+     t.trim(10.9, y + 0.77, 10.92, 12.3, y + 0.776, 11.68, 'cloth', green, 0.4);
+     for (let i = 0; i < 13; i++) t.trim(10.98 + i * 0.097, y + 0.776, i % 2 ? 11.08 : 11.22, 11.045 + i * 0.097, y + 0.779, i % 2 ? 11.18 : 11.32, 'cream', LINEN, 0.4);
+     t.trim(12.0, y + 0.776, 11.45, 12.14, y + 0.82, 11.56, 'iron', BRASS, 0.3);
+@@ -1216,7 +1235,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+     t.thing('stool', 11.1, 10.5, y);
+     t.thing('stool', 12.1, 10.45, y);
+     // A table for chess by the wall, a sideboard with the bottles.
+-    t.thing('roundtable', 17.2, 7.2, y);
++    t.thing('roundtable', 17.2, 7.2, y, { look: 'chess-round' });
+     t.trim(16.9, y + 0.77, 6.9, 17.5, y + 0.776, 7.5, 'cream', LINEN, 0.4);
+     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) t.trim(16.9 + i * 0.15, y + 0.776, 6.9 + j * 0.15, 17.05 + i * 0.15, y + 0.778, 7.05 + j * 0.15, 'cream', INK, 0.4);
+     for (const [dx, dz, c] of [[0.07, 0.07, LINEN], [0.22, 0.37, INK], [0.52, 0.22, LINEN], [0.37, 0.52, INK]]) t.pole(16.9 + dx, y + 0.778, y + 0.84, 6.9 + dz, 0.02, 'cream', c, 0.012, 0.3);
+@@ -1868,6 +1887,7 @@ const pavilion = plan('The pavilion', [8, 4.6, 8], { coat: '#d9d2bd' }, (t) => {
  });
  
  /** The plans, by the name a level builds them by. */
@@ -133,13 +226,13 @@ index fb8880b..994f8c6 100644
  
  /** How deep under the mesa the tunnels' floor lies, and how high a small house's floor is over it. */
 diff --git a/src/data/levels/canyon-queen.js b/src/data/levels/canyon-queen.js
-index 5eccda1..57a9249 100644
+index fe4003e..8630d5e 100644
 --- a/src/data/levels/canyon-queen.js
 +++ b/src/data/levels/canyon-queen.js
-@@ -213,8 +213,8 @@ export default {
+@@ -216,8 +216,8 @@ export default {
    id: 'canyon-queen',
    name: 'The Canyon Queen',
-   brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the strongroom in the cellar. There are more ways into that cellar than the stairs.',
+   brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the vault in the basement. There are more ways into that basement than the stairs.',
 -  sky: 'dusk',
 -  haze: 0.4, // the canyons are seen far across
 +  sky: 'mansion',
@@ -177,8 +270,158 @@ index e0b5238..7485b15 100644
      horses,
      view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
    };
+diff --git a/src/view/loose.js b/src/view/loose.js
+index 6809af5..18d4740 100644
+--- a/src/view/loose.js
++++ b/src/view/loose.js
+@@ -309,6 +309,51 @@ export function makeLoose(scene, furniture = null) {
+   let probe = null;
+   let st = null; // per thing: what was last drawn
+   const tints = [];
++  let culled = null; // for which picture of the houses the lists were last sorted; null: sort them again
++
++  /**
++   * Puts what can be seen first in its shape's list and draws no more than that; and of those, what stands under the
++   * open sky before what stands in a room, so that only the first throw a shadow of the sun (Virgil, AD, 2026-12-27).
++   */
++  function sort(seen) {
++    const swap = (at, a, b) => {
++      const k = at.itemSize;
++      const v = at.array;
++      for (let j = 0; j < k; j++) [v[a * k + j], v[b * k + j]] = [v[b * k + j], v[a * k + j]];
++      at.needsUpdate = true;
++    };
++    for (const set of sets) {
++      if (set.wheels) continue;
++      const own = [...set.meshes.flatMap((m) => [m.instanceMatrix, m.instanceColor]), set.sky, set.lamp, set.wear].filter(Boolean);
++      const shows = (n) => {
++        const s = st[set.list[n]];
++        return s.shown && (s.moving || Number.isNaN(s.x) || seen(s.x, s.y + 0.1, s.z));
++      };
++      const open = (n) => st[set.list[n]].moving || set.sky.getX(n) > 0.35;
++      const first = (test, end) => {
++        let a = 0;
++        let b = end - 1;
++        while (a <= b) {
++          if (test(a)) a += 1;
++          else if (!test(b)) b -= 1;
++          else {
++            for (const at of own) swap(at, a, b);
++            [set.list[a], set.list[b]] = [set.list[b], set.list[a]];
++            where[set.list[a]].n = a;
++            where[set.list[b]].n = b;
++          }
++        }
++        return a;
++      };
++      const drawn = first(shows, set.list.length);
++      const sunny = first(open, drawn);
++      for (const m of set.meshes) {
++        m.count = drawn;
++        m.onBeforeShadow = () => { m.count = sunny; };
++        m.onAfterShadow = () => { m.count = drawn; };
++      }
++    }
++  }
+ 
+   loadKit((k) => {
+     kit = k;
+@@ -480,7 +525,8 @@ export function makeLoose(scene, furniture = null) {
+       pg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pg.attributes.position.count * 3).fill(1), 3));
+       pool('box', pg, mats.planks, BOXES);
+     }
+-    pieces = { pools, all, live: 0 };
++    pieces = { pools, all, live: 0, drawn: true };
++    culled = null;
+ 
+     // The jagged foot of a bottle or a glass, left standing where it stood: one for each, shown when it breaks.
+     if (kit && kit.shapes['piece-foot']) {
+@@ -491,6 +537,7 @@ export function makeLoose(scene, furniture = null) {
+       if (small.length) {
+         const sky = skyOf(small.length);
+         feet = { mesh: instanced(kit.shapes['piece-foot'].clone(), kit.glass, small.length, sky, 'things:piece-foot', false), sky, at: new Map(small.map((i, n) => [i, n])) };
++        feet.mesh.visible = false; // until the first one breaks
+       }
+     }
+     if (st) for (const s of st) Object.assign(s, { x: NaN, shown: true, moving: false });
+@@ -620,6 +667,7 @@ export function makeLoose(scene, furniture = null) {
+     /** The same level from the start: everything stands whole again. */
+     reset() {
+       if (!st) return;
++      culled = null;
+       for (const s of st) {
+         Object.assign(s, { x: NaN, spin: 0, roll: 0, yaw: s.yaw0, moving: false, shown: true, cell: -1 });
+         s.jolt = 0;
+@@ -635,6 +683,7 @@ export function makeLoose(scene, furniture = null) {
+       }
+       if (feet) {
+         for (const n of feet.at.values()) feet.mesh.setMatrixAt(n, HIDE);
++        feet.mesh.visible = false;
+         feet.mesh.instanceMatrix.needsUpdate = true;
+       }
+     },
+@@ -816,6 +865,7 @@ export function makeLoose(scene, furniture = null) {
+           const k = ev.kind === 'glass' ? 0.85 : 1;
+           M.compose(P.set(ev.x, ev.y, ev.z), Q.setFromAxisAngle(UP, st[i].yaw), S.set(k, k, k));
+           feet.mesh.setMatrixAt(n, M);
++          feet.mesh.visible = true;
+           feet.mesh.setColorAt(n, tint ? C.setRGB(tint[0], tint[1], tint[2]) : C.set(KIT.bottles.glass));
+           feet.sky.setX(n, sky);
+           feet.sky.needsUpdate = true;
+@@ -843,10 +893,10 @@ export function makeLoose(scene, furniture = null) {
+     },
+ 
+     /**
+-     * One frame. (fx, fy, fz): the player's feet now; `eye` how high his eye is; `look` where he looks.
++     * One frame. (fx, fy, fz): the player's feet now; `eye` how high his eye is; `houses`: the houses with rooms, which know what is drawn; `look` where he looks.
+      * `forget(id)`: called when a thing moves, so the marks on it go.
+      */
+-    sync(g, alpha, dt, look, fx, fy, fz, eye, forget) {
++    sync(g, alpha, dt, look, fx, fy, fz, eye, forget, houses = null) {
+       if (!st) return;
+       const things = g.things;
+       for (let i = 0; i < things.length; i++) {
+@@ -912,6 +962,7 @@ export function makeLoose(scene, furniture = null) {
+           if (s.moving) {
+             s.moving = false;
+             light(i, x, y + t.h, z);
++            culled = null; // it may have gone from a room to the open, or back
+           }
+           // Struck, it jumps where it stands; the marks on it stay.
+           if (s.jolt > 0) {
+@@ -923,6 +974,7 @@ export function makeLoose(scene, furniture = null) {
+         }
+         const first = Number.isNaN(s.x);
+         if (!s.moving && !first) forget(t.id);
++        if (!s.moving && !first && where[i] && where[i].n >= (where[i].set.meshes[0]?.count ?? 0)) culled = null; // knocked about where nobody was looking: it may come into sight
+         s.moving = !first;
+         s.shown = true;
+         s.x = x;
+@@ -936,6 +988,11 @@ export function makeLoose(scene, furniture = null) {
+         if (first) light(i, x, y + t.h, z);
+       }
+ 
++      if (houses && (culled === null || culled !== houses.stamp)) {
++        sort(houses.seen);
++        culled = houses.stamp;
++      }
++
+       if (panes) {
+         let changed = false;
+         panes.list.forEach((i, n) => {
+@@ -949,6 +1006,10 @@ export function makeLoose(scene, furniture = null) {
+         if (changed) panes.cell.needsUpdate = true;
+       }
+ 
++      if (pieces && pieces.drawn !== pieces.live > 0) {
++        pieces.drawn = pieces.live > 0;
++        for (const p of Object.values(pieces.pools)) p.mesh.visible = pieces.drawn;
++      }
+       if (pieces && pieces.live > 0) {
+         let live = 0;
+         for (const p of pieces.all) {
 diff --git a/src/view/mountain.js b/src/view/mountain.js
-index 53745e3..70478a9 100644
+index 53745e3..dd777ea 100644
 --- a/src/view/mountain.js
 +++ b/src/view/mountain.js
 @@ -13,6 +13,7 @@
@@ -200,8 +443,11 @@ index 53745e3..70478a9 100644
      return { y: apron + (far - apron) * s, d, top: rise > 0.98 };
    };
    const open = (x, z) => openInfo(x, z).y;
-@@ -698,11 +701,12 @@ function beam(batch, mat, a, b, w, h, o) {
+@@ -696,13 +699,15 @@ function beam(batch, mat, a, b, w, h, o) {
+ 
+ /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
  function dress(level, batch, probe, drawTrim, bare) {
++  const theirs = new Set(level.view.houses.filter((h) => GRAND[h.plan]?.drawn).map((h) => h.id));
    for (const h of level.view.houses) {
      const plan = GRAND[h.plan];
 -    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0);
@@ -210,12 +456,12 @@ index 53745e3..70478a9 100644
    const WHITE = [1.0, 0.97, 0.9];
    const POLISH = [1.15, 0.85, 0.62];
    for (const b of level.world.boxes) {
-+    if (level.queen && mine(b)) continue; // Virgil, AD's bridge
++    if ((level.queen && mine(b)) || theirs.has(b.building)) continue; // Virgil, AD's bridge, and the rails and bars of a house he draws
      const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
      const cx = (b.x0 + b.x1) / 2;
      const cz = (b.z0 + b.z1) / 2;
 diff --git a/src/view/view.js b/src/view/view.js
-index 402bd1d..c722053 100644
+index 402bd1d..1af650c 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -32,6 +32,10 @@ import { HOUSES } from '../data/houses.js';
@@ -275,7 +521,7 @@ index 402bd1d..c722053 100644
      sky.uniforms.uTime.value = t;
      finish.uniforms.uTime.value = t;
      composer.render(dt);
-@@ -748,6 +764,7 @@ export function createView(canvas, opts = {}) {
+@@ -748,13 +764,15 @@ export function createView(canvas, opts = {}) {
        lamps(dt, t);
        world.update(g, dt, t, alpha);
        town.update(g, dt, t, camera.position);
@@ -283,6 +529,15 @@ index 402bd1d..c722053 100644
        herd.update(g, dt, t, camera.position);
        boards.update(dt, t, camera.position);
        small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
+       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
++      figures.seen = town.seen;
+       figures.sync(g, alpha, dt, t, camera);
+       things.sync(g, t);
+-      loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget);
++      loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);
+       knives.sync(g, alpha, dt, t);
+ 
+       // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
 diff --git a/src/view/world.js b/src/view/world.js
 index 33e8e43..4c4b857 100644
 --- a/src/view/world.js

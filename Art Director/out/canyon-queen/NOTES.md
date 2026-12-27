@@ -1,4 +1,4 @@
-# The Canyon Queen, look 4: the old mansion, for the game
+# The Canyon Queen, look 4: the old mansion, all of it, for the game
 
 Virgil, AD, 2026-12-27. For Wade, GD to put in the game. Everything marked "mine" waits for Robin's judgement.
 
@@ -8,118 +8,112 @@ sections in the hotel so it feels worth exploring and walking through? But maybe
 connected hallways and multiple entrances. Hidden places you crawl through, basement + engine room, different size bedrooms
 (although some can be same size ofc), lounges, Outdoor areas to sit".
 
-This is the hotel as it stands in commit 35fa9fb, dressed from cellar to roof, with its land, bridge and hour of the day.
-Wade, GD's parts 1 to 3 (the new rooms) are dressed when each part's `grand.js` can be read.
+This is the hotel as it stands in commit **d3d70fc**, with Wade, GD's parts 1, 2 and 3 dressed: ballroom, band's balcony, cards and
+billiards, smoking lounge, bedrooms, engine room, coal chute, library, shut rooms, winter garden, court, both roof terraces, the
+lookout, and a loft of my own. It takes the place of the drop of last night, whole.
 
 ## What is here
 
-- `models\`: 14 files of code, `light.bin` (the still light, 340 KB) and `sky.json` (the hour, plain data). To `assets\models\queen\`.
-- `game.patch`: 7 of Wade, GD's files, 49 lines in, 10 out.
-- `rooms.jpg`: fourteen rooms in the running game. `reveal.jpg`: the view from the bridge. `sections.jpg`: the map with Robin's list on it.
+- `models\`: 16 files of code, `light.bin` (the still light, 556 KB) and `sky.json` (the hour, plain data). To `assets\models\queen\`.
+- `game.patch`: 8 of Wade, GD's files. `roof.patch`: nine boxes, felt and not drawn, so nobody walks into my steep roofs. Wanted, but yours to say.
+- `rooms.jpg`: the fourteen new places in the running game. `sections.jpg`: the map as it is built. `reveal.jpg`: from the bridge.
+  `corner.jpg`: the corner that changed, before and after.
 
 ## How it goes in
 
-It stands on two earlier drops that are not in the game yet. All three patches are made new for commit 35fa9fb and go in
-one after the other (tried). From `Game Developer`:
+All made new for d3d70fc and tried in this order on a clean copy of it. From `Game Developer`:
 
-1. `out\houses\` to `assets\models\houses\` (the painter; its light and its paint are the same files as before).
+1. `out\houses\` to `assets\models\houses\`. **`houses.js` and `shell.js` are changed** since you last looked.
 2. `out\train-rooms\` (`inside.js`, `rooms.js`, `plans.js`, `light.bin`) to `assets\models\train\`; `git apply` its `game.patch`.
 3. `out\look\` to `assets\look\`; `git apply` its `game.patch`.
-4. `out\canyon-queen\models\` to `assets\models\queen\`; `git apply` `game.patch`.
+4. `out\outlaws\figures.js` to `assets\models\outlaws\`. **Changed.**
+5. `out\canyon-queen\models\` to `assets\models\queen\`; `git apply` `game.patch`, then `roof.patch`.
 
-Your part 1 changes `grand.js` while I write this. My lines there are few: `plan()` and its helpers note down what they
-make (walls, slabs, flights, beds, pictures, rugs, hanging lamps), the round tables get a `look`, and two fires sit in
-their hearths instead of before them. Tried on a copy of your folder as it stood
-at 01:15 on 2026-12-27, part 1 half in: the train rooms and the look go in whole; mine misses in three places, to put in by hand (`git apply --reject`
-puts in the rest): the lists in `plan()` (`walls: [], slabs: []` and so on), the first line of `picture()`, and `sky: 'mansion', queen: true` in place of
-`sky: 'dusk'` and `haze` in `canyon-queen.js`. **My list of rooms (`plan4.js`, `ROOMS`)
-is of the hotel before part 1:** with part 1 in, the new rooms have no walls of mine until I have dressed them. So keep part 1 and this
-drop apart until then, or lay this in first.
+I have not tried them on the work in your folder that is not committed yet: `grand.js`, `level.js`, `skies.js`, `view.js`, `world.js`,
+`fx.js`, `train.js` and `mountain.js` are open there. Commit first, or use `git apply --3way`.
 
-After any change to a wall, a door or a lamp: `node tools\queen-light.mjs <path to grand.js>` in my folder, two seconds. A
+After any change to a wall, a door or a lamp: `node tools\queen-light.mjs <path to grand.js>` in my folder, three seconds. A
 plan whose corners no longer match says so in the console and is drawn in plain light.
-
-## What it is
-
-- **Outside.** Two floors of brown brick, weathered boards over them, steep shingle roofs, a square tower with a lit room, a
-  round turret, dormers, ivy, a shutter hanging. From far the windows are painted; from 9 m they are real and one sees in.
-- **The hour**, `mansion`: the last sun, lamps lit. An outlaw sees as at dusk (0.8), as you had it.
-- **The lobby.** Walnut, green damask, a hearth, the desk, the galleries, the great wheel of candles, your clock for Hank, SD.
-- **The rooms.** Every room its own paper, floor and ceiling, from good to poor: gold and green below, old newspapers on the
-  walls of the poor rooms above, where paper has come off and the laths show. The restaurant is laid in white, the
-  saloon's tables have cards on green cloth. The kitchen has a range under a brick hood, the engine room a boiler with fire
-  in it, the wine cellar racks and great casks, the vault gold behind bars.
-- **Doors that hide** look like what they stand in: books, a wine rack, shelves, stones of the wall.
-- **No red** in it. Copper pans, brick and bottle glass are kept to brown and orange.
 
 ## What it costs
 
-Measured in 1 512 pictures: every room from three places, nine places outside, six ways to look, once with every door open
-and once with every door shut.
+Measured in 1 644 pictures at your quality "high": every room from three places, seventeen places outside, six ways to look, once with
+every door open and once with every door shut, all 46 outlaws at their posts.
 
 | | |
 |---|---|
-| triangles, the middle picture | 731 000 |
-| over your 900 000 | 50 of 1 512; the worst 948 000, behind the hotel on the north side, and in rooms with every door open |
-| from the bridge, where the hotel first shows | 772 000 |
-| inside the front door | 760 000 (about 900 000 with outlaws about) |
-| draws | 270 to 470 (budget 1 000) |
-| the land | ground and rocks 185 000 (budget 200 000), of which 150 000 are yours. **Trees and shrubs are 37 000 more**, the bridge's lamps and the small houses' coats 7 000. Never all in one picture: about 150 000 of land from the bridge, its shade counted |
-| the hotel whole | 287 000, never all at once |
-| the first load | 15.95 MB, counted as you do, without the three light files. Each of those is read when its level opens. With them the folder is 16.9 MB |
+| triangles, the middle picture | 620 000, the shadows' pass counted |
+| over your 900 000 | 3 of 1 644, the worst 918 000: an upstairs hallway with every door in the house open |
+| from the bridge / before the front door | 574 000 / 673 000, no outlaws in view |
+| draws, as `stats().calls` counts them | 423 to 514 |
+| the hotel whole | 402 000, never all at once; drawn in 20 parts, only those the eye can reach |
+| **the winter garden** | **27 600, plants, pond, glass and seats. My guess was 12 000: it is more than twice that.** Drawn only from inside it, from its doors, and from behind the house |
+| the library / the shut rooms / the lookout and loft | 11 000 / 7 500 / 4 600 |
+| both wings outside, their terraces and the court | 22 400 |
+| the first load | your build is 15.91 MB. With the houses', the train's and the look's drops and this one the folder is 17.20 MB; **16.06 MB** without the three light files, which are read when their level opens. That is 0.06 over the 16 you wrote |
 
-- The hotel is drawn in 15 parts, and only those the eye can reach: through open doors, glass doors, hatches and stairs. The
-  same 1 512 pictures were compared with the whole hotel drawn: nothing is missing in any of them.
-- The land is cut into pieces, so what is behind the player is not drawn. Indoors the land throws no shade; in the cellar it is not drawn.
-- Not measured: the frame rate. That is yours, on the weak laptop.
+**What I had to do in your code to get there.** Before it, some rooms were at 1.1 million. Four things in the game were drawn where nobody could see them:
 
-## For you to decide or to change (walls and boxes are yours)
+- Your stand-in hand rails and bars were drawn inside mine: about 63 000 triangles in a view. `mountain.js` leaves them out for a house I draw.
+- Chairs, tables, plates and lamps of the whole house were drawn all the time. `loose.js` now draws those that stand in a room that is
+  drawn, or out of doors; only those under the open sky throw a shadow of the sun.
+- Outlaws behind walls, in rooms that are not drawn, were drawn too. `figures.js` leaves them out; a man within 6 m, or by a door, always
+  shows. Indoors he throws no shadow of the sun. The rules see no difference: he walks, hears and shoots as before.
+- Two meshes that are there for their shadow alone were counted in the picture as well.
 
-1. **A sofa stands across the saloon's door in the lobby**: the box x 7.9 to 8.75, z 5.4 to 7.4, before the door at z 5 to 7.
-   I draw no sofa there, so it is felt and not seen. It should go.
-2. The other sofa (z 0.6 to 2.6) stands where my hearth is. The hearth's box: `[8.3, 0.6, 0.05, 8.9, 2.6, 3.15]`.
-3. **Drawn and not solid in the lobby**, y from 0.6: easy chairs about 0.9 square and 1.0 high at (5.9, 0.3), (5.8, 2.9), (-4.6, 11.2);
-   chairs under sheets, 1.0 square and 1.2 high, at (4.7, 10.4), (7.7, 10.9); trunks `[-6.0, 0.6, 0.9, -5.0, 1.3, 1.5]` and
-   `[-5.9, 0.6, 2.1, -5.3, 1.2, 2.5]`; a globe 0.8 wide, 1.4 high at (-4.9, -0.3); a small table at (6.9, 0.1); bookcases 0.4 deep, 1.9 wide,
-   on both side walls at z -6.7. In the colonel's rooms the hearth: `[9.0, 8.6, 5.1, 9.65, 10.6, 7.7]`.
-4. **On the roof, now:** a man who climbs out can walk into my steep roofs. Boxes that are felt and not drawn (`hid`):
-   `[-23, 12.2, -13, -15.2, 19, 13]`, `[15.2, 12.2, -13, 23, 20, 13]`, `[-15.6, 12.2, 8, -7.8, 16.6, 13]`, `[7.8, 12.2, 8, 15.6, 16.6, 13]`,
-   `[-4.9, 12.2, 8.1, 4.9, 19, 13.3]`. My four inner chimneys stand on your four boxes. Your low wall is drawn where the roof is open.
-5. Your four corner towers are not mine: mine is one tower, south west.
+It helps the town and the train a little too: 47 000 and 37 000 a picture.
 
-## The roof's section, for part 3
+## What it is
 
-Plan metres. The roof's flat floor is at y 12.2. "Upright" is where a man of 1.9 m stands under the slope.
+- **Outside.** Two floors of brown brick, weathered boards over them, steep shingle roofs, a square tower with a lit room, dormers, ivy.
+- **The hour**, `mansion`: the last sun, lamps lit. An outlaw sees as at dusk (0.8), as you had it.
+- **The ballroom.** White pillars, green damask, a painted sky in the ceiling, two great chandeliers, a star laid in the floor, a buffet, a bar.
+- **Cards and billiards**: a wheel of fortune, faro, poker, chess. **The smoking lounge**: a hearth, a stag, a ship. **The library**: books to the
+  ceiling, a globe, a bust. **The shut rooms**: dust sheets, boards over the windows, paper off the wall.
+- **The winter garden**: palms, creepers up the posts, a pond with a bowl of water, coloured glass overhead. **The court**: paper lanterns on lines,
+  a sundial, beds of flowers, an iron fence to the canyon.
+- **The engine room**: a boiler with fire in it, a steam engine with a wheel and a belt, coal. The wheel stands still.
+- **Doors that hide** look like what they stand in: books, a wine rack, shelves, stones of the wall.
+- **No red** in it. Brick, copper and bottle glass are kept to brown and orange.
 
-| Roof | Covers | Top | Upright on 12.2 | Upright on a floor at 15.2 |
-|---|---|---|---|---|
-| west | x -23 to -15.2, z -13 to 5.6 | 18.6 | x -22.1 to -16.1, z -12.0 to 4.6 (6.0 by 16.6 m) | x -20.9 to -17.3, z -10.7 to 3.3 |
-| east | x 15.2 to 23, z -13 to 13 | 19.8 | x 16.1 to 22.1, z -12.0 to 12.0 (6.1 by 24 m) | x 17.2 to 21.0, z -10.7 to 10.7 |
-| front, both sides | x 7.8 to 15.6 and the same west, z 8 to 13 | 16.6 | z 9.2 to 11.8, the whole length (7.8 by 2.5 m) | none |
-| middle gable | x -4.6 to 4.6, z 5.3 to 13.3 | 19.0 | x -4.1 to 4.1 | x -2.7 to 2.7 |
+## Where I changed the picture Robin picked (mine, he judges)
 
-- **The tower**, centre (-18.6, 10.6), 6.0 m square inside: brick from 12.2 to 18.8, then the wooden room with the light, floor at 18.8, ceiling
-  at 22.4, three windows a side with their sills at 19.8. This is the lit room one sees from the bridge: make it a place one can reach (mine).
-- **The crawl way behind the gables:** the front roofs' low side, z 8 to 9.2, is 1.2 m high about 0.7 m in from the edge. It joins the
-  middle gable at x 4.6 to 7.8 only if you put a passage there; I draw it.
-- Best rooms for an attic (mine): the east roof, long and whole, and the west one with the tower at its end.
+- **The south east corner** (`corner.jpg`). Your lookout needed a room where the round turret had its tall hat. The turret ends a floor lower now, and on it
+  stands a small room of boards with a hat a little crooked.
+- **The great timbered gable** beside it stands 1.7 m further west, or its roof would have gone through the room.
+- **A loft** under the east roof: a doorway from the roof walk at x 15.3, z 2.4 to 3.6, and your lookout's door at the other end. Nobody asked
+  for it. The roof was hollow there anyway. It is bare in the middle: a place for a man, or for something worth finding.
 
-**The winter garden**, before you fill it, my guess, not measured: iron and glass 4 000 triangles, plants and pots 8 000, seen only from its own
-part and the court. The library about 15 000 with its books as pictures on boards. Both wings and the court: I aim at 45 000, and want to
-see the north side again first, for it is the dearest place now.
+## For you to decide or to change (walls, boxes and places are yours)
+
+1. **A tree stands on the paved path before the winter garden's door**: hotel (7.6, -18.6). It should move two metres.
+2. **A sofa stands across the saloon's door in the lobby**: the box x 7.9 to 8.75, z 5.4 to 7.4. I draw no sofa there, so it is felt and not seen.
+3. The other sofa (z 0.6 to 2.6) stands where my hearth is. The hearth's box: `[8.3, 0.6, 0.05, 8.9, 2.6, 3.15]`.
+4. **Drawn and not solid**, hotel metres:
+   - lobby, y from 0.6: easy chairs 0.9 square, 1.0 high at (5.9, 0.3), (5.8, 2.9), (-4.6, 11.2); chairs under sheets 1.0 square, 1.2 high at (4.7, 10.4), (7.7, 10.9);
+     trunks `[-6.0, 0.6, 0.9, -5.0, 1.3, 1.5]`, `[-5.9, 0.6, 2.1, -5.3, 1.2, 2.5]`; a globe 0.8 wide, 1.4 high at (-4.9, -0.3); a small table at (6.9, 0.1);
+     bookcases 0.4 deep, 1.9 wide on both side walls at z -6.7
+   - the colonel's hearth `[9.0, 8.6, 5.1, 9.65, 10.6, 7.7]`; the smoking lounge's `[18.3, 5.0, 5.4, 18.95, 7.0, 7.6]`
+   - the band's balcony: four music stands, a bass and two instrument cases along the wall. Light things; I would leave them
+   - loft: a trunk `[21.96, 12.2, 1.27, 22.34, 12.9, 2.42]`, a heap under a sheet `[21.77, 12.2, -2.14, 22.64, 13.05, -0.65]`
+   `node tools\queen-shots\solid.mjs <path to grand.js>` lists them all again after a change.
+5. **For Hank, SD, if you like:** the pond in the winter garden (17, -19.9), the steam engine (10.5, 3.7), the clock in the lobby (8.7, 8.6).
 
 ## What was tried
 
-- On your newest commit with the three drops laid in: all 196 tests pass, and the build works. The bot gets through the hotel on
-  every seed but one: Desperado, seed 5, still had five outlaws left after ten minutes. The rules of the level are not touched by this drop.
-- Looked at in the running game: every room, the lobby, the roof, the reveal, the porches; doors open and shut; outlaws standing in the restaurant,
-  the hall, the corridor and the engine room: they read against the walls. Darkest for them: before the saloon's back bar. Bitter Wells and the train
-  were looked at again with the new painter: as before.
+- On a clean copy of d3d70fc with everything above laid in: the build works. All 205 tests pass, the bot in them clears the hotel on all
+  eighteen of its tries (six on each difficulty). With `roof.patch` in as well
+  the hotel's own tests pass and the bot does the same eighteen again.
+- Every part was compared with the whole house drawn, in the same 1 644 pictures. Missing, all of them thin: the bars in the stair windows and an
+  open garden door seen from 25 m. From inside the coal chute standing up one could see past it; a man can only crawl there.
+- Chairs and outlaws, drawn against all of them drawn, in 1 176 pictures of the hotel, Bitter Wells and the train: none missing from where
+  a man can stand. A chair and a barrel moved out of their rooms into the court are seen there at once.
+- Looked at in the running game: every room, both terraces, the roof walk, the court from three sides, the hatches open and shut.
 
 ## Not tried
 
-- A fight in there, by hand. The frame rate. The menu's picture of the level. The poor rooms and the south rooms that your parts change
-  have their papers and lamps, no care beyond that.
-- Some rooms are still empty in the middle. Loose things there are yours to place; tell me where you want cover and I give it a shape.
+- **A fight in there, by hand. The frame rate, on any machine.** The menu's picture of the level.
+- Noticed on the way: **Bitter Wells is over your 900 000 today**, in your running game as it is: 1 120 000 to 1 320 000 in the three views I took.
+  With these drops the same three are 1 010 000 to 1 200 000. Tell me if you want me to look for the rest.
 
 Everything is made here, in code. Nothing from outside.

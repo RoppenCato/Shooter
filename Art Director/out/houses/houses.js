@@ -104,6 +104,8 @@ async function readLight(url) {
   return (id, chunk, verts) => { const e = head[id]?.[chunk]; return e && e[1] === verts ? new Uint8Array(raw, 4 + n + e[0], verts * 3) : null; };
 }
 
+/** A mesh that is there for its shadow alone: in the picture itself none of it is drawn. */
+export function shadeOnly(m) { let kept = null; m.onBeforeRender = (r, s, c, g) => { kept = [g.drawRange.start, g.drawRange.count]; g.setDrawRange(0, 0); }; m.onAfterRender = (r, s, c, g) => { if (kept) g.setDrawRange(...kept); kept = null; }; return m; }
 export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, anisotropy = 4, half = false, share = 0.16 }) {
   const tex = new DataArrayTexture(new Uint8Array(LAYERS.length * 4).fill(200), 1, 1, LAYERS.length); Object.assign(tex, { colorSpace: SRGBColorSpace, wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy, needsUpdate: true });
   const shared = { houseMap: { value: tex }, houseLamp: { value: new Color(LAMP).multiplyScalar(2.1) }, houseTime: { value: 0 }, houseNight: { value: 1 }, houseDay: { value: new Color('#dcecf4').multiplyScalar(DAY) }, houseShare: { value: share } }, paintUsual = patch(dress(new MeshLambertMaterial()), shared, null), caster = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: DoubleSide });
@@ -138,7 +140,7 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
     for (const h of level.view.houses ?? []) {
       if (!plans[h.plan] || h.drawn === false) continue; const e = shapes(h.plan), look = e.plan.look, root = new Group(), parts = {}; if (look?.lamp) shared.houseLamp.value.set(look.lamp[0]).multiplyScalar(look.lamp[1]); if (look?.shine === 'own') paintOwn ??= patch(dress(new MeshLambertMaterial()), shared, null, false, true); const paintAll = look?.shine === 'own' ? paintOwn : paintUsual; root.name = `house:${h.id}`; root.position.set(h.at[0], h.y ?? 0, h.at[1]); root.rotation.y = (h.deg * Math.PI) / 180;
       for (const [name, c] of Object.entries(e.chunks)) { if (name === 'leaves') continue; const m = new Mesh3(c.geometry, paintAll); m.receiveShadow = true; m.name = `${h.id}:${name}`; m.matrixAutoUpdate = false; parts[name] = m; root.add(m); }
-      const cast = new Mesh3(e.cast, caster); cast.castShadow = true; cast.name = `${h.id}:shade`; root.add(cast);
+      const cast = new Mesh3(e.cast, caster); cast.castShadow = true; cast.name = `${h.id}:shade`; root.add(shadeOnly(cast));
       const leaves = e.leaves.map((l) => ({ ...l, a: 0, index: level.doors.findIndex((d) => d.id === `${h.id}-${e.plan.doors[l.door].id}`) })), turn = { value: leaves.map((l) => new Vector4(l.hx, l.hz, 1, 0)) }; for (const l of leaves) l.a = level.doors[l.index]?.open ? 1 : 0;
       if (e.chunks.leaves) { const mat = patch(dress(new MeshLambertMaterial()), shared, turn), deep = new MeshDepthMaterial({ depthPacking: RGBADepthPacking }); deep.defines = { LEAVES: leaves.length }; deep.onBeforeCompile = (s) => { s.uniforms.leaves = turn; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float leaf; uniform vec4 leaves[ LEAVES ];').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 lf = leaves[ int( leaf + 0.5 ) ]; vec2 q = position.xz - lf.xy; transformed = vec3( lf.x + lf.z * q.x + lf.w * q.y, position.y, lf.y - lf.w * q.x + lf.z * q.y ); }'); }; deep.customProgramCacheKey = () => `house-leaf${leaves.length}`; own.push(mat, deep);
         const m = new Mesh3(e.chunks.leaves.geometry, mat); m.customDepthMaterial = deep; m.castShadow = m.receiveShadow = true; m.name = `${h.id}:doors`; root.add(m); parts.leaves = m; }
@@ -198,6 +200,12 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
       reset() { for (const T of towns) { for (const l of T.e.lampList ?? []) if (l.out) { l.out = false; relamp(T.e, l); } for (const b of T.bits) { if (b.was) { T.root.remove(b.was.mesh); drop(b.was.mesh.geometry); b.was.mesh.material.dispose(); } b.was = null; b.alive = true; } for (const [part, g] of Object.entries(T.own)) { T.parts[part].geometry = T.e.chunks[part].geometry; drop(g); } T.own = {}; } shaken.length = 0; },
       /** Where the eye is: { house, room, floor } or null out of doors. Set by update. */
       here: null,
+      /** A number that changes whenever other parts of a house are drawn than before; `seen` answers for a place of the level: out of doors, or in a room that is drawn now? For what stands loose in the rooms: nobody sees a chair behind a shut door. */
+      stamp: 0,
+      seen(x, y, z, man = false) { // man: he is hidden only where the plan itself says what is in sight from where
+        for (const T of towns) { if (man && !T.e.plan.show) continue; const dx = x - T.h.at[0], dz = z - T.h.at[1], ly = y - (T.h.y ?? 0), lx = dx * T.cos - dz * T.sin, lz = dx * T.sin + dz * T.cos; let q = null; for (const r of T.e.plan.rooms) if (lx > r.rect[0] && lx < r.rect[2] && lz > r.rect[1] && lz < r.rect[3] && ly > r.y - 0.1 && ly < r.y + r.h && (!q || r.y > q.y)) q = r; if (!q) continue; const m = T.parts[q.paint?.skip ? 'hall' : q.part ?? (/^(stairs|service|well|lobby|gallery)/.test(q.name) ? 'core' : `f${q.floor}`)]; return !m || m.visible; }
+        return true;
+      },
       update(g, dt, t, eye) {
         shared.houseTime.value = t % 1000; this.here = null; if (shaken.warm && --shaken.warm.n < 0) { shaken.warm.m.visible = false; shaken.warm = null; }
         for (let i = shaken.length - 1; i >= 0; i--) { const w = shaken[i], q = Math.max(0, (w.jolt -= dt)) / 0.16; w.mesh.position.set(Math.sin(t * 91) * 0.012 * q, 0, Math.cos(t * 77) * 0.012 * q); if (q <= 0) shaken.splice(i, 1); }
@@ -206,6 +214,7 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
           if (T.e.plan.show) { const S = T.e.plan.show(x, ey, z, d, this.here?.house === T.h.id ? this.here.room : null, (i) => T.leaves.some((l) => l.door === i && (l.a > 0.01 || (g?.doors ?? level.doors)[l.index]?.open)), (i) => T.hatches[i] && (g?.doors ?? level.doors)[T.hatches[i].index]?.open); for (const [k, m] of Object.entries(T.parts)) if (k !== 'leaves') m.visible = S.has(k); } else {
           if (T.parts.core) T.parts.core.visible = d < (T.e.plan.core ?? REACH.core); for (const [k, f] of Object.entries(T.e.plan.seen ?? {})) if (T.parts[k]) T.parts[k].visible = f(x, ey, z, d);
           for (const { f, y } of T.floors) { const on = d < (T.e.plan.through && T.leaves.some((l) => l.a > 0.02 && T.e.plan.doors[l.door].outer) ? T.e.plan.through : T.e.plan.near ?? REACH.rooms) && ey < (T.e.plan.over ?? 99) && ey > y - REACH.storey - (d > 1 ? 4 : 0) && ey < y + 3 + REACH.storey; if (T.parts[`f${f}`]) T.parts[`f${f}`].visible = on; if (T.parts[`far${f}`]) T.parts[`far${f}`].visible = !on; } }
+          let drawn = 0; for (const m of Object.values(T.parts)) drawn = drawn * 2 + (m.visible ? 1 : 0); if (drawn !== T.drawn) { T.drawn = drawn; this.stamp += 1; }
           for (const b of T.bits) if (b.was) b.was.mesh.visible = T.parts[b.part].visible;
           if (T.parts.leaves) T.parts.leaves.visible = d < 70;
           for (const l of T.hatches) { const to = (g?.doors ?? level.doors)[l.index]?.open ? 1 : 0; l.a += (to - l.a) * Math.min(1, dt * 7); l.o.rotation.z = l.a * 1.75; }

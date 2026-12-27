@@ -11,6 +11,7 @@ import { Mesh, still, coat } from './build.js';
 import { bridge, BRIDGE_LAMPS, PAINT } from './hotel4.js';
 import { extra } from './lobby4.js';
 import { garden, pines } from './trees.js';
+import { shadeOnly } from '../houses/houses.js';
 
 /** Is this box of the level drawn by me (the bridge)? The hotel's own are its plan's. */
 export const mine = (b) => !b.building && b.x0 >= -3.6 && b.x1 <= 3.6 && b.z0 >= -4.6 && b.z1 <= 18.6 && b.y1 > 18;
@@ -32,7 +33,7 @@ export function makeQueen({ renderer, skyLit, paint, plans, sunVector }) {
     world.traverse((o) => { if (o.name === 'land-river') o.visible = false; if (o.name === 'land-rock' || o.name === 'land') old[o.name] = o; });
     // ---- the rock, near and far, under one paint; its shade is worked out once
     const M = land('temples'), sun = sunVector(def.sun.azimuth, def.sun.height), g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(M.rock.pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(M.rock.nor, 3)); g.setAttribute('skyVis', new T.Float32BufferAttribute(M.rock.sky, 1)); g.computeBoundingSphere();
-    const far = new T.Mesh(g, new T.MeshBasicMaterial()); far.name = 'queen:rock'; const shade = farShade(T, renderer, [far], sun), mat = rockMaterial(T, skyLit, M, shade); far.material.dispose(); far.material = mat; far.receiveShadow = true; keep(far);
+    const far = new T.Mesh(g, new T.MeshBasicMaterial()); far.name = 'queen:rock'; const shade = farShade(T, renderer, [far], sun), mat = rockMaterial(T, skyLit, M, shade); far.material.dispose(); far.material = mat; far.receiveShadow = true; own.push(g, mat); const rim = split(far, 10); for (const q of rim) { own.push(q.geometry); group.add(q); }
     if (old['land-rock']) old['land-rock'].material = mat; if (old.land) { const a = old.land.material, b = a.clone(); b.onBeforeCompile = a.onBeforeCompile; b.customProgramCacheKey = a.customProgramCacheKey; b.color = new T.Color(M.ground ?? '#ffffff'); old.land.material = b; own.push(b); }
     const flat = new T.PlaneGeometry(3000, 3000, 30, 30); flat.rotateX(-Math.PI / 2); flat.translate(0, DEEP, 0); flat.setAttribute('skyVis', new T.Float32BufferAttribute(new Float32Array(flat.attributes.position.count).fill(0.62), 1)); keep(new T.Mesh(flat, mat)).name = 'queen:floor';
     if (M.river) { const c = new T.CatmullRomCurve3(M.river.map(([x, z]) => new T.Vector3(x, DEEP + 0.8, z))), N = 160, p = [], w = M.river, q = (t) => { const a = c.getPoint(t), b = c.getTangent(t), k = t * (w.length - 1), j = Math.min(w.length - 2, Math.floor(k)), W = (w[j][2] + (w[j + 1][2] - w[j][2]) * (k - j)) * (0.42 + 0.12 * Math.sin(t * 61)); return [[a.x - b.z * W, a.y, a.z + b.x * W], [a.x + b.z * W, a.y, a.z - b.x * W]]; }; for (let i = 0; i < N; i++) { const [A, B] = q(i / N), [C, D] = q((i + 1) / N); p.push(...A, ...C, ...B, ...B, ...C, ...D); } const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(p, 3)); keep(new T.Mesh(r, new T.MeshBasicMaterial({ color: new T.Color(def.sky.low).lerp(new T.Color(def.sky.mid), 0.45).multiplyScalar(1.05), side: T.DoubleSide }))).name = 'queen:river'; }
@@ -45,11 +46,11 @@ export function makeQueen({ renderer, skyLit, paint, plans, sunVector }) {
     // ---- the light that falls in the hall, seen from within it only
     const hall = new T.Group(), h = level.view.houses.find((q) => q.id === 'hotel'); hall.name = 'queen:hall'; extra({ T, group: hall, real: true }); group.add(hall); hall.traverse((q) => { if (q.geometry) own.push(q.geometry, q.material); });
     const rocks = old['land-rock'] ? split(old['land-rock'], 32) : [], ground = old.land ? split(old.land, 24) : []; for (const q of [...rocks, ...ground]) { own.push(q.geometry); group.add(q); } for (const q of Object.values(old)) q.visible = false;
-    const outdoors = [far, ...rocks, ...ground, ...group.children.filter((q) => /^queen:(floor|river|pines|leaves)$/.test(q.name))], shades = []; world.traverse((q) => { if (/^plants:far/.test(q.name)) outdoors.push(q); if (q.name === 'plants:shade') { q.userData.queenShade = q.castShadow; shades.push(q); } });
+    const outdoors = [...rim, ...rocks, ...ground, ...group.children.filter((q) => /^queen:(floor|river|pines|leaves)$/.test(q.name))], shades = []; world.traverse((q) => { if (/^plants:far/.test(q.name)) outdoors.push(q); if (q.name === 'plants:shade') { q.userData.queenShade = q.castShadow; shades.push(shadeOnly(q)); } });
     return { group, sky: def,
       /** eye: where he looks from; here: the room he is in (houses' own word for it), or null out of doors. */
       update(eye, here = null) {
-        const inn = here?.house === 'hotel', under = inn && here.floor === 0; for (const q of leaves) q.castShadow = !inn; for (const q of rocks) q.castShadow = !inn; o.castShadow = !inn;
+        const inn = here?.house === 'hotel', under = inn && here.floor === 0; for (const q of leaves) { const b = q.geometry.boundingSphere; q.castShadow = !inn && Math.hypot(b.center.x - eye.x, b.center.z - eye.z) < b.radius + 22; } for (const q of rocks) q.castShadow = !inn; o.castShadow = !inn;
         for (const q of outdoors) q.visible = !under; for (const q of shades) q.castShadow = q.userData.queenShade && !inn;
         hall.visible = !!h && Math.abs(eye.x - h.at[0]) < 9.2 && Math.abs(eye.z - h.at[1]) < 14 && eye.y > (h.y ?? 0);
       },

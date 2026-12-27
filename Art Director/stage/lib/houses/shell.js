@@ -104,6 +104,7 @@ export function buildHouse(plan) {
   for (const r of rooms) {
     const m = chunkOf(r), [x0, z0, x1, z1] = r.rect, F = r.paint.floor ? pick(r.paint.floor, FLOORS) : null, along = x1 - x0 > z1 - z0;
     if (F) for (const [a, b, c, d] of cutRects(r.rect, holesAt(r.y, false))) m.quad([a, r.y, d], [c, r.y, d], [c, r.y, b], [a, r.y, b], F[0], { tint: F[1], split: CELL, ...(along ? { uv: [a, -d] } : { uv: [a, -d], turn: true }) });
+    if (r.paint.ceil === 'none') continue; // another room over the same floor draws it
     const top = r.y + r.h, H = holesAt(top, true), S = pick(r.paint.ceil ?? 'plaster', CEILS), above = slabs.some((s) => Math.abs(s.y0 - top) < 0.4 && !s.porch && !s.porchroof && !s.landing); if (!above) continue;
     const yc = slabs.filter((s) => !s.porch && !s.porchroof && !s.landing && s.y0 > top - 0.06).reduce((v, s) => Math.min(v, s.y0), 99);
     if (yc - top > 0.45) continue;
@@ -139,7 +140,7 @@ export function buildHouse(plan) {
   for (const q of K.rails) rail(q.y > 1 && inside(q) ? M('core') : out, q, inside(q) ? C.dark : trim);
   function inside(q) { return !!roomAt((q.x0 + q.x1) / 2, q.y + 0.1, (q.z0 + q.z1) / 2); }
   for (const l of plan.ladders) { const ins = roomAt(l.x, l.y0 + 0.5, l.z), m = ins ? chunkOf(ins) : out, y1 = l.y1 + (ins ? -0.12 : 0.95), Z = l.face === 'n' || l.face === 's', p = (a, y) => (Z ? [l.x + a, y, l.z] : [l.x, y, l.z + a]); for (const a of [-0.24, 0.24]) m.rod(p(a, l.y0), p(a, y1), 0.032, 0.028, 5, 'wood', { tint: C.pine, caps: true }); for (let y = l.y0 + 0.28; y < y1 - 0.1; y += 0.29) m.rod(p(-0.24, y), p(0.24, y), 0.02, 0.02, 5, 'wood', { tint: C.oak }); }
-  for (const c of K.extra) if (c.cage) cage(M('f0'), c);
+  for (const c of K.extra) if (c.cage) cage(M(c.part ?? 'f0'), c);
   for (const o of K.roofs) gable(out, o, outer, trim, style, plan);
   for (const s of K.solids) solid(out, M, s, { trim, style, outer, grand, roomAt, tintW });
   for (const s of K.signs) signBoard(out, s);

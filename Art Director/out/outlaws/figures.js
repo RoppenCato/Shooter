@@ -33,6 +33,9 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
         if (!e.alive && !m.dead) m.die({ dir: k.way, head: k.head, late: k.late }); k.head = false;
         const fight = e.state === 'combat';
         m.update(dt, { x, y, z, yaw: e.yaw, ready: fight, aiming: e.aiming || (fight && e.shotT < 0.3), pitch: (Math.atan2(eye.y - y - 1.42, far) * 180) / Math.PI, look: e.state === 'alert' ? Math.sin(t * 1.4 + e.i) * 42 : 0, shots: e.shots, alive: true, near: !!e.peaceful && far < 6.5, fear: e.fear > 0 }, eye);
+        // behind walls, in a room that is not drawn, he is not drawn either; near a door or a window he is
+        const S = out.seen; m.root.visible = !S || far < 6 || [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([a, b]) => S(x + a, y + 0.3, z + b, true));
+        const sunny = m.sky.value > 0.3; if (k.sunny !== sunny) { k.sunny = sunny; m.root.traverse((o) => { if (o.isMesh) o.castShadow = sunny; }); } // indoors he throws no shadow of the sun
       }
     },
   });

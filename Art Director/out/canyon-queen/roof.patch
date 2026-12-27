@@ -1,0 +1,17 @@
+diff --git a/src/data/grand.js b/src/data/grand.js
+index 6b00739..946a5f2 100644
+--- a/src/data/grand.js
++++ b/src/data/grand.js
+@@ -1536,6 +1536,12 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
+   const skyHole = [-4.5, -1.0, 4.5, 8.0];
+   const towerHole = [19.45, 9.9, 20.45, 10.9]; // in the tower room's floor: the way down into the owner's rooms
+   t.slab(-X, -Z, X, Z, RF, [hatchHole, skyHole, towerHole], 'roof', SLAB);
++  // Virgil, AD's steep roofs, felt and not drawn: a man walks round them, and into the loft under the east one by its
++  // doorway (x 15.3, z 2.4 to 3.6). The west roof and the brick tower; the front ones; the middle gable; the loft.
++  for (const [x0, z0, x1, z1, y0, y1] of [
++    [-X, -Z, -15.2, Z, 0, 6.8], [-15.6, 8, -7.8, Z, 0, 4.4], [7.8, 8, 15.3, Z, 0, 4.4], [-4.9, 8.1, 4.9, 13.3, 0, 6.8],
++    [15.2, -Z, X, -9.2, 0, 6.8], [15.3, -9.2, 15.6, 2.4, 0, 2.7], [15.3, 3.6, 15.6, 9.2, 0, 2.7], [15.3, 2.4, 15.6, 3.6, 2.1, 2.7], [15.3, 9.2, 19.2, Z, 0, 6.8],
++  ]) t.box(x0, RF + y0, z0, x1, RF + y1, z1, 'planks', 'hid');
+   for (const s of [-1, 1]) {
+     t.box(s * X, RF, -Z, s * X - s * 0.3, RF + 0.9, Z, 'planks');
+     t.box(-X, RF, s * Z, X, RF + 0.9, s * Z - s * 0.3, 'planks');
