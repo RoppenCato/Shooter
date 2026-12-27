@@ -5,8 +5,8 @@ three golden stars to be found on each level... once you kill the boss and find 
 finished. Showing some statistics". Every choice here is **mine** until Robin has heard it. **Nobody has heard any of
 it**: I cannot hear.
 
-The stars and the end are in the game since the same day (Wade, GD, a479855). **`secret` came after** (he said yes to it on
-2026-12-27): it is new in this folder, and every other file is the same byte for byte.
+The stars and the end are in the game since the same day (Wade, GD, a479855). **`secret` came after**, the same day
+(he said yes to it), and is in the game too (a6d0692).
 
 ## To listen
 
@@ -80,7 +80,7 @@ All at the ear, not placed.
 
 ## Not tested
 
-Not heard by anyone. `secret` is not in the game yet; the others started in it with the sound silent (Wade, GD). Measured: each string of the tune is the loudest note where it should be; no file
+Not heard by anyone. All of them started in the game with the sound silent (Wade, GD). Measured: each string of the tune is the loudest note where it should be; no file
 starts late (each first string at 2 ms); in per cent under 250 Hz / to 1 kHz / to 4 kHz / over: star 1 0/30/65/5, star 2
 0/41/51/7, the last 20/15/56/9, the end 26/36/32/5, a hidden place 21/68/11/0
 (low on purpose; a phone will show the answer better than the first two strings).

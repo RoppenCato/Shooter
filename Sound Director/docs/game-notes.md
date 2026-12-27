@@ -635,4 +635,8 @@ one step of the game. The page with the numbers comes 2.4 s after `cleared`. The
 load (59 KB, the budget 60; about 15.64 of 16 MB with everything of mine in): `star` (file by `n - 1`), `star_last` when
 `n` is `of`, `cleared` 0.75 s after its event. All at the ear, all in D. In the game the same day.
 `secret` (one file, 12 KB more) followed, for his event `secret`: the player steps into a hidden place. Four levels have them:
-Bitter Wells (the roof of the general store), the hotel, the lake and the circus.
+Bitter Wells (the roof of the general store), the hotel, the lake and the circus. In the game the same day (a6d0692).
+
+**The circus's new rooms, not asked for yet** (Wade, GD, 2026-12-27: he asks when Robin has walked through it). Virgil, AD's
+crooked house and mirror house are in the level; a mirror breaks with the window's sound. Three rooms could have a sound of
+their own: the drum that turns, the maze, the giant's eye at the window. The set `wave-7-circus` is 0.22 MB of its 0.5.
