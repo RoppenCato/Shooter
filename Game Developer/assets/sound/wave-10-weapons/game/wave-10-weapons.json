@@ -220,14 +220,14 @@
       "files": [
         "pair_draw_1.ogg"
       ],
-      "gain": 0.427,
+      "gain": 0.376,
       "seconds": [
-        0.351
+        0.43
       ],
       "peak_ms": [
-        291
+        380
       ],
-      "event": "both six-shooters come up (0.4 s)",
+      "event": "both six-shooters come up, from the start of the draw: out of the leather 0.03 s, spun into the palms 0.27, the hammers 0.34 and 0.38 (Virgil, AD's moments)",
       "rate": 32000,
       "quality": 2
     },
@@ -235,14 +235,14 @@
       "files": [
         "pair_reload_1.ogg"
       ],
-      "gain": 0.437,
+      "gain": 0.355,
       "seconds": [
-        3.121
+        3.2
       ],
       "peak_ms": [
-        2672
+        3114
       ],
-      "event": "both loaded in one move, started with the reload (3.2 s, on the beat 3.15): gates 0.21, empties 0.33 to 0.7, rounds 1.08 to 2.3, gates 2.56 and 2.67, hammers back 3.05. If the reload is broken off, stop it in 0.05 s",
+      "event": "both loaded in one move, from the start of the reload, laid on Virgil, AD's moments: gates 0.20 and 0.24, empties 0.30, the right gun 1.03 to 1.53, its gate 1.63, the left 2.09 to 2.59, its gate 2.69, spun 2.98, hammers 3.10. If the reload is broken off, stop it in 0.05 s",
       "rate": 32000,
       "quality": 1
     },
@@ -368,16 +368,16 @@
         "dynamite_match_1.ogg",
         "dynamite_match_2.ogg"
       ],
-      "gain": 0.272,
+      "gain": 0.355,
       "seconds": [
-        0.599,
-        0.616
+        0.62,
+        0.62
       ],
       "peak_ms": [
-        63,
-        15
+        102,
+        100
       ],
-      "event": "at the event `lit`, at the ear: the match, and the fuse catches. dynamite_fuse from 0.25 s after it",
+      "event": "at the event `lit`, at the ear, from the press: his cigar touches the fuse at 0.10 s and it catches (no match, for all the name). dynamite_fuse from 0.25 s after it",
       "rate": 24000,
       "quality": 2
     },

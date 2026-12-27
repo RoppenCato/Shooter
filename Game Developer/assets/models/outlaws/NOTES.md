@@ -189,3 +189,25 @@ belt; four ways of standing with empty hands (hanging, folded, at the waist, beh
 Shot, he falls as the others do, with no gun and no hat to fly. Six new pieces in `outlaws.glb`. The gang is dealt as before.
 
 **2026-12-26, for the light (look 1.3):** `gang-dress.js` alone changed. A man under a cloud's shade stands in shadow, and one seen against the sun or the moon has a bright edge. It works without look 1.3 too: then neither shows. Virgil, AD.
+
+## Pulled off his feet, and up again (2026-12-27)
+
+Asked for by Wade, GD, for the lasso and the heavy revolver's blow (Robin, 2026-12-27: "Do dynamite, lasso, six-shooters and a small pistol").
+How he falls and rises is mine. `off-his-feet.mp4` shows both; `off-his-feet.jpg` is the running game.
+
+- **The rope** takes him by the waist: his arms fly up, he pitches on his face towards you, is dragged with dust behind him, lies, shakes his head,
+  gets a knee under him and stands. **The blow** knocks him on his back; he sits up, rolls to one side and stands.
+- He is standing again as `e.down` runs out: the getting up takes the last 0.95 seconds, the same as Hank, SD's sound for it.
+- Shot as he lies, he dies where he lies. Shot while getting up, he drops from there.
+- A long gun lies on the ground beside his hand while he is down. He lies along the slope he is on, and turns to where there is room.
+
+**For the game**
+
+- Copy `gang-down.js` (new) and the changed `figures.js`, `outlaws.js`, `gang-motion.js`, `gang-rig.js`, `gang-lie.js`. No model changed.
+- **Take out your own `lay(g)` in `src\view\view.js`** (the tipping from outside), or he is turned twice.
+- `figures.js` reads `e.down`, `e.downLen` and `e.dragV` (over 0: the rope; else the blow). His middle lies on `e.x`, `e.z`, so your low shape for a man lying fits.
+- `figures.waist(id)` gives where the rope goes round him: `{ at: [x, y, z], q: [x, y, z, w] }`, or null. The loop lies across the y of `q`.
+- `figures.on` says two things more: `'fell'` (he hits the ground) and `'drag'` (every half metre, with his speed). For dust; your `'step'` puff would do.
+
+**Looked at:** three kinds of men, the rope and the blow, from the side, from the front and from the player's eyes; a drag of six metres; shot lying and shot rising;
+in the running game the gunman roped and the rifleman struck, in Bitter Wells. **Not tested:** on a stair; `waist(id)` in the running game; the dust in the running game; the weakest laptop.

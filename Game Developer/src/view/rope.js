@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { stepLit } from './batch.js';
 import { ROPE_HOME } from './tricks.js';
 
+const FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 const PARTS = 22;
 const WIDE = 0.016; // half of the rope, in metres: more than life, or it is gone at ten metres
 
@@ -37,8 +38,8 @@ export function makeRope(scene) {
   const eye = new THREE.Vector3();
 
   return {
-    /** `from`: his hand, in the world. */
-    sync(g, alpha, t, from, camera) {
+    /** `from`: his hand, in the world. `waist`: where the rope goes round the man it holds ({ at, q }), or null. */
+    sync(g, alpha, t, from, camera, waist = null) {
       const r = g?.rope;
       // Home, it is in his hand again: from there on the loop he holds is drawn with the hand.
       group.visible = !!r && r.mode !== 'swing' && !(r.mode === 'home' && r.t >= ROPE_HOME);
@@ -49,6 +50,7 @@ export function makeRope(scene) {
       const gone = r.mode === 'out' ? Math.min(1, r.t / 0.16) : 1;
       if (gone < 1) b.lerpVectors(a, b, gone);
       if (r.mode === 'home') b.lerp(a, Math.min(1, r.t / ROPE_HOME) ** 2);
+      if (waist) b.fromArray(waist.at);
       const far = a.distanceTo(b);
       // Flying it whips, holding it is taut, coming home it hangs.
       const slack = r.mode === 'out' ? 0.05 : r.mode === 'home' ? 0.16 : r.mode === 'post' || r.mode === 'man' ? 0.01 : 0.04;
@@ -81,6 +83,11 @@ export function makeRope(scene) {
       // Open in the air, drawn tight round what it caught.
       const tight = r.mode === 'out' ? 0.2 + 0.8 * gone : r.mode === 'man' ? 0.72 : 0.4;
       loop.scale.setScalar(tight);
+      if (waist) {
+        // Round his waist: the loop lies across the man's own upright.
+        loop.quaternion.fromArray(waist.q).multiply(FLAT);
+        return;
+      }
       loop.rotation.set(Math.PI / 2 + (r.mode === 'out' ? 0.25 * Math.sin(t * 18) : 0), 0, 0);
     },
   };

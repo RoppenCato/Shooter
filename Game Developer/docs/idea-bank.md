@@ -205,7 +205,8 @@ suggestions"). All Wade, GD's, none decided. Each has one thing the player does 
       shapes behind blue walls; a wall cracks and breaks when shot, so he makes his own doors. Dynamite opens the lake.
     - (b) **The town on the cliff**: a silver town hung on a mountainside over a gorge, stairs and bridges, ore buckets on a cable to ride across, a church bell that brings the snow down.
     - (c) **Behind the frozen waterfall**: a waterfall of ice as high as the hotel, wooden stairs up its side, and the outlaws' camp in the blue caves behind it, with a warm spring at the end.
-    The way in is the same for all: a train stuck in the snow, half buried, and the view opens as he climbs out of the last car. Whichever he picks can keep the best piece of the other two.
+    **He picked (b)** the same day, with a way in of his own: "I like town on a cliff. Would be cool if you enter by going in on a cable cart up the mountain". (a) and (c) stay ideas.
+    The way in was to be the same for all: a train stuck in the snow, half buried, and the view opens as he climbs out of the last car. Whichever he picks can keep the best piece of the other two.
     The new weapon there: **the ice axe** (Mouse 1 chops; Mouse 2 bites into ice, and he climbs it). Cost: snow and ice as a look, ice one sees through cheaply (painted, with the men
     as shapes), walls that break, the slide of snow, climbing.
 

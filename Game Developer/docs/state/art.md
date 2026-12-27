@@ -485,8 +485,11 @@ code and are seen only while his files load.
 **The menu** is painted boards in the style of the town's signs (Robin, 2026-12-27: "Wooden, western."; "those "signs style""): painted by me with Virgil, AD's sign
 shop (`tools/boards/shop.js`, a copy), the board with the name by him (`assets/menu/title`), his letters (`assets/letters`), his six engraved men
 (`assets/menu/men`; the notes there still tell of the paper bill they were made for). `docs/state/client.md` tells how.
-**The five new weapons** (2026-12-27) are Virgil, AD's in the hand since the same day (next part); on the ground they are still blocks of mine (`src/view/things.js`), and a
-man off his feet is only tipped over. He makes those next, then the pieces of the ranch.
+**The five new weapons** (2026-12-27) are Virgil, AD's in the hand (next part) and where they lie to be found: `assets/models/found/` (18 shapes in one file, 656 KB, fetched after
+the first picture), read by `src/view/things.js`; `found.json` says how each floats (`show`) and which kinds share a shape (`same`). The ammunition is told apart by the colour of its
+box: buff rounds, green shells, blue heavy rounds. My shapes made in code hold the places until the file is in.
+**A man off his feet** falls, lies and rises by himself (`assets/models/outlaws/gang-down.js`, from `e.down`, `e.downLen`, `e.dragV`): the rope takes him on his face, a blow on his back.
+`figures.waist(id)` is where the rope goes round him (`src/view/rope.js`); `figures.on` says `fell` and `drag`, and the dust answers. Pictures: 130, 131. Next from him: the snow, the ranch.
 **His ranch** (2026-12-27): his house plan `ranch`, his horses, plants and small things; mine are the barn (a plain wooden building), the job board and the gate
 (`jobboard`, `gate` in `src/view/props.js`). Asked of Virgil, AD the same day.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until

@@ -10,7 +10,7 @@ on its event), but for the three added after: `heavy_stone`, `dynamite_draw`, `l
 - `preview.mp3` (0:50), as loud as the game would play it, with the game's own times: 0:00 the six-shooter, for the measure ·
   **0:02 the heavy revolver**, three shots, the hammer after each · 0:08 loaded, five rounds · 0:12 the blow with the
   barrel: a miss, then a man · **0:16 two six-shooters**, right and left in turn · 0:20 both loaded in one move · **0:25
-  the lady's pistol** · **0:30 dynamite**: the match, the fuse in his hand, thrown, it goes off · 0:35 a stick laid down,
+  the lady's pistol** · **0:30 dynamite**: his cigar on the fuse, it burns in his hand, thrown, it goes off · 0:35 a stick laid down,
   twice · **0:37 the lasso** and nothing in it · 0:40 the lasso and a man: dragged, and he gets up · 0:45 the lasso on a
   post · 0:48 a weapon found, his for good.
 - On the phone page: the Guns tab, the rows at its top.
@@ -34,11 +34,11 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 | `heavy_swing` | 2 | 0.35 s | 0.219 | the blow, **from the press**: the iron passes at 0.11 s, the blow lands at 0.15 |
 | `heavy_hit` | 3 | 0.17 s | 0.563 | the blow meets a man. At him, reach 8 m |
 | `heavy_stone` | 2 | 0.15 s | 0.368 | **added**: the blow meets stone, adobe or iron, in place of `thud_boards`. Where it lands, reach 8 m. Wood and ground stay as Wade, GD has them |
-| **Two six-shooters** (58 KB) | | | | |
+| **Two six-shooters** (62 KB) | | | | |
 | (`revolver_shot`) | | | 1 | the right hand (Mouse 1): your own file as it is |
 | `pair_left` | 3 | 0.96 s | 0.94 | the left hand (Mouse 2): the same gun 7 % lower. If it is cheap, the right a little to the right and the left a little to the left (0.25) |
-| `pair_draw` | 1 | 0.35 s | 0.427 | both come up |
-| `pair_reload` | 1 | 3.12 s | 0.437 | the whole reload in one file, started with it. If it is broken off, stop it in 0.05 s |
+| `pair_draw` | 1 | 0.43 s | **0.376** | both come up, from the start of the draw: out of the leather 0.03, spun into the palms 0.27, the hammers 0.34 and 0.38 |
+| `pair_reload` | 1 | 3.20 s | **0.355** | the whole reload in one file, started with it. Laid on Virgil, AD's moments: gates 0.20 and 0.24, empties 0.30, the right gun 1.03 to 1.53, its gate 1.63, the left gun 2.09 to 2.59, its gate 2.69, spun 2.98, hammers 3.10. If it is broken off, stop it in 0.05 s |
 | **The lady's pistol** (43 KB) | | | | |
 | `derringer_shot` | 3 | 0.26 s | 0.496 | the shot |
 | `derringer_draw` | 1 | 0.14 s | 0.155 | it comes up |
@@ -48,7 +48,7 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 | `derringer_shut` | 1 | 0.07 s | 0.468 | shut |
 | **Dynamite** (48 KB) | | | | |
 | `dynamite_draw` | 1 | 0.27 s | 0.207 | **added**: a stick comes up (0.35 s): a coat, waxed paper |
-| `dynamite_match` | 2 | 0.6 s | 0.272 | `lit` |
+| `dynamite_match` | 2 | 0.62 s | **0.355** | `lit`, from the press: the cigar in his left hand touches the fuse at 0.10 s, a small spit, and the wick burns. No match, for all the name |
 | `dynamite_fuse` | 1 | 2.0 s, a loop | 0.151 | from 0.25 s after `lit` until he lets go or it goes off |
 | `dynamite_throw` | 2 | 0.26 s | 0.295 | `stickThrown`. On the flying stick, `boss_fuse`; then `boss_blast` |
 | `dynamite_lay` | 2 | 0.21 s | 0.328 | `stickLaid`. A stick that is not lit makes no sound after it |
@@ -68,7 +68,7 @@ Gain: the six-shooter's shot is 1.0. At the ear unless a reach is given. The eve
 | **His for good** (11 KB) | | | | |
 | `weapon_found` | 1 | 2.3 s | 0.219 | a weapon found for the first time, instead of the pickup's own sound |
 
-**427 KB in all.** Every file is far under 60 KB. Nothing belongs in the first load: a level names what it holds, a weapon's
+**431 KB in all.** Every file is far under 60 KB. Nothing belongs in the first load: a level names what it holds, a weapon's
 sounds go with the weapon he takes along ("wave-10-weapons/heavy_shot").
 
 ## What each one is, and why
@@ -77,16 +77,23 @@ sounds go with the weapon he takes along ("wave-10-weapons/heavy_shot").
   cannon lies small under it. In its loudest moment it is 1.3 dB over the six-shooter, a hair over one barrel of the
   shotgun and under the buffalo rifle: it is the biggest thing in one hand, and not a rifle. The hammer, the rounds and the
   gate are the six-shooter's work, lower and slower.
-- **Two six-shooters.** The left gun is the same gun a shade lower. Loading both: twelve empties over the ground, six times a
-  high click and a low one, climbing, then the two gates and the two hammers.
+- **Two six-shooters.** The left gun is the same gun a shade lower. Loading both: twelve empties over the ground, six rounds into
+  the right gun, climbing, and its gate; the same for the left, lower; both spun round the finger, and the two hammers.
 - **The lady's pistol.** A dry snap with a toy cap gun's bang as its front, no thump, and only the nearest wall answers.
   6 dB under the six-shooter.
-- **Dynamite.** A real match and a real wick. In his hand it is another wick than the one on Varn's stick, nearer and quieter.
+- **Dynamite.** A real wick, and a spit of powder where it catches. In his hand it is another wick than the one on Varn's stick, nearer and quieter.
 - **The lasso.** Real ropes: one swung, one sliding, six creaking. The loop leaves his hand 0.18 s after the press, so
   "whirled once" is one quick turn past his ear; a longer whirl would need a longer `at`.
 - **The man.** The breath knocked out of him, cut short. No cry, as asked.
 - **A weapon found.** Leather and iron coming into his hand, then three low strings of the gold stars' guitar, D, A and F
   sharp. The stars ring high and quick; this one is low and stays.
+
+## Second cut, the same day
+
+Virgil, AD's clips came after the first cut, and three sounds did not meet them (Wade, GD): `pair_reload` had both guns loaded
+at once, `dynamite_match` was a match and he has a cigar, and `pair_draw` (found here) had its hammers 0.1 s before the picture.
+All three are made again under the same names, on the moments in `assets\models\<gun>\<gun>.json`. **Their gains moved**: take the json
+too. The first cuts are in `out\_archive\wave-10-weapons-before-the-clips-2026-12-27\`.
 
 ## Not tested, and open
 

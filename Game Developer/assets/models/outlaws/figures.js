@@ -4,8 +4,11 @@
 //   figures.waiting()          the wanted man's own file is not here yet (wanted\<name>.glb)
 //   figures.held(id), .tip(id)  what a wanted man has in his hand in his own fight ({ kind, at, q }), and where its fuse burns or its blade ends
 //   figures.muzzle(id)         where the end of his barrel is now, [x, y, z], for the fire and the smoke of his shot
+//   figures.waist(id)          where a rope goes round him, { at: [x, y, z], q: [x, y, z, w] }, the loop's middle line along its y; null when he is not here
+//   A man off his feet (e.down, e.downLen; e.dragV above 0: pulled over by the rope, else a blow) falls, lies and gets up by himself.
 //   figures.on = (what, at, id, speed) => {}   his hat, his gun or he himself meets the ground ('hat', 'gun', 'down'),
-//                              or a boot of his as he walks or runs ('step'; only then speed, metres a second)
+//                              or a boot of his as he walks or runs ('step'; with speed, metres a second); 'fell': he hits the ground
+//                              alive, off his feet; 'drag' (with speed): every half metre the rope drags him
 // Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -32,6 +35,7 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
     lies(e) { const m = gang?.men.get(e.id); if (!m || e.alive || !m.down) return null; const p = m.mesh.skeleton.bones[1].getWorldPosition(new THREE.Vector3()); return [p.x, p.y - 0.13, p.z]; }, // on the ground he fell to
     struck(id, hold, colour, late) { const m = gang?.men.get(id), k = known.get(id); if (!m || !k) return; k.head = true; k.late = late ? hold : 0; m.struck({ dir: k.way, head: true, dark: hold, ink: colour }); },
     muzzle(id) { const m = gang?.men.get(id); return m && !m.dead ? m.muzzle().toArray() : null; },
+    waist(id) { const m = gang?.men.get(id); if (!m || m.dead) return null; const w = m.waist(); return { at: w.at.toArray(), q: w.q.toArray() }; },
     held(id) { return gang?.men.get(id)?.held() ?? null; },
     tip(id) { return gang?.men.get(id)?.tip() ?? null; },
     /** For a house of mirrors ({ at, from }): himself (from behind his own eyes) and the men near it, as [{ root, x, z, y, yaw }]. */
@@ -49,7 +53,7 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
         if (e.hurtT > k.hurt + 1e-6 && e.alive && !k.head) m.struck({ dir: k.way }); k.hurt = Math.max(0, e.hurtT);
         if (!e.alive && !m.dead) m.die({ dir: k.way, head: k.head, late: k.late }); k.head = false;
         const fight = e.state === 'combat';
-        m.update(dt, { x, y, z, yaw: e.yaw, ready: fight, act: e.act ?? null, actK: e.actK ?? 0, aiming: !e.act && (e.aiming || (fight && e.shotT < 0.3)), pitch: (Math.atan2(eye.y - y - 1.42, far) * 180) / Math.PI, look: e.state === 'alert' ? Math.sin(t * 1.4 + e.i) * 42 : 0, shots: e.shots, alive: true, near: !!e.peaceful && far < 6.5, fear: e.fear > 0 }, eye);
+        m.update(dt, { x, y, z, yaw: e.yaw, ready: fight, act: e.act ?? null, actK: e.actK ?? 0, down: e.alive && e.down > 0 ? e.down : 0, downLen: e.downLen || 2.4, roped: e.dragV > 0, aiming: !e.act && (e.aiming || (fight && e.shotT < 0.3)), pitch: (Math.atan2(eye.y - y - 1.42, far) * 180) / Math.PI, look: e.state === 'alert' ? Math.sin(t * 1.4 + e.i) * 42 : 0, shots: e.shots, alive: true, near: !!e.peaceful && far < 6.5, fear: e.fear > 0 }, eye);
         // behind walls, in a room that is not drawn, he is not drawn either; near a door or a window he is
         const S = out.seen; m.root.visible = !S || far < 6 || [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([a, b]) => S(x + a, y + 0.3, z + b, true));
         const sunny = m.sky.value > 0.3; if (k.sunny !== sunny) { k.sunny = sunny; m.root.traverse((o) => { if (o.isMesh) o.castShadow = sunny; }); } // indoors he throws no shadow of the sun

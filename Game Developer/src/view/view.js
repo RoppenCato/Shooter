@@ -194,7 +194,12 @@ export function createView(canvas, opts = {}) {
   const fair = makeCircus({ quality: opts.quality ?? 'high', plans: PLANS, rings: tentRing }); // Virgil, AD's circus: fetched when its level opens
   let paper = null;
   let smallBy = null; // whose ball is flying while the small things are asked: 'shot' the player's, 'outlaw' his
-  figures.on = (what, at, id, speed) => onLand?.(what, at, speed, id);
+  // Off his feet: the dust as he hits the ground, and behind him while the rope drags him.
+  figures.on = (what, at, id, speed) => {
+    if (what === 'fell') fx.thump(at[0], at[1], at[2], 0.5);
+    else if (what === 'drag') fx.thump(at[0], at[1], at[2], 0.05 * (speed ?? 4));
+    else onLand?.(what, at, speed, id);
+  };
   let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
@@ -221,29 +226,6 @@ export function createView(canvas, opts = {}) {
   const knives = makeKnives(scene, glowTex);
   const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow());
   const rope = makeRope(scene);
-  /**
-   * A man off his feet (the lasso, a blow with the heavy revolver: e.down in src/sim/enemies.js): he is tipped onto his face
-   * and up again as he stands. Wade, GD's stand-in, until Virgil, AD's men can fall and rise by themselves.
-   */
-  const tipped = new Map();
-  const lay = (g) => {
-    for (const e of g.enemies) {
-      const down = e.alive && e.down > 0;
-      if (!down && !tipped.has(e.id)) continue;
-      const root = tipped.get(e.id) ?? scene.getObjectByName(`outlaw ${e.id}`);
-      if (!root) continue;
-      if (!down) {
-        root.rotation.x = 0;
-        tipped.delete(e.id);
-        continue;
-      }
-      tipped.set(e.id, root);
-      const k = Math.min(1, (e.downLen - e.down) / 0.22) * Math.min(1, e.down / 0.55);
-      root.rotation.order = 'YXZ';
-      root.rotation.x = (Math.PI / 2) * k * k * (3 - 2 * k);
-      root.position.y += 0.17 * k;
-    }
-  };
   const blastAt = new THREE.Vector3();
   const vm = makeViewmodel();
   // Virgil, AD's beams: the sun coming in through windows and open doors (assets/look/beams.js).
@@ -609,7 +591,6 @@ export function createView(canvas, opts = {}) {
       for (const l of world.lamps) if (l.out) world.lampOut(l, false);
       paper?.reset();
       knives.reset();
-      tipped.clear();
       fx.setLight(def, world.lamps);
       thrown.clear();
       falls.length = 0;
@@ -797,7 +778,7 @@ export function createView(canvas, opts = {}) {
           if (ev.what === 'man' || ev.what === 'load' || ev.what === 'thing') cam.kick += 0.018;
           else if (ev.what === 'post') cam.dip = Math.max(cam.dip, 0.03);
           if (ev.what === 'post' || ev.what === 'miss') fx.thump(ev.x, ev.y, ev.z, 0);
-        } else if (ev.type === 'enemyDown') fx.thump(ev.x, ev.y, ev.z, 0.5);
+        }
         else if (ev.type === 'swing') vm.onEvent(ev, g);
         else if (ev.type === 'slash') {
           vm.onEvent(ev, g);
@@ -893,7 +874,6 @@ export function createView(canvas, opts = {}) {
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       figures.seen = town.seen;
       figures.sync(g, alpha, dt, t, camera);
-      lay(g);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);
       knives.sync(g, alpha, dt, t);
@@ -907,7 +887,7 @@ export function createView(canvas, opts = {}) {
       const open = probe(ex, ey, ez);
       light(g, dt, t, lit, open);
       vm.update(g, dt, t, camera, lit * eye.sunny, open, lampAtEye);
-      rope.sync(g, alpha, t, g.rope ? muzzleNow() : null, camera);
+      rope.sync(g, alpha, t, g.rope ? muzzleNow() : null, camera, g.rope?.mode === 'man' ? figures.waist(g.rope.who) : null);
 
       if (shots.length) {
         // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.

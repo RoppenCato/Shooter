@@ -1,9 +1,13 @@
 // What lies about to be picked up, as it is seen: a box of rounds, a bottle of tonic, a canteen, a gun, a key.
-// Each turns slowly and bobs a little over a soft glow, so it reads from across a room. Stand-ins made in code.
+// Each turns slowly and bobs a little over a soft glow, so it reads from across a room. The shapes are Virgil, AD's
+// (assets/models/found, 2026-12-27), fetched after the first picture; those made in code here hold their places till then.
 
 import * as THREE from 'three';
 import { PALETTE } from '../data/skies.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stepLit } from './batch.js';
+import FOUND from '../../assets/models/found/found.json';
+import foundFile from '../../assets/models/found/found.glb?url';
 import { makeStar } from '../../assets/models/star/star.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -167,18 +171,41 @@ export function makeThings(scene, glowTexture) {
     'key-iron': key(M.iron),
     'key-brass': key(M.brass),
   };
+  // His shapes by the game's own names, each with how it floats (`show`), and their one paint.
+  const his = {};
+  let paint = null;
+  new GLTFLoader().load(
+    foundFile,
+    (gltf) => {
+      gltf.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        his[o.userData.name ?? o.name] = o.geometry;
+        paint ??= stepLit(new THREE.MeshLambertMaterial({ map: o.material.map, vertexColors: true }));
+      });
+      clear(false); // what lies there already is made again of them
+    },
+    undefined,
+    (err) => console.warn('What lies about to be found did not load; the stand-ins stay.', err),
+  );
+  const shapeOf = (kind) => FOUND.same[kind] ?? kind;
   let items = new Map();
+  /** Takes the things away; `all`: the stars too. */
+  function clear(all = true) {
+    for (const [id, it] of items) {
+      if (it.star && !all) continue;
+      group.remove(it.root);
+      items.delete(id);
+      if (it.star) continue;
+      it.halo.material.dispose();
+      if (!it.his) for (const m of it.parts) if (m.geometry !== BOX) m.geometry.dispose(); // or every start leaves its bottles and stars on the card (seen by Virgil, AD)
+    }
+  }
   const eye = new THREE.Vector3();
   let last = 0;
 
   return {
     reset() {
-      for (const it of items.values()) {
-        group.remove(it.root);
-        if (it.star) continue;
-        it.halo.material.dispose();
-        for (const m of it.parts) if (m.geometry !== BOX) m.geometry.dispose(); // or every start leaves its bottles and stars on the card (seen by Virgil, AD)
-      }
+      clear();
       items = new Map();
     },
     sync(g, t) {
@@ -204,14 +231,23 @@ export function makeThings(scene, glowTexture) {
           const root = new THREE.Group();
           const spin = new THREE.Group();
           root.add(spin);
-          (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
+          const name = shapeOf(k.kind);
+          const real = !!his[name];
+          if (real) {
+            const m = new THREE.Mesh(his[name], paint);
+            const show = FOUND.models[name]?.show ?? { tilt: 0, scale: 1 };
+            m.rotation.x = show.tilt;
+            m.scale.setScalar(show.scale);
+            m.castShadow = true;
+            spin.add(m);
+          } else (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
           const important = k.kind.startsWith('key') || k.kind.startsWith('weapon') || k.kind === 'knife';
           const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
           halo.scale.setScalar(important ? 0.95 : 0.6);
           root.add(halo);
           const parts = [];
           spin.traverse((m) => m.isMesh && parts.push(m));
-          it = { root, spin, halo, parts, shade: true, phase: items.size * 1.3, up: 0.36, seen: 40 };
+          it = { root, spin, halo, parts, his: real, shade: true, phase: items.size * 1.3, up: 0.36, seen: 40 };
           items.set(k.id, it);
           group.add(root);
         }

@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-27T14:02:52.615Z",
+  "made": "2026-12-27T14:28:06.241Z",
   "sounds": {
     "heavy_shot": {
       "files": [
@@ -151,9 +151,7 @@
       "loud_db": -12,
       "target_db": -10,
       "use": "the blow with the barrel meets stone, adobe or iron. Placed where it lands, reach 8 m. On wood thud_boards, on the ground thud_dirt",
-      "gain": 0.368,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.368
     },
     "pair_left": {
       "files": [
@@ -176,24 +174,28 @@
         "pair_draw_1.wav"
       ],
       "seconds": [
-        0.351
+        0.43
       ],
-      "loud_db": -15.8,
+      "loud_db": -14.7,
       "target_db": -12.5,
-      "use": "both six-shooters come up (0.4 s)",
-      "gain": 0.427
+      "use": "both six-shooters come up, from the start of the draw: out of the leather 0.03 s, spun into the palms 0.27, the hammers 0.34 and 0.38 (Virgil, AD's moments)",
+      "gain": 0.376,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12.5 dB relative to it"
     },
     "pair_reload": {
       "files": [
         "pair_reload_1.wav"
       ],
       "seconds": [
-        3.121
+        3.2
       ],
-      "loud_db": -15.5,
+      "loud_db": -13.7,
       "target_db": -12,
-      "use": "both loaded in one move, started with the reload (3.2 s, on the beat 3.15): gates 0.21, empties 0.33 to 0.7, rounds 1.08 to 2.3, gates 2.56 and 2.67, hammers back 3.05. If the reload is broken off, stop it in 0.05 s",
-      "gain": 0.437
+      "use": "both loaded in one move, from the start of the reload, laid on Virgil, AD's moments: gates 0.20 and 0.24, empties 0.30, the right gun 1.03 to 1.53, its gate 1.63, the left 2.09 to 2.59, its gate 2.69, spun 2.98, hammers 3.10. If the reload is broken off, stop it in 0.05 s",
+      "gain": 0.355,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
     },
     "derringer_shot": {
       "files": [
@@ -285,9 +287,7 @@
       "loud_db": -15,
       "target_db": -18,
       "use": "a stick comes up (0.35 s): a coat and waxed paper",
-      "gain": 0.207,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+      "gain": 0.207
     },
     "dynamite_match": {
       "files": [
@@ -295,13 +295,15 @@
         "dynamite_match_2.wav"
       ],
       "seconds": [
-        0.599,
-        0.616
+        0.62,
+        0.62
       ],
-      "loud_db": -13.4,
+      "loud_db": -15.7,
       "target_db": -14,
-      "use": "at the event `lit`, at the ear: the match, and the fuse catches. dynamite_fuse from 0.25 s after it",
-      "gain": 0.272
+      "use": "at the event `lit`, at the ear, from the press: his cigar touches the fuse at 0.10 s and it catches (no match, for all the name). dynamite_fuse from 0.25 s after it",
+      "gain": 0.355,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
     },
     "dynamite_fuse": {
       "files": [
@@ -354,9 +356,7 @@
       "loud_db": -10.3,
       "target_db": -18,
       "use": "the lasso comes up (0.35 s): leather, and the coil in his hand",
-      "gain": 0.12,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+      "gain": 0.12
     },
     "lasso_whirl": {
       "files": [

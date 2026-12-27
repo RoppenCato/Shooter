@@ -245,7 +245,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   the six-shooter on 2, chooses what goes along before each level, and finds one or two new ones on each map; rounds of different kinds, some of
   them shared; his ranch, with his house and a board to pick a level from, between the levels (his words under "How it plays").
 - 2026-12-27: one more level, "Something that feels different from the othera". Of five ideas he took the snow: "Snow seems great! Ideas for that? Whats a good
-  location that would look bequtiful but also exciting to explorr?" The place itself is not picked yet (idea 33 in the idea bank).
+  location that would look bequtiful but also exciting to explorr?" Of three places he picked the second the
+  same day: "I like town on a cliff. Would be cool if you enter by going in on a cable cart up the mountain". What stands in the town is Wade, GD's (mine).
 
 ## Open questions
 

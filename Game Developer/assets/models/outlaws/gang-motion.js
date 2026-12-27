@@ -6,12 +6,14 @@
 //        pitch          how far up or down he aims, degrees, up positive
 //        near, fear     only a man with no gun (gun: null): somebody stands before him; it is loud
 //        look           where he looks when he is wary: degrees to his left, or null
+//        down, downLen  off his feet: seconds he still lies, and how long in all (gang-down.js; m.trip says which way he goes)
 //        act, actK      what only a wanted man does, and how far it has come, 0 to 1 (gang-acts.js) }
 //   m.fire()   m.hurt({ side, head })   m.die({ how, side })   m.dead: seconds since;  FALLS: the ways to go down
 // Angles in degrees, metres, seconds; he faces +z, his left is +x.   Virgil, AD, 2026-12-24.
 import { DEG, TAU, clamp, smooth, lerp } from './gang-frame.js';
 import { random } from './gang-dress.js';
 import { makeActs } from './gang-acts.js';
+import { makeDown, GOES, STAYS } from './gang-down.js';
 
 const add = (a, b, w = 1) => a.map((v, i) => v + (b[i] ?? 0) * w), mix = (a, b, w) => a.map((v, i) => lerp(v, b[i] ?? 0, w));
 const LEFT_DOWN = { at: [0.285, -0.40, 0.03], fingers: [-0.10, -1, 0.20], back: [0.75, 0, 0.6], on: 'chest' };
@@ -119,6 +121,8 @@ export const FALLS = {
     { t: 1.00, hips: [-0.26, 0.15, 0.08, -10, 32, 86], chest: [-20, 34, 92], head: [-20, 44, 94], footL: [0.52, -0.14, 14, 0.15, 24, 84], footR: [0.38, -0.40, -4, 0.07, 34, 86], R: H([-0.21, 0.30, 0.28], [0.2, 0.7, 0.7], [-1, 0, 0]), L: H([-0.04, -0.20, 0.29], [-0.6, -0.4, 0.6], [0.4, 0.2, 0.9]) },
   ] },
 };
+// off his feet and up again (gang-down.js), and dying as he lies there
+Object.assign(FALLS, GOES, { ropeStay: STAYS.rope, blowStay: STAYS.blow });
 const LISTS = ['hips', 'chest', 'head', 'footL', 'footR'];
 const handMix = (a, b, w) => ({ at: mix(a.at, b.at, w), fingers: mix(a.fingers, b.fingers, w), back: mix(a.back, b.back, w), on: 'chest' });
 /** A fall at a moment: the keys joined by a curve that keeps its speed through each of them. */
@@ -138,7 +142,7 @@ const jolt = (t, up, len, wave) => (t < 0 ? 0 : t < up ? t / up : Math.exp(-(t -
 export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = false } = {}) {
   const R = random('move' + seed), bare = !gun, G = HOLD[gun ?? 'six-shooter'], rest = EMPTY.rest[Math.floor(R() * EMPTY.rest.length)], A = G.aims[boss ? 0 : Math.floor(R() * G.aims.length)], own = { rate: 0.85 + R() * 0.3, lag: R() * 10, stance: R() < 0.5 ? 1 : -1, wide: 0.105 + R() * 0.03 + (girth - 1) * 0.12, slump: R() * 7, gait: 0.94 + R() * 0.14 };
   let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0, trod = [], wo = 0, wd = 0;
-  const acts = boss ? makeActs() : null, skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
+  const down = makeDown(readFall, G.grip === 'long'), acts = boss ? makeActs() : null, skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
   const toward = (x, to, rate, dt) => x + (to - x) * (1 - Math.exp(-rate * dt));
 
   function gait(s, dir) { // the two feet, and how far each leg is forward
@@ -160,9 +164,11 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
     acts,
     /** The feet that came down in this step(): 'footL', 'footR'. None while he stands or falls. */
     get trod() { return trod; },
+    /** Off his feet: how 'rope' (pulled over, onto his face) or 'blow' (onto his back), side 1 or -1. `off`: null or how he lies now. */
+    trip(o) { if (!dead) down.go(o); }, get off() { return down.on; },
     fire() { shot = 0; }, hurt(o = {}) { hit = 0; hurt = { side: 1, head: false, ...o }; },
-    /** until: the second he meets the ground when he goes over an edge. */
-    die({ how = 'back', side = 1, until = 0 } = {}) { if (!dead) dead = { t: 0, how, side, from: last, until, drift: until ? [0, 0] : [vs, vf] }; return FALLS[how]; },
+    /** until: the second he meets the ground when he goes over an edge; soft: how long he takes from how he was into the fall. */
+    die({ how = 'back', side = 1, until = 0, soft = 0.09 } = {}) { if (!dead) dead = { t: 0, how, side, from: last, until, soft, drift: until ? [0, 0] : [vs, vf] }; return FALLS[how]; },
     step(dt, s = {}) {
       time += dt; shot += dt; hit += dt; trod = [];
       if (dead) { dead.t += dt; return falling(dt); }
@@ -201,18 +207,19 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
         p.hips = add(p.hips, [shake, -0.40 * d, -0.10 * d, 0, 12 * d, 0]); p.chest = add(p.chest, [0, 34 * d - 3 * o, 0]); p.head = add(p.head, [0, 30 * d - 4 * o, 0]); p.footL = add(p.footL, [0.05 * d, 0.10 * d, 6 * d]); p.footR = add(p.footR, [-0.05 * d, -0.12 * d, -8 * d]);
         if (ow.w > 0.02) p.handR.push([clamp(ow.w * 0.9), { at: [-0.06, -0.06, 0.24], fingers: [0.8, 0.3, 0.1], back: [-0.3, 0, 1], on: 'chest' }]);
       }
-      if (acts) acts.step(dt, s, p, { go, hurt: ow, time }); cloth(p, dt, v); last = p; return p;
+      if (acts) acts.step(dt, s, p, { go, hurt: ow, time }); const o = down.step(dt, s, p, { v, hurt: ow, time }); if (o) trod = []; cloth(p, dt, v, o); last = p; return p;
     },
   };
   function kick(t) { return { w: jolt(t, 0.028, G.kick.len, 9) }; }
   function hurtNow() { const w = jolt(hit, 0.04, 5.2, 4), s = hurt.side; return { w: Math.max(0, w), pitch: -30 * w, yaw: 30 * s * w, roll: 12 * s * w }; }
-  function cloth(p, dt, v) {
+  function cloth(p, dt, v, off) {
     const leg = (f) => Math.atan2(f[1] - p.hips[2], 0.82) / DEG, fl = leg(p.footL), fr = leg(p.footR), wind = 2.2 * Math.sin(time * 1.3 + own.lag) + 1.4 * Math.sin(time * 2.9);
     const to = [Math.max(0, fl) * 0.85 + 2 + vf * -1.5, Math.max(0, -fl) * 0.7 + 4 + vf * 4.2 + wind, Math.max(0, -fr) * 0.7 + 4 + vf * 4.2 + wind * 0.8, Math.max(0, fr) * 0.85 + 2 + vf * -1.5], jerk = 5 * jolt(shot, 0.05, 6, 8) + 12 * jolt(hit, 0.05, 5, 6);
-    p.skirt = skirt.map((q, i) => { [q[0], q[1]] = spring(q[0], q[1], to[i] + (i === 1 || i === 2 ? -1 : 1) * jerk * -1, 95, 8.5, dt); [q[2], q[3]] = spring(q[2], q[3], clamp(-vs * 5 + wind, -20, 20) * (i === 1 || i === 2 ? -1 : 1), 60, 7, dt); return [clamp(q[0], -8, 60), q[2], clamp(q[1] * 0.10, -14, 18) + 3]; });
+    if (off) for (let i = 0; i < 4; i++) to[i] = lerp(lerp(to[i], 16, off.w), off.skirt[i], off.lie);
+    p.skirt = skirt.map((q, i) => { [q[0], q[1]] = spring(q[0], q[1], to[i] + (i === 1 || i === 2 ? -1 : 1) * jerk * -1, 95, 8.5, dt); [q[2], q[3]] = spring(q[2], q[3], clamp(-vs * 5 + wind, -20, 20) * (i === 1 || i === 2 ? -1 : 1), 60, 7, dt); return [clamp(q[0], off ? -22 : -8, 60), q[2], clamp(q[1] * 0.10, -14, 18) + 3]; });
   }
   function falling(dt) {
-    const F = FALLS[dead.how], m = dead.side, a = F.air, t = !dead.until || dead.t < a ? dead.t : dead.t < dead.until ? a + ((dead.t - a) * (F.down - a)) / (dead.until - a) : F.down + dead.t - dead.until, f = readFall(F, t), blendIn = smooth(t, 0, 0.09), from = dead.from ?? f, slide = (1 - Math.exp(-t * 5)) / 5, dx = dead.drift[0] * slide * 0.7, dz = dead.drift[1] * slide * 0.7;
+    const F = FALLS[dead.how], m = dead.side, a = F.air, t = !dead.until || dead.t < a ? dead.t : dead.t < dead.until ? a + ((dead.t - a) * (F.down - a)) / (dead.until - a) : F.down + dead.t - dead.until, f = readFall(F, t), blendIn = smooth(t, 0, dead.soft), from = dead.from ?? f, slide = (1 - Math.exp(-t * 5)) / 5, dx = dead.drift[0] * slide * 0.7, dz = dead.drift[1] * slide * 0.7;
     // the fall seen in a mirror when he goes the other way
     const mir = (a) => (m > 0 ? a : a.map((v, i) => (i === 0 || i === 3 || i === 5 ? -v : v))), turn3 = (a) => (m > 0 ? a : [-a[0], a[1], -a[2]]), foot = (a) => (m > 0 ? a : [-a[0], a[1], -a[2], a[3], a[4], -(a[5] ?? 0)]), hand = (h) => (m > 0 ? h : { at: [-h.at[0], h.at[1], h.at[2]], fingers: [-h.fingers[0], h.fingers[1], h.fingers[2]], back: [-h.back[0], h.back[1], h.back[2]], on: 'chest' });
     const q = { hips: mir(f.hips), chest: turn3(f.chest), head: turn3(f.head), footL: foot(m > 0 ? f.footL : f.footR), footR: foot(m > 0 ? f.footR : f.footL), R: hand(m > 0 ? f.R : f.L), L: hand(m > 0 ? f.L : f.R) };
