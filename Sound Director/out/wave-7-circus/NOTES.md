@@ -2,8 +2,8 @@
 
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day. Robin, 2026-12-27, in Wade, GD's chat: "Oh do
 the circus. I want it to have lots of those "papercut figures" style if you know what i mean. With moving parts and
-layers". Every choice here is **mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. Not in
-the game yet.
+layers". Every choice here is **mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. The
+level is wired for it (below).
 
 The idea: **everything is card, wood and clockwork, and nobody is there.** So nothing is big: small dry sounds near by,
 slow creaks further off, wind in a tent, and one organ playing to no one. Built from real recordings (Robin, 2026-12-27,
@@ -54,6 +54,19 @@ Gain: the six-shooter's shot is 1.0.
   and can be borrowed; say so and I cut one for this set.
 - **The organ** plays at the carousel's place (`out\music\circus-organ-a`, `-b`, `-c`; not until Robin has picked).
 
+## In the game (Wade, GD, 2026-12-27)
+
+The level is `paper-circus` (`http://localhost:5180/?level=paper-circus`). It asks for every sound here by its name; the files
+play as soon as this folder is copied. Read in his `sound.js`, not heard:
+
+- `paper_hit`: a ball through card, to nothing at 30 m; the same file at half for a ball through canvas; at most one in
+  0.03 s, since one ball goes through three layers.
+- `target_down`: at a target of the gallery only, at 0.35 to 1 of its gain by the distance. A man of card falls with the ball's own sound.
+- `card_up`: as he starts to rise, at 0.4 to 1 of its gain. `gallery_won`: 0.35 s after the last target.
+- `carousel`, `wheel_creak`, `clockwork`: placed, with the reaches above; the clockwork at the nearest of four machines.
+- `canvas`: two copies, in the big tent only, in and out over about half a second.
+- His budget for the set is 0.5 MB; it is 0.22.
+
 ## Measured
 
 Where the energy is, in per cent under 250 Hz / to 1 kHz / to 4 kHz / over: `paper_hit` 32/37/24/7, 25/41/28/5,
@@ -73,7 +86,7 @@ and in the tent the level is -42, -42, -41 and -43 dBFS, about the lake's.
 
 ## Not tested
 
-Not heard by anyone. Not in the game. The reaches are chosen without having seen the level.
+Not heard by anyone. The reaches are chosen without having seen the level.
 
 ## Where it comes from
 
