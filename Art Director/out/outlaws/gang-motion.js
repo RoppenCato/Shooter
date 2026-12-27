@@ -47,6 +47,8 @@ const HOLD = {
   },
 };
 
+HOLD.sharps = HOLD.rifle; // Abel Marten's, longer, held the same
+
 // ---- a man with no gun: how his hands rest, one way each man; open and up when somebody armed stands before him; over his
 // head when it is loud. All from the chest.
 const pair = (at, fingers, back, elbow) => ({ L: { at, fingers, back, on: 'chest' }, R: { at: [-at[0], at[1], at[2]], fingers: [-fingers[0], fingers[1], fingers[2]], back: [-back[0], back[1], back[2]], on: 'chest' }, eL: elbow, eR: [-elbow[0], elbow[1], elbow[2]] });
@@ -142,7 +144,7 @@ const jolt = (t, up, len, wave) => (t < 0 ? 0 : t < up ? t / up : Math.exp(-(t -
 export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = false } = {}) {
   const R = random('move' + seed), bare = !gun, G = HOLD[gun ?? 'six-shooter'], rest = EMPTY.rest[Math.floor(R() * EMPTY.rest.length)], A = G.aims[boss ? 0 : Math.floor(R() * G.aims.length)], own = { rate: 0.85 + R() * 0.3, lag: R() * 10, stance: R() < 0.5 ? 1 : -1, wide: 0.105 + R() * 0.03 + (girth - 1) * 0.12, slump: R() * 7, gait: 0.94 + R() * 0.14 };
   let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0, trod = [], wo = 0, wd = 0;
-  const down = makeDown(readFall, G.grip === 'long'), acts = boss ? makeActs() : null, skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
+  const down = makeDown(readFall, G.grip === 'long'), acts = boss ? makeActs(G.grip) : null, skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
   const toward = (x, to, rate, dt) => x + (to - x) * (1 - Math.exp(-rate * dt));
 
   function gait(s, dir) { // the two feet, and how far each leg is forward
@@ -215,6 +217,7 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
   function cloth(p, dt, v, off) {
     const leg = (f) => Math.atan2(f[1] - p.hips[2], 0.82) / DEG, fl = leg(p.footL), fr = leg(p.footR), wind = 2.2 * Math.sin(time * 1.3 + own.lag) + 1.4 * Math.sin(time * 2.9);
     const to = [Math.max(0, fl) * 0.85 + 2 + vf * -1.5, Math.max(0, -fl) * 0.7 + 4 + vf * 4.2 + wind, Math.max(0, -fr) * 0.7 + 4 + vf * 4.2 + wind * 0.8, Math.max(0, fr) * 0.85 + 2 + vf * -1.5], jerk = 5 * jolt(shot, 0.05, 6, 8) + 12 * jolt(hit, 0.05, 5, 6);
+    if (p.flare > 0.01) for (let i = 0; i < 4; i++) to[i] += 46 * p.flare; // he spins: the coat stands out
     if (off) for (let i = 0; i < 4; i++) to[i] = lerp(lerp(to[i], 16, off.w), off.skirt[i], off.lie);
     p.skirt = skirt.map((q, i) => { [q[0], q[1]] = spring(q[0], q[1], to[i] + (i === 1 || i === 2 ? -1 : 1) * jerk * -1, 95, 8.5, dt); [q[2], q[3]] = spring(q[2], q[3], clamp(-vs * 5 + wind, -20, 20) * (i === 1 || i === 2 ? -1 : 1), 60, 7, dt); return [clamp(q[0], off ? -22 : -8, 60), q[2], clamp(q[1] * 0.10, -14, 18) + 3]; });
   }

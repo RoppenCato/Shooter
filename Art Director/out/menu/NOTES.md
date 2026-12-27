@@ -6,6 +6,7 @@ Robin picked look 2 on 2026-12-27 (in Wade, GD's chat): "The second one". Wade, 
 ## The six wanted men, `men\`
 
 `crane.webp`, `varn.webp`, `hollis.webp`, `rook.webp`, `shrike.webp`, `quill.webp`: 29 to 37 KB each, 194 KB in all.
+And `marten.webp`, Abel Marten (2026-12-27), 44 KB: his wolf's ears begin at 133 from the top; he stands where the other five stand.
 
 - **720 by 920 dots**, one ink `#21161f` on clear ground, no other colour. Sharp up to about 1 dot to 1 on the screen.
 - **The head is at the same place in every one:** 1 dot is 1 millimetre of the man, the eyes about 415 from the top, the middle of the face

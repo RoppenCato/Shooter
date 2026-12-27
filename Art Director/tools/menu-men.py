@@ -1,8 +1,8 @@
 # The engraved men, halved and written as .webp for the game's menus: work/menu/men/*-print.png -> out/menu/men/*.webp
-# python tools/menu-men.py        and a sheet of all six on paper: out/menu/men.jpg
+# python tools/menu-men.py        and a sheet of all seven on paper: out/menu/men.jpg
 import os, json
 from PIL import Image
-N=['crane','varn','hollis','rook','shrike','quill']; os.makedirs('out/menu/men',exist_ok=True); ims=[]; data={}
+N=['crane','varn','hollis','rook','shrike','quill','marten']; os.makedirs('out/menu/men',exist_ok=True); ims=[]; data={}
 for n in N:
     if not os.path.exists(f'work/menu/men/{n}-print.png'): continue
     a=Image.open(f'work/menu/men/{n}-print.png').convert('RGBA').getchannel('A').resize((720,920),Image.BOX)

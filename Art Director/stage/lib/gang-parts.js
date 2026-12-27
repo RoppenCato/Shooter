@@ -280,5 +280,12 @@ export function cutGuns() {
     add(S([[34, -2], [34, -34], [150, -28], [176, -6]], 40), 'wood'); add(S([[-36, 8], [-70, 6], [-112, -14], [-152, -52], [-176, -98], [-152, -112], [-112, -78], [-74, -44], [-46, -34], [-36, -30]], 32), 'wood');
     { const o = [[-4, -36], [-12, -60], [-34, -64], [-54, -44], [-46, -34]]; add(S(o, 8), 'steel'); }
   });
+  make('sharps', 0.84, (add) => { // one round at a time: a long eight-sided barrel, a block that falls, a glass as long as the barrel, hide round its wrist
+    add(S([[64, 17], [-34, 17], [-50, 6], [-52, -34], [56, -36], [66, -22]], 32), 'steel'); add(S([[44, 8], [10, 8], [10, -40], [44, -40]], 34), 'edge'); add(S([[-24, 14], [-34, 40], [-46, 42], [-44, 12]], 9).translate(-17, 0, 0), 'edge');
+    stock(add, -392, 66, 34); add(S([[-384, -30], [-399, -30], [-406, -92], [-391, -92]], 36), 'brass'); guard(add, -110);
+    add(tube(14.5, 60, 840, 4, 0, 8, 11.5), (z) => (z > 0.6 ? 'edge' : 'steel')); add(new THREE.CircleGeometry(6.4, 7).translate(0, 4, 840.6), 'dark'); add(S([[64, 6], [64, -30], [330, -25], [346, -8], [338, 5]], 38), 'wood'); add(tube(17, 336, 350, -8, 0, 7), 'brass');
+    add(tube(8.6, -70, 560, 45, 0, 7), 'brass'); add(tube(12, -92, -66, 45, 0, 7), 'steel'); add(tube(11.5, 552, 580, 45, 0, 7), 'steel'); add(new THREE.CircleGeometry(9, 7).translate(0, 45, 580.6), '#9fd6dc'); for (const z of [-20, 470]) add(S([[z, 14], [z + 16, 14], [z + 14, 54], [z + 2, 54]], 12), 'steel');
+    for (const [z, y, r] of [[-86, -22, 25], [-99, -27, 26], [-112, -32, 27], [196, -11, 23.5], [210, -11, 23.5], [224, -11, 23]]) add(tube(r, z - 5, z + 5, y, 0, 8), '#e4d6b4'); // hide, wound on wet
+  });
   return out;
 }

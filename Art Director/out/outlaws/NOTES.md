@@ -6,6 +6,28 @@ Robin, 2026-12-24: "making the enemies look more detailed"; then, of the three s
 variations to them so they dont all look the same when spawned random". So number 1 (cut from planes) is the gang and
 number 2 (the portrait) is the wanted man. What the variations are, and how they move, is mine.
 
+## New, 2026-12-27: Abel Marten, the trapper of Silver Stair
+
+The seventh wanted man; the name, the place and the fight are Wade, GD's, the look is mine. Picture: `marten.jpg`.
+
+White on white, so that he can be gone in the snow, and dark or red where you must find him again: a coat of white pelts in nine
+rows to his shins, dark fur where it closes, pegs of horn; a grey wolf's skin over his head and shoulders, its ears up, its teeth
+over his brow; two snowshoes crossed on his back; two traps on chains at his belt, which swing with the coat; bound hide boots; frost
+in a black beard; and one red scarf, the only red on him. His rifle is new, `sharps`: one round, a long eight-sided barrel, a brass
+glass on top, wet hide wound round its wrist.
+
+- `wanted\marten.glb`, 0.94 MB, fetched when his level starts like the others. 13 460 triangles near, 4 952 far. His rifle is in the
+  same file, so `outlaws.glb` has not changed.
+- **His file asks for his id `marten`**, as `silver-stair.js` has it. Nothing to change on your side but the copy.
+- **Two moves of his own**, played by the words your rules already say: `reload` (1.7 s, a long gun's: the lever down at 0.17 of it, a
+  round out of the belt, in at 0.62, the lever slapped shut at 0.80) and `whirl` (0.55 s: down and away, round with the arm thrown up at
+  0.62, low at the end; the coat stands out round him).
+- **To copy:** `figures.js`, `outlaws.js`, `gang-motion.js`, `gang-acts.js`, `wanted\marten.glb`; and `..\menu\men\marten.webp`, his engraved
+  picture for the bills.
+- Seen in the game, in a copy with your newest files: a whole fight, he sees you, aims, fires, loads, fires, whirls, and is gone with a trap
+  where he stood; 7, 12 and 15 m off, in sun and shade, in his den; in the stage walking, running, shot down (the wolf comes off his head).
+- Not tested: a slow line; a weak laptop; your tests with these files.
+
 ## New, 2026-12-27: six wanted men, one for each level
 
 Robin: "add a boss to each level that you can find deep in the level somewhere." Names, places and ids are Wade, GD's; the looks are

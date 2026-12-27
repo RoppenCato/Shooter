@@ -84,3 +84,5 @@ when they matter), what was made and where (`out\<name>\`, the tool), what is wa
 - 2026-12-27: two stills of the mine cart into the mountain sent into the chat (`out\concepts-cliff\cart-in.jpg`, `cart-hall.jpg`), on Wade, GD's line. Mine: the track swings 20 m out over the cloud, the ice on the north wall, a hole in the roof of the hall. **Waiting for Robin's word.** Virgil, AD.
 
 - 2026-12-27: Silver Stair, the town in the snow (Robin: "It should be more like this look"): the light "alpine", the rock with its snow, pines, a sea of cloud in round heaps, the peaks. `out\silver-stair\`.
+- 2026-12-27: the houses of Silver Stair in lapped boards with painted windows and hanging snow, `out\silver-stair\` (houses.patch); in the game the same day.
+- 2026-12-27: Abel Marten, the trapper: white pelts and a wolf over his head, his own rifle, his loading and his whirl, his engraved picture. `out\outlaws\`.

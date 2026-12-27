@@ -38,6 +38,7 @@ class Sewn {
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 4)); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.clearGroups(); g.morphAttributes = {}; this.list.push(g); return this;
   }
 }
+const GRIP_HAND = { f: [[52, 62, 30, 1], [55, 64, 32, 0], [58, 66, 34, -1], [62, 68, 36, -2]], t: [34, 4, -30, 18, 22] }; // round the fore end of a long gun
 const LOOSE_HAND = { f: [[22, 38, 20, 3], [30, 46, 25, 1], [38, 52, 29, -1], [47, 57, 32, -4]], t: [18, 6, -12, 16, 20] };
 
 /** A wanted man: { name, near, far, canvas }. man.wear(X) puts on what he wears over it; bulk and slim his girth; vest, sleeves, scarf: false leaves one out (vest 'shirt': a shirt all round); hat: { reach, curl, high } or { opts, bowler, top, cap }, mini: { k, at, nod, tilt } a hat far too small; who.clown: a painted face; shoe: see boot(). */
@@ -112,7 +113,7 @@ export function cutWanted(man = WANTED[0]) {
     const roll = [[0.82, 0.052, 0.050, 0.052, 0.052, 2], [0.83, 0.064, 0.060, 0.062, 0.062, 2], [0.92, 0.066, 0.061, 0.064, 0.064, 2], [1.0, 0.062, 0.057, 0.060, 0.060, 2], [1.01, 0.046, 0.044, 0.046, 0.046, 2]];
     pile.add('cloth', sleeve(L, fat(roll), 12, { soft: 0.16, crease: 40, fold: (a, s) => 0.0018 * Math.sin(a * 3 + s * 12) }), '#c0b598');
     pile.add('skin', sleeve(L, fat(fore), 12, { s: [0.86, 1.0, 1.15, 1.32, 1.55, 1.78, 1.93, 2.03], soft: 0.16 }), tone.base); }
-    const { g, m } = hand(H, left ? LOOSE_HAND : TRIGGER_HAND, { left, elbow: L.b, which: left ? 'cut' : 'full', size: man.arms ? 1.1 : 1 }); pile.tag = left ? 'handL' : 'handR'; pile.add(man.gloves ? 'cloth' : 'skin', g, man.gloves ?? tone.base, m);
+    const { g, m } = hand(H, left ? (man.grips ? GRIP_HAND : LOOSE_HAND) : TRIGGER_HAND, { left, elbow: L.b, which: left ? 'cut' : 'full', size: man.arms ? 1.1 : 1 }); pile.tag = left ? 'handL' : 'handR'; pile.add(man.gloves ? 'cloth' : 'skin', g, man.gloves ?? tone.base, m);
   }
 
   pile.tag = 'body'; // ---- the trousers
@@ -124,6 +125,7 @@ export function cutWanted(man = WANTED[0]) {
     const b = boot({ n: 12, ...man.shoe }); pile.tag = k > 0 ? 'footL' : 'footR'; pile.add('cloth', b.vamp, C.boot, F); pile.add('cloth', b.sole, C.sole, F); pile.add('cloth', b.heel, C.sole, F);
   }
 
+  if (man.belt !== false) {
   pile.tag = 'hips'; // ---- the belt of cartridges, low on the gun's side; its buckle; the holster
   const by = (a) => 0.945 + 0.030 * Math.sin(a * DEG);
   pile.add('cloth', strap(steps(0, 360, 26).slice(0, 26).map((a) => [B.at(a, by(a), 0.014), B.out(a, by(a))]), 0.052, 0.006, { loop: true }), C.belt);
@@ -131,6 +133,7 @@ export function cutWanted(man = WANTED[0]) {
   { const f = Frame.ways(B.at(0, by(0), 0.022), B.out(0, by(0)), V(0, 1, 0)); pile.add('cloth', cut(plate([[-0.032, -0.025], [0.032, -0.025], [0.032, 0.025], [-0.032, 0.025]], 0.006, 0.0015)), C.brass, f); pile.add('cloth', cut(plate([[-0.021, -0.015], [0.021, -0.015], [0.021, 0.015], [-0.021, 0.015]], 0.004)).translate(0, 0, 0.003), '#6b4f26', f); }
   { const a = -84, f = Frame.ways(B.at(a, by(a) - 0.035, 0.045), B.out(a, by(a)), V(0.05, 1, 0.1)); const o = [[-0.05, 0.055], [0.046, 0.062], [0.05, 0.0], [0.036, -0.11], [0.02, -0.195], [-0.016, -0.2], [-0.034, -0.11], [-0.046, -0.02]]; pile.add('cloth', cut(plate(o, 0.038, 0.010)), (p, n) => C.belt, f); pile.add('cloth', cut(plate([[-0.054, 0.0], [0.054, 0.006], [0.052, -0.022], [-0.05, -0.028]], 0.046, 0.006)), C.beltEdge, f); }
 
+  }
   pile.tag = 'neck'; // ---- the neck, the neckerchief, the head, the hat
   const nk = (y, rx, rf, rb, z) => Array.from({ length: 14 }, (_, j) => { const a = (j / 14) * TAU; return J.neck.o.clone().lerp(J.head.o, clamp((y - 0) / 0.07)).add(J.chest.dir(Math.sin(a) * rx, y > 0.07 ? y - 0.07 : y < 0 ? y : 0, Math.cos(a) * (Math.cos(a) > 0 ? rf : rb) + z)); });
   pile.add('skin', skin([nk(-0.02, 0.066, 0.055, 0.068, -0.006), nk(0.03, 0.059, 0.052, 0.064, -0.008), nk(0.07, 0.057, 0.052, 0.064, -0.012), nk(0.115, 0.055, 0.050, 0.062, -0.018)], {}), tone.base);
@@ -150,7 +153,7 @@ export function cutWanted(man = WANTED[0]) {
   // one picture for all of him: the clothes on the left, the head at the upper right, white below it
   const sheet = document.createElement('canvas'); sheet.width = sheet.height = 1024; const sg = sheet.getContext('2d'); sg.imageSmoothingQuality = 'high'; sg.fillStyle = '#fff'; sg.fillRect(0, 0, 1024, 1024); sg.drawImage(pic.canvas, 0, 0, 640, 1024); sg.drawImage(headPicture(who, tone, 768), 640, 0, 384, 768); sg.fillRect(0, 1012, 12, 12);
   const near = mergeVertices(mergeGeometries(pile.list, false), 1e-5), far = thin(mergeGeometries(pile.list, false), 0.042); near.boundingSphere = new THREE.Sphere(V(0, 0.95, 0), 1.7);
-  return { name: man.name, near, far, canvas: sheet, triangles: near.index.count / 3, tall: man.tall ?? 1.015, girth: man.girth ?? 1.05 };
+  return { name: man.name, near, far, canvas: sheet, triangles: near.index.count / 3, tall: man.tall ?? 1.015, girth: man.girth ?? 1.05, gun: man.gun ?? 'six-shooter' };
 }
 
 /** The neckerchief: a rolled band round the neck, its point hanging in the open collar, the knot behind on one side. */

@@ -1,6 +1,6 @@
 // What only a wanted man does, laid over the way they all move (gang-motion.js): Crane waits for the draw and fills his gun,
 // Varn throws and puts out the lamps, Hollis pulls the valve, Rook calls, draws his sabre, runs, and is out of breath, Shrike lifts
-// a cask and brings his mallet down, Quill laughs. The word and how far it has come are the rules' own (e.act, e.actK).
+// a cask and brings his mallet down, Quill laughs, Marten fills his one-shot rifle (`load`: his `reload`) and is gone in the snow (`whirl`). The word and how far it has come are the rules' own (e.act, e.actK).
 //   const a = makeActs();   a.step(dt, { act, actK, aiming }, p, { go, hurt, time })   changes the stance p, before it is stood up
 //   a.hold: [{ kind, by }]  what is in his hands now       a.away: 0 to 1, his gun is in its holster
 // Keys: `t` 0 to 1 is the act, above 1 the seconds after it: the arm that has thrown still swings. Hands from the chest, or from
@@ -13,6 +13,8 @@ const mix = (a, b, w) => a.map((v, i) => lerp(v, b[i] ?? 0, w)), N = (v) => V(..
 const H = (at, fingers, back) => ({ at, fingers: N(fingers), back: N(back) }), W = (h) => ({ ...h, world: true }), R = (g, l, f) => round('R', g, l, f), L = (g, l, f) => round('L', g, l, f);
 /** The right hand as it lies on his gun. */
 const G = (at, aim) => { const f = handOnGun(new Frame(V(...at), turn(aim))); return { at: f.o.toArray(), fingers: f.dir(0, 0, 1).toArray(), back: f.dir(0, 1, 0).toArray() }; };
+/** Both hands on a long gun: where it is, how it points, where along it the left hand lies (metres from its grip) and how. */
+const LG = (at, aim, l, fingers = [-0.70, 0.45, 0.45], back = [0.5, -0.85, 0]) => { const g = new Frame(V(...at), turn(aim)), f = handOnGun(g, 'long'), q = Frame.ways(V(), V(...fingers), V(...back)); const L = new Frame(g.at(...l), g.q.clone().multiply(q.q)); return { R: { at: f.o.toArray(), fingers: f.dir(0, 0, 1).toArray(), back: f.dir(0, 1, 0).toArray() }, L: { at: L.o.toArray(), fingers: L.dir(0, 0, 1).toArray(), back: L.dir(0, 1, 0).toArray() } }; };
 export const HOLSTER = { at: [-0.222, -0.020, 0.030], aim: [0, 86, 0], on: 'hips' };
 const SHEATH = G([-0.222, -0.350, 0.030], [0, 86, 0]), eOut = { eR: [-0.9, -0.3, -0.5], eL: [0.9, -0.3, -0.5] }, LOW = G([-0.300, -0.400, 0.150], [-10, 48, 0]);
 const FEET = { footL: [0.13, 0.05, 14, 0, 0], footR: [-0.15, -0.05, -20, 0, 0] }, WIDE = { footL: [0.20, 0.07, 22, 0, 0], footR: [-0.22, -0.07, -28, 0, 0] }, APART = { footL: [0.27, 0.05, 26, 0, 0], footR: [-0.29, -0.07, -32, 0, 0] };
@@ -36,6 +38,24 @@ export const ACTS = {
     { t: 1.12, hips: [0, 0.865, 0, 0, 0, 0], chest: [0, 0, 0], head: [0, 4, 0], ...APART, R: G([-0.20, -0.04, 0.34], [2, 0, 0]), L: H([0.33, -0.12, 0.20], [0.3, -0.2, 0.9], [0.7, 0.6, 0.2]), eR: [-0.8, -0.4, -0.7], eL: [0.9, 0, -0.6] },
   ] },
   reload: loading(),
+  /** One round at a time: the lever down, a long one out of his belt, in at the breech, the lever slapped shut. 1.7 seconds; the lever at 0.17, the round in at 0.62, shut at 0.80. */
+  load: { in: 0.10, hold: 0, out: 0.16, keys: (() => { const base = { hips: [0.01, 0.870, -0.04, 20, 4, 0], chest: [14, 13, -2], ...FEET, eR: [-0.9, -0.5, -0.4], eL: [0.9, -0.5, -0.2] }, a = [-0.150, -0.215, 0.250], m = [40, -28, 16], belt = H([0.180, -0.345, 0.170], [-0.75, -0.55, 0.05], [0.35, -0.2, 0.9]); return [
+    { t: 0.07, ...base, chest: [6, 9, -2], head: [0, 6, 0], ...LG([-0.135, -0.150, 0.290], [30, -18, 6], [0.040, -0.045, 0.200]) },
+    { t: 0.17, hit: true, ...base, chest: [12, 18, -3], head: [2, 18, 2], ...LG([-0.150, -0.245, 0.240], [44, -36, 22], [0.040, -0.045, 0.160]) },
+    { t: 0.32, ...base, head: [6, 24, 2], R: LG(a, m, [0, 0, 0]).R, L: belt },
+    { t: 0.40, ...base, head: [-10, 6, 0], R: LG(a, m, [0, 0, 0]).R, L: { ...belt, at: [0.182, -0.335, 0.172] } },
+    { t: 0.55, ...base, head: [10, 28, 3], ...LG(a, [40, -30, 16], [0.050, 0.075, -0.120], [-0.6, -0.5, 0.6], [0.7, 0.6, 0.2]) },
+    { t: 0.62, hit: true, ...base, chest: [13, 16, -2], head: [10, 29, 3], ...LG([-0.150, -0.222, 0.246], [40, -29, 16], [0.040, 0.045, -0.050], [-0.6, -0.5, 0.6], [0.7, 0.6, 0.2]) },
+    { t: 0.72, ...base, head: [2, 14, 0], ...LG([-0.150, -0.235, 0.240], [38, -24, 14], [0.060, 0.010, 0.090], [-0.7, 0.3, 0.5], [0.6, -0.6, 0]) },
+    { t: 0.80, hit: true, ...base, chest: [8, 8, -2], head: [-4, 2, 0], ...LG([-0.135, -0.140, 0.290], [32, -34, 0], [0.035, -0.045, 0.235]) },
+    { t: 1, ...base, hips: [0, 0.885, -0.02, 8, 3, 0], chest: [2, 8, 0], head: [0, 2, 0], ...LG([-0.130, -0.165, 0.275], [34, -24, 0], [0.035, -0.045, 0.235]) },
+  ]; })() },
+  /** Down, round, and the snow goes up with his arm: when it falls he is not there. */
+  whirl: { in: 0.05, hold: 0.02, out: 0.12, flare: true, keys: [
+    { t: 0.26, hips: [-0.03, 0.780, 0.02, -34, 8, 0], chest: [-62, 20, -4], head: [-8, 8, 0], ...WIDE, R: LG([-0.260, -0.300, 0.120], [16, 30, 0], [0, 0, 0]).R, L: H([-0.170, -0.330, 0.260], [-0.6, -0.8, 0.1], [0.2, 0.2, 1]), eR: [-0.9, 0, -0.6], eL: [0.8, 0.1, 0.5] },
+    { t: 0.62, hit: true, hips: [0.02, 0.830, 0, 30, 0, 0], chest: [66, -8, 8], head: [8, -8, 0], ...APART, R: LG([-0.290, -0.260, 0.100], [30, 34, 0], [0, 0, 0]).R, L: H([0.440, 0.430, 0.060], [0.55, 0.80, -0.1], [0.4, -0.2, -0.9]), eR: [-0.9, 0, -0.6], eL: [0.9, -0.2, -0.4] },
+    { t: 1, hips: [0, 0.560, -0.06, 48, 22, 0], chest: [84, 38, 6], head: [4, 20, 0], ...APART, R: LG([-0.280, -0.280, 0.080], [20, 20, 0], [0, 0, 0]).R, L: H([0.160, 0.400, 0.340], [-0.7, 0.45, 0.5], [0.3, 0.8, 0.2]), eR: [-0.9, 0, -0.6], eL: [0.9, 0.4, 0.2] },
+  ] },
   /** Overarm with the left; the gun stays in his right. */
   throw: { in: 0.07, hold: 0.16, out: 0.20, thing: { kind: 'dynamite', by: 'L', from: 0.16, to: 1 }, keys: [
     { t: 0.15, hips: [0, 0.870, 0, 10, 6, 0], chest: [8, 22, 4], head: [0, 6, 0], footL: [0.14, -0.06, 26, 0, 0], footR: [-0.12, 0.10, -8, 0, 0], R: LOW, L: L([0.130, -0.320, 0.200], [0.1, 0.9, 0.3], [-0.8, 0, 0.5]), ...eOut },
@@ -123,12 +143,13 @@ export function readAct(A, t) {
   for (const k of BODY) { const r = row((s) => s[k]); if (r) out[k] = r; } for (const k of ['R', 'L']) out[k] = { at: row((s) => s[k].at), fingers: mix(a[k].fingers, b[k].fingers, e), back: mix(a[k].back, b[k].back, e) }; return out;
 }
 
-export function makeActs() {
+/** grip: 'pistol', or 'long' for a man whose gun takes both hands. */
+export function makeActs(grip = 'pistol') {
   let stack = [], name = null, before = 0, away = 0, hold = [];
   return {
     get hold() { return hold; }, get away() { return away; }, get on() { return stack.length > 0; },
     step(dt, s, p, { go = 0, hurt = null, time = 0 } = {}) {
-      const act = ACTS[s.act] ? s.act : null, k = s.actK ?? 0, top = stack[stack.length - 1];
+      const act = s.act === 'reload' && grip === 'long' ? 'load' : ACTS[s.act] ? s.act : null, k = s.actK ?? 0, top = stack[stack.length - 1];
       if (act && (act !== name || k < before - 0.3)) { if (top) top.live = false; stack.push({ A: ACTS[act], u: k, w: 0, age: 0, live: true, after: 0 }); } else if (!act && name && top?.live) { top.live = false; top.cut = before < 0.9; }
       name = act; before = k;
       const last = stack[stack.length - 1];
@@ -143,7 +164,7 @@ export function makeActs() {
         const live = o.A.shiver ? o.A.shiver * (Math.sin(time * 23) + Math.sin(time * 31.7)) : 0; p.handR = [...(p.handR ?? []), [w, { ...q.R, at: [q.R.at[0], q.R.at[1] + live, q.R.at[2] + live * 0.6], on: 'chest' }]]; p.handL = [...p.handL, [w, { ...q.L, on: 'chest' }]];
         if (hurt && hurt.w > 0.01) { p.chest = [p.chest[0] + hurt.yaw * 0.8 * w, p.chest[1] + hurt.pitch * 0.7 * w, p.chest[2] + hurt.roll * w]; p.head = [p.head[0], p.head[1] + hurt.pitch * 0.5 * w, p.head[2] + hurt.roll * w]; }
       }
-      p.away = away > 0 ? [smooth(away), HOLSTER] : null; return p;
+      p.flare = stack.reduce((m, o) => (o.A.flare ? Math.max(m, o.w * smooth(o.u, -0.3, 0.5)) : m), 0); p.away = away > 0 ? [smooth(away), HOLSTER] : null; return p;
     },
   };
 }

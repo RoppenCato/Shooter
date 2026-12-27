@@ -17,10 +17,10 @@ import { makeOutlaws, readOutlaws } from './outlaws.js';
 const FILE = new URL('./outlaws.glb', import.meta.url).href;
 let kit = null;
 /** The wanted men come one by one, each in a file of his own, when the level he is in is first drawn. By his id in the level; an id not here: Crane. */
-const WANTED = Object.fromEntries(['crane', 'varn', 'hollis', 'rook', 'shrike', 'quill'].map((n) => [n, new URL(`./wanted/${n}.glb`, import.meta.url).href])), asked = new Map();
+const WANTED = Object.fromEntries(['crane', 'varn', 'hollis', 'rook', 'shrike', 'quill', 'marten'].map((n) => [n, new URL(`./wanted/${n}.glb`, import.meta.url).href])), asked = new Map();
 const whoIs = (id) => (WANTED[id] ? id : 'crane');
 /** True when he is there (or cannot be had: then one of the gang stands in for him). */
-function fetched(who) { let q = asked.get(who); if (!q) { asked.set(who, (q = { done: false })); new GLTFLoader().loadAsync(WANTED[who]).then((g) => { kit.bosses.push(...readOutlaws(g).bosses); }, (e) => console.warn('outlaws: no ' + who, e)).then(() => { q.done = true; }); } return q.done; }
+function fetched(who) { let q = asked.get(who); if (!q) { asked.set(who, (q = { done: false })); new GLTFLoader().loadAsync(WANTED[who]).then((g) => { const own = readOutlaws(g); kit.bosses.push(...own.bosses); Object.assign(kit.guns, own.guns); }, (e) => console.warn('outlaws: no ' + who, e)).then(() => { q.done = true; }); } return q.done; }
 export const ready = new GLTFLoader().loadAsync(FILE).then((g) => { kit = readOutlaws(g); return kit; });
 
 /** ground(x, y, z): the height of what lies under a place, or null: a hat lands on a porch as well as on the street. */
