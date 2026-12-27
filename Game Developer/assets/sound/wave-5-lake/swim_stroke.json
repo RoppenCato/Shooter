@@ -1,0 +1,28 @@
+{
+  "name": "swim_stroke",
+  "category": "wave-5-lake",
+  "gain": 0.202,
+  "use": "one stroke while he swims, about every 1.3 s while he moves (none while he floats still); at the ear",
+  "variations": [
+    {
+      "file": "swim_stroke_1.wav",
+      "seconds": 1.512,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swim_stroke_2.wav",
+      "seconds": 1.311,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swim_stroke_3.wav",
+      "seconds": 1.336,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swim_stroke_4.wav",
+      "seconds": 1.414,
+      "peak_dbfs": -1
+    }
+  ]
+}

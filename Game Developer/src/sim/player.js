@@ -1,5 +1,6 @@
 // The player's body: walking, sneaking (Shift), crouching (Ctrl), jumping (Space), falling, climbing a ladder (walk
-// into it; back off it or Ctrl to go down; Space lets go). A pure step: the same
+// into it; back off it or Ctrl to go down; Space lets go), and in a level with water (world.water: { y }, the
+// height of its surface) wading and swimming. A pure step: the same
 // body and the same keys give the same next body. The felt numbers are in src/data/player.js.
 
 import { moveBody, blockedAt } from './collide.js';
@@ -40,12 +41,16 @@ export function makePlayer(spawn) {
     ladder: false, // he is on a ladder
     offLadder: 0, // seconds until he takes hold of a ladder again
     rung: 0, // how far he has climbed since the last rung was heard
+    wet: 0, // how deep his feet are under the water, in metres (0: dry)
+    swim: false, // he swims: the water carries him, and his hands are full of it
+    float: 0, // 0 upright to 1 lying in the water
   };
 }
 
 /**
  * input: { fwd, strafe (-1..1), yaw, pitch (radians, where he looks), jump (pressed this step), crouch, sneak (held) }.
- * Events pushed: jump, land { speed, hurt }, footstep { quiet, mat }, rung (a hand and a foot on a ladder).
+ * Events pushed: jump, land { speed, hurt }, footstep { quiet, mat }, rung (a hand and a foot on a ladder), and in
+ * water: splash { x, y, z, speed } (he comes into it from above), stroke (a swimmer's arm), footstep with mat "water".
  */
 export function stepPlayer(world, p, input, dt, events) {
   p.px = p.x;
@@ -68,14 +73,30 @@ export function stepPlayer(world, p, input, dt, events) {
   p.yaw = input.yaw ?? p.yaw;
   p.pitch = Math.max(-1.5, Math.min(1.5, input.pitch ?? p.pitch));
 
-  // Crouching: down at once, up only where there is room to stand.
-  if (input.crouch) p.crouching = true;
+  // Water: how deep his feet are. Deeper than the depth he floats at he swims, unless his feet are on a ladder.
+  const water = world.water ?? null;
+  const floatY = water ? water.y - P.swimDepth : -Infinity;
+  const wetBefore = p.wet;
+  p.wet = water ? Math.max(0, water.y - p.y) : 0;
+  p.swim = !!water && !p.ladder && (p.onGround ? p.y < floatY - 0.03 : p.y <= floatY + 0.05);
+  if (water && wetBefore === 0 && p.wet > 0 && p.vy < -2.5) events.push({ type: 'splash', x: p.x, y: water.y, z: p.z, speed: -p.vy });
+
+  // Crouching: down at once, up only where there is room to stand. Not in water over the knee: his head stays out.
+  if (input.crouch && p.wet <= P.wadeCrouch) p.crouching = true;
   else if (p.crouching && !blockedAt(world, p.x, p.y, p.z, p.r, P.standHeight)) p.crouching = false;
   const target = p.crouching ? 1 : 0;
   const dc = dt / P.crouchTime;
   p.crouch += Math.max(-dc, Math.min(dc, target - p.crouch));
   p.h = P.standHeight + (P.crouchHeight - P.standHeight) * p.crouch;
   p.eye = P.standEye + (P.crouchEye - P.standEye) * p.crouch;
+  // A swimmer lies in the water: his body is low and his eyes a hand over the surface, so he goes under a bridge
+  // or a jetty. He stands up again where there is room to.
+  const lying = p.swim || (p.float > 0 && !!blockedAt(world, p.x, p.y, p.z, p.r, p.h));
+  p.float = Math.max(0, Math.min(1, (p.float ?? 0) + (lying ? dt : -dt) / 0.3));
+  if (p.float > 0) {
+    p.h += (Math.min(p.h, P.swimHeight) - p.h) * p.float;
+    p.eye += (Math.min(p.eye, P.swimEye) - p.eye) * p.float;
+  }
   p.sneaking = !!input.sneak;
 
   // Where the keys want him to go.
@@ -88,11 +109,13 @@ export function stepPlayer(world, p, input, dt, events) {
   }
   let top = p.crouching ? P.crouchSpeed : p.sneaking ? P.sneakSpeed : P.runSpeed;
   top *= (1 - p.aimSlow) * (1 - p.burden);
+  if (p.swim) top = Math.min(top, P.swimSpeed);
+  else if (p.wet > 0.15) top *= 1 - P.wadeSlow * Math.min(1, p.wet / P.swimDepth);
   const sin = Math.sin(p.yaw);
   const cos = Math.cos(p.yaw);
   const wx = (-sin * f + cos * s) * top;
   const wz = (-cos * f - sin * s) * top;
-  const maxDv = (p.onGround || p.ladder ? P.accel : P.airAccel) * dt;
+  const maxDv = (p.swim ? P.swimAccel : p.onGround || p.ladder ? P.accel : P.airAccel) * dt;
   let ax = wx - p.vx;
   let az = wz - p.vz;
   const al = Math.hypot(ax, az);
@@ -104,7 +127,7 @@ export function stepPlayer(world, p, input, dt, events) {
   p.vz += az;
 
   // Jumping: a press a moment before landing still counts, and so does one a moment after walking off an edge.
-  p.jumpBuf = input.jump ? P.jumpBuffer : Math.max(0, p.jumpBuf - dt);
+  p.jumpBuf = input.jump && !p.swim ? P.jumpBuffer : Math.max(0, p.jumpBuf - dt);
   // On a ladder Space lets go of it.
   p.offLadder = Math.max(0, p.offLadder - dt);
   if (p.ladder && !p.onGround && input.jump) {
@@ -145,13 +168,22 @@ export function stepPlayer(world, p, input, dt, events) {
       }
     }
   }
-  if (!p.ladder) p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
+  if (!p.ladder) {
+    // Deeper than he floats the water carries him: it takes the speed he came in with and lifts him to where
+    // his shoulders are out. Above that he falls and stands as on land.
+    if (water && p.y < floatY + 0.02) {
+      const want = Math.max(-0.5, Math.min(P.swimRise, (floatY - p.y) * 6));
+      p.vy += (want - p.vy) * Math.min(1, 9 * dt);
+    } else p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
+  }
 
   const wasGround = p.onGround;
+  // A swimmer comes out where the ground rises to him: a beach, a step, a low stone (as a walker steps up).
+  if (p.swim) p.onGround = true;
   const fallSpeed = -p.vy;
   const x0 = p.x;
   const z0 = p.z;
-  moveBody(world, p, p.vx * dt, p.vy * dt, p.vz * dt, P.stepHeight, wasGround && !jumped);
+  moveBody(world, p, p.vx * dt, p.vy * dt, p.vz * dt, P.stepHeight, wasGround && !jumped && !p.swim);
   if (p.hitWall) {
     p.vx = (p.x - x0) / dt;
     p.vz = (p.z - z0) / dt;
@@ -159,7 +191,7 @@ export function stepPlayer(world, p, input, dt, events) {
   if (p.hitHead && p.vy > 0) p.vy = 0;
   let landed = 0;
   if (p.onGround && !jumped) {
-    if (!wasGround) {
+    if (!wasGround && !p.swim) {
       landed = fallSpeed;
       const hurt = fallSpeed > P.fallHurtSpeed ? Math.round((fallSpeed - P.fallHurtSpeed) * P.fallHurtPerSpeed) : 0;
       events.push({ type: 'land', speed: fallSpeed, hurt });
@@ -178,15 +210,24 @@ export function stepPlayer(world, p, input, dt, events) {
   // Footsteps, and how far away he is heard.
   p.speed = Math.hypot(p.vx, p.vz);
   const quiet = p.sneaking || p.crouching;
-  if (p.onGround && p.speed > 0.6) {
+  if (p.swim && !p.ladder) {
+    if (p.speed > 0.5) {
+      p.stride += p.speed * dt;
+      if (p.stride >= P.swimStroke) {
+        p.stride = 0;
+        events.push({ type: 'stroke' });
+      }
+    }
+  } else if (p.onGround && p.speed > 0.6) {
     p.stride += p.speed * dt;
     const pace = p.crouching ? 1.15 : p.sneaking ? 1.3 : 2.15;
     if (p.stride >= pace) {
       p.stride = 0;
-      events.push({ type: 'footstep', quiet, mat: p.ground?.mat ?? 'ground' });
+      events.push({ type: 'footstep', quiet, mat: p.wet > 0.12 ? 'water' : p.ground?.mat ?? 'ground' });
     }
   } else if (p.speed <= 0.6) p.stride = 0;
-  if (landed > 4) p.noise = P.noiseLand;
+  if (p.swim) p.noise = p.speed > 0.5 ? P.noiseSwim : 0;
+  else if (landed > 4) p.noise = P.noiseLand;
   else if (!p.onGround || p.speed < 1) p.noise = 0;
   else if (p.sneaking) p.noise = P.noiseSneak;
   else if (p.crouching) p.noise = P.noiseCrouch;

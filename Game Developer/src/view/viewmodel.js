@@ -420,8 +420,8 @@ export function makeViewmodel() {
     update(g, dt, t, mainCamera, lit, sky, lamp = 0) {
       const w = g.weapons;
       const p = g.player;
-      // With a thing in his arms the gun is put away.
-      const want = !p.alive || g.carry !== null ? null : w.swap ? w.swap.to : w.current;
+      // With a thing in his arms the gun is put away, and while he swims: his hands are in the water.
+      const want = !p.alive || g.carry !== null || p.swim ? null : w.swap ? w.swap.to : w.current;
       if (want !== st.shown) {
         st.raise -= dt / 0.13;
         if (st.raise <= 0) {

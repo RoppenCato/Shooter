@@ -75,7 +75,21 @@ date. A number he has not judged is marked "pending".
 10. **More doors, more ways to dither.** A new side door gave the bot a second way to a box, and a walk that
     had worked for days became a walk to and fro. What a walker wants must not change with every step it takes
     toward it. Rule: a new way into a house is a change to the bot's test; run the whole run before the commit.
+11. **A way a man walks is 1.2 m wide, or the way-finder does not see it.** The lake's cottages had doors a
+    metre wide: the bot and the outlaws could not go in, and a table a step inside a door shut a whole house.
+    Rule: doors, arches, stairs and the gap round a bar are 1.2 m or more, and nothing stands within a step of a
+    door; the level's test asks for a way to every man and every box.
+12. **Open water is open ground.** A lake between two shores is a field with no cover: rifles shot across it at
+    68 m and the bot died on the first bridge on every try. Rule: every long line over water gets something
+    standing in it (a tent, a shutter, a boat house), or no rifle at its far end.
+13. **Where a fall costs something, count the ground under a man's middle.** Standing places held up by a few
+    centimetres of a bank's rim dropped walkers into the lake. Rule: by water (or a cliff) a standing place needs
+    ground under its middle; and whoever can fall in is taught the way out before the level is tuned.
+14. **A level's own sound is fetched when the level starts.** The first load was full (16 MB); the lake's sounds
+    are named by the level (`sounds: [...]`) and come in when it starts. Rule: a new place brings its sound as
+    its own set, never into the first load.
 
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
+- 2026-12-27: the lake's lessons 11 to 14 (the template's mistakes 111 to 113, and a line in its `CHANGELOG.md`).

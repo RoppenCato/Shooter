@@ -9,6 +9,7 @@ import { gather, hits } from './collide.js';
 const SQRT2 = Math.SQRT2;
 const STEP = 0.4; // a body steps up this much (src/data/player.js, stepHeight)
 const REACH = 1.2; // two places side by side are never joined across more height than this
+const WADE = 0.3; // an outlaw goes no deeper into water than this
 const TOO_HIGH = 130; // nobody stands on the walls round the level (40 m high, 140 where the land climbs)
 // The eight squares round one, in the order the links are kept.
 const DC = [-1, 0, 1, -1, 1, -1, 0, 1];
@@ -40,6 +41,7 @@ export function makeNav(world, bounds, cell = 0.5, r = 0.32, h = 1.8) {
   const moved = [];
   const tops = [];
   const reach = r + cell * 0.5;
+  const wet = world.water ? world.water.y - WADE : null;
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const i = row * cols + col;
@@ -57,6 +59,18 @@ export function makeNav(world, bounds, cell = 0.5, r = 0.32, h = 1.8) {
         }
         tops.sort((p, q) => p - q);
         for (const y of tops) {
+          // Nobody but the player goes into the water: no standing place deeper than a boot (world.water).
+          if (wet !== null && y < wet) continue;
+          // And by the water a man stands with his middle over the ground, not with his rim on a bank's or a
+          // jetty's edge: a way along such places dropped the walker into the lake (2026-12-27).
+          if (wet !== null) {
+            let held = false;
+            for (let k = 0; k < wide.length && !held; k++) {
+              const b = wide[k];
+              if (!b.see && b.y1 <= y + 1e-4 && b.y1 > y - STEP - 0.05 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) held = true;
+            }
+            if (!held) continue;
+          }
           // To the side of the middle only a height the square does not have yet.
           let have = false;
           for (let j = base; off && j < ys.length; j++) if (Math.abs(ys[j] - y) < 0.45) have = true;

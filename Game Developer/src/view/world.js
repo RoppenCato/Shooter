@@ -4,6 +4,7 @@
 
 import { coatOf } from '../../assets/models/land/coats.js';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
 import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
 import { signTexture, grassTexture } from './paint.js';
@@ -305,6 +306,51 @@ function dressBuilding(batch, b, group, signs, painted, coat = null) {
 }
 
 /** The doors that swing: one leaf, or two for a wide doorway. */
+/**
+ * A water wheel that turns (a level's "wheels": { at: [x, y, z], r, wide, axis: 'x' | 'z', turn }): two rims, their
+ * arms, the floats between them and the axle, as one piece. A stand-in until Virgil, AD's. Returns what is turned.
+ */
+function buildWheels(level, group, paint) {
+  const wood = skyLit(new THREE.MeshLambertMaterial({ map: paint.darkWood, color: new THREE.Color(0.86, 0.8, 0.72) }), { value: 0.75 });
+  return (level.view.wheels ?? []).map((w) => {
+    const R = w.r ?? 3;
+    const wide = w.wide ?? 1.2;
+    const parts = [];
+    const put = (g, x, y, z, turnZ = 0) => {
+      const m = new THREE.Matrix4().makeRotationZ(turnZ).setPosition(x, y, z);
+      parts.push(g.applyMatrix4(m));
+    };
+    for (const s of [-1, 1]) {
+      const z = (s * wide) / 2;
+      put(new THREE.TorusGeometry(R - 0.1, 0.1, 6, 36), 0, 0, z);
+      put(new THREE.TorusGeometry(R - 0.72, 0.07, 6, 30), 0, 0, z);
+      for (let k = 0; k < 4; k++) put(new THREE.BoxGeometry(0.16, 2 * R - 0.24, 0.1), 0, 0, z, (k * Math.PI) / 4);
+    }
+    const n = Math.round(R * 6);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      put(new THREE.BoxGeometry(0.06, 0.66, wide), Math.cos(a) * (R - 0.4), Math.sin(a) * (R - 0.4), 0, a - Math.PI / 2 + 0.35);
+    }
+    const axle = new THREE.CylinderGeometry(0.17, 0.17, wide + 2.2, 10);
+    axle.rotateX(Math.PI / 2);
+    parts.push(axle);
+    const hub = new THREE.CylinderGeometry(0.42, 0.42, wide + 0.3, 12);
+    hub.rotateX(Math.PI / 2);
+    parts.push(hub);
+    const geo = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)));
+    for (const g of parts) g.dispose();
+    const spin = new THREE.Mesh(geo, wood);
+    spin.castShadow = true;
+    spin.receiveShadow = true;
+    const hold = new THREE.Group();
+    hold.position.set(w.at[0], w.at[1], w.at[2]);
+    if (w.axis === 'x') hold.rotation.y = Math.PI / 2;
+    hold.add(spin);
+    group.add(hold);
+    return { spin, turn: w.turn ?? 0.4 };
+  });
+}
+
 function buildDoors(level, group, paint) {
   // A door sits in a wall and mostly under a porch: it sees little sky.
   const cover = { value: 0.2 };
@@ -617,7 +663,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   // A train's level has no ground of its own: the land runs past it, with the track (src/view/train.js).
   const train = level.train ? buildTrain(level, mats, batch, quality, (place) => buildMesas(level, place), BARE) : null;
   // Land that climbs (src/data/land.js) has its own picture too: the mountain, the canyon, the far rims.
-  const mountain = !train && level.land ? buildMountain(level, mats, batch, probe, drawTrim, BARE, lay) : null;
+  const mountain = !train && level.land ? buildMountain(level, mats, batch, probe, drawTrim, BARE, lay, time) : null;
   group.add(train ? train.group : mountain ? mountain.group : buildGround(level, lay, mats, probe));
 
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
@@ -681,6 +727,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   }
   for (const mesh of batch.build(mats)) group.add(mesh);
   const doors = buildDoors(level, group, paint);
+  const wheels = buildWheels(level, group, paint);
   const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);
   if (!train && !mountain) group.add(buildMesas(level));
 
@@ -698,6 +745,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     update(g, dt, t, alpha = 1) {
       time.value = t;
       train?.update(g, t, alpha);
+      for (const w of wheels) w.spin.rotation.z = t * w.turn;
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         const target = g && g.doors[i].open ? 1 : 0;

@@ -14,6 +14,7 @@ import { THINGS } from '../data/things.js';
 import { HOUSES } from '../data/houses.js';
 import { CARS } from '../data/cars.js';
 import { GRAND } from '../data/grand.js';
+import { LAKE } from '../data/lake.js';
 import { HORSE } from '../data/horses.js';
 import { SOLID, SOLID_MAT } from '../data/dressing.js';
 import { landBoxes, landFaults, landFloor } from '../data/land.js';
@@ -24,7 +25,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -470,6 +471,13 @@ export function readLevel(data, plans = PLANS) {
 
   const world = makeWorld(boxes, 4);
   world.ladders = ladders;
+  // Water: "water": { "y": the height of its surface }. Whatever lies lower is under it (src/sim/player.js).
+  let water = null;
+  if (data.water !== undefined) {
+    if (!Number.isFinite(data.water?.y)) say('Water needs "water": { "y": the height of its surface }.');
+    else water = { y: data.water.y };
+  }
+  world.water = water;
   // A ladder must let a man off at its top: floor ahead of it (the way he looks) or to a side.
   for (const l of ladders) {
     const stand = (x, z) => !blockedAt(world, x, l.y1 + 0.02, z, PLAYER.radius, PLAYER.standHeight) && !!blockedAt(world, x, l.y1 - 0.25, z, PLAYER.radius, 0.25);
@@ -642,16 +650,24 @@ export function readLevel(data, plans = PLANS) {
     goal,
     train,
     land,
+    water,
     // Under this height everything is gone: beside a train the land takes it, in the mountains the canyon does.
     gone: train ? train.floor : land && Number.isFinite(land.low) ? land.low : null,
     hear: Math.max(0, num(data.hear, 1)),
     // For the picture only. `haze`: how thick this place's haze is against its sky's own (a canyon is seen far across).
     haze: Math.max(0.05, num(data.haze, 1)),
     air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
+    ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
+    sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
     horses,
-    view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+    view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks) },
   };
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
+}
+
+/** For the picture alone: a wheel that turns, a stack that smokes. Each has "at": [x, y, z]; the rules read none of it. */
+function moving(list) {
+  return (Array.isArray(list) ? list : []).filter((q) => threeNumbers(q?.at)).map((q) => ({ ...q, at: [...q.at] }));
 }
 
 function expandBuilding(b, add, doors, lights, panes) {

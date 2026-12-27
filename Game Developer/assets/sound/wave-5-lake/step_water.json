@@ -1,0 +1,33 @@
+{
+  "name": "step_water",
+  "category": "wave-5-lake",
+  "gain": 0.24,
+  "use": "footstep while he wades (water to the shin or deeper, his feet on the bottom), in place of the ground's step; the same for an outlaw in the shallows, placed",
+  "variations": [
+    {
+      "file": "step_water_1.wav",
+      "seconds": 0.401,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_water_2.wav",
+      "seconds": 0.401,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_water_3.wav",
+      "seconds": 0.395,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_water_4.wav",
+      "seconds": 0.327,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_water_5.wav",
+      "seconds": 0.401,
+      "peak_dbfs": -1
+    }
+  ]
+}

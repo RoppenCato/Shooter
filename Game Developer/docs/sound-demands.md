@@ -176,6 +176,15 @@ his 93e50ac, 56 KB, in `wave-1-horses`), in the game the same day. The cage's do
 his call. Open, his: the piano from a real recording. He does nothing more on the train until Robin has heard
 it.
 
+## The village by the lake (Robin, 2026-12-27; asked of Hank, SD the same day)
+
+**Delivered 2026-12-27** (`out\wave-5-lake`, 0.42 MB in 32 files, in the game; `docs/state/sound.md`): the lake's
+air, four birds, the wading step, the stroke, the splash, a ball in the water, the water wheel, the steam
+engine, a copper on the boil, steam let off, the step on a bridge's boards, and two for barrels that the rules
+do not use yet. Open: the level's song (his three morning pieces wait for Robin's pick). **Budget, mine: a new
+place's sound comes as its own set, fetched when the level starts; the first load takes no more sound** (it is
+15.99 of 16 MB).
+
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Hank, SD the same day)
 
 **Delivered 2026-12-27** (`out\wave-4-hotel`, 402 KB, in the game; `docs/state/sound.md`): everything below but

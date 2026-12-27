@@ -338,6 +338,31 @@ decode), the air named for fourteen places is the right one, gusts come, a wine 
 their own sounds, the player's fall plays once and nothing else. Not heard by anyone. Open: a song (three
 versions, his, waiting for a playback device).
 
+## The lake (`assets/sound/wave-5-lake/`, Hank, SD, copied 2026-12-27 from his `out\wave-5-lake`)
+
+Thirteen sounds in 32 files, 0.42 MB. **This set is the level's own**: the level names it (`sounds:
+['wave-5-lake']`) and it is fetched when the level starts, not with the first load (`loadSet` in
+`src/audio/sound.js`; each sound knows its set from its folder). Any level may name sets this way. Until a file
+is in, nothing or a stand-in of noise plays.
+
+- `lake_bed`: the still lake, played twice (one copy to each side, as the hotel's beds). Full within about nine
+  metres of open water and in it, 0.6 of that further inland, 0.15 under a roof. Looked at twice a second.
+- `lake_bird`: one of four every 6 to 14 s, two thirds to one side, at 0.5 to 1 of its gain; 0.3 under a roof.
+- `step_water` for a footstep with `mat: 'water'`; `step_bridge` for a step on wood with nothing under it down
+  to the lake (the trestle, the covered bridge, the jetties, the pier); `swim_stroke` on `stroke`; `splash_in`
+  on `splash`, 0.5 to 1 by his speed; `ball_water` where a ball strikes the water, as late as the other hits.
+- Placed by the level's `ear`: `water_wheel` at the wheel (reach 6 m), `steam_engine` at the engine house
+  (reach 6 m, a third of it with a wall between), `copper_boil` at the copper nearest to him (reach 4 m),
+  `steam_off` above the brewhouse every 9 to 20 s (reach 12 m).
+- Not used: `barrel_roll`, `barrel_set` (barrels do not roll in the rules). No outlaw wades, so the placed
+  `step_water` and `splash_in` for an outlaw are never asked for.
+- No street's air is played on this level.
+
+Checked in the pane with the sound running silent (`?drive=1&vol=0`, `dev.heard`): the set is fetched at the
+level's start, the four loops start, a bird and the steam come, and walking the trestle, wading the ford,
+jumping off a jetty, swimming and a shot into the water each start the right file. Not heard by anyone. Open:
+his three morning songs wait for Robin's pick.
+
 ## Stand-ins made in code by Wade, GD (`src/audio/sound.js`)
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the

@@ -1,0 +1,13 @@
+{
+  "name": "steam_engine",
+  "category": "wave-5-lake",
+  "gain": 0.214,
+  "use": "the steam engine's slow beat: a loop of 4 s, six breaths, three turns of the flywheel; placed at the engine, reach 6 m, a third of it through a wall. The hotel's engine room can use the same file",
+  "variations": [
+    {
+      "file": "steam_engine_1.wav",
+      "seconds": 4,
+      "peak_dbfs": -1
+    }
+  ]
+}

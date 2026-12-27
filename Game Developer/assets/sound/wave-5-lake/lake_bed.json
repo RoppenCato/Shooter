@@ -1,0 +1,13 @@
+{
+  "name": "lake_bed",
+  "category": "wave-5-lake",
+  "gain": 0.102,
+  "use": "level 5, out of doors: the still lake at first light, water on stones and piles. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower (as the hotel's beds). This gain within about 10 m of water and on a bridge; 0.6 of it further inland; 0.15 under a roof",
+  "variations": [
+    {
+      "file": "lake_bed_1.wav",
+      "seconds": 16,
+      "peak_dbfs": -1
+    }
+  ]
+}

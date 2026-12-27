@@ -1,0 +1,246 @@
+{
+  "about": "The wave-5-lake sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "lake_bed": {
+      "files": [
+        "lake_bed_1.ogg"
+      ],
+      "gain": 0.102,
+      "seconds": [
+        16
+      ],
+      "peak_ms": [
+        462
+      ],
+      "event": "level 5, out of doors: the still lake at first light, water on stones and piles. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower (as the hotel's beds). This gain within about 10 m of water and on a bridge; 0.6 of it further inland; 0.15 under a roof",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "lake_bird": {
+      "files": [
+        "lake_bird_1.ogg",
+        "lake_bird_2.ogg",
+        "lake_bird_3.ogg",
+        "lake_bird_4.ogg"
+      ],
+      "gain": 0.032,
+      "seconds": [
+        1.832,
+        1.592,
+        3.346,
+        0.977
+      ],
+      "peak_ms": [
+        868,
+        930,
+        714,
+        79
+      ],
+      "event": "level 5, out of doors: a bird of the morning far over the water (1 a lark, 2 a sparrow, 3 a dove, 4 a crow). One every 6 to 14 s, from one side or the other (two thirds to that side), at 0.5 to 1.0 of this gain, never the same twice running; 0.3 under a roof",
+      "rate": 24000
+    },
+    "step_water": {
+      "files": [
+        "step_water_1.ogg",
+        "step_water_2.ogg",
+        "step_water_3.ogg",
+        "step_water_4.ogg",
+        "step_water_5.ogg"
+      ],
+      "gain": 0.24,
+      "seconds": [
+        0.401,
+        0.401,
+        0.395,
+        0.327,
+        0.401
+      ],
+      "peak_ms": [
+        113,
+        64,
+        116,
+        76,
+        128
+      ],
+      "event": "footstep while he wades (water to the shin or deeper, his feet on the bottom), in place of the ground's step; the same for an outlaw in the shallows, placed"
+    },
+    "swim_stroke": {
+      "files": [
+        "swim_stroke_1.ogg",
+        "swim_stroke_2.ogg",
+        "swim_stroke_3.ogg",
+        "swim_stroke_4.ogg"
+      ],
+      "gain": 0.202,
+      "seconds": [
+        1.512,
+        1.311,
+        1.336,
+        1.414
+      ],
+      "peak_ms": [
+        539,
+        597,
+        249,
+        477
+      ],
+      "event": "one stroke while he swims, about every 1.3 s while he moves (none while he floats still); at the ear"
+    },
+    "splash_in": {
+      "files": [
+        "splash_in_1.ogg",
+        "splash_in_2.ogg"
+      ],
+      "gain": 0.447,
+      "seconds": [
+        1.48,
+        1.472
+      ],
+      "peak_ms": [
+        49,
+        136
+      ],
+      "event": "a man going into deep water from a jump or a fall (not from wading in): one splash; placed for an outlaw's body, at the ear for the player. Times 0.5 to 1 by his speed"
+    },
+    "ball_water": {
+      "files": [
+        "ball_water_1.ogg",
+        "ball_water_2.ogg",
+        "ball_water_3.ogg"
+      ],
+      "gain": 0.355,
+      "seconds": [
+        0.306,
+        0.306,
+        0.306
+      ],
+      "peak_ms": [
+        45,
+        41,
+        48
+      ],
+      "event": "a ball striking water, in place of the ground's hit: placed where it strikes, heard a moment after the shot as the other hits are"
+    },
+    "water_wheel": {
+      "files": [
+        "water_wheel_1.ogg"
+      ],
+      "gain": 0.164,
+      "seconds": [
+        8
+      ],
+      "peak_ms": [
+        4541
+      ],
+      "event": "the brewery's water wheel: a loop of 8 s, one turn of eight paddles; placed at the wheel, reach 6 m (a seventh at 15 m). If the wheel in the picture turns, one turn is the loop",
+      "loop": true,
+      "rate": 16000
+    },
+    "steam_engine": {
+      "files": [
+        "steam_engine_1.ogg"
+      ],
+      "gain": 0.214,
+      "seconds": [
+        4
+      ],
+      "peak_ms": [
+        1365
+      ],
+      "event": "the steam engine's slow beat: a loop of 4 s, six breaths, three turns of the flywheel; placed at the engine, reach 6 m, a third of it through a wall. The hotel's engine room can use the same file",
+      "loop": true,
+      "rate": 16000
+    },
+    "copper_boil": {
+      "files": [
+        "copper_boil_1.ogg"
+      ],
+      "gain": 0.082,
+      "seconds": [
+        8
+      ],
+      "peak_ms": [
+        993
+      ],
+      "event": "a copper on the boil: a loop of 8 s; placed at each copper, reach 4 m",
+      "loop": true,
+      "rate": 24000
+    },
+    "steam_off": {
+      "files": [
+        "steam_off_1.ogg",
+        "steam_off_2.ogg"
+      ],
+      "gain": 0.219,
+      "seconds": [
+        1.065,
+        1.589
+      ],
+      "peak_ms": [
+        33,
+        55
+      ],
+      "event": "steam let off from a pipe: placed at the pipe, reach 12 m, one every 9 to 20 s; a puff in the picture with it if there is one"
+    },
+    "step_bridge": {
+      "files": [
+        "step_bridge_1.ogg",
+        "step_bridge_2.ogg",
+        "step_bridge_3.ogg",
+        "step_bridge_4.ogg"
+      ],
+      "gain": 0.191,
+      "seconds": [
+        0.22,
+        0.203,
+        0.228,
+        0.218
+      ],
+      "peak_ms": [
+        4,
+        6,
+        17,
+        4
+      ],
+      "event": "footstep on a wooden bridge or a landing stage (boards with air and water under them), in place of step_planks"
+    },
+    "barrel_set": {
+      "files": [
+        "barrel_set_1.ogg",
+        "barrel_set_2.ogg",
+        "barrel_set_3.ogg"
+      ],
+      "gain": 0.246,
+      "seconds": [
+        0.233,
+        0.233,
+        0.234
+      ],
+      "peak_ms": [
+        4,
+        12,
+        9
+      ],
+      "event": "a barrel set down, or one that stops against something; placed"
+    },
+    "barrel_roll": {
+      "files": [
+        "barrel_roll_1.ogg"
+      ],
+      "gain": 0.174,
+      "seconds": [
+        2.4
+      ],
+      "peak_ms": [
+        1467
+      ],
+      "event": "a barrel rolling on its side: a loop of 2.4 s; gain and rate by its speed as the cart's; placed",
+      "loop": true,
+      "rate": 16000
+    }
+  }
+}

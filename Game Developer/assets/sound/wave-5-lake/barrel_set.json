@@ -1,0 +1,23 @@
+{
+  "name": "barrel_set",
+  "category": "wave-5-lake",
+  "gain": 0.246,
+  "use": "a barrel set down, or one that stops against something; placed",
+  "variations": [
+    {
+      "file": "barrel_set_1.wav",
+      "seconds": 0.233,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "barrel_set_2.wav",
+      "seconds": 0.233,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "barrel_set_3.wav",
+      "seconds": 0.234,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -33,4 +33,22 @@ Not found by this, and his to feel: whether 46 is too many, whether the rooms' m
 leashes, how the lobby's fight reads with a rifle on the gallery, whether the hidden ways are too easy or too
 hard to see.
 
+## Not Robin's: 2026-12-27, Amber Lake, played by the bot and walked by Wade, GD
+
+Robin, 2026-12-27: "create a new map. And get creative!... cozy big village by a big lake. Connected over some
+small island in the lake, with bridges... some type of working facility going on". Nobody here plays as he
+does; his own round is still to come.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| The bot could not get into a cottage: the doors were a metre wide, and a table stood a step inside. | Every door, arch and stair a man walks is 1.2 m or more; no table before a door. | A way a man walks is 1.2 m wide or it is no way for the way-finder. |
+| Men and the bot stepped off banks and jetties into the lake: a standing place needed only a few centimetres of ground under its rim. | By water a standing place needs ground under its middle; an outlaw off his way never steps where the ground is under water. | Where a fall costs something, the way-finder counts the ground under the middle, not the rim. |
+| The bot fell in and swam to a far shore again and again. | A swimmer makes for the nearest beach or a ladder standing in the water. | Whoever can fall in must know the way out. |
+| First honest run: cleared 6 of 6 on Greenhorn, 0 of 6 on Gunslinger and Desperado. Riflemen on the bridge, the bandstand and in the bell loft shot across the water at up to 68 m, and the brewery's yard is open on all sides. | Three rifles became revolvers, five men went (49 to 44), the yard's and the brewhouse's men got short leashes, four tonics more, two beer tents hide the fair from the shore, shutters on the bell loft. Now 6 of 6 on Gunslinger, 3 of 6 on Desperado. | Open water is open ground: every long line over it needs something standing in it, or no rifle at its end. |
+| A jump off a jetty put his eyes under the water and the lake's bed was seen with no water on it. | Under the surface the picture is green murk and the surface is seen from below. | Every place the eye can get to has a picture. |
+| Walked by hand: wading and the ford, swimming (the gun goes away), a jump off the jetty and back up its ladder, the stepping stones to the rock, the trestle bridge, the inn, the church, a cottage, the brewhouse floor by floor. Heard by name in the pane (`dev.heard`): the lake's air, the wheel, the engine, the coppers, a bird, steam, the bridge's boards, the wading step, the stroke, the splash, a ball in the water. | | |
+
+Not found by this, and his to feel: how slow the swimming is, whether 44 is too many, whether the fair is too
+hard from the bridge, whether the brewery reads as a brewery, whether the hidden places are too easy or too hard.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._

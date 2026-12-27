@@ -8,7 +8,8 @@ import { ARMS, breakMoments } from '../data/arms.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
 import { headshots } from '../data/feel.js';
 import { STEP as TICK } from '../sim/game.js';
-import { raycast } from '../sim/collide.js';
+import { raycast, clearLine } from '../sim/collide.js';
+import { LEVELS } from '../data/levels/index.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
 import { CAR, CARS, ENGINE } from '../data/cars.js';
@@ -18,7 +19,7 @@ const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 const BULLET_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door']);
 const BULLET_STONE = new Set(['rock', 'stone']);
 // The unseen wall round a level ('edge') is struck in silence.
-const bulletInto = (mat) => (mat === 'edge' ? null : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
+const bulletInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
 /** Which of Hank, SD's sounds a thing picked up makes; a drink has none yet (the stand-in plays). */
 const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kind.startsWith('ammo-') ? 'pickup_rounds' : kind === 'knife' ? 'pickup_knife' : kind.startsWith('weapon-') ? 'pickup_gun' : null);
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
@@ -101,22 +102,35 @@ export function makeSound(opts = {}) {
   // Hank, SD's files, fetched and unpacked once the sound may start. Until a file is in, its stand-in plays.
   const bank = {};
   const lastPick = {};
+  // A level's own sounds (its `sounds`: the names of his sets) are fetched when that level starts: the first
+  // load stays under its budget (docs/platform.md) however many places the game gets.
+  const LATE = new Set(LEVELS.flatMap((l) => l.sounds ?? []));
+  const fetched = new Set();
+  function fetchSound(name, s) {
+    s.files.forEach((f, i) => {
+      if (!f.url) return;
+      fetch(f.url)
+        .then((r) => r.arrayBuffer())
+        .then((b) => ctx.decodeAudioData(b))
+        .then((buf) => {
+          bank[name][i] = buf;
+          // The air of the place came in after the level began: it takes the stand-in wind's place.
+          if (air && name === `street_${air}`) api.ambience(air);
+        })
+        .catch(() => {});
+    });
+  }
   function load() {
     for (const [name, s] of Object.entries(SAMPLES)) {
       bank[name] = s.files.map(() => null);
-      s.files.forEach((f, i) => {
-        if (!f.url) return;
-        fetch(f.url)
-          .then((r) => r.arrayBuffer())
-          .then((b) => ctx.decodeAudioData(b))
-          .then((buf) => {
-            bank[name][i] = buf;
-            // The air of the place came in after the level began: it takes the stand-in wind's place.
-            if (air && name === `street_${air}`) api.ambience(air);
-          })
-          .catch(() => {});
-      });
+      if (!LATE.has(s.set)) fetchSound(name, s);
     }
+  }
+  function loadSet(set) {
+    if (fetched.has(set)) return;
+    fetched.add(set);
+    opts.heard?.push(`set ${set}`);
+    for (const [name, s] of Object.entries(SAMPLES)) if (s.set === set) fetchSound(name, s);
   }
 
   /**
@@ -234,6 +248,9 @@ export function makeSound(opts = {}) {
     else if (rail) railStop();
     if (g.level.air) peaks(g, now);
     else if (peak) peakStop();
+    if (g.level.sounds) for (const set of g.level.sounds) loadSet(set);
+    if (g.level.water) waters(g, now);
+    else if (lake) lakeStop();
     if (!drum.level) return;
     for (; drum.zero + drum.next * STEP < now + 0.14; drum.next += 1) {
       const when = drum.zero + drum.next * STEP;
@@ -804,6 +821,81 @@ export function makeSound(opts = {}) {
     }
   }
 
+  // ---- A place by the water (Hank, SD's wave-5-lake, 2026-12-27). The still lake is one bed, as the hotel's: two
+  // copies, one to each side. It is loudest within about ten metres of the water and on a bridge, 0.6 of that
+  // further inland, 0.15 under a roof. A bird of the morning now and then. The works have places (the level's
+  // `ear`): the wheel, the engine (a third of it through a wall), the coppers, the steam let off.
+  let lake = null;
+  function lakeStop() {
+    if (!lake) return;
+    const all = [lake.bed, lake.wheel, lake.engine, lake.copper].filter(Boolean);
+    lake = null;
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  /** Once a frame by the water. */
+  function waters(g, now) {
+    const p = g.player;
+    const e = g.level.ear ?? {};
+    if (!lake) lake = { bed: null, wheel: null, engine: null, copper: null, bird: now + 3 + Math.random() * 5, steam: now + 6 + Math.random() * 8, look: 0, near: true, roof: false, wall: 1 };
+    // His files come in after the level began: each loop starts by itself when its file is in.
+    const when = now + 0.03;
+    if (!lake.bed) lake.bed = airLoop('lake_bed', when, true);
+    if (!lake.wheel && e.wheel) lake.wheel = airLoop('water_wheel', when, false);
+    if (!lake.engine && e.engine) lake.engine = airLoop('steam_engine', when, false);
+    if (!lake.copper && e.coppers?.length) lake.copper = airLoop('copper_boil', when, false);
+    const eye = p.y + p.eye;
+    // Where he stands, looked at twice a second: under a roof, by the water, with the engine in sight.
+    if (now >= lake.look) {
+      lake.look = now + 0.5;
+      const roof = raycast(g.world, p.x, eye, p.z, 0, 1, 0, 16);
+      lake.roof = !!roof && roof.box.mat !== 'edge';
+      const wy = g.level.water.y;
+      let near = p.wet > 0;
+      // Open water within nine metres: a look down at eight places round him finds nothing over the lake.
+      for (let k = 0; k < 8 && !near; k++) if (!raycast(g.world, p.x + Math.sin((k * Math.PI) / 4) * 9, wy + 8, p.z + Math.cos((k * Math.PI) / 4) * 9, 0, -1, 0, 8.3)) near = true;
+      lake.near = near;
+      if (e.engine) lake.wall = clearLine(g.world, p.x, eye, p.z, e.engine[0], e.engine[1], e.engine[2]) ? 1 : 1 / 3;
+    }
+    if (lake.bed) lake.bed.gn.gain.setTargetAtTime(SAMPLES.lake_bed.gain * (lake.roof ? 0.15 : lake.near ? 1 : 0.6), now, 0.5);
+    const loopAt = (l, name, at, reach, k = 1) => {
+      if (!l) return;
+      const w = placed(g, at, reach);
+      l.gn.gain.setTargetAtTime(SAMPLES[name].gain * w.k * k, now, 0.2);
+      l.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+    };
+    loopAt(lake.wheel, 'water_wheel', e.wheel, 6);
+    loopAt(lake.engine, 'steam_engine', e.engine, 6, lake.wall);
+    if (lake.copper) {
+      // One boil, at the copper nearest to him.
+      let best = e.coppers[0];
+      for (const c of e.coppers) if (Math.hypot(c[0] - p.x, c[1] - eye, c[2] - p.z) < Math.hypot(best[0] - p.x, best[1] - eye, best[2] - p.z)) best = c;
+      loopAt(lake.copper, 'copper_boil', best, 4);
+    }
+    if (now >= lake.bird) {
+      sample('lake_bird', { gain: (0.5 + 0.5 * Math.random()) * (lake.roof ? 0.3 : 1), pan: (Math.random() < 0.5 ? -1 : 1) * 0.67 });
+      lake.bird = now + 6 + 8 * Math.random();
+    }
+    if (e.steam && now >= lake.steam) {
+      const w = placed(g, e.steam, 12);
+      sample('steam_off', { gain: w.k, pan: w.pan });
+      lake.steam = now + 9 + 11 * Math.random();
+    }
+  }
+  /** Boards with air and water under them (a wooden bridge, a jetty): nothing under his feet down to the lake. */
+  function overWater(g) {
+    const p = g.player;
+    if (!g.world.water) return false;
+    const under = raycast(g.world, p.x, p.y - 0.6, p.z, 0, -1, 0, 8);
+    return !under || p.y - 0.6 - under.t < g.world.water.y;
+  }
+
   /** Once a frame on a train. `zero`: where the game's clock stands on the sound's clock. */
   function rails(g, now, zero) {
     // Where his loops are in the game's time, and how far that is from where the game is.
@@ -1268,12 +1360,26 @@ export function makeSound(opts = {}) {
       // The player's feet are at the ear: flat, not placed. A sneaking step is the same file at a quarter (Hank, SD).
       const k = ev.quiet ? 0.25 : 1;
       const wood = WOOD.has(ev.mat);
+      // Wading: the water's own step. On a wooden bridge or a jetty: boards with air and water under them.
+      if (ev.mat === 'water') {
+        if (!sample('step_water', { gain: k })) noise({ dur: 0.16, gain: 0.14 * k, from: 1600, to: 500 });
+        return;
+      }
+      if (wood && overWater(g) && sample('step_bridge', { gain: k })) return;
       if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
       if (wood) tone({ dur: 0.07, gain: 0.14 * k, from: 150, to: 80 });
     },
     jump: () => {
       if (!sample('jump')) noise({ dur: 0.08, gain: 0.08, from: 700, to: 300 });
+    },
+    // Into deep water from a jump or a fall: one splash at the ear, 0.5 to 1 by his speed (Hank, SD).
+    splash: (g, ev) => {
+      const k = Math.max(0.5, Math.min(1, ev.speed / 8));
+      if (!sample('splash_in', { gain: k })) noise({ dur: 0.35, gain: 0.3 * k, from: 2400, to: 300 });
+    },
+    stroke: () => {
+      if (!sample('swim_stroke')) noise({ dur: 0.3, gain: 0.1, from: 1200, to: 400, attack: 0.08 });
     },
     land: (g, ev) => {
       const k = Math.min(1, ev.speed / 10);
@@ -1657,6 +1763,7 @@ export function makeSound(opts = {}) {
       air = null;
       railStop();
       peakStop();
+      lakeStop();
       horseWait = [];
       if (rumble) rumble.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.033);
       if (!wind) return;

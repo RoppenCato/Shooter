@@ -31,4 +31,16 @@ export const PLAYER = {
   noiseLand: 9,
   // How far the player reaches with E
   useReach: 2.4,
+  // Water (a level with a lake; Robin, 2026-12-27: "cozy big village by a big lake"). The rule is mine: he
+  // wades where it is shallow and swims where it is deep, slowly and with no gun in his hand.
+  wadeSlow: 0.5, // at the deepest he can still stand in he walks at half his speed
+  wadeCrouch: 0.6, // deeper than this he does not crouch (his head would be under)
+  swimDepth: 1.3, // feet deeper than this under the surface: he swims
+  swimSpeed: 2.3,
+  swimAccel: 9, // the water is slow to take him and slow to let him go
+  swimRise: 1.6, // how fast the water lifts him, m/s
+  swimStroke: 1.7, // metres between two strokes heard
+  noiseSwim: 3,
+  swimHeight: 1.5, // a swimmer lies low in the water: he goes under a bridge, a jetty
+  swimEye: 1.42, // and his eyes are a hand over its surface
 };

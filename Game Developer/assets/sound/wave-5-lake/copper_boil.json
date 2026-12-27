@@ -1,0 +1,13 @@
+{
+  "name": "copper_boil",
+  "category": "wave-5-lake",
+  "gain": 0.082,
+  "use": "a copper on the boil: a loop of 8 s; placed at each copper, reach 4 m",
+  "variations": [
+    {
+      "file": "copper_boil_1.wav",
+      "seconds": 8,
+      "peak_dbfs": -1
+    }
+  ]
+}

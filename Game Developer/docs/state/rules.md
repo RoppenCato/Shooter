@@ -295,7 +295,52 @@ A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each a
   either side of its leaf, trying the other side when no way is found to the first (the door's own square is
   shut to way-finding while it is locked: aiming at it left the bot standing in Bitter Wells).
 
+## Water (Robin, 2026-12-27: "cozy big village by a big lake"; the rule and every number are mine)
+
+A level may have water: `water: { y }`, a flat surface over the land's low places (`src/sim/player.js`,
+numbers in `src/data/player.js`). The level says so on its card.
+
+- **Wading.** From the shin up the water slows him, more the deeper: at the deepest he can still stand in
+  (1.3 m) he walks at half his speed. He cannot crouch in water deeper than 0.6 m. His step is the water's own
+  (`footstep` with `mat: 'water'`).
+- **Swimming.** Where the water is deeper than 1.3 m he swims: 2.3 m a second (he runs at 5.4), no jump, no shot,
+  no knife, nothing carried (what he held he lets go of). He floats with his eyes a hand over the water, and
+  **lies low** (1.5 m long in the water, not 1.8 tall), so he goes under a jetty or a low bridge. `stroke` every
+  stroke while he moves; `splash` when he goes in from a jump or a fall, with his speed.
+- **Out again**: up any beach (the land's ramps run down under the water), or up a ladder that stands in the
+  water (every jetty and the pier have one).
+- **A ball ends at the surface** (a hit with `mat: 'water'`): nothing under water is struck.
+- **The outlaws do not go in.** No standing place of the way-finder is deeper than a boot (0.3 m), and by water a
+  standing place needs ground under its middle, not only under its rim (`src/sim/nav.js`; only on levels with
+  water). An outlaw off his way does not step where the ground ahead is under water. Nobody shoots a swimmer
+  less: he is slow and cannot answer, so the water is a way round, not a shelter.
+- **The bot** (`src/sim/bot.js`) keeps to dry ground in a fight, trusts a way the way-finder gave it, and when it
+  is in the water swims to the nearest beach or ladder.
+
 ## The levels
+
+- **Amber Lake** (first light), since 2026-12-27 (Robin: "create a new map. And get creative!... cozy big village
+  by a big lake. Connected over some small island in the lake, with bridges... some type of working facility
+  going on (theme of the place)"). The works is a brewery (mine): Brandt's Brewery, on the hop harvest fair's
+  morning. The level is 216 by 162 m, most of it water. He comes down the shore road into **the village on the
+  west shore** (six homes, the bakery, the inn on the green, the school, a jetty), crosses **the stone bridge**
+  to **the fair island** (the bandstand, stalls, two beer tents), **the covered bridge** to **the coopers'
+  island** (the cooperage, the cask yard, a jetty), and **the trestle bridge** with the works' rails to **the
+  brewery island**: the yard with the wheel house (its great wheel turns in the race), the engine house with
+  its chimney, the cask yard, the pier with a barge, the beer garden; behind them the hill (3 m up, by the cart
+  road or the steps) with the malt house and its kiln, three rows of hops and the brewer's house; and an islet
+  behind the hill with the ice house. The south shore (the church, three homes, a jetty) is reached round the
+  lake's west end. **The brewhouse** is five floors: the cellar set into the hill (the fermenting floor and the
+  cold cellars), the copper hall (three coppers on the boil), the mash floor, the malt loft, where Ezra Shrike
+  sits ($900). Up by the stairs, or by the hoist's ladder on the yard side straight to the loft (9 m). **Other
+  ways**: wade the cattle ford between the coopers' island and the yard; swim anywhere. **Hidden**: the brewer's
+  vault behind the bottle rack in the cold cellar (E), the ice house (swim to its islet), the bell
+  loft (the ladder in the church), the rock off the fair island (stepping stones). **44 outlaws** (29 with
+  revolvers, 8 with shotguns, 6 with rifles, Shrike); four hold their places (the inn's balcony, the barge, the
+  hoist, the bell loft). 41 pickups: rounds for four guns, 14 tonics, 2 canteens; no gun and no key lies here,
+  he brings his four. Par 15 minutes. 2 069 boxes, 46 doors, 6 ladders, 476 things, 126 lamps. All 34 plans are
+  in `src/data/lake.js`, built with the hotel's plan tool; the level's `wheels`, `stacks` (smoke and steam),
+  `ear` and `sounds` are for the picture and the ear alone.
 
 - **The Canyon Queen** (dusk), since 2026-12-26 (Robin: "a massive hotel in the mountains... a great reveal as
   you come up around the path further up"). He starts at the foot of a mountain path (a turnout with his horse),
@@ -362,6 +407,19 @@ A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each a
 - **Lantern Gulch** (night): a camp in a gulch, 7 outlaws, clear them all. Par 4 minutes. Starts with every gun.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
+
+Amber Lake (2026-12-27, 44 outlaws): cleared 6 of 6 on Greenhorn (399 to 476 seconds, 36 to 41 of the 44 down,
+69 to 100 health left), 6 of 6 on Gunslinger (397 to 578 seconds, 52 to 84 health left, its lowest moment 9 to
+47), **3 of 6 on Desperado** (it fell twice on the fair island with 14 and 15 down, and once in the brewery's
+yard with 33 down). The par is 900 seconds. A bot that cannot fall clears it on all four seeds in 437 to 546
+seconds, so there is a way through. The other four levels the same day: 6 of 6 on all three, as before.
+The first honest run, with 49 outlaws as first placed: 6 of 6 on Greenhorn, 0 of 6 on Gunslinger and Desperado.
+It died on the stone bridge and in the brewery's yard: riflemen shot across the open water at up to 68 m. Done:
+the rifles on the bridge, the barge and the garden became revolvers, five men went, the yard's and the
+brewhouse's men got leashes of 5 to 7 m, four tonics more, two beer tents between the fair and the shore,
+shutters on the bell loft's east side. The bot swims only when it has fallen in, takes no hidden way and never
+uses the ford or the hoist's ladder, so a person has more ways than it does. Whether 44 is too many, and how
+hard Desperado should be here, is Robin's to feel.
 
 The Canyon Queen (2026-12-27, with the ballroom and the other new rooms, 31 outlaws): cleared 6 of 6 on all
 three, in 315 to 382 seconds (the par is 780), with 21 to 23 of the 31 down and 70 to 100 health left. Before

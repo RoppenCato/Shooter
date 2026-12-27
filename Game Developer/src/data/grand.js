@@ -1868,6 +1868,9 @@ const pavilion = plan('The pavilion', [8, 4.6, 8], { coat: '#d9d2bd' }, (t) => {
 });
 
 /** The plans, by the name a level builds them by. */
+// The tool and the small helpers, for other files of plans (src/data/lake.js).
+export { plan, door, arch, pane, bed, rug, climbRail, picture, lantern, chandelier, laid, seat, plantBed, bookcase, boarded, drape };
+
 export const GRAND = { 'grand-hotel': hotel, 'grand-gatehouse': gatehouse, 'grand-stable': stable, 'grand-baths': baths, 'grand-chapel': chapel, 'grand-pavilion': pavilion };
 
 /** How deep under the mesa the tunnels' floor lies, and how high a small house's floor is over it. */

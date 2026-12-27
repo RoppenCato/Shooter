@@ -1,0 +1,28 @@
+{
+  "name": "step_bridge",
+  "category": "wave-5-lake",
+  "gain": 0.191,
+  "use": "footstep on a wooden bridge or a landing stage (boards with air and water under them), in place of step_planks",
+  "variations": [
+    {
+      "file": "step_bridge_1.wav",
+      "seconds": 0.22,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_bridge_2.wav",
+      "seconds": 0.203,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_bridge_3.wav",
+      "seconds": 0.228,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_bridge_4.wav",
+      "seconds": 0.218,
+      "peak_dbfs": -1
+    }
+  ]
+}

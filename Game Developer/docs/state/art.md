@@ -495,6 +495,18 @@ the shut rooms' furniture under sheets and boarded windows, the winter garden (i
 the palms, the hanging baskets, the leaves before the hole; its basin), the court's paving, sundial and beds,
 the tower room.
 
+## The village by the lake: all of it a stand-in (Wade, GD, 2026-12-27)
+
+Amber Lake has nothing of Virgil, AD's yet but his plants, his painted men and his things. Mine, in code: the
+sky `dawn`, the water, the banks, the green of the grass, the bluff behind the village, and all 34 plans in
+`src/data/lake.js` (the cottages in three sizes, the bakery, the inn, the school, the church, the jetties with
+their boats, the three bridges, the fair with its bandstand, stalls and beer tents, the cooperage, the cask
+yards, the wheel house and its wheel, the brewhouse with its coppers, mash tuns, mill and bottle rack, the
+engine house, the pier and its barge, the beer garden, the malt house, the hop rows, the brewer's house, the ice
+house). The brick reads orange at first light. His three looks for the lake are in
+`Art Director\out\concepts-lake\` and wait for Robin's pick (he would pick the second); the one picked dresses
+the level on the plan as it stands.
+
 ## Budgets
 
 In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 9000 triangles near

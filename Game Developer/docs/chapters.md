@@ -42,6 +42,8 @@ the coach gun with their real art and sound; music. Planned when chapter 1 close
   the third level, with stand-in art and sound. It closes with chapter 3, not before; chapter 1 is still first.
   The same for The Canyon Queen, the fourth level (2026-12-26: "Now i want you to make a level, which is a massive
   hotel in the mountains."): built, with stand-in art and sound; it closes with chapter 3.
+  And for Amber Lake, the fifth level (2026-12-27: "create a new map. And get creative!... cozy big village by a
+  big lake"): built, with stand-in art and Hank, SD's sound; it closes with chapter 3.
 
 - The campaign: more levels, each its own place and time of day, and what carries over between them.
 - The people: the gang, the wanted men, a line of story between the levels (a Lore Director only if it grows).

@@ -319,7 +319,9 @@ export function stepEnemy(g, e, dt, events, api) {
       e.vz = (ddz / d) * speed;
       // Off the path (backing away, a step to the side) he looks where he puts his feet: never over an edge with
       // no floor under it.
-      if (!onPath && speed > 0 && !raycast(world, e.x + (ddx / d) * 0.45, e.y + 0.3, e.z + (ddz / d) * 0.45, 0, -1, 0, 1)) {
+      // And never into the water: nobody but the player goes in deeper than a boot (the level's "water").
+      const under = !onPath && speed > 0 ? raycast(world, e.x + (ddx / d) * 0.45, e.y + 0.3, e.z + (ddz / d) * 0.45, 0, -1, 0, 1) : null;
+      if (!onPath && speed > 0 && (!under || (world.water && e.y + 0.3 - under.t < world.water.y - 0.3))) {
         e.vx = 0;
         e.vz = 0;
         e.strafe = -e.strafe;

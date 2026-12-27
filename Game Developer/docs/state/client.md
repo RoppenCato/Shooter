@@ -199,6 +199,19 @@ pictures: "Make sure its not so square and empty. It should feel immersive".
   counted by walking the scene, not by the count on the
   `?fps=1` line, which adds the shadows' pass and read 947 000). Not measured as frames a second on Robin's machine.
 
+## A lake's picture (`src/view/mountain.js`, `world.js`, `fx.js`, Wade, GD, 2026-12-27; a stand-in until Virgil, AD's)
+
+A level with `water` gets a lake: one sheet at the water's height that shows the sky (pale towards the far
+shore, deep where one looks down), small waves that move, and the sun's road. It mirrors no land. From under it
+(a jump off a jetty) it is a pale moving sheet, and the picture is green murk a few metres deep (the haze is
+changed, no pass is added). A bank of earth runs out from every shore under the water, so the water's edge is no
+ruled line; by water the grass is green. The far shore is the mountain picture, 190 m off. `wheels` turn (the
+brewery's great wheel: one turn in 8 s, as Hank, SD's loop). `stacks` breathe smoke and steam. A ball into the
+water throws up a white spurt and leaves no mark; a jump in throws up a ring of them. While he swims the gun is
+put away. The sky is `dawn` in `src/data/skies.js` (mine: the sun low in the east, the light a little warm).
+What a frame draws on the lake level, by the frame's own count with the shadows' pass: 480 to 610 draws and 0.9
+to 1.1 million triangles, 2.0 to 2.4 ms on Robin's PC. Not measured as frames a second on a laptop.
+
 ## Not checked
 
 The train (2026-12-26): looked at in the pane at 1280 × 720 from nine places, a fall off it, no error; not played

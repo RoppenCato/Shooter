@@ -13,6 +13,8 @@
 import * as THREE from 'three';
 import { RISE } from '../data/land.js';
 import { GRAND } from '../data/grand.js';
+import { LAKE } from '../data/lake.js';
+import { SKIES } from '../data/skies.js';
 import { skyLit, rgb } from './batch.js';
 import { PALETTE } from '../data/skies.js';
 import { makeRng, range, next, hash } from '../sim/rand.js';
@@ -20,6 +22,10 @@ import { makeRng, range, next, hash } from '../sim/rand.js';
 const DIRT = PALETTE.dirt.map((c) => rgb(c, 1.18));
 const ROAD = PALETTE.road.map((c) => rgb(c, 1.15));
 const GRASS = PALETTE.grass.map((c) => rgb(c, 1.18));
+const MEADOW = PALETTE.leaves.map((c) => rgb(c, 1.3)); // by water the grass is green (a stand-in of Wade, GD's)
+const MUD = [0.13, 0.2, 0.21]; // the lake's bed
+/** The plans this picture knows how to dress: the mountain hotel's and the lake village's. */
+const OWN = { ...GRAND, ...LAKE };
 
 const sstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -69,6 +75,8 @@ export function landShape(level) {
   const rocks = (land.rock ?? []).map((k) => ({ ...k, rect: on(k.rect) }));
   const holes = [...(land.holes ?? []), ...(land.cuts ?? [])]; // `cuts`: where nothing is drawn (a tunnel comes out there)
   const deep = land.deep ?? -60;
+  // A lake (the level's "water"): the open is its bed, and far off its other shore. `shore`: how far off, about.
+  const lake = level.water ? { y: level.water.y, shore: land.shore ?? 170 } : null;
   const inR = (r, x, z) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3];
   const off = (r, x, z) => Math.hypot(Math.max(r[0] - x, 0, x - r[2]), Math.max(r[1] - z, 0, z - r[3]));
   const solid = [...flats.map((f) => f.rect), ...ramps.map((r) => r.rect), ...rocks.map((k) => k.rect)];
@@ -106,8 +114,34 @@ export function landShape(level) {
     }
     return { d, y: sy / sw };
   };
+  /**
+   * A lake's open: its bed, level as the rules have it (the banks stand straight, so a swimmer is stopped where
+   * he sees the bank), and beyond the level the far shore: low wooded hills, and mountains behind them.
+   */
+  const lakeInfo = (x, z) => {
+    const b = beyond(x, z);
+    if (b <= 0) {
+      // A bank of earth runs out from every shore: a lip of turf at the land's own height, under the water within
+      // a stride, then a shelf that goes down to the bed, wide in one place and narrow in the next. So the
+      // water's edge is no ruled line. (The rules' bank stands straight where the walked ground ends.)
+      const e = edge(x, z);
+      const wide = 1.8 + 3.6 * vnoise(x * 0.11 + 31, z * 0.11 + 7) + 5 * sstep(0.5, 0.78, vnoise(x * 0.03 + 3, z * 0.03 + 41));
+      const lip = e.y - 0.06;
+      const shelf = Math.min(lip, lake.y - 0.28 - 0.4 * vnoise(x * 0.23 + 5, z * 0.23 + 19));
+      const y1 = lip + (shelf - lip) * sstep(0, 0.9, e.d);
+      return { y: y1 * (1 - sstep(0.9, 0.9 + wide, e.d)), d: e.d, top: false };
+    }
+    const n1 = vnoise(x * 0.0045 + 5.3, z * 0.0045 + 9.1);
+    const n2 = vnoise(x * 0.017 + 1.7, z * 0.017 + 4.2);
+    const rim = lake.shore + 110 * n1 + 30 * (vnoise(x * 0.021 + 13.7, z * 0.021 + 2.9) - 0.5);
+    const t = sstep(rim - 30, rim + 90, b);
+    const hills = lake.y + 3 + 46 * n2 * sstep(rim, rim + 260, b) + 26 * vnoise(x * 0.0019 + 3.1, z * 0.0019 + 8.4);
+    const peaks = 250 * sstep(0.45, 0.8, vnoise(x * 0.0016 + 71.3, z * 0.0016 + 30.9)) * sstep(rim + 250, rim + 800, b);
+    const y = (hills + peaks) * t;
+    return { y, d: toLand(x, z), top: y > lake.y + 0.4, peak: peaks * t > 30 };
+  };
   /** The canyon and the far country: wherever nothing of the level stands. { y, d: how far from the land, top } */
-  const openInfo = (x, z) => {
+  const openInfo = lake ? lakeInfo : (x, z) => {
     const e = edge(x, z);
     const d = e.d;
     const n1 = vnoise(x * 0.0045 + 5.3, z * 0.0045 + 9.1);
@@ -184,7 +218,7 @@ export function landShape(level) {
     }
     return v * 0.9;
   };
-  return { land, deep, kind, heightOf, height, road, open, openInfo, toLand, edgesX: solidEdges(land, 0), edgesZ: solidEdges(land, 1) };
+  return { land, deep, lake, kind, heightOf, height, road, open, openInfo, toLand, edgesX: solidEdges(land, 0), edgesZ: solidEdges(land, 1) };
 }
 
 /** Every line of the land's own that the net must have: the edges of its flats, slopes, rock and holes. */
@@ -220,11 +254,12 @@ function lines(lo, hi, own, far) {
 }
 
 /** The rock's bands, low to high: a strip of colours the material reads by height. Each is a tint over the rock's paint. */
-function strataTexture(seed) {
+function strataTexture(seed, calm = false) {
   const rng = makeRng(hash(`strata:${seed}`));
   const N = 512;
   const SPAN = 200; // metres the strip covers, from -100 to 100
-  const tints = [
+  // `calm`: a bank by a lake is earth and stone in a few quiet courses, not a canyon's wall.
+  const tints = calm ? [[1.0, 1.0, 1.0], [0.92, 0.92, 0.9], [1.06, 1.04, 1.0], [0.86, 0.86, 0.88]] : [
     [1.0, 1.0, 1.0],
     [1.0, 1.0, 1.0],
     [1.28, 1.16, 0.98],
@@ -279,6 +314,89 @@ function cliffMaterial(map, strata) {
   };
   m.customProgramCacheKey = () => 'cliff-strata';
   return m;
+}
+
+/**
+ * A lake's surface: it shows the sky above it (pale and bright towards the horizon, deep where one looks down
+ * into it), small waves that move, and the sun's road on it. A stand-in of Wade, GD's until Virgil, AD's water:
+ * it mirrors no land and no lit window. Painted as the sky's dome is (src/view/sky.js), so the two meet far off.
+ */
+function waterMaterial(def, time) {
+  const col = (hex) => ({ value: new THREE.Color(hex) });
+  const a = (def.sun.azimuth * Math.PI) / 180;
+  const e = (def.sun.height * Math.PI) / 180;
+  const uniforms = {
+    uTime: time,
+    uTop: col(def.sky.top),
+    uMid: col(def.sky.mid),
+    uLow: col(def.sky.low ?? def.sky.horizon),
+    uHorizon: col(def.sky.horizon),
+    uGlow: col(def.sky.glow),
+    uSun: col(def.sun.color),
+    uDeep: { value: new THREE.Color(def.sky.top).multiplyScalar(0.42).add(new THREE.Color('#06181a')) },
+    uSunDir: { value: new THREE.Vector3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)).normalize() },
+  };
+  return new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide, // seen from under it too, for the moment a man goes under
+    vertexShader: /* glsl */ `
+varying vec3 vAt;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vAt = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`,
+    fragmentShader: /* glsl */ `
+precision highp float;
+uniform vec3 uTop, uMid, uLow, uHorizon, uGlow, uSun, uDeep, uSunDir;
+uniform float uTime;
+varying vec3 vAt;
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float waves(vec2 p) {
+  return noise(p * 0.55 + vec2(uTime * 0.22, uTime * 0.13)) + 0.5 * noise(p * 1.7 - vec2(uTime * 0.31, -uTime * 0.19)) + 0.25 * noise(p * 4.1 + vec2(-uTime * 0.4, uTime * 0.27));
+}
+void main() {
+  vec3 to = cameraPosition - vAt;
+  float dist = length(to);
+  vec3 v = to / dist;
+  if (to.y < 0.0) {
+    // From under it: a pale sheet of the day's light, moving, darker far off.
+    float w = waves(vAt.xz * 1.6) * 0.57;
+    gl_FragColor = vec4(mix(mix(uDeep * 1.8, uLow, 0.25 + 0.5 * w), uDeep, smoothstep(2.0, 14.0, dist)), 0.92);
+    return;
+  }
+  // The waves: a slope from three sizes of ripple, flatter the farther off (far water is a calm sheet).
+  float e = 0.18;
+  float h0 = waves(vAt.xz);
+  float amp = 0.5 / (1.0 + dist * 0.035);
+  vec3 n = normalize(vec3((h0 - waves(vAt.xz + vec2(e, 0.0))) * amp, e, (h0 - waves(vAt.xz + vec2(0.0, e))) * amp));
+  vec3 r = reflect(-v, n);
+  float h = max(r.y, 0.0);
+  vec3 sky = mix(uHorizon, uLow, smoothstep(0.0, 0.156, h));
+  sky = mix(sky, uMid, smoothstep(0.156, 0.47, h));
+  sky = mix(sky, uTop, smoothstep(0.47, 0.94, h));
+  float sd = max(dot(r, uSunDir), 0.0);
+  sky += uGlow * (pow(sd, 5.0) * 0.3 + pow(sd, 40.0) * 0.5);
+  // How much of the sky it shows: all of it at a low look, little straight down.
+  float f = 0.08 + 0.92 * pow(1.0 - max(dot(v, n), 0.0), 3.0);
+  vec3 col = mix(uDeep, sky, f);
+  // The sun's road: bright flecks where a wave turns the sun to the eye.
+  col += uSun * smoothstep(0.985, 0.998, sd) * 0.9;
+  col = mix(col, uHorizon, smoothstep(250.0, 1700.0, dist));
+  gl_FragColor = vec4(col, mix(0.8, 1.0, f));
+}`,
+  });
 }
 
 class Part {
@@ -343,8 +461,8 @@ class Part {
 }
 
 /** The land itself: two meshes, the ground that is walked and seen from above, and the rock. */
-function buildLand(level, shape, mats, probe) {
-  const { land, deep } = shape;
+function buildLand(level, shape, mats, probe, time) {
+  const { land, deep, lake } = shape;
   const [bx0, bz0, bx1, bz1] = level.bounds;
   const PAD = 9;
   const xs = lines(bx0 - PAD, bx1 + PAD, shape.edgesX, 1900);
@@ -395,7 +513,8 @@ function buildLand(level, shape, mats, probe) {
     const n2 = vnoise(x * 0.19 + 9, z * 0.19 + 3);
     const n3 = vnoise(x * 0.8, z * 0.8);
     const walked = !!(k.flat || k.ramp);
-    const g = sstep(0.36, 0.6, n1 + (walked ? 0.04 : 0.2)) * (y < deep + 30 ? 0.35 : 1);
+    const g = lake ? sstep(0.12, 0.34, n1 + (walked ? 0.22 : 0.4)) : sstep(0.36, 0.6, n1 + (walked ? 0.04 : 0.2)) * (y < deep + 30 ? 0.35 : 1);
+    const wet = lake ? 1 - sstep(lake.y - 0.7, lake.y + 0.15, y) : 0;
     const r = walked ? shape.road(k, x, z) : 0;
     const shade = 0.9 + 0.2 * n3;
     const hi = sstep(0.62, 0.95, n3) * 0.5 * g;
@@ -404,17 +523,25 @@ function buildLand(level, shape, mats, probe) {
       const dirt = DIRT[1][c] + (DIRT[0][c] - DIRT[1][c]) * n2;
       let grass = GRASS[2][c] + (GRASS[0][c] - GRASS[2][c]) * n2;
       grass += (GRASS[3][c] - grass) * hi;
+      if (lake) grass += (MEADOW[1][c] + (MEADOW[0][c] - MEADOW[1][c]) * n2 - grass) * (0.72 - 0.3 * hi);
       let v = dirt + (grass - dirt) * g;
       const rd = ROAD[1][c] + (ROAD[0][c] - ROAD[1][c]) * n3;
       v += (rd - v) * r;
+      v += (MUD[c] - v) * wet;
       out[c] = v * shade;
     }
     return out;
   };
   // Down in the canyon the sky is a strip overhead: the deeper, the dimmer.
-  const depthSky = (y) => 0.38 + 0.62 * sstep(deep + 6, 14, y);
+  const depthSky = lake ? () => 1 : (y) => 0.38 + 0.62 * sstep(deep + 6, 14, y);
   const stone = (x, y, z) => {
     const k = 0.9 + 0.2 * vnoise(x * 0.37 + y * 0.21 + 4, z * 0.37 - y * 0.17 + 1);
+    // By a lake: a bank's stone is grey-brown and dark where it is wet; a far peak is blue with the air.
+    if (lake) {
+      const far = sstep(lake.y + 40, lake.y + 120, y);
+      const damp = 0.62 + 0.38 * sstep(lake.y - 0.1, lake.y + 0.5, y);
+      return [k * damp * (0.84 - 0.22 * far), k * damp * (0.9 - 0.1 * far), k * damp * (0.86 + 0.3 * far)];
+    }
     return [k, k, k];
   };
   const cap = (x, z) => {
@@ -540,7 +667,9 @@ function buildLand(level, shape, mats, probe) {
           continue;
         }
         if (c.k.rock) {
-          rock.tri(asRock(pts[a], a), asRock(pts[b], b), asRock(pts[d], d));
+          // By a lake the land behind the village is green hills, not rock.
+          if (lake) ground.tri(asGround(pts[a], a), asGround(pts[b], b), asGround(pts[d], d));
+          else rock.tri(asRock(pts[a], a), asRock(pts[b], b), asRock(pts[d], d));
           continue;
         }
         // The open: level ground takes the soil's colours, a slope is rock.
@@ -552,7 +681,7 @@ function buildLand(level, shape, mats, probe) {
         const vz = pts[d][2] - pts[a][2];
         const ny = (uz * vx - ux * vz) / (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) || 1);
         const highest = Math.max(pts[a][1], pts[b][1], pts[d][1]);
-        if (ny > 0.86 && (soiled || highest < deep + 14)) ground.tri(asGround(pts[a], a), asGround(pts[b], b), asGround(pts[d], d));
+        if (lake ? !info.peak || ny > 0.8 : ny > 0.86 && (soiled || highest < deep + 14)) ground.tri(asGround(pts[a], a), asGround(pts[b], b), asGround(pts[d], d));
         else rock.tri(asRock(pts[a], a, ny < 0.6), asRock(pts[b], b, ny < 0.6), asRock(pts[d], d, ny < 0.6));
       }
     }
@@ -628,6 +757,7 @@ function buildLand(level, shape, mats, probe) {
     const x = range(rng, bx0 - 70, bx1 + 70);
     const z = range(rng, bz0 - 70, bz1 + 70);
     const k = shape.kind(x, z);
+    if (lake && k.open) continue; // no rocks out in the water
     if (k.rock) {
       if (next(rng) < 0.5) continue;
       const r = range(rng, 0.6, 2.3);
@@ -650,11 +780,12 @@ function buildLand(level, shape, mats, probe) {
   for (const s of land.stones ?? []) boulder(s.at[0], s.at[1], s.at[2], s.r, s.sky ?? 1, s.squash ?? 0.75);
 
   // The river that cut it all: water lying in the canyon's floor wherever the floor is low.
-  const river = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), new THREE.MeshLambertMaterial({ color: '#5d8f96', emissive: '#3b4a52', emissiveIntensity: 0.55 }));
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), lake ? waterMaterial(SKIES[level.sky] ?? SKIES.golden, time) : new THREE.MeshLambertMaterial({ color: '#5d8f96', emissive: '#3b4a52', emissiveIntensity: 0.55 }));
   river.rotation.x = -Math.PI / 2;
-  river.position.set((bx0 + bx1) / 2, deep + (land.river ?? 4.2), (bz0 + bz1) / 2);
-  river.name = 'land-river';
-  const strata = strataTexture(level.id);
+  river.position.set((bx0 + bx1) / 2, lake ? lake.y : deep + (land.river ?? 4.2), (bz0 + bz1) / 2);
+  river.name = lake ? 'land-lake' : 'land-river';
+  if (lake) river.renderOrder = 2;
+  const strata = strataTexture(level.id, !!lake);
   const cliff = cliffMaterial(mats.rock.map, strata);
   const top = ground.mesh(mats.ground, 'land');
   top.receiveShadow = true;
@@ -675,7 +806,7 @@ function buildLand(level, shape, mats, probe) {
 /** The tint of a house's boards over the bare boards, and of its posts: the plan's own paint. */
 export function landCoat(level, building, base) {
   const house = level.view.houses.find((h) => h.id === building);
-  const paint = house ? GRAND[house.plan]?.paint : null;
+  const paint = house ? OWN[house.plan]?.paint : null;
   if (!paint?.coat) return null;
   const a = rgb(paint.coat);
   const b = rgb(base.planks);
@@ -697,8 +828,8 @@ function beam(batch, mat, a, b, w, h, o) {
 /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
 function dress(level, batch, probe, drawTrim, bare) {
   for (const h of level.view.houses) {
-    const plan = GRAND[h.plan];
-    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0);
+    const plan = OWN[h.plan];
+    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
   }
   const WHITE = [1.0, 0.97, 0.9];
   const POLISH = [1.15, 0.85, 0.62];
@@ -810,18 +941,18 @@ function dress(level, batch, probe, drawTrim, bare) {
  * a plan's trim is drawn (src/view/train.js). Returns { group, shape (height(x, z) and more), site (where a bush may
  * grow: for the scatter), dispose }.
  */
-export function buildMountain(level, mats, batch, probe, drawTrim, bare, lay) {
+export function buildMountain(level, mats, batch, probe, drawTrim, bare, lay, time = { value: 0 }) {
   const group = new THREE.Group();
   group.name = 'mountain';
   const shape = landShape(level);
-  const made = buildLand(level, shape, mats, probe);
+  const made = buildLand(level, shape, mats, probe, time);
   for (const m of made.meshes) group.add(m);
   dress(level, batch, probe, drawTrim, bare);
   const [bx0, bz0, bx1, bz1] = level.bounds;
   /** Where a bush may stand: its ground's height, or null. Not on a road, by a house, on a slope or down the canyon. */
   const grow = (x, z) => {
     const k = shape.kind(x, z);
-    if (k.hole) return null;
+    if (k.hole || (shape.lake && k.open)) return null;
     const y = shape.heightOf(k, x, z);
     if (k.flat || k.ramp) return shape.road(k, x, z) > 0.2 || lay.house(x, z) < 1.4 ? null : y;
     if (k.rock) return x > bx0 && x < bx1 && z > bz0 && z < bz1 ? y - 0.05 : null;

@@ -1,0 +1,13 @@
+{
+  "name": "barrel_roll",
+  "category": "wave-5-lake",
+  "gain": 0.174,
+  "use": "a barrel rolling on its side: a loop of 2.4 s; gain and rate by its speed as the cart's; placed",
+  "variations": [
+    {
+      "file": "barrel_roll_1.wav",
+      "seconds": 2.4,
+      "peak_dbfs": -1
+    }
+  ]
+}

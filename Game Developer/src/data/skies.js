@@ -11,9 +11,26 @@
 import look from '../../assets/look/look.json' with { type: 'json' };
 
 /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
-const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1 };
+const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1, dawn: 0.9 };
 
-export const SKIES = Object.fromEntries(Object.entries(look.skies).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
+// Skies the look does not have yet: stand-ins of Wade, GD's ("mine"), each in the look's own form. A sky of the
+// same name in Virgil, AD's look.json takes its place the day it lands.
+//   dawn: first light over water, for the village by the lake (Robin, 2026-12-27). The sun low in the east,
+//   the air still cool and a little misty.
+const STAND_INS = {
+  dawn: {
+    name: 'First light',
+    sun: { azimuth: 104, height: 12, color: '#ffd7ae', power: 7.6 },
+    sky: { top: '#1c4a6c', mid: '#4a8cab', low: '#a8c6c6', horizon: '#f4cfae', glow: '#ffd4a8', ground: '#5d6a4a' },
+    clouds: { cover: 0.45, lit: '#ffe6d2', shade: '#6e8096', rim: '#ffc6a2' },
+    fill: { sky: '#9dbcea', ground: '#b9b78c', power: 2.1, roof: { above: 0.6, below: 0.7 } },
+    haze: { color: '#d8d2c8', density: 0.0046 },
+    exposure: 1,
+    stars: 0,
+  },
+};
+
+export const SKIES = Object.fromEntries(Object.entries({ ...STAND_INS, ...look.skies }).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
 
 /** The colours things are painted in. */
 export const PALETTE = look.palette;

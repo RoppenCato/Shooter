@@ -1,0 +1,234 @@
+{
+  "about": "The wave-5-lake sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T00:26:51.275Z",
+  "sounds": {
+    "lake_bed": {
+      "files": [
+        "lake_bed_1.wav"
+      ],
+      "seconds": [
+        16
+      ],
+      "loud_db": -12.9,
+      "target_db": -22,
+      "use": "level 5, out of doors: the still lake at first light, water on stones and piles. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower (as the hotel's beds). This gain within about 10 m of water and on a bridge; 0.6 of it further inland; 0.15 under a roof",
+      "loop": true,
+      "gain": 0.102,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -22 dB relative to it"
+    },
+    "lake_bird": {
+      "files": [
+        "lake_bird_1.wav",
+        "lake_bird_2.wav",
+        "lake_bird_3.wav",
+        "lake_bird_4.wav"
+      ],
+      "seconds": [
+        1.832,
+        1.592,
+        3.346,
+        0.977
+      ],
+      "loud_db": -6.9,
+      "target_db": -26,
+      "use": "level 5, out of doors: a bird of the morning far over the water (1 a lark, 2 a sparrow, 3 a dove, 4 a crow). One every 6 to 14 s, from one side or the other (two thirds to that side), at 0.5 to 1.0 of this gain, never the same twice running; 0.3 under a roof",
+      "gain": 0.032,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -26 dB relative to it"
+    },
+    "step_water": {
+      "files": [
+        "step_water_1.wav",
+        "step_water_2.wav",
+        "step_water_3.wav",
+        "step_water_4.wav",
+        "step_water_5.wav"
+      ],
+      "seconds": [
+        0.401,
+        0.401,
+        0.395,
+        0.327,
+        0.401
+      ],
+      "loud_db": -15.3,
+      "target_db": -17,
+      "use": "footstep while he wades (water to the shin or deeper, his feet on the bottom), in place of the ground's step; the same for an outlaw in the shallows, placed",
+      "gain": 0.24,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "swim_stroke": {
+      "files": [
+        "swim_stroke_1.wav",
+        "swim_stroke_2.wav",
+        "swim_stroke_3.wav",
+        "swim_stroke_4.wav"
+      ],
+      "seconds": [
+        1.512,
+        1.311,
+        1.336,
+        1.414
+      ],
+      "loud_db": -13.8,
+      "target_db": -17,
+      "use": "one stroke while he swims, about every 1.3 s while he moves (none while he floats still); at the ear",
+      "gain": 0.202,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "splash_in": {
+      "files": [
+        "splash_in_1.wav",
+        "splash_in_2.wav"
+      ],
+      "seconds": [
+        1.48,
+        1.472
+      ],
+      "loud_db": -12.7,
+      "target_db": -9,
+      "use": "a man going into deep water from a jump or a fall (not from wading in): one splash; placed for an outlaw's body, at the ear for the player. Times 0.5 to 1 by his speed",
+      "gain": 0.447,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "ball_water": {
+      "files": [
+        "ball_water_1.wav",
+        "ball_water_2.wav",
+        "ball_water_3.wav"
+      ],
+      "seconds": [
+        0.306,
+        0.306,
+        0.306
+      ],
+      "loud_db": -14.7,
+      "target_db": -13,
+      "use": "a ball striking water, in place of the ground's hit: placed where it strikes, heard a moment after the shot as the other hits are",
+      "gain": 0.355,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "water_wheel": {
+      "files": [
+        "water_wheel_1.wav"
+      ],
+      "seconds": [
+        8
+      ],
+      "loud_db": -11,
+      "target_db": -16,
+      "use": "the brewery's water wheel: a loop of 8 s, one turn of eight paddles; placed at the wheel, reach 6 m (a seventh at 15 m). If the wheel in the picture turns, one turn is the loop",
+      "loop": true,
+      "gain": 0.164,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+    },
+    "steam_engine": {
+      "files": [
+        "steam_engine_1.wav"
+      ],
+      "seconds": [
+        4
+      ],
+      "loud_db": -11.3,
+      "target_db": -14,
+      "use": "the steam engine's slow beat: a loop of 4 s, six breaths, three turns of the flywheel; placed at the engine, reach 6 m, a third of it through a wall. The hotel's engine room can use the same file",
+      "loop": true,
+      "gain": 0.214,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "copper_boil": {
+      "files": [
+        "copper_boil_1.wav"
+      ],
+      "seconds": [
+        8
+      ],
+      "loud_db": -9,
+      "target_db": -20,
+      "use": "a copper on the boil: a loop of 8 s; placed at each copper, reach 4 m",
+      "loop": true,
+      "gain": 0.082,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "steam_off": {
+      "files": [
+        "steam_off_1.wav",
+        "steam_off_2.wav"
+      ],
+      "seconds": [
+        1.065,
+        1.589
+      ],
+      "loud_db": -10.5,
+      "target_db": -13,
+      "use": "steam let off from a pipe: placed at the pipe, reach 12 m, one every 9 to 20 s; a puff in the picture with it if there is one",
+      "gain": 0.219,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "step_bridge": {
+      "files": [
+        "step_bridge_1.wav",
+        "step_bridge_2.wav",
+        "step_bridge_3.wav",
+        "step_bridge_4.wav"
+      ],
+      "seconds": [
+        0.22,
+        0.203,
+        0.228,
+        0.218
+      ],
+      "loud_db": -13.3,
+      "target_db": -17,
+      "use": "footstep on a wooden bridge or a landing stage (boards with air and water under them), in place of step_planks",
+      "gain": 0.191,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "barrel_set": {
+      "files": [
+        "barrel_set_1.wav",
+        "barrel_set_2.wav",
+        "barrel_set_3.wav"
+      ],
+      "seconds": [
+        0.233,
+        0.233,
+        0.234
+      ],
+      "loud_db": -12.5,
+      "target_db": -14,
+      "use": "a barrel set down, or one that stops against something; placed",
+      "gain": 0.246,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "barrel_roll": {
+      "files": [
+        "barrel_roll_1.wav"
+      ],
+      "seconds": [
+        2.4
+      ],
+      "loud_db": -14.5,
+      "target_db": -19,
+      "use": "a barrel rolling on its side: a loop of 2.4 s; gain and rate by its speed as the cart's; placed",
+      "loop": true,
+      "gain": 0.174,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    }
+  }
+}

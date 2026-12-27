@@ -3,7 +3,8 @@
 // outlaw. It only presses what a player can press (it gives stepGame the same input the keyboard does), so a
 // level it clears can be cleared, and where it gets stuck is worth a look. Pure, like the rest of src/sim.
 
-import { clearLine } from './collide.js';
+import { clearLine, blockedAt, gather } from './collide.js';
+import { PLAYER as P } from '../data/player.js';
 import { findPath } from './nav.js';
 import { turnToward } from './enemies.js';
 import { makeRng, next } from './rand.js';
@@ -23,6 +24,15 @@ export function botInput(g, bot, dt) {
   if (bot.yaw === null) bot.yaw = p.yaw;
   const input = { fwd: 0, strafe: 0, yaw: bot.yaw, pitch: bot.pitch, jump: false, crouch: false, sneak: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, use: false, weapon: null, cycle: 0 };
   if (!p.alive || g.status !== 'playing') return input;
+  // In the water over his knees: out of it first, by the nearest beach. He cannot shoot while he swims, and a
+  // man who turns to every outlaw he sees swims in circles.
+  if (g.world.water && (p.wet > 0.4 || (bot.swim && bot.swim.ladder && p.ladder))) {
+    swim(g, bot, input, dt);
+    input.yaw = bot.yaw;
+    input.pitch = bot.pitch;
+    return input;
+  }
+  bot.swim = null;
   const ex = p.x;
   const ey = p.y + p.eye;
   const ez = p.z;
@@ -87,6 +97,17 @@ export function botInput(g, bot, dt) {
     }
     input.strafe = bot.strafe * (input.alt ? 0.4 : 1);
     if (d > 30 && w.current !== 'rifle') input.fwd = 1;
+    // By a lake he looks where he steps: not off the shore in the heat of it (he did, and could not shoot from
+    // the water: 2026-12-27).
+    if (g.world.water) {
+      const [fx, fz] = [-Math.sin(bot.yaw), -Math.cos(bot.yaw)];
+      if (!dry(g, p.x - fz * bot.strafe * 0.9, p.z + fx * bot.strafe * 0.9)) {
+        bot.strafe = -bot.strafe;
+        bot.strafeT = 0.9;
+        input.strafe = dry(g, p.x - fz * bot.strafe * 0.9, p.z + fx * bot.strafe * 0.9) ? bot.strafe * (input.alt ? 0.4 : 1) : 0;
+      }
+      if (input.fwd && !dry(g, p.x + fx * 0.9, p.z + fz * 0.9)) input.fwd = 0;
+    }
     bot.path = null;
   } else {
     const W = WEAPONS[w.current];
@@ -160,6 +181,22 @@ export function botInput(g, bot, dt) {
         bot.yaw = turnToward(bot.yaw, Math.atan2(-(wx - p.x), -(wz - p.z)), 10 * dt);
         bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
         input.fwd = 1;
+        // By a lake: never a step off the shore. Where the way itself leads into the water (a thing lies in
+        // it, or beyond it with no path), he leaves the thing be for a while.
+        if (g.world.water) {
+          const l = Math.hypot(wx - p.x, wz - p.z);
+          // On a way the way-finder gave he turns first and walks then: the way is dry, a step beside it may not
+          // be (a jetty, a bridge). With no way he looks where he steps.
+          const turned = Math.abs(turnToward(bot.yaw, Math.atan2(-(wx - p.x), -(wz - p.z)), 9) - bot.yaw) < 0.35;
+          if (bot.path && bot.path.length ? !turned : !dry(g, p.x - Math.sin(bot.yaw) * 0.7, p.z - Math.cos(bot.yaw) * 0.7)) input.fwd = 0;
+          // (A way the way-finder gave never leads into the water: this is for the straight line to a thing
+          // it found no way to.)
+          if (!(bot.path && bot.path.length) && !dry(g, p.x + ((wx - p.x) / l) * Math.min(l, 0.7), p.z + ((wz - p.z) / l) * Math.min(l, 0.7))) {
+            input.fwd = 0;
+            if (goal.id) bot.avoid[goal.id] = g.t + 120;
+            bot.path = null;
+          }
+        }
       } else if (goal.door) {
         // Before the locked door with its key: turn to the door, so that E finds it (walking up along the
         // corridor he stood beside it looking down the corridor, for good: 2026-12-27).
@@ -201,11 +238,137 @@ export function botInput(g, bot, dt) {
       bot.jumpT -= dt;
       input.jump = p.onGround;
       input.strafe = bot.strafe;
+      if (g.world.water && !dry(g, p.x + Math.cos(bot.yaw) * bot.strafe * 0.9, p.z - Math.sin(bot.yaw) * bot.strafe * 0.9)) input.strafe = 0; // no hop off a jetty
     }
   }
   input.yaw = bot.yaw;
   input.pitch = bot.pitch;
   return input;
+}
+
+const UNDER = [];
+
+/** By a lake: is there ground to stand on at a place a step away, no deeper than a boot? */
+function dry(g, x, z) {
+  const p = g.player;
+  // Under his middle, as the way-finder stands a man by the water, and counted from the tops of what lies there
+  // (a look down from his shins starts inside the bank beside a beach, and finds nothing).
+  const lowest = g.world.water.y - 0.35;
+  for (const b of gather(g.world, x - 0.05, z - 0.05, x + 0.05, z + 0.05, UNDER)) {
+    if (!b.see && b.y1 > lowest && b.y1 <= p.y + P.stepHeight + 0.05 && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
+  }
+  return false;
+}
+
+/**
+ * A swimmer's way out: over a net of metre squares, through the water, to the nearest place where the ground comes
+ * up under him (a beach, a ford's end) or a ladder stands in the water (a jetty's, a pier's). Looked for when he
+ * falls in; he swims it square by square, and climbs the ladder.
+ */
+function swim(g, bot, input, dt) {
+  const p = g.player;
+  const world = g.world;
+  const floatY = world.water.y - P.swimDepth;
+  const quiet = () => {
+    bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
+    bot.path = null;
+    input.strafe = 0;
+    input.fire = false;
+    input.firePressed = false;
+    input.alt = false;
+    input.crouch = false;
+  };
+  // On the ladder: into it, and up.
+  if (bot.swim && bot.swim.ladder && p.ladder) {
+    const l = bot.swim.ladder;
+    bot.yaw = turnToward(bot.yaw, Math.atan2(-l.nx, -l.nz), 10 * dt);
+    input.fwd = 1;
+    quiet();
+    return;
+  }
+  if (!bot.swim || (!bot.swim.way.length && g.t > bot.swim.again)) {
+    const [bx0, bz0, bx1, bz1] = g.level.bounds;
+    const cols = Math.ceil(bx1 - bx0);
+    const rows = Math.ceil(bz1 - bz0);
+    const from = new Int32Array(cols * rows).fill(-1);
+    const feet = new Float32Array(cols * rows);
+    const c0 = Math.min(cols - 1, Math.max(0, Math.floor(p.x - bx0)));
+    const r0 = Math.min(rows - 1, Math.max(0, Math.floor(p.z - bz0)));
+    const start = r0 * cols + c0;
+    from[start] = start;
+    feet[start] = p.y;
+    const queue = [start];
+    const near = [];
+    let out = -1;
+    // The ladders that stand in the water, each with the square a swimmer takes hold of it from.
+    const holds = new Map();
+    for (const l of world.ladders ?? []) {
+      if (l.y0 > floatY + 0.3 || l.y1 < world.water.y) continue;
+      const hx = l.x - l.nx * 0.45;
+      const hz = l.z - l.nz * 0.45;
+      if (hx > bx0 && hx < bx1 && hz > bz0 && hz < bz1) holds.set(Math.floor(hz - bz0) * cols + Math.floor(hx - bx0), { l, hx, hz });
+    }
+    let ladder = holds.get(start) ?? null;
+    if (ladder) out = start;
+    for (let q = 0; q < queue.length && out < 0; q++) {
+      const k = queue[q];
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const c = (k % cols) + dc;
+        const r = Math.floor(k / cols) + dr;
+        if (c < 0 || r < 0 || c >= cols || r >= rows || from[r * cols + c] >= 0) continue;
+        const x = bx0 + c + 0.37;
+        const z = bz0 + r + 0.37;
+        // The ground there that he could step up onto from where he is (and that his middle is over, not his
+        // rim alone), or the water that carries him.
+        let floor = -Infinity;
+        let mid = false;
+        near.length = 0;
+        for (const b of gather(world, x - 0.3, z - 0.3, x + 0.3, z + 0.3, near)) {
+          if (b.see || b.y1 > feet[k] + 0.42 || !(x + 0.3 > b.x0 && x - 0.3 < b.x1 && z + 0.3 > b.z0 && z - 0.3 < b.z1)) continue;
+          if (b.y1 > floor) floor = b.y1;
+          if (b.y1 > floatY && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) mid = true;
+        }
+        const y = mid ? Math.max(floor, floatY) : floatY;
+        if (blockedAt(world, x, y + 0.02, z, 0.3, y <= floatY ? P.swimHeight : P.crouchHeight)) continue;
+        const n = r * cols + c;
+        from[n] = k;
+        feet[n] = y;
+        if (y > world.water.y - 0.3) {
+          out = n;
+          break;
+        }
+        if (holds.has(n)) {
+          out = n;
+          ladder = holds.get(n);
+          break;
+        }
+        queue.push(n);
+      }
+    }
+    const way = [];
+    for (let k = out; k >= 0 && k !== start; k = from[k]) way.unshift([bx0 + (k % cols) + 0.37, bz0 + Math.floor(k / cols) + 0.37]);
+    // To a ladder: the last square is left out for the place he takes hold of it from, and then he pushes into it.
+    if (ladder) {
+      way.pop();
+      way.push([ladder.hx, ladder.hz], [ladder.l.x + ladder.l.nx * 0.2, ladder.l.z + ladder.l.nz * 0.2]);
+    }
+    bot.swim = { way, i: 0, ladder: ladder ? ladder.l : null, again: g.t + 1.5, t: 0, x: p.x, z: p.z };
+  }
+  const s = bot.swim;
+  quiet();
+  if (!s.way.length) return;
+  let wp = s.way[s.i];
+  if (Math.hypot(wp[0] - p.x, wp[1] - p.z) < (s.ladder && s.i >= s.way.length - 2 ? 0.15 : 0.4) && s.i < s.way.length - 1) wp = s.way[++s.i];
+  // Not getting on (pushed off his line by a pile, a boat): look for the way again from where he is.
+  s.t += dt;
+  if (s.t > 2) {
+    if (Math.hypot(p.x - s.x, p.z - s.z) < 0.5) bot.swim = null;
+    s.t = 0;
+    s.x = p.x;
+    s.z = p.z;
+  }
+  bot.yaw = turnToward(bot.yaw, Math.atan2(-(wp[0] - p.x), -(wp[1] - p.z)), 10 * dt);
+  input.fwd = 1;
 }
 
 /** Where to walk when nobody is in sight. */

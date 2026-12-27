@@ -181,7 +181,7 @@ function start(i) {
   menu.hide();
   mode = 'playing';
   sound.unlock();
-  sound.ambience(level.sky, level.train ?? level.air);
+  sound.ambience(level.sky, level.train ?? level.air ?? level.water);
   if (!free) input.lock(settings.fullscreen);
 }
 

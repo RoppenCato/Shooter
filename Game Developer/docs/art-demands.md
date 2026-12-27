@@ -131,6 +131,20 @@ takes more than that in draws (the level about 340 with everything in view; the 
 the land is, and whether he draws the cars whole as he did the houses. Big work: his call (I said the engine in
 its land is worth three stills; the insides are not). My stand-in holds the place (`src/view/train.js`).
 
+## The village by the lake (Robin, 2026-12-27; asked of Virgil, AD the same day)
+
+"Cozy big village by a big lake. Connected over some small island in the lake, with bridges... some type of
+working facility going on (theme of the place)." The works is a brewery (mine). **Big work: three stills first**;
+his three looks are in `Art Director\out\concepts-lake\` and wait for Robin's pick. Built by Wade, GD as
+stand-ins on 2026-12-27: `docs/state/art.md`. What the rules hold and he must not move without asking: the
+walked ground and the water's height (`land` and `water` in the level), every wall, floor, stair, door (all
+1.2 m wide or more), ladder and window of the 34 plans (`src/data/lake.js`), where the houses stand, the two
+beer tents and the bell loft's shutters (they stop a rifle's line over the water). His to choose: the sky and
+the water, the far shore, the banks, every house's paint, brick and roof, the wheel, the coppers, the fair's
+dressing, the boats, plants and trees. Budget, mine: the whole scene under 900 000 triangles counted by walking
+the scene, no new texture over 1 024 px, and **nothing more in the first load** (it is 15.99 of 16 MB): a new
+model or picture for this place must come as the level's own, fetched when it starts, or be asked for first.
+
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
 
 "A massive hotel in the mountains... You cant see it from the start, it should be a great reveal as you come up

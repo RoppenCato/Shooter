@@ -125,7 +125,9 @@ export function stepGame(g, input, dt = STEP) {
       else putDown(g, events);
     }
     for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
-    const hands = full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
+    // A swimmer's hands are in the water: no gun, no knife, nothing carried (what he held he lets go of).
+    if (p.swim && g.carry !== null) putDown(g, events);
+    const hands = full || g.carry !== null || p.swim ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
     const blade = {
       slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
       throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
@@ -194,8 +196,17 @@ const BOX = { x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0 };
 function shoot(g, origin, dir, W, spec, events, api) {
   const [ox, oy, oz] = origin;
   const [dx, dy, dz] = dir;
-  const wall = raycast(g.world, ox, oy, oz, dx, dy, dz, W.range);
+  let wall = raycast(g.world, ox, oy, oz, dx, dy, dz, W.range);
   let best = wall ? wall.t : W.range;
+  // Water stops a ball: one that goes down into the lake ends at its surface.
+  const water = g.world.water ?? null;
+  if (water && oy > water.y && dy < 0) {
+    const t = (water.y - oy) / dy;
+    if (t < best) {
+      best = t;
+      wall = { t, nx: 0, ny: 1, nz: 0, box: { mat: 'water' } };
+    }
+  }
   let who = null;
   let head = false;
   for (const e of g.enemies) {

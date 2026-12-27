@@ -200,6 +200,7 @@ export function createView(canvas, opts = {}) {
   let boards = null;
   let world = null;
   let level = null;
+  let under = false; // the eye is under a lake's surface
   let def = SKIES.golden;
   let probe = null;
   let envTarget = null;
@@ -306,6 +307,7 @@ export function createView(canvas, opts = {}) {
     hemi.intensity = def.fill.power;
     setRoofLight(def.fill);
     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
+    under = false;
     renderer.toneMappingExposure = def.exposure;
     basis.lookAt(sunDir, ORIGIN, UP);
     right.setFromMatrixColumn(basis, 0);
@@ -334,6 +336,7 @@ export function createView(canvas, opts = {}) {
     things.reset();
     fx.setLight(def, world.lamps, probe, level.haze ?? 1);
     fx.setTrain(world.train);
+    fx.setStacks(level.view.stacks);
     thrown.clear();
     thrown.setAir(def.haze.color, def.haze.density * (level.haze ?? 1), probe);
     falls.length = 0;
@@ -558,6 +561,7 @@ export function createView(canvas, opts = {}) {
           const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
           thrown.shot({ from: figures.muzzle(ev.id) ?? ev.from, dir: [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l], to: ev.to, big: HIS_FIRE[ev.weapon] ?? 0.85 });
         }
+        else if (ev.type === 'splash') fx.splash(ev);
         else if (ev.type === 'land') {
           vm.onEvent(ev, g);
           cam.dip = Math.min(0.12, ev.speed * 0.011);
@@ -621,6 +625,13 @@ export function createView(canvas, opts = {}) {
       const sway = ride ? 0.0035 * Math.sin(g.t * 2.1) + 0.002 * Math.sin(g.t * 5.3 + 1) : 0;
       const knock = ride ? 0.008 * Math.exp(-9 * (g.t % (ride.rail / ride.speed))) : 0;
       camera.position.set(ex, ey - cam.dip - knock, ez);
+      // His eyes under the lake's surface (a jump off a jetty): green murk a few metres deep. Mine.
+      const sunk = !!level.water && camera.position.y < level.water.y;
+      if (sunk !== under) {
+        under = sunk;
+        scene.fog.color.set(under ? '#1f4a4a' : def.haze.color);
+        scene.fog.density = under ? 0.2 : def.haze.density * (level.haze ?? 1);
+      }
       camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2] + sway);
       zoomNow = vm.zoom(g);
       setFov(zoomNow);

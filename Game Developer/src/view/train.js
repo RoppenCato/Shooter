@@ -273,7 +273,14 @@ function wheel(batch, x, z, r, paint = null) {
 }
 
 /** What a plan carries for the eye alone (src/data/cars.js, `trim`), set down where its car stands, `up` metres high. */
-export function drawTrim(batch, plan, x, z, coat, up = 0) {
+export function drawTrim(batch, plan, x, z, coat, up = 0, turn = 0) {
+  // `turn`: quarter turns, as the level's door turns a plan (src/sim/level.js, frame): 1 its front to the east.
+  const k = ((turn % 4) + 4) % 4;
+  const pt0 = (px, pz) => (k === 0 ? [px, pz] : k === 1 ? [pz, -px] : k === 2 ? [-px, -pz] : [-pz, px]);
+  const pt = (px, pz) => {
+    const q = pt0(px, pz);
+    return [x + q[0], z + q[1]];
+  };
   for (const p of plan.trim ?? []) {
     const raw = Array.isArray(p) ? p[7] : p.tint;
     const o = {};
@@ -281,11 +288,28 @@ export function drawTrim(batch, plan, x, z, coat, up = 0) {
     else if (raw) o.tint = raw;
     const sky = Array.isArray(p) ? p[8] : p.sky;
     if (sky !== undefined && sky !== null) o.sky = sky;
-    if (Array.isArray(p)) batch.box(p[6], x + p[0], up + p[1], z + p[2], x + p[3], up + p[4], z + p[5], o);
-    else if (p.up) upright(batch, p.mat, p.r, p.r1, x + p.x, up + p.y0, up + p.y1, z + p.z, { ...o, at: [x + p.x, up + p.y1 + 0.05, z + p.z] }, 10);
-    else if (p.along) along(batch, p.mat, p.r, p.r, x + p.x, up + p.y, z + p.z0, z + p.z1, { ...o, at: [x + p.x, up + p.y + p.r + 0.05, z + (p.z0 + p.z1) / 2] }, 10);
-    else if (p.across) across(batch, p.mat, p.r, x + p.x0, x + p.x1, up + p.y, z + p.z, { ...o, at: [x + (p.x0 + p.x1) / 2, up + p.y + p.r + 0.05, z + p.z] }, 12);
-    else if (p.hip) hip(batch, p, x, z, up, o, coat);
+    if (Array.isArray(p)) {
+      const a = pt(p[0], p[2]);
+      const b = pt(p[3], p[5]);
+      batch.box(p[6], Math.min(a[0], b[0]), up + p[1], Math.min(a[1], b[1]), Math.max(a[0], b[0]), up + p[4], Math.max(a[1], b[1]), o);
+    } else if (p.up) {
+      const [qx, qz] = pt(p.x, p.z);
+      upright(batch, p.mat, p.r, p.r1, qx, up + p.y0, up + p.y1, qz, { ...o, at: [qx, up + p.y1 + 0.05, qz] }, p.sides ?? 10);
+    } else if (p.along || p.across) {
+      // A round bar lying north and south (along) or east and west (across); a quarter turn makes one the other.
+      const a = p.along ? pt(p.x, p.z0) : pt(p.x0, p.z);
+      const b = p.along ? pt(p.x, p.z1) : pt(p.x1, p.z);
+      const at = [(a[0] + b[0]) / 2, up + p.y + p.r + 0.05, (a[1] + b[1]) / 2];
+      if (!!p.along === (k % 2 === 0)) along(batch, p.mat, p.r, p.r, a[0], up + p.y, Math.min(a[1], b[1]), Math.max(a[1], b[1]), { ...o, at }, p.sides ?? (p.along ? 10 : 12));
+      else across(batch, p.mat, p.r, Math.min(a[0], b[0]), Math.max(a[0], b[0]), up + p.y, a[1], { ...o, at }, p.sides ?? (p.along ? 10 : 12));
+    } else if (p.hip) {
+      if (k === 0) hip(batch, p, x, z, up, o, coat);
+      else {
+        const a = pt0(p.hip[0], p.hip[1]);
+        const b = pt0(p.hip[2], p.hip[3]);
+        hip(batch, { ...p, hip: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], in: k % 2 ? [p.in[1], p.in[0]] : p.in }, x, z, up, o, coat);
+      }
+    }
   }
 }
 

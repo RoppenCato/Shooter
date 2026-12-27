@@ -221,6 +221,8 @@ void main() {
 
 const DUST = new THREE.Color(PALETTE.dirt[0]);
 const SPLINTER = new THREE.Color(PALETTE.planks[2]);
+const SPRAY = new THREE.Color(0.86, 0.92, 0.94); // water thrown up by a ball
+const UP = [0, 1, 0];
 const MAT_DUST = { adobe: new THREE.Color(PALETTE.adobe[0]), stone: new THREE.Color(PALETTE.stone[0]), rock: new THREE.Color(PALETTE.rock[2]), hay: new THREE.Color(PALETTE.hay[0]), cloth: new THREE.Color(PALETTE.cloth[0]) };
 const WOODEN = new Set(['planks', 'floor', 'roof', 'post', 'door', 'wood', 'darkWood', 'plant']);
 /** Wood whose boards have no one way (shingles, a cactus): a mark on it may lie at any turn. */
@@ -233,6 +235,7 @@ export function makeFx(scene, quality) {
   const soft = dabTexture(0);
   const hard = dabTexture(0.45);
   const smoke = new Puffs(420, false, soft);
+  const plume = new Puffs(300, false, soft); // a works' chimneys, in a pool of their own: a gunfight's smoke keeps its own
   const bits = new Puffs(260, false, hard);
   const glow = new Puffs(220, true, soft);
   // What flies: Virgil, AD's shards, splinters and crumbs (nothing shows until his picture is in).
@@ -241,7 +244,7 @@ export function makeFx(scene, quality) {
   shardMap.generateMipmaps = false;
   shardMap.minFilter = THREE.LinearFilter;
   const flecks = new Puffs(360, false, shardMap, true);
-  scene.add(smoke.points, bits.points, flecks.points, glow.points);
+  scene.add(smoke.points, plume.points, bits.points, flecks.points, glow.points);
   const lit = new THREE.Color(1, 1, 1);
   const shard = new THREE.Color();
   let probe = null; // how much sky a spot sees, for the light on a mark under a roof
@@ -387,6 +390,7 @@ export function makeFx(scene, quality) {
   const halos = new THREE.Group();
   scene.add(halos);
   let fires = [];
+  let stacks = [];
   let train = null; // a train's level: its speed, how low the land lies, where the stack's mouth is (src/view/train.js)
 
   // Dust off the land that runs past a train: it is gone to the rear with the land.
@@ -432,6 +436,12 @@ export function makeFx(scene, quality) {
         const size = (MARKS.metres[shaped.square] / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
         const along = shaped.along && rnd() < 0.5 ? [-shaped.along[0], -shaped.along[1], -shaped.along[2]] : shaped.along;
         dab(p, nrm, size, WHITE, 1, h.on, 0.012, 1, r2(0, Math.PI * 2), MARKS.squares[shaped.square][rnd() < 0.5 ? 0 : 1], along, along ? shaped.room : null);
+        return;
+      }
+      if (h.mat === 'water') {
+        // A ball into the lake: a white spurt straight up and its drops, and no mark.
+        dust(p, UP, SPRAY, 5, 2.4, 0.5);
+        chips(p, UP, SPRAY, 7);
         return;
       }
       if (h.mat === 'horse') {
@@ -496,7 +506,7 @@ export function makeFx(scene, quality) {
       lit.copy(sun).multiplyScalar(0.55).add(fill);
       const top = Math.max(lit.r, lit.g, lit.b);
       if (top > 1.5) lit.multiplyScalar(1.5 / top);
-      for (const p of [smoke, bits, flecks, glow]) {
+      for (const p of [smoke, plume, bits, flecks, glow]) {
         p.uniforms.uFog.value.set(def.haze.color);
         p.uniforms.uDensity.value = def.haze.density * thin;
         p.d.fill(0);
@@ -548,10 +558,25 @@ export function makeFx(scene, quality) {
       if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on }, [dx / l, dy / l, dz / l], ev.from);
       else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
     },
+    /** He went into deep water from a jump or a fall: the water thrown up round him. */
+    splash(ev) {
+      const k = Math.max(0.5, Math.min(1, ev.speed / 8));
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const p = [ev.x + Math.cos(a) * 0.45, ev.y + 0.02, ev.z + Math.sin(a) * 0.45];
+        dust(p, [Math.cos(a) * 0.5, 1, Math.sin(a) * 0.5], SPRAY, 2, 2.2 * k, 0.5);
+        chips(p, [Math.cos(a) * 0.6, 1, Math.sin(a) * 0.6], SPRAY, 3);
+      }
+    },
     forget,
     /** A train's level (world.train), or null: the stack smokes, and the land beside it keeps no dust and no mark. */
     setTrain(info) {
       train = info ?? null;
+    },
+    /** A level's chimneys and vents: [{ at: [x, y, z], kind: 'smoke' | 'steam', size, pale }] (the level's "stacks"). */
+    setStacks(list) {
+      stacks = list ?? [];
+      plume.d.fill(0);
     },
     /** Gives the marks a way to find a thing's own shape: `fn(id, from, to)` (loose.js `strike`). */
     setStrike(fn) {
@@ -619,9 +644,22 @@ export function makeFx(scene, quality) {
     },
     update(dt, t, camera, heightPx) {
       const scale = heightPx / (2 * Math.tan((camera.fov * Math.PI) / 360));
-      for (const p of [smoke, bits, flecks, glow]) {
+      for (const p of [smoke, plume, bits, flecks, glow]) {
         p.uniforms.uScale.value = scale;
         p.update(dt);
+      }
+      // A works' chimneys and vents: coal smoke, a kiln's pale smoke, the coppers' steam. Up, then off on the
+      // morning's air, thinning as it goes.
+      if (dt > 0) {
+        for (const s of stacks) {
+          const steam = s.kind === 'steam';
+          const size = s.size ?? 1;
+          const n = dt * (steam ? 7 : 5.5);
+          for (let i = rnd() < n % 1 ? Math.ceil(n) : Math.floor(n); i > 0; i--) {
+            const k = steam ? r2(0.92, 1.08) : (s.pale ?? 0.3) * r2(0.8, 1.2);
+            plume.spawn(s.at[0] + r2(-0.18, 0.18) * size, s.at[1], s.at[2] + r2(-0.18, 0.18) * size, r2(0.5, 1.1), steam ? r2(1.6, 2.4) : r2(2.4, 3.4), r2(-0.25, 0.25), steam ? r2(2.6, 4) : r2(7, 10), 0.7 * size, (steam ? r2(2.6, 3.8) : r2(5, 8)) * size, k * lit.r, k * lit.g, k * lit.b, steam ? 0.2 : 0.27, 0.22, -0.12);
+          }
+        }
       }
       for (const f of fires) {
         if (rnd() < dt * 34) glow.spawn(f.x + r2(-0.18, 0.18), f.y - 0.42, f.z + r2(-0.18, 0.18), r2(-0.15, 0.15), r2(0.9, 1.7), r2(-0.15, 0.15), r2(0.35, 0.6), 0.42, 0.05, 2.6, r2(0.9, 1.4), 0.25, 0.9, 0.6, 0);
