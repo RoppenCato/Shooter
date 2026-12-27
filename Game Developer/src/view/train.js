@@ -3,6 +3,7 @@
 // (src/data/cars.js, src/sim/game.js); here the land moves south at the train's speed and comes round again.
 // All of it is a stand-in made in code until Virgil, AD's train and land; every number is Wade, GD's ("mine").
 
+import { drawGable } from './gable.js';
 import * as THREE from 'three';
 import { Batch, rgb } from './batch.js';
 import { clumpGeometry, BUSH } from './props.js';
@@ -302,7 +303,8 @@ export function drawTrim(batch, plan, x, z, coat, up = 0, turn = 0) {
       const at = [(a[0] + b[0]) / 2, up + p.y + p.r + 0.05, (a[1] + b[1]) / 2];
       if (!!p.along === (k % 2 === 0)) along(batch, p.mat, p.r, p.r, a[0], up + p.y, Math.min(a[1], b[1]), Math.max(a[1], b[1]), { ...o, at }, p.sides ?? (p.along ? 10 : 12));
       else across(batch, p.mat, p.r, Math.min(a[0], b[0]), Math.max(a[0], b[0]), up + p.y, a[1], { ...o, at }, p.sides ?? (p.along ? 10 : 12));
-    } else if (p.hip) {
+    } else if (p.gable) drawGable(batch, p, x, z, up, coat); // only for houses with their front to the south
+    else if (p.hip) {
       if (k === 0) hip(batch, p, x, z, up, o, coat);
       else {
         const a = pt0(p.hip[0], p.hip[1]);

@@ -7,17 +7,19 @@
 import * as THREE from 'three';
 import { Batch, stepLit } from './batch.js';
 import { beam } from './beam.js';
+import { signTexture } from './paint.js';
 import { buildOreCart, buildRails } from './rails.js';
 import { SLIDE } from '../data/snow.js';
 import { slideFloor } from '../sim/snow.js';
 import { makeRng, range, next } from '../sim/rand.js';
 
-const BEAM = [0.78, 0.6, 0.48];
-const DARK = [0.6, 0.46, 0.38];
+const BEAM = [1.3, 0.86, 0.6];
+const DARK = [0.98, 0.64, 0.46];
+const SLANT = 0.56; // the sky a slanting timber sees: so little that no snow lies on it (batch.js, snowOn)
 const IRON = [1.5, 1.5, 1.7];
 
-/** What a street stands on: joists, two long beams, braces down to the rock's face, and under the lowest the tall legs. */
-function trestle(batch, d, rng) {
+/** Under a street's planks: joists, two long beams, braces down to the rock's face. */
+function joists(batch, d, rng) {
   const [x0, z0, x1, z1] = d.rect;
   const y = d.y - 0.25;
   const out = z1 - 0.45;
@@ -32,15 +34,54 @@ function trestle(batch, d, rng) {
     beam(batch, w, [x, y - 0.6, (z0 + out) / 2], [x + lean, y - reach * 0.55, d.back + 0.05], 0.22, 0.24, BEAM);
     beam(batch, w, [x + 0.1, y - reach * 0.52, d.back + (out - d.back) * 0.46], [x + 0.1, y - 0.6, d.back + (out - d.back) * 0.2], 0.16, 0.18, DARK);
   }
+}
+
+/** What a house stands on that hangs out over the edge: legs under its front, crossed, and long braces back under the street. */
+function stilts(batch, q) {
+  const w = 'darkWood';
+  const top = q.y - 0.28;
+  const [a, b] = [q.x - q.w / 2 + 0.3, q.x + q.w / 2 - 0.3];
+  const mid = q.w > 5.9 && q.foot < 10 ? [(a + b) / 2] : [];
+  const z = q.z1 - 0.83; // under the balcony's edge
+  const inner = q.z1 - 3.9;
+  const tall = q.foot < 10;
+  for (const x of [a, ...mid, b]) {
+    beam(batch, w, [x, top, q.z0 - 0.4], [x, top, q.z1], 0.26, 0.34, BEAM);
+    beam(batch, w, [x, top, z], [x, q.foot, z + (tall ? 1.2 : 0)], 0.34, 0.34, BEAM, 0.9);
+    if (tall) beam(batch, w, [x, top, inner], [x, q.foot, inner + 0.3], 0.32, 0.32, BEAM, 0.85);
+    beam(batch, w, [x, top - (tall ? 5 : 3.4), q.z0 - 0.6], [x, top - 0.2, z - 0.3], 0.24, 0.26, DARK);
+  }
+  for (const s of [z, inner]) beam(batch, w, [a - 0.5, top - 0.3, s], [b + 0.5, top - 0.3, s], 0.26, 0.3, BEAM);
+  const bay = tall ? 4.2 : 3.4;
+  for (let y = top - 0.5, i = 0; y - bay > q.foot - 1; y -= bay, i++) {
+    const lean = tall ? (1.2 * (top - y)) / (top - q.foot) : 0;
+    const zz = z + lean + 0.18;
+    beam(batch, w, [a - 0.2, y - bay, zz], [b + 0.2, y - bay, zz], 0.18, 0.22, DARK, 0.9);
+    beam(batch, w, [i % 2 ? b : a, y, zz], [i % 2 ? a : b, y - bay, zz], 0.13, 0.18, BEAM, SLANT);
+    beam(batch, w, [i % 2 ? a : b, y, zz + 0.02], [i % 2 ? b : a, y - bay, zz + 0.02], 0.11, 0.15, DARK, SLANT);
+    if (tall) for (const x of [a, b]) {
+      beam(batch, w, [x, y, inner], [x, y - bay, zz], 0.13, 0.16, DARK, SLANT);
+      beam(batch, w, [x, y - bay, inner], [x, y - bay, zz], 0.16, 0.2, DARK, 0.85);
+    }
+  }
+}
+
+/** What a street stands on: joists, two long beams, braces down to the rock's face, and under the lowest the tall legs. */
+function trestle(batch, d, rng) {
+  const [x0, z0, x1, z1] = d.rect;
+  const y = d.y - 0.25;
+  const out = z1 - 0.45;
+  const w = 'darkWood';
+  if (!d.legs) joists(batch, d, rng);
   if (!d.tall) return;
   // The long legs: each leans out a little, girt every few metres and crossed between, down into the cloud.
   const foot = d.foot ?? 3;
   const legs = [];
-  const n = Math.round((x1 - x0) / 5.6);
+  const n = Math.round((x1 - x0) / 6.4);
   for (let i = 0; i <= n; i++) legs.push(x0 + 0.5 + ((x1 - x0 - 1) * i) / n);
   const zAt = (row, yy) => (row ? out + 0.12 * (y - yy) * 0.55 : (z0 + out) / 2 - 0.2 + 0.02 * (y - yy));
   const levels = [];
-  for (let yy = y - 0.6; yy > foot; yy -= 5.4) levels.push(yy);
+  for (let yy = y - 0.6; yy > foot; yy -= 6.6) levels.push(yy);
   for (const row of [0, 1]) {
     for (const x of legs) beam(batch, w, [x, y - 0.6, zAt(row, y - 0.6)], [x, foot, zAt(row, foot)], 0.36, 0.36, BEAM, 0.85);
     for (let i = 1; i < levels.length; i++) {
@@ -49,8 +90,9 @@ function trestle(batch, d, rng) {
       for (let k = 0; k < legs.length - 1; k++) {
         const up = levels[i - 1];
         const flip = (k + i) % 2;
-        beam(batch, w, [legs[k + (flip ? 1 : 0)], up, zAt(row, up) + 0.16], [legs[k + (flip ? 0 : 1)], yy, zAt(row, yy) + 0.16], 0.16, 0.2, BEAM, 0.85);
-        if ((k + i) % 3 === 0) beam(batch, w, [legs[k + (flip ? 0 : 1)], up, zAt(row, up) + 0.1], [legs[k + (flip ? 1 : 0)], yy, zAt(row, yy) + 0.1], 0.14, 0.18, DARK, 0.85);
+        if ((k + i * 2 + row) % 3 === 2) continue; // not every bay is crossed
+        beam(batch, w, [legs[k + (flip ? 1 : 0)], up, zAt(row, up) + 0.16], [legs[k + (flip ? 0 : 1)], yy, zAt(row, yy) + 0.16], 0.16, 0.2, BEAM, SLANT);
+        if ((k + i) % 5 === 0) beam(batch, w, [legs[k + (flip ? 0 : 1)], up, zAt(row, up) + 0.1], [legs[k + (flip ? 1 : 0)], yy, zAt(row, yy) + 0.1], 0.14, 0.18, DARK, SLANT);
       }
       for (const x of legs) if (!row) beam(batch, w, [x, yy, zAt(0, yy)], [x, yy, zAt(1, yy)], 0.18, 0.22, DARK, 0.85);
     }
@@ -71,7 +113,7 @@ function tower(batch, t, ropes) {
     for (let i = 0; i < 4; i++) {
       const [a, b] = [S[i], S[(i + 1) % 4]];
       beam(batch, w, at(...a, y), at(...b, y), 0.14, 0.18, DARK, 0.9);
-      beam(batch, w, at(...(k % 2 ? a : b), y), at(...(k % 2 ? b : a), low), 0.12, 0.14, BEAM, 0.9);
+      beam(batch, w, at(...(k % 2 ? a : b), y), at(...(k % 2 ? b : a), low), 0.12, 0.14, BEAM, SLANT);
     }
   }
   for (const z of [-0.45, 0.45]) beam(batch, w, [ropes[0] - 0.7, t.y + 0.22, t.z + z], [ropes[1] + 0.7, t.y + 0.22, t.z + z], 0.22, 0.28, BEAM, 0.95);
@@ -86,6 +128,7 @@ export function buildSnowStill(level, batch) {
   const S = level.snow;
   const rng = makeRng(level.seed + 7);
   for (const d of level.land?.decks ?? []) trestle(batch, d, rng);
+  for (const q of level.land?.stands ?? []) stilts(batch, q);
   for (const t of S.towers ?? []) tower(batch, t, S.ropes);
   buildRails(level, batch);
   // The ropes, from wheel to wheel.
@@ -248,8 +291,8 @@ export function makeSnow(level, mats, probe) {
   const rng = makeRng(level.seed + 3);
   group.add(cloudSea(level));
 
-  // In the thick of the cloud: a shell of its grey before the sky.
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(40, 16, 10), new THREE.MeshBasicMaterial({ color: '#c6cfda', side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
+  // In the thick of the cloud: a shell of its grey, 26 m round him. What is nearer stands before it.
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(26, 24, 14), new THREE.MeshBasicMaterial({ color: '#c6cfda', side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
   shell.renderOrder = -9;
   shell.frustumCulled = false;
   group.add(shell);
@@ -274,6 +317,41 @@ export function makeSnow(level, mats, probe) {
     group.add(m);
     return { m, r: w.r };
   });
+
+  // The two great wheels that stand up over the wheel house, in a frame of timber.
+  for (const w of S.wheels) {
+    if (!w.over) continue;
+    const { y, z, r, foot } = w.over;
+    const still = new Batch(() => 1);
+    for (const x of S.ropes) {
+      const b = new Batch(() => 1);
+      b.add('iron', new THREE.TorusGeometry(r, 0.13, 6, 36).rotateY(Math.PI / 2), new THREE.Matrix4(), { tint: IRON, sky: 1 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI;
+        beam(b, 'iron', [0, -Math.cos(a) * r, -Math.sin(a) * r], [0, Math.cos(a) * r, Math.sin(a) * r], 0.07, 0.07, IRON, 1);
+      }
+      b.add('iron', new THREE.CylinderGeometry(0.34, 0.34, 0.5, 10).rotateZ(Math.PI / 2), new THREE.Matrix4(), { tint: IRON, sky: 1 });
+      const m = new THREE.Group();
+      for (const mesh of b.build(mats)) m.add(mesh);
+      m.position.set(x, y, z);
+      group.add(m);
+      wheels.push({ m, r, stands: true });
+      for (const s of [-0.55, 0.55]) for (const d of [-1, 1]) beam(still, 'darkWood', [x + s, y + 0.2, z], [x + s, foot, z + d * 3], 0.28, 0.28, BEAM, 1);
+      // The rope: over the wheel and down to where the carts come in.
+      const end = level.lifts.find((l) => l.look === 'cart' && Math.abs(l.wayOf.points[0].x - x) < 0.1)?.wayOf.points.at(-1);
+      if (end) beam(still, 'iron', [x, y + r * 0.3, z + r * 0.95], [x, end.y + S.high, end.z + 1.2], 0.05, 0.05, IRON, 0.9);
+    }
+    beam(still, 'darkWood', [S.ropes[0] - 0.9, y, z], [S.ropes[1] + 0.9, y, z], 0.24, 0.3, BEAM, 1);
+    for (const d of [-1, 1]) beam(still, 'darkWood', [S.ropes[0] - 0.7, y - r * 0.9, z + d * 1.45], [S.ropes[1] + 0.7, y - r * 0.9, z + d * 1.45], 0.2, 0.24, BEAM, 1);
+    for (const mesh of still.build(mats)) group.add(mesh);
+  }
+
+  for (const s of S.signs ?? []) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, 0.08), stepLit(new THREE.MeshLambertMaterial({ map: signTexture(s.text) })));
+    m.position.set(...s.at);
+    m.castShadow = true;
+    group.add(m);
+  }
 
   // Banks of shovelled snow, and the ice he can climb.
   const heap = snowy();
@@ -434,7 +512,7 @@ void main() {
         c.hinge.rotation.x = c.out * c.open * 1.5;
       });
       const lead = g?.lifts.find((l) => !l.def.twin && !l.def.rail);
-      if (lead) for (const w of wheels) w.m.rotation.y = -lead.k / w.r;
+      if (lead) for (const w of wheels) w.m.rotation[w.stands ? 'x' : 'y'] = -lead.k / w.r;
       // Traps
       const list = g?.traps ?? [];
       while (traps.length < list.length) {

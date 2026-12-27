@@ -180,3 +180,14 @@ the table is in `docs/state/rules.md`). Every new weapon used by hand at the ran
 
 Not found by this, and his to feel: whether the lasso is fun or fiddly, whether dynamite is too strong, whether the walk to the board is a pleasure or in the way
 on the tenth time (the menu's "Levels" goes there at once).
+
+## 2026-12-27, the town on the cliff against Robin's picture ("It should be more like this look"; looked at by Wade, GD)
+
+| What was seen | What was done | The rule |
+| --- | --- | --- |
+| Low brown houses in rows, a tower in the middle of the view, a flat striped wall of rock, a flat white cloud. | Tall gabled houses in five colours, each over its own legs at its own height; streets in uneven pieces; the tower gone (one long rope); the mountain high in the west and low in the east, so that the sky stands behind the wheels; Virgil, AD's rock, pines, cloud and light. | A picture Robin has picked is laid beside the game's own view from the same place before a level is called done. |
+| Snow lay white on every slanting timber: the legs looked like chalk lines. | Slanting timbers see too little sky for snow. | |
+| The rock's drawn edge covered the rails before the ore cart's mouth. | The land lies lower under the track (`land.clear`). | What is drawn is ridden through once, not only what is felt. |
+| The ore cart's inside was a black hole. | Its plates are rusty and take more light. | |
+
+Not found by this, and his to feel: whether the ride up is too long (48 s; the brake halves it), whether the ore cart is a joy, whether 24 outlaws are too many here.

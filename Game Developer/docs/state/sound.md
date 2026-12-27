@@ -470,6 +470,14 @@ recording of the US National Park Service, to be named if there is a page of tha
 321 KB, fetched with the ranch: the wind in the grass with a cricket in it (all the time), the hens at their coop (one every 5 to 14 s), his knuckle on the board when he
 picks a job. The horses are heard as everywhere. **No music yet**: three tunes wait for Robin's pick (`Sound Director\out\music\ranch-a`, `-b`, `-c`).
 
+## The town in the snow (`assets/sound/wave-11-snow/`, Hank, SD, copied 2026-12-27 from his `out\wave-11-snow`, his commit f2f841d, without the WAV masters and the ride's MP3)
+
+1.1 MB, fetched with the level. The thick of the cloud, the wind over it, the cable cart (start, towers, brake off, stop), steps in snow, the bell, the slide, the traps, the ice
+axe, the trapper gone in the snow. **The ore cart**: `ore_bed` and `ore_rock` are the same wheels in the open and between rock walls, always at one rate, so the one is
+faded into the other at the mouth; `ore_joint` every 4 m; `ore_brake` from the metre it begins to brake; `ore_stop` at the timber. `hall_bed` is the air in the mountain.
+Which of the two is heard goes by the level's `land.caves` (`hall: true`: the walls are far off). **No music yet**: three songs wait for Robin's pick
+(`Sound Director\out\music\silver-stair-a`, `-b`, `-c`).
+
 ## The settings
 
 How loud all of it is, how loud the place is (wind, water, train: the `around` bus), and silence when another window is in front (Settings →

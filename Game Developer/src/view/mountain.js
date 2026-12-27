@@ -193,7 +193,24 @@ export function landShape(level) {
     const t = r.dir === 'n' ? (z1 - z) / (z1 - z0) : r.dir === 's' ? (z - z0) / (z1 - z0) : r.dir === 'w' ? (x1 - x) / (x1 - x0) : (x - x0) / (x1 - x0);
     return Math.min(r.y1, Math.max(r.y0, r.y0 + (r.y1 - r.y0) * Math.min(1, Math.max(0, t)) + RISE / 2));
   };
-  const rockTop = (k, x, z) => k.top + (level.snow ? Math.min(330, 0.85 * beyond(x, z)) + 26 * sstep(20, 140, beyond(x, z)) * vnoise(x * 0.016 + 9, z * 0.016 + 4) : Math.min(80, 0.3 * beyond(x, z))) + 4.5 * vnoise(x * 0.07 + 2, z * 0.07 + 6) + 1.5 * vnoise(x * 0.23, z * 0.23);
+  // How steeply the mountain goes on beyond the level, by how far east: [[x, metres up a metre], ...] (land.climb).
+  const steps = land.climb ?? [[0, 0.85]];
+  const climb = (x) => {
+    if (x <= steps[0][0]) return steps[0][1];
+    for (let i = 1; i < steps.length; i++) if (x <= steps[i][0]) return steps[i - 1][1] + ((steps[i][1] - steps[i - 1][1]) * (x - steps[i - 1][0])) / (steps[i][0] - steps[i - 1][0]);
+    return steps[steps.length - 1][1];
+  };
+  // Where something has to pass free over the rock (land.clear: [[x, z, how far round, highest]]), it lies lower.
+  const clear = land.clear ?? [];
+  const lowered = (y, x, z) => {
+    for (const [cx, cz, r, top] of clear) {
+      const d = Math.hypot(x - cx, z - cz);
+      if (d < r + 3 && y > top) y = Math.min(y, top + (y - top) * sstep(r, r + 3, d));
+    }
+    return y;
+  };
+  const rockTop = (k, x, z) => lowered(rockUp(k, x, z), x, z);
+  const rockUp = (k, x, z) => k.top + (level.snow ? Math.max(-60, Math.min(330, climb(x) * beyond(x, z))) + 26 * sstep(20, 140, beyond(x, z)) * vnoise(x * 0.016 + 9, z * 0.016 + 4) : Math.min(80, 0.3 * beyond(x, z))) + 4.5 * vnoise(x * 0.07 + 2, z * 0.07 + 6) + 1.5 * vnoise(x * 0.23, z * 0.23);
 
   /** What kind of land a place is: { hole } | { flat } | { ramp } | { rock } | { open }. */
   const kind = (x, z) => {

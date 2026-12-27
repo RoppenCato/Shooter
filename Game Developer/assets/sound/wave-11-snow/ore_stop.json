@@ -1,0 +1,13 @@
+{
+  "name": "ore_stop",
+  "category": "wave-11-snow",
+  "gain": 0.563,
+  "use": "the cart against the timber (lift 'stop'), on its first sample; the empty box jumps, and it is still. At the ear",
+  "variations": [
+    {
+      "file": "ore_stop_1.wav",
+      "seconds": 0.494,
+      "peak_dbfs": -1
+    }
+  ]
+}

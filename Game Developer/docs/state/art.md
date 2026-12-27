@@ -606,6 +606,17 @@ colours and where they stand are Virgil, AD's until Robin says otherwise. Pictur
 
 My 54 figures (`src/data/paper.js`, `src/view/paper.js`) still make the moving cards and stand ready for another level.
 
+## The town in the snow (`assets/models/alpine/`, Virgil, AD, copied 2026-12-27 from his `out\silver-stair`)
+
+Code, 35 KB, no pictures: the rock cut into big uneven faces with the snow lying on it in patches, 330 pines, the sea of cloud (16 000 round balls), eleven peaks far off.
+Built by `view.js` for a level with `snow`; it finds the meshes `land-rock` and `cloud-sea` by name, hides them and stands in their place. What must meet the rock exactly
+goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist lies at the cloud's height, so the two move together. `lean` (the low quality) thins it.
+Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
+
+**Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, both carts and the track
+(`src/view/snow.js`, `rails.js`), the ice axe, the traps, the ice. Virgil, AD is on the boards, the lit window and the roof's edge; then the ranch; then these.
+Abel Marten still wears an outlaw's coat: a trapper in white fur is asked for.
+
 ## Budgets
 
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the

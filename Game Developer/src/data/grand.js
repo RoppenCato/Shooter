@@ -171,8 +171,8 @@ function plan(name, size, paint, build) {
         const out = half + 0.035;
         const edge = o.frame ?? PALE;
         const fr = (q0, r0, q1, r1, deep = out) => {
-          if (axis === 'x') t.trim(q0, r0, c - deep, q1, r1, c + deep, 'darkWood', edge);
-          else t.trim(c - deep, r0, q0, c + deep, r1, q1, 'darkWood', edge);
+          if (axis === 'x') t.trim(q0, r0, c - deep, q1, r1, c + deep, o.frameMat ?? 'darkWood', edge);
+          else t.trim(c - deep, r0, q0, c + deep, r1, q1, o.frameMat ?? 'darkWood', edge);
         };
         if (h.frame === false) continue;
         fr(ha - 0.09, h.y0, ha, h.y1 + 0.09);

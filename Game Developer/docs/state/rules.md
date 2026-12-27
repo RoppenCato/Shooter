@@ -433,8 +433,27 @@ numbers in `src/data/player.js`). The level says so on its card.
 - Events: `cardUp`, `cardDown` (with how many are `left`), `setDone`; `door` with `by: 'clockwork'`.
 - **Tents** (`src/data/tents.js`): a ring of canvas walls and a roof on one or more peaks, with openings.
 
+## Snow, carts and ice (Robin, 2026-12-27: "enter by going in on a cable cart up the mountain", "caves going in the mountain", "a cart that goes into the mountain also"; every number is mine)
+
+- **What carries men** (`src/sim/lifts.js`, a level's `lifts`): a cart on a cable goes by itself and takes whoever stands in it, the player and outlaws alike; `twin` hangs on
+  the same rope and comes down as the other goes up. A cart on `rail` waits for its rider: E gets in, he sits, looks and shoots, and it runs by the slope. It turns with its
+  track (`src/data/rail.js`) and lets him out at the end. Events: `ride` with `what`: `in`, `go`, `tower`, `fast`, `stop`.
+- **What one pulls** (`pulls`): E on a brake (the cable cart runs at 6 instead of 2.8 m a second), on a bell's rope. Event `pulled`.
+- **The slide** (`src/sim/snow.js`, numbers in `src/data/snow.js`): the bell or a blast lets the snow go high up. After 3.2 s it comes down over the streets at 13 m a second.
+  Who stands under a roof is safe. In it: 55 off the player's health, a third off a wanted man's, every other man is gone. Once a level.
+- **Bear traps** (`traps`): hold him 1.6 s and take 14; a ball beside one sets it off; they catch only the player.
+- **Ice to climb** (`ice`): with the ice axe, Mouse 2 held before it, he climbs. The axe chops with Mouse 1 (82, slow) and hooks a man off his feet with Mouse 2 where there is no ice.
+- **A fall into the cloud** is a fall into the canyon. The cloud itself hurts nobody.
+
 ## The levels
 
+- **Silver Stair** (sunrise in the snow), since 2026-12-27 (Robin: "I like town on a cliff", and with Virgil, AD's picture of it: "It should be more like this look"): a silver
+  town on tall legs over a sea of cloud. He starts in the cloud, rides the cable cart out of it (48 s, about half of it with the brake off) and gets out on top, in the wheel house. The square has the church
+  and its bell, the mine's mouth, and a pit with a rail round it, through which the day falls into the great hall in the mountain. Three streets hang one under the other,
+  their houses on the rock's side and out over the edge on legs of their own, joined by open stairs and by tunnels through the rock. **The ore cart** goes from the square out
+  over the roofs, in a wide bend over the cloud, into the rock and down to the hall (33 s, up to 7 m a second). The boss, **Abel Marten**, a trapper ($1200), lives in a den
+  behind the lowest street: one shot, then he must load; when the snow flies he is at another of his six places, and a trap lies where he stood. 24 outlaws. The ice axe
+  lies in the bunk house. Hidden: the ledge over the frozen fall. Par 12 minutes.
 - **The Paper Circus** (night), since 2026-12-27 (Robin: "Oh do the circus. I want it to have lots of those
   "papercut figures" style"), and all in engraved paper since the same day (Virgil, AD). 116 by 121 m inside a fence. He
   walks in **through a jester's mouth** as high as a house. North from there: **the midway** (a ticket booth, stalls for

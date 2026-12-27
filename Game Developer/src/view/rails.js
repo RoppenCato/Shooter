@@ -9,6 +9,7 @@ import { beam } from './beam.js';
 const BEAM = [0.78, 0.6, 0.48];
 const DARK = [0.6, 0.46, 0.38];
 const IRON = [1.9, 1.5, 1.3]; // a little rust in it
+const TUB = [2.6, 1.9, 1.5]; // the tub's plates, rusty, so that its inside is not a black hole
 const RIB = [1.2, 1.05, 1.0];
 const WORN = [3.4, 3.4, 3.6];
 
@@ -76,7 +77,7 @@ export function buildOreCart(under, mats) {
   const top = 0.62;
   const [w, l] = [0.62, 0.95];
   // The tub: iron plates that lean out a little, with ribs and a rim.
-  const plate = (a, b, h, t) => beam(body, 'iron', a, b, t, h, IRON, 0.62);
+  const plate = (a, b, h, t) => beam(body, 'iron', a, b, t, h, TUB, 0.95);
   for (const s of [-1, 1]) {
     plate([s * w, top / 2, -l], [s * w, top / 2, l], top, 0.05);
     for (const z of [-l + 0.06, -0.32, 0.32, l - 0.06]) body.box('iron', s * w - 0.045 + s * 0.03, 0, z - 0.035, s * w + 0.045 + s * 0.03, top, z + 0.035, { ...O, tint: RIB });
@@ -96,7 +97,7 @@ export function buildOreCart(under, mats) {
   for (const m of body.build(mats)) group.add(m);
   // The front that falls down where it stops.
   const gate = new Batch(() => 0.62);
-  gate.box('iron', -w, 0, -0.025, w, top, 0.025, { ...O, tint: IRON });
+  gate.box('iron', -w, 0, -0.025, w, top, 0.025, { sky: 0.95, tint: TUB });
   gate.box('iron', -w, top - 0.02, -0.05, w, top + 0.05, 0.05, { ...O, tint: WORN });
   for (const x of [-0.3, 0.3]) gate.box('iron', x - 0.035, 0, -0.06, x + 0.035, top, 0.05, { ...O, tint: RIB });
   const hinge = new THREE.Group();

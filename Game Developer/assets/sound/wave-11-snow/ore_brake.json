@@ -1,0 +1,13 @@
+{
+  "name": "ore_brake",
+  "category": "wave-11-snow",
+  "gain": 0.531,
+  "use": "the brake bites and grinds, 2.6 s, falling all the way. Start it as the cart's own braking begins (l.v * l.v >= 5.2 * the metres left), and fade it out in 0.05 s at 'stop'. At the ear",
+  "variations": [
+    {
+      "file": "ore_brake_1.wav",
+      "seconds": 2.602,
+      "peak_dbfs": -1
+    }
+  ]
+}

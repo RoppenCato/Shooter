@@ -1114,11 +1114,12 @@ export function makeSound(opts = {}) {
     if (fair.canvas) fair.canvas.gn.gain.setTargetAtTime(inRect(e.tent, p.x, p.z) ? SAMPLES.canvas.gain : 0, now, 0.5);
   }
   // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
-  // the rope's hum while he rides the cable cart, and the ore cart's wheels on their irons (a stand-in until his lands).
+  // the rope's hum while he rides the cable cart, the ore cart's wheels on their irons, and the air in the great hall.
   let snow = null;
   function snowStop() {
     if (!snow) return;
-    const all = [snow.cloud, snow.wind, snow.cable, snow.ore].filter(Boolean);
+    const all = [snow.cloud, snow.wind, snow.cable, snow.hall, snow.ore, snow.rock].filter(Boolean);
+    grind(0);
     snow = null;
     for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     setTimeout(() => {
@@ -1135,24 +1136,30 @@ export function makeSound(opts = {}) {
     const h = raycast(g.world, p.x, p.y + p.eye, p.z, 0, 1, 0, 40);
     return !!h && h.box.mat !== 'edge';
   };
-  function oreLoop(now) {
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuf;
-    src.loop = true;
-    const f = ctx.createBiquadFilter();
-    f.type = 'bandpass';
-    f.frequency.value = 180;
-    f.Q.value = 0.7;
-    const gn = ctx.createGain();
-    gn.gain.value = 0;
-    src.connect(f).connect(gn).connect(around);
-    src.start(now);
-    return { srcs: [src], gn, f };
+  /** Which cave he is in: null out of doors, 1 between the rock walls of a tunnel, 2 in a hall, where they stand far off. */
+  const caveAt = (g) => {
+    const p = g.player;
+    let in_ = null;
+    for (const c of g.level.land?.caves ?? []) {
+      if (!inRect(c.rect, p.x, p.z) || p.y < c.y - 0.5 || p.y > c.top) continue;
+      if (c.hall) return 2;
+      in_ = 1;
+    }
+    return in_;
+  };
+  // The brake on the ore cart's wheels: it grinds until the cart stands, and is let go in 0.05 s.
+  let grinds = null;
+  function grind(on) {
+    if (on && !grinds) grinds = sample('ore_brake');
+    else if (!on && grinds) {
+      grinds.g.gain.setTargetAtTime(0, ctx.currentTime, 0.017);
+      grinds = null;
+    }
   }
   /** Once a frame in the snow. */
   function cliff(g, now) {
     const p = g.player;
-    if (!snow) snow = { cloud: null, wind: null, cable: null, ore: null, look: 0, roof: false, joint: 0 };
+    if (!snow) snow = { cloud: null, wind: null, cable: null, hall: null, ore: null, rock: null, look: 0, roof: false, cave: null, joint: 0 };
     const when = now + 0.03;
     if (!snow.cloud) snow.cloud = airLoop('cloud_wind', when, false);
     if (!snow.wind) snow.wind = airLoop('cliff_wind', when, false);
@@ -1160,8 +1167,11 @@ export function makeSound(opts = {}) {
       snow.look = now + 0.4;
       snow.roof = covered(g);
     }
+    snow.cave = caveAt(g);
     const inCloud = p.y < g.level.snow.cloud - 1;
-    const k = snow.roof ? 0.3 : 1;
+    const k = snow.cave ? 0.12 : snow.roof ? 0.3 : 1;
+    if (snow.cave && !snow.hall) snow.hall = airLoop('hall_bed', when, false);
+    if (snow.hall) snow.hall.gn.gain.setTargetAtTime(snow.cave ? SAMPLES.hall_bed.gain * (snow.cave === 2 ? 1 : 0.4) : 0, now, 0.4);
     if (snow.cloud) snow.cloud.gn.gain.setTargetAtTime(inCloud ? SAMPLES.cloud_wind.gain * k : 0, now, 1);
     if (snow.wind) snow.wind.gn.gain.setTargetAtTime(inCloud ? 0 : SAMPLES.cliff_wind.gain * k, now, 1);
     const l = riding(g);
@@ -1171,21 +1181,30 @@ export function makeSound(opts = {}) {
       snow.cable.gn.gain.setTargetAtTime(hangs ? SAMPLES.cable_bed.gain : 0, now, hangs ? 0.3 : 0.12);
       for (const s of snow.cable.srcs) s.playbackRate.setTargetAtTime(l?.quick ? 1.35 : 1, now, 0.5);
     }
-    // The ore cart: at the ear when he sits in it.
+    // The ore cart: at the ear when he sits in it. The same wheels twice over, in the open and between rock walls, always at one
+    // rate, so that the one can be faded into the other anywhere (Hank, SD).
     const ore = l?.def.rail && l.moving ? l : null;
-    if (ore && !snow.ore) snow.ore = oreLoop(now);
-    if (snow.ore) {
-      const v = ore ? ore.v / 8 : 0;
-      snow.ore.gn.gain.setTargetAtTime(0.5 * v ** 0.7 * (snow.roof ? 1.4 : 1), now, 0.1);
-      snow.ore.f.frequency.setTargetAtTime(140 + 330 * v, now, 0.1);
-      if (ore && Math.abs(ore.k - snow.joint) > 4) {
+    if (ore && !snow.ore) {
+      snow.ore = airLoop('ore_bed', when, false);
+      snow.rock = airLoop('ore_rock', when, false);
+      snow.joint = 0;
+    }
+    if (snow.ore && snow.rock) {
+      const v = ore ? ore.v : 0;
+      const loud = !ore ? 0 : v < 4 ? (v / 4) ** 0.8 : 1 + 0.06 * (v - 4);
+      const rock = snow.cave === 1;
+      snow.ore.gn.gain.setTargetAtTime(rock ? 0 : SAMPLES.ore_bed.gain * loud, now, 0.12);
+      snow.rock.gn.gain.setTargetAtTime(rock ? SAMPLES.ore_rock.gain * loud : 0, now, 0.12);
+      for (const o of [snow.ore, snow.rock]) for (const s of o.srcs) s.playbackRate.setTargetAtTime(0.72 + 0.07 * v, now, 0.05);
+      if (ore && ore.k - snow.joint > 4) {
         snow.joint = ore.k;
-        for (const at of [0, 1.2 / Math.max(2, ore.v)]) {
-          noise({ at, dur: 0.05, gain: 0.2 + 0.16 * v, type: 'bandpass', from: 700 + 400 * v, q: 2 });
-          tone({ at, dur: 0.08, gain: 0.16, from: 150, to: 80, type: 'triangle' });
-        }
+        const hit = (0.65 + 0.35 * Math.max(0, Math.min(1, (v - 2.4) / 5.6))) * (rock ? 1.25 : 1);
+        sample('ore_joint', { gain: hit });
+        sample('ore_joint', { at: 1.2 / Math.max(2, v), gain: hit * 0.75 });
       }
     }
+    if (ore && ore.v * ore.v >= 5.2 * (ore.def.wayOf.length - ore.k)) grind(1);
+    else if (!ore) grind(0);
   }
   /** Boards with air and water under them (a wooden bridge, a jetty): nothing under his feet down to the lake. */
   function overWater(g) {
@@ -1346,10 +1365,8 @@ export function makeSound(opts = {}) {
       const mine = l && riding(g) === l || ev.what === 'stop' && Math.hypot(ev.x - g.player.x, ev.z - g.player.z) < 2;
       const w = mine ? { k: 1, pan: 0 } : place(g, ev.x, ev.z, 14);
       if (l?.def.rail) {
-        if (ev.what === 'in') sample('lift_wood', { gain: 0.8 });
-        else noise({ dur: ev.what === 'stop' ? 0.5 : 0.25, gain: 0.3 * w.k, type: 'bandpass', from: ev.what === 'stop' ? 2400 : 500, to: ev.what === 'stop' ? 900 : 260, q: 3, pan: w.pan });
-        if (ev.what === 'stop') tone({ at: 0.4, dur: 0.18, gain: 0.4 * w.k, from: 110, to: 50, pan: w.pan });
-        opts.heard?.push(`ore cart ${ev.what} stand-in`);
+        const name = { in: 'ore_start', stop: 'ore_stop' }[ev.what];
+        if (name) sample(name, { gain: w.k, pan: w.pan });
         return;
       }
       if (sample({ go: 'cable_start', stop: 'cable_stop', tower: 'cable_tower', fast: 'cable_fast' }[ev.what], { gain: w.k, pan: w.pan })) return;

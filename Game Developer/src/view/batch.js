@@ -291,7 +291,7 @@ const SNOW = `${SNOW_AT}
 if ( uSnow > 0.0 ) {
   float snowUp = ( vec4( normal, 0.0 ) * viewMatrix ).y;
   float snowRough = sin( vSnowAt.x * 1.7 + vSnowAt.z * 0.9 ) * sin( vSnowAt.z * 2.3 - vSnowAt.x * 0.6 + vSnowAt.y ) + 0.5 * sin( vSnowAt.x * 5.1 + vSnowAt.y * 3.0 ) * sin( vSnowAt.z * 4.3 );
-  float snowK = uSnow * smoothstep( 0.44, 0.62, snowUp + 0.1 * snowRough ) * smoothstep( 0.5, 0.78, vSkyVis + 0.06 * snowRough );
+  float snowK = uSnow * smoothstep( 0.6, 0.72, snowUp + 0.06 * snowRough ) * smoothstep( 0.5, 0.78, vSkyVis + 0.06 * snowRough );
   diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.86, 0.96 ) * ( 0.97 + 0.03 * snowRough ), snowK );
 }
 #endif`;

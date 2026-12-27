@@ -44,6 +44,7 @@ import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
 import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
 import queenLight from '../../assets/models/queen/light.bin?url';
 import { makeLake } from '../../assets/models/lake/door.js';
+import { makeAlpine } from '../../assets/models/alpine/alpine.js';
 import { AIR } from '../../assets/look/air.js';
 import { LAKE } from '../data/lake.js';
 import { makeHorses } from '../../assets/models/horses/horses.js';
@@ -214,6 +215,8 @@ export function createView(canvas, opts = {}) {
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
   const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
+  // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
+  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean: !!quality.lean });
   let round = null;
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
@@ -398,6 +401,7 @@ export function createView(canvas, opts = {}) {
     town = houses.build(level.circus ? { ...level, view: { ...level.view, houses: [] } } : level); // the circus draws its houses itself
     scene.add(town.group);
     if (level.queen) { round = queen.build(level, world.group, def); scene.add(round.group); }
+    if (level.snow) { round = alpine.build(level, world.group, def); scene.add(round.group); }
     if (level.lake) {
       // The houses are built once more when their plans are there.
       round = lake.build(level, world, def, () => {

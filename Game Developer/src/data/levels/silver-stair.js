@@ -15,7 +15,7 @@
 // The way a level is written is at the top of bitter-wells.js; the lifts and pulls: src/sim/lifts.js; the slide and the
 // traps: src/sim/snow.js; the caves: src/data/land.js; the houses: src/data/cliff.js.
 
-import { CART, ROPE, TOP } from '../cliff.js';
+import { CLIFF, CART, ROPE, TOP } from '../cliff.js';
 import { railWay } from '../rail.js';
 
 const T = 58; // the square's height
@@ -27,12 +27,11 @@ const END = TOP.deck + 0.05 + CART.l; // how far south of the wheel house's midd
 const way = (x) => [
   [x, FOOT + 0.02, LOWER - 6.4 - 0.05 - CART.l],
   [x, CLOUD, 91],
-  [x, 34.9, 52],
   [x, 57.4, 13],
   [x, DECK, END],
 ];
 /** The towers the cable runs over: how far south, how high the rope is there. */
-const towers = way(0).slice(1, -1).map(([, y, z]) => ({ z, y: y + ROPE.high, foot: z > 80 ? -30 : z > 30 ? 0 : 49.4 }));
+const towers = way(0).slice(1, -1).map(([, y, z]) => ({ z, y: y + ROPE.high, foot: z > 80 ? -30 : 49.4 }));
 
 // The cart: planks and iron, a gate at the end he gets out by.
 const S = 0.09;
@@ -58,6 +57,16 @@ const C = { y: 32.2, z0: 18.4, z1: 26.6, out: 34 };
 const W = 31; // half the town's width
 const TOPDECK = 6; // the square's own planks, out over the houses of A
 
+/**
+ * The planks of a street, in pieces that reach out farther and less far: [west, east, how much farther than `out`]. Where a
+ * house stands over the edge, or a stair goes down, a piece ends where the street does. `open`: no rail there.
+ */
+const PLANKS = [
+  { s: A, open: [[-26.9, -21.1], [7, 13], [18.2, 20]], runs: [[-W, -28.4, 0.8], [-28.4, -20.2, 0], [-20.2, -15, 1.0], [-15, -9.5, -0.6], [-9.5, -4.6, 0.6], [-4.6, 4.6, -0.3], [4.6, 13.8, 0], [13.8, 17.6, 1.1], [17.6, W, 0]] },
+  { s: B, open: [[-20, -18.2], [7.4, 13.8], [20.3, 26.5]], runs: [[-W, -17.6, 0], [-17.6, -3, -0.2], [-3, 1.6, 0.9], [1.6, 6.6, -0.4], [6.6, 14.6, 0], [14.6, 19.4, 0.9], [19.4, 27.2, 0], [27.2, W, 0.7]] },
+  { s: C, open: [[-28.1, -21.9], [-16.7, -9.3], [6.1, 11.9], [16.8, 23.2]], runs: [[-W, -28.8, 0.9], [-28.8, -21.2, 0], [-21.2, -17.6, 1.1], [-17.6, -8.6, 0], [-8.6, -2.4, 0.8], [-2.4, 5.4, -0.5], [5.4, 12.6, 0], [12.6, 16.2, 1.0], [16.2, 24, 0], [24, W, -0.6]] },
+];
+
 const houses = [
   { id: 'station', plan: 'cliff-lower', at: [0, LOWER], front: 's', y: FOOT },
   { id: 'wheel', plan: 'cliff-wheelhouse', at: [0, 0], front: 's', y: DECK },
@@ -65,18 +74,29 @@ const houses = [
   { id: 'bunks', plan: 'cliff-bunks', at: [23, -18.8], front: 's', y: T },
   { id: 'stamps', plan: 'cliff-stamps', at: [1.6, -11.4], front: 's', y: B.y },
   // The back doors of three of them lead into the mountain.
-  { id: 'a1', plan: 'cliff-cottage', at: [-15.25, 6], front: 's', y: A.y },
-  { id: 'store', plan: 'cliff-store', at: [-5.4, 6.4], front: 's', y: A.y },
-  { id: 'school', plan: 'cliff-school', at: [8.6, 6.4], front: 's', y: A.y },
-  { id: 'a4', plan: 'cliff-green', at: [25.4, 6], front: 's', y: A.y },
-  { id: 'b1', plan: 'cliff-green', at: [-21.4, 14.2], front: 's', y: B.y },
-  { id: 'bakery', plan: 'cliff-bakery', at: [-8.6, 14.8], front: 's', y: B.y },
-  { id: 'b3', plan: 'cliff-long', at: [5.95, 14.8], front: 's', y: B.y },
-  { id: 'b4', plan: 'cliff-bunks', at: [17.7, 14.2], front: 's', y: B.y },
+  { id: 'a0', plan: 'cliff-teal', at: [-27.2, 5.9], front: 's', y: A.y },
+  { id: 'a1', plan: 'cliff-ochre', at: [-15.5, 5.6], front: 's', y: A.y },
+  { id: 'store', plan: 'cliff-store', at: [-5.4, 6.2], front: 's', y: A.y },
+  { id: 'school', plan: 'cliff-school', at: [8.4, 5.9], front: 's', y: A.y },
+  { id: 'a4', plan: 'cliff-cream', at: [25.4, 5.8], front: 's', y: A.y },
+  { id: 'b0', plan: 'cliff-small', at: [-28.2, 13.6], front: 's', y: B.y },
+  { id: 'b1', plan: 'cliff-green', at: [-20.6, 14.0], front: 's', y: B.y },
+  { id: 'bakery', plan: 'cliff-bakery', at: [-8.6, 14.0], front: 's', y: B.y },
+  { id: 'b3', plan: 'cliff-long', at: [5.95, 13.8], front: 's', y: B.y },
+  { id: 'b4', plan: 'cliff-miners', at: [16.2, 13.9], front: 's', y: B.y },
   { id: 'lodge', plan: 'cliff-lodge', at: [-10.4, 24.2], front: 's', y: C.y },
-  { id: 'c2', plan: 'cliff-cottage', at: [2.6, 22.4], front: 's', y: C.y },
+  { id: 'c2', plan: 'cliff-blue', at: [2.4, 22.2], front: 's', y: C.y },
   { id: 'c3', plan: 'cliff-bunks', at: [13.4, 22.4], front: 's', y: C.y },
-  { id: 'c4', plan: 'cliff-green', at: [25.2, 22.4], front: 's', y: C.y },
+  { id: 'c4', plan: 'cliff-cream', at: [25.4, 22.2], front: 's', y: C.y },
+  // And those that stand out over the edge, on legs: their doors to the street, their windows to the air.
+  { id: 'over-a1', plan: 'cliff-hang-orange', at: [-24, A.out + 2.8], front: 's', y: A.y },
+  { id: 'over-a2', plan: 'cliff-hang-cream', at: [10, A.out + 2.8], front: 's', y: A.y },
+  { id: 'over-b1', plan: 'cliff-hang-red', at: [10.6, B.out + 2.8], front: 's', y: B.y },
+  { id: 'over-b2', plan: 'cliff-hang-ochre', at: [23.4, B.out + 2.8], front: 's', y: B.y },
+  { id: 'over-c1', plan: 'cliff-hang-ochre', at: [-25, C.out + 2.8], front: 's', y: C.y },
+  { id: 'over-c2', plan: 'cliff-hang-teal', at: [-13, C.out + 2.8], front: 's', y: C.y },
+  { id: 'watch', plan: 'cliff-hang-watch', at: [9, C.out + 2.8], front: 's', y: C.y },
+  { id: 'over-c4', plan: 'cliff-hang-red', at: [20, C.out + 2.8], front: 's', y: C.y },
 ];
 
 // ---- Inside the mountain.
@@ -150,12 +170,16 @@ const land = {
     ...[A, B, C].map((s) => ({ rect: [-W, s.z0, W, s.z1], y: s.y })),
   ],
   rock: [
-    { rect: [-46, -62, 46, -24], top: T + 22 },
-    { rect: [-46, -24, -32, 2], top: T + 11 },
-    { rect: [32, -24, 46, 2], top: T + 9 },
+    // Behind the square it goes up in steps, high in the west and low in the east, so that the sky stands behind the roofs.
+    ...[[-30, -24, [[-46, 13], [-20, 6], [10, 5]]], [-40, -30, [[-46, 23], [-24, 12], [2, 9.5], [24, 7]]], [-62, -40, [[-46, 34], [-28, 21], [-4, 15], [20, 10]]]]
+      .flatMap(([z0, z1, row]) => row.map(([x0, up], i) => ({ rect: [x0, z0, row[i + 1]?.[0] ?? 46, z1], top: T + up }))),
+    { rect: [-46, -24, -38, 2], top: T + 16 },
+    { rect: [-38, -24, -32, 2], top: T + 8 },
+    { rect: [32, -24, 46, 2], top: T + 5 },
     // The mountain goes on, steep, on both sides of the town.
-    ...[-1, 1].flatMap((d) => [A, B, C].map((s, i) => ({ rect: d < 0 ? [-46, s.z0, -W, s.z1] : [W, s.z0, 46, s.z1], top: d > 0 && !i ? EAST : s.y + 5 - i }))),
+    ...[-1, 1].flatMap((d) => [A, B, C].map((s, i) => ({ rect: d < 0 ? [-46, s.z0, -W, s.z1] : [W, s.z0, 46, s.z1], top: d > 0 && !i ? EAST : s.y + (d < 0 ? 7 : 5) - i }))),
   ],
+  climb: [[-60, 0.95], [-20, 0.62], [15, 0.25], [50, -0.5]],
   sheer: [{ rect: [-46, -62, 46, C.z1], margin: 0 }, { rect: [-9, 111.4, 9, 134], margin: 0.4 }],
   caves,
   cuts: [PIT],
@@ -173,20 +197,21 @@ const land = {
   decks: [
     { rect: [-W, A.z0, -6.3, TOPDECK], y: T, back: A.z0, low: A.y },
     { rect: [6.3, A.z0, W, TOPDECK], y: T, back: A.z0, low: A.y },
-    { rect: [-W, A.z1, W, A.out], y: A.y, back: A.z1, low: B.y },
-    { rect: [-W, B.z1, W, B.out], y: B.y, back: B.z1, low: C.y },
-    { rect: [-W, C.z1, W, C.out], y: C.y, back: C.z1, low: -30, tall: true },
+    ...PLANKS.flatMap(({ s, runs }) => runs.map(([x0, x1, more]) => ({ rect: [x0, s.z1, x1, s.out + more], y: s.y, back: s.z1, low: s === A ? B.y : s === B ? C.y : -30 }))),
+    { rect: [-W, C.z1, W, C.out - 0.4], y: C.y, back: C.z1, low: -30, tall: true, legs: true },
   ],
+  stands: houses.filter((h) => /^over|^watch/.test(h.id)).map((h) => ({ x: h.at[0], z0: h.at[1] - 2.8, z1: h.at[1] + 4.1, w: CLIFF[h.plan].size[0] - 1.2, y: h.y, foot: h.y === A.y ? B.y : h.y === B.y ? C.y : 2 })),
 };
 
 /** Banks of shovelled snow: [x, z, wide, deep, height of the ground]. */
 const BANKS = [
   [-11.6, -2.8, 4.2, 1.1, T], [10.8, -11.2, 1.5, 3.4, T], [18.4, -5.2, 4.4, 1.2, T], [-13.4, -20.6, 1.3, 3.6, T], [27.5, -9.6, 3.6, 1.3, T], [-27, -3.6, 4.6, 1.2, T],
-  [-19.6, 9.4, 1.2, 2.2, A.y], [4, 13.6, 2.6, 1.1, A.y], [27.6, 10.4, 1.4, 2.4, A.y],
+  [-19.6, 9.4, 1.2, 2.2, A.y], [4, 13.6, 2.6, 1.1, A.y], [29.9, 12.4, 1.2, 2.4, A.y],
   [-24, 18.8, 3, 1.2, B.y], [2.6, 21.9, 2.8, 1, B.y], [20.6, 21.8, 2.6, 1, B.y],
   [-24.6, 31.6, 3.4, 1.3, C.y], [2.2, 29.6, 1.3, 3, C.y], [26, 28.2, 3.6, 1.3, C.y], [16.6, 32.4, 3.2, 1.2, C.y],
 ];
 
+land.clear = track.way.filter(([x, , z], i) => !(i % 4) && x > W && z > A.z0 - 0.5).map(([x, y, z]) => [x, z, 2.6, y - 1.5]); // the rock lies lower where the ore cart passes over it
 land.tunnels = caves.filter((c) => c.wood).map((c) => ({ rect: c.rect, y0: c.y, y1: c.top })); // for the picture: where the timbers go
 
 const box = (x0, z0, x1, z1, y0, y1, mat, how) => ({ at: [(x0 + x1) / 2, (z0 + z1) / 2], size: [x1 - x0, y1 - y0, z1 - z0], y: y0, mat, ...(how ? { how } : {}) });
@@ -207,12 +232,32 @@ function flight(x0, x1, z, high, low, wide = 1.7) {
   return out;
 }
 
+/** A street's planks with their rails: along every piece's edge but where it is open, and where one piece ends farther out. */
+function street({ s, open, runs }) {
+  const list = [];
+  const edge = (x0, x1, z) => {
+    let u = x0;
+    for (const [a, b] of [...open].sort((p, q) => p[0] - q[0])) {
+      if (b <= x0 || a >= x1) continue;
+      if (a > u) list.push(...bar(u, z - 0.1, a, z));
+      u = Math.max(u, b);
+    }
+    if (u < x1) list.push(...bar(u, z - 0.1, x1, z));
+  };
+  // At the lowest there is nothing under it but cloud, and nobody climbs that one.
+  const bar = (x0, z0, x1, z1) => [rail(x0, z0, x1, z1, s.y), ...(s === C ? [air(x0, z0, x1, z1, s.y)] : [])];
+  runs.forEach(([x0, x1, more], i) => {
+    list.push(deck(x0, s.z1, x1, s.out + more, s.y));
+    edge(x0, x1, s.out + more);
+    const next = runs[i + 1];
+    if (next && next[2] !== more) list.push(...bar(x1 - 0.05, s.out + Math.min(more, next[2]) - 0.1, x1 + 0.05, s.out + Math.max(more, next[2])));
+  });
+  return list;
+}
+
 const G = A.y; // the gallery round the hall
 const boxes = [
   ...towers.map((t) => ({ at: [0, t.z], size: [1.2, t.y + 0.9 - t.foot, 1.2], y: t.foot, mat: 'darkWood', how: 'hid' })),
-  // The lookout's stand on the middle one.
-  { at: [0, towers[1].z], size: [2.1, 0.12, 2.1], y: towers[1].y + 0.9, mat: 'planks' },
-  ...[-1, 1].map((s) => rail(s - 0.05, towers[1].z - 1.05, s + 0.05, towers[1].z + 1.05, towers[1].y + 1.02, 0.9)),
   // The lower station: nobody walks off its shoulder in the cloud.
   air(-9, 111.4, 9, 111.6, FOOT), air(-9, 111.4, -8.8, 134, FOOT), air(8.8, 111.4, 9, 134, FOOT), air(-9, 133.6, 9, 133.8, FOOT),
 
@@ -232,16 +277,15 @@ const boxes = [
   })),
   box(-11.2, -6.9, -10.8, -4.7, B.y, B.y + 0.8, 'darkWood'), // the timber it stops before
   // The streets' planks and their rails; at the lowest there is nothing under it but cloud, and nobody climbs that one.
-  deck(-W, A.z1, W, A.out, A.y), deck(-W, B.z1, W, B.out, B.y), deck(-W, C.z1, W, C.out, C.y),
-  rail(-W, A.out - 0.1, 18.2, A.out, A.y), rail(20, A.out - 0.1, W, A.out, A.y),
-  rail(-W, B.out - 0.1, -20, B.out, B.y), rail(-18.2, B.out - 0.1, W, B.out, B.y),
-  rail(-W, C.out - 0.1, W, C.out, C.y), air(-W, C.out - 0.1, W, C.out, C.y),
-  ...[A, B, C].flatMap((s) => [-1, 1].flatMap((d) => [air(d < 0 ? -W : W - 0.2, s.z0, d < 0 ? -W + 0.2 : W, s.out, s.y), rail(d < 0 ? -W : W - 0.1, s.z1, d < 0 ? -W + 0.1 : W, s.out, s.y)])),
+  ...PLANKS.flatMap(street),
+  ...[A, B, C].flatMap((s) => [-1, 1].flatMap((d) => [air(d < 0 ? -W : W - 0.2, s.z0, d < 0 ? -W + 0.2 : W, s.out + 1, s.y), rail(d < 0 ? -W : W - 0.1, s.z1, d < 0 ? -W + 0.1 : W, s.out - 0.6, s.y)])),
   // The stairs along the wall: A to B in the east, B to C in the west, each from a landing outside the rail.
   deck(18.2, A.out, 20, A.out + 1.8, A.y), rail(18.1, A.out, 18.2, A.out + 1.8, A.y), rail(18.2, A.out + 1.7, 20, A.out + 1.8, A.y),
   ...flight(20, 30, A.out + 0.9, A.y, B.y),
   deck(-20, B.out, -18.2, B.out + 1.8, B.y), rail(-18.2, B.out, -18.1, B.out + 1.8, B.y), rail(-20, B.out + 1.7, -18.2, B.out + 1.8, B.y),
   ...flight(-20, -30, B.out + 0.9, B.y, C.y),
+
+  ...land.stands.filter((q) => q.foot > 10).flatMap((q) => [-1, 1].map((d) => box(q.x + d * (q.w / 2 - 0.3) - 0.17, q.z1 - 1.0, q.x + d * (q.w / 2 - 0.3) + 0.17, q.z1 - 0.66, q.foot, q.y - 0.3, 'darkWood', 'hid'))),
 
   // Inside. The mine's stair down to the gallery, the gallery on its posts, the stair to the hall's floor.
   ...flight(13.4, 2.6, -29.7, T, G, 2.2),
@@ -266,8 +310,9 @@ export default {
   sky: 'alpine',
   rails: { ore: { under: RAIL, bents } },
   // `falls`: ice to look at, `pit`: where the day comes down into the hall.
-  snow: { falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, thick: 0.085, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
+  snow: { signs: [{ text: 'MOUNTAIN CABLE CO.', at: [0, DECK + 6.1, TOP.front + 0.16], w: 5.6, h: 0.92 }], falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, thick: 0.085, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel, over: { y: DECK + 12.3, z: 3.1, r: 3.3, foot: DECK + 5.6 } }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
   seed: 1886,
+  stacks: houses.flatMap((h) => (CLIFF[h.plan].smokes ?? []).filter((_, i) => !i).map(([x, y, z]) => ({ at: [h.at[0] + x, h.y + y, h.at[1] + z], kind: 'smoke', size: 0.32, pale: 0.85 }))).filter((_, i) => i % 2 === 0),
   par: 720,
   sounds: ['wave-11-snow'], // this level's own set of sound: fetched when it starts, not with the first load
   bounds: [-46, -62, 46, 134],
@@ -332,7 +377,7 @@ export default {
 
   enemies: [
     // The ride.
-    { id: 'lookout', type: 'rifleman', at: [0, towers[1].z], y: towers[1].y + 1.02, face: 180, hold: true },
+    { id: 'lookout', type: 'rifleman', post: 'watch/window', face: 180, hold: true },
     { id: 'down1', type: 'gunman', on: 'other', at: [-0.5, 0.7], face: 180 },
     { id: 'down2', type: 'shotgunner', on: 'other', at: [0.5, 0.2], face: 180 },
     // The square.
@@ -352,7 +397,7 @@ export default {
     { id: 'a3', type: 'rifleman', at: [22.4, 12.4], y: A.y, face: 90 },
     // B.
     { id: 'b1', type: 'gunman', at: [-12, 20.8], y: B.y, face: 90 },
-    { id: 'b2', type: 'gunman', at: [9.8, 20.8], y: B.y, face: 270, patrol: [[1, 20.6, B.y]] },
+    { id: 'b2', type: 'gunman', at: [9.8, 21.4], y: B.y, face: 270, patrol: [[1, 21.0, B.y]] },
     { id: 'b3', type: 'shotgunner', post: 'b4/table' },
     { id: 'b4', type: 'rifleman', at: [28, 21], y: B.y, face: 90 },
     // C, and the trapper's own.
@@ -360,7 +405,7 @@ export default {
     { id: 'c2', type: 'gunman', at: [13.6, 30.4], y: C.y, face: 90, patrol: [[24.6, 30.8, C.y]] },
     { id: 'c3', type: 'gunman', post: 'lodge/bar' },
     { id: 'den', type: 'gunman', at: [-14.8, 9.4], y: C.y, face: 90 },
-    { id: 'marten', type: 'boss', name: 'Abel Marten', bounty: 250, at: [-7.4, 11], y: C.y, face: 90, fight: { kind: 'snow', posts: [
+    { id: 'marten', type: 'boss', name: 'Abel Marten', bounty: 1200, at: [-7.4, 11], y: C.y, face: 90, fight: { kind: 'snow', posts: [
       { at: [-25.6, 29.8], y: C.y, face: 270 }, { at: [4.2, 31.6], y: C.y, face: 90 }, { at: [28.4, 29.4], y: C.y, face: 90 }, { at: [16.4, 28.4], y: C.y, face: 90 }, { at: [-8.4, 9.2], y: C.y, face: 90 }, { at: [-14, 32], y: C.y, face: 270 }] } },
   ],
   pickups: [

@@ -298,6 +298,14 @@ draws, 440 000 to 630 000 triangles, 3.4 ms a picture in the big top to 4.5 in t
 Not measured on a laptop without its own graphics card.
 For a look at every figure by itself: `tools/paper.html`.
 
+## A town on a cliff (`src/view/snow.js`, `gable.js`, `rails.js`, Wade, GD, 2026-12-27)
+
+- **Snow on all that looks up** and lies open to the sky (`snowOn` in `batch.js`): on in a level with `snow`. A slanting timber gets little sky (`SLANT`), so that none lies on it.
+- **A house** is made by `cabin()` in `src/data/cliff.js`: size, coat, how high, how far it hangs, its windows. Its roof is a trim `gable`. A house over the edge (`land.stands`) gets
+  legs of its own; the streets are pieces that reach out differently (`land.decks`).
+- **The land behind** rises by `land.climb` (how steep, from west to east) and lies lower under what passes over it (`land.clear`, the ore cart's track).
+- 900 flakes fall round the eye, not under a roof. A bank of snow, the slide, the falls and the day in the pit are drawn there too.
+
 ## Not checked
 
 The engraved circus (2026-12-27): looked at in the pane at 1920 × 1080 from some twenty places, every room of the crooked

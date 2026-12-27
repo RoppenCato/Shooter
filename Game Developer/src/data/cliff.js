@@ -16,6 +16,7 @@ const PALE = [1.3, 1.2, 1.05];
 const WARM = [1.9, 1.45, 0.8];
 const SOOT = [0.3, 0.3, 0.32];
 const STONE = [0.78, 0.82, 0.9];
+const CREAM = [1.02, 0.97, 0.88]; // the pale boards round every window, door and gable
 const PLAIN = { paper: [0.92, 0.86, 0.74], dado: [0.9, 0.76, 0.62] };
 const BARE = { paper: [0.8, 0.72, 0.6], dado: null };
 
@@ -69,7 +70,7 @@ export const CART = { w: 1.3, l: 1.7, side: 1.02 };
 export const TOP = { deck: 2.4, wheel: -3.2, back: -8, front: 6.4 };
 
 /** The station at the top: a boarded hall with the great wheel under its roof, open to the south where the carts come in. */
-const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#7d4a35', post: [0.5, 0.36, 0.28] }, (t) => {
+const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#a5573c', post: [0.5, 0.36, 0.28] }, (t) => {
   const [x0, x1] = [-6, 6];
   const [z0, z1] = [TOP.back, TOP.front];
   const top = 5.4;
@@ -104,7 +105,9 @@ const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#7d4a35', post
   lantern(t, -3.4, 0.6, top - 0.6, 0.5);
   lantern(t, 3.4, 0.6, top - 0.6, 0.5);
   lantern(t, 0, z0 - 0.35, 3.6);
-  steep(t, x0, z0, x1, z1, top, 3.4, 'z', 0.7);
+  t.p.trim.push({ gable: [x0, z0, x1, z1], y: top, rise: 3.4, over: 0.6, ridge: 'z', snow: 0.34, end: ['coat', 0.96], trim: CREAM });
+  for (let i = 0; i < 3; i++) t.box(-6.6 + i * 2, top + i * 1.13, z0 - 0.4, 6.6 - i * 2, top + (i + 1) * 1.13, z1 + 0.4, 'roof', 'hid');
+  for (const x of [x0, x1]) for (const z of [z0, TOP.deck]) t.trim(x - 0.13, 0, z - 0.13, x + 0.13, top, z + 0.13, 'cream', CREAM);
   t.room('hall', x0, z0, x1, TOP.deck, 0);
   t.post('engine', 3.4, -4.6, 180, 0);
   t.post('dock', 0, 0.8, 180, 0);
@@ -130,43 +133,217 @@ const lower = plan('The lower station', [11, 6, 13], { coat: '#6d5a48', post: [0
   t.post('deck', 0, -3, 0, 0.02);
 });
 
-/** The store: a counter, shelves to the ceiling, a stove; what a silver town buys. */
-const store = plan('The store', [10.4, 8, 7.8], { coat: '#a9b7a6', post: [0.5, 0.42, 0.34] }, (t) => {
-  const [x0, x1, z0, z1] = [-4.8, 4.8, -3.4, 3.4];
-  const top = FL + 3.1;
-  t.box(x0 - 0.1, -0.6, z0 - 0.1, x1 + 0.1, FL - 0.05, z1 + 0.1, 'stone', null, STONE);
-  t.box(x0, FL - 0.05, z0, x1, FL, z1, 'floor');
-  shell(t, x0, z0, x1, z1, FL, top, { s: [door(FL, 0, { id: 'door', w: 1.3 }), pane(FL, -2.7, 2.0, 0.7, 2.3, -1), pane(FL, 2.7, 2.0, 0.7, 2.3, -1)], e: [door(FL, -2.0, { id: 'back', w: 1.2 })], w: [pane(FL, 1.6, 1.1, 1.0, 2.2)] }, PLAIN);
-  t.box(-0.8, 0, z1, 0.8, FL - 0.1, z1 + 0.6, 'stone', null, STONE);
+const CURTAIN = [1.75, 1.02, 0.42]; // a curtain with a lamp behind it
+
+/** A window that is only seen: a frame, a cross, curtains with a lamp behind them or dark glass. `n`: the way it faces. */
+function sham(t, n, c, at, y0, y1, w, lit) {
+  const s = n === 's' || n === 'e' ? 1 : -1;
+  const put = (mat, a0, b0, a1, b1, out, tint, sky = 0.9) => {
+    if (n === 's' || n === 'n') t.trim(at + a0, b0, c, at + a1, b1, c + s * out, mat, tint, sky);
+    else t.trim(c, b0, at + a0, c + s * out, b1, at + a1, mat, tint, sky);
+  };
+  const h = w / 2;
+  put(lit ? 'glow' : 'cream', -h, y0, h, y1, 0.015, lit ? [1.5, 1.15, 0.7] : [0.3, 0.46, 0.5], lit ? 1 : 0.9);
+  if (lit) for (const q of [-1, 1]) put('glow', q > 0 ? h * 0.45 : -h, y0, q > 0 ? h : -h * 0.45, y1, 0.025, CURTAIN, 1);
+  for (const q of [-1, 1]) put('cream', q * h - 0.055, y0 - 0.05, q * h + 0.055, y1 + 0.05, 0.075, CREAM);
+  put('cream', -h - 0.08, y1, h + 0.08, y1 + 0.11, 0.09, CREAM);
+  put('cream', -h - 0.12, y0 - 0.09, h + 0.12, y0, 0.16, CREAM);
+  put('cream', -0.022, y0, 0.022, y1, 0.05, CREAM);
+  put('cream', -h, (y0 + y1) / 2 - 0.022, h, (y0 + y1) / 2 + 0.022, 0.05, CREAM);
+}
+
+/**
+ * A board house of the town on the cliff, after the first of Virgil, AD's pictures (Robin, 2026-12-27: "It should be more like
+ * this look"): tall and narrow, a steep roof with snow, its gable to the valley, cream boards round everything, a balcony.
+ *   w, d     its walls, from outside to outside       up       a second storey: seen, not entered
+ *   lift     its floor over the street (steps up)     ridge    'z': the gable looks at the valley; 'x': the eave does
+ *   door     where its front door is                  back     a door in its back wall, where a cave opens
+ *   hang     it stands out over the edge on legs: its door is in the north, towards the street
+ *   balcony  before the upper storey (or, of a hanging house, before the only one)
+ *   inside   what is in it: (t, room) => ...
+ */
+function cabin(title, o) {
+  const { w, d, coat, up = true, lift = 0.2, ridge = 'z', hang = false, high = 7.55 } = o;
+  const [x0, x1, z0, z1] = [-w / 2, w / 2, -d / 2, d / 2];
+  const floor = lift;
+  const G1 = floor + 2.62;
+  const top = up ? G1 + 2.05 : G1 + 0.2;
+  const half = (ridge === 'z' ? w : d) / 2;
+  const rise = Math.min(half * (o.pitch ?? 0.98), high - top);
+  const name = o.id ?? 'door';
+  return plan(title, [w + 1.2, top + rise + 0.5, d + 3], { coat, post: [1, 0.96, 0.88] }, (t) => {
+    if (hang) t.box(x0 - 0.05, -0.28, z0 - 0.05, x1 + 0.05, floor - 0.05, z1 + 0.05, 'darkWood', null, TIMBER);
+    else t.box(x0 - 0.08, -0.6, z0 - 0.08, x1 + 0.08, floor - 0.05, z1 + 0.08, 'stone', null, STONE);
+    t.box(x0, floor - 0.05, z0, x1, floor, z1, 'floor');
+    // The windows: in columns, where no door is.
+    const cols = [];
+    const n = Math.max(2, Math.round(w / 2.3));
+    for (let i = 0; i < n; i++) cols.push(x0 + (w * (i + 0.5)) / n);
+    const door0 = o.door ?? cols[0];
+    const clear = (x, at) => at === undefined || Math.abs(x - at) > 1.35;
+    const deep = [-d * 0.24, d * 0.24];
+    const glass = (list, lit) => list.map((x) => pane(floor, x, 1.0, 0.85, 2.2, lit));
+    const front = [door(floor, door0, { id: name, w: 1.25 }), ...glass(cols.filter((x) => clear(x, door0)), 0)];
+    const rear = [...(o.back !== undefined ? [door(floor, o.back, { id: 'back', w: 1.2 })] : []), ...(o.look ?? [])];
+    const wear = { w: WO, frame: CREAM, frameMat: 'cream' };
+    const inside = o.paper ?? PLAIN;
+    const h = WO / 2;
+    const [N, S] = hang ? [front, rear.length ? rear : glass(cols, 0)] : [rear, front];
+    t.wall('x', z0 + h, x0, x1, floor, G1, N, { ...wear, b: inside });
+    t.wall('x', z1 - h, x0, x1, floor, G1, S, { ...wear, a: inside });
+    t.wall('z', x0 + h, z0 + WO, z1 - WO, floor, G1, o.west ?? glass(deep, 0), { ...wear, b: inside });
+    t.wall('z', x1 - h, z0 + WO, z1 - WO, floor, G1, o.east ?? glass(deep, 0), { ...wear, a: inside });
+    t.box(x0, G1, z0, x1, G1 + 0.16, z1, 'planks', null, [0.9, 0.78, 0.66]);
+    const lamplit = (k) => Math.abs(Math.sin(w * 7.7 + d * 3.1 + k * 2.3)) > 0.3;
+    // Above: walls that nobody gets behind, windows that are only seen.
+    if (up) {
+      t.box(x0, G1 + 0.16, z0, x1, top, z1, 'planks');
+      const y = G1 + 0.62;
+      cols.forEach((x, i) => {
+        sham(t, 's', z1, x, y, y + 1.2, 0.95, lamplit(i));
+        if (hang) sham(t, 'n', z0, x, y, y + 1.2, 0.95, lamplit(i + 9));
+      });
+      deep.forEach((z, i) => {
+        sham(t, 'w', x0, z, y, y + 1.2, 0.95, lamplit(i + 3));
+        sham(t, 'e', x1, z, y, y + 1.2, 0.95, lamplit(i + 6));
+      });
+      for (const [a, b, c, e] of [[x0, z1, x1, z1 + 0.05], [x0, z0 - 0.05, x1, z0], [x0 - 0.05, z0, x0, z1], [x1, z0, x1 + 0.05, z1]]) t.trim(a, G1 - 0.02, b, c, G1 + 0.2, e, 'cream', CREAM);
+    }
+    for (const x of [x0, x1]) for (const z of [z0, z1]) t.trim(x - 0.13, floor - 0.1, z - 0.13, x + 0.13, top, z + 0.13, 'cream', CREAM);
+    // The roof: what is seen (src/view/gable.js), and what stops a ball and holds a man who lands on it.
+    const over = 0.5;
+    t.p.trim.push({ gable: [x0, z0, x1, z1], y: top, rise, over, ridge, snow: 0.3, end: ['coat', 0.96], trim: CREAM, lit: lamplit(20) });
+    for (let i = 0; i < 4; i++) {
+      const k = half * (1 - (i + 0.35) / 4) + (i ? 0 : over);
+      const [y0, y1] = [top + (rise * i) / 4, top + (rise * (i + 1)) / 4];
+      if (ridge === 'z') t.box(-k, y0, z0 - (i ? 0.2 : over), k, y1, z1 + (i ? 0.2 : over), 'roof', 'hid');
+      else t.box(x0 - (i ? 0.2 : over), y0, -k, x1 + (i ? 0.2 : over), y1, k, 'roof', 'hid');
+    }
+    // Icicles along the eaves.
+    const eave = top - (rise / half) * over;
+    const [e0, e1] = ridge === 'z' ? [z0 - over, z1 + over] : [x0 - over, x1 + over];
+    for (const s of [-1, 1]) for (let u = e0 + 0.2, q = 0; u < e1; u += 0.3 + 0.3 * Math.abs(Math.sin(u * 5 + s)), q++) {
+      const long = 0.12 + 0.42 * Math.abs(Math.sin(q * 2.17 + s)) * Math.abs(Math.cos(q * 0.71));
+      const [x, z] = ridge === 'z' ? [s * (half + over - 0.03), u] : [u, s * (half + over - 0.03)];
+      t.p.trim.push({ up: true, sides: 4, x, y0: eave - long, y1: eave + 0.04, z, r: 0.006, r1: 0.034, mat: 'cream', tint: [0.86, 1.12, 1.4], sky: 1 });
+    }
+    // The balcony towards the valley, on posts, cream rails round it.
+    if (o.balcony ?? up) {
+      const y = up ? G1 + 0.16 : floor;
+      const out = z1 + 1.3;
+      t.box(x0, y - 0.16, z1, x1, y, out, 'planks');
+      const bar = (a, b, c, e) => {
+        t.box(a, y, b, c, y + 0.95, e, 'wood', 'hid');
+        t.trim(a, y + 0.86, b, c, y + 0.95, e, 'cream', CREAM);
+        t.trim(a, y + 0.42, b + 0.01, c, y + 0.48, e - 0.01, 'cream', CREAM);
+      };
+      bar(x0, out - 0.08, x1, out);
+      bar(x0, z1 + 0.05, x0 + 0.08, out);
+      bar(x1 - 0.08, z1 + 0.05, x1, out);
+      const posts = Math.max(2, Math.round(w / 1.5));
+      for (let i = 0; i <= posts; i++) t.trim(x0 + ((w - 0.1) * i) / posts, y, out - 0.1, x0 + ((w - 0.1) * i) / posts + 0.1, y + 0.98, out, 'cream', CREAM);
+      if (!hang) for (const x of [x0 + 0.09, x1 - 0.09]) t.box(x - 0.08, 0, out - 0.2, x + 0.08, y - 0.16, out - 0.04, 'darkWood', null, TIMBER);
+    }
+    // Steps up to a floor that lies higher than the street, and a lamp by the door.
+    const face = hang ? z0 : z1;
+    const s = hang ? -1 : 1;
+    const steps = Math.max(1, Math.round(floor / 0.2) - 1);
+    if (floor > 0.12) for (let i = 0; i < steps; i++) {
+      const [a, b] = [face + s * 0.32 * i, face + s * 0.32 * (i + 1)];
+      t.box(door0 - 0.8, 0, a, door0 + 0.8, floor - 0.12 - (i * (floor - 0.12)) / steps, b, 'planks', null, TIMBER);
+    }
+    lantern(t, door0 + (door0 > 0 ? -1.0 : 1.0), face + s * 0.14, floor + 1.95);
+    o.inside?.(t, { x0, x1, z0, z1, floor, top: G1, ridge: top + rise });
+    t.room('room', x0, z0, x1, z1, floor);
+    t.post('door', door0, face + s * 1.6, hang ? 0 : 180, 0);
+    t.post('room', 0, 0.3, hang ? 0 : 180, floor);
+  });
+}
+
+/** Where the smoke leaves: the stove's pipe through the roof. */
+function hearth(t, x, z, r) {
+  stove(t, x, z, r.floor, r.ridge - 1.1);
+  t.p.smokes = [...(t.p.smokes ?? []), [x, r.ridge + 0.6, z]];
+}
+
+/** What a small home holds: a bed in the corner, a table laid, a stove, a trunk. */
+const home = (t, r) => {
+  bed(t, r.x0 + 1.0, r.z0 + 1.35, r.floor, 'n', 1.2, [0.78, 0.6, 0.46]);
+  laid(t, r.x1 - 1.6, 0.9, r.floor, 2);
+  hearth(t, r.x1 - 0.95, r.z0 + 1.0, r);
+  t.thing('trunk', r.x0 + 1.0, r.z0 + 3.0, r.floor);
+  lantern(t, 0, 0.2, r.top - 0.5, 0.35);
+};
+
+const store = cabin('The store', { w: 9.6, d: 6.8, coat: '#d8c49a', up: false, door: 0, pitch: 0.72, high: 7.6, west: [pane(FL, 1.6, 1.1, 1.0, 2.2)], east: [door(FL, -2.0, { id: 'back', w: 1.2 })], inside: (t, r) => {
+  const { x0, z1 } = r;
   // The counter along the west, the shelves behind it.
   t.box(-2.6, FL, -2.2, -2.0, FL + 1.0, 1.7, 'darkWood');
   t.trim(-2.68, FL + 1.0, -2.26, -1.92, FL + 1.05, 1.76, 'planks', PALE);
-  t.box(x0 + WO, FL, -3.0, x0 + WO + 0.42, FL + 2.5, 2.0, 'darkWood', 'hid');
-  for (let i = 0; i < 5; i++) t.trim(x0 + WO, FL + 0.2 + i * 0.52, -3.0, x0 + WO + 0.42, FL + 0.24 + i * 0.52, 2.0, 'darkWood', PALE);
-  for (let i = 0; i < 4; i++) for (let k = 0; k < 9; k++) {
-    const z = -2.9 + k * 0.54;
+  t.box(x0 + WO, FL, -3.0, x0 + WO + 0.42, FL + 2.5, 0.8, 'darkWood', 'hid');
+  for (let i = 0; i < 5; i++) t.trim(x0 + WO, FL + 0.2 + i * 0.52, -3.0, x0 + WO + 0.42, FL + 0.24 + i * 0.52, 0.8, 'darkWood', PALE);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 7; k++) {
+    const z = -2.9 + k * 0.52;
     const hue = [[1.05, 0.8, 0.4], [0.4, 0.6, 0.62], [1.0, 0.96, 0.86], [0.62, 0.46, 0.34]][(i * 3 + k) % 4];
     t.trim(x0 + WO + 0.06, FL + 0.24 + i * 0.52, z, x0 + WO + 0.36, FL + 0.48 + i * 0.52 + 0.08 * ((k + i) % 2), z + 0.4, 'cream', hue, 0.4);
   }
-  t.trim(x0 + WO + 0.42, FL, -3.0, x0 + WO + 0.44, FL + 0.2, 2.0, 'darkWood', TIMBER);
-  stove(t, 2.4, -1.0, FL, top);
+  hearth(t, 2.4, -1.0, r);
   laid(t, 2.4, 1.5, FL, 2);
   for (const [x, z] of [[4.1, 2.6], [0.4, -2.7]]) t.thing('barrel', x, z, FL);
   t.thing('crate', 1.4, -2.6, FL);
   t.thing('bottle', -2.3, -1.6, FL + 1.05);
   t.thing('jug', -2.3, 0.7, FL + 1.05);
-  lantern(t, -0.6, -0.6, top - 0.5, 0.35);
-  lantern(t, 0.95, z1 + 0.14, FL + 2.1);
-  // Out of doors: picks and shovels against the wall, a bench.
+  lantern(t, -0.6, -0.6, r.top - 0.5, 0.35);
   t.thing('bench', 2.7, z1 + 0.4, 0);
-  t.trim(-2.0, FL + 2.55, z1, 2.0, FL + 3.05, z1 + 0.08, 'cream', [0.95, 0.9, 0.78]);
-  steep(t, x0, z0, x1, z1, top, 3.6, 'x');
-  t.room('store', x0, z0, x1, z1, FL);
   t.post('counter', -3.4, -0.6, 270, FL);
   t.post('stove', 0.8, 0.4, 180, FL);
-  t.post('door', 0, z1 + 1.6, 180, 0);
   t.post('shelf', 3.4, -1.9, 180, FL);
-});
+} });
+
+/** Beds along the back wall, a table, a stove: the miners'. */
+const beds = (t, r) => {
+  const n = Math.floor((r.x1 - r.x0 - 1.2) / 2.1);
+  for (let i = 0; i < n; i++) bed(t, r.x0 + 1.0 + i * 2.1, r.z0 + 1.35, r.floor, 'n', 1.0, [0.72, 0.62, 0.5]);
+  laid(t, r.x1 - 2.4, 1.2, r.floor, 4);
+  hearth(t, r.x1 - 0.8, r.z0 + 1.6, r);
+  lantern(t, r.x1 - 2.4, 1.2, r.top - 0.5, 0.35);
+  t.post('table', r.x0 + 2.2, 1.2, 180, r.floor);
+};
+const bunks = cabin('The bunkhouse', { w: 10.4, d: 6.8, coat: '#8b7a68', ridge: 'x', up: false, door: -2.6, pitch: 0.95, paper: BARE, inside: beds });
+
+/** The school: benches in rows, the teacher's desk before a board. */
+const school = cabin('The school', { w: 8.6, d: 6.6, coat: '#b9743f', door: 0, inside: (t, r) => {
+  for (const z of [-0.6, 0.7]) for (const x of [-2.2, 1.6]) t.thing('bench', x, z, r.floor);
+  t.box(-0.8, r.floor, r.z0 + 0.95, 0.8, r.floor + 0.78, r.z0 + 1.6, 'darkWood');
+  t.trim(-1.8, r.floor + 1.0, r.z0 + WO, 1.8, r.floor + 2.1, r.z0 + WO + 0.04, 'cream', [0.2, 0.28, 0.27], 0.5);
+  hearth(t, r.x1 - 0.95, r.z0 + 1.1, r);
+  lantern(t, 0, 0.1, r.top - 0.5, 0.35);
+} });
+
+/** The bakery: an oven of brick, a long table, sacks of meal. */
+const bakery = cabin('The bakery', { w: 7.6, d: 6.4, coat: '#c79a55', door: -1.9, inside: (t, r) => {
+  t.box(r.x1 - 2.4, r.floor, r.z0 + WO, r.x1 - WO, r.floor + 2.0, r.z0 + 1.9, 'stone', null, [0.9, 0.72, 0.6]);
+  t.trim(r.x1 - 1.8, r.floor + 0.8, r.z0 + 1.9, r.x1 - 0.9, r.floor + 1.3, r.z0 + 1.92, 'glow', WARM, 1);
+  t.lamp(r.x1 - 1.35, r.z0 + 2.3, r.floor + 1.0, 'lamp', true);
+  t.p.smokes = [[r.x1 - 1.4, r.ridge + 0.5, r.z0 + 1.1]];
+  t.pole(r.x1 - 1.4, r.top, r.ridge + 0.4, r.z0 + 1.1, 0.24, 'stone', STONE);
+  t.box(-2.4, r.floor, -0.4, 0.6, r.floor + 0.9, 0.4, 'planks');
+  t.thing('jug', -1.8, 0, r.floor + 0.92);
+  for (const [x, z] of [[-3.0, -2.4], [-2.2, -2.5]]) t.thing('barrel', x, z, r.floor);
+  lantern(t, -0.8, 0, r.top - 0.5, 0.35);
+} });
+
+/** A house that stands out over the edge: what its windows look at is air. */
+const out = (t, r) => {
+  bed(t, r.x1 - 1.0, 0.2, r.floor, 'n', 1.1, [0.5, 0.62, 0.62]);
+  t.thing('roundtable', r.x0 + 1.5, 0.5, r.floor);
+  t.thing('chair', r.x0 + 1.5, -0.4, r.floor, { rot: 180 });
+  t.thing('bottle', r.x0 + 1.5, 0.5, r.floor + 0.79);
+  hearth(t, r.x0 + 0.9, r.z1 - 0.95, r);
+  lantern(t, 0, 0, r.top - 0.5, 0.35);
+  t.post('window', 0, r.z1 - 0.85, 0, r.floor);
+};
+const hanging = (w, coat, more = {}) => cabin('A house over the edge', { w, d: 5.6, coat, hang: true, lift: 0.06, inside: out, ...more });
 
 /**
  * The stamps: ten iron feet in a frame of great timbers that broke the ore small, the bin over them, the tables they washed
@@ -205,41 +382,51 @@ const stamps = plan('The stamps', [9, 8.6, 7.4], { coat: '#6d5a48', post: [0.46,
   lantern(t, 3.2, 1.3, 3.2);
 });
 
-/** The miners' bunkhouse: beds along the wall, a table, a stove. */
-const bunks = plan('The bunkhouse', [11.4, 7.6, 7.8], { coat: '#8f8a76', post: [0.5, 0.4, 0.32] }, (t) => {
-  const [x0, x1, z0, z1] = [-5.2, 5.2, -3.4, 3.4];
-  const top = FL + 2.8;
-  t.box(x0 - 0.1, -0.6, z0 - 0.1, x1 + 0.1, FL - 0.05, z1 + 0.1, 'stone', null, STONE);
-  t.box(x0, FL - 0.05, z0, x1, FL, z1, 'floor');
-  shell(t, x0, z0, x1, z1, FL, top, { s: [door(FL, -2.6, { id: 'door', w: 1.25 }), pane(FL, 0.4, 1.1, 0.95, 2.1, -1), pane(FL, 3.2, 1.1, 0.95, 2.1, -1)], w: [door(FL, 1.0, { id: 'side', w: 1.2 })] }, BARE);
-  for (const x of [-3.9, -1.3, 1.3, 3.9]) bed(t, x, z0 + 1.25, FL, 'n', 1.0, [0.72, 0.62, 0.5]);
-  laid(t, 1.6, 1.6, FL, 4);
-  stove(t, 4.3, 0.4, FL, top);
-  t.thing('trunk', -4.6, -0.6, FL);
-  lantern(t, 1.6, 1.6, top - 0.5, 0.35);
-  lantern(t, -1.7, z1 + 0.14, FL + 2.0);
-  t.box(x1 + 0.06, 0, -2.6, x1 + 0.6, 1.1, 0.6, 'wood', null, [1.2, 1.0, 0.8]);
-  t.thing('bench', 1.8, z1 + 0.35, 0);
-  steep(t, x0, z0, x1, z1, top, 3.0, 'x');
-  t.room('bunks', x0, z0, x1, z1, FL);
-  t.post('table', -0.6, 1.2, 180, FL);
-  t.post('door', -2.6, z1 + 1.4, 180, 0);
-});
-
 /** One of the lake's houses, drawn by the game itself and not from Virgil, AD's files of that village. */
 const again = (p, coat) => ({ ...p, drawn: false, paint: { ...p.paint, coat } });
 
 export const CLIFF = {
   'cliff-lower': lower,
   'cliff-wheelhouse': wheelhouse,
-  'cliff-store': store,
   'cliff-stamps': stamps,
+  'cliff-church': again(LAKE['lake-church'], '#eee3cc'),
+  'cliff-lodge': again(LAKE['lake-inn'], '#8a5a3c'),
+  // The streets' houses, no two alike.
+  'cliff-store': store,
   'cliff-bunks': bunks,
-  'cliff-church': again(LAKE['lake-church'], '#d9dde0'),
-  'cliff-lodge': again(LAKE['lake-inn'], '#7a5138'),
-  'cliff-cottage': again(LAKE['lake-cottage-small'], '#a8765a'),
-  'cliff-green': again(LAKE['lake-cottage-small'], '#7f9a8c'),
-  'cliff-long': again(LAKE['lake-cottage-long'], '#c79a55'),
-  'cliff-bakery': again(LAKE['lake-bakery'], '#d2bb8c'),
-  'cliff-school': again(LAKE['lake-school'], '#8f4a38'),
+  'cliff-school': school,
+  'cliff-bakery': bakery,
+  'cliff-teal': cabin('A teal house', { w: 6.2, d: 6.4, coat: '#7f9a92', door: 1.5, lift: 0.6, inside: home }),
+  'cliff-ochre': cabin('An ochre house', { w: 7.2, d: 6.4, coat: '#c79a55', door: -1.4, back: 2.2, inside: (t, r) => {
+    bed(t, r.x0 + 1.0, r.z0 + 1.35, r.floor, 'n', 1.2, [0.78, 0.6, 0.46]);
+    laid(t, r.x0 + 1.9, 1.5, r.floor, 2);
+    hearth(t, r.x1 - 0.9, 1.6, r);
+    lantern(t, 0.4, 0.2, r.top - 0.5, 0.35);
+  } }),
+  'cliff-blue': cabin('A blue house', { w: 6.6, d: 6.4, coat: '#6f8c98', door: -1.6, lift: 0.4, inside: home }),
+  'cliff-green': cabin('A green house', { w: 6.6, d: 6.4, coat: '#8fa27c', door: -1.6, inside: home }),
+  'cliff-cream': cabin('A cream house', { w: 6.6, d: 6.4, coat: '#dcc99f', door: 1.6, lift: 0.4, inside: home }),
+  'cliff-small': cabin('A small house', { w: 4.6, d: 5.6, coat: '#9c6f4a', up: false, door: 0, pitch: 1.15, inside: (t, r) => {
+    bed(t, r.x0 + 0.95, r.z0 + 1.35, r.floor, 'n', 1.0, [0.78, 0.6, 0.46]);
+    hearth(t, r.x1 - 0.8, r.z0 + 0.9, r);
+    lantern(t, 0, 0.2, r.top - 0.5, 0.35);
+  } }),
+  'cliff-long': cabin('The assay office', { w: 10.2, d: 6.4, coat: '#7f9a92', ridge: 'x', door: 0.6, back: 3.35, pitch: 0.85, inside: (t, r) => {
+    t.box(-4.0, r.floor, -0.5, -0.9, r.floor + 1.0, 0.1, 'darkWood');
+    t.trim(-4.06, r.floor + 1.0, -0.56, -0.84, r.floor + 1.05, 0.16, 'planks', PALE);
+    t.thing('bottle', -2.0, -0.2, r.floor + 1.05);
+    hearth(t, -4.1, r.z0 + 1.0, r);
+    t.thing('crate', -2.4, -2.4, r.floor);
+    t.thing('barrel', 4.3, 2.2, r.floor);
+    laid(t, 2.8, 1.2, r.floor, 2);
+    lantern(t, 0.6, 0.2, r.top - 0.5, 0.35);
+  } }),
+  'cliff-miners': cabin('The miners\' house', { w: 7.4, d: 6.4, coat: '#a5673c', door: -2.2, paper: BARE, inside: beds }),
+  'cliff-hang-ochre': hanging(6.2, '#d0a050'),
+  'cliff-hang-orange': hanging(5.8, '#b9743f', { up: false, balcony: true, pitch: 1.1 }),
+  'cliff-hang-teal': hanging(7.4, '#7f9a92', { ridge: 'x' }),
+  'cliff-hang-cream': hanging(6.0, '#dcc99f'),
+  'cliff-hang-red': hanging(6.4, '#a5673c'),
+  // The lookout's: his window has no glass left in it.
+  'cliff-hang-watch': hanging(5.8, '#8fa27c', { look: [arch(0.95, 0, 1.4, 1.3), pane(0.06, -1.9, 0.9, 0.85, 2.2), pane(0.06, 1.9, 0.9, 0.85, 2.2)] }),
 };
