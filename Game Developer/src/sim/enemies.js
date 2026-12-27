@@ -6,10 +6,13 @@
 import { moveBody, clearLine, raycast } from './collide.js';
 import { findPath } from './nav.js';
 import { next, range } from './rand.js';
+import { makeFight, stepFight, fightFired, fightAim, steamBetween } from './bosses.js';
+import { FIGHTS } from '../data/bosses.js';
 import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, FIRST_AIM } from '../data/enemies.js';
 
 export function makeEnemy(spec, i) {
   const T = ENEMIES[spec.type];
+  const max = FIGHTS[spec.fight?.kind]?.health ?? T.health;
   return {
     i,
     id: spec.id,
@@ -31,8 +34,15 @@ export function makeEnemy(spec, i) {
     h: B.h,
     yaw: spec.yaw,
     onGround: true,
-    health: T.health,
+    max, // his health when nothing has struck him
+    health: max,
     alive: true,
+    // A wanted man's own fight (src/sim/bosses.js), or null; what he is doing, and how far it has come (0 to 1).
+    fight: makeFight(spec.fight),
+    act: null,
+    actT: 0,
+    actLen: 0,
+    actK: 0,
     state: 'idle', // idle, alert (something heard: go and look), combat
     notice: 0, // 0 to 1: how sure he is of what he sees
     hasLos: false,
@@ -127,7 +137,7 @@ export function stepEnemy(g, e, dt, events, api) {
       const sight = T.sight * g.sightScale * (fighting ? 1.3 : (e.state === 'alert' ? 1.25 : 1) * (p.crouch > 0.5 ? 0.7 : 1) * (p.sneaking ? 0.85 : 1));
       if (dist < sight) {
         const facing = (-Math.sin(e.yaw) * dx - Math.cos(e.yaw) * dz) / (flat || 1);
-        if (fighting || flat < 2.2 || facing > Math.cos((T.fov * Math.PI) / 360)) see = clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z);
+        if (fighting || flat < 2.2 || facing > Math.cos((T.fov * Math.PI) / 360)) see = clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z) && !(g.clouds.length && steamBetween(g, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z));
       }
     }
     e.hasLos = see;
@@ -163,7 +173,23 @@ export function stepEnemy(g, e, dt, events, api) {
     }
   }
 
-  if (e.state === 'idle') {
+  // A wanted man does first what is his own (src/sim/bosses.js).
+  const order = e.fight ? stepFight(g, e, dt, events, api) : null;
+  if (order) {
+    if (e.hasLos) {
+      e.lastX = p.x;
+      e.lastY = p.y;
+      e.lastZ = p.z;
+      e.lostT = 0;
+    } else e.lostT += dt;
+    e.aiming = false;
+    tx = order.tx ?? e.x;
+    tz = order.tz ?? e.z;
+    ty = order.ty ?? e.y;
+    speed = order.speed ?? 0;
+    byPath = !!order.byPath;
+    faceYaw = order.face ?? null;
+  } else if (e.state === 'idle') {
     if (!e.hold && e.patrol.length) {
       const stops = e.patrol.length + 1;
       const k = e.patrolI % stops;
@@ -292,8 +318,10 @@ export function stepEnemy(g, e, dt, events, api) {
     let onPath = false;
     if (byPath) {
       e.repathT -= dt;
-      if (!e.path || e.repathT <= 0 || Math.hypot(e.pathTx - tx, e.pathTz - tz) > 2.5 || Math.abs(e.pathTy - ty) > 1.2) {
-        e.path = findPath(g.nav, e.x, e.y, e.z, tx, ty, tz, 30000);
+      const gone = Math.hypot(e.pathTx - tx, e.pathTz - tz) > 2.5 || Math.abs(e.pathTy - ty) > 1.2;
+      // On a long run to one place (a wanted man's flight) the way is looked for once, not over and over.
+      if (gone || (order?.keep ? !e.path && e.repathT <= 0 : !e.path || e.repathT <= 0)) {
+        e.path = findPath(g.nav, e.x, e.y, e.z, tx, ty, tz, order?.keep ? 250000 : 30000);
         e.pathI = 0;
         e.pathTx = tx;
         e.pathTy = ty;
@@ -414,6 +442,7 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   if (p.crouch > 0.5) chance *= 0.8;
   if (!p.onGround) chance *= 0.8;
   if (e.shots === 0) chance *= 0.5;
+  if (e.fight) chance *= fightAim(e);
   const hit = next(g.rng) < chance;
   const from = [e.x - Math.sin(e.yaw) * 0.45, e.y + B.muzzle, e.z - Math.cos(e.yaw) * 0.45];
   let to;
@@ -455,7 +484,23 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   e.aiming = false;
   e.cool = range(g.rng, T.interval[0], T.interval[1]);
   events.push({ type: 'enemyShot', id: e.id, weapon: T.weapon, from, to, hit, damage, mat, normal, on });
+  if (e.fight) fightFired(e);
   if (hit) api.hurtPlayer(damage, e.x, e.z);
+}
+
+/** The colonel's whistle: this man comes, wherever he was, and from now on stands by the one who called. */
+export function callTo(g, o, e, events, api) {
+  o.homeX = e.homeX;
+  o.homeY = e.homeY;
+  o.homeZ = e.homeZ;
+  o.patrol = [];
+  o.leash = 14;
+  o.state = o.state === 'combat' ? o.state : 'idle';
+  startCombat(g, o, events, api);
+  o.lastX = g.player.x;
+  o.lastY = g.player.y;
+  o.lastZ = g.player.z;
+  o.lostT = 0.5;
 }
 
 /** Turns an angle towards another by at most `step`, the short way round. */

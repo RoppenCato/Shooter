@@ -119,4 +119,20 @@ Not found by this, and his to feel: whether the stars are too easy or too hard t
 where the last ones are helps or spoils, whether the walk back for a star after the boss is dull, which numbers he
 wants on the last page.
 
+## Not Robin's: 2026-12-27, six fights and new screens, played by the bot and looked at by Wade, GD
+
+Robin, 2026-12-27: "Make the bosses have something special to them that makes them feel different" and "Update the texts and UI so it looks
+much better. Right now it looka very "ai"." The bot: 96 whole games on Gunslinger, 91 cleared (Bitter Wells 15, Lantern Gulch 16, The Noon Train 16,
+The Canyon Queen 16, Amber Lake 13, The Paper Circus 15, of 16 each); 168 fights alone, 167 won. Every screen looked at, at 1920 × 1080; the two busiest at 1280 × 720.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| The title stood half above the screen. | The page's own rule for places had won over the title's. | Look at every screen once at its full size before anything else is judged. |
+| Behind the title the picture flew round over the roofs, dull. | Each level has a place it is looked at from. | A picture behind words is chosen, not left to chance. |
+| The words of the start stood across the fight's own. | The level's name makes room. | Two things never stand in one place: say which gives way. |
+| The game's words shone through the pause. | Hidden while a page is up. | |
+| The bot stood on the footboard of a bed for nine minutes. | It steps down first and gives a star up after. | When the bot shows a wall, check the bot before the game (again). |
+
+Not found by this, and his to feel: whether each fight reads without being told, whether the clown's house is fun or a search, whether the look is right.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._

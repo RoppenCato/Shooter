@@ -151,6 +151,7 @@ describe('the train', () => {
     const boss = g.enemies.find((e) => e.id === 'hollis');
     expect(boss.bounty).toBe(500);
     const before = g.pickups.length;
+    boss.fight.phase = 9; // past all he has to show (src/sim/bosses.js), so one ball ends him
     boss.health = 1;
     stand(g, boss.x, CAR.floor, boss.z + 1.5, 0);
     let done = false;

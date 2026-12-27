@@ -1,0 +1,13 @@
+{
+  "name": "boss_whistle",
+  "category": "wave-9-bosses",
+  "gain": 0.306,
+  "use": "the hotel: Colonel Rook calls his guards on the bugle. At his events `whistle` and `alone`, placed at him, reach 30 m",
+  "variations": [
+    {
+      "file": "boss_whistle_1.wav",
+      "seconds": 1.431,
+      "peak_dbfs": -1
+    }
+  ]
+}

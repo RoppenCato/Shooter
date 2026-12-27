@@ -18,7 +18,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `noon-train` | The Noon Train (level 3, a train under way at noon; ordered by Robin 2026-12-26, the name is mine) | mine | 2026-12-26 |
 | `canyon-queen` | The Canyon Queen (level 4, a grand hotel on a mesa over the canyons at dusk; ordered by Robin 2026-12-26, the name is mine). Its boss: Colonel Rook. Its hidden doors, as the game names them: the wine rack, the loose stones, the shelf, the coal bunker, the bookcase. Hidden places since 2026-12-27: The coal chute, The shut rooms, The tower room. A hidden door since then: the tall bookcase ("Push the tall bookcase"). More rooms: library, shut rooms, winter garden, court, tower room. Its rooms, as the level's data calls them: restaurant, kitchen, saloon, office, ballroom, band's balcony, cards and billiards, smoking lounge, storage, wine cellar, engine room, vault (restaurant, storage, vault and engine room are Robin's words of 2026-12-27; no room's name is shown on the screen yet) | mine | 2026-12-27 |
 | `amber-lake` | Amber Lake (level 5, a village by a lake at first light, joined over islands by three bridges to a brewery; ordered by Robin 2026-12-27, the names are mine). The works: Brandt's Brewery. Its boss: Ezra Shrike, $900. On its card: "First light". Its hidden door, as the game names it: the bottle rack. Hidden places: The brewer's vault, The ice house, The bell loft, The rock off the fair island. | mine | 2026-12-27 |
-| `paper-circus` | The Paper Circus (level 6, a circus of card by night; ordered by Robin 2026-12-27, the names are mine). Its boss: Ambrose Quill, the ringmaster, $1000. On its card: "Night". Its locked door, as the game names it: the prize door ("Shoot down every target to open it"). Hidden places: The gallery's prizes, The other side of the paper sky, The rope walker's perch, The ringmaster's caravan. While it is fetched: "Lighting the lamps" (every other level: "Saddling up"). The signs on its houses (Boarding House, 13, 31) are Virgil, AD's. | mine | 2026-12-27 |
+| `paper-circus` | The Paper Circus (level 6, a circus of card by night; ordered by Robin 2026-12-27, the names are mine). Its boss: Ambrose Quill, $1000, a clown since 2026-12-27 (Robin's; the name is mine). On its card: "Night". Its locked door, as the game names it: the prize door ("Shoot down every target to open it"). Hidden places: The gallery's prizes, The other side of the paper sky, The rope walker's perch, The ringmaster's caravan. While it is fetched: "Lighting the lamps" (every other level: "Saddling up"). The signs on its houses (Boarding House, 13, 31) are Virgil, AD's. | mine | 2026-12-27 |
 | `trial-houses` | The new houses (a trial, no level of the game: the seven house plans round a street) | mine | 2026-12-24 |
 | signs in Bitter Wells | GENERAL STORE, SALOON, FREIGHT & HAULING and the others in `src/data/levels/bitter-wells.js` | mine | 2026-12-22 |
 
@@ -67,11 +67,20 @@ picture: when the number changes, Virgil, AD paints the bill again.
 
 ## The screen's own words
 
-As written in `src/ui/menu.js` and `src/ui/hud.js`, so the voice stays one: plain, of the time, short.
+As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. All mine, rewritten 2026-12-27 after Robin's "Right now it looka very
+"ai"". The voice: a man of 1880 who says it once. Short, plain, dry. No slogans, no exclamation but in a fight, no word a computer would use.
 
-- Title: "A western in levels" · "Play" · "How to play" · "Settings" · "Back"
-- Level list: "Wanted" · "Pick a job" · "Wanted: <boss>" · "Not cleared yet" · "Cleared · best time … · best bounty …"
-- Playing: "Bring down <name>" / "Clear out the outlaws" · "<n> outlaws left" · "Sneaking" · "Crouched" ·
-  "Open the door" · "Close the door" · "Locked. It needs the iron key" · "A secret: <name>" · "<name> is down." · "A gold star: 1 of 3" · "One gold star is left: <where>"
-- Pause: "Paused" · "Back to it" · "Start the level again" · "Leave"
-- The end: "Level cleared" · "Bounty" · "Choose a level" · "Play it again" · "You fell" · "0 of 3 gold stars found" · "Try again" · "Levels"
+- Title: "Ride into <level>" / "Ride on to <level>" · "Wanted there: <name>, $…" · "The wanted men" · "Settings" · "How to play"
+- The bill: "Wanted" / "Paid" · the level and its hour · the story · how he fights · "Gold stars" · "Best time" · "Most money" · "Hardest" · "Ride out"
+- Playing: "Bring down <name>" · "<n> outlaws left" · "R loads it" · "Mouse 2 fans the hammer" and one for each gun · "Open the door" · "Put the X
+  down. Mouse 1 throws it" · "You found the …" · "A gold star. Two more" · "The last gold star"
+- Pause: the level's name · "Back to it" · "Start again" · "Settings" · "How to play" · "Leave"
+- Paid: "Paid in full" · "For <name>, of <level>, and the men with him" · "More than you ever got here" · "A quick man needs" · "Busiest gun" ·
+  "Ride on to …" · "Do it again" · "The wanted men"
+- Fallen: "Here lies a stranger" · "Nine outlaws still standing." · "Get up and try again"; off the train: "Left behind" · "The train went on without you."
+- How hard: "Greenhorn" · "Gunslinger" ("They shoot as well as you would.") · "Desperado"
+
+How each man fights, on his bill: Crane "Lets the other man draw first. Six shots, and then he has to load." · Varn "Throws dynamite. Hit him as he
+throws, and it lands at his own feet." · Hollis "Opens the valve when he is losing, and runs along the boiler. Steam burns." · Rook "Runs at you with
+his sabre, in a straight line. Step aside." · Shrike "Throws full barrels. Shoot them in the air. When the mallet comes down, jump." · Quill "A clown.
+When it goes badly he runs for the crooked house and laughs. Follow the laugh."

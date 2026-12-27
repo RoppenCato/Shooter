@@ -1,0 +1,13 @@
+{
+  "name": "boss_fuse",
+  "category": "wave-9-bosses",
+  "gain": 0.38,
+  "use": "dynamite burning, 2.2 s before it goes off: a loop, seamless, from the moment it is thrown until `blast`. Placed at the stick, reach 14 m",
+  "variations": [
+    {
+      "file": "boss_fuse_1.wav",
+      "seconds": 2.2,
+      "peak_dbfs": -1
+    }
+  ]
+}

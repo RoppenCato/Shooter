@@ -1,0 +1,18 @@
+{
+  "name": "boss_blast",
+  "category": "wave-9-bosses",
+  "gain": 0.823,
+  "use": "at `blast` with kind dynamite. Placed, reach 25 m. Stop boss_fuse in the same moment",
+  "variations": [
+    {
+      "file": "boss_blast_1.wav",
+      "seconds": 1.142,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "boss_blast_2.wav",
+      "seconds": 1.092,
+      "peak_dbfs": -1
+    }
+  ]
+}

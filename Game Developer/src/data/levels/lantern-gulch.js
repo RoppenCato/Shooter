@@ -7,13 +7,15 @@
 export default {
   id: 'lantern-gulch',
   name: 'Lantern Gulch',
-  brief: 'The rest of the gang is camped in the gulch. Silas Varn leads them now, from a cabin in the hollow behind it. Look for the cleft in the rock, and come in quietly.',
+  brief: "What is left of Crane's gang went up the gulch with Varn, and Varn took the dynamite along. His cabin is in the hollow behind the camp. Find the cleft in the rock, and go in quiet.",
   sky: 'night',
+  sounds: ['wave-9-bosses/boss_fuse', 'wave-9-bosses/boss_blast', 'wave-9-bosses/boss_snuff'], // the wanted man's own, fetched when the level starts
   seed: 1882,
   par: 360,
   bounds: [-28, -90, 28, 32],
   spawn: { at: [0, 27], yaw: 0 },
-  goal: { type: 'boss', enemy: 'varn' },
+  front: { at: [7, -57], y: 1.7, yaw: 34, pitch: 5 }, // the cabin in the hollow, a light in its window
+  goal: { type: 'boss', enemy: 'varn', said: "Throws dynamite. Hit him as he throws, and it lands at his own feet." },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found in Bitter Wells comes along
   roads: [
     { from: [0, 32], to: [0, -36], width: 7 },
@@ -99,7 +101,7 @@ export default {
     { id: 'cleft', type: 'gunman', at: [-9.6, -60.4], face: 130, leash: 9 },
     { id: 'fire4', type: 'gunman', at: [12, -62.6], face: 200, leash: 9 },
     { id: 'cabin', type: 'shotgunner', post: 'cabin/front', leash: 7 },
-    { id: 'varn', type: 'boss', post: 'cabin/kitchen', name: 'Silas Varn', bounty: 400 },
+    { id: 'varn', type: 'boss', post: 'cabin/kitchen', name: 'Silas Varn', bounty: 400, fight: { kind: 'dynamite', posts: ['cabin/bedroom', 'cabin/front', 'cabin/kitchen'] } },
   ],
 
   pickups: [

@@ -11,13 +11,15 @@ import { SKIES } from './data/skies.js';
 import { HOLD_AGAIN } from './data/feel.js';
 import { readLevel, PLANS } from './sim/level.js';
 import { HOUSES } from './data/houses.js';
-import { createGame, stepGame, outlawsLeft, STEP } from './sim/game.js';
-import { WEAPON_ORDER } from './data/weapons.js';
+import { createGame, stepGame, outlawsLeft, starsLeft, STEP } from './sim/game.js';
+import { WEAPONS, WEAPON_ORDER } from './data/weapons.js';
+import { DIFFICULTY } from './data/enemies.js';
 import { makeBot, botInput } from './sim/bot.js';
-import { recordClear } from './sim/progress.js';
+import { newSave, recordClear, recordTry } from './sim/progress.js';
 import { createView, QUALITY } from './view/view.js';
 import { makeInput } from './game/input.js';
 import { loadSettings, saveSettings } from './game/settings.js';
+import { readLayout } from './game/keys.js';
 import { loadSave, storeSave } from './game/storage.js';
 import { makeHud } from './ui/hud.js';
 import { makeMenu } from './ui/menu.js';
@@ -59,13 +61,15 @@ let save = loadSave();
 const qualityNow = QUALITY[params.get('q')] ? params.get('q') : settings.quality;
 
 const canvas = document.getElementById('view');
-const view = createView(canvas, { quality: qualityNow, fov: settings.fov });
-const hud = makeHud(document.getElementById('hud'));
+const view = createView(canvas, { quality: qualityNow, fov: settings.fov, bright: settings.bright, sharp: settings.sharp, shake: settings.shake });
+const hud = makeHud(document.getElementById('hud'), settings);
+hud.size();
+readLayout();
 // ?vol=0: the sound runs and nothing is heard (the AI's check that the sound's own code holds; docs/tests.md).
 // With ?drive=1 every file the sound starts is written down by name in `dev.heard`, with when it starts.
 const heard = params.get('drive') === '1' ? [] : null;
 // ?hold=0: a hit of the player's own ball sounds at once, as it did before Hank, SD's 0.15 s (to compare by ear).
-const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, heard, hold: params.has('hold') ? Number(params.get('hold')) : undefined });
+const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, place: settings.place, heard, hold: params.has('hold') ? Number(params.get('hold')) : undefined });
 
 let mode = 'menu'; // menu · playing · paused · over
 
@@ -75,7 +79,7 @@ const BEATS = ['off', 'in time', 'locked to the drum'];
 let beat = /^[012]$/.test(params.get('beat') ?? '') ? Number(params.get('beat')) : settings.beat;
 function setBeat(n, { tell = true, keep = true } = {}) {
   beat = n;
-  if (keep && settings.beat !== n) {
+  if (keep) {
     settings.beat = n;
     saveSettings(settings);
   }
@@ -136,18 +140,33 @@ const menu = makeMenu(document.getElementById('menu'), {
   qualityNow,
   save: () => save,
   skyName: (level) => SKIES[level.sky]?.name ?? '',
-  levelName: () => g?.level.name ?? '',
+  /** The game as it stands, for the pause. */
+  now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, hard: DIFFICULTY[g.difficulty].name }),
   start,
   resume,
-  restart: () => start(levelIndex),
+  restart: () => (keepTry(), start(levelIndex)),
   leave,
   set(key, value) {
     settings[key] = value;
     saveSettings(settings);
-    if (key === 'volume') sound.setVolume(value);
+    if (key === 'volume') {
+      if (!params.has('vol')) sound.setVolume(value);
+    } else if (key === 'place') sound.setPlace(value);
+    else if (key === 'bright' || key === 'sharp' || key === 'shake') view.setOwn(key, value);
+    else if (key === 'words' || key === 'crossSize') hud.size();
+    else if (key === 'fps') hud.fps(null);
     else if (key === 'fov') view.setFovSetting(value);
     else if (key === 'beat') setBeat(value, { tell: false });
   },
+  /** The things a settings page can do rather than set. */
+  act(name) {
+    if (name === 'try') sound.test();
+    else if (name === 'forget') {
+      save = newSave();
+      storeSave(save);
+    }
+  },
+  again: () => location.reload(),
   click() {
     sound.unlock();
     sound.click();
@@ -199,7 +218,17 @@ function resume() {
   input.lock(settings.fullscreen);
 }
 
+/** What a try brought though it did not end well: the stars found. */
+function keepTry() {
+  if (!g || g.status === 'cleared') return;
+  const next = recordTry(save, g.level.id, g.stats.stars);
+  if (next === save) return;
+  save = next;
+  storeSave(save);
+}
+
 function leave() {
+  keepTry();
   mode = 'menu';
   g = null;
   ending = null;
@@ -207,7 +236,7 @@ function leave() {
   sound.hush();
   input.unlock();
   view.restart();
-  menu.show('levels');
+  menu.show('levels', levelIndex);
 }
 
 function devInput() {
@@ -239,10 +268,11 @@ function step() {
     if (ev.type === 'cleared') {
       const level = g.level;
       const before = save.levels[level.id]?.bestBounty ?? null;
-      save = recordClear(save, level.id, ev.stats);
+      save = recordClear(save, level.id, ev.stats, g.difficulty);
       storeSave(save);
       ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, stars: level.goal.stars, boss: g.enemies.find((e) => e.id === level.goal.enemy)?.name, best: before !== null && ev.stats.bounty > before } };
     } else if (ev.type === 'died') {
+      keepTry();
       ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell, stars: g.level.goal.stars, found: g.stats.stars } };
     }
   }
@@ -307,6 +337,7 @@ function frame(real) {
   // Held still for a test (dev.paused), the picture's own clocks stand still too: a pose can be looked at.
   view.render(g, running && !dev.paused ? Math.min(1, acc / STEP) : 1, running && !dev.paused ? dt : 0, t, look);
   input.setZoom(view.zoom);
+  input.setSights(WEAPONS[g.weapons.current].alt.mode === 'aim');
   hud.update(g, running ? dt : 0, view.camera.fov, canvas.clientHeight, !!lastInput?.alt);
 
   // How the picture runs. One step down in sharpness, once, when this computer cannot keep up ("mine").
@@ -314,7 +345,7 @@ function frame(real) {
   meter.time += real;
   if (meter.time >= 1) {
     const fps = meter.frames / meter.time;
-    if (params.get('fps') === '1') {
+    if (settings.fps || params.get('fps') === '1') {
       const s = view.stats();
       hud.fps(`${fps.toFixed(0)} fps\n${s.calls} calls\n${(s.triangles / 1000).toFixed(0)}k triangles\nsharpness ${view.scale}`);
     }
@@ -325,6 +356,12 @@ function frame(real) {
     meter.time = 0;
   }
 }
+
+// Another window came in front: silence there, when the player wants it so.
+const hush = () => sound.setQuiet(settings.quiet && !free && (document.hidden || !document.hasFocus()));
+window.addEventListener('blur', hush);
+window.addEventListener('focus', hush);
+document.addEventListener('visibilitychange', hush);
 
 window.addEventListener('resize', () => view.resize());
 document.addEventListener('fullscreenchange', () => view.resize());
@@ -382,6 +419,10 @@ if (free) {
     press(name, value = true) {
       dev.once[name] = value;
     },
+    /** Stops as Esc does, which a driven game has no use for: to look at the pause. */
+    pause,
+    /** One of the end sheets, with the numbers it is told. */
+    sheet: (kind, data) => menu.show(kind, data),
     step(n = 1) {
       for (let i = 0; i < n; i++) step();
     },

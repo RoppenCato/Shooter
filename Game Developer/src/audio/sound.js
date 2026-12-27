@@ -62,10 +62,12 @@ const PER = Math.round(STEP / TICK); // steps of the game in one small step of t
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {}, sign() {}, small() {} };
+  const silent = { unlock() {}, setVolume() {}, setPlace() {}, setQuiet() {}, test() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, setBeat() {}, clock() {}, land() {}, horse() {}, sign() {}, small() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
+  let around = null; // the place around you (wind, water, the train's own sound): its loudness is a setting of its own
+  let quiet = false; // another window is in front, and the player wants no sound then
   let noiseBuf = null;
   let wind = null;
   let air = null; // the time of day whose air is wanted now, or null
@@ -79,7 +81,10 @@ export function makeSound(opts = {}) {
       return false;
     }
     master = ctx.createGain();
-    master.gain.value = volume;
+    master.gain.value = quiet ? 0 : volume;
+    around = ctx.createGain();
+    around.gain.value = opts.place ?? 1;
+    around.connect(master);
     // The last guard against clipping. Hank, SD's shots peak at -1 dBFS, so it sits high and works lightly, or the
     // shot's own echo would swell back up after it (his warning, 2026-12-22). Mine; for Robin's ear.
     const squash = ctx.createDynamicsCompressor();
@@ -140,7 +145,7 @@ export function makeSound(opts = {}) {
    * `at` is seconds from now; or `land(peak)` gives it, told where the file's loudest moment is.
    * Returns what is playing, or null when the file is not in yet (the caller plays the stand-in).
    */
-  function sample(name, { at = 0, land, gain = 1, pan = 0, index } = {}) {
+  function sample(name, { at = 0, land, gain = 1, pan = 0, index, via = false } = {}) {
     const s = SAMPLES[name];
     const bufs = bank[name];
     if (!s || !bufs) return null;
@@ -158,12 +163,53 @@ export function makeSound(opts = {}) {
     src.buffer = bufs[i];
     const g = ctx.createGain();
     g.gain.value = s.gain * gain;
-    src.connect(g).connect(out(pan));
+    if (via) {
+      src.g = g;
+      src.p = ctx.createStereoPanner();
+      src.connect(g).connect(src.p).connect(master);
+    } else src.connect(g).connect(out(pan));
     const wait = land ? land(s.files[i].peak) : at;
     src.start(ctx.currentTime + wait);
     // For a test (?drive=1): what was started, which of its files, and how long from now its loudest moment is.
     opts.heard?.push(`${name} ${i + 1} +${(wait + s.files[i].peak).toFixed(2)}`);
     return src;
+  }
+
+  // A sound that goes with something that moves: a laugh with the man who laughs, a fuse with the stick that flies.
+  // `at(g)` gives [x, y, z] and how loud, or null when it is over. Heard fainter with distance; walls change nothing.
+  const carried = [];
+  function carry(g, name, reach, at, gain = 1) {
+    const src = sample(name, { via: true });
+    if (!src) return false;
+    const s = SAMPLES[name];
+    src.loop = s.loop;
+    carried.push({ src, reach, at, gain: s.gain * gain });
+    follow(g, true);
+    return true;
+  }
+  function follow(g, now = false) {
+    for (let i = carried.length - 1; i >= 0; i--) {
+      const c = carried[i];
+      const p = c.at(g);
+      if (!p || c.done) {
+        if (!p) c.src.stop();
+        carried.splice(i, 1);
+        continue;
+      }
+      const w = placed(g, p, c.reach);
+      const k = c.gain * (0.12 + 0.88 * w.k);
+      if (now && !c.on) {
+        c.on = true;
+        c.src.g.gain.value = k;
+        c.src.p.pan.value = Math.max(-1, Math.min(1, w.pan));
+        c.src.onended = () => (c.done = true);
+      }
+      c.src.g.gain.setTargetAtTime(k, ctx.currentTime, 0.05);
+      c.src.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan)), ctx.currentTime, 0.05);
+    }
+  }
+  function carryStop() {
+    for (const c of carried.splice(0)) c.src.stop();
   }
 
   function out(pan) {
@@ -246,6 +292,7 @@ export function makeSound(opts = {}) {
     drum.seen = now;
     ahead(g);
     carts(g);
+    if (carried.length) follow(g);
     if (g.level.train) rails(g, now, drum.zero);
     else if (rail) railStop();
     if (g.level.air) peaks(g, now);
@@ -640,8 +687,8 @@ export function makeSound(opts = {}) {
     const gn = ctx.createGain();
     gn.gain.value = 0;
     const pan = placed ? ctx.createStereoPanner() : null;
-    if (pan) src.connect(gn).connect(pan).connect(master);
-    else src.connect(gn).connect(master);
+    if (pan) src.connect(gn).connect(pan).connect(around);
+    else src.connect(gn).connect(around);
     const len = src.buffer.duration;
     const from = (((when - zero) % len) + len) % len;
     src.start(when, from);
@@ -661,7 +708,7 @@ export function makeSound(opts = {}) {
       f.Q.value = q;
       const gn = ctx.createGain();
       gn.gain.value = 0;
-      src.connect(f).connect(gn).connect(master);
+      src.connect(f).connect(gn).connect(around);
       src.start(when, (freq * 0.0131) % 1.5);
       return { src, gn, pan: null };
     };
@@ -731,8 +778,8 @@ export function makeSound(opts = {}) {
     const gn = ctx.createGain();
     gn.gain.value = 0;
     const pan = twice ? null : ctx.createStereoPanner();
-    if (pan) gn.connect(pan).connect(master);
-    else gn.connect(master);
+    if (pan) gn.connect(pan).connect(around);
+    else gn.connect(around);
     const srcs = [];
     for (const [side, rate, from] of twice ? [[-1, 1, 0], [1, 0.94, buf.duration / 2]] : [[0, 1, 0]]) {
       const src = ctx.createBufferSource();
@@ -1126,6 +1173,7 @@ export function makeSound(opts = {}) {
     // and wood, a window cracking, a thing lifted, set down, thrown, landing, the cart. Under each is the stand-in
     // made in code (Wade, GD), heard only while his file is not in.
     smash: (g, ev) => {
+      if (ev.cask) return; // a full barrel thrown: its "blast" is heard (Hank, SD's boss_cask)
       const w = place(g, ev.x, ev.z, 16);
       const at = ev.by === 'shot' ? late(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
@@ -1584,6 +1632,76 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.08, gain: 0.14, from: 660, type: 'triangle' });
       tone({ at: 0.07, dur: 0.14, gain: 0.14, from: 880, type: 'triangle' });
     },
+    // The wanted men's own fights (src/sim/bosses.js). Hank, SD's sounds by the names asked for (boss_laugh, boss_fuse
+    // and so on: docs/sound-demands.md); under each a stand-in from his library or made in code, until his is in.
+    boss: (g, ev) => {
+      const w = place(g, ev.x, ev.z, ev.what === 'laugh' || ev.what === 'flees' ? 34 : 24);
+      const gain = 0.3 + 0.7 * w.k;
+      const pan = w.pan;
+      if (ev.what === 'laugh' || ev.what === 'flees') {
+        // His laugh goes with him while he runs; waiting in his room it is lower (Hank, SD).
+        const man = g.enemies.find((e) => e.id === ev.id);
+        if (man && carry(g, 'boss_laugh', 30, () => (man.alive ? [man.x, man.y + 1.6, man.z] : null), ev.what === 'flees' ? 1 : 0.8)) return;
+      }
+      const play = { whistle: 'boss_whistle', alone: 'boss_whistle', raise: 'boss_sabre', cut: 'boss_cut', miss: 'boss_cut', snuff: 'boss_snuff' }[ev.what];
+      if (play && sample(play, { gain, pan, at: ev.what === 'snuff' ? 0.3 : 0 })) return;
+      if (ev.what === 'laugh' || ev.what === 'flees') {
+        // A cracked music-hall laugh, five falling notes: only to be found by.
+        for (let i = 0; i < 6; i++) tone({ at: i * 0.13, dur: 0.1, gain: 0.2 * gain, from: 640 - i * 38, to: 470 - i * 34, type: 'sawtooth', pan });
+      } else if (ev.what === 'whistle' || ev.what === 'alone') {
+        for (const [i, d] of [[0, 0.16], [0.24, 0.16], [0.48, 0.4]]) tone({ at: i, dur: d, gain: 0.2 * gain, from: 2150, to: 2250, type: 'square', pan });
+      } else if (ev.what === 'raise') {
+        sample('knife_draw', { gain, pan });
+        noise({ dur: 0.35, gain: 0.12 * gain, type: 'bandpass', from: 2600, to: 6200, q: 5, pan });
+      } else if (ev.what === 'charge') sample('outlaw_spotted', { gain, pan });
+      else if (ev.what === 'cut') sample('knife_cut', { gain, pan });
+      else if (ev.what === 'reload') {
+        // His gun open, the empties out, and round by round full again: the time you have.
+        sample('revolver_open', { gain, pan }) || click(0, 0.2 * gain, 1500);
+        for (let i = 0; i < 5; i++) sample('revolver_round', { at: 0.5 + i * 0.3, gain, pan }) || click(0.5 + i * 0.3, 0.16 * gain, 1900, pan);
+        sample('revolver_slap', { at: 2.1, gain, pan });
+      } else if (ev.what === 'valve') noise({ dur: 0.5, gain: 0.2 * gain, type: 'bandpass', from: 900, to: 2600, q: 1.2, pan });
+      else if (ev.what === 'snuff') noise({ dur: 0.45, gain: 0.3 * gain, type: 'lowpass', from: 900, to: 160, pan });
+      else if (ev.what === 'lift') sample('lift_wood', { gain, pan });
+      else if (ev.what === 'slam') sample('lift_wood', { gain: gain * 0.7, pan });
+      else if (ev.what === 'knock') sample('thud_boards', { gain: gain * 0.35, pan });
+      else if (ev.what === 'duel' || ev.what === 'angry') sample('outlaw_alert', { gain, pan });
+    },
+    /** It leaves his hand: the fuse burns until it goes off. */
+    thrown: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 16);
+      sample('throw', { gain: 0.3 + 0.7 * w.k, pan: w.pan });
+      if (ev.kind !== 'dynamite') return;
+      if (carry(g, 'boss_fuse', 14, (now) => {
+        const o = now.flying.find((f) => f.id === ev.id);
+        return o ? [o.x, o.y, o.z] : null;
+      })) return;
+      noise({ dur: 2.2, gain: 0.1 * (0.4 + 0.6 * w.k), type: 'highpass', from: 3600, pan: w.pan });
+      for (let i = 0; i < 14; i++) click(rnd() * 2.2, (0.03 + rnd() * 0.05) * (0.4 + 0.6 * w.k), 3000 + rnd() * 4000, w.pan);
+    },
+    blast: (g, ev) => {
+      const w = place(g, ev.x, ev.z, ev.kind === 'cask' ? 14 : 25);
+      const gain = 0.35 + 0.65 * w.k;
+      if (ev.kind === 'cask') return void (sample('boss_cask', { gain, pan: w.pan }) || sample('smash_barrel', { gain, pan: w.pan }));
+      if (sample('boss_blast', { gain, pan: w.pan })) return;
+      noise({ dur: 0.09, gain: 0.7 * gain, type: 'lowpass', from: 6000, to: 900, pan: w.pan });
+      noise({ dur: 1.5, gain: 0.6 * gain, type: 'lowpass', from: 700, to: 60, pan: w.pan });
+      tone({ dur: 0.7, gain: 0.6 * gain, from: 95, to: 28, pan: w.pan });
+    },
+    steam: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 20);
+      const gain = 0.3 + 0.7 * w.k;
+      if (sample('boss_steam', { gain, pan: w.pan })) return;
+      if (sample('steam_off', { gain, pan: w.pan })) return;
+      noise({ dur: 4.5, gain: 0.3 * gain, type: 'highpass', from: 2200, to: 3800, pan: w.pan });
+    },
+    slam: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 20);
+      const gain = 0.35 + 0.65 * w.k;
+      if (sample('boss_slam', { gain, pan: w.pan })) return;
+      sample('thud_boards', { gain, pan: w.pan });
+      tone({ dur: 0.3, gain: 0.5 * gain, from: 90, to: 34, pan: w.pan });
+    },
     // A gold star found: the first and the second each a step higher, and the last one comes home (Hank, SD).
     star: (g, ev) => {
       if (sample(ev.n >= ev.of ? 'star_last' : 'star', { index: ev.n - 1 })) return;
@@ -1609,10 +1727,25 @@ export function makeSound(opts = {}) {
     },
     setVolume(v) {
       volume = v;
-      if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+      if (master && !quiet) master.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+    },
+    /** The place around you against the rest: 0 to 1. */
+    setPlace(v) {
+      opts.place = v;
+      if (around) around.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+    },
+    /** Another window came in front (or went): silence, for as long as it is there. */
+    setQuiet(on) {
+      if (quiet === on) return;
+      quiet = on;
+      if (master) master.gain.setTargetAtTime(on ? 0 : volume, ctx.currentTime, 0.08);
     },
     click() {
       if (ready()) click(0, 0.12, 1800);
+    },
+    /** The six-shooter once, to hear how loud the game is set. */
+    test() {
+      if (ready() && !sample('revolver_shot')) click(0, 0.6, 900);
     },
     /** The beat test: 0 no drum; 1 or 2 the drum plays while the game runs. */
     setBeat(level) {
@@ -1828,7 +1961,7 @@ export function makeSound(opts = {}) {
         const g = ctx.createGain();
         g.gain.value = 0;
         g.gain.setTargetAtTime(bed.gain, ctx.currentTime, 0.5);
-        src.connect(g).connect(master);
+        src.connect(g).connect(around);
         src.start();
         wind = { src, lfo: null, g };
         return;
@@ -1848,13 +1981,14 @@ export function makeSound(opts = {}) {
       const depth = ctx.createGain();
       depth.gain.value = 140;
       lfo.connect(depth).connect(f.frequency);
-      src.connect(f).connect(g).connect(master);
+      src.connect(f).connect(g).connect(around);
       src.start();
       lfo.start();
       wind = { src, lfo, g };
     },
     hush() {
       air = null;
+      carryStop();
       railStop();
       peakStop();
       lakeStop();

@@ -54,8 +54,8 @@ sure stars are reachable". Which man, which places and which numbers: mine.
   Walking over it takes it (`star` event, with how many are found). `sim/level.js` refuses a level whose star cannot be
   walked to, or that has no boss.
 - **The bosses**: Bitter Wells: Josiah Crane, $250 · Lantern Gulch: Silas Varn, $400 · The Noon Train: Slim Hollis, $500 ·
-  The Canyon Queen: Colonel Rook, $750 · Amber Lake: Ezra Shrike, $900 · The Paper Circus: Ambrose Quill, $1000. All six
-  carry the six-shooter and have 240 health.
+  The Canyon Queen: Colonel Rook, $750 · Amber Lake: Ezra Shrike, $900 · The Paper Circus: Ambrose Quill, $1000. What each
+  does in his fight: the next section.
 - **The stars**: Bitter Wells: the last house to the east, the assay office, the hotel's top floor · Lantern Gulch:
   behind a rock near the start, behind the east ledge, the hollow's far corner · the train: the box car, a room of the
   sleeping car, the express car · the hotel: the chapel, the wine cellar, the band's balcony · the lake: upstairs at the
@@ -63,6 +63,26 @@ sure stars are reachable". Which man, which places and which numbers: mine.
   caravan.
 - **Counted for the last page** (`g.stats`): time, shots, hits, kills, headshots, health lost, hidden places, stars, when
   the boss fell, the longest shot that felled a man, the gun that felled the most, things broken, the bounty.
+
+## Six fights, each his own (Robin, 2026-12-27)
+
+His words: "Make the bosses have something special to them that makes them feel different. Like the one in the circus can be
+a clown qnd mid fight he runs into "crazy house" and you fight him there." The clown and his flight are Robin's; the other
+five, and every number, are mine. The numbers: `src/data/bosses.js` (`FIGHTS`); the rules: `src/sim/bosses.js`; a level
+names the fight on its man. Every blow is told before it falls, by a line, a sound and something to see.
+
+| Who | What he does | How to beat it |
+| --- | --- | --- |
+| Josiah Crane, a duel | Lets the other man draw first. Fires three and three, and then he must load. From half his health all six at once | Shoot while he loads: half as much harm again |
+| Silas Varn, dynamite | Throws sticks with a burning fuse, also through a window. At half his health he puts the cabin's lamps out, and only the candle on his hat is left | A ball as he throws: it lands at his own feet. A stick in the air can be shot. Look for the candle |
+| Slim Hollis, steam | Twice, when he is losing, he opens a valve and runs along the boiler | Out of the steam, and after him |
+| Colonel Rook, the sabre | Calls his guards. Raises the sabre, then runs in a straight line | One step to the side; he stands spent and is hurt more |
+| Ezra Shrike, casks | Lifts a full cask and throws it; close by, a mallet on the floor | Shoot the cask in his hands or in the air; jump the mallet |
+| Ambrose Quill, the clown | At half his health he runs for the crooked house, and laughs from the room he hides in. Struck there, he runs on to another | Follow the laugh: an arc on the screen points to it. He cannot fall on the way, only in the house |
+
+`node tools/fight.mjs all normal 12` plays each fight alone. 2026-12-27: Gunslinger 72 of 72 won; Greenhorn 48 of 48;
+Desperado 47 of 48 (Crane won one). They last 8 to 40 seconds for the bot, which aims better than a person at rest and
+moves worse. Quill with all his men about: 5 of 8, so his men are the danger, not he.
 
 ## Every door can be walked through (2026-12-27)
 

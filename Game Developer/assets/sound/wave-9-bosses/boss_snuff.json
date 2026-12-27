@@ -1,0 +1,13 @@
+{
+  "name": "boss_snuff",
+  "category": "wave-9-bosses",
+  "gain": 0.376,
+  "use": "the gulch: Varn blows out his lamps. Placed at him, once, 0.3 s after his event `snuff`: the flames go 0.24 to 0.38 s in, so they go as `lampsOut` comes. Reach 14 m",
+  "variations": [
+    {
+      "file": "boss_snuff_1.wav",
+      "seconds": 0.479,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -23,6 +23,7 @@ import { PLANS } from '../sim/level.js';
 import { makeThings } from './things.js';
 import { makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
+import { makeBossView } from './bosses.js';
 import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { DARK, headshots } from '../data/feel.js';
@@ -211,6 +212,8 @@ export function createView(canvas, opts = {}) {
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
+  const bossView = makeBossView(scene, fx);
+  const blastAt = new THREE.Vector3();
   const vm = makeViewmodel();
   // Virgil, AD's beams: the sun coming in through windows and open doors (assets/look/beams.js).
   const beams = makeBeams();
@@ -264,7 +267,7 @@ export function createView(canvas, opts = {}) {
   const UP = new THREE.Vector3(0, 1, 0);
   // What a hit does to the picture (src/data/feel.js). punch: degrees it is closed in; hold: seconds it stays so
   // before it lets go; back: how fast it lets go; shake: degrees.
-  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0, rise: 0, feet: null };
+  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0, rise: 0, feet: null, blast: 0 };
   const jolt = [0, 0, 0];
   const shots = [];
   const falls = []; // the dead men still on their way down: the pool grows when one has come to lie
@@ -307,12 +310,14 @@ export function createView(canvas, opts = {}) {
   };
   let hfov = opts.fov ?? 95;
   let zoomNow = 1;
-  let scale = 1;
+  let scale = 1; // the step down a slow computer takes by itself
+  // The player's own: how bright, how sharp (0.5 to 1 of the screen's dots), how much the picture shakes.
+  const own = { bright: opts.bright ?? 1, sharp: opts.sharp ?? 1, shake: opts.shake ?? 1 };
 
   function resize() {
     const w = Math.max(2, canvas.clientWidth);
     const h = Math.max(2, canvas.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio) * scale);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.ratio) * scale * own.sharp);
     renderer.setSize(w, h, false);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.setSize(w, h);
@@ -356,7 +361,7 @@ export function createView(canvas, opts = {}) {
     setRoofLight(def.fill);
     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
     under = false;
-    renderer.toneMappingExposure = def.exposure;
+    renderer.toneMappingExposure = def.exposure * own.bright;
     setAir(def, sunDir);
     blowAir(0);
     const f = finish.uniforms;
@@ -457,7 +462,7 @@ export function createView(canvas, opts = {}) {
     const E = def.air?.eye ?? {};
     const quick = open > eye.used ? (E.toLight ?? 1.6) : (E.toDark ?? 1.1);
     eye.used += (open - eye.used) * Math.min(1, dt * quick);
-    renderer.toneMappingExposure = def.exposure * 2 ** Math.max(-0.7, Math.min(0.7, (open - eye.used) * (E.much ?? 0)));
+    renderer.toneMappingExposure = def.exposure * own.bright * 2 ** Math.max(-0.7, Math.min(0.7, (open - eye.used) * (E.much ?? 0)));
     const land = world.train && g ? -(g.t * world.train.speed) : 0;
     blowAir(t, 0, land);
     eye.sunny = shadeAt(camera.position.x, camera.position.y, camera.position.z);
@@ -535,6 +540,12 @@ export function createView(canvas, opts = {}) {
     /** The finish of the look, as look.json's "finish" has it. For now: the steps of the light. Works while playing. */
     setFinish(finish) {
       setSunSteps(finish);
+    },
+    /** The player's own settings of the picture, while it runs: `bright`, `sharp`, `shake`. */
+    setOwn(key, value) {
+      own[key] = value;
+      if (key === 'sharp') resize();
+      else if (key === 'bright' && def) renderer.toneMappingExposure = def.exposure * value;
     },
     /** Draws fewer dots (0.5 to 1 of the screen's own): the one lever that can be pulled while playing. */
     setScale(k) {
@@ -746,6 +757,27 @@ export function createView(canvas, opts = {}) {
           fx.blade(ev);
           felt(thrown.struck([ev], ev.dir, camera.position), [ev]);
         } else if (ev.type === 'knifeFell') fx.thump(ev.x, ev.y, ev.z, 0);
+        else if (ev.type === 'blast') {
+          const near = Math.max(0, 1 - Math.hypot(ev.x - camera.position.x, ev.y - camera.position.y, ev.z - camera.position.z) / (ev.kind === 'dynamite' ? 22 : 7));
+          cam.shake = Math.max(cam.shake, near * (ev.kind === 'dynamite' ? 3.2 : 1.1));
+          if (ev.kind === 'dynamite') {
+            fx.blast(ev);
+            blastAt.set(ev.x, ev.y + 0.8, ev.z);
+            cam.blast = 0.22;
+          }
+        } else if (ev.type === 'slam') {
+          fx.slam(ev);
+          const near = Math.max(0, 1 - Math.hypot(ev.x - camera.position.x, ev.z - camera.position.z) / 10);
+          cam.shake = Math.max(cam.shake, near * 1.8);
+          cam.dip = Math.max(cam.dip, near * 0.07);
+        } else if (ev.type === 'lampsOut') {
+          // He blows them all out: the lamps, and the rooms their light was painted in.
+          for (const l of world.lamps) {
+            if (l.kind !== 'lamp' || l.out || Math.hypot(l.x - ev.x, l.z - ev.z) > ev.r || Math.abs(l.y - ev.y) > 3) continue;
+            world.lampOut(l, true);
+            for (const h of level.view.houses ?? []) if (town.dark(h.id, l.x, l.y, l.z)) break;
+          }
+        }
         else if (ev.type === 'enemyDied') {
           const e = g.enemies.find((o) => o.id === ev.id);
           if (e) falls.push(e);
@@ -774,7 +806,7 @@ export function createView(canvas, opts = {}) {
       if (cam.hold > 0) cam.hold -= dt;
       else cam.punch *= Math.exp((-dt * 3.4) / cam.back);
       cam.shake *= Math.exp(-dt * 16);
-      if (dt > 0) for (let i = 0; i < 3; i++) jolt[i] = cam.shake > 0.02 ? (fx.rnd() * 2 - 1) * cam.shake * (Math.PI / 180) : 0;
+      if (dt > 0) for (let i = 0; i < 3; i++) jolt[i] = cam.shake > 0.02 ? (fx.rnd() * 2 - 1) * cam.shake * own.shake * (Math.PI / 180) : 0;
       cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
       cam.flash += dt;
       // On a train the car sways under him and knocks at each joint of the rail: the picture leans a hair about the
@@ -810,6 +842,7 @@ export function createView(canvas, opts = {}) {
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);
       knives.sync(g, alpha, dt, t);
+      bossView.sync(g, alpha, dt, t);
 
       // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
       const hit = raycast(level.world, ex, ey, ez, sunDir.x, sunDir.y, sunDir.z, 140);
@@ -844,6 +877,12 @@ export function createView(canvas, opts = {}) {
         muzzleLight.position.copy(v);
       }
       muzzleLight.intensity = cam.flash < 0.06 ? 70 : 0;
+      // A blast lends the same light, for longer.
+      cam.blast = Math.max(0, cam.blast - dt);
+      if (cam.blast > 0 && muzzleLight.intensity === 0) {
+        muzzleLight.position.copy(blastAt);
+        muzzleLight.intensity = 900 * (cam.blast / 0.22);
+      }
       // The pool under a dead man, when he has come to lie.
       for (let i = falls.length - 1; i >= 0; i--) {
         const at = figures.lies(falls[i]);
@@ -862,15 +901,23 @@ export function createView(canvas, opts = {}) {
     /** The picture behind the menu: a slow ride round the level. */
     renderMenu(dt, t) {
       if (!level) return;
+      const f = level.front;
       const b = level.bounds;
       const cx = (b[0] + b[2]) / 2;
       const cz = (b[1] + b[3]) / 2 + 6;
       const a = t * 0.035 + 1.9;
       const r = Math.min(b[2] - b[0], b[3] - b[1]) * 0.42;
-      camera.position.set(cx + Math.cos(a) * r, 5.2 + Math.sin(t * 0.11) * 1.2, cz + Math.sin(a) * r);
-      camera.lookAt(cx, 3.2, cz);
+      if (f) {
+        // The level's own place to be looked at from: the eye drifts a little, as a man's does who sits and waits.
+        const s = Math.sin(t * 0.09);
+        camera.position.set(f.x + Math.cos(f.yaw) * s * f.drift, f.y + Math.sin(t * 0.13) * 0.12, f.z - Math.sin(f.yaw) * s * f.drift);
+        camera.rotation.set(f.pitch + Math.sin(t * 0.07) * 0.006, f.yaw + s * 0.03, 0);
+      } else {
+        camera.position.set(cx + Math.cos(a) * r, 5.2 + Math.sin(t * 0.11) * 1.2, cz + Math.sin(a) * r);
+        camera.lookAt(cx, 3.2, cz);
+      }
       zoomNow = 1;
-      setFov(0.78);
+      setFov(f ? f.zoom : 0.78);
       camera.updateMatrixWorld();
       followSun(camera.position.x, 0, camera.position.z);
       lamps(dt, t);

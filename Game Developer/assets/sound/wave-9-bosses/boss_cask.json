@@ -1,0 +1,18 @@
+{
+  "name": "boss_cask",
+  "category": "wave-9-bosses",
+  "gain": 0.717,
+  "use": "the lake: a full barrel thrown by Shrike bursts. Placed where it lands, in the landing's own moment, reach 14 m. At `blast` with kind cask; leave out the smash_barrel its `smash` event would play in the same moment",
+  "variations": [
+    {
+      "file": "boss_cask_1.wav",
+      "seconds": 0.872,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "boss_cask_2.wav",
+      "seconds": 0.944,
+      "peak_dbfs": -1
+    }
+  ]
+}

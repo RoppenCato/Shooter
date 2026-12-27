@@ -1,0 +1,221 @@
+/* Everything that lies over the picture: the screen in play (#hud) and what is read when it stands still (#menu).
+   One idea (mine, Wade, GD, 2026-12-27, until Robin picks from Virgil, AD's three): a printer's shop in 1880. Words are
+   ink on paper, or paint straight on the picture. No see-through boxes, no thin frames, nothing in the middle that can
+   stand at the side. The letters are Virgil, AD's own (assets/letters), capitals only; what is read as a sentence is in
+   a plain book face. Sizes are in rem: one rem is 16 dots on a screen 1080 high, and grows and shrinks with it. */
+@import '../../assets/letters/letters.css';
+
+:root {
+  --paper: #ead9b0;
+  --paper2: #dcc797;
+  --ink: #241510;
+  --faint: rgba(36, 21, 16, 0.62);
+  --red: #a62c1c;
+  --cream: #f4e7c6;
+  --gold: #f0b93c;
+  --show: 'Shooter Fork', 'Rockwell', serif;
+  --slab: 'Shooter Slab', 'Rockwell', serif;
+  --thin: 'Shooter Slab Thin', 'Rockwell Condensed', serif;
+  --block: 'Shooter Block Thin', 'Arial Narrow', sans-serif;
+  --book: 'Century Schoolbook', 'Bookman Old Style', 'Palatino Linotype', Georgia, serif;
+}
+* { box-sizing: border-box; }
+html { font-size: clamp(12px, 1.4815vh, 34px); }
+html, body { margin: 0; height: 100%; background: #0b0807; overflow: hidden; color: var(--cream); font-family: var(--book); user-select: none; -webkit-user-select: none; }
+canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; }
+
+.star { display: inline-block; width: 1em; height: 1em; margin-right: 0.18em; vertical-align: -0.12em; background: currentColor; opacity: 0.28; clip-path: polygon(50% 0%, 61.8% 35%, 98% 35%, 69% 57%, 79.5% 91%, 50% 70%, 20.5% 91%, 31% 57%, 2% 35%, 38.2% 35%); }
+.star.on { background: var(--gold); opacity: 1; }
+
+/* ---- While playing ---- */
+#hud { --words: 1; --cross: 1; position: fixed; inset: 0; pointer-events: none; font-size: calc(1rem * var(--words)); text-shadow: 0 0.12em 0 rgba(20, 10, 6, 0.75), 0 0 0.5em rgba(20, 10, 6, 0.55); }
+.still #hud { visibility: hidden; }
+#cross { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#cross i { position: absolute; background: var(--cream); box-shadow: 0 0 2px rgba(0, 0, 0, 0.9); }
+#cross .t, #cross .b { width: 2px; height: calc(9px * var(--cross)); left: -1px; }
+#cross .l, #cross .r { width: calc(9px * var(--cross)); height: 2px; top: -1px; }
+#cross .dot { width: calc(3px * var(--cross)); height: calc(3px * var(--cross)); left: calc(-1.5px * var(--cross)); top: calc(-1.5px * var(--cross)); border-radius: 50%; }
+#hit { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; opacity: 0; background: none !important; box-shadow: none !important; }
+#hit::before, #hit::after { content: ''; position: absolute; left: 13px; top: 0; width: 2px; height: 28px; background: currentColor; box-shadow: 0 0 3px rgba(0, 0, 0, 0.9); }
+#hit::before { transform: rotate(45deg); }
+#hit::after { transform: rotate(-45deg); }
+/* The telescope: Virgil, AD's picture (assets/models/longrifle/scope.png, put in by src/ui/hud.js), square, as
+   high as the screen, in the middle; the sides are filled with its own dark. Its wires cross in the middle. */
+#scope { position: absolute; inset: 0; opacity: 0; display: flex; }
+#scope i { flex: 1; background: rgb(13, 11, 16); }
+#scope b { flex: none; height: 100%; aspect-ratio: 1; margin: 0 -1px; background: center / 100% 100% no-repeat; }
+#hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(120, 10, 0, 0) 42%, rgba(120, 10, 0, 0.75) 100%); }
+.arc { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
+.arc::before { content: ''; position: absolute; left: -70px; top: -150px; width: 140px; height: 40px; border-top: 7px solid currentColor; border-radius: 50%; }
+.arc.hurt { color: #d8402c; }
+.arc.seen { color: var(--cream); }
+.arc.seen::before { top: -118px; left: -34px; width: 68px; height: 22px; border-top-width: 4px; }
+
+#objective { position: absolute; left: 2.2rem; top: 1.7rem; max-width: 30em; }
+#objective .place { display: none; }
+#objective .goal { font: 1.75em/1.05 var(--thin); color: var(--cream); }
+#objective .stars { font-size: 1.5em; margin-top: 0.35em; }
+#objective .left { font: 1.12em/1.2 var(--book); margin-top: 0.3em; }
+#objective .stars.new { animation: starfound 0.9s ease-out; transform-origin: left center; }
+@keyframes starfound { 0% { transform: scale(1); } 25% { transform: scale(1.7); } 100% { transform: scale(1); } }
+
+#health { position: absolute; left: 2.2rem; bottom: 1.8rem; }
+#health .lab { display: none; }
+#health .num { display: block; font: 4.6em/0.8 var(--slab); }
+/* The bar is a painted stroke: a straight foot, an uneven end. */
+#health .bar { width: 15em; height: 0.75em; margin-top: 0.55em; background: rgba(20, 10, 6, 0.55); clip-path: polygon(0 12%, 99% 0, 100% 40%, 98.6% 100%, 0.6% 92%); }
+#health .bar i { display: block; height: 100%; width: 100%; background: var(--cream); transition: width 0.15s; }
+#health.low .num { color: #ff6a4c; }
+#health.low .bar i { background: #e2452c; }
+#stance { position: absolute; left: 2.2rem; bottom: calc(1.8rem + 6.4em); font: 1.35em/1 var(--thin); bottom: calc(1.8rem + 4.9em); }
+
+#ammo { position: absolute; right: 2.2rem; bottom: 1.8rem; text-align: right; }
+#ammo .gun { font: 1.45em/1 var(--thin); }
+#ammo .count { font: 4.6em/0.8 var(--slab); margin-top: 0.12em; }
+#ammo .count small { font: 0.42em/1 var(--slab); opacity: 0.8; }
+#ammo .count small::first-letter { opacity: 0; }
+/* The rounds as they lie in a box: brass case, lead ball. */
+#ammo .pips { display: flex; gap: 0.3em; justify-content: flex-end; margin: 0.45em 0 0.5em; }
+#ammo .pips i { width: 0.56em; height: 1.5em; border-radius: 0.28em 0.28em 0.08em 0.08em; background: linear-gradient(#8f8a86 0 34%, #7a3d17 34% 38%, #e9b23c 38% 88%, #a06a1c 88%); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+#ammo .pips i.spent { background: rgba(20, 10, 6, 0.55); box-shadow: none; }
+#ammo .alt { font: 1.05em/1.2 var(--book); min-height: 1.2em; margin-top: 0.55em; }
+#ammo.empty .count { color: #ff6a4c; }
+#keys { position: absolute; right: 2.2rem; bottom: calc(1.8rem + 11.5em); font: 1.3em/1 var(--thin); bottom: calc(1.8rem + 9em); color: var(--gold); }
+
+#prompt { position: absolute; left: 50%; top: 61%; transform: translateX(-50%); font: 1.3em/1.2 var(--book); white-space: nowrap; }
+#prompt b, #beat b { display: inline-block; min-width: 1.7em; padding: 0.22em 0.45em 0.16em; margin-right: 0.6em; background: var(--cream); color: var(--ink); font: 1em/1 var(--slab); text-align: center; text-shadow: none; }
+#prompt.no { color: #ffb09c; }
+#feed { position: absolute; left: 50%; top: 69%; transform: translateX(-50%); text-align: center; font: 1.25em/1.3 var(--book); white-space: nowrap; }
+#feed div { transition: opacity 0.5s; }
+#feed .big { font: 1.9em/1.15 var(--thin); color: var(--cream); }
+#boss { position: absolute; left: 50%; top: 1.7rem; transform: translateX(-50%); width: 32em; text-align: center; }
+#boss span { font: 2.3em/1 var(--slab); }
+#boss div { height: 0.85em; margin-top: 0.35em; background: rgba(20, 10, 6, 0.6); clip-path: polygon(0.4% 10%, 99.6% 0, 100% 88%, 0 100%); }
+#boss i { display: block; height: 100%; background: #c93622; transition: width 0.15s; }
+#intro { position: absolute; left: 7vw; bottom: 24vh; max-width: 62vw; opacity: 0; transition: opacity 0.8s; }
+#intro .when { font: 2em/1 var(--thin); }
+#intro .name { font: 8.4em/0.9 var(--show); margin: 0.05em 0 0.12em -0.03em; text-shadow: 0.035em 0.045em 0 #a62c1c, 0.06em 0.08em 0 rgba(20, 10, 6, 0.8); }
+#intro .brief { font-size: 1.4em; line-height: 1.4; max-width: 34em; }
+#beat { position: absolute; left: 2.2rem; bottom: calc(1.8rem + 9.5em); font-size: 1em; color: var(--gold); }
+#fps { position: absolute; right: 10px; top: 8px; font: 12px/1.3 Consolas, monospace; text-align: right; opacity: 0.85; white-space: pre; }
+#wait { position: fixed; inset: 0; background: #120b08; color: var(--cream); display: flex; align-items: flex-end; padding: 0 0 12vh 7vw; font: 3rem/1 var(--thin); opacity: 0; pointer-events: none; transition: opacity 0.7s; }
+#wait.on { opacity: 1; transition: none; }
+#wait span { opacity: 0; }
+#wait.on span { opacity: 1; transition: opacity 0.3s 0.6s; } /* only when it takes long enough to be read */
+
+/* ---- What is read when the game stands still ---- */
+#menu { position: fixed; inset: 0; isolation: isolate; font-size: 1.2rem; line-height: 1.4; }
+#menu::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgba(18, 9, 6, 0.82) 0, rgba(18, 9, 6, 0.6) 30%, rgba(18, 9, 6, 0) 62%); }
+#menu h1, #menu h2, #menu h3, #menu p { margin: 0; font-weight: normal; }
+
+/* A word that can be pressed. Under the pointer a stroke of red paint is laid beneath it. */
+.word { position: relative; display: block; width: max-content; font: 2.5rem/1 var(--slab); padding: 0.3em 0.55em 0.24em 0; transition: padding-left 0.12s ease-out; isolation: isolate; }
+.word::before { content: ''; position: absolute; z-index: -1; inset: 0.02em 0 0.02em -0.4em; background: var(--red); clip-path: polygon(0.8% 14%, 34% 5%, 70% 10%, 99% 0, 97.6% 38%, 100% 62%, 98.2% 96%, 55% 91%, 22% 100%, 0 90%, 1.4% 50%); transform: scaleX(0); transform-origin: left; transition: transform 0.14s ease-out; }
+.word:hover, .word:focus-visible { padding-left: 0.3em; padding-right: 0.25em; color: var(--cream); outline: none; }
+.word:hover::before, .word:focus-visible::before { transform: scaleX(1); }
+.word.small { font-size: 1.7rem; }
+
+.front { position: absolute; left: 7vw; bottom: 9vh; }
+.front h1 { font: 11.5rem/0.82 var(--show); margin: 0 0 2.2rem -0.03em; text-shadow: 0.03em 0.04em 0 var(--red), 0.052em 0.07em 0 rgba(18, 9, 6, 0.85); }
+.front h2 { font: 6rem/0.9 var(--show); margin: 0 0 1.6rem -0.03em; text-shadow: 0.035em 0.045em 0 var(--red), 0.06em 0.08em 0 rgba(18, 9, 6, 0.8); }
+.front .first { font-size: 3.4rem; }
+#menu .front .under { margin: 0.1rem 0 1.4rem; font-size: 1.25rem; }
+.front .big { font-size: 1.6rem; }
+#menu .front .found { font-size: 2.4rem; margin: 0.6rem 0; }
+.front nav { margin-top: 1.2rem; }
+
+.paper, .bill, .slip { background: var(--paper); color: var(--ink); box-shadow: 0 1.4rem 3.6rem rgba(12, 6, 3, 0.55); }
+.paper .star, .bill .star, .slip .star { background: var(--ink); }
+.paper .star.on, .bill .star.on, .slip .star.on { background: var(--red); }
+
+.pause .slip { position: fixed; right: 7vw; bottom: 9vh; width: 25rem; padding: 1.7rem 1.9rem 1.5rem; clip-path: polygon(0 0.5%, 40% 0, 100% 0.9%, 99.4% 60%, 100% 99.2%, 62% 100%, 0.5% 99%, 0 45%); }
+#menu .slip .big { font-size: 1.35rem; line-height: 1.3; margin-bottom: 0.9rem; }
+
+.ledger { margin: 0.9rem 0; }
+.entry { display: flex; align-items: baseline; gap: 0.4rem; padding: 0.16rem 0; }
+.entry i { flex: 1; border-bottom: 0.14rem dotted var(--faint); transform: translateY(-0.2rem); }
+.entry b { font: 1.35rem/1 var(--slab); }
+.entry .stars i { flex: none; border: 0; transform: none; }
+.entry.good b { color: var(--red); }
+
+/* The wanted men: a list at the left, the one looked at as a bill on the right */
+.jobs { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 36rem; gap: 5vw; padding: 6vh 7vw; align-items: center; }
+.jobs h2 { font: 4.6rem/0.9 var(--show); text-shadow: 0.035em 0.045em 0 var(--red); }
+.shelf { margin: 1.6rem 0 1.4rem; max-width: 46rem; }
+.job { display: grid; grid-template-columns: 1fr 12rem auto; align-items: center; gap: 1rem; width: 100%; padding: 0.55rem 0.9rem 0.5rem; margin-left: -0.9rem; border-bottom: 0.12rem solid rgba(244, 231, 198, 0.24); }
+.job b { font: 2.3rem/1 var(--slab); }
+.job span { font-size: 1.15rem; }
+.job { background: rgba(28, 16, 12, 0.62); }
+.job .star { opacity: 0.6; }
+.job .star.on { opacity: 1; }
+.job .stars { font-size: 1.3rem; white-space: nowrap; }
+.job:hover, .job:focus-visible { background: rgba(166, 44, 28, 0.55); outline: none; }
+.job.on { background: var(--red); border-color: transparent; }
+.bill { padding: 1.7rem 2.3rem 1.5rem; max-height: 88vh; overflow: auto; clip-path: polygon(0.4% 0.3%, 30% 0, 71% 0.5%, 100% 0, 99.5% 34%, 100% 70%, 99.4% 100%, 48% 99.5%, 0 100%, 0.6% 52%); }
+.bill .wanted { font: 6.3rem/0.8 var(--show); text-align: center; border-bottom: 0.3rem solid var(--ink); padding-bottom: 0.7rem; }
+.bill h2 { font: 3.1rem/1 var(--slab); text-align: center; text-shadow: none; margin: 0.8rem 0 0; }
+.bill .reward { font: 4.2rem/1 var(--slab); text-align: center; color: var(--red); margin: 0.1rem 0 0.5rem; }
+#menu .bill p { margin: 0.45rem 0; }
+.bill .said { font-style: italic; }
+.bill .go { margin: 0.5rem auto 0; color: var(--ink); font-size: 2.9rem; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.15rem 1.3rem; }
+.chip { font: 1.5rem/1 var(--thin); padding: 0.25rem 0 0.16rem; border-bottom: 0.22rem solid transparent; color: var(--faint); }
+.chip:hover, .chip:focus-visible { color: var(--ink); outline: none; border-color: var(--faint); }
+.chip.on { color: var(--red); border-color: var(--red); }
+.chip.hot { color: var(--red); }
+.chip:disabled { cursor: default; }
+
+.paper { position: absolute; left: 7vw; top: 50%; transform: translateY(-50%); width: 52rem; max-width: 86vw; max-height: 94vh; padding: 2.1rem 2.8rem 1.7rem; display: flex; flex-direction: column; clip-path: polygon(0.3% 0.4%, 26% 0, 64% 0.5%, 100% 0, 99.6% 41%, 100% 77%, 99.5% 100%, 38% 99.6%, 0 100%, 0.5% 60%); }
+.paper.wide { width: 78rem; }
+.paper h2 { font: 4.6rem/0.9 var(--show); }
+.paper .word { color: var(--ink); }
+.paper .word:hover, .paper .word:focus-visible, .bill .go:hover, .bill .go:focus-visible { color: var(--cream); }
+.paper .quiet { font: 1.2rem/1 var(--book); }
+.foot { display: flex; align-items: center; gap: 2.4rem; margin-top: 1rem; }
+.tabs { display: flex; gap: 2rem; margin: 1.1rem 0 0.8rem; border-bottom: 0.2rem solid var(--ink); }
+.tab { font: 1.9rem/1 var(--slab); padding: 0.3rem 0 0.35rem; color: var(--faint); }
+.tab:hover, .tab:focus-visible { color: var(--ink); outline: none; text-decoration: underline 0.14rem; text-underline-offset: 0.3rem; }
+.tab.on { color: var(--red); }
+.rows { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; min-height: 26rem; }
+.row { display: grid; grid-template-columns: 21rem 1fr; align-items: center; gap: 1.6rem; padding: 0.5rem 0; min-height: 3.3rem; }
+.row + .row { border-top: 0.08rem solid rgba(36, 21, 16, 0.2); }
+.row label { font-size: 1.22rem; }
+.row label small { display: block; color: var(--faint); font-size: 1rem; }
+.ctl { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+.ctl .note { flex-basis: 100%; }
+small.note, p.note { font-size: 1.05rem; color: var(--faint); }
+.link { text-decoration: underline; color: var(--red); }
+.val { font: 1.5rem/1 var(--slab); min-width: 4.6rem; text-align: right; }
+/* A rule to pull along, with a cartridge for its knob */
+input[type='range'] { appearance: none; -webkit-appearance: none; flex: 1; min-width: 12rem; height: 1.9rem; background: linear-gradient(var(--red), var(--red)) left center / var(--at, 50%) 0.34rem no-repeat, linear-gradient(var(--faint), var(--faint)) left center / 100% 0.12rem no-repeat; outline: none; cursor: pointer; }
+input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 0.85rem; height: 1.9rem; border-radius: 0.42rem 0.42rem 0.1rem 0.1rem; background: linear-gradient(#6d6864 0 36%, #5b2c10 36% 41%, #d79d2c 41% 86%, #8a5915 86%); }
+input[type='range']::-moz-range-thumb { width: 0.85rem; height: 1.9rem; border: 0; border-radius: 0.42rem 0.42rem 0.1rem 0.1rem; background: linear-gradient(#6d6864 0 36%, #5b2c10 36% 41%, #d79d2c 41% 86%, #8a5915 86%); }
+input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 0.16rem var(--red); }
+.keycols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 2.6rem; }
+.keycols h3 { font: 1.7rem/1 var(--slab); padding: 0.4rem 0 0.3rem; }
+.row.key { grid-template-columns: 1fr auto; gap: 0.6rem; min-height: 2.8rem; padding: 0.28rem 0; }
+.row.key label { font-size: 1.08rem; line-height: 1.15; }
+.row.key .ctl { gap: 0.4rem; flex-wrap: nowrap; }
+.row.key.lost label { color: var(--red); }
+.cap, kbd { display: inline-block; min-width: 2.2rem; padding: 0.38rem 0.5rem 0.28rem; background: var(--ink); color: var(--paper); font: 1.36rem/1 var(--thin); text-align: center; white-space: nowrap; }
+.cap { min-width: 4.8rem; }
+.cap.none { background: rgba(36, 21, 16, 0.14); color: var(--faint); }
+.cap:hover, .cap:focus-visible, .cap.on { background: var(--red); color: var(--cream); outline: none; }
+.how { width: 76rem; }
+.how .cols { display: grid; grid-template-columns: 1fr 1.5fr; gap: 3.4rem; margin: 1.4rem 0 0.6rem; }
+#menu .how .cols > div:first-child p { margin-bottom: 0.8rem; }
+.how .big { font-size: 1.45rem; line-height: 1.35; }
+.line { display: grid; grid-template-columns: 15rem 1fr; gap: 1.2rem; align-items: center; padding: 0.36rem 0; border-top: 0.08rem solid rgba(36, 21, 16, 0.2); }
+.line:first-child { border: 0; }
+.line > div { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: flex-end; }
+.paid { width: 44rem; }
+.paid .big { font-size: 1.3rem; }
+.paid .sum { display: flex; align-items: center; justify-content: space-between; font: 6.4rem/1 var(--slab); color: var(--red); margin-top: 0.5rem; }
+.paid .sum .stars { font-size: 3.2rem; }
+.paid .foot { flex-wrap: wrap; gap: 0.2rem 2rem; }
+
+#log { position: fixed; left: 8px; bottom: 8px; max-width: 60vw; max-height: 40vh; overflow: auto; padding: 8px 10px; background: rgba(0, 0, 0, 0.8); font: 12px/1.35 Consolas, monospace; color: #ffd7c8; white-space: pre-wrap; z-index: 9; }
+@media (max-aspect-ratio: 3/2) { .jobs { grid-template-columns: 1fr 32rem; padding: 4vh 3vw; gap: 2vw; } .job { grid-template-columns: 1fr auto; } .job span:not(.stars) { display: none; } }

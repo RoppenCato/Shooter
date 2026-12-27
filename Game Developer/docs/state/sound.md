@@ -447,7 +447,17 @@ event, one beat after the last star, and it rings on under the page of numbers. 
 into a hidden place: the stars' strings, more than an octave lower, and no end to it. All at the ear. Started by name in
 the pane; nobody has heard them. Robin's ear: a find or a jingle? Is the end enough for a boss killed?
 
+## The six wanted men (`assets/sound/wave-9-bosses/`, Hank, SD, copied 2026-12-27 from his `out\wave-9-bosses`, his commit dbebe3e)
+
+Every man has his own: the clown's laugh, dynamite's fuse and blast, steam, the sabre, the cask, the mallet, a bugle for Rook's guards.
+161 KB, each fetched only with its level (the level's `sounds`). **A sound can move now** (`carry`, `follow`, `carryStop` in
+`src/audio/sound.js`): the laugh goes with the clown from room to room, the fuse with the stick. `boss_snuff` 0.3 s after the shot that puts a lamp
+out. Started in the pane without an error; **nobody has heard them**. For Robin's ear: is the clown funny or creepy, and does his laugh
+tire; is the dynamite big enough; a bugle or a whistle for Rook. The blast is made from a recording of the National Park Service, who ask to be
+named if there is a page of thanks.
+
 ## The settings
 
-One volume (Settings → Sound), kept in the browser. "Guns on the beat (a test)" in Settings is the same switch as the
+How loud all of it is, how loud the place is (wind, water, train: the `around` bus), and silence when another window is in front (Settings →
+Sound), kept in the browser. A slider let go of plays a shot to judge by. "Guns on the beat (a test)" in Settings is the same switch as the
 B key. `?mute=1` on the address turns the sound off altogether.

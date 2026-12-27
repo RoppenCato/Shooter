@@ -1,0 +1,583 @@
+// The wanted men's own fights (Robin, 2026-12-27; the numbers and who does what: src/data/bosses.js). An outlaw with a
+// `fight` is first asked here what he wants to do in this step; when this says nothing he fights as any outlaw does
+// (src/sim/enemies.js). And what they throw: dynamite and barrels in the air (g.flying), steam (g.clouds). Pure, as
+// the rest of the rules.
+//
+// What he is doing stands on the man himself, for the picture: e.act (a word or null: duel, reload, throw, snuff,
+// valve, whistle, raise, charge, spent, lift, slam, laugh) and e.actK (0 to 1, how far it has come).
+//
+// Events pushed: boss { what, id, x, y, z, text }, blast { kind, x, y, z, r }, steam { x, y, z, r, time },
+// lampsOut { x, y, z, r }, slam { x, y, z, r }, thrown { id, kind, x, y, z }.
+
+import { raycast, clearLine, moveBody } from './collide.js';
+import { findPath } from './nav.js';
+import { range } from './rand.js';
+import { damageThing, shootSoft } from './things.js';
+import { FIGHTS, FLYING, STEAM } from '../data/bosses.js';
+import { ENEMIES, ENEMY_BODY as B, DIFFICULTY } from '../data/enemies.js';
+
+const harm = (g) => (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).damage;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** His fight as it stands at the start, from the level's `fight` ({ kind, posts }), or null. */
+export function makeFight(spec) {
+  if (!spec) return null;
+  return { kind: spec.kind, posts: spec.posts ?? [], via: spec.via ?? null, to: spec.to ?? 'the next house', phase: 0, due: false, hold: null, begun: false, run: null, at: -1, been: [], cool: 0, slamCool: 0, rounds: 0, left: 0, more: 0, dark: false, inside: false, room: null, laughT: 0, mark: 0, way: [0, 0], struck: false, where: null };
+}
+
+/** What a hit does to a wanted man: more while he is open, and never past the next thing he has to show. */
+export function fightHurt(e, damage) {
+  const f = e.fight;
+  const F = FIGHTS[f.kind];
+  if (e.act === 'reload' || e.act === 'spent' || e.act === 'duel') damage *= F.open;
+  const next = f.hold ?? F.phases[f.phase];
+  if (next === undefined) return damage;
+  const room = e.health - next * e.max;
+  if (damage < room) return damage;
+  if (f.hold === null) {
+    if (F.keep) f.hold = F.phases[f.phase] - F.keep; // until he has done it, and is where he wants to be
+    f.phase += 1;
+    f.due = true;
+  }
+  return Math.max(0, room);
+}
+
+/** He has fired: the next of the row follows at once, or his gun is empty. */
+export function fightFired(e) {
+  const f = e.fight;
+  if (f.kind !== 'duel') return;
+  const F = f.phase > 0 ? { ...FIGHTS.duel, ...FIGHTS.duel.late } : FIGHTS.duel;
+  f.rounds -= 1;
+  f.left = f.left > 0 ? f.left - 1 : F.burst - 1;
+  if (f.left > 0 && f.rounds > 0) {
+    e.aiming = true;
+    e.aimT = F.gap;
+  } else f.left = 0;
+}
+
+/** How good this shot is against his first: a row of shots strays. */
+export const fightAim = (e) => (e.fight.kind === 'duel' && e.fight.left > 0 ? FIGHTS.duel.follow : 1);
+
+function begin(e, name, len) {
+  e.act = name;
+  e.actT = 0;
+  e.actK = 0;
+  e.actLen = len;
+  e.aiming = false;
+}
+
+function end(e) {
+  e.act = null;
+  e.actK = 0;
+  e.cool = Math.max(e.cool, 0.4);
+}
+
+function tell(e, what, events) {
+  const text = FIGHTS[e.fight.kind].says?.[what];
+  events.push({ type: 'boss', what, id: e.id, x: e.x, y: e.y, z: e.z, text: text ? words(e, text) : null });
+}
+
+const words = (e, text) => text.replace('%s', e.name).replace('%to', e.fight.to);
+
+/** Off to another of his places: from now on that is his post. */
+function runTo(e, i, via = null) {
+  const f = e.fight;
+  f.run = { t: 0, via };
+  f.at = i;
+  f.been[i] = (f.been[i] ?? 0) + 1;
+  const q = f.posts[i];
+  e.homeX = q.x;
+  e.homeY = q.y;
+  e.homeZ = q.z;
+  e.homeYaw = q.yaw;
+  e.leash = FIGHTS[f.kind].leash;
+  e.aiming = false;
+  e.path = null;
+  e.repathT = 0;
+}
+
+const sees = (g, x, y, z) => clearLine(g.world, g.player.x, g.player.y + g.player.eye, g.player.z, x, y + 1.2, z);
+
+/** On his way there: the order for his legs, or null when he has come. One who is stuck is put there, out of sight. */
+function running(g, e, F, dt) {
+  const r = e.fight.run;
+  const q = e.fight.posts[e.fight.at];
+  r.t += dt;
+  // First by the way round he likes (out behind the curtain), then on to the place itself.
+  if (r.via && (Math.hypot(r.via.x - e.x, r.via.z - e.z) < 1 || r.t > F.lost * 0.6)) r.via = null;
+  const late = r.t > F.lost * 2.5 || (r.t > F.lost && !sees(g, e.x, e.y, e.z) && !sees(g, q.x, q.y, q.z));
+  if (late) {
+    e.x = e.px = q.x;
+    e.y = e.py = q.y;
+    e.z = e.pz = q.z;
+    e.vy = 0;
+  }
+  if (late || (Math.hypot(q.x - e.x, q.z - e.z) < 0.6 && Math.abs(q.y - e.y) < 1)) {
+    e.fight.run = null;
+    e.fight.hold = null;
+    e.path = null;
+    return null;
+  }
+  const to = r.via ?? q;
+  return { tx: to.x, tz: to.z, ty: to.y, speed: F.run, byPath: true, keep: true };
+}
+
+const lengthOf = (path, x, z) => {
+  let n = 0;
+  for (const [bx, bz] of path) {
+    n += Math.hypot(bx - x, bz - z);
+    [x, z] = [bx, bz];
+  }
+  return n;
+};
+
+/** Of his places, the one that is far from the player, near for him, not past the player, and where he has not been. */
+function nextPost(g, e) {
+  const f = e.fight;
+  const p = g.player;
+  let best = f.at;
+  let top = -Infinity;
+  for (let i = 0; i < f.posts.length; i++) {
+    if (i === f.at) continue;
+    const q = f.posts[i];
+    const his = findPath(g.nav, e.x, e.y, e.z, q.x, q.y, q.z, 60000);
+    const theirs = findPath(g.nav, p.x, p.y, p.z, q.x, q.y, q.z, 60000);
+    if (!his) continue;
+    let past = 0;
+    let [ax, az] = [e.x, e.z];
+    for (const [bx, bz] of his) {
+      const l2 = (bx - ax) ** 2 + (bz - az) ** 2;
+      const k = l2 > 0 ? clamp(((p.x - ax) * (bx - ax) + (p.z - az) * (bz - az)) / l2, 0, 1) : 0;
+      if (Math.hypot(ax + (bx - ax) * k - p.x, az + (bz - az) * k - p.z) < 1.6 && Math.abs(p.y - e.y) < 2) past = 30;
+      [ax, az] = [bx, bz];
+    }
+    const score = Math.min(20, theirs ? lengthOf(theirs, p.x, p.z) : 20) - lengthOf(his, e.x, e.z) * 0.3 - past - (f.been[i] ?? 0) * 7;
+    if (score > top) {
+      top = score;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/** Throws a thing from over his head to a place, in a bow that comes down there. */
+function launch(g, e, kind, tx, ty, tz, events, dropped = false) {
+  const K = FLYING[kind];
+  g.flyN += 1;
+  const x = e.x - Math.sin(e.yaw) * 0.45;
+  const z = e.z - Math.cos(e.yaw) * 0.45;
+  const y = e.y + (dropped ? 1 : 1.95);
+  const flat = Math.hypot(tx - x, tz - z);
+  const t = clamp(flat / K.speed, 0.35, K.most);
+  const k = dropped ? 0 : 1 / t;
+  const o = { id: `f${g.flyN}`, kind, by: e.id, x, y, z, px: x, py: y, pz: z, vx: (tx - x) * k, vy: dropped ? 0.5 : (ty - y + 0.5 * K.g * t * t) / t, vz: (tz - z) * k, t: 0, fuse: dropped ? K.fuse * 0.55 : K.fuse, lies: false };
+  g.flying.push(o);
+  events.push({ type: 'thrown', id: o.id, kind, x, y, z });
+}
+
+const FIGHT = {
+  duel(g, e, f, F, dt, events, api, s, done) {
+    if (!f.begun) {
+      f.begun = true;
+      f.rounds = F.rounds;
+      if (e.health === e.max && e.hasLos && s.flat < F.near) {
+        begin(e, 'duel', F.wait);
+        tell(e, 'duel', events);
+      }
+    }
+    if (e.act === 'duel') {
+      const drawn = g.noise && g.noise.step === g.step;
+      if (!done() && !drawn && e.health === e.max && e.hasLos) return { face: s.face };
+      end(e);
+      e.aiming = true;
+      e.aimT = F.draw;
+    }
+    if (f.due) {
+      f.due = false;
+      f.rounds = F.rounds;
+      f.left = 0;
+      if (e.act) end(e);
+      tell(e, 'angry', events);
+    }
+    if (f.rounds <= 0 && !e.act) {
+      begin(e, 'reload', F.reload);
+      tell(e, 'reload', events);
+    }
+    if (e.act === 'reload') {
+      if (!done()) return { face: s.face };
+      end(e);
+      f.rounds = F.rounds;
+    }
+    return null;
+  },
+
+  dynamite(g, e, f, F, dt, events, api, s, done) {
+    if (!f.begun) {
+      f.begun = true;
+      f.cool = F.first;
+    }
+    f.cool -= dt;
+    if (f.run) {
+      const order = running(g, e, F, dt);
+      if (order) return order;
+    }
+    if (e.act === 'throw') {
+      // Struck with his arm back: it falls at his feet.
+      if (e.health < f.mark) {
+        launch(g, e, 'dynamite', e.x, e.y, e.z, events, true);
+        tell(e, 'drops', events);
+        end(e);
+        f.cool = range(g.rng, ...F.every);
+      } else if (!done()) return { face: s.lastFace };
+      else {
+        launch(g, e, 'dynamite', e.lastX, e.lastY + 0.2, e.lastZ, events);
+        end(e);
+        f.cool = range(g.rng, ...F.every);
+      }
+    }
+    if (e.act === 'snuff') {
+      if (!done()) return { face: s.face };
+      end(e);
+      f.dark = true;
+      events.push({ type: 'lampsOut', x: e.x, y: e.y + 1.4, z: e.z, r: F.dark });
+      if (f.posts.length) {
+        runTo(e, nextPost(g, e));
+        return running(g, e, F, dt);
+      }
+      f.hold = null;
+    }
+    if (f.due) {
+      f.due = false;
+      begin(e, 'snuff', F.snuff);
+      tell(e, 'snuff', events);
+      return { face: s.face };
+    }
+    // A stick lies near him: away from it.
+    for (const o of g.flying) {
+      const d = Math.hypot(o.x - e.x, o.z - e.z);
+      if (o.kind === 'dynamite' && d < FLYING.dynamite.r + 0.4 && Math.abs(o.y - e.y) < 2.5 && o.t > 0.35) return { tx: e.x + ((e.x - o.x) / (d || 1)) * 3, tz: e.z + ((e.z - o.z) / (d || 1)) * 3, speed: F.run, face: s.face };
+    }
+    const flat = Math.hypot(e.lastX - e.x, e.lastZ - e.z);
+    if (f.cool <= 0 && e.lostT < 5 && flat > F.near && flat < F.far && Math.abs(e.lastY - e.y) < 4) {
+      f.mark = e.health;
+      begin(e, 'throw', F.throw);
+      return { face: s.lastFace };
+    }
+    return null;
+  },
+
+  steam(g, e, f, F, dt, events, api, s, done) {
+    if (f.run) {
+      const order = running(g, e, F, dt);
+      if (order) return order;
+    }
+    if (e.act === 'valve') {
+      if (!done()) return { face: s.face };
+      end(e);
+      g.clouds.push({ x: e.x, y: e.y + 1.1, z: e.z, r: STEAM.r, t: 0, time: STEAM.time, hurt: 0 });
+      events.push({ type: 'steam', x: e.x, y: e.y + 1.1, z: e.z, r: STEAM.r, time: STEAM.time });
+      if (f.posts.length) {
+        runTo(e, (f.phase - 1) % f.posts.length);
+        return running(g, e, F, dt);
+      }
+      f.hold = null;
+    }
+    if (f.due) {
+      f.due = false;
+      begin(e, 'valve', F.valve);
+      tell(e, 'valve', events);
+      return { face: s.face };
+    }
+    return null;
+  },
+
+  sabre(g, e, f, F, dt, events, api, s, done) {
+    const p = g.player;
+    if (!f.begun) {
+      f.begun = true;
+      f.cool = F.first;
+    }
+    f.cool -= dt;
+    if (e.act === 'whistle') {
+      if (!done()) return { face: s.face };
+      end(e);
+      f.hold = null;
+    }
+    if (e.act === 'raise') {
+      if (!done()) return { face: s.face };
+      // He runs where the player stands now, and does not turn on the way.
+      f.way = [s.dx / (s.flat || 1), s.dz / (s.flat || 1)];
+      f.struck = false;
+      begin(e, 'charge', F.charge);
+      tell(e, 'charge', events);
+    }
+    if (e.act === 'charge') {
+      if (s.flat < F.reach && Math.abs(s.up) < 1.3 && !f.struck) {
+        f.struck = true;
+        api.hurtPlayer(Math.round(F.damage * harm(g)), e.x, e.z);
+        for (let i = 0; i < 8; i++) moveBody(g.world, p, (f.way[0] * F.push) / 8, 0, (f.way[1] * F.push) / 8, 0, false);
+        tell(e, 'cut', events);
+      }
+      const blocked = e.actT > 0.25 && e.moving < F.speed * 0.3;
+      if (!done() && !blocked && !f.struck) return { tx: e.x + f.way[0] * 3, tz: e.z + f.way[1] * 3, speed: F.speed, face: Math.atan2(-f.way[0], -f.way[1]) };
+      begin(e, 'spent', F.spent);
+      tell(e, f.struck ? 'spent' : 'miss', events);
+    }
+    if (e.act === 'spent') {
+      if (!done()) return { face: null };
+      end(e);
+      f.cool = range(g.rng, ...F.every);
+    }
+    if (f.due) {
+      f.due = false;
+      begin(e, 'whistle', F.whistle);
+      // The nearest of those still alive, whatever they were doing; from now on they stand by him.
+      const men = g.enemies.filter((o) => o !== e && o.alive && !o.peaceful && !o.hold && Math.hypot(o.x - e.x, (o.y - e.y) * 2, o.z - e.z) < F.call).sort((a, b) => Math.hypot(a.x - e.x, (a.y - e.y) * 2, a.z - e.z) - Math.hypot(b.x - e.x, (b.y - e.y) * 2, b.z - e.z)).slice(0, F.guards);
+      for (const o of men) api.call(o, e);
+      tell(e, men.length ? 'whistle' : 'alone', events);
+      return { face: s.face };
+    }
+    if (f.cool <= 0 && e.hasLos && s.flat > F.near && s.flat < F.far && Math.abs(s.up) < 0.8) {
+      begin(e, 'raise', F.raise);
+      tell(e, 'raise', events);
+      return { face: s.face };
+    }
+    return null;
+  },
+
+  casks(g, e, f, F, dt, events, api, s, done) {
+    const p = g.player;
+    if (!f.begun) {
+      f.begun = true;
+      f.cool = F.first;
+    }
+    f.cool -= dt;
+    f.slamCool -= dt;
+    if (e.act === 'lift') {
+      if (!done()) return { face: s.lastFace };
+      launch(g, e, 'cask', e.lastX, e.lastY + 0.9, e.lastZ, events);
+      if (f.more > 0) {
+        f.more -= 1;
+        begin(e, 'lift', F.again);
+        return { face: s.lastFace };
+      }
+      end(e);
+      f.cool = range(g.rng, ...F.every);
+    }
+    if (e.act === 'slam') {
+      if (!done()) return { face: s.face };
+      end(e);
+      f.slamCool = F.slam.every;
+      events.push({ type: 'slam', x: e.x, y: e.y, z: e.z, r: F.slam.r });
+      // It goes through the boards: a man in the air feels nothing.
+      if (s.flat < F.slam.r && Math.abs(s.up) < 1 && p.onGround) api.hurtPlayer(Math.round(F.slam.damage * harm(g)), e.x, e.z);
+    }
+    if (f.due) {
+      f.due = false;
+      f.cool = 0;
+      tell(e, 'angry', events);
+    }
+    if (e.hasLos && s.flat < F.slam.near && Math.abs(s.up) < 1 && f.slamCool <= 0) {
+      begin(e, 'slam', F.slam.raise);
+      tell(e, 'slam', events);
+      return { face: s.face };
+    }
+    if (f.cool <= 0 && e.hasLos && s.flat > F.near && s.flat < F.far) {
+      f.more = f.phase > 0 ? 1 : 0;
+      begin(e, 'lift', F.lift);
+      tell(e, 'lift', events);
+      return { face: s.lastFace };
+    }
+    return null;
+  },
+
+  clown(g, e, f, F, dt, events, api, s, done) {
+    if (e.act === 'laugh') {
+      if (!done()) return { face: s.face };
+      end(e);
+      // Out of the tent by the back, unless the player stands nearer to that way than he does.
+      const v = f.inside ? null : f.via;
+      runTo(e, f.inside ? nextPost(g, e) : 0, v && Math.hypot(v.x - g.player.x, v.z - g.player.z) > Math.hypot(v.x - e.x, v.z - e.z) ? v : null);
+    }
+    if (f.run) {
+      const order = running(g, e, F, dt);
+      if (order) return order;
+      // He is in: from here on he can be brought down.
+      f.inside = true;
+      f.room = { t: 0, health: e.health };
+      f.laughT = 1.2;
+      f.where = words(e, F.goal);
+      e.cool = Math.max(e.cool, 0.7);
+    }
+    if (f.due) {
+      f.due = false;
+      if (f.posts.length) {
+        f.where = words(e, F.chase);
+        begin(e, 'laugh', F.laugh);
+        tell(e, 'flees', events);
+        return { face: s.face };
+      }
+      f.hold = null; // nowhere to run to
+    }
+    if (!f.inside) return null; // on his stage he fights as he always did
+    if (e.hasLos) f.room.t += dt;
+    if (e.health > F.last * e.max && (f.room.health - e.health >= F.part * e.max || f.room.t > F.stay || (e.hasLos && s.flat < F.close && f.room.t > 1))) {
+      begin(e, 'laugh', F.laugh * 0.6);
+      tell(e, 'laugh', events);
+      return { face: s.face };
+    }
+    if (e.hasLos || e.lostT < 0.4) return null;
+    // He waits in his room, and laughs.
+    f.laughT -= dt;
+    if (f.laughT <= 0) {
+      f.laughT = F.again;
+      tell(e, 'laugh', events);
+    }
+    if (Math.hypot(e.homeX - e.x, e.homeZ - e.z) > 0.7) return { tx: e.homeX, tz: e.homeZ, ty: e.homeY, speed: ENEMIES.boss.speed, byPath: true };
+    return { face: e.homeYaw };
+  },
+};
+
+/**
+ * What a wanted man wants in this step: { tx, tz, ty, speed, byPath, keep (his way is not looked for again and again),
+ * face }, or null: he fights as any outlaw does.
+ */
+export function stepFight(g, e, dt, events, api) {
+  const f = e.fight;
+  const p = g.player;
+  if (!p.alive || (e.state !== 'combat' && !e.act && !f.run)) return null;
+  if (e.act) {
+    e.actT += dt;
+    e.actK = Math.min(1, e.actT / e.actLen);
+  }
+  const dx = p.x - e.x;
+  const dz = p.z - e.z;
+  const s = { dx, dz, flat: Math.hypot(dx, dz), up: p.y - e.y, face: Math.atan2(-dx, -dz), lastFace: Math.atan2(-(e.lastX - e.x), -(e.lastZ - e.z)) };
+  return FIGHT[f.kind](g, e, f, FIGHTS[f.kind], dt, events, api, s, () => !!e.act && e.actT >= e.actLen);
+}
+
+/** Is there steam between two places? The outlaws do not see through it either. */
+export function steamBetween(g, ax, ay, az, bx, by, bz) {
+  for (const c of g.clouds) {
+    if (c.t > c.time - 1) continue;
+    const l2 = (bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2;
+    const k = l2 > 0 ? clamp(((c.x - ax) * (bx - ax) + (c.y - ay) * (by - ay) + (c.z - az) * (bz - az)) / l2, 0, 1) : 0;
+    if (Math.hypot(ax + (bx - ax) * k - c.x, ay + (by - ay) * k - c.y, az + (bz - az) * k - c.z) < c.r * 0.7) return true;
+  }
+  return false;
+}
+
+/** A ball's way: the nearest thing in the air it meets, [how far, which], or null. */
+export function flyingHit(g, ox, oy, oz, dx, dy, dz, maxT) {
+  let best = null;
+  for (const o of g.flying) {
+    // A stick of dynamite is a small mark: a hand's breadth beside it is a hit too.
+    const r = FLYING[o.kind].size + (o.kind === 'dynamite' ? 0.1 : 0.04);
+    const t = (o.x - ox) * dx + (o.y - oy) * dy + (o.z - oz) * dz;
+    if (t < 0 || t > maxT || (best && t >= best[0])) continue;
+    if (Math.hypot(ox + dx * t - o.x, oy + dy * t - o.y, oz + dz * t - o.z) < r) best = [t, o];
+  }
+  return best;
+}
+
+/** It goes off, or bursts: whoever and whatever stands near it. `by`: 'outlaw', or 'shot' when the player hit it. */
+export function burst(g, o, events, api, by = 'outlaw') {
+  const K = FLYING[o.kind];
+  const p = g.player;
+  o.gone = true;
+  events.push({ type: 'blast', kind: o.kind, x: o.x, y: o.y, z: o.z, r: K.r });
+  if (o.kind === 'cask') events.push({ type: 'smash', cask: true, id: o.id, kind: 'barrel', mat: 'wood', x: o.x, y: o.y - 0.4, z: o.z, w: 0.6, h: 0.8, d: 0.6, by });
+  if (!g.noise || g.noise.step !== g.step || g.noise.r < K.noise) g.noise = { x: o.x, y: o.y, z: o.z, r: K.noise, step: g.step };
+  const y = o.y + 0.25; // looked at from a hand over it, so the floor it lies on does not hide it
+  // Behind a wall a fifth of it is felt.
+  const at = (x, z, foot, tall) => {
+    const d = Math.hypot(x - o.x, z - o.z, Math.max(0, foot - o.y, o.y - foot - tall));
+    if (d >= K.r) return 0;
+    const free = clearLine(g.world, o.x, y, o.z, x, foot + tall * 0.6, z) || clearLine(g.world, o.x, y, o.z, x, foot + 0.3, z);
+    return (1 - (d / K.r) * 0.8) * (free ? 1 : 0.2);
+  };
+  if (p.alive) {
+    const k = at(p.x, p.z, p.y, p.h);
+    if (k > 0) {
+      api.hurtPlayer(Math.max(1, Math.round(K.damage * k * harm(g))), o.x, o.z);
+      if (K.push && k > 0.25) {
+        const d = Math.hypot(p.x - o.x, p.z - o.z) || 1;
+        p.vx += ((p.x - o.x) / d) * K.push * k * 2;
+        p.vz += ((p.z - o.z) / d) * K.push * k * 2;
+      }
+    }
+  }
+  for (const e of g.enemies) {
+    if (!e.alive || e.peaceful || (o.kind === 'cask' && e.id === o.by)) continue;
+    const k = at(e.x, e.z, e.y, B.h);
+    if (k > 0) api.hurtEnemy(e, K.men * k);
+  }
+  for (const t of g.things) {
+    if (!t.alive || t.held) continue;
+    const d = Math.hypot(t.x - o.x, t.y + t.h / 2 - o.y, t.z - o.z);
+    if (d < K.r) damageThing(g, t, K.things * (1 - (d / K.r) * 0.7), events, api, by);
+  }
+}
+
+/** What is in the air, and the steam: one step on. */
+export function stepFlying(g, dt, events, api) {
+  const p = g.player;
+  if (g.flying.length) {
+    for (const o of g.flying) {
+      if (o.gone) continue;
+      const K = FLYING[o.kind];
+      o.px = o.x;
+      o.py = o.y;
+      o.pz = o.z;
+      o.t += dt;
+      if (!o.lies) {
+        o.vy -= K.g * dt;
+        const l = Math.hypot(o.vx, o.vy, o.vz) * dt;
+        const n = l || 1;
+        const [dx, dy, dz] = [(o.vx * dt) / n, (o.vy * dt) / n, (o.vz * dt) / n];
+        const h = l > 0 ? raycast(g.world, o.x, o.y, o.z, dx, dy, dz, l + K.size * 0.6) : null;
+        // A window, a bottle in its way: it goes through and takes them along.
+        if (l > 0) shootSoft(g, o.x, o.y, o.z, dx, dy, dz, h ? h.t : l, 90, events, api, 'outlaw');
+        if (!h) {
+          o.x += o.vx * dt;
+          o.y += o.vy * dt;
+          o.z += o.vz * dt;
+        } else {
+          const go = Math.max(0, h.t - K.size * 0.6);
+          o.x += dx * go;
+          o.y += dy * go;
+          o.z += dz * go;
+          if (o.kind === 'cask') {
+            burst(g, o, events, api);
+            continue;
+          }
+          const into = o.vx * h.nx + o.vy * h.ny + o.vz * h.nz;
+          o.vx = (o.vx - h.nx * into * (1 + K.bounce)) * 0.6;
+          o.vy = (o.vy - h.ny * into * (1 + K.bounce)) * 0.6;
+          o.vz = (o.vz - h.nz * into * (1 + K.bounce)) * 0.6;
+          if (-into > 1.5) events.push({ type: 'boss', what: 'knock', id: o.by, x: o.x, y: o.y, z: o.z, text: null });
+          if (h.ny > 0.7 && Math.hypot(o.vx, o.vy, o.vz) < 0.9) o.lies = true;
+        }
+        // A barrel that meets the player has come where it was going.
+        if (o.kind === 'cask' && p.alive && Math.hypot(p.x - o.x, p.z - o.z) < p.r + K.size && o.y > p.y - 0.2 && o.y < p.y + p.h + 0.3) {
+          burst(g, o, events, api);
+          continue;
+        }
+      }
+      if (o.t >= o.fuse) burst(g, o, events, api);
+    }
+    if (g.flying.some((o) => o.gone)) g.flying = g.flying.filter((o) => !o.gone);
+  }
+  if (g.clouds.length) {
+    for (const c of g.clouds) {
+      c.t += dt;
+      c.hurt -= dt;
+      if (c.hurt > 0 || c.t > c.time - 1.2 || !p.alive) continue;
+      if (Math.hypot(p.x - c.x, p.y + 1 - c.y, p.z - c.z) < c.r * 0.8) {
+        c.hurt = STEAM.every;
+        api.hurtPlayer(Math.max(1, Math.round(STEAM.damage * harm(g))), c.x, c.z);
+      }
+    }
+    if (g.clouds.some((c) => c.t >= c.time)) g.clouds = g.clouds.filter((c) => c.t < c.time);
+  }
+}

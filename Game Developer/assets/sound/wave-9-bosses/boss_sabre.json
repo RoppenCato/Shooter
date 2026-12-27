@@ -1,0 +1,13 @@
+{
+  "name": "boss_sabre",
+  "category": "wave-9-bosses",
+  "gain": 0.313,
+  "use": "the hotel: Rook draws. Placed at him, at his event `raise`, 0.8 s before he runs: the blade is free and rings 0.5 s in. Reach 14 m",
+  "variations": [
+    {
+      "file": "boss_sabre_1.wav",
+      "seconds": 0.817,
+      "peak_dbfs": -1
+    }
+  ]
+}

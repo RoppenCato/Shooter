@@ -1,31 +1,22 @@
-// The sheets of paper over the picture: the title, the list of levels, how to play, the settings, the pause, and
-// the two cards a level ends in. Plain HTML; the game hands it what to show and what to do on a click.
-// Every word here is a stand-in until Robin names it (docs/names.md).
+// Everything that is read when the game is not running: the title, the wanted men, how to play, the settings, the pause,
+// and the two sheets a level ends in. Plain HTML; the game hands it what to show and what to do on a click. How it looks
+// is ui.css. The words are in docs/names.md.
+//
+// The keyboard works everywhere: the arrows go from one thing to the next, Enter presses it, Esc goes back.
 
-import { DIFFICULTY } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
-
-const KEYS = [
-  ['W A S D', 'Walk'],
-  ['Mouse', 'Look'],
-  ['Mouse 1', 'Fire. With a thing in your arms: throw it'],
-  ['Mouse 2', "The gun's second way: fan the hammer, aim the rifle, both barrels, look through the glass, throw the knife. With a thing in your arms: put it down"],
-  ['R / Mouse 4', 'Reload'],
-  ['E', 'Use: doors. Pick a thing up, put it down: a crate, a chair, a bottle, a lamp, a bag, a hat'],
-  ['W into a cart', 'Push it: it rolls along its length and stops a ball'],
-  ['Space', 'Jump'],
-  ['Shift', 'Sneak: slow and silent'],
-  ['Ctrl / C', 'Crouch: low, quiet and steady'],
-  ['1 to 6 / Wheel', 'Six-shooter, repeater, coach gun, sawn-off, buffalo rifle, knife'],
-  ['Q', 'The gun you held before'],
-  ['B', 'A test: the guns on the beat of a drum. Off, in time, locked'],
-  ['Esc', 'Pause'],
-];
+import { DIFFICULTY, ENEMIES } from '../data/enemies.js';
+import { ACTIONS, bind, keyless, keyName, keysOf, mayBind, sameKey, startKeys } from '../game/keys.js';
+import { DEFAULTS, RANGE } from '../game/settings.js';
+import { HOW_HARD, PAGES } from './settings-pages.js';
 
 function clock(seconds) {
   const s = Math.max(0, Math.round(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
+const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const number = (n) => NUMBER[n] ?? String(n);
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -39,179 +30,319 @@ function h(tag, attrs = {}, ...kids) {
 }
 
 /**
- * ctx: { title, levels, save(), settings, canResume(), start(index), resume(), restart(), leave(),
- *        set(key, value), click() }
+ * ctx: { title, levels, save(), settings, qualityNow, skyName(level), now(), start(index), resume(), restart(),
+ *        leave(), set(key, value), act(name), click(), again() }
  */
 export function makeMenu(root, ctx) {
   let screen = null;
-  let back = 'title';
-  let data = null;
+  let back = 'title'; // where the settings and how to play go back to
+  let data = null; // what the last sheet (cleared, dead) was told
+  let page = 'mouse';
+  let picked = null; // which level is looked at in the list
+  let waiting = null; // { id, place }: a key is about to be pressed for this
+  let said = ''; // a line under the keys: what the last change took away
 
-  const button = (text, fn, cls = '') => h('button', { class: cls, onclick: () => (ctx.click?.(), fn()) }, text);
-  const rule = () => h('div', { class: 'rule' });
-  const stars = (n, of) => Array.from({ length: of }, (_, i) => h('i', { class: `star${i < n ? ' on' : ''}` }));
-  const sheet = (cls, ...kids) => h('div', { class: `sheet ${cls}` }, ...kids);
+  const press = (fn) => () => (ctx.click?.(), fn());
+  const word = (text, fn, cls = '') => h('button', { class: `word ${cls}`, onclick: press(fn) }, text);
+  const stars = (n, of, cls = '') => h('span', { class: `stars ${cls}`, 'aria-label': `${n} of ${of} gold stars` }, Array.from({ length: of }, (_, i) => h('i', { class: `star${i < n ? ' on' : ''}` })));
+  const boss = (level) => level.enemies.find((e) => e.id === level.goal.enemy) ?? null;
+  const worth = (man) => man.bounty ?? ENEMIES[man.type].bounty;
+  const next = () => Math.max(0, ctx.levels.findIndex((l) => !ctx.save().levels[l.id]?.cleared));
+  const allDone = () => ctx.levels.every((l) => ctx.save().levels[l.id]?.cleared);
+  /** A line of a ledger: a name, dots, a number. */
+  const entry = (a, b, cls = '') => h('div', { class: `entry ${cls}` }, h('span', {}, a), h('i'), h('b', {}, b));
+
+  // One row of a settings page
+  function row(r) {
+    const s = ctx.settings;
+    const label = h('label', { for: `set-${r.key ?? r.act}` }, r.name, r.hint ? h('small', {}, r.hint) : null);
+    if (r.act) {
+      let sure = false;
+      const b = h('button', { class: 'chip', id: `set-${r.act}` }, r.word);
+      b.addEventListener('click', () => {
+        ctx.click?.();
+        if (r.sure && !sure) {
+          sure = true;
+          b.textContent = r.sure;
+          b.classList.add('hot');
+          return;
+        }
+        ctx.act(r.act);
+        if (r.sure) {
+          sure = false;
+          b.classList.remove('hot');
+          b.textContent = 'Forgotten';
+          b.disabled = true;
+        }
+      });
+      return h('div', { class: 'row' }, label, h('div', { class: 'ctl' }, b));
+    }
+    if (r.slide) {
+      const [min, max] = RANGE[r.key];
+      const val = h('b', { class: 'val' }, r.say(s[r.key]));
+      const input = h('input', { type: 'range', id: `set-${r.key}`, min, max, step: r.slide, value: s[r.key] });
+      const fill = () => input.style.setProperty('--at', `${(100 * (s[r.key] - min)) / (max - min)}%`);
+      fill();
+      input.addEventListener('input', () => {
+        ctx.set(r.key, Number(input.value));
+        val.textContent = r.say(s[r.key]);
+        fill();
+      });
+      return h('div', { class: 'row' }, label, h('div', { class: 'ctl' }, input, val));
+    }
+    const choices = r.on ? [[false, r.on[0]], [true, r.on[1]]] : r.pick;
+    const note = r.note ? h('small', { class: 'note' }, r.note(s[r.key])) : null;
+    const again = r.late ? h('small', { class: 'note' }) : null;
+    const late = () => {
+      if (!again) return;
+      const wait = ctx.qualityNow !== s[r.key];
+      again.replaceChildren(...(wait ? ['Takes hold when the game is opened again. ', h('button', { class: 'link', onclick: press(ctx.again) }, 'Do it now')] : []));
+    };
+    late();
+    const chips = choices.map(([v, text]) =>
+      h('button', { class: `chip${s[r.key] === v ? ' on' : ''}`, onclick: () => {
+        ctx.click?.();
+        ctx.set(r.key, v);
+        chips.forEach((c, i) => c.classList.toggle('on', choices[i][0] === v));
+        if (note) note.textContent = r.note(v);
+        late();
+      } }, text),
+    );
+    chips[0].id = `set-${r.key}`;
+    return h('div', { class: 'row' }, label, h('div', { class: 'ctl' }, h('div', { class: 'chips' }, chips), note, again));
+  }
+
+  // The keys: two places for each thing you can do
+  function keyRows() {
+    const s = ctx.settings;
+    const heads = [...new Set(ACTIONS.map((a) => a[3]))];
+    const cap = (id, place) => {
+      const on = waiting?.id === id && waiting.place === place;
+      const code = s.keys[id][place];
+      return h('button', { class: `cap${on ? ' on' : ''}${code ? '' : ' none'}`, 'data-key': `${id}:${place}`, onclick: () => {
+        ctx.click?.();
+        waiting = { id, place };
+        said = '';
+        show('settings');
+      } }, on ? 'Press a key' : code ? keyName(code) : '–');
+    };
+    const lost = keyless(s.keys);
+    const bare = lost.length ? `No key for: ${lost.map((id) => ACTIONS.find((a) => a[0] === id)[1].toLowerCase()).join(', ')}.` : '';
+    return [
+      h('div', { class: 'keycols' }, heads.map((head) => h('div', {}, h('h3', {}, head), ACTIONS.filter((a) => a[3] === head).map(([id, name]) => h('div', { class: `row key${lost.includes(id) ? ' lost' : ''}` }, h('label', {}, name), h('div', { class: 'ctl' }, cap(id, 0), cap(id, 1))))))),
+      h('p', { class: 'note' }, waiting ? 'Press the key or the mouse button. Backspace leaves it empty, Esc lets it be.' : said || bare || 'Press a field, then the key you want there.'),
+    ];
+  }
+  function give(code) {
+    const { id, place } = waiting;
+    waiting = null;
+    if (code !== undefined) {
+      const { keys, from } = bind(ctx.settings.keys, id, place, code);
+      ctx.set('keys', keys);
+      said = from ? `${keyName(code)} was taken from "${ACTIONS.find((a) => a[0] === from)[1].toLowerCase()}".` : '';
+    }
+    show('settings');
+    root.querySelector(`[data-key="${id}:${place}"]`)?.focus({ focusVisible: true });
+  }
 
   const SCREENS = {
-    title: () =>
-      sheet(
-        '',
-        h('div', { class: 'sub' }, 'A western in levels'),
+    title: () => {
+      const i = next();
+      const level = ctx.levels[i];
+      const any = Object.keys(ctx.save().levels).length > 0;
+      const man = boss(level);
+      return h('div', { class: 'front' },
         h('h1', {}, ctx.title),
-        h('div', { class: 'sub', style: 'margin-top:10px' }, 'Working title · first build'),
-        rule(),
-        button('Play', () => show('levels')),
-        h('div', {}, button('How to play', () => show('how', 'title'), 'plain small'), button('Settings', () => show('settings', 'title'), 'plain small')),
-        h('p', { class: 'note' }, 'The game takes the mouse and the whole screen while you play. Esc gives them back.'),
-      ),
+        h('nav', {},
+          word(`${allDone() || !any ? 'Ride into' : 'Ride on to'} ${level.name}`, () => ctx.start(i), 'first'),
+          man ? h('p', { class: 'under' }, `Wanted there: ${man.name}, ${money(worth(man))}`) : null,
+          word('The wanted men', () => show('levels')),
+          word('Settings', () => show('settings', 'title')),
+          word('How to play', () => show('how', 'title'))));
+    },
 
     levels: () => {
       const save = ctx.save();
-      const cards = ctx.levels.map((level, i) => {
+      picked ??= next();
+      if (!ctx.levels[picked]) picked = 0;
+      const list = ctx.levels.map((level, i) => {
         const best = save.levels[level.id];
-        const line = best?.cleared ? `Cleared · best time ${clock(best.bestTime)} · best bounty $${best.bestBounty}` : 'Not cleared yet';
-        const boss = level.enemies?.find((e) => e.id === level.goal?.enemy)?.name;
-        return h(
-          'div',
-          { class: 'level', onclick: () => (ctx.click?.(), ctx.start(i)) },
-          h('div', { class: 'n' }, `${level.trial ? 'A trial · ' : ''}${ctx.skyName(level)}`),
-          h('div', { class: 't' }, level.name),
-          h('div', { class: 'b' }, level.brief),
-          h('div', { class: 's' }, boss ? h('b', {}, `Wanted: ${boss} · `) : '', line),
-        );
+        return h('button', { class: `job${i === picked ? ' on' : ''}${best?.cleared ? ' done' : ''}`, onclick: press(() => (picked === i ? ctx.start(i) : ((picked = i), show('levels'), root.querySelectorAll('.job')[i].focus()))) },
+          h('b', {}, level.name), h('span', {}, boss(level)?.name ?? ''), stars(best?.stars ?? 0, level.goal.stars));
       });
-      const pick = h(
-        'div',
-        { class: 'pick' },
-        h('span', {}, 'How hard the outlaws hit and how well they shoot'),
-        Object.entries(DIFFICULTY).map(([id, d]) => h('button', { class: `small plain${ctx.settings.difficulty === id ? ' on' : ''}`, onclick: () => (ctx.set('difficulty', id), show('levels')) }, d.name)),
-      );
-      return sheet('wide', h('h2', {}, 'Wanted'), h('div', { class: 'sub' }, 'Pick a job'), h('div', { class: 'levels' }, cards), rule(), pick, button('Back', () => show('title'), 'plain small'));
+      const level = ctx.levels[picked];
+      const man = boss(level);
+      const best = save.levels[level.id];
+      const easy = h('p', { class: 'note' }, HOW_HARD[ctx.settings.difficulty]);
+      const how = Object.entries(DIFFICULTY).map(([id, d]) => h('button', { class: `chip${ctx.settings.difficulty === id ? ' on' : ''}`, onclick: () => {
+        ctx.click?.();
+        ctx.set('difficulty', id);
+        how.forEach((c, k) => c.classList.toggle('on', Object.keys(DIFFICULTY)[k] === id));
+        easy.textContent = HOW_HARD[id];
+      } }, d.name));
+      return h('div', { class: 'jobs' },
+        h('div', { class: 'list' }, h('h2', {}, 'The wanted men'), h('div', { class: 'shelf' }, list), word('Back', () => show('title'), 'small')),
+        h('article', { class: 'bill', 'data-level': level.id },
+          h('div', { class: 'wanted' }, best?.cleared ? 'Paid' : 'Wanted'),
+          man ? h('h2', {}, man.name) : h('h2', {}, level.name),
+          man ? h('div', { class: 'reward' }, money(worth(man))) : null,
+          h('p', { class: 'where' }, h('b', {}, level.name), `. ${ctx.skyName(level)}.`),
+          h('p', {}, level.brief),
+          level.goal.said ? h('p', { class: 'said' }, level.goal.said) : null,
+          h('div', { class: 'ledger' },
+            entry('Gold stars', stars(best?.stars ?? 0, level.goal.stars)),
+            entry('Best time', best?.bestTime ? clock(best.bestTime) : 'none yet'),
+            entry('Most money', best?.bestBounty ? money(best.bestBounty) : 'none yet'),
+            best?.on ? entry('Hardest', DIFFICULTY[best.on].name) : null),
+          h('div', { class: 'chips' }, how),
+          easy,
+          word('Ride out', () => ctx.start(picked), 'go')));
     },
 
-    how: () =>
-      sheet(
-        '',
+    how: () => {
+      const k = ctx.settings.keys;
+      const keys = (...ids) => ids.flatMap((id) => keysOf(k, id)).map((n) => h('kbd', {}, n));
+      const line = (ids, text) => h('div', { class: 'line' }, h('div', {}, keys(...ids)), h('p', {}, text));
+      return h('div', { class: 'paper how' },
         h('h2', {}, 'How to play'),
-        h('p', {}, 'Every level has a wanted man, deep inside it, and three gold stars. Bring him down and find all three, in any order, and the level is cleared.'),
-        h('table', { class: 'keys' }, KEYS.map(([k, what]) => h('tr', {}, h('td', {}, k), h('td', {}, what)))),
-        h('p', { class: 'note' }, 'An outlaw who has not noticed you takes half as much again from your shot. A head is worth more than a chest. Running is heard; Shift is not.'),
-        button('Back', () => show(back), 'plain small'),
-      ),
+        h('div', { class: 'cols' },
+          h('div', {},
+            h('p', { class: 'big' }, 'Every place has one wanted man and three gold stars. Bring him down, find the stars, and the job is paid. The order is yours.'),
+            h('p', {}, 'A man who has not seen you is hurt half as much again. The head counts for more than the chest.'),
+            h('p', {}, 'They hear you run and they hear you shoot. They do not hear you sneak.'),
+            h('p', {}, 'Boards and stone stop a ball. Canvas and paper do not. Push a cart and it goes with you.'),
+            h('p', {}, 'Rounds lie about, and the men you bring down leave theirs. Walk over them.')),
+          h('div', {},
+            h('div', { class: 'line' }, h('div', {}, keys('fwd', 'left', 'back', 'right').filter((_, i) => i % 2 === 0)), h('p', {}, 'Walk')),
+            line(['fire'], 'Shoot. With a thing in your arms: throw it'),
+            line(['alt'], "The gun's other way: fan the hammer, bring up the sights, fire both barrels, throw the knife"),
+            line(['reload'], 'Load'),
+            line(['use'], 'Open and shut. Pick a thing up, put it down'),
+            line(['jump'], 'Jump'),
+            line(['sneak'], 'Sneak: slow, and not heard'),
+            line(['crouch'], 'Crouch: low, steady, and small'),
+            line(['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife'], 'Your guns, and the wheel goes through them'),
+            line(['last'], 'The gun you had before'),
+            h('div', { class: 'line' }, h('div', {}, h('kbd', {}, 'Esc')), h('p', {}, 'Stop a while. It also gives the mouse back')))),
+        word('Back', () => show(back), 'small'));
+    },
 
     settings: () => {
-      const s = ctx.settings;
-      const row = (label, input, val) => [h('label', {}, label), input, h('div', { class: 'val' }, val ?? '')];
-      const slider = (key, min, max, step, fmt) => {
-        const val = h('div', { class: 'val' }, fmt(s[key]));
-        const input = h('input', { type: 'range', min, max, step, value: s[key] });
-        input.addEventListener('input', () => {
-          ctx.set(key, Number(input.value));
-          val.textContent = fmt(s[key]);
-        });
-        return [input, val];
-      };
-      const check = (key) => {
-        const input = h('input', { type: 'checkbox' });
-        input.checked = s[key];
-        input.addEventListener('change', () => ctx.set(key, input.checked));
-        return input;
-      };
-      const quality = h('select', {}, ['low', 'medium', 'high'].map((q) => h('option', { value: q, selected: s.quality === q }, q[0].toUpperCase() + q.slice(1))));
-      quality.addEventListener('change', () => {
-        ctx.set('quality', quality.value);
+      const p = PAGES.find((o) => o.id === page);
+      const put = p.keys ? () => (ctx.set('keys', startKeys()), (said = ''), show('settings')) : () => {
+        for (const r of p.rows) if (r.key) ctx.set(r.key, DEFAULTS[r.key]);
         show('settings');
-      });
-      const beat = h('select', {}, ['Off', 'In time', 'Locked to the drum'].map((name, i) => h('option', { value: i, selected: s.beat === i }, name)));
-      beat.addEventListener('change', () => ctx.set('beat', Number(beat.value)));
-      const [sens, sensVal] = slider('sensitivity', 0.2, 3, 0.05, (v) => v.toFixed(2));
-      const [fov, fovVal] = slider('fov', 70, 115, 1, (v) => `${v}°`);
-      const [vol, volVal] = slider('volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`);
-      return sheet(
-        '',
+      };
+      return h('div', { class: `paper set${p.keys ? ' wide' : ''}` },
         h('h2', {}, 'Settings'),
-        h(
-          'div',
-          { class: 'set' },
-          h('label', {}, 'Mouse speed'), sens, sensVal,
-          h('label', {}, 'Width of view'), fov, fovVal,
-          h('label', {}, 'Sound'), vol, volVal,
-          ...row('Picture', quality, ctx.qualityNow !== s.quality ? 'next start' : ''),
-          ...row('Mouse up looks down', check('invertY')),
-          ...row('Whole screen while playing', check('fullscreen')),
-          ...row('Guns on the beat (a test)', beat, 'key B'),
-        ),
-        ctx.qualityNow !== s.quality ? h('p', { class: 'note' }, 'The picture setting takes hold when the game is opened again (F5).') : null,
-        button('Back', () => show(back), 'plain small'),
-      );
+        h('div', { class: 'tabs', role: 'tablist' }, PAGES.map((o) => h('button', { class: `tab${o.id === page ? ' on' : ''}`, role: 'tab', 'aria-selected': String(o.id === page), onclick: press(() => ((page = o.id), (waiting = null), (said = ''), show('settings'), root.querySelector('.tab.on').focus())) }, o.name))),
+        h('div', { class: 'rows' }, p.keys ? keyRows() : p.rows.map(row)),
+        h('div', { class: 'foot' }, word('Back', () => show(back), 'small'), word('Put this page back as it was', put, 'small quiet')));
     },
 
-    pause: () =>
-      sheet(
-        '',
-        h('h2', {}, 'Paused'),
-        h('div', { class: 'sub' }, ctx.levelName()),
-        button('Back to it', () => ctx.resume()),
-        h('div', {}, button('Start the level again', () => ctx.restart(), 'plain small'), button('Leave', () => ctx.leave(), 'plain small')),
-        h('div', {}, button('How to play', () => show('how', 'pause'), 'plain small'), button('Settings', () => show('settings', 'pause'), 'plain small')),
-      ),
+    pause: () => {
+      const now = ctx.now();
+      return h('div', { class: 'front pause' },
+        h('h2', {}, now.name),
+        h('nav', {},
+          word('Back to it', () => ctx.resume(), 'first'),
+          word('Start again', () => ctx.restart()),
+          word('Settings', () => show('settings', 'pause')),
+          word('How to play', () => show('how', 'pause')),
+          word('Leave', () => ctx.leave())),
+        h('aside', { class: 'slip' },
+          h('p', { class: 'big' }, now.goal),
+          h('div', { class: 'ledger' },
+            now.stars ? entry('Gold stars', stars(now.found, now.stars)) : null,
+            entry('Outlaws left', String(now.left)),
+            entry('Time', clock(now.time)),
+            entry('The outlaws', now.hard))));
+    },
 
     cleared: () => {
       const s = data.stats;
       const acc = s.shots ? Math.round((100 * s.hits) / s.shots) : 0;
       const [gun, men] = Object.entries(s.guns).sort((a, b) => b[1] - a[1])[0] ?? [];
-      const rows = [
-        ['Time', `${clock(s.time)}${s.time <= data.par ? '  (under par)' : `  (par ${clock(data.par)})`}`],
-        data.boss && s.bossAt !== null ? [`${data.boss} fell at`, clock(s.bossAt)] : null,
-        ['Outlaws down', `${s.kills} of ${data.outlaws}`],
-        ['Shots fired', String(s.shots)],
-        ['Shots that hit', `${acc}%`],
-        ['Head shots', String(s.headshots)],
-        s.longest ? ['Longest shot', `${Math.round(s.longest)} m`] : null,
-        gun ? ['Best gun', `${WEAPONS[gun].name}, ${men} ${men === 1 ? 'man' : 'men'}`] : null,
-        ['Things broken', String(s.smashed)],
-        data.secrets ? ['Hidden places', `${s.secrets} of ${data.secrets}`] : null,
-        ['Health lost', String(Math.round(s.damageTaken))],
-      ].filter(Boolean);
-      return sheet(
-        '',
-        h('div', { class: 'sub' }, data.name),
-        h('h2', {}, 'Level cleared'),
-        data.stars ? h('div', { class: 'won' }, stars(s.stars, data.stars)) : null,
-        h('div', { class: 'bounty' }, `$${s.bounty}`),
-        h('div', { class: 'sub' }, data.best ? 'Your best bounty here' : 'Bounty'),
-        h('div', { class: 'stats' }, rows.flatMap(([a, b]) => [h('div', {}, a), h('div', {}, b)])),
-        rule(),
-        button('Choose a level', () => ctx.leave()),
-        h('div', {}, button('Play it again', () => ctx.restart(), 'plain small')),
-      );
+      const after = ctx.levels.findIndex((l) => l.name === data.name) + 1;
+      return h('div', { class: 'paper paid' },
+        h('h2', {}, 'Paid in full'),
+        h('p', { class: 'big' }, data.boss ? `For ${data.boss}, of ${data.name.replace(/^The /, 'the ')}, and ${data.outlaws > 1 ? 'the men with him' : 'no one else'}` : data.name),
+        h('div', { class: 'sum' }, money(s.bounty), stars(s.stars, data.stars)),
+        data.best ? h('p', { class: 'best' }, 'More than you ever got here') : null,
+        h('div', { class: 'ledger' },
+          entry('Time', clock(s.time), s.time <= data.par ? 'good' : ''),
+          entry('A quick man needs', clock(data.par)),
+          data.boss && s.bossAt !== null ? entry(`${data.boss} fell at`, clock(s.bossAt)) : null,
+          entry('Outlaws down', `${s.kills} of ${data.outlaws}`),
+          entry('Shots fired', String(s.shots)),
+          entry('Shots that hit', `${acc}%`),
+          entry('Hits to the head', String(s.headshots)),
+          s.longest ? entry('Longest shot', `${Math.round(s.longest)} m`) : null,
+          gun ? entry('Busiest gun', `${WEAPONS[gun].name}, ${men} ${men === 1 ? 'man' : 'men'}`) : null,
+          entry('Things broken', String(s.smashed)),
+          data.secrets ? entry('Hidden places', `${s.secrets} of ${data.secrets}`) : null,
+          entry('Health lost', String(Math.round(s.damageTaken)))),
+        h('div', { class: 'foot' },
+          ctx.levels[after] ? word(`Ride on to ${ctx.levels[after].name}`, () => ctx.start(after), 'go') : word('The wanted men', () => ctx.leave(), 'go'),
+          word('Do it again', () => ctx.restart(), 'small'),
+          ctx.levels[after] ? word('The wanted men', () => ctx.leave(), 'small quiet') : null));
     },
 
     dead: () =>
-      sheet(
-        '',
-        h('div', { class: 'sub' }, data.name),
-        h('h2', {}, data.fell ? 'Left behind' : 'You fell'),
-        h('p', {}, data.fell ? `The train went on without you, with ${data.left} ${data.left === 1 ? 'outlaw' : 'outlaws'} still on it.` : `${data.left} ${data.left === 1 ? 'outlaw' : 'outlaws'} still standing after ${clock(data.time)}.`),
-        data.stars ? h('p', {}, stars(data.found, data.stars), ` ${data.found} of ${data.stars} gold stars found`) : null,
-        rule(),
-        button('Try again', () => ctx.restart()),
-        h('div', {}, button('Levels', () => ctx.leave(), 'plain small')),
-      ),
+      h('div', { class: 'front grave' },
+        h('h2', {}, data.fell ? 'Left behind' : 'Here lies a stranger'),
+        h('p', { class: 'big' }, data.fell ? 'The train went on without you.' : `${data.name}, after ${clock(data.time)}.`),
+        h('p', {}, `${number(data.left)} ${data.left === 1 ? 'outlaw' : 'outlaws'} still standing.`),
+        data.stars ? h('p', { class: 'found' }, stars(data.found, data.stars)) : null,
+        h('nav', {}, word('Get up and try again', () => ctx.restart(), 'first'), word('The wanted men', () => ctx.leave()))),
   };
 
   function show(name, from) {
     if (from) back = from;
+    if (name !== 'settings') waiting = null;
+    const same = screen === name;
+    const at = same ? root.querySelector('.rows')?.scrollTop : 0;
     screen = name;
+    root.className = `on-${name}`;
     root.replaceChildren(SCREENS[name]());
     root.hidden = false;
-    root.classList.toggle('clear', false);
+    document.body.classList.add('still'); // the words of the game itself make room
+    if (same && at) root.querySelector('.rows').scrollTop = at;
   }
 
+  // A key for the Keys page is caught before anything else hears it.
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape' || root.hidden) return;
-    if (screen === 'how' || screen === 'settings') show(back);
-    else if (screen === 'levels') show('title');
+    if (!waiting || root.hidden) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.code === 'Escape') give();
+    else if (e.code === 'Backspace' || e.code === 'Delete') give(null);
+    else if (mayBind(sameKey(e.code))) give(sameKey(e.code));
+  }, true);
+  window.addEventListener('mousedown', (e) => {
+    if (!waiting || root.hidden) return;
+    // The first button also presses what is on the page: on another field it means that field.
+    if (e.button === 0 && e.target.closest?.('button')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    give(`Mouse${e.button}`);
+  }, true);
+
+  window.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
+    if (e.code === 'Escape') {
+      if (screen === 'how' || screen === 'settings') show(back);
+      else if (screen === 'levels') show('title');
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.code];
+    const on = document.activeElement;
+    if (!step || (on?.type === 'range' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight'))) return;
+    const all = [...root.querySelectorAll('button:not(:disabled), input')];
+    if (!all.length) return;
+    e.preventDefault();
+    const i = all.indexOf(on);
+    all[i < 0 ? 0 : (i + step + all.length) % all.length].focus({ focusVisible: true });
   });
 
   return {
@@ -219,11 +350,14 @@ export function makeMenu(root, ctx) {
       return root.hidden ? null : screen;
     },
     show(name, d = null) {
-      data = d ?? data;
+      if (name !== 'levels') data = d ?? data;
+      if (name === 'levels') picked = d;
       show(name);
     },
     hide() {
+      waiting = null;
       root.hidden = true;
+      document.body.classList.remove('still');
       screen = null;
     },
   };

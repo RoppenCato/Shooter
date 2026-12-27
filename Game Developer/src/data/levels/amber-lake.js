@@ -233,14 +233,15 @@ const trees = [
 export default {
   id: 'amber-lake',
   name: 'Amber Lake',
-  brief: "Ezra Shrike's gang came over the bridges on the morning of the harvest fair and took Brandt's Brewery, out on its island in Amber Lake. The village ran. Cross the islands and bring him down: he sits at the top of the brewhouse, where the malt is kept. The water is no wall. Where it is shallow you wade; where it is deep you swim, slowly, with your gun put away. His men will not follow you in.",
+  brief: "On the morning of the harvest fair Shrike came over the bridges and took Brandt's Brewery. The village ran. He sits at the top of the brewhouse, where the malt is kept. You can wade the shallows and swim the deep, but not with a gun in your hand.",
   sky: 'dawn',
   haze: 0.75,
   seed: 1886,
   par: 900,
   bounds: [-112.5, -64.5, 103.5, 97.5],
   spawn: { at: [-86, -59], y: L, yaw: 180 }, // on the shore road, coming into the village from the north
-  goal: { type: 'boss', enemy: 'shrike' },
+  front: { at: [-58, 6], y: 9, yaw: 300, pitch: 4 }, // over the water to the brewery
+  goal: { type: 'boss', enemy: 'shrike', said: "Throws full barrels. Shoot them in the air. When the mallet comes down, jump." },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   land,
   water: { y: WATER },
@@ -251,7 +252,7 @@ export default {
   // (One turn of the wheel is Hank, SD's loop of eight seconds and eight paddles.)
   wheels: [{ at: [WHEELHOUSE[0] + WHEEL.x, L + WHEEL.y, WHEELHOUSE[1]], r: WHEEL.r, wide: WHEEL.wide, axis: 'x', turn: (2 * Math.PI) / 8 }],
   // For the ear alone (src/audio/sound.js): the level's own set of sounds, and where the works are heard from.
-  sounds: ['wave-5-lake', 'wave-4-hotel'], // the hotel's set for the bottle rack's sound (a hidden door)
+  sounds: ['wave-5-lake', 'wave-4-hotel', 'wave-9-bosses/boss_cask', 'wave-9-bosses/boss_slam'], // the hotel's set for the bottle rack's sound (a hidden door)
   ear: {
     wheel: [WHEELHOUSE[0] + WHEEL.x, L + WHEEL.y, WHEELHOUSE[1]],
     engine: [ENGINE[0], L + 1.5, ENGINE[1]],
@@ -406,7 +407,7 @@ export default {
     { id: 'mash', type: 'shotgunner', post: 'brewhouse/mash', leash: 6 },
     { id: 'loft', type: 'gunman', post: 'brewhouse/loft', leash: 6 },
     { id: 'hoist', type: 'rifleman', post: 'brewhouse/hoist', hold: true },
-    { id: 'shrike', type: 'boss', post: 'brewhouse/boss', name: 'Ezra Shrike', bounty: 900 },
+    { id: 'shrike', type: 'boss', post: 'brewhouse/boss', name: 'Ezra Shrike', bounty: 900, fight: 'casks' },
     // The hill.
     { id: 'hill-door', type: 'gunman', post: 'brewhouse/hill door', leash: 9 },
     { id: 'malt', type: 'gunman', post: 'malthouse/floor', leash: 7 },

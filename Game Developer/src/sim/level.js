@@ -7,6 +7,7 @@ import { makeWorld, blockedAt, gather } from './collide.js';
 import { makeNav, cloneNav, findPath, mark, standAt, nodeX, nodeZ } from './nav.js';
 import { PROPS } from '../data/props.js';
 import { ENEMIES, ENEMY_BODY } from '../data/enemies.js';
+import { FIGHTS } from '../data/bosses.js';
 import { PICKUPS } from '../data/pickups.js';
 import { SKIES } from '../data/skies.js';
 import { PLAYER } from '../data/player.js';
@@ -636,7 +637,23 @@ export function readLevel(data, plans = PLANS) {
     // His round: [x, z], or [x, z, y] for a stop on another floor.
     const patrol = (e.patrol ?? []).filter((q) => Array.isArray(q) && q.length >= 2 && q.every(Number.isFinite)).map((q) => [q[0], q[1], num(q[2], y)]);
     if (e.carries && !PICKUPS[e.carries]) say(`The outlaw "${eid}" carries "${e.carries}", which the game does not know.`);
-    enemies.push({ id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null });
+    // A wanted man's own fight (src/data/bosses.js) and the places it uses: posts, or { at: [x, z], y, face }.
+    let fight = null;
+    if (e.fight) {
+      const kind = typeof e.fight === 'string' ? e.fight : e.fight.kind;
+      if (!FIGHTS[kind]) say(`The outlaw "${eid}" has the fight "${kind}", which the game does not know; they are ${Object.keys(FIGHTS).join(', ')}.`);
+      else {
+        fight = { kind, posts: [], to: e.fight.to ?? null, via: null };
+        const via = twoNumbers(e.fight.via);
+        if (via) fight.via = { x: via[0], y: floorAt(world, via[0], via[1], ENEMY_BODY.r, base(via[0], via[1])), z: via[1] };
+        for (const raw of e.fight.posts ?? []) {
+          const q = local(typeof raw === 'string' ? { post: raw } : raw, `The fight of "${eid}"`);
+          const to = twoNumbers(q.at);
+          if (to) fight.posts.push({ x: to[0], y: num(q.y, floorAt(world, to[0], to[1], ENEMY_BODY.r, base(to[0], to[1]))), z: to[1], yaw: (num(q.face, 180) * Math.PI) / 180 });
+        }
+      }
+    }
+    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null });
   }
 
   // The pickups
@@ -688,7 +705,7 @@ export function readLevel(data, plans = PLANS) {
   }
 
   // The goal
-  const goal = data.goal?.type === 'boss' ? { type: 'boss', enemy: data.goal.enemy } : { type: 'all' };
+  const goal = data.goal?.type === 'boss' ? { type: 'boss', enemy: data.goal.enemy, said: data.goal.said ?? null } : { type: 'all' };
   if (data.goal && data.goal.type !== 'boss' && data.goal.type !== 'all') say(`The goal "${data.goal.type}" does not exist; it is "boss" (bring down one named outlaw) or "all".`);
   if (goal.type === 'boss' && !enemyIds.has(goal.enemy)) say(`The goal is to bring down "${goal.enemy}", but no outlaw has that id.`);
   goal.stars = stars;
@@ -712,6 +729,11 @@ export function readLevel(data, plans = PLANS) {
       const there = way && Math.abs(way[way.length - 1][2] - e.y) < 0.6;
       // A man above the ground with no stair to him holds his post (a roof, a balcony reached by a ladder); a
       // man on the ground must be reachable.
+      for (const q of [...(e.fight?.posts ?? []), ...(e.fight?.via ? [e.fight.via] : [])]) {
+        const on = findPath(open, e.x, e.y, e.z, q.x, q.y, q.z, 400000);
+        const end = on?.[on.length - 1];
+        if (!end || Math.hypot(end[0] - q.x, end[1] - q.z) > 0.6 || Math.abs(end[2] - q.y) > 0.6) say(`The outlaw "${e.id}" cannot get to (${q.x.toFixed(1)}, ${q.z.toFixed(1)}), a place of his fight.`);
+      }
       if (!there && e.y > 0.6) e.hold = true;
       else if (!there) say(`The outlaw "${e.id}" at (${e.x}, ${e.z}) cannot be walked to from the start.`);
     }
@@ -787,6 +809,8 @@ export function readLevel(data, plans = PLANS) {
     pickups,
     secrets,
     goal,
+    // Where the title's picture is taken from: [x, z], the eye's height, which way (degrees), how near.
+    front: data.front ? { x: data.front.at[0], z: data.front.at[1], y: data.front.y ?? 1.7, yaw: ((data.front.yaw ?? 0) * Math.PI) / 180, pitch: ((data.front.pitch ?? 0) * Math.PI) / 180, zoom: data.front.zoom ?? 0.8, drift: data.front.drift ?? 0.6 } : null,
     train,
     land,
     water,

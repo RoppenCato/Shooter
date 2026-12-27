@@ -215,11 +215,11 @@ const { BF, G, F1, F2 } = HOTEL;
 export default {
   id: 'canyon-queen',
   name: 'The Canyon Queen',
-  brief: 'Colonel Rook and his gang hold the Canyon Queen, the grand hotel on the mesa. Go up the mountain path and over the bridge, and bring him down. His rooms are locked, and the key is kept in the vault in the basement. There are more ways into that basement than the stairs.',
+  brief: "Rook was never a colonel. He has taken the whole hotel, kept the best rooms for himself and locked them. The key is in the vault, and the vault is in the basement. The stairs are not the only way down.",
   sky: 'mansion',
   queen: true, // Virgil, AD's land, bridge and small houses round it (assets/models/queen/queen.js)
   // For the ear alone (src/audio/sound.js): where the air changes, after Hank, SD's table of 2026-12-27.
-  sounds: ['wave-4-hotel'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-4-hotel', 'wave-9-bosses/boss_whistle', 'wave-9-bosses/boss_sabre', 'wave-9-bosses/boss_cut'], // this level's own set of sound: fetched when it starts, not with the first load
   air: {
     slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
     bridge: [[-3, -4, 3, 18]],
@@ -235,7 +235,8 @@ export default {
   par: 780,
   bounds: [-64, -92, 64, 112],
   spawn: { at: [-36, 106], y: 8, yaw: 0 }, // at the foot of the path, looking up it
-  goal: { type: 'boss', enemy: 'rook' },
+  front: { at: [2.2, 27], y: 21.9, yaw: 8, pitch: 9 }, // out of the slot: the bridge and the house
+  goal: { type: 'boss', enemy: 'rook', said: "Runs at you with his sabre, in a straight line. Step aside." },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   land,
   scatter: { sage: 260, chamisa: 90, grass: 520 },
@@ -439,7 +440,7 @@ export default {
     { id: 'digger', type: 'gunman', at: [-12, BRANCH], y: FLOOR, face: 270, hold: true },
     // The colonel, in his rooms on the second floor, and the man he keeps by him.
     { id: 'aide', type: 'gunman', post: 'hotel/suite window' },
-    { id: 'rook', type: 'boss', post: 'hotel/suite', name: 'Colonel Rook', bounty: 750 },
+    { id: 'rook', type: 'boss', post: 'hotel/suite', name: 'Colonel Rook', bounty: 750, fight: 'sabre' },
   ],
 
   pickups: [

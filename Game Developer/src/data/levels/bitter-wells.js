@@ -16,13 +16,14 @@
 export default {
   id: 'bitter-wells',
   name: 'Bitter Wells',
-  brief: 'The gang holds the town. Their boss is in the freight office at the north end of the street.',
+  brief: "Crane's gang has had the town for nine days. Nobody pays for whiskey and nobody opens a shutter. He does his counting in the freight office, at the north end of the street.",
   sky: 'golden',
   seed: 1881,
   par: 360,
   bounds: [-54, -62, 54, 48],
   spawn: { at: [-15.5, 38.5], yaw: 270 }, // inside the livery stable, looking out of its open doors
-  goal: { type: 'boss', enemy: 'boss' },
+  front: { at: [4.2, 30.5], y: 1.8, yaw: 6, pitch: 5 }, // up the street, the hotel at its end
+  goal: { type: 'boss', enemy: 'boss', said: "Lets the other man draw first. Six shots, and then he has to load." },
   roads: [
     { from: [0, 48], to: [0, -6], width: 13 },
     { from: [-54, 13.5], to: [54, 13.5], width: 5 },
@@ -308,7 +309,7 @@ export default {
     { id: 'yard1', type: 'gunman', at: [-7, -32], face: 180, patrol: [[7, -34.5]] },
     { id: 'yard2', type: 'shotgunner', at: [2.5, -38], face: 180 },
     { id: 'freight2', type: 'rifleman', at: [7.5, -44.5], face: 180, hold: true },
-    { id: 'boss', type: 'boss', name: 'Josiah Crane', at: [3, -51], face: 180 },
+    { id: 'boss', type: 'boss', name: 'Josiah Crane', at: [3, -51], face: 180, fight: 'duel' },
   ],
 
   pickups: [

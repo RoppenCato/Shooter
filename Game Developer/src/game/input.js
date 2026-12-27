@@ -1,26 +1,47 @@
-// The mouse and the keys, turned into what the player means. The game is given intents, never results.
-//
-// Robin's keys (2026-12-22): Mouse 1 fire, Mouse 2 the gun's second way of shooting, R and Mouse 4 reload,
-// E use, Space jump, Shift sneak, Ctrl crouch. Added by Wade, GD ("mine"): W A S D (or the arrows) to move,
-// 1 2 3 and the wheel for the guns, Q for the gun before, C as a second crouch key.
+// The mouse and the keys, turned into what the player means. The game is given intents, never results. Which key does
+// what is the player's own (src/game/keys.js has Robin's keys, the ones a new player gets).
 //
 // A browser has habits a shooter must stop: Mouse 4 means "back", Ctrl+S saves the page, Ctrl+R reloads it,
 // and Ctrl+W shuts the tab (crouching while walking forward). The first ones are refused here. Ctrl+W cannot be
 // refused in a tab, only in full screen with the keyboard held, so the game asks for full screen when it starts,
 // main.js asks "leave the page?" as a last guard, and C crouches too.
 
+import { ACTIONS, sameKey } from './keys.js';
+
 const SENS = 0.0022; // radians a pixel at sensitivity 1
+const GUNS = ['revolver', 'rifle', 'shotgun', 'sawnoff', 'longrifle', 'knife', 'last'];
 
 export function makeInput(canvas, settings, hooks = {}) {
-  const keys = new Set();
-  const st = { yaw: 0, pitch: 0, fire: false, alt: false, firePressed: false, altPressed: false, jump: false, reload: false, use: false, weapon: null, cycle: 0, locked: false };
+  const keys = new Set(); // the keys and buttons down now
+  const st = { yaw: 0, pitch: 0, firePressed: false, altPressed: false, jump: false, reload: false, use: false, beat: false, weapon: null, cycle: 0, locked: false };
+  // What one press switches on and the next one off, where the player has asked for that.
+  const stays = { sneak: false, crouch: false, alt: false };
   let zoom = 1;
+  let sights = false; // the gun in the hand has sights that are held up (main.js says so)
+
+  const down = (id) => settings.keys[id].some((c) => c && keys.has(c));
+  const actionOf = (code) => ACTIONS.find(([id]) => settings.keys[id].includes(code))?.[0] ?? null;
+
+  /** A key or a button went down. */
+  function press(code) {
+    keys.add(code);
+    if (!st.locked) return;
+    const id = actionOf(code);
+    if (id === 'fire') st.firePressed = true;
+    else if (id === 'alt') {
+      st.altPressed = true;
+      if (settings.aimToggle && sights) stays.alt = !stays.alt;
+    } else if (id === 'sneak') stays.sneak = settings.sneakToggle && !stays.sneak;
+    else if (id === 'crouch') stays.crouch = settings.crouchToggle && !stays.crouch;
+    else if (id === 'jump' || id === 'reload' || id === 'use' || id === 'beat') st[id] = true;
+    else if (GUNS.includes(id)) st.weapon = id;
+  }
 
   const onMove = (e) => {
     if (!st.locked) return;
     // Now and then a browser reports one wild jump of the mouse; a real hand does not move that far in a frame.
     if (Math.abs(e.movementX) > 500 || Math.abs(e.movementY) > 500) return;
-    const k = SENS * settings.sensitivity * zoom;
+    const k = SENS * settings.sensitivity * zoom * (zoom < 0.97 ? settings.aimSpeed : 1);
     st.yaw -= e.movementX * k;
     st.pitch -= e.movementY * k * (settings.invertY ? -1 : 1);
     st.pitch = Math.max(-1.5, Math.min(1.5, st.pitch));
@@ -29,18 +50,11 @@ export function makeInput(canvas, settings, hooks = {}) {
     if (e.button >= 3) e.preventDefault();
     if (!st.locked) return;
     e.preventDefault();
-    if (e.button === 0) {
-      st.fire = true;
-      st.firePressed = true;
-    } else if (e.button === 2) {
-      st.alt = true;
-      st.altPressed = true;
-    } else if (e.button === 3) st.reload = true;
+    press(`Mouse${e.button}`);
   };
   const onUp = (e) => {
     if (e.button >= 3) e.preventDefault();
-    if (e.button === 0) st.fire = false;
-    else if (e.button === 2) st.alt = false;
+    keys.delete(`Mouse${e.button}`);
   };
   const stop = (e) => {
     if (st.locked || e.button >= 3) e.preventDefault();
@@ -48,31 +62,18 @@ export function makeInput(canvas, settings, hooks = {}) {
   const onWheel = (e) => {
     if (!st.locked) return;
     e.preventDefault();
-    if (e.deltaY) st.cycle = e.deltaY > 0 ? 1 : -1;
+    if (e.deltaY && settings.wheel) st.cycle = e.deltaY > 0 ? 1 : -1;
   };
   const onKey = (e) => {
     if (st.locked && !/^F\d+$/.test(e.code)) e.preventDefault();
     else if (e.ctrlKey && ['KeyS', 'KeyD', 'KeyR', 'KeyE', 'KeyA'].includes(e.code)) e.preventDefault();
     if (e.repeat) return;
-    keys.add(e.code);
-    if (!st.locked) return;
-    if (e.code === 'Space') st.jump = true;
-    else if (e.code === 'KeyR') st.reload = true;
-    else if (e.code === 'KeyE') st.use = true;
-    else if (e.code === 'Digit1') st.weapon = 'revolver';
-    else if (e.code === 'Digit2') st.weapon = 'rifle';
-    else if (e.code === 'Digit3') st.weapon = 'shotgun';
-    else if (e.code === 'Digit4') st.weapon = 'sawnoff';
-    else if (e.code === 'Digit5') st.weapon = 'longrifle';
-    else if (e.code === 'Digit6') st.weapon = 'knife';
-    else if (e.code === 'KeyQ') st.weapon = 'last';
-    else if (e.code === 'KeyB') st.beat = true; // the beat test: the guns on the beat, or as before
+    press(sameKey(e.code));
   };
-  const onKeyUp = (e) => keys.delete(e.code);
+  const onKeyUp = (e) => keys.delete(sameKey(e.code));
   const release = () => {
     keys.clear();
-    st.fire = false;
-    st.alt = false;
+    stays.sneak = stays.crouch = stays.alt = false;
   };
   const onLock = () => {
     st.locked = document.pointerLockElement === canvas;
@@ -92,8 +93,6 @@ export function makeInput(canvas, settings, hooks = {}) {
   document.addEventListener('pointerlockchange', onLock);
   document.addEventListener('pointerlockerror', () => hooks.onLockError?.());
 
-  const down = (...codes) => codes.some((c) => keys.has(c));
-
   return {
     get locked() {
       return st.locked;
@@ -108,6 +107,12 @@ export function makeInput(canvas, settings, hooks = {}) {
       st.yaw = yaw;
       st.pitch = pitch;
     },
+    /** Does the gun in the hand have sights to hold up? A gun put away lets them down. */
+    setSights(on) {
+      if (sights === on) return;
+      sights = on;
+      stays.alt = false;
+    },
     /** The sights narrow the view; the mouse slows to match. */
     setZoom(z) {
       zoom = z;
@@ -117,7 +122,7 @@ export function makeInput(canvas, settings, hooks = {}) {
       if (fullscreen && !document.fullscreenElement) {
         document.documentElement
           .requestFullscreen({ navigationUI: 'hide' })
-          .then(() => navigator.keyboard?.lock?.(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyE', 'KeyC', 'KeyQ', 'KeyB', 'KeyF', 'KeyT', 'KeyN', 'Space', 'Tab']))
+          .then(() => navigator.keyboard?.lock?.([...new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyN', 'Tab', ...Object.values(settings.keys).flat()])].filter((c) => c && !/^(Mouse|Shift|Control|Alt)/.test(c))))
           .catch(() => {});
       }
       try {
@@ -137,16 +142,16 @@ export function makeInput(canvas, settings, hooks = {}) {
     /** What the player means for one step of the game. Presses are handed over once. */
     take() {
       const out = {
-        fwd: (down('KeyW', 'ArrowUp') ? 1 : 0) - (down('KeyS', 'ArrowDown') ? 1 : 0),
-        strafe: (down('KeyD', 'ArrowRight') ? 1 : 0) - (down('KeyA', 'ArrowLeft') ? 1 : 0),
+        fwd: (down('fwd') ? 1 : 0) - (down('back') ? 1 : 0),
+        strafe: (down('right') ? 1 : 0) - (down('left') ? 1 : 0),
         yaw: st.yaw,
         pitch: st.pitch,
         jump: st.jump,
-        crouch: down('ControlLeft', 'ControlRight', 'KeyC'),
-        sneak: down('ShiftLeft', 'ShiftRight'),
-        fire: st.fire || st.firePressed,
+        crouch: settings.crouchToggle ? stays.crouch : down('crouch'),
+        sneak: settings.sneakToggle ? stays.sneak : down('sneak'),
+        fire: down('fire') || st.firePressed,
         firePressed: st.firePressed,
-        alt: st.alt || st.altPressed,
+        alt: (settings.aimToggle && sights ? stays.alt : down('alt')) || st.altPressed,
         altPressed: st.altPressed,
         reload: st.reload,
         use: st.use,

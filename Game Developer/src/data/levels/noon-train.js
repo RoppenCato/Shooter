@@ -18,20 +18,21 @@ const stock = at('stock');
 export default {
   id: 'noon-train',
   name: 'The Noon Train',
-  brief: 'Slim Hollis and his gang have taken the noon train. Work your way forward from the caboose, through the cars or over their roofs, and bring him down at the engine. Fall off and the train goes on without you.',
+  brief: "Hollis got on the noon train and never bought a ticket. Work your way from the caboose to the engine, through the cars or over the roofs. Fall off, and the train goes on without you.",
   sky: 'noon',
   seed: 1883,
   par: 420,
   bounds: [-12.25, -94, 12.25, 94],
   spawn: { at: [0, at('caboose')[1] + 2.6], y: 1.2, yaw: 0 }, // in the caboose, looking up the train
-  goal: { type: 'boss', enemy: 'hollis' },
+  front: { at: [7, -93], y: 2.0, yaw: 152, pitch: 5 }, // beside the engine, the whole train behind it
+  goal: { type: 'boss', enemy: 'hollis', said: "Opens the valve when he is losing, and runs along the boiler. Steam burns." },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
   // Metres a second (about 47 km an hour), and the length of a rail: a joint knocks under the wheels every 0.6 s,
   // which is one beat of the level's music at 100 beats a minute (Hank, SD's number: his wheels keep that time).
   train: { speed: 13, rail: 7.8 },
   // This level's own sounds, fetched when it starts and not with the first load: the train's long loops (the
   // rest of that set is heard in other places too: a plate breaking, a fall).
-  sounds: ['wave-3-train/train_bed', 'wave-3-train/train_wind', 'wave-3-train/train_engine', 'wave-3-train/car_rattle'],
+  sounds: ['wave-3-train/train_bed', 'wave-3-train/train_wind', 'wave-3-train/train_engine', 'wave-3-train/car_rattle', 'wave-9-bosses/boss_steam'],
   hear: 0.6, // over the wheels and the wind the outlaws hear less far than in a street
   houses,
 
@@ -65,7 +66,7 @@ export default {
     { id: 'clerk', type: 'gunman', post: 'express/cage' },
     // On the firewood, looking back over the roofs; and the leader in the cab.
     { id: 'woodpile', type: 'rifleman', post: 'tender/top' },
-    { id: 'hollis', type: 'boss', post: 'engine/cab', name: 'Slim Hollis', bounty: 500 },
+    { id: 'hollis', type: 'boss', post: 'engine/cab', name: 'Slim Hollis', bounty: 500, fight: { kind: 'steam', posts: ['engine/front', 'engine/cab'] } },
   ],
 
   pickups: [

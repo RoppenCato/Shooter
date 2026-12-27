@@ -215,6 +215,12 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-27: the circus's paper is the old engraved prints, in Virgil, AD's chat: "Yeah thia paper looks much better.
   Now it needs to be connected and fit with circusbuildings, tents and normal buildings so you cqn build a big circus
   event level", with a fun house, a mirror house and a shooting range.
+- 2026-12-27: every boss has a fight of his own: "Make the bosses have something special to them that makes them feel
+  different. Like the one in the circus can be a clown qnd mid fight he runs into "crazy house" and you fight him there."
+  So the circus's boss is a clown, and halfway he flees into the crooked house. What the other five do is Wade, GD's (mine).
+- 2026-12-27: the words and the screens get a look of their own: "Update the texts and UI so it looks much better. Right now
+  it looka very "ai". Try to give it an art direction. Also update the main menu and the in game menu. Add settings etc."
+  In the game now: Wade, GD's first look (mine), "a printer's shop in 1880". Virgil, AD makes three to pick from; Robin picks.
 
 ## Open questions
 

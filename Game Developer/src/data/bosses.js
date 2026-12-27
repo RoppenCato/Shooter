@@ -1,0 +1,131 @@
+// The six wanted men, each with a fight of his own (Robin, 2026-12-27: "Make the bosses have something special to
+// them that makes them feel different. Like the one in the circus can be a clown qnd mid fight he runs into "crazy
+// house" and you fight him there."). The clown and his flight are Robin's; the other five, and every number here, are
+// Wade, GD's ("mine"). Metres, seconds, and parts of his health (0.5 is half). A level gives a man his fight by its
+// name, and the places it uses: `fight: { kind: 'clown', posts: [...] }`. The rules are in src/sim/bosses.js.
+//
+//   phases  when his health comes down to these parts he does what is his. No single ball takes him past the next
+//           one, so nobody misses it.
+//   health  his own, more than the 240 of before, so a coach gun does not end him before he has shown what he can.
+//   keep    while he does it and runs to his next place he loses no more than this much below that part.
+//   open    a hit while he is open (loading, out of breath) does this many times its harm.
+//   says    the line on the screen when he does a thing; %s is his name, %to where his level sends him (docs/names.md).
+
+export const FIGHTS = {
+  // Josiah Crane: the fast gun. He lets you draw first. Three shots in a row, and after six he must
+  // load: that is the moment. From half his health he empties the whole gun at once.
+  duel: {
+    health: 400,
+    phases: [0.5],
+    open: 1.5,
+    near: 24, // he waits for the draw only this near
+    wait: 3, // seconds he waits for you
+    draw: 0.35, // his aim when he draws
+    rounds: 6,
+    burst: 3,
+    gap: 0.26, // between the shots of a row
+    follow: 0.5, // the chance of the second and third shot against the first's
+    reload: 2.4,
+    late: { burst: 6, gap: 0.2 },
+    says: { duel: '%s waits for you to draw.', reload: '%s is loading!', angry: '%s empties his gun!' },
+  },
+  // Silas Varn: dynamite, thrown to drive you out of cover; hit him as he throws and it falls at his
+  // own feet. At half his health he puts out every lamp in the cabin, and only the candle on his hat is left.
+  dynamite: {
+    health: 360,
+    phases: [0.5],
+    keep: 0.1,
+    open: 1,
+    first: 1.6, // seconds into the fight before the first stick
+    every: [4, 6],
+    near: 3.4,
+    far: 24,
+    throw: 0.7,
+    snuff: 0.6,
+    dark: 11, // metres round him in which the lamps go out
+    run: 4.6,
+    lost: 7,
+    leash: 6,
+    says: { snuff: '%s puts out the lamps. Look for his candle.', drops: '%s drops the dynamite!' },
+  },
+  // Slim Hollis, on the train: steam. Twice he pulls the valve, the cab fills with steam that burns and hides him,
+  // and he is gone along the boiler to the engine's front, and back again.
+  steam: {
+    health: 400,
+    phases: [0.67, 0.34],
+    keep: 0.08,
+    open: 1,
+    valve: 0.6,
+    run: 5.4,
+    lost: 9,
+    leash: 5,
+    says: { valve: '%s opens the valve. The steam burns!' },
+  },
+  // Colonel Rook, in the grand hotel: the officer. He runs at you with his sabre, straight; step aside and he is out of
+  // breath. Twice his bugle calls his guards, and two of those still alive come.
+  sabre: {
+    health: 500,
+    phases: [0.7, 0.4],
+    keep: 0.08,
+    open: 1.75,
+    first: 2,
+    every: [3.6, 5.6],
+    near: 2.2,
+    far: 11,
+    raise: 0.8, // the warning
+    charge: 1.4,
+    speed: 8,
+    reach: 1.05,
+    damage: 26,
+    push: 1.6,
+    spent: 1.8,
+    whistle: 0.8,
+    guards: 2,
+    call: 42, // metres his whistle is heard
+    says: { whistle: '%s calls his guards!', alone: '%s calls his guards. Nobody comes.' },
+  },
+  // Ezra Shrike, in the brewhouse: the strong man. He throws full barrels (shoot one in the air and it bursts) and brings
+  // his mallet down on the boards when you come close: jump, and it does nothing. From half his health he throws two.
+  casks: {
+    health: 560,
+    phases: [0.5],
+    open: 1,
+    first: 1.2,
+    every: [3.6, 5.2],
+    near: 3.6,
+    far: 20,
+    lift: 1,
+    again: 0.55,
+    slam: { near: 2.9, raise: 0.65, r: 3.2, damage: 24, every: 2.6 },
+    says: { angry: '%s throws with both hands!' },
+  },
+  // Ambrose Quill: the clown (Robin). At half his health he laughs, and runs for the house his level names (`to`);
+  // on the way he cannot be brought down. In there he fights from room to room, and his laugh tells where he is.
+  clown: {
+    health: 500,
+    phases: [0.5],
+    keep: 0.1,
+    open: 1,
+    laugh: 0.8,
+    run: 7.4, // faster than the player (5.4)
+    lost: 16, // seconds after which he is put in his room if nobody sees him
+    leash: 3,
+    part: 0.11, // he leaves a room when he has lost this much of his health in it
+    stay: 7, // or has been in sight this long
+    close: 2.6, // or you come this close
+    last: 0.12, // with less than this he runs no more
+    again: 6.5, // seconds between his laughs while you look for him
+    says: { flees: '%s runs for %to!' },
+    chase: '%s runs for %to. After him!',
+    goal: '%s is in %to. Follow his laugh',
+  },
+};
+
+/** What flies: how it is thrown (metres a second over the ground, the pull down), and what it does where it ends. */
+export const FLYING = {
+  dynamite: { speed: 9, g: 13, most: 1.3, size: 0.13, fuse: 2.3, bounce: 0.32, r: 3.7, damage: 48, men: 80, things: 130, noise: 45, push: 3 },
+  cask: { speed: 13, g: 9, most: 1.4, size: 0.34, fuse: 5, bounce: 0, r: 1.5, damage: 24, men: 30, things: 60, noise: 14, push: 0 },
+};
+
+/** The steam of the engine: how far it reaches, how long it hangs, what it costs a man who stands in it. */
+export const STEAM = { r: 3, time: 5.5, every: 0.5, damage: 3 };

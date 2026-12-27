@@ -1,0 +1,28 @@
+{
+  "name": "boss_laugh",
+  "category": "wave-9-bosses",
+  "gain": 0.872,
+  "use": "the circus: Quill runs to the next room. Placed at him and moving with him, reach 30 m or more. At his events `flees` and `laugh`. Never the same file twice running. Walls do not dull it: he is found by it",
+  "variations": [
+    {
+      "file": "boss_laugh_1.wav",
+      "seconds": 2.126,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "boss_laugh_2.wav",
+      "seconds": 2.275,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "boss_laugh_3.wav",
+      "seconds": 2.106,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "boss_laugh_4.wav",
+      "seconds": 2.235,
+      "peak_dbfs": -1
+    }
+  ]
+}

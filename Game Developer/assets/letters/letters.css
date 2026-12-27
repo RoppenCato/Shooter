@@ -1,0 +1,7 @@
+/* Our own letters, from the sign painter's alphabets. Made by tools/letters-font.mjs of the art studio. Virgil, AD, 2026-12-27. */
+@font-face { font-family: 'Shooter Fork'; src: url('./fork.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Shooter Slab'; src: url('./slab.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Shooter Slab Thin'; src: url('./slabthin.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Shooter Wedge'; src: url('./wedge.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Shooter Block'; src: url('./block.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Shooter Block Thin'; src: url('./blockthin.ttf') format('truetype'); font-display: block; }

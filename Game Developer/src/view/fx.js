@@ -636,6 +636,57 @@ export function makeFx(scene, quality) {
       const k = Math.min(1, ev.speed / 9);
       dust([ev.x, ev.y + 0.04, ev.z], [0, 0.3, 0], DUST, Math.round(2 + k * 5), 0.9, 0.35 + k * 0.3);
     },
+    /** A fuse that burns: a hot point and the sparks it spits. `k` 1, more as it comes to its end. */
+    fuse(x, y, z, dt, k = 1) {
+      glow.spawn(x, y, z, 0, 0, 0, 0.05, 0.2 * k, 0.12, 2.6, 1.5, 0.5, 1, 0, 0);
+      for (let i = rnd() < (dt * 60 * k) % 1 ? 1 + Math.floor(dt * 60 * k) : Math.floor(dt * 60 * k); i > 0; i--) glow.spawn(x, y, z, r2(-1.3, 1.3), r2(0.3, 2.2), r2(-1.3, 1.3), r2(0.12, 0.3), 0.035, 0.01, 3, 1.9, 0.6, 1, 0.6, 6);
+      if (rnd() < dt * 14) smoke.spawn(x, y + 0.05, z, r2(-0.1, 0.1), r2(0.3, 0.6), r2(-0.1, 0.1), r2(0.6, 1), 0.06, 0.3, 0.5 * lit.r, 0.5 * lit.g, 0.5 * lit.b, 0.3, 0.4, -0.05);
+    },
+    /** A flash of light on steel. */
+    glint(x, y, z) {
+      glow.spawn(x + r2(-0.06, 0.06), y + r2(-0.15, 0.15), z + r2(-0.06, 0.06), 0, 0, 0, 0.09, 0.22, 0.04, 2.2, 2.1, 1.7, 1, 0, 0);
+    },
+    /** Dynamite: a white heart, a ball of fire, dirt and splinters thrown up, and black smoke that hangs. */
+    blast(ev) {
+      const { x, y, z } = ev;
+      glow.spawn(x, y + 0.5, z, 0, 0, 0, 0.12, ev.r * 1.5, ev.r * 2.2, 5, 3.6, 1.9, 1, 0, 0);
+      for (let i = 0; i < 26; i++) {
+        const a = rnd() * Math.PI * 2;
+        const up = r2(0.1, 1);
+        const v = r2(2, 7);
+        glow.spawn(x, y + 0.3, z, Math.cos(a) * v, up * v, Math.sin(a) * v, r2(0.18, 0.42), r2(0.9, 1.7), 0.3, 4, r2(1.4, 2.4), 0.4, 1, 3.2, 0);
+      }
+      for (let i = 0; i < 30; i++) glow.spawn(x, y + 0.2, z, r2(-9, 9), r2(2, 10), r2(-9, 9), r2(0.4, 1), 0.07, 0.015, 3, 1.5, 0.4, 1, 0.8, 9.8);
+      for (let i = 0; i < 16; i++) {
+        const a = rnd() * Math.PI * 2;
+        const k = r2(0.1, 0.24);
+        smoke.spawn(x + Math.cos(a) * 0.4, y + r2(0.2, 1), z + Math.sin(a) * 0.4, Math.cos(a) * r2(0.6, 2.6), r2(0.8, 2.6), Math.sin(a) * r2(0.6, 2.6), r2(1.6, 3), 0.8, r2(2, 3.2), k * lit.r, k * lit.g, k * lit.b, 0.6, 1.4, -0.12);
+      }
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        dust([x, y + 0.1, z], [Math.cos(a), 0.7, Math.sin(a)], DUST, 4, 3.4, 0.8);
+        chips([x, y + 0.2, z], [Math.cos(a) * 0.8, 1, Math.sin(a) * 0.8], SPLINTER, 6, SPLINTER_CELL);
+      }
+    },
+    /** The engine's steam: thick at first, thinning as it goes. `c`: { x, y, z, r, t, time }. */
+    steam(c, dt) {
+      const left = 1 - c.t / c.time;
+      const n = dt * (c.t < 0.7 ? 130 : 42) * Math.max(0, left - 0.12);
+      for (let i = rnd() < n % 1 ? Math.ceil(n) : Math.floor(n); i > 0; i--) {
+        const a = rnd() * Math.PI * 2;
+        const d = Math.sqrt(rnd()) * c.r * 0.7;
+        const k = r2(0.86, 1.02);
+        smoke.spawn(c.x + Math.cos(a) * d * 0.6, c.y + r2(-0.9, 0.9), c.z + Math.sin(a) * d * 0.6, Math.cos(a) * r2(0.4, 2), r2(0, 0.7), Math.sin(a) * r2(0.4, 2), r2(1.1, 1.9), 0.9, r2(2, 3), k * lit.r, k * lit.g, k * lit.b, 0.5 * Math.min(1, left * 1.6), 1.3, -0.05);
+      }
+    },
+    /** A mallet on the boards: the dust leaps out of them in a ring. */
+    slam(ev) {
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        dust([ev.x + Math.cos(a) * 0.7, ev.y + 0.05, ev.z + Math.sin(a) * 0.7], [Math.cos(a), 0.22, Math.sin(a)], DUST, 2, ev.r * 1.5, 0.45);
+      }
+      for (let i = 0; i < 4; i++) chips([ev.x + r2(-0.5, 0.5), ev.y + 0.1, ev.z + r2(-0.5, 0.5)], [r2(-0.5, 0.5), 1, r2(-0.5, 0.5)], SPLINTER, 5, SPLINTER_CELL);
+    },
     /** The view's own cheap luck, for the pieces a broken thing leaves. */
     rnd,
     /** Dust from a landing. */

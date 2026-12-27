@@ -167,6 +167,17 @@ with my stand-in in the game:
 - **The level list**: six cards that fit 1920 × 1080 without a scrollbar; more levels will come. A picture for a card:
   40 KB each as WebP.
 
+## The screens' look, and poses for six fights (Robin, 2026-12-27; asked of Virgil, AD the same day)
+
+"Update the texts and UI so it looks much better. Right now it looka very "ai". Try to give it an art direction. Also update the
+main menu and the in game menu. Add settings etc." Big work, so three: **three stills on one page at 1920 × 1080** (the main menu, the pause, the
+screen in play), into Robin's chat with his own pick; then `out\menu\`: one css file, the pictures, a page that shows every screen, the notes.
+Budget, mine: 600 KB in the first load with the letters (160 KB of them are in); no blur, no filter and no moving layer over the running game; readable
+at 1280 × 720; no text in play under 15 dots at 1080. The boxes and classes are those of `src/ui/menu.js` and `hud.js`.
+
+For the fights: a pose or a clip each for raising and swinging the sabre, throwing a stick, lifting and throwing a cask, a mallet's blow, opening a
+valve, the clown's run and laugh; a stick of dynamite with a fuse. The view tells which (`e.act`, `e.actK` from 0 to 1).
+
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
 
 "A massive hotel in the mountains... You cant see it from the start, it should be a great reveal as you come up

@@ -102,16 +102,17 @@ const cards = [
 export default {
   id: 'paper-circus',
   name: 'The Paper Circus',
-  brief: "Ambrose Quill's circus came in the night and set itself up outside the town: a circus of card and lamplight, with a gang in it. Go in through the jester's mouth. Half of what you see is paper. Paper hides a man, but it stops no bullet, and neither does canvas. The ringmaster is in the big top.",
+  brief: "It came in the night, and nobody heard a wagon. Go in through the jester's mouth. Half of what you see in there is paper. Paper hides a man, but it stops no bullet. Quill has the big top.",
   sky: 'circus',
   circus: true, // Virgil, AD draws all of it (assets/models/circus)
   seed: 1889,
   par: 600,
   bounds: [-58, -63, 58, 58],
   spawn: { at: [0, 54.5], yaw: 0 },
-  goal: { type: 'boss', enemy: 'quill' },
+  front: { at: [0, 57.5], y: 1.7, yaw: 6, pitch: 17, zoom: 0.9 }, // the jester's mouth
+  goal: { type: 'boss', enemy: 'quill', said: "A clown. When it goes badly he runs for the crooked house and laughs. Follow the laugh." },
   loadout: ['rifle', 'shotgun', 'sawnoff', 'longrifle'], // what he found before comes along
-  sounds: ['wave-7-circus'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-7-circus', 'wave-9-bosses/boss_laugh'], // this level's own set of sound: fetched when it starts, not with the first load
   // Where its machines are heard from: the carousel, the big wheel's axle, the clockworks; and the big tent's floor.
   ear: {
     carousel: [RIDE[0], 2, RIDE[1]],
@@ -257,7 +258,7 @@ export default {
     { id: 'perch', type: 'rifleman', post: 'bigtop/west perch', hold: true },
     { id: 'under', type: 'shotgunner', post: 'bigtop/under', leash: 6 },
     { id: 'stage-west', type: 'gunman', post: 'bigtop/stage west', leash: 5 },
-    { id: 'quill', type: 'boss', post: 'bigtop/stage', leash: 6, name: 'Ambrose Quill', bounty: 1000 },
+    { id: 'quill', type: 'boss', post: 'bigtop/stage', leash: 6, name: 'Ambrose Quill', bounty: 1000, fight: { kind: 'clown', to: 'the crooked house', via: [9.6, -51.0], posts: ['crooked/giant', 'crooked/parlour', 'crooked/wrong', 'crooked/doors', 'crooked/flip', 'crooked/waves'] } },
     // The back lot.
     { id: 'caravans', type: 'gunman', at: [32.4, -39.6], face: 270, patrol: [[32.4, -39.6], [38.6, -41.6]] },
     { id: 'dressing', type: 'shotgunner', at: [-35.4, -46], face: 270, leash: 7 },

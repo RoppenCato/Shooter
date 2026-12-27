@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readLevel } from '../src/sim/level.js';
 import { stepGame, bountyOf } from '../src/sim/game.js';
 import { makeBot, botInput } from '../src/sim/bot.js';
-import { newSave, readSave, recordClear, SAVE_VERSION } from '../src/sim/progress.js';
+import { newSave, readSave, recordClear, recordTry, SAVE_VERSION } from '../src/sim/progress.js';
 import { LEVELS } from '../src/data/levels/index.js';
 import { yard, game, run, keys, walkTo, fmt } from './helpers.js';
 
@@ -88,16 +88,21 @@ describe('a level, start to cleared', () => {
 describe('the save', () => {
   it('keeps the best time and bounty, and carries a version', () => {
     let s = newSave();
-    s = recordClear(s, 'one', { time: 200, bounty: 300 });
-    s = recordClear(s, 'one', { time: 250, bounty: 420 });
+    s = recordTry(s, 'one', 2);
+    expect(s.levels.one).toEqual({ cleared: false, bestTime: null, bestBounty: null, stars: 2, on: null });
+    expect(recordTry(s, 'one', 1)).toBe(s);
+    s = recordClear(s, 'one', { time: 200, bounty: 300, stars: 3 }, 'hard');
+    s = recordClear(s, 'one', { time: 250, bounty: 420, stars: 3 }, 'normal');
     console.log(`save: version ${s.version}; level one best time ${s.levels.one.bestTime} s, best bounty $${s.levels.one.bestBounty}`);
-    expect(s.levels.one).toEqual({ cleared: true, bestTime: 200, bestBounty: 420 });
+    expect(s.levels.one).toEqual({ cleared: true, bestTime: 200, bestBounty: 420, stars: 3, on: 'hard' });
     expect(readSave(JSON.stringify(s))).toEqual(s);
   });
   it('a save that cannot be read gives a new one, never a crash', () => {
     for (const junk of ['', 'not json', '{"version":"x"}', '[]', 'null', JSON.stringify({ version: SAVE_VERSION + 5, levels: {} }), JSON.stringify({ version: 1, levels: 7 })]) {
       expect(readSave(junk)).toEqual(newSave());
     }
-    expect(readSave({ version: 1, levels: { a: { cleared: 1, bestTime: 'x' }, b: null } })).toEqual({ version: 1, levels: { a: { cleared: true, bestTime: null, bestBounty: null } } });
+    expect(readSave({ version: 1, levels: { a: { cleared: 1, bestTime: 'x' }, b: null } })).toEqual({ version: SAVE_VERSION, levels: { a: { cleared: true, bestTime: null, bestBounty: null, stars: 3, on: null } } });
+    // A save from before 2026-12-27: what it knew is kept, and a cleared level had its three stars.
+    expect(readSave({ version: 1, levels: { a: { cleared: true, bestTime: 90, bestBounty: 700 }, b: { cleared: false, bestTime: null, bestBounty: null } } }).levels).toEqual({ a: { cleared: true, bestTime: 90, bestBounty: 700, stars: 3, on: null }, b: { cleared: false, bestTime: null, bestBounty: null, stars: 0, on: null } });
   });
 });

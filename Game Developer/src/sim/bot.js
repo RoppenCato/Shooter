@@ -8,6 +8,7 @@ import { PLAYER as P } from '../data/player.js';
 import { findPath, standAt, nearestOpen } from './nav.js';
 import { goalDown } from './game.js';
 import { turnToward } from './enemies.js';
+import { steamBetween } from './bosses.js';
 import { makeRng, next } from './rand.js';
 import { WEAPONS } from '../data/weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
@@ -47,7 +48,7 @@ export function botInput(g, bot, dt) {
     for (const e of g.enemies) {
       if (!e.alive || e.peaceful) continue;
       const d = Math.hypot(e.x - ex, e.y + 1.2 - ey, e.z - ez);
-      if (d < bestD && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)) {
+      if (d < bestD && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z) && !(g.clouds.length && steamBetween(g, ex, ey, ez, e.x, e.y + 1.2, e.z))) {
         best = e;
         bestD = d;
       }
@@ -110,6 +111,8 @@ export function botInput(g, bot, dt) {
       if (input.fwd && !dry(g, p.x + fx * 0.9, p.z + fz * 0.9)) input.fwd = 0;
     }
     bot.path = null;
+    // A stick of dynamite on the floor near him: away from it, whatever else he was at.
+    fromDynamite(g, bot, input);
   } else {
     const W = WEAPONS[w.current];
     if (w.mag[w.current] < W.mag && w.reserve[w.current] > 0 && !w.reload) input.reload = true;
@@ -139,7 +142,9 @@ export function botInput(g, bot, dt) {
         bot.path = findPath(g.nav, p.x, p.y, p.z, goal.x, goal.y ?? p.y, goal.z, g.level.land ? 250000 : 60000);
         // Something behind a locked door or up on a roof, or a man on a floor no stair leads to: leave it for
         // now and want something else.
-        if (!bot.path && goal.id) bot.avoid[goal.id] = g.t + 25;
+        // (Not while he stands on a bed or a stove himself: he steps down from it first, and then looks again. He
+        // stood on a bed's footboard for nine minutes and gave the star up every 25 seconds, 2026-12-27.)
+        if (!bot.path && goal.id && !(p.onGround && stepDown(g))) bot.avoid[goal.id] = g.t + 25;
         if (!bot.path && goal.door) (bot.flip ??= {})[goal.door] = !bot.flip[goal.door];
         // The way-finder ends at the nearest place it can walk to. A thing whose way ends somewhere else lies
         // up a ladder, behind a hidden door or on a roof: not for him (a man is still walked up to and shot
@@ -253,9 +258,25 @@ export function botInput(g, bot, dt) {
       if (g.world.water && !dry(g, p.x + Math.cos(bot.yaw) * bot.strafe * 0.9, p.z - Math.sin(bot.yaw) * bot.strafe * 0.9)) input.strafe = 0; // no hop off a jetty
     }
   }
+  if (!target) fromDynamite(g, bot, input);
   input.yaw = bot.yaw;
   input.pitch = bot.pitch;
   return input;
+}
+
+/** Dynamite near him (Silas Varn's): he runs from it, looking where he looked. */
+function fromDynamite(g, bot, input) {
+  const p = g.player;
+  for (const o of g.flying) {
+    const [dx, dz] = [p.x - o.x, p.z - o.z];
+    const d = Math.hypot(dx, dz) || 1;
+    if (o.kind !== 'dynamite' || d > 4.6 || Math.abs(o.y - p.y) > 3) continue;
+    const ahead = (-Math.sin(bot.yaw) * dx - Math.cos(bot.yaw) * dz) / d;
+    const right = (Math.cos(bot.yaw) * dx - Math.sin(bot.yaw) * dz) / d;
+    input.fwd = Math.abs(ahead) > 0.35 ? Math.sign(ahead) : 0;
+    input.strafe = Math.abs(right) > 0.35 ? Math.sign(right) : 0;
+    return;
+  }
 }
 
 /** From a top that hangs together with nothing (a stove, a wagon's bed): the nearest open step down to the ground the level is walked on. */

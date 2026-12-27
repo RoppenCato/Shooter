@@ -128,31 +128,49 @@ clouds (the lake's first light does). Not measured on a weak laptop.
 ## The input (`src/game/input.js`)
 
 Takes the mouse (pointer lock, raw movement where the browser has it) and, when a level starts, the whole screen and
-the keyboard. Robin's keys (2026-12-22) and mine are listed in `README.md`. What a browser would do with Mouse 4 and
+the keyboard. Robin's keys (2026-12-22) and mine are listed in `README.md`; since 2026-12-27 each can be changed in Settings → Keys. What a browser would do with Mouse 4 and
 Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of the game has taken them.
 
-## The HUD and the menu (`src/ui`, styles in `index.html`)
+## The screens and the words (`src/ui`; the look is `src/ui/ui.css`)
 
-- HUD: a crosshair as wide as the gun's spread right now (gone when a rifle is at the shoulder or the eye), the
-  telescope's glass (Virgil, AD's `scope.png`, as high as the screen, its sides filled dark), the knives left as a plain number, a hit mark
-  (cream a hit, gold a head, red a kill), red at the edges and an arc towards where a hit came from, a small arc when
-  an outlaw spots the player, health, the gun with its rounds as pips, the goal, the three gold stars (dim until found), how
-  many outlaws are left, where the stars left are once the boss is down, what
-  E would do, short words for what was picked up, the wanted man's health once the fight is on.
-- Menu: title, the level list (every level can be picked: Robin, 2026-12-27; each card says who is wanted, the best
-  time and bounty; six cards fit 1920 × 1080 with no scrollbar), the three difficulties, how to play, settings
-  (mouse speed, width of view, sound, picture, mouse up looks down, whole screen), pause, "You fell" (with the stars found).
-- **"Level cleared"** (Robin, 2026-12-27: "Showing some statistics"): the three stars, the bounty, time against par, when the
-  boss fell, outlaws down, shots, hits in a hundred, head shots, longest shot, best gun, things broken, hidden places,
-  health lost; Choose a level, Play it again. A stand-in until Virgil, AD's board.
+Robin, 2026-12-27: "Update the texts and UI so it looks much better. Right now it looka very "ai". Try to give it an art
+direction." **The look now is mine, a stand-in until he picks one of Virgil, AD's three**: a printer's shop in 1880. On the
+picture: painted letters, cream with a red edge, a red brush stroke under the word that is pointed at. On paper: ink, red,
+hand-cut edges. No boxes with round corners, no glass, no glow, no small grey capitals over everything. The letters are
+Virgil, AD's own drawing (`assets/letters`, six files, 160 KB, capitals only); running text is the computer's own
+old-style letter. Everything is sized from the screen's height (1 rem is 16 dots at 1080).
+
+- **While playing** (`hud.js`): the goal, the three stars and the outlaws left at the upper left; health at the lower left; the gun,
+  its rounds as cartridges and the count at the lower right, and for seven seconds after a gun is drawn what Mouse 2 does with
+  it; the wanted man's name and health at the top once the fight is on; in the middle the crosshair, as wide as the gun's
+  spread; under it what E would do and short words for what happened. A cream arc shows where a man saw you, and where the
+  clown laughs; a red one where a hit came from. The level's name and three lines of story stand at the lower left as it starts,
+  and make room when the fight begins. The keys in every line are the ones he has set.
+- **The menu** (`menu.js`): the title over the level itself, each from a place of its own (`front` in the level: where the eye stands, which
+  way, how near); "Ride into …" goes straight to the next level not yet cleared; "The wanted men" is the list and the bill of
+  the one picked; settings; how to play; the pause, with a slip of how it stands; "Paid in full", the last page as a ledger;
+  "Here lies a stranger". Mouse, or the arrow keys, Enter and Esc.
 - The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
   halo that is seen in the dark. A stand-in until Virgil, AD's.
 - Pictures: `docs/shots/94-the-hollow.jpg`, `95-gold-star.jpg`, `96-level-cleared.jpg`, `97-pick-a-job.jpg`.
 
 ## The settings and the save (`src/game`)
 
-`settings.js`: kept in the browser under `shooter.settings.v1`. `storage.js`: the save under `shooter.save`
-(what a save is: `src/sim/progress.js`, version 1). The picture setting takes hold when the page is opened again.
+`settings.js`: kept in the browser under `shooter.settings.v1`; anything it does not know or that is out of its range goes back to
+how it was from the start. Five pages (`src/ui/settings-pages.js`), every row and every range mine:
+
+- **Mouse**: speed, speed with the sights up, forward looks up or down, the wheel changes guns; sights, crouch and sneak while
+  held or until pressed again.
+- **Keys** (`keys.js`): two keys for each of 19 jobs, also mouse buttons. A key taken from another job says so, and a job left with no
+  key is shown in red. Esc is not to be had: the browser keeps it.
+- **Sound**: how loud, how loud the wind, water and train, silence when another window is in front.
+- **Picture**: quality (takes hold when the game is opened again, with a button that does it), sharpness, brightness, width of view, shaking, whole
+  screen, frames a second.
+- **Game**: how hard the outlaws are, the crosshair's kind and size, the mark when you hit, the size of the words, the gun's other way
+  told or not, the beat test, and forgetting what is cleared (asks once more).
+
+`storage.js`: the save under `shooter.save` (what a save is: `src/sim/progress.js`, **version 2 since 2026-12-27**: the gold stars found also in a
+try that failed, and the hardest a level was cleared on; a save of version 1 is read and brought up).
 
 ## A train's picture (`src/view/train.js`, Wade, GD, 2026-12-26; the outsides a stand-in until Virgil, AD's)
 

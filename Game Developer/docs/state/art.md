@@ -466,7 +466,10 @@ they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system 
 the computer has them, Georgia otherwise). My block guns in the hand and my knife of three boxes are still in the
 code and are seen only while his files load.
 
-**The gold star, the page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
+**The look of every screen** (`src/ui/ui.css`, 2026-12-27) is mine until Robin picks one of Virgil, AD's three; the letters in it are Virgil, AD's.
+**In the six fights** the dynamite, the glint on the sabre, the steam and the cask in his arms are my shapes (`src/view/bosses.js`), and a man's pose for
+raising, throwing and striking is one of the clips he had. Asked of Virgil, AD the same day.
+**The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 
 **The things that can be handled** have Virgil, AD's shapes and pictures since 2026-12-23 (above). My stand-ins
@@ -548,8 +551,9 @@ the level on the plan as it stands.
 
 - **The wanted men**: one body, one height and the same clips for all, so a ball hits them as before; the clothes are his:
   Crane as Robin picked him, Varn a hermit with a candle on his hat, Hollis in a pale dust coat and goggles, Rook in a plum
-  uniform with a sabre, Shrike as wide as a door in a leather apron, Quill in top hat and red tails. Each is a file of his own,
-  `assets/models/outlaws/wanted/<name>.glb` (0.33 to 0.56 MB), fetched when his level starts. `figures.js` finds him by
+  uniform with a sabre, Shrike as wide as a door in a leather apron, **Quill a clown** (Robin, 2026-12-27; his commit 27e5a22: white face, red
+  nose, teal hair, a tiny hat with a daisy, long gold shoes; his paper doubles on the stage are the clown too). Each is a file of his own,
+  `assets/models/outlaws/wanted/<name>.glb` (0.33 to 0.78 MB), fetched when his level starts. `figures.js` finds him by
   his id in the level (`boss` is Crane: an id it does not know is Crane too). `figures.reset(probe, seed, level.enemies)`
   asks for the file, `figures.waiting()` is true until it is here, and `view.waiting` says so to `main.js`. If the file
   cannot be read a plain gunman stands in for him.

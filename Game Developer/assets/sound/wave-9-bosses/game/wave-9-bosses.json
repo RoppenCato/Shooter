@@ -1,0 +1,176 @@
+{
+  "about": "The wave-9-bosses sounds for the game: OGG Vorbis, 22 to 32 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis, each at its own rate and quality",
+  "channels": 1,
+  "sounds": {
+    "boss_laugh": {
+      "files": [
+        "boss_laugh_1.ogg",
+        "boss_laugh_2.ogg",
+        "boss_laugh_3.ogg",
+        "boss_laugh_4.ogg"
+      ],
+      "gain": 0.872,
+      "seconds": [
+        2.126,
+        2.275,
+        2.106,
+        2.235
+      ],
+      "peak_ms": [
+        489,
+        365,
+        124,
+        422
+      ],
+      "event": "the circus: Quill runs to the next room. Placed at him and moving with him, reach 30 m or more. At his events `flees` and `laugh`. Never the same file twice running. Walls do not dull it: he is found by it",
+      "rate": 24000,
+      "quality": 1
+    },
+    "boss_fuse": {
+      "files": [
+        "boss_fuse_1.ogg"
+      ],
+      "gain": 0.38,
+      "seconds": [
+        2.2
+      ],
+      "peak_ms": [
+        1332
+      ],
+      "event": "dynamite burning, 2.2 s before it goes off: a loop, seamless, from the moment it is thrown until `blast`. Placed at the stick, reach 14 m",
+      "loop": true,
+      "rate": 24000,
+      "quality": 1
+    },
+    "boss_blast": {
+      "files": [
+        "boss_blast_1.ogg",
+        "boss_blast_2.ogg"
+      ],
+      "gain": 0.823,
+      "seconds": [
+        1.142,
+        1.092
+      ],
+      "peak_ms": [
+        33,
+        37
+      ],
+      "event": "at `blast` with kind dynamite. Placed, reach 25 m. Stop boss_fuse in the same moment",
+      "rate": 24000,
+      "quality": 2
+    },
+    "boss_steam": {
+      "files": [
+        "boss_steam_1.ogg"
+      ],
+      "gain": 0.427,
+      "seconds": [
+        5.063
+      ],
+      "peak_ms": [
+        67
+      ],
+      "event": "the train: Hollis opens the valve in the cab: a burst, then 5 s of hiss that thins as the cloud does. Placed at the event `steam`, once, reach 10 m",
+      "rate": 22050,
+      "quality": 0
+    },
+    "boss_whistle": {
+      "files": [
+        "boss_whistle_1.ogg"
+      ],
+      "gain": 0.306,
+      "seconds": [
+        1.431
+      ],
+      "peak_ms": [
+        431
+      ],
+      "event": "the hotel: Colonel Rook calls his guards on the bugle. At his events `whistle` and `alone`, placed at him, reach 30 m",
+      "rate": 24000,
+      "quality": 1
+    },
+    "boss_sabre": {
+      "files": [
+        "boss_sabre_1.ogg"
+      ],
+      "gain": 0.313,
+      "seconds": [
+        0.817
+      ],
+      "peak_ms": [
+        495
+      ],
+      "event": "the hotel: Rook draws. Placed at him, at his event `raise`, 0.8 s before he runs: the blade is free and rings 0.5 s in. Reach 14 m",
+      "rate": 32000,
+      "quality": 2
+    },
+    "boss_cut": {
+      "files": [
+        "boss_cut_1.ogg",
+        "boss_cut_2.ogg"
+      ],
+      "gain": 0.289,
+      "seconds": [
+        0.275,
+        0.272
+      ],
+      "peak_ms": [
+        55,
+        63
+      ],
+      "event": "the hotel: the sabre swung. Placed at him; at the event `cut`, and at `spent` when he missed. Its loudest moment is 0.06 s in. Reach 8 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "boss_cask": {
+      "files": [
+        "boss_cask_1.ogg",
+        "boss_cask_2.ogg"
+      ],
+      "gain": 0.717,
+      "seconds": [
+        0.872,
+        0.944
+      ],
+      "peak_ms": [
+        10,
+        125
+      ],
+      "event": "the lake: a full barrel thrown by Shrike bursts. Placed where it lands, in the landing's own moment, reach 14 m. At `blast` with kind cask; leave out the smash_barrel its `smash` event would play in the same moment",
+      "rate": 24000,
+      "quality": 2
+    },
+    "boss_slam": {
+      "files": [
+        "boss_slam_1.ogg"
+      ],
+      "gain": 0.708,
+      "seconds": [
+        0.432
+      ],
+      "peak_ms": [
+        11
+      ],
+      "event": "the lake: Shrike's mallet comes down on the boards. Placed at the mallet, at the event `slam`, reach 14 m",
+      "rate": 24000,
+      "quality": 2
+    },
+    "boss_snuff": {
+      "files": [
+        "boss_snuff_1.ogg"
+      ],
+      "gain": 0.376,
+      "seconds": [
+        0.479
+      ],
+      "peak_ms": [
+        262
+      ],
+      "event": "the gulch: Varn blows out his lamps. Placed at him, once, 0.3 s after his event `snuff`: the flames go 0.24 to 0.38 s in, so they go as `lampsOut` comes. Reach 14 m",
+      "rate": 24000,
+      "quality": 1
+    }
+  }
+}

@@ -10,7 +10,8 @@ import { makeRng, next } from './rand.js';
 import { makePlayer, stepPlayer, lookDir } from './player.js';
 import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife } from './weapons.js';
 import { slash, throwKnife, stepKnives } from './knife.js';
-import { makeEnemy, stepEnemy, startCombat, startle } from './enemies.js';
+import { makeEnemy, stepEnemy, startCombat, startle, callTo } from './enemies.js';
+import { fightHurt, flyingHit, burst, stepFlying } from './bosses.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
@@ -44,6 +45,9 @@ export function createGame(level, opts = {}) {
     carry: null, // the number of the thing in his arms, or null
     knives: [], // the knives out of his hand: in the air, in a wall, in a man, on the ground (src/sim/knife.js)
     knifeN: 0,
+    flying: [], // what the wanted men throw: dynamite, barrels (src/sim/bosses.js)
+    flyN: 0,
+    clouds: [], // steam that hides and burns
     pickups: level.pickups.map((p) => ({ ...p, taken: false })),
     secrets: level.secrets.map((s) => ({ ...s, found: false })),
     keys: {},
@@ -83,6 +87,7 @@ export function stepGame(g, input, dt = STEP) {
       shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 'outlaw');
       strikeCards(g, ox, oy, oz, dx, dy, dz, maxT, events, 'outlaw');
     },
+    call: (o, e) => callTo(g, o, e, events, api),
     hitThing: (t, damage) => damageThing(g, t, damage, events, api, 'outlaw'),
   };
 
@@ -159,6 +164,7 @@ export function stepGame(g, input, dt = STEP) {
   if (g.cards.length) stepCards(g, dt, events);
   stepThings(g, input, dt, events, api);
   stepKnives(g, dt, events, api);
+  stepFlying(g, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
   // An outlaw who comes down on the land beside a train is gone the same way.
   if (train) {
@@ -282,11 +288,21 @@ function shoot(g, origin, dir, W, spec, events, api) {
       head = true;
     }
   }
+  // A stick of dynamite or a barrel in the air, before all that.
+  const air = g.flying.length ? flyingHit(g, ox, oy, oz, dx, dy, dz, best) : null;
+  if (air) {
+    best = air[0];
+    who = null;
+  }
   const point = [ox + dx * best, oy + dy * best, oz + dz * best];
   const strength = spec.damage * falloff(W, best);
   // Glass, a bottle, a chair in the way: struck, and the ball flies on.
   shootSoft(g, ox, oy, oz, dx, dy, dz, best, strength, events, api, 'shot');
   if (g.cards.length) strikeCards(g, ox, oy, oz, dx, dy, dz, best, events, 'shot');
+  if (air) {
+    if (!air[1].gone) burst(g, air[1], events, api, 'shot');
+    return { kind: 'world', point, normal: [-dx, -dy, -dz], mat: 'wood', on: null, broke: true };
+  }
   if (who) {
     let damage = spec.damage * falloff(W, best) * (head ? W.head : 1);
     if (who.wasUnaware) damage *= AMBUSH;
@@ -308,6 +324,8 @@ function shoot(g, origin, dir, W, spec, events, api) {
  * noticed the player when it struck; if it ends him the event says so, and he goes down without a cry.
  */
 function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = false) {
+  // A wanted man with a fight of his own; a fall from a train or into a canyon (1e6) ends him all the same.
+  if (e.fight && damage < 1e5) damage = fightHurt(e, damage);
   e.health -= damage;
   e.hurtT = 0.25;
   if (e.health > 0) {
@@ -319,6 +337,7 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
   e.state = 'dead';
   e.deadT = 0;
   e.aiming = false;
+  e.act = null;
   e.vx = 0;
   e.vz = 0;
   const T = ENEMIES[e.type];
@@ -427,7 +446,7 @@ function findUse(g) {
   if (!p.alive) return null;
   if (g.carry !== null) {
     const t = g.things[g.carry];
-    return { kind: 'put', id: t.id, text: `or Mouse 2: put the ${THINGS[t.kind].name} down  ·  Mouse 1: throw it`, can: true };
+    return { kind: 'put', id: t.id, text: `Put the ${THINGS[t.kind].name} down. {fire} throws it`, can: true };
   }
   const seen = lookedAt(g);
   const f = lookDir(p.yaw, 0);
