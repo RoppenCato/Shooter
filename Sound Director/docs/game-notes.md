@@ -19,9 +19,11 @@ both barrels). The outlaws carry the same three. The guns' numbers are in the ga
   each gun.
 - **Music:** a loop of whole bars, seamless; a level's piece two to three minutes and under 2.5 MB; the title's under
   2 MB. Ambience loops of 30 to 60 seconds, under 600 KB.
-- **The first load takes no more sound** (Wade, GD, 2026-12-27: it is 15.99 of 16 MB). A new place's sound comes as
-  its own set in its own folder, named by the level (`sounds: ['wave-5-lake']`) and fetched when the level starts.
-  The music comes after the game has started.
+- **The first load is 15.36 of 16 MB** (Wade, GD, 2026-12-27, after he took the hotel's set and the train's four
+  long loops out of it). **A place's sound comes as its own set** in its own folder, named by the level and fetched
+  when the level starts; a level can name a whole set (`wave-5-lake`) or single sounds (`wave-3-train/train_bed`).
+  Small sounds for every level have a little room in the first load again: ask what a set may weigh. The music comes
+  after the game has started.
 - **Levels:** peak under -1 dBFS; the mix around -18 to -24 dBFS RMS; the guns are the loudest thing in the game.
 - **The speaker:** a computer's speakers or headphones.
 - The WAV masters stay out of git (`.gitignore`); the game needs only a set's `game\` folder.
@@ -587,3 +589,26 @@ not fetch this set.
 **The level's song**: three candidates written, not rendered (`music\amber-lake\`).
 Its keys against the other places: G major (88), F major (a polka, 104) and D major (six eighths, 56 sways a
 minute). No key, meter or tempo of an earlier candidate but the six eighths, which the hotel's C has in F sharp minor.
+
+## 2026-12-27: the hotel's rooms, and what takes a ball (Wade, GD's two requests the same day)
+
+**How the sets load now** (Wade, GD, his commit 0a72d74): the hotel's set (`wave-4-hotel`) is the hotel level's
+own, fetched when the hotel starts (the lake names it too, for the bottle rack); the train's four long loops
+(`train_bed`, `train_wind`, `train_engine`, `car_rattle`) are fetched when the train starts. Nothing in my files
+changed. The first load is 15.36 of 16 MB.
+
+**What changed in the game** (Virgil, AD's art, in): things take more balls and show them (a crate 8, a barrel 9, a
+sofa 10 to 12; the table is in `Game Developer\assets\models\train\NOTES.md`), lamps go out when shot, a carried
+thing is put down with Mouse 2 or E. The rules have a new event, `worn`: a thing took a ball and stands.
+
+**Request 1, the hotel's rooms** (into `out\wave-4-hotel`, under 0.25 MB): places in hotel metres (x, z), Virgil,
+AD's: the engine at (10.5, 3.7) in the cellar, the pond at (17, -19.9), the clock at (8.7, 8.6), hearths in the
+lobby at (8.6, 1.6), the smoking lounge at (18.6, 6.5) one floor up, the colonel's rooms at (9.3, 6.4) two floors up.
+Delivered: `hotel_engine` (a loop of 6 s, three turns: a flywheel turns once in 2 s; reach 4 m, so a seventh at
+10 m), `garden_pond` (8 s, reach 2.5 m), `hearth_fire` (10 s, one loop at the nearest hearth, reach 2.5 m),
+`billiard_balls` (3, when the table is struck). 130 KB. The clock is `clock_tick`, there since the 27th.
+
+**Request 2, what breaks** (`out\wave-6-things`, for every level, so the first load: under 0.15 MB): `worn_wood`,
+`worn_cloth` (on `worn`), `thud_metal` (a spittoon; also a bucket, a pan, a copper pot), `thud_case` (a
+suitcase; also a trunk, a hatbox), `smash_lamp` (the game's `smash_<kind>` finds it if the kind is `lamp`).
+Three files each, 104 KB. The names are mine, after the game's own events. Not in the game yet.

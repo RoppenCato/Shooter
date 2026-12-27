@@ -1,0 +1,23 @@
+{
+  "name": "worn_wood",
+  "category": "wave-6-things",
+  "gain": 0.463,
+  "use": "worn, a thing of wood that took a ball and stands (a crate, a barrel, a table, a wardrobe, a desk, the piano): a hollow knock, in place of bullet_wood; placed at the thing, a moment after the shot as the other hits are",
+  "variations": [
+    {
+      "file": "worn_wood_1.wav",
+      "seconds": 0.2,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "worn_wood_2.wav",
+      "seconds": 0.217,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "worn_wood_3.wav",
+      "seconds": 0.24,
+      "peak_dbfs": -1
+    }
+  ]
+}

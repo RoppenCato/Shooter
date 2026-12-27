@@ -1,0 +1,13 @@
+{
+  "name": "garden_pond",
+  "category": "wave-4-hotel",
+  "gain": 0.081,
+  "use": "level 4: the pond in the winter garden, a thin spout into a basin under glass. A loop of 8 s, placed at the pond with a reach of about 6 m; this gain is at its rim",
+  "variations": [
+    {
+      "file": "garden_pond_1.wav",
+      "seconds": 8,
+      "peak_dbfs": -1
+    }
+  ]
+}

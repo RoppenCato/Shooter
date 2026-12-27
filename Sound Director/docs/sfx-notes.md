@@ -275,3 +275,20 @@ alike, with the shot at about -4.5 dBFS.
   and 1000 Hz and -62 between 1 and 4 kHz (one ear, a fifth of a second at a time). A small sound whose loudest
   fifth of a second is not above that is not heard. The mill in a weak wind at 24 m is 2 to 4 dB over it: the
   quietest thing in the set that is still there.
+
+## Measure the single recordings before layering (learnt 2026-12-27, what takes a ball)
+
+Three takes built from three different recordings came out as three different sounds: one all crack, one all thump.
+The recordings of one family are not alike, and a name does not say what is in a file. Before layering, cut each
+candidate as the build will (`hit(file, ms, rate)`), save it to `work\tmp` and run `tools\sfx-measure.js` on it.
+What that showed here, for the next sound:
+
+- `rubberduck\wood_hit_05` and `07` are the hollow "tock" (81 and 98 in 100 between 250 Hz and 1 kHz); `03` is the
+  hard knock (92 in 100 between 1 and 4 kHz); `08` and `09` are low thumps; `01`, `02`, `06` are bright.
+- `rubberduck\wood_cracking_01` to `04` are nearly all above 4 kHz (76 to 97 in 100): a tick, not a body.
+- `kenney\impactWood_heavy` is all under 250 Hz (its centre at 100 Hz): no small speaker shows it unless it is
+  played at about twice its speed or has a note lifted in it.
+- `rubberduck\metal_falling_01` and `02` are a small tin thing (centre at 6 kHz): half speed makes it brass.
+- `kenney\bookPlace1` to `3` start soft and peak 40 to 80 ms in: cut from just before the peak when the sound
+  must come at once.
+- `tools\sfx-measure.js` reads WAV only: a FLAC or an OGG is loaded with the kit and saved first.

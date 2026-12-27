@@ -1,0 +1,23 @@
+{
+  "name": "thud_case",
+  "category": "wave-6-things",
+  "gain": 0.398,
+  "use": "a suitcase landing; also a trunk, a hatbox: thud for a case, the game's speed factor on top; placed",
+  "variations": [
+    {
+      "file": "thud_case_1.wav",
+      "seconds": 0.221,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_case_2.wav",
+      "seconds": 0.237,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_case_3.wav",
+      "seconds": 0.242,
+      "peak_dbfs": -1
+    }
+  ]
+}

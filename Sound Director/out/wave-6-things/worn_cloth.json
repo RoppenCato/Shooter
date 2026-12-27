@@ -1,0 +1,23 @@
+{
+  "name": "worn_cloth",
+  "category": "wave-6-things",
+  "gain": 0.254,
+  "use": "worn, a stuffed thing that took a ball and stands (a sofa, an easy chair, a bag, a sack, a bedroll): in place of the wood hit; placed at the thing",
+  "variations": [
+    {
+      "file": "worn_cloth_1.wav",
+      "seconds": 0.151,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "worn_cloth_2.wav",
+      "seconds": 0.144,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "worn_cloth_3.wav",
+      "seconds": 0.151,
+      "peak_dbfs": -1
+    }
+  ]
+}

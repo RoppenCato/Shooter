@@ -63,5 +63,29 @@
     "target": -10,
     "max": 1.3,
     "use": "level 4: the player goes over the edge (\"fell\"): his breath, then the air going past faster and faster for 1.3 s; at the ear. It ends as the screen does. Nothing lands"
+  },
+  "hotel_engine": {
+    "target": -13,
+    "max": 6,
+    "use": "level 4: the steam engine in the cellar's engine room, old and slow: a breath a second, a knock once a turn. A loop of 6 s (three turns of the flywheel, so a flywheel in the picture turns once in 2 s), placed at the engine with a reach of about 10 m; this gain is beside it",
+    "loop": true
+  },
+  "garden_pond": {
+    "target": -22,
+    "max": 8,
+    "use": "level 4: the pond in the winter garden, a thin spout into a basin under glass. A loop of 8 s, placed at the pond with a reach of about 6 m; this gain is at its rim",
+    "loop": true
+  },
+  "hearth_fire": {
+    "target": -18,
+    "max": 10,
+    "use": "level 4: a hearth's fire (the lobby, the smoking lounge, the colonel's rooms: one loop for all three; play it at the nearest, or one copy at each started at a different place in the loop). A loop of 10 s, reach about 6 m; this gain is at the hearth",
+    "loop": true
+  },
+  "billiard_balls": {
+    "target": -15,
+    "max": 0.62,
+    "use": "level 4: the balls on the billiard table knock when the table is struck (a ball into it, a thing thrown onto it): 1 two balls, 2 one into a group, 3 several and one into a pocket. On top of the table's own hit; placed at the table",
+    "even": true
   }
 }

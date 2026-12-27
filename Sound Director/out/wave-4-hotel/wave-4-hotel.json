@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-26T22:58:50.802Z",
+  "made": "2026-12-27T03:10:26.174Z",
   "sounds": {
     "wind_mountain": {
       "files": [
@@ -16,9 +16,7 @@
       "target_db": -25,
       "use": "level 4, out of doors (the path, the mesa, the bridge): the mountain wind. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. This gain is in the open; less in the slot, more on the bridge, next to nothing under a roof (NOTES.md has the table)",
       "loop": true,
-      "gain": 0.058,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
+      "gain": 0.058
     },
     "wind_slot": {
       "files": [
@@ -31,9 +29,7 @@
       "target_db": -26,
       "use": "level 4, in the cleft and the slot (rock 5 m apart): the wind squeezed, a moan. A loop of 12 s with one side, played twice at once as wind_mountain (the second copy 6 s in). Fades in as he enters the cleft and out as he comes onto the ledge at the bridge",
       "loop": true,
-      "gain": 0.051,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -26 dB relative to it"
+      "gain": 0.051
     },
     "hotel_hush": {
       "files": [
@@ -46,9 +42,7 @@
       "target_db": -32,
       "use": "level 4, under a roof above the ground (the hotel, the small houses): the wind outside the walls, the still air, a board or a beam now and then. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in). No clock in it",
       "loop": true,
-      "gain": 0.024,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -32 dB relative to it"
+      "gain": 0.024
     },
     "tunnel_air": {
       "files": [
@@ -61,9 +55,7 @@
       "target_db": -26,
       "use": "level 4, in the tunnels under the mesa: close air and drips. A loop of 14 s with one side, played twice at once as wind_mountain (the second copy 7 s in), so the drips fall on both sides",
       "loop": true,
-      "gain": 0.032,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -26 dB relative to it"
+      "gain": 0.032
     },
     "fountain": {
       "files": [
@@ -76,9 +68,7 @@
       "target_db": -19,
       "use": "level 4: the fountain in the forecourt. A loop of 10 s, placed at the fountain with a reach of 5 m (to a seventh at 12 m); this gain is at its rim",
       "loop": true,
-      "gain": 0.168,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+      "gain": 0.168
     },
     "clock_tick": {
       "files": [
@@ -91,9 +81,7 @@
       "target_db": -24,
       "use": "level 4: the long-case clock in the lobby, tick and tock a second apart. A loop of 4 s, placed at the clock with a reach of 7 m; this gain is beside it",
       "loop": true,
-      "gain": 0.116,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -24 dB relative to it"
+      "gain": 0.116
     },
     "wind_gust": {
       "files": [
@@ -109,9 +97,7 @@
       "loud_db": -12.4,
       "target_db": -21,
       "use": "level 4: a gust, on the bridge and within 5 m of the mesa's rim: one every 5 to 11 s, from the left or the right at random, at 0.6 to 1.0 of this gain",
-      "gain": 0.108,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+      "gain": 0.108
     },
     "secret_stone": {
       "files": [
@@ -127,9 +113,7 @@
       "loud_db": -11.3,
       "target_db": -12,
       "use": "level 4: a hidden door of stone moves (look \"stone\": the loose stones, the coal bunker), opening or closing: a block dragged over stone. In place of the door's own sound; at the ear when he works it, else from the doorway",
-      "gain": 0.269,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "gain": 0.269
     },
     "secret_wood": {
       "files": [
@@ -145,9 +129,7 @@
       "loud_db": -11.3,
       "target_db": -15,
       "use": "level 4: a hidden door of wood moves (the wine rack, the shelf, the bookcase, a panel), opening or closing: a loaded piece of furniture on a hinge nobody oils. In place of the door's own sound",
-      "gain": 0.191,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "gain": 0.191
     },
     "fell_canyon": {
       "files": [
@@ -161,9 +143,7 @@
       "loud_db": -9.7,
       "target_db": -15,
       "use": "level 4: an outlaw goes over the edge into the canyon (\"fell\"): one short cry taken by the distance, the canyon saying it back. Placed where he went over, with a reach of 30 m and never under 0.3 of this gain. Nothing lands",
-      "gain": 0.159,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "gain": 0.159
     },
     "fell_canyon_own": {
       "files": [
@@ -175,9 +155,70 @@
       "loud_db": -9.8,
       "target_db": -10,
       "use": "level 4: the player goes over the edge (\"fell\"): his breath, then the air going past faster and faster for 1.3 s; at the ear. It ends as the screen does. Nothing lands",
-      "gain": 0.285,
+      "gain": 0.285
+    },
+    "hotel_engine": {
+      "files": [
+        "hotel_engine_1.wav"
+      ],
+      "seconds": [
+        6
+      ],
+      "loud_db": -11.2,
+      "target_db": -13,
+      "use": "level 4: the steam engine in the cellar's engine room, old and slow: a breath a second, a knock once a turn. A loop of 6 s (three turns of the flywheel, so a flywheel in the picture turns once in 2 s), placed at the engine with a reach of about 10 m; this gain is beside it",
+      "loop": true,
+      "gain": 0.237,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "garden_pond": {
+      "files": [
+        "garden_pond_1.wav"
+      ],
+      "seconds": [
+        8
+      ],
+      "loud_db": -10.9,
+      "target_db": -22,
+      "use": "level 4: the pond in the winter garden, a thin spout into a basin under glass. A loop of 8 s, placed at the pond with a reach of about 6 m; this gain is at its rim",
+      "loop": true,
+      "gain": 0.081,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -22 dB relative to it"
+    },
+    "hearth_fire": {
+      "files": [
+        "hearth_fire_1.wav"
+      ],
+      "seconds": [
+        10
+      ],
+      "loud_db": -18.8,
+      "target_db": -18,
+      "use": "level 4: a hearth's fire (the lobby, the smoking lounge, the colonel's rooms: one loop for all three; play it at the nearest, or one copy at each started at a different place in the loop). A loop of 10 s, reach about 6 m; this gain is at the hearth",
+      "loop": true,
+      "gain": 0.32,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+    },
+    "billiard_balls": {
+      "files": [
+        "billiard_balls_1.wav",
+        "billiard_balls_2.wav",
+        "billiard_balls_3.wav"
+      ],
+      "seconds": [
+        0.415,
+        0.355,
+        0.591
+      ],
+      "loud_db": -18.6,
+      "target_db": -15,
+      "use": "level 4: the balls on the billiard table knock when the table is struck (a ball into it, a thing thrown onto it): 1 two balls, 2 one into a group, 3 several and one into a pocket. On top of the table's own hit; placed at the table",
+      "gain": 0.442,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
     }
   }
 }

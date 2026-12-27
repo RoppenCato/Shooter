@@ -1,0 +1,23 @@
+{
+  "name": "thud_metal",
+  "category": "wave-6-things",
+  "gain": 0.285,
+  "use": "a spittoon falling over or landing; also a bucket, a pan, a copper pot: thud for a thing of metal, the game's speed factor on top; placed. Its loudest moment (peak_ms) is the heaviest turn, not the first touch",
+  "variations": [
+    {
+      "file": "thud_metal_1.wav",
+      "seconds": 0.793,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_metal_2.wav",
+      "seconds": 0.89,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thud_metal_3.wav",
+      "seconds": 0.762,
+      "peak_dbfs": -1
+    }
+  ]
+}

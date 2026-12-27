@@ -12,6 +12,7 @@ const OUT = 'out/wave-4-hotel';
 const LOW = {   // name: [rate, quality, played twice at once]
   wind_mountain: [16000, '0', true], wind_slot: [16000, '0', true], hotel_hush: [16000, '0', true], tunnel_air: [16000, '0', true],
   fountain: [24000, '0', false], clock_tick: [24000, '1', false], wind_gust: [16000, '1', false],
+  hotel_engine: [16000, '1', false], garden_pond: [24000, '0', false], hearth_fire: [24000, '1', false],   // the rooms (2026-12-27)
 };
 const file = `${OUT}/game/wave-4-hotel.json`, json = JSON.parse(fs.readFileSync(file, 'utf8'));
 json.about += ' The sounds with a "rate" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with "twice": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).';
