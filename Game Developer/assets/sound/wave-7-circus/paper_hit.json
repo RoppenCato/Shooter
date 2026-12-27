@@ -1,0 +1,23 @@
+{
+  "name": "paper_hit",
+  "category": "wave-7-circus",
+  "gain": 0.463,
+  "use": "level 6: a ball through stiff card (a card beast, a card man, a flat of scenery, the paper sea), in place of the ground's hit; placed where it strikes, heard a moment after the shot as the other hits are. The commonest sound of the level: soft",
+  "variations": [
+    {
+      "file": "paper_hit_1.wav",
+      "seconds": 0.12,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "paper_hit_2.wav",
+      "seconds": 0.115,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "paper_hit_3.wav",
+      "seconds": 0.096,
+      "peak_dbfs": -1
+    }
+  ]
+}

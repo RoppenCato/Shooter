@@ -187,10 +187,16 @@ the hotel's set and the train's long loops became their levels' own).
 
 ## The circus of paper (Robin, 2026-12-27; asked of Hank, SD the same day)
 
-His `out\wave-7-circus` is under way: a ball through card, a target falling, the gallery won, a card man snapping up,
+In the game since 2026-12-27 (`docs/state/sound.md`): a ball through card, a target falling, the gallery won, a card man snapping up,
 the clockwork, the carousel, the big wheel, the canvas. The game already asks for each by its name
 (`docs/state/sound.md`). Budget, mine: the level's own set, fetched when it starts, under 0.5 MB. The barrel organ's
 song is three versions, Robin's pick.
+
+## A gold star found (Robin, 2026-12-27; asked of Hank, SD the same day)
+
+"add three golden stars to be found on each level". `star`: short and bright, under 1.2 s, found three times in a level, so it
+must not tire; kin to `secret` but gladder. The third may ring one step higher: a file `star_last` if he wants it. With it the
+end of a level: `cleared` is still a stand-in. Budget: 60 KB for both, in the first load.
 
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Hank, SD the same day)
 

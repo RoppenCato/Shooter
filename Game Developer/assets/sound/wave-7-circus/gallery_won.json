@@ -1,0 +1,13 @@
+{
+  "name": "gallery_won",
+  "category": "wave-7-circus",
+  "gain": 0.631,
+  "use": "level 6, the shooting gallery: all of them down. Once; placed at the gallery, reach 20 m",
+  "variations": [
+    {
+      "file": "gallery_won_1.wav",
+      "seconds": 2.08,
+      "peak_dbfs": -1
+    }
+  ]
+}

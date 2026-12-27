@@ -1,0 +1,135 @@
+{
+  "about": "The wave-7-circus sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T08:36:21.076Z",
+  "sounds": {
+    "paper_hit": {
+      "files": [
+        "paper_hit_1.wav",
+        "paper_hit_2.wav",
+        "paper_hit_3.wav"
+      ],
+      "seconds": [
+        0.12,
+        0.115,
+        0.096
+      ],
+      "loud_db": -18,
+      "target_db": -14,
+      "use": "level 6: a ball through stiff card (a card beast, a card man, a flat of scenery, the paper sea), in place of the ground's hit; placed where it strikes, heard a moment after the shot as the other hits are. The commonest sound of the level: soft",
+      "gain": 0.463,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "target_down": {
+      "files": [
+        "target_down_1.wav",
+        "target_down_2.wav",
+        "target_down_3.wav"
+      ],
+      "seconds": [
+        0.342,
+        0.351,
+        0.342
+      ],
+      "loud_db": -15.4,
+      "target_db": -11,
+      "use": "level 6, the shooting gallery: a tin-and-card target knocked flat, a small bell in it (1 E, 2 G, 3 A: by chance, or one note a row); placed at the target",
+      "gain": 0.485,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "gallery_won": {
+      "files": [
+        "gallery_won_1.wav"
+      ],
+      "seconds": [
+        2.08
+      ],
+      "loud_db": -13.7,
+      "target_db": -7,
+      "use": "level 6, the shooting gallery: all of them down. Once; placed at the gallery, reach 20 m",
+      "gain": 0.631,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "card_up": {
+      "files": [
+        "card_up_1.wav",
+        "card_up_2.wav"
+      ],
+      "seconds": [
+        0.28,
+        0.294
+      ],
+      "loud_db": -17.8,
+      "target_db": -12,
+      "use": "level 6: a card man snapping up on his spring; placed at him, started as he starts to rise (its loudest moment is the card against its stop, 0.19 s in: peak_ms)",
+      "gain": 0.569,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "clockwork": {
+      "files": [
+        "clockwork_1.wav"
+      ],
+      "seconds": [
+        6
+      ],
+      "loud_db": -12.4,
+      "target_db": -19,
+      "use": "level 6: cogs and a chain, a loop of 6 s; placed at each machine (the nearest one or two), reach 5 m (a seventh at 12 m)",
+      "loop": true,
+      "gain": 0.137,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    },
+    "carousel": {
+      "files": [
+        "carousel_1.wav"
+      ],
+      "seconds": [
+        8
+      ],
+      "loud_db": -10.7,
+      "target_db": -13,
+      "use": "level 6: the carousel turning, a loop of 8 s (a creak up and a creak down, 2 s each: a horse rises and falls in 4 s); placed at the carousel, reach 7 m. The organ is its own sound, placed at the same place",
+      "loop": true,
+      "gain": 0.224,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "wheel_creak": {
+      "files": [
+        "wheel_creak_1.wav"
+      ],
+      "seconds": [
+        12
+      ],
+      "loud_db": -9.8,
+      "target_db": -14,
+      "use": "level 6: the big wheel turning slowly, a loop of 12 s, a long creak every 2 s; placed at the wheel's axle, reach 9 m",
+      "loop": true,
+      "gain": 0.18,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "canvas": {
+      "files": [
+        "canvas_1.wav"
+      ],
+      "seconds": [
+        14
+      ],
+      "loud_db": -15.6,
+      "target_db": -21,
+      "use": "level 6, inside the big tent: the canvas breathing in the night wind. A loop of 14 s with one side: play it twice at once, one copy to the left, one to the right started 7 s in and 6 in 100 slower, as the other beds",
+      "loop": true,
+      "gain": 0.157,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    }
+  }
+}

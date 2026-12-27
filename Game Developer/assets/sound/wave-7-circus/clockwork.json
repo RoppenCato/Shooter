@@ -1,0 +1,13 @@
+{
+  "name": "clockwork",
+  "category": "wave-7-circus",
+  "gain": 0.137,
+  "use": "level 6: cogs and a chain, a loop of 6 s; placed at each machine (the nearest one or two), reach 5 m (a seventh at 12 m)",
+  "variations": [
+    {
+      "file": "clockwork_1.wav",
+      "seconds": 6,
+      "peak_dbfs": -1
+    }
+  ]
+}

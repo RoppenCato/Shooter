@@ -372,7 +372,8 @@ his three morning songs wait for Robin's pick.
 
 Every sound still has its stand-in of noise and tones made in the browser, one small function per event of the
 game, by the names in `docs/sound-demands.md`; it plays when Hank, SD's file is not in or has not loaded. What is
-heard as a stand-in today: a drink, the secret, the cleared tune, and the wind at night. Nobody has judged them by ear: the AI tests with `?mute=1`, or with `?vol=0`
+heard as a stand-in today: a drink, the secret, a gold star found (`star`, since 2026-12-27), the cleared tune, and the
+wind at night. Nobody has judged them by ear: the AI tests with `?mute=1`, or with `?vol=0`
 when the sound's own code is to run. No music.
 
 **The houses with rooms** keep their stand-ins under Hank, SD's files (below): a rung is a soft knock made in code,
@@ -430,10 +431,10 @@ A file from `Sound Director\out\<name>\` is copied whole into `assets/sound/<nam
 its event's function in `sound.js` plays it instead of the tones. Budgets in `docs/sound-demands.md`: OGG Vorbis
 48 kHz, effects mono under 60 KB with 2 to 4 variations and a far version of each gun, music loops under 2.5 MB.
 
-## The circus (Hank, SD's `wave-7-circus`, asked for 2026-12-27; wired, not in yet)
+## The circus (`assets/sound/wave-7-circus/`, Hank, SD, copied 2026-12-27 from his `out\wave-7-circus`, his commits 92c4c09 and 3e28d22, without the WAV masters)
 
-The level names the set (`sounds: ['wave-7-circus']`), so it is fetched when the level starts. Until the files are in,
-my stand-ins play for the four that need one and the loops are silent. Placed by the level's `ear`: `carousel` (reach
+13 files, 0.22 MB. The level names the set (`sounds: ['wave-7-circus']`), so it is fetched when the level starts. All eight
+were started by name in the pane with the sound running silent (`dev.heard`); nobody has heard them. Placed by the level's `ear`: `carousel` (reach
 7 m), `wheel_creak` at the big wheel's axle (9 m), `clockwork` at the nearest of four machines (5 m); `canvas` twice,
 one copy to each side, inside the big tent only. `paper_hit` for a ball through card, half as loud through canvas,
 and at most one in 0.03 s; `target_down` for a gallery's target; `card_up` as a man of card starts to rise;
