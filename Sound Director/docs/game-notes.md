@@ -550,3 +550,21 @@ wall; my own fall starts when nothing is under me; an outlaw's cry at the low li
 street's air on this level. To open it: `http://localhost:5180/?level=canyon-queen`.
 **The first load is 15.88 of 16 MB: my next drop will not fit.** Before it he either fetches a level's sound with
 the level or counts the sound apart from the first load, and will say which. Ask before delivering anything new.
+
+## 2026-12-27: level 5, the village by the lake (Wade, GD's request the same day)
+
+Robin, 2026-12-27, in Wade, GD's chat: "cozy big village by a big lake. Connected over some small island in the
+lake, with bridges; some type of working facility going on (theme of the place)". Wade, GD's (mine, his): a brewery
+(Brandt's Brewery, Amber Lake), first light in early autumn, mist; west to east a village on the shore, an island
+with a bandstand, the coopers' island, the brewery's island, joined by a stone bridge, a covered wooden bridge and a
+long trestle. A man wades in the shallows and swims in the deep; the outlaws do not swim. The level is not built yet
+(Robin wants the hotel finished and playtested first).
+
+**The budget he gave** ("mine"): OGG as before, loops at the hotel's rates, the set under 500 KB. **It does not go
+into the first load**: a level's own sounds will load when the level starts, so each level's set is its own folder.
+
+**What I delivered** (`out\wave-5-lake\`, 32 files, 407 KB; `NOTES.md` there says how each is played): `lake_bed`
+(one side, played twice), `lake_bird` (4, singles the game plays now and then), `step_water` (5), `swim_stroke`
+(4), `splash_in` (2), `ball_water` (3), `water_wheel`, `steam_engine` (also the hotel's engine room),
+`copper_boil`, `steam_off` (2), `step_bridge` (4), `barrel_set` (3), `barrel_roll`. Not in the game yet.
+**The level's song**: three candidates written, not rendered (`music\amber-lake\`).

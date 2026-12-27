@@ -226,5 +226,164 @@
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
     ],
     "taken": "2026-12-26"
+  },
+  "wave_v": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/chapter1",
+    "set": "chapter1",
+    "group": "world",
+    "files": [
+      "wave_v_1.wav",
+      "wave_v_2.wav",
+      "wave_v_3.wav"
+    ],
+    "gain": 0.145,
+    "use": "a wave on the shore, for the ambient's sea (\"more like a noise\"); well under the fight and the gathering, the game's ambient gain on top",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\chapter1\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "oar_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/ships",
+    "set": "ships",
+    "group": "ships",
+    "files": [
+      "oar_a_1.wav",
+      "oar_a_2.wav",
+      "oar_a_3.wav",
+      "oar_a_4.wav"
+    ],
+    "gain": 0.192,
+    "use": "one man's oar stroke, slow (raw); every 1.2 to 1.6 s while rowing: well under a blow",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\ships\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "oars_v": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/ships",
+    "set": "ships",
+    "group": "ships",
+    "files": [
+      "oars_v_1.wav",
+      "oars_v_2.wav",
+      "oars_v_3.wav"
+    ],
+    "gain": 0.228,
+    "use": "a crew's oars together (the studio's)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\ships\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "fish_plop_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/fishing",
+    "set": "fishing",
+    "group": "fishing",
+    "files": [
+      "fish_plop_a_1.wav",
+      "fish_plop_a_2.wav",
+      "fish_plop_a_3.wav"
+    ],
+    "gain": 0.196,
+    "use": "the cork float landing on calm water (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\fishing\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "fish_splash_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/fishing",
+    "set": "fishing",
+    "group": "fishing",
+    "files": [
+      "fish_splash_a_1.wav",
+      "fish_splash_a_2.wav",
+      "fish_splash_a_3.wav"
+    ],
+    "gain": 0.391,
+    "use": "the fish breaking the surface: the hook going in, a run, a fish darting off (plain, as recorded)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\fishing\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "step_wetsand_v": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "step_wetsand_v_1.wav",
+      "step_wetsand_v_2.wav",
+      "step_wetsand_v_3.wav",
+      "step_wetsand_v_4.wav"
+    ],
+    "gain": 0.139,
+    "use": "a footstep in wet sand (the studio's)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "keel_off_v": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/ships",
+    "set": "ships",
+    "group": "ships",
+    "files": [
+      "keel_off_v_1.wav",
+      "keel_off_v_2.wav",
+      "keel_off_v_3.wav"
+    ],
+    "gain": 0.194,
+    "use": "pushing off the sand (built from the studio's own material)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\ships\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "keel_sand_v": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/ships",
+    "set": "ships",
+    "group": "ships",
+    "files": [
+      "keel_sand_v_1.wav",
+      "keel_sand_v_2.wav",
+      "keel_sand_v_3.wav"
+    ],
+    "gain": 0.283,
+    "use": "the keel running up onto sand, once on beaching (built from the studio's own material)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\ships\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "fire_burn_man_a": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/runes",
+    "set": "runes",
+    "group": "abilities",
+    "files": [
+      "fire_burn_man_a_1.wav",
+      "fire_burn_man_a_2.wav"
+    ],
+    "gain": 0.29,
+    "use": "a man burning (the Fire-arrow's fire on him): a soft crackle, a seamless 2 s loop (two), optional",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
+  },
+  "rain_heavy_v": {
+    "from": "C:/dev/SG/Game Developer/assets/sfx/weather",
+    "set": "weather",
+    "group": "weather",
+    "files": [
+      "rain_heavy_v_1.wav"
+    ],
+    "gain": 0.476,
+    "use": "the storm's driven rain: a seamless 16 s loop (the studio's, layered from the others)",
+    "read": [
+      "C:\\dev\\SG\\Game Developer\\assets\\sfx\\weather\\NOTES.md"
+    ],
+    "taken": "2026-12-27"
   }
 }

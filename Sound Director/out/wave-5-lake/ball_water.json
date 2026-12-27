@@ -1,0 +1,23 @@
+{
+  "name": "ball_water",
+  "category": "wave-5-lake",
+  "gain": 0.355,
+  "use": "a ball striking water, in place of the ground's hit: placed where it strikes, heard a moment after the shot as the other hits are",
+  "variations": [
+    {
+      "file": "ball_water_1.wav",
+      "seconds": 0.306,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ball_water_2.wav",
+      "seconds": 0.306,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ball_water_3.wav",
+      "seconds": 0.306,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "water_wheel",
+  "category": "wave-5-lake",
+  "gain": 0.164,
+  "use": "the brewery's water wheel: a loop of 8 s, one turn of eight paddles; placed at the wheel, reach 6 m (a seventh at 15 m). If the wheel in the picture turns, one turn is the loop",
+  "variations": [
+    {
+      "file": "water_wheel_1.wav",
+      "seconds": 8,
+      "peak_dbfs": -1
+    }
+  ]
+}

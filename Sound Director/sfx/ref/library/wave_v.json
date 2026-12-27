@@ -1,0 +1,23 @@
+{
+  "name": "wave_v",
+  "category": "chapter1",
+  "gain": 0.145,
+  "use": "a wave on the shore, for the ambient's sea (\"more like a noise\"); well under the fight and the gathering, the game's ambient gain on top",
+  "variations": [
+    {
+      "file": "wave_v_1.wav",
+      "seconds": 3.203,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "wave_v_2.wav",
+      "seconds": 2.103,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "wave_v_3.wav",
+      "seconds": 3.144,
+      "peak_dbfs": -1
+    }
+  ]
+}
