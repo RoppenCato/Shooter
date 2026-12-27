@@ -23,6 +23,7 @@ import { readLayout } from './game/keys.js';
 import { loadSave, storeSave } from './game/storage.js';
 import { makeHud } from './ui/hud.js';
 import { makeMenu } from './ui/menu.js';
+import { layPapers } from './ui/print.js';
 import { makeSound } from './audio/sound.js';
 
 const TITLE = 'Shooter'; // the working title (docs/names.md)
@@ -64,6 +65,7 @@ const canvas = document.getElementById('view');
 const view = createView(canvas, { quality: qualityNow, fov: settings.fov, bright: settings.bright, sharp: settings.sharp, shake: settings.shake });
 const hud = makeHud(document.getElementById('hud'), settings);
 hud.size();
+layPapers();
 readLayout();
 // ?vol=0: the sound runs and nothing is heard (the AI's check that the sound's own code holds; docs/tests.md).
 // With ?drive=1 every file the sound starts is written down by name in `dev.heard`, with when it starts.
@@ -141,7 +143,7 @@ const menu = makeMenu(document.getElementById('menu'), {
   save: () => save,
   skyName: (level) => SKIES[level.sky]?.name ?? '',
   /** The game as it stands, for the pause. */
-  now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, hard: DIFFICULTY[g.difficulty].name }),
+  now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, par: g.level.par, hard: DIFFICULTY[g.difficulty].name }),
   start,
   resume,
   restart: () => (keepTry(), start(levelIndex)),

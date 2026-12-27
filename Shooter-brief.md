@@ -220,7 +220,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   So the circus's boss is a clown, and halfway he flees into the crooked house. What the other five do is Wade, GD's (mine).
 - 2026-12-27: the words and the screens get a look of their own: "Update the texts and UI so it looks much better. Right now
   it looka very "ai". Try to give it an art direction. Also update the main menu and the in game menu. Add settings etc."
-  In the game now: Wade, GD's first look (mine), "a printer's shop in 1880". Virgil, AD makes three to pick from; Robin picks.
+  **His pick of Virgil, AD's three, the same day: "The second one"**: the bill on the wall. A tall printed bill torn off over the
+  game, each line in letters of its own and as wide as the paper, a pointing hand, the wanted man engraved; torn slips in play.
 
 ## Open questions
 

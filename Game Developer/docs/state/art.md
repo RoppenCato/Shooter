@@ -462,11 +462,12 @@ corners one could see into the room, and the restaurant's chair stood in the wal
 ## Stand-ins made in code by Wade, GD (each waits for a drop; `docs/art-demands.md` has the list and the budgets)
 
 Buildings and their trim, signs, every prop, the plants, the mesas, the ground, the guns as
-they lie to be picked up, pickups, smoke and dust, the HUD and the menu (system fonts: Playbill or Rockwell where
-the computer has them, Georgia otherwise). My block guns in the hand and my knife of three boxes are still in the
+they lie to be picked up, pickups, smoke and dust, the running text on the screens (the computer's own
+book letter). My block guns in the hand and my knife of three boxes are still in the
 code and are seen only while his files load.
 
-**The look of every screen** (`src/ui/ui.css`, 2026-12-27) is mine until Robin picks one of Virgil, AD's three; the letters in it are Virgil, AD's.
+**The look of every screen** is Virgil, AD's "bill on the wall" (Robin, 2026-12-27: "The second one"), built by me from his page: his letters
+(`assets/letters`), his six engraved men (`assets/menu`, the numbers in its NOTES.md), the paper and the hand redrawn in `src/ui/print.js`; `docs/state/client.md` tells how.
 **In the six fights** the dynamite, the glint on the sabre, the steam and the cask in his arms are my shapes (`src/view/bosses.js`), and a man's pose for
 raising, throwing and striking is one of the clips he had. Asked of Virgil, AD the same day.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until

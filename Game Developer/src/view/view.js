@@ -911,7 +911,9 @@ export function createView(canvas, opts = {}) {
         // The level's own place to be looked at from: the eye drifts a little, as a man's does who sits and waits.
         const s = Math.sin(t * 0.09);
         camera.position.set(f.x + Math.cos(f.yaw) * s * f.drift, f.y + Math.sin(t * 0.13) * 0.12, f.z - Math.sin(f.yaw) * s * f.drift);
-        camera.rotation.set(f.pitch + Math.sin(t * 0.07) * 0.006, f.yaw + s * 0.03, 0);
+        // The bill hangs over the left half: he looks so far to the left of the thing that it stands in the right half.
+        const beside = Math.atan(0.5 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);
+        camera.rotation.set(f.pitch + Math.sin(t * 0.07) * 0.006, f.yaw + beside + s * 0.03, 0);
       } else {
         camera.position.set(cx + Math.cos(a) * r, 5.2 + Math.sin(t * 0.11) * 1.2, cz + Math.sin(a) * r);
         camera.lookAt(cx, 3.2, cz);

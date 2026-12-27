@@ -173,7 +173,8 @@ with my stand-in in the game:
 main menu and the in game menu. Add settings etc." Big work, so three: **three stills on one page at 1920 × 1080** (the main menu, the pause, the
 screen in play), into Robin's chat with his own pick; then `out\menu\`: one css file, the pictures, a page that shows every screen, the notes.
 Budget, mine: 600 KB in the first load with the letters (160 KB of them are in); no blur, no filter and no moving layer over the running game; readable
-at 1280 × 720; no text in play under 15 dots at 1080. The boxes and classes are those of `src/ui/menu.js` and `hud.js`.
+at 1280 × 720; no text in play under 15 dots at 1080. **Robin picked the second, "the bill on the wall", and it is in the game the same day**: the paper, the
+hand and the slips as code from Virgil, AD's page, his six engraved men as pictures (194 KB). Open: his look at the screens as they stand.
 
 For the fights: a pose or a clip each for raising and swinging the sabre, throwing a stick, lifting and throwing a cask, a mallet's blow, opening a
 valve, the clown's run and laugh; a stick of dynamite with a fuse. The view tells which (`e.act`, `e.actK` from 0 to 1).

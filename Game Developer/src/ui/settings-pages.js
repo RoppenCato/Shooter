@@ -10,7 +10,7 @@
 import { DIFFICULTY } from '../data/enemies.js';
 
 const pct = (v) => `${Math.round(v * 100)}%`;
-const times = (v) => `${v.toFixed(2)}×`;
+const times = (v) => v.toFixed(2);
 
 export const PAGES = [
   {

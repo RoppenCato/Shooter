@@ -1,5 +1,6 @@
-// What is written over the picture while playing: the crosshair (as wide as the gun's spread right now), health,
-// rounds, what is to be done, what E would do, and short words for what just happened. It reads the game's state
+// What lies over the picture while playing: the crosshair (as wide as the gun's spread right now), and slips of paper torn
+// out of a printed bill: the place, its stars and what is to be done; the wanted man while he fights; health; rounds;
+// what E would do; short words for what just happened. Drawn by src/ui/print.js, hung by ui.css. It reads the game's state
 // and events and never changes them. A key is named as the player has set it (src/game/keys.js). The words are in
 // docs/names.md.
 
@@ -10,6 +11,7 @@ import { SKIES } from '../data/skies.js';
 import { spreadNow } from '../sim/weapons.js';
 import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import { keyOf } from '../game/keys.js';
+import { blade, hand, line, shell, star } from './print.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass' };
@@ -41,21 +43,21 @@ export function makeHud(root, settings) {
     arcs: $('#arcs'),
     place: $('#objective .place'),
     goal: $('#objective .goal'),
-    left: $('#objective .left'),
+    left: $('#objective .count'),
     stars: $('#objective .stars'),
     boss: $('#boss'),
-    bossName: $('#boss span'),
-    bossBar: $('#boss i'),
-    stance: $('#stance'),
+    bossName: $('#boss .name'),
+    bossBar: $('#boss .bar i'),
     health: $('#health'),
     healthNum: $('#health .num'),
-    healthBar: $('#health .bar i'),
+    healthLab: $('#health .lab'),
+    blocks: $('#health .blocks'),
     keys: $('#keys'),
     ammo: $('#ammo'),
+    num: $('#ammo .num'),
     gun: $('#ammo .gun'),
     pips: $('#ammo .pips'),
-    count: $('#ammo .count'),
-    alt: $('#ammo .alt'),
+    tip: $('#tip'),
     prompt: $('#prompt'),
     feed: $('#feed'),
     intro: $('#intro'),
@@ -72,16 +74,26 @@ export function makeHud(root, settings) {
     st.last[key] = text;
     node.textContent = text;
   };
+  /** The same for a drawn thing: `make` gives the drawing, only when what it shows has changed. */
+  const draw = (key, node, value, make) => {
+    if (st.last[key] === value) return;
+    st.last[key] = value;
+    node.innerHTML = make(value);
+  };
+  /** A key in its black field, and what it does. */
+  const keyLine = (node, id, text) => node.replaceChildren(Object.assign(document.createElement('b'), { textContent: keyOf(settings.keys, id) }), text);
   const say = (text, big = false, hold = 2.6) => {
     const div = document.createElement('div');
+    div.className = 'slip';
     div.textContent = text;
     if (big) {
-      div.className = 'big';
+      div.className = 'slip big';
+      div.insertAdjacentHTML('afterbegin', hand(42));
       st.introT = 9; // the level's name makes room
     }
     el.feed.appendChild(div);
     st.feed.push({ div, t: hold });
-    while (st.feed.length > 4) st.feed.shift().div.remove();
+    while (st.feed.length > 3) st.feed.shift().div.remove();
   };
   const arc = (kind, angle, hold) => {
     const div = document.createElement('div');
@@ -107,10 +119,11 @@ export function makeHud(root, settings) {
       for (const f of st.feed) f.div.remove();
       st.arcs = [];
       st.feed = [];
-      el.place.textContent = level.name;
+      const long = level.name.length > 13;
+      el.place.innerHTML = line(level.name, { face: long ? 'tall' : 'fork', cap: 34 });
       el.stars.classList.remove('new');
       el.intro.querySelector('.when').textContent = SKIES[level.sky]?.name ?? '';
-      el.intro.querySelector('.name').textContent = level.name;
+      el.intro.querySelector('.name').innerHTML = line(level.name, { face: long ? 'tall' : 'fork', cap: 110, fit: 640 });
       el.intro.querySelector('.brief').textContent = level.brief;
       el.boss.hidden = true;
     },
@@ -148,7 +161,7 @@ export function makeHud(root, settings) {
           void el.stars.offsetWidth; // so the swell starts again
           el.stars.classList.add('new');
         }
-        else if (ev.type === 'locked') say(ev.text ?? `Locked. It needs the ${ev.key} key.`);
+        else if (ev.type === 'locked' && g.prompt?.can !== false) say(ev.text ?? `Locked. It needs the ${ev.key} key.`);
         else if (ev.type === 'setDone') say(ev.text);
         else if (ev.type === 'unlocked') say('Unlocked.');
         else if (ev.type === 'boss') {
@@ -220,24 +233,20 @@ export function makeHud(root, settings) {
 
       // The corners
       const health = Math.ceil(p.health);
-      put('health', el.healthNum, String(health));
-      if (st.last.healthW !== health) {
-        st.last.healthW = health;
-        el.healthBar.style.width = `${(100 * health) / PLAYER.health}%`;
-        el.health.classList.toggle('low', health <= 30);
-      }
-      put('stance', el.stance, p.sneaking ? 'Sneaking' : p.crouching ? 'Crouched' : '');
+      draw('health', el.healthNum, health, (v) => line(v, { face: 'tall', cap: 80 }));
+      draw('blocks', el.blocks, Math.ceil((10 * health) / PLAYER.health), (v) => Array.from({ length: 10 }, (_, i) => `<i${i < v ? ' class="on"' : ''}></i>`).join(''));
+      if (st.last.low !== health <= 30) el.health.classList.toggle('low', (st.last.low = health <= 30));
+      put('stance', el.healthLab, p.sneaking ? 'Sneaking' : p.crouching ? 'Crouched' : 'Health');
       put('gun', el.gun, W.name);
       const mag = w.mag[w.current];
       const reserve = w.reserve[W.ammo];
       const key = `${w.current}:${mag}:${reserve}`;
       if (st.last.ammo !== key) {
         st.last.ammo = key;
-        el.count.innerHTML = W.melee ? String(mag) : `${mag} <small>/ ${reserve}</small>`;
+        el.num.innerHTML = line(mag, { face: 'tall', cap: 70 }) + (W.melee ? '' : line(reserve, { face: 'slab', cap: 27 }));
         el.ammo.classList.toggle('empty', mag === 0);
-        let pips = '';
-        for (let i = 0; i < W.mag; i++) pips += i < mag ? '<i></i>' : '<i class="spent"></i>';
-        el.pips.innerHTML = pips;
+        el.pips.classList.toggle('many', W.mag > 6);
+        el.pips.innerHTML = Array.from({ length: W.mag }, (_, i) => (W.melee ? blade : shell)(i < mag)).join('');
       }
       // What a gun's other way is, for a moment when it comes into the hand; an empty gun says how it is loaded.
       if (st.hintGun !== w.current) {
@@ -246,17 +255,26 @@ export function makeHud(root, settings) {
       }
       st.hintT = Math.max(0, st.hintT - dt);
       const dry = !W.melee && mag === 0 && reserve > 0 && !w.reload;
-      put('alt', el.alt, dry ? `${keyOf(settings.keys, 'reload')} loads it` : settings.hints && st.hintT > 0 ? `${keyOf(settings.keys, 'alt')} ${ALT_HINT[W.alt.scope ? 'glass' : W.alt.mode]}` : '');
+      const tip = dry ? 'loads it' : settings.hints && st.hintT > 0 ? ALT_HINT[W.alt.scope ? 'glass' : W.alt.mode] : '';
+      if (st.last.tip !== tip) {
+        st.last.tip = tip;
+        el.tip.hidden = !tip;
+        if (tip) keyLine(el.tip, dry ? 'reload' : 'alt', tip);
+      }
       const all = g.level.goal.stars ?? 0;
       const found = all - starsLeft(g);
       const row = `${found}/${all}`;
       if (st.last.stars !== row) {
         st.last.stars = row;
-        el.stars.innerHTML = Array.from({ length: all }, (_, i) => `<i class="star${i < found ? ' on' : ''}"></i>`).join('');
+        el.stars.innerHTML = Array.from({ length: all }, (_, i) => star(i < found)).join('');
       }
-      put('goal', el.goal, todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null));
-      put('left', el.left, g.status === 'cleared' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'} left`);
-      put('keys', el.keys, Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(' · '));
+      const goal = todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null);
+      put('goal', el.goal, goal);
+      if (st.last.long !== goal.length > 44) el.goal.classList.toggle('long', (st.last.long = goal.length > 44)); // a sentence is not set in capitals
+      put('left', el.left, g.status === 'cleared' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
+      const keys = Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(', ');
+      if (st.last.keys !== keys) el.keys.hidden = !keys;
+      put('keys', el.keys, keys);
 
       // What E would do
       const pr = g.prompt;
@@ -265,9 +283,7 @@ export function makeHud(root, settings) {
         st.last.prompt = text;
         el.prompt.hidden = !pr;
         if (pr) {
-          const key = document.createElement('b');
-          key.textContent = keyOf(settings.keys, 'use');
-          el.prompt.replaceChildren(key, text);
+          keyLine(el.prompt, 'use', text);
           el.prompt.classList.toggle('no', !pr.can);
         }
       }
@@ -277,7 +293,7 @@ export function makeHud(root, settings) {
       const showBoss = !!boss && boss.alive && boss.state === 'combat';
       if (el.boss.hidden === showBoss) el.boss.hidden = !showBoss;
       if (showBoss) {
-        put('bossName', el.bossName, boss.name);
+        draw('bossName', el.bossName, boss.name, (v) => line(v, { face: 'slab', cap: 34, fit: 400 }));
         const k = Math.round((100 * Math.max(0, boss.health)) / boss.max);
         if (st.last.bossW !== k) {
           st.last.bossW = k;
@@ -290,13 +306,13 @@ export function makeHud(root, settings) {
       const intro = st.introT < 4.2 ? '1' : '0';
       if (st.last.intro !== intro) {
         st.last.intro = intro;
-        el.intro.style.opacity = intro;
+        el.intro.classList.toggle('on', intro === '1');
       }
     },
     /** The beat test's tag: which setting the switch stands at, and its key. */
     beat(text, on) {
       // Seen only while the test is on: off, it is nobody's business on the screen.
-      el.beat.replaceChildren(Object.assign(document.createElement('b'), { textContent: keyOf(settings.keys, 'beat') }), text);
+      keyLine(el.beat, 'beat', text);
       el.beat.hidden = !on;
     },
     /** The player's own: how big the words and the crosshair are. */

@@ -131,28 +131,36 @@ Takes the mouse (pointer lock, raw movement where the browser has it) and, when 
 the keyboard. Robin's keys (2026-12-22) and mine are listed in `README.md`; since 2026-12-27 each can be changed in Settings → Keys. What a browser would do with Mouse 4 and
 Ctrl+keys is stopped (`docs/platform.md`). Presses are kept until one step of the game has taken them.
 
-## The screens and the words (`src/ui`; the look is `src/ui/ui.css`)
+## The screens and the words (`src/ui`)
 
 Robin, 2026-12-27: "Update the texts and UI so it looks much better. Right now it looka very "ai". Try to give it an art
-direction." **The look now is mine, a stand-in until he picks one of Virgil, AD's three**: a printer's shop in 1880. On the
-picture: painted letters, cream with a red edge, a red brush stroke under the word that is pointed at. On paper: ink, red,
-hand-cut edges. No boxes with round corners, no glass, no glow, no small grey capitals over everything. The letters are
-Virgil, AD's own drawing (`assets/letters`, six files, 160 KB, capitals only); running text is the computer's own
-old-style letter. Everything is sized from the screen's height (1 rem is 16 dots at 1080).
+direction." Of Virgil, AD's three looks he picked "The second one" the same day: **the bill on the wall**. A tall printed bill
+hangs over the left of the screen, torn off, older bills under it; the game stands in the right half. Each line is in letters of
+its own and as wide as it is asked to be. **One blue, for what the hand points at; gold for the stars alone; red for danger and the
+stamp.** In play: slips of paper torn out of a bill. No see-through boxes, no glow.
 
-- **While playing** (`hud.js`): the goal, the three stars and the outlaws left at the upper left; health at the lower left; the gun,
-  its rounds as cartridges and the count at the lower right, and for seven seconds after a gun is drawn what Mouse 2 does with
-  it; the wanted man's name and health at the top once the fight is on; in the middle the crosshair, as wide as the gun's
-  spread; under it what E would do and short words for what happened. A cream arc shows where a man saw you, and where the
-  clown laughs; a red one where a hit came from. The level's name and three lines of story stand at the lower left as it starts,
-  and make room when the fight begins. The keys in every line are the ones he has set.
-- **The menu** (`menu.js`): the title over the level itself, each from a place of its own (`front` in the level: where the eye stands, which
-  way, how near); "Ride into …" goes straight to the next level not yet cleared; "The wanted men" is the list and the bill of
-  the one picked; settings; how to play; the pause, with a slip of how it stands; "Paid in full", the last page as a ledger;
-  "Here lies a stranger". Mouse, or the arrow keys, Enter and Esc.
+- **`print.js`, the printer's shop**: everything printed or torn is drawn in code after Virgil, AD's page
+  (`stage/menu-ideas.html` of his studio): `line` (letters cut wider or narrower until the line fits; past 0.86 of a letter's own
+  width the line gets lower instead, so nothing is crushed), `wall` (the torn bill), `slip`, `hand`, `shell`, `blade`, `star`. The
+  letters are his painter (`assets/letters/letters.js`). It loads no picture and costs about 7 thousandths of a second a page. Its
+  measure is the dot of a screen 1080 high.
+- **`ui.css`** says where things hang. 1 rem is 16 dots at 1080 and follows the height, or the width on a screen narrower than
+  16 by 10. Small words are in his font files (capitals only); what is read as a sentence is in the computer's own book letter.
+- **The wanted men engraved**: `assets/menu/men` (Virgil, AD, six files, 194 KB). A man without a picture is only named.
+- **While playing** (`hud.js`): upper left the place, its stars, what is to be done and how many outlaws; lower left health as a number
+  and ten blocks (red from 30 down; "Sneaking" and "Crouched" stand in the word's place), over it the keys he carries; lower
+  right the rounds one by one, the count, the spare ones and the gun, over it for seven seconds what Mouse 2 does with it, or
+  what loads it when it is empty; upper right the wanted man while he fights; low in the middle what E would do and at most
+  three short words for what happened, the big ones with the hand. The crosshair is as wide as the gun's spread. A cream arc
+  shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and its story lie on
+  a big piece of the bill as it starts, and make room when the fight begins. The keys in every line are the ones he has set.
+- **The menu** (`menu.js`): the title, with the next place and its man, the place itself behind (`front` in the level: where the
+  eye stands, which way, how near; it looks half a screen past the thing, so the thing stands beside the bill); the levels, with
+  the picked man on a bill of his own; settings; how to play; the pause, with a slip of how it stands; "Paid in full" with the man
+  stamped; "Here lies a stranger". The mouse and the arrow keys move the same hand; Enter presses the line it points at, Esc goes back.
 - The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
   halo that is seen in the dark. A stand-in until Virgil, AD's.
-- Pictures: `docs/shots/94-the-hollow.jpg`, `95-gold-star.jpg`, `96-level-cleared.jpg`, `97-pick-a-job.jpg`.
+- Pictures: `docs/shots/109-bill-title.jpg`, `110-bill-paused.jpg`, `111-slips-in-play.jpg`, `112-bill-wanted.jpg`, `113-bill-paid.jpg`.
 
 ## The settings and the save (`src/game`)
 

@@ -135,4 +135,18 @@ The Canyon Queen 16, Amber Lake 13, The Paper Circus 15, of 16 each); 168 fights
 
 Not found by this, and his to feel: whether each fight reads without being told, whether the clown's house is fun or a search, whether the look is right.
 
+## Not Robin's: 2026-12-27, the bill on the wall, looked at by Wade, GD
+
+Robin, 2026-12-27: "The second one". Every screen looked at in the running game at 1920 × 1080, the pause, the settings and the screen in play at
+1280 × 720 too; the title with all six places. The arrow keys, Enter, Esc and a mouse click tried in the pane.
+
+| Found | Done | Rule |
+| --- | --- | --- |
+| "A stranger" was crushed until nobody could read it. | A letter is never cut narrower than 0.86 of itself; the line gets lower instead. | Words made to fit are read out loud at every length. |
+| With the arrow keys the hand stayed where it was. | The mouse and the keys move the same hand. | |
+| A line changed height under the hand and the rest jumped. | A line keeps its place whatever is in it. | What is pointed at may change colour, never the page. |
+| The brewery stood at the edge, half behind the bill. | The eye turns, and stands nearer. | A picture beside words is looked at for every level. |
+
+Not found by this, and his to feel: whether the slips take too much of the screen in a fight, whether the words are big enough on his screen.
+
 _A round with nothing to fix is still written: "all six work well" is a felt number confirmed._
