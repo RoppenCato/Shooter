@@ -490,8 +490,11 @@ the first picture), read by `src/view/things.js`; `found.json` says how each flo
 box: buff rounds, green shells, blue heavy rounds. My shapes made in code hold the places until the file is in.
 **A man off his feet** falls, lies and rises by himself (`assets/models/outlaws/gang-down.js`, from `e.down`, `e.downLen`, `e.dragV`): the rope takes him on his face, a blow on his back.
 `figures.waist(id)` is where the rope goes round him (`src/view/rope.js`); `figures.on` says `fell` and `drag`, and the dust answers. Pictures: 130, 131. Next from him: the snow, the ranch.
-**His ranch** (2026-12-27): his house plan `ranch`, his horses, plants and small things; mine are the barn (a plain wooden building), the job board and the gate
-(`jobboard`, `gate` in `src/view/props.js`). Asked of Virgil, AD the same day.
+**His ranch** (2026-12-27): his house plan `ranch`, his horses, plants and small things; mine is still the barn (a plain wooden building).
+**The board and the gate are his** (the same day, his commit ae89ab6): `assets/models/ranch/` (29 KB of code, 5 900 triangles, 5 draws, no picture files). The bills are drawn
+in the page from the menu's engraved men and letters: `menu.work()` says who hangs there, his price, his place and whether he is paid (`view.setWork(men)`, on every way home and
+when he forgets everything in the settings). A paid man gets the red stamp, a knife holds the next man's bill, up to eight men. The boxes that stop a man are the props
+`jobboard` and `gate` as before; my drawings of them are in `archive/view/ranch-board.js`. Pictures: 153, 154. Next from him: the barn, then the wall where his weapons hang.
 **The page of statistics and the level list** (2026-12-27, Robin's bosses and stars) are mine until
 Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted man's look like the other bosses.
 
@@ -617,7 +620,7 @@ goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist li
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
-(`src/view/snow.js`, `rails.js`). Virgil, AD is on the ranch next.
+(`src/view/snow.js`, `rails.js`). 
 
 **The ice axe and the frozen falls are his** (the same day, his commit 5d753e7): `assets/models/axe/` (352 KB, 7 300 triangles, 5 draws), its hands in `makeAxe` (`src/view/tricks.js`):
 two chops turn about, the hook, and up the ice hand over hand, by how far he has climbed and not by the clock; down, the same backwards. `BITES` counts each bite as it is seen: the

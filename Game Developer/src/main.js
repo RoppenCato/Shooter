@@ -182,6 +182,7 @@ const menu = makeMenu(document.getElementById('menu'), {
     else if (name === 'forget') {
       save = newSave();
       storeSave(save);
+      view.setWork(menu.work()); // no man on his board is paid any more
     }
   },
   again: () => location.reload(),
@@ -205,6 +206,7 @@ function start(i) {
 /** To his ranch. */
 function home() {
   if (!ranch) return leave();
+  view.setWork(menu.work());
   keepTry();
   begin(ranch);
 }

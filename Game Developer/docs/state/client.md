@@ -148,6 +148,7 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
   in the import at the top of `menu.js`; only the one that hangs is loaded.
 - **The words are live letters**: his font files for names and buttons (capitals only), the computer's own book letter for sentences.
 - **The wanted men engraved**: `assets/menu/men` (Virgil, AD, 194 KB), on the wanted board and on the paid one. A man without a picture is only named.
+- **What he can do here** (`#prompt`: "E Read the board") stands on a dark ground since 2026-12-27 (mine): over the pale bills it could not be read.
 - **The way through** (Robin, 2026-12-27: his ranch between the levels, a loadout before each): the title's first board leads to his ranch; there E at the board
   opens the levels, a picked level opens "Your belt" when he owns more than two weapons, and that page's "Ride out" starts it. A level that ends, well or
   badly, leads home. The rack in his house opens the same page with "That will do". The page (`belt` in `menu.js`, the words in `weapon-words.js`): his weapons

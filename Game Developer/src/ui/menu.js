@@ -475,6 +475,11 @@ export function makeMenu(root, ctx) {
   });
 
   return {
+    /** What hangs on the board at his ranch, one bill for each level. */
+    work: () => ctx.levels.map((l) => {
+      const man = boss(l);
+      return { name: man?.name ?? l.name, worth: man ? worth(man) : 0, place: l.name, picture: man ? picture(man) : null, tall: !!man && !!hat(man), paid: !!ctx.save().levels[l.id]?.cleared };
+    }),
     get screen() {
       return root.hidden ? null : screen;
     },

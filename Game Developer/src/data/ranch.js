@@ -74,7 +74,6 @@ export default {
     // The gate, the board and the fence along the road
     { kind: 'gate', at: [0, 14.6] },
     { kind: 'jobboard', at: [4.1, 12.2], rot: 180 },
-    { kind: 'lamppost', at: [2.55, 12.2] },
     { kind: 'hitch', at: [7.2, 11.1] },
     { kind: 'fence', at: [8.2, 14.6], size: [11, 1.1, 0.12] },
     { kind: 'fence', at: [-8.2, 14.6], size: [11, 1.1, 0.12] },
