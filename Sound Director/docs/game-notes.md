@@ -619,8 +619,9 @@ Three files each, 104 KB. The names are mine, after the game's own events. Not i
 on a flat at night, everything driven by clockwork: card beasts nodding, a shooting gallery running, a carousel, a big
 wheel, a paper theatre with a sea. The set is `wave-7-circus`, fetched with this level only; under 0.6 MB, the organ under 0.5.
 Keys: `paper_hit`, `target_down`, `gallery_won`, `card_up` (start it as he starts to rise), and the loops `clockwork`
-(reach 5 m), `carousel` (7 m), `wheel_creak` (9 m), `canvas` (in the big tent, played twice). The organ is placed at the
-carousel when Robin has picked it: gain 0.3, reach 20 m, never under 0.12 of its gain (mine).
+(reach 5 m), `carousel` (7 m), `wheel_creak` (9 m), `canvas` (in the big tent, played twice). The organ plays
+The card parade at the carousel (Robin's pick, 2026-12-27; key `circus_organ`, a folder of its own, `circus-organ`): gain 0.3,
+reach 20 m, never under 0.12 of its gain, duller with the distance (mine), half as loud under another roof (Wade, GD).
 
 **Real recordings under old names**: `train_engine` (9.6 s now), `train_whistle`, `horse_step`, `horse_stamp`, `horse_paw`,
 `bush_shake`, `lake_bed`, `lake_bird`, `water_wheel`, `copper_boil`, `steam_off`: new files and new gains, no change in the

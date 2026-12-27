@@ -52,7 +52,7 @@ Gain: the six-shooter's shot is 1.0.
   started 7 s in and at 0.94 of its speed (`"twice": true`).
 - **Out of doors** no bed is asked for and none is made. If the flat is too silent: the hotel's `gust_a` wind is real
   and can be borrowed; say so and I cut one for this set.
-- **The organ** plays at the carousel's place (`out\music\circus-organ-a`, `-b`, `-c`; not until Robin has picked).
+- **The organ** plays at the carousel's place: The card parade, Robin's pick of three (2026-12-27), `out\music\circus-organ-b`.
 
 ## In the game (Wade, GD, 2026-12-27)
 
