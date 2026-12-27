@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8"><title>The wanted men's moves, measured</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Where the middle of his head is in every move, the triangles of what he holds, and what falls when he is shot in the middle of one.
+//   node tools/shot.js "stage/acts-check.html" --wait 120       Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { log, done } from './lib/boot.js';
+import { wardrobe } from './lib/gang-out.js';
+import { makeOutlaws } from './lib/outlaws.js';
+import { BONE } from './lib/gang-rig.js';
+import { KINDS, thing } from './lib/gang-things.js';
+const S = new THREE.Scene(), kit = wardrobe(), WHO = { duel: ['crane', 3], reload: ['crane', 2.4], throw: ['varn', 0.7], snuff: ['varn', 0.6], valve: ['hollis', 0.6], whistle: ['rook', 0.8], raise: ['rook', 0.8], charge: ['rook', 1.1], spent: ['rook', 1.8], lift: ['shrike', 1.0], slam: ['shrike', 0.65], laugh: ['quill', 0.8] }, dt = 1 / 60;
+log('triangles', JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, thing(k).attributes.position.count / 3]))));
+for (const [act, [who, T]] of Object.entries(WHO)) {
+  const make = () => { const gang = makeOutlaws(S, { ...kit, bosses: kit.bosses.filter((b) => b.name === who) }), m = gang.man('b', 'boss'), s = { x: 0, y: 0, z: 0, yaw: Math.PI, ready: true, aiming: false, shots: 0, alive: true, act: null, actK: 0 }; for (let k = 0; k < 90; k++) m.update(dt, s, null); return { gang, m, s }; };
+  { const { gang, m, s } = make(), out = []; let next = 0; for (let t = 0; t <= T + 0.31; t += dt) { s.act = t < T ? act : null; s.actK = t < T ? t / T : 0; m.update(dt, s, null); S.updateMatrixWorld(true); const u = t < T ? t / T : 1 + t - T; if (u >= next - 1e-6) { const p = m.mesh.skeleton.bones[BONE.head].localToWorld(new THREE.Vector3(0, 0.09, 0.02)); out.push(`${next.toFixed(1)}: ${p.y.toFixed(2)} ${p.z.toFixed(2)} ${p.x.toFixed(2)}`); next += 0.1; } } log(act, '| head up, before him, to his left |', out.join(' | ')); gang.clear(); }
+  { const { gang, m, s } = make(); let bad = 0; for (let t = 0; t < T * 0.7; t += dt) { s.act = act; s.actK = t / T; m.update(dt, s, null); } const had = m.held()?.kind ?? null; m.die({ dir: [0, 0, -1], head: false, late: 0 }); s.alive = false; for (let t = 0; t < 4; t += dt) { m.update(dt, s, null); } S.updateMatrixWorld(true); m.root.traverse((o) => { if (o.isMesh) { const p = o.getWorldPosition(new THREE.Vector3()); if (![p.x, p.y, p.z].every(Number.isFinite) || p.y < -0.5) bad++; } }); const kids = []; m.root.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && o.visible) { const p = o.getWorldPosition(new THREE.Vector3()); kids.push(p.toArray().map((v) => v.toFixed(2)).join(',')); } }); log(act, 'shot in the middle, held', had, 'bad', bad, 'things lie at', kids.join(' ; ')); gang.clear(); }
+}
+await done();
+</script>

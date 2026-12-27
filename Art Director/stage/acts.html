@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8"><title>What the wanted men do</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// What only a wanted man does in his fight (stage/lib/gang-acts.js), as moments on a sheet.
+//   node tools/shot.js "stage/acts.html?act=throw&at=0.1,0.4,0.7,0.9,1,1.1" --wait 200     -> work\acts\throw.jpg    (above 1: seconds after)
+//   &yaw=0.5 from which side (0 from before him), &d=5 how far, &y=1.1 how high, &from=charge the act before it, &film=1 every frame, &size=480x640
+// Virgil, AD, 2026-12-27.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { HANDS, setStage } from './lib/still.js';
+import { wardrobe } from './lib/gang-out.js';
+import { makeOutlaws } from './lib/outlaws.js';
+import { ACTS } from './lib/gang-acts.js';
+const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, [W, H] = (q.size ?? '420x560').split('x').map(Number);
+const WHO = { duel: ['crane', 3], reload: ['crane', 2.4], throw: ['varn', 0.7], snuff: ['varn', 0.6], valve: ['hollis', 0.6], whistle: ['rook', 0.8], raise: ['rook', 0.8], charge: ['rook', 1.1], spent: ['rook', 1.8], lift: ['shrike', 1.0], slam: ['shrike', 0.65], laugh: ['quill', 0.8] };
+const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: q.time ?? 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, plain: 1 } }), S = st.scene, R = st.renderer, kit = wardrobe();
+{ const u = st.lit.sun, c = u.shadow.camera, way = u.position.clone().sub(u.target.position); u.target.position.set(3, 0.6, 14); u.position.copy(u.target.position).add(way); u.target.updateMatrixWorld(); c.left = c.bottom = -4; c.right = c.top = 4; c.updateProjectionMatrix(); }
+R.setRenderTarget(null); R.setPixelRatio(1); R.setSize(W, H, false); const cam = new THREE.PerspectiveCamera(+(q.fov ?? 30), W / H, 0.1, 300);
+if (q.film) { // every man and what is his, one after another, 60 a second, into work\acts\film
+  await Promise.all([['Bill', 'slab'], ['BillThin', 'slabthin']].map(async ([n, f]) => { const F = new FontFace(n, `url(/out/letters/${f}.ttf)`); document.fonts.add(await F.load()); }));
+  const { thing } = await import('./lib/gang-things.js'), { outlawPaint } = await import('./lib/gang-dress.js'), mat = outlawPaint({ sky: { value: 1 } });
+  const PLAN = [['crane', 'JOSIAH CRANE', 'WAITS FOR YOU TO DRAW', ['duel'], 0.9, 0.35, 4.6], ['crane', 'JOSIAH CRANE', 'LOADS HIS GUN', ['reload'], 0.5, 0.35, 4.2], ['varn', 'SILAS VARN', 'THROWS DYNAMITE', ['throw'], 0.7, 0.5, 4.8], ['varn', 'SILAS VARN', 'PUTS OUT THE LAMPS', ['snuff'], 0.6, 0.3, 4.8], ['hollis', 'SLIM HOLLIS', 'PULLS THE VALVE', ['valve'], 0.6, 0.45, 5.0], ['rook', 'COLONEL ROOK', 'CALLS HIS GUARDS', ['whistle'], 0.5, 0.35, 4.4], ['rook', 'COLONEL ROOK', 'AND HIS SABRE', ['raise', 'charge', 'spent'], 0.6, 0.95, 6.4], ['shrike', 'EZRA SHRIKE', 'THROWS FULL BARRELS', ['lift', 'lift'], 0.6, 0.5, 5.4], ['shrike', 'EZRA SHRIKE', 'BRINGS HIS MALLET DOWN', ['slam'], 0.9, 0.6, 5.0], ['quill', 'AMBROSE QUILL', 'LAUGHS AT YOU', ['laugh'], 0.8, 0.3, 4.6]];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); let n = 0; const dt = 1 / 60;
+  for (const [i, [who, name, does, acts, tail, yaw, d]] of PLAN.entries()) { const from = +(q.scene ?? -1); if (from >= 0 && from !== i) continue;
+    const gang = makeOutlaws(S, { ...kit, bosses: kit.bosses.filter((b) => b.name === who) }), m = gang.man('b', 'boss'), s = { x: 3, y: 0, z: 14, yaw: Math.PI, ready: true, aiming: false, shots: 0, alive: true, act: null, actK: 0 }, out = []; for (let k = 0; k < 90; k++) m.update(dt, s, null); let cz = 14;
+    const frame = async () => { m.update(dt, s, null); for (const o of out) { o.v.y -= 9.8 * dt; o.m.position.addScaledVector(o.v, dt); o.m.rotateX(o.spin * dt); } S.updateMatrixWorld(true); cz += (s.z - cz) * 0.12; cam.position.set(3 + Math.sin(yaw) * d, 1.42, cz + Math.cos(yaw) * d); cam.fov = 27; cam.updateProjectionMatrix(); cam.lookAt(3, 1.08, cz); R.render(S, cam); g.drawImage(R.domElement, 0, 0); g.fillStyle = '#eadfc2'; g.fillRect(0, H - 104, 540, 80); g.fillStyle = '#21161f'; g.font = '30px Bill'; g.fillText(name, 26, H - 66); g.font = '24px BillThin'; g.fillText(does, 26, H - 36); await save(c, `work/acts/film/${String(++n).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); };
+    for (let k = 0; k < 20; k++) await frame();
+    for (const [j, act] of acts.entries()) { const T = act === 'lift' && j ? 0.55 : act === 'charge' ? 0.75 : WHO[act][1]; let last = null; for (let t = 0; t < T; t += dt) { s.act = act; s.actK = Math.min(1, t / T); if (act === 'charge') s.z += 7.5 * dt; await frame(); last = m.held() ?? last; } if (last && (act === 'throw' || act === 'lift')) { const o = new THREE.Mesh(thing(last.kind), mat); o.castShadow = true; o.position.copy(last.at); o.quaternion.copy(last.q); S.add(o); out.push({ m: o, v: new THREE.Vector3(0.6, act === 'lift' ? 2.6 : 4.0, act === 'lift' ? 6 : 8), spin: act === 'lift' ? 5 : 11 }); } }
+    s.act = null; s.actK = 0; for (let t = 0; t < tail; t += dt) { s.aiming = who === 'crane' && acts[0] === 'duel'; if (s.aiming && Math.abs(t - 0.36) < dt / 2) s.shots++; await frame(); }
+    for (const o of out) S.remove(o.m); gang.clear(); }
+  log('film ' + n); await done();
+} else for (const act of (q.act ?? Object.keys(ACTS).join(',')).split(',')) {
+  const [who, T] = WHO[act], at = (q.at ?? '0.12,0.3,0.5,0.7,0.85,1,1.12,1.3').split(',').map(Number), end = Math.max(...at), sheet = document.createElement('canvas'); sheet.width = W * at.length; sheet.height = H; const g = sheet.getContext('2d');
+  const gang = makeOutlaws(S, { ...kit, bosses: kit.bosses.filter((b) => b.name === who) }), m = gang.man('b', 'boss'), s = { x: 3, y: 0, z: 14, yaw: Math.PI, ready: true, aiming: !q.idle, shots: 0, alive: true, act: null, actK: 0 }, dt = 1 / 60, goes = act === 'charge' ? 6.5 : 0; let n = 0, shot = 0;
+  for (let k = 0; k < 90; k++) m.update(dt, s, null);
+  const see = (z) => { const yaw = +(q.yaw ?? 0.45), d = +(q.d ?? 4.9), y = +(q.y ?? 1.08); cam.position.set(3 + Math.sin(yaw) * d, y + 0.25, z + Math.cos(yaw) * d); cam.lookAt(3 + +(q.aside ?? 0), y, z); R.render(S, cam); };
+  if (q.from) { const L = WHO[q.from][1]; for (let t = 0; t < L; t += dt) { s.act = q.from; s.actK = Math.min(1, t / L); s.aiming = false; m.update(dt, s, null); } }
+  const stop = act === 'duel' ? 1.35 : 9;
+  for (let t = 0; shot < at.length && t < 12; t += dt) { const u = t <= T ? t / T : 1 + (t - T); s.act = t <= T ? act : null; s.actK = Math.min(1, t / T); s.aiming = t > T && (act === 'duel' || t > T + (act === 'spent' || act === 'slam' ? 2 : 0.35)); if (act === 'charge' && t <= T) { s.z += goes * dt; } void stop; m.update(dt, s, null); S.updateMatrixWorld(true);
+    if (q.film) { see(s.z); await save(R.domElement, `work/acts/${act}/${String(++n).padStart(4, '0')}.jpg`, 'image/jpeg', 0.93); if (u >= end) break; } else while (shot < at.length && u >= at[shot]) { see(s.z); g.drawImage(R.domElement, W * shot, 0); g.fillStyle = '#fff'; g.font = '20px sans-serif'; g.fillText(`${act} ${at[shot]}`, W * shot + 10, 26); shot++; } }
+  if (!q.film) await save(sheet, `work/acts/${act}.jpg`, 'image/jpeg', 0.9); gang.clear(); s.z = 14;
+}
+if (!q.film) { log('acts done'); await done(); }
+</script>

@@ -5,11 +5,13 @@
 //        ready, aiming  in a fight; the gun raised at the player
 //        pitch          how far up or down he aims, degrees, up positive
 //        near, fear     only a man with no gun (gun: null): somebody stands before him; it is loud
-//        look           where he looks when he is wary: degrees to his left, or null }
+//        look           where he looks when he is wary: degrees to his left, or null
+//        act, actK      what only a wanted man does, and how far it has come, 0 to 1 (gang-acts.js) }
 //   m.fire()   m.hurt({ side, head })   m.die({ how, side })   m.dead: seconds since;  FALLS: the ways to go down
 // Angles in degrees, metres, seconds; he faces +z, his left is +x.   Virgil, AD, 2026-12-24.
 import { DEG, TAU, clamp, smooth, lerp } from './gang-frame.js';
 import { random } from './gang-dress.js';
+import { makeActs } from './gang-acts.js';
 
 const add = (a, b, w = 1) => a.map((v, i) => v + (b[i] ?? 0) * w), mix = (a, b, w) => a.map((v, i) => lerp(v, b[i] ?? 0, w));
 const LEFT_DOWN = { at: [0.285, -0.40, 0.03], fingers: [-0.10, -1, 0.20], back: [0.75, 0, 0.6], on: 'chest' };
@@ -136,7 +138,7 @@ const jolt = (t, up, len, wave) => (t < 0 ? 0 : t < up ? t / up : Math.exp(-(t -
 export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = false } = {}) {
   const R = random('move' + seed), bare = !gun, G = HOLD[gun ?? 'six-shooter'], rest = EMPTY.rest[Math.floor(R() * EMPTY.rest.length)], A = G.aims[boss ? 0 : Math.floor(R() * G.aims.length)], own = { rate: 0.85 + R() * 0.3, lag: R() * 10, stance: R() < 0.5 ? 1 : -1, wide: 0.105 + R() * 0.03 + (girth - 1) * 0.12, slump: R() * 7, gait: 0.94 + R() * 0.14 };
   let time = R() * 20, phase = R(), go = 0, vf = 0, vs = 0, wr = 0, wa = 0, pitch = 0, shot = 9, hit = 9, hurt = { side: 1, head: false }, dead = null, look = 0, last = null, drift = [0, 0], held = 0, trod = [], wo = 0, wd = 0;
-  const skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
+  const acts = boss ? makeActs() : null, skirt = Array.from({ length: 4 }, () => [0, 0, 0, 0]); // out, its speed, side, its speed
   const toward = (x, to, rate, dt) => x + (to - x) * (1 - Math.exp(-rate * dt));
 
   function gait(s, dir) { // the two feet, and how far each leg is forward
@@ -154,6 +156,8 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
     /** How far his own speed will carry him as he falls, his own way round [x, z]. */
     get carried() { return [vs * 0.14, vf * 0.14]; },
     hold: G, aim: A,
+    /** What he has in his hands in a fight of his own: { hold: [{ kind, by }], away: 0 to 1, his gun is in its holster }. */
+    acts,
     /** The feet that came down in this step(): 'footL', 'footR'. None while he stands or falls. */
     get trod() { return trod; },
     fire() { shot = 0; }, hurt(o = {}) { hit = 0; hurt = { side: 1, head: false, ...o }; },
@@ -197,7 +201,7 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
         p.hips = add(p.hips, [shake, -0.40 * d, -0.10 * d, 0, 12 * d, 0]); p.chest = add(p.chest, [0, 34 * d - 3 * o, 0]); p.head = add(p.head, [0, 30 * d - 4 * o, 0]); p.footL = add(p.footL, [0.05 * d, 0.10 * d, 6 * d]); p.footR = add(p.footR, [-0.05 * d, -0.12 * d, -8 * d]);
         if (ow.w > 0.02) p.handR.push([clamp(ow.w * 0.9), { at: [-0.06, -0.06, 0.24], fingers: [0.8, 0.3, 0.1], back: [-0.3, 0, 1], on: 'chest' }]);
       }
-      cloth(p, dt, v); last = p; return p;
+      if (acts) acts.step(dt, s, p, { go, hurt: ow, time }); cloth(p, dt, v); last = p; return p;
     },
   };
   function kick(t) { return { w: jolt(t, 0.028, G.kick.len, 9) }; }
@@ -214,7 +218,7 @@ export function makeMotion({ gun = 'six-shooter', seed = 1, girth = 1, boss = fa
     const q = { hips: mir(f.hips), chest: turn3(f.chest), head: turn3(f.head), footL: foot(m > 0 ? f.footL : f.footR), footR: foot(m > 0 ? f.footR : f.footL), R: hand(m > 0 ? f.R : f.L), L: hand(m > 0 ? f.L : f.R) };
     q.hips = add(q.hips, [dx, 0, dz]); for (const n of ['footL', 'footR']) q[n] = add(q[n], [dx * 1.0, dz * 1.0]);
     const lying = smooth(t, F.down * 0.5, F.down), side = Math.abs(f.hips[5]) > 40 ? smooth(Math.abs(f.hips[5]), 40, 80) : 0, up = 0.9 * lying * (1 - side), out = { grip: G.grip, spin: (f.spin ?? 0) * m, hips: mix(from.hips, q.hips, blendIn), chest: mix(from.chest, q.chest, blendIn), head: mix(from.head, q.head, blendIn), footL: mix([...from.footL, 0].slice(0, 6), q.footL, blendIn), footR: mix([...from.footR, 0].slice(0, 6), q.footR, blendIn), kneeL: mix(from.kneeL ?? [0.1, 0, 1], [0.35, up, 1 - 0.5 * lying * (1 - side)], blendIn), kneeR: mix(from.kneeR ?? [-0.1, 0, 1], [-0.35, up, 1 - 0.5 * lying * (1 - side)], blendIn),
-      gun: from.gun, handR: [...(from.handR ?? []), [smooth(t, 0, 0.12), q.R]], handL: [...(from.handL ?? []), [smooth(t, 0, 0.12), q.L]], elbowR: mix(from.elbowR ?? [-0.5, -0.5, -0.5], [-0.8, -0.3, -0.3], blendIn), elbowL: mix(from.elbowL ?? [0.5, -0.5, -0.5], [0.8, -0.3, -0.3], blendIn) };
+      gun: from.gun, away: from.away, handR: [...(from.handR ?? []), [smooth(t, 0, 0.12), q.R]], handL: [...(from.handL ?? []), [smooth(t, 0, 0.12), q.L]], elbowR: mix(from.elbowR ?? [-0.5, -0.5, -0.5], [-0.8, -0.3, -0.3], blendIn), elbowL: mix(from.elbowL ?? [0.5, -0.5, -0.5], [0.8, -0.3, -0.3], blendIn) };
     const onBack = out.hips[4] < -40, to = onBack ? [-6, -22, -22, -6] : out.hips[4] > 40 ? [-22, -6, -6, -22] : [4, 4, 4, 4], fly = 34 * Math.sin(Math.PI * clamp(t / (F.down * 1.1)));
     out.skirt = skirt.map((s, i) => { [s[0], s[1]] = spring(s[0], s[1], lerp(to[i], i === 0 || i === 3 ? fly : -fly * 0.4, 1 - lying) + (lying < 1 ? fly * 0.5 : 0), 120, 13, dt); [s[2], s[3]] = spring(s[2], s[3], 0, 60, 7, dt); return [s[0], s[2], 0]; });
     return out;

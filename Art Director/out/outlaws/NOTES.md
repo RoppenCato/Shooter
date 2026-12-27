@@ -169,6 +169,8 @@ A boot comes down every 0.44 s at a walk (1.4 m a second), every 0.31 s at 3 m a
 
 Everything is made by our own code. Nothing from outside.
 
+**2026-12-27, the wanted men's own moves** (`gang-acts.js`, `gang-things.js`): see `out\boss-fights\NOTES.md`.
+
 ## Made again
 
 ```
