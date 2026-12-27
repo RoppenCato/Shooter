@@ -3,7 +3,7 @@
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day. Robin, 2026-12-27, in Wade, GD's chat: "Make the
 bosses have something special to them that makes them feel different. Like the one in the circus can be a clown qnd mid
 fight he runs into "crazy house" and you fight him there." Every choice here is **mine** until Robin has heard it.
-**Nobody has heard any of it**: I cannot hear. **Not in the game yet.**
+**Nobody has heard any of it**: I cannot hear. **In the game since the same day** (Wade, GD, 57c2810), each with its own level.
 
 Built from real recordings: a man laughing, a burning fuse, an army bugle, a sabre leaving its sheath.
 
@@ -78,7 +78,7 @@ Two things to look at in the game:
 
 ## Not tested
 
-Not heard by anyone, not played in the game. Measured: no file over -1 dBFS as the game plays it; the fuse's seam makes no
+Not heard by anyone. Started in the game without an error (Wade, GD). Measured: no file over -1 dBFS as the game plays it; the fuse's seam makes no
 click (its step there is a ninth of the largest step inside); per cent under 250 Hz / to 1 kHz / to 4 kHz / over: laugh 0/14/84/2, blast
 38/35/24/3, slam 66/27/7/0, sabre 0/0/37/63. Whether the laugh really says which way through the rooms of the crooked
 house is for the game: the game lowers a sound by distance and side, and walls change nothing.

@@ -650,3 +650,9 @@ circus). The set is `wave-9-bosses`, 157 KB of 160, none of it in the first load
 by one ("wave-9-bosses/boss_laugh"). Which event plays which is in the set's `NOTES.md`, read from his code while he was
 writing it, so it may have moved. The two that are easy to get wrong: `boss_snuff` starts 0.3 s after `snuff`, and `boss_cask`
 goes in place of `smash_barrel`, not on top of it.
+**In the game the same day** (57c2810), as asked. **A sound can move now**: the laugh goes with the clown and the fuse with the stick
+(`carry` in his `src\audio\sound.js`), so a sound that follows somebody can be asked for from here on. While Quill waits in his room
+his laugh plays at 0.8 of its gain.
+
+**Settings, Sound** (Wade, GD, the same day): one slider for everything, a second for the place alone (wind, water, train), and
+silence when another window is in front. So a bed can be turned down by the player; a warning must never lie in a bed.
