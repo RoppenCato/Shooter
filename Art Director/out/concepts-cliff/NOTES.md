@@ -1,6 +1,8 @@
 # The town on the cliff: three towns for Robin to pick from
 
-Virgil, AD, 2026-12-27. **Waits for Robin's pick.**
+Virgil, AD, 2026-12-27. **Robin likes 1, the town on stilts** (Robin, 2026-12-27, in my
+chat, with the picture of number 1): "This ideq looks the best so far. Would be cool with a cart that goes into the mountain also."
+2 and 3 stay here as they are and are not built.
 
 Robin, 2026-12-27 (in Wade, GD's chat): "I like town on a cliff. Would be cool if you enter by going in on a cable cart up
 the mountain". And later the same day, before I had sent these three: "Also make the city be part of the mountain too, and
@@ -56,3 +58,27 @@ Counted in the pictures' own data, not measured on a laptop. The budget is 900 0
   the great wheels stand up over the roof, yours lies flat in the hall. Yours holds for the build.
 - The inside of the caves and the great hall are not drawn. They come after the pick.
 - Nothing here is for the game yet. Tested: only these three views. Nothing from outside.
+
+## The mine cart into the mountain
+
+Robin, 2026-12-27 (in my chat): "Would be cool with a cart that goes into the mountain also." That it is a mine cart on rails that
+he rides is my reading. The line is Wade, GD's: from the square, out over the drop, in at a mouth in the rock, out of the wall
+of the great hall 5 m up, down along its south side. **Waits for Robin's word on the two pictures.**
+
+- `cart-in.jpg`: over the drop, just before the mouth, an outlaw in the cart ahead.
+- `cart-hall.jpg`: out of the wall into the great hall: the stamps with their wheel, the gallery on beams, the ice, daylight and
+  snow through a hole in the roof.
+
+Three things in them are mine and change the layout a little:
+
+1. **The track swings about 20 m out over the cloud before it turns in** (Wade, GD's bend is 6 m). So he sees the church, the
+   wheel house and the roofs from the side, and the drop under him.
+2. **The frozen fall stands on the north wall**, not the east. He comes out of the east wall, so there he would have it at his back.
+3. **A hole in the roof of the hall**, about 9 by 5 m, with a beam of daylight and snow falling in. One cold light among the warm ones.
+
+Sizes: rails 0.75 m apart; the cart 1.24 m wide at the floor and 1.44 at the rim, 2.1 m long, sides 0.9 m; he sits with his eye
+1.45 m over its floor. The hall is 30 by 18 m, 13.6 m high, the gallery at 8.6 m over the floor.
+
+Cost: the hall 21 000 triangles with its rock, 134 000 in the whole picture, 64 draws. It has six lamps that light the rock, more than a room
+of the game has now: not measured. The view outside has the same heavy cloud as the others.
+Built in `stage\lib\cliff\mine.js` and `stilts.js` (`ride`); pictures with `tools\cliff-shots\c.sh mine+cart` and `stilts+cart`.

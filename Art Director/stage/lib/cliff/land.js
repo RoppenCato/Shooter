@@ -10,7 +10,7 @@ const fold = (x, z) => 1 - abs(noise(x, z) * 2 - 1);
  */
 export function ledges(o) {
   const { n, y0, up, back, deep, front, crest, x0, x1 } = o, has = o.has ?? (() => 1), wob = (x, k) => (noise(x * 0.09 + k * 5.1, k * 3.3) - 0.5) * 2.6 + (noise(x * 0.31 + k * 9.1, k * 1.3) - 0.5) * 1.1;
-  const edge = (x, k) => front(x) - k * back - wob(x, k), yk = (k) => y0 + k * up;
+  const edge = (x, k) => front(x) - k * back * (o.steep ? o.steep(x) : 1) - wob(x, k), yk = (k) => y0 + k * up;
   /** The mountain's outline at x, from the foot up: [z, y]. */
   const line = (x) => {
     const f = front(x), L = [[f + 13, -70], [f + 7 + 3 * noise(x * 0.07, 2), -34], [f + 4 + 3 * noise(x * 0.09, 4), -16], [f + 1.5 + 2 * noise(x * 0.13, 6), -4], [edge(x, 0) + 0.5, y0 - 1.6]];
@@ -62,7 +62,7 @@ export function cloudSea(T, o) {
 }
 
 /** Flakes in the air: soft round ones near by, small ones far, each a square that looks at one. */
-export function flakes(T, n, o = {}) { const at = new Float32Array(n * 3), how = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const d = 1.6 + 46 * some(i, 1) ** 1.6, a = (some(i, 2) - 0.5) * 2.0 + (o.yaw ?? 0), e = (some(i, 3) - 0.42) * 1.3; at.set([sin(a) * d, 1.65 + e * d, -cos(a) * d], i * 3); how.set([(o.size ?? 0.02) * (0.5 + some(i, 4)) * (1 + d * 0.045), 0.35 + 0.6 * some(i, 5)], i * 2); } const b = new T.PlaneGeometry(1, 1), g = new T.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('uv', b.attributes.uv); g.setAttribute('at', new T.InstancedBufferAttribute(at, 3)); g.setAttribute('how', new T.InstancedBufferAttribute(how, 2)); g.instanceCount = n;
+export function flakes(T, n, o = {}) { const at = new Float32Array(n * 3), how = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const d = 1.6 + 46 * some(i, 1) ** 1.6, a = (some(i, 2) - 0.5) * 2.0 + (o.yaw ?? 0), e = (some(i, 3) - 0.42) * 1.3; if (o.box) { const [X, Y, Z, w, h, l] = o.box; at.set([X + w * (some(i, 1) * 2 - 1), Y + h * (some(i, 2) * 2 - 1), Z + l * (some(i, 3) * 2 - 1)], i * 3); } else at.set([sin(a) * d + (o.from?.[0] ?? 0), 1.65 + e * d + (o.from?.[1] ?? 0), -cos(a) * d + (o.from?.[2] ?? 0)], i * 3); how.set([(o.size ?? 0.02) * (0.5 + some(i, 4)) * (1 + d * 0.045), 0.35 + 0.6 * some(i, 5)], i * 2); } const b = new T.PlaneGeometry(1, 1), g = new T.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('uv', b.attributes.uv); g.setAttribute('at', new T.InstancedBufferAttribute(at, 3)); g.setAttribute('how', new T.InstancedBufferAttribute(how, 2)); g.instanceCount = n;
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { tint: { value: new T.Color(o.tint ?? '#ffffff') }, much: { value: o.much ?? 1 } }, vertexShader: 'attribute vec3 at; attribute vec2 how; varying vec2 vU; varying float vA; void main() { vU = uv * 2.0 - 1.0; vA = how.y; vec4 p = viewMatrix * vec4( at, 1.0 ); p.xy += vec2( position.x + position.y * 0.35, position.y * 1.25 ) * how.x; gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform vec3 tint; uniform float much; varying vec2 vU; varying float vA; void main() { float r = dot( vU, vU ); if ( r > 1.0 ) discard; gl_FragColor = vec4( tint, vA * much * smoothstep( 1.0, 0.3, r ) ); }' }); const q = new T.Mesh(g, m); q.frustumCulled = false; q.renderOrder = 6; q.name = 'cliff:flakes'; return q; }
 
 /** Pines with snow on their boughs. list: [x, y, z, height]. */

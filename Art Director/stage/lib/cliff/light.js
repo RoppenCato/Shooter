@@ -15,6 +15,12 @@ export const LIGHT = {
     clouds: { cover: 0.3, much: 0.85, lit: '#7fa9c0', shade: '#2f5672', rim: '#cfe0d0' }, fill: { sky: '#5f97cc', ground: '#5a7ca0', power: 1.9, roof: { above: 0.55, below: 0.5 } },
     haze: { color: '#6f9ab4', density: 0.0016 }, exposure: 1.2, stars: 0.25, air: { glow: { color: '#8fb4cc', bright: 0.9, tight: 5, much: 0.2, thick: 0 }, shade: { dark: 0 }, skim: 0.3, mist: { color: '#8fb0c8', thick: 0.012, high: 5, at: -7 }, beams: { color: '#ffb070', power: 1.2 }, veil: { color: '#8fc0e0', much: 0.08 }, eye: { much: 0.6 } }, finish: { deep: 0.24, rich: 1.12, vignette: 0.34 },
   },
+  mine: {
+    name: 'In the mountain', sun: { azimuth: 178, height: 80, color: '#bfe0ff', power: 0.02 },
+    sky: { top: '#7fb4d8', mid: '#9cc8e4', low: '#bfe0f0', horizon: '#dff0f8', glow: '#000000', ground: '#4a4a60' },
+    clouds: { cover: 0, much: 0, lit: '#ffffff', shade: '#c0d8ea', rim: '#ffffff' }, fill: { sky: '#5f7cc4', ground: '#6a5a80', power: 0.95, roof: { above: 1, below: 1 } },
+    haze: { color: '#3d3a4e', density: 0.006 }, exposure: 1.26, stars: 0, air: { glow: { color: '#ffb070', bright: 0.6, tight: 5, much: 0, thick: 0 }, shade: { dark: 0 }, skim: 0, mist: { color: '#8fb0c8', thick: 0, high: 5, at: -7 }, beams: { color: '#ffb070', power: 0 }, veil: { color: '#8fc0e0', much: 0 }, eye: { much: 0.5 } }, finish: { deep: 0.22, rich: 1.12, vignette: 0.34 },
+  },
   crown: {
     name: 'A hole in the storm', sun: { azimuth: 138, height: 27, color: '#ffe0ae', power: 5.0 },
     sky: { top: '#1f3a4e', mid: '#2c5266', low: '#4a7484', horizon: '#9fb4b4', glow: '#c9c4a4', ground: '#5a7088' },
