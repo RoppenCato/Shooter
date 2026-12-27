@@ -53,6 +53,8 @@ As `stats()` counts, high quality.
 | one frame at 1920 by 1080 on Robin's PC, the front picture (your old one, my new one) | 2.5 ms | 2.1 ms |
 | the same level on `low`, on a roof | not measured | 349 000, 112 draws |
 
+- In play it is more: Wade, GD's bot rode the level from the caboose to Hollis and saw 448 000 to 644 000 triangles and 116 to 260 draws
+  (2026-12-27, his commit e9a68c7).
 - The train alone: 137 000 triangles with its shadow, about 40 draws (your limit: 300 000 and 200). The engine 11 300 with its cab, the
   tender 7 000, a passenger car's outside about 10 500, a freight car's about 5 000. New rooms: 4 900, 3 800 and 2 500.
 - The land with the mesas and the track: 340 000. Lantern Gulch's land in the same count: 346 000. The smoke: 25 000, one draw.
@@ -79,7 +81,7 @@ no error, and nothing left behind in memory.
 
 ## Open, and not tested
 
-- I have not played the level through from the caboose to Hollis; I stood in the places and looked.
+- I have not played the level through myself. Wade, GD's bot has, on screen, without an error.
 - Not tried on a weak laptop.
 - The platform of the halt goes through a man who has fallen off on the west side. He is lost by then anyway.
 - The flags and the steam: the flags are stiff, and I left out steam at the cylinders; what I tried looked like balls.
