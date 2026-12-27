@@ -244,6 +244,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-27: five more weapons (dynamite, a lasso, two six-shooters, a lady's small pistol, a heavy revolver); everybody starts with the knife on 1 and
   the six-shooter on 2, chooses what goes along before each level, and finds one or two new ones on each map; rounds of different kinds, some of
   them shared; his ranch, with his house and a board to pick a level from, between the levels (his words under "How it plays").
+- 2026-12-27: one more level, "Something that feels different from the othera". Of five ideas he took the snow: "Snow seems great! Ideas for that? Whats a good
+  location that would look bequtiful but also exciting to explorr?" The place itself is not picked yet (idea 33 in the idea bank).
 
 ## Open questions
 

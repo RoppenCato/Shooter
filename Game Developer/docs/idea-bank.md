@@ -199,6 +199,16 @@ suggestions"). All Wade, GD's, none decided. Each has one thing the player does 
     **One more level asked for** (Robin, 2026-12-27: "Lets add one more level. Any ideas? Something that feels different from the othera"). Offered to him that day, one to be
     picked: 33 (the snow, Wade, GD's first choice), 32 with a twist (the boat is sinking: the water climbs behind him, deck by deck, and the floors lean), and three new or changed:
 
+    **He took the snow** the same day ("Snow seems great! Ideas for that? Whats a good location that would look bequtiful but also exciting to explorr?"). Sunrise, pink peaks, blue
+    shadows. Three places offered, all Wade, GD's; Virgil, AD paints a still of each, for Robin to pick:
+    - (a) **The ice castle**, Wade, GD's choice: a castle built of ice blocks on a frozen lake for a winter fair, as towns really did (Montreal 1883, St. Paul 1886, Leadville 1896). Men are dark
+      shapes behind blue walls; a wall cracks and breaks when shot, so he makes his own doors. Dynamite opens the lake.
+    - (b) **The town on the cliff**: a silver town hung on a mountainside over a gorge, stairs and bridges, ore buckets on a cable to ride across, a church bell that brings the snow down.
+    - (c) **Behind the frozen waterfall**: a waterfall of ice as high as the hotel, wooden stairs up its side, and the outlaws' camp in the blue caves behind it, with a warm spring at the end.
+    The way in is the same for all: a train stuck in the snow, half buried, and the view opens as he climbs out of the last car. Whichever he picks can keep the best piece of the other two.
+    The new weapon there: **the ice axe** (Mouse 1 chops; Mouse 2 bites into ice, and he climbs it). Cost: snow and ice as a look, ice one sees through cheaply (painted, with the men
+    as shapes), walls that break, the slide of snow, climbing.
+
 46. **The camp in the big trees** (green morning light, mist). A logging camp built up in giant trees: huts on platforms, rope bridges, lifts on ropes. The fight goes up and down
     instead of forward; the lasso is at home here. The boss is a woodsman who fells the tree one stands in. The way out is a ride down the log flume. Cost: a forest as a look, trees that
     fall, the ride.
