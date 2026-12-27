@@ -1,0 +1,193 @@
+--- a/src/data/arms.js
++++ b/src/data/arms.js
+@@ -13,8 +13,9 @@
+ import derringer from '../../assets/models/derringer/derringer.json';
+ import dynamite from '../../assets/models/dynamite/dynamite.json';
+ import lasso from '../../assets/models/lasso/lasso.json';
++import axe from '../../assets/models/axe/axe.json';
+ 
+-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso };
++export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe };
+ 
+ /**
+  * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays for `empties` fired
+--- a/src/view/arms.js
++++ b/src/view/arms.js
+@@ -14,7 +14,7 @@
+ import { WEAPONS } from '../data/weapons.js';
+ import { makeActs, makeLayer, takeOut } from './clips.js';
+ import { dress } from './sixgun.js';
+-import { makeDynamite, makeLasso, makePair } from './tricks.js';
++import { makeAxe, makeDynamite, makeLasso, makePair } from './tricks.js';
+ import rifleFile from '../../assets/models/rifle/rifle.glb?url';
+ import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
+ import sawnoffFile from '../../assets/models/sawnoff/sawnoff.glb?url';
+@@ -25,13 +25,14 @@
+ import derringerFile from '../../assets/models/derringer/derringer.glb?url';
+ import dynamiteFile from '../../assets/models/dynamite/dynamite.glb?url';
+ import lassoFile from '../../assets/models/lasso/lasso.glb?url';
++import axeFile from '../../assets/models/axe/axe.glb?url';
+ import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
+ 
+ const FILES = {
+   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
+-  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile,
++  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile,
+ };
+-const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso };
++const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe };
+ const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
+ const FADE = 0.1; // back into the hold
+ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+--- a/src/view/tricks.js
++++ b/src/view/tricks.js
+@@ -178,5 +178,84 @@
+   };
+ }
+ 
++/** How often the axe or the spike has bitten into the ice, and was it the axe, in his right: his frozen falls look at it (snow.js). */
++export const BITES = { n: 0, right: true };
++
++/**
++ * The ice axe: two chops turn about, the hook, and up the ice hand over hand, the axe in his right and a spike in his left.
++ * Hand by hand goes by how far he has climbed, not by the clock: he stops, and he hangs where he is.
++ */
++export function makeAxe(root, clips) {
++  const A = ARMS.axe;
++  const loops = (name) => !!A.clips[name]?.loops;
++  const { mixer, acts } = makeActs(root, clips, loops);
++  const L = makeLayer(acts, loops);
++  let chops = 0;
++  let since = 9; // seconds since the last chop
++  let high = null; // which hand is high in the ice: the axe's (R) or the spike's (L); null: he does not climb
++  let y = 0;
++  let due = Infinity; // seconds until the point is in
++
++  return {
++    draw() {
++      L.play('draw');
++      high = null;
++      due = Infinity;
++    },
++    stop() {
++      mixer.stopAllAction();
++      L.stop();
++      high = null;
++    },
++    event(ev) {
++      if (ev.type !== 'swing') return;
++      if (ev.blow) L.play('alt', { fade: 0.03, speed: A.moments.alt.hook / WEAPONS.axe.alt.at });
++      else {
++        // After a pause it begins with the right shoulder again.
++        if (since > 1.1) chops = 0;
++        L.play(chops++ % 2 ? 'fireB' : 'fire', { fade: 0.04, speed: A.moments.fire.chop / WEAPONS.axe.primary.at });
++        since = 0;
++      }
++    },
++    update(g, dt) {
++      const p = g.player;
++      const holds = g.weapons.current === 'axe' && p.bite;
++      since += dt;
++      L.count(dt);
++      if (holds) {
++        if (!high) {
++          L.play('bite', { fade: 0.03 });
++          high = 'R';
++          y = p.y;
++          due = A.moments.bite.bite;
++        } else if (L.back <= 0 || loops(L.now)) {
++          // Moved on since the last hold: the lower hand reaches up. On the way down the same move goes backwards.
++          const up = p.y - y;
++          y = p.y;
++          const next = high === 'R' ? 'L' : 'R';
++          if (up > 0.002) {
++            L.play('step' + next, { fade: 0.03 });
++            due = A.moments.stepL.bite;
++          } else if (up < -0.002) L.play('step' + high, { fade: 0.03, at: A.clips.stepR.seconds, speed: -1, rest: A.clips.stepR.seconds });
++          else if (!loops(L.now)) L.play(high === 'R' ? 'hangA' : 'hangB', { fade: 0.08 });
++          if (Math.abs(up) > 0.002) high = next;
++        }
++        due -= dt;
++        if (due <= 0) {
++          due = Infinity;
++          BITES.n++;
++          BITES.right = high === 'R';
++        }
++      } else if (high) {
++        L.play('off', { fade: 0.06 });
++        high = null;
++        due = Infinity;
++      } else if (L.back <= 0 && !loops(L.now)) L.play('idle', { fade: FADE });
++      mixer.update(L.fresh ? 0 : dt);
++      L.fresh = false;
++    },
++  };
++}
++
+ /** Seconds the rope takes home: then the loop is in his hand again (the clip `home`, its moment `caught`). */
+ export const ROPE_HOME = 0.22;
+--- a/src/view/snow.js
++++ b/src/view/snow.js
+@@ -10,6 +10,8 @@
+ import { signTexture } from './paint.js';
+ import { buildRails } from './rails.js';
+ import { makeCarts } from '../../assets/models/alpine/carts.js';
++import { makeFalls } from '../../assets/models/alpine/ice.js';
++import { BITES } from './tricks.js';
+ import { SLIDE } from '../data/snow.js';
+ import { slideFloor } from '../sim/snow.js';
+ import { makeRng, range, next } from '../sim/rand.js';
+@@ -302,33 +304,10 @@
+     m.receiveShadow = true;
+     group.add(m);
+   }
+-  const ice = stepLit(new THREE.MeshLambertMaterial({ color: '#cfe6ee', emissive: '#2c5564', emissiveIntensity: 0.42, flatShading: true }));
+-  for (const l of [...level.world.ladders.filter((o) => o.ice), ...(level.snow.falls ?? [])]) {
+-    const side = [-l.nz, l.nx];
+-    // A sheet of it behind, so that no rock shows between.
+-    const sheet = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(side[0]) * (l.w + 0.5) + Math.abs(l.nx) * 0.3, l.y1 - l.y0, Math.abs(side[1]) * (l.w + 0.5) + Math.abs(l.nz) * 0.3), ice);
+-    sheet.position.set(l.x, (l.y0 + l.y1) / 2, l.z);
+-    group.add(sheet);
+-    for (let i = 0; i < 26; i++) {
+-      const k = (i / 25 - 0.5) * (l.w + 1.6);
+-      const edge = Math.max(0, Math.abs(k) - l.w / 2);
+-      const top = l.y1 + 0.15 - edge * range(rng, 0.2, 1.4);
+-      const low = l.y0 - 0.1;
+-      const r = range(rng, 0.16, 0.34);
+-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * range(rng, 0.7, 1.2), r * range(rng, 0.9, 1.7), top - low, 6, 5), ice);
+-      const P = m.geometry.attributes.position;
+-      for (let q = 0; q < P.count; q++) {
+-        const n = 0.82 + 0.4 * hash2(Math.round(P.getY(q) * 9) + i * 31, Math.round(Math.atan2(P.getZ(q), P.getX(q)) * 4));
+-        P.setX(q, P.getX(q) * n);
+-        P.setZ(q, P.getZ(q) * n);
+-      }
+-      m.geometry.computeVertexNormals();
+-      const back = 0.14 + 0.14 * next(rng);
+-      m.position.set(l.x + side[0] * k + l.nx * back, (top + low) / 2, l.z + side[1] * k + l.nz * back);
+-      m.rotation.y = next(rng) * 6;
+-      group.add(m);
+-    }
+-  }
++  // Virgil, AD's frozen falls: one mesh each, a star where the axe bit.
++  const ice = stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: '#2c5564', emissiveIntensity: 0.3, flatShading: true }));
++  const falls = makeFalls(ice, [...level.world.ladders.filter((o) => o.ice), ...(level.snow.falls ?? [])]);
++  group.add(falls.group);
+ 
+   // The day that falls through the pit in the square into the hall: a shaft of pale light, strongest at its top.
+   const pit = level.snow.pit;
+@@ -425,6 +404,7 @@
+       much += ((open > 0.3 ? 1 : 0) - much) * Math.min(1, dt * 3);
+       flakes.material.uniforms.uMuch.value = much;
+       flakes.visible = much > 0.01;
++      falls.update(dt, camera, BITES);
+       level.lifts.forEach((def, i) => {
+         const l = g?.lifts[i];
+         const c = carts[i];
+@@ -494,6 +474,7 @@
+       flakes.material.dispose();
+       heap.dispose();
+       ice.dispose();
++      falls.dispose();
+     },
+   };
+ }

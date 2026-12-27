@@ -9,6 +9,7 @@ import heavy from './arms-heavy.js';
 import derringer from './arms-derringer.js';
 import dynamite from './arms-dynamite.js';
 import lasso from './arms-lasso.js';
-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, pair, heavy, derringer, dynamite, lasso };
+import axe from './arms-axe.js';
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, pair, heavy, derringer, dynamite, lasso, axe };
 /** For stage/lib/still.js (gunlib=arms) and the pages: buildGun({ gun: 'rifle' }). */
 export function buildGun(o = {}) { return makeRig(ARMS[o.gun ?? 'rifle'], { clip: o.clip, t: o.t0 }); }

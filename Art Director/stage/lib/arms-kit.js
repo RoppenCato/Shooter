@@ -266,7 +266,7 @@ const base = () => ({ gp: [0, 0, 0], yaw: 0, pitch: 0, roll: 0, part: {}, R: nul
 /** Where a hand is for one of its jobs: a hold by name, { g: name, off, turn, pose, open }, or a free place { eye, q, pose }. */
 function place(rig, side, spec, s) {
   if (typeof spec === 'string') spec = { g: spec };
-  if (spec.eye) return { p: V(...spec.eye), q: turnQ(...spec.q), pose: spec.pose };
+  if (spec.eye) return { p: V(...spec.eye), q: spec.quat ?? turnQ(...spec.q), pose: spec.pose };
   const g = rig.grips[spec.g], m = new THREE.Matrix4().copy(rig.root.matrixWorld).invert().multiply(rig.nodesByName[g.on].matrixWorld).multiply(g.local);
   const p = V(), q = new THREE.Quaternion(); m.decompose(p, q, V());
   const G = rig.aim.quaternion;

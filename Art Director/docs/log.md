@@ -87,3 +87,4 @@ when they matter), what was made and where (`out\<name>\`, the tool), what is wa
 - 2026-12-27: the houses of Silver Stair in lapped boards with painted windows and hanging snow, `out\silver-stair\` (houses.patch); in the game the same day.
 - 2026-12-27: Abel Marten, the trapper: white pelts and a wolf over his head, his own rifle, his loading and his whirl, his engraved picture. `out\outlaws\`.
 - 2026-12-27: the two carts of Silver Stair, the mine's front door and the bear trap, `out\silver-stair\models\alpine\carts.js`, with a film of both rides; the tunnel's mouth cut open and the lamps in the mountain lit.
+- 2026-12-27: the ice axe in the hand (`out\axe\`): two chops, a hook, up the ice hand over hand with a spike in the left; the frozen falls painted (`ice.js`); `weapon-axe` in `out\found\found.glb`.

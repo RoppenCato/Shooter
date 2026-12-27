@@ -93,6 +93,18 @@
         "scale": 1.5
       }
     },
+    "weapon-axe": {
+      "triangles": 862,
+      "size": [
+        0.064,
+        0.262,
+        0.516
+      ],
+      "show": {
+        "tilt": -0.9,
+        "scale": 1.15
+      }
+    },
     "weapon-pair": {
       "triangles": 3340,
       "size": [
