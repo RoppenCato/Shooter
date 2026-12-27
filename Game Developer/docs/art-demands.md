@@ -148,12 +148,17 @@ model or picture for this place must come as the level's own, fetched when it st
 ## The circus of paper (Robin, 2026-12-27; asked of Virgil, AD the same day)
 
 "Oh do the circus. I want it to have lots of those "papercut figures" style if you know what i mean. With moving parts
-and layers". **Big work: three stills first**; his three papers are in `Art Director\out\concepts-circus\` and wait
-for Robin's pick. Built by Wade, GD on 2026-12-27 with 54 figures of my own (`docs/state/art.md`). A figure of his
+and layers". **The style is old engraved circus prints, cut out and stood in layers**: Robin, 2026-12-27, in Virgil, AD's
+chat, with five pictures of old circus posters and paper stages: "For the paper im thinking this kind of style". That
+set his first three papers aside; his picture 4 (`Art Director\out\concepts-circus\4.jpg`) follows it and waits for
+Robin's yes. Built by Wade, GD on 2026-12-27 with 54 figures of my own (`docs/state/art.md`). A figure of his
 comes in the same form: a row of `src/data/paper.js` (its layers as SVG paths in metres, colours, pins, swings).
 He keeps a figure's `hide` and `hit` as they are, or tells me. His to choose: the paper itself, every cut and colour,
 the canvas, the lamps. Budget, mine: a figure under 3 000 triangles (the lion gate 7 000), the whole scene under
-900 000 counted by walking the scene (718 000 now), nothing in the first load but code.
+900 000 counted by walking the scene (718 000 now), nothing in the first load but code. For the engraved style (mine,
+2026-12-27): a picture for each figure is fine, 1.5 MB in all as WebP, fetched when the level starts, at half the size
+he drew them (about 25 MB on the graphics card, not 100); the theatre may take 8 000 triangles. Mine to do on his yes:
+a figure's `sheet` and each part's place on it, `lamps` on a part, a plain back.
 
 ## The hotel in the mountains (Robin, 2026-12-26; asked of Virgil, AD the same day)
 

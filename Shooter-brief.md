@@ -204,7 +204,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   of some kind as the theme of the place; "get creative" (Robin's words under "How it plays").
 - 2026-12-27: a circus level, by night, with lots of papercut figures that have moving parts and layers. Robin, of
   Wade, GD's ten places: "Oh do the circus. I want it to have lots of those "papercut figures" style if you know what
-  i mean. With moving parts and layers". Every figure, tent, rule and name in it is Wade, GD's (mine) or
+  i mean. With moving parts and layers". Of the paper's style, the same day in Virgil, AD's chat, with five pictures
+  of old circus posters and paper stages: "For the paper im thinking this kind of style". Every figure, tent, rule and name in it is Wade, GD's (mine) or
   Virgil, AD's until Robin says otherwise.
 
 ## Open questions

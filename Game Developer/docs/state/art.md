@@ -545,8 +545,9 @@ the level on the plan as it stands.
 
 The Paper Circus has Virgil, AD's plants, painted men and things; the rest is mine, in code: 54 figures
 (`src/data/paper.js`), the stalls, the gallery, the theatre, the carousel, the wheel, the cages, the caravans and the big
-top (`src/data/circus.js`), the canvas. His three papers are in `Art Director\out\concepts-circus\` for Robin to
-pick from. A figure of his in the same data form takes the place of mine by its name.
+top (`src/data/circus.js`), the canvas. They are a stand-in: Robin sent Virgil, AD
+pictures of old circus prints ("For the paper im thinking this kind of style", 2026-12-27), and his engraved figures
+(`Art Director\out\concepts-circus\4.jpg`) replace mine by name when Robin has said yes to that picture.
 
 ## Budgets
 
