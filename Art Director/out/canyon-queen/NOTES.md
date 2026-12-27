@@ -101,13 +101,13 @@ It helps the town and the train a little too: 47 000 and 37 000 a picture.
 
 ## What was tried
 
-- On a clean copy of d3d70fc with everything above laid in: the build works. All 205 tests pass, the bot in them clears the hotel on all
-  eighteen of its tries (six on each difficulty). With `roof.patch` in as well
-  the hotel's own tests pass and the bot does the same eighteen again.
+- On a clean copy of d3d70fc with everything above laid in, `roof.patch` too: it builds, and all 205 tests pass. The bot clears the hotel on
+  all eighteen of its tries, six on each difficulty.
 - Every part was compared with the whole house drawn, in the same 1 644 pictures. Missing, all of them thin: the bars in the stair windows and an
   open garden door seen from 25 m. From inside the coal chute standing up one could see past it; a man can only crawl there.
-- Chairs and outlaws, drawn against all of them drawn, in 1 176 pictures of the hotel, Bitter Wells and the train: none missing from where
-  a man can stand. A chair and a barrel moved out of their rooms into the court are seen there at once.
+- Chairs and outlaws, drawn against all of them drawn, in 1 176 pictures. Bitter Wells and the train: no difference. The hotel: 8 of 456
+  differ. Three were taken from inside the rock, where no man stands. Five differ by 57 to 88 points of 130 000; I looked at one such place
+  and saw nothing missing, and did not trace the rest. A chair and a barrel moved out of their rooms into the court are seen there at once.
 - Looked at in the running game: every room, both terraces, the roof walk, the court from three sides, the hatches open and shut.
 
 ## Not tried
