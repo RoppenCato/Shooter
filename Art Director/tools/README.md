@@ -83,7 +83,8 @@ Every piece alone: `node tools/shot.js "stage/kit.html"`; the plants: `stage/lan
 
 - `node tools/circus-out.mjs`: packs what `stage/circus-export.html` left in `work\circus\out\` into `out\circus\models\` (sheets as WebP, still light, rules for the game).
 - `bash tools/game-patch.sh out/<name>/game.patch src/view/view.js ..`: what my copy of the game changes in Wade, GD's files, as one patch, tried on a clean copy. `LIVE=work/circus/live` before it: from another copy.
-- `node tools/train-light.mjs [cars.js]`, `node tools/train-export.mjs [--try]`: the train's rooms: their still light, and the files as the game reads them.
+- `node tools/train-light.mjs [cars.js] [light.bin]`: the still light of the whole train, inside and outside, written where you say. `node tools/train-export.mjs [--try]`: the rooms alone, as the game reads them.
+- `node tools/train-words.mjs`: the words painted on the train, cut into triangles from our own letters, into `stage/lib/train/words.js`.
 - `node tools/lake-light.mjs [--lake lake.js] [--out light.bin]`: the still light of Amber Lake's houses, two seconds. After any change to a wall, a door or a lamp there, or to `stage\lib\amber`.
 - `stage/lake-names.html`, then `python tools/lake-names.py`: the names painted on the lake's boards, one small `.webp` each.
 - `node tools/queen-light.mjs [grand.js]`: the still light of the Canyon Queen's rooms, and its hour as `sky.json`, into `out\canyon-queen\models\` (two seconds). After any change to a wall, a door or a lamp.

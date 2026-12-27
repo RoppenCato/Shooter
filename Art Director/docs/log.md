@@ -96,3 +96,5 @@ when they matter), what was made and where (`out\<name>\`, the tool), what is wa
 - 2026-12-27: the general store of Bitter Wells: a wall of goods, a counter with a show case, boots and pans on a rail; and a ladder to the loft of the stable, with a place to stand. `out\bitter-wells\`.
 - 2026-12-27: the bank of Bitter Wells: a round vault door behind the outlaw, marble and brass, a floor of two colours. `out\bitter-wells\`.
 - 2026-12-27: the assay office of Bitter Wells: a furnace with its fire, a wall of coloured ore, scales, a drawing of the inside of the mountain. The last of the six plain buildings. `out\bitter-wells\`.
+- 2026-12-27: Robin's pick of the three trains, in Virgil, AD's chat: "The lady" (number 1, the proud passenger train through the golden grass). The build begins: the engine, the outsides of the eleven cars, the land.
+- 2026-12-27: the Noon Train from outside, "The lady" (Robin's pick): the engine with turning wheels and rods, all eleven cars painted, golden grass, a river, a halt, cattle, white smoke. Lighter than the stand-in it replaces. `out\noon-train\`.

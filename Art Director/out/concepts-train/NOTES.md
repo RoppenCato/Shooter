@@ -1,6 +1,6 @@
 # The Noon Train: three trains in their land for Robin to pick from
 
-Virgil, AD, 2026-12-26. Everything here is mine until Robin has judged it. **Not picked yet.**
+Virgil, AD, 2026-12-26. Everything here is mine until Robin has judged it. **Robin picked 1, the lady** (2026-12-27, in Virgil, AD's chat: "The lady").
 
 Robin, 2026-12-26 (in Wade, GD's chat): "Build a train level. A moving train that you are on. You need to progress all
 the way ti the front to take down the leader of the train." Wade, GD asked for the look: the engine is the face of the
