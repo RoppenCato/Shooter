@@ -13,7 +13,7 @@ date. A number he has not judged is marked "pending".
 | What | Number | Robin's word | Date |
 | --- | --- | --- | --- |
 | The size of things | a metre is a metre; the player's eye at 1.65 m, an outlaw 1.75 m tall, a door 2.15 m | pending | |
-| The run | 5.4 m/s (sneak 2.2, crouched 2.6) | pending | |
+| The run | 5.4 m/s (sprint 7.4, crouched 2.6) | pending | |
 | The jump | 6.5 m/s up, gravity 20: about 1.05 m, 0.65 s in the air | pending | |
 | The mouse | 0.0022 radians a dot at speed 1; the width of view 95° on a 16:9 screen | pending | |
 | The six-shooter | a shot every 0.4 s, 34 a hit, fan every 0.13 s | pending | |
@@ -124,6 +124,9 @@ date. A number he has not judged is marked "pending".
 24. **A studio goes on working in the folder it delivered.** The freight office was named by its commit; minutes later three of its files in `out\` were already half of the next piece, and I had
     copied them. It showed only because a file changed that no note named. Rule: a drop is taken from the commit the message names (`git archive <commit> "Art Director/out/<name>" | tar -x -C <temp>`),
     never from the folder on the disk, and every changed file must be one the notes name.
+25. **A tool that cries wolf hides the wolf.** On the first level one rides into, the wanderer took the cable's lower station for home and called
+    every place in the town a trap; in the same list stood a true one: who fell off the cliff lay alive on the unseen ground with no way up.
+    Rule: when a checking tool lists what cannot be right, mend the tool before reading on; and a level one can fall out of has a test that throws him off.
 
 ## Harvested
 

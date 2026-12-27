@@ -6,7 +6,7 @@
 // refused in a tab, only in full screen with the keyboard held, so the game asks for full screen when it starts,
 // main.js asks "leave the page?" as a last guard, and C crouches too.
 
-import { ACTIONS, sameKey } from './keys.js';
+import { actionFor, sameKey } from './keys.js';
 
 const SENS = 0.0022; // radians a pixel at sensitivity 1
 /** What a gun key asks the rules for: the place in the belt, or 'last'. */
@@ -16,23 +16,25 @@ export function makeInput(canvas, settings, hooks = {}) {
   const keys = new Set(); // the keys and buttons down now
   const st = { yaw: 0, pitch: 0, firePressed: false, altPressed: false, jump: false, reload: false, use: false, beat: false, weapon: null, cycle: 0, locked: false };
   // What one press switches on and the next one off, where the player has asked for that.
-  const stays = { sneak: false, crouch: false, alt: false };
+  const stays = { sprint: false, crouch: false, alt: false };
   let zoom = 1;
   let sights = false; // the gun in the hand has sights that are held up (main.js says so)
 
-  const down = (id) => settings.keys[id].some((c) => c && keys.has(c));
-  const actionOf = (code) => ACTIONS.find(([id]) => settings.keys[id].includes(code))?.[0] ?? null;
+  const down = (id) => {
+    for (const c of keys) if (actionFor(settings.keys, c) === id) return true;
+    return false;
+  };
 
   /** A key or a button went down. */
   function press(code) {
     keys.add(code);
     if (!st.locked) return;
-    const id = actionOf(code);
+    const id = actionFor(settings.keys, code);
     if (id === 'fire') st.firePressed = true;
     else if (id === 'alt') {
       st.altPressed = true;
       if (settings.aimToggle && sights) stays.alt = !stays.alt;
-    } else if (id === 'sneak') stays.sneak = settings.sneakToggle && !stays.sneak;
+    } else if (id === 'sprint') stays.sprint = settings.sprintToggle && !stays.sprint;
     else if (id === 'crouch') stays.crouch = settings.crouchToggle && !stays.crouch;
     else if (id === 'jump' || id === 'reload' || id === 'use' || id === 'beat') st[id] = true;
     else if (gunOf(id) !== null) st.weapon = gunOf(id);
@@ -74,7 +76,7 @@ export function makeInput(canvas, settings, hooks = {}) {
   const onKeyUp = (e) => keys.delete(sameKey(e.code));
   const release = () => {
     keys.clear();
-    stays.sneak = stays.crouch = stays.alt = false;
+    stays.sprint = stays.crouch = stays.alt = false;
   };
   const onLock = () => {
     st.locked = document.pointerLockElement === canvas;
@@ -149,12 +151,12 @@ export function makeInput(canvas, settings, hooks = {}) {
         pitch: st.pitch,
         jump: st.jump,
         crouch: settings.crouchToggle ? stays.crouch : down('crouch'),
-        sneak: settings.sneakToggle ? stays.sneak : down('sneak'),
+        sprint: settings.sprintToggle ? stays.sprint : down('sprint'),
         fire: down('fire') || st.firePressed,
         firePressed: st.firePressed,
         alt: (settings.aimToggle && sights ? stays.alt : down('alt')) || st.altPressed,
         altPressed: st.altPressed,
-        reload: st.reload,
+        reload: down('reload') || st.reload, // held; a press shorter than a step still counts
         use: st.use,
         weapon: st.weapon,
         cycle: st.cycle,

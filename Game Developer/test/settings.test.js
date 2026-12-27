@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, bind, keyless, keyName, keyOf, mayBind, readKeys, sameKey, startKeys } from '../src/game/keys.js';
+import { ACTIONS, actionFor, bind, keyless, keyName, keyOf, mayBind, readKeys, sameKey, startKeys } from '../src/game/keys.js';
 import { DEFAULTS, ONE_OF, RANGE, readSettings } from '../src/game/settings.js';
 import { PAGES } from '../src/ui/settings-pages.js';
 
@@ -9,9 +9,25 @@ describe('the settings', () => {
     expect(keyOf(k, 'fire')).toBe('Mouse 1');
     expect(keyOf(k, 'alt')).toBe('Mouse 2');
     expect(k.reload.map(keyName)).toEqual(['R', 'Mouse 4']);
-    expect([keyOf(k, 'use'), keyOf(k, 'jump'), keyOf(k, 'sneak'), keyOf(k, 'crouch')]).toEqual(['E', 'Space', 'Shift', 'Ctrl']);
+    expect([keyOf(k, 'use'), keyOf(k, 'jump'), keyOf(k, 'sprint'), keyOf(k, 'crouch')]).toEqual(['E', 'Space', 'Shift', 'Ctrl']);
     expect(sameKey('ShiftRight')).toBe('Shift');
     expect(sameKey('KeyA')).toBe('KeyA');
+  });
+
+  it('both buttons on the side of the mouse load the gun, until one is given something else to do', () => {
+    const start = startKeys();
+    for (const code of ['KeyR', 'Mouse3', 'Mouse4', 'BrowserBack', 'BrowserForward']) expect(actionFor(start, code), code).toBe('reload');
+    const { keys } = bind(start, 'jump', 1, 'Mouse4');
+    expect(actionFor(keys, 'Mouse4')).toBe('jump');
+    expect(actionFor(keys, 'Mouse3')).toBe('reload');
+    expect(actionFor(start, 'KeyP')).toBe(null);
+  });
+
+  it('what was given to the sneak before 2026-12-27 sprints now', () => {
+    const { sprint, ...old } = startKeys();
+    expect(sprint).toEqual(['Shift', null]);
+    expect(readKeys({ ...old, sneak: ['Shift', null] })).toEqual(startKeys());
+    expect(readKeys({ ...old, sneak: ['KeyX', 'Shift'] }).sprint).toEqual(['KeyX', 'Shift']);
   });
 
   it('a key does one thing: given to another, it is taken from the first, which may be left with none', () => {

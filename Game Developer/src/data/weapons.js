@@ -81,7 +81,9 @@ export const WEAPONS = {
     alt: { mode: 'both', interval: 0.55, pellets: 9, damage: 11, spread: 6.8, bloom: 0, kick: 10.0 },
     moveSpread: 0.8,
     bloomRecover: 8,
-    reload: { style: 'break', time: 1.55 }, // break it open, both shells in, snap it shut
+    // Break it open, a shell in, the other in, snap it shut. `in`: when each goes in, as a part of the whole time, from
+    // Virgil, AD's clip (test/weapons.test.js holds the two together); `late`: one alone goes in where the last would.
+    reload: { style: 'break', time: 1.55, in: [0.4, 0.5], late: true },
     head: 1.5,
     falloff: [7, 24, 0.2],
     range: 60,
@@ -102,7 +104,7 @@ export const WEAPONS = {
     alt: { mode: 'both', interval: 0.45, pellets: 9, damage: 11, spread: 11, bloom: 0, kick: 12 },
     moveSpread: 0.4,
     bloomRecover: 8,
-    reload: { style: 'break', time: 1.2 },
+    reload: { style: 'break', time: 1.2, in: [0.375, 0.5], late: true },
     head: 1.5,
     falloff: [4, 12, 0.1], // full to 4 m, a tenth at 12 m
     range: 30,
@@ -124,14 +126,14 @@ export const WEAPONS = {
     alt: { mode: 'aim', time: 0.3, zoom: 0.22, moveFactor: 0.3, scope: true },
     moveSpread: 3,
     bloomRecover: 5,
-    reload: { style: 'break', time: 1.5, auto: true }, // the block down, the case out, a round in, the block up
+    reload: { style: 'break', time: 1.5, auto: true, in: [0.5] }, // the block down, the case out, a round in, the block up
     head: 2,
     falloff: [150, 300, 0.8],
     range: 400,
     noise: 80,
     draw: 0.6,
   },
-  // The bowie knife. `mag` is how many he carries. Silent. It rewards a sneak: a cut on a man who has not noticed
+  // The bowie knife. `mag` is how many he carries. Silent. It rewards creeping up: a cut on a man who has not noticed
   // does `ambush` times as much, which is the end of any outlaw but the wanted man.
   knife: {
     id: 'knife',
@@ -186,7 +188,8 @@ export const WEAPONS = {
     alt: { mode: 'pair', interval: 0.3, pellets: 1, damage: 34, spread: 1.9, bloom: 0.7, kick: 1.8 },
     moveSpread: 1.2,
     bloomRecover: 6,
-    reload: { style: 'break', time: 3.2 },
+    // The right one filled, then the left, a round at a time.
+    reload: { style: 'break', time: 3.2, in: [1.03, 1.13, 1.23, 1.33, 1.43, 1.53, 2.09, 2.19, 2.29, 2.39, 2.49, 2.59].map((t) => t / 3.2) },
     head: 2.2,
     falloff: [18, 50, 0.45],
     range: 120,
@@ -206,7 +209,7 @@ export const WEAPONS = {
     alt: { mode: 'hide', time: 0.22, slow: 3.5, ambush: 3 },
     moveSpread: 0.6,
     bloomRecover: 7,
-    reload: { style: 'break', time: 1.1 },
+    reload: { style: 'break', time: 1.1, in: [0.5, 0.5], late: true }, // both with one move of the hand
     head: 2.2,
     falloff: [6, 16, 0.25],
     range: 40,
@@ -369,7 +372,7 @@ export function scopeIn(weapon, aim) {
   return t * t * (3 - 2 * t);
 }
 
-/** A shot at an outlaw who has not noticed the player does this much more (the reward for sneaking). */
+/** A shot at an outlaw who has not noticed the player does this much more (the reward for creeping up on him). */
 export const AMBUSH = 1.5;
 
 /** What strikes a man who lies on the ground does this much more; a cut there is as good as one from behind. */

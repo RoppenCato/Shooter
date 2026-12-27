@@ -164,6 +164,8 @@ export function stepGame(g, input, dt = STEP) {
     if (p.swim && g.carry !== null) putDown(g, events);
     if (!input.alt) g.altSpent = false;
     const busy = full || g.carry !== null || p.swim;
+    if (busy) g.weapons.due = null;
+    g.weapons.free = g.level.goal.type === 'home';
     const hands = g.altSpent && !busy ? { ...input, alt: false, altPressed: false } : busy ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
     const blade = {
       slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),

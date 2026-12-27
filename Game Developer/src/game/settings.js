@@ -12,7 +12,7 @@ export const DEFAULTS = {
   invertY: false,
   wheel: true, // the wheel changes the gun
   aimToggle: false, // Mouse 2 raises the sights and leaves them up
-  sneakToggle: false,
+  sprintToggle: false,
   crouchToggle: false,
   // The sound
   volume: 0.8,

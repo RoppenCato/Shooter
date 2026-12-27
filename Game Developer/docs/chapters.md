@@ -13,7 +13,7 @@ town held by a gang, and clear it: find the key, open the freight office, bring 
 Robin picked and sounds that are real.
 
 **Game** (what exists is marked "exists")
-- exists: walking, sneaking, crouching, jumping; the six-shooter, the repeater and the coach gun, each with its
+- exists: running, sprinting, crouching, jumping; the six-shooter, the repeater and the coach gun, each with its
   Mouse 2; outlaws that see, hear, shout, aim and shoot; doors, keys, pickups, a secret; three difficulties; the
   bounty card; the save; the settings; the title and the level list; a bot that plays every level in the tests.
 - exists as a first try, to be played and judged by Robin: every felt number (`src/data`), the level's layout, the
@@ -33,7 +33,7 @@ right; he wants to play it again.
 
 ## Chapter 2: The quiet way. _Lantern Gulch at night, finished._
 
-Sneaking that is worth it: the dark, the lamps, what an outlaw hears and sees shown to the player; the repeater and
+Creeping up (crouched) that is worth it: the dark, the lamps, what an outlaw hears and sees shown to the player; the repeater and
 the coach gun with their real art and sound; music. Planned when chapter 1 closes.
 
 ## Chapter 3 and on: _headlines_ (mine; Robin's to change)

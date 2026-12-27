@@ -144,8 +144,8 @@ export function stepEnemy(g, e, dt, events, api) {
     let see = false;
     if (p.alive) {
       const fighting = e.state === 'combat';
-      // A man in a fight, or one who has heard something, looks harder; a crouching or sneaking player is harder to make out.
-      const sight = T.sight * g.sightScale * (fighting ? 1.3 : (e.state === 'alert' ? 1.25 : 1) * (p.crouch > 0.5 ? 0.7 : 1) * (p.sneaking ? 0.85 : 1));
+      // A man in a fight, or one who has heard something, looks harder; a crouching player is harder to make out.
+      const sight = T.sight * g.sightScale * (fighting ? 1.3 : (e.state === 'alert' ? 1.25 : 1) * (p.crouch > 0.5 ? 0.7 : 1));
       if (dist < sight) {
         const facing = (-Math.sin(e.yaw) * dx - Math.cos(e.yaw) * dz) / (flat || 1);
         if (fighting || flat < 2.2 || facing > Math.cos((T.fov * Math.PI) / 360)) see = clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z) && !(g.clouds.length && steamBetween(g, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z));

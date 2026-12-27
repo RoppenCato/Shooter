@@ -10,7 +10,7 @@ seed and inputs always play the same game, so the tests and a bot play it in Nod
 and returns the events of that step. The screen and the sound read `g` and the events and write nothing back.
 
 - **Input** is what the player means, never a result: `fwd, strafe, yaw, pitch` (where he looks, radians), held
-  `crouch, sneak, fire, alt`, and pressed-this-step `jump, reload, use, firePressed, altPressed, weapon, cycle`.
+  `crouch, sprint, fire, alt, reload`, and pressed-this-step `jump, use, firePressed, altPressed, weapon, cycle`.
 - **Events**: `shot` (with every ball's hit: none, world, enemy, head), `dry`, `reloadStart` (with `empties`: how
   many fired cases leave the gun, the shots since its last reload began), `reloadRound`,
   `reloadEnd`, `weapon`, `jump`, `land`, `footstep`, `pickup`, `secret`, `alert`, `spotted`, `aim`, `enemyShot`,
@@ -27,7 +27,7 @@ and returns the events of that step. The screen and the sound read `g` and the e
 | File | What it holds |
 | --- | --- |
 | `sim/game.js` | the state, the step, shooting (a ray against walls, bodies, heads), pickups, secrets, doors, the goal, the bounty |
-| `sim/player.js` | the body: walk, sneak, crouch, jump (with a little forgiveness before and after an edge), fall |
+| `sim/player.js` | the body: run, sprint, crouch, jump (with a little forgiveness before and after an edge), fall |
 | `sim/weapons.js` | fire, each gun's Mouse 2, spread and bloom, reloading (a shot breaks off a round-by-round reload), switching |
 | `sim/enemies.js` | an outlaw: idle at his post, alert (goes to look), combat (keeps his distance, aims, shoots), his leash |
 | `sim/hands.js` | what is no gun: the stick of dynamite in his hand, the lasso's rope (`g.rope`) |
@@ -100,8 +100,8 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
 
 ## The numbers that are felt (all "mine" until Robin has played them)
 
-- **The player** (`data/player.js`): runs 5.4 m/s, sneaks 2.2 (silent), crouched 2.6; jumps about 1.05 m; a fall
-  hurts from about 4 m; heard at 10 m running (13 until 2026-12-24), 4 m crouched, 0 sneaking; reaches 2.4 m with
+- **The player** (`data/player.js`): runs 5.4 m/s, sprints 7.4 (forward only, not with the sights up or something heavy in his arms, never tired), crouched 2.6; jumps about 1.05 m; a fall
+  hurts from about 4 m; heard at 10 m running (13 until 2026-12-24), 15 m sprinting, not at all crouched (the quiet way since Shift is the sprint); reaches 2.4 m with
   E; 100 health.
 - **The guns** (`data/weapons.js`): six-shooter 34 a shot, 6 rounds, fan = three times as fast and six times as wild;
   repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
@@ -112,6 +112,19 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
 - **Difficulty**: Greenhorn (half the damage, 0.7 of the aim, one outlaw aims at a time), Gunslinger (two),
   Desperado (1.5 and 1.2, three).
 - **Night**: an outlaw sees half as far (`sightScale` in `data/skies.js`, the game's own rule).
+
+## Loading, round by round (Robin, 2026-12-27)
+
+"Mouse4 should also be reload. Reloading should be while holding, reloading one by one." `reload` is held: round after round
+goes in while it is; let go, the one in his fingers goes in and the gun is shut. All below is mine.
+
+- `w.load` 0 / 1 / 2: nothing, he loads, he goes on after the shot that broke it off (the key is still held). `w.due`: that shot.
+- A quick press is one round; pressed again meanwhile, one more. A press on an empty gun does the same, the trigger held goes on.
+- A gun that breaks open says when each round goes in: `reload.in`, parts of `reload.time`; `late`: it takes the last ones
+  only while the key is held. `test/weapons.test.js` holds these against the moments in Virgil, AD's clips (`src/data/arms.js`).
+- `reloadRound` of such a gun with `cut` or `skip` tells the picture and the ear that it is shut early.
+- Full, and one round, in seconds: six-shooter 2.92 / 1.25, repeater 5.45 / 1.23, heavy revolver 2.80 / 1.33, coach gun 1.57 / 1.42,
+  sawn-off 1.20 / 1.05, two six-shooters 3.22 / 1.65, lady's pistol 1.10 / 1.10. The buffalo rifle loads itself, as before.
 
 ## More guns (Robin, 2026-12-24)
 
@@ -128,7 +141,7 @@ are these three is the studios' reading of his words; **every number and where t
 | Far off | full to 4 m, a tenth at 12 m: 76 damage a barrel at 3 m, 28 at 6 m, nothing at 12 | from the hip 3.5° wide (1 of 12 at 38 m); full to 150 m | flies at 24 m/s, to the crosshair out to 10 m, 0.35 m low at 15 m; level, it comes down 23 m off |
 | Heard | to 55 m | to 80 m | not at all |
 
-- **The knife and the sneak.** A cut on a man who has not noticed does four times as much (220): the end of any
+- **The knife from behind.** A cut on a man who has not noticed does four times as much (220): the end of any
   outlaw but the wanted man (240). Thrown at such a man it does half as much again (105), as a ball does. A cut is
   never a head shot. A man feels somebody within 2.2 m in about a second even with his back turned: the cut has to
   come soon. Only the friends who can see him fall come to look; a wall between, and they stay as they were.
@@ -180,6 +193,10 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 ## His ranch (Robin, 2026-12-27)
 
 "I think in between levels we could have that you are on your ranch (and your house). Then you go to a board outside to pick a level or something."
+
+**Nothing is used up there** (Robin, 2026-12-27: "When you are your ranch, shooting shouldnt consume ammo"): the goal `home` sets
+`w.free`, and the gun stays full, the knife stays in his belt and the dynamite too (those two mine); of the knives he has thrown the
+last twelve stay where they stuck.
 
 `src/data/ranch.js`, id `ranch-home`: a level like any other with the goal `home`: nobody to fight, it never ends, and it is in no list of levels. What a place does
 when he presses E there is `places: [{ at, y, text, opens }]`; the event is `opens { page }`: the board by the gate opens the levels, the rack in the house what

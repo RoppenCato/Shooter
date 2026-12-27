@@ -16,11 +16,11 @@ const place = (type, dist, extra = {}) => yard({ boxes: [], spawn: { at: [0, 0],
 const chest = (dist) => Math.atan2(1.0 - 1.65, dist);
 const of = (events, type) => events.filter((e) => e.type === type);
 /**
- * Sneaks north (Shift) until he is 1.8 m behind a man who stands at z = -dist. A man feels somebody that close
+ * Creeps north (Ctrl) until he is 1.8 m behind a man who stands at z = -dist. A man feels somebody that close
  * within about a second even with his back turned, so the cut has to come soon.
  */
 const creep = (g, dist) => {
-  for (let i = 0; i < 1200 && g.player.z > -dist + 1.8; i++) run(g, 1 / 60, keys({ fwd: 1, sneak: true }));
+  for (let i = 0; i < 1200 && g.player.z > -dist + 1.8; i++) run(g, 1 / 60, keys({ fwd: 1, crouch: true }));
 };
 /** Takes a gun in the hand and waits until it is up. */
 const take = (g, id) => {
@@ -165,10 +165,10 @@ describe('the bowie knife', () => {
     take(g, 'knife');
     creep(g, 6);
     expect(g.enemies[0].state).toBe('idle');
-    const first = run(g, 0.05, keys({ sneak: true, fire: true, firePressed: true }));
+    const first = run(g, 0.05, keys({ crouch: true, fire: true, firePressed: true }));
     expect(of(first, 'swing').length).toBe(1);
     expect(of(first, 'slash').length).toBe(0);
-    const then = run(g, 0.2, keys({ sneak: true }));
+    const then = run(g, 0.2, keys({ crouch: true }));
     const cut = of(then, 'slash')[0];
     console.log(`knife: the cut lands ${WEAPONS.knife.primary.at} s after the press; on a ${ENEMIES.shotgunner.health} hp man who had not noticed it did ${fmt(cut.hit.damage, 0)}`);
     expect(cut.hit.kind).toBe('enemy');
@@ -183,7 +183,7 @@ describe('the bowie knife', () => {
     const g = game(place('boss', 6));
     take(g, 'knife');
     creep(g, 6);
-    const a = of(run(g, 0.3, (i) => keys({ sneak: true, fire: i === 0, firePressed: i === 0 })), 'slash')[0];
+    const a = of(run(g, 0.3, (i) => keys({ crouch: true, fire: i === 0, firePressed: i === 0 })), 'slash')[0];
     expect(a.hit.killed).toBe(false);
     expect(a.hit.damage).toBe(WEAPONS.knife.primary.damage * WEAPONS.knife.primary.ambush);
     expect(g.enemies[0].state).toBe('combat');
@@ -203,7 +203,7 @@ describe('the bowie knife', () => {
     expect(cuts[1].back).toBe(true);
     const far = game(place('gunman', 3.2));
     take(far, 'knife');
-    const miss = of(run(far, 0.3, (i) => keys({ sneak: true, fire: i === 0, firePressed: i === 0 })), 'slash')[0];
+    const miss = of(run(far, 0.3, (i) => keys({ crouch: true, fire: i === 0, firePressed: i === 0 })), 'slash')[0];
     expect(miss.hit.kind).toBe('none');
     expect(far.enemies[0].alive).toBe(true);
   });
@@ -315,13 +315,13 @@ describe('the bowie knife', () => {
     const open = game(place('gunman', 6, { enemies: [{ id: 'dummy', type: 'gunman', at: [0, -6], face: 0 }, friend, FAR] }));
     take(open, 'knife');
     creep(open, 6);
-    run(open, 0.3, (i) => keys({ sneak: true, fire: i === 0, firePressed: i === 0 }));
+    run(open, 0.3, (i) => keys({ crouch: true, fire: i === 0, firePressed: i === 0 }));
     expect(open.enemies[0].alive).toBe(false);
     expect(open.enemies[1].state).not.toBe('idle');
     const walled = game(place('gunman', 6, { boxes: [{ at: [2.5, -6], size: [0.4, 3, 6], mat: 'adobe' }], enemies: [{ id: 'dummy', type: 'gunman', at: [0, -6], face: 0 }, friend, FAR] }));
     take(walled, 'knife');
     creep(walled, 6);
-    run(walled, 0.3, (i) => keys({ sneak: true, fire: i === 0, firePressed: i === 0 }));
+    run(walled, 0.3, (i) => keys({ crouch: true, fire: i === 0, firePressed: i === 0 }));
     expect(walled.enemies[0].alive).toBe(false);
     expect(walled.enemies[1].state).toBe('idle');
   });

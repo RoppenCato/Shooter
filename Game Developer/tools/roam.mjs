@@ -29,13 +29,15 @@ if (args[0] === '--part') {
   const { LEVELS } = await game.load('/src/data/levels/index.js');
   const { level } = readLevel(LEVELS.find((l) => l.id === id));
   const all = cloneNav(level.nav);
-  const ground = all.piece[nearestOpen(all, level.spawn.x, level.spawn.y, level.spawn.z)];
+  // Where the walking begins: at the first step he takes himself, not where a cart that carries him there sets out.
+  const from0 = level.foot ?? level.spawn;
+  const ground = all.piece[nearestOpen(all, from0.x, from0.y, from0.z)];
   for (const d of level.doors) for (const c of d.cells) all.blocked[c] = 0;
   const [bx0, bz0, bx1, bz1] = level.bounds;
   const floor = level.train ? -1 : level.gone ?? (level.water ? level.water.y - 4 : -0.6);
   const found = [];
   let seconds = 0;
-  const still = { fwd: 0, strafe: 0, crouch: false, sneak: false, jump: false, use: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0, yaw: 0, pitch: 0 };
+  const still = { fwd: 0, strafe: 0, crouch: false, sprint: false, jump: false, use: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0, yaw: 0, pitch: 0 };
   /** Can he walk from here to where the level began? */
   const home = (p) => {
     const i = standAt(all, p.x, p.y, p.z);
@@ -93,6 +95,7 @@ if (args[0] === '--part') {
       if (all.blocked[i]) continue;
       const [x, y, z] = [nodeX(all, i), all.y[i], nodeZ(all, i)];
       if (n % 4 && all.piece[i] !== ground) continue;
+      if (level.gone != null && y <= level.gone + 0.05) continue; // down there he is dead
       Object.assign(p, { x, y: y + 0.02, z, px: x, py: y + 0.02, pz: z });
       break;
     }
@@ -111,10 +114,10 @@ if (args[0] === '--part') {
           left = 0.3 + R() * 1.6;
           yaw += (R() - 0.5) * 3;
           turn = R() < 0.3 ? (R() - 0.5) * 4 : 0;
-          hold = { fwd: R() < 0.85 ? 1 : R() < 0.5 ? -1 : 0, strafe: R() < 0.35 ? (R() < 0.5 ? 1 : -1) : 0, crouch: R() < 0.12, sneak: R() < 0.08, jumpy: R() < 0.45 };
+          hold = { fwd: R() < 0.85 ? 1 : R() < 0.5 ? -1 : 0, strafe: R() < 0.35 ? (R() < 0.5 ? 1 : -1) : 0, crouch: R() < 0.12, sprint: R() < 0.45, jumpy: R() < 0.45 };
         }
         yaw += turn * STEP;
-        stepGame(g, { yaw, pitch: 0, fwd: hold.fwd, strafe: hold.strafe, crouch: hold.crouch, sneak: hold.sneak, jump: hold.jumpy && s % 14 === 0, use: R() < 0.02, fire: false, firePressed: false, alt: false, altPressed: R() < 0.004, reload: false, weapon: null, cycle: 0 });
+        stepGame(g, { yaw, pitch: 0, fwd: hold.fwd, strafe: hold.strafe, crouch: hold.crouch, sprint: hold.sprint, jump: hold.jumpy && s % 14 === 0, use: R() < 0.02, fire: false, firePressed: false, alt: false, altPressed: R() < 0.004, reload: false, weapon: null, cycle: 0 });
         seconds += STEP;
         if (![p.x, p.y, p.z, p.vy].every(Number.isFinite)) {
           say('a place that is no number');

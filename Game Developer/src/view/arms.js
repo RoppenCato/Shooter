@@ -51,6 +51,7 @@ function makeHands(id, root, clips, group) {
   let rounds = 0; // rounds put in since this reload began (the repeater, the heavy revolver)
   let behind = 0; // how far the lady's pistol was behind his back a frame ago (w.hide)
   let hide = 0; // how many of the empties do not fall in this reload (the heavy revolver)
+  let whole = null; // the reload done in one clip that plays now (breakMoments)
   const laid = { round: false, end: false };
   const cases = acts.reloadLast ? [0, 1, 2, 3, 4].map((i) => root.getObjectByName('case' + i)).filter(Boolean) : [];
 
@@ -104,12 +105,24 @@ function makeHands(id, root, clips, group) {
         hide = Math.min(cases.length - 1, Math.max(0, cases.length - (ev.empties ?? cases.length)));
         if (ev.style === 'break') {
           // One clip for the whole reload, as long as the rules' reload.
-          const m = breakMoments(id, ev.empties, w.reload?.t ?? len('reload'));
+          const m = (whole = breakMoments(id, ev.missing, w.reload?.t ?? len('reload')));
           play(m.clip, { fade: 0.05, speed: m.speed });
         } else {
           // Rolled over so the gate faces him; the hand is ready with a round as the rules' first count runs out.
           const ready = at('reloadStart', 'ready', len('reloadStart'));
           play('reloadStart', { fade: 0.05, speed: clamp(ready / Math.max(0.05, w.reload?.t ?? ready), 0.7, 1.4), rest: Infinity });
+        }
+      } else if (ev.type === 'reloadRound' && w.reload?.phase === 'break') {
+        // He let go before all were in, or needed only a few: the hand hurries on to shut it when the rules do. Where most
+        // of the clip is passed over (the two six-shooters), the guns come straight up instead.
+        const a = acts[whole?.clip];
+        if (ev.cut && a && L.now === whole.clip) {
+          const left = w.reload.t - (whole.time - whole.shut); // until it is shut
+          if (ev.skip > 0.3 || left < 0.05) play(hold(g), { fade: 0.35 });
+          else {
+            a.setEffectiveTimeScale((whole.shut * whole.speed - a.time) / left);
+            L.back = w.reload.t;
+          }
         }
       } else if (ev.type === 'reloadRound') {
         // Its clip was started a moment before, to seat the round now. If it was not (a long frame), from the seat.
@@ -135,7 +148,7 @@ function makeHands(id, root, clips, group) {
         const seat = at('reloadRound', 'seat');
         const ahead = until(g, r.t);
         if (ahead <= seat) {
-          play(round(w.mag[id] + 1 >= WEAPONS[id].mag || w.reserve[WEAPONS[id].ammo] <= 1), { at: seat - ahead, rest: Infinity });
+          play(round(r.last), { at: seat - ahead, rest: Infinity });
           laid.round = true;
         }
       } else if (r && r.phase === 'end' && !laid.end && acts.reloadEnd) {

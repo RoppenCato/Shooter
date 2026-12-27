@@ -162,7 +162,7 @@ const bents = [11.4, 13.7, 19, 22, 27.5, 31, 34.5, 38, 41.5, 45, 48.4, 51.7, 54.
 const mouth = (x0, x1, z, y, top) => ({ rect: [x0, z - 0.6, x1, z + 0.6], y0: y, y1: top });
 
 const land = {
-  low: -8, // who comes lower has fallen into the valley
+  low: 1, // who comes lower has fallen into the valley (over 0: the ground every level stands on lies there, unseen under the cloud)
   deep: -70,
   flats: [
     { rect: [-9, 111.4, 9, 134], y: FOOT }, // the lower station, on a shoulder of the mountain

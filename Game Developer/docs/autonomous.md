@@ -33,7 +33,7 @@ What Wade, GD may do alone is open question 12 in the brief. Until Robin answers
 
 ## Never alone
 
-- Robin's keys (2026-12-22): Mouse 1, Mouse 2, R and Mouse 4, E, Space, Shift, Ctrl stay as he gave them.
+- Robin's keys (2026-12-22): Mouse 1, Mouse 2, R and Mouse 4, E, Space, Shift, Ctrl stay as he gave them (Shift is the sprint since 2026-12-27, his word).
 - The pick of the look, of the outlaw, of any song; the game's name and the names of its people and places.
 - A felt number set as final: the walk, the mouse, a gun, how deadly an outlaw is. First tries are marked "mine".
 - Publishing anywhere, an install on his PC, anything that costs, anything on his accounts.

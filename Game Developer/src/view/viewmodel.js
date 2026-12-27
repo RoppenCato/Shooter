@@ -278,6 +278,7 @@ export function makeViewmodel() {
     swayX: 0,
     swayY: 0,
     bob: 0,
+    run: 0, // 0 to 1: he sprints with the gun low
     fall: 0,
     dip: 0,
     reloadK: 0,
@@ -543,7 +544,10 @@ export function makeViewmodel() {
       const sy = Math.max(-0.05, Math.min(0.05, dpitch * rate * 0.011));
       st.swayX += (sx - st.swayX) * Math.min(1, dt * 9);
       st.swayY += (sy - st.swayY) * Math.min(1, dt * 9);
-      const go = p.onGround ? Math.min(1, p.speed / 5) : 0;
+      const go = p.onGround ? Math.min(1, p.speed / 5) * (1 + 0.9 * st.run) : 0;
+      // Sprinting, the gun is carried lower and turned in; it is up at once for a shot, a cut or a reload.
+      const carried = p.sprinting && p.speed > 6 && !reloading && !w.swing && w.lit === null && st.shotT > 0.45;
+      st.run += ((carried ? 1 : 0) - st.run) * Math.min(1, dt * (carried ? 7 : 22));
       st.bob += p.speed * dt;
       st.fall += (Math.max(-0.03, Math.min(0.03, -p.vy * 0.004)) - st.fall) * Math.min(1, dt * 8);
       const aim = W.alt.mode === 'aim' ? w.aim : 0;
@@ -570,6 +574,12 @@ export function makeViewmodel() {
         G.turn[1] * (1 - aim) + st.swayX * loose + (st.kickSide + G.reloadRot[1] * rk) * own,
         G.turn[2] + p.crouch * 0.05 * loose + G.reloadRot[2] * rk * own - st.swayX * 0.5,
       );
+
+      if (st.run > 0.001) {
+        rig.position.y -= 0.022 * st.run;
+        rig.rotation.x -= 0.1 * st.run;
+        rig.rotation.y += 0.16 * st.run;
+      }
 
       // What the new ones do with the whole hand. Hidden: down and behind him. A blow: up, over, and down.
       st.hideK = W.alt.mode === 'hide' ? w.hide : 0;

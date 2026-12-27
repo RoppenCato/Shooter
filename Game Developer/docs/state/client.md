@@ -99,7 +99,8 @@ clouds (the lake's first light does). Not measured on a weak laptop.
 - The houses with rooms are drawn by Virgil, AD's own file (`assets/models/houses/houses.js`): `view.js` makes it
   once, builds a level's houses beside the world, and tells it each frame where the eye is; `loose.js` takes its
   furniture from it; `docs/state/art.md` has the whole of it.
-- `loose.js`: the things that can be handled (`docs/state/rules.md`). They move, so they are not in the level's one
+- `loose.js`: the things that can be handled (`docs/state/rules.md`). A thrown one turns about its middle and is always drawn with its lowest
+  corner on the ground; at rest it stands as the rules have it. They move, so they are not in the level's one
   still mesh: each shape of Virgil, AD's `things.glb` (crate, barrel, chair, cart and its wheels, three bottles,
   the glass) is drawn many times in one draw, each copy with its own turn, colour of glass and share of the sky's
   light (`docs/state/art.md` has the whole of it). Between two steps of the rules a thing is drawn where it is on
@@ -159,7 +160,7 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
 
 **While playing** (`hud.js`) there are no boards: painted cream letters straight on the picture, the corners a little darker behind them. Upper left what is
 to be done, the stars, how many outlaws. The two lower corners are one shape turned round: a big number, beside it its name over what is left
-(health and its bar, red from 30 down; the gun and its rounds one by one). "Sneaking" and "Crouched" stand in the word's place; the keys he carries
+(health and its bar, red from 30 down; the gun and its rounds one by one). "Crouched" stands in the word's place; the keys he carries
 stand over it. When he changes guns, and for five seconds as a level begins, **his guns stand in a list over the corner, each with its key**, the one
 coming up in gold, a knife he has thrown away pale; after 2.6 seconds it is gone (mine; the settings' "Tell the guns' keys and other ways" shuts it off). Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
 fights. Under the middle what E would do and at most three short words for what happened, the big ones gold. The crosshair is as wide as the gun's
@@ -181,10 +182,11 @@ his feet is tipped onto his face and up again (`lay` in `view.js`), also a stand
 `settings.js`: kept in the browser under `shooter.settings.v1`; anything it does not know or that is out of its range goes back to
 how it was from the start. Five pages (`src/ui/settings-pages.js`), every row and every range mine:
 
-- **Mouse**: speed, speed with the sights up, forward looks up or down, the wheel changes guns; sights, crouch and sneak while
+- **Mouse**: speed, speed with the sights up, forward looks up or down, the wheel changes guns; sights, crouch and sprint while
   held or until pressed again.
 - **Keys** (`keys.js`): two keys for each of 19 jobs, also mouse buttons. A key taken from another job says so, and a job left with no
   key is shown in red. Esc is not to be had: the browser keeps it.
+  A button on the side of the mouse that has no other job reloads, whichever of the two the mouse calls it (`actionFor`).
 - **Sound**: how loud, how loud the wind, water and train, silence when another window is in front.
 - **Picture**: quality (takes hold when the game is opened again, with a button that does it), sharpness, brightness, width of view, shaking, whole
   screen, frames a second.

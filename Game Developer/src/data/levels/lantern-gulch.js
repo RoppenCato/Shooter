@@ -1,5 +1,5 @@
 // Lantern Gulch: what is left of the gang, camped in a gulch at night. The dark is the player's friend: an outlaw sees
-// half as far, so Shift (sneak) and Ctrl (crouch) get him close. Behind the camp a cleft in the rock leads to a hollow
+// half as far, so Ctrl (crouch) gets him close. Behind the camp a cleft in the rock leads to a hollow
 // nobody sees from the gulch, where their leader has his cabin (2026-12-27, for Robin's "add a boss to each level that
 // you can find deep in the level somewhere").
 // The way a level is written is at the top of bitter-wells.js. Names are stand-ins; the layout is Wade, GD's.

@@ -21,7 +21,7 @@ when the AI tests.
 - `dev.play(levelData, plans?)` reads and starts a level that is in no file of the game (the shape of a file in
   `src/data/levels`), with house plans laid over the game's own (`dev.plans`); it returns the level's id, or the
   list of what is wrong with it in plain words. How Virgil, AD tries a layout or a plan from outside.
-- `dev.held.fwd = 1` (also `strafe`, `crouch`, `sneak`, `fire`, `alt`) · `dev.press('fire')` (also `alt`, `jump`,
+- `dev.held.fwd = 1` (also `strafe`, `crouch`, `sprint`, `fire`, `alt`, `reload`) · `dev.press('fire')` (also `alt`, `jump`,
   `reload`, `use`, and `dev.press('weapon', 'rifle')`)
 - `dev.frames(60)` draws frames now (a hidden pane draws almost none by itself) · `dev.step(60)` steps the game only
 - `dev.paused = true` stops the game's clock · `dev.god = true` keeps the player alive

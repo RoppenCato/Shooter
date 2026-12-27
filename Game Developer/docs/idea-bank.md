@@ -25,7 +25,7 @@ What "modernize it" (Robin, 2026-12-22) could mean beyond what is built. All Wad
 6. **Dynamite**, thrown with a fuse you can hear. A fourth weapon of the time. Cost: an arc, a blast, art, sound.
 7. **A bounty that buys**: the dollars of a level spent between levels on rounds or a better gun. Cost: a shop
    screen, and question 6 answered first.
-8. **Sneaking shown**: a small mark for "heard" and "seen" before the shooting starts. Cost: a HUD piece.
+8. **Creeping up shown**: a small mark for "heard" and "seen" before the shooting starts. Cost: a HUD piece.
 9. **A horse** between places, or a level on a moving train. Big. Chapter 3 or later.
 10. **A gamepad**. Cost: aim help, a second set of prompts.
 
@@ -53,7 +53,7 @@ to 14, all Wade, GD's, none decided.
 15. **A sharpshooter and a knife man** among the outlaws (Virgil, AD and Wade, GD, 2026-12-24): one who sits far
     off with a long rifle and a glint of glass to warn you, one who comes close and quiet. Cost: two more kinds of
     outlaw, their rules, art and sound. Not asked for; Robin asked for the guns in his own hand.
-16. **The knife as the sneak's reward** (Wade, GD): it is in already that a cut on a man who has not noticed ends
+16. **The knife as the reward for creeping up** (Wade, GD): it is in already that a cut on a man who has not noticed ends
     him and nobody hears it. More of it would be: a mark that says "he has not noticed", bodies that are found, a
     count of quiet kills on the cleared card. Cost: HUD, the outlaws' rules.
 17. **The glass sways** with his breath and steadies when he crouches or holds still (Wade, GD). Today it is dead

@@ -235,7 +235,7 @@ export function makeHud(root, settings) {
       if (st.last.healthW !== health) el.healthBar.style.width = `${(100 * (st.last.healthW = health)) / PLAYER.health}%`;
       put('health', el.healthNum, String(health));
       if (st.last.low !== health <= 30) el.health.classList.toggle('low', (st.last.low = health <= 30));
-      put('stance', el.healthLab, p.sneaking ? 'Sneaking' : p.crouching ? 'Crouched' : 'Health');
+      put('stance', el.healthLab, p.crouching ? 'Crouched' : 'Health');
       put('gun', el.gun, W.name);
       const mag = w.mag[w.current];
       const own = !!W.melee || !!W.hand; // a knife, a stick, a rope: what he has is in his hand and his belt, no spare rounds
@@ -259,7 +259,7 @@ export function makeHud(root, settings) {
       }
       st.hintT = Math.max(0, st.hintT - dt);
       const dry = !W.melee && mag === 0 && reserve > 0 && !w.reload;
-      const tip = dry ? 'loads it' : settings.hints && st.hintT > 0 ? ALT_HINT[W.alt.scope ? 'glass' : W.alt.mode] : '';
+      const tip = dry ? 'hold to load' : settings.hints && st.hintT > 0 ? ALT_HINT[W.alt.scope ? 'glass' : W.alt.mode] : '';
       if (st.last.tip !== tip) {
         st.last.tip = tip;
         el.tip.hidden = !tip;

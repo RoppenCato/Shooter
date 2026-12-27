@@ -25,8 +25,9 @@ export function botInput(g, bot, dt) {
   const p = g.player;
   const w = g.weapons;
   if (bot.yaw === null) bot.yaw = p.yaw;
-  const input = { fwd: 0, strafe: 0, yaw: bot.yaw, pitch: bot.pitch, jump: false, crouch: false, sneak: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, use: false, weapon: null, cycle: 0 };
+  const input = { fwd: 0, strafe: 0, yaw: bot.yaw, pitch: bot.pitch, jump: false, crouch: false, sprint: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, use: false, weapon: null, cycle: 0 };
   if (!p.alive || g.status !== 'playing') return input;
+  if (w.reload) input.reload = true; // it holds the key until the gun is full
   // In the water over his knees: out of it first, by the nearest beach. He cannot shoot while he swims, and a
   // man who turns to every outlaw he sees swims in circles.
   if (g.world.water && (p.wet > 0.4 || (bot.swim && bot.swim.ladder && p.ladder))) {
@@ -115,7 +116,7 @@ export function botInput(g, bot, dt) {
     fromDynamite(g, bot, input);
   } else {
     const W = WEAPONS[w.current];
-    if (w.mag[w.current] < W.mag && (w.reserve[W.ammo] ?? 0) > 0 && !w.reload) input.reload = true;
+    if (w.mag[w.current] < W.mag && (w.reserve[W.ammo] ?? 0) > 0) input.reload = true;
     const goal = chooseGoal(g, bot);
     // A thing it has walked at for a long while and come no nearer to (it cuts a doorway's corner now and then):
     // leave it for a minute and want something else. A long walk that gets shorter is no reason to give up: in
@@ -463,6 +464,9 @@ function chooseGoal(g, bot) {
   // What he set out for he goes on wanting while it is worth having. A man who weighs two boxes anew at every
   // step can walk between them for good: at the veranda's steps one was nearer from the boards and the other
   // from the ground (2026-12-27).
+  // With nothing left to shoot he goes for rounds however far they lie, as anybody would (he stood eleven minutes under
+  // a man on a tower with an empty gun, with nine boxes on the floors below, 2026-12-27).
+  const dry = !w.slots.some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0);
   const kept = bot.wantId ? g.pickups.find((k) => k.id === bot.wantId) : null;
   if (kept && !kept.taken && !(bot.avoid[kept.id] > g.t) && wanted(kept)) return kept;
   for (const k of g.pickups) {
@@ -470,7 +474,7 @@ function chooseGoal(g, bot) {
     const def = PICKUPS[k.kind];
     if (def.star || !wanted(k)) continue;
     const d = (Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8) * (def.key || def.weapon ? 0.5 : 1);
-    if (d < bestD && d < 60) {
+    if (d < bestD && (d < 60 || (dry && def.ammo))) {
       best = k;
       bestD = d;
     }

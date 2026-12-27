@@ -8,7 +8,7 @@ import { readLevel } from '../src/sim/level.js';
 import { createGame, stepGame, STEP } from '../src/sim/game.js';
 import { blockedAt } from '../src/sim/collide.js';
 
-const still = { fwd: 0, strafe: 0, crouch: false, sneak: false, jump: false, use: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0, pitch: 0 };
+const still = { fwd: 0, strafe: 0, crouch: false, sprint: false, jump: false, use: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0, pitch: 0 };
 
 describe('the doors', () => {
   test.each(LEVELS.map((l) => [l.id, l]))('%s: a man walks through every door, both ways', (id, data) => {

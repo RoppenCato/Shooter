@@ -35,7 +35,8 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   GD, mine).
 - **The input** (Robin, 2026-12-22): "normal shooting with mouse1, secondary shooting with mouse 2 (some special
   behavior that makes it different from using mouse1), reloading on mouse4 and R. Use on E. Jump on space, sneak on
-  shift, crouch on ctrl." Nothing of this is changed. Added by Wade, GD (mine): W A S D to move, the mouse to look,
+  shift, crouch on ctrl." Shift has since become the sprint (Robin, 2026-12-27: "Holding shift should be sprinting, not
+  sneaking"); the rest stands. Added by Wade, GD (mine): W A S D to move, the mouse to look,
   the wheel for the guns, Escape for the pause, C as a second crouch key.
 - **The keys of the guns** (Robin, 2026-12-27): "Each weapon should be assigned to a key 1-9." and "Q should make you switch between last
   selected. So that you could go between gun and knife easily for example". Since the same day a gun has no number of its own: its key is
@@ -62,8 +63,14 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
   the glass. The bowie knife: Mouse 1 cuts, Mouse 2 throws it; it sticks in wood or in a man and is taken back by
   walking over it. Every number, the keys 4 5 6 and that he carries three knives are Wade, GD's (mine):
   `Game Developer\docs\state\rules.md`.
-- **Sneak and crouch** (Robin's keys; what they do is Wade, GD's, mine): Shift walks slowly and is not heard; Ctrl
-  is low, quieter and steadier. An outlaw who has not noticed the player takes half as much again from a shot.
+- **Reloading** (Robin, 2026-12-27): "Mouse4 should also be reload. Reloading should be while holding, reloading one by
+  one." Wade, GD's (mine): let go, and the round in his fingers goes in and no more, so a quick press is one round; a
+  shot breaks it off; either button on the side of the mouse loads; the buffalo rifle still loads its one round itself.
+- **Sprint and crouch** (Robin, 2026-12-27, above): Shift sprints. Wade, GD's (mine): 7.4 m/s against 5.4, forward only,
+  it never tires him and is heard further off. Ctrl is low, steadier and now the silent way. An outlaw who has not
+  noticed the player takes half as much again from a shot.
+- **At his ranch nothing is used up** (Robin, 2026-12-27): "When you are your ranch, shooting shouldnt consume ammo". So it
+  is for the thrown knives and the dynamite too (mine).
 - **The world** (Robin, 2026-12-22): "levels you clear". Hand-laid levels, each with a goal (Wade, GD, mine): bring
   down a wanted man, or clear the outlaws out; doors, keys and hidden places on the way.
 - **The first level** (Robin, 2026-12-23): "The first level you play should be a village, like you seem to have

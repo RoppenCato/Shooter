@@ -301,7 +301,7 @@ export function createView(canvas, opts = {}) {
   const UP = new THREE.Vector3(0, 1, 0);
   // What a hit does to the picture (src/data/feel.js). punch: degrees it is closed in; hold: seconds it stays so
   // before it lets go; back: how fast it lets go; shake: degrees.
-  const cam = { kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0, rise: 0, feet: null, blast: 0 };
+  const cam = { run: 0, kick: 0, side: 0, open: 0, roll: 0, dip: 0, death: 0, flash: 9, punch: 0, hold: 0, back: 0.2, shake: 0, rise: 0, feet: null, blast: 0 };
   const jolt = [0, 0, 0];
   const shots = [];
   const falls = []; // the dead men still on their way down: the pool grows when one has come to lie
@@ -363,7 +363,7 @@ export function createView(canvas, opts = {}) {
   function setFov(zoom) {
     // The setting is the width of the view on a 16:9 screen; the height of the view is kept on every other shape.
     const half = Math.atan(Math.tan((hfov * Math.PI) / 360) / (16 / 9));
-    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI + (cam.open - cam.punch) * zoom;
+    camera.fov = (2 * Math.atan(Math.tan(half) * zoom) * 180) / Math.PI + (cam.open - cam.punch + cam.run * 5) * zoom; // a sprint opens the view a little
     camera.updateProjectionMatrix();
     vm.setAspect(camera.aspect, 54 - 12 * (1 - zoom) * 2);
   }
@@ -869,6 +869,7 @@ export function createView(canvas, opts = {}) {
       cam.kick *= Math.exp(-dt * RECOIL.back);
       cam.side *= Math.exp(-dt * RECOIL.back);
       cam.open *= Math.exp(-dt * 14);
+      cam.run += ((p.alive && p.sprinting && p.speed > 6 ? 1 : 0) - cam.run) * Math.min(1, dt * 7);
       cam.roll *= Math.exp(-dt * 7);
       cam.dip *= Math.exp(-dt * 9);
       if (cam.hold > 0) cam.hold -= dt;

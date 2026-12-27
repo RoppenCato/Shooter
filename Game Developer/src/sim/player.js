@@ -1,4 +1,4 @@
-// The player's body: walking, sneaking (Shift), crouching (Ctrl), jumping (Space), falling, climbing a ladder (walk
+// The player's body: running, sprinting (Shift), crouching (Ctrl), jumping (Space), falling, climbing a ladder (walk
 // into it; back off it or Ctrl to go down; Space lets go), and in a level with water (world.water: { y }, the
 // height of its surface) wading and swimming. A pure step: the same
 // body and the same keys give the same next body. The felt numbers are in src/data/player.js.
@@ -25,7 +25,7 @@ export function makePlayer(spawn) {
     eye: P.standEye,
     crouch: 0, // 0 standing to 1 crouched
     crouching: false,
-    sneaking: false,
+    sprinting: false,
     onGround: true,
     ground: null,
     air: 0, // seconds since the feet left the ground
@@ -55,7 +55,7 @@ export function makePlayer(spawn) {
 }
 
 /**
- * input: { fwd, strafe (-1..1), yaw, pitch (radians, where he looks), jump (pressed this step), crouch, sneak (held) }.
+ * input: { fwd, strafe (-1..1), yaw, pitch (radians, where he looks), jump (pressed this step), crouch, sprint (held) }.
  * Events pushed: jump, land { speed, hurt, mat }, footstep { quiet, mat }, rung (a hand and a foot on a ladder), and in
  * water: splash { x, y, z, speed } (he comes into it from above), stroke (a swimmer's arm), footstep with mat "water".
  */
@@ -104,7 +104,6 @@ export function stepPlayer(world, p, input, dt, events) {
     p.h += (Math.min(p.h, P.swimHeight) - p.h) * p.float;
     p.eye += (Math.min(p.eye, P.swimEye) - p.eye) * p.float;
   }
-  p.sneaking = !!input.sneak;
 
   // In the cart on its rails: it takes him along (src/sim/lifts.js).
   if (p.seat) {
@@ -130,7 +129,10 @@ export function stepPlayer(world, p, input, dt, events) {
     f /= len;
     s /= len;
   }
-  let top = p.crouching ? P.crouchSpeed : p.sneaking ? P.sneakSpeed : P.runSpeed;
+  // He sprints forward, on his feet, with the gun off his shoulder and no crate in his arms. In the air he keeps the sprint
+  // he jumped with and cannot begin one.
+  p.sprinting = !!input.sprint && f > 0.3 && !p.crouching && !p.swim && !p.burden && p.aimSlow < 0.05 && !(p.snared > 0) && (p.onGround || p.sprinting);
+  let top = p.crouching ? P.crouchSpeed : p.sprinting ? P.sprintSpeed : P.runSpeed;
   top *= (1 - p.aimSlow) * (1 - p.burden);
   if (p.snared > 0) top = 0; // a trap holds his leg
   if (p.swim) top = Math.min(top, P.swimSpeed);
@@ -247,7 +249,7 @@ export function stepPlayer(world, p, input, dt, events) {
 
   // Footsteps, and how far away he is heard.
   p.speed = Math.hypot(p.vx, p.vz);
-  const quiet = p.sneaking || p.crouching;
+  const quiet = p.crouching;
   if (p.swim && !p.ladder) {
     if (p.speed > 0.5) {
       p.stride += p.speed * dt;
@@ -258,7 +260,7 @@ export function stepPlayer(world, p, input, dt, events) {
     }
   } else if (p.onGround && p.speed > 0.6) {
     p.stride += p.speed * dt;
-    const pace = p.crouching ? 1.15 : p.sneaking ? 1.3 : 2.15;
+    const pace = p.crouching ? 1.15 : p.sprinting ? 2.55 : 2.15;
     if (p.stride >= pace) {
       p.stride = 0;
       events.push({ type: 'footstep', quiet, mat: p.wet > 0.12 ? 'water' : p.ground?.mat ?? 'ground' });
@@ -267,8 +269,8 @@ export function stepPlayer(world, p, input, dt, events) {
   if (p.swim) p.noise = p.speed > 0.5 ? P.noiseSwim : 0;
   else if (landed > 4) p.noise = P.noiseLand;
   else if (!p.onGround || p.speed < 1) p.noise = 0;
-  else if (p.sneaking) p.noise = P.noiseSneak;
   else if (p.crouching) p.noise = P.noiseCrouch;
+  else if (p.sprinting) p.noise = P.noiseSprint;
   else p.noise = P.noiseRun;
 }
 

@@ -6,19 +6,49 @@ import { yard, game, run, keys, fmt } from './helpers.js';
 describe('the player moves', () => {
   const level = yard();
 
-  it('runs, sneaks and crouches at the speeds in the table', () => {
+  it('runs, sprints and crouches at the speeds in the table', () => {
     const out = {};
-    for (const [name, k] of [['run', {}], ['sneak (Shift)', { sneak: true }], ['crouch (Ctrl)', { crouch: true }]]) {
+    for (const [name, k] of [['run', {}], ['sprint (Shift)', { sprint: true }], ['crouch (Ctrl)', { crouch: true }]]) {
       const g = game(level);
       run(g, 1, keys({ fwd: 1, yaw: Math.PI / 2, ...k })); // west, along the open yard
       const x0 = g.player.x;
       run(g, 2, keys({ fwd: 1, yaw: Math.PI / 2, ...k }));
       out[name] = (x0 - g.player.x) / 2;
     }
-    console.log(`player: run ${fmt(out.run)} m/s, sneak ${fmt(out['sneak (Shift)'])} m/s, crouch ${fmt(out['crouch (Ctrl)'])} m/s`);
+    console.log(`player: run ${fmt(out.run)} m/s, sprint ${fmt(out['sprint (Shift)'])} m/s, crouch ${fmt(out['crouch (Ctrl)'])} m/s`);
     expect(out.run).toBeCloseTo(P.runSpeed, 1);
-    expect(out['sneak (Shift)']).toBeCloseTo(P.sneakSpeed, 1);
+    expect(out['sprint (Shift)']).toBeCloseTo(P.sprintSpeed, 1);
+    expect(P.sprintSpeed).toBeGreaterThan(P.runSpeed * 1.25);
     expect(out['crouch (Ctrl)']).toBeCloseTo(P.crouchSpeed, 1);
+  });
+
+  it('Shift sprints forward only, not crouched, not with a crate, and not begun in the air (Robin, 2026-12-27)', () => {
+    const fast = (k, change = () => {}) => {
+      const g = game(level);
+      change(g);
+      run(g, 1, keys({ fwd: 1, yaw: Math.PI / 2, sprint: true, ...k }));
+      return g.player.speed;
+    };
+    expect(fast({})).toBeCloseTo(P.sprintSpeed, 1);
+    expect(fast({ strafe: 1 })).toBeCloseTo(P.sprintSpeed, 1);
+    expect(fast({ fwd: -1 })).toBeCloseTo(P.runSpeed, 1);
+    expect(fast({ fwd: 0, strafe: 1 })).toBeCloseTo(P.runSpeed, 1);
+    expect(fast({ crouch: true })).toBeCloseTo(P.crouchSpeed, 1);
+    expect(fast({}, (g) => (g.player.burden = 0.3))).toBeLessThan(P.runSpeed);
+    // A jump out of a run stays a run's jump; out of a sprint it carries further.
+    const far = (before) => {
+      const g = game(level);
+      run(g, 0.5, keys({ fwd: 1, yaw: Math.PI / 2, sprint: before }));
+      const x0 = g.player.x;
+      let land = null;
+      run(g, 1.2, (i) => keys({ fwd: 1, yaw: Math.PI / 2, jump: i === 0, sprint: before || i > 3 }), (ev) => {
+        if (land === null && ev.some((e) => e.type === 'land')) land = x0 - g.player.x;
+      });
+      return land;
+    };
+    console.log(`player: a jump out of a run carries ${fmt(far(false))} m, out of a sprint ${fmt(far(true))} m`);
+    expect(far(false)).toBeLessThan(P.runSpeed * 0.72);
+    expect(far(true)).toBeGreaterThan(far(false) * 1.25);
   });
 
   it('reaches full speed and stops quickly', () => {
@@ -72,16 +102,17 @@ describe('the player moves', () => {
     expect(g.player.h).toBeCloseTo(P.standHeight, 2);
   });
 
-  it('is heard running, hardly heard crouching, not heard sneaking or standing', () => {
+  it('is heard running, further off sprinting, not heard crouched or standing', () => {
     const noise = (k) => {
       const g = game(level);
       run(g, 0.5, keys({ fwd: 1, yaw: Math.PI / 2, ...k }));
       return g.player.noise;
     };
-    const n = { run: noise({}), crouch: noise({ crouch: true }), sneak: noise({ sneak: true }), still: noise({ fwd: 0 }) };
-    console.log(`player: heard at ${n.run} m running, ${n.crouch} m crouching, ${n.sneak} m sneaking, ${n.still} m standing`);
+    const n = { run: noise({}), crouch: noise({ crouch: true }), sprint: noise({ sprint: true }), still: noise({ fwd: 0 }) };
+    console.log(`player: heard at ${n.run} m running, ${n.crouch} m crouching, ${n.sprint} m sprinting, ${n.still} m standing`);
     expect(n.run).toBe(P.noiseRun);
-    expect(n.sneak).toBe(0);
+    expect(n.sprint).toBeGreaterThan(n.run);
+    expect(n.crouch).toBe(0);
     expect(n.still).toBe(0);
   });
 

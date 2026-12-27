@@ -80,7 +80,7 @@ As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. 
 - The ranch and the belt (2026-12-27): "The work hangs on the board by the gate" · "Read the board" · "Choose what goes along" · "Your belt" · "Ride out" · "That will do" · "Home to the ranch"
 - Title: "Start" / "Continue" · "<level>: <name>, $…" · "Levels" · "Settings" · "How to play"
 - The levels: "Levels" · the board: "Wanted" / "Paid" · the level and its hour · the story · how he fights · "Best time" · "Most money" · "Ride out"
-- Playing: "Bring down <name>" · "<n> outlaws" · "Health", "Sneaking", "Crouched" · "R loads it" · "Mouse 2 fans the hammer" and one for each gun · "Open the door" · "Put the X
+- Playing: "Bring down <name>" · "<n> outlaws" · "Health", "Crouched" · "R hold to load" · "Mouse 2 fans the hammer" and one for each gun · "Open the door" · "Put the X
   down. Mouse 1 throws it" · "You found the …" · "A gold star. Two more" · "The last gold star"
 - Pause: "Paused" · "Back to it" · "Start again" · "Settings" · "How to play" · "Leave" · on the small board: the level's name · "Gold stars" · "Outlaws left" · "Time" · "A quick man needs" · "The outlaws"
 - Paid: "Paid in full" · the man's name · "More than you ever got here" · "A quick man needs" · "Busiest gun" ·

@@ -18,21 +18,22 @@ import axe from '../../assets/models/axe/axe.json';
 export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe };
 
 /**
- * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays for `empties` fired
- * cases, and when each thing in it happens, in seconds, when the whole reload takes `time`.
- * → { clip, speed, open, in: [a shell or the round, and the second shell], shut, cocked }
+ * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays when `missing`
+ * rounds can go in, and when each thing in it happens, in seconds, when the whole reload takes `time`.
+ * → { clip, speed, time, open, in: [a shell or the round, and the second shell], shut, cocked }
  */
-export function breakMoments(id, empties, time) {
+export function breakMoments(id, missing, time) {
   const A = ARMS[id];
-  const clip = empties === 1 && A.clips.reloadOne ? 'reloadOne' : 'reload';
+  const clip = missing === 1 && A.clips.reloadOne ? 'reloadOne' : 'reload';
   const m = A.moments[clip];
   const k = time / A.clips[clip].seconds;
   return {
     clip,
     speed: 1 / k,
+    time,
     open: (m.open ?? m.lever) * k,
-    in: [m.in, m.in2].filter((t) => t !== undefined).map((t) => t * k),
-    shut: (m.shut ?? m.home) * k,
+    in: [m.in, m.in2].flat().filter((t) => t !== undefined).map((t) => t * k),
+    shut: (m.shut2 ?? m.shut ?? m.home) * k,
     cocked: m.cocked * k,
   };
 }

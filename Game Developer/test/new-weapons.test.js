@@ -85,10 +85,10 @@ describe('two six-shooters', () => {
     expect(both.length).toBeGreaterThanOrEqual(one.length * 2 - 1);
     expect(new Set(both.map((e) => e.alt)).size).toBe(2);
     const g = arm(place([]), 'pair');
-    run(g, 3, keys({ pitch: 1.2, fire: true, alt: true, firePressed: true }));
+    run(g, 2.2, keys({ pitch: 1.2, fire: true, alt: true, firePressed: true }));
     expect(g.weapons.mag.pair).toBe(0);
     const spare = g.weapons.reserve.rounds;
-    run(g, 4, keys({ pitch: 1.2 }));
+    run(g, 4, keys({ pitch: 1.2, reload: true })); // R held: the right one filled, then the left
     expect(g.weapons.mag.pair).toBe(12);
     expect(g.weapons.reserve.rounds).toBe(spare - 12);
   });

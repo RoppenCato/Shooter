@@ -54,6 +54,8 @@ const BREAK = {
   sawnoff: { open: 'sawnoff_open', shell: 'shotgun_shell', shut: 'sawnoff_shut', cock: 'shotgun_cock' },
   longrifle: { open: 'sniper_open', shell: 'sniper_round', shut: 'sniper_shut', cock: 'sniper_cock' },
 };
+/** What shuts a gun that breaks open when he stops loading before it is full. The two six-shooters borrow the one's. */
+const CLOSE = { ...BREAK, derringer: { shut: 'derringer_shut' }, pair: { shut: 'revolver_gate', cock: 'revolver_cock' } };
 // The heavy revolver: its hammer after a shot, the gate shut and the hammer at the reload's end (his clips).
 const HEAVY = ARMS.heavy.moments;
 // The repeater's lever after a shot: at the bottom of its swing, and home (his clip `fire`: 0.165 and 0.315 s).
@@ -203,6 +205,7 @@ export function makeSound(opts = {}) {
     } else src.connect(g).connect(out(pan));
     const wait = land ? land(s.files[i].peak) : at;
     src.start(ctx.currentTime + wait);
+    src.from = ctx.currentTime + wait; // when it is first heard
     // For a test (?drive=1): what was started, which of its files, and how long from now its loudest moment is.
     opts.heard?.push(`${name} ${i + 1} +${(wait + s.files[i].peak).toFixed(2)}`);
     return src;
@@ -1670,8 +1673,8 @@ export function makeSound(opts = {}) {
         if (laid.length) return;
       }
       if (id === 'derringer' && bank.derringer_open?.[0]) {
-        const m = breakMoments(id, ev.empties, g.weapons.reload?.t ?? WEAPONS.derringer.reload.time);
-        const two = Math.min(WEAPONS.derringer.mag - g.weapons.mag.derringer, g.weapons.reserve.rounds) > 1;
+        const m = breakMoments(id, ev.missing, g.weapons.reload?.t ?? WEAPONS.derringer.reload.time);
+        const two = ev.missing > 1;
         laid = [
           sample('derringer_open', { land: land(g, m.open) }),
           sample('derringer_round', { index: 0, land: land(g, m.in[0]) }),
@@ -1687,8 +1690,8 @@ export function makeSound(opts = {}) {
         // Open (file k for k empty cases), the shells or the round in, shut, the hammers: each on its moment.
         unlay();
         const w = g.weapons;
-        const m = breakMoments(id, ev.empties, w.reload?.t ?? WEAPONS[id].reload.time);
-        const take = Math.min(WEAPONS[id].mag - w.mag[id], w.reserve[WEAPONS[id].ammo]);
+        const m = breakMoments(id, ev.missing, w.reload?.t ?? WEAPONS[id].reload.time);
+        const take = ev.missing;
         const put = (src) => {
           if (src) laid.push(src);
         };
@@ -1712,6 +1715,25 @@ export function makeSound(opts = {}) {
     },
     reloadRound: (g, ev) => {
       const id = ev.weapon;
+      if (g.weapons.reload?.phase === 'break') {
+        // Its sounds were laid whole at the start. Let go early, or full early: what has not sounded yet is taken back, and
+        // it is shut, and cocked, when the rules shut it.
+        if (!ev.cut || !laid.length) return;
+        const all = WEAPONS[id].reload.time;
+        const m = breakMoments(id, 2, all);
+        const left = g.weapons.reload.t;
+        const close = CLOSE[id];
+        laid = laid.filter((s) => {
+          if (id !== 'pair' && s.from <= ctx.currentTime + 0.02) return true;
+          breakOff(s);
+          return false;
+        });
+        const at = (t) => land(g, Math.max(0.03, left - (all - t)));
+        const put = (src) => src && laid.push(src);
+        if (close) put(sample(close.shut, { land: at(m.shut) }));
+        if (close?.cock) put(sample(close.cock, { land: at(m.cocked) }));
+        return;
+      }
       if (BY_ROUND.has(id) || id === 'rifle') {
         // Laid a moment ago, to seat now. If it was not (its file came in late, a long frame), it plays from here.
         const was = !!queued;
@@ -1847,7 +1869,7 @@ export function makeSound(opts = {}) {
       click(0.2, 0.03 + 0.08 * w.k, 2700, w.pan);
     },
     footstep: (g, ev) => {
-      // The player's feet are at the ear: flat, not placed. A sneaking step is the same file at a quarter (Hank, SD).
+      // The player's feet are at the ear: flat, not placed. A crouched step is the same file at a quarter (Hank, SD).
       const k = ev.quiet ? 0.25 : 1;
       const wood = WOOD.has(ev.mat);
       // Wading: the water's own step. On a wooden bridge or a jetty: boards with air and water under them.

@@ -44,6 +44,7 @@ const P = new THREE.Vector3();
 const Q = new THREE.Quaternion();
 const Q2 = new THREE.Quaternion();
 const Q3 = new THREE.Quaternion();
+const QI = new THREE.Quaternion();
 const S = new THREE.Vector3();
 const ONE = new THREE.Vector3(1, 1, 1);
 const AXIS = new THREE.Vector3();
@@ -416,7 +417,7 @@ export function makeLoose(scene, furniture = null) {
       const kind = things[list[0]].kind;
       const small = kind === 'bottle' || kind === 'glass';
       const sky = skyOf(list.length);
-      const set = { name, kind, list, meshes: [], sky, half: things[list[0]].h / 2, wheels: null };
+      const set = { name, kind, list, meshes: [], sky, w: THINGS[kind].w, h: things[list[0]].h, d: THINGS[kind].d, wheels: null };
       // What a thing that stands has taken: how far gone, and a number of its own.
       if (THINGS[kind].health > 34) {
         set.wear = new THREE.InstancedBufferAttribute(new Float32Array(list.length * 2), 2);
@@ -547,15 +548,15 @@ export function makeLoose(scene, furniture = null) {
     const w = where[i];
     if (!w) return;
     Q.setFromAxisAngle(UP, s.yaw).multiply(s.base);
-    P.set(x, y, z);
-    if (s.spin) {
-      // It turns about its own middle, not about its foot.
-      const half = w.set.half;
-      Q2.setFromAxisAngle(AXIS.set(s.ax, 0, s.az), s.spin);
-      S.set(0, -half, 0).applyQuaternion(Q2);
-      P.set(x + S.x, y + half + S.y, z + S.z);
-      Q.premultiply(Q2);
-    }
+    if (s.spin) Q.premultiply(Q2.setFromAxisAngle(AXIS.set(s.ax, 0, s.az), s.spin));
+    // It turns about its own middle, not about its foot: in the air, and as it lies afterwards. (It was the foot once
+    // it lay still: a crate on its side stood half in the ground, and after two throws all of it. Robin, 2026-12-27.)
+    // `up`: how high its middle is with its lowest corner on the ground, so no corner dips into it as it rolls over.
+    const { w: tw, h: th, d: td } = w.set;
+    S.set(0, 1, 0).applyQuaternion(QI.copy(Q).invert()); // up, in its own measure
+    const up = (Math.abs(S.x) * tw + Math.abs(S.y) * th + Math.abs(S.z) * td) / 2;
+    S.set(0, -th / 2, 0).applyQuaternion(Q);
+    P.set(x + S.x, y + up + S.y, z + S.z);
     M.compose(P, Q, ONE);
     for (const m of w.set.meshes) {
       m.setMatrixAt(w.n, M);
@@ -574,6 +575,17 @@ export function makeLoose(scene, furniture = null) {
       }
       wh.mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+
+  /** A tumble is over: how it lies now (`home`, whole parts of a turn) is its own from here on. */
+  function lies(s, home) {
+    if (Math.abs(home % TAU) > 0.01) {
+      Q.setFromAxisAngle(UP, s.yaw);
+      Q2.setFromAxisAngle(AXIS.set(s.ax, 0, s.az), home);
+      Q3.copy(Q).invert().multiply(Q2).multiply(Q).multiply(s.base);
+      s.base.copy(Q3).normalize();
+    }
+    s.spin = 0;
   }
 
   function hide(i) {
@@ -597,7 +609,7 @@ export function makeLoose(scene, furniture = null) {
     w.set.sky.setX(w.n, v);
     w.set.sky.needsUpdate = true;
     if (w.set.lamp) {
-      w.set.lamp.setX(w.n, lampLight(x, y + w.set.half * 2 + 0.1, z));
+      w.set.lamp.setX(w.n, lampLight(x, y + w.set.h + 0.1, z));
       w.set.lamp.needsUpdate = true;
     }
     if (w.set.wheels) {
@@ -918,6 +930,8 @@ export function makeLoose(scene, furniture = null) {
           x = H3[0];
           y = H3[1];
           z = H3[2];
+          // Taken up while it still rolled over: it lies in his arms the way it was about to.
+          if (s.spin) lies(s, Math.round(s.spin / (SAME[t.kind] ?? TAU)) * (SAME[t.kind] ?? TAU));
           s.yaw = look.yaw; // carried square to him
         } else {
           x = t.px + (t.x - t.px) * alpha;
@@ -932,6 +946,13 @@ export function makeLoose(scene, furniture = null) {
             if (!s.spin) {
               s.ax = t.vz / sp;
               s.az = -t.vx / sp;
+              // A crate rolls over its own side, the one nearest to the way it flies: over a slanted line it came to
+              // rest on an edge (thrown while stepping aside).
+              if (SAME[t.kind] === QUARTER) {
+                const a = s.yaw + Math.round((Math.atan2(s.ax, s.az) - s.yaw) / QUARTER) * QUARTER;
+                s.ax = Math.sin(a);
+                s.az = Math.cos(a);
+              }
             }
             s.spin += dt * (TUMBLE[t.kind] ?? 0) * Math.min(1.5, sp / 5);
           }
@@ -940,15 +961,7 @@ export function makeLoose(scene, furniture = null) {
           const same = SAME[t.kind] ?? TAU;
           const home = Math.round(s.spin / same) * same;
           s.spin = home + (s.spin - home) * Math.exp(-dt * 22);
-          if (Math.abs(s.spin - home) < 0.004) {
-            if (Math.abs(home % TAU) > 0.01) {
-              Q.setFromAxisAngle(UP, s.yaw);
-              Q2.setFromAxisAngle(AXIS.set(s.ax, 0, s.az), home);
-              Q3.copy(Q).invert().multiply(Q2).multiply(Q).multiply(s.base);
-              s.base.copy(Q3).normalize();
-            }
-            s.spin = 0;
-          }
+          if (Math.abs(s.spin - home) < 0.004) lies(s, home);
         } else if (t.kind === 'crate' && !t.held) {
           // Set down, a crate stands square to the world: it turns the short way to the nearest quarter.
           const home = Math.round(s.yaw / QUARTER) * QUARTER;

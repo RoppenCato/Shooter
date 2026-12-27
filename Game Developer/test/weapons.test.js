@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WEAPONS, WEAPONS_BEAT, BEAT, falloff, AMBUSH, isHeld } from '../src/data/weapons.js';
 import { ENEMIES } from '../src/data/enemies.js';
 import { giveWeapon, landsOn } from '../src/sim/weapons.js';
+import { ARMS, breakMoments } from '../src/data/arms.js';
 import { yard, game, run, keys, fmt } from './helpers.js';
 
 // A yard with one outlaw standing 8 m north of the player, back turned, so shots at him can be counted.
@@ -25,32 +26,100 @@ describe('the guns', () => {
     expect(fanTime).toBeGreaterThan(0.5);
   });
 
-  it('an empty gun clicks and reloads by itself; R (or Mouse 4) reloads; a shot breaks a reload off', () => {
-    const g = game(range());
-    run(g, 2.3, keys({ fire: true, firePressed: true, pitch: 1.2 })); // six into the sky
-    expect(g.weapons.mag.revolver).toBe(0);
-    const ev = run(g, 0.3, keys({ fire: true, firePressed: true, pitch: 1.2 }));
-    expect(ev.some((e) => e.type === 'dry')).toBe(true);
-    expect(g.weapons.reload).not.toBe(null);
-    let tFull = 0;
-    run(g, 4, keys({ pitch: 1.2 }), () => {
-      if (!tFull && !g.weapons.reload) tFull = g.t;
-    });
+  it('R or Mouse 4 held loads round after round; let go, the one in his fingers goes in and no more (Robin, 2026-12-27)', () => {
     const R = WEAPONS.revolver.reload;
-    console.log(`six-shooter: a full reload takes ${fmt(R.start + 6 * R.round + R.end)} s by the table; ${g.weapons.mag.revolver} in, ${g.weapons.reserve.rounds} spare`);
+    const g = game(range());
+    g.weapons.mag.revolver = 0;
+    const full = [];
+    run(g, 4, keys({ reload: true, pitch: 1.2 }), (ev) => {
+      for (const e of ev) if (/^reload/.test(e.type)) full.push([e.type, g.t]);
+    });
+    expect(full.map((f) => f[0])).toEqual(['reloadStart', ...Array(6).fill('reloadRound'), 'reloadEnd']);
     expect(g.weapons.mag.revolver).toBe(6);
     expect(g.weapons.reserve.rounds).toBe(WEAPONS.revolver.startReserve - 6);
-    // Break it off: fire three, start a reload, shoot after two rounds are in.
-    run(g, 1.3, keys({ fire: true, firePressed: true, pitch: 1.2 }));
-    const left = g.weapons.mag.revolver;
-    run(g, 0.02, keys({ reload: true, pitch: 1.2 }));
-    run(g, R.start + R.round * 2 + 0.05, keys({ pitch: 1.2 }));
-    const during = g.weapons.mag.revolver;
-    const cut = run(g, 0.5, (i) => keys({ fire: true, firePressed: i === 0, pitch: 1.2 }));
-    console.log(`six-shooter: ${left} in, reload started, ${during} in after two rounds, then a shot broke it off: ${cut.some((e) => e.type === 'shot') ? 'fired' : 'did not fire'}`);
-    expect(during).toBe(left + 2);
-    expect(cut.some((e) => e.type === 'reloadEnd' && e.broken)).toBe(true);
-    expect(cut.some((e) => e.type === 'shot')).toBe(true);
+    // Let go during the third round: three are in and the gun is shut.
+    const held = (seconds, taps = []) => {
+      const h = game(range());
+      h.weapons.mag.revolver = 0;
+      let over = null;
+      run(h, 4, (i) => keys({ pitch: 1.2, reload: i / 60 < seconds || taps.some((t) => Math.round(t * 60) === i) }), (ev) => {
+        if (over === null && ev.some((e) => e.type === 'reloadEnd')) over = h.t;
+      });
+      return [h.weapons.mag.revolver, over];
+    };
+    const [three] = held(R.start + R.round * 2 + 0.1);
+    const [one, oneT] = held(0.05);
+    const [two] = held(0.05, [R.start + 0.1]);
+    const [again] = held(0.05, [R.start + R.round + 0.1]); // pressed again as he shuts the gate
+    console.log(`six-shooter: held, full in ${fmt(full.at(-1)[1] - full[0][1])} s; let go in the third round ${three} are in; a quick press puts ${one} in (${fmt(oneT)} s), two presses ${two}`);
+    expect([three, one, two, again]).toEqual([3, 1, 2, 2]);
+  });
+
+  it('a shot breaks the loading off and is fired, however short the click; with the key still held the loading goes on', () => {
+    for (const hold of [false, true]) {
+      const g = game(range());
+      g.weapons.mag.revolver = 0;
+      const R = WEAPONS.revolver.reload;
+      const at = Math.round((R.start + R.round * 2 + 0.1) * 60);
+      const ev = [];
+      run(g, 5, (i) => keys({ pitch: 1.2, reload: i < at || hold, fire: i === at, firePressed: i === at }), (e) => ev.push(...e));
+      expect(ev.some((e) => e.type === 'reloadEnd' && e.broken)).toBe(true);
+      expect(ev.filter((e) => e.type === 'shot').length).toBe(1);
+      expect(g.weapons.mag.revolver).toBe(hold ? 6 : 1);
+    }
+  });
+
+  it('an empty gun clicks and the trigger puts a round in it; the trigger held goes on loading', () => {
+    for (const [seconds, want] of [[0.05, 1], [9, 6]]) {
+      const g = game(range());
+      g.weapons.mag.revolver = 0;
+      const ev = run(g, 4, (i) => keys({ pitch: 1.2, fire: i / 60 < seconds, firePressed: i === 0 }));
+      expect(ev.some((e) => e.type === 'dry')).toBe(true);
+      expect(g.weapons.mag.revolver + ev.filter((e) => e.type === 'shot').length).toBeGreaterThanOrEqual(want);
+    }
+  });
+
+  it('every gun loads one by one: held it is full, a quick press puts one in, and no round is lost', () => {
+    const rows = [];
+    for (const W of Object.values(WEAPONS)) {
+      if (W.melee || W.hand) continue;
+      const load = (hold, start = 0) => {
+        const g = game(range());
+        giveWeapon(g.weapons, W.id);
+        g.weapons.current = W.id;
+        g.weapons.mag[W.id] = start;
+        g.weapons.reserve[W.ammo] = 40;
+        let first = null;
+        let shut = null;
+        run(g, 8, (i) => keys({ pitch: 1.2, reload: hold || i < 3 }), (ev) => {
+          if (first === null && ev.some((e) => e.type === 'reloadRound')) first = g.t;
+          if (shut === null && ev.some((e) => e.type === 'reloadEnd')) shut = g.t;
+        });
+        expect(g.weapons.mag[W.id] - start + g.weapons.reserve[W.ammo], W.id).toBe(40);
+        return { mag: g.weapons.mag[W.id], first, shut };
+      };
+      const all = load(true);
+      const one = load(false);
+      expect(all.mag, W.id).toBe(W.mag);
+      expect(one.mag, W.id).toBe(1);
+      expect(one.shut, W.id).toBeLessThanOrEqual(all.shut + 1e-9);
+      if (W.reload.style === 'break') expect(all.shut, W.id).toBeCloseTo(W.reload.time, 1);
+      const last = load(true, W.mag - 1); // only one is missing
+      expect(last.mag, W.id).toBe(W.mag);
+      rows.push(`  ${W.name.padEnd(16)} full ${W.mag} in ${fmt(all.shut)} s, one in ${fmt(one.shut)} s`);
+    }
+    console.log(`loading, held and with a quick press:\n${rows.join('\n')}`);
+  });
+
+  it("a gun that breaks open takes each round when Virgil, AD's clip shows it go in", () => {
+    for (const W of Object.values(WEAPONS)) {
+      if (W.reload?.style !== 'break') continue;
+      const clip = breakMoments(W.id, W.mag, W.reload.time).in;
+      const mine = W.reload.in.map((t) => t * W.reload.time);
+      // Both rounds of the lady's pistol go in with one move of the hand: his clip has one moment for it.
+      mine.forEach((t, k) => expect(Math.abs(t - (clip[k] ?? clip.at(-1))), `${W.id} ${k}`).toBeLessThan(0.02));
+      if (ARMS[W.id].clips.reloadOne) expect(Math.abs(mine.at(-1) - breakMoments(W.id, 1, W.reload.time).in[0]), W.id).toBeLessThan(0.02);
+    }
   });
 
   it('a reload says how many fired cases leave the gun: the shots since the last one', () => {
@@ -185,7 +254,7 @@ describe('the guns on the beat', () => {
     run(g, 2.4, keys({ fire: true, firePressed: true, pitch: 1.2, beat: 1 })); // six into the sky
     expect(g.weapons.mag.revolver).toBe(0);
     const start = g.step + 1; // R on the next step
-    const rounds = when(g, 4, (i) => keys({ pitch: 1.2, beat: 1, reload: i === 0 }), 'reloadRound');
+    const rounds = when(g, 4, keys({ pitch: 1.2, beat: 1, reload: true }), 'reloadRound');
     expect(rounds.length).toBe(6);
     expect(rounds[0] - start).toBe(3 * STEPS + 2 * STEPS);
     expect(gaps(rounds)).toEqual([2 * STEPS, 2 * STEPS, 2 * STEPS, 2 * STEPS, 2 * STEPS]);
@@ -226,8 +295,9 @@ describe('the guns on the beat', () => {
       g.weapons.reserve[WEAPONS[id].ammo] = 40;
       run(g, 5 / 60, keys({ pitch: 1.2, beat: 2 }));
       const all = [];
-      run(g, 6, (i) => keys({ pitch: 1.2, beat: 2, reload: i === 0 }), (ev) => {
-        for (const e of ev) if (e.type === 'reloadRound' || e.type === 'reloadEnd') all.push(g.step);
+      run(g, 6, keys({ pitch: 1.2, beat: 2, reload: true }), (ev) => {
+        // The coach gun's shells go in with one move of the hand: it is its end that lands.
+        for (const e of ev) if ((e.type === 'reloadRound' && id !== 'shotgun') || e.type === 'reloadEnd') all.push(g.step);
       });
       expect(all.length, id).toBe(id === 'shotgun' ? 1 : WEAPONS[id].mag + 1);
       expect(all.every((s) => s % STEPS === 0), `${id}: ${all}`).toBe(true);
@@ -244,7 +314,7 @@ describe('the guns on the beat', () => {
       let said = []; // what was told, step by step, since the last count
       let checked = 0;
       let worst = 0;
-      run(g, 4, (i) => keys({ pitch: 1.2, beat, reload: i === 0 }), (ev) => {
+      run(g, 4, keys({ pitch: 1.2, beat, reload: true }), (ev) => {
         if (ev.some((e) => e.type === 'reloadRound' || e.type === 'reloadEnd')) {
           for (const s of said) worst = Math.max(worst, Math.abs(s - g.step));
           checked += said.length;

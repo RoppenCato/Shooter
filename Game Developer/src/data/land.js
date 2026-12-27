@@ -68,6 +68,9 @@ export function landFaults(land) {
   const out = [];
   const four = (r) => Array.isArray(r) && r.length === 4 && r.every(Number.isFinite) && r[0] < r[2] && r[1] < r[3];
   if (!land || typeof land !== 'object') return ['The land is not a list of things.'];
+  // The ground every level stands on lies at 0, unseen: who falls must be gone before he lands on it. (The town on the cliff had
+  // -8 here: he lay at the foot of the cliff with 7 health and no way up, found by the wanderer, 2026-12-28.)
+  if (land.low !== undefined && !(land.low > 0)) out.push('The land\'s "low" (who comes lower has fallen) must be over 0, where the unseen ground lies.');
   (land.flats ?? []).forEach((f, n) => {
     if (!four(f?.rect) || !Number.isFinite(f.y)) out.push(`Flat number ${n + 1} of the land needs "rect": [west, north, east, south] and "y".`);
   });

@@ -1,6 +1,9 @@
-// The guns in the player's hands: Mouse 1 (fire), Mouse 2 (each gun's second way of shooting), reloading
-// (R or Mouse 4), switching. Pure: it asks the game to shoot a ray and tells what happened as events.
+// The guns in the player's hands: Mouse 1 (fire), Mouse 2 (each gun's second way of shooting), loading (R or Mouse 4,
+// held: round after round goes in for as long as he holds it. Robin, 2026-12-27), switching. Pure: it asks the game to shoot a ray and tells what happened as events.
 // The numbers are in src/data/weapons.js; dynamite and the lasso, which are no guns, are in src/sim/hands.js.
+//
+// w.free (said by the game, at his ranch): nothing he shoots, throws or lights is used up (Robin, 2026-12-27: "When you are
+// your ranch, shooting shouldnt consume ammo").
 //
 // His belt is w.slots: the place of a weapon in it is the key it answers to, 1 to 9 (Robin, 2026-12-27: "Each weapon should
 // be assigned to a key 1-9"; "start with knife on 1, six shooter on 2"). What he finds takes the next free place.
@@ -12,7 +15,7 @@ import { lookDir } from './player.js';
 
 /** `carry`: what he took along, in the order of the keys. */
 export function makeWeapons(carry = START_GUNS) {
-  const w = { current: 'knife', past: [], slots: [], owned: {}, mag: {}, reserve: {}, cool: 0, coolL: 0, bloom: 0, aim: 0, hide: 0, lit: null, reload: null, swap: null, swing: null, cuts: 0, idle: 9, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, spent: {} };
+  const w = { current: 'knife', past: [], slots: [], owned: {}, mag: {}, reserve: {}, cool: 0, coolL: 0, bloom: 0, aim: 0, hide: 0, lit: null, reload: null, swap: null, swing: null, cuts: 0, idle: 9, kickT: 0, beat: 0, snap: false, want: 0, wantAlt: 0, load: 0, loadHeld: false, due: null, free: false, spent: {} };
   for (const kind of Object.keys(AMMO)) w.reserve[kind] = 0; // spare rounds are kept by their kind: guns share them
   for (const id of WEAPON_ORDER) {
     w.mag[id] = 0;
@@ -101,7 +104,7 @@ export function spreadNow(w, player, alt) {
 }
 
 /**
- * input: { fire, firePressed, alt, altPressed (held and pressed-this-step), reload (pressed), weapon (a key's number, 1 to 9,
+ * input: { fire, firePressed, alt, altPressed (held and pressed-this-step), reload (held), weapon (a key's number, 1 to 9,
  * or an id to switch to, 'last' for the gun before, or null), cycle (+1 / -1 for the wheel), beat (the beat test: 0 off, 1 the
  * guns' times on the music's small step and a press remembered, 2 every time also ends on a step; see BEAT in the
  * data) }.
@@ -110,7 +113,8 @@ export function spreadNow(w, player, alt) {
  * of them when the ball went through a man.
  * blade: { slash(origin, dir, weapon, spec) → the same kind of hit, throwKnife(origin, dir, weapon, spec) } is the
  * game's too: what the knife does (src/sim/knife.js), and { throwStick, layStick, goesOff, throwRope } (src/sim/hands.js).
- * Events pushed: shot, dry, reloadStart, reloadRound, reloadEnd, weapon, swing (a cut or a throw begins), slash
+ * Events pushed: shot, dry, reloadStart { missing: how many can go in }, reloadRound (one is in; of a gun that breaks open
+ * `cut`: no more follow though the clip has more, and `skip` seconds of it are passed over), reloadEnd, weapon, swing (a cut or a throw begins), slash
  * (the cut lands, with its hit).
  */
 export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, blade = null) {
@@ -149,6 +153,11 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     w.want = 0;
     w.wantAlt = 0;
   }
+  // Loading: a press begins it, now or as soon as a gun is in his hand; let go, he wants no more.
+  const loadPressed = !!input.reload && !w.loadHeld;
+  w.loadHeld = !!input.reload;
+  if (loadPressed) w.load = 1;
+  else if (!input.reload) w.load = 0;
   w.coolL = Math.max(0, w.coolL - dt);
   w.bloom = Math.max(0, w.bloom - W.bloomRecover * dt);
   w.kickT = Math.max(0, w.kickT - dt);
@@ -167,6 +176,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   if (want && want !== (w.swap ? w.swap.to : w.current)) {
     w.swap = { to: want, t: want === w.current ? 0 : w.beat ? BEAT.holster : 0.16 };
     w.reload = null;
+    w.due = null;
     w.swing = null; // a cut or a throw that had not landed yet is not made
   }
   if (w.swap) {
@@ -205,7 +215,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
         const hit = blade?.slash ? blade.slash(origin, fwd, W, s.blow ? W.alt : W.primary) : { kind: 'none', point: origin };
         events.push({ type: 'slash', weapon: w.current, back: s.back, blow: !!s.blow, origin, dir: fwd, hit });
       } else if (w.mag[w.current] > 0 && blade?.throwKnife) {
-        w.mag[w.current] -= 1;
+        if (!w.free) w.mag[w.current] -= 1;
         blade.throwKnife(origin, fwd, W, W.alt);
         if (w.mag[w.current] <= 0) {
           putAway();
@@ -223,6 +233,12 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   // Mouse 2 on the lady's pistol: behind his back.
   const dh = dt / (W.alt.mode === 'hide' ? W.alt.time : 0.1);
   w.hide += Math.max(-dh, Math.min(dh, (W.alt.mode === 'hide' && input.alt && !w.reload && !resting ? 1 : 0) - w.hide));
+
+  // The shot that broke a reload off leaves as soon as the gun is up again, however short the click was.
+  if (w.due && !resting) {
+    input = w.due === 'alt' ? { ...input, alt: true, altPressed: true } : { ...input, fire: true, firePressed: true };
+    w.due = null;
+  }
 
   const id = w.current;
   const wantAlt = !!input.alt && !isHeld(W);
@@ -302,35 +318,70 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
       dz /= l;
       for (const h of [shoot(origin, [dx, dy, dz], W, spec)].flat()) hits.push(h);
     }
-    w.mag[id] -= shells;
-    w.spent[id] = Math.min(W.mag, w.spent[id] + shells);
+    // Free of cost the gun stays full; one that takes a single round is still loaded after each shot, from what never ends.
+    if (!w.free || W.reload.auto) {
+      w.mag[id] -= shells;
+      w.spent[id] = Math.min(W.mag, w.spent[id] + shells);
+    }
     w.bloom = Math.min(8, w.bloom + spec.bloom);
     w.kickT = 0.12;
     events.push({ type: 'shot', weapon: id, alt, shells, origin, dir: fwd, hits, kick: spec.kick * (shells === 2 || !alt || W.alt.mode !== 'both' ? 1 : 0.5), noise: W.noise });
   };
 
-  // Reloading. A gun that takes one round (the buffalo rifle) reloads by itself once the shot is over.
+  // Loading (Robin, 2026-12-27: "Reloading should be while holding, reloading one by one"). Held, round after round goes in;
+  // let go, the one in his fingers goes in and the gun is shut: a quick press is one round ("mine"). A gun that takes one
+  // round (the buffalo rifle) loads by itself once the shot is over.
   const spare = w.reserve[W.ammo] ?? 0;
   const byItself = !!W.reload.auto && !resting && w.mag[id] <= 0;
-  if ((input.reload || byItself) && !w.reload && w.mag[id] < W.mag && spare > 0) {
-    startReload(w, W, events);
-    if (w.beat) w.reload.t += dt; // on the beat the count starts on the next step, so the first round is whole steps from the sound of the start
-  }
+  if (!w.reload) {
+    if (w.mag[id] >= W.mag) w.load = 0;
+    // 2: a shot broke it off and he still holds the key: on with it when he has shot.
+    const now = w.load === 1 || (w.load === 2 && !w.due && !resting && !input.fire);
+    if ((now || byItself) && w.mag[id] < W.mag && spare > 0) {
+      startReload(w, W, events);
+      if (w.beat) w.reload.t += dt; // on the beat the count starts on the next step, so the first round is whole steps from the sound of the start
+    }
+  } else if (loadPressed) w.reload.more = true; // pressed again: one more
   if (w.reload) {
     const r = w.reload;
+    const rounds = W.reload.style === 'rounds';
     // A shot breaks off a round-by-round reload, if there is a round in.
-    if (pressed && W.reload.style === 'rounds' && w.mag[id] > 0 && r.phase !== 'start') {
+    if (pressed && rounds && w.mag[id] > 0 && r.phase !== 'start') {
       w.reload = null;
+      w.due = input.firePressed ? 'fire' : 'alt';
+      w.load = input.reload ? 2 : 0;
       rest(w.beat ? BEAT.afterBrokenReload : 0.18);
       events.push({ type: 'reloadEnd', weapon: id, broken: true });
       return;
     }
+    // Does another go in after this one? The trigger held on the empty gun counts as the key.
+    const on = !!input.reload || r.more || (r.trigger && (!!input.fire || !!input.alt));
+    r.last = w.mag[id] + 1 >= W.mag || spare <= 1 || !on; // for the picture, which begins the last one's own move ahead
     r.t -= dt;
+    const oneIn = () => {
+      w.mag[id] += 1;
+      if (!w.free) w.reserve[W.ammo] -= 1;
+      r.more = false;
+    };
+    if (!rounds) {
+      const T = W.reload;
+      const at = T.late ? T.in.slice(-r.missing) : T.in;
+      while (r.done < r.missing && 1 - r.t / T.time >= at[r.done] - 1e-9) {
+        oneIn();
+        r.done += 1;
+        let skip = 0;
+        const cut = r.done < r.missing && !on;
+        if (cut) r.missing = r.done;
+        if (r.done === r.missing) {
+          // No more: straight on to where the last would have gone in, and shut.
+          skip = Math.max(0, r.t - (1 - T.in[T.in.length - 1]) * T.time);
+          r.t -= skip;
+        }
+        events.push({ type: 'reloadRound', weapon: id, cut: cut || skip > dt, skip });
+      }
+    }
     if (over(r.t)) {
-      if (W.reload.style === 'break') {
-        const take = Math.min(W.mag - w.mag[id], w.reserve[W.ammo]);
-        w.mag[id] += take;
-        w.reserve[W.ammo] -= take;
+      if (!rounds) {
         w.reload = null;
         rest(w.beat ? BEAT.afterBreakShut : 0.12);
         events.push({ type: 'reloadEnd', weapon: id });
@@ -338,16 +389,14 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
         r.phase = 'round';
         r.t = W.reload.round;
       } else if (r.phase === 'round') {
-        w.mag[id] += 1;
-        w.reserve[W.ammo] -= 1;
+        oneIn();
         events.push({ type: 'reloadRound', weapon: id });
-        if (w.mag[id] >= W.mag || w.reserve[W.ammo] <= 0) {
-          r.phase = 'end';
-          r.t = W.reload.end;
-        } else r.t = W.reload.round;
+        r.phase = r.last ? 'end' : 'round';
+        r.t = r.last ? W.reload.end : W.reload.round;
       } else {
         w.reload = null;
         events.push({ type: 'reloadEnd', weapon: id });
+        if (r.more && w.mag[id] < W.mag && spare > 0) startReload(w, W, events); // pressed again as he shut it
       }
     }
     return;
@@ -371,7 +420,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
       if (!resting && (pressed || remembered)) {
         events.push({ type: 'dry', weapon: id, alt: !input.firePressed && !(w.want > 0) });
         rest(w.beat ? BEAT.afterDry : 0.2);
-        if (spare > 0) startReload(w, W, events);
+        if (spare > 0) startReload(w, W, events, true);
       }
       return;
     }
@@ -395,7 +444,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     if (pressed || remembered) {
       events.push({ type: 'dry', weapon: id });
       rest(w.beat ? BEAT.afterDry : 0.2);
-      if (spare > 0) startReload(w, W, events);
+      if (spare > 0) startReload(w, W, events, true);
     }
     return;
   }
@@ -418,11 +467,15 @@ export function landsOn(w, tick, t, dt) {
   return Math.round(n / per) * per;
 }
 
-function startReload(w, W, events) {
-  w.reload = W.reload.style === 'break' ? { phase: 'break', t: W.reload.time } : { phase: 'start', t: W.reload.start };
+/** `trigger`: begun by the trigger of an empty gun, not by the key. */
+function startReload(w, W, events, trigger = false) {
+  const missing = Math.min(W.mag - w.mag[W.id], w.reserve[W.ammo]);
+  w.reload = { phase: 'start', t: W.reload.start, missing, done: 0, more: false, last: false, trigger };
+  if (W.reload.style === 'break') Object.assign(w.reload, { phase: 'break', t: W.reload.time });
+  w.load = 0;
   // The sights drop at once; the eye comes off a telescope in its own time, so the picture does not jump.
   if (!W.alt.scope) w.aim = 0;
   // `empties`: how many fired cases leave the gun now, so the picture and the sound show the same number.
-  events.push({ type: 'reloadStart', weapon: W.id, style: W.reload.style, empties: w.spent[W.id] });
+  events.push({ type: 'reloadStart', weapon: W.id, style: W.reload.style, empties: w.spent[W.id], missing });
   w.spent[W.id] = 0;
 }

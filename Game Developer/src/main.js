@@ -134,7 +134,7 @@ let ending = null; // { kind, t, data }: the level is won or lost and its card i
 let unlockedT = 0;
 let lastInput = null;
 
-const dev = { paused: false, god: false, yaw: 0, pitch: 0, held: { fwd: 0, strafe: 0, crouch: false, sneak: false, fire: false, alt: false }, once: {} };
+const dev = { paused: false, god: false, yaw: 0, pitch: 0, held: { fwd: 0, strafe: 0, crouch: false, sprint: false, fire: false, alt: false, reload: false }, once: {} };
 
 const input = makeInput(canvas, settings, {
   onLock(locked) {
@@ -290,7 +290,7 @@ function devInput() {
   const o = dev.once;
   dev.once = {};
   const h = dev.held;
-  return { fwd: h.fwd, strafe: h.strafe, yaw: dev.yaw, pitch: dev.pitch, jump: !!o.jump, crouch: h.crouch, sneak: h.sneak, fire: h.fire || !!o.fire, firePressed: !!o.fire, alt: h.alt || !!o.alt, altPressed: !!o.alt, reload: !!o.reload, use: !!o.use, weapon: o.weapon ?? null, cycle: o.cycle ?? 0 };
+  return { fwd: h.fwd, strafe: h.strafe, yaw: dev.yaw, pitch: dev.pitch, jump: !!o.jump, crouch: h.crouch, sprint: h.sprint, fire: h.fire || !!o.fire, firePressed: !!o.fire, alt: h.alt || !!o.alt, altPressed: !!o.alt, reload: h.reload || !!o.reload, use: !!o.use, weapon: o.weapon ?? null, cycle: o.cycle ?? 0 };
 }
 
 function step() {

@@ -1,5 +1,5 @@
 // What each thing you can do is called and which keys do it. Robin's keys (2026-12-22) are the ones a new player gets:
-// Mouse 1 fire, Mouse 2 the gun's second way, R and Mouse 4 reload, E use, Space jump, Shift sneak, Ctrl crouch. The
+// Mouse 1 fire, Mouse 2 the gun's second way, R and Mouse 4 reload, E use, Space jump, Ctrl crouch; Shift sprints (Robin, 2026-12-27; it was sneak). The
 // others are mine (Wade, GD). The Keys page of the settings changes them: two places for each, and a key does one
 // thing only, so a key given away is taken from what had it.
 //
@@ -16,7 +16,7 @@ export const ACTIONS = [
   ['left', 'Step left', ['KeyA', 'ArrowLeft'], 'Legs'],
   ['right', 'Step right', ['KeyD', 'ArrowRight'], 'Legs'],
   ['jump', 'Jump', ['Space', null], 'Legs'],
-  ['sneak', 'Sneak', ['Shift', null], 'Legs'],
+  ['sprint', 'Sprint', ['Shift', null], 'Legs'],
   ['crouch', 'Crouch', ['Control', 'KeyC'], 'Legs'],
   ['use', 'Open, pick up, put down', ['KeyE', null], 'Hands'],
   ['fire', 'Shoot, or throw what you hold', ['Mouse0', null], 'Hands'],
@@ -33,6 +33,18 @@ export const startKeys = () => Object.fromEntries(ACTIONS.map(([id, , keys]) => 
 
 /** Left and right of the same key are one key. */
 export const sameKey = (code) => (/^(Shift|Control|Alt|Meta)(Left|Right)$/.test(code) ? code.replace(/Left|Right/, '') : code);
+
+/**
+ * The buttons on a mouse's side. Which of the two a player calls "Mouse 4" differs from mouse to mouse, and some mice send
+ * the keyboard's "back" and "forward" keys instead: one that is given to nothing else loads the gun ("mine").
+ */
+const SIDE = new Set(['Mouse3', 'Mouse4', 'BrowserBack', 'BrowserForward']);
+
+/** What a key or a button does: the action's id, or null. */
+export function actionFor(keys, code) {
+  const id = ACTIONS.find(([a]) => keys[a].includes(code))?.[0] ?? null;
+  return id ?? (SIDE.has(code) ? 'reload' : null);
+}
 
 /** May this key be given to anything? Esc is the way out of the game, and the browser keeps F-keys for itself. */
 export const mayBind = (code) => !!code && !/^(Escape|F\d+|Meta|PrintScreen|Unidentified)$/.test(code);
@@ -63,6 +75,8 @@ export function readKeys(value) {
   if (!value || typeof value !== 'object') return start;
   const out = {};
   const used = new Set();
+  // Shift was the sneak until 2026-12-27: whatever he had given to that sprints now.
+  if (Array.isArray(value.sneak) && !value.sprint) value = { ...value, sprint: value.sneak };
   const good = (c) => (typeof c === 'string' && c.length < 24 && mayBind(c) && !used.has(c) ? (used.add(c), c) : null);
   for (const [id] of ACTIONS) if (Array.isArray(value[id])) out[id] = [good(value[id][0]), good(value[id][1])];
   for (const [id] of ACTIONS) out[id] ??= start[id].map(good);

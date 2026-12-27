@@ -79,6 +79,7 @@ export function slash(g, origin, dir, W, spec, events, api) {
 /** The knife leaves the hand, from the eye, the way he looks. */
 export function throwKnife(g, origin, dir, W, spec, events) {
   g.knifeN += 1;
+  if (g.weapons.free && g.knives.length >= 12) g.knives[0].state = 'gone'; // where they cost nothing the oldest goes
   const k = {
     id: `k${g.knifeN}`,
     state: 'fly',

@@ -10,8 +10,8 @@ export const PLAYER = {
   crouchEye: 0.95,
   crouchTime: 0.16, // seconds from standing to crouched
   runSpeed: 5.4,
-  sneakSpeed: 2.2, // Shift: slow and silent
-  crouchSpeed: 2.6, // Ctrl: low, quieter, steadier
+  sprintSpeed: 7.4, // Shift, forward (Robin, 2026-12-27: "Holding shift should be sprinting, not sneaking"); it never tires him ("mine")
+  crouchSpeed: 2.6, // Ctrl: low, silent, steadier
   accel: 55, // how fast the speed follows the keys on the ground, m/s²
   airAccel: 14,
   jumpSpeed: 6.5, // with the gravity below: a jump of about 1.05 m, enough for a crate or a barrel
@@ -26,8 +26,8 @@ export const PLAYER = {
   fallHurtPerSpeed: 6,
   // How far away an outlaw hears the player, in metres
   noiseRun: 10, // (13 until Robin's first round, 2026-12-24: a run brought too many of them)
-  noiseCrouch: 4,
-  noiseSneak: 0,
+  noiseSprint: 15,
+  noiseCrouch: 0, // the quiet way, since Shift is the sprint (it was 4, and Shift the silent sneak, until 2026-12-27; "mine")
   noiseLand: 9,
   // How far the player reaches with E
   useReach: 2.4,

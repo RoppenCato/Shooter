@@ -30,7 +30,7 @@ works.
 
 | Sound | Plays on | How |
 | --- | --- | --- |
-| `step_dirt` | `footstep`, any ground that is not wood | a sneaking step is the same file at a quarter |
+| `step_dirt` | `footstep`, any ground that is not wood | a crouched step is the same file at a quarter |
 | `step_planks` | `footstep` on floor, planks, roof or post | the same |
 | `jump` | `jump` | |
 | `land` | `land` | scaled by the speed of the fall, full from 10 m/s |

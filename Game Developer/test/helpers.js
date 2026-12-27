@@ -28,7 +28,7 @@ export function yard(extra = {}) {
 }
 
 export function keys(over = {}) {
-  return { fwd: 0, strafe: 0, yaw: 0, pitch: 0, jump: false, crouch: false, sneak: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, use: false, weapon: null, cycle: 0, ...over };
+  return { fwd: 0, strafe: 0, yaw: 0, pitch: 0, jump: false, crouch: false, sprint: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, use: false, weapon: null, cycle: 0, ...over };
 }
 
 /** Steps a game for some seconds with the same keys; `each` sees every step's events. Returns all events. */
@@ -50,7 +50,7 @@ export function walkTo(g, x, z, seconds = 12) {
     const p = g.player;
     const d = Math.hypot(x - p.x, z - p.z);
     if (d < 0.25) break;
-    stepGame(g, keys({ fwd: 1, sneak: d < 1.2, yaw: Math.atan2(-(x - p.x), -(z - p.z)) }));
+    stepGame(g, keys({ fwd: 1, crouch: d < 1.2, yaw: Math.atan2(-(x - p.x), -(z - p.z)) }));
   }
   run(g, 0.2, keys({ yaw: g.player.yaw }));
 }

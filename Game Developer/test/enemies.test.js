@@ -27,7 +27,7 @@ describe('what an outlaw notices', () => {
     expect(g.enemies[0].state).toBe('idle');
   });
 
-  it('hears a run behind him and comes to look; does not hear a sneak; hears a shot from far away', () => {
+  it('hears a run behind him and comes to look; does not hear a crouched man; hears a shot from far away', () => {
     const walkUp = (k) => {
       const g = game(duel(0, { spawn: { at: [0, 6], yaw: 0 } }));
       let heardAt = null;
@@ -37,14 +37,14 @@ describe('what an outlaw notices', () => {
       return heardAt;
     };
     const running = walkUp({});
-    const sneaking = walkUp({ sneak: true });
+    const creeping = walkUp({ crouch: true });
     const g = game(duel(0, { spawn: { at: [0, 28], yaw: 0 } }));
     const ev = run(g, 0.2, keys({ fire: true, firePressed: true, pitch: 1.3 }));
     console.log(
-      `outlaw: back turned, he hears a run from ${fmt(running, 1)} m; a sneak (Shift) ${sneaking === null ? 'is never heard, right up to his back' : `is noticed at ${fmt(sneaking, 1)} m`}; a shot 40 m away makes him "${g.enemies[0].state}"`,
+      `outlaw: back turned, he hears a run from ${fmt(running, 1)} m; a crouched man ${creeping === null ? 'is never heard, right up to his back' : `is noticed at ${fmt(creeping, 1)} m`}; a shot 40 m away makes him "${g.enemies[0].state}"`,
     );
     expect(running).toBeGreaterThan(8);
-    expect(sneaking === null || sneaking < 2.3).toBe(true);
+    expect(creeping === null || creeping < 2.3).toBe(true);
     expect(ev.some((e) => e.type === 'alert')).toBe(true);
     expect(g.enemies[0].state).toBe('alert');
   });
@@ -53,7 +53,7 @@ describe('what an outlaw notices', () => {
     const seenFrom = (extra, k) => {
       const g = game(duel(180, { spawn: { at: [0, 38], yaw: 0 }, enemies: [{ id: 'a', type: 'gunman', at: [0, -38], face: 180, hold: true }], ...extra }));
       let at = null;
-      run(g, 40, keys({ fwd: 1, sneak: true, ...k }), () => {
+      run(g, 40, keys({ fwd: 1, ...k }), () => {
         if (at === null && g.enemies[0].state === 'combat') at = g.enemies[0].z - g.player.z;
       });
       return Math.abs(at ?? 0);
@@ -61,7 +61,7 @@ describe('what an outlaw notices', () => {
     const day = seenFrom({}, {});
     const night = seenFrom({ sky: 'night' }, {});
     const crouched = seenFrom({}, { crouch: true });
-    console.log(`outlaw: he makes out a sneaking player at ${fmt(day, 1)} m by day, ${fmt(night, 1)} m at night, ${fmt(crouched, 1)} m by day when the player crouches`);
+    console.log(`outlaw: he makes out a running player at ${fmt(day, 1)} m by day, ${fmt(night, 1)} m at night, ${fmt(crouched, 1)} m by day when the player crouches`);
     expect(night).toBeLessThan(day * 0.65);
     expect(crouched).toBeLessThan(day);
   });

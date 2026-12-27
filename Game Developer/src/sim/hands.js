@@ -22,14 +22,14 @@ export function stepDynamite(w, W, input, dt, ready, origin, dir, hand, events) 
     w.lit += dt;
     if (w.lit >= P.fuse) {
       w.lit = null;
-      w.mag.dynamite -= 1;
+      if (!w.free) w.mag.dynamite -= 1;
       hand.goesOff();
       return P.interval;
     }
     if (!input.fire && w.lit >= P.at) {
       const left = P.fuse - w.lit;
       w.lit = null;
-      w.mag.dynamite -= 1;
+      if (!w.free) w.mag.dynamite -= 1;
       hand.throwStick(origin, dir, left);
       return P.interval;
     }
@@ -40,7 +40,7 @@ export function stepDynamite(w, W, input, dt, ready, origin, dir, hand, events) 
     w.lit = 0;
     events.push({ type: 'lit', weapon: W.id });
   } else if (input.altPressed) {
-    w.mag.dynamite -= 1;
+    if (!w.free) w.mag.dynamite -= 1;
     hand.layStick();
     return W.alt.interval;
   }

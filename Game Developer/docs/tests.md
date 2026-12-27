@@ -31,7 +31,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | Test or check | Command | Covers |
 | --- | --- | --- |
 | `test/collide.test.js` | `npm test` | bodies against boxes: walls, steps up, ceilings, rays, lines of sight |
-| `test/player.test.js` | `npm test` | walk, sneak, crouch (and no standing up under a roof), jump, the forgiving edge, the hurt of a fall |
+| `test/player.test.js` | `npm test` | run, sprint, crouch (and no standing up under a roof), jump, the forgiving edge, the hurt of a fall |
 | `test/weapons.test.js` | `npm test` | each gun's Mouse 1 and Mouse 2, spread, reloads and breaking one off, the count of empties a reload starts with, switching, dry fire; the beat test: every time a whole count of steps and nothing else changed, the paces in time, a press remembered, locked shots and reload rounds on the music's step |
 | `test/more-guns.test.js` | `npm test` | the sawn-off (the coach gun's shells, the quicker second barrel, both barrels, no use past ten metres), the buffalo rifle (one round, the reload by itself, through the glass the ball where the wires cross, one ball an outlaw), the knife (the cut a moment after the press, the end of a man who has not noticed but not of the wanted man, forehand and backhand, out of reach; thrown: in a man and with him, by him when he is down, in wood, in the dirt, off stone, taken back; the last one thrown; a spare one; quiet) |
 | `test/enemies.test.js` | `npm test` | seeing, hearing, the shout, aiming before a shot, the leash, night sight |
@@ -43,6 +43,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | `test/level.test.js` | `npm test` | every level reads clean; a broken level is refused with plain words |
 | `test/stars.test.js` | `npm test` | every level has a named boss far in and three stars far from one another, each reached on foot by a walker; the level ends only with the boss down and all three found, in either order; the numbers of the last page; a level without a boss or with a star nobody can reach is refused |
 | `test/bosses.test.js` | `npm test` | the six fights: no two the same, and no single hit takes a man past what he has to show; Crane's draw and his loading; dynamite at his own feet, shot, and behind a wall; the lamps out; the steam hides and burns; one step aside from the sabre, the guards called; the barrel shot, the mallet jumped; the clown runs to the crooked house, on to another room when struck, and is never stuck outside |
+| `test/input.test.js` | `npm test` | the mouse and the keys on a pretended page: R and both side buttons load while held, Shift sprints, the browser does not go back |
 | `test/settings.test.js` | `npm test` | a stored setting out of its range goes back; a key taken from another job; what may not be a key; every row of every page is a setting that exists |
 | one boss alone | `node tools/fight.mjs [who\|all] [difficulty] [seeds] [--tell] [--men]` | how long a fight lasts, what it costs, what he did in it |
 | `test/doors.test.js` | `npm test` | a man walks through every door of every level, both ways (222 doors) |

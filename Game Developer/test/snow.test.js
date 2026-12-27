@@ -246,3 +246,24 @@ describe('the town on the cliff', () => {
     expect(p.x).toBeLessThan(-9.6);
   });
 });
+
+describe('off the edge of the town', () => {
+  it('is the end of the try, from every terrace: nobody lies alive at the foot of the cliff', () => {
+    const data = LEVELS.find((l) => l.id === 'silver-stair');
+    const { level } = readLevel(data);
+    const over = [];
+    for (const from of [[18.3, 33.1, 38.8], [0, 32.5, 36], [30, 50, 12], [0, 58, -2]]) for (let a = 0; a < 12; a++) {
+      const g = createGame(level, { seed: 1 });
+      for (const e of g.enemies) Object.assign(e, { alive: false, state: 'dead' });
+      const p = g.player;
+      Object.assign(p, { x: from[0], y: from[1], z: from[2], px: from[0], py: from[1], pz: from[2] });
+      for (let s = 0; s < 60 * 8 && p.alive; s++) stepGame(g, keys({ fwd: 1, sprint: true, yaw: (a * Math.PI) / 6, jump: s % 40 === 0 }), STEP);
+      over.push(!p.alive ? 'fell' : p.y > 30 ? 'up' : 'alive below');
+    }
+    const n = (what) => over.filter((o) => o === what).length;
+    console.log(`Silver Stair, running at the edge 48 times: ${n('fell')} fell and were gone, ${n('up')} still up in the town`);
+    expect(n('alive below')).toBe(0);
+    expect(n('fell')).toBeGreaterThan(8);
+    expect(readLevel({ ...data, land: { ...data.land, low: -8 } }).ok).toBe(false);
+  });
+});

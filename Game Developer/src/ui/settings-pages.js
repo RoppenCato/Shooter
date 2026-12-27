@@ -23,7 +23,7 @@ export const PAGES = [
       { key: 'wheel', name: 'The wheel changes guns', on: ['No', 'Yes'] },
       { key: 'aimToggle', name: 'Sights stay up', on: ['While held', 'Until pressed again'] },
       { key: 'crouchToggle', name: 'Crouch', on: ['While held', 'Until pressed again'] },
-      { key: 'sneakToggle', name: 'Sneak', on: ['While held', 'Until pressed again'] },
+      { key: 'sprintToggle', name: 'Sprint', on: ['While held', 'Until pressed again'] },
     ],
   },
   { id: 'keys', name: 'Keys', keys: true, rows: [] },
