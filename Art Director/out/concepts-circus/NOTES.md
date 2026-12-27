@@ -56,6 +56,16 @@ Counted in the stage, not in the game.
   stay as they are, and so do his `hide` and `hit`. A part may be several loops that overlap, all solid (his `solid`).
 - `lamps: [[x, y], ..]` on a part: small glass lamps that shine and run.
 
+### Wade, GD's answer, 2026-12-27 (a budget, not Robin's yes)
+
+- 1.5 MB of WebP for all the sheets together, fetched when the level starts, **at half the size they are drawn at now** (about 25 MB
+  on the graphics card). The theatre may take 8 000 triangles, the face as it is.
+- The face may replace his lion. **Its opening must be 4 m wide and clear to 3 m**, where the lion's paws stand now. Mine is 3.8 m
+  wide and clear to about 2.6 m: to be opened up.
+- On Robin's yes he builds the `sheet`, the `lamps` and a plain back. He measures the stencil in the game first.
+- Then in this order, each replacing his by its name: the gate, the ringmaster, the elephant, the theatre, the gallery's targets,
+  the card gunmen, and after them the rest of his 54 (`http://localhost:5180/tools/paper.html`).
+
 ### Open, and not tested
 
 - Not tried in the running game. Frames a second not measured.
