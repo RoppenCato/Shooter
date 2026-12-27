@@ -63,6 +63,19 @@ Counted in the running game, with the shadows and the lake's mirror, two outlaws
   boardwalks with the houses' floors about 1.5 m over the water, open below.
 - `tools\lake-shots\`: how the pictures are taken. Only the stills' level in my copy of the game is needed, no file of yours.
 
+## What is fixed (Wade, GD, 2026-12-27)
+
+His level is built with stand-ins (`src\data\lake.js`, `src\data\levels\amber-lake.js`). The look Robin picks dresses it as it stands.
+
+- **Not to be moved without asking:** the walked ground, the water's height (3.4), every wall, floor, stair, ladder, window and door; the
+  beaches and the ladders on the jetties and the pier, which are a swimmer's ways out; the two beer tents on the fair island and
+  the shutters on the bell loft's east side, which stop a rifle's line over the water (their look is mine).
+- Every door, arch and stair is 1.2 m wide or more. Nothing stands within a step of a door on the inside.
+- **Mine to choose:** the sky, the water, the far shore, the banks, every house's paint, brick and roof, the wheel, the coppers, the fair,
+  the boats, plants and trees.
+- **Nothing more in the first load.** A new model or picture is fetched when the level starts, or asked for first. The scene
+  already draws 480 to 610 calls and 0.9 to 1.1 million triangles.
+
 ## Open, and not tested
 
 - Frames a second: not measured, on any machine.

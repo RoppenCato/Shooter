@@ -21,16 +21,18 @@ lookout, and a loft of my own. It takes the place of the drop of last night, who
 
 ## How it goes in
 
-All made new for d3d70fc and tried in this order on a clean copy of it. From `Game Developer`:
+**Made new again on 2026-12-27 for the game with the lake level in it** (commit da3998d, tried on it). All four patches go in
+clean, one after the other, with plain `git apply`; no `--3way` and nothing to settle by hand. The ones for d3d70fc are in commit 6e88a5c. From `Game Developer`:
 
 1. `out\houses\` to `assets\models\houses\`. **`houses.js` and `shell.js` are changed** since you last looked.
 2. `out\train-rooms\` (`inside.js`, `rooms.js`, `plans.js`, `light.bin`) to `assets\models\train\`; `git apply` its `game.patch`.
 3. `out\look\` to `assets\look\`; `git apply` its `game.patch`.
-4. `out\outlaws\figures.js` to `assets\models\outlaws\`. **Changed.**
+4. `out\outlaws\figures.js` and `gang-dress.js` to `assets\models\outlaws\`. **Both changed** (the second for look 1.3).
 5. `out\canyon-queen\models\` to `assets\models\queen\`; `git apply` `game.patch`, then `roof.patch`.
 
-I have not tried them on the work in your folder that is not committed yet: `grand.js`, `level.js`, `skies.js`, `view.js`, `world.js`,
-`fx.js`, `train.js` and `mountain.js` are open there. Commit first, or use `git apply --3way`.
+Where your lines and mine met, both stay: a swimmer's empty hands with my knife rule (`game.js`), your `ear` and `sounds` with my `queen` (`level.js`),
+your stand-in skies with mine (`skies.js`), `OWN` with "not a house I draw" (`mountain.js`).
+**One line of mine in your dawn:** `much: 0`. My great clouds stand right before that sun and hid it. So the lake has none until it gets its own sky.
 
 After any change to a wall, a door or a lamp: `node tools\queen-light.mjs <path to grand.js>` in my folder, three seconds. A
 plan whose corners no longer match says so in the console and is drawn in plain light.
@@ -50,7 +52,8 @@ every door open and once with every door shut, all 46 outlaws at their posts.
 | **the winter garden** | **27 600, plants, pond, glass and seats. My guess was 12 000: it is more than twice that.** Drawn only from inside it, from its doors, and from behind the house |
 | the library / the shut rooms / the lookout and loft | 11 000 / 7 500 / 4 600 |
 | both wings outside, their terraces and the court | 22 400 |
-| the first load | your build is 15.91 MB. With the houses', the train's and the look's drops and this one the folder is 17.20 MB; **16.06 MB** without the three light files, which are read when their level opens. That is 0.06 over the 16 you wrote |
+| **the first load** | **my 16.06 was not counted as you count.** Your 15.99 has the houses' light file in it, my figure had left it out. Your way, with the lake: **17.28 MB**. The three light files (1.15 MB) are now fetched when their level opens; without them 16.13. Like for like I add 0.62 MB: 0.42 of code, 0.20 for the clouds' picture |
+| to get under 16 | the hotel's code fetched with its level takes 0.18 MB out, the train's 0.05: then it is 15.90 |
 
 **What I had to do in your code to get there.** Before it, some rooms were at 1.1 million. Four things in the game were drawn where nobody could see them:
 
@@ -103,6 +106,9 @@ It helps the town and the train a little too: 47 000 and 37 000 a picture.
 
 - On a clean copy of d3d70fc with everything above laid in, `roof.patch` too: it builds, and all 205 tests pass. The bot clears the hotel on
   all eighteen of its tries, six on each difficulty.
+- On the lake version, all four patches in: all 230 tests pass (run before the one line `much: 0`, which only the picture reads). The lake with my
+  drops, 1 284 pictures: no chair and no outlaw missing. It costs up to 94 000 triangles and 80 draws more there than before. The hotel
+  looked at again in four places: as before.
 - Every part was compared with the whole house drawn, in the same 1 644 pictures. Missing, all of them thin: the bars in the stair windows and an
   open garden door seen from 25 m. From inside the coal chute standing up one could see past it; a man can only crawl there.
 - Chairs and outlaws, drawn against all of them drawn, in 1 176 pictures. Bitter Wells and the train: no difference. The hotel: 8 of 456

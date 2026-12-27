@@ -1,5 +1,5 @@
 diff --git a/src/data/grand.js b/src/data/grand.js
-index 51b1445..6b00739 100644
+index 48226cb..f07907a 100644
 --- a/src/data/grand.js
 +++ b/src/data/grand.js
 @@ -71,7 +71,7 @@ const CHUTE = { z: 1.7, shaft: 26.4 };
@@ -217,10 +217,10 @@ index 51b1445..6b00739 100644
      t.trim(16.9, y + 0.77, 6.9, 17.5, y + 0.776, 7.5, 'cream', LINEN, 0.4);
      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) t.trim(16.9 + i * 0.15, y + 0.776, 6.9 + j * 0.15, 17.05 + i * 0.15, y + 0.778, 7.05 + j * 0.15, 'cream', INK, 0.4);
      for (const [dx, dz, c] of [[0.07, 0.07, LINEN], [0.22, 0.37, INK], [0.52, 0.22, LINEN], [0.37, 0.52, INK]]) t.pole(16.9 + dx, y + 0.778, y + 0.84, 6.9 + dz, 0.02, 'cream', c, 0.012, 0.3);
-@@ -1868,6 +1887,7 @@ const pavilion = plan('The pavilion', [8, 4.6, 8], { coat: '#d9d2bd' }, (t) => {
- });
+@@ -1871,6 +1890,7 @@ const pavilion = plan('The pavilion', [8, 4.6, 8], { coat: '#d9d2bd' }, (t) => {
+ // The tool and the small helpers, for other files of plans (src/data/lake.js).
+ export { plan, door, arch, pane, bed, rug, climbRail, picture, lantern, chandelier, laid, seat, plantBed, bookcase, boarded, drape };
  
- /** The plans, by the name a level builds them by. */
 +hotel.drawn = true; // Virgil, AD's mansion (assets/models/queen/)
  export const GRAND = { 'grand-hotel': hotel, 'grand-gatehouse': gatehouse, 'grand-stable': stable, 'grand-baths': baths, 'grand-chapel': chapel, 'grand-pavilion': pavilion };
  
@@ -241,34 +241,36 @@ index fe4003e..8630d5e 100644
    air: {
      slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
 diff --git a/src/data/skies.js b/src/data/skies.js
-index b3fc3e8..ada6107 100644
+index 5740088..4242108 100644
 --- a/src/data/skies.js
 +++ b/src/data/skies.js
-@@ -9,11 +9,13 @@
+@@ -9,6 +9,7 @@
  // sun: where the light comes from (azimuth in degrees from north towards east, height in degrees above the land).
  
  import look from '../../assets/look/look.json' with { type: 'json' };
 +import mansion from '../../assets/models/queen/sky.json' with { type: 'json' };
  
  /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
- const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1 };
+ const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1, dawn: 0.9 };
+@@ -32,6 +33,7 @@ const STAND_INS = {
+ };
  
- export const SKIES = Object.fromEntries(Object.entries(look.skies).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
+ export const SKIES = Object.fromEntries(Object.entries({ ...STAND_INS, ...look.skies }).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));
 +SKIES.mansion = { ...mansion, sightScale: SIGHT.dusk }; // the Canyon Queen's hour (Virgil, AD); an outlaw sees as at dusk, as before
  
  /** The colours things are painted in. */
  export const PALETTE = look.palette;
 diff --git a/src/sim/level.js b/src/sim/level.js
-index e0b5238..7485b15 100644
+index 014f154..632ac22 100644
 --- a/src/sim/level.js
 +++ b/src/sim/level.js
-@@ -660,6 +660,7 @@ export function readLevel(data, plans = PLANS) {
-     // For the picture only. `haze`: how thick this place's haze is against its sky's own (a canyon is seen far across).
-     haze: Math.max(0.05, num(data.haze, 1)),
+@@ -671,6 +671,7 @@ export function readLevel(data, plans = PLANS) {
      air: data.air ?? null, // for the ear alone: where the place's air changes (the rules read none of it)
+     ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
+     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
 +    queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)
      horses,
-     view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {} },
+     view: { buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks) },
    };
 diff --git a/src/view/loose.js b/src/view/loose.js
 index 6809af5..18d4740 100644
@@ -421,18 +423,18 @@ index 6809af5..18d4740 100644
          let live = 0;
          for (const p of pieces.all) {
 diff --git a/src/view/mountain.js b/src/view/mountain.js
-index 53745e3..dd777ea 100644
+index 315786e..b718ec0 100644
 --- a/src/view/mountain.js
 +++ b/src/view/mountain.js
-@@ -13,6 +13,7 @@
- import * as THREE from 'three';
- import { RISE } from '../data/land.js';
+@@ -15,6 +15,7 @@ import { RISE } from '../data/land.js';
  import { GRAND } from '../data/grand.js';
+ import { LAKE } from '../data/lake.js';
+ import { SKIES } from '../data/skies.js';
 +import { mine } from '../../assets/models/queen/queen.js';
  import { skyLit, rgb } from './batch.js';
  import { PALETTE } from '../data/skies.js';
  import { makeRng, range, next, hash } from '../sim/rand.js';
-@@ -138,8 +139,10 @@ export function landShape(level) {
+@@ -172,8 +173,10 @@ export function landShape(level) {
        m = Math.min(m, s.margin + ds * 0.8);
        w = Math.min(w, 2.5 + s.margin + ds * 0.8);
      }
@@ -443,15 +445,15 @@ index 53745e3..dd777ea 100644
      return { y: apron + (far - apron) * s, d, top: rise > 0.98 };
    };
    const open = (x, z) => openInfo(x, z).y;
-@@ -696,13 +699,15 @@ function beam(batch, mat, a, b, w, h, o) {
+@@ -827,13 +830,15 @@ function beam(batch, mat, a, b, w, h, o) {
  
  /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
  function dress(level, batch, probe, drawTrim, bare) {
 +  const theirs = new Set(level.view.houses.filter((h) => GRAND[h.plan]?.drawn).map((h) => h.id));
    for (const h of level.view.houses) {
-     const plan = GRAND[h.plan];
--    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0);
-+    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0);
+     const plan = OWN[h.plan];
+-    if (plan) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
++    if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
    }
    const WHITE = [1.0, 0.97, 0.9];
    const POLISH = [1.15, 0.85, 0.62];
@@ -461,7 +463,7 @@ index 53745e3..dd777ea 100644
      const cx = (b.x0 + b.x1) / 2;
      const cz = (b.z0 + b.z1) / 2;
 diff --git a/src/view/view.js b/src/view/view.js
-index 402bd1d..1af650c 100644
+index edff6a6..9be12e9 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -32,6 +32,10 @@ import { HOUSES } from '../data/houses.js';
@@ -490,7 +492,7 @@ index 402bd1d..1af650c 100644
    const loose = makeLoose(scene, houses.furniture);
    // Virgil, AD's horses (assets/models/horses).
    const horses = makeHorses({ file: horseFile });
-@@ -317,6 +327,7 @@ export function createView(canvas, opts = {}) {
+@@ -318,6 +328,7 @@ export function createView(canvas, opts = {}) {
        scene.remove(world.group);
        world.dispose();
        if (town) { scene.remove(town.group); town.dispose(); }
@@ -498,7 +500,7 @@ index 402bd1d..1af650c 100644
        if (herd) herd.dispose();
        if (boards) boards.dispose();
        if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
-@@ -346,10 +357,14 @@ export function createView(canvas, opts = {}) {
+@@ -348,10 +359,14 @@ export function createView(canvas, opts = {}) {
      right.setFromMatrixColumn(basis, 0);
      upv.setFromMatrixColumn(basis, 1);
  
@@ -513,7 +515,7 @@ index 402bd1d..1af650c 100644
      probe = makeSkyProbe(level.world);
      beams.build(level, {
        sun: sunDir,
-@@ -479,6 +494,7 @@ export function createView(canvas, opts = {}) {
+@@ -482,6 +497,7 @@ export function createView(canvas, opts = {}) {
      renderer.info.reset();
      world.update(null, dt, t);
      town?.update(null, dt, t, camera.position);
@@ -521,7 +523,7 @@ index 402bd1d..1af650c 100644
      sky.uniforms.uTime.value = t;
      finish.uniforms.uTime.value = t;
      composer.render(dt);
-@@ -748,13 +764,15 @@ export function createView(canvas, opts = {}) {
+@@ -759,13 +775,15 @@ export function createView(canvas, opts = {}) {
        lamps(dt, t);
        world.update(g, dt, t, alpha);
        town.update(g, dt, t, camera.position);
@@ -539,7 +541,7 @@ index 402bd1d..1af650c 100644
  
        // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
 diff --git a/src/view/world.js b/src/view/world.js
-index 33e8e43..4c4b857 100644
+index c16f8b0..7bedd70 100644
 --- a/src/view/world.js
 +++ b/src/view/world.js
 @@ -2,6 +2,7 @@
@@ -549,8 +551,8 @@ index 33e8e43..4c4b857 100644
 +import { mine } from '../../assets/models/queen/queen.js';
  import { coatOf } from '../../assets/models/land/coats.js';
  import * as THREE from 'three';
- import { Batch, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
-@@ -623,6 +624,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+@@ -669,6 +670,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
    // The boxes the level's door made: walls, floors, roofs, posts, stairs.
    for (const b of level.world.boxes) {
      if (!b.draw) continue;

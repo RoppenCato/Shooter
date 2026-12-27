@@ -1,8 +1,8 @@
 diff --git a/src/audio/sound.js b/src/audio/sound.js
-index 3833272..b20b92c 100644
+index 383c3a1..be79c33 100644
 --- a/src/audio/sound.js
 +++ b/src/audio/sound.js
-@@ -538,6 +538,9 @@ export function makeSound(opts = {}) {
+@@ -555,6 +555,9 @@ export function makeSound(opts = {}) {
      },
      hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
      jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
@@ -349,10 +349,10 @@ index 256c80a..92a7260 100644
      alt: { mode: 'throw', interval: 0.75, at: 0.15, damage: 70, spread: 0, bloom: 0, kick: 0 },
      moveSpread: 0,
 diff --git a/src/sim/game.js b/src/sim/game.js
-index 303196d..e7a0c34 100644
+index 53fed8a..0ebaaa5 100644
 --- a/src/sim/game.js
 +++ b/src/sim/game.js
-@@ -116,16 +116,21 @@ export function stepGame(g, input, dt = STEP) {
+@@ -116,9 +116,13 @@ export function stepGame(g, input, dt = STEP) {
      takePickups(g, events);
      findSecrets(g, events);
      g.prompt = findUse(g);
@@ -367,16 +367,18 @@ index 303196d..e7a0c34 100644
      else if (input.use && g.prompt) {
        if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
        else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
-       else putDown(g, events);
-     }
+@@ -127,7 +131,9 @@ export function stepGame(g, input, dt = STEP) {
      for (const e of g.enemies) e.wasUnaware = e.state !== 'combat';
--    const hands = full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
+     // A swimmer's hands are in the water: no gun, no knife, nothing carried (what he held he lets go of).
+     if (p.swim && g.carry !== null) putDown(g, events);
+-    const hands = full || g.carry !== null || p.swim ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
 +    if (!input.alt) g.altSpent = false;
-+    const hands = g.altSpent && !full && g.carry === null ? { ...input, alt: false, altPressed: false } : full || g.carry !== null ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
++    const busy = full || g.carry !== null || p.swim;
++    const hands = g.altSpent && !busy ? { ...input, alt: false, altPressed: false } : busy ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
      const blade = {
        slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
        throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
-@@ -365,7 +370,7 @@ function findUse(g) {
+@@ -376,7 +382,7 @@ function findUse(g) {
    if (!p.alive) return null;
    if (g.carry !== null) {
      const t = g.things[g.carry];
@@ -386,10 +388,10 @@ index 303196d..e7a0c34 100644
    const seen = lookedAt(g);
    const f = lookDir(p.yaw, 0);
 diff --git a/src/sim/level.js b/src/sim/level.js
-index 58a18ce..e0b5238 100644
+index 0ff133e..014f154 100644
 --- a/src/sim/level.js
 +++ b/src/sim/level.js
-@@ -188,7 +188,9 @@ export function readLevel(data, plans = PLANS) {
+@@ -189,7 +189,9 @@ export function readLevel(data, plans = PLANS) {
      f.up = up;
      frames.set(hid, f);
      const drawn = !!plan.drawn;
@@ -400,7 +402,7 @@ index 58a18ce..e0b5238 100644
      const bad = (what, k, needs) => say(`${what} number ${k + 1} of the plan "${raw.plan}" needs ${needs}.`);
      for (const [k, b] of (plan.boxes ?? []).entries()) {
        if (!Array.isArray(b) || !b.slice(0, 6).every(Number.isFinite) || b.length < 6) {
-@@ -196,10 +198,12 @@ export function readLevel(data, plans = PLANS) {
+@@ -197,10 +199,12 @@ export function readLevel(data, plans = PLANS) {
          continue;
        }
        const r = f.rect(b[0], b[2], b[3], b[5]);
@@ -414,7 +416,7 @@ index 58a18ce..e0b5238 100644
        add(r[0], b[1] + up, r[1], r[2], b[4] + up, r[3], typeof b[6] === 'string' ? b[6] : 'planks', threeNumbers(b[8]) ? { ...how, tint: b[8] } : how);
      }
      for (const [k, d] of (plan.doors ?? []).entries()) {
-@@ -241,7 +245,7 @@ export function readLevel(data, plans = PLANS) {
+@@ -242,7 +246,7 @@ export function readLevel(data, plans = PLANS) {
        const nz = Math.round(-Math.cos(yaw));
        const half = num(l.w, 0.6) / 2;
        // The space in which a body is on it: as wide as the ladder, a little way out towards the climber.
@@ -423,7 +425,7 @@ index 58a18ce..e0b5238 100644
        if (nx) Object.assign(lad, { x0: Math.min(x - nx * 0.3, x + nx * 0.12), x1: Math.max(x - nx * 0.3, x + nx * 0.12), z0: z - half, z1: z + half });
        else Object.assign(lad, { x0: x - half, x1: x + half, z0: Math.min(z - nz * 0.3, z + nz * 0.12), z1: Math.max(z - nz * 0.3, z + nz * 0.12) });
        ladders.push(lad);
-@@ -266,10 +270,18 @@ export function readLevel(data, plans = PLANS) {
+@@ -267,10 +271,18 @@ export function readLevel(data, plans = PLANS) {
          say(`Thing number ${k + 1} of the plan "${raw.plan}" is a "${t.kind}" at (${t.x}, ${t.z}): the game does not know the kind (they are in src/data/things.js) or the place is no number.`);
          continue;
        }
@@ -749,10 +751,10 @@ index 756f052..6809af5 100644
          }
          const first = Number.isNaN(s.x);
 diff --git a/src/view/train.js b/src/view/train.js
-index c257d3f..eaee0ba 100644
+index 6d5c590..cc9c55a 100644
 --- a/src/view/train.js
 +++ b/src/view/train.js
-@@ -496,7 +496,7 @@ function dressCars(batch, level, bare) {
+@@ -520,7 +520,7 @@ function dressCars(batch, level, bare) {
    });
  
    for (const b of level.world.boxes) {
@@ -762,7 +764,7 @@ index c257d3f..eaee0ba 100644
        const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
        const cx = (b.x0 + b.x1) / 2;
 diff --git a/src/view/view.js b/src/view/view.js
-index e528625..097eab4 100644
+index e04d2f1..c79ea35 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -29,6 +29,9 @@ import { makeHouses } from '../../assets/models/houses/houses.js';
@@ -784,7 +786,7 @@ index e528625..097eab4 100644
    const loose = makeLoose(scene, houses.furniture);
    // Virgil, AD's horses (assets/models/horses).
    const horses = makeHorses({ file: horseFile });
-@@ -445,6 +448,7 @@ export function createView(canvas, opts = {}) {
+@@ -448,6 +451,7 @@ export function createView(canvas, opts = {}) {
        figures.reset(probe, dealt);
        things.reset();
        loose.reset();
@@ -792,7 +794,7 @@ index e528625..097eab4 100644
        knives.reset();
        fx.setLight(def, world.lamps);
        thrown.clear();
-@@ -492,10 +496,20 @@ export function createView(canvas, opts = {}) {
+@@ -495,10 +499,20 @@ export function createView(canvas, opts = {}) {
       */
      onEvents(events, g) {
        let hold = 0;
@@ -814,7 +816,7 @@ index e528625..097eab4 100644
        };
        // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
        // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
-@@ -568,6 +582,10 @@ export function createView(canvas, opts = {}) {
+@@ -572,6 +586,10 @@ export function createView(canvas, opts = {}) {
            const fly = ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null;
            fx.smash(ev, loose.tint(ev.id), fly);
            loose.smash(ev, fx.rnd, fly);
@@ -825,7 +827,7 @@ index e528625..097eab4 100644
          } else if (ev.type === 'crack') fx.crack(ev);
          else if (ev.type === 'thud') fx.thud(ev);
          else if (ev.type === 'door') fx.forget(ev.id);
-@@ -576,6 +594,7 @@ export function createView(canvas, opts = {}) {
+@@ -580,6 +598,7 @@ export function createView(canvas, opts = {}) {
          else if (ev.type === 'slash') {
            vm.onEvent(ev, g);
            fx.blade(ev.hit);

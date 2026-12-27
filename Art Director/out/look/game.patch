@@ -1,8 +1,22 @@
+diff --git a/src/data/skies.js b/src/data/skies.js
+index b08f05b..5740088 100644
+--- a/src/data/skies.js
++++ b/src/data/skies.js
+@@ -22,7 +22,8 @@ const STAND_INS = {
+     name: 'First light',
+     sun: { azimuth: 104, height: 12, color: '#ffd7ae', power: 7.6 },
+     sky: { top: '#1c4a6c', mid: '#4a8cab', low: '#a8c6c6', horizon: '#f4cfae', glow: '#ffd4a8', ground: '#5d6a4a' },
+-    clouds: { cover: 0.45, lit: '#ffe6d2', shade: '#6e8096', rim: '#ffc6a2' },
++    // much 0: none of the great clouds, they stand before this sun (Virgil, AD, until the lake has its own sky)
++    clouds: { cover: 0.45, much: 0, lit: '#ffe6d2', shade: '#6e8096', rim: '#ffc6a2' },
+     fill: { sky: '#9dbcea', ground: '#b9b78c', power: 2.1, roof: { above: 0.6, below: 0.7 } },
+     haze: { color: '#d8d2c8', density: 0.0046 },
+     exposure: 1,
 diff --git a/src/view/fx.js b/src/view/fx.js
-index be7adff..e810bb3 100644
+index 0711bfb..ad12bdc 100644
 --- a/src/view/fx.js
 +++ b/src/view/fx.js
-@@ -512,9 +512,9 @@ export function makeFx(scene, quality) {
+@@ -522,9 +522,9 @@ export function makeFx(scene, quality) {
        fires = [];
        for (const l of lamps) {
          if (!l.on) continue;
@@ -14,7 +28,7 @@ index be7adff..e810bb3 100644
          if (l.small) s.material.opacity = 0.4;
          s.userData.lamp = l;
          halos.add(s);
-@@ -528,7 +528,7 @@ export function makeFx(scene, quality) {
+@@ -538,7 +538,7 @@ export function makeFx(scene, quality) {
      glows(eye, house) {
        for (const s of halos.children) {
          const l = s.userData.lamp;
@@ -23,8 +37,8 @@ index be7adff..e810bb3 100644
        }
      },
      /**
-@@ -624,7 +624,7 @@ export function makeFx(scene, quality) {
-         p.update(dt);
+@@ -662,7 +662,7 @@ export function makeFx(scene, quality) {
+         }
        }
        for (const f of fires) {
 -        if (rnd() < dt * 34) glow.spawn(f.x + r2(-0.18, 0.18), f.y - 0.42, f.z + r2(-0.18, 0.18), r2(-0.15, 0.15), r2(0.9, 1.7), r2(-0.15, 0.15), r2(0.35, 0.6), 0.42, 0.05, 2.6, r2(0.9, 1.4), 0.25, 0.9, 0.6, 0);
@@ -224,7 +238,7 @@ index 9ecf363..6552d97 100644
 +  return { mesh, uniforms, set, ready };
  }
 diff --git a/src/view/view.js b/src/view/view.js
-index 097eab4..402bd1d 100644
+index c79ea35..edff6a6 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -42,14 +42,18 @@ import { makeLand } from '../../assets/models/land/land.js';
@@ -300,7 +314,7 @@ index 097eab4..402bd1d 100644
    const pmrem = new THREE.PMREMGenerator(renderer);
  
    const size = new THREE.Vector2(2, 2);
-@@ -209,6 +231,8 @@ export function createView(canvas, opts = {}) {
+@@ -210,6 +232,8 @@ export function createView(canvas, opts = {}) {
    let lampsOn = [];
    let dark = false;
    let lampAtEye = 0;
@@ -309,7 +323,7 @@ index 097eab4..402bd1d 100644
    const sunDir = new THREE.Vector3(0, 1, 0);
    const right = new THREE.Vector3();
    const upv = new THREE.Vector3();
-@@ -217,6 +241,7 @@ export function createView(canvas, opts = {}) {
+@@ -218,6 +242,7 @@ export function createView(canvas, opts = {}) {
    const v2 = new THREE.Vector3();
    const basis = new THREE.Matrix4();
    const ORIGIN = new THREE.Vector3();
@@ -317,9 +331,9 @@ index 097eab4..402bd1d 100644
    const UP = new THREE.Vector3(0, 1, 0);
    // What a hit does to the picture (src/data/feel.js). punch: degrees it is closed in; hold: seconds it stays so
    // before it lets go; back: how fast it lets go; shake: degrees.
-@@ -310,6 +335,13 @@ export function createView(canvas, opts = {}) {
-     setRoofLight(def.fill);
+@@ -312,6 +337,13 @@ export function createView(canvas, opts = {}) {
      scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
+     under = false;
      renderer.toneMappingExposure = def.exposure;
 +    setAir(def, sunDir);
 +    blowAir(0);
@@ -331,7 +345,7 @@ index 097eab4..402bd1d 100644
      basis.lookAt(sunDir, ORIGIN, UP);
      right.setFromMatrixColumn(basis, 0);
      upv.setFromMatrixColumn(basis, 1);
-@@ -319,6 +351,17 @@ export function createView(canvas, opts = {}) {
+@@ -321,6 +353,17 @@ export function createView(canvas, opts = {}) {
      town = houses.build(level);
      scene.add(town.group);
      probe = makeSkyProbe(level.world);
@@ -349,7 +363,7 @@ index 097eab4..402bd1d 100644
      herd = horses.build(level, { sky: probe });
      herd.on = (what, at, strength, id) => onHorse?.(what, at, strength, id);
      scene.add(herd.group);
-@@ -333,6 +376,7 @@ export function createView(canvas, opts = {}) {
+@@ -335,6 +378,7 @@ export function createView(canvas, opts = {}) {
      if (world.plants) world.plants.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
      scene.add(small.group);
      lampsOn = world.lamps.filter((l) => l.on);
@@ -357,7 +371,7 @@ index 097eab4..402bd1d 100644
      figures.reset(probe, dealt);
      things.reset();
      fx.setLight(def, world.lamps, probe, level.haze ?? 1);
-@@ -371,6 +415,30 @@ export function createView(canvas, opts = {}) {
+@@ -374,6 +418,30 @@ export function createView(canvas, opts = {}) {
      sun.target.updateMatrixWorld();
    }
  
@@ -388,7 +402,7 @@ index 097eab4..402bd1d 100644
    function lamps(dt, t) {
      // The few real lights go to the lamps nearest the eye; each fades out before it is dropped, so none pops.
      // A lamp in one of Virgil, AD's houses lights the men and the things only while the eye is in that house, and
-@@ -379,8 +447,8 @@ export function createView(canvas, opts = {}) {
+@@ -382,8 +450,8 @@ export function createView(canvas, opts = {}) {
      fx.glows(camera.position, here?.house ?? null);
      for (const l of lampsOn) {
        l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
@@ -399,7 +413,7 @@ index 097eab4..402bd1d 100644
        l.sort = l.d + (l.k < 0.02 ? 1000 : 0);
      }
      lampsOn.sort((a, b) => a.sort - b.sort);
-@@ -393,8 +461,8 @@ export function createView(canvas, opts = {}) {
+@@ -396,8 +464,8 @@ export function createView(canvas, opts = {}) {
        }
        const fire = l.kind === 'fire';
        const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
@@ -410,7 +424,7 @@ index 097eab4..402bd1d 100644
        light.distance = fire ? 26 : 18;
      }
      // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
-@@ -449,6 +517,7 @@ export function createView(canvas, opts = {}) {
+@@ -452,6 +520,7 @@ export function createView(canvas, opts = {}) {
        things.reset();
        loose.reset();
        town?.reset();
@@ -418,7 +432,7 @@ index 097eab4..402bd1d 100644
        knives.reset();
        fx.setLight(def, world.lamps);
        thrown.clear();
-@@ -501,15 +570,41 @@ export function createView(canvas, opts = {}) {
+@@ -504,15 +573,41 @@ export function createView(canvas, opts = {}) {
          for (const b of list ?? []) {
            if (b.mat !== 'cloth') fx.smash(b, null, way);
            loose.smash(b, fx.rnd, way);
@@ -460,7 +474,7 @@ index 097eab4..402bd1d 100644
        };
        // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
        // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
-@@ -560,7 +655,10 @@ export function createView(canvas, opts = {}) {
+@@ -563,7 +658,10 @@ export function createView(canvas, opts = {}) {
            smallBy = 'shot';
            world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
            for (const h of ev.hits) shotAt(ev.origin, h.point);
@@ -472,7 +486,7 @@ index 097eab4..402bd1d 100644
            smallBy = null;
            boards?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
          } else if (ev.type === 'enemyShot') {
-@@ -582,6 +680,7 @@ export function createView(canvas, opts = {}) {
+@@ -586,6 +684,7 @@ export function createView(canvas, opts = {}) {
            const fly = ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null;
            fx.smash(ev, loose.tint(ev.id), fly);
            loose.smash(ev, fx.rnd, fly);
@@ -480,7 +494,7 @@ index 097eab4..402bd1d 100644
            if (ev.house) burst(town?.broke(ev.house, ev.no, ev.by), fly);
          } else if (ev.type === 'worn') {
            loose.worn(ev, fx.rnd, ev.by === 'shot' ? ball : ev.by === 'outlaw' ? his : null);
-@@ -664,7 +763,8 @@ export function createView(canvas, opts = {}) {
+@@ -675,7 +774,8 @@ export function createView(canvas, opts = {}) {
        // With the eye at a telescope the picture is the round glass (the HUD lays it over); the gun is not seen.
        gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
        const open = probe(ex, ey, ez);
@@ -490,7 +504,7 @@ index 097eab4..402bd1d 100644
  
        if (shots.length) {
          // The fire, the smoke and the streak start at the muzzle as it is seen on the screen.
-@@ -721,6 +821,8 @@ export function createView(canvas, opts = {}) {
+@@ -732,6 +832,8 @@ export function createView(canvas, opts = {}) {
        followSun(camera.position.x, 0, camera.position.z);
        lamps(dt, t);
        gunPass.enabled = false;
@@ -500,10 +514,10 @@ index 097eab4..402bd1d 100644
        draw(dt, t);
      },
 diff --git a/src/view/world.js b/src/view/world.js
-index 6580b3c..33e8e43 100644
+index 42db346..c16f8b0 100644
 --- a/src/view/world.js
 +++ b/src/view/world.js
-@@ -639,8 +639,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+@@ -685,8 +685,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
    const unlit = stepLit(new THREE.MeshLambertMaterial({ color: '#57503c' }));
    const lamps = level.view.lights.map((l, i) => {
      const on = l.kind === 'fire' || dark || !!l.inside;
@@ -514,7 +528,7 @@ index 6580b3c..33e8e43 100644
        glass.position.set(l.x, l.y, l.z);
        group.add(glass);
        if (l.inside) {
-@@ -661,7 +662,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+@@ -707,7 +708,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
          at[2] -= dz * (0.9 - hit.t);
        }
      }
@@ -523,7 +537,7 @@ index 6580b3c..33e8e43 100644
    });
  
    // A ladder nobody has drawn yet (a stand-in until Virgil, AD's): two rails and its rungs.
-@@ -694,6 +695,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+@@ -741,6 +742,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
      train: train?.info ?? null,
      /** How high the ground stands at a place, as it is drawn. */
      ground: mountain ? mountain.shape.height : (x, z) => groundHeight(level.bounds, x, z),

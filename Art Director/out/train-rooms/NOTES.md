@@ -15,7 +15,7 @@ throw it with mouse1 or drop with mouse2(or E)".
 - `inside.js`, `rooms.js`, `plans.js`, `light.bin`: the five rooms. To `assets\models\train\`.
 - `houses\`: the painter's files the rooms share with the houses; the same as in `out\houses\`. To `assets\models\houses\`,
   with `houses.json` and `light.bin` from `out\houses\` (the town's houses changed too: see below).
-- `game.patch`: what I changed in Wade, GD's files in my copy of the game: 12 files. **Made new on 2026-12-27 for the game as of 35fa9fb**
+- `game.patch`: what I changed in Wade, GD's files in my copy of the game: 12 files. **Made new on 2026-12-27 for the game with the lake level in it**
   (`git apply`, from `Game Developer`); the same changes as before. It goes in first, then `out\look\`, then `out\canyon-queen\`. The rules in it are a proposal: his to take, to change or to write his own way.
 - `sheet.jpg`: his rooms and mine, six pairs. `walk.mp4` and `smash.mp4`: films from the running game, not in git.
 

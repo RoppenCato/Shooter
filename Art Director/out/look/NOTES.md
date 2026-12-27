@@ -36,8 +36,9 @@ By day the lamps in the houses give a quarter less, so the sun has something to 
 1. First `out\train-rooms\` with its `game.patch`, as its notes say. This drop was made on top of it.
 2. This folder whole into `assets/look/`; `out\houses\` and `out\outlaws\gang-dress.js` again (both changed today:
    lamps that go out; the shade of clouds on a man).
-3. `game.patch` (four files: `src/view/view.js`, `sky.js`, `world.js`, `fx.js`; 199 lines in, 64 out). **Made new on 2026-12-27 for the game as of
-   35fa9fb**, after the train rooms' patch: both go in, and the result is my copy exactly.
+3. `game.patch` (five files: `src/view/view.js`, `sky.js`, `world.js`, `fx.js`; and one line in `src/data/skies.js`). **Made new on 2026-12-27 for the
+   game with the lake level in it**, after the train rooms' patch: both go in, and the result is my copy exactly. The line in `skies.js` takes the
+   great clouds out of the lake's dawn, where they stood before the sun; it goes when the lake gets its own sky.
 
 `air.js` changes three.js's own shader words once, before the first frame, as `tone.js` does. If a later three.js words
 them otherwise it says so in the console and the game looks plain, not broken.

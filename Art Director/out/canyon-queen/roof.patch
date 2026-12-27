@@ -1,5 +1,5 @@
 diff --git a/src/data/grand.js b/src/data/grand.js
-index 6b00739..946a5f2 100644
+index f07907a..a19dd21 100644
 --- a/src/data/grand.js
 +++ b/src/data/grand.js
 @@ -1536,6 +1536,12 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
