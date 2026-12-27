@@ -60,8 +60,9 @@ Counted in the stage, not in the game.
 
 - 1.5 MB of WebP for all the sheets together, fetched when the level starts, **at half the size they are drawn at now** (about 25 MB
   on the graphics card). The theatre may take 8 000 triangles, the face as it is.
-- The face may replace his lion. **Its opening must be 4 m wide and clear to 3 m**, where the lion's paws stand now. Mine is 3.8 m
-  wide and clear to about 2.6 m: to be opened up.
+- The face may replace his lion. **Its opening must be 5 m wide and clear to 3 m**, with my cheeks where the lion's paws stand: from 2.5 to
+  5.2 m out on each side of the middle, 4.7 m high (`hide` of `gate`). His whole gate is 17 m wide and 12.4 m high. Mine is 10 m
+  wide, its opening 3.8 m wide and clear to about 2.6 m: to be drawn larger. Another width: send him the two rectangles.
 - On Robin's yes he builds the `sheet`, the `lamps` and a plain back. He measures the stencil in the game first.
 - Then in this order, each replacing his by its name: the gate, the ringmaster, the elephant, the theatre, the gallery's targets,
   the card gunmen, and after them the rest of his 54 (`http://localhost:5180/tools/paper.html`).
