@@ -150,9 +150,12 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
 - **The words are live letters**: his font files for names and buttons (capitals only), the computer's own book letter for sentences.
 - **The wanted men engraved**: `assets/menu/men` (Virgil, AD, 194 KB), on the wanted board and on the paid one. A man without a picture is only named.
 - **What he can do here** (`#prompt`: "E Read the board") stands on a dark ground since 2026-12-27 (mine): over the pale bills it could not be read. So does the line in "Your belt" that says how much he can carry.
-- **The way through** (Robin, 2026-12-27: his ranch between the levels, a loadout before each): the title's first board leads to his ranch; there E at the board
-  opens the levels, a picked level opens "Your belt" when he owns more than two weapons, and that page's "Ride out" starts it. A level that ends, well or
-  badly, leads home. The rack in his house opens the same page with "That will do". The page (`belt` in `menu.js`, the words in `weapon-words.js`): his weapons
+- **The way through** (his ranch between the levels, a loadout before each: Robin, 2026-12-27; one clear path: Robin, 2026-12-28, "Its like theres 2 menus overlapping somehow. You need to
+  streamline it."; how is mine). Every board says where it leads, and none leads to the ranch but the one that says so. **The title**: "Play" goes straight to the next level (under it its name and its wanted
+  man), or "Go on" when he left a level halfway (it goes on from the last safe place; `parked` in `main.js`, while the page is open); "Levels"; "Your ranch"; "Settings"; "How to play".
+  **At the ranch**: "Stay here", "Settings", "How to play", "Main menu". **In a level**: "Keep playing", "Start again", "Settings", "How to play", "Main menu". **After a level**: "Home to the ranch", "Next level",
+  "Main menu". **Fallen**: "Get up", "From the start", "Main menu". A picked level opens "Your belt" when he owns more than two weapons, its "Ride out" starts it and its "Back" goes to where he came from.
+  At the ranch E at the board opens the levels. The rack in his house opens the same page with "That will do". The page (`belt` in `menu.js`, the words in `weapon-words.js`): his weapons
   as planks, the ones that go along with their key; beside them what the one under the mouse does and which guns it shares rounds with.
 - **The pages** (`menu.js`): the title, the place itself behind it (`front` in the level; the eye looks half a screen past the thing, so it stands
   beside the boards); the levels, with the picked one's wanted board; settings; how to play; the pause, with a board of how it stands; "Paid in
@@ -166,9 +169,13 @@ in memory only, a closed page loses it). The two lower corners are one shape tur
 (health and its bar, red from 30 down; the gun and its rounds one by one). "Crouched" stands in the word's place; the keys he carries
 stand over it. When he changes guns, and for five seconds as a level begins, **his guns stand in a list over the corner, each with its key**, the one
 coming up in gold, a knife he has thrown away pale; after 2.6 seconds it is gone (mine; the settings' "Tell the guns' keys and other ways" shuts it off). Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
-fights. Under the middle what E would do and at most three short words for what happened, the big ones gold. The crosshair is as wide as the gun's
+fights. Under the middle only what E would do.
+**What happened is told at the side** since 2026-12-28 (Robin: "a little too fast and uncomfortable to read. There should just be a notice like you get afterwards on the side of the screen"): a new part stands larger
+and gold in the upper left for nine seconds and then shrinks to its place; under it the other lines, each for as long as it takes to read (`readTime`: 4 s at the least, 0.07 s a letter). What the wanted man does stands
+under his bar. A little dark lies behind these words, for on snow they were lost. **The gold mark** (`waymark.js`, `#way`): a small diamond at the farthest point of the way he can see, with the metres left; at the edge
+of the picture with an arrow when it is behind him; pale while somebody shoots, gone when he is there or aims; red, and on the wanted man, when that one has slipped away. The settings' "Show the way with a gold mark" shuts it off. The crosshair is as wide as the gun's
 spread. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
-stand left of the middle for four seconds. The keys in every line are the ones he has set.
+stand left of the middle for four seconds, and the gold mark waits for them. The keys in every line are the ones he has set.
 
 **The five new weapons in the hand** are Virgil, AD's with his clips (`src/view/arms.js`, `tricks.js`; `docs/state/art.md`). My block shapes (`src/view/standins.js`, their
 movements in `viewmodel.js`) show only until his files are in. The rope in the world is `src/view/rope.js`: a band that turns to the eye. A man off
@@ -193,7 +200,7 @@ how it was from the start. Five pages (`src/ui/settings-pages.js`), every row an
 - **Sound**: how loud, how loud the wind, water and train, silence when another window is in front.
 - **Picture**: quality (takes hold when the game is opened again, with a button that does it), sharpness, brightness, width of view, shaking, whole
   screen, frames a second.
-- **Game**: how hard the outlaws are, the crosshair's kind and size, the mark when you hit, the size of the words, the gun's other way
+- **Game**: how hard the outlaws are, whether the gold mark shows the way, the crosshair's kind and size, the mark when you hit, the size of the words, the gun's other way
   told or not, the beat test, and forgetting what is cleared (asks once more).
 
 `storage.js`: the save under `shooter.save` (what a save is: `src/sim/progress.js`, **version 3 since 2026-12-27**: the weapons he has found and his

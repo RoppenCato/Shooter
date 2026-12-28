@@ -4,7 +4,7 @@
 // game's code knows a level by name.
 
 import { makeWorld, blockedAt, gather, raycast } from './collide.js';
-import { makeNav, cloneNav, findPath, mark, standAt, nodeX, nodeZ } from './nav.js';
+import { makeNav, cellOf, cloneNav, findPath, mark, standAt, nodeX, nodeZ } from './nav.js';
 import { PROPS } from '../data/props.js';
 import { ENEMIES, ENEMY_BODY } from '../data/enemies.js';
 import { FIGHTS } from '../data/bosses.js';
@@ -53,6 +53,39 @@ function frame(front, ax, az) {
     return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
   };
   return { deg: k * 90, pt, rect, alongX: (along) => (along === 'x') === (k % 2 === 0) };
+}
+
+/** How deep a man may climb over a rail: a fall that hurts nobody much ("mine"; src/data/player.js, `fallHurtSpeed`). */
+const LOW = 4.3;
+
+/**
+ * The air over a rail (`how: 'air'`) keeps a man from jumping off a high place by mistake. Where there is ground to land on a
+ * floor lower, all along the rail, it is taken away, so that what looks alike is alike (Robin, 2026-12-28: "a bit buggy with
+ * where i could jump or not ... i couldnt jump fences to reach lower areas"). Over a chasm, over water and on a train it stays.
+ */
+function openRails(boxes, nav) {
+  const lands = (x, z, foot) => {
+    const i = cellOf(nav, x, z);
+    if (i < 0) return false;
+    let top = -Infinity; // what he would land on: the highest standing place that is not over the rail's foot
+    for (let j = nav.first[i]; j < nav.first[i + 1]; j++) if (nav.y[j] <= foot + 0.6) top = Math.max(top, nav.y[j]);
+    return top >= foot - LOW;
+  };
+  for (const b of boxes) {
+    if (!b.air || b.y1 - b.y0 > 0.9 || Math.min(b.x1 - b.x0, b.z1 - b.z0) > 0.4) continue;
+    const rail = boxes.find((q) => !q.air && Math.abs(q.y1 - b.y0) < 0.12 && q.x0 < b.x1 && q.x1 > b.x0 && q.z0 < b.z1 && q.z1 > b.z0);
+    if (!rail) continue;
+    const foot = rail.y0;
+    const ax = b.x1 - b.x0 > b.z1 - b.z0;
+    const long = ax ? b.x1 - b.x0 : b.z1 - b.z0;
+    const n = Math.max(1, Math.round(long / 0.5));
+    let safe = true;
+    for (let k = 0; k <= n && safe; k++) {
+      const a = 0.15 + ((long - 0.3) * k) / n;
+      for (const side of [-1, 1]) safe &&= [0.45, 0.7, 1, 1.3].some((far) => lands(ax ? b.x0 + a : (b.x0 + b.x1) / 2 + side * far, ax ? (b.z0 + b.z1) / 2 + side * far : b.z0 + a, foot));
+    }
+    if (safe) b.y0 = b.y1 = -999; // out of everybody's way
+  }
 }
 
 /**
@@ -614,6 +647,7 @@ export function readLevel(data, plans = PLANS) {
     else water = { y: data.water.y };
   }
   world.water = water;
+  world.soft = !!data.snow; // a fall into snow hurts less (src/sim/player.js)
   // A ladder must let a man off at its top: floor ahead of it (the way he looks) or to a side.
   for (const l of ladders) {
     const stand = (x, z) => !blockedAt(world, x, l.y1 + 0.02, z, PLAYER.radius, PLAYER.standHeight) && !!blockedAt(world, x, l.y1 - 0.25, z, PLAYER.radius, 0.25);
@@ -661,6 +695,7 @@ export function readLevel(data, plans = PLANS) {
   }
   const inThing = (x, y, z, r, h) => loose.some((t) => THINGS[t.kind].solid && !THINGS[t.kind].see && x + r > t.x - t.w / 2 && x - r < t.x + t.w / 2 && z + r > t.z - t.d / 2 && z - r < t.z + t.d / 2 && y < t.y + t.h && y + h > t.y);
   const nav = makeNav(world, bounds, 0.5, ENEMY_BODY.r + 0.02, ENEMY_BODY.h);
+  if (!data.train) openRails(boxes, nav);
   // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its places then).
   for (const d of doors) {
     d.cells = [];
@@ -864,9 +899,10 @@ export function readLevel(data, plans = PLANS) {
   const parts = [];
   for (const [n, q] of (data.parts ?? []).entries()) {
     const ends = Array.isArray(q?.done) ? q.done : [q?.done ?? {}];
-    const good = typeof q?.said === 'string' && ends.length && ends.every((d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite)));
-    if (!good) say(`Part number ${n + 1} needs "said" (what he is to do) and "done": a "key", an outlaw who is "down", a locked door that is "open", a rope one has to "pull", or a place "at": [west, north, east, south].`);
-    else parts.push({ said: q.said, done: Array.isArray(q.done) ? ends.map((d) => ({ ...d })) : { ...ends[0] } });
+    const ends2 = [...ends, ...(Array.isArray(q?.way) ? q.way : [])];
+    const good = typeof q?.said === 'string' && ends.length && ends2.every((d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.has && pickups.some((p) => p.kind === `weapon-${d.has}`)) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite)));
+    if (!good) say(`Part number ${n + 1} needs "said" (what he is to do) and "done": a "key", a weapon he "has", an outlaw who is "down", a locked door that is "open", a rope one has to "pull", or a place "at": [west, north, east, south].`);
+    else parts.push({ said: q.said, ...(Array.isArray(q.way) ? { way: q.way.map((d) => ({ ...d })) } : {}), done: Array.isArray(q.done) ? ends.map((d) => ({ ...d })) : { ...ends[0] } });
   }
 
   // Places where E opens a page of the menu: the board and the rack at home. { id, at, y, text, opens }.

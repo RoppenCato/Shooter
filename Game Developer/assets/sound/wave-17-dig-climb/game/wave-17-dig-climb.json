@@ -1,0 +1,51 @@
+{
+  "about": "The wave-17-dig-climb sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. All are stored at 24 kHz (\"rate\").",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "dug": {
+      "files": [
+        "dug_1.ogg",
+        "dug_2.ogg",
+        "dug_3.ogg",
+        "dug_4.ogg"
+      ],
+      "gain": 0.569,
+      "seconds": [
+        0.461,
+        0.448,
+        0.443,
+        0.468
+      ],
+      "peak_ms": [
+        10,
+        4,
+        8,
+        5
+      ],
+      "event": "Silver Stair: the ice axe goes into a drift (slash with mat `snow`, or `dug`), at the blow, in the place of thud_dirt. Four files for four blows: never the same twice running. With the fourth, in the same instant, drift_go. Placed where it lands, reach 8 m, as the axe's other blows",
+      "rate": 24000
+    },
+    "over": {
+      "files": [
+        "over_1.ogg",
+        "over_2.ogg",
+        "over_3.ogg"
+      ],
+      "gain": 0.17,
+      "seconds": [
+        0.441,
+        0.422,
+        0.47
+      ],
+      "peak_ms": [
+        113,
+        5,
+        140
+      ],
+      "event": "every level: his hands meet an edge and he heaves himself over (`over`), at the ear, started with the event. jump before it and land after it stay as they are. Never the same file twice running",
+      "rate": 24000
+    }
+  }
+}

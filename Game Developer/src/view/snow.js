@@ -286,6 +286,38 @@ export function makeSnow(level, mats, probe) {
     group.add(m);
   }
 
+  // Signposts: a pole, a cap of snow, and boards that end in a point, each turned the way it says. A stand-in until Virgil, AD's.
+  const pole = stepLit(new THREE.MeshLambertMaterial({ color: '#6b4a33' }));
+  const cap = snowy({ color: '#e6ecf4' });
+  for (const p of S.posts ?? []) {
+    const add = (geometry, mat, y, more = {}) => {
+      const m = new THREE.Mesh(geometry, mat);
+      m.position.set(p.at[0], p.y + y, p.at[1]);
+      Object.assign(m, { castShadow: true, receiveShadow: true, ...more });
+      group.add(m);
+      return m;
+    };
+    add(new THREE.BoxGeometry(0.17, 3.1, 0.17), pole, 1.55);
+    add(new THREE.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), cap, 3.09);
+    p.boards.forEach(([text, to], i) => {
+      const [w, h] = [0.66 + text.length * 0.125, 0.34];
+      const shape = new THREE.Shape([[-0.22, -h / 2], [w - 0.2, -h / 2], [w, 0], [w - 0.2, h / 2], [-0.22, h / 2]].map(([x, y]) => new THREE.Vector2(x, y)));
+      const g = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
+      const m = add(g, pole, 2.8 - i * 0.42);
+      m.rotation.y = Math.atan2(-(to[1] - p.at[1]), to[0] - p.at[0]);
+      // The words on both sides, read from left to right on each.
+      for (const side of [1, -1]) {
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.33, h * 0.86), stepLit(new THREE.MeshLambertMaterial({ map: signTexture(text) })));
+        face.position.set((w - 0.33) / 2 + 0.12, 0, side > 0 ? 0.056 : -0.006);
+        face.rotation.y = side > 0 ? 0 : Math.PI;
+        m.add(face);
+      }
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, 0.045, 0.1), cap);
+      lid.position.set((w - 0.4) / 2, h / 2 + 0.015, 0.025);
+      m.add(lid);
+    });
+  }
+
   // Banks of shovelled snow, and the ice he can climb.
   const heap = snowy({ color: '#ccd3df' }); // its steep sides meet the low sun square on: at the full white they glared
   for (const [x, z, w, d, y] of S.banks ?? []) {

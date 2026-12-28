@@ -568,6 +568,11 @@ Stair too. `church_air` and `hall_bed` were copied again: the small step in thei
 
 A test holds every level to fetching what its gates and levers sound like (`test/music.test.js`). Checked in the pane by `dev.heard`; heard by nobody.
 
+## Digging and climbing over (`assets/sound/wave-17-dig-climb/`, Hank, SD, copied whole 2026-12-28 from his commit 27e6a5e, without the WAV masters and the MP3)
+
+40 KB. **`dug`** (4 files, gain 0.569): the ice axe into a drift, from the `slash` event when it struck `snow`; fetched by Silver Stair alone. With the fourth blow `drift_go` sounds in the same instant.
+**`over`** (3 files, gain 0.17, 0.44 s): he heaves himself over a rail, at the ear, on the event `over`; in the first load (17 KB). Heard by nobody yet. For Robin's ear: is the blow snow, and does he tire of the breath in the climb?
+
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main

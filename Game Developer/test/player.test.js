@@ -139,3 +139,62 @@ describe('the player moves', () => {
     expect(on(5)).toBe('ground');
   });
 });
+
+// Robin, 2026-12-28: "It was also a bit buggy with where i could jump or not. Like I could sometimes jump on top of things, but
+// i couldnt jump fences to reach lower areas." A rail was 1.05 m high and the jump 1.00.
+describe('over what is chest high', () => {
+  const wall = (high, more = {}) => yard({ boxes: [{ at: [0, 20], size: [10, high, 0.1], mat: 'wood', how: 'rail' }], stairs: [], ...more });
+  const at = (level) => {
+    const g = game(level);
+    let over = 0;
+    run(g, 2.2, (i) => keys({ fwd: 1, jump: i === 98 }), (ev) => { for (const e of ev) if (e.type === 'over') over += 1; });
+    return { z: g.player.z, y: g.player.y, over };
+  };
+  it('he gets over every fence up to 1.4 m with one jump, and over none that is higher', () => {
+    const row = [0.6, 0.95, 1.05, 1.2, 1.4, 1.6, 2].map((h) => [h, at(wall(h)).z < 19.5]);
+    console.log(`over a fence: ${row.map(([h, o]) => `${h} m ${o ? 'yes' : 'no'}`).join(', ')}`);
+    expect(row.map((r) => r[1])).toEqual([true, true, true, true, true, false, false]);
+  });
+  it('without a jump, or with a jump along it, he stays where he is', () => {
+    const g = game(wall(1.05));
+    run(g, 2.5, keys({ fwd: 1 }));
+    expect(g.player.z).toBeGreaterThan(20);
+    const h = game(wall(1.05));
+    run(h, 1.6, keys({ fwd: 1 }));
+    run(h, 1, (i) => keys({ fwd: 1, yaw: Math.PI / 2 - 0.2, jump: i === 5 }));
+    expect(h.player.z).toBeGreaterThan(20);
+  });
+  it('he comes to stand on a block of 1.4 m', () => {
+    const g = game(yard({ boxes: [{ at: [0, 18], size: [6, 1.4, 4], mat: 'floor' }], stairs: [] }));
+    run(g, 2.4, (i) => keys({ fwd: i < 128 ? 1 : 0, jump: i === 98 }));
+    expect(g.player.y).toBeCloseTo(1.4, 2);
+  });
+  // Robin, 2026-12-28: "a bit buggy with where i could jump or not ... i couldnt jump fences to reach lower areas".
+  it('from a gallery with a rail he gets down where there is ground within a floor, and is held over a deep drop', () => {
+    const got = [3, 8].map((high) => {
+      const g = game(yard({ boxes: [
+        { at: [0, 26], size: [8, 0.3, 12], y: high - 0.3, mat: 'floor' },
+        { at: [0, 20.1], size: [8, 1, 0.1], y: high, mat: 'wood' },
+        { at: [0, 20.1], size: [8, 0.7, 0.1], y: high + 1, mat: 'wood', how: 'air' },
+      ], stairs: [] }));
+      Object.assign(g.player, { y: high, py: high });
+      run(g, 3.5, (i) => keys({ fwd: 1, jump: i === 98 }));
+      return [high, g.player.y < 0.1, g.player.health];
+    });
+    console.log(`a rail on a gallery: ${got.map(([h, o, l]) => `${h} m up ${o ? `over, ${l} health` : 'held'}`).join(', ')}`);
+    expect(got.map((q) => q[1])).toEqual([true, false]);
+    expect(got[0][2]).toBeGreaterThan(90);
+  });
+  it('through a broken window he goes with his head down, and stands up behind it', () => {
+    const g = game(yard({ boxes: [{ at: [0, 20], size: [10, 1.1, 0.3], mat: 'planks' }, { at: [0, 20], size: [10, 1.2, 0.3], y: 2.5, mat: 'planks' }], stairs: [] }));
+    let low = 9;
+    run(g, 2.8, (i) => keys({ fwd: 1, jump: i === 98 }), () => { if (Math.abs(g.player.z - 20) < 0.3) low = Math.min(low, g.player.h); });
+    expect(g.player.z).toBeLessThan(19);
+    expect(low).toBeLessThan(1.45);
+    expect(g.player.h).toBeCloseTo(P.standHeight, 2);
+  });
+  it('a wall nobody sees on top of a rail still holds him', () => {
+    const level = yard({ boxes: [{ at: [0, 20], size: [10, 1, 0.1], mat: 'wood', how: 'rail' }, { at: [0, 20], size: [10, 2, 0.1], y: 1, mat: 'wood', how: 'air' }], stairs: [] });
+    expect(at(level).z).toBeGreaterThan(20);
+  });
+});

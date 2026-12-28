@@ -70,7 +70,7 @@ const HEAVY = ARMS.heavy.moments;
 // The repeater's lever after a shot: at the bottom of its swing, and home (his clip `fire`: 0.165 and 0.315 s).
 const LEVER = ARMS.rifle.moments.fire;
 const KNIFE_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door', 'darkWood', 'plant']);
-const KNIFE_SOFT = new Set(['ground', 'hay', 'cloth', 'horse']);
+const KNIFE_SOFT = new Set(['ground', 'hay', 'cloth', 'horse', 'snow']);
 // An empty click on a rifle (Virgil, AD's clips `dry`): the lever is let a third of the way down to look, and shut
 // again. One file for both moves (Hank, SD), its loudest moment on the shut.
 const DRY = { rifle: ARMS.rifle.moments.dry.shut, longrifle: ARMS.longrifle.moments.dry.shut };
@@ -2184,7 +2184,7 @@ export function makeSound(opts = {}) {
       if (ev.weapon === 'axe' && ev.hit.kind !== 'none' && ev.hit.mat !== 'edge' && ev.hit.point) {
         const w = place(g, ev.hit.point[0], ev.hit.point[2], 8);
         const man = ev.hit.kind === 'enemy' || ev.hit.kind === 'head';
-        const name = man ? 'axe_flesh' : ev.hit.mat === 'ice' ? 'axe_ice' : KNIFE_SOFT.has(ev.hit.mat) ? 'thud_dirt' : KNIFE_WOOD.has(ev.hit.mat) ? 'axe_wood' : 'axe_stone';
+        const name = man ? 'axe_flesh' : ev.hit.mat === 'ice' ? 'axe_ice' : ev.hit.mat === 'snow' ? 'dug' : KNIFE_SOFT.has(ev.hit.mat) ? 'thud_dirt' : KNIFE_WOOD.has(ev.hit.mat) ? 'axe_wood' : 'axe_stone';
         if (sample(name, { gain: 0.4 + 0.6 * w.k, pan: w.pan })) return;
       }
       if (ev.blow) {
@@ -2261,6 +2261,8 @@ export function makeSound(opts = {}) {
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
       if (wood) tone({ dur: 0.07, gain: 0.14 * k, from: 150, to: 80 });
     },
+    // He heaves himself over a rail (Hank, SD's wave-17-dig-climb): done before he lands.
+    over: () => sample('over'),
     jump: () => {
       if (!sample('jump')) noise({ dur: 0.08, gain: 0.08, from: 700, to: 300 });
     },

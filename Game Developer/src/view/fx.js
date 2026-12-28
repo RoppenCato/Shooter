@@ -223,7 +223,7 @@ const DUST = new THREE.Color(PALETTE.dirt[0]);
 const SPLINTER = new THREE.Color(PALETTE.planks[2]);
 const SPRAY = new THREE.Color(0.86, 0.92, 0.94); // water thrown up by a ball
 const UP = [0, 1, 0];
-const MAT_DUST = { adobe: new THREE.Color(PALETTE.adobe[0]), stone: new THREE.Color(PALETTE.stone[0]), rock: new THREE.Color(PALETTE.rock[2]), hay: new THREE.Color(PALETTE.hay[0]), cloth: new THREE.Color(PALETTE.cloth[0]) };
+const MAT_DUST = { adobe: new THREE.Color(PALETTE.adobe[0]), stone: new THREE.Color(PALETTE.stone[0]), rock: new THREE.Color(PALETTE.rock[2]), hay: new THREE.Color(PALETTE.hay[0]), cloth: new THREE.Color(PALETTE.cloth[0]), snow: new THREE.Color('#eef3fb') };
 const WOODEN = new Set(['planks', 'floor', 'roof', 'post', 'door', 'wood', 'darkWood', 'plant']);
 /** Wood whose boards have no one way (shingles, a cactus): a mark on it may lie at any turn. */
 const NO_GRAIN = new Set(['roof', 'plant']);
@@ -449,6 +449,12 @@ export function makeFx(scene, quality) {
         dust(p, nrm, DUST, 3, 1.0, 0.3);
         return;
       }
+      if (h.mat === 'snow') {
+        // Deep snow: it flies up and closes again, no mark (and what is dug away would leave one in the air).
+        dust(p, nrm, MAT_DUST.snow, 7, 1.6, 0.5);
+        chips(p, nrm, MAT_DUST.snow, 5, SPLINTER_CELL);
+        return;
+      }
       if (h.mat === 'ground') {
         dust(p, nrm, DUST, 4, 1.4, 0.5);
         if (train) return; // no mark stays on land that runs past
@@ -625,6 +631,9 @@ export function makeFx(scene, quality) {
       if (WOODEN.has(h.mat)) {
         dust(p, nrm, SPLINTER, 1, 0.8, 0.2);
         chips(p, nrm, SPLINTER, 3, SPLINTER_CELL);
+      } else if (h.mat === 'snow') {
+        dust(p, nrm, MAT_DUST.snow, 9, 1.5, 0.5);
+        chips(p, nrm, MAT_DUST.snow, 7, SPLINTER_CELL);
       } else if (h.mat === 'ground' || h.mat === 'hay' || h.mat === 'cloth' || h.mat === 'horse') dust(p, nrm, MAT_DUST[h.mat] ?? DUST, 2, 1.0, 0.3);
       else {
         dust(p, nrm, MAT_DUST[h.mat] ?? MAT_DUST.stone, 2, 1.1, 0.3);

@@ -275,6 +275,18 @@ export function botInput(g, bot, dt) {
         input.fwd = 1;
       }
     }
+    // Before a drift: the axe in his hand, and blow after blow into the snow.
+    if (goal?.dig && Math.hypot(goal.dig.cx - p.x, goal.dig.cz - p.z) < 2.2) {
+      const yaw = Math.atan2(-(goal.dig.cx - p.x), -(goal.dig.cz - p.z));
+      bot.yaw = turnToward(bot.yaw, yaw, 10 * dt);
+      bot.pitch = turnToward(bot.pitch, -0.45, 6 * dt);
+      if (w.current !== 'axe') input.weapon = w.swap ? null : 'axe';
+      else if (Math.abs(turnToward(bot.yaw, yaw, 9) - bot.yaw) < 0.2) {
+        input.fire = true;
+        input.firePressed = w.cool <= 0 && !w.snap;
+      }
+      bot.stuckT = 0;
+    }
     // Hanging on a ladder with no way from there to what he wants (he climbed at a man, and wants something
     // else now): down again, with Ctrl.
     if (p.ladder && goal && !bot.path) {
@@ -579,6 +591,12 @@ function chooseGoal(g, bot) {
     }
   }
   if (best) return best;
+  // The drift he is told to dig through: before it, on his own side.
+  const deep = w.owned.axe ? g.doors.find((d) => d.fall === 'snow' && !d.open && [g.level.parts[g.part]?.done ?? {}].flat().some((q) => q.open === d.id)) : null;
+  if (deep && !(bot.avoid[deep.id] > g.t)) {
+    const side = deep.alongX ? Math.sign(p.z - deep.cz) || 1 : Math.sign(p.x - deep.cx) || 1;
+    return { x: deep.cx + (deep.alongX ? 0 : side * 1.4), z: deep.cz + (deep.alongX ? side * 1.4 : 0), y: deep.y0, door: deep.id, dig: deep };
+  }
   // A locked door he has the key for: go and stand a step before it, on its own floor (E opens it). Before it:
   // on the side a house's door looks out of, else on one side of its leaf; when no way is found to that side,
   // the other is tried (`bot.flip`). The door's own square is shut to way-finding while it is locked.

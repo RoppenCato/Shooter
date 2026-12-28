@@ -18,12 +18,18 @@ export const PLAYER = {
   gravity: 20,
   maxFall: 28,
   stepHeight: 0.4, // a porch or a stair is walked up, not jumped
+  // Over what is as high as his chest he climbs by himself: he jumps at it, his hands find its edge and he is over (Robin,
+  // 2026-12-28: "I could sometimes jump on top of things, but i couldnt jump fences to reach lower areas"; the numbers are "mine").
+  overReach: 0.46, // the edge may be this much over his feet: with the jump's metre that makes 1.45 m from the ground
+  overSpeed: 4.4, // how fast his feet come up, m/s
+  overPush: 2.6, // and how fast he goes on over it at the least
   climbSpeed: 2.4, // up and down a ladder, m/s
   ladderOff: 0.4, // seconds a ladder is let alone after Space lets go of it
   jumpBuffer: 0.12, // Space pressed this long before landing still jumps
   coyote: 0.1, // and this long after walking off an edge
   fallHurtSpeed: 12.5, // landing faster than this hurts (a fall of about 4 m)
   fallHurtPerSpeed: 6,
+  fallSoft: 0.45, // in a level with deep snow a fall hurts this much of it: a street's height is no broken leg ("mine")
   // How far away an outlaw hears the player, in metres
   noiseRun: 10, // (13 until Robin's first round, 2026-12-24: a run brought too many of them)
   noiseSprint: 15,

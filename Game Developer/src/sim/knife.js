@@ -13,6 +13,7 @@
 
 import { raycast, rayBox, clearLine } from './collide.js';
 import { shootSoft, damageThing } from './things.js';
+import { dig } from './snow.js';
 import { shapeOf, bodyBox, headBox } from './shape.js';
 import { AMBUSH, KNIFE, WEAPONS } from '../data/weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
@@ -67,6 +68,14 @@ export function slash(g, origin, dir, W, spec, events, api) {
     return { kind: 'enemy', point: at, enemy: who.id, killed, damage };
   }
   const wall = raycast(g.world, ox, oy, oz, dx, dy, dz, spec.reach);
+  // A drift is struck as high as it once lay: half dug away, a blow over its top still goes into it.
+  const deep = spec.digs ? driftBefore(g, ox, oy, oz, dx, dy, dz, wall && wall.box.fall !== 'snow' ? wall.t + 0.05 : spec.reach + 0.8) : null; // (its soft foot lies nearer than its middle)
+  if (deep) {
+    const point = [ox + dx * deep.t, Math.min(oy + dy * deep.t, deep.d.y1), oz + dz * deep.t];
+    dig(g, deep.d, events, point);
+    const side = Math.sign(deep.d.alongX ? oz - deep.d.cz : ox - deep.d.cx) || 1;
+    return { kind: 'world', point, normal: deep.d.alongX ? [0, 0.4, side] : [side, 0.4, 0], mat: 'snow', on: deep.d.id, broke: false };
+  }
   const t = wall ? wall.t : spec.reach;
   shootSoft(g, ox, oy, oz, dx, dy, dz, t, spec.things, events, api, 'cut');
   const point = [ox + dx * t, oy + dy * t, oz + dz * t];
@@ -74,6 +83,16 @@ export function slash(g, origin, dir, W, spec, events, api) {
   const b = wall.box;
   const broke = b.thing ? damageThing(g, b, spec.things, events, api, 'cut', point) : false;
   return { kind: 'world', point, normal: [wall.nx, wall.ny, wall.nz], mat: b.mat, on: b.id ?? null, broke };
+}
+
+function driftBefore(g, ox, oy, oz, dx, dy, dz, reach) {
+  for (const d of g.doors) {
+    if (d.fall !== 'snow' || d.open) continue;
+    Object.assign(BOX, { x0: d.x0, x1: d.x1, y0: d.y0, y1: d.y0 + d.height, z0: d.z0, z1: d.z1 });
+    const t = rayBox(BOX, ox, oy, oz, dx, dy, dz, reach, null);
+    if (t >= 0) return { d, t };
+  }
+  return null;
 }
 
 /** The knife leaves the hand, from the eye, the way he looks. */

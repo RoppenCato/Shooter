@@ -15,10 +15,13 @@ import { partNow } from '../sim/parts.js';
 import { keyOf } from '../game/keys.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
-const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof' };
+const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
 const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
 const HINTS_TIME = 9; // seconds the stars' hints stand large, before they draw back into the corner
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
+const NEW_TIME = 9; // seconds a new thing to do stands larger and gold
+/** Seconds a line stays: nobody should have to hurry to read it (Robin, 2026-12-28: "a little too fast and uncomfortable to read"). */
+const readTime = (text) => Math.max(4, 2.2 + text.length * 0.07);
 
 /** What is to be done, in a line: the wanted man, and once he is down the gold stars still to find (their hints stand under it). */
 function todo(g, boss) {
@@ -53,6 +56,7 @@ export function makeHud(root, settings) {
     boss: $('#boss'),
     bossName: $('#boss .name'),
     bossBar: $('#boss .bar i'),
+    bossSaid: $('#boss .said'),
     health: $('#health'),
     healthNum: $('#health .num'),
     healthLab: $('#health .lab'),
@@ -73,7 +77,7 @@ export function makeHud(root, settings) {
   };
   /** `{fire}` and its like in a line, as the keys stand now. */
   const keyed = (text) => text.replace(/\{(\w+)\}/g, (_, id) => keyOf(settings.keys, id));
-  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
+  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, goalT: 99, saidT: 0, resting: false, last: {}, arcs: [], feed: [], bossId: null };
 
   /** Writes a text only when it changed (the page is not touched sixty times a second for nothing). */
   const put = (key, node, text) => {
@@ -85,16 +89,26 @@ export function makeHud(root, settings) {
   const count = (node, of, n, yes, no) => node.replaceChildren(...Array.from({ length: of }, (_, i) => Object.assign(document.createElement('i'), { className: i < n ? yes : no })));
   /** A key in its light field, and what it does. */
   const keyLine = (node, id, text) => node.replaceChildren(Object.assign(document.createElement('b'), { textContent: keyOf(settings.keys, id) }), text);
-  const say = (text, big = false, hold = 2.6) => {
+  /**
+   * A line for a while, at the side under what is to be done, never in the middle of the picture (Robin, 2026-12-28: "There
+   * should just be a notice like you get afterwards on the side of the screen."). `big`: in gold.
+   */
+  const say = (text, big = false, hold = readTime(text)) => {
+    const same = st.feed.find((f) => f.div.textContent === text);
+    if (same) return void ((same.t = hold), (same.div.style.opacity = '1'));
     const div = document.createElement('div');
     div.textContent = text;
-    if (big) {
-      div.className = 'big';
-      st.introT = 9; // the level's name makes room
-    }
+    if (big) div.className = 'big';
     el.feed.appendChild(div);
     st.feed.push({ div, t: hold });
-    while (st.feed.length > 3) st.feed.shift().div.remove();
+    while (st.feed.length > 4) st.feed.shift().div.remove();
+  };
+  /** What a wanted man does stands under his name; when his name is not up, with the other lines. */
+  const sayOfHim = (text) => {
+    if (el.boss.hidden) return say(text, true);
+    el.bossSaid.textContent = text;
+    el.bossSaid.style.opacity = '1';
+    st.saidT = readTime(text);
   };
   const arc = (kind, angle, hold) => {
     const div = document.createElement('div');
@@ -116,6 +130,10 @@ export function makeHud(root, settings) {
       st.hurtA = 0;
       st.introT = g.stats.falls ? 9 : 0; // he who gets up again knows where he is
       st.listGun = '';
+      st.goalT = st.introT ? 0 : -4.5; // what is to be done comes up when the place's name has gone
+      st.saidT = 0;
+      st.resting = false;
+      el.bossSaid.textContent = '';
       st.bossId = level.goal.type === 'boss' ? level.goal.enemy : null;
       for (const a of st.arcs) a.div.remove();
       for (const f of st.feed) f.div.remove();
@@ -160,30 +178,32 @@ export function makeHud(root, settings) {
           // A weapon he did not have: the list of his belt shows which key it took.
           if (ev.weapon) st.listT = LIST_TIME * 2;
         }
-        else if (ev.type === 'secret') say(`You found ${ev.name.replace(/^The /, 'the ')}`, true, 3.4);
+        else if (ev.type === 'secret') say(`You found ${ev.name.replace(/^The /, 'the ')}`, true);
         else if (ev.type === 'star') {
-          say(ev.n >= ev.of ? 'The last gold star' : `A gold star. ${ev.of - ev.n === 1 ? 'One more' : `${['', '', 'Two', 'Three'][ev.of - ev.n] ?? ev.of - ev.n} more`}`, true, 3.4);
+          say(ev.n >= ev.of ? 'The last gold star' : `A gold star. ${ev.of - ev.n === 1 ? 'One more' : `${['', '', 'Two', 'Three'][ev.of - ev.n] ?? ev.of - ev.n} more`}`, true);
           el.stars.classList.remove('new');
           void el.stars.offsetWidth; // so the swell starts again
           el.stars.classList.add('new');
         }
         else if (ev.type === 'starOut') say(ev.how === 'hangs' ? 'It comes down.' : ev.how === 'with' ? 'He had a gold star on him.' : 'There was a gold star in it.');
         else if (ev.type === 'locked' && g.prompt?.can !== false) say(ev.text ?? `Locked. It needs the ${ev.key} key.`);
-        else if (ev.type === 'part') {
-          const man = g.enemies.find((o) => o.id === g.level.goal.enemy);
-          if (man?.alive) say(ev.said ?? `Bring down ${man.name}`, true, 4.5);
+        else if (ev.type === 'part') st.goalT = 0; // the new line in the corner stands out for a while: that is all
+        else if (ev.type === 'rest') {
+          if (!st.resting && ev.n > 0) say('If you fall, you get up again here.'); // told once
+          st.resting ||= ev.n > 0;
+        } else if (ev.type === 'slide') {
+          if (ev.what === 'crack' && ev.text) say(ev.text, true, 9);
         }
-        else if (ev.type === 'rest') say('If you fall, you get up again here.');
         else if (ev.type === 'setDone') say(ev.text);
         else if (ev.type === 'unlocked') say('Unlocked.');
         else if (ev.type === 'boss') {
-          if (ev.text) say(ev.text, true, 3);
+          if (ev.text) sayOfHim(ev.text);
           // His laugh, his whistle: where it comes from, as a mark round the middle.
           const p = g.player;
           if (ev.what === 'laugh' || ev.what === 'flees') arc('seen', -(Math.atan2(-(ev.x - p.x), -(ev.z - p.z)) - p.yaw), 1.6);
         }
         else if (ev.type === 'noRoom') say('No room for it here.');
-        else if (ev.type === 'enemyDied' && ENEMIES[g.enemies.find((o) => o.id === ev.id)?.type]?.name !== ev.name) say(`${ev.name} is down.`, true, 3);
+        else if (ev.type === 'enemyDied' && ENEMIES[g.enemies.find((o) => o.id === ev.id)?.type]?.name !== ev.name) say(`${ev.name} is down.`, true);
       }
     },
     /** One frame. `vfov` is the height of the view in degrees, `height` the screen's in pixels. */
@@ -242,6 +262,7 @@ export function makeHud(root, settings) {
           st.feed.splice(i, 1);
         } else if (f.t < 0.5) f.div.style.opacity = '0';
       }
+      if (st.saidT > 0 && (st.saidT -= dt) <= 0) el.bossSaid.style.opacity = '0';
 
       // The corners
       const health = Math.ceil(p.health);
@@ -334,7 +355,9 @@ export function makeHud(root, settings) {
       if (st.last.hintsNew !== fresh) el.hints.classList.toggle('new', (st.last.hintsNew = fresh));
       const goal = todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null);
       put('goal', el.goal, goal);
-      if (st.last.long !== goal.length > 44) el.goal.classList.toggle('long', (st.last.long = goal.length > 44)); // a sentence is not set in capitals
+      st.goalT = Math.min(99, st.goalT + dt);
+      const newGoal = st.goalT >= 0 && st.goalT < NEW_TIME && !!goal && g.level.goal.type !== 'home';
+      if (st.last.goalNew !== newGoal) el.goal.classList.toggle('new', (st.last.goalNew = newGoal));
       put('left', el.left, g.status === 'cleared' || g.level.goal.type === 'home' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
       const keys = Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(', ');
       if (st.last.keys !== keys) el.keys.hidden = !keys;
@@ -343,11 +366,11 @@ export function makeHud(root, settings) {
       // What E would do
       const pr = g.prompt;
       const text = pr ? keyed(pr.text) : '';
-      if (st.last.prompt !== text) {
-        st.last.prompt = text;
+      if (st.last.prompt !== `${text}${pr?.key ?? ''}`) {
+        st.last.prompt = `${text}${pr?.key ?? ''}`;
         el.prompt.hidden = !pr;
         if (pr) {
-          keyLine(el.prompt, 'use', text);
+          keyLine(el.prompt, pr.key ?? 'use', text);
           el.prompt.classList.toggle('no', !pr.can);
         }
       }
@@ -384,9 +407,9 @@ export function makeHud(root, settings) {
       root.style.setProperty('--words', settings.words);
       root.style.setProperty('--cross', settings.crossSize);
     },
-    /** A line in the middle of the screen for a moment. */
+    /** A line at the side for a moment. */
     note(text) {
-      say(text, true, 2.2);
+      say(text, true);
     },
     /** What is to be done, in a line (the pause shows it too). */
     goal: (g) => todo(g, g.enemies.find((e) => e.id === g.level.goal.enemy) ?? null),

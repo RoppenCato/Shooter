@@ -62,8 +62,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #hud b { display: inline-block; min-width: 1.75em; padding: 0.26em 0.45em 0.2em; margin-right: 0.55em; border-radius: 0.16em; background: var(--cream); color: var(--ink); font: 1em/1 var(--slab); text-align: center; text-shadow: none; box-shadow: 0 0.13em 0 rgba(20, 10, 6, 0.85); }
 
 #objective { position: absolute; left: 2.4rem; top: 2rem; max-width: 34em; }
-#objective .goal { font: 1.7em/1.1 var(--thin); }
-#objective .goal.long { font: 1.25em/1.35 var(--book); }
+/* A little dark behind what is to be read, gone at its right end: on snow and sky the pale letters were lost. */
+#objective .goal, #feed div, #hints { background: linear-gradient(90deg, rgba(18, 9, 6, 0.5), rgba(18, 9, 6, 0.32) 70%, transparent); margin-left: -0.6em; padding: 0.3em 2em 0.3em 0.6em; border-radius: 0.2em; }
+/* What is to be done, as a sentence to be read. A new one stands larger and gold beside a gold bar, then draws back. */
+#objective .goal { max-width: 27em; font: 1.28em/1.38 var(--book); border-left: 0 solid var(--gold); width: fit-content; transition: color 0.8s; }
+#objective .goal.new { max-width: 22em; font-size: 1.62em; color: #ffd987; border-left-width: 0.16em; padding-left: 0.6em; animation: told 0.7s ease-out; }
+@keyframes told { from { opacity: 0; transform: translateX(-1.2em); } to { opacity: 1; transform: none; } }
 #objective .row { display: flex; align-items: center; gap: 0.9em; margin-top: 0.55em; }
 #objective .stars { font-size: 1.45em; }
 #objective .count { font: 1.35em/1 var(--thin); color: var(--bone); padding-top: 0.1em; }
@@ -114,16 +118,29 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #prompt { position: absolute; left: 50%; top: 61%; transform: translateX(-50%); font: 1.3em/1.2 var(--book); white-space: nowrap; padding: 0.3em 0.75em; background: rgba(20, 10, 6, 0.55); border-radius: 0.2em; }
 #prompt.no { color: #ffb09c; }
 #prompt.no b { background: #ffb09c; }
-#feed { position: absolute; left: 50%; top: 68%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.3em; font: 1.25em/1.3 var(--book); white-space: nowrap; }
-#feed div { transition: opacity 0.5s; }
-#feed .big { font: 1.75em/1.15 var(--thin); color: var(--gold); }
+/* What just happened: under what is to be done, at the side, in a letter for reading (Robin, 2026-12-28). */
+#feed { margin-top: 1.1em; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35em; font: 1.2em/1.35 var(--book); }
+#feed div { max-width: 28em; transition: opacity 0.5s; animation: told 0.4s ease-out; }
+#feed .big { font-size: 1.15em; color: var(--gold); }
+/* The way (src/ui/waymark.js): a small gold stone in the picture with the metres under it; at the edge it points. */
+#way { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: transform; }
+#way i { position: absolute; left: -0.55em; top: -0.55em; width: 1.1em; height: 1.1em; transform: rotate(45deg); background: var(--gold); border: 0.14em solid rgba(20, 10, 6, 0.9); box-shadow: 0 0 0.5em rgba(20, 10, 6, 0.5); }
+#way u { position: absolute; left: -1.5em; top: -1.5em; width: 3em; height: 3em; display: none; }
+#way u::before { content: ''; position: absolute; left: 0.95em; top: -0.35em; border: 0.55em solid transparent; border-top: 0; border-bottom: 0.8em solid var(--gold); filter: drop-shadow(0 0 0.1em rgba(20, 10, 6, 0.9)); }
+#way.edge u { display: block; }
+#way span { position: absolute; left: -3em; width: 6em; top: 0.95em; text-align: center; font: 1.05em/1 var(--slab); text-shadow: 0 0 0.25em #140a06, 0 0 0.25em #140a06, 0 0 0.5em #140a06, 0 0.08em 0.1em #140a06; }
+#way.edge span { top: 1.6em; }
+#way.foe i { background: #d23f28; }
+#way.foe u::before { border-bottom-color: #d23f28; }
 #boss { position: absolute; left: 50%; top: 2rem; transform: translateX(-50%); width: 30em; text-align: center; }
 #boss::before { content: ''; position: absolute; z-index: -1; inset: -2rem -7rem -3rem; background: radial-gradient(50% 100% at 50% 0, rgba(18, 9, 6, 0.65), transparent); }
 #boss .name { font: 1.9em/1 var(--slab); }
 #boss .bar { height: 1em; margin-top: 0.5em; padding: 0.18em; background: rgba(20, 10, 6, 0.8); border-radius: 0.14em; }
+#boss .said { min-height: 1.4em; margin-top: 0.7em; font: 1.3em/1.35 var(--book); color: var(--gold); opacity: 0; transition: opacity 0.5s; }
 #boss i { display: block; height: 100%; border-radius: 0.06em; background: #d23f28; transition: width 0.15s; }
 /* Over the middle, so it never lies on what E would do or on what just happened. */
 #intro { position: absolute; left: 7rem; bottom: 42%; max-width: 60rem; opacity: 0; transition: opacity 0.8s; }
+#intro::before { content: ''; position: absolute; z-index: -1; inset: -3rem -6rem -3rem -7rem; background: radial-gradient(60% 60% at 40% 50%, rgba(18, 9, 6, 0.6), transparent); }
 #intro.on { opacity: 1; }
 #intro .when { font: 1.8em/1 var(--thin); color: var(--gold); }
 #intro .name { font: 5.1em/0.95 var(--show); margin: 0.08em 0 0.16em -0.02em; text-shadow: 0.03em 0.035em 0 #8a5a2c, 0.055em 0.065em 0 rgba(20, 10, 6, 0.85); }

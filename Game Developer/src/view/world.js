@@ -523,7 +523,7 @@ function buildDoors(level, group, paint) {
   return level.doors.map((d) => {
     // A door of a house whose picture is Virgil, AD's is drawn there.
     if (d.drawn) return { id: d.id, leaves: [], a: d.open ? 1 : 0 };
-    if (d.fall) return { id: d.id, leaves: [], heap: fallen(d, group, paint), a: d.open ? 1 : 0 };
+    if (d.fall) return { id: d.id, leaves: [], heap: fallen(d, group, paint), foot: d.y0, a: d.open ? 1 : 0 };
     if (d.flat) {
       // A hatch (a stand-in until his): a lid that lifts on one edge.
       const w = d.x1 - d.x0;
@@ -917,7 +917,14 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         const target = g && g.doors[i].open && g.t >= (g.doors[i].from ?? 0) ? 1 : 0;
-        if (d.heap) d.heap.visible = !target;
+        if (d.heap) {
+          d.heap.visible = !target;
+          // Dug into, a drift sinks (src/sim/snow.js).
+          const low = g?.doors[i].dug ? Math.max(0.12, (g.doors[i].y1 - g.doors[i].y0) / g.doors[i].height) : 1;
+          d.sunk = (d.sunk ?? 1) + (low - (d.sunk ?? 1)) * Math.min(1, dt * 12);
+          d.heap.scale.y = d.sunk;
+          d.heap.position.y = d.foot * (1 - d.sunk);
+        }
         // A gate's two heavy leaves take 1.8 s to open and 1 s to shut, as they are heard (Hank, SD's gate_open, gate_close).
         if (d.heavy) d.a += Math.max(-dt, Math.min(dt / 1.8, target - d.a));
         else d.a += (target - d.a) * Math.min(1, dt * 7);

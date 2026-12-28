@@ -6,11 +6,13 @@
 // A level says "parts": [{ "said": what the corner of the screen tells him to do, "done": what ends the part }, ...], where
 // "done" is one of
 //   { "key": "brass" }                he has that key
+//   { "has": "axe" }                  he has that weapon with him
 //   { "down": "an outlaw's id" }      that man is down
 //   { "open": "a door's id" }         that door is unlocked
 //   { "pull": "a rope's id" }         he has pulled it (level.pulls)
 //   { "at": [west, north, east, south] }  he has set foot there (and two heights more, from and to, where places lie over one another)
 // or a list of these, any one of which will do (the front door's key, or a way in he found himself).
+// A part may also say "way": [ends in the same form], what the gold mark points at on the way there, one after the other (src/sim/way.js).
 // After the last part the wanted man is all that is left. The parts are looked at in their order, and one that is
 // done already when its turn comes is passed over.
 
@@ -22,9 +24,10 @@ const QUIET = 1.5;
 /** What he gets up with at the least: health, and rounds for the six-shooter beside what is in it. */
 export const GET_UP = { health: 60, rounds: 18 };
 
-function isDone(g, d) {
+export function isDone(g, d) {
   if (Array.isArray(d)) return d.some((q) => isDone(g, q));
   if (d.key) return !!g.keys[d.key];
+  if (d.has) return !!g.weapons.owned[d.has];
   if (d.down) return !g.enemies.find((e) => e.id === d.down)?.alive;
   if (d.open) return !g.doors.find((q) => q.id === d.open)?.locked;
   if (d.pull) return !!g.pulls.find((q) => q.id === d.pull)?.done;

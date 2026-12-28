@@ -8,3 +8,6 @@ export const SLIDE = { wait: 3.2, speed: 13, deep: 7, high: 3, hurt: 55, push: 7
 
 /** A bear trap. `r`: how near a foot sets it off. `struck`: how near a ball does. `hold`: seconds it holds a man. */
 export const TRAP = { r: 0.5, struck: 0.5, hold: 1.6, hurt: 14 };
+
+/** A drift over a way (a level's gate with `fall: 'snow'`): how many blows of the ice axe it takes to dig through it. */
+export const DRIFT = { blows: 4 };

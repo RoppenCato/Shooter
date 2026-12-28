@@ -10,7 +10,7 @@
 import { raycast, moveBody } from './collide.js';
 import { springOpen } from './doors.js';
 import { DIFFICULTY } from '../data/enemies.js';
-import { SLIDE, TRAP } from '../data/snow.js';
+import { DRIFT, SLIDE, TRAP } from '../data/snow.js';
 
 export const makeSlides = (level) => level.slides.map((s) => ({ ...s, state: 'still', t: 0, front: s.way[0][0], met: [] }));
 export const makeTraps = (level) => level.traps.map((t, i) => ({ id: `t${i}`, x: t.x, y: t.y, z: t.z, set: true, t: 0 }));
@@ -77,6 +77,18 @@ export function stepSlides(g, dt, events, api) {
       events.push({ type: 'slide', id: s.id, what: 'over', x: mid, y: s.way[s.way.length - 1][2], z: end });
     }
   }
+}
+
+/**
+ * A blow of the ice axe into a drift that lies over a way (Robin, 2026-12-28: "I also didnt figure out how to get rid of those piles
+ * of snow."): it sinks with every one, and after the last the way is open. Event: dug { id, left (blows), point }.
+ */
+export function dig(g, d, events, point) {
+  d.dug = (d.dug ?? 0) + 1;
+  const left = Math.max(0, DRIFT.blows - d.dug);
+  d.y1 = d.y0 + d.height * Math.max(0.1, left / DRIFT.blows);
+  events.push({ type: 'dug', id: d.id, left, point });
+  if (!left) springOpen(g, d.id, 'axe', events);
 }
 
 /** One more trap, where the trapper stood. */

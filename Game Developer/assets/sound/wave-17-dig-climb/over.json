@@ -1,0 +1,23 @@
+{
+  "name": "over",
+  "category": "wave-17-dig-climb",
+  "gain": 0.17,
+  "use": "every level: his hands meet an edge and he heaves himself over (`over`), at the ear, started with the event. jump before it and land after it stay as they are. Never the same file twice running",
+  "variations": [
+    {
+      "file": "over_1.wav",
+      "seconds": 0.441,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "over_2.wav",
+      "seconds": 0.422,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "over_3.wav",
+      "seconds": 0.47,
+      "peak_dbfs": -1
+    }
+  ]
+}

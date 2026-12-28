@@ -8,6 +8,8 @@ import { riding } from '../src/sim/lifts.js';
 import { SLIDE, TRAP } from '../src/data/snow.js';
 import { FIGHTS } from '../src/data/bosses.js';
 import { blockedAt } from '../src/sim/collide.js';
+import { findPath } from '../src/sim/nav.js';
+import { giveWeapon } from '../src/sim/weapons.js';
 import { fmt, game, keys, run, yard } from './helpers.js';
 
 const CART = [[-1.2, -0.2, -1.2, 1.2, 0, 1.2, 'planks'], [-1.2, 0, -1.2, 1.2, 1, -1.1, 'planks', 'gate']];
@@ -142,6 +144,28 @@ describe('the ice axe', () => {
     run(h, 4, keys({ fwd: 1, alt: true }));
     expect(h.player.y).toBeLessThan(0.1);
   });
+  // Robin, 2026-12-28: "I also didnt figure out how to get rid of those piles of snow."
+  it('digs through a drift in four blows, and E puts it into his hand before one', () => {
+    const drift = { ...quiet, spawn: { at: [0, 3], yaw: 0 }, gates: [{ id: 'd', at: [0, 0], width: 3, height: 2.3, along: 'x', fall: 'snow' }] };
+    const none = game(yard(drift), { loadout: [] });
+    none.weapons.owned.axe = false;
+    run(none, 0.6, keys({ fwd: 1 }));
+    expect(none.prompt).toMatchObject({ can: false, text: 'Deep snow. An ice axe digs through it' });
+    const g = game(yard(drift), { loadout: ['axe'] });
+    if (!g.weapons.owned.axe) giveWeapon(g.weapons, 'axe', 0);
+    run(g, 0.6, keys({ fwd: 1 }));
+    expect(g.prompt).toMatchObject({ kind: 'drift', can: true, key: 'use' });
+    run(g, 1, (i) => keys({ use: i === 0 }));
+    expect(g.weapons.current).toBe('axe');
+    expect(g.prompt).toMatchObject({ kind: 'drift', key: 'fire' });
+    const ev = run(g, 4, (i) => keys({ fire: true, firePressed: i % 42 === 0, pitch: -0.4 }));
+    const dug = ev.filter((e) => e.type === 'dug');
+    console.log(`a drift: ${dug.length} blows, ${dug.map((e) => e.left).join(', ')} left, open: ${g.doors[0].open}`);
+    expect(dug.length).toBe(4);
+    expect(g.doors[0].open).toBe(true);
+    run(g, 1.2, keys({ fwd: 1 }));
+    expect(g.player.z).toBeLessThan(-1);
+  });
   it('chops hard and hooks a man off his feet', () => {
     const man = { ...quiet, spawn: { at: [0, 3], yaw: 0 }, enemies: [{ id: 'm', type: 'gunman', at: [0, 1.4], face: 0, hold: true }] };
     const g = armed({ ...man, enemies: [{ ...man.enemies[0], at: [0, 1.2] }] });
@@ -181,6 +205,61 @@ describe('the trapper', () => {
     expect(count.whirl).toBeGreaterThan(1);
     expect(g.traps.length).toBeGreaterThan(0);
     expect(g.traps.length).toBeLessThanOrEqual(F.traps);
+  });
+});
+
+// Robin, 2026-12-28: "the boss was fleeing away too far ... it was kinda hard to track him down."
+describe('the trapper in his den', () => {
+  it('is never farther than a short walk from the man who hunts him', () => {
+    const { level } = readLevel(LEVELS.find((l) => l.lifts));
+    const far = [];
+    for (const seed of [1, 2, 3]) {
+      const g = createGame(level, { seed });
+      const b = g.enemies.find((e) => e.fight);
+      g.enemies = [b];
+      const p = g.player;
+      Object.assign(p, { x: -18.8, z: 4.4, y: 32.3, px: -18.8, pz: 4.4, py: 32.3 });
+      let was = null;
+      // He walks after him along the way, and never shoots.
+      for (let i = 0; i < 60 * 60; i++) {
+        p.health = 100;
+        if (i % 30 === 0) {
+          const way = findPath(g.nav, p.x, p.y, p.z, b.x, b.y, b.z, 200000);
+          was = way;
+          if (way) far.push(way.reduce((s, q, k) => s + Math.hypot(q[0] - (k ? way[k - 1][0] : p.x), q[1] - (k ? way[k - 1][1] : p.z)), 0));
+        }
+        const to = was?.find((q) => Math.hypot(q[0] - p.x, q[1] - p.z) > 0.6);
+        stepGame(g, keys(to ? { fwd: Math.hypot(b.x - p.x, b.z - p.z) > 5 ? 1 : 0, yaw: Math.atan2(-(to[0] - p.x), -(to[1] - p.z)) } : {}));
+      }
+    }
+    far.sort((a, b) => a - b);
+    console.log(`the trapper hunted for three minutes: ${far[far.length >> 1].toFixed(0)} m off half the time, ${far[Math.floor(far.length * 0.95)].toFixed(0)} m or less nearly always, ${far[far.length - 1].toFixed(0)} m at the most`);
+    expect(far[Math.floor(far.length * 0.95)]).toBeLessThan(28);
+  });
+});
+
+// Virgil, AD, 2026-12-28: an unseen wall at the lower station struck him up out of the cart. Robin the same day: "buggy at the start".
+describe('the ride up to the town', () => {
+  it('nothing strikes him in the cart, wherever he stands in it', () => {
+    const { level } = readLevel(LEVELS.find((l) => l.lifts));
+    const most = [];
+    for (const [dx, dz] of [[0, 0], [0.7, 0.8], [-0.7, -0.8]]) {
+      const g = createGame(level, { seed: 1 });
+      g.enemies.forEach((e) => { e.alive = false; });
+      const [p, l] = [g.player, g.lifts[0]];
+      Object.assign(p, { x: l.x + dx, z: l.z + dz, px: l.x + dx, pz: l.z + dz });
+      let worst = 0;
+      for (let i = 0; i < 55 * 60; i++) {
+        const [x, y, z] = [p.x - l.x, p.y - l.y, p.z - l.z];
+        stepGame(g, keys());
+        worst = Math.max(worst, Math.hypot(p.x - l.x - x, p.y - l.y - y, p.z - l.z - z));
+      }
+      most.push(worst);
+      expect(p.y).toBeGreaterThan(57);
+      expect(p.health).toBe(100);
+    }
+    console.log(`the cable cart's ride: moved in the cart by ${most.map((m) => fmt(m, 3)).join(', ')} m at the most in one step`);
+    expect(Math.max(...most)).toBeLessThan(0.05);
   });
 });
 

@@ -133,6 +133,10 @@ date. A number he has not judged is marked "pending".
     asks whether a man can come to both sides (`test/locks.test.js`); what one pulls is never had through a wall (`test/pulls.test.js`).
 27. **What is hidden may be hard to reach, never hard to recognise.** Robin searched a whole hotel for a star in "the trunk"; six trunks looked alike. Rule: the
     thing itself shows it (light under the lid), the key that works everywhere opens it, and a hint counts stairs, not floors.
+28. **A task in words is not a way.** Robin had thirteen lines telling him where to go in the mountain town, and got lost: the lines named places he had never seen, and stood for 3.5 s in the middle of a fight.
+    Rule: a place is named only when it can be seen or has a sign; a quiet mark in the picture shows the way; a line stands as long as it takes to read, at the side.
+29. **The test player knows too much.** It walked every level through without one question, because it asks the code where the key is. What it cannot find: a tool nobody explained, a fence 5 cm too high, a button
+    whose name says nothing. Rule: before a level goes to Robin, walk it once in the pane reading only the screen, and write down every moment where it does not say what to do.
 
 ## Harvested
 
@@ -143,3 +147,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-27: lesson 22, from Virgil, AD's circus (the template's mistake 122).
 - 2026-12-27: lesson 23, from the menu he turned down (the template's mistake 123).
 - 2026-12-28: lessons 26 and 27, from the longer levels (the template's mistakes 124 and 125).
+- 2026-12-28: lessons 28 and 29, from Robin's round in the mountain town (the template's mistakes 126 and 127).

@@ -220,6 +220,18 @@ const BANKS = [
 land.clear = track.way.filter(([x, , z], i) => !(i % 4) && x > W && z > A.z0 - 0.5).map(([x, y, z]) => [x, z, 2.6, y - 1.5]); // the rock lies lower where the ore cart passes over it
 land.tunnels = caves.filter((c) => c.wood).map((c) => ({ rect: c.rect, y0: c.y, y1: c.top })); // for the picture: where the timbers go
 
+/**
+ * Signposts, where a man has to choose (Robin, 2026-12-28: "hard to know where to go"). Each board: its word, and the place it points at.
+ * The picture draws them (src/view/snow.js), a stand-in until Virgil, AD's.
+ */
+const POSTS = [
+  { at: [0.4, -10.6], y: T, boards: [['CHURCH', [-21, -10]], ['BUNKHOUSE', [23, -15]], ['MINE', [15, -24]]] },
+  { at: [-4.6, -5.4], y: B.y, boards: [['STREETS', [-13.4, -10]], ['DEN', [-16.4, -7.9]], ['UP TO THE SQUARE', [13.4, -20.7]]] },
+  { at: [-10.2, 13.2], y: A.y, boards: [['STORE', [-5.4, 10]], ['MIDDLE STREET', [19, 15.6]], ['MINE AND SQUARE', [-13.3, 4]]] },
+  { at: [28.4, 22.2], y: B.y, boards: [['ASSAY OFFICE', [5.9, 18.4]], ['LOWEST STREET', [-19, 24]], ['TOP STREET', [30, 15.6]]] },
+  { at: [-28.6, 27.4], y: C.y, boards: [['INN', [-10.4, 27]], ['MIDDLE STREET', [-30, 24]]] },
+];
+
 const box = (x0, z0, x1, z1, y0, y1, mat, how) => ({ at: [(x0 + x1) / 2, (z0 + z1) / 2], size: [x1 - x0, y1 - y0, z1 - z0], y: y0, mat, ...(how ? { how } : {}) });
 const deck = (x0, z0, x1, z1, y) => box(x0, z0, x1, z1, y - 0.25, y, 'planks');
 const rail = (x0, z0, x1, z1, y, h = 1.05) => box(x0, z0, x1, z1, y, y + h, 'wood', 'rail');
@@ -250,8 +262,8 @@ function street({ s, open, runs }) {
     }
     if (u < x1) list.push(...bar(u, z - 0.1, x1, z));
   };
-  // At the lowest there is nothing under it but cloud, and nobody climbs that one.
-  const bar = (x0, z0, x1, z1) => [rail(x0, z0, x1, z1, s.y), ...(s === C ? [air(x0, z0, x1, z1, s.y)] : [])];
+  // At the lowest there is nothing under it but cloud: that one is as high as his eyes, so he sees that it is not to be climbed.
+  const bar = (x0, z0, x1, z1) => [rail(x0, z0, x1, z1, s.y, s === C ? 1.6 : 1.05), ...(s === C ? [air(x0, z0, x1, z1, s.y)] : [])];
   runs.forEach(([x0, x1, more], i) => {
     list.push(deck(x0, s.z1, x1, s.out + more, s.y));
     edge(x0, x1, s.out + more);
@@ -265,7 +277,8 @@ const G = A.y; // the gallery round the hall
 const boxes = [
   ...towers.map((t) => ({ at: [0, t.z], size: [1.2, t.y + 0.9 - t.foot, 1.2], y: t.foot, mat: 'darkWood', how: 'hid' })),
   // The lower station: nobody walks off its shoulder in the cloud.
-  air(-9, 111.4, 9, 111.6, FOOT), air(-9, 111.4, -8.8, 134, FOOT), air(8.8, 111.4, 9, 134, FOOT), air(-9, 133.6, 9, 133.8, FOOT),
+  // Open where the carts pass: whole, it struck everybody up out of the cart four seconds into the ride (found by Virgil, AD).
+  air(-9, 111.4, ROPE.west - 1.8, 111.6, FOOT), air(ROPE.west + 1.8, 111.4, ROPE.east - 1.8, 111.6, FOOT), air(ROPE.east + 1.8, 111.4, 9, 111.6, FOOT), air(-9, 111.4, -8.8, 134, FOOT), air(8.8, 111.4, 9, 134, FOOT), air(-9, 133.6, 9, 133.8, FOOT),
 
   // The square's planks. Whoever climbs the rail drops onto the roofs of A: that is allowed.
   deck(-W, A.z0, -6.3, TOPDECK, T), deck(6.3, A.z0, W, TOPDECK, T),
@@ -305,6 +318,7 @@ const boxes = [
   box(-20.2, -6.5, -17.4, -6.4, B.y - 3.2, B.y, 'stone', 'hid'),
   ...[...Array(33)].map((_, i) => box(-20.2, -6.4 + i * 0.345, -17.4, -6.4 + (i + 1) * 0.345, B.y - (i + 1) * 0.2606 - 0.5, B.y - (i + 1) * 0.2606, 'planks')),
 
+  ...POSTS.map((p) => box(p.at[0] - 0.09, p.at[1] - 0.09, p.at[0] + 0.09, p.at[1] + 0.09, p.y, p.y + 3.1, 'wood', 'hid')),
   // Banks of shovelled snow, to stand behind.
   ...BANKS.map(([x, z, w, d, y]) => ({ at: [x, z], size: [w, 1.05, d], y, mat: 'snow', how: 'hid' })),
 ];
@@ -316,36 +330,42 @@ export default {
   sky: 'alpine',
   rails: { ore: { under: RAIL, bents } },
   // `falls`: ice to look at, `pit`: where the day comes down into the hall.
-  snow: { signs: [{ text: 'MOUNTAIN CABLE CO.', at: [0, DECK + 6.1, TOP.front + 0.16], w: 5.6, h: 0.92 }], falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, thick: 0.085, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel, over: { y: DECK + 12.3, z: 3.1, r: 3.3, foot: DECK + 5.6 } }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
+  snow: { signs: [{ text: 'MOUNTAIN CABLE CO.', at: [0, DECK + 6.1, TOP.front + 0.16], w: 5.6, h: 0.92 }], falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, thick: 0.085, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, posts: POSTS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel, over: { y: DECK + 12.3, z: 3.1, r: 3.3, foot: DECK + 5.6 } }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
   seed: 1886,
   stacks: houses.flatMap((h) => (CLIFF[h.plan].smokes ?? []).filter((_, i) => !i).map(([x, y, z]) => ({ at: [h.at[0] + x, h.y + y, h.at[1] + z], kind: 'smoke', size: 0.32, pale: 0.85 }))).filter((_, i) => i % 2 === 0),
   par: 1140,
-  sounds: ['wave-11-snow', 'wave-15-mine/lever_throw', 'wave-16-ways/drift_go', 'wave-16-ways/bolt_draw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-11-snow', 'wave-15-mine/lever_throw', 'wave-16-ways/drift_go', 'wave-16-ways/bolt_draw', 'wave-17-dig-climb/dug', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // this level's own set of sound: fetched when it starts, not with the first load
   bounds: [-46, -62, 46, 134],
   spawn: { at: [ROPE.west, way(0)[0][2] + 0.6], y: FOOT + 0.02, yaw: 0, then: [ROPE.west, 1.4, DECK] },
   front: { at: [ROPE.west, 60], y: 32, yaw: 0, pitch: 12 },
   song: 'song_silver_stair',
   goal: { type: 'boss', enemy: 'marten', said: 'Shoots once, then has to load. When the snow flies he is somewhere else, and there is a trap where he stood.' },
+  // Short lines, one thing in each, and every place on the way of the story (Robin, 2026-12-28: "It was confusing and hard to know where to go.").
   parts: [
-    { said: 'Take the cable cart up to the town', done: { at: [-32, -24, 32, 6, T - 1, T + 12] } },
-    { said: 'The way down is through the mine, and it is locked. The shift boss Owen Creed has the key, in the bunkhouse on the square', done: [{ key: 'brass' }, { at: [...HALL, B.y - 1, T - 4] }] },
-    { said: 'Go down through the mine, in the rock behind the square, to the great hall', done: { at: [HALL[0], HALL[1], HALL[2], HALL[3], B.y - 1, B.y + 2] } },
-    { said: 'The ways out to the streets are shut. The lever is in the hall, on a post at the west end', done: [{ pull: 'gates' }, { key: 'silver' }] },
-    { said: 'Go up to the gallery and out to the top street. The storekeeper Cole Vance has the key to the assay office', done: { key: 'silver' } },
-    { said: 'The assay office is on the middle street. The stairs down are outside, at the east end', done: { open: 'b3-door' } },
-    { said: 'The clerk in there, Nat Grimes, has the key to the church', done: { key: 'iron' } },
-    { said: 'The trapper’s bunkhouse, on the lowest street, lies behind a drift. Only a slide clears it. Ring the church bell, up on the square', done: [{ pull: 'bell' }, { open: 'drift' }] },
-    { said: 'The slide has shaken the ore cart loose: ride it down. The key to his den is in the bunkhouse on the lowest street', done: { key: 'gate' } },
-    { said: 'His den is in the rock behind the inn. The gate stands at the west end of the lowest street', done: [{ open: 'den-street' }, { open: 'den-inn' }, { open: 'den-hall' }] },
+    { said: 'Ride the cable cart up to the town.', done: { at: [-32, -24, 32, 6, T - 1, T + 12] } },
+    { said: 'Owen Creed has the key to the mine. He is in the bunkhouse on the square.', done: [{ key: 'brass' }, { at: [...HALL, B.y - 1, T - 4] }] },
+    { said: 'Take the ice axe from the bunkhouse. It digs through snow.', done: [{ has: 'axe' }, { at: [...HALL, B.y - 1, T - 4] }] },
+    { said: 'Snow blocks the mine. Dig through it with the ice axe.', done: [{ open: 'mine-drift' }, { at: [...HALL, B.y - 1, T - 4] }] },
+    { said: 'Go down through the mine to the great hall.', done: { at: [HALL[0], HALL[1], HALL[2], HALL[3], B.y - 1, B.y + 2] } },
+    { said: 'Throw the lever in the hall. It opens the gate to the streets.', done: [{ pull: 'gates' }, { key: 'silver' }] },
+    { said: 'Go out to the top street. Cole Vance, in the store, has the key to the assay office.', done: { key: 'silver' } },
+    { said: 'Take the outside stairs down to the middle street, and open the assay office.', done: { open: 'b3-door' } },
+    { said: 'Nat Grimes, in the assay office, has the key to the church.', done: { key: 'iron' } },
+    { said: 'Go back up to the church on the square. Jory Flint is in there with the key to Marten’s den.', done: { key: 'gate' } },
+    { said: 'Ring the church bell. It brings the snow down and frees the ore cart. Stay under the roof.', done: [{ pull: 'bell' }, { open: 'den-hall' }, { open: 'den-street' }, { open: 'den-inn' }] },
+    { said: 'The slide has cleared the rails. Ride the ore cart down to Marten’s den.', done: [{ pull: 'ride' }, { open: 'den-hall' }, { open: 'den-street' }, { open: 'den-inn' }] },
+    { said: 'Open the gate to Marten’s den.', done: [{ open: 'den-hall' }, { open: 'den-street' }, { open: 'den-inn' }] },
   ],
   gates: [
-    { id: 'mine-gate', at: [15, -24.4], y: T, width: 3.2, height: 2.9, along: 'x', locked: 'brass', after: 0.34, hint: 'Locked. The shift boss has the key, in the bunkhouse' },
-    { id: 'track-drift', at: [24, 6.0], y: T, width: 2.4, height: 2.2, along: 'x', fall: 'snow', hint: 'The track lies under the snow. It would take a slide to clear it' },
+    { id: 'mine-gate', at: [15, -24.4], y: T, width: 3.2, height: 2.9, along: 'x', locked: 'brass', after: 0.34, hint: 'Locked. Owen Creed has the key, in the bunkhouse on the square' },
+    // The first drift lies right before it, a few steps from where the ice axe hangs: here he learns what the axe is for.
+    { id: 'mine-drift', at: [15, -23.3], y: T, width: 4.8, height: 2.3, along: 'x', fall: 'snow', hint: 'Deep snow. The ice axe from the bunkhouse digs through it' },
+    { id: 'track-drift', at: [24, 6.0], y: T, width: 2.4, height: 2.2, along: 'x', fall: 'snow', hint: 'The rails lie under deep snow. An ice axe digs through it, or a slide takes it' },
     { id: 'hall-gate', at: [-13.3, -1], y: A.y, width: 2.6, height: 2.6, along: 'x', locked: 'lever', stays: true, hint: 'It hangs on a chain. The lever is down in the hall' },
-    { id: 'den-hall', at: [-16.4, -7.9], y: B.y, width: 3, height: 2.8, along: 'z', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on the lowest street' },
-    { id: 'den-street', at: [-18.8, 17.4], y: C.y, width: 2.8, height: 2.7, along: 'x', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on this street' },
-    { id: 'den-inn', at: [-6.2, 17.2], y: C.y, width: 2.4, height: 2.6, along: 'x', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on this street' },
-    { id: 'drift', at: [10.8, 26.3], y: C.y, width: 2.8, height: 2.3, along: 'x', fall: 'snow', hint: 'The snow lies as high as the door. It would take a slide to clear it, or a blast' },
+    { id: 'den-hall', at: [-16.4, -7.9], y: B.y, width: 3, height: 2.8, along: 'z', locked: 'gate', hint: 'Marten’s own gate. Jory Flint has the key, in the church on the square' },
+    { id: 'den-street', at: [-18.8, 17.4], y: C.y, width: 2.8, height: 2.7, along: 'x', locked: 'gate', hint: 'Marten’s own gate. Jory Flint has the key, in the church on the square' },
+    { id: 'den-inn', at: [-6.2, 17.2], y: C.y, width: 2.4, height: 2.6, along: 'x', locked: 'gate', hint: 'Marten’s own gate. Jory Flint has the key, in the church on the square' },
+    { id: 'drift', at: [10.8, 26.3], y: C.y, width: 2.8, height: 2.3, along: 'x', fall: 'snow', hint: 'Deep snow. An ice axe digs through it' },
   ],
   land,
   houses,
@@ -362,9 +382,9 @@ export default {
   ],
   pulls: [
     { id: 'brake', on: 'cart', at: [-0.95, -1.35], y: 1.05, text: 'Let off the brake', fast: 'cart' },
-    { id: 'ride', on: 'ore', at: [0, 0], y: 0.5, text: 'Get in the ore cart', seat: 'ore', needs: 'bell', without: 'Its wheels are frozen to the rails. It wants a good shake' },
+    { id: 'ride', on: 'ore', at: [0, 0], y: 0.5, text: 'Get in the ore cart', seat: 'ore', needs: 'bell', without: 'Frozen to the rails. Ring the church bell: the slide shakes it loose' },
     // Whoever has climbed over the rail and dropped to the streets comes up by the mine, and finds its gate bolted on his side.
-    { id: 'bolt', at: [13.8, -24.6], y: T + 1.2, stand: [13.4, -31, 16.6, -24.4], text: 'Draw the bolt', opens: ['mine-gate'], sound: 'bolt' },
+    { id: 'bolt', at: [13.8, -24.6], y: T + 1.2, stand: [13.4, -31, 16.6, -24.4], text: 'Draw the bolt', opens: ['mine-gate', 'mine-drift'], sound: 'bolt' },
     { id: 'gates', at: [-12.2, -7.98], y: B.y + 1.3, text: 'Throw the lever', opens: ['hall-gate'], sound: 'lever', look: 'lever', face: 0 },
     { id: 'bell', in: 'church', at: [0.9, 6.0], y: 1.5, text: 'Ring the bell', slide: 'square', sound: 'bell', again: true },
   ],
@@ -418,7 +438,7 @@ export default {
     { id: 'square3', type: 'gunman', at: [19.8, -11.6], y: T, face: 180 },
     { id: 'tower', type: 'gunman', post: 'church/door', leash: 7, keeps: true }, // (up in the tower he wore the test player down before it had the first key)
     { id: 'bunk', type: 'gunman', name: 'Owen Creed', bounty: 60, post: 'bunks/table', leash: 5, keeps: true, carries: 'key-brass' },
-    { id: 'altar', type: 'shotgunner', post: 'church/altar', leash: 5, keeps: true },
+    { id: 'flint', type: 'shotgunner', name: 'Jory Flint', bounty: 130, post: 'church/altar', leash: 5, keeps: true, carries: 'key-gate' },
     // The mountain.
     { id: 'gallery', type: 'rifleman', at: [-13.4, -12], y: G, face: 90, hold: true },
     { id: 'hall1', type: 'gunman', at: [-5.6, -8.2], y: B.y, face: 0 },
@@ -439,12 +459,14 @@ export default {
     { id: 'c1', type: 'shotgunner', at: [-17.8, 29.6], y: C.y, face: 90 },
     { id: 'c2', type: 'gunman', at: [13.6, 30.4], y: C.y, face: 90, patrol: [[24.6, 30.8, C.y]] },
     { id: 'c3', type: 'gunman', post: 'lodge/bar', leash: 6, keeps: true },
-    // Snowed in since the last storm, with the den's key.
-    { id: 'flint', type: 'shotgunner', name: 'Jory Flint', bounty: 130, post: 'c3/table', leash: 5, keeps: true, carries: 'key-gate' },
+    // Snowed in since the last storm: nobody has to go there, and whoever digs finds shells and a tonic.
+    { id: 'snowed2', type: 'shotgunner', post: 'c3/table', leash: 5, keeps: true },
     { id: 'snowed', type: 'gunman', post: 'c3/room', leash: 5, keeps: true },
     { id: 'den', type: 'gunman', at: [-14.8, 9.4], y: C.y, face: 90 },
     { id: 'marten', type: 'boss', name: 'Abel Marten', bounty: 1200, at: [-7.4, 11], y: C.y, face: 90, fight: { kind: 'snow', posts: [
-      { at: [-25.6, 29.8], y: C.y, face: 270 }, { at: [4.2, 31.6], y: C.y, face: 90 }, { at: [28.4, 29.4], y: C.y, face: 90 }, { at: [16.4, 28.4], y: C.y, face: 90 }, { at: [-8.4, 9.2], y: C.y, face: 90 }, { at: [-14, 32], y: C.y, face: 270 }] } },
+      // One ring round his den: the cave, its two tunnels, the inn and the bit of street before them (Robin, 2026-12-28: "the boss was fleeing
+      // away too far"). They lay over 54 m of street before.
+      { at: [-6.4, 12.6], y: C.y, face: 90 }, { at: [-18.8, 9.6], y: C.y, face: 270 }, { at: [-20.6, 27.6], y: C.y, face: 0 }, { at: [-12.6, 30.6], y: C.y, face: 0 }, { at: [-1.4, 30.2], y: C.y, face: 90 }, { at: [-15.4, 8.8], y: C.y, face: 180 }], opens: ['den-street', 'den-inn'] } },
   ],
   pickups: [
     { kind: 'weapon-axe', in: 'bunks', at: [3.6, 2.4] },
@@ -479,9 +501,9 @@ export default {
     { kind: 'ammo-shotgun', in: 'c3', at: [3.6, 2.4] },
   ],
   stars: [
-    { in: 'church', at: [2.9, -5.9], y: 0.3, box: 'trunk', hint: 'The priest keeps a trunk by the altar in the church. Its lid shines. Open it.' },
-    { at: [18.6, -15.2], y: G, hint: 'Climb to where the water has stood still, over the frozen fall.' },
-    { at: [16.8, 30], y: C.y + 4.4, hangs: true, hint: 'Under the beams of a hanging house. Look up from the lowest street.' },
+    { in: 'church', at: [2.9, -5.9], y: 0.3, box: 'trunk', hint: 'In the church on the square at the top of the town, where the bell hangs. The trunk by the altar has a lid that shines. Open it.' },
+    { at: [18.6, -15.2], y: G, hint: 'In the great hall a waterfall has frozen on the east wall. Climb it with the ice axe.' },
+    { at: [16.8, 30], y: C.y + 4.4, hangs: true, hint: 'On the lowest street, toward the east end. Look up: it hangs under a house on beams. Shoot it down.' },
   ],
   secrets: [{ id: 'fall', at: [17.6, -13.6], size: [4.6, 5], y: G, name: 'The ledge over the frozen fall' }],
   scatter: {},

@@ -138,7 +138,10 @@ const lengthOf = (path, x, z) => {
   return n;
 };
 
-/** Of his places, the one that is far from the player, near for him, not past the player, and where he has not been. */
+/** Farther than this from the player, along the way there, a place is worth less with every metre: he hides, he does not leave (Robin, 2026-12-28). */
+const REACHED = 16;
+
+/** Of his places, the one that is out of the player's reach but not far, near for him, not past the player, and where he has not been. */
 function nextPost(g, e) {
   const f = e.fight;
   const p = g.player;
@@ -158,7 +161,8 @@ function nextPost(g, e) {
       if (Math.hypot(ax + (bx - ax) * k - p.x, az + (bz - az) * k - p.z) < 1.6 && Math.abs(p.y - e.y) < 2) past = 30;
       [ax, az] = [bx, bz];
     }
-    const score = Math.min(20, theirs ? lengthOf(theirs, p.x, p.z) : 20) - lengthOf(his, e.x, e.z) * 0.3 - past - (f.been[i] ?? 0) * 7;
+    const off = theirs ? lengthOf(theirs, p.x, p.z) : REACHED;
+    const score = Math.min(REACHED, off) - Math.max(0, off - REACHED) * 0.8 - lengthOf(his, e.x, e.z) * 0.3 - past - (f.been[i] ?? 0) * 7;
     if (score > top) {
       top = score;
       best = i;
@@ -324,6 +328,7 @@ const FIGHT = {
       if (e.onGround && g.traps.length - g.level.traps.length < F.traps) layTrap(g, e.x, e.y, e.z);
       f.cool = range(g.rng, ...F.every);
       f.mark = 0;
+      for (const id of f.opens) springOpen(g, id, e.id, events); // his own gates fly open before him
       if (f.posts.length) {
         runTo(e, nextPost(g, e));
         return running(g, e, F, dt);

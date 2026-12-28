@@ -1,0 +1,28 @@
+{
+  "name": "dug",
+  "category": "wave-17-dig-climb",
+  "gain": 0.569,
+  "use": "Silver Stair: the ice axe goes into a drift (slash with mat `snow`, or `dug`), at the blow, in the place of thud_dirt. Four files for four blows: never the same twice running. With the fourth, in the same instant, drift_go. Placed where it lands, reach 8 m, as the axe's other blows",
+  "variations": [
+    {
+      "file": "dug_1.wav",
+      "seconds": 0.461,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dug_2.wav",
+      "seconds": 0.448,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dug_3.wav",
+      "seconds": 0.443,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dug_4.wav",
+      "seconds": 0.468,
+      "peak_dbfs": -1
+    }
+  ]
+}

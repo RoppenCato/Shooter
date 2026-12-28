@@ -278,6 +278,9 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-28: "The circus level needs to be bigger and also have those massive tents with audience seats etc and swings comjng down feom
   the roof, flaming rings etc. Right now it looks more like the backstage of a circus."
 - 2026-12-28: "The hotell in the first level needs to have more bad guys, even in some bed rooms."
+- 2026-12-28, of Silver Stair: "It was confusing and hard to know where to go." Messages: "There should just be a notice like you get afterwards on the side of the screen." The boss: "I think its good that they flee
+  away and take cover etc, but it was kinda hard to track him down." Also the fences he could not jump, the ice axe and the drifts nobody explained, the clouds ("look kinda crap tbh") and the church he could not find.
+- 2026-12-28: "The main menu is also a bit weird and confusing ... Its like theres 2 menus overlapping somehow. You need to streamline it."
 
 ## Open questions
 

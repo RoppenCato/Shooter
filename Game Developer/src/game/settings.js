@@ -34,6 +34,7 @@ export const DEFAULTS = {
   hitmark: true,
   words: 1, // how big the words are while playing
   hints: true,
+  way: true, // the gold mark that shows the way
   beat: 0,
 };
 

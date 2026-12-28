@@ -1,9 +1,10 @@
-// The player's body: running, sprinting (Shift), crouching (Ctrl), jumping (Space), falling, climbing a ladder (walk
+// The player's body: running, sprinting (Shift), crouching (Ctrl), jumping (Space; over what is chest high he climbs while he pushes
+// at it in the air), falling, climbing a ladder (walk
 // into it; back off it or Ctrl to go down; Space lets go), and in a level with water (world.water: { y }, the
 // height of its surface) wading and swimming. A pure step: the same
 // body and the same keys give the same next body. The felt numbers are in src/data/player.js.
 
-import { moveBody, blockedAt } from './collide.js';
+import { moveBody, blockedAt, gather, hits } from './collide.js';
 import { PLAYER as P } from '../data/player.js';
 import { SHOW } from '../data/show.js';
 
@@ -55,6 +56,8 @@ export function makePlayer(spawn) {
     seatTurn: 0, // and how far he still has to turn to its front
     pull: null, // the lasso holds and pulls him: where to (src/sim/hands.js)
     swing: null, // he hangs on a swing in the great tent (src/sim/show.js)
+    bend: 0, // seconds he keeps his head down by himself: through a window
+    over: null, // he climbs over an edge: { y (its height), dx, dz (which way), t }
     leap: false, // he let go of one and flies: he falls slower until his feet are down
     offSwing: 0, // seconds until he can take hold of one again
   };
@@ -62,7 +65,7 @@ export function makePlayer(spawn) {
 
 /**
  * input: { fwd, strafe (-1..1), yaw, pitch (radians, where he looks), jump (pressed this step), crouch, sprint (held) }.
- * Events pushed: jump, land { speed, hurt, mat }, footstep { quiet, mat }, rung (a hand and a foot on a ladder), and in
+ * Events pushed: jump, over { mat } (his hands on an edge), land { speed, hurt, mat }, footstep { quiet, mat }, rung (a hand and a foot on a ladder), and in
  * water: splash { x, y, z, speed } (he comes into it from above), stroke (a swimmer's arm), footstep with mat "water".
  */
 export function stepPlayer(world, p, input, dt, events) {
@@ -95,7 +98,8 @@ export function stepPlayer(world, p, input, dt, events) {
   if (water && wetBefore === 0 && p.wet > 0 && p.vy < -2.5) events.push({ type: 'splash', x: p.x, y: water.y, z: p.z, speed: -p.vy });
 
   // Crouching: down at once, up only where there is room to stand. Not in water over the knee: his head stays out.
-  if (input.crouch && p.wet <= P.wadeCrouch) p.crouching = true;
+  p.bend = Math.max(0, p.bend - dt);
+  if ((input.crouch || p.bend > 0) && p.wet <= P.wadeCrouch) p.crouching = true;
   else if (p.crouching && !blockedAt(world, p.x, p.y, p.z, p.r, P.standHeight)) p.crouching = false;
   const target = p.crouching ? 1 : p.seat ? 0.42 : 0; // in a cart he sits: his eyes over its side
   const dc = dt / P.crouchTime;
@@ -214,7 +218,21 @@ export function stepPlayer(world, p, input, dt, events) {
       }
     }
   }
-  if (!p.ladder) {
+  // Over an edge: his feet come up to it, and he goes on.
+  if (p.over) {
+    const k = p.over;
+    k.t += dt;
+    if (p.ladder || k.t > 0.5 || p.y >= k.y) p.over = null;
+    else {
+      p.vy = Math.min(P.overSpeed, (k.y + 0.02 - p.y) / dt);
+      const along = p.vx * k.dx + p.vz * k.dz;
+      if (along < P.overPush) {
+        p.vx += k.dx * (P.overPush - along);
+        p.vz += k.dz * (P.overPush - along);
+      }
+    }
+  }
+  if (!p.ladder && !p.over) {
     // Deeper than he floats the water carries him: it takes the speed he came in with and lifts him to where
     // his shoulders are out. Above that he falls and stands as on land.
     if (water && p.y < floatY + 0.02) {
@@ -236,13 +254,27 @@ export function stepPlayer(world, p, input, dt, events) {
     p.vz = (p.z - z0) / dt;
   }
   if (p.hitHead && p.vy > 0) p.vy = 0;
+  if (p.over) {
+    if (p.y >= p.over.y) p.vy = 0;
+    if (p.y >= p.over.y || p.hitHead) {
+      // He is up: he goes on over it as he was going, even if a thin rail would hold him for a step.
+      if (!p.hitHead) {
+        p.vx = p.over.dx * Math.max(P.overPush, Math.abs(wx));
+        p.vz = p.over.dz * Math.max(P.overPush, Math.abs(wz));
+      }
+      p.over = null;
+    }
+  } else if (p.hitWall && !p.onGround && !p.swim && !p.ladder && !p.burden && !(p.snared > 0) && p.offLadder <= 0 && p.vy > -6 && top > 0) {
+    p.over = edgeBefore(world, p, wx / top, wz / top);
+    if (p.over) events.push({ type: 'over', mat: p.over.mat });
+  }
   let landed = 0;
   let up = 0;
   if (p.onGround && !jumped) {
     if (!wasGround && !p.swim) {
       landed = fallSpeed;
       const net = p.ground?.mat === 'net';
-      const hurt = fallSpeed > P.fallHurtSpeed && !net ? Math.round((fallSpeed - P.fallHurtSpeed) * P.fallHurtPerSpeed) : 0;
+      const hurt = fallSpeed > P.fallHurtSpeed && !net ? Math.round((fallSpeed - P.fallHurtSpeed) * P.fallHurtPerSpeed * (world.soft ? P.fallSoft : 1)) : 0;
       events.push({ type: 'land', speed: fallSpeed, hurt, mat: p.ground?.mat ?? 'ground' });
       // A net takes the fall and throws him up again.
       if (net && fallSpeed > NET.least) up = Math.min(NET.most, fallSpeed * NET.give);
@@ -284,6 +316,39 @@ export function stepPlayer(world, p, input, dt, events) {
   else if (p.crouching) p.noise = P.noiseCrouch;
   else if (p.sprinting) p.noise = P.noiseSprint;
   else p.noise = P.noiseRun;
+}
+
+const BEFORE = [];
+
+/**
+ * The edge he pushes at in the air, near enough over his feet to climb over, with room for him on it (bent, if he must), or
+ * null. Not where a wall nobody sees stands on it, and not one of glass.
+ */
+function edgeBefore(world, p, dx, dz) {
+  // Square to the wall, as his body is: the side he pushes at more.
+  const [sx, sz] = Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz)];
+  if (Math.abs(dx * sx + dz * sz) < 0.5) return null;
+  const x = p.x + sx * 0.25;
+  const z = p.z + sz * 0.25;
+  const near = gather(world, x - p.r, z - p.r, x + p.r, z + p.r, BEFORE);
+  let y = p.y;
+  let mat = null;
+  for (let again = true; again; ) {
+    again = false;
+    for (const b of near) {
+      if (!hits(b, x - p.r, y, z - p.r, x + p.r, y + P.crouchHeight, z + p.r)) continue;
+      if (b.mat === 'edge' || b.mat === 'glass' || b.air || b.y1 - p.y > P.overReach) return null;
+      y = b.y1;
+      mat = b.mat;
+      again = true;
+    }
+  }
+  if (mat === null) return null;
+  // Not where he would knock his head on the way up; where there is no room to stand (a window) he bends first.
+  if (blockedAt(world, p.x, y, p.z, p.r, P.crouchHeight)) return null;
+  if (blockedAt(world, x, y, z, p.r, P.standHeight) || blockedAt(world, p.x, y, p.z, p.r, P.standHeight)) p.bend = 0.3;
+  if (blockedAt(world, x, y, z, p.r, p.h) || blockedAt(world, p.x, y, p.z, p.r, p.h)) return null;
+  return { y, dx: sx, dz: sz, t: 0, mat };
 }
 
 /** One step on the rope: up to over what it holds, then onto it; or straight up to it, where there is nothing to stand on. */

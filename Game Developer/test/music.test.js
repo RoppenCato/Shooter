@@ -189,6 +189,7 @@ describe('the sounds a level names', () => {
     const gates = data.gates ?? [];
     const names = [
       ...gates.map((q) => q.sound ?? (q.fall === 'snow' ? 'drift_go' : q.fall ? 'rock_fall' : 'gate_open')),
+      ...gates.filter((q) => q.fall === 'snow').map(() => 'dug'),
       ...(data.pulls ?? []).map((q) => OF[q.sound]),
       ...(data.ear?.starts ? ['engine_start', 'steam_engine'] : []),
     ].filter(Boolean);

@@ -164,6 +164,7 @@ export function stepGame(g, input, dt = STEP) {
     }
     else if (input.use && g.prompt) {
       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
+      else if (g.prompt.kind === 'drift') input = { ...input, weapon: 'axe' };
       else if (g.prompt.kind === 'pull') g.prompt.can && pull(g, g.prompt.pull, events);
       else if (g.prompt.kind === 'swing') takeSwing(g, g.prompt.swing, events);
       else if (g.prompt.kind === 'place') events.push({ type: 'opens', id: g.prompt.id, page: g.prompt.opens });
@@ -524,7 +525,7 @@ function findUse(g) {
       // A hatch lies flat: it is reached from on top of it and from under it, as from a ladder.
       const gap = p.y >= d.y1 - 0.3 ? p.y - d.y1 : d.y0 - (p.y + p.h);
       if (dist > 1.5 || gap > 1.3) continue;
-    } else if (dist > P.useReach || p.y > d.y1 || p.y + p.h < d.y0) continue;
+    } else if (dist > P.useReach + (d.fall === 'snow' ? 1 : 0) || p.y > d.y1 || p.y + p.h < d.y0) continue; // (a drift's foot lies a metre before it)
     // A hidden door nobody has opened yet is found only by a man who stands right at it.
     if (d.secret && !d.found && dist > 1.5) continue;
     const dot = dist > 0.01 ? (dx * f[0] + dz * f[2]) / dist : 1;
@@ -558,9 +559,14 @@ function findUse(g) {
   const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : best.kind === 'secret' ? best.name : best.kind === 'gate' ? 'gate' : 'door';
   let text = best.open ? `Close the ${name}` : best.kind === 'secret' ? `Push the ${name}` : `Open the ${name}`;
   let can = true;
+  // A drift is dug with the ice axe: E takes it into the hand, and then Mouse 1 strikes.
+  if (best.fall === 'snow' && !best.open && g.weapons.owned.axe) {
+    const ready = g.weapons.current === 'axe' && !g.weapons.swap;
+    return { kind: 'drift', door: best, id: best.id, text: ready ? 'Dig through the snow' : 'Take the ice axe and dig', key: ready ? 'fire' : 'use', can: true };
+  }
   if (best.locked) {
     can = !!g.keys[best.locked];
-    text = can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? (best.fall ? 'The rock has come down here. It takes dynamite' : `Locked. It needs the ${best.locked} key`);
+    text = can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? (best.fall === 'snow' ? 'Deep snow. An ice axe digs through it' : best.fall ? 'The rock has come down here. It takes dynamite' : `Locked. It needs the ${best.locked} key`);
   }
   return { kind: 'door', door: best, id: best.id, text, can };
 }

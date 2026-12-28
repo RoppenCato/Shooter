@@ -82,6 +82,7 @@ built so, and the others follow when Robin says the length is right.
 - **Parts** (`sim/parts.js`): a level's `parts: [{ said, done }]`, `done` one of `{ key }`, `{ down: 'an outlaw' }`, `{ open:
   'a door' }`, `{ at: [west, north, east, south] }`. The corner of the screen says one part at a time; after the last one, the
   wanted man. A part that is done before its turn is passed over.
+  Since 2026-12-28 also `{ has: 'axe' }` (a weapon he owns) and `way: [...]` (where the gold mark sends him, when that is not the end itself).
   `done` may be a list of these: any one ends the part (the front door's key, or a way in he found himself). A part done before its turn is passed over.
 - **Keys**: brass, iron, gate, silver, gold (`src/data/pickups.js`). A door the house's plan leaves standing open is shut where a level locks it.
 - **He gets up where the last part ended**: 1.5 s after a part is done with nobody shooting at him, his feet on the ground and
@@ -96,6 +97,10 @@ built so, and the others follow when Robin says the length is right.
 - **Rock that has come down** (a gate with `fall: true`; `charge`: the box of dynamite drawn before it): no key opens it, any blast of the player's or an outlaw's
   within 2.6 m does. It never comes back.
 - **Snow that has drifted together** (a gate with `fall: 'snow'`): soft mounds before a door or over a track. A slide that runs over it takes it along (`src/sim/snow.js`), and so does a blast.
+  **The ice axe digs it away** (2026-12-28; Robin: "I also didnt figure out how to get rid of those piles of snow"; the way is mine): four blows (`DRIFT.blows`, `dig` in `src/sim/snow.js`), either
+  button, and the heap sinks with each. Before one, E takes the axe into his hand, and then the prompt shows the key that fires. Without the axe it says what is needed. Event `dug { left }`.
+- **The gold mark** (`src/sim/way.js`, drawn by `src/ui/waymark.js`; 2026-12-28; Robin: "hard to know where to go"; mine): reads the part's own `done` (the man with the key, the
+  key, the door, the rope) and the way there from a table of distances made a slice at a time. Nothing in the rules reads it. Once the wanted man fights, it is on him alone.
 - **What one pulls** (`pulls`) is had from 2.5 m, looking at it, and since 2026-12-28 never through a wall or a shut door (`test/pulls.test.js` stands beside every one in every level).
   `stand: [w, n, e, s]`: a bolt, had only from its own side. `look: 'lever'`: an iron lever with a red grip that swings over. `needs`: another pull first, and `without` says why.
 - **A part's place** (`at` in `parts`) may have heights too: `[w, n, e, s, from, to]`, for floors over one another.
@@ -143,8 +148,11 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
 
 ## The numbers that are felt (all "mine" until Robin has played them)
 
-- **The player** (`data/player.js`): runs 5.4 m/s, sprints 7.4 (forward only, not with the sights up or something heavy in his arms, never tired), crouched 2.6; jumps about 1.05 m; a fall
-  hurts from about 4 m; heard at 10 m running (13 until 2026-12-24), 15 m sprinting, not at all crouched (the quiet way since Shift is the sprint); reaches 2.4 m with
+- **The player** (`data/player.js`): runs 5.4 m/s, sprints 7.4 (forward only, not with the sights up or something heavy in his arms, never tired), crouched 2.6; jumps about 1.05 m, and since
+  2026-12-28 **heaves himself over anything up to 1.45 m** in one jump (Robin: "i couldnt jump fences to reach lower areas"; every fence was 5 cm higher than the jump; `overReach` and the rest in
+  `data/player.js`, `edgeBefore` in `sim/player.js`; event `over`), also in through a broken window; never over an `edge` or glass.
+  The unseen `air` over a rail is taken away where there is ground to land on within 4.3 m all along it (`openRails` in `sim/level.js`; not on the train); over a chasm, deep water or a deadly drop it stays, in every level alike. A fall
+  hurts from about 4 m, less than half as much in a level with snow (`fallSoft` 0.45); heard at 10 m running (13 until 2026-12-24), 15 m sprinting, not at all crouched (the quiet way since Shift is the sprint); reaches 2.4 m with
   E; 100 health.
 - **The guns** (`data/weapons.js`): six-shooter 34 a shot, 6 rounds, fan = three times as fast and six times as wild;
   repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
@@ -518,9 +526,10 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
 - **What carries men** (`src/sim/lifts.js`, a level's `lifts`): a cart on a cable goes by itself and takes whoever stands in it, the player and outlaws alike; `twin` hangs on
   the same rope and comes down as the other goes up. A cart on `rail` waits for its rider: E gets in, he sits, looks and shoots, and it runs by the slope. It turns with its
   track (`src/data/rail.js`) and lets him out at the end. Events: `ride` with `what`: `in`, `go`, `tower`, `fast`, `stop`.
+  The unseen walls of a station are open where a cart passes (2026-12-28: one struck everybody out of the cart). `test/snow.test.js` rides up and lets nothing jolt him.
 - **What one pulls** (`pulls`): E on a brake (the cable cart runs at 6 instead of 2.8 m a second), on a bell's rope. Event `pulled`.
 - **The slide** (`src/sim/snow.js`, numbers in `src/data/snow.js`): the bell or a blast lets the snow go high up. After 3.2 s it comes down over the streets at 13 m a second.
-  Who stands under a roof is safe. In it: 55 off the player's health, a third off a wanted man's, every other man is gone. Once a level.
+  Until then a line in the corner says so and stays as long as the danger. Who stands under a roof is safe. In it: 55 off the player's health, a third off a wanted man's, every other man is gone. Once a level.
 - **Bear traps** (`traps`): hold him 1.6 s and take 14; a ball beside one sets it off; they catch only the player.
 - **Ice to climb** (`ice`): with the ice axe, Mouse 2 held before it, he climbs. The axe chops with Mouse 1 (82, slow) and hooks a man off his feet with Mouse 2 where there is no ice.
 - **A fall into the cloud** is a fall into the canyon. The cloud itself hurts nobody.
@@ -532,12 +541,14 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   and its bell, the mine's mouth, and a pit with a rail round it, through which the day falls into the great hall in the mountain. Three streets hang one under the other,
   their houses on the rock's side and out over the edge on legs of their own, joined by open stairs and by tunnels through the rock. **The ore cart** goes from the square out
   over the roofs, in a wide bend over the cloud, into the rock and down to the hall (33 s, up to 7 m a second). The boss, **Abel Marten**, a trapper ($1200), lives in a den
-  behind the lowest street: one shot, then he must load; when the snow flies he is at another of his six places, and a trap lies where he stood. 30 outlaws. The ice axe
-  lies in the bunk house. Hidden: the ledge over the frozen fall. Par 19 minutes. **Since 2026-12-28 in ten parts** (Robin: "Make the other levels longer. THis was a
-  great change."; the way is mine): up in the cart · the shift boss Owen Creed (the bunkhouse on the square) has the mine's key · down to the hall · a lever there lifts the
-  gate to the streets · the storekeeper Cole Vance on the top street has the assay office's key · its clerk Nat Grimes has the church's · the bunkhouse on the lowest street
-  lies behind a drift, so up again and ring the bell: the slide clears it · it has shaken the ore cart loose too: down in that · Jory Flint, snowed in, has the den's key ·
-  the den, whose three gates were shut. Who drops from the square to the streets without the first key comes up through the mine and draws the bolt on its gate.
+  behind the lowest street: one shot, then he must load; when the snow flies he is at another of his six places, and a trap lies where he stood. **Since 2026-12-28 those places lie in a ring
+  round his den** (Robin: "the boss was fleeing away too far ... it was kinda hard to track him down"): before, up to 54 m apart, now the next one is never far (`REACHED` in `sim/bosses.js`), his own gates fly
+  open before him, and a red mark shows where he is once he has been out of sight for a second. Hunted for three minutes in the test he is 14 m off at the most. 30 outlaws. Par 19 minutes. Hidden: the ledge over the
+  frozen fall. **In thirteen short parts since 2026-12-28** (Robin: "It was confusing and hard to know where to go."; the way is mine): up in the cart · the shift boss Owen Creed (the bunkhouse on the
+  square) has the mine's key · the ice axe hangs in the same house · a drift lies before the mine's mouth: here he learns to dig · down to the hall · a lever there lifts the gate to the streets · the
+  storekeeper Cole Vance on the top street has the assay office's key · in there Nat Grimes has the church's · **the church on the square**: Jory Flint stands at its altar with the den's key, and the star's
+  trunk is beside him · ring the bell: the slide frees the ore cart · down in that · the den. **Five signposts** (`snow.posts`: `{ at, y, boards: [[words, [x, z]]] }`; each board points at its place)
+  stand where ways part. Who goes over a rail to the streets without the first key comes up through the mine and draws the bolt, which clears the drift too.
 - **The Paper Circus** (night), since 2026-12-27 (Robin: "Oh do the circus. I want it to have lots of those
   "papercut figures" style"), and all in engraved paper since the same day (Virgil, AD). 116 by 121 m inside a fence. He
   walks in **through a jester's mouth** as high as a house. North from there: **the midway** (a ticket booth, stalls for

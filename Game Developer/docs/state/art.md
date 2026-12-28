@@ -673,7 +673,7 @@ goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist li
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
-(`src/view/snow.js`, `rails.js`). 
+(`src/view/snow.js`, `rails.js`), and since 2026-12-28 the five signposts (`signTexture` there; asked for in his hand).
 
 **The ice axe and the frozen falls are his** (the same day, his commit 5d753e7): `assets/models/axe/` (352 KB, 7 300 triangles, 5 draws), its hands in `makeAxe` (`src/view/tricks.js`):
 two chops turn about, the hook, and up the ice hand over hand, by how far he has climbed and not by the clock; down, the same backwards. `BITES` counts each bite as it is seen: the

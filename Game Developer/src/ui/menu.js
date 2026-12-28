@@ -4,6 +4,10 @@
 // do on a click. The boards are pictures (assets/menu/signs, painted by tools/boards), the words on them live letters;
 // how it looks is ui.css. The words are in docs/names.md.
 //
+// The way through it (Robin, 2026-12-28: "Its like theres 2 menus overlapping somehow. You need to streamline it."; the answer is
+// "mine"): one main menu. Its first board plays, and says which level; the ranch is a place one can go to, by its own name, and no second
+// menu: there are its board and its rack, and Esc offers what it offers in any level. Every way out says where it goes.
+//
 // The keyboard works everywhere: the arrows go from one thing to the next, Enter presses it, Esc goes back.
 
 import { AMMO, CARRY, WEAPONS } from '../data/weapons.js';
@@ -49,7 +53,7 @@ function h(tag, attrs = {}, ...kids) {
 
 /**
  * ctx: { title, levels, save(), settings, qualityNow, skyName(level), now(), start(index), home() (to the ranch), atHome(),
- *        resume(), restart(), leave(), setBelt(ids), set(key, value), act(name), click(), knock(), again() }
+ *        resume(), restart(), leave() (to the main menu), parked() (the level he left), goOn() (with it), setBelt(ids), set(key, value), act(name), click(), knock(), again() }
  */
 export function makeMenu(root, ctx) {
   root.boards = BOARDS;
@@ -59,6 +63,7 @@ export function makeMenu(root, ctx) {
   let page = 'mouse';
   let picked = null; // which level is looked at in the list
   let gun = null; // which weapon is looked at on the belt's page
+  let cameFrom = 'levels'; // the page the belt goes back to
   let going = null; // the level he is on his way to: the belt's page rides out to it; null when he only looks at his rack
   let waiting = null; // { id, place }: a key is about to be pressed for this
   let said = ''; // a line under the keys: what the last change took away
@@ -91,6 +96,7 @@ export function makeMenu(root, ctx) {
   /** Off to a level: by way of the belt, when there is something to choose. */
   const ride = (i) => {
     if (owned(ctx.save()).length < 2) return ctx.start(i);
+    cameFrom = screen;
     going = i;
     gun = null;
     show('belt');
@@ -201,14 +207,17 @@ export function makeMenu(root, ctx) {
 
   const SCREENS = {
     title: () => {
+      const left = ctx.parked();
       const i = next();
       const level = ctx.levels[i];
-      const any = Object.keys(ctx.save().levels).length > 0;
       const man = boss(level);
+      const to = (l, m) => `${l.name}${m ? `: ${m.name}, ${money(worth(m))}` : ''}`;
       return hang('front',
         h('h1', {}, h('img', { src: titleBoard, alt: ctx.title })),
-        pick(any ? 'Continue' : 'Start', () => ctx.home(), 'first at', !any ? 'At your ranch' : allDone() ? 'Every one of them is paid' : man ? `Next: ${man.name}, ${money(worth(man))}` : level.name),
+        left ? pick('Go on', () => ctx.goOn(), 'first at', `${left.name}, where you left it`)
+          : allDone() ? pick('Play', () => show('levels'), 'first at', 'Every one of them is paid. Pick any') : pick('Play', () => ride(i), 'first at', to(level, man)),
         pick('Levels', () => show('levels')),
+        ctx.hasHome ? pick('Your ranch', () => ctx.home()) : null,
         pick('Settings', () => show('settings', 'title')),
         pick('How to play', () => show('how', 'title')));
     },
@@ -297,7 +306,7 @@ export function makeMenu(root, ctx) {
             h('div', { class: 'job gun on fixed' }, h('span', {}, WEAPONS.knife.name), cap(1)),
             rows),
           h('p', { class: 'room' }, full ? `The knife and ${number(CARRY).toLowerCase()} more is all you can carry. Press one to leave it at home.` : `Room for ${number(CARRY - belt.length).toLowerCase()} more.`),
-          pick('Back', () => (level ? show('levels') : ctx.resume()), 'small')),
+          pick('Back', () => (level ? show(cameFrom) : ctx.resume()), 'small')),
         hang('wanted', told(), level ? pick('Ride out', () => ctx.start(going), 'first at held', `To ${level.name.replace(/^The /, 'the ')}`) : pick('That will do', () => ctx.resume(), 'at held')));
     },
 
@@ -347,19 +356,18 @@ export function makeMenu(root, ctx) {
       const now = ctx.now();
       if (ctx.atHome()) {
         return hang('pause', head('Your ranch'),
-          pick('Back to it', () => ctx.resume(), 'at'),
-          pick('Levels', () => show('levels')),
+          pick('Stay here', () => ctx.resume(), 'at'),
           pick('Settings', () => show('settings', 'pause')),
           pick('How to play', () => show('how', 'pause')),
-          pick('Leave', () => ctx.leave()));
+          pick('Main menu', () => ctx.leave()));
       }
       return h('div', { class: 'pair' },
         hang('pause', head('Paused'),
-          pick('Back to it', () => ctx.resume(), 'at'),
+          pick('Keep playing', () => ctx.resume(), 'at'),
           pick('Start again', () => ctx.restart()),
           pick('Settings', () => show('settings', 'pause')),
           pick('How to play', () => show('how', 'pause')),
-          pick('Home to the ranch', () => ctx.home())),
+          pick('Main menu', () => ctx.leave())),
         h('aside', { class: 'card so-far' },
           h('h3', {}, now.name),
           h('p', { class: 'goal' }, now.goal),
@@ -404,8 +412,8 @@ export function makeMenu(root, ctx) {
             s.falls ? entry('Got up again', s.falls === 1 ? 'once' : `${s.falls} times`) : null)),
         pick('Home to the ranch', () => ctx.home(), 'at'),
         h('div', { class: 'side' },
-          pick('Do it again', () => ctx.restart(), 'small'),
-          ctx.levels[after] ? pick('On to the next', () => ride(after), 'small') : null));
+          ctx.levels[after] ? pick('Next level', () => ride(after), 'small') : pick('Play it again', () => ctx.restart(), 'small'),
+          pick('Main menu', () => ctx.leave(), 'small')));
     },
 
     dead: () =>
@@ -417,7 +425,7 @@ export function makeMenu(root, ctx) {
           data.stars ? stars(data.found, data.stars) : null),
         data.place ? pick('Get up', () => ctx.getUp(), 'at', 'where you last stood safe') : pick('Get up', () => ctx.restart(), 'at'),
         data.place ? pick('From the start', () => ctx.restart()) : null,
-        pick('Home to the ranch', () => ctx.home())),
+        pick('Main menu', () => ctx.leave())),
   };
 
   function show(name, from) {
@@ -456,7 +464,7 @@ export function makeMenu(root, ctx) {
     if (e.code === 'Escape') {
       if (screen === 'how' || screen === 'settings') show(back);
       else if (screen === 'levels') ctx.atHome() ? ctx.resume() : ctx.leave();
-      else if (screen === 'belt') going === null ? ctx.resume() : show('levels');
+      else if (screen === 'belt') going === null ? ctx.resume() : show(cameFrom);
       return;
     }
     const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.code];

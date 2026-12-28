@@ -60,6 +60,7 @@ export const PAGES = [
       { key: 'crossSize', name: 'Size of the crosshair', slide: 0.1, say: pct },
       { key: 'hitmark', name: 'Mark when you hit', on: ['No', 'Yes'] },
       { key: 'words', name: 'Size of the words while playing', slide: 0.05, say: pct },
+      { key: 'way', name: 'Show the way with a gold mark', on: ['No', 'Yes'] },
       { key: 'hints', name: "Tell the guns' keys and other ways", on: ['No', 'Yes'] },
       { key: 'beat', name: 'Guns on the beat (a test)', pick: [[0, 'Off'], [1, 'In time'], [2, 'Locked']] },
       { act: 'forget', name: 'Cleared levels, times and stars', word: 'Forget them all', sure: 'Sure? Press again' },

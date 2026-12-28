@@ -26,6 +26,7 @@ import { loadSettings, saveSettings } from './game/settings.js';
 import { readLayout } from './game/keys.js';
 import { loadSave, storeSave } from './game/storage.js';
 import { makeHud } from './ui/hud.js';
+import { makeWaymark } from './ui/waymark.js';
 import { makeMenu } from './ui/menu.js';
 import { makeSound } from './audio/sound.js';
 
@@ -77,6 +78,7 @@ const canvas = document.getElementById('view');
 const view = createView(canvas, { quality: qualityNow, fov: settings.fov, bright: settings.bright, sharp: settings.sharp, shake: settings.shake });
 const hud = makeHud(document.getElementById('hud'), settings);
 hud.size();
+const waymark = makeWaymark(document.getElementById('hud'), settings);
 for (const face of ['Fork', 'Slab', 'Slab Thin']) document.fonts?.load(`16px 'Shooter ${face}'`); // so no word is first seen in other letters
 readLayout();
 // ?vol=0: the sound runs and nothing is heard (the AI's check that the sound's own code holds; docs/tests.md).
@@ -133,6 +135,7 @@ view.onSmall = (what, at, strength, by) => {
   if (g) sound.small(g, what, at, strength, by);
 };
 let place = null; // the game as it stood when the last part of a long level ended: he gets up there (src/sim/parts.js)
+let parked = null; // { level, place }: a level he left for the main menu, to go on with (kept while the page is open)
 let landedT = 0; // seconds after he got up in which the fall of men long dead is not heard
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;
@@ -160,11 +163,15 @@ const menu = makeMenu(document.getElementById('menu'), {
   now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, par: g.level.par, hard: DIFFICULTY[g.difficulty].name, hints: goalDown(g) && starsLeft(g) ? hints(g) : [] }),
   start,
   home,
+  hasHome: !!ranch,
   atHome: () => !!g && g.level === ranch,
   resume,
   restart: () => (keepTry(), begin(g?.level ?? levels[levelIndex])),
   getUp: () => (keepTry(), begin(g?.level ?? levels[levelIndex], place)),
   leave,
+  /** The level he left for the main menu, or null; and going on with it. */
+  parked: () => parked?.level ?? null,
+  goOn: () => begin(parked.level, parked.place),
   setBelt(ids) {
     save = setBelt(save, ids);
     storeSave(save);
@@ -228,6 +235,7 @@ function begin(level, from = null) {
   if (view.level !== level) view.setLevel(level, seed);
   else view.restart(seed);
   if (from?.id !== level.id) from = null;
+  parked = null;
   g = from ? fromPlace(level, from) : createGame(level, { seed, difficulty: settings.difficulty, carry: params.get('guns') === '1' ? ALL_GUNS : carried(save) });
   place = from;
   landedT = from ? 2.5 : 0;
@@ -245,6 +253,7 @@ function begin(level, from = null) {
   input.setLook(yaw, 0);
   cloth.firstElementChild.textContent = level.circus ? 'Lighting the lamps' : 'Saddling up'; // while something of it is still fetched
   hud.start(g);
+  waymark.start(from ? 0 : 5);
   hud.show(true);
   menu.hide();
   mode = 'playing';
@@ -286,8 +295,10 @@ function keepTry() {
   storeSave(save);
 }
 
+/** To the main menu. A level he is in the middle of is kept there, to go on with from the last safe place. */
 function leave() {
   keepTry();
+  if (g && g.level !== ranch && g.status !== 'cleared' && place?.id === g.level.id) parked = { level: g.level, place };
   mode = 'menu';
   g = null;
   ending = null;
@@ -322,6 +333,7 @@ function step() {
     heldAgo = 0;
   }
   hud.onEvents(g, events);
+  waymark.onEvents(events);
   sound.onEvents(g, events);
   for (const ev of events) {
     if (ev.type === 'rest') place = keepPlace(g);
@@ -421,6 +433,7 @@ function frame(real) {
   input.setZoom(view.zoom);
   input.setSights(WEAPONS[g.weapons.current].alt.mode === 'aim');
   hud.update(g, running ? dt : 0, view.camera.fov, canvas.clientHeight, !!lastInput?.alt);
+  waymark.update(g, running ? dt : 0, view.camera, canvas.clientWidth, canvas.clientHeight);
 
   // How the picture runs. One step down in sharpness, once, when this computer cannot keep up ("mine").
   meter.frames += 1;
