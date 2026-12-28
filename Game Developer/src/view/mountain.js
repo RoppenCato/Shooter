@@ -21,6 +21,7 @@ import { chill, skyLit, rgb } from './batch.js';
 import { buildCaves } from './caves.js';
 import { SOULS } from '../data/souls.js';
 import { LOWWATER } from '../data/lowwater.js';
+import { CAMPS } from '../data/camps.js';
 import { PALETTE } from '../data/skies.js';
 import { makeRng, range, next, hash } from '../sim/rand.js';
 
@@ -30,7 +31,7 @@ const GRASS = PALETTE.grass.map((c) => rgb(c, 1.18));
 const MEADOW = PALETTE.leaves.map((c) => rgb(c, 1.3)); // by water the grass is green (a stand-in of Wade, GD's)
 const MUD = [0.13, 0.2, 0.21]; // the lake's bed
 /** The plans this picture knows how to dress: the mountain hotel's and the lake village's. */
-const OWN = { ...GRAND, ...LAKE, ...CLIFF, ...SOULS, ...LOWWATER };
+const OWN = { ...GRAND, ...LAKE, ...CLIFF, ...SOULS, ...LOWWATER, ...CAMPS };
 
 const sstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -873,6 +874,44 @@ function beam(batch, mat, a, b, w, h, o) {
   batch.add(mat, beamGeo, m, { flat: true, ...o });
 }
 
+const WHITE = [1.0, 0.97, 0.9];
+const POLISH = [1.15, 0.85, 0.62];
+/** A hand rail: painted white out of doors on a house and polished wood within, with slim balusters; bare timber on anything else. */
+export function railing(batch, b, sky, house) {
+  const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
+  const cx = (b.x0 + b.x1) / 2;
+  const cz = (b.z0 + b.z1) / 2;
+  const len = alongZ ? b.z1 - b.z0 : b.x1 - b.x0;
+  const mat = house ? (sky > 0.45 ? 'cream' : 'darkWood') : 'post';
+  const tint = house ? (sky > 0.45 ? WHITE : POLISH) : [1.05, 0.95, 0.85];
+  const o = { tint, sky: Math.max(0.25, sky) };
+  const t = house ? 0.035 : 0.05;
+  const high = b.y1 - b.y0;
+  for (const [y, th] of [[b.y1 - 0.07, 0.07], [b.y1 - Math.min(0.55, high * 0.5), 0.045]]) {
+    if (alongZ) batch.box(mat, cx - t, y, b.z0, cx + t, y + th, b.z1, o);
+    else batch.box(mat, b.x0, y, cz - t, b.x1, y + th, cz + t, o);
+  }
+  const n = Math.max(1, Math.round(len / (house ? 1.25 : 1.9)));
+  for (let k = 0; k <= n; k++) {
+    const f = k / n;
+    const px = alongZ ? cx : b.x0 + t + (b.x1 - b.x0 - 2 * t) * f;
+    const pz = alongZ ? b.z0 + t + (b.z1 - b.z0 - 2 * t) * f : cz;
+    batch.box(mat, px - t, b.y0, pz - t, px + t, b.y1 - 0.02, pz + t, o);
+  }
+  // Slim balusters between a house's posts.
+  if (house && high < 1.3) {
+    const m = Math.max(1, Math.round(len / 0.16));
+    for (let k = 1; k < m; k++) {
+      const f = k / m;
+      const px = alongZ ? cx : b.x0 + len * f;
+      const pz = alongZ ? b.z0 + len * f : cz;
+      batch.box(mat, px - 0.014, b.y0 + 0.06, pz - 0.014, px + 0.014, b.y1 - 0.07, pz + 0.014, o);
+    }
+    if (alongZ) batch.box(mat, cx - t, b.y0 + 0.03, b.z0, cx + t, b.y0 + 0.07, b.z1, o);
+    else batch.box(mat, b.x0, b.y0 + 0.03, cz - t, b.x1, b.y0 + 0.07, cz + t, o);
+  }
+}
+
 /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
 export function dress(level, batch, probe, drawTrim, bare) {
   const theirs = new Set(level.view.houses.filter((h) => OWN[h.plan]?.drawn).map((h) => h.id));
@@ -880,8 +919,7 @@ export function dress(level, batch, probe, drawTrim, bare) {
     const plan = OWN[h.plan];
     if (plan && !plan.drawn) drawTrim(batch, plan, h.at[0], h.at[1], level.snow ? { ...landCoat(level, h.id, bare), clad: true } : landCoat(level, h.id, bare), h.y ?? 0, (h.deg ?? 0) / 90);
   }
-  const WHITE = [1.0, 0.97, 0.9];
-  const POLISH = [1.15, 0.85, 0.62];
+  const rough = new Set(level.view.houses.filter((h) => OWN[h.plan]?.rough).map((h) => h.id)); // pieces by the way (src/data/camps.js)
   for (const b of level.world.boxes) {
     if ((level.queen && mine(b)) || theirs.has(b.building)) continue; // Virgil, AD's bridge, and the rails and bars of a house he draws
     const alongZ = b.z1 - b.z0 > b.x1 - b.x0;
@@ -908,7 +946,7 @@ export function dress(level, batch, probe, drawTrim, bare) {
     // A hand rail: a bar on posts with a second bar half way down. Painted white out of doors on a house, polished
     // wood within, bare timber on the mountain.
     const sky = probe(cx, b.y1 + 0.1, cz);
-    const house = !!b.building;
+    const house = !!b.building && !rough.has(b.building);
     // Under the graveyard and in its cathedral a rail is wrought iron.
     if (level.land.built && /^(under|cathedral)$/.test(b.building ?? '')) {
       const o = { tint: [0.3, 0.31, 0.35], sky: 0.1 };
@@ -918,34 +956,7 @@ export function dress(level, batch, probe, drawTrim, bare) {
       for (const y of [b.y0 + 0.08, b.y1 - 0.09]) put(0, y, len, y + 0.05, 0.022);
       continue;
     }
-    const mat = house ? (sky > 0.45 ? 'cream' : 'darkWood') : 'post';
-    const tint = house ? (sky > 0.45 ? WHITE : POLISH) : [1.05, 0.95, 0.85];
-    const o = { tint, sky: Math.max(0.25, sky) };
-    const t = house ? 0.035 : 0.05;
-    const high = b.y1 - b.y0;
-    for (const [y, th] of [[b.y1 - 0.07, 0.07], [b.y1 - Math.min(0.55, high * 0.5), 0.045]]) {
-      if (alongZ) batch.box(mat, cx - t, y, b.z0, cx + t, y + th, b.z1, o);
-      else batch.box(mat, b.x0, y, cz - t, b.x1, y + th, cz + t, o);
-    }
-    const n = Math.max(1, Math.round(len / (house ? 1.25 : 1.9)));
-    for (let k = 0; k <= n; k++) {
-      const f = k / n;
-      const px = alongZ ? cx : b.x0 + t + (b.x1 - b.x0 - 2 * t) * f;
-      const pz = alongZ ? b.z0 + t + (b.z1 - b.z0 - 2 * t) * f : cz;
-      batch.box(mat, px - t, b.y0, pz - t, px + t, b.y1 - 0.02, pz + t, o);
-    }
-    // Slim balusters between a house's posts.
-    if (house && high < 1.3) {
-      const m = Math.max(1, Math.round(len / 0.16));
-      for (let k = 1; k < m; k++) {
-        const f = k / m;
-        const px = alongZ ? cx : b.x0 + len * f;
-        const pz = alongZ ? b.z0 + len * f : cz;
-        batch.box(mat, px - 0.014, b.y0 + 0.06, pz - 0.014, px + 0.014, b.y1 - 0.07, pz + 0.014, o);
-      }
-      if (alongZ) batch.box(mat, cx - t, b.y0 + 0.03, b.z0, cx + t, b.y0 + 0.07, b.z1, o);
-      else batch.box(mat, b.x0, b.y0 + 0.03, cz - t, b.x1, b.y0 + 0.07, cz + t, o);
-    }
+    railing(batch, b, sky, house);
   }
 
   const land = level.land;

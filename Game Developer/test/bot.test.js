@@ -32,7 +32,8 @@ const play = (job) => {
 const games = new Map();
 for (const { id } of LEVELS.slice().sort((a, b) => b.enemies.length - a.enemies.length)) {
   games.set(id, {
-    way: WAY.map((seed) => play({ id, seed, difficulty: 'normal', maxSeconds: 900, sturdy: true })),
+    // 1200 s: in All Souls one bot hunts the last man all over the level and walks out after 914 (Wade, GD, 2026-12-28; 900 called it stuck).
+    way: WAY.map((seed) => play({ id, seed, difficulty: 'normal', maxSeconds: 1200, sturdy: true })),
     honest: HARD.flatMap((difficulty) => SEEDS.map((seed) => play({ id, seed, difficulty }))),
   });
 }

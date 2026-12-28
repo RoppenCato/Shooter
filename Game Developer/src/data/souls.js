@@ -629,6 +629,14 @@ const cathedral = plan('The cathedral', [40, 56, 76], { coat: null }, (t) => {
     candles(t, x, z, F + 0.9, 5);
   }
   for (const z of [-20, -32]) chandelier(t, 0, z, F + 6.2, 1.5, C.top);
+  // In the side aisles chairs that nobody put back; hats and a jug where people sat. All of it falls or breaks when it is hit.
+  for (const [x, z, rot] of [[-8.4, -20.6, 80], [-8.7, -26.0, 100], [-8.2, -26.9, 60], [-8.6, -37.0, 95], [8.4, -23.6, 270], [8.8, -31.8, 250], [8.3, -32.8, 285], [8.6, -37.6, 200], [-7.4, -10.2, 20], [-6.4, -9.8, 340], [7.6, -10.4, 160], [6.6, -11.2, 185]]) t.thing('chair', x, z, F, { rot });
+  for (const [x, z] of [[-3.1, -21.2], [4.3, -24.6], [2.2, -32.2], [-4.6, -38.2]]) t.thing('hat', x, z, F + 0.46);
+  for (const [x, z] of [[-10.6, -23.4], [10.6, -23.0], [-10.7, -35.2], [10.5, -29.0], [-10.4, -9.2], [10.4, -9.0]]) t.thing('jug', x, z, F);
+  t.thing('piano', -14.4, -46.0, F, { rot: 180 }); // the choir's own, in the west arm
+  t.thing('bench', 14.6, -46.2, F);
+  t.thing('table', 8.2, -8.6, F);
+  t.thing('basket', 8.0, -8.6, F + 0.77);
   // The crossing: coffins stand ready before the choir; two great tombs in the arms.
   for (const [x, z] of [[-3.6, -53.4], [3.6, -53.4], [-3.6, -49.0]]) {
     t.box(x - 0.5, F, z - 1.1, x + 0.5, F + 0.5, z + 1.1, 'stone', null, STONE);

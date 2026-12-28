@@ -58,8 +58,8 @@ export const WEAPONS = {
     ammo: 'rounds',
     mag: 12,
     startReserve: 12,
-    // Mouse 1: a shot, then the lever.
-    primary: { interval: 0.62, pellets: 1, damage: 58, spread: 1.6, aimedSpread: 0.1, bloom: 0.5, kick: 3.0 },
+    // Mouse 1: a shot, then the lever. One in the body fells a gunman (60): it was 58 till 2026-12-28, two short of it.
+    primary: { interval: 0.62, pellets: 1, damage: 62, spread: 1.6, aimedSpread: 0.1, bloom: 0.5, kick: 3.0 },
     // Mouse 2 held: shoulder the rifle and look down the sights. Steady and far, but slow on the feet.
     alt: { mode: 'aim', time: 0.16, zoom: 0.52, moveFactor: 0.5 },
     moveSpread: 2.2,
@@ -79,8 +79,9 @@ export const WEAPONS = {
     startReserve: 8,
     // Mouse 1: one barrel.
     primary: { interval: 0.3, pellets: 9, damage: 11, spread: 4.6, bloom: 0, kick: 5.0 },
-    // Mouse 2: both barrels at once. Twice the shot, wider, and a kick like a mule.
-    alt: { mode: 'both', interval: 0.55, pellets: 9, damage: 11, spread: 6.8, bloom: 0, kick: 10.0 },
+    // Mouse 2: both barrels at once. Twice the shot, a little wider, and a kick like a mule. (It was 6.8 wide till 2026-12-28:
+    // at twelve metres two barrels did less than one.)
+    alt: { mode: 'both', interval: 0.55, pellets: 9, damage: 11, spread: 5.4, bloom: 0, kick: 10.0 },
     moveSpread: 0.8,
     bloomRecover: 8,
     // Break it open, a shell in, the other in, snap it shut. `in`: when each goes in, as a part of the whole time, from
@@ -93,7 +94,8 @@ export const WEAPONS = {
     draw: 0.4,
   },
   // The coach gun cut short: in one hand, quick to come up, quick to load, wide, and no use past ten metres.
-  // It takes the coach gun's shells.
+  // It takes the coach gun's shells. Till 2026-12-28 it was the coach gun's lesser at every distance (tools/guns.mjs); now it
+  // throws a third more shot, and both barrels at once throw whoever they hit near him off his feet: the gun for a room.
   sawnoff: {
     id: 'sawnoff',
     name: 'Sawn-off',
@@ -101,9 +103,10 @@ export const WEAPONS = {
     mag: 2,
     startReserve: 6,
     // Mouse 1: one barrel; the second follows faster than the coach gun's.
-    primary: { interval: 0.2, pellets: 9, damage: 11, spread: 8.5, bloom: 0, kick: 6.5 },
-    // Mouse 2: both barrels at once.
-    alt: { mode: 'both', interval: 0.45, pellets: 9, damage: 11, spread: 11, bloom: 0, kick: 12 },
+    primary: { interval: 0.2, pellets: 12, damage: 11, spread: 8.5, bloom: 0, kick: 6.5 },
+    // Mouse 2: both barrels at once. Whom it hits within `near` metres, and does not kill, it throws back at `shove` metres a
+    // second, and he lies for `down` seconds.
+    alt: { mode: 'both', interval: 0.45, pellets: 12, damage: 11, spread: 11, bloom: 0, kick: 12, down: 2, near: 5.5, shove: 6 },
     moveSpread: 0.4,
     bloomRecover: 8,
     reload: { style: 'break', time: 1.2, in: [0.375, 0.5], late: true },
@@ -159,14 +162,15 @@ export const WEAPONS = {
     noise: 0,
     draw: 0.3,
   },
-  // Heavy: five rounds, slow, a kick like a mule, and the ball goes through a man into what is behind him.
+  // Heavy: five rounds, slow, a kick like a mule, and the ball goes through a man into what is behind him. For the street, not
+  // for the far side of it: till 2026-12-28 it felled a man with one ball at fifty metres from the hip, better than both rifles.
   heavy: {
     id: 'heavy',
     name: 'Heavy revolver',
     ammo: 'big',
     mag: 5,
     startReserve: 10,
-    primary: { interval: 0.72, pellets: 1, damage: 92, spread: 0.6, bloom: 1.4, kick: 7 },
+    primary: { interval: 0.72, pellets: 1, damage: 92, spread: 1, bloom: 1.4, kick: 7 },
     pierce: 0.7, // the part of its strength left when it has gone through a man
     // Mouse 2: a blow with the barrel. Quiet, and it knocks a man off his feet for `down` seconds.
     alt: { mode: 'blow', interval: 0.7, at: 0.15, damage: 30, reach: 1.9, arc: 34, ambush: 3, things: 70, down: 2.2, spread: 0, bloom: 0, kick: 0 },
@@ -174,7 +178,7 @@ export const WEAPONS = {
     bloomRecover: 5,
     reload: { style: 'rounds', start: 0.5, round: 0.36, end: 0.44 },
     head: 2.2,
-    falloff: [30, 80, 0.6],
+    falloff: [18, 55, 0.5],
     range: 160,
     noise: 60,
     draw: 0.42,

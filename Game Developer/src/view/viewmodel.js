@@ -294,6 +294,7 @@ export function makeViewmodel() {
     swingThrow: false,
     swingBack: false,
     blowT: 9, // seconds since a blow with the heavy revolver's barrel began
+    wetK: 0, // how much he swims, with the harpoon gun held up
     handT: 9, // and since he threw or laid down a stick, or threw the rope
     handLow: false, // he laid it down
     rightK: 0, // the pair: each gun's own kick
@@ -450,8 +451,10 @@ export function makeViewmodel() {
         st.armed = armed;
         arms.want([...w.slots, ...g.pickups.filter((k) => k.kind.startsWith('weapon-')).map((k) => k.kind.slice(7))]);
       }
-      // With a thing in his arms the gun is put away, and while he swims: his hands are in the water.
-      const want = !p.alive || g.carry !== null || p.swim ? null : w.swap ? w.swap.to : w.current;
+      // With a thing in his arms the gun is put away, and while he swims: his hands are in the water. But not the
+      // harpoon gun, the one that shoots in there: it is held up out of it, and it rides on the waves.
+      const next = w.swap ? w.swap.to : w.current;
+      const want = !p.alive || g.carry !== null || (p.swim && !WEAPONS[next].wet) ? null : next;
       if (want !== st.shown) {
         st.raise -= dt / 0.13;
         if (st.raise <= 0) {
@@ -575,6 +578,12 @@ export function makeViewmodel() {
         G.turn[2] + p.crouch * 0.05 * loose + G.reloadRot[2] * rk * own - st.swayX * 0.5,
       );
 
+      st.wetK += ((p.swim ? 1 : 0) - st.wetK) * Math.min(1, dt * 5);
+      if (st.wetK > 0.001) {
+        rig.position.y += (0.035 + 0.008 * Math.sin(t * 1.9)) * st.wetK;
+        rig.rotation.x += (0.045 + 0.012 * Math.sin(t * 1.9 - 0.8)) * st.wetK;
+        rig.rotation.z += 0.03 * Math.sin(t * 1.3) * st.wetK;
+      }
       if (st.run > 0.001) {
         rig.position.y -= 0.022 * st.run;
         rig.rotation.x -= 0.1 * st.run;

@@ -114,7 +114,8 @@ export function spreadNow(w, player, alt) {
  * shoot(origin, dir, weapon, spec) → { kind: 'none'|'world'|'enemy'|'head', point, normal, mat, enemy } is the game's, or a list
  * of them when the ball went through a man.
  * blade: { slash(origin, dir, weapon, spec) → the same kind of hit, throwKnife(origin, dir, weapon, spec) } is the
- * game's too: what the knife does (src/sim/knife.js), and { throwStick, layStick, goesOff, throwRope } (src/sim/hands.js).
+ * game's too: what the knife does (src/sim/knife.js), { throwStick, layStick, goesOff, throwRope } (src/sim/hands.js), and
+ * { knock(id, seconds, shove) }: a man is thrown off his feet, away from him.
  * Events pushed: shot, dry, reloadStart { missing: how many can go in }, reloadRound (one is in; of a gun that breaks open
  * `cut`: no more follow though the clip has more, and `skip` seconds of it are passed over), reloadEnd, weapon, swing (a cut or a throw begins), slash
  * (the cut lands, with its hit).
@@ -333,6 +334,11 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     }
     w.bloom = Math.min(8, w.bloom + spec.bloom);
     w.kickT = 0.12;
+    // Both barrels of the sawn-off: who is near and still alive is thrown off his feet.
+    if (spec.down && shells === 2) {
+      const men = new Set(hits.filter((h) => h.enemy && !h.killed && Math.hypot(h.point[0] - origin[0], h.point[2] - origin[2]) <= spec.near).map((h) => h.enemy));
+      for (const man of men) blade?.knock?.(man, spec.down, spec.shove);
+    }
     events.push({ type: 'shot', weapon: id, alt, shells, origin, dir: fwd, hits, kick: spec.kick * (shells === 2 || !alt || W.alt.mode !== 'both' ? 1 : 0.5), noise: W.noise });
   };
 
@@ -340,7 +346,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   // let go, the one in his fingers goes in and the gun is shut: a quick press is one round ("mine"). A gun that takes one
   // round (the scoped rifle) loads by itself once the shot is over.
   const spare = w.reserve[W.ammo] ?? 0;
-  const byItself = !!W.reload.auto && !resting && w.mag[id] <= 0;
+  const byItself = !!W.reload.auto && !resting && w.mag[id] <= 0 && !player.pull; // (not while the harpoon's line draws him)
   if (!w.reload) {
     if (w.mag[id] >= W.mag) w.load = 0;
     // 2: a shot broke it off and he still holds the key: on with it when he has shot.

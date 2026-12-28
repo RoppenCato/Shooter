@@ -6,6 +6,8 @@ import { AMMO, CARRY, DOWN_HURT, WEAPONS } from '../src/data/weapons.js';
 import { FLYING } from '../src/data/bosses.js';
 import { LEVELS, weaponsIn, weaponsBefore } from '../src/data/levels/index.js';
 import { ofUse } from '../src/sim/weapons.js';
+import { ropeSees } from '../src/sim/hands.js';
+import { lookDir } from '../src/sim/player.js';
 import { yard, game, run, keys, walkTo, fmt } from './helpers.js';
 
 const FAR = { id: 'far', type: 'gunman', at: [-35, -35], face: 0 };
@@ -277,5 +279,80 @@ describe('the lasso', () => {
     const n = of(cast(g, { yaw: Math.PI }, false, 1.6), 'rope').map((x) => x.what);
     expect(n).toEqual(['throw', 'miss']);
     expect(g.rope).toBe(null);
+  });
+});
+
+// "Mine", 2026-12-28, in Robin's round "go through the different weapons and see what you can improve there".
+describe('what the ring round the crosshair says of a rope', () => {
+  const wall = (d, mat = 'planks') => ({ boxes: [{ at: [0, -d - 1], size: [8, 6, 2], mat }] });
+  const sees = (g, pitch = 0) => ropeSees(g, lookDir(0, pitch));
+  it('is nothing with a gun in his hand, and nothing with no man, thing or wall in reach', () => {
+    expect(sees(arm(place([man(6)]), 'heavy'))).toBe(null);
+    expect(sees(arm(place([]), 'lasso'))).toEqual({ catches: false, holds: false });
+    expect(sees(arm(place([man(WEAPONS.lasso.primary.reach + 3)]), 'lasso'), at(16)).catches).toBe(false);
+  });
+  it('says what the throw then does: every time it says "catches" the loop catches, and "holds" it holds', () => {
+    const cases = [
+      ['a man at 9 m', place([man(9)]), at(9), 'catches', 'man', { fire: true, firePressed: true }],
+      ['a box of rounds', place([], { pickups: [{ kind: 'ammo-revolver', at: [0, -8] }] }), at(8, 0.25), 'catches', 'load', { fire: true, firePressed: true }],
+      ['a wooden wall', place([], wall(9)), 0.2, 'holds', 'post', { alt: true, altPressed: true }],
+    ];
+    for (const [name, level, pitch, key, what, press] of cases) {
+      const g = arm(level, 'lasso');
+      expect(sees(g, pitch)[key], name).toBe(true);
+      const ev = run(g, 1, (i) => keys({ pitch, ...(i === 0 ? press : {}) }));
+      expect(ev.filter((e) => e.type === 'rope').map((e) => e.what), name).toContain(what);
+    }
+    const rock = arm(place([], wall(9, 'rock')), 'lasso');
+    expect(sees(rock, 0.2).holds).toBe(false);
+  });
+  it('is out while the rope is out, and with the harpoon gun until an iron is in it', () => {
+    const g = arm(place([man(9)]), 'lasso');
+    run(g, 0.05, keys({ pitch: at(9), fire: true, firePressed: true }));
+    expect(sees(g, at(9)).catches).toBe(false);
+    const h = arm(place([], wall(15)), 'harpoon');
+    expect(sees(h, 0.1)).toEqual({ catches: false, holds: true });
+    h.weapons.mag.harpoon = 0;
+    expect(sees(h, 0.1).holds).toBe(false);
+  });
+});
+
+describe('the harpoon gun and its line', () => {
+  it('loads when the line has let him go, not while it draws him', () => {
+    const g = arm(place([], { boxes: [{ at: [0, -20], size: [8, 4, 4], mat: 'planks' }] }), 'harpoon');
+    let drawn = 0;
+    let begun = null;
+    run(g, 5, (i) => keys({ pitch: 0.08, alt: i === 0, altPressed: i === 0 }), (ev) => {
+      if (g.player.pull) {
+        drawn = g.t;
+        expect(g.weapons.reload).toBe(null);
+      }
+      if (begun === null && ev.some((e) => e.type === 'reloadStart')) begun = g.t;
+    });
+    console.log(`harpoon's line: it lets him go at ${fmt(drawn)} s, he begins to load at ${fmt(begun)} s`);
+    expect(drawn).toBeGreaterThan(1);
+    expect(begun).toBeGreaterThan(drawn);
+    expect(g.weapons.mag.harpoon).toBe(1);
+  });
+});
+
+describe('both barrels', () => {
+  it('do more than one, at every distance a shotgun is for', () => {
+    const mean = (id, alt, dist) => {
+      let sum = 0;
+      for (let seed = 1; seed <= 16; seed++) {
+        const g = arm(place([man(dist, { type: 'boss' })]), id, { seed });
+        g.enemies[0].state = 'combat';
+        g.enemies[0].wasUnaware = false;
+        const press = alt ? { alt: true, altPressed: true } : { fire: true, firePressed: true };
+        for (const h of of(run(g, 0.05, keys({ ...press, pitch: at(dist, 1.2) })), 'shot')[0].hits) sum += h.damage ?? 0;
+      }
+      return sum / 16;
+    };
+    for (const [id, far] of [['shotgun', [2, 6, 12, 18]], ['sawnoff', [2, 5, 8]]]) {
+      const rows = far.map((d) => [d, mean(id, false, d), mean(id, true, d)]);
+      console.log(`${WEAPONS[id].name}, the mean of 16 shots: ${rows.map(([d, one, two]) => `${d} m ${fmt(one, 0)} and ${fmt(two, 0)}`).join(' · ')}`);
+      for (const [d, one, two] of rows) expect(two, `${id} at ${d} m`).toBeGreaterThan(one * 1.1);
+    }
   });
 });

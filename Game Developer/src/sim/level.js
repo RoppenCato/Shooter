@@ -31,6 +31,7 @@ import { MINE } from '../data/mine.js';
 import { BIGSHOW } from '../data/bigshow.js';
 import { SOULS } from '../data/souls.js';
 import { LOWWATER } from '../data/lowwater.js';
+import { CAMPS } from '../data/camps.js';
 import { wayOf, placeOn } from './lifts.js';
 import { FRIGHTS } from '../data/night.js';
 import { HIGH } from './stars.js';
@@ -41,7 +42,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE, ...SOULS, ...LOWWATER };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE, ...SOULS, ...LOWWATER, ...CAMPS };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter

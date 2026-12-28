@@ -104,6 +104,8 @@ export default {
     { id: 'padre', plan: 'casa', at: [-34, -152], front: 'e' },
     { id: 'keeper', plan: 'casa', at: [33, -149], front: 'w' },
     { id: 'barn', plan: 'barn', at: [36, -170], front: 'w' },
+    // In the gully: the gang's watch walk along the rock (src/data/camps.js), a second way past the men at the fire
+    { id: 'walk', plan: 'watch-walk', at: [4.8, -112.9], front: 's' },
   ],
 
   // Horses (Robin, 2026-12-24: "a little bit of everywhere it makes sense, outside salons etc."). Virgil, AD's places.
@@ -179,6 +181,9 @@ export default {
     { kind: 'mast', at: [38, 10.8], deg: 90, seed: 3 },
     // up at the wells
     { kind: 'wreck', at: [4.5, -108.5], deg: 90 },
+    { kind: 'wreck', at: [17.4, -59.4], deg: 20, seed: 3 }, // behind the freight office
+    { kind: 'barrow', at: [23.6, -50.4], deg: 210 },
+    { kind: 'chopping', at: [12.8, -53.0], deg: 90, seed: 6 },
     { kind: 'horno', at: [-26.6, -159.6], deg: 90 },
     { kind: 'washing', at: [-36, -161.5], deg: 0, seed: 6 },
     { kind: 'pump', at: [-3.6, -158.4], deg: 0 },
@@ -297,6 +302,13 @@ export default {
     { kind: 'barrel', at: [-8.5, -43] },
     { kind: 'barrel', at: [-9.3, -43.3] },
     { kind: 'table', at: [2.5, -52.6] },
+    // Behind it, on the way to the toll gate: where the freighters leave what is broken
+    { kind: 'wagon', at: [16.6, -51.2], rot: 74 },
+    { kind: 'crate', at: [13.2, -57.4] }, { kind: 'crate', at: [14.15, -57.3] }, { kind: 'crate', at: [13.7, -57.35], y: 0.9 },
+    { kind: 'barrel', at: [19.8, -53.4] }, { kind: 'barrel', at: [20.5, -53.1] }, { kind: 'barrel', at: [12.6, -48.6] },
+    { kind: 'fence', at: [14.8, -46.4], size: [6, 1.1, 0.12] },
+    { kind: 'hay', at: [27.2, -53.2], rot: 20 }, { kind: 'trough', at: [28.6, -57.6], rot: 90 },
+    { kind: 'barrel', at: [21.6, -57.6] }, { kind: 'barrel', at: [22.3, -57.9] },
     // The rock north of the town: a wall of it from one side of the land to the other, and a gully through
     { kind: 'cliff', at: [-47, -72], size: [18, 11, 18] },
     { kind: 'cliff', at: [-29, -74], size: [22, 15, 23] },

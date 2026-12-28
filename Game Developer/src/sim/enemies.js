@@ -510,7 +510,7 @@ function lying(g, e, dt, events, api) {
 }
 
 /**
- * Pulls or knocks him off his feet for `seconds`; with `speed` the rope drags him to within `near` metres of the player. He
+ * Pulls or knocks him off his feet for `seconds`; with `speed` the rope drags him to within `near` metres of the player, below nought it throws him away. He
  * knows the player from now on, but he has no breath to shout. A wanted man stands: false.
  */
 export function tripEnemy(g, e, seconds, events, speed = 0, near = 0) {
@@ -518,7 +518,7 @@ export function tripEnemy(g, e, seconds, events, speed = 0, near = 0) {
   const p = g.player;
   e.down = seconds;
   e.downLen = seconds;
-  e.drag = speed ? 1.4 : 0;
+  e.drag = speed > 0 ? 1.4 : speed ? 0.35 : 0; // (a rope draws him, a blast throws him the other way)
   e.dragV = speed;
   e.dragNear = near;
   e.aiming = false;

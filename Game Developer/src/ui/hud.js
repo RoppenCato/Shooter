@@ -9,6 +9,8 @@ import { ENEMIES } from '../data/enemies.js';
 import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
 import { spreadNow, usable } from '../sim/weapons.js';
+import { ropeSees } from '../sim/hands.js';
+import { lookDir } from '../sim/player.js';
 import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import { hints } from '../sim/stars.js';
 import { partNow } from '../sim/parts.js';
@@ -46,6 +48,10 @@ export function makeHud(root, settings) {
     r: $('#cross .r'),
     dot: $('#cross .dot'),
     hit: $('#hit'),
+    ringDark: $('#cross .dark'),
+    ringLeft: $('#cross .left'),
+    ringRight: $('#cross .right'),
+    fuse: $('#cross .fuse'),
     hurt: $('#hurt'),
     arcs: $('#arcs'),
     goal: $('#objective .goal'),
@@ -245,6 +251,22 @@ export function makeHud(root, settings) {
         st.last.dot = dot;
         for (const n of [el.t, el.b, el.l, el.r]) n.style.opacity = lines;
         el.dot.style.opacity = dot;
+      }
+      // With a rope in his hand: what it would catch. With a lit stick: how much of its fuse is left.
+      const sees = hide ? null : ropeSees(g, lookDir(p.yaw, p.pitch));
+      const burns = w.lit !== null && W.hand === 'dynamite' && p.alive ? Math.max(0, 1 - w.lit / W.primary.fuse) : 0;
+      const ring = (sees?.catches ? 1 : 0) + (sees?.holds ? 2 : 0) + (burns > 0 ? 4 : 0);
+      if (st.last.ring !== ring) {
+        st.last.ring = ring;
+        el.ringLeft.style.opacity = sees?.catches ? '1' : '0';
+        el.ringRight.style.opacity = sees?.holds ? '1' : '0';
+        el.ringDark.style.opacity = ring ? '1' : '0';
+      }
+      if (st.last.burns !== burns) {
+        st.last.burns = burns;
+        el.fuse.style.opacity = burns > 0 ? '1' : '0';
+        el.fuse.style.strokeDashoffset = String(1 - burns);
+        el.fuse.classList.toggle('short', burns < 0.35);
       }
       st.hitT += dt;
       el.hit.style.opacity = settings.hitmark ? String(Math.max(0, 1 - st.hitT / 0.22)) : '0';

@@ -98,10 +98,10 @@ export const QUALITY = {
  * gun 1.5 times it, the sawn-off 1.65, both barrels a third more again). The two rifles' are Wade, GD's.
  */
 // The new ones' (2026-12-27) are mine too.
-const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65, heavy: 1.5, pair: 0.95, derringer: 0.6 };
+const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65, heavy: 1.5, pair: 0.95, derringer: 0.6, harpoon: 1.3 };
 const BOTH = 1.33;
 /** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
-const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
+const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3, harpoon: 1.2 };
 
 const RAG_LIGHT = 0.16; // how much of a fire on the floor the burning rag of a bottle of oil is. Virgil, AD's
 const at3 = (v) => ({ x: v.x, y: v.y, z: v.z });
@@ -929,7 +929,10 @@ export function createView(canvas, opts = {}) {
           for (const h of ev.hits) shotAt(ev.origin, h.point);
           if (ev.weapon === 'harpoon') {
             const h = ev.hits.at(-1);
-            irons.fly(ev.origin.map((v, i) => v + ev.dir[i] * 0.8), h ? h.point : ev.origin.map((v, i) => v + ev.dir[i] * 90), !!h && !h.enemy && !['water', 'edge', 'glass'].includes(h.mat));
+            const to = h ? h.point : ev.origin.map((v, i) => v + ev.dir[i] * 90);
+            // Out of the barrel, as the picture has it; close before him along his eye, or it would fly askew.
+            const far = Math.hypot(...to.map((v, i) => v - ev.origin[i])) > 2.5;
+            irons.fly(far ? muzzleNow(vm.mouth()).toArray() : ev.origin, to, !!h && !h.enemy && !['water', 'edge', 'glass'].includes(h.mat));
           }
           if (!ev.hits.length) {
             small?.struck(ev.origin, ev.dir, 200);

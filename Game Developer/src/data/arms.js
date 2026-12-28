@@ -15,8 +15,9 @@ import dynamite from '../../assets/models/dynamite/dynamite.json';
 import lasso from '../../assets/models/lasso/lasso.json';
 import axe from '../../assets/models/axe/axe.json';
 import oil from '../../assets/models/oil/oil.json';
+import harpoon from '../../assets/models/harpoon/harpoon.json';
 
-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil };
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil, harpoon };
 
 /**
  * A reload done in one move (the coach gun, the sawn-off, the scoped rifle, the lady's pistol): which clip plays when `missing`

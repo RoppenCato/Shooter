@@ -50,7 +50,7 @@ describe('the sawn-off', () => {
     expect(g.weapons.reload).toBe(null);
     const both = of(run(g, 0.1, keys({ alt: true, altPressed: true, pitch: chest(8) })), 'shot')[0];
     console.log(`sawn-off: the second barrel ${fmt(t[1] - t[0])} s after the first (coach gun ${WEAPONS.shotgun.primary.interval}); Mouse 2 sends ${both.hits.length} pellets with a kick of ${both.kick}°; a reload takes ${WEAPONS.sawnoff.reload.time} s; ${left} shells left of ${shells}, shared with the coach gun`);
-    expect(both.hits.length).toBe(18);
+    expect(both.hits.length).toBe(24);
     expect(left).toBeLessThan(shells);
     expect((shells - left) % 2).toBe(0);
   });
@@ -80,12 +80,55 @@ describe('the sawn-off', () => {
       const [sOn, sDmg] = count('sawnoff', d);
       const [cOn, cDmg] = count('shotgun', d);
       at[d] = { sDmg, cDmg };
-      rows.push(`  at ${String(d).padStart(2)} m: sawn-off ${fmt(sOn, 1)} of 9 pellets on him, ${fmt(sDmg, 0)} damage; coach gun ${fmt(cOn, 1)} of 9, ${fmt(cDmg, 0)}`);
+      rows.push(`  at ${String(d).padStart(2)} m: sawn-off ${fmt(sOn, 1)} of 12 pellets on him, ${fmt(sDmg, 0)} damage; coach gun ${fmt(cOn, 1)} of 9, ${fmt(cDmg, 0)}`);
     }
     console.log(`one barrel at a man, the mean of 12 shots:\n${rows.join('\n')}`);
     expect(falloff(WEAPONS.sawnoff, 12)).toBeCloseTo(0.1, 5);
     expect(at[12].sDmg).toBeLessThan(at[12].cDmg / 4);
     expect(at[3].sDmg).toBeGreaterThan(ENEMIES.gunman.health * 0.7);
+  });
+});
+
+describe('the sawn-off in a room', () => {
+  // Robin, 2026-12-28: "go through the different weapons and see what you can improve there". It was the coach gun's lesser at every
+  // distance; now both barrels throw back whoever is near.
+  const blast = (alt, dist, types = ['boss', 'boss']) => {
+    const g = game(yard({ boxes: [], spawn: { at: [0, 0], yaw: 0 }, enemies: types.map((type, i) => ({ id: `m${i}`, type, at: [(i - (types.length - 1) / 2) * 1.0, -dist], face: 0 })) }));
+    for (const e of g.enemies) e.health = 1000; // he lives, whatever hits him
+    giveWeapon(g.weapons, 'sawnoff');
+    take(g, 'sawnoff');
+    const at = g.enemies.map((e) => e.z);
+    const ev = run(g, 0.6, (i) => keys({ fire: !alt && i === 0, firePressed: !alt && i === 0, alt: alt && i === 0, altPressed: alt && i === 0, pitch: chest(dist) }));
+    return { down: ev.filter((e) => e.type === 'enemyDown').length, back: g.enemies.map((e, i) => at[i] - e.z), lies: g.enemies.map((e) => e.down > 0) };
+  };
+  it('both barrels throw every man near him off his feet, and back; one barrel does not, nor from far off', () => {
+    const near = blast(true, 3);
+    console.log(`sawn-off, both barrels at two men 3 m away: ${near.down} fall, thrown back ${near.back.map((d) => fmt(d, 1)).join(' and ')} m`);
+    expect(near.down).toBe(2);
+    expect(near.lies).toEqual([true, true]);
+    for (const d of near.back) expect(d).toBeGreaterThan(1.2);
+    expect(blast(false, 3).down).toBe(0);
+    expect(blast(true, WEAPONS.sawnoff.alt.near + 1.5).down).toBe(0);
+  });
+  it('is the better of the two shotguns up close, and the coach gun from six metres on', () => {
+    const one = (id, dist) => {
+      let sum = 0;
+      for (let seed = 1; seed <= 12; seed++) {
+        const g = game(place('boss', dist), { seed });
+        giveWeapon(g.weapons, id);
+        take(g, id);
+        g.enemies[0].state = 'combat';
+        g.enemies[0].wasUnaware = false;
+        for (const h of of(run(g, 0.05, keys({ fire: true, firePressed: true, pitch: chest(dist) })), 'shot')[0].hits) sum += h.damage ?? 0;
+      }
+      return sum / 12;
+    };
+    const rows = [1.5, 2.5, 6, 9].map((d) => [d, one('sawnoff', d), one('shotgun', d)]);
+    console.log(rows.map(([d, s, c]) => `  ${d} m: sawn-off ${fmt(s, 0)}, coach gun ${fmt(c, 0)}`).join('\n'));
+    expect(rows[0][1]).toBeGreaterThan(rows[0][2]);
+    expect(rows[1][1]).toBeGreaterThan(rows[1][2] * 1.15);
+    expect(rows[2][1]).toBeLessThan(rows[2][2]);
+    expect(rows[3][1]).toBeLessThan(rows[3][2]);
   });
 });
 

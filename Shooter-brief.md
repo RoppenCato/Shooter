@@ -290,6 +290,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-28, the first of them: Low Water, the ninth level, stands too, with stand-in art. For Robin to pick here as well: one of Virgil, AD's three looks and one of Hank, SD's three songs.
 - 2026-12-28: "I want there to be a rifle with a scope, like a sniper". It was there since 2026-12-24 as the "Buffalo rifle", but its glass was blind since the 27th (Wade, GD's fault) and its name
   said nothing of a scope. It is mended and called Scoped rifle; it lies upstairs in the inn at Amber Lake, and the levels' cards say which weapons are still to be found (mine).
+- 2026-12-28: "Go through the levels one by one and see what improvements you can make to the art and layouts. Then go through the different weapons and see what you can improve there." Done once by
+  Wade, GD (set pieces in the thin places, the weapons' numbers, the ring round the crosshair: all mine); Virgil, AD goes through the art.
 
 ## Open questions
 

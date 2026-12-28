@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { stepLit } from './batch.js';
 import { ROPE_HOME } from './tricks.js';
-import { buildIron } from './irons.js';
+import { buildIron, IRON } from './irons.js';
 
 const FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 const PARTS = 22;
@@ -31,7 +31,7 @@ export function makeRope(scene) {
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 6, 24), mat);
   loop.castShadow = true;
   group.add(line, loop);
-  const iron = buildIron(stepLit(new THREE.MeshLambertMaterial({ color: '#8d9096' })), mat); // the harpoon gun's line has its iron at the end
+  const iron = buildIron(); // the harpoon gun's line has its iron at the end
   group.add(iron);
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
@@ -50,7 +50,7 @@ export function makeRope(scene) {
       a.copy(from);
       b.set(r.px + (r.x - r.px) * alpha, r.py + (r.y - r.py) * alpha, r.pz + (r.z - r.pz) * alpha);
       // It leaves from his hand, not from his eye, and opens as it goes.
-      const gone = r.mode === 'out' ? Math.min(1, r.t / 0.16) : 1;
+      const gone = r.mode === 'out' ? Math.min(1, r.t / (r.by === 'harpoon' ? 0.06 : 0.16)) : 1;
       if (gone < 1) b.lerpVectors(a, b, gone);
       if (r.mode === 'home') b.lerp(a, Math.min(1, r.t / ROPE_HOME) ** 2);
       if (waist) b.fromArray(waist.at);
@@ -59,6 +59,14 @@ export function makeRope(scene) {
       const slack = r.mode === 'out' ? 0.05 : r.mode === 'home' ? 0.16 : r.mode === 'post' || r.mode === 'man' ? 0.01 : 0.04;
       const whip = r.mode === 'out' ? 0.07 : 0;
       along.subVectors(b, a).normalize();
+      const shot = r.by === 'harpoon';
+      iron.visible = shot && far > IRON; // not until it is clear of the barrel
+      // The line is tied to the ring at the iron's tail: it ends there, and the iron goes on.
+      if (iron.visible) {
+        iron.position.copy(b);
+        iron.lookAt(p.copy(b).add(along));
+        b.addScaledVector(along, -IRON);
+      }
       for (let i = 0; i <= PARTS; i++) {
         const k = i / PARTS;
         p.lerpVectors(a, b, k);
@@ -82,13 +90,8 @@ export function makeRope(scene) {
       }
       geo.attributes.position.needsUpdate = true;
       geo.attributes.normal.needsUpdate = true;
-      iron.visible = r.by === 'harpoon';
-      loop.visible = !iron.visible;
-      if (iron.visible) {
-        iron.position.copy(b);
-        iron.lookAt(p.copy(b).add(along));
-        return;
-      }
+      loop.visible = !shot;
+      if (shot) return;
       loop.position.copy(b);
       // Open in the air, drawn tight round what it caught.
       const tight = r.mode === 'out' ? 0.2 + 0.8 * gone : r.mode === 'man' ? 0.72 : 0.4;

@@ -1,38 +1,30 @@
 // The irons of the harpoon gun out of the barrel: one flies from the mouth to where the ball already is (the rules strike at
-// once), stands trembling in wood or stone, and stays a while. His and Enoch Tarr's alike. Wade, GD's stand-in.
+// once), stands trembling in wood or stone, and stays a while. His and Enoch Tarr's alike. The shape is Virgil, AD's (iron.js).
 
 import * as THREE from 'three';
 import { stepLit } from './batch.js';
+import { IRON, ironShape } from '../../assets/models/harpoon/iron.js';
 
 const SPEED = 95; // metres a second: seen, and still at once
 const STAY = 45;
 const MOST = 16;
-export const IRON = 1.05; // its length
+export { IRON };
 
-/** The iron: a shaft along +z with its point at the origin, two barbs and a ring for the line. */
-export function buildIron(steel, wood) {
-  const g = new THREE.Group();
-  const add = (geo, mat, x, y, z, rx = 0, ry = 0) => {
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z);
-    m.rotation.set(rx, ry, 0);
-    m.castShadow = true;
-    g.add(m);
-  };
-  add(new THREE.ConeGeometry(0.022, 0.14, 4), steel, 0, 0, -0.07, Math.PI / 2);
-  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.008, 0.012, 0.13), steel, s * 0.026, 0, -0.17, 0, -s * 0.32);
-  add(new THREE.CylinderGeometry(0.0095, 0.0095, 0.42, 6), steel, 0, 0, -0.33, Math.PI / 2);
-  add(new THREE.CylinderGeometry(0.015, 0.013, 0.5, 6), wood, 0, 0, -0.78, Math.PI / 2);
-  add(new THREE.TorusGeometry(0.02, 0.005, 5, 10), steel, 0, 0, -IRON);
-  return g;
+let shape = null;
+let paint = null;
+/** The iron: along +z with its point at the origin, two barbs, and at its tail the ring for the line. */
+export function buildIron() {
+  shape ??= ironShape(THREE);
+  paint ??= stepLit(new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const iron = new THREE.Mesh(shape, paint);
+  iron.castShadow = true;
+  return iron;
 }
 
 export function makeIrons(scene) {
   const group = new THREE.Group();
   group.name = 'irons';
   scene.add(group);
-  const steel = stepLit(new THREE.MeshLambertMaterial({ color: '#8d9096' }));
-  const wood = stepLit(new THREE.MeshLambertMaterial({ color: '#8a6238' }));
   const list = [];
   const at = new THREE.Vector3();
   let n = 0;
@@ -40,7 +32,7 @@ export function makeIrons(scene) {
   function fly(from, to, stands) {
     let it = list.length < MOST ? null : list[n++ % MOST];
     if (!it) {
-      it = { root: buildIron(steel, wood) };
+      it = { root: buildIron() };
       group.add(it.root);
       list.push(it);
     }

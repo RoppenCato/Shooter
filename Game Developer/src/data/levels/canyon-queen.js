@@ -264,7 +264,12 @@ export default {
   pulls: [{ id: 'book', in: 'hotel', at: [-6.66, 4.9], y: G + 1.2, text: 'Read the guest book', sound: 'page' }],
   land,
   scatter: { sage: 260, chamisa: 90, grass: 520 },
-  houses,
+  houses: [
+    ...houses,
+    // What only stands on the ground (src/data/camps.js): the coach that brought the guests, by the bridge's end; casks in the great cellar
+    { id: 'coach', plan: 'coach', at: [9.0, -9.6], front: 's', y: TOP },
+    { id: 'casks', plan: 'cask-lanes', at: [-13.6, -50.4], front: 's', y: TOP - 3.2 },
+  ],
   boxes: [...dug, ...edges, ...court],
 
   props: [

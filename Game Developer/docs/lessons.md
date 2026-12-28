@@ -152,6 +152,11 @@ date. A number he has not judged is marked "pending".
 35. **He asked for what he had.** The scope was blind for a day and a half: a style rule for every `b` in the HUD met the glass, all tests of the rifle were green (it hit what it was pointed at), and nobody had looked through it since. Rule: after a
     change to the look of the screens, every thing that covers the picture is opened once and looked at: the scope, the map, the hurt, each page (`test/scope.test.js`).
 
+36. **A build is not a start.** One wrong line in a level's data stopped every level from loading, and Robin's link with it, for some minutes; the build said all was well, for it does not run the data. Rule: after a change to a level, load all levels
+    in Node before the next step, not only build.
+37. **A limit in a test is a guess too.** The test player was "still at" a door in All Souls after 900 seconds; its trace showed it on its way out, 14 seconds from the end. Rule: before the level is changed, or the limit, trace that one game; and write
+    beside a raised limit what it was measured from.
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
@@ -165,3 +170,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-28: lesson 30, from the graveyard (the template's mistake 128).
 - 2026-12-28: lessons 32 to 34, from the town under the dam, and Hank, SD's rule on sites that ask AI not to fetch (the template's mistakes 129 to 132).
 - 2026-12-28: lesson 35, from the scoped rifle (the template's mistake 133).
+- 2026-12-28: lesson 36 and the weapons' table, from the round through the levels and weapons (the template's mistakes 134 and 135).

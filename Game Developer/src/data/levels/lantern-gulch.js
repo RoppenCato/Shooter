@@ -195,6 +195,15 @@ export default {
     { kind: 'privy', at: [9, -80.5 + H] },
     { kind: 'lantern', at: [-12.2, -56.4 + H], y: 0 },
     { kind: 'lantern', at: [7.4, -66.4 + H], y: 0.9 },
+    // The first valley: a wagon that broke down with its ore, three graves by the burnt cabin
+    { kind: 'wagon', at: [-9.6, 5.4], rot: 62 },
+    { kind: 'crate', at: [-6.6, 7.4] }, { kind: 'crate', at: [-6.9, 3.2] }, { kind: 'crate', at: [-5.95, 3.4] }, { kind: 'barrel', at: [-11.8, 8.4] },
+    { kind: 'barrel', at: [2.6, 16.4] }, { kind: 'lantern', at: [15.6, 9.6] },
+    // The narrow way to the wash, and the digger's camp that stands empty where it widens
+    { kind: 'cart', at: [-7.4, -38.6], rot: 80 }, { kind: 'barrel', at: [-12.6, -39.0] },
+    { kind: 'tent', at: [-7.2, -55.4], rot: 90 }, { kind: 'campfire', at: [-11.0, -57.8] }, { kind: 'bedroll', at: [-9.4, -59.4], rot: 30 },
+    { kind: 'crate', at: [-17.4, -54.4] }, { kind: 'crate', at: [-16.45, -54.2] }, { kind: 'crate', at: [-17.0, -54.3], y: 0.9, holds: 'ammo-rifle' },
+    { kind: 'barrel', at: [-18.0, -56.0] }, { kind: 'lantern', at: [-16.4, -54.2], y: 0.9 },
     // Ledges where a rifleman keeps watch
     { kind: 'rock', at: [-18, -10], size: [4, 2.6, 6] },
     { kind: 'rock', at: [18, -22], size: [4, 3.2, 6] },
@@ -231,6 +240,9 @@ export default {
     { id: 'claim', plan: 'casa', at: [-19.5, -121], front: 's' }, // the men who dug here lived in it
     { id: 'mine', plan: 'mine', at: MINE, front: 's' },
     { id: 'cabin', plan: 'cabin', at: [1, -73 + H], front: 's' },
+    // On the way in, and in the wash (src/data/camps.js)
+    { id: 'burnt', plan: 'burnt-cabin', at: [8.2, 12.2], front: 's' }, // whoever lived here had a claim that Varn wanted
+    { id: 'sluice', plan: 'sluice', at: [9.4, -67.4], front: 's' },
   ],
 
   enemies: [

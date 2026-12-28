@@ -201,8 +201,9 @@ function caught(g, r, go, wide) {
   for (const e of g.enemies) {
     if (!e.alive || e.hid || e.peaceful || e.down > 0) continue;
     const top = shapeOf(e).top;
-    // Anywhere from his knees to his hat: the nearest height on him to the loop's own.
-    const y = Math.max(e.y + 0.4, Math.min(e.y + top + 0.2, r.y));
+    // Anywhere from his knees to his hat: the nearest height on him to the loop's own as it passes him.
+    const past = Math.max(0, Math.min(go, ((e.x - r.x) * r.dx + (e.z - r.z) * r.dz) / (r.dx * r.dx + r.dz * r.dz || 1)));
+    const y = Math.max(e.y + 0.4, Math.min(e.y + top + 0.2, r.y + r.dy * past));
     const t = near(e.x, y, e.z, wide);
     if (t >= 0) {
       bt = t;
@@ -227,6 +228,25 @@ function caught(g, r, go, wide) {
     }
   }
   return best;
+}
+
+/**
+ * What the rope would do if he threw it now, for the ring round the crosshair ("mine", 2026-12-28: he could only find out by
+ * throwing it). { catches: Mouse 1 would bring something back, holds: Mouse 2 would hold and pull him there }, or null with
+ * neither rope in his hand.
+ */
+export function ropeSees(g, dir) {
+  const W = WEAPONS[g.weapons.current];
+  const line = W.alt.mode === 'line';
+  if (W.hand !== 'lasso' && !line) return null;
+  const p = g.player;
+  if (g.rope || g.weapons.swap || !p.alive || g.carry !== null || (p.swim && !W.wet) || (line && !g.weapons.mag[W.id])) return { catches: false, holds: false };
+  const r = { x: p.x, y: p.y + p.eye - 0.15, z: p.z, dx: dir[0], dy: dir[1], dz: dir[2] };
+  const wall = raycast(g.world, r.x, r.y, r.z, r.dx, r.dy, r.dz, Math.max(W.alt.reach, W.primary.reach ?? 0));
+  return {
+    catches: !line && !!caught(g, r, Math.min(wall ? wall.t : Infinity, W.primary.reach), W.primary.wide),
+    holds: !!wall && wall.t <= W.alt.reach && !ROPE_SLIDES.includes(wall.box.mat) && !wall.box.thing,
+  };
 }
 
 /** Where the rope pulls him: onto what it holds, when there is room to stand on it near over the loop, else up to it. */

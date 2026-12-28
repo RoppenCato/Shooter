@@ -84,6 +84,9 @@ export default {
     east('boarding', 'low-boarding', -13.2, 12),
     east('office', 'low-office', -13.7, -7),
     west('smithy', 'low-smithy', 13.2, 60),
+    // Those who are leaving: over the brook, and in the street (src/data/camps.js)
+    { id: 'leaving1', plan: 'leaving', at: [25.0, 53.6], front: 's', y: G },
+    { id: 'leaving2', plan: 'leaving', at: [-5.2, 79.4], front: 'n', y: G },
     west('store', 'low-store', 13.2, 33),
     west('assay', 'low-assay', 12.7, 14),
     west('saloon', 'low-saloon', 13.2, -6),
@@ -101,6 +104,8 @@ export default {
     thing('trough', 4.9, 57.6), thing('trough', -4.8, 32.4, G, 90), thing('hitch', 4.9, 35.6, G, 90), thing('hitch', -4.9, 9.8, G, 90), thing('trough', 4.8, -9.4, G, 90),
     ...[[-3.6, 52.4], [-2.6, 52.4], [-3.1, 52.4, 0.9], [3.8, 24.4], [3.8, 25.4], [-1.4, 4.6], [-0.4, 4.6], [3.4, -16.4], [2.4, -16.4], [2.9, -16.4, 0.9], [-17.6, 24.6], [-18.6, 24.6], [23.6, 47.4], [24.6, 47.4], [-24.4, -30.4], [-10, -42.4], [-9, -42.4], [5.4, -44.4]].map(([x, z, up = 0]) => thing('crate', x, z, G + up)),
     ...[[4.2, 53.0], [-4.8, 47.8], [4.7, 21.8], [-4.6, 0.4], [4.4, -13.4], [16.9, 25.0], [16.9, 24.2], [23.6, 24.4], [-24, -41], [14.6, -46.4], [-21.4, 55.4], [15.2, 71.0]].map(([x, z]) => thing('barrel', x, z)),
+    // On the road down: what the first ones to leave could not get up the hill
+    { kind: 'piano', at: [-4.8, 101.4], rot: 100 }, { kind: 'chair', at: [-3.4, 100.2], rot: 40 }, { kind: 'crate', at: [4.4, 96.6] }, { kind: 'crate', at: [5.3, 97.0] }, { kind: 'barrel', at: [4.9, 93.8] }, { kind: 'cart', at: [-4.6, 90.4], rot: 64 },
     thing('hay', 15.6, 51.4), thing('hay', -21.2, 3.4), thing('well', -30, 38), thing('privy', -34.4, 30, G, 90), thing('privy', 34.6, 58, G, 270), thing('privy', -34.4, -2, G, 90),
     ...[[-34, 58], [-33, 46], [-35, 12], [-31, -20], [-35, -34], [35, 52], [34.4, 20], [27, 16], [34.6, -8], [27.4, -28], [35, -34], [25.4, 76], [-30, 78]].map(([x, z]) => thing('tree', x, z)),
     { kind: 'crate', at: [36.6, -46.6], y: UP }, { kind: 'crate', at: [36.6, -45.6], y: UP }, { kind: 'barrel', at: [31.6, -47.2], y: UP }, { kind: 'barrel', at: [32.4, -47.4], y: UP },

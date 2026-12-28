@@ -189,6 +189,30 @@
         "scale": 1.3
       }
     },
+    "weapon-harpoon": {
+      "triangles": 646,
+      "size": [
+        0.094,
+        0.186,
+        1.077
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.05
+      }
+    },
+    "ammo-harpoon": {
+      "triangles": 416,
+      "size": [
+        0.142,
+        1,
+        0.135
+      ],
+      "show": {
+        "tilt": 0.3,
+        "scale": 1
+      }
+    },
     "ammo-revolver": {
       "triangles": 744,
       "size": [

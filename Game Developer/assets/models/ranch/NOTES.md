@@ -16,7 +16,7 @@ The words are two lines at the top of `ranch.js` (`WORDS`).
 **How the game uses it**
 
 1. The folder `models\ranch\` to `assets\models\ranch\`. No picture files: the paper is drawn in the page from the menu's engraved men and its
-   letters, so a new name, a new price or an eighth man needs nothing from me (up to eight).
+   letters, so a new name, a new price or an eighth man needs nothing from me (up to ten: since 2026-12-28 two rows of five, a little smaller; the files are `bills.js` and `ranch.js`).
 2. `ranch.patch`, against your `src` of this evening: `view\view.js` (builds it, leaves the two stand-ins out, `setWork(men)`), `ui\menu.js`
    (`work()`: who hangs there and who is paid), `main.js` (one line in `home`), `data\ranch.js` (the lamp post before the board is gone: it
    stood in front of the bills, and the board and the gate have lanterns now). Your boxes that stop a man are as they were.
@@ -66,6 +66,7 @@ Wade, GD: "a gun rack in the house that could one day show what he owns". It doe
   chooses. **What he has not found is a pale shape**, and the paper says where to look: "Silver Stair ?". If Robin wants that kept secret, leave
   `where` out in `menu.rack()` and the paper shows only a question mark.
 - The bookcase moved to the north wall; a second lamp hangs before the board.
+- 2026-12-28: the harpoon gun hangs low on the left (`rack.js`), the fourteenth weapon on the wall.
 
 **How the game uses it**
 

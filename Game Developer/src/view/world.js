@@ -15,7 +15,7 @@ import { PALETTE } from '../data/skies.js';
 import { digOut } from './diggings.js';
 import { buildTrain, carCoat, drawTrim } from './train.js';
 import { buildSouls } from './souls.js';
-import { buildMountain, dress, landCoat } from './mountain.js';
+import { buildMountain, dress, landCoat, railing } from './mountain.js';
 import { buildSnowStill, makeSnow } from './snow.js';
 import { PLANS } from '../sim/level.js';
 
@@ -847,6 +847,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       const plan = PLANS[h.plan];
       if (plan?.dug && !plan.drawn) digOut(batch, plan.dug, turned(h), h.y ?? 0, plan.dug.tint);
       if (plan && !plan.drawn && plan.trim) drawTrim(batch, plan, h.at[0], h.at[1], coatOf(level.id, h.id, BARE), h.y ?? 0, (h.deg ?? 0) / 90);
+      if (plan?.rough) for (const b of level.world.boxes) if (b.rail && b.building === h.id) railing(batch, b, 1, false); // a piece by the way
     }
   }
   for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));

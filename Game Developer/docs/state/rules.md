@@ -157,8 +157,8 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
   hurts from about 4 m, less than half as much in a level with snow (`fallSoft` 0.45); heard at 10 m running (13 until 2026-12-24), 15 m sprinting, not at all crouched (the quiet way since Shift is the sprint); reaches 2.4 m with
   E; 100 health.
 - **The guns** (`data/weapons.js`): six-shooter 34 a shot, 6 rounds, fan = three times as fast and six times as wild;
-  repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
-  barrels on Mouse 2. A head is worth 2.5 / 2.2 / 1.5 times. An outlaw who has not noticed takes half as much again.
+  repeater 62 (58 till 2026-12-28: a gunman has 60), 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
+  barrels on Mouse 2 (5.4° wide; it was 6.8, and at 12 m two barrels did less than one). A head is worth 2.5 / 2.2 / 1.5 times. An outlaw who has not noticed takes half as much again.
   The sawn-off, the scoped rifle and the knife: the next section.
 - **The outlaws** (`data/enemies.js`): gunman 60 health, rifleman 50, shotgunner 85, the wanted man 310 (his own in `data/bosses.js`). Each looks
   for a moment before he knows what he sees, and stands and aims before each shot (the player's warning).
@@ -188,10 +188,10 @@ are these three is the studios' reading of his words; **every number and where t
 | | Sawn-off | Scoped rifle | Bowie knife |
 | --- | --- | --- | --- |
 | Holds | 2 shells, the coach gun's own (one stock for both guns) | 1 heavy round, 24 spare at most | 3 knives, from the start of every level |
-| Mouse 1 | one barrel: 9 balls of 11, 8.5° wide; the second 0.20 s after (coach gun 0.30) | one ball of 150: any outlaw but the wanted man (two, or one to the head) | a cut: 55, lands 0.12 s after the press, reaches 1.9 m, one every 0.40 s, forehand then backhand |
-| Mouse 2 | both barrels, 11° wide | held: the eye to the glass in 0.30 s, 4.5 times bigger, the ball where the wires cross; walks at 1.6 m/s | throws it: leaves the hand 0.15 s after the press, the next knife is up 0.75 s after |
+| Mouse 1 | one barrel: 12 balls of 11 (9 till 2026-12-28), 8.5° wide; the second 0.20 s after (coach gun 0.30) | one ball of 150: any outlaw but the wanted man (two, or one to the head) | a cut: 55, lands 0.12 s after the press, reaches 1.9 m, one every 0.40 s, forehand then backhand |
+| Mouse 2 | both barrels, 11° wide; whom they hit within 5.5 m and do not kill is thrown two metres back and lies for 2 s (`knock` in `sim/game.js`; not the wanted men) | held: the eye to the glass in 0.30 s, 4.5 times bigger, the ball where the wires cross; walks at 1.6 m/s | throws it: leaves the hand 0.15 s after the press, the next knife is up 0.75 s after |
 | Reload | 1.20 s (coach gun 1.55) | 1.50 s, begins by itself 0.45 s after every shot; the eye is off the glass meanwhile | none: a thrown knife is walked over to take it back |
-| Far off | full to 4 m, a tenth at 12 m: 76 damage a barrel at 3 m, 28 at 6 m, nothing at 12 | from the hip 3.5° wide (1 of 12 at 38 m); full to 150 m | flies at 24 m/s, to the crosshair out to 10 m, 0.35 m low at 15 m; level, it comes down 23 m off |
+| Far off | full to 4 m, a tenth at 12 m: 100 damage a barrel at 3 m, 36 at 6 m, nothing at 12 (coach gun 99, 66, 24) | from the hip 3.5° wide (1 of 12 at 38 m); full to 150 m | flies at 24 m/s, to the crosshair out to 10 m, 0.35 m low at 15 m; level, it comes down 23 m off |
 | Heard | to 55 m | to 80 m | not at all |
 
 - **The knife from behind.** A cut on a man who has not noticed does four times as much (220): the end of any
@@ -231,14 +231,17 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 
 | | Mouse 1 | Mouse 2 | Holds, loads | Heard |
 | --- | --- | --- | --- | --- |
-| Heavy revolver | 92, one every 0.72 s; goes through a man at 0.7 of its strength | a blow with the barrel: 30, no noise, he is off his feet for 2.2 s | 5, round by round (0.36 s each) | 60 m |
+| Heavy revolver | 92, one every 0.72 s; goes through a man at 0.7 of its strength; full to 18 m, half at 55 (2026-12-28: before, one ball from the hip felled a man at 50 m) | a blow with the barrel: 30, no noise, he is off his feet for 2.2 s | 5, round by round (0.36 s each) | 60 m |
 | Two six-shooters | the right hand: 34, one every 0.30 s, wider than one gun | the left hand, on its own time: both at once is twice as fast | 12, all in one move of 3.2 s | 48 m |
 | Lady's pistol | 48 close, a quarter of it past 16 m; up in 0.12 s | held: behind his back. A man who has not made up his mind takes 3.5 times as long over it, and the first ball from there does three times as much to one who has noticed nothing | 2, in 1.1 s | 14 m |
 | Dynamite | pressed it is lit, let go it is thrown; 2.6 s of fuse in all, in his hand too | lays a stick down, not lit: a ball or another blast sets it off | 3 at a level's start, 5 at most | the blast |
 | Lamp oil (2026-12-28, All Souls) | pressed the rag is lit, let go it is thrown; it breaks where it lands and burns 7 s | stands a bottle on the ground, not lit: a ball breaks it | 3 at a level's start, 5 at most | the bottle, 16 m |
-| Harpoon gun (2026-12-28, Low Water) | an iron: 180, goes on through a man, the only shot that goes on under water, his gun also while he swims | the iron with a line on it, 21 m: where it sticks (wood or stone) it pulls him there, out of the water too | 1, in 1.5 s, loads itself; 14 irons at most | 24 m |
+| Harpoon gun (2026-12-28, Low Water) | an iron: 180, goes on through a man, the only shot that goes on under water, his gun also while he swims | the iron with a line on it, 21 m: where it sticks (wood or stone) it pulls him there, out of the water too | 1, in 1.5 s, loads itself, once the line has let him go; 14 irons at most | 24 m |
 | Lasso | the loop, 13 m: a man is off his feet for 2.4 s and dragged to 2.2 m before him, or falls off his roof; a thing or a box of rounds comes to his hand | a rope to a wall, a post or a roof's edge, 14 m: it pulls him up; rock and iron let it slide off (`ROPE_SLIDES`) | | not at all |
 
+- **What the rope would do** (mine, 2026-12-28): `ropeSees` in `sim/hands.js` answers for the ring round the crosshair: `catches` (Mouse 1 would bring something back), `holds` (Mouse 2
+  would hold). It asks the same `caught` as the throw, so the ring cannot say another thing than the rope does (`test/new-weapons.test.js`).
+- **All the guns side by side**: `node tools/guns.mjs [health]` prints how long each takes to fell a man at 2, 6, 12, 25 and 50 m. Each should be the best at something.
 - **A man off his feet** (`e.down`, `tripEnemy` in `sim/enemies.js`) lies, does nothing, and what strikes him does half as much again (`DOWN_HURT`); a cut there is
   as good as one from behind. A wanted man stands: the rope burns him and that is all.
 - `sim/shape.js` is the one place that says how tall a man is as he stands, crouches or lies, for the balls, the knife and the rope.
@@ -458,6 +461,9 @@ A level may carry `land` (`src/data/land.js`, mine): the ground as rects, each a
   height at its place. The edge of the level is a wall 140 m high.
 - **A house may be lifted**: `{ plan, at, y }` sets the whole plan that much higher. The plans of this level are
   `src/data/grand.js` (mine): the hotel and five small houses.
+- **Set pieces for thin places** (mine, 2026-12-28): `src/data/camps.js`, plans in the same words as the houses: the watch walk, the burnt cabin, the sluice, hay stooks, beehives, the coach, the packed
+  wagon of those who leave, the hop loft, the rows of casks. A level sets them down under `houses`; their rails are bare timber (`rough`). In a level on a hill they stand in the level's own list, not in
+  the plans the land is cut for.
 - **A hidden door** (a door of kind `secret`, with a `name` and a `look`): shut, it is offered to Use only
   within 1.5 m ("Push the wine rack"). Until the player has opened it once the outlaws' way-finding does not know
   it; after that it is a door like any other. Nobody else opens one first.

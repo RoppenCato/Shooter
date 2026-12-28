@@ -540,8 +540,13 @@ and are seen only while his files load. Their picture: `docs/shots/14-a-place-yo
 **All Souls** (2026-12-28) is all my stand-in: the graves, crypts, dungeon, cathedral, coffins, the sky `souls` in `src/data/skies.js`. Virgil, AD's three looks
 (`Art Director/out/concepts-souls`) wait for Robin's pick. Pictures: 221 to 229.
 
-**Low Water** (2026-12-28) is my stand-in too: the dam, the eight houses, the mill, the church, the wave, the water that falls, the rain, the drifting logs, the scow, the harpoon gun and its irons, the sky `lowwater` with a second look for after the flood. Virgil, AD's three
+**Low Water** (2026-12-28) is my stand-in too: the dam, the eight houses, the mill, the church, the wave, the water that falls, the rain, the drifting logs, the scow, the sky `lowwater` with a second look for after the flood. Virgil, AD's three
 looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 242.
+
+**The harpoon gun** (Virgil, AD, 2026-12-28, commit 36122c4) is in: `assets/models/harpoon` (the gun with its clips, the iron in the air and in what it struck), its place on the rack, the find on the ground, and Pell and Tarr on their
+bills. **The boulders** (Virgil, AD, 2026-12-28, commit e75bf1a) are broken stone in four levels (`assets/models/land/rocks.js`, `rocks-NOTES.md`). Both seen in the game.
+
+**The set pieces of the round through the levels** (`src/data/camps.js`, 2026-12-28) are my stand-ins till Virgil, AD has his: shapes of boxes and posts, in the levels' own surfaces. Pictures: 250, 251.
 
 **The large furniture out of his houses** (2026-12-28): a sofa, a piano, a clock, a bookcase and the like were drawn only in Virgil, AD's own houses; in mine they stood unseen (a gun rack and two desks in All Souls' dungeon). Now
 `src/view/loose.js` draws them with his shapes wherever they stand (`BIG`), and `test/drawn.test.js` holds that no level has a thing no picture draws.

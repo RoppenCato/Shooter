@@ -42,6 +42,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #cross .t, #cross .b { width: 2px; height: calc(9px * var(--cross)); left: -1px; }
 #cross .l, #cross .r { width: calc(9px * var(--cross)); height: 2px; top: -1px; }
 #cross .dot { width: calc(3px * var(--cross)); height: calc(3px * var(--cross)); left: calc(-1.5px * var(--cross)); top: calc(-1.5px * var(--cross)); border-radius: 50%; }
+/* Round the middle: what a rope would catch (left: Mouse 1, right: Mouse 2), and how much of a fuse is left. */
+#cross svg { position: absolute; left: calc(-30px * var(--cross)); top: calc(-30px * var(--cross)); width: calc(60px * var(--cross)); height: calc(60px * var(--cross)); fill: none; stroke-width: 2.6; stroke-linecap: round; overflow: visible; }
+#cross svg > * { opacity: 0; }
+#cross .dark { stroke: rgba(20, 10, 6, 0.8); stroke-width: 6; }
+#cross .left, #cross .right { stroke: var(--gold); }
+#cross .fuse { stroke: var(--cream); stroke-width: 3.6; stroke-dasharray: 1 1; }
+#cross .fuse.short { stroke: #ff5a36; }
 #hit { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; opacity: 0; background: none !important; box-shadow: none !important; }
 #hit::before, #hit::after { content: ''; position: absolute; left: 13px; top: 0; width: 2px; height: 28px; background: currentColor; box-shadow: 0 0 3px rgba(0, 0, 0, 0.9); }
 #hit::before { transform: rotate(45deg); }

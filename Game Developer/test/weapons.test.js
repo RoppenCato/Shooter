@@ -113,7 +113,7 @@ describe('the guns', () => {
 
   it("a gun that breaks open takes each round when Virgil, AD's clip shows it go in", () => {
     for (const W of Object.values(WEAPONS)) {
-      if (W.reload?.style !== 'break' || !ARMS[W.id]) continue; // (the harpoon gun is a stand-in yet: it has no clip)
+      if (W.reload?.style !== 'break' || !ARMS[W.id]) continue; // (one that is still a stand-in has no clip)
       const clip = breakMoments(W.id, W.mag, W.reload.time).in;
       const mine = W.reload.in.map((t) => t * W.reload.time);
       // Both rounds of the lady's pistol go in with one move of the hand: his clip has one moment for it.

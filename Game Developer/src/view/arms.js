@@ -14,7 +14,7 @@ import { landsOn } from '../sim/weapons.js';
 import { WEAPONS } from '../data/weapons.js';
 import { makeActs, makeLayer, takeOut } from './clips.js';
 import { dress } from './sixgun.js';
-import { makeAxe, makeDynamite, makeLasso, makeOil, makePair } from './tricks.js';
+import { makeAxe, makeDynamite, makeLasso, makeOil, makePair, ROPE_HOME } from './tricks.js';
 import rifleFile from '../../assets/models/rifle/rifle.glb?url';
 import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
 import sawnoffFile from '../../assets/models/sawnoff/sawnoff.glb?url';
@@ -27,11 +27,13 @@ import dynamiteFile from '../../assets/models/dynamite/dynamite.glb?url';
 import lassoFile from '../../assets/models/lasso/lasso.glb?url';
 import axeFile from '../../assets/models/axe/axe.glb?url';
 import oilFile from '../../assets/models/oil/oil.glb?url';
+import harpoonFile from '../../assets/models/harpoon/harpoon.glb?url';
 import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
 
 const FILES = {
   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
   heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
+  harpoon: harpoonFile,
 };
 const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
 const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
@@ -55,6 +57,7 @@ function makeHands(id, root, clips, group) {
   let hide = 0; // how many of the empties do not fall in this reload (the heavy revolver)
   let whole = null; // the reload done in one clip that plays now (breakMoments)
   const laid = { round: false, end: false };
+  const drum = id === 'harpoon' ? makeDrum(root) : null; // the harpoon gun's line, and what it does to the hands
   const cases = acts.reloadLast ? [0, 1, 2, 3, 4].map((i) => root.getObjectByName('case' + i)).filter(Boolean) : [];
 
   /** The hold to breathe in. The two shotguns and the lady's pistol show their shots: a fired hammer stays down. */
@@ -67,6 +70,18 @@ function makeHands(id, root, clips, group) {
   const until = (g, t) => (landsOn(g.weapons, g.step, t, TICK) - g.step) * TICK;
   /** The rounds go in by two clips in turn, so no two in a row look the same; the heavy revolver has one for the last. */
   const round = (last) => (rounds++, last && acts.reloadLast ? 'reloadLast' : rounds % 2 === 0 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound');
+
+  /** The harpoon gun after a shot with the line on it: drawn along for as long as the iron holds, then home as the line is in. */
+  const onLine = (rope) => {
+    const out = rope?.mode === 'out' || rope?.mode === 'post';
+    if (L.now === 'pull') {
+      if (!out && !(rope && rope.t < ROPE_HOME - A.moments.home.caught)) play('home', { fade: 0.05 });
+      return true;
+    }
+    if (L.now !== 'alt' || L.back > 0) return false;
+    play(out ? 'pull' : 'home', { fade: 0.06 });
+    return true;
+  };
 
   return {
     /** The gun comes up. */
@@ -92,12 +107,12 @@ function makeHands(id, root, clips, group) {
         if (A.holds) {
           // The right barrel first, then the left; or both at once. A quick second barrel cuts into the first.
           const before = w.mag[id] + (ev.shells ?? 1);
-          play(ev.shells === 2 ? 'alt' : before >= 2 ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
+          play(ev.shells === 2 ? 'alt' : before >= 2 || !acts.fireB ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
         } else play('fire');
       } else if (ev.type === 'dry') play('dry');
       else if (ev.type === 'swing') {
         // The knife: a slash and a backhand in turn, or the throw. After a throw the next knife is drawn.
-        // The heavy revolver: the blow with its barrel.
+        // The heavy revolver: the blow with its barrel. The harpoon gun: the shot with the line on it.
         play(ev.throw || ev.blow ? 'alt' : ev.back ? 'fireB' : 'fire', { fade: L.now === 'fire' || L.now === 'fireB' ? 0.04 : 0 });
       } else if (ev.type === 'reloadStart') {
         laid.round = false;
@@ -172,7 +187,10 @@ function makeHands(id, root, clips, group) {
       // A reload dropped without a word (the gun was put away): no pose is left hanging.
       if (!r && (L.now === 'reloadStart' || L.now === 'reloadRound' || L.now === 'reloadRoundB' || L.now === 'reloadLast')) L.back = 0;
       L.count(dt);
-      if (L.back <= 0 && !isHold(L.now)) {
+      const rope = drum && g.rope?.by === id ? g.rope : null;
+      if (drum && onLine(rope)) {
+        // The line has the gun; `onLine` said what the hands do.
+      } else if (L.back <= 0 && !isHold(L.now)) {
         // After a throw the hand is empty and out of the picture: the next knife comes up, if there is one.
         if (id === 'knife' && L.now === 'alt') {
           if (w.mag.knife > 0) play('draw');
@@ -181,8 +199,22 @@ function makeHands(id, root, clips, group) {
       } else if (isHold(L.now) && L.now !== hold(g)) play(hold(g), { fade: FADE }); // a shell more or less than the hold shows
       mixer.update(L.fresh ? 0 : dt);
       L.fresh = false;
+      drum?.(rope, dt);
       if (hide && L.now === 'reloadStart') for (let i = 0; i < hide; i++) cases[i].scale.setScalar(0.001);
     },
+  };
+}
+
+/** The drum the harpoon gun's line runs off, and back on as it draws him; the snap at the line's end is gone while it is out. */
+function makeDrum(root) {
+  const drum = root.getObjectByName('drum');
+  const hook = root.getObjectByName('hook');
+  let turned = 0;
+  return (rope, dt) => {
+    const mode = rope?.mode;
+    turned = (turned + dt * (mode === 'out' ? 75 : mode === 'post' ? -34 : mode === 'home' && rope.t < ROPE_HOME ? -60 : 0)) % (Math.PI * 2);
+    drum.rotation.set(turned, 0, 0);
+    if (mode === 'out' || mode === 'post') hook.scale.setScalar(0.001);
   };
 }
 

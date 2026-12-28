@@ -48,6 +48,9 @@ earlier games made, so the pane and Robin's device are part of the check.
 | `test/input.test.js` | `npm test` | the mouse and the keys on a pretended page: R and both side buttons load while held, Shift sprints, the browser does not go back |
 | `test/settings.test.js` | `npm test` | a stored setting out of its range goes back; a key taken from another job; what may not be a key; every row of every page is a setting that exists |
 | `test/music.test.js` | `npm test` | every level, the ranch and the title has a song, whole bars long, and the train's at the speed of its wheels; played on a sound card of paper: only the place's own is fetched, one goes before the next begins, lower in a pause and a death, gone as the level is won, the slider |
+| the way through a level | `node tools/walk.mjs [level]` | walks the way of every part and names the stretches with nothing near: neither a man nor a thing |
+| what stands where | `node tools/spot.mjs level,x0,z0,x1,z1,y` | a map in letters of a piece of a level, at a height: to find room for a thing |
+| the guns side by side | `node tools/guns.mjs [health]` | how long each weapon takes to fell a man at 2, 6, 12, 25 and 50 m, and with how many shots |
 | one boss alone | `node tools/fight.mjs [who\|all] [difficulty] [seeds] [--tell] [--men]` | how long a fight lasts, what it costs, what he did in it |
 | `test/doors.test.js` | `npm test` | a man walks through every door of every level, both ways (222 doors) |
 | wandering | `npm run roam [-- <level> <walks>]` | a player who runs, jumps, crouches and presses E as luck has it from 160 places in each level, without outlaws: a hole in the edge, a floor he falls through, a corner he cannot leave, a place with no way back, an error. About a minute and a half for the lake with 400 walks, less for the others |

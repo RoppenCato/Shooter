@@ -30,7 +30,7 @@ const BOARDS = Object.values(import.meta.glob('../../assets/menu/signs/*.webp', 
 // The wanted men engraved, one picture each (Virgil, AD); a man whose picture is not there yet is only named.
 const MEN = Object.fromEntries(Object.entries(import.meta.glob('../../assets/menu/men/*.webp', { eager: true, import: 'default', query: '?url' })).map(([p, url]) => [p.match(/([^/]+)\.webp$/)[1], url]));
 const picture = (man) => (man ? (MEN[man.id === 'boss' ? 'crane' : man.id] ?? null) : null);
-const hat = (man) => man.type === 'quill' || man.id === 'quill'; // his picture goes up to the top; in the others there is air over the hat
+const hat = (man) => man.type === 'quill' || ['quill', 'pell', 'tarr'].includes(man.id); // their pictures go up to the top; in the others there is air over the hat
 
 function clock(seconds) {
   const s = Math.max(0, Math.round(seconds));

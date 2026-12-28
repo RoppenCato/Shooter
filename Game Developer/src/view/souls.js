@@ -822,7 +822,9 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
   // ---- What lies far under the hill is not drawn from the hill, nor the hill from down there.
   const LOWEST = 14.6; // under it: the dungeons
   // (The chapel of bones is the highest of them, and the graves do not reach over it: its roof belongs to it.)
-  const isDeep = (x, y, z) => z < land.face + 1 && y < (z < -12 && z > -66 && Math.abs(x) > 7 ? 17.5 : LOWEST);
+  // South of the hill's face too: the western gallery and the foot of the long stair reach under the yard (until 2026-12-28 their
+  // south walls were drawn with the yard, and from the passage between them one saw the sky).
+  const isDeep = (x, y, z) => (z < land.face + 1 || y < 9) && y < (z < -12 && z > -66 && Math.abs(x) > 7 ? 17.5 : LOWEST);
   const above = new THREE.Group();
   const deep = new THREE.Group();
   above.name = 'above';

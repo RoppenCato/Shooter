@@ -72,6 +72,11 @@ const houses = [
   { id: 'hops3', plan: 'lake-hop-row', at: [67, -37], y: HILL },
   { id: 'brewer', plan: 'lake-brewers-house', at: [83, -33], front: 'w', y: HILL },
   { id: 'icehouse', plan: 'lake-icehouse', at: ICE, y: L },
+  // The meadow between the cottages and the church, and the brewery's floor of hops (src/data/camps.js)
+  { id: 'hay1', plan: 'hay-stooks', at: [-60.4, 55.6], front: 's', y: L },
+  { id: 'hay2', plan: 'hay-stooks', at: [-49.6, 56.4], front: 'n', y: L },
+  { id: 'hives', plan: 'beehives', at: [-66.4, 51.6], front: 's', y: L },
+  { id: 'hops', plan: 'hop-loft', at: BREW, front: 's', y: L + BREWHOUSE.F2 },
 ];
 
 // ---- The land. The lake's bed is at 0; every shore and island is a flat at L, the brewery's hill a flat at HILL.

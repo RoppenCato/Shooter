@@ -402,6 +402,8 @@ export default {
     { kind: 'wagon', at: [-13.5, -8.8], y: T, rot: 24 },
     { kind: 'cart', at: [11.6, -15.2], y: T, rot: 62 },
     { kind: 'well', at: [-8.8, -18.6], y: T },
+    // The cave behind the houses, where they keep what must not freeze
+    { kind: 'crate', at: [16.4, -30.0], y: T }, { kind: 'crate', at: [16.45, -29.0], y: T }, { kind: 'crate', at: [16.4, -29.9], y: T + 0.9 }, { kind: 'barrel', at: [16.5, -28.1], y: T }, { kind: 'barrel', at: [13.9, -25.4], y: T }, { kind: 'lantern', at: [16.45, -29.0], y: T + 0.9 },
     { kind: 'lamppost', at: [-6.4, -11.4], y: T }, { kind: 'lamppost', at: [8.8, -3.4], y: T }, { kind: 'lamppost', at: [-28.4, -10], y: T },
     { kind: 'crate', at: [8.6, -22.4], y: T }, { kind: 'crate', at: [9.6, -22.6], y: T }, { kind: 'crate', at: [9.0, -22.5], y: T + 0.9 },
     { kind: 'barrel', at: [-14.6, -6.2], y: T }, { kind: 'barrel', at: [27.9, -13.4], y: T },

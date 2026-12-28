@@ -208,6 +208,10 @@ export function stepGame(g, input, dt = STEP) {
       layOil: () => layOil(g, events),
       goesOff: () => burst(g, throwStick(g, [p.x, p.y + p.eye - 0.3, p.z], [0, 0, 0], 0, []), events, api, 'blast'),
       throwRope: (climb, by) => throwRope(g, climb, events, by),
+      knock: (id, seconds, shove) => {
+        const e = g.enemies.find((o) => o.id === id);
+        if (e) tripEnemy(g, e, seconds, events, -shove);
+      },
     };
     stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step, blade);
     if (g.rope) stepRope(g, lookDir(p.yaw, p.pitch), dt, events, api);

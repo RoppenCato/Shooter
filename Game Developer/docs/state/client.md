@@ -178,7 +178,7 @@ fights. Under the middle only what E would do.
 and gold in the upper left for nine seconds and then shrinks to its place; under it the other lines, each for as long as it takes to read (`readTime`: 4 s at the least, 0.07 s a letter). What the wanted man does stands
 under his bar. A little dark lies behind these words, for on snow they were lost. **The gold mark** (`waymark.js`, `#way`): a small diamond at the farthest point of the way he can see, with the metres left; at the edge
 of the picture with an arrow when it is behind him; pale while somebody shoots, gone when he is there or aims; red, and on the wanted man, when that one has slipped away. The settings' "Show the way with a gold mark" shuts it off. The crosshair is as wide as the gun's
-spread. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
+spread. **Round it a ring** (mine, 2026-12-28): with a rope in his hand its left half is gold when Mouse 1 would catch something, its right half when Mouse 2 would hold; with a lit stick it is cream and runs down with the fuse, red at the end. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
 stand left of the middle for four seconds, and the gold mark waits for them. The keys in every line are the ones he has set.
 
 **The five new weapons in the hand** are Virgil, AD's with his clips (`src/view/arms.js`, `tricks.js`; `docs/state/art.md`). My block shapes (`src/view/standins.js`, their

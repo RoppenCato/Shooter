@@ -7,13 +7,13 @@
 //   round.update(eye, here, t);  round.dispose();
 import * as T from 'three';
 import { Mesh, dim, glow, shapeOf, log, stone, lantern, line, coil, skull, tuft, wheel, some, lerp, sin, cos, PI, abs, min, max, IRON, OLD, DARK, PALE } from './bits.js';
-import { makeBills, cellOf, GATE, HEAD } from './bills.js';
+import { makeBills, cellOf, GATE, HEAD, MOST } from './bills.js';
 import { makeRack } from './rack.js';
 import file from './ranch.json';
 export const WORDS = { gate: 'LONG GONE', board: 'PAYING WORK' }; // mine, until Robin has judged them
 
 /** Where the bills hang for so many men: [x, y (their middle), turn], and how big they are. */
-export function places(n) { const four = n > 6, w = four ? 0.46 : 0.54, h = w * (512 / 384), col = four ? 4 : 3, step = four ? 0.505 : 0.655, out = []; for (let i = 0; i < n; i++) { const c = i % col, r = Math.floor(i / col), k = Math.min(col, n - r * col); out.push([(c - (k - 1) / 2) * step + 0.03 * (some(i, 3) - 0.5), (four ? 1.86 : 1.855) - r * (h + 0.015) + 0.035 * (some(i, 5) - 0.5), (some(i, 7) - 0.5) * 0.13]); } return { at: out, w, h }; }
+export function places(n) { const col = n > 8 ? 5 : n > 6 ? 4 : 3, w = [0.54, 0.46, 0.378][col - 3], h = w * (512 / 384), step = [0.655, 0.505, 0.394][col - 3], out = []; for (let i = 0; i < n; i++) { const c = i % col, r = Math.floor(i / col), k = Math.min(col, n - r * col); out.push([(c - (k - 1) / 2) * step + (col === 5 ? 0.016 : 0.03) * (some(i, 3) - 0.5), [1.855, 1.86, 1.93][col - 3] - r * (h + (col === 5 ? 0.06 : 0.015)) + 0.035 * (some(i, 5) - 0.5), (some(i, 7) - 0.5) * 0.13]); } return { at: out, w, h }; }
 
 function board(m, lamps) {
   const W = 1.08; for (const s of [-1, 1]) { m.box(s * W - 0.085, -0.5, -0.085, s * W + 0.085, 2.62, 0.085, 'wood', { tint: OLD, grain: 'y' }); m.rod([s * (W + 0.02), 0.1, -0.75], [s * W, 1.75, -0.06], 0.055, 0.045, 6, 'wood', { tint: DARK, caps: true }); stone(m, s * (W + 0.1), 0, 0.12, 0.16, 3 + s); stone(m, s * (W - 0.14), 0, 0.1, 0.12, 8 + s); stone(m, s * W, 0, -0.18, 0.15, 14 + s); }
@@ -88,7 +88,7 @@ export function makeRanch({ skyLit, paint, indoors = paint, shapes = null }) {
     // the wall in the house: the shapes of what lies about to be found, when they are read
     const home = level.view.houses?.find((h) => h.plan === 'home'), slip = (map) => skyLit(new T.MeshLambertMaterial({ map, color: '#5c5a58', transparent: true, alphaTest: 0.4, emissive: '#ffdfae', emissiveMap: map, emissiveIntensity: 0.56 })); let rack = null, gone = false, last = null;
     if (home && shapes) Promise.resolve(shapes).then((his) => { if (gone || !his) return; rack = makeRack({ T, sheets, paint: indoors, mat: slip, shapes: his, light: file.rack }, home); group.add(rack.group); if (last) rack.show(last); });
-    const q = { group, lamps, arm(list) { last = list; rack?.show(list); }, async show(men) {
+    const q = { group, lamps, arm(list) { last = list; rack?.show(list); }, async show(all) { const men = all.slice(0, MOST);
       if (!B) return; const L = places(men.length), list = men.map((_, i) => { const [x, yy, r] = L.at[i]; return { at: put(x, yy, 0.056), turn: turn(B), rz: r, w: L.w, h: L.h, uv: cellOf(i), bend: 0.1, curl: [some(i, 21), some(i, 22)], seed: i * 1.7 }; });
       list.push({ at: put(0, 2.355, 0.075), turn: turn(B), w: 2.0, h: 0.2, uv: HEAD });
       if (paper) { group.remove(paper); paper.geometry.dispose(); } if (pin) { group.remove(pin); pin.geometry.dispose(); pin = null; }
