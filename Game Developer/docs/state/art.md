@@ -539,6 +539,9 @@ and are seen only while his files load. Their picture: `docs/shots/14-a-place-yo
 
 **All Souls** (2026-12-28) is all my stand-in: the graves, crypts, dungeon, cathedral, coffins, the sky `souls` in `src/data/skies.js`. Virgil, AD's three looks
 (`Art Director/out/concepts-souls`) wait for Robin's pick. Pictures: 221 to 229.
+**The stone of its two dungeons is Virgil, AD's** since 2026-12-28 (commit 3459f0e; `assets/models/souls`, `faceDepths` in `world.js`; the `NOTES.md` there). The crypts and the cathedral keep the cut stone; the upper dungeon
+has long old stones and worn flags; the lower has wet field stones and cobbles in mud. Also roots, webs, slime, soot, scratched days and words (`WORDS` in `depths.js`; the words are Virgil, AD's, Robin may strike any). It finds the
+rooms by `land.caves`, so a new or moved room gets its stone by itself; it stops nobody. 170 KB, fetched in this level only; the heaviest view 834 000 triangles by Virgil, AD's count. Every room looked at. Picture: 254.
 
 **Low Water** (2026-12-28) is my stand-in too: the dam, the eight houses, the mill, the church, the wave, the water that falls, the rain, the drifting logs, the scow, the sky `lowwater` with a second look for after the flood. Virgil, AD's three
 looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 242.

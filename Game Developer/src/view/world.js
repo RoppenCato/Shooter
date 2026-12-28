@@ -5,6 +5,13 @@
 import { mine } from '../../assets/models/queen/queen.js';
 import { coatOf } from '../../assets/models/land/coats.js';
 import { buildCliffs } from '../../assets/models/land/cliffs.js';
+import { faceDepths } from '../../assets/models/souls/depths.js';
+import depthWall from '../../assets/models/souls/wall.webp?url';
+import depthFloor from '../../assets/models/souls/floor.webp?url';
+import depthRough from '../../assets/models/souls/rough.webp?url';
+import depthMud from '../../assets/models/souls/mud.webp?url';
+import depthMarks from '../../assets/models/souls/marks.webp?url';
+import DEPTH_MARKS from '../../assets/models/souls/marks.json';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch, chill, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
@@ -906,7 +913,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     }
   }
   if (level.snow) buildSnowStill(level, batch);
-  if (souls) souls.finish(batch.build(mats), lamps);
+  if (souls) {
+    // Virgil, AD's stone for the two dungeons, and what is on it: every face of a room under the crypts changes its material here.
+    faceDepths(batch, mats, level.land, { files: { wall: depthWall, floor: depthFloor, rough: depthRough, mud: depthMud, marks: depthMarks }, data: DEPTH_MARKS, dress: skyLit, lamps });
+    souls.finish(batch.build(mats), lamps);
+  }
   else for (const mesh of batch.build(mats)) group.add(mesh);
   const snow = level.snow ? makeSnow(level, mats, probe) : null;
   if (snow) group.add(snow.group);
