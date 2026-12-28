@@ -712,7 +712,7 @@ export function createView(canvas, opts = {}) {
           if (b.mat !== 'cloth') fx.smash(b, null, way);
           loose.smash(b, fx.rnd, way);
           if (/lamp/.test(b.kind ?? '')) lampOut(b);
-          if (b.sound) onSmall?.(b.sound, [b.x, b.y + b.h / 2, b.z], 1, smallBy);
+          if (b.sound) onSmall?.(/lamp/.test(b.kind ?? '') ? 'lamp' : b.sound, [b.x, b.y + b.h / 2, b.z], 1, smallBy);
         }
       };
       /** A lamp was shot: the one that hung there burns no longer, and the walls lose its light (Virgil, AD). */

@@ -230,6 +230,11 @@ export default {
     fountain: [FOUNT[0], TOP + 0.6, FOUNT[1]],
     clock: [8.6, TOP + 2.1, -34.4], // the long-case clock in the lobby (the plan draws it)
     house: [-23, -56, 23, -30], // the clock is heard under this roof only
+    // Where the works of the house are heard from (the plan draws them, src/data/grand.js): each a hand's width clear of what it is in.
+    engine: [15.6, 18.3, -39.2],
+    pond: [17, 21.9, -62.9],
+    hearths: [[8.15, 21.2, -41.4], [9.8, 29.1, -36.6], [19.1, 25.6, -36.5]], // the lobby, the colonel's rooms, the smoking lounge
+    billiard: [10.6, 25, -37.8, 13.4, 25.87, -36.3], // the billiard table, for its balls
   },
   seed: 1884,
   par: 780,

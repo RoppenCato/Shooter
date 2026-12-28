@@ -113,10 +113,10 @@ played). Robin has not heard them. Each sound comes from the horse's own place.
 | --- | --- | --- | --- |
 | A forefoot put down hard on dirt; lighter when he paws | `stamp`, strength 1 or 0.5 | `horse_stamp`, and `horse_paw` when he paws | effects, 3 variations each; in the game |
 | A hoof set down: shifting his feet, or dancing after a fright (17 in 6 s from one horse after a shot beside him) | `step`, strength 0.35 to 1 | `horse_step` | effect, 4 variations, under 0.2 s, quiet; in the game |
-| He nods and blows; louder in a fright | `snort`, strength 0.4, or how near the shot was | `horse_snort` | effect, 3 variations, under 1 s; **not made**: it needs a recording of a horse, and the download waits for Robin's yes in Hank, SD's chat |
+| He nods and blows; louder in a fright | `snort`, strength 0.4, or how near the shot was | `horse_snort` | effect, 4 variations, a real horse; in the game since 2026-12-28 |
 | The rope and the rail take his weight as he pulls back | `pull`, how near the shot was | `horse_pull` | effect, 3 variations; in the game |
 
-| He starts to chew at the hay, or to drink at the trough (Virgil, AD's two new moments, 2026-12-24) | `chew`, `drink` | `horse_chew`, `horse_drink` | not asked; his to say if they want a sound. Silent now |
+| He starts to chew at the hay, or to drink at the trough (Virgil, AD's two new moments, 2026-12-24) | `chew`, `drink` | `horse_chew`, `horse_drink` | effects, 3 variations each; in the game since 2026-12-28 |
 
 His to say: whether a ball into a horse wants a sound of its own (now it sounds as cloth; whether a horse can be
 hurt is Robin's, the brief's question 14), and whether a frightened horse wants a voice (a whinny).
@@ -149,10 +149,10 @@ commits dd33524 and ac0d918). Robin has not heard them in the game.
 | A pumpkin bursts | `pumpkin` | `smash_pumpkin` | in the game, 2 files |
 | A sheet snaps in the wind | `flap`, strength 0 to 1 | `washing_flap` | in the game, 4 files |
 | The water jar breaks | `jar` | `smash_jar` | in the game, 2 files |
-| A ball or he goes through a bush | `bush`, strength 0 to 1 | `bush_shake` | in the game, 4 files; his stand-in made without leaves, a real one waits for Robin's yes to a download |
+| A ball or he goes through a bush | `bush`, strength 0 to 1 | `bush_shake` | in the game, 4 files, real leaves since 2026-12-28 |
 | The windmill has turned once | `mill`, strength 0 to 1 | `mill_creak` | in the game, 3 files |
 | A can of flowers goes over | `tin` | `tin_over` | in the game, 2 files; none stands in the town yet |
-| The hens scatter | `hens`, strength by how many ran | `hens_scatter` | wanted; waits for Robin's yes to a download, asked in Hank, SD's chat |
+| The hens scatter | `hens`, strength by how many ran | `hens_scatter` | in the game since 2026-12-28, 3 files, real hens |
 
 ## The train (Robin, 2026-12-26; asked of Hank, SD the same day)
 

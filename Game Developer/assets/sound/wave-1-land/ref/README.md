@@ -19,9 +19,17 @@ for its name).
 | `woodcrack\` | seven of ten cracks of thick wood (`crack01`, `03`, `06`, `07`, `08`, `09`, `10`), here as FLAC | Independent.nu, "35 wooden cracks, hits and destruction", submitted by qubodup, OpenGameArt | CC0 | `C:\dev\SG\Sound Director\sfx\flesh\ref\oga_wood_cracks\files\wood_impact` |
 | (in `library\`, fetched 2026-12-24 with `tools\fetch-common-sounds.mjs`) | `blood_drip_a_1` to `3` (blood dripping into a carving), `step_mud_a_1` to `4` (a step in mud; Robin's verdict there: play), `splash_a_1` to `4` (a puddle; play), `fish_land_a_1` to `3` (a wet fish landing; not yet judged) | the Survival game's studio, from CC0 recordings (its own notes name them) | CC0 | the Survival game's `assets\sfx\runes`, `weather`, `fishing` (see `library\manifest.json`) |
 | (in `library\`, fetched 2026-12-24 for the town's small things) | `sail_flap_b_1` to `4` (a sail flapping: the shortest luffs of BigSoundBank's "Flag in the wind #2", 1633, as recorded; Robin's pick in the Survival game, 2026-10-23), `stone_break_a_1` to `3` (stone breaking: BigSoundBank's "Fall of stone", 1022, as recorded, two pieces each; his pick there) | Joseph Sardin, BigSoundBank | CC0 | the Survival game's `assets\sfx\ships`, `runes` (see `library\manifest.json`) |
-| `glass\` | eleven recordings of glass. Breaking: `bsb_0649.ogg` "Recycling bin glass #1" (bottles thrown into a glass bin, 72 s, about twenty-seven throws), `bsb_2681.ogg` "Recycling bin glass #2" (drinking glasses thrown into a container, 26 s; not used yet), `bsb_0771.wav` "Broken glass" (a pane, four breaks), `bsb_0387.wav` "A Mirror Explodes", `bsb_0148.wav` "Glass Burst" (a drinking glass on a floor, its pieces scattering), `bsb_1591.flac` "Broken Glass of Champagne", `bsb_1121.ogg`, `bsb_1122.flac`, `bsb_1123.flac` "Broken Christmas ball #1" to "#3" (not used now). Whole: `bsb_0214.ogg` "Bottle on a table" (a bottle set down eleven times), `bsb_0487.ogg` "Bottle clink" (some thirty clinks) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com. `bsb_1121` downloaded 2026-10-24 for the Survival game (Robin's yes the same day) and copied from it; **the other ten downloaded 2026-12-23 (Robin, 2026-12-23, to the list of thirteen: "Yeah")** from `/UPLOAD/ogg/<id>.ogg`, `/UPLOAD/flac/<id>.flac` and `/UPLOAD/bwf-en/<id>.wav`, nothing changed, 4.1 MB | CC0 | `C:\dev\SG\Sound Director\sfx\runes\ref\bsb_traps` (1121 only) |
+| (in `library\`, fetched 2026-12-26 for the hotel in the mountains) | `gust_a_1` to `4` (a real wind: four gusts of five seconds from BigSoundBank's "Strong wind #1", 0146, faded in and out by the Survival game's studio; Robin's verdict there: it plays in that game, not picked by ear), `rain_water_a_1` (rain on water: a seamless 16 s of BigSoundBank's "Rain on puddle", 1290; his verdict there: it plays) | Joseph Sardin, BigSoundBank | CC0 | the Survival game's `assets\sfx\weather` (see `library\manifest.json`) |
+| `glass\` | eleven recordings of glass. Breaking: `bsb_0649.ogg` "Recycling bin glass #1" (bottles thrown into a glass bin, 72 s, about twenty-seven throws), `bsb_2681.ogg` "Recycling bin glass #2" (drinking glasses thrown into a container, 26 s; not used yet), `bsb_0771.wav` "Broken glass" (a pane, four breaks), `bsb_0387.wav` "A Mirror Explodes", `bsb_0148.wav` "Glass Burst" (a drinking glass on a floor, its pieces scattering), `bsb_1591.flac` "Broken Glass of Champagne", `bsb_1121.ogg`, `bsb_1122.flac`, `bsb_1123.flac` "Broken Christmas ball #1" to "#3" (the lamp shot out, 2026-12-27). Whole: `bsb_0214.ogg` "Bottle on a table" (a bottle set down eleven times), `bsb_0487.ogg` "Bottle clink" (some thirty clinks) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com. `bsb_1121` downloaded 2026-10-24 for the Survival game (Robin's yes the same day) and copied from it; **the other ten downloaded 2026-12-23 (Robin, 2026-12-23, to the list of thirteen: "Yeah")** from `/UPLOAD/ogg/<id>.ogg`, `/UPLOAD/flac/<id>.flac` and `/UPLOAD/bwf-en/<id>.wav`, nothing changed, 4.1 MB | CC0 | `C:\dev\SG\Sound Director\sfx\runes\ref\bsb_traps` (1121 only) |
 | `cart\` | three recordings of small wheels rolling: `bsb_1316.ogg`, `bsb_1317.ogg` "Devil handling #1", "#2" (a hand truck handled and rolled on a path, 18 and 15 s; #1 not used yet), `bsb_2516.ogg` "Squeaky wheelbarrow #1" (44 s) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-23 (Robin, 2026-12-23: "Yeah")** from `/UPLOAD/ogg/<id>.ogg`, nothing changed, 1.5 MB | CC0 | none: new on this PC |
 | `guns\` | eighteen recordings of guns, **not used in any sound yet**. Black powder: `nri-MusketFireMIMA.mp3` (a musket, three shots at 0.8, 1.7 and 2.8 s, the third the nearest; 5.8 s), `nri-cannon.mp3` (a cannon, 2.7 s, a 16 kHz file, clipped), `nri-battlesounds.mp3` (many muskets at once, 5.3 s, no single shot in it). Modern guns outdoors: `bsb_0397.wav` (a Winchester shotgun, one shot at 1.0 s, stereo, clipped at its front), `bsb_2853.wav`, `bsb_2854.wav` (a shotgun over open land, one shot each, 1.1 s, clipped; three quarters of the energy under 250 Hz), `bsb_0532.wav` (five skeet shots further off, 5.8 s, clean), `bsb_0438.mp3` (a .357 revolver, 3 s, clipped; no WAV on the site). A hammer: `bsb_1992`, `1993.wav` (cocked), `bsb_1994`, `1995.wav` (let down). Brass: `bsb_1355` to `1360.wav` (a case falling on concrete, about 1 s each). `_sheet.js` lays them plain on one timeline for Robin's ear, `_sheet.mp3` is that (50 s) | the three `nri-` files: US National Park Service, its sound gallery, https://www.nps.gov/subjects/sound/gallery.htm (files under `/nps-audiovideo/legacy/mp3/nri/avElement/`); the `bsb_` files: Joseph Sardin, BigSoundBank, https://bigsoundbank.com, from `/UPLOAD/bwf-en/<id>.wav` (0438 from `/UPLOAD/mp3/`). **Downloaded 2026-12-24 (Robin, 2026-12-24, to the list of eighteen: "Yeah download both")**, no sign-in, nothing changed, 2.5 MB | the Park Service's: public domain (its gallery says so; it asks to be named: "NPS"); BigSoundBank's: CC0 | none: new on this PC |
+| (in `library\`, fetched 2026-12-27 for the village by the lake) | `oar_a_1` to `4` (one man's slow oar stroke: BigSoundBank's "Rowing slowly", 1514, cut at the stroke; Robin's verdict there: pick), `oars_v_1` to `3` (a crew's oars, the Survival game's own from the same strokes), `fish_plop_a_1` to `3` and `fish_splash_a_1` to `3` (BigSoundBank's small stones into a pond; not yet judged there), `wave_v_1` to `3` (a wave on a shore, the Survival game's own; pick), `rain_heavy_v_1` (its heavy rain, layered from BigSoundBank's rain), `step_wetsand_v_1` to `4`, `keel_off_v`, `keel_sand_v` (its own; the keels not used), `fire_burn_man_a_1`, `2` (a fire's soft crackle, a loop of 2 s) | Joseph Sardin, BigSoundBank, and the Survival game's studio from CC0 recordings | CC0 | `C:\dev\SG\Game Developer\assets\sfx\ships`, `fishing`, `weather`, `runes`; `C:\dev\SG\Sound Director\out\sfx\chapter1` |
+| `circus\` | what the papercut circus is built from: two wooden swings, a clock, a pendulum works, a ratchet, a chain hoist, a big spring, three tins, a counter bell, an arrow into a target, torn paper, a flag in the wind (`bsb_<number>`; the long ones cut to the part used, as FLAC) | Joseph Sardin (3357 with Axeline T.; the tins DenisChardonnet), BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
+| `animals\` | a horse: four breaths, three neighs, chewing hay, four hoof beats (`bsb_1854_a` to `d`, half a second each, cut from 3.4, 10.5, 29.18 and 23.1 s); hens: 1040, 0453, 0282 (4 s of it), wings 2892 to 2894; `bsb_3247`, somebody drinking from a gourd | Joseph Sardin (3247 with Axeline T.), BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
+| `leaves\` | `bsb_2889.flac`, feet in dry leaves (12 s from 11.5 s) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
+| `lake\` | birds at dawn (`bsb_0999_a` to `c`, from 127.4, 148.9 and 186.1 s), the water under a pontoon (`bsb_1444`, 18.8 s from 6 s), a watermill (`bsb_2768`, 10 s from 20 s), a pot of broth on the boil (`bsb_0491`), a pressure cooker (`bsb_0805`, 5 s from 22.4 s) | Joseph Sardin (the watermill Pierre Sibanarco), BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
+| `train\` | a steam locomotive under way (`bsb_3018`, 13 s from 200 s) and its whistle (`bsb_3011`, `3013`, `3017`, `3019`) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
+| (in `library\`, fetched 2026-12-27 for the circus) | `book_close_c_1` to `4` (a book shutting: Kenney's; Robin's pick C for the Lore Book), `book_page_b_1` to `4` (a page turning; his pick B), `sail_fill_a_1` to `4` (a sail filling), `fish_cast_a_1` to `3` (a fishing rod cast) | the Survival game's studio, from CC0 recordings | CC0 | `library\manifest.json` says from where |
 | `sonicpi\` | drum and percussion samples that ship with Sonic Pi 5 (a low tom, snares, booms, a crow, a door) | freesound.org contributors, listed in Sonic Pi's `etc\samples\README.md` | CC0 | `C:\Program Files\Sonic Pi\etc\samples` |
 
 ## What the six-shooter uses (wave 1, the guns)
@@ -162,15 +170,19 @@ Nothing was downloaded for this set. All CC0, all from the folders above.
 
 ## What the horses use (wave 1, the horses)
 
-Nothing was downloaded for this set, and there is no recording of a horse in it: the hooves are stand-ins. All CC0,
-all from the folders above. The recordings of a real horse that were found (BigSoundBank 0285, 0286, 0287, 1543,
-0284, 1541, 1542, 1854, 0497) are listed in `out\wave-1-horses\NOTES.md` and wait for Robin's yes.
+Real since 2026-12-27, on Robin's "Download sounds you need". Before that no horse was in it; the first versions are in
+`out\_archive\made-before-the-recordings-2026-12-27\`.
 
 | Sound | Recordings |
 | --- | --- |
-| a hoof set down (`horse_step`), a stamp (`horse_stamp`) | `library\logthud_v_1` to `3.wav` (Robin's pick in the Survival game: a log's thud), `kenney\footstep07`, `01`, `08`, `00.ogg`, `kenney\impactSoft_heavy_001`, `003`, `000`, `004.ogg`; the stamp's grit is `cart\bsb_1317.ogg` (from 6.9, 7.6, 8.3 s) |
+| a hoof set down (`horse_step`), a stamp (`horse_stamp`) | `animals\bsb_1854_a` to `d.flac` (a horse walking on a path; the stamp at 0.82 of its speed), `kenney\footstep07`, `01`, `08`, `00.ogg` above 650 Hz, `kenney\impactSoft_heavy_001`, `003`, `000`, `004.ogg` below 200 Hz; the stamp's grit `cart\bsb_1317.ogg` |
 | pawing (`horse_paw`) | the hoof as above, `stone\grind_1.wav` (0.43 s from 0.3, 0.9, 1.5 s), `cart\bsb_1317.ogg` |
 | the rope and the rail (`horse_pull`) | `kenney\cloth1`, `cloth3.ogg`, `rubberduck\wood_hit_08.ogg`, `library\creak_b_2`, `1`, `3.wav` (Robin's pick: a hull creaking), `kenney\clothBelt2.ogg` |
+| a snort (`horse_snort`) | `animals\bsb_0286`, `0285`, `1543`, `0287.ogg`, as recorded |
+| his cry (`horse_cry`) | `animals\bsb_0284`, `1541`, `1542.ogg`, as recorded |
+| chewing (`horse_chew`) | `animals\bsb_0497.ogg` (from 0.56, 5.3 and 7.48 s), as recorded |
+| drinking (`horse_drink`) | `animals\bsb_3247.ogg` (a person's gulps, at about 0.7 of their speed), `library\oar_a_1` to `3.wav` far under. **No horse in it** |
+| the hooves on a wooden floor (`horse_step_wood`, `horse_stamp_wood`, `horse_paw_wood`, 2026-12-26) | `library\logthud_v_1` to `3.wav`, `kenney\impactPlank_medium_000` to `004.ogg`, `kenney\impactWood_heavy_000`, `001`, `002`, `004.ogg`, `sonicpi\drum_tom_lo_hard.flac`; pawing also `stone\grind_1.wav` |
 
 ## What the signs use (wave 1, the signs)
 
@@ -191,6 +203,106 @@ Nothing was downloaded for this set. All CC0, all from the folders above.
 | a pumpkin bursting (`smash_pumpkin`) | `library\logthud_v_1`, `3.wav`, `rubberduck\wood_cracking_03`, `01.ogg`, `flesh\splat_3`, `splat_6.flac`, `kenney\impactSoft_heavy_001`, `003`, `004`, `000.ogg` |
 | the water jar breaking (`smash_jar`) | the pot's `stone\stone_3`, `1.flac`, `library\stone_break_a_3`, `1.wav`, `glass\bsb_1122`, `bsb_1123.flac`; `library\splash_a_1`, `3`, `4.wav` (the Survival game's puddle splash; Robin's verdict there: play) |
 | a can of flowers going over (`tin_over`) | `rubberduck\metal_falling_01.ogg` at two thirds of its speed, `cart\bsb_1317.ogg` |
-| a bush shaken (`bush_shake`), a first try made without leaves | `kenney\cloth2`, `cloth4.ogg`, `cart\bsb_1317.ogg` above 1.8 kHz, `kenney\footstep_grass_001`, `002`, `000`, `004.ogg`, `rubberduck\wood_cracking_01` to `04.ogg` |
+| a bush shaken (`bush_shake`) | `leaves\bsb_2889.flac` at 0.72 of its speed, `kenney\cloth2`, `cloth4.ogg`, `rubberduck\wood_cracking_01` to `04.ogg` (the twigs) |
+| the hens (`hens_scatter`) | `animals\bsb_1040.ogg` (from 2.68 and 5.39 s), `bsb_0282.flac`, the wings `bsb_2892` to `2894.ogg`, the clucking after `bsb_0453.ogg` |
 | the windmill's creak (`mill_creak`) | `library\creak_b_1`, `2.wav` (Robin's pick in the Survival game: a hull creaking) played slower, `rubberduck\metal_open_01.ogg`, `kenney\impactMetal_medium_000`, `003.ogg` at half speed |
 | washing snapping on its line (`washing_flap`) | `library\sail_flap_b_1` to `4.wav` (Robin's pick in the Survival game: a sail flapping, from a flag in the wind), a tenth faster |
+
+## What the train uses (level 3, "The Noon Train")
+
+A first try without a recording of a train: the rumble, the wind (and until 2026-12-27 the engine's
+chuff and the whistle) are shaped noise and sines. The rest is from the folders above, all CC0. Real recordings of a
+steam train are found on BigSoundBank and listed in `out\wave-3-train\NOTES.md`; real since 2026-12-27: the engine and the whistle.
+
+| Sound | Recordings |
+| --- | --- |
+| the wheels over a rail joint (in `train_bed`) | `kenney\impactMetal_medium_000` to `004.ogg` at 0.42 of their speed, `kenney\impactWood_heavy_000` to `004.ogg` at 0.7, `sonicpi\drum_tom_lo_hard.flac` at half speed, below 170 Hz |
+| the wooden car working (in `train_bed`) | `library\creak_b_1` to `4.wav` (Robin's pick in the Survival game: a hull creaking) played slower, `kenney\creak1` to `3.ogg`, `bsb\bsb_0358.ogg` (a small chain), `kenney\impactPlank_medium_000`, `001`, `003.ogg` |
+| the engine working (`train_engine`) | `train\bsb_3018.flac`, a sixth faster (its beat of 705 ms comes every 600 ms) |
+| the whistle (`train_whistle`) | `train\bsb_3011`, `3013`, `3017`, `3019.ogg` at 0.53 of their speed (1154 Hz becomes 612); the open land's echo is made |
+| the wind (`train_wind`) | no recording: noise |
+| a man coming off the train (`fell_off`) | `bsb\bsb_2452` to `2455.flac` (body falls), `kenney\impactSoft_heavy_003`, `000.ogg`, `sonicpi\drum_tom_lo_hard.flac`, `cart\bsb_1317.ogg` (the grit of a hand truck on a path, for the gravel), `stone\grind_1.wav` |
+| crossing between two cars (`coupling`) | `rubberduck\metal_slam_01.ogg`, `metal_hit_02`, `04`, `05.ogg`, `metal_sheet_03`, `06`, `01.ogg`, `kenney\impactMetal_medium_002`, `000`, `004.ogg`, `bsb\bsb_0358.ogg`, `sonicpi\drum_tom_lo_hard.flac` |
+| the glasses rattling on a table or a bar (`car_rattle`, the new cars, 2026-12-26) | `glass\bsb_0487.ogg` (its clinks, each at its own speed), `glass\bsb_0214.ogg` (a bottle's foot on a table) |
+| a plate breaking (`smash_plate`) | `glass\bsb_1122`, `bsb_1123.flac`, `bsb_1121.ogg` (a thin glass ball breaking, slowed to 0.75 to 0.85), `library\stone_break_a_1` to `3.wav` (Robin's pick in the Survival game: stone breaking, at 1.45 to 1.6 for the crack), `glass\bsb_0148.wav` (the pieces), `kenney\impactWood_medium_000`, `002`, `004.ogg` (the table) |
+| a bullet into the piano (`piano_hit`) | the wires are sums of sines (no recording of a piano is in the studio); the wood: `kenney\impactWood_heavy_001`, `003`, `000.ogg`, `woodcrack\crack07`, `10`, `01.flac`, `sonicpi\drum_tom_lo_hard.flac` |
+
+## What the hotel uses (level 4, "The Canyon Queen")
+
+Nothing was downloaded for this set. The common library gave a real wind and real rain on water (the row above);
+the rest is from the folders above, all CC0. Made, with no recording: the hollow under the wind, the bubbles in the
+fountain, the drips and the air of the tunnels, the air going past in the player's own fall.
+
+| Sound | Recordings |
+| --- | --- |
+| the mountain wind (`wind_mountain`) | `library\gust_a_1` to `4.wav` (the real wind), slower than recorded, five gusts chained round the loop; a low band of noise and a little dry air under it |
+| the wind in the slot (`wind_slot`) | the same `library\gust_a_1` to `4.wav`, driven through two narrow bands (the moan, the whistle) |
+| a gust (`wind_gust`) | `library\gust_a_3`, `4`, `1.wav`, two seconds from the middle of each, a little faster |
+| indoors (`hotel_hush`) | `library\gust_a_1` to `4.wav` below 320 Hz (the wind outside the walls); the boards: `woodcrack\crack03`, `crack08.flac`, `rubberduck\wood_hit_05.ogg`, `library\creak_b_3.wav` (Robin's pick in the Survival game: a hull creaking) at 0.6 of its speed; the rooms' air is noise |
+| the clock (`clock_tick`) | `rubberduck\lock_open_01.ogg` (its first small click, for the works), `kenney\impactWood_medium_001` to `004.ogg` (the case) |
+| the fountain (`fountain`) | `library\rain_water_a_1.wav` at 0.62 of its speed (larger drops); the bubbles and the sheet of water are made |
+| the tunnels (`tunnel_air`) | no recording: noise for the air, sums for the drips |
+| a hidden door of stone (`secret_stone`) | `stone\grind_1.wav` (stone grinding, slower), `stone\stone_1`, `3`, `5.flac`, `cart\bsb_1317.ogg` (grit), `kenney\impactMining_000` to `002.ogg`, `sonicpi\drum_tom_lo_hard.flac` |
+| a hidden door of wood (`secret_wood`) | `library\creak_b_1.wav` (Robin's pick: a hull creaking, also a wooden door) slower, `kenney\creak1`, `creak2.ogg` at half speed, `rubberduck\wood_squeak_01`, `02.ogg`, `wood_hit_04`, `08`, `02.ogg`, `wood_close_01`, `02.ogg`, `kenney\impactWood_heavy_000`, `001`, `003.ogg` |
+| a man falls into the canyon (`fell_canyon`) | `yell\1yell7.flac`, `3yell12.flac` (one cry each, read slower and slower) |
+| the player's own fall (`fell_canyon_own`) | `yell\3grunt3.flac` (his breath); the air is noise |
+
+## What the village by the lake uses (level 5)
+
+The common library gave real water (the row above); the rest is from the
+folders above, all CC0. **Real since 2026-12-27** (Robin: "Download sounds you need"): the lake, three birds, the wheel's
+water, the copper, the steam let off. Still made: the steam engine (but its valve's tick).
+
+| Sound | Recordings |
+| --- | --- |
+| the lake (`lake_bed`) | `lake\bsb_1444.flac` (18.5 s, as recorded); a thread of air is noise |
+| a far bird (`lake_bird`) | 1 to 3 `lake\bsb_0999_a` to `c.flac`; 4 `sonicpi\misc_crow.flac` |
+| a wading step (`step_water`) | `library\splash_a_1` to `4.wav`, `library\oar_a_1` to `4.wav`, `library\step_wetsand_v_1` to `4.wav` |
+| a swimmer's stroke (`swim_stroke`) | `library\oar_a_1` to `4.wav`, `library\fish_plop_a_1` to `3.wav` |
+| a man into the water (`splash_in`) | `library\fish_splash_a_1`, `3.wav`, `library\splash_a_1`, `3.wav`, `library\oars_v_1`, `3.wav`, `library\rain_water_a_1.wav`; the thump is noise |
+| a ball striking water (`ball_water`) | `library\fish_plop_a_1` to `3.wav`, `library\splash_a_2.wav`; the spray is noise |
+| the water wheel (`water_wheel`) | `library\oar_a_1` to `4.wav` at about 0.74, `lake\bsb_2768.flac` (a watermill's water), `kenney\impactWood_medium_000` to `004.ogg`, `library\creak_b_1`, `2.wav` at half speed |
+| the steam engine (`steam_engine`) | `kenney\impactMetal_light_001`, `003.ogg` (the valve); the rest is noise and a low tone |
+| a copper on the boil (`copper_boil`) | `lake\bsb_0491.ogg` at 0.67 of its speed, `lake\bsb_0805.flac` at half speed (the steam), `library\fire_burn_man_a_1`, `2.wav` (the fire) |
+| steam let off (`steam_off`) | `lake\bsb_0805.flac` at 0.42 and 0.36 of its speed; the spit at its start is noise |
+| a step on a bridge (`step_bridge`) | `rubberduck\wood_hit_07`, `wood_hammer_01.ogg`, `kenney\footstep_wood_000`, `002` to `004.ogg`, `kenney\footstep00`, `01`, `06`, `07.ogg`, `kenney\impactWood_heavy_000`, `001`, `002`, `004.ogg`, `kenney\impactPlank_medium_000`, `001`, `003`, `004.ogg` |
+| a barrel set down (`barrel_set`) | `kenney\impactWood_heavy_000`, `002`, `003.ogg`, `rubberduck\wood_hit_03`, `05`, `08.ogg`, `library\logthud_v_1` to `3.wav`, `kenney\impactPlank_medium_001`, `002`, `004.ogg`, `rubberduck\metal_hit_01`, `04`, `05.ogg` |
+| a barrel rolling (`barrel_roll`) | `cart\bsb_2516.ogg` (2.9 s from 2.9 s), `kenney\impactWood_medium_000` to `004.ogg` |
+
+## What the hotel's rooms use (level 4, added 2026-12-27)
+
+Nothing was downloaded. Made, with no recording: the steam engine (but its valve, its knock and its belt) and the
+pond's bubbles.
+
+| Sound | Recordings |
+| --- | --- |
+| the hotel's steam engine (`hotel_engine`) | `kenney\impactMetal_light_002`, `004.ogg` (the valve), `kenney\impactMetal_medium_000`, `001`, `003.ogg` and `rubberduck\hammer_02` to `04.ogg` (the worn bearing), `kenney\clothBelt`, `clothBelt2.ogg` (the belt); the rest is noise and a low tone |
+| the winter garden's pond (`garden_pond`) | `library\rain_water_a_1.wav` at 0.8 of its speed, above 900 Hz only; `library\fish_plop_a_1` to `3.wav` (the drops); the bubbles are sums of tones |
+| a hearth's fire (`hearth_fire`) | `library\fire_burn_man_a_1`, `2.wav` (the crackle, in forty pieces), `rubberduck\wood_cracking_01` to `04.ogg` (the snaps), `library\logthud_v_2.wav` (the log); the roar, the flutter and the sparks are noise |
+| billiard balls (`billiard_balls`) | `stone\stone_1`, `2`, `3`, `5.flac` at about twice their speed, `kenney\impactMining_000` to `002.ogg`, `kenney\impactSoft_heavy_000` to `003.ogg` (the cushion), `kenney\impactWood_heavy_000`, `002`, `003.ogg` (the table), `kenney\handleSmallLeather.ogg` (the pocket) |
+
+## What takes a ball, and what falls (wave 6, the things)
+
+Nothing was downloaded.
+
+| Sound | Recordings |
+| --- | --- |
+| a ball into wood that stands (`worn_wood`) | `rubberduck\wood_hit_05`, `07`, `03.ogg` (the knock), `wood_hit_03`, `06.ogg` (the tick), `wood_cracking_04`, `02.ogg`, `kenney\impactWood_heavy_001`, `002`, `004.ogg` at about twice their speed (the box), `kenney\impactWood_medium_000`, `002`, `004.ogg`, `kenney\impactPlank_medium_000`, `002`, `003.ogg` |
+| a ball into a sofa or a bag (`worn_cloth`) | `kenney\impactSoft_heavy_001`, `002`, `004.ogg`, `kenney\footstep_carpet_000`, `001`, `003.ogg`, `kenney\cloth1` to `3.ogg`, `kenney\impactWood_medium_001` to `003.ogg`; the puff is noise |
+| a spittoon falling over (`thud_metal`) | `rubberduck\metal_falling_02.ogg` (whole, from its loud hit) and `metal_falling_01.ogg` (from 0.59 s and from 0.34 s) at 0.5 to 0.6 of their speed, `rubberduck\metal_sheet_01`, `03`, `06.ogg`, `kenney\impactWood_medium_001`, `003`, `004.ogg` (the floor) |
+| a suitcase landing (`thud_case`) | `kenney\bookPlace1` to `3.ogg`, `kenney\impactSoft_heavy_000`, `002`, `003.ogg`, `kenney\impactWood_medium_001`, `003`, `004.ogg`, `kenney\handleSmallLeather`, `handleSmallLeather2.ogg`, `rubberduck\keys_02`, `03`, `05.ogg` |
+| a lamp shot out (`smash_lamp`) | `glass\bsb_1121.ogg`, `bsb_1122.flac`, `bsb_1123.flac` (a Christmas ball breaking), `glass\bsb_0148.wav` (a glass's pieces), `rubberduck\metal_hit_02`, `03`, `05.ogg`; the flame going out is noise |
+
+## What the papercut circus uses (level 6, wave 7)
+
+| Sound | Recordings |
+| --- | --- |
+| a ball through card (`paper_hit`) | `circus\bsb_0548.ogg` (an arrow into a straw target), `library\book_close_c_1` to `3.wav` (the card), `circus\bsb_0018.ogg` (paper torn) |
+| a target knocked flat (`target_down`) | `circus\bsb_0246`, `0247`, `0249.ogg` (tins), the card as above, `circus\bsb_2531.ogg` (a counter bell, tuned to E, G and A) |
+| all of them down (`gallery_won`) | `circus\bsb_0795.flac` (the ratchet), `circus\bsb_2531.ogg` tuned, `circus\bsb_0246.ogg` |
+| a card man snapping up (`card_up`) | `circus\bsb_0206.flac` (a big spring), `rubberduck\metal_spring_01`, `02.ogg`, `circus\bsb_0795.flac` (the catch), `library\fish_cast_a_1`, `3.wav` (the air), the card as above, `library\book_page_b_3`, `1.wav` (it shivers) |
+| the clockwork (`clockwork`) | `circus\bsb_0007.ogg` (a clock), `bsb_0795.flac` lowered, `bsb_3357.ogg` (a pendulum works), `bsb_1133.flac` (a chain hoist at 0.42) |
+| the carousel (`carousel`) | `circus\bsb_1094.flac` (a wooden swing), `cart\bsb_2516.ogg` (the platform rolling), `rubberduck\wood_hit_05`, `07.ogg`, `kenney\impactWood_medium_000`, `001`, `003`, `004.ogg`, `circus\bsb_1133.flac` |
+| the big wheel (`wheel_creak`) | `circus\bsb_1093.flac` (a swing under a heavy load, at two thirds of its speed), `rubberduck\wood_hit_05`, `07`, `keys_03.ogg`, `circus\bsb_3357.ogg`; the low grumble is noise |
+| the big tent (`canvas`) | `circus\bsb_1632.flac` (a flag in the wind, at 0.62), `library\sail_fill_a_2.wav`, `library\gust_a_1`, `3`, `4.wav`, `library\creak_b_3.wav`, `rubberduck\wood_hit_05.ogg` |
+| the barrel organ (`music\circus\`, three versions) | no recording: every pipe is made |

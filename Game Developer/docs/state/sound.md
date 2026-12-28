@@ -195,9 +195,13 @@ after the shot, each horse in his own time), so the sound makes none wait. `soun
 | `stamp`, strength 0.5 (he paws) | `horse_paw` (3) | to nothing at 25 m; the nearest three only |
 | any of those three, the horse on boards | `horse_step_wood` (4), `horse_stamp_wood` (3), `horse_paw_wood` (3), since 2026-12-26 (56 KB; to listen: `preview-car.mp3`) | in place of the plain file, everything else the same. On boards: on a car of a train (the stock car's two horses), or where the floor under him is wood (the ray an outlaw's step uses). Nobody has heard them, and there is no real horse in them: his words |
 | `pull` | `horse_pull` (3) | its gain times the strength; to nothing at 35 m; **only for the two tied horses nearest the player, and the same horse not again within 5 s** |
-| `snort` | `horse_snort` (not made) | silent until it is made; then its gain times the strength, to nothing at 35 m, only for the two horses nearest the player, the same horse not again within 5 s |
-| `rear` (he truly comes up off his forefeet) | `horse_cry` (not made) | silent; then as the snort |
-| `chew`, `drink` | `horse_chew`, `horse_drink` (not made) | silent until they are made; then to nothing at 12 m (mine) |
+| `snort` | `horse_snort` (4) | its gain times the strength, to nothing at 35 m, only for the two horses nearest the player, the same horse not again within 5 s |
+| `rear` (he truly comes up off his forefeet) | `horse_cry` (3) | as the snort |
+| `chew`, `drink` | `horse_chew` (3), `horse_drink` (3) | to nothing at 12 m (mine) |
+
+**Since 2026-12-28 the hooves, the snort, the cry, the chewing and the drinking are made from real recordings** (Robin,
+2026-12-27, in Hank, SD's chat: "Download sounds you need"; BigSoundBank, CC0; the list is `ref/DOWNLOADS-2026-12-27.md` in the
+folder). The rope is as before. The first try, for the record:
 
 13 files, 82 KB. **A first try with no horse in it** (his words): the hooves are made from steps on dirt and
 will be made again under the same names; a snort cannot be made without a horse. He found free recordings and
@@ -246,10 +250,10 @@ it). `sound.small` plays them from the thing's place. How each is played is Hank
 | `pumpkin`: it bursts | `smash_pumpkin` (2, gain 0.531) | the same, without the size |
 | `flap`: a sheet snaps in the wind (told only within 14 m, every 2.5 to 7 s a sheet) | `washing_flap` (4, gain 0.282) | a small sound, to nothing at 20 m; its gain times (0.3 + 0.7 × strength); the nearest two lines only |
 | `jar`: the one water jar breaks | `smash_jar` (2, gain 0.525, 0.7 s) | as a pot, at a big pot's strength (1.2) |
-| `bush`: a ball or he goes through a bush | `bush_shake` (4, gain 0.211, 0.3 s) | a small sound, to nothing at 25 m; its gain times (0.3 + 0.7 × strength); not twice within a fifth of a second (mine; it was a quarter, which dropped the second bush of a run: Virgil, AD tells two no closer than 0.22 s, and Hank, SD found the pair in his film 0.233 s apart). **A stand-in of his, made without leaves**: a real one comes under the same name after Robin's yes to a download |
+| `bush`: a ball or he goes through a bush | `bush_shake` (4, gain 0.133, feet in dry leaves since 2026-12-28) | a small sound, to nothing at 25 m; its gain times (0.3 + 0.7 × strength); not twice within a fifth of a second (mine; it was a quarter, which dropped the second bush of a run: Virgil, AD tells two no closer than 0.22 s, and Hank, SD found the pair in his film 0.233 s apart). **A stand-in of his, made without leaves**: a real one comes under the same name after Robin's yes to a download |
 | `mill`: the windmill has turned once (told within 25 m, every 3 to 6 s) | `mill_creak` (3, gain 0.182, 0.9 s) | a small sound, to nothing at 35 m, so the first creak he hears is already a sound; its gain times (0.3 + 0.7 × strength); started at the moment |
 | `tin`: a can of flowers goes over | `tin_over` (2, gain 0.168, 0.6 s) | as a thing that breaks, at 0.7 (mine); none stands in the town yet |
-| `hens`: they scatter | `hens_scatter`, **not made** | silent without it (a made-up hen is worse than none); not twice within 1.5 s (mine). Waits for Robin's yes to a download |
+| `hens`: they scatter | `hens_scatter` (3, gain 0.174), real hens since 2026-12-28 | a small sound, to nothing at 30 m; its gain times (0.4 + 0.6 × strength); not twice within 1.5 s (mine) |
 
 **Broken by the player's own ball, a thing waits the 0.15 s clear of his gun**, as every hit; run into, or by an
 outlaw's ball, it sounds at once (his). 20 files, 163 KB.
@@ -340,6 +344,12 @@ decode), the air named for fourteen places is the right one, gusts come, a wine 
 their own sounds, the player's fall plays once and nothing else. Not heard by anyone. Open: a song (three
 versions, his, waiting for a playback device).
 
+**The works of the house, since 2026-12-28** (four sounds I asked for on 2026-12-27; how loud where is Hank, SD's). The level's `air` says where:
+`engine` (`hotel_engine`, reach 4 m, a third of it with a wall between), `pond` (`garden_pond`, reach 2.5 m, a quarter through a
+wall), `hearths` (one `hearth_fire`, at the hearth nearest to him, reach 2.5 m, a quarter through a wall or a floor), `billiard`
+(the table's box: `billiard_balls` on top of the hit when a ball strikes it or a thing lands on it; elsewhere the table is a thing, and its `worn` does it).
+A test holds that each is heard in its own room with nothing between.
+
 ## The lake (`assets/sound/wave-5-lake/`, Hank, SD, copied 2026-12-27 from his `out\wave-5-lake`)
 
 Thirteen sounds in 32 files, 0.42 MB. **This set is the level's own**: the level names it (`sounds:
@@ -427,6 +437,21 @@ and `outlaw_head_burst` together at 0.15 s (0.04), the rain 1.0 s after (0.88). 
 A file from `Sound Director\out\<name>\` is copied whole into `assets/sound/<name>/`, loaded once at the start, and
 its event's function in `sound.js` plays it instead of the tones. Budgets in `docs/sound-demands.md`: OGG Vorbis
 48 kHz, effects mono under 60 KB with 2 to 4 variations and a far version of each gun, music loops under 2.5 MB.
+
+## What takes a ball, and what falls (`assets/sound/wave-6-things/`, Hank, SD, copied whole 2026-12-28 from his `out\wave-6-things`, without the WAV masters and the MP3)
+
+In the first load (107 KB). 15 files, three each.
+
+| The game's event | The file | How |
+| --- | --- | --- |
+| `worn`, by a ball (his or an outlaw's), a thing of wood | `worn_wood` | in place of `bullet_wood`, at the thing, a moment after the shot as every hit |
+| `worn`, a thing of cloth, a seat, a sofa, an easy chair, a heap of baggage | `worn_cloth` | in place of the wood hit |
+| `thud`, a spittoon or a pot | `thud_metal` | with the speed factor, on any ground; on a man it is `thud_man` |
+| `thud`, a suitcase, a trunk, a hatbox | `thud_case` | the same |
+| `smash` of a lamp; a lamp on a ball's way in Virgil, AD's rooms, a lantern | `smash_lamp` | in place of `smash_glass` |
+
+A bucket lands as wood: it is drawn of boards (mine). The knife and the axe keep their own hits. Dark wood was heard as
+ground until 2026-12-28; now it is wood. Still without a sound of its own: a ball into iron (it sounds as ground).
 
 ## The circus (`assets/sound/wave-7-circus/`, Hank, SD, copied 2026-12-27 from his `out\wave-7-circus`, his commits 92c4c09 and 3e28d22, without the WAV masters)
 

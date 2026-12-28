@@ -1,0 +1,13 @@
+{
+  "name": "hotel_engine",
+  "category": "wave-4-hotel",
+  "gain": 0.237,
+  "use": "level 4: the steam engine in the cellar's engine room, old and slow: a breath a second, a knock once a turn. A loop of 6 s (three turns of the flywheel, so a flywheel in the picture turns once in 2 s), placed at the engine with a reach of about 10 m; this gain is beside it",
+  "variations": [
+    {
+      "file": "hotel_engine_1.wav",
+      "seconds": 6,
+      "peak_dbfs": -1
+    }
+  ]
+}

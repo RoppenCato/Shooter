@@ -1,0 +1,103 @@
+{
+  "about": "The wave-6-things sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "worn_wood": {
+      "files": [
+        "worn_wood_1.ogg",
+        "worn_wood_2.ogg",
+        "worn_wood_3.ogg"
+      ],
+      "gain": 0.463,
+      "seconds": [
+        0.2,
+        0.217,
+        0.24
+      ],
+      "peak_ms": [
+        6,
+        7,
+        12
+      ],
+      "event": "worn, a thing of wood that took a ball and stands (a crate, a barrel, a table, a wardrobe, a desk, the piano): a hollow knock, in place of bullet_wood; placed at the thing, a moment after the shot as the other hits are"
+    },
+    "worn_cloth": {
+      "files": [
+        "worn_cloth_1.ogg",
+        "worn_cloth_2.ogg",
+        "worn_cloth_3.ogg"
+      ],
+      "gain": 0.254,
+      "seconds": [
+        0.151,
+        0.144,
+        0.151
+      ],
+      "peak_ms": [
+        5,
+        8,
+        33
+      ],
+      "event": "worn, a stuffed thing that took a ball and stands (a sofa, an easy chair, a bag, a sack, a bedroll): in place of the wood hit; placed at the thing"
+    },
+    "thud_metal": {
+      "files": [
+        "thud_metal_1.ogg",
+        "thud_metal_2.ogg",
+        "thud_metal_3.ogg"
+      ],
+      "gain": 0.285,
+      "seconds": [
+        0.793,
+        0.89,
+        0.762
+      ],
+      "peak_ms": [
+        91,
+        303,
+        436
+      ],
+      "event": "a spittoon falling over or landing; also a bucket, a pan, a copper pot: thud for a thing of metal, the game's speed factor on top; placed. Its loudest moment (peak_ms) is the heaviest turn, not the first touch"
+    },
+    "thud_case": {
+      "files": [
+        "thud_case_1.ogg",
+        "thud_case_2.ogg",
+        "thud_case_3.ogg"
+      ],
+      "gain": 0.398,
+      "seconds": [
+        0.221,
+        0.237,
+        0.242
+      ],
+      "peak_ms": [
+        9,
+        11,
+        14
+      ],
+      "event": "a suitcase landing; also a trunk, a hatbox: thud for a case, the game's speed factor on top; placed"
+    },
+    "smash_lamp": {
+      "files": [
+        "smash_lamp_1.ogg",
+        "smash_lamp_2.ogg",
+        "smash_lamp_3.ogg"
+      ],
+      "gain": 0.468,
+      "seconds": [
+        0.563,
+        0.56,
+        0.552
+      ],
+      "peak_ms": [
+        2,
+        2,
+        2
+      ],
+      "event": "a lamp shot out (a table lamp, a wall lamp, a hanging lamp): the thin chimney, the brass, the flame gone; in place of smash_glass; placed"
+    }
+  }
+}

@@ -292,4 +292,21 @@ describe('the rooms of the hotel', () => {
     expect(g.doors.find((d) => d.id === 'hotel-coal')?.kind).toBe('hatch');
     expect(reaches(g.nav, [16, CELLAR, HZ + 6], [26.4, CELLAR, HZ + 1.7])).toBe(false);
   });
+
+  test('the engine, the pond, the three hearths and the billiard table are heard where they stand', () => {
+    const g = createGame(level, { seed: 1 });
+    const air = level.air;
+    // From a place in the same room, at the ear's height, nothing is between.
+    for (const [name, at, from] of [
+      ['the engine', air.engine, [12, CELLAR, HZ + 2.4]],
+      ['the pond', air.pond, [14.8, 20.6, -61.2]],
+      ['the lobby', air.hearths[0], [6.8, 20.6, -41.4]],
+      ['the colonel', air.hearths[1], [11.6, 28.6, -36.6]],
+      ['the lounge', air.hearths[2], [21.6, 25, -36.5]],
+    ]) expect(clearLine(g.world, from[0], from[1] + 1.65, from[2], ...at), name).toBe(true);
+    const b = air.billiard;
+    const table = g.world.boxes.find((q) => q.mat === 'darkWood' && Math.abs(q.x0 - b[0]) < 0.05 && Math.abs(q.z0 - b[2]) < 0.05 && Math.abs(q.y0 - b[1]) < 0.05);
+    expect(table, 'the billiard table').toBeTruthy();
+    expect(Math.abs(table.x1 - b[3]) + Math.abs(table.z1 - b[5])).toBeLessThan(0.1);
+  });
 });

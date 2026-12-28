@@ -1,0 +1,32 @@
+{
+  "worn_wood": {
+    "target": -11,
+    "max": 0.26,
+    "use": "worn, a thing of wood that took a ball and stands (a crate, a barrel, a table, a wardrobe, a desk, the piano): a hollow knock, in place of bullet_wood; placed at the thing, a moment after the shot as the other hits are",
+    "even": true
+  },
+  "worn_cloth": {
+    "target": -15,
+    "max": 0.18,
+    "use": "worn, a stuffed thing that took a ball and stands (a sofa, an easy chair, a bag, a sack, a bedroll): in place of the wood hit; placed at the thing",
+    "even": true
+  },
+  "thud_metal": {
+    "target": -10,
+    "max": 0.92,
+    "use": "a spittoon falling over or landing; also a bucket, a pan, a copper pot: thud for a thing of metal, the game's speed factor on top; placed. Its loudest moment (peak_ms) is the heaviest turn, not the first touch",
+    "even": true
+  },
+  "thud_case": {
+    "target": -12,
+    "max": 0.3,
+    "use": "a suitcase landing; also a trunk, a hatbox: thud for a case, the game's speed factor on top; placed",
+    "even": true
+  },
+  "smash_lamp": {
+    "target": -12,
+    "max": 0.6,
+    "use": "a lamp shot out (a table lamp, a wall lamp, a hanging lamp): the thin chimney, the brass, the flame gone; in place of smash_glass; placed",
+    "even": true
+  }
+}

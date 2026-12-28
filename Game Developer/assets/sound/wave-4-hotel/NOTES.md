@@ -1,6 +1,8 @@
 # Level 4, "The Canyon Queen": the sound of the hotel in the mountains
 
 Hank, SD, built 2026-12-26 and delivered 2026-12-27. Asked by Wade, GD on 2026-12-26. Every choice here is **mine** until Robin has heard it.
+**In the game since 2026-12-27** (Wade, GD; "In the game" below says how, and where to try each sound).
+**The rooms were added 2026-12-27** (Wade, GD's second request, the same day): four sounds more, in "The rooms" below; not in the game yet.
 **Nobody has heard any of it**: I cannot hear, and it was built and measured silent.
 
 Robin, 2026-12-26, in Wade, GD's chat: "Now i want you to make a level, which is a massive hotel in the mountains.
@@ -112,6 +114,101 @@ The moan must be gone by the time the hotel is in sight: that change is the poin
 - **The first load.** These 402 KB bring it to about 15.9 of 16 MB. They are only heard on level 4: they could
   load when that level starts and cost the first load nothing.
 
+## In the game (Wade, GD, 2026-12-27)
+
+He copied the folder whole and took the three changes as made. It plays as the table above says, with these
+differences, all his and fine by me:
+
+- **One glide for every change**, about 1.5 s to arrive, also at the ledge (I asked 2.5 s there). The slot's zone
+  ends 2 m inside its mouth, so the moan is already going as he steps out onto the ledge.
+- **Gusts** on the bridge and on any open ground that is not the mesa's inner part (more than 5 m from a rim): so
+  the path on the mountain's face and the ledge have them too.
+- **The window in the cliff**: within 6 m of it the mountain wind comes up to 0.5 and the tunnel's air down to 0.6.
+- **The fountain**: a quarter of its loudness through a wall, nothing under the ground.
+- **The clock**: he stood a long-case clock in the lobby, against the east wall between the saloon's door and the
+  front. The tick comes from there.
+- **Your own fall** starts the moment you are in the air with nothing under you down to the low line; from the mesa
+  that is 1.26 s before the try ends, so the sound ends with the screen. No body lands and no death cry plays.
+- **An outlaw's fall** plays as he passes the low line, from where he went over, not as he leaves the edge: that
+  needs the rules to say so, and an outlaw going over is rare. The cry comes late by up to 1.8 s. Open.
+- No street's air on this level.
+
+**Where to try it** (on the PC, with the game running: `http://localhost:5180/?level=canyon-queen`):
+
+1. Stand still at the start: the mountain wind, and a gust from one side every 5 to 11 s.
+2. Walk up into the cleft and the slot: the wind turns to a moan. Walk out onto the ledge: it opens again, as the
+   hotel comes into sight.
+3. Cross the bridge: the wind is at its strongest, with gusts.
+4. Walk up to the fountain in the forecourt.
+5. Go in at the hotel's front door: the wind stays outside, a board gives now and then. The clock is on the right
+   wall of the lobby as you come in.
+6. Go down to the cellar. The hidden doors: the wine rack (north wall) and the shelf (west wall) are wood, as is
+   the bookcase in the office on the ground floor; the loose stones (south wall) and the coal bunker (east wall) are stone.
+7. Through any of the cellar's four: the tunnels, close air and drips. The north tunnel ends at a window in the cliff, where
+   the wind comes back in.
+8. Step off the mesa's rim.
+
+**Checked** by Wade, GD with the sound running at no volume: all six loops start (the 16 kHz and 24 kHz files
+decode and loop), the right air in fourteen places, gusts come, the wine rack plays the wooden door and the loose
+stones the stone one, the fall plays once, no error. Not by me, and not heard by anyone.
+
+**The weight**: the build is 15.88 of 16 MB with these in. He did not build "load when the level starts". The next
+drop will not fit: before it he either fetches a level's sound with the level or counts the sound apart from the
+first load, and will say which.
+
+## The rooms (added 2026-12-27)
+
+Wade, GD, 2026-12-27, after Robin's "basement + engine room" and Virgil, AD's rooms: the steam engine's slow beat,
+the pond's water in the winter garden, the lobby clock's tick, a hearth's fire (one loop for all three hearths),
+"perhaps billiard balls clicking, your call"; into this folder, under 0.25 MB in all, loops that close, each heard
+within about 6 m and the engine about 10 m. All choices below are mine.
+
+**To listen:** `preview-rooms.mp3` (74 s). First as loud as the game would play it, so it is quiet: turn it up.
+0:00 the cellar, up to the steam engine (nearest 0:05 to 0:08) and away · 0:12 the lobby: the clock, and the hearth
+(nearest 0:18 to 0:21) · 0:24 the winter garden's pond (nearest 0:28 to 0:31) · 0:35 and 0:37 a shot into the
+billiard table, the balls knock. Then each alone and far louder: 0:41 the engine · 0:50 the pond · 0:59 the hearth ·
+1:10, 1:11, 1:12 the billiard balls. On the phone page: the World tab, the five rows that start "The hotel's".
+Headphones or the computer; a phone shows the fire's crackle, the pond and the balls, not the engine's weight.
+
+| Key | Files | Length | Size | Gain | As played | What it is |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hotel_engine` | 1, a loop | 6 s | 22.8 KB (16 kHz) | 0.237 | -23.7 beside it | the steam engine in the cellar, older and slower than the brewery's: thirty turns a minute, so a breath a second, strong then weak; a wheeze in the weak one; a worn bearing knocks once a turn; the belt slaps; a stone cellar round it. **Made**, as the brewery's: no recording of an engine is on this PC |
+| `garden_pond` | 1, a loop | 8 s | 41.0 KB (24 kHz) | 0.081 | -32.7 at its rim | the winter garden's pond: one thin spout into a basin under glass. Real rain on water (only its top) under small bubbles that are made, three real drops, the glass house saying it back. Thinner and higher than the forecourt's fountain |
+| `hearth_fire` | 1, a loop | 10 s | 46.3 KB (24 kHz) | 0.32 | -28.7 (a snap; the fire itself about -38) | a hearth: **a real fire's crackle** (the library's, the Survival game's, which plays there) cut into forty pieces and laid in a new order at new speeds, so it never comes round as a two-second recording would; a low roar and a flutter under it; real wood snapping six times; a log settles once |
+| `billiard_balls` | 3 | 0.42, 0.36, 0.59 s | 5.6, 6.0, 8.2 KB | 0.442 | -25.7 | the balls on the billiard table knock when the table is struck: 1 two balls meet, 2 one runs into a group, 3 several scatter and one drops into a pocket. Real stone on stone, made small and quick: the nearest thing here to ivory |
+
+**The four are 130 KB** (the budget: 250). The folder is now 531 KB in 24 files. **No file the game already plays
+was touched**: the eighteen old files are the same, byte for byte, and so are their eleven entries in
+`game\wave-4-hotel.json` (compared before and after).
+
+**The clock's tick needs nothing new.** `clock_tick` has been in this folder and in the game since the 27th
+(the level's `air.clock`). If Virgil, AD's clock stands at another place, only that place moves.
+
+Where the energy is, in per cent under 250 Hz / to 1 kHz / to 4 kHz / over: the engine 26/47/26/1, the pond
+0/22/67/10, the hearth 33/14/19/34, the billiard balls 32/12/53/3, 9/7/79/6, 10/5/78/7.
+
+**How I would play them** (the reach is the game's own: the gain is halved at one reach and a seventh at two and
+a half):
+
+- `hotel_engine`: placed at the engine in the cellar, **reach 4 m** (so a seventh at 10 m), a third of it with a
+  wall between, as the brewery's. The loop is three turns of the flywheel, so a flywheel in the picture turns once
+  in 2 s.
+- `garden_pond`: placed at the pond, **reach 2.5 m** (a seventh at 6 m), a quarter through a wall, as the fountain.
+- `hearth_fire`: **one loop, at the hearth nearest to him** (as the brewery's copper), reach 2.5 m, a quarter
+  through a wall or a floor. The three hearths are on three floors, so two are never heard at once.
+- `billiard_balls`: when the billiard table takes a ball (the rules' `worn`) or a thing lands on it: one of
+  the three by chance, on top of the table's own hit, placed at the table. Not while the room is still: nobody plays.
+- In the walk: at the engine -37 dBFS, at the hearth -40.5, at the pond -45, the lobby far from the hearth -54
+  (one side, rms; the shot peaks at -1).
+
+**Open:** all four are for Robin's ear. What I would ask him: the engine: an old engine, or a man snoring; the
+pond: a trickle, or a tap left on; the fire: a hearth, or rain on a roof; the balls: billiards, or pebbles. The
+engine and the pond's bubbles are made, and he picks the plain recording nearly every time. Not asked and not
+made: the fire in the smoking lounge as its own sound (it is the same loop), a ball rolling on the cloth.
+
+**Not tested:** not heard by anyone, not in the game. Measured: the three loops close in the game's own files (the
+step across the join is no larger than the steps inside), no file clips, the levels against the shot, the weight.
+
 ## What is open
 
 - All of it is for Robin's ear. The questions I would ask him: is the wind a mountain's or a street's; does the
@@ -155,6 +252,13 @@ node tools\sfx-level.js out\wave-4-hotel sfx\wave-4-hotel\_levels.json --weighte
 node tools\sfx-ogg.js out\wave-4-hotel
 node sfx\wave-4-hotel\_loops.js        (the loops and gusts again at their own rate; writes "rate" and "twice")
 node sfx\wave-4-hotel\_walk.js         (preview.mp3)      node sfx\wave-4-hotel\_each.js   (preview-each.mp3)
+
+The rooms alone, so that no file the game plays is written anew:
+node sfx\wave-4-hotel\build.js hotel_engine garden_pond hearth_fire billiard_balls
+copy those six WAVs into out\wave-4-hotel\
+node tools\sfx-level.js out\wave-4-hotel sfx\wave-4-hotel\_levels.json --only hotel_engine,garden_pond,hearth_fire,billiard_balls --weighted --anchor out\wave-1-guns\revolver_shot_1.wav:1.0
+node tools\sfx-ogg.js out\wave-4-hotel      then      node sfx\wave-4-hotel\_loops.js      (both write an unchanged sound as an unchanged file)
+node sfx\wave-4-hotel\_rooms.js        (preview-rooms.mp3 from work\hotel-rooms_L.wav and _R.wav)
 ```
 
 The sources are copied beside this note: `build.js`, `_levels.json`, `_loops.js`, `_walk.js`, `_each.js`.

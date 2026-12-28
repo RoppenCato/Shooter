@@ -1,0 +1,99 @@
+{
+  "about": "The wave-6-things sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-27T03:10:26.388Z",
+  "sounds": {
+    "worn_wood": {
+      "files": [
+        "worn_wood_1.wav",
+        "worn_wood_2.wav",
+        "worn_wood_3.wav"
+      ],
+      "seconds": [
+        0.2,
+        0.217,
+        0.24
+      ],
+      "loud_db": -15,
+      "target_db": -11,
+      "use": "worn, a thing of wood that took a ball and stands (a crate, a barrel, a table, a wardrobe, a desk, the piano): a hollow knock, in place of bullet_wood; placed at the thing, a moment after the shot as the other hits are",
+      "gain": 0.463,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "worn_cloth": {
+      "files": [
+        "worn_cloth_1.wav",
+        "worn_cloth_2.wav",
+        "worn_cloth_3.wav"
+      ],
+      "seconds": [
+        0.151,
+        0.144,
+        0.151
+      ],
+      "loud_db": -13.8,
+      "target_db": -15,
+      "use": "worn, a stuffed thing that took a ball and stands (a sofa, an easy chair, a bag, a sack, a bedroll): in place of the wood hit; placed at the thing",
+      "gain": 0.254,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "thud_metal": {
+      "files": [
+        "thud_metal_1.wav",
+        "thud_metal_2.wav",
+        "thud_metal_3.wav"
+      ],
+      "seconds": [
+        0.793,
+        0.89,
+        0.762
+      ],
+      "loud_db": -9.8,
+      "target_db": -10,
+      "use": "a spittoon falling over or landing; also a bucket, a pan, a copper pot: thud for a thing of metal, the game's speed factor on top; placed. Its loudest moment (peak_ms) is the heaviest turn, not the first touch",
+      "gain": 0.285,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "thud_case": {
+      "files": [
+        "thud_case_1.wav",
+        "thud_case_2.wav",
+        "thud_case_3.wav"
+      ],
+      "seconds": [
+        0.221,
+        0.237,
+        0.242
+      ],
+      "loud_db": -14.7,
+      "target_db": -12,
+      "use": "a suitcase landing; also a trunk, a hatbox: thud for a case, the game's speed factor on top; placed",
+      "gain": 0.398,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "smash_lamp": {
+      "files": [
+        "smash_lamp_1.wav",
+        "smash_lamp_2.wav",
+        "smash_lamp_3.wav"
+      ],
+      "seconds": [
+        0.563,
+        0.56,
+        0.552
+      ],
+      "loud_db": -16.1,
+      "target_db": -12,
+      "use": "a lamp shot out (a table lamp, a wall lamp, a hanging lamp): the thin chimney, the brass, the flame gone; in place of smash_glass; placed",
+      "gain": 0.468,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    }
+  }
+}

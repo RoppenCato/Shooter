@@ -1,22 +1,22 @@
 {
   "name": "lake_bird",
   "category": "wave-5-lake",
-  "gain": 0.032,
+  "gain": 0.043,
   "use": "level 5, out of doors: a bird of the morning far over the water (1 a lark, 2 a sparrow, 3 a dove, 4 a crow). One every 6 to 14 s, from one side or the other (two thirds to that side), at 0.5 to 1.0 of this gain, never the same twice running; 0.3 under a roof",
   "variations": [
     {
       "file": "lake_bird_1.wav",
-      "seconds": 1.832,
+      "seconds": 2.87,
       "peak_dbfs": -1
     },
     {
       "file": "lake_bird_2.wav",
-      "seconds": 1.592,
+      "seconds": 2.803,
       "peak_dbfs": -1
     },
     {
       "file": "lake_bird_3.wav",
-      "seconds": 3.346,
+      "seconds": 1.74,
       "peak_dbfs": -1
     },
     {

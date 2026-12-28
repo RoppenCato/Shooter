@@ -1,0 +1,23 @@
+{
+  "name": "billiard_balls",
+  "category": "wave-4-hotel",
+  "gain": 0.442,
+  "use": "level 4: the balls on the billiard table knock when the table is struck (a ball into it, a thing thrown onto it): 1 two balls, 2 one into a group, 3 several and one into a pocket. On top of the table's own hit; placed at the table",
+  "variations": [
+    {
+      "file": "billiard_balls_1.wav",
+      "seconds": 0.415,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "billiard_balls_2.wav",
+      "seconds": 0.355,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "billiard_balls_3.wav",
+      "seconds": 0.591,
+      "peak_dbfs": -1
+    }
+  ]
+}

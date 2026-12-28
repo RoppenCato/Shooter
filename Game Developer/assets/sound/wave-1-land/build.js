@@ -94,13 +94,22 @@ const SOUNDS = {
   } },
 
   // A bush shaken (`bush`; a ball through it, or the player going through; strength 0 to 1; a run through a
-  // thicket gives a row of them, never two closer than 0.22 s). A FIRST TRY MADE WITHOUT LEAVES: a cloth's sweep
-  // for the branches, a path's grit above 1.8 kHz for dry leaves, a grass step, two twigs.
+  // thicket gives a row of them, never two closer than 0.22 s). Real since 2026-12-27 (Robin: "Download sounds you need"):
+  // a foot through dry leaves (BigSoundBank 2889), a little slower, for the leaves; a cloth's sweep under it for the
+  // branches, two twigs.
   bush_shake: { count: 4, make(v) {
-    const sweep = K.hp(piece('kenney/cloth' + [2, 4, 2, 4][v - 1] + '.ogg', 0, [330, 300, 360, 320][v - 1], [1.15, 1.25, 1.05, 1.35][v - 1], 40, 180), 600);
-    const leaves = K.hp(piece('cart/bsb_1317.ogg', [7100, 7900, 8600, 9300][v - 1], [300, 280, 340, 300][v - 1], 1.2, 60, 170), 1800);
-    const grass = K.hp(piece('kenney/footstep_grass_00' + [1, 2, 0, 4][v - 1] + '.ogg', 0, 140, 1, 2, 90), 700);
-    return finish(K.mix([[sweep, PRE, 0], [leaves, PRE + 20, -3], [grass, PRE + 60, -6], [twig([1, 2, 4, 3][v - 1]), PRE + [90, 140, 70, 120][v - 1], -12], [twig([4, 3, 1, 2][v - 1]), PRE + [210, 240, 190, 260][v - 1], -16]]), 9000);
+    const leaves = K.lp(piece('leaves/bsb_2889.flac', [230, 1370, 9540, 10770][v - 1], [420, 380, 460, 400][v - 1], 0.72, 30, 200), 7500);
+    const sweep = K.hp(piece('kenney/cloth' + [2, 4, 2, 4][v - 1] + '.ogg', 0, [330, 300, 360, 320][v - 1], [1.15, 1.25, 1.05, 1.35][v - 1], 40, 180), 500);
+    return finish(K.mix([[leaves, PRE, 0], [sweep, PRE + 10, -6], [twig([1, 2, 4, 3][v - 1]), PRE + [90, 140, 70, 120][v - 1], -13], [twig([4, 3, 1, 2][v - 1]), PRE + [210, 240, 190, 260][v - 1], -17]]), 9000);
+  } },
+
+  // The hens scatter (`hens`): a real frightened hen (BigSoundBank 1040; the second a henhouse, 0282), a bird's wings
+  // beating away (2892 to 2894), and the clucking after (0453).
+  hens_scatter: { count: 3, make(v) {
+    const cry = [['animals/bsb_1040.ogg', 2680, 460], ['animals/bsb_0282.flac', 130, 760], ['animals/bsb_1040.ogg', 5390, 480]][v - 1];
+    const wings = piece('animals/bsb_289' + [4, 2, 3][v - 1] + '.ogg', [170, 170, 380][v - 1], [820, 780, 640][v - 1], 1, 8, 220);
+    const cluck = piece('animals/bsb_0453.ogg', [60, 890, 1970][v - 1], [480, 420, 400][v - 1], 1, 5, 60);
+    return finish(K.mix([[piece(cry[0], cry[1], cry[2], 1, 12, 160), PRE, 0], [wings, PRE + 60, -5], [cluck, PRE + [760, 900, 780][v - 1], -11]]), 9000);
   } },
 
   // The windmill's wheel comes round (`mill`; once each turn of 3 to 6 s, only within 25 m; strength 0.2 to 1 by

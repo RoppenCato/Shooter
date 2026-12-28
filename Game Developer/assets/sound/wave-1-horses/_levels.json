@@ -40,5 +40,29 @@
     "max": 0.7,
     "use": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is",
     "even": true
+  },
+  "horse_snort": {
+    "target": -16,
+    "max": 0.7,
+    "use": "herd.on 'snort': the nearest two only, as the game has it",
+    "even": true
+  },
+  "horse_cry": {
+    "target": -11,
+    "max": 1.6,
+    "use": "herd.on 'rear': a short cry as he rears, a shot very near",
+    "even": true
+  },
+  "horse_chew": {
+    "target": -26,
+    "max": 1.8,
+    "use": "herd.on 'chew': one bout at the hay, near him only (12 m)",
+    "even": true
+  },
+  "horse_drink": {
+    "target": -26,
+    "max": 1.4,
+    "use": "herd.on 'drink': three swallows at the trough, near him only (12 m)",
+    "even": true
   }
 }

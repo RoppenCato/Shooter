@@ -1,0 +1,23 @@
+{
+  "name": "smash_lamp",
+  "category": "wave-6-things",
+  "gain": 0.468,
+  "use": "a lamp shot out (a table lamp, a wall lamp, a hanging lamp): the thin chimney, the brass, the flame gone; in place of smash_glass; placed",
+  "variations": [
+    {
+      "file": "smash_lamp_1.wav",
+      "seconds": 0.563,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_lamp_2.wav",
+      "seconds": 0.56,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_lamp_3.wav",
+      "seconds": 0.552,
+      "peak_dbfs": -1
+    }
+  ]
+}

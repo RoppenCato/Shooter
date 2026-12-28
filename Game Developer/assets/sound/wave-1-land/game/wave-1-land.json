@@ -100,18 +100,18 @@
         "bush_shake_3.ogg",
         "bush_shake_4.ogg"
       ],
-      "gain": 0.211,
+      "gain": 0.133,
       "seconds": [
-        0.312,
-        0.297,
-        0.345,
-        0.317
+        0.421,
+        0.381,
+        0.461,
+        0.402
       ],
       "peak_ms": [
-        55,
-        70,
-        60,
-        65
+        80,
+        83,
+        86,
+        47
       ],
       "event": "view.onSmall 'bush': a bush shaken, by a ball or by the player going through. Placed at the bush; gain times (0.3 + 0.7 x strength). A first try made without leaves"
     },
@@ -133,6 +133,26 @@
         670
       ],
       "event": "view.onSmall 'mill': the windmill's wheel comes round (once a turn, only within 25 m). Placed at the wheel; gain times (0.3 + 0.7 x strength)"
+    },
+    "hens_scatter": {
+      "files": [
+        "hens_scatter_1.ogg",
+        "hens_scatter_2.ogg",
+        "hens_scatter_3.ogg"
+      ],
+      "gain": 0.174,
+      "seconds": [
+        1.197,
+        1.235,
+        1.034
+      ],
+      "peak_ms": [
+        97,
+        141,
+        235
+      ],
+      "event": "view.onSmall 'hens': the hens scatter (a shot, or a man running at them); placed at them",
+      "rate": 24000
     }
   }
 }

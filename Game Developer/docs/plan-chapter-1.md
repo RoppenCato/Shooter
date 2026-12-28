@@ -134,7 +134,7 @@ Legend: `[ ]` open, `[x]` done. Who: GD, AD, SD. A stand-in holds a place until 
      stand-in to see (`docs/state/rules.md`, "Horses")
    - `[x]` AD: the horse itself and twelve places in Bitter Wells, in the game 2026-12-24
    - `[x]` SD: a first try of the horses' sounds, in the game 2026-12-24 (a hoof, a stamp, pawing, the rope);
-     `[ ]` SD: the snort and hooves from a real horse (the download waits for Robin's yes in his chat);
+     `[x]` SD: the snort, the cry and the hooves from a real horse, in the game 2026-12-28;
      `[ ]` Robin: can a horse be hurt
      (the brief's question 14)
    - `[ ]` Robin: what it means to shoot a prisoner (the brief's open question 13)

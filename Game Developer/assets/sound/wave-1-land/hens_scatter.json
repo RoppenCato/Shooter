@@ -1,0 +1,23 @@
+{
+  "name": "hens_scatter",
+  "category": "wave-1-land",
+  "gain": 0.174,
+  "use": "view.onSmall 'hens': the hens scatter (a shot, or a man running at them); placed at them",
+  "variations": [
+    {
+      "file": "hens_scatter_1.wav",
+      "seconds": 1.197,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hens_scatter_2.wav",
+      "seconds": 1.235,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hens_scatter_3.wav",
+      "seconds": 1.034,
+      "peak_dbfs": -1
+    }
+  ]
+}

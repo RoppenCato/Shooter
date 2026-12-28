@@ -8,12 +8,12 @@
       "files": [
         "lake_bed_1.ogg"
       ],
-      "gain": 0.102,
+      "gain": 0.17,
       "seconds": [
         16
       ],
       "peak_ms": [
-        462
+        3839
       ],
       "event": "level 5, out of doors: the still lake at first light, water on stones and piles. A loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower (as the hotel's beds). This gain within about 10 m of water and on a bridge; 0.6 of it further inland; 0.15 under a roof",
       "loop": true,
@@ -27,17 +27,17 @@
         "lake_bird_3.ogg",
         "lake_bird_4.ogg"
       ],
-      "gain": 0.032,
+      "gain": 0.043,
       "seconds": [
-        1.832,
-        1.592,
-        3.346,
+        2.87,
+        2.803,
+        1.74,
         0.977
       ],
       "peak_ms": [
-        868,
-        930,
-        714,
+        965,
+        753,
+        347,
         79
       ],
       "event": "level 5, out of doors: a bird of the morning far over the water (1 a lark, 2 a sparrow, 3 a dove, 4 a crow). One every 6 to 14 s, from one side or the other (two thirds to that side), at 0.5 to 1.0 of this gain, never the same twice running; 0.3 under a roof",
@@ -129,12 +129,12 @@
       "files": [
         "water_wheel_1.ogg"
       ],
-      "gain": 0.164,
+      "gain": 0.174,
       "seconds": [
         8
       ],
       "peak_ms": [
-        4541
+        4556
       ],
       "event": "the brewery's water wheel: a loop of 8 s, one turn of eight paddles; placed at the wheel, reach 6 m (a seventh at 15 m). If the wheel in the picture turns, one turn is the loop",
       "loop": true,
@@ -159,12 +159,12 @@
       "files": [
         "copper_boil_1.ogg"
       ],
-      "gain": 0.082,
+      "gain": 0.119,
       "seconds": [
         8
       ],
       "peak_ms": [
-        993
+        6805
       ],
       "event": "a copper on the boil: a loop of 8 s; placed at each copper, reach 4 m",
       "loop": true,
@@ -175,14 +175,14 @@
         "steam_off_1.ogg",
         "steam_off_2.ogg"
       ],
-      "gain": 0.219,
+      "gain": 0.188,
       "seconds": [
-        1.065,
-        1.589
+        1.136,
+        1.555
       ],
       "peak_ms": [
-        33,
-        55
+        26,
+        16
       ],
       "event": "steam let off from a pipe: placed at the pipe, reach 12 m, one every 9 to 20 s; a puff in the picture with it if there is one"
     },

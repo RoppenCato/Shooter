@@ -1,7 +1,7 @@
 {
   "name": "copper_boil",
   "category": "wave-5-lake",
-  "gain": 0.082,
+  "gain": 0.119,
   "use": "a copper on the boil: a loop of 8 s; placed at each copper, reach 4 m",
   "variations": [
     {

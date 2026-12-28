@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-26T19:40:06.694Z",
+  "made": "2026-12-27T08:45:02.507Z",
   "sounds": {
     "horse_step": {
       "files": [
@@ -14,14 +14,14 @@
       ],
       "seconds": [
         0.147,
-        0.155,
-        0.144,
-        0.152
+        0.147,
+        0.148,
+        0.147
       ],
-      "loud_db": -15.8,
+      "loud_db": -17.9,
       "target_db": -19,
       "use": "herd.on 'step': a hoof set down (he shifts his feet, or lands from a fright). Placed at the horse; gain times (0.5 + 0.5 x strength); the nearest three horses only",
-      "gain": 0.202,
+      "gain": 0.257,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
     },
@@ -32,14 +32,14 @@
         "horse_stamp_3.wav"
       ],
       "seconds": [
-        0.19,
-        0.198,
-        0.183
+        0.197,
+        0.205,
+        0.194
       ],
-      "loud_db": -16.1,
+      "loud_db": -17.8,
       "target_db": -14,
       "use": "herd.on 'stamp' with strength 1: a forefoot put down hard. Placed at the horse",
-      "gain": 0.372,
+      "gain": 0.452,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
     },
@@ -50,14 +50,14 @@
         "horse_paw_3.wav"
       ],
       "seconds": [
-        0.466,
-        0.461,
+        0.467,
+        0.467,
         0.467
       ],
-      "loud_db": -15.6,
+      "loud_db": -17.8,
       "target_db": -17,
       "use": "herd.on 'stamp' with strength 0.5: pawing, the hoof put down and drawn back through the dirt. Placed at the horse",
-      "gain": 0.248,
+      "gain": 0.32,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
     },
@@ -75,9 +75,7 @@
       "loud_db": -15.8,
       "target_db": -13,
       "use": "herd.on 'pull': his weight comes on the rope and the rail (told 0.25 to 0.4 s after the shot that frightens him). Placed at the horse, at its moment; gain by strength; the nearest two horses only",
-      "gain": 0.403,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+      "gain": 0.403
     },
     "horse_step_wood": {
       "files": [
@@ -95,9 +93,7 @@
       "loud_db": -16.4,
       "target_db": -19,
       "use": "herd.on 'step' for a horse that stands on a wooden floor (the stock car of the Noon Train): a hoof set down on boards. Played as horse_step is",
-      "gain": 0.216,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+      "gain": 0.216
     },
     "horse_stamp_wood": {
       "files": [
@@ -113,9 +109,7 @@
       "loud_db": -15.7,
       "target_db": -14,
       "use": "herd.on 'stamp' with strength 1 for a horse on a wooden floor: a forefoot put down hard on boards, a loose board after. Played as horse_stamp is",
-      "gain": 0.355,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.355
     },
     "horse_paw_wood": {
       "files": [
@@ -131,9 +125,73 @@
       "loud_db": -16.4,
       "target_db": -17,
       "use": "herd.on 'stamp' with strength 0.5 for a horse on a wooden floor: pawing, the shoe drawn back over the planks. Played as horse_paw is",
-      "gain": 0.272,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.272
+    },
+    "horse_snort": {
+      "files": [
+        "horse_snort_1.wav",
+        "horse_snort_2.wav",
+        "horse_snort_3.wav",
+        "horse_snort_4.wav"
+      ],
+      "seconds": [
+        0.626,
+        0.61,
+        0.595,
+        0.5
+      ],
+      "loud_db": -12.3,
+      "target_db": -16,
+      "use": "herd.on 'snort': the nearest two only, as the game has it",
+      "gain": 0.191
+    },
+    "horse_cry": {
+      "files": [
+        "horse_cry_1.wav",
+        "horse_cry_2.wav",
+        "horse_cry_3.wav"
+      ],
+      "seconds": [
+        1.472,
+        0.931,
+        1.322
+      ],
+      "loud_db": -8.6,
+      "target_db": -11,
+      "use": "herd.on 'rear': a short cry as he rears, a shot very near",
+      "gain": 0.221
+    },
+    "horse_chew": {
+      "files": [
+        "horse_chew_1.wav",
+        "horse_chew_2.wav",
+        "horse_chew_3.wav"
+      ],
+      "seconds": [
+        1.6,
+        1.5,
+        1.7
+      ],
+      "loud_db": -15,
+      "target_db": -26,
+      "use": "herd.on 'chew': one bout at the hay, near him only (12 m)",
+      "gain": 0.082
+    },
+    "horse_drink": {
+      "files": [
+        "horse_drink_1.wav",
+        "horse_drink_2.wav",
+        "horse_drink_3.wav"
+      ],
+      "seconds": [
+        1.237,
+        1.26,
+        1.219
+      ],
+      "loud_db": -9.7,
+      "target_db": -26,
+      "use": "herd.on 'drink': three swallows at the trough, near him only (12 m)",
+      "gain": 0.045
     }
   }
 }

@@ -20,10 +20,16 @@ import { CAR, CARS, ENGINE } from '../data/cars.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 // What a bullet strikes (Hank, SD, 2026-12-22). Anything not named is ground: the least wrong for hay and plants.
-const BULLET_WOOD = new Set(['wood', 'planks', 'floor', 'roof', 'post', 'door']);
+const BULLET_WOOD = new Set(['wood', 'darkWood', 'planks', 'floor', 'roof', 'post', 'door']);
 const BULLET_STONE = new Set(['rock', 'stone']);
 // The unseen wall round a level ('edge') is struck in silence.
 const bulletInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
+// What a thing is made of, for the ear, where its stuff in the rules says something else (Hank, SD's wave-6-things).
+const STUFFED = new Set(['seat', 'sofa', 'armchair', 'stack']); // cloth over a frame, and a heap of bags
+const RINGS = new Set(['spittoon', 'pot']); // a landing of metal (the bucket is drawn of boards)
+const CASES = new Set(['case', 'trunk', 'hatbox']); // leather over board, packed
+/** What a ball sounds like in a thing that takes it and stands; null: as the wall it might have been. */
+const wornInto = (ev) => (ev.kind === 'cart' || ev.kind === 'pane' ? null : ev.mat === 'cloth' || STUFFED.has(ev.kind) ? 'worn_cloth' : ev.mat === 'wood' ? 'worn_wood' : null);
 /** Which of Hank, SD's sounds a thing picked up makes; a drink has none yet (the stand-in plays). */
 const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kind.startsWith('ammo-') ? 'pickup_rounds' : kind === 'knife' ? 'pickup_knife' : kind.startsWith('weapon-') ? 'pickup_gun' : null);
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
@@ -715,12 +721,24 @@ export function makeSound(opts = {}) {
         }
         continue;
       }
+      if (h.on && batch.worn.has(h.on)) continue; // a thing that stands has its own hit (`worn`)
       const name = bulletInto(h.mat);
       if (!name || done[name]) continue;
       done[name] = true;
       const w = place(g, h.point[0], h.point[2], 14);
       sample(name, { at: late(w.d), gain: 0.25 + 0.75 * w.k, pan: w.pan });
+      if (onTable(g, h.point)) balls(g, h.point, late(w.d) + 0.02);
     }
+  }
+  // The billiard table: its balls knock when it takes a ball or something lands on it (Hank, SD's wave-4-hotel). In the
+  // hotel it is a part of the house (the level's `air.billiard`, a box); elsewhere a thing that can be broken.
+  const onTable = (g, at) => {
+    const b = g.level.air?.billiard;
+    return !!b && at[0] > b[0] - 0.05 && at[0] < b[3] + 0.05 && at[1] > b[1] - 0.05 && at[1] < b[4] + 0.12 && at[2] > b[2] - 0.05 && at[2] < b[5] + 0.05;
+  };
+  function balls(g, at, wait, loud = 1) {
+    const w = place(g, at[0], at[2], 12);
+    sample('billiard_balls', { at: wait, gain: (0.25 + 0.75 * w.k) * loud, pan: w.pan });
   }
 
   // What one step of the game brought, for the sounds that must not pile up: a man hit by nine balls is heard once,
@@ -734,7 +752,7 @@ export function makeSound(opts = {}) {
   // rope and the snort of the nearest two only (for the rope the two nearest tied ones), and the same horse
   // not again within 5 s ("a horse that pulls at every shot of a fight is a rattle"). At most four of a kind
   // in one frame is mine, on top. Each moment is told when it is seen, so none is made to wait. Chewing and
-  // drinking are quiet and near (12 m, mine) and have no file yet; nor has his cry when he rears. A horse on
+  // drinking are quiet and near (12 m, mine). A horse on
   // boards (a car of the train, a wooden floor) sets his hoof down, stamps and paws with the _wood files
   // (Hank, SD, 2026-12-26: "a hoof on boards is not a hoof on dirt"); all else as on the ground.
   const HORSE = {
@@ -792,7 +810,8 @@ export function makeSound(opts = {}) {
     },
     hens: { file: 'hens_scatter', end: 30, again: 1.5, gain: (k) => 0.4 + 0.6 * Math.min(1, k) },
     jar: { file: 'smash_jar', or: 'pot', breaks: true, gain: () => 1.2 },
-    // A lamp, a glass, a picture on the wall of a room (Virgil, AD's houses and train): Hank, SD's glass and chair until he gives them their own.
+    // A lamp, a glass, a picture on the wall of a room (Virgil, AD's houses and train); the picture has Hank, SD's chair until he gives it its own.
+    lamp: { file: 'smash_lamp', or: 'glass', breaks: true, gain: () => 1 },
     glass: { file: 'smash_glass', breaks: true, gain: () => 1 },
     wood: { file: 'smash_chair', breaks: true, gain: () => 0.55 },
     bush: {
@@ -823,14 +842,14 @@ export function makeSound(opts = {}) {
       const name = H.file(h.k);
       if (h.wood && SAMPLES[`${name}_wood`] && sample(`${name}_wood`, { gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
       if (sample(name, { gain: h.loud * H.gain(h.k), pan: h.w.pan })) continue;
-      // Without his file (the snort is not made yet; the others while they load): a hoof is a low thud, the
+      // Without his file (while they load): a hoof is a low thud, the
       // rest is silent.
       if (h.what !== 'stamp' && h.what !== 'step') continue;
       noise({ dur: 0.07, gain: 0.22 * h.loud * H.gain(h.k), from: 260, to: 70, pan: h.w.pan });
       opts.heard?.push(`horse_${h.what} stand-in`);
     }
   }
-  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false, shot: false, key: 1 };
+  const batch = { worn: new Map(), wornAs: new Set(), dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false, shot: false, key: 1 };
   // What the player's own ball causes: never sooner than the hold after his shot (HOLD, above).
   const hold = Number.isFinite(opts.hold) ? Math.max(0, opts.hold) : HOLD;
   const late = (d) => Math.max(hold, hitDelay(d));
@@ -985,7 +1004,7 @@ export function makeSound(opts = {}) {
   }
   function peakStop() {
     if (!peak) return;
-    const all = [...Object.values(peak.beds), peak.fountain, peak.clock].filter(Boolean);
+    const all = [...Object.values(peak.beds), peak.fountain, peak.clock, peak.engine, peak.pond, peak.hearth].filter(Boolean);
     peak = null;
     for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     setTimeout(() => {
@@ -1023,6 +1042,9 @@ export function makeSound(opts = {}) {
     for (const n of BEDS) if (!peak.beds[n]) peak.beds[n] = airLoop(n, when, true);
     if (!peak.fountain && a.fountain) peak.fountain = airLoop('fountain', when, false);
     if (!peak.clock && a.clock) peak.clock = airLoop('clock_tick', when, false);
+    if (!peak.engine && a.engine) peak.engine = airLoop('hotel_engine', when, false);
+    if (!peak.pond && a.pond) peak.pond = airLoop('garden_pond', when, false);
+    if (!peak.hearth && a.hearths?.length) peak.hearth = airLoop('hearth_fire', when, false);
     const where = airAt(g, a);
     if (where !== peak.where) {
       peak.where = where;
@@ -1051,6 +1073,28 @@ export function makeSound(opts = {}) {
       const inside = where === 'roof' && (!a.house || inRect(a.house, p.x, p.z));
       peak.clock.gn.gain.setTargetAtTime(SAMPLES.clock_tick.gain * w.k * (inside ? 1 : 0), now, 0.2);
       peak.clock.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+    }
+    // The works of the house (Hank, SD's wave-4-hotel): the engine in the cellar, the winter garden's pond, and one fire at
+    // the hearth nearest to him. Each is lower with a wall or a floor between, looked for twice a second.
+    if (now >= (peak.look ?? 0)) {
+      peak.look = now + 0.5;
+      const eye = p.y + p.eye;
+      const sees = (at) => clearLine(g.world, p.x, eye, p.z, at[0], at[1], at[2]);
+      const off = (at) => Math.hypot(at[0] - p.x, at[1] - eye, at[2] - p.z);
+      if (a.engine) peak.engineWall = sees(a.engine) ? 1 : 1 / 3;
+      if (a.pond) peak.pondWall = sees(a.pond) ? 1 : 1 / 4;
+      if (a.hearths?.length) {
+        peak.fire = a.hearths.reduce((best, h) => (off(h) < off(best) ? h : best));
+        peak.fireWall = sees(peak.fire) ? 1 : 1 / 4;
+      }
+    }
+    for (const [l, name, at, reach, wall] of [
+      [peak.engine, 'hotel_engine', a.engine, 4, peak.engineWall], [peak.pond, 'garden_pond', a.pond, 2.5, peak.pondWall], [peak.hearth, 'hearth_fire', peak.fire, 2.5, peak.fireWall],
+    ]) {
+      if (!l) continue;
+      const w = placed(g, at, reach);
+      l.gn.gain.setTargetAtTime(SAMPLES[name].gain * w.k * wall, now, 0.2);
+      l.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
     }
     // A gust on the bridge and within 5 m of a rim: one every 5 to 11 s, from one side, at 0.6 to 1.0.
     const gusty = where === 'bridge' || (where === 'open' && !a.calm?.some((r) => inRect(r, p.x, p.z)));
@@ -1686,6 +1730,7 @@ export function makeSound(opts = {}) {
       const at = ev.by === 'shot' ? late(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
       // A bottle, a glass, a pane, a crate, a barrel, a chair: each its own (the pieces landing are in the file).
+      if (ev.kind === 'billiard') balls(g, [ev.x, ev.y, ev.z], at + 0.05);
       if (sample(`smash_${ev.kind}`, { at, gain: k, pan: w.pan })) return;
       if (ev.mat === 'glass') {
         const big = ev.kind === 'pane';
@@ -1700,6 +1745,16 @@ export function makeSound(opts = {}) {
         // The planks landing.
         for (let i = 0; i < 5; i++) noise({ at: at + 0.3 + rnd() * 0.5, dur: 0.04, gain: (0.08 + rnd() * 0.1) * k, type: 'bandpass', from: 500 + rnd() * 900, q: 1.6, pan: w.pan });
       }
+    },
+    worn: (g, ev) => {
+      const name = batch.worn.get(ev.id);
+      if (!name) return;
+      const w = place(g, ev.x, ev.z, 14);
+      const at = ev.by === 'shot' ? late(w.d) : hitDelay(w.d);
+      if (ev.kind === 'billiard') balls(g, [ev.x, ev.y, ev.z], at + 0.02);
+      if (batch.wornAs.has(name)) return;
+      batch.wornAs.add(name);
+      sample(name, { at, gain: 0.25 + 0.75 * w.k, pan: w.pan });
     },
     crack: (g, ev) => {
       const w = place(g, ev.x, ev.z, 16);
@@ -1740,6 +1795,10 @@ export function makeSound(opts = {}) {
       // bottle landing whole; a thing of wood landing on the street, or on boards and walls.
       const soft = ev.on === 'ground' || ev.on === 'rock' || ev.on === 'stone' || ev.on === 'hay';
       const name = ev.kind === 'cart' ? 'cart_stop' : ev.on === 'outlaw' ? 'thud_man' : ev.mat === 'glass' ? 'thud_glass' : soft ? 'thud_dirt' : 'thud_boards';
+      if (onTable(g, [ev.x, ev.y, ev.z])) balls(g, [ev.x, ev.y, ev.z], 0.03, Math.min(1, 0.35 + ev.speed / 9));
+      // A spittoon, a pan; a suitcase, a trunk: by what they are made of, whatever they land on (not on a man).
+      const own = ev.on === 'outlaw' ? null : RINGS.has(ev.kind) ? 'thud_metal' : CASES.has(ev.kind) ? 'thud_case' : null;
+      if (own && sample(own, { gain: k, pan: w.pan })) return;
       if (sample(name, { gain: ev.kind === 'cart' ? 0.2 + 0.8 * w.k : k, pan: w.pan })) return;
       tone({ dur: 0.13, gain: 0.42 * k, from: ev.kind === 'cart' ? 90 : 115, to: 45, pan: w.pan });
       noise({ dur: 0.08, gain: 0.3 * k, type: 'bandpass', from: ev.on === 'outlaw' ? 420 : 800, to: 200, q: 0.8, pan: w.pan });
@@ -1821,7 +1880,7 @@ export function makeSound(opts = {}) {
         }
       }
       // And into whatever it struck, heard from there.
-      const into = ev.mat ? bulletInto(ev.mat) : null;
+      const into = ev.mat && !(ev.on && batch.worn.has(ev.on)) ? bulletInto(ev.mat) : null;
       if (into) {
         const at = place(g, ev.to[0], ev.to[2], 14);
         sample(into, { at: hitDelay(len), gain: 0.25 + 0.75 * at.k, pan: at.pan });
@@ -2588,6 +2647,8 @@ export function makeSound(opts = {}) {
     onEvents(g, events) {
       if (!events.length || !ready()) return;
       batch.hurt.clear();
+      batch.worn.clear();
+      batch.wornAs.clear();
       batch.dead.clear();
       batch.head.clear();
       batch.unlocked.clear();
@@ -2598,6 +2659,11 @@ export function makeSound(opts = {}) {
       batch.key = 1;
       for (const ev of events) {
         if (ev.type === 'enemyDied') batch.dead.add(ev.id);
+        // A thing that took a ball and stands: heard instead of the wall's hit, each kind of hit once.
+        if (ev.type === 'worn' && (ev.by === 'shot' || ev.by === 'outlaw')) {
+          const name = wornInto(ev);
+          if (name && bank[name]?.[0]) batch.worn.set(ev.id, name);
+        }
         if (ev.type === 'shot') batch.shot = true; // the player's own gun went off: what it hit is held clear of it
         // Who took it in the head, counted as the paint counts it (src/data/feel.js).
         const hits = ev.type === 'shot' ? ev.hits : ev.type === 'slash' ? [ev.hit] : ev.type === 'knifeHit' ? [ev] : null;
