@@ -20,6 +20,7 @@ import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
 import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './show.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
 import { stepParts } from './parts.js';
+import { makeFrights, stepFrights, stepLantern } from './night.js';
 import { shootStars, stepStars, starOf, freeStar } from './stars.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, openBox, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
@@ -44,6 +45,7 @@ export function createGame(level, opts = {}) {
     rng: makeRng((opts.seed ?? level.seed ?? 1) >>> 0),
     difficulty: opts.difficulty ?? 'normal',
     sightScale: SKIES[level.sky]?.sightScale ?? 1,
+    sight0: SKIES[level.sky]?.sightScale ?? 1, // and without his lantern (src/sim/night.js)
     hear: level.hear ?? 1, // how well the outlaws hear in this place (a train is loud)
     t: 0,
     step: 0,
@@ -59,6 +61,8 @@ export function createGame(level, opts = {}) {
     pulls: level.pulls.map((q) => ({ ...q, done: false })), // a brake, a bell's rope
     slides: makeSlides(level), // the snow that can come down, and the traps in it (src/sim/snow.js)
     traps: makeTraps(level),
+    frights: makeFrights(level), // what happens once in the graveyard at night (src/sim/night.js)
+    calm: 99, // seconds since the last of them
     show: makeShow(level), // the swings and the burning rings of the great tent (src/sim/show.js)
     carry: null, // the number of the thing in his arms, or null
     knives: [], // the knives out of his hand: in the air, in a wall, in a man, on the ground (src/sim/knife.js)
@@ -83,6 +87,7 @@ export function createGame(level, opts = {}) {
   g.world.dyn = g.dyn;
   g.world.cards = g.cards;
   settle(g);
+  g.player.lantern = !!level.lantern; // where it is that dark he comes with it lit
   // Beside what he took along: any a test asks for (`?guns=1` in the page gives them all).
   for (const id of opts.loadout ?? []) if (WEAPONS[id] && !g.weapons.owned[id]) giveWeapon(g.weapons, id);
   return g;
@@ -114,6 +119,7 @@ export function stepGame(g, input, dt = STEP) {
   };
 
   const before = events.length;
+  if (g.status === 'playing') stepLantern(g, input, dt, events);
   p.axe = g.weapons.current === 'axe' && !g.weapons.swap && !!input.alt; // it holds in ice: he climbs with it
   if (p.swing && p.alive) hangOn(g, g.status === 'playing' ? input : {}, dt, events);
   else stepPlayer(g.world, p, g.status === 'playing' ? input : {}, dt, events);
@@ -210,6 +216,7 @@ export function stepGame(g, input, dt = STEP) {
   if (g.slides.length) stepSlides(g, dt, events, api);
   if (g.traps.length) stepTraps(g, dt, events, api);
   if (g.level.show) stepShow(g, dt, events, api);
+  if (g.frights.length && g.status === 'playing') stepFrights(g, dt, events);
   // An outlaw who comes down on the land beside a train is gone the same way.
   if (train) {
     for (const e of g.enemies) {
@@ -315,7 +322,7 @@ function shoot(g, origin, dir, W, spec, events, api, after = null) {
   let who = null;
   let head = false;
   for (const e of g.enemies) {
-    if (!e.alive || e.id === after?.not) continue;
+    if (!e.alive || e.hid || e.id === after?.not) continue;
     let t = rayBox(bodyBox(e, BOX), ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
@@ -653,7 +660,7 @@ function pushApart(g) {
   const list = g.enemies;
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
-    if (!a.alive) continue;
+    if (!a.alive || a.lies !== null || a.hid) continue;
     if (p.alive && Math.abs(a.y - p.y) < 1.6) {
       const dx = p.x - a.x;
       const dz = p.z - a.z;
@@ -664,7 +671,7 @@ function pushApart(g) {
     if (a.hold) continue;
     for (let j = i + 1; j < list.length; j++) {
       const b = list[j];
-      if (!b.alive || b.hold || Math.abs(a.y - b.y) > 1.6) continue;
+      if (!b.alive || b.hold || b.lies !== null || b.hid || Math.abs(a.y - b.y) > 1.6) continue;
       const dx = b.x - a.x;
       const dz = b.z - a.z;
       const d = Math.hypot(dx, dz);

@@ -141,6 +141,29 @@ export const FIGHTS = {
     reload: 1.7,
     says: { whirl: '%s is gone in the snow. Mind his traps!' },
   },
+  // Lazarus Pell, the undertaker, among his coffins (Robin, 2026-12-28: "Very dark and creepy"). He steps into one and the
+  // lid shuts; a way runs behind them all. A lid creaks and light shows under it: there he comes out, with a coach gun. Struck
+  // as he steps out, or while he loads, it costs him more. At half his health the lights go out.
+  coffins: {
+    health: 620,
+    phases: [0.5],
+    open: 1.6,
+    first: 5,
+    every: [3.8, 5.6], // seconds he stays outside: one shot, or two
+    enter: 0.5,
+    gone: [1.6, 2.8], // seconds nobody knows where he is
+    creak: 1.25, // the warning
+    step: 0.55,
+    draw: 0.35, // his aim when he is out
+    run: 4.8,
+    lost: 6,
+    leash: 5,
+    dark: 60, // metres round him in which the lights go out
+    snuff: 2.6, // and his guest's lantern, for so long
+    shot: { aim: 0.8, damage: 24, weapon: 'shotgun' },
+    reload: 1.8,
+    says: { enter: '%s shuts the lid. Watch for the light under the others.', dark: '%s puts out the lights!' },
+  },
 };
 
 /** What flies: how it is thrown (metres a second over the ground, the pull down), and what it does where it ends. */

@@ -19,6 +19,7 @@ export const ACTIONS = [
   ['sprint', 'Sprint', ['Shift', null], 'Legs'],
   ['crouch', 'Crouch', ['Control', 'KeyC'], 'Legs'],
   ['use', 'Open, pick up, put down', ['KeyE', null], 'Hands'],
+  ['lantern', 'Light or shut the lantern', ['KeyF', null], 'Hands'],
   ['fire', 'Shoot, or throw what you hold', ['Mouse0', null], 'Hands'],
   ['alt', "The gun's other way", ['Mouse2', null], 'Hands'],
   ['reload', 'Load', ['KeyR', 'Mouse3'], 'Hands'],

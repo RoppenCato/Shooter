@@ -199,7 +199,7 @@ function caught(g, r, go, wide) {
     return t < bt && Math.hypot(r.x + r.dx * t - x, r.y + r.dy * t - y, r.z + r.dz * t - z) < w ? t : -1;
   };
   for (const e of g.enemies) {
-    if (!e.alive || e.peaceful || e.down > 0) continue;
+    if (!e.alive || e.hid || e.peaceful || e.down > 0) continue;
     const top = shapeOf(e).top;
     // Anywhere from his knees to his hat: the nearest height on him to the loop's own.
     const y = Math.max(e.y + 0.4, Math.min(e.y + top + 0.2, r.y));

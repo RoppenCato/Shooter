@@ -52,7 +52,7 @@ export function botInput(g, bot, dt) {
     let best = null;
     let bestD = has('rifle') || has('longrifle') ? 90 : 45;
     for (const e of g.enemies) {
-      if (!e.alive || e.peaceful) continue;
+      if (!e.alive || e.hid || e.lies !== null || e.peaceful) continue;
       const d = Math.hypot(e.x - ex, e.y + 1.2 - ey, e.z - ez);
       if (d < bestD && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z) && !(g.clouds.length && steamBetween(g, ex, ey, ez, e.x, e.y + 1.2, e.z))) {
         best = e;
@@ -65,7 +65,7 @@ export function botInput(g, bot, dt) {
   // The knife is not counted: it draws that only on a man within a few steps, with nothing left to shoot.
   const GUNS = ['revolver', 'pair', 'heavy', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'derringer'];
   const armed = GUNS.some(has);
-  const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
+  const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive && !e.hid) : null;
 
   const near = armed || !w.owned.knife || !w.mag.knife ? null : g.enemies.filter((e) => e.alive && !e.peaceful && !(bot.avoid[`knife ${e.id}`] > g.t) && Math.abs(e.y - p.y) < 0.8 && Math.hypot(e.x - p.x, e.z - p.z) < 6 && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
 

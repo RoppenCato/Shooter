@@ -60,6 +60,8 @@ export function makePlayer(spawn) {
     over: null, // he climbs over an edge: { y (its height), dx, dz (which way), t }
     leap: false, // he let go of one and flies: he falls slower until his feet are down
     offSwing: 0, // seconds until he can take hold of one again
+    lantern: false, // the lantern on his belt burns (src/sim/night.js)
+    gutter: 0, // seconds it is blown out
   };
 }
 

@@ -29,6 +29,7 @@ import { MISSION } from '../data/mission.js';
 import { MINE } from '../data/mine.js';
 import { BIGSHOW } from '../data/bigshow.js';
 import { wayOf, placeOn } from './lifts.js';
+import { FRIGHTS } from '../data/night.js';
 import { HIGH } from './stars.js';
 import { makeRng, next, range, hash } from './rand.js';
 
@@ -823,7 +824,7 @@ export function readLevel(data, plans = PLANS) {
         }
       }
     }
-    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, keeps: !!e.keeps, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null });
+    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, keeps: !!e.keeps, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null, lies: Number.isFinite(e.lies) ? e.lies : null, wakes: e.wakes ?? null });
   }
 
   // The pickups
@@ -896,14 +897,28 @@ export function readLevel(data, plans = PLANS) {
   if (goal.type !== 'home' && !enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
 
   // The parts of a long level (src/sim/parts.js has the form).
+  const isEnd = (d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.has && pickups.some((p) => p.kind === `weapon-${d.has}`)) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite));
   const parts = [];
   for (const [n, q] of (data.parts ?? []).entries()) {
     const ends = Array.isArray(q?.done) ? q.done : [q?.done ?? {}];
     const ends2 = [...ends, ...(Array.isArray(q?.way) ? q.way : [])];
-    const good = typeof q?.said === 'string' && ends.length && ends2.every((d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.has && pickups.some((p) => p.kind === `weapon-${d.has}`)) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite)));
+    const good = typeof q?.said === 'string' && ends.length && ends2.every(isEnd);
     if (!good) say(`Part number ${n + 1} needs "said" (what he is to do) and "done": a "key", a weapon he "has", an outlaw who is "down", a locked door that is "open", a rope one has to "pull", or a place "at": [west, north, east, south].`);
     else parts.push({ said: q.said, ...(Array.isArray(q.way) ? { way: q.way.map((d) => ({ ...d })) } : {}), done: Array.isArray(q.done) ? ends.map((d) => ({ ...d })) : { ...ends[0] } });
   }
+
+  // What happens once, in the dark (src/sim/night.js has the form), and the men whom one of them wakes.
+  const frights = [];
+  for (const [n, f] of (data.frights ?? []).entries()) {
+    const what = `The fright number ${n + 1}`;
+    if (!(f.what in FRIGHTS)) say(`${what} is a "${f.what}", which the game does not know; they are ${Object.keys(FRIGHTS).join(', ')}.`);
+    else if (!f.when || !(isEnd(f.when) || (data.frights ?? []).some((o) => o.id && o.id === f.when.fright))) say(`${what} needs "when": an end as a part has it, or { "fright": another's id }.`);
+    else if (f.what === 'ghost' && !(threeNumbers(f.from) && threeNumbers(f.to))) say(`${what} needs "from" and "to": [x, height, z].`);
+    else if (f.what === 'candles' && !fourNumbers(f.rect)) say(`${what} needs "rect": the place whose lights go out.`);
+    else if (f.shuts && !doors.some((d) => d.id === f.shuts)) say(`${what} shuts "${f.shuts}", which the level does not have.`);
+    else frights.push({ ...f, id: f.id ?? `fright${n + 1}` });
+  }
+  for (const e of enemies) if (e.wakes && !frights.some((f) => f.id === e.wakes) && !pulls.some((q) => q.id === e.wakes)) say(`The outlaw "${e.id}" wakes with "${e.wakes}", which is no fright and no pull.`);
 
   // Places where E opens a page of the menu: the board and the rack at home. { id, at, y, text, opens }.
   const places = [];
@@ -1016,6 +1031,8 @@ export function readLevel(data, plans = PLANS) {
     lifts,
     pulls,
     show,
+    frights,
+    lantern: data.lantern === true, // he has a lantern on his belt here (F)
     slides,
     traps,
     foot,

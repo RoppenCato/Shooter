@@ -74,6 +74,7 @@ export function targets(g) {
   if (g.level.goal.type === 'home' || g.status !== 'playing' || goalDown(g)) return null;
   // Once the wanted man fights him, there is nothing else to look for, whatever the line in the corner still says.
   const chief = g.level.goal.enemy ? g.enemies.find((e) => e.id === g.level.goal.enemy) : null;
+  if (chief?.alive && chief.hid) return null; // that he must find out himself
   if (chief?.alive && chief.state === 'combat') return [placeOf(g, { down: chief.id })];
   const part = g.level.parts[g.part];
   let ends;

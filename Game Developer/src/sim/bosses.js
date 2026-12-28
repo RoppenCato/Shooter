@@ -32,7 +32,7 @@ export function makeFight(spec) {
 export function fightHurt(e, damage) {
   const f = e.fight;
   const F = FIGHTS[f.kind];
-  if (e.act === 'reload' || e.act === 'spent' || e.act === 'duel') damage *= F.open;
+  if (e.act === 'reload' || e.act === 'spent' || e.act === 'duel' || e.act === 'step') damage *= F.open;
   const next = f.hold ?? F.phases[f.phase];
   if (next === undefined) return damage;
   const room = e.health - next * e.max;
@@ -48,8 +48,8 @@ export function fightHurt(e, damage) {
 /** He has fired: the next of the row follows at once, or his gun is empty. */
 export function fightFired(e, events) {
   const f = e.fight;
-  if (f.kind === 'snow') {
-    begin(e, 'reload', FIGHTS.snow.reload);
+  if (f.kind === 'snow' || f.kind === 'coffins') {
+    begin(e, 'reload', FIGHTS[f.kind].reload);
     tell(e, 'load', events);
   }
   if (f.kind !== 'duel') return;
@@ -169,6 +169,22 @@ function nextPost(g, e) {
     }
   }
   return best;
+}
+
+/** Which coffin he comes out of: not the one he went into, not under the player's nose, one of the three best. */
+function lidFor(g, e) {
+  const f = e.fight;
+  const p = g.player;
+  const list = f.posts.map((q, i) => {
+    const d = Math.hypot(q.x - p.x, q.z - p.z);
+    // Behind him rather than before him, and where he can be shot from.
+    const ahead = (-Math.sin(p.yaw) * (q.x - p.x) - Math.cos(p.yaw) * (q.z - p.z)) / (d || 1);
+    return { i, bad: (i === f.at ? 50 : 0) + (d < 3.5 ? 40 : 0) + Math.max(0, d - 13) * 2 + ahead * 3 + (sees(g, q.x, q.y, q.z) ? 0 : 8) + (f.been[i] ?? 0) };
+  });
+  list.sort((a, b) => a.bad - b.bad || a.i - b.i);
+  const { i } = list[Math.min(list.length - 1, Math.floor(range(g.rng, 0, 2.999)))];
+  f.been[i] = (f.been[i] ?? 0) + 2;
+  return i;
 }
 
 /** Throws a thing from over his head to a place, in a bow that comes down there. */
@@ -348,6 +364,91 @@ const FIGHT = {
     // He does not come nearer: he waits at his place till he sees somebody.
     if (e.hasLos) return Math.hypot(e.homeX - e.x, e.homeZ - e.z) > 0.8 ? { tx: e.homeX, tz: e.homeZ, ty: e.homeY, speed: ENEMIES.boss.speed, face: s.face } : null;
     return Math.hypot(e.homeX - e.x, e.homeZ - e.z) > 0.7 ? { tx: e.homeX, tz: e.homeZ, ty: e.homeY, speed: ENEMIES.boss.speed, byPath: true } : { face: s.lastFace };
+  },
+
+  coffins(g, e, f, F, dt, events, api, s, done) {
+    const p = g.player;
+    if (!f.begun) {
+      f.begun = true;
+      f.cool = F.first;
+      f.lid = null; // the coffin whose lid creaks: { i, t }
+    }
+    f.cool -= dt;
+    if (e.hid) {
+      // Behind them all runs a way only he knows. Then a lid creaks somewhere, and light shows under it.
+      f.gone -= dt;
+      if (f.gone <= 0 && !f.lid) {
+        const i = lidFor(g, e);
+        f.lid = { i, t: 0 };
+        const q = f.posts[i];
+        events.push({ type: 'boss', what: 'creak', id: e.id, x: q.x, y: q.y, z: q.z, text: null });
+      }
+      if (!f.lid) return { face: e.yaw };
+      f.lid.t += dt;
+      if (f.lid.t < F.creak) return { face: e.yaw };
+      const q = f.posts[f.lid.i];
+      f.at = f.lid.i;
+      f.lid = null;
+      e.x = e.px = q.x;
+      e.y = e.py = q.y;
+      e.z = e.pz = q.z;
+      e.yaw = q.yaw;
+      e.homeX = q.x;
+      e.homeY = q.y;
+      e.homeZ = q.z;
+      e.homeYaw = q.yaw;
+      e.leash = F.leash;
+      e.path = null;
+      e.hid = false;
+      e.lastX = p.x;
+      e.lastY = p.y;
+      e.lastZ = p.z;
+      e.lostT = 0;
+      begin(e, 'step', F.step);
+      tell(e, 'step', events);
+      f.cool = range(g.rng, ...F.every);
+      return { face: s.face };
+    }
+    if (f.run) {
+      const order = running(g, e, F, dt);
+      if (order) return order;
+      begin(e, 'enter', F.enter);
+    }
+    if (e.act === 'enter') {
+      if (!done()) return { face: f.posts[f.at].yaw };
+      end(e);
+      e.hid = true;
+      f.gone = range(g.rng, ...F.gone);
+      tell(e, 'enter', events);
+      return { face: e.yaw };
+    }
+    if (e.act === 'step') {
+      if (!done()) return { face: s.face };
+      end(e);
+      e.aiming = true;
+      e.aimT = F.draw;
+    }
+    if (f.due) {
+      f.due = false;
+      if (e.act) end(e);
+      events.push({ type: 'lampsOut', x: e.x, y: e.y + 1.4, z: e.z, r: F.dark });
+      p.gutter = Math.max(p.gutter ?? 0, F.snuff);
+      tell(e, 'dark', events);
+      f.cool = 0;
+    } else if (e.act === 'reload') {
+      if (!done()) return { face: s.face };
+      end(e);
+    }
+    if (f.cool <= 0 && f.posts.length) {
+      // Into the nearest of them.
+      let i = 0;
+      f.posts.forEach((q, k) => {
+        if (Math.hypot(q.x - e.x, q.z - e.z) < Math.hypot(f.posts[i].x - e.x, f.posts[i].z - e.z)) i = k;
+      });
+      runTo(e, i);
+      return { face: s.face };
+    }
+    return null;
   },
 
   steam(g, e, f, F, dt, events, api, s, done) {
@@ -599,7 +700,7 @@ export function burst(g, o, events, api, by = 'outlaw') {
     }
   }
   for (const e of g.enemies) {
-    if (!e.alive || e.peaceful || (o.kind === 'cask' && e.id === o.by)) continue;
+    if (!e.alive || e.hid || e.peaceful || (o.kind === 'cask' && e.id === o.by)) continue;
     const k = at(e.x, e.z, e.y, B.h);
     if (k > 0 && api.hurtEnemy(e, K.men * k)) told.killed.push(e.id);
   }

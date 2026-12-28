@@ -10,6 +10,7 @@ import { makeFight, stepFight, fightFired, fightAim, steamBetween } from './boss
 import { FIGHTS } from '../data/bosses.js';
 import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, KEEPS, FIRST_AIM, DOWN, RUN_FROM } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
+import { LIE } from '../data/night.js';
 
 export function makeEnemy(spec, i) {
   const T = ENEMIES[spec.type];
@@ -92,6 +93,9 @@ export function makeEnemy(spec, i) {
     dragV: 0,
     dragNear: 0,
     dread: 0, // how long he has had a lit stick by him
+    lies: spec.lies ?? null, // he lies among the dead until somebody comes this near (metres), or `wakes` has happened
+    wakes: spec.wakes ?? null,
+    hid: false, // he is nowhere to be seen or struck: the undertaker behind his coffins (src/sim/bosses.js)
     shotT: 9,
   };
 }
@@ -128,6 +132,16 @@ export function stepEnemy(g, e, dt, events, api) {
     e.fear = Math.max(0, e.fear - dt);
     if (g.noise && g.noise.step === g.step && Math.hypot(g.noise.x - e.x, g.noise.z - e.z) < g.noise.r) e.fear = 4;
     if (p.alive && Math.hypot(p.x - e.x, p.z - e.z) < 9 && Math.abs(p.y - e.y) < 2) e.yaw = turnToward(e.yaw, Math.atan2(-(p.x - e.x), -(p.z - e.z)), dt * 2.5);
+    e.moving = 0;
+    if (rests(g, e)) return;
+    e.vy = Math.max(-28, e.vy - 20 * dt);
+    moveBody(world, e, 0, e.vy * dt, 0, 0.4, e.onGround);
+    if (e.onGround) e.vy = 0;
+    return;
+  }
+  if (e.lies !== null && !stirs(g, e, events)) {
+    // As one of them: he does not move a finger.
+    e.down = e.downLen = LIE.up + 1;
     e.moving = 0;
     if (rests(g, e)) return;
     e.vy = Math.max(-28, e.vy - 20 * dt);
@@ -426,6 +440,27 @@ function fromStick(g, e, dt) {
     if (!raycast(g.world, e.x, e.y + 0.6, e.z, ux, 0, uz, 1.4)) return { tx: e.x + ux * 3, tz: e.z + uz * 3, ty: e.y, speed: ENEMIES[e.type].speed * RUN_FROM.speed, face: d < 1 ? null : Math.atan2(-ux, -uz) };
   }
   return null;
+}
+
+/** Does the one who lies there stir now? He is struck, somebody is near, or what he waited for has come. Event: rises { id, x, y, z }. */
+function stirs(g, e, events) {
+  const p = g.player;
+  const near = p.alive && Math.abs(p.y - e.y) < LIE.high && Math.hypot(p.x - e.x, p.z - e.z) < e.lies;
+  const called = e.wakes && (g.frights.some((f) => f.id === e.wakes && f.done) || g.pulls.some((q) => q.id === e.wakes && q.done));
+  if (!near && !called && e.health >= e.max) return false;
+  e.lies = null;
+  e.down = e.downLen = LIE.up;
+  e.state = 'combat';
+  e.notice = 1;
+  e.shots = 0;
+  e.cool = range(g.rng, FIRST_AIM[0], FIRST_AIM[1]);
+  e.lastX = p.x;
+  e.lastY = p.y;
+  e.lastZ = p.z;
+  e.lostT = 0;
+  e.path = null;
+  events.push({ type: 'rises', id: e.id, x: e.x, y: e.y, z: e.z });
+  return true;
 }
 
 /** He is off his feet: the rope pulls him, he falls where nothing is under him, he lies, and he gets up. */

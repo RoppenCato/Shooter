@@ -31,37 +31,51 @@ and the water climbs over a metre: the low roofs go under, and the fight moves u
 **New in the rules:** water that rises (the way-finding of the outlaws follows it), men who come only later, a scow (it runs as the
 cable cart does), Tarr's fight. **New weapon:** the harpoon gun: one shot, very hard, and the only gun that works while he swims.
 
-## All Souls (the cemetery, the catacombs, the cathedral)
+## All Souls (the cemetery, the crypts, the dungeon, the cathedral)
 
-**In one line:** a hill of graves at night, with a cathedral on top that is locked from inside; the way in is through the dead below.
+Robin, 2026-12-28, later the same day: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon." So this one
+is built **first**, ahead of Low Water, and the catacombs of the first plan have grown into a dungeon on two floors.
+
+**In one line:** a hill of graves at night, with a cathedral on top that is barred from inside; the way in goes down through the dead.
 
 **Hour:** the darkest of all, a low moon behind cloud, mist between the stones. **Wanted:** Lazarus Pell, the undertaker. His gang robs
 the graves and plays at ghosts; nobody in the town dares go up there.
 
 | Part | What he does | Where |
 | --- | --- | --- |
-| 1 | In at the iron gates; the gravedigger has the key to the tombs, in his cottage | the lower yard: hundreds of graves, small houses (keeper's lodge, gravedigger's cottage, coffin maker, stonecutter), yews |
-| 2 | The row of tombs in the hillside, under the cathedral | the terrace, open graves (one leads below) |
-| 3 | The catacombs: galleries with the dead in the walls, a flooded one, a hall of bones with the lever that lifts the bars | in the hill |
-| 4 | Up through the crypt into the cathedral | the nave: 64 m long, 20 m high, galleries on both sides |
-| 5 | The organist has the key, up in the organ loft; the organ plays till he is down | over the front doors |
-| Last | Down behind the altar, to Pell among his coffins | the lower church |
+| 1 | In at the iron gates, which fall shut behind him. The gravedigger has the key to the tombs, in his cottage | the yard: hundreds of graves, small houses (keeper's lodge, gravedigger's cottage, coffin maker, stonecutter), dead trees |
+| 2 | Open the founders' crypt, the one with two lamps, and push the lid off the middle coffin: a stair lies under it | the hillside: six crypts in a row, each its own |
+| 3 | The upper dungeon: galleries with the dead in the walls, the chapel of bones with a lever that lifts the bars | under the yard and the hill |
+| 4 | Down the well stair to the lower dungeon: the old prison. The turnkey has the key to the last gate | cells, the great hall two floors high, the drowned gallery |
+| 5 | Up the long stair into the cathedral | the nave: 60 m long, 20 m high |
+| 6 | The organist has the key to the stair behind the altar, up in the organ loft; the organ plays till he is down | over the great doors |
+| Last | Down behind the altar, to Pell among his coffins | the undertaker's hall |
+
+**The six crypts** (each can be entered, each its own): the founders' (the stair down), the bride's (candles, a veiled figure, something
+knocks in the coffin), the soldiers' (eight lie in the walls, two of them get up), the miser's (gold in it, and the door falls shut
+behind him), the drowned one (black water, a hole in its wall leads into the dungeon), and the empty one (a new name on the plate).
+
+**What makes it scary** (mine): it is dark, and his own **lantern** (F) is the only light he can trust; with it they see him from
+farther off. **Men who lie still and get up** when he is near, among bones that do not. **Frights**, each once, none of them hurts:
+the gates fall shut behind him, crows go up, candles go out one after another towards him, a white figure crosses the end of a gallery
+and is gone, a lid falls, knocking from inside a coffin, the stone angels have turned when he looks again. Few men at a time; long
+quiet between. The sound does half of it.
 
 **Pell's fight, "the coffins":** eight coffins stand along the walls. He steps into one and the lid shuts; behind them all runs a way
 only he knows. A lid creaks and light shows under it: that is where he comes out, with his coach gun. Shoot as it opens. At half his
 health the candles go out, and the light under the lid is all there is.
 
-**New in the rules:** men who lie still and rise when he is near (from an open grave, a coffin, a wall), Pell's fight. **His own
-lantern:** F lights and shuts a lantern on his belt. With it he sees; and with it they see him from farther off. **New weapon:** lamp
-oil: a bottle with a burning rag; it breaks where it lands, burns a few seconds, and lights up the dark.
+**New weapon:** lamp oil: a bottle with a burning rag; it breaks where it lands, burns a few seconds, and lights up the dark.
 
-**Creepy, never cruel:** no gore, nobody dead is shown but bones and stone. Sounds do most of it: a lid, a crow, the organ far off.
+**Creepy, never cruel:** no gore, nobody dead is shown but bones and stone.
 
 ## How it is built, and in what order
 
-1. The rules both need: men who come later, the rising water, the lantern, the two fights. Each with its tests.
-2. Low Water: land, houses, the dam, the men, the parts, the stars. Then the bot plays it.
-3. All Souls: the same.
+1. The rules: for All Souls the lantern, men who lie and get up, the frights, Pell's fight; for Low Water men who come later, the rising
+   water, Tarr's fight. Each with its tests.
+2. **All Souls first** (Robin, 2026-12-28): the yard, the crypts, the dungeon, the cathedral, the men, the parts, the stars, the frights.
+   Then the bot plays it.
+3. Low Water: the same.
 4. Virgil, AD draws three stills of each place, Robin picks, and then the houses, the dam, the cathedral and the skies come in place of
    my plain ones. Hank, SD makes the air of both places and three songs for each to pick from. **The levels can be played before that.**
 5. The two weapons, first with my stand-ins in the hand.

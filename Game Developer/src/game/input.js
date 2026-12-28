@@ -36,7 +36,7 @@ export function makeInput(canvas, settings, hooks = {}) {
       if (settings.aimToggle && sights) stays.alt = !stays.alt;
     } else if (id === 'sprint') stays.sprint = settings.sprintToggle && !stays.sprint;
     else if (id === 'crouch') stays.crouch = settings.crouchToggle && !stays.crouch;
-    else if (id === 'jump' || id === 'reload' || id === 'use' || id === 'beat') st[id] = true;
+    else if (id === 'jump' || id === 'reload' || id === 'use' || id === 'lantern' || id === 'beat') st[id] = true;
     else if (gunOf(id) !== null) st.weapon = gunOf(id);
   }
 
@@ -158,11 +158,13 @@ export function makeInput(canvas, settings, hooks = {}) {
         altPressed: st.altPressed,
         reload: down('reload') || st.reload, // held; a press shorter than a step still counts
         use: st.use,
+        lantern: !!st.lantern,
         weapon: st.weapon,
         cycle: st.cycle,
         toggleBeat: !!st.beat,
       };
       st.beat = false;
+      st.lantern = false;
       st.jump = false;
       st.firePressed = false;
       st.altPressed = false;

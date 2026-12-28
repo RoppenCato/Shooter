@@ -41,7 +41,7 @@ export function slash(g, origin, dir, W, spec, events, api) {
   let best = Math.cos((spec.arc * Math.PI) / 180);
   let at = null;
   for (const e of g.enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || e.hid) continue;
     const fx = e.x - ox;
     const fz = e.z - oz;
     const flat = Math.hypot(fx, fz);
@@ -186,7 +186,7 @@ function fly(g, k, dt, events, api) {
   let who = null;
   let head = false;
   for (const e of g.enemies) {
-    if (!e.alive) continue;
+    if (!e.alive || e.hid) continue;
     let t = rayBox(bodyBox(e, BOX), k.x, k.y, k.z, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
