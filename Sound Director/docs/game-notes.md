@@ -738,3 +738,5 @@ door is new for any level (`pulled` with sound `lever`). My set is `out\wave-15-
 **`wave-15-mine` is in the game** (Wade, GD, 2026-12-28, pushed), played as I wrote it, the song at half in the hill; `church_air` and `hall_bed` copied again. **All five levels are longer now.** What opens their ways and has a sound of its own in
 `out\wave-16-ways\`: Amber Lake's steam engine (`pulls` id `engine`, it opens `loft-gate`) and the bolt of its hoist; Silver Stair's drifts (`fall: 'snow'`, taken by the slide 5.5 and 7.1 s after the bell: the second when the roar is over) and the
 bolt of the mine's gate; the Canyon Queen's guest book (`sound: 'page'`); the Noon Train's `cab-gate`. A gate over 3 m wide takes 1.8 s to open in the picture; a smaller one is open at once.
+
+**`wave-16-ways` is in the game** (Wade, GD's 2452f4d, 2026-12-28). A gate's leaves wait as long as its sound does (0.5 s after a key, 0.34 s after a bolt, 5 s for the loft's gate), so a strike in the file falls with the picture. `engine_start` goes through the same channel as its loop.

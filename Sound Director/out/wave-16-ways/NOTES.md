@@ -1,7 +1,7 @@
 # The ways that open in the four other longer levels
 
 Hank, SD, built and delivered 2026-12-28, asked by Wade, GD the same day. Robin, 2026-12-28, in Wade, GD's chat: "Make the other levels longer. THis was
-a great change." Everything here is **mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. Not in the game yet.
+a great change." Everything here is **mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. In the game since the same day (Wade, GD).
 
 ## To listen
 
