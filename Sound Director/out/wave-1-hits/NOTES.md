@@ -2,7 +2,7 @@
 
 **Added 2026-12-28: `bullet_iron` (3), a ball into iron.** Wade, GD asked: a ball into a stove, a boiler, the train's plates or a spittoon was heard as a ball into the street. `iron.mp3`
 (0:15): a shot and what it strikes 6 m off, wood at 0:00, stone at 0:01.7, iron at 0:03.4, 0:05.1 and 0:06.8; then without the gun and louder, wood, stone, iron at 0:09.2, and iron three times from 0:12.4.
-Mine; not in the game yet; nobody has heard it.
+Mine; in the game since 2026-12-28 (Wade, GD, 7f5974c), for his balls and the outlaws'; nobody has heard it.
 
 Twenty-five sounds, seventy-four files (eleven added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards, an outlaw's step on dirt and on boards, the hard landing from a roof). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
 the three takes on blood and gunfire was ready, so the film could have its sound (`out\concepts-fx-sound\`).

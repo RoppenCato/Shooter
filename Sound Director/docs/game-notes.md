@@ -58,7 +58,7 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
 | `bullet_ground` (3), `bullet_wood` (3) | `shot`, a hit with mat `ground`; with mat `wood` | `out\wave-1-hits` |
 | `bullet_stone` (3), `bullet_cloth` (3) | `shot`, a hit with mat `stone` or `rock`; with mat `cloth` | `out\wave-1-hits` |
-| `bullet_iron` (3) | `shot`, a hit with mat `iron` (stoves, boilers, the train's plates, a spittoon, a pot); delivered 2026-12-28, not in the game yet, where iron still sounds as ground | `out\wave-1-hits` |
+| `bullet_iron` (3) | `shot`, a hit with mat `iron` (stoves, boilers, the train's plates, a spittoon, a pot); in the game since 2026-12-28 (Wade, GD, 7f5974c) | `out\wave-1-hits` |
 | `bullet_pass` (3) | `enemyShot` that misses and passes close | `out\wave-1-hits` |
 | `outlaw_hurt` (3) | `enemyHurt` | `out\wave-1-hits` |
 | `outlaw_died` (3) | `enemyDied` (instead of `outlaw_hurt`) | `out\wave-1-hits` |
