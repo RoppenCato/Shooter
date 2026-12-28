@@ -2,7 +2,7 @@
 
 Hank, SD, built 2026-12-26 and delivered 2026-12-27. Asked by Wade, GD on 2026-12-26. Every choice here is **mine** until Robin has heard it.
 **In the game since 2026-12-27** (Wade, GD; "In the game" below says how, and where to try each sound).
-**The rooms were added 2026-12-27** (Wade, GD's second request, the same day): four sounds more, in "The rooms" below; not in the game yet.
+**The rooms were added 2026-12-27** (Wade, GD's second request, the same day): four sounds more, in "The rooms" below; in the game since 2026-12-28 (Wade, GD, 3a4abfa).
 **Nobody has heard any of it**: I cannot hear, and it was built and measured silent.
 
 Robin, 2026-12-26, in Wade, GD's chat: "Now i want you to make a level, which is a massive hotel in the mountains.
@@ -206,7 +206,7 @@ pond: a trickle, or a tap left on; the fire: a hearth, or rain on a roof; the ba
 engine and the pond's bubbles are made, and he picks the plain recording nearly every time. Not asked and not
 made: the fire in the smoking lounge as its own sound (it is the same loop), a ball rolling on the cloth.
 
-**Not tested:** not heard by anyone, not in the game. Measured: the three loops close in the game's own files (the
+**Not tested:** not heard by anyone; how loud each is in its room is not measured in the game (Wade, GD, 2026-12-28). Measured: the three loops close in the game's own files (the
 step across the join is no larger than the steps inside), no file clips, the levels against the shot, the weight.
 
 ## What is open

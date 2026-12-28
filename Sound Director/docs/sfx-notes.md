@@ -318,3 +318,4 @@ What that showed here, for the next sound:
 - **No word can be made out** when two crowds lie over each other at two speeds, low-passed; one crowd alone still says words.
 - **A petrol fire in a ring** has its whoomp and its burning in one file (BigSoundBank 1343); the whoomp is under 250 Hz, so a phone shows it as a breath.
 - **A sound that must come where a body weighs most** (a creak on a swing) is a sound a pass, not part of a loop whose speed is bent.
+- **Iron is told from a slammed box by its ring over 1 kHz**, not by its first instant: measure 70 to 180 ms after the strike, at the game's gain, against wood and stone. A clang at half its speed on top of the plate does it.

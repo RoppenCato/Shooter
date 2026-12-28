@@ -14,6 +14,7 @@
     "max": 0.3,
     "use": "shot, a hit with mat stone or rock: placed at the hit's point"
   },
+  "bullet_iron": { "target": -11, "max": 0.4, "use": "shot, a hit with mat iron (a stove, a boiler, a train's plate, a spittoon): placed at the hit's point" },
   "bullet_cloth": {
     "target": -17,
     "max": 0.25,

@@ -97,8 +97,8 @@ no step at the join, and in the packed files the join is smaller than what the l
 
 ## In the game, against these notes (read in the code 2026-12-28, not heard)
 
-As written here, but for three, asked of Wade, GD the same day: `swing_creak` starts at the lowest point, so its loudest comes 0.23 to 0.55 s after it;
-`ring_light` picks its file by chance, and the first ring catches at once, before the rope's catch has fallen (0.63 s). The rings are 0.3 s apart, not 0.8, and
+As written here. Three things I asked of Wade, GD the same day are in too (his 09930c1): `swing_creak` lands on the lowest point, `ring_light` goes 1, 2, 3 and the first ring
+lights 0.65 s after the rope, behind the catch. The rings are 0.3 s apart, not 0.8, and
 the swings come down from the start, in 3.4 s: his numbers, with the picture.
 
 ## What is open

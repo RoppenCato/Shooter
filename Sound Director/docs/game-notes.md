@@ -58,6 +58,7 @@ Drawing a gun takes 0.3 s (six-shooter), 0.42 s (repeater), 0.4 s (coach gun). A
 | `revolver_dry` (2) | `dry`, weapon `revolver` | `out\wave-1-guns` |
 | `bullet_ground` (3), `bullet_wood` (3) | `shot`, a hit with mat `ground`; with mat `wood` | `out\wave-1-hits` |
 | `bullet_stone` (3), `bullet_cloth` (3) | `shot`, a hit with mat `stone` or `rock`; with mat `cloth` | `out\wave-1-hits` |
+| `bullet_iron` (3) | `shot`, a hit with mat `iron` (stoves, boilers, the train's plates, a spittoon, a pot); delivered 2026-12-28, not in the game yet, where iron still sounds as ground | `out\wave-1-hits` |
 | `bullet_pass` (3) | `enemyShot` that misses and passes close | `out\wave-1-hits` |
 | `outlaw_hurt` (3) | `enemyHurt` | `out\wave-1-hits` |
 | `outlaw_died` (3) | `enemyDied` (instead of `outlaw_hurt`) | `out\wave-1-hits` |
@@ -496,7 +497,7 @@ who comes down on the land is left behind. The leader is Slim Hollis, in the cab
 What the game can tell the sound (Wade, GD): inside or in the open, a number 0 to 1; the metres to the engine, 0 to
 75; the moment a man falls off. His stand-ins are made in code (a rumble, a clack every rail length, wind).
 
-My set is `out\wave-3-train\` (not in the game yet): `train_bed` 0.18, `train_wind` 0.15 on a roof, `train_engine`
+My set is `out\wave-3-train\` (in the game since 2026-12-28 (Wade, GD, 3a4abfa)): `train_bed` 0.18, `train_wind` 0.15 on a roof, `train_engine`
 0.168 at the cab, `train_whistle` 0.276 (3), `fell_off` 0.427 (2), `coupling` 0.313 (3). How I ask the game to play
 them is in its `NOTES.md`. **The train's clock is the music's** (mine): a rail joint every 0.6 s, the two axles
 0.15 s apart, ten chuffs a second; the bed is 16 bars and the engine 2 bars at 100 beats a minute, so the level's
@@ -521,7 +522,7 @@ lot more details. It should also have different kinds of carts. Some with seats 
 and empty."):** eleven cars and 163 m (it was seven and 80), each 5 m wide; new kinds: a stock car, a dining car
 with a kitchen, a sleeping car with rooms, a saloon car with a bar and a piano. The speed, the rail of 7.8 m and my
 keys stay. Mine, told to him: the engine's reach 36 m (it was 18), so it is heard over the front 45 % as before;
-the whistle stays. Three keys more in the same folder, not in the game yet: `car_rattle` (a loop of 4.8 s on the
+the whistle stays. Three keys more in the same folder: `car_rattle` (a loop of 4.8 s on the
 train's clock, placed at the tables and the bar, reach 4 m), `smash_plate` (3), `piano_hit` (3). Asked: what
 stands in the stock car, horses or cattle.
 
@@ -561,7 +562,7 @@ that close without a click, everything under 0.4 MB if I can; the first load is 
 one copy to the left, one to the right half the loop in and at 0.94 of its speed), `wind_gust` (3), `fountain`
 (placed, reach 5 m), `clock_tick` (placed, reach 7 m), `secret_stone` (3) and `secret_wood` (3) for a door of kind
 "secret" by its look, `fell_canyon` (2, an outlaw's "fell" on this level), `fell_canyon_own` (the player's). The
-loops and the gusts are stored at 16 kHz, the fountain and the clock at 24 kHz. Not in the game yet.
+loops and the gusts are stored at 16 kHz, the fountain and the clock at 24 kHz. In the game; the four rooms' since 2026-12-28 (3a4abfa).
 
 **Mine, said to him:** the clock has a place and is not in the hush; the beds are short with one side, for the
 weight; the lower rates, for the weight; these files need not be in the first load.
@@ -632,7 +633,9 @@ Delivered: `hotel_engine` (a loop of 6 s, three turns: a flywheel turns once in 
 **Request 2, what breaks** (`out\wave-6-things`, for every level, so the first load: under 0.15 MB): `worn_wood`,
 `worn_cloth` (on `worn`), `thud_metal` (a spittoon; also a bucket, a pan, a copper pot), `thud_case` (a
 suitcase; also a trunk, a hatbox), `smash_lamp` (the game's `smash_<kind>` finds it if the kind is `lamp`).
-Three files each, 104 KB. The names are mine, after the game's own events. Not in the game yet.
+Three files each, 104 KB. The names are mine, after the game's own events. In the game since 2026-12-28 (3a4abfa), as Wade, GD says:
+`worn_wood` and `worn_cloth` in place of the wall's hit, for his balls and the outlaws', not for the knife and the axe; `thud_metal` for a spittoon and a pot, not the bucket (Virgil, AD draws it of boards, so
+it lands as wood); `thud_case` for a suitcase, a trunk and a hatbox; `smash_lamp` for every lamp shot out. A ball into dark wood is wood now; it was heard as ground all over the hotel.
 
 ## 2026-12-27: the papercut circus (level 6), and the recordings
 

@@ -1,6 +1,10 @@
 # Wave 1, the hits: where a bullet lands, and the man it lands in (Hank, SD, 2026-12-22)
 
-Twenty-four sounds, seventy-one files (eleven added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards, an outlaw's step on dirt and on boards, the hard landing from a roof). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
+**Added 2026-12-28: `bullet_iron` (3), a ball into iron.** Wade, GD asked: a ball into a stove, a boiler, the train's plates or a spittoon was heard as a ball into the street. `iron.mp3`
+(0:15): a shot and what it strikes 6 m off, wood at 0:00, stone at 0:01.7, iron at 0:03.4, 0:05.1 and 0:06.8; then without the gun and louder, wood, stone, iron at 0:09.2, and iron three times from 0:12.4.
+Mine; not in the game yet; nobody has heard it.
+
+Twenty-five sounds, seventy-four files (eleven added 2026-12-24: the big hit on the head, its paint landing, the paint on a wall, his hat coming down; then, with Virgil, AD's new outlaws, a head hit he lives through, his gun landing on dirt and on boards, the body down on boards, an outlaw's step on dirt and on boards, the hard landing from a roof). Everything here is **mine** until Robin has heard it. Made the day Virgil, AD's film of
 the three takes on blood and gunfire was ready, so the film could have its sound (`out\concepts-fx-sound\`).
 
 Robin, 2026-12-22: "I want the blood and shooting effects to be expressive, impactful and artistic."
@@ -121,6 +125,7 @@ its gain. The gains are set against the six-shooter's shot at 1.0.
 | `bullet_ground` | 3 | 0.22 s | 0.214 | -15 dB | `shot`, a hit with mat `ground`; placed at the hit's point |
 | `bullet_wood` | 3 | 0.12 to 0.14 s | 0.351 | -12 dB | `shot`, a hit with mat `wood`; placed at the point |
 | `bullet_stone` | 3 | 0.16 to 0.18 s | 0.544 | -12 dB | `shot`, a hit with mat `stone` or `rock`; placed at the point |
+| `bullet_iron` | 3 | 0.22 to 0.29 s | 0.289 | -11 dB | `shot`, a hit with mat `iron`; placed at the point, like stone. The balls of the outlaws too |
 | `bullet_cloth` | 3 | 0.13 s | 0.237 | -17 dB | `shot`, a hit with mat `cloth`; placed at the point |
 | `bullet_pass` | 3 | 0.18 to 0.21 s | 0.442 | -9 dB | `enemyShot` that misses and passes close: at the ear, to the side it passes; it passes at `peak_ms` (0.10 to 0.12 s in) |
 | `outlaw_hurt` | 3 | 0.22 to 0.30 s | 0.786 | -7 dB | `enemyHurt`; placed at the outlaw |
@@ -169,6 +174,7 @@ For Wade, GD:
 | bullet_ground_1 to 3 | 214 to 233 ms | 0.7 to 1.7 ms | 3248 to 3524 Hz | 4 to 7 % | 2 to 9 % | 51 to 61 % | 32 to 38 % |
 | bullet_wood_1, 3; 2 | 120 to 136 ms | 0.1 to 1.0 ms | 1084, 1163; 4169 Hz | 2 to 4 % | 77, 74; 14 % | 17, 19; 35 % | 4, 5; 47 % |
 | bullet_stone_1 to 3 | 157 to 173 ms | 0.3 to 0.7 ms | 1968 to 4112 Hz | 0 to 8 % | 3 to 7 % | 48 to 89 % | 7 to 37 % |
+| bullet_iron_1 to 3 | 221 to 290 ms | 0.9 to 1.4 ms | 1747 to 1870 Hz | 5 to 7 % | 48 to 56 % | 23 to 39 % | 9 to 16 % |
 | bullet_cloth_1 to 3 | 130 ms | 0.8 to 1.0 ms | 1098 to 1358 Hz | 32 to 40 % | 17 to 32 % | 31 to 37 % | 4 to 8 % |
 | bullet_pass_1 to 3 | 175 to 198 ms | it passes at 92 to 104 ms | 4012 to 4540 Hz | 0 % | 2 to 4 % | 48 to 60 % | 37 to 48 % |
 | outlaw_hurt_1 to 3 | 218 to 299 ms | 0.5 to 0.8 ms | 881 to 1710 Hz | 2 to 7 % | 52 to 88 % | 6 to 26 % | 4 to 15 % |
@@ -265,3 +271,14 @@ largest 16.6 KB.
 levelling a file twice changes it); then `node tools\sfx-level.js out\wave-1-hits sfx\wave-1-hits\_levels.json
 --weighted --anchor out\wave-1-guns\revolver_shot_1.wav:1.0`, `node tools\sfx-ogg.js out\wave-1-hits`, and the
 preview from `sfx\wave-1-hits\_tour.json`.
+
+## A ball into iron (`bullet_iron`, 2026-12-28)
+
+Soft lead flat on heavy plate: a hard clank, the lead spattering, the plate's ring and a little of the hull behind it, over in a
+quarter of a second, for iron this thick does not sing. No whine, as for stone: a whine is a made tone. In its first instant it is as
+loud as wood and stone and about where wood lies; **what tells it from them is the ring after it**: 0.12 s in, wood is silent, stone is at -55 to -59 dB,
+iron at -42 to -48 dB, with tones of its own up to 2.8 kHz. My first take rang only under 800 Hz and could have been a box slammed. 5.4, 5.8 and
+5.4 KB, 17 KB in all; the set is now 74 OGG files, 454 KB, the 71 older ones as they were, to the byte.
+
+Built from Kenney's `impactMetal_medium_*` and rubberduck's `metal_hit_*`, `metal_sheet_*`, `metal_slam_01` (all CC0, already here; nothing was downloaded).
+For Robin's ear: is it a stove, or a frying pan? One sound for all iron: a spittoon rings no higher than a boiler. If it should, say so.

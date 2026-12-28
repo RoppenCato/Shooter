@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-24T10:30:37.161Z",
+  "made": "2026-12-28T10:42:44.196Z",
   "sounds": {
     "bullet_ground": {
       "files": [
@@ -19,9 +19,7 @@
       "loud_db": -12.3,
       "target_db": -15,
       "use": "shot, a hit with mat ground: placed at the hit's point",
-      "gain": 0.214,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+      "gain": 0.214
     },
     "bullet_wood": {
       "files": [
@@ -37,9 +35,7 @@
       "loud_db": -13.6,
       "target_db": -12,
       "use": "shot, a hit with mat wood: placed at the hit's point",
-      "gain": 0.351,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "gain": 0.351
     },
     "bullet_stone": {
       "files": [
@@ -55,9 +51,25 @@
       "loud_db": -17.4,
       "target_db": -12,
       "use": "shot, a hit with mat stone or rock: placed at the hit's point",
-      "gain": 0.544,
+      "gain": 0.544
+    },
+    "bullet_iron": {
+      "files": [
+        "bullet_iron_1.wav",
+        "bullet_iron_2.wav",
+        "bullet_iron_3.wav"
+      ],
+      "seconds": [
+        0.23,
+        0.292,
+        0.223
+      ],
+      "loud_db": -10.9,
+      "target_db": -11,
+      "use": "shot, a hit with mat iron (a stove, a boiler, a train's plate, a spittoon): placed at the hit's point",
+      "gain": 0.289,
       "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
     },
     "bullet_cloth": {
       "files": [
@@ -73,9 +85,7 @@
       "loud_db": -15.2,
       "target_db": -17,
       "use": "shot, a hit with mat cloth: placed at the hit's point",
-      "gain": 0.237,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.237
     },
     "bullet_pass": {
       "files": [
@@ -91,9 +101,7 @@
       "loud_db": -12.6,
       "target_db": -9,
       "use": "enemyShot that misses and passes close to the player: at the ear, to the side it passes; its loudest moment (peak_ms) is when it passes",
-      "gain": 0.442,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+      "gain": 0.442
     },
     "outlaw_hurt": {
       "files": [
@@ -109,9 +117,7 @@
       "loud_db": -15.6,
       "target_db": -7,
       "use": "enemyHurt: a bullet into a man and his grunt, placed at the outlaw",
-      "gain": 0.786,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+      "gain": 0.786
     },
     "outlaw_died": {
       "files": [
@@ -127,9 +133,7 @@
       "loud_db": -11.5,
       "target_db": -5,
       "use": "enemyDied: the bullet that drops him and his cry, placed at the outlaw; instead of outlaw_hurt, not on top of it",
-      "gain": 0.617,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+      "gain": 0.617
     },
     "outlaw_fall": {
       "files": [
@@ -145,9 +149,7 @@
       "loud_db": -11.9,
       "target_db": -11,
       "use": "the body landing on the street: when he is down (the outlaws' figures.on('down', at); 0.45 to 0.72 s after the shot), placed at the outlaw",
-      "gain": 0.324,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.324
     },
     "outlaw_fall_wood": {
       "files": [
@@ -163,9 +165,7 @@
       "loud_db": -12.3,
       "target_db": -11,
       "use": "the same on boards (a porch, a floor, a stair): instead of outlaw_fall when the place he lands on is wood",
-      "gain": 0.339,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+      "gain": 0.339
     },
     "outlaw_fall_hard": {
       "files": [
@@ -181,9 +181,7 @@
       "loud_db": -15,
       "target_db": -7,
       "use": "he comes down from a roof or a balcony: figures.on('down', at, id, speed) with a speed (7.7 m a second from the hotel's porch roof, 1.14 s after the shot). INSTEAD of outlaw_fall; on boards with outlaw_fall_wood under it. Placed where he lands",
-      "gain": 0.733,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+      "gain": 0.733
     },
     "outlaw_head": {
       "files": [
@@ -199,9 +197,7 @@
       "loud_db": -14.3,
       "target_db": -10,
       "use": "enemyHurt or enemyDied with head: on top of outlaw_hurt or outlaw_died, started at the same moment and place (instead of the stand-in ring); its crack is 0.01 s into the file, just after the hit's slap",
-      "gain": 0.479,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.479
     },
     "outlaw_head_burst": {
       "files": [
@@ -217,9 +213,7 @@
       "loud_db": -14.9,
       "target_db": -5,
       "use": "enemyHurt or enemyDied with head, the big one (2026-12-24): INSTEAD of outlaw_head, on top of outlaw_hurt or outlaw_died, started at the same moment. Two beats: the hard hit 0.01 s in (the first frame), and the burst 0.07 s in, as the picture moves again after its hold",
-      "gain": 0.913,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+      "gain": 0.913
     },
     "outlaw_head_hurt": {
       "files": [
@@ -235,9 +229,7 @@
       "loud_db": -15.9,
       "target_db": -8,
       "use": "enemyHurt with head, a ball to the head he lives through (smaller paint, the hold 0.05 s): INSTEAD of outlaw_head_burst, on top of outlaw_hurt, by the picture's clock. The hard hit 0.01 s in, the small spray 0.05 s in",
-      "gain": 0.725,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+      "gain": 0.725
     },
     "outlaw_head_rain": {
       "files": [
@@ -253,9 +245,7 @@
       "loud_db": -10.9,
       "target_db": -13,
       "use": "after outlaw_head_burst: the paint landing in the dust. The file begins with the first drop, 0.42 s after the hit; its loudest moment (peak_ms), where most of the paint lands, belongs 0.85 s after the hit; the last drop 1.08 s after. Placed at the man",
-      "gain": 0.229,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+      "gain": 0.229
     },
     "outlaw_head_wall": {
       "files": [
@@ -271,9 +261,7 @@
       "loud_db": -11.2,
       "target_db": -10,
       "use": "a ball to the head with a wall within 6 m behind him: one wet slap as the paint reaches the wall (0.02 s after the hit and a little more by distance; 0.27 s at 4 m). Placed at the wall",
-      "gain": 0.335,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.335
     },
     "outlaw_hat_land": {
       "files": [
@@ -289,9 +277,7 @@
       "loud_db": -16.9,
       "target_db": -17,
       "use": "his hat touching the ground after any kill (the outlaws' figures.on('hat', at); 0.87 to 1.47 s after the shot). Placed where it lands. On dirt or boards alike",
-      "gain": 0.289,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.289
     },
     "outlaw_gun_land": {
       "files": [
@@ -307,9 +293,7 @@
       "loud_db": -12.1,
       "target_db": -16,
       "use": "his gun meeting the ground after any kill (the outlaws' figures.on('gun', at); 0.73 to 1.0 s after the shot), on dirt. Placed where it lands",
-      "gain": 0.186,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+      "gain": 0.186
     },
     "outlaw_gun_land_wood": {
       "files": [
@@ -325,9 +309,7 @@
       "loud_db": -13.6,
       "target_db": -14,
       "use": "the same on boards: instead of outlaw_gun_land when the place it lands on is wood",
-      "gain": 0.279,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+      "gain": 0.279
     },
     "player_hurt": {
       "files": [
@@ -343,9 +325,7 @@
       "loud_db": -16.1,
       "target_db": -6,
       "use": "playerHurt: at the ear",
-      "gain": 0.934,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+      "gain": 0.934
     },
     "player_died": {
       "files": [
@@ -357,9 +337,7 @@
       "loud_db": -14.3,
       "target_db": -6,
       "use": "died: at the ear; the hit, the breath going out, the body down at about 1.05 s",
-      "gain": 0.759,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+      "gain": 0.759
     },
     "outlaw_spotted": {
       "files": [
@@ -375,9 +353,7 @@
       "loud_db": -8.2,
       "target_db": -10,
       "use": "spotted: placed at the outlaw",
-      "gain": 0.237,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+      "gain": 0.237
     },
     "outlaw_alert": {
       "files": [
@@ -391,9 +367,7 @@
       "loud_db": -8.3,
       "target_db": -17,
       "use": "alert: placed at the outlaw",
-      "gain": 0.107,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+      "gain": 0.107
     },
     "outlaw_step": {
       "files": [
@@ -411,9 +385,7 @@
       "loud_db": -16.9,
       "target_db": -21,
       "use": "an outlaw's boot coming down on anything but boards (the outlaws' figures.on('step', at, id, speed); a walk every 0.44 s, a fight every 0.31 s). Placed at the boot. The heel is at the file's start. The nearest few men only",
-      "gain": 0.182,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+      "gain": 0.182
     },
     "outlaw_step_wood": {
       "files": [
@@ -431,9 +403,7 @@
       "loud_db": -14.3,
       "target_db": -19,
       "use": "the same on boards (a porch, a floor, a stair)",
-      "gain": 0.17,
-      "loudness": "weighted",
-      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+      "gain": 0.17
     }
   }
 }
