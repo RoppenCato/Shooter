@@ -1678,11 +1678,16 @@ export function makeSound(opts = {}) {
     },
     // The show (wave-12-show). The rope, then the audience; his rings and the clown's laugh come by themselves after it.
     show: (g, ev) => {
-      if (tent) tent.loud = ctx.currentTime + 6.5;
-      if (tent) tent.growl = Math.max(tent.growl, ctx.currentTime + 4); // the rings and the cheer have those
+      // They cheer, they fall quiet, and one man laughs (Hank, SD): until he is done no murmur, no "ooh" and no lion.
+      if (tent) {
+        const now = ctx.currentTime;
+        tent.loud = now + 7.6;
+        tent.ooh = Math.max(tent.ooh, now + 7.6);
+        tent.growl = Math.max(tent.growl, now + 8);
+      }
       sample('crowd_cheer', { at: 2.2, gain: inTent(g) ? 1 : 0.3 }) || noise({ at: 2.2, dur: 2.6, gain: 0.2, type: 'bandpass', from: 700, to: 1200, q: 0.6, attack: 0.5 });
       const man = g.enemies.find((e) => e.fight && e.alive);
-      if (man) sample('boss_laugh', { at: 3.6, gain: 0.7, pan: place(g, man.x, man.z, 34).pan });
+      if (man) sample('boss_laugh', { at: 5.2, gain: 0.7, pan: place(g, man.x, man.z, 34).pan });
     },
     hoop: (g, ev) => {
       const lit = Math.max(0, g.show.fires.filter((f, i) => f.lit && !g.level.show.fires[i].lit).length - 1);
@@ -1714,7 +1719,7 @@ export function makeSound(opts = {}) {
         else {
           sample('act_drum');
           sample('crowd_clap', { at: 1.2 });
-          if (tent) tent.loud = ctx.currentTime + 3.6;
+          if (tent) tent.loud = Math.max(tent.loud, ctx.currentTime + 3.6);
         }
       }
     },

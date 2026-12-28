@@ -535,8 +535,9 @@ door's sound, at its full gain (made as heard from the band's balcony). Each of 
 placed at her, reach 7 m, nothing from 25 m on or outside the tent, begun where her stride is: the picture and the ear read the
 same numbers (`ACTS` in `src/data/show.js`; a test holds them to Virgil, AD's builder), by the picture's clock, which `sound.clock` is
 given. A loop more than 0.1 s off is begun again while she is far away. `lion_growl`: one for both lions every 9 to 18 s, from the
-nearest within 25 m, loudest 0.70 s after he begins to crouch, none in the first 4 s after the rope. The clown's laugh after
-the rope never played until 2026-12-28 (it looked for a mark no man has); now it does, 3.6 s after.
+nearest within 25 m, loudest 0.70 s after he begins to crouch, none in the first 8 s after the rope. The clown's laugh after
+the rope never played until 2026-12-28 (it looked for a mark no man has); now it does, 5.2 s
+after, when the cheer has died down (Hank, SD; at 3.6 s it drowned in it), and until 7.6 s no "ooh" and a low murmur.
 Not made: the lion's paws as he lands (19 KB of the level's budget are left).
 
 ## A longer first level (`assets/sound/wave-13-wells/`, Hank, SD, copied the same way the same day)

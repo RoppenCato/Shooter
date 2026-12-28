@@ -3,7 +3,7 @@
 Hank, SD, built and delivered 2026-12-28. Asked by Wade, GD the same day, after I had seen that they had no sound of their own. Robin,
 2026-12-28, in Wade, GD's chat: "... those massive tents with audience seats etc and swings comjng down feom the roof, flaming
 rings etc. Right now it looks more like the backstage of a circus." Every choice here is **mine** until Robin has heard it. **Nobody
-has heard any of it**: I cannot hear. Not in the game yet.
+has heard any of it**: I cannot hear. In the game since 2026-12-28 (Wade, GD, 08dbb3b).
 
 They are cut out of paper like the audience, so a little paper is heard in them: a card that flexes once a stride, a growl that makes
 paper buzz.
@@ -47,6 +47,11 @@ is fastest. The curtain must not play `door_open` any more.
 crouch so that its loudest comes just before he springs: `land: (peak) => 0.70 - peak` from the start of the crouch (0.78 s). Placed at the lion, reach 9 m. Not in the first
 4 s after the rope: the rings and the cheer have those.
 
+## In the game (Wade, GD's words, 2026-12-28; not heard)
+
+As written here, the horses the best way: three copies, each at her own horse, and in a minute at real speed none drifted 0.1 s. The lion's loudest comes 0.68 to 0.70 s after the crouch
+begins. No paws on the planks: a thud every 2.6 s would wear him out (Wade, GD).
+
 ## Measured
 
 Beside a horse the hooves lie about as loud as the song; at 8 m they are 7 dB lower. The lion's loudest 50 ms at arm's length are 9 dB under a shot, the
@@ -57,7 +62,6 @@ smaller than the steps inside it.
 
 - For Robin's ear: **is it a lion?** No free recording of one was found that needs no sign-in: it is a real bear's growl and a real cat's roar, slowed until they are a lion's
   size. Is it a horse, or somebody knocking? Is the growl too seldom or too often?
-- Not made: the lion's paws on the planks as he lands, every 2.6 s. Say so if the picture wants it (19 KB are left).
 
 ## Where it comes from
 

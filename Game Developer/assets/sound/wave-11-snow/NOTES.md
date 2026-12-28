@@ -128,7 +128,7 @@ blast set it off, no bell and no wait.
 
 ## Not tested, and open
 
-- Not heard by anybody, and not in the game yet.
+- In the game since 2026-12-27 (Wade, GD: up and down the ice he read axe, spike, axe, spike on the frame each hand bites). Not heard by anybody yet.
 - For Robin: does the mountain close round you when the ore cart goes in? Does the cable cart feel like hanging in the air? Is the slide big enough to run from? Is the bell a church bell, or too big?
 
 All recordings are CC0 (BigSoundBank; Kenney; rubberduck; Independent.nu), but for the swing (remaxim and qubodup, free for any use) and the axe in

@@ -3,7 +3,8 @@
 **In the game** since Wade, GD's 26996ac (the first five sounds, twelve files). To try them, with the sound on:
 `http://localhost:5180/?level=trial-houses`, a town of the seven houses. The jail is the stone house on the left of
 the street: its ladder is at the back, and inside is a cell's door to open and shut with E. The adobe house beside
-it has the hatch in its roof. `cell_locked` came later the same day and waits for his next copy.
+it has the hatch in its roof. `cell_locked` came later the same day and is in the game since his 84c3276, but no cell in the trial town or the
+jail is locked today, so it is not heard there yet.
 
 Robin ordered houses with rooms, a hotel four storeys high and a jail "with prisoners behind bars", with ways in like
 "a hatch on the roof" (Robin, 2026-12-24, in Virgil, AD's chat; relayed by Wade, GD, and in the game's
@@ -50,7 +51,7 @@ sound's files at random, multiplied by its gain.** The gains are set against the
 | `ladder_rung` | 4 | 0.10 to 0.12 s | 0.102 | -21 dB | the knock, at the start | `rung`, every 0.32 m climbed, up and down alike; at the ear. With the game's 0.6 on top it is 7 dB under a step on boards |
 | `cell_open` | 2 | 0.64, 0.68 s | 0.214 | -15 dB | the latch, 0.09 s | `door` with kind `bars`, `open` true; placed at the door |
 | `cell_close` | 2 | 0.83, 0.87 s | 0.295 | -11 dB | the clang, 0.32 and 0.31 s | `door` with kind `bars`, `open` false; started at the press |
-| `cell_locked` | 2 | 0.34, 0.36 s | 0.197 | -14 dB | the first jerk, at the start | `locked` with kind `bars`: the player tries a locked cell; at the ear, as `door_locked` is. New, not in the game |
+| `cell_locked` | 2 | 0.34, 0.36 s | 0.197 | -14 dB | the first jerk, at the start | `locked` with kind `bars`: the player tries a locked cell; at the ear, as `door_locked` is. In the game since Wade, GD's 84c3276 |
 | `hatch_open` | 2 | 0.60, 0.58 s | 0.257 | -17 dB | (none that matters) | `door` with kind `hatch`, `open` true; placed at the hatch |
 | `hatch_close` | 2 | 0.54, 0.72 s | 0.355 | -13 dB | the lid landing, 0.31 and 0.33 s | `door` with kind `hatch`, `open` false; started at the press |
 
@@ -73,7 +74,7 @@ For Wade, GD:
   than the game's, tell me the time and I move the blow.
 - **A locked cell tried**: `cell_locked`, made after Wade, GD said the form allows a locked cell (none is locked
   today, in the jail or in the trial town) and made the game ready: the `locked` event says the kind and the sound
-  looks for `cell_locked` before `door_locked`. It plays once the folder is copied again.
+  looks for `cell_locked` before `door_locked`. Copied again in his 84c3276.
 
 ## What is open
 
@@ -93,7 +94,8 @@ For Wade, GD:
 
 Nobody has heard any of it, and I cannot hear. Wade, GD checked the first five in the trial town at no volume
 (eleven rungs up the jail's ladder, never the same file twice running; the hatch; a cell's door, the blow at
-0.31 s). `cell_locked` cannot be tried in the game: no cell is locked. Checked by measure: lengths, the blow's moment
+0.31 s). `cell_locked` he tried on a jail set down for the test with one cell locked: E at it plays `cell_locked`, the
+other file the second time. Checked by measure: lengths, the blow's moment
 in every file that shuts, the files of a sound equally loud, every file inside the budget.
 
 ## Made again

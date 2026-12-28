@@ -3,7 +3,7 @@
 Hank, SD, built and delivered 2026-12-28. Asked by Wade, GD the same day (`docs\sound-demands.md`, last part). Robin, 2026-12-28,
 in Wade, GD's chat: "It felt like the levels were too small. It only takes like 5 min to clear a level", and "the stars placement
 should be more varied, and have hints to them." Every choice here is **mine** until Robin has heard it. **Nobody has heard any of
-it**: I cannot hear. Not in the game yet.
+it**: I cannot hear. In the game the same day, whole (Wade, GD, 6874bcb); the gate's leaves take 1.8 s and 1.0 s there, to match, and every wide gate has the two sounds.
 
 ## To listen
 
@@ -35,7 +35,8 @@ name them one by one (`wave-13-wells/part_done`), so none need be in the first l
 - **`part_done`**: at the ear, on `part`, 0.4 s after what ended it, so the key or the lock is heard first. At the song's `star_rate`
   as the stars are: it is written in D as they are.
 - **`star_shot`**: on `starOut` when `how` is `hangs`, placed at the star, reach 20 m, as the ball arrives; at the `star_rate` too. The other
-  three ways (a trunk, a pocket) need nothing: the wood or the man is heard. **`star_land`** on `starDown`, placed, reach 12 m.
+  three ways (a trunk, a pocket) need nothing: the wood or the man is heard. **`star_land`** on `starDown`, placed, reach 12 m,
+  at the `star_rate` too (a small bell on D lies in it).
 - **The gate:** placed in its middle, reach 20 m. It is written for leaves that take **1.8 s to open and 1.0 s to shut**. If they move as
   fast as a house's door the sound comes too late: slow the leaves, or say how fast they are and I cut it to that. The key and the
   bolt before it are the houses' (`door_unlocked`), 0.5 s ahead, as for a door.
