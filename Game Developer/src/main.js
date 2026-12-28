@@ -81,7 +81,7 @@ readLayout();
 // With ?drive=1 every file the sound starts is written down by name in `dev.heard`, with when it starts.
 const heard = params.get('drive') === '1' ? [] : null;
 // ?hold=0: a hit of the player's own ball sounds at once, as it did before Hank, SD's 0.15 s (to compare by ear).
-const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, place: settings.place, heard, hold: params.has('hold') ? Number(params.get('hold')) : undefined });
+const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, music: settings.music, place: settings.place, heard, hold: params.has('hold') ? Number(params.get('hold')) : undefined });
 
 let mode = 'menu'; // menu · playing · paused · over
 
@@ -170,7 +170,8 @@ const menu = makeMenu(document.getElementById('menu'), {
     saveSettings(settings);
     if (key === 'volume') {
       if (!params.has('vol')) sound.setVolume(value);
-    } else if (key === 'place') sound.setPlace(value);
+    } else if (key === 'music') sound.setMusic(value);
+    else if (key === 'place') sound.setPlace(value);
     else if (key === 'bright' || key === 'sharp' || key === 'shake') view.setOwn(key, value);
     else if (key === 'words' || key === 'crossSize') hud.size();
     else if (key === 'fps') hud.fps(null);
@@ -215,6 +216,7 @@ function home() {
 }
 
 function begin(level) {
+  sound.song(level.song, 'wait'); // the last place's song goes down, and this one's is fetched, while the place is built
   const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
   // The seed deals the gang too: other men each time a level starts, the same men with `?seed=`.
   if (view.level !== level) view.setLevel(level, seed);
@@ -347,11 +349,20 @@ function loop(now) {
   frame(real);
 }
 
+/** Which song belongs to this moment, and how it is played (src/audio/music.js). */
+function song(waiting) {
+  if (!g) return sound.song('song_title', 'play');
+  // At the board and the rack at his ranch he is still at home: only a true pause turns the song down (mine).
+  const stopped = mode === 'paused' && !(g.level === ranch && (menu.screen === 'levels' || menu.screen === 'belt'));
+  sound.song(g.level.song, g.status === 'cleared' ? 'end' : g.status === 'dead' ? 'dead' : stopped ? 'pause' : waiting ? 'wait' : 'play', g);
+}
+
 function frame(real) {
   const dt = Math.min(0.1, Math.max(0, real));
   t += dt;
 
   if (!g) {
+    song();
     view.renderMenu(dt, t);
     return;
   }
@@ -373,7 +384,9 @@ function frame(real) {
     }
     if (n === 8) acc = 0;
     sound.clock(g.t + acc, g);
+    if (g.level.train) view.setJoint(sound.joint());
   }
+  song(waiting);
   if (ending && mode === 'playing' && !dev.paused) {
     ending.t -= dt;
     if (ending.t <= 0) {
@@ -420,6 +433,9 @@ window.addEventListener('blur', hush);
 window.addEventListener('focus', hush);
 document.addEventListener('visibilitychange', hush);
 
+// The first click or key anywhere wakes the sound, as the browser demands: the title's song begins with it.
+for (const what of ['pointerdown', 'keydown']) window.addEventListener(what, () => sound.unlock(), true);
+
 window.addEventListener('resize', () => view.resize());
 document.addEventListener('fullscreenchange', () => view.resize());
 
@@ -439,6 +455,7 @@ if (free) {
   // The handles for a test in the browser pane (tools/dev has the ways to use them).
   window.dev = Object.assign(dev, {
     heard,
+    song: () => sound.playing(),
     game: () => g,
     view,
     levels,

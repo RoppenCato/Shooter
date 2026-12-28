@@ -318,6 +318,7 @@ export default {
   bounds: [-46, -62, 46, 134],
   spawn: { at: [ROPE.west, way(0)[0][2] + 0.6], y: FOOT + 0.02, yaw: 0, then: [ROPE.west, 1.4, DECK] },
   front: { at: [ROPE.west, 60], y: 32, yaw: 0, pitch: 12 },
+  song: 'song_silver_stair',
   goal: { type: 'boss', enemy: 'marten', said: 'Shoots once, then has to load. When the snow flies he is somewhere else, and there is a trap where he stood.' },
   land,
   houses,

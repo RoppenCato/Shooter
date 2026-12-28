@@ -32,6 +32,7 @@ export const PAGES = [
     name: 'Sound',
     rows: [
       { key: 'volume', name: 'Everything', slide: 0.05, say: pct },
+      { key: 'music', name: 'Music', slide: 0.05, say: pct },
       { key: 'place', name: 'Wind, water and the train', slide: 0.05, say: pct },
       { key: 'quiet', name: 'When another window is in front', on: ['Keep playing', 'Silent'] },
       { act: 'try', name: 'How loud is that?', word: 'Fire a shot' },

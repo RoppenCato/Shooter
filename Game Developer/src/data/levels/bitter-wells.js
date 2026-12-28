@@ -23,6 +23,7 @@ export default {
   bounds: [-54, -62, 54, 48],
   spawn: { at: [-15.5, 38.5], yaw: 270 }, // inside the livery stable, looking out of its open doors
   front: { at: [4.2, 30.5], y: 1.8, yaw: 6, pitch: 5 }, // up the street, the hotel at its end
+  song: 'song_bitter_wells',
   goal: { type: 'boss', enemy: 'boss', said: "Lets the other man draw first. Six shots, and then he has to load." },
   roads: [
     { from: [0, 48], to: [0, -6], width: 13 },

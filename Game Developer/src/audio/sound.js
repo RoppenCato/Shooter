@@ -14,6 +14,7 @@ import { LEVELS } from '../data/levels/index.js';
 import RANCH from '../data/ranch.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
+import { makeMusic } from './music.js';
 import { CAR, CARS, ENGINE } from '../data/cars.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
@@ -86,13 +87,15 @@ const PER = Math.round(STEP / TICK); // steps of the game in one small step of t
 const LAG = 0.012; // the drum sits this far behind the game's clock, so that a sound the game makes on a step lands round the drum's hit, not after it
 
 export function makeSound(opts = {}) {
-  const silent = { unlock() {}, setVolume() {}, setPlace() {}, setQuiet() {}, test() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, knock() {}, setBeat() {}, clock() {}, land() {}, horse() {}, sign() {}, small() {} };
+  const silent = { unlock() {}, setVolume() {}, setPlace() {}, setQuiet() {}, test() {}, onEvents() {}, ambience() {}, hush() {}, click() {}, knock() {}, setBeat() {}, clock() {}, song() {}, setMusic() {}, joint: () => 0, playing: () => null, land() {}, horse() {}, sign() {}, small() {} };
   if (opts.muted || typeof AudioContext === 'undefined') return silent;
   let ctx = null;
   let master = null;
   let around = null; // the place around you (wind, water, the train's own sound): its loudness is a setting of its own
   let quiet = false; // another window is in front, and the player wants no sound then
   let noiseBuf = null;
+  let music = null; // the songs (src/audio/music.js)
+  let wheels = null; // a train whose song has begun: where the wheels' zero is on the sound's clock, for as long as they run
   let wind = null;
   let air = null; // the time of day whose air is wanted now, or null
   let volume = opts.volume ?? 0.8;
@@ -124,7 +127,7 @@ export function makeSound(opts = {}) {
       s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
       d[i] = s / 2147483648 - 1;
     }
-    load();
+    music = makeMusic({ ctx, out: master, loud: opts.music ?? 1, first: load(), heard: opts.heard });
     return ctx.state === 'running';
   }
 
@@ -136,15 +139,15 @@ export function makeSound(opts = {}) {
   // game gets.
   const LATE = new Set([...LEVELS, RANCH].flatMap((l) => l.sounds ?? []));
   const GUNS_OWN = Object.values(WITH).flat();
-  const levelsOwn = (name, s) => LATE.has(s.set) || LATE.has(`${s.set}/${name}`) || s.set === 'wave-10-weapons' || GUNS_OWN.some((n) => `${s.set}/${name}`.startsWith(n));
+  const levelsOwn = (name, s) => !!s.place || LATE.has(s.set) || LATE.has(`${s.set}/${name}`) || s.set === 'wave-10-weapons' || GUNS_OWN.some((n) => `${s.set}/${name}`.startsWith(n));
   const fetched = new Set();
   const asked = new Set(); // every sound once, whoever asks for it first
   function fetchSound(name, s) {
-    if (asked.has(name)) return;
+    if (asked.has(name)) return null;
     asked.add(name);
-    s.files.forEach((f, i) => {
-      if (!f.url) return;
-      fetch(f.url)
+    return s.files.map((f, i) => {
+      if (!f.url) return null;
+      return fetch(f.url)
         .then((r) => r.arrayBuffer())
         .then((b) => ctx.decodeAudioData(b))
         .then((buf) => {
@@ -155,11 +158,14 @@ export function makeSound(opts = {}) {
         .catch(() => {});
     });
   }
+  /** The first load. Resolves when all of it is in, or after ten seconds: what can wait for it then begins. */
   function load() {
+    const all = [];
     for (const [name, s] of Object.entries(SAMPLES)) {
       bank[name] = s.files.map(() => null);
-      if (!levelsOwn(name, s)) fetchSound(name, s);
+      if (!levelsOwn(name, s)) all.push(...fetchSound(name, s));
     }
+    return Promise.race([Promise.all(all), new Promise((done) => setTimeout(done, 10000))]);
   }
   function loadSet(set) {
     if (fetched.has(set)) return;
@@ -450,7 +456,11 @@ export function makeSound(opts = {}) {
     weaponsOwn(g);
     if (g.level.yard) ranch(g, now);
     else if (yard) yardStop();
-    if (g.level.train) rails(g, now, drum.zero);
+    // The wheels keep the song's time where there is one, not the game's own, which falls behind at every kill. The
+    // drum of the beat test goes by the game's: with it on, so do they.
+    if (drum.level) wheels = null;
+    else wheels = music.wheels() ?? wheels;
+    if (g.level.train) rails(g, now, wheels ?? drum.zero);
     else if (rail) railStop();
     if (g.level.air) peaks(g, now);
     else if (peak) peakStop();
@@ -814,7 +824,7 @@ export function makeSound(opts = {}) {
       opts.heard?.push(`horse_${h.what} stand-in`);
     }
   }
-  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false, shot: false };
+  const batch = { dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false, shot: false, key: 1 };
   // What the player's own ball causes: never sooner than the hold after his shot (HOLD, above).
   const hold = Number.isFinite(opts.hold) ? Math.max(0, opts.hold) : HOLD;
   const late = (d) => Math.max(hold, hitDelay(d));
@@ -2139,17 +2149,19 @@ export function makeSound(opts = {}) {
     },
     // A gold star found: the first and the second each a step higher, and the last one comes home (Hank, SD).
     star: (g, ev) => {
-      if (sample(ev.n >= ev.of ? 'star_last' : 'star', { index: ev.n - 1 })) return;
+      // In the key of the song that plays; and if it ends the level, the end's strings with it (mine).
+      batch.key = music.key();
+      if (sample(ev.n >= ev.of ? 'star_last' : 'star', { index: ev.n - 1, rate: batch.key })) return;
       [784, 988, 1175, 1568].forEach((f, i) => tone({ at: i * 0.07, dur: i === 3 ? 0.7 : 0.18, gain: 0.13, from: f * (1 + 0.06 * (ev.n - 1)), type: 'triangle' }));
     },
     // A hidden place found: kin to a star, lower and more curious (Hank, SD).
     secret: () => {
-      if (sample('secret')) return;
+      if (sample('secret', { rate: music.key() })) return;
       [523, 659, 784, 1047].forEach((f, i) => tone({ at: i * 0.09, dur: 0.22, gain: 0.13, from: f, type: 'triangle' }));
     },
     // One beat after the last star's last string, so the two are one piece of music (Hank, SD).
     cleared: () => {
-      if (sample('cleared', { at: 0.75 })) return;
+      if (sample('cleared', { at: 0.75, rate: batch.key })) return;
       [392, 523, 659, 784, 1047].forEach((f, i) => tone({ at: 0.5 + i * 0.16, dur: i === 4 ? 0.9 : 0.24, gain: 0.16, from: f, type: 'triangle' }));
     },
   };
@@ -2168,6 +2180,30 @@ export function makeSound(opts = {}) {
     setPlace(v) {
       opts.place = v;
       if (around) around.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+    },
+    /** The songs against the rest: 0 is none. */
+    setMusic(v) {
+      opts.music = v;
+      music?.setLoud(v);
+    },
+    /**
+     * Once a frame: which song belongs to this moment (its name in SAMPLES, or null) and how it is played
+     * (src/audio/music.js). Never starts the sound itself: that takes a click or a key. While the beat test's drum
+     * plays there is no song: only the train's goes at the drum's speed.
+     */
+    song(name, how, g = null) {
+      if (!ctx || ctx.state !== 'running') return;
+      const organ = g?.level.ear?.carousel;
+      const d = organ ? Math.hypot(organ[0] - g.player.x, organ[2] - g.player.z) : Infinity;
+      const train = g?.level.train;
+      music.tick(drum.level ? null : name, how, { d, wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
+    },
+    /** Seconds the train's wheels are ahead of the game's own clock, so the picture knocks when they do. */
+    joint: () => (rail && wheels !== null && drum.zero !== null ? drum.zero - wheels : 0),
+    /** For a test: the song that plays, how far into it and how loud; on a train, how far its wheels run ahead of it. */
+    playing() {
+      const s = music?.now() ?? null;
+      return s && rail ? { ...s, wheels: +(rail.pos + s.from - rail.seen).toFixed(3) } : s;
     },
     /** Another window came in front (or went): silence, for as long as it is there. */
     setQuiet(on) {
@@ -2368,6 +2404,7 @@ export function makeSound(opts = {}) {
       batch.struck = false;
       batch.rang = false;
       batch.shot = false;
+      batch.key = 1;
       for (const ev of events) {
         if (ev.type === 'enemyDied') batch.dead.add(ev.id);
         if (ev.type === 'shot') batch.shot = true; // the player's own gun went off: what it hit is held clear of it
@@ -2427,6 +2464,7 @@ export function makeSound(opts = {}) {
     },
     hush() {
       air = null;
+      wheels = null;
       carryStop();
       railStop();
       peakStop();

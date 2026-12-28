@@ -177,7 +177,10 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **The six-shooter's reload ends with the cylinder spun** (Robin, 2026-12-24, in Virgil, AD's chat, of two
   films: "2 like you said"). It makes a reload 0.15 s longer.
 - **Drawn or modelled**: modelled, in 3D (it follows from the kind of game; Wade, GD, mine).
-- **The music, the sound effects**: not asked yet (open questions 10 and 11). Western, of the time and the place.
+- **The music** (Robin, 2026-12-28, in Hank, SD's chat, of three new songs after four examples of his own): "Yeah this is the kind of
+  music I want. Make fitting songs for all the levels, the ranch and the main menu (main theme)", and of the nine: "Use the new songs, and archive
+  the six older ones. Add them to the game". Each level, the ranch and the menu has its own.
+- **The sound effects**: not asked yet (open question 11). Western, of the time and the place.
 
 ## The work
 
@@ -277,7 +280,7 @@ their section with the date.
 7. What a fall costs: the level again from its start, or from a checkpoint (Wade, GD).
 8. How the player is guided: a line of text for the goal as now, or more, or less (Wade, GD).
 9. Every level its own time of day, as now, or one day that passes through the game (Wade, GD).
-10. The music: a reference he names, or three one-minute pieces from Hank, SD to pick from (Wade, GD).
+10. Answered: nine songs by Hank, SD (Robin, 2026-12-28).
 11. People and words: do the outlaws shout, is there a story between the levels (Wade, GD).
 12. What Wade, GD may do alone in a long session (Wade, GD).
 13. The prisoners behind the bars: can they be shot, and does it cost or gain anything (Virgil, AD and Wade, GD,

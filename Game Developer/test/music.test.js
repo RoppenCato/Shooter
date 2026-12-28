@@ -1,0 +1,178 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
+import { LEVELS } from '../src/data/levels/index.js';
+import RANCH from '../src/data/ranch.js';
+import { readLevel } from '../src/sim/level.js';
+import { SAMPLES } from '../src/audio/samples.js';
+import { beside, inKey, makeMusic } from '../src/audio/music.js';
+
+// A sound card of paper: a clock turned by hand, and knobs that go where they are told.
+function card() {
+  const ctx = { currentTime: 0, started: [], decodeAudioData: async () => ({ duration: 999 }) };
+  const knob = () => {
+    let from = { v: 1, t: 0 };
+    let to = null;
+    return {
+      get value() {
+        if (!to) return from.v;
+        const k = Math.max(0, Math.min(1, (ctx.currentTime - from.t) / (to.t - from.t)));
+        return from.v + (to.v - from.v) * k;
+      },
+      set value(v) {
+        [from, to] = [{ v, t: ctx.currentTime }, null];
+      },
+      cancelScheduledValues() {},
+      setValueAtTime(v, t) {
+        [from, to] = [{ v, t }, null];
+      },
+      linearRampToValueAtTime(v, t) {
+        to = { v, t };
+      },
+      setTargetAtTime(v) {
+        this.value = v;
+      },
+    };
+  };
+  const node = (more = {}) => ({ connect: (o) => o, ...more });
+  ctx.createGain = () => node({ gain: knob() });
+  ctx.createBufferSource = () => {
+    const src = node({ start: (t) => ((src.at = t), ctx.started.push(src)), stop: (t) => (src.end = t) });
+    return src;
+  };
+  return ctx;
+}
+
+describe('the songs', () => {
+  const songs = Object.entries(SAMPLES).filter(([, s]) => s.place);
+
+  it('every level, the ranch and the title has its own, and its file is there', () => {
+    const named = [...LEVELS, RANCH].map((data) => readLevel(data).level.song);
+    expect([...named, 'song_title'].sort()).toEqual(songs.map(([name]) => name).sort());
+    for (const data of LEVELS) expect(SAMPLES[data.song].place).toBe(data.id);
+    for (const [name, s] of songs) {
+      expect(s.loop, name).toBe(true);
+      expect(existsSync(`.${s.files[0].url}`), name).toBe(true);
+      // Whole bars of four, or it would stumble as it goes round.
+      expect(Math.abs(s.length / s.beat / 4 - Math.round(s.length / s.beat / 4)), name).toBeLessThan(0.001);
+    }
+  });
+
+  it("the train's goes at the speed of its wheels", () => {
+    const { level } = readLevel(LEVELS.find((l) => l.train));
+    expect(SAMPLES[level.song].beat).toBeCloseTo(level.train.rail / level.train.speed, 6);
+  });
+
+  it('is gone beside the organ and whole again a street away; a star rings in its key', () => {
+    expect([beside(0), beside(8), beside(16.5), beside(25), beside(Infinity)]).toEqual([0, 0, 0.5, 1, 1]);
+    const stars = [[0, 0.9], [47, 1], [64, 0.9]];
+    expect([inKey(stars, 0), inKey(stars, 50), inKey(stars, 64), inKey(null, 9)]).toEqual([0.9, 1, 0.9, 1]);
+  });
+
+  describe('played', () => {
+    const [a, b] = ['song_bitter_wells', 'song_ranch'];
+    let ctx;
+    let music;
+    let asked;
+    const settle = () => new Promise((done) => setTimeout(done, 0));
+    /** Time goes by, a frame at a time. */
+    const run = (seconds, ...how) => {
+      for (let t = 0; t < seconds - 1e-9; t += 0.05) {
+        ctx.currentTime += 0.05;
+        music.tick(...how);
+      }
+    };
+    beforeEach(() => {
+      ctx = card();
+      asked = [];
+      vi.stubGlobal('fetch', async (url) => (asked.push(url), { arrayBuffer: async () => url }));
+      music = makeMusic({ ctx, out: {} });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('begins when the place does and not before, once, and only its own file is fetched', async () => {
+      music.tick(a, 'wait');
+      await settle();
+      run(1, a, 'wait');
+      expect(ctx.started).toHaveLength(0);
+      run(1, a, 'play');
+      expect(ctx.started).toHaveLength(1);
+      expect(music.now()).toMatchObject({ name: a, gain: 0.26 });
+      expect(asked).toEqual([SAMPLES[a].files[0].url]);
+    });
+
+    it('to another place: down first, then the new one; and back again it is fetched anew', async () => {
+      music.tick(a, 'play');
+      await settle();
+      run(1, a, 'play');
+      music.tick(b, 'wait');
+      await settle();
+      const t = ctx.currentTime;
+      expect(ctx.started[0].end).toBeCloseTo(t + 0.85, 5);
+      run(0.7, b, 'play');
+      expect(ctx.started).toHaveLength(1);
+      run(0.5, b, 'play');
+      expect(ctx.started[1].at).toBeGreaterThanOrEqual(t + 0.8);
+      expect(asked).toHaveLength(2);
+    });
+
+    it('goes on through a pause and a death, lower; won, it is gone before the end plays, and the next try has it from the start', async () => {
+      music.tick(a, 'play');
+      await settle();
+      run(1, a, 'play');
+      run(1, a, 'pause');
+      expect(music.now().gain).toBeCloseTo(0.26 * 0.4, 3);
+      run(1, a, 'play');
+      run(0.35, a, 'dead');
+      expect(music.now().gain).toBeCloseTo(0.26 / 3, 2);
+      run(1.1, a, 'play');
+      expect(music.now().gain).toBeCloseTo(0.26, 3);
+      expect(ctx.started).toHaveLength(1);
+      const t = ctx.currentTime;
+      run(3, a, 'end');
+      expect(ctx.started[0].end).toBeLessThan(t + 0.85);
+      expect(music.now()).toBe(null);
+      run(1, a, 'play');
+      expect(ctx.started).toHaveLength(2);
+      expect(asked).toHaveLength(1); // the same song again is not fetched again
+    });
+
+    it('the slider: at nothing no song is fetched; moved in a pause, the song is heard at its full for a while', async () => {
+      music.setLoud(0);
+      run(1, a, 'play');
+      await settle();
+      expect(asked).toHaveLength(0);
+      music.setLoud(1);
+      music.tick(a, 'play');
+      await settle();
+      run(5, a, 'play');
+      run(1, a, 'pause');
+      music.setLoud(0.5);
+      run(1, a, 'pause');
+      expect(music.now().gain).toBeCloseTo(0.13, 3);
+      run(5, a, 'pause');
+      expect(music.now().gain).toBeCloseTo(0.13 * 0.4, 3);
+      // To nothing in the pause and up again: it is heard there and then.
+      music.setLoud(0);
+      run(1.5, a, 'pause');
+      expect(music.now()).toBe(null);
+      music.setLoud(1);
+      music.tick(a, 'pause');
+      await settle();
+      run(0.5, a, 'pause');
+      expect(music.now().gain).toBeCloseTo(0.26, 3);
+    });
+
+    it('on the train it begins on a joint of the rail, and the wheels then keep to it', async () => {
+      const train = 'song_noon_train';
+      const wheels = { every: 0.6, zero: 0.17 };
+      music.tick(train, 'wait');
+      await settle();
+      ctx.currentTime = 3;
+      music.tick(train, 'play', { wheels });
+      const n = (ctx.started[0].at - wheels.zero) / wheels.every;
+      expect(n).toBeCloseTo(Math.round(n), 6);
+      expect(ctx.started[0].at).toBeGreaterThan(3);
+      expect(music.wheels()).toBe(wheels.zero);
+    });
+  });
+});

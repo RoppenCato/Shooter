@@ -110,6 +110,7 @@ export default {
   bounds: [-58, -63, 58, 58],
   spawn: { at: [0, 54.5], yaw: 0 },
   front: { at: [0, 57.5], y: 1.7, yaw: 6, pitch: 17, zoom: 0.9 }, // the jester's mouth
+  song: 'song_paper_circus',
   goal: { type: 'boss', enemy: 'quill', said: "A clown. When it goes badly he runs for the crooked house and laughs. Follow the laugh." },
   sounds: ['wave-7-circus', 'circus-organ', 'wave-9-bosses/boss_laugh'], // this level's own set of sound: fetched when it starts, not with the first load
   // Where its machines are heard from: the carousel, the big wheel's axle, the clockworks; and the big tent's floor.

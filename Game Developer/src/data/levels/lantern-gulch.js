@@ -15,6 +15,7 @@ export default {
   bounds: [-28, -90, 28, 32],
   spawn: { at: [0, 27], yaw: 0 },
   front: { at: [7, -57], y: 1.7, yaw: 34, pitch: 5 }, // the cabin in the hollow, a light in its window
+  song: 'song_lantern_gulch',
   goal: { type: 'boss', enemy: 'varn', said: "Throws dynamite. Hit him as he throws, and it lands at his own feet." },
   roads: [
     { from: [0, 32], to: [0, -36], width: 7 },

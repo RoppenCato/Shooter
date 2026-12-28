@@ -29,6 +29,7 @@ when the AI tests.
   running game; `dev.view.setFinish(null)` is the smooth light again
 - `dev.start('ranch-home')` or `?level=ranch-home`: his ranch · `?guns=1`: every weapon in the belt · `dev.keep({ found: [...], belt: [...] })` changes the save in
   memory only, `dev.save()` shows it
+- `dev.song()` tells which song plays, how far into it and how loud, and on a train how its wheels lie to it (with `?vol=0`, after a real click)
 - `dev.beat(2)` sets the beat test (0 off, 1 in time, 2 locked) without keeping it
 - `dev.state()` where the player is, the stats, what the last frame cost · `dev.game()` the whole state
 

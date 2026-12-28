@@ -344,6 +344,7 @@ export function createView(canvas, opts = {}) {
   };
   let hfov = opts.fov ?? 95;
   let zoomNow = 1;
+  let joint = 0; // seconds the train's wheels, which keep the song's time, are ahead of the game's own clock
   let scale = 1; // the step down a slow computer takes by itself
   // The player's own: how bright, how sharp (0.5 to 1 of the screen's dots), how much the picture shakes.
   const own = { bright: opts.bright ?? 1, sharp: opts.sharp ?? 1, shake: opts.shake ?? 1 };
@@ -598,6 +599,10 @@ export function createView(canvas, opts = {}) {
     /** The finish of the look, as look.json's "finish" has it. For now: the steps of the light. Works while playing. */
     setFinish(finish) {
       setSunSteps(finish);
+    },
+    /** On a train: how far its wheels are ahead of the game's own clock, in seconds (src/audio/sound.js). */
+    setJoint(seconds) {
+      joint = seconds;
     },
     /** The player's own settings of the picture, while it runs: `bright`, `sharp`, `shake`. */
     setOwn(key, value) {
@@ -882,7 +887,8 @@ export function createView(canvas, opts = {}) {
       // line of sight, so the aim stays where it is, and dips a few millimetres. Mine; Robin's to feel.
       const ride = world.train && g && p.alive ? world.train : null;
       const sway = ride ? 0.0035 * Math.sin(g.t * 2.1) + 0.002 * Math.sin(g.t * 5.3 + 1) : 0;
-      const knock = ride ? 0.008 * Math.exp(-9 * (g.t % (ride.rail / ride.speed))) : 0;
+      const every = ride ? ride.rail / ride.speed : 1;
+      const knock = ride ? 0.008 * Math.exp(-9 * ((((g.t + joint) % every) + every) % every)) : 0;
       camera.position.set(ex, ey - cam.dip - knock, ez);
       // His eyes under the lake's surface (a jump off a jetty): green murk a few metres deep. Mine.
       const sunk = !!level.water && camera.position.y < level.water.y;

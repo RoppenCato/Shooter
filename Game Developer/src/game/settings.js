@@ -16,6 +16,7 @@ export const DEFAULTS = {
   crouchToggle: false,
   // The sound
   volume: 0.8,
+  music: 1, // the songs: 1 is as loud as Hank, SD laid them, 0 is none
   place: 1, // the wind, the water, the train: against the rest
   quiet: true, // silent while another window is in front
   // The picture
@@ -36,7 +37,7 @@ export const DEFAULTS = {
   beat: 0,
 };
 
-export const RANGE = { sensitivity: [0.2, 3], aimSpeed: [0.3, 1.5], volume: [0, 1], place: [0, 1], fov: [70, 115], bright: [0.7, 1.4], sharp: [0.5, 1], shake: [0, 1], crossSize: [0.6, 2], words: [0.85, 1.5] };
+export const RANGE = { sensitivity: [0.2, 3], aimSpeed: [0.3, 1.5], volume: [0, 1], music: [0, 2], place: [0, 1], fov: [70, 115], bright: [0.7, 1.4], sharp: [0.5, 1], shake: [0, 1], crossSize: [0.6, 2], words: [0.85, 1.5] };
 export const ONE_OF = { quality: ['low', 'medium', 'high'], difficulty: ['easy', 'normal', 'hard'], cross: ['lines', 'dot', 'none'], beat: [0, 1, 2] };
 
 /** Any value in, good settings out. */

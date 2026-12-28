@@ -1,0 +1,14 @@
+{
+  "about": "One song for each level, the ranch and the main menu (Hank, SD, 2026-12-28; Robin: \"Use the new songs\"). Stereo loops of whole bars. star_rate: from this second of the song, play star, star_last and secret at this rate, and they are in the song's key.",
+  "sounds": {
+    "song_title": {"files":["long-gone.ogg"],"gain":0.26,"loop":true,"title":"Long Gone","place":"title","seconds":[124.2857],"frames":5965714,"beat":0.535714,"bars":58},
+    "song_bitter_wells": {"files":["quick-hands.ogg"],"gain":0.26,"loop":true,"title":"Quick Hands","place":"bitter-wells","seconds":[137.1429],"frames":6582857,"beat":0.535714,"bars":64,"star_rate":[[0,0.8909],[47.14,1],[64.29,0.8909]]},
+    "song_lantern_gulch": {"files":["short-fuse.ogg"],"gain":0.26,"loop":true,"title":"Short Fuse","place":"lantern-gulch","seconds":[147.6923],"frames":7089231,"beat":0.576923,"bars":64,"star_rate":[[0,1.0595],[87.69,1.1225],[124.62,1.0595]]},
+    "song_noon_train": {"files":["rail-gang.ogg"],"gain":0.26,"loop":true,"title":"Rail Gang","place":"noon-train","seconds":[134.4],"frames":6451200,"beat":0.6,"bars":56,"star_rate":[[0,1.1892],[52.8,1.3348],[72,1.1892]]},
+    "song_canyon_queen": {"files":["ten-paces.ogg"],"gain":0.26,"loop":true,"title":"Ten Paces","place":"canyon-queen","seconds":[132.4138],"frames":6355862,"beat":0.517241,"bars":64,"star_rate":[[0,1.1225],[53.79,1.2599],[70.34,1.1225]]},
+    "song_amber_lake": {"files":["barrel-run.ogg"],"gain":0.26,"loop":true,"title":"Barrel Run","place":"amber-lake","seconds":[137.1429],"frames":6582857,"beat":0.535714,"bars":64,"star_rate":[[0,1],[64.29,1.1225],[81.43,1]]},
+    "song_paper_circus": {"files":["paper-teeth.ogg"],"gain":0.26,"loop":true,"title":"Paper Teeth","place":"paper-circus","seconds":[128],"frames":6144000,"beat":0.5,"bars":64,"star_rate":[[0,1.0595],[60,1.1892],[76,1.0595]]},
+    "song_silver_stair": {"files":["cold-iron.ogg"],"gain":0.26,"loop":true,"title":"Cold Iron","place":"silver-stair","seconds":[133.3333],"frames":6400000,"beat":0.555556,"bars":60,"star_rate":[[0,0.9439],[71.11,1.0595],[88.89,0.9439]]},
+    "song_ranch": {"files":["porch-light.ogg"],"gain":0.26,"loop":true,"title":"Porch Light","place":"ranch","seconds":[129.2308],"frames":6203077,"beat":0.576923,"bars":56}
+  }
+}

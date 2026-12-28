@@ -143,6 +143,7 @@ export default {
   // Its own sound (Hank, SD's wave-11-ranch): the wind in the grass; the hens at their coop and where they walk (Virgil,
   // AD's land/dressing.js); and in the barn its beams, the owl and the cat, where they are in his plan.
   sounds: ['wave-11-ranch'],
+  song: 'song_ranch',
   yard: {
     hens: [[-3.6, 0.4, -18.4], [-2.4, 0.3, -17], [0.2, 0.3, -3.6]],
     barn: { box: [14.6, -15.5, 25.4, -2.5], owl: [20, 5.92, -7.85], cat: [22.75, 3.93, -12.6] },

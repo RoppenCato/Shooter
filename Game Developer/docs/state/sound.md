@@ -288,13 +288,12 @@ falls on the drum's beats and on the small dip the picture gives at a joint. Whe
 the sound's (it holds a moment at a kill) the two loops run up to 3 in 100 slower or faster until they are in
 step; after a pause they start again in step. No `car_door` (his call): a car's door is the houses'.
 
-**When the level gets its song** (Hank, SD's advice, 2026-12-26, taken; mine to build): the music is never made
-slower or faster, not by 3 in 100 and not by less. A held trumpet or fiddle note half a semitone off is heard by
-anyone. The music runs on the sound's own clock, and the wheels and the engine follow the music's place, not
-the game's. Open, and mine to solve before a song goes in: the game's own beat (the drum, the guns on the beat)
-is counted in the game's time, which falls behind the sound's by the length of every hold at a kill. So a hold
-must then last a whole small step (0.15 s), or stop only the picture and not the game's clock, or the guns on the
-beat drift off the music.
+**The wheels keep the song's time** (since 2026-12-28; Hank, SD's advice of 2026-12-26, taken). A song is never made slower
+or faster. The Noon Train's goes at 100, a beat every 0.6 s: it begins as a wheel meets a joint, and from then on the wheels
+and the engine go by the song and not by the game's clock, which falls behind at every kill. The picture's small dip at a
+joint goes with the wheels (`sound.joint()`, `view.setJoint`). Without a song (the slider at nothing before the level began)
+they go by the game's clock as before. Read off in the running game: after eight kills and a pause the wheels were still on the
+song's beat to the thousandth of a second.
 
 **The first load**: the train's four long loops (the bed, the wind, the engine, the rattle: 0.95 MB) are the
 train level's own since 2026-12-27 and are fetched when it starts (the level's `sounds` names them one by one,
@@ -401,9 +400,8 @@ the picture starts Virgil, AD's clips by the same count, so a round is seen and 
 "ready", after a shot and after a reload). Not made: a sound for the left hand on the hammer, 0.07 s after each
 fanned shot; Hank, SD makes it only if Robin misses it. On the beat the hammer comes back two steps after a careful shot (Hank, SD, 2026-12-22), the lever works on
 steps 1 and 2, the coach gun opens on step 1 and takes its shells on steps 3 and 5 of its ten. Checked by the
-numbers (where each sound was laid, with a clock of the test's own); nobody has heard it. Hank, SD's music takes
-the drum's place: his tempo is 100 for the first town and the title, and 100, 100 in half time or 150 after
-(Hank, SD, 2026-12-22, his choice).
+numbers (where each sound was laid, with a clock of the test's own); nobody has heard it. **With the test on no song plays**
+(mine, 2026-12-28): the songs go at 100 to 120 and only the Noon Train's at the drum's 100. Whether the test stays is Robin's to say.
 
 ## Under the gun: what the player's own ball causes waits 0.15 s (Hank, SD, 2026-12-24)
 
@@ -480,7 +478,7 @@ to 0.35; `barn_creak` up in the roof every 15 to 40 s and 0.3 s after he lands o
 of three places by turns: the coop and the two yards where Virgil, AD's walk. The windmill turns with `mill_creak`, as in Bitter Wells.
 
 Fetched with the ranch: the wind in the grass with a cricket in it (all the time), the hens (one every 5 to 14 s), his knuckle on the board when he
-picks a job. The horses are heard as everywhere. **No music yet**: three tunes wait for Robin's pick (`Sound Director\out\music\ranch-a`, `-b`, `-c`).
+picks a job. The horses are heard as everywhere. Its song: "The songs", below.
 
 ## The town in the snow (`assets/sound/wave-11-snow/`, Hank, SD, copied 2026-12-27 from his `out\wave-11-snow`, his commit f2f841d, without the WAV masters and the ride's MP3)
 
@@ -491,11 +489,48 @@ faded into the other at the mouth; `ore_joint` every 4 m; `ore_brake` from the m
 of his own move: `rifle_lever_down` at 0.29 s, `rifle_round` at 1.05, `rifle_lever_up` at 1.36 (the boss event `load`).
 **Up the ice** (2026-12-27, mine, after Virgil, AD's note) no ladder is heard: each hand sounds on the frame it bites (`iceAxe`, `iceSpike` in `SMALL`), Hank, SD's `axe_ice` for the axe and his
 `spike_ice` for the spike in his left, both at 0.7. Down the ice the two in turn, softer and lower (0.36, rate 0.9), one for about every 0.7 m.
-Which of the two is heard goes by the level's `land.caves` (`hall: true`: the walls are far off). **No music yet**: three songs wait for Robin's pick
-(`Sound Director\out\music\silver-stair-a`, `-b`, `-c`).
+Which of the two is heard goes by the level's `land.caves` (`hall: true`: the walls are far off). Its song:
+"The songs", below.
+
+## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
+
+Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main
+menu (main theme)", and then: "Use the new songs, and archive the six older ones. Add them to the game". Nine loops of whole bars, 2:04 to
+2:28, stereo, 18.7 MB in all, 2.2 MB at most. Played by `src/audio/music.js`; a level names its own (`song` in its data).
+
+| Where | Song | Key in the list |
+| --- | --- | --- |
+| the main menu | Long Gone | `song_title` |
+| Bitter Wells | Quick Hands | `song_bitter_wells` |
+| Lantern Gulch | Short Fuse | `song_lantern_gulch` |
+| The Noon Train | Rail Gang | `song_noon_train` |
+| The Canyon Queen | Ten Paces | `song_canyon_queen` |
+| Amber Lake | Barrel Run | `song_amber_lake` |
+| The Paper Circus | Paper Teeth | `song_paper_circus` |
+| Silver Stair | Cold Iron | `song_silver_stair` |
+| his ranch | Porch Light | `song_ranch` |
+
+How they are played, Hank, SD's word but where it says mine:
+
+- **Only the song of the place is fetched**, as he sets out for it, after the first load (or ten seconds). One song is kept unpacked (about
+  50 MB), two for the second in which one goes and the next is unpacked. It begins as the level begins: 0.2 to 0.7 s into it here.
+- **The title's** begins with the first click or key anywhere, as the browser demands: 0.4 s after it here.
+- At the ear, past the place's own loudness (`around`). Gain 0.26 against the shot's 1.0, all nine: about 15 dB under the six-shooter.
+- To another place: down in 0.8 s, then the new one from its start. **A pause** 0.4 of it, down and up in 0.3 s (mine); the board and the rack at the
+  ranch are no pause (mine). **He dies**: a third, in 0.3 s, and up in 1 s as he stands again; it does not begin again, nor when he starts the
+  level again from the pause (mine). **The level won**: gone in 0.7 s, before `cleared` at 0.75 s, and nothing under the numbers.
+- **The stars and the hidden place** ring in the song's key (`star_rate`: they are played faster or slower by the song's place). A last star that ends
+  the level takes `cleared` along at its own rate, so the two stay one piece (mine).
+- **The Paper Circus**: silent within 8 m of the carousel, whole from 25 m, for the organ plays another tune in another key.
+- **Settings, Sound, "Music"**: 0 to 200%, 100% being Hank, SD's 0.26 (the room above it is mine, so that Robin can find his own level). At nothing no
+  song is fetched. Moved in a pause, the song is heard whole for 4 s to be judged (mine).
+
+`test/music.test.js` holds this with a sound card of paper; in the running game every song was started, and the pause, the death, the end, the
+carousel, the slider and the train's wheels read off (`dev.song()`). **Nobody has heard them in the game.** Open, for Hank, SD: 25 m from the
+carousel the organ is only 7 dB under the whole song.
 
 ## The settings
 
-How loud all of it is, how loud the place is (wind, water, train: the `around` bus), and silence when another window is in front (Settings →
+How loud all of it is, how loud the songs are, how loud the place is (wind, water, train: the `around` bus), and silence when another window is in front (Settings →
 Sound), kept in the browser. A slider let go of plays a shot to judge by. "Guns on the beat (a test)" in Settings is the same switch as the
 B key. `?mute=1` on the address turns the sound off altogether.

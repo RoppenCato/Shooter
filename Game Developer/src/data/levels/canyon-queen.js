@@ -236,6 +236,7 @@ export default {
   bounds: [-64, -92, 64, 112],
   spawn: { at: [-36, 106], y: 8, yaw: 0 }, // at the foot of the path, looking up it
   front: { at: [2.2, 27], y: 21.9, yaw: 8, pitch: 9 }, // out of the slot: the bridge and the house
+  song: 'song_canyon_queen',
   goal: { type: 'boss', enemy: 'rook', said: "Runs at you with his sabre, in a straight line. Step aside." },
   land,
   scatter: { sage: 260, chamisa: 90, grass: 520 },

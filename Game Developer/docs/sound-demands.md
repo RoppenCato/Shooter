@@ -36,7 +36,7 @@ outlaw's shot comes from where he stands.
 | Rounds picked up, a tonic drunk, a key, a gun, a hidden place found | `pickup`, `secret` | effects | no |
 | The street at golden hour | on the level, looped | ambience: wind, a sign creaking, far birds | no |
 | The level cleared; fallen | `cleared`, `died` | stings | no |
-| The first piece of music | the title and the first level | music | yes: three one-minute pieces, Robin picks |
+| The music | the title, every level, the ranch | music | **in the game 2026-12-28**: nine songs (`docs/state/sound.md`, "The songs"). A new level needs its own |
 
 What plays now, as stand-ins made in code: short synthesized noises for each of these. A drop replaces a stand-in;
 the game never waits for one.
@@ -165,7 +165,7 @@ with the music and must leave room for a shot and a step.
 
 **Delivered the same day** (`wave-3-train`, a first try without a recording of a train; `docs/state/sound.md`
 has how each is played): all five keys and `coupling`; no `car_door` (his call: the houses' door serves).
-Open: the song (three versions being written; they cannot be rendered until this PC has a playback device); the
+The song came on 2026-12-28 (`docs/state/sound.md`, "The songs"). Open: the
 same keys again from real recordings of a steam train, which wait for Robin's yes to a download in Hank, SD's chat.
 
 **For the train of eleven cars** (2026-12-26, after Robin's "different kinds of carts. Some with seats and
@@ -181,7 +181,7 @@ it.
 **Delivered 2026-12-27** (`out\wave-5-lake`, 0.42 MB in 32 files, in the game; `docs/state/sound.md`): the lake's
 air, four birds, the wading step, the stroke, the splash, a ball in the water, the water wheel, the steam
 engine, a copper on the boil, steam let off, the step on a bridge's boards, and two for barrels that the rules
-do not use yet. Open: the level's song (his three morning pieces wait for Robin's pick). **Budget, mine: a new
+do not use yet. The level's song came on 2026-12-28. **Budget, mine: a new
 place's sound comes as its own set, fetched when the level starts** (the first load is 15.36 of 16 MB since
 the hotel's set and the train's long loops became their levels' own).
 
@@ -206,8 +206,8 @@ clock as a sound with a place (and two sounds more: gusts, the player's own fall
 nothing new was heard there: steps, doors, guns and the fall were the sounds the game had. Wanted, small
 work unless marked: a bed of mountain wind for out of doors, quieter in the slot and gusty on the bridge; a
 hush for indoors (a big wooden house at dusk: a clock, boards); a hidden door (stone dragged on stone; wood on
-a hinge that is never oiled); a man's fall into the canyon, far and short; the fountain. A song for the level is
-three versions (Robin, 2026-11-04) and waits until the PC can play sound.
+a hinge that is never oiled); a man's fall into the canyon, far and short; the fountain. The level's song
+came on 2026-12-28.
 
 **Asked of Hank, SD on 2026-12-27, for the hotel's own set** (decided: a level's sound is fetched when the
 level starts): the steam engine's slow beat at hotel (10.5, 3.7) in the cellar, the pond in the winter garden

@@ -242,6 +242,7 @@ export default {
   bounds: [-112.5, -64.5, 103.5, 97.5],
   spawn: { at: [-86, -59], y: L, yaw: 180 }, // on the shore road, coming into the village from the north
   front: { at: [-58, 6], y: 9, yaw: 291, pitch: 3, zoom: 0.52 }, // over the water to the brewery
+  song: 'song_amber_lake',
   goal: { type: 'boss', enemy: 'shrike', said: "Throws full barrels. Shoot them in the air. When the mallet comes down, jump." },
   land,
   water: { y: WATER },
