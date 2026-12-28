@@ -1,0 +1,19 @@
+{
+  "mine_air": {
+    "target": -24,
+    "max": 28.1,
+    "loop": true,
+    "use": "level 2: the air under the hill, in the place of the houses' air and of the night outside. A bed with one side: two copies, as church_air. From nothing at the mouth to all of it 8 m in"
+  },
+  "rock_fall": {
+    "target": -4,
+    "max": 3.9,
+    "use": "level 2: rock comes down as the charge goes off (the gate `fall` opens), once in the level. Started in the same instant as boss_blast, on top of it; placed at the buried way, reach 25 m as the blast"
+  },
+  "lever_throw": {
+    "target": -8,
+    "max": 0.7,
+    "even": true,
+    "use": "an iron lever thrown over (`pulled` with sound `lever`), any level: started as he throws it, home at 0.33 s; at his hand, or placed at the lever, reach 10 m"
+  }
+}

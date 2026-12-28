@@ -73,7 +73,7 @@ shows half of them.** Headphones for those.
 | `ore_joint` | 3 | 0.1 to 0.2 s | 12 KB | 0.457 | every 4 m, twice each time. Never the same file twice running |
 | `ore_brake` | 1 | 2.6 s | 15 KB | 0.531 | from the frame it begins to brake; faded out at `stop` |
 | `ore_stop` | 1 | 0.5 s | 5 KB | 0.563 | lift `stop`: the timber, on the first sample |
-| `hall_bed` | 1, stereo loop | 32.0 s | 140 KB | 0.12 | inside the mountain; not placed |
+| `hall_bed` | 1, stereo loop | 32.0 s | 139 KB | 0.12 | inside the mountain; not placed. Packed again 2026-12-28: the first file had a small step at its join |
 | `cloud_wind` | 1, stereo loop | 26.0 s | 105 KB | 0.1 | inside the cloud; not placed. Over to `cliff_wind` in about 3 s as he comes out on top |
 | `cliff_wind` | 1, stereo loop | 36.0 s | 250 KB | 0.13 | the town, for the rest of the level; not placed. Under a roof at 0.3 |
 | `step_snow` | 6 | 0.2 to 0.3 s | 27 KB | 0.219 | his steps; an outlaw's the same, placed. Never the same file twice running |

@@ -1,0 +1,54 @@
+{
+  "about": "The wave-15-mine sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-28T11:42:44.478Z",
+  "sounds": {
+    "mine_air": {
+      "files": [
+        "mine_air_1.wav"
+      ],
+      "seconds": [
+        28
+      ],
+      "loud_db": -11.7,
+      "target_db": -24,
+      "use": "level 2: the air under the hill, in the place of the houses' air and of the night outside. A bed with one side: two copies, as church_air. From nothing at the mouth to all of it 8 m in",
+      "loop": true,
+      "gain": 0.071,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -24 dB relative to it"
+    },
+    "rock_fall": {
+      "files": [
+        "rock_fall_1.wav"
+      ],
+      "seconds": [
+        3.737
+      ],
+      "loud_db": -13.1,
+      "target_db": -4,
+      "use": "level 2: rock comes down as the charge goes off (the gate `fall` opens), once in the level. Started in the same instant as boss_blast, on top of it; placed at the buried way, reach 25 m as the blast",
+      "gain": 0.832,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4 dB relative to it"
+    },
+    "lever_throw": {
+      "files": [
+        "lever_throw_1.wav",
+        "lever_throw_2.wav"
+      ],
+      "seconds": [
+        0.561,
+        0.65
+      ],
+      "loud_db": -12.1,
+      "target_db": -8,
+      "use": "an iron lever thrown over (`pulled` with sound `lever`), any level: started as he throws it, home at 0.33 s; at his hand, or placed at the lever, reach 10 m",
+      "gain": 0.468,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    }
+  }
+}

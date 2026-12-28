@@ -545,6 +545,14 @@ Not made: the lion's paws as he lands (19 KB of the level's budget are left).
 261 KB. `church_air` and `court_air` in the outlines of `ear`, `well_drop` at the nearest well; `gate_open` and `gate_close` for every wide gate (its leaves take 1.8 s and 1 s to match). In the
 first load (43 KB): `part_done` when a part of a level is done, `star_shot` and `star_land` for a star shot off its string; all three in the song's key.
 
+## The mine and the iron lever (`assets/sound/wave-15-mine/`, Hank, SD, copied whole 2026-12-28, his commit 3d276ac)
+
+123 KB, none in the first load. `mine_air` (a loop played twice) inside a level's `ear.mine` ([west, north, east, south], open to the south and the north): nothing at the
+mouth, all of it 8 m in; the night outside goes the other way and the song steps back to half (`back` in `src/audio/music.js`). `rock_fall` in the same instant as
+`boss_blast`, when rock that has come down (`fall: true`) goes; a drift (`fall: 'snow'`) makes no sound of its own yet. `lever_throw` on every pull with the sound
+`lever`; the bar in the picture swings by its own time (0.33 s is where the iron meets). The wide gates' own sound is now in the train, the gulch, the lake and Silver
+Stair too. `church_air` and `hall_bed` were copied again: the small step in their loops is gone. Checked in the pane by `dev.heard`; heard by nobody.
+
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main

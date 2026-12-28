@@ -320,7 +320,7 @@ export default {
   seed: 1886,
   stacks: houses.flatMap((h) => (CLIFF[h.plan].smokes ?? []).filter((_, i) => !i).map(([x, y, z]) => ({ at: [h.at[0] + x, h.y + y, h.at[1] + z], kind: 'smoke', size: 0.32, pale: 0.85 }))).filter((_, i) => i % 2 === 0),
   par: 1140,
-  sounds: ['wave-11-snow'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-11-snow', 'wave-15-mine/lever_throw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // this level's own set of sound: fetched when it starts, not with the first load
   bounds: [-46, -62, 46, 134],
   spawn: { at: [ROPE.west, way(0)[0][2] + 0.6], y: FOOT + 0.02, yaw: 0, then: [ROPE.west, 1.4, DECK] },
   front: { at: [ROPE.west, 60], y: 32, yaw: 0, pitch: 12 },

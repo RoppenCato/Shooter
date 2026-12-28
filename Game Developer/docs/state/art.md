@@ -649,7 +649,7 @@ Not used yet: `block.hit` and `block.knock`, for a ball that goes through one of
 ## The old mission, the north gate and the gully of Bitter Wells (`assets/models/mission/`, `wells/`, Virgil, AD, copied 2026-12-28 from his `out\wells`)
 
 The mission is drawn on my plan (`src/data/mission.js`, `drawn`), 59 671 triangles, a room at a time; its light is `mission/light.bin`: a wall, a door, a window or a lamp
-moved there needs his `tools/mission-out.mjs` again. `makeWells` builds the gate, the palisade, the gully's stones and ruts and the camp when a level has a door `north-gate`;
+moved there needs his `tools/mission-out.mjs` again. The front was mended and copied again the same day (his commit 01d61e7: no black squares in the air, the bell in an open arch). `makeWells` builds the gate, the palisade, the gully's stones and ruts and the camp when a level has a door `north-gate`;
 the gate's leaves hang on the game's hinges (`door:<id>` in `world.js`). The plants of every level lie in squares of 42 m now (`plants:far x/z`), which `behind()` in `view.js`
 hides by name. My one change in his files, told to him: the blinds of the church's front windows stand on their wall (they hung in the air).
 

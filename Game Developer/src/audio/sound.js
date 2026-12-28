@@ -485,6 +485,8 @@ export function makeSound(opts = {}) {
     else if (tent) tentStop();
     if (g.level.ear?.church) wells(g, now);
     else if (mission) missionStop();
+    if (g.level.ear?.mine) mine(g, now);
+    else if (hill) hillStop();
     if (g.level.snow) cliff(g, now);
     else if (snow) snowStop();
     if (!drum.level) return;
@@ -1417,6 +1419,46 @@ export function makeSound(opts = {}) {
     if (w.k > 0.06) sample('well_drop', { gain: w.k, pan: w.pan });
   }
 
+  // ---- Inside a hill (Hank, SD's wave-15-mine, 2026-12-28): a draught through the tunnels and the timber's ticks. The
+  // level's `ear.mine` is [west, north, east, south]; it is open to the south and the north. From nothing at the mouth to
+  // all of it DEEP metres in, and the night outside the other way; the song steps back to half in there.
+  const DEEP = 8;
+  let hill = null;
+  function hillStop() {
+    if (!hill) return;
+    const l = hill.air;
+    hill = null;
+    wind?.g.gain.setTargetAtTime(SAMPLES[`street_${air}`]?.gain ?? 0.035, ctx.currentTime, 0.12);
+    if (!l) return;
+    l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  /** How far into the hill he is: 0 out of doors to 1. */
+  const inHill = (g) => {
+    const e = g?.level.ear?.mine;
+    const p = g?.player;
+    if (!e || p.x < e[0] || p.x > e[2]) return 0;
+    return Math.max(0, Math.min(1, Math.min(p.z - e[1], e[3] - p.z) / DEEP));
+  };
+  function mine(g, now) {
+    if (!hill) hill = { air: null, k: -1 };
+    if (!hill.air) {
+      hill.air = airLoop('mine_air', now + 0.03, true);
+      if (hill.air) hill.k = -1;
+    }
+    const k = inHill(g);
+    if (Math.abs(k - hill.k) < 0.01) return;
+    hill.k = k;
+    hill.air?.gn.gain.setTargetAtTime(SAMPLES.mine_air.gain * k, now, 0.25);
+    wind?.g.gain.setTargetAtTime((SAMPLES[`street_${air}`]?.gain ?? 0.035) * (1 - k), now, 0.25);
+  }
+
   // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
   // the rope's hum while he rides the cable cart, the ore cart's wheels on their irons, and the air in the great hall.
   let snow = null;
@@ -2314,9 +2356,16 @@ export function makeSound(opts = {}) {
         const look = g.doors?.find((o) => o.id === ev.id)?.look;
         if (sample(look === 'stone' ? 'secret_stone' : 'secret_wood', { at: wait, gain: w.gain, pan: w.pan })) return;
       }
-      // Two heavy leaves across a road (wave-13-wells): from the middle of the way.
+      // Two heavy leaves across a road (wave-13-wells): from the middle of the way. Rock that a blast brings down begins
+      // under the blast itself (wave-15-mine's rock_fall); a drift goes in the slide's own roar.
       if (ev.kind === 'gate') {
         const d = g.doors?.find((o) => o.id === ev.id);
+        if (d?.fall === 'snow') return;
+        if (d?.fall) {
+          const r = place(g, d.cx, d.cz, 25);
+          sample('rock_fall', { gain: 0.35 + 0.65 * r.k, pan: r.pan });
+          return;
+        }
         const q = d ? place(g, d.cx, d.cz, 20) : { k: w.gain, pan: w.pan };
         if (sample(ev.open ? 'gate_open' : 'gate_close', { at: wait, gain: q.k, pan: q.pan })) return;
       }
@@ -2517,7 +2566,7 @@ export function makeSound(opts = {}) {
       const train = g?.level.train;
       // Still so when the level is won and the song has gone: the organ must not come up under the end's strings.
       sung = !drum.level && !!SAMPLES[name] && (opts.music ?? 1) > 0;
-      music.tick(drum.level ? null : name, how, { d, wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
+      music.tick(drum.level ? null : name, how, { d, back: 0.5 * inHill(g), wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
     },
     /** Seconds the train's wheels are ahead of the game's own clock, so the picture knocks when they do. */
     joint: () => (rail && wheels !== null && drum.zero !== null ? drum.zero - wheels : 0),
@@ -2798,6 +2847,7 @@ export function makeSound(opts = {}) {
       railStop();
       peakStop();
       lakeStop();
+      hillStop();
       fairStop();
       tentStop();
       missionStop();

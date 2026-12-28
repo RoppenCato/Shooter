@@ -15,7 +15,8 @@ export default {
   name: 'Lantern Gulch',
   brief: "What is left of Crane's gang went up the gulch with Varn, and Varn took the dynamite along. They have a gate behind the camp and a mine behind the gate, and he is on the far side of the hill. Go in quiet.",
   sky: 'night',
-  sounds: ['wave-9-bosses/boss_fuse', 'wave-9-bosses/boss_blast', 'wave-9-bosses/boss_snuff'], // the wanted man's own, fetched when the level starts
+  ear: { mine: [MINE[0] - 25, MINE[1] - 24, MINE[0] + 25, MINE[1] + 24] }, // the hill he goes through: the mine's own air, the night left outside
+  sounds: ['wave-9-bosses/boss_fuse', 'wave-9-bosses/boss_blast', 'wave-9-bosses/boss_snuff', 'wave-15-mine', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // the wanted man's own, fetched when the level starts
   seed: 1882,
   par: 720,
   bounds: [-40, -246, 40, 32],

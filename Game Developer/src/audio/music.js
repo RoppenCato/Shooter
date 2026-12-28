@@ -96,8 +96,8 @@ export function makeMusic({ ctx, out, loud = 1, first = Promise.resolve(), heard
   }
 
   return {
-    /** Once a frame. `d`: metres to something that plays its own tune; `wheels`: { every, zero }, a train's joints. */
-    tick(name, how, { d = Infinity, wheels = null } = {}) {
+    /** Once a frame. `d`: metres to something that plays its own tune; `back`: how much of the song steps back (inside a hill), 0 to 1; `wheels`: { every, zero }, a train's joints. */
+    tick(name, how, { d = Infinity, wheels = null, back = 0 } = {}) {
       const want = loud > 0 && SAMPLES[name] ? name : null;
       if (cur && (cur.name !== want || how === 'end')) away(how === 'end' ? END : AWAY);
       if (!want) have = null;
@@ -116,7 +116,7 @@ export function makeMusic({ ctx, out, loud = 1, first = Promise.resolve(), heard
         cur.to = to;
       }
       cur.how = how;
-      cur.near.gain.setTargetAtTime(beside(d), now, 0.1);
+      cur.near.gain.setTargetAtTime(beside(d) * (1 - back), now, back ? 0.4 : 0.1);
     },
     /** The player's own setting: 0 is no song at all, and none is fetched. */
     setLoud(v) {
