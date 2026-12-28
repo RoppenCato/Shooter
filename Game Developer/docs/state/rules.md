@@ -668,6 +668,21 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
+**All seven levels after they were made longer** (2026-12-28, `test/bot.test.js`, the knife and the six-shooter only, 6 seeds a difficulty; the mean time and the mean lowest
+health on Gunslinger; the bot fetches the stars too, and a person needs two to three times as long):
+
+| Level | Greenhorn / Gunslinger / Desperado, of 6 | Time | Lowest health | Par |
+| --- | --- | --- | --- | --- |
+| Bitter Wells | 6 / 6 / 6 | 5:46 | 65 | 15:00 |
+| Lantern Gulch | 6 / 6 / 6 | 5:26 | 62 | 12:00 |
+| The Noon Train | 6 / 6 / 6 | 2:05 | 66 | 11:00 |
+| The Canyon Queen | 6 / 5 / 6 | 5:29 | 68 | 18:00 |
+| Amber Lake | 6 / 5 / 4 | 7:43 | 38 | 21:00 |
+| The Paper Circus | 6 / 5 / 2 | 12:27 | 30 | 18:00 |
+| Silver Stair | 6 / 6 / 6 | 6:21 | 67 | 19:00 |
+
+The train is still the shortest by far. The lake and the circus are the hard ones. What follows is older.
+
 **With only the knife and the six-shooter** (2026-12-27, the belt; `test/bot.test.js`, cleared of 6 seeds on Greenhorn / Gunslinger / Desperado): Bitter Wells
 6, 6, 5, Lantern Gulch 6, 6, 6, the Noon Train 6, 6, 6, the Canyon Queen 6, 5, 4, Amber Lake 6, 6, 1, the Paper Circus 6, 4, 1. The bot uses no dynamite and no rope. On
 Desperado the lake and the circus want more than a six-shooter, and that is meant: they can be played last, with what the others gave him.
