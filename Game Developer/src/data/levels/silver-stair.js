@@ -433,7 +433,7 @@ export default {
     { kind: 'canteen', at: [-16.4, 8.4], y: C.y },
   ],
   stars: [
-    { in: 'church', at: [2.9, -5.9], y: 0.3, box: 'trunk', hint: 'The priest keeps a trunk by the altar.' },
+    { in: 'church', at: [2.9, -5.9], y: 0.3, box: 'trunk', hint: 'The priest keeps a trunk by the altar in the church. Its lid shines. Open it.' },
     { at: [18.6, -15.2], y: G, hint: 'Climb to where the water has stood still, over the frozen fall.' },
     { at: [16.8, 30], y: C.y + 4.4, hangs: true, hint: 'Under the beams of a hanging house. Look up from the lowest street.' },
   ],

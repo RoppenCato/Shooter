@@ -1824,6 +1824,8 @@ export function makeSound(opts = {}) {
       noise({ at, dur: 0.04, gain: 0.34 * k, type: 'highpass', from: 4200, pan: w.pan });
       for (let i = 0; i < 4; i++) click(at + 0.01 + rnd() * 0.12, (0.08 + rnd() * 0.1) * k, 5200 + rnd() * 3800, w.pan);
     },
+    // The trunk or the barrel a gold star was in: its lid (the star's own sound comes with `starOut`).
+    boxOpen: (g, ev) => sample(CASES.has(ev.kind) ? 'thud_case' : 'lift_wood', { gain: 0.8 }),
     lift: (g, ev) => {
       // Two of the three files for wood have the man's grunt; the third has none, so it is not there every time.
       if (sample(ev.kind === 'bottle' || ev.kind === 'glass' ? 'lift_bottle' : 'lift_wood')) return;

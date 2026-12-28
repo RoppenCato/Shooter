@@ -271,7 +271,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-27: how the train looks from outside, of Virgil, AD's three, in Virgil, AD's chat: "The lady", the green and gold passenger train through golden
   grass. The sun stands lower and in the west there, so that the sides of the train shine (Virgil, AD's and mine).
 - 2026-12-28: longer levels: "It felt like the levels were too small. It only takes like 5 min to clear a level". Bitter Wells first,
-  about four times as long, in parts, with a place to get up again after each (the way: Wade, GD's, mine).
+  about four times as long, in parts, with a place to get up again after each (the way: Wade, GD's, mine). Then, the same day:
+  "Make the other levels longer. THis was a great change."
 - 2026-12-28: "the stars placement should be more varied, and have hints to them. The hints should turn up when the boss is killed."
 - 2026-12-28: "The bosses needs qbout 30% more hp."
 - 2026-12-28: "The circus level needs to be bigger and also have those massive tents with audience seats etc and swings comjng down feom

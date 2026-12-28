@@ -126,7 +126,7 @@ export default {
   // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
     { at: [-15.4, 24.6], y: 5.2, hangs: true, hint: 'Look up, near where you came in. It hangs by the rock wall, out of reach.' },
-    { at: [-12.9, -19.2], box: 'barrel', hint: 'Behind the wagon stands a barrel nobody drinks from.' },
+    { at: [-12.9, -19.2], box: 'barrel', hint: 'Behind the wagon in the camp stands a barrel nobody drinks from. Its lid shines. Open it.' },
     { with: 'fire4', hint: 'He sits alone by the rocks east of the cabin, and he is richer than he looks.' },
   ],
 

@@ -78,6 +78,20 @@ describe('the end of a level: the wanted man and three gold stars', () => {
     walkTo(g, 0, 20);
     expect(g.stats.stars).toBe(1);
   });
+  it('one is in a trunk: E opens it, and then it is a trunk like any other', () => {
+    const g = game(yard({ goal: { type: 'boss', enemy: 'far' }, stars: [{ at: [0, 20], box: 'trunk', hint: 'Packed.' }] }));
+    const t = g.things.find((q) => q.star);
+    walkTo(g, 0, 21.2);
+    const look = { yaw: Math.atan2(-(t.x - g.player.x), -(t.z - g.player.z)), pitch: -0.95 };
+    run(g, 0.1, keys(look));
+    expect(g.prompt.text).toBe('Open the trunk');
+    const ev = run(g, 0.5, (i) => keys({ ...look, use: i === 2 }));
+    expect(ev.filter((e) => e.type === 'boxOpen' || e.type === 'starOut').map((e) => e.type)).toEqual(['boxOpen', 'starOut']);
+    expect(t.alive).toBe(true);
+    expect(g.stats.stars).toBe(1);
+    run(g, 0.1, keys(look));
+    expect(g.prompt.text).toBe('Pick up the trunk');
+  });
   it('one is in a man\'s pocket: it lies where he falls; and the hints say which are found', () => {
     const g = game(yard({ goal: { type: 'boss', enemy: 'far' }, enemies: [{ id: 'far', type: 'boss', name: 'Far', at: [-35, -35] }, { id: 'him', type: 'gunman', at: [20, 20] }], stars: [{ with: 'him', hint: 'He has it.' }, STARS[0]] }));
     expect(hints(g)).toEqual([{ hint: 'He has it.', found: false }, { hint: 'One.', found: false }]);

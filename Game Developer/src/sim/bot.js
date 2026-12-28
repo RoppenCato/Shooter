@@ -253,7 +253,7 @@ export function botInput(g, bot, dt) {
     }
     // A shut door in the way that can be opened: open it.
     bot.useT -= dt;
-    if (g.prompt?.can && bot.useT <= 0 && ((g.prompt.kind === 'door' && !g.prompt.door.open) || (g.prompt.kind === 'pull' && goal?.pull === g.prompt.pull.id))) {
+    if (g.prompt?.can && bot.useT <= 0 && ((g.prompt.kind === 'door' && !g.prompt.door.open) || (g.prompt.kind === 'pull' && goal?.pull === g.prompt.pull.id) || g.prompt.kind === 'box')) {
       input.use = true;
       bot.useT = 0.6;
     }

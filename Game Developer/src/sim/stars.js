@@ -4,7 +4,7 @@
 //
 //   { at | in + at | post, y, hint }                it lies there (it floats, as before)
 //   { ..., hangs: true }                            it hangs where no hand reaches: a ball knocks it down to the floor under it
-//   { ..., box: 'trunk' }                           it is in a trunk, a crate, a barrel standing there: break it open
+//   { ..., box: 'trunk' }                           it is in a trunk, a crate, a barrel standing there, its light under the lid: E opens it, two balls break it
 //   { with: 'an outlaw's id', hint }                he has it in his pocket: bring him down
 //
 // In the game a star is a thing to pick up (src/data/pickups.js) with `how`, and `hidden` while nobody can see it. Events:

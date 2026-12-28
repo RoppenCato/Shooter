@@ -100,7 +100,7 @@ export default {
   // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
     { in: 'flat', at: [0.6, -1.0], y: 5.6, hangs: true, hint: 'It flies over the open car, higher than a man can jump.' },
-    { in: 'sleeper', at: [-1.7, 5.2], y: 1.2, box: 'trunk', hint: 'A trunk rides in the sleeping car, and it has no ticket.' },
+    { in: 'sleeper', at: [-1.7, 5.2], y: 1.2, box: 'trunk', hint: 'A trunk rides in the last room of the sleeping car, and it has no ticket. Its lid shines. Open it.' },
     { with: 'clerk', hint: 'The man who guards the money has something better in his coat.' },
   ],
 

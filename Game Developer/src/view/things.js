@@ -213,12 +213,50 @@ export function makeThings(scene, glowTexture) {
   }
   const eye = new THREE.Vector3();
   let last = 0;
+  // A gold star shut in (Robin, 2026-12-28, stood before the right trunk in the hotel and saw a trunk like any other): a thin
+  // line of gold under the lid, a glow over it that breathes, and sparks that rise from it one after another.
+  const leaks = new Map();
+  const seam = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.5, 0.35), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const gleam = () => new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: new THREE.Color(1.8, 1.15, 0.3), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  function seep(g, k, t) {
+    const box = g.things.find((q) => q.star === k.id);
+    let l = leaks.get(k.id);
+    if (!box?.alive) return void l?.root.removeFromParent();
+    if (!l) {
+      const root = new THREE.Group();
+      const round = box.kind === 'barrel';
+      const line = new THREE.Mesh(round ? new THREE.CylinderGeometry(box.w * 0.5, box.w * 0.5, 0.03, 20, 1, true) : new THREE.BoxGeometry(box.w + 0.03, 0.03, box.d + 0.03), seam);
+      line.position.y = round ? box.h - 0.05 : box.h * 0.71;
+      const halo = gleam();
+      halo.position.y = box.h + 0.12;
+      const sparks = [0, 1, 2, 3, 4].map(() => gleam());
+      root.add(line, halo, ...sparks);
+      leaks.set(k.id, (l = { root, halo, sparks, w: box.w, d: box.d, h: box.h }));
+    }
+    if (!l.root.parent) group.add(l.root);
+    l.root.position.set(box.x, box.y, box.z);
+    l.halo.scale.setScalar(1.25 + 0.2 * Math.sin(t * 2.3));
+    l.halo.material.opacity = 0.55 + 0.25 * Math.sin(t * 2.3);
+    l.sparks.forEach((s, i) => {
+      const life = t * 0.45 + i * 0.2;
+      const f = life % 1;
+      const n = Math.floor(life) * 7 + i * 3;
+      s.position.set((Math.sin(n * 12.9) * 0.5) * l.w, l.h * 0.7 + f * 0.9, Math.cos(n * 7.3) * 0.5 * l.d);
+      s.scale.setScalar(0.1 * Math.sin(f * Math.PI));
+    });
+  }
 
   return {
     shapes,
     reset() {
       clear();
       items = new Map();
+      for (const l of leaks.values()) {
+        l.root.removeFromParent();
+        l.root.children[0].geometry.dispose();
+        for (const s of [l.halo, ...l.sparks]) s.material.dispose();
+      }
+      leaks.clear();
     },
     sync(g, t) {
       const dt = Math.min(0.1, Math.max(0, t - last));
@@ -228,7 +266,12 @@ export function makeThings(scene, glowTexture) {
         let it = items.get(k.id);
         // The gold star is Virgil, AD's: it floats, turns its face, glints, and flies up in sparks when it is found.
         if (k.kind === 'star') {
-          if (k.hidden) continue; // in a trunk, or in somebody's pocket (src/sim/stars.js)
+          if (k.hidden) {
+            // In a trunk or a barrel: its light comes out under the lid. In somebody's pocket: nothing to see.
+            if (k.how === 'box') seep(g, k, t);
+            continue;
+          }
+          leaks.get(k.id)?.root.removeFromParent();
           if (!it) {
             const star = makeStar();
             items.set(k.id, (it = { root: star.root, star }));

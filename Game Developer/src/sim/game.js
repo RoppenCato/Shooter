@@ -20,7 +20,7 @@ import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './s
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
 import { stepParts } from './parts.js';
 import { shootStars, stepStars, starOf, freeStar } from './stars.js';
-import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
+import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, openBox, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
 import { AMMO, AMBUSH, DOWN_HURT, WEAPONS, START_GUNS, falloff } from '../data/weapons.js';
@@ -165,6 +165,7 @@ export function stepGame(g, input, dt = STEP) {
       else if (g.prompt.kind === 'pull') pull(g, g.prompt.pull, events);
       else if (g.prompt.kind === 'swing') takeSwing(g, g.prompt.swing, events);
       else if (g.prompt.kind === 'place') events.push({ type: 'opens', id: g.prompt.id, page: g.prompt.opens });
+      else if (g.prompt.kind === 'box') openBox(g, g.prompt.thing, events);
       else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
       else putDown(g, events);
     }
@@ -488,6 +489,13 @@ function findSecrets(g, events) {
   }
 }
 
+/** Is he within a step of the thing `t` and looking its way, on the same floor? */
+function nearBox(t, p, look) {
+  const [dx, dy, dz] = [t.x - p.x, t.y + t.h / 2 - p.y - p.eye, t.z - p.z];
+  const d = Math.hypot(dx, dy, dz) || 1;
+  return Math.hypot(dx, dz) < 1.9 && Math.abs(t.y - p.y) < 1 && (dx * look[0] + dy * look[1] + dz * look[2]) / d > 0.6;
+}
+
 /**
  * What E would do right now. With a thing in his arms: put it down. Else the thing he looks at, if it can be
  * carried, or the nearest door within reach that he is turned towards: whichever is nearer.
@@ -536,6 +544,10 @@ function findUse(g) {
     const d = Math.hypot(dx, dy, dz);
     if (d < 2.8 && (dx * e[0] + dy * e[1] + dz * e[2]) / (d || 1) > 0.75) return { kind: 'place', id: s.id, opens: s.opens, text: s.text, can: true };
   }
+  // The trunk or the barrel a gold star is in: E opens it (Robin, 2026-12-28, had searched the whole hotel and seen only a trunk).
+  // He need not aim at it: near it and turned to it is enough.
+  const box = seen?.thing.star ? seen.thing : g.things.find((t) => t.star && t.alive && !t.held && nearBox(t, p, e));
+  if (box) return { kind: 'box', thing: box, id: box.id, text: `Open the ${THINGS[box.kind].name}`, can: true };
   if (seen && (!best || seen.dist < Math.hypot(best.cx - p.x, best.cz - p.z))) return { kind: 'thing', thing: seen.thing, id: seen.thing.id, text: `Pick up the ${THINGS[seen.thing.kind].name}`, can: true };
   if (!best) return null;
   const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : best.kind === 'secret' ? best.name : best.kind === 'gate' ? 'gate' : 'door';

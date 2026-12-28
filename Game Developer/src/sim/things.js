@@ -52,7 +52,7 @@ export function makeThings(level) {
       whole: i, // of a piece made of several boxes: the first of them, which has the health
       shelf: !!s.shelved,
       mat: T.mat,
-      health: T.health ?? 0,
+      health: Math.min(T.health ?? 0, s.star ? STARRY : Infinity),
       alive: true,
       held: false,
       rest: true, // it lies still and is not looked at until something near it changes
@@ -308,6 +308,14 @@ function findPlace(g, t) {
   return null;
 }
 
+/** The trunk or the barrel a gold star is in is opened: the star is over it, and the thing is a thing like any other. */
+export function openBox(g, t, events) {
+  const k = g.pickups.find((q) => q.id === t.star);
+  t.star = null;
+  events.push({ type: 'boxOpen', id: t.id, kind: t.kind, x: t.x, y: t.y, z: t.z });
+  freeStar(g, k, t.x, t.y, t.z, events);
+}
+
 export function lift(g, t, events) {
   open(g, t);
   release(g, t);
@@ -559,3 +567,6 @@ export function stepThings(g, input, dt, events, api) {
     else if (!t.rest) fly(g, t, dt, events, api);
   }
 }
+/** What a thing with a gold star in it takes: two balls, not nine (Robin, 2026-12-28, did not find the one in the hotel's trunk). */
+const STARRY = 60;
+

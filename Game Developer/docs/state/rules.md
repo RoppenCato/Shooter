@@ -55,13 +55,15 @@ sure stars are reachable". Which man, which places and which numbers: mine.
 - **A star** is a pickup of the kind `star`, written in the level under `stars`, three of them, each with its `hint`. Four
   ways to hide one (`sim/stars.js`, mine): it **lies** there (`at | in | post`); it **hangs** (`hangs: true`, 3 m up at the
   least) until a bullet passes within 0.36 m of its middle, and falls to the floor under it; it is **in a thing** (`box:
-  'trunk'`, 'crate', 'barrel') that must be broken; an **outlaw has it in his pocket** (`with: 'id'`) and it lies where he
+  'trunk'`, 'crate', 'barrel'): its light comes out under the lid, E opens it from within 1.9 m, or two balls break it (60
+  health; until 2026-12-28 it looked like any other and took nine balls, and Robin "Couldnt find the star in "the trunk in the
+  hotel". I Searched all over in the hotel"); an **outlaw has it in his pocket** (`with: 'id'`) and it lies where he
   falls. Walking over it takes it (`star` event). `sim/level.js` refuses a level whose star cannot be walked to, that hangs
   too low, or that has no hint.
 - **The bosses**: Bitter Wells: Josiah Crane, $250 · Lantern Gulch: Silas Varn, $400 · The Noon Train: Slim Hollis, $500 ·
   The Canyon Queen: Colonel Rook, $750 · Amber Lake: Ezra Shrike, $900 · The Paper Circus: Ambrose Quill, $1000. What each
   does in his fight: the next section.
-- **The stars** (hangs = shoot it down): Bitter Wells: hangs before the mission's bell, a trunk on the hotel's third floor, on
+- **The stars** (hangs = shoot it down): Bitter Wells: hangs before the mission's bell, a trunk in the hotel's front room to the east, two stairs up, on
   the man in the last house to the east · Lantern Gulch: hangs by the rock near the start, a barrel behind the wagon, on the
   man by the rocks in the hollow · the train: hangs over the open car, a trunk in the sleeping car, on the clerk in the
   express car · the Canyon Queen: on the man in the bath house, a barrel in the wine cellar, hangs over the great hall's lamp ·

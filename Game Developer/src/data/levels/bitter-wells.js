@@ -555,7 +555,7 @@ export default {
   // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
     { in: 'mission', at: [6.5, 12.3], y: 9.6, hangs: true, hint: 'It hangs before a bell. No ladder goes there, but a bullet does.' },
-    { in: 'hotel', at: [10.9, 5.9], y: 7.8, box: 'trunk', hint: 'A guest in the hotel packed his trunk and never left. Third floor, on the corner.' },
+    { in: 'hotel', at: [10.9, 5.9], y: 7.8, box: 'trunk', hint: 'A guest in the hotel packed a trunk and never left. Climb two stairs. It is the front room on the right as you face the hotel, and the lid shines. Open it.' },
     { with: 'squatter', hint: 'The man in the last house to the east has it in his pocket.' },
   ],
 

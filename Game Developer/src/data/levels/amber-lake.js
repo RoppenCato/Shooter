@@ -476,7 +476,7 @@ export default {
   // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
     { with: 'school', hint: 'Somebody sits in the school who did not come to learn.' },
-    { in: 'cooperage', at: [4.4, -0.2], y: 0.3, box: 'barrel', hint: 'The coopers on the island made one barrel too many. It stands in a corner of their shop.' },
+    { in: 'cooperage', at: [4.4, -0.2], y: 0.3, box: 'barrel', hint: 'The coopers on the island made one barrel too many. It stands in a corner of their shop, and its lid shines. Open it.' },
     { in: 'brewhouse', at: [-3.6, 11], y: 6.4, hangs: true, hint: 'It hangs over the yard, where the brewers haul up their sacks.' },
   ],
 

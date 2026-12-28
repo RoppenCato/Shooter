@@ -491,7 +491,7 @@ export default {
   // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
     { with: 'bather', hint: 'He sits in the bath house, and he has not left his treasure outside.' },
-    inHotel(8.2, 7.4, BF, { box: 'barrel', hint: 'One barrel in the wine cellar holds no wine.' }),
+    inHotel(8.2, 7.4, BF, { box: 'barrel', hint: 'One barrel in the wine cellar holds no wine. Its lid shines. Open it.' }),
     inHotel(0, 5.4, 9.9, { hangs: true, hint: 'In the great hall, higher than the big lamp. Look up from the stairs.' }),
   ],
 

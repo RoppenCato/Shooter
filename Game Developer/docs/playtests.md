@@ -204,3 +204,10 @@ Not found by this, and his to feel: whether the ride up is too long (48 s; the b
 | (found by the bot, not by Robin) | The step from the vestry up to the altar was too high to walk: he had to jump. | Two low steps; the test that walks through every door goes a step farther. | |
 | "The circus level needs to be bigger... it looks more like the backstage of a circus" | The big top was 40 by 30 m with a few empty benches, and the way to it led past the back lot. | A Grand Tent of 88 by 64 m behind a gate, with a full house, swings, burning rings and nets; the player begins the show himself. The bot needs 13 to 17 minutes for the level (it needed 6). | What a place is famous for has to be the biggest thing in it, and he has to do it, not look at it. |
 | (found by Wade, GD) | Taking a swing whistled like the knife: two things that happen had one name. | Own names, and a test that no two sounds share one. | A new event's name is looked up in the sounds and the picture first. |
+
+## Round of 2026-12-28, after the longer Bitter Wells and the great show (Robin)
+
+| Robin's words | What was found | Done | Rule |
+| --- | --- | --- | --- |
+| "Couldnt find the star in "the trunk in the hotel". I Searched all over in the hotel." | The star was there, but its trunk looked like the hotel's five others, nothing said it had to be broken, and that took nine balls. "Third floor" can be counted two ways. | Gold light comes out under the lid, E opens it, two balls break it, and the hint says how many stairs and which room. The same for the box stars in five other levels. | What is hidden may be hard to reach, never hard to recognise. A hint counts stairs, not floors. |
+| "Make the other levels longer. THis was a great change." | His yes to the length. | One level after the other, in parts, as Bitter Wells. | |
