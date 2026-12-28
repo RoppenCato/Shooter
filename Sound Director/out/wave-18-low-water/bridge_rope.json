@@ -1,0 +1,13 @@
+{
+  "name": "bridge_rope",
+  "category": "wave-18-low-water",
+  "gain": 0.263,
+  "use": "he turns the winch in the saw mill: the catch is knocked out, the drum runs ever faster and two ropes hiss over the boards till the bridge lies at 2.2 s, then the drum runs out. Started with the flood's 'then', placed at the winch, reach 14 m, never under 0.3",
+  "variations": [
+    {
+      "file": "bridge_rope_1.wav",
+      "seconds": 2.739,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -753,3 +753,6 @@ Pell's `boss`: enter (when the lid is shut), creak (1.25 s before he is out), st
 
 **`wave-19-all-souls` is in the game** (Wade, GD's f1de9ab, 2026-12-28, pushed), played as its notes say: the organ through a low-pass of 700 Hz outside the cathedral; the rest at 0.45 while the breath lasts; `coffin_open` from its own place round the player. He read every sound but `keys_ring` in the game's log
 (the turnkey saw him first). The song's slot is empty until Robin picks: none while the organist plays and for 6 s after he falls, a third as loud while Pell is in a coffin. With the pick go two files: the song at full length, and `organ_loft` with its tune.
+
+**`wave-18-low-water` is in the game** (Wade, GD's 63a5fe2, 2026-12-28, pushed), played as its notes say: `dam_break` starts 2 s early, so that its burst falls on the moment the dam goes; `flood_air` from 7 s into it; Tarr's bubbles stop 0.3 s before he comes up. He saw every sound start in the game's list; nobody has listened. The song's slot is ready: silent from the fuse until
+the scow moves, half as loud while Tarr is under. The bridge from the mill (the flume's last piece) falls for 2.2 s and lands 36 m from the winch; it borrowed `scow_bump` until `bridge_rope` and `bridge_land` came.

@@ -1,12 +1,12 @@
 # Low Water: the town under the dam
 
 Hank, SD, built and delivered 2026-12-28, asked by Wade, GD the same day. Robin, 2026-12-28, in Wade, GD's chat: "Your Town under the dam". All the sounds are **mine** until Robin has heard them.
-**Nobody has heard them**: I cannot hear; they are measured. Not in the game yet: All Souls is built first.
+**Nobody has heard them**: I cannot hear; they are measured. The first 19 are in the game since the same day (Wade, GD, 63a5fe2), played as written here; **the two of the bridge are new** (asked by him the same evening) and are not in it yet.
 
 ## To listen
 
-`preview.mp3` (1:32), headphones or the computer, as loud as in the game: 0:00 the dry valley, he walks up to the dam · 0:14 it cracks · **0:17 it breaks** · 0:27 the scow through the drowned street, the bell the water moves ·
-0:38 Enoch Tarr dives, bubbles, comes up; the harpoon gun · 0:49 he opens a sluice. From 0:55 each alone and louder. On the phone page: the World tab. **A phone loses most of the dam**: a third of it is under 250 Hz.
+`preview.mp3` (1:42), headphones or the computer, as loud as in the game: 0:00 the dry valley, he walks up to the dam · 0:14 it cracks · **0:17 it breaks** · 0:27 the scow through the drowned street, the bell the water moves ·
+0:38 Enoch Tarr dives, bubbles, comes up; the harpoon gun · 0:49 he opens a sluice · 0:54 the bridge from the mill comes down. From 1:00 each alone and louder. On the phone page: the World tab. **A phone loses most of the dam**: a third of it is under 250 Hz.
 
 ## The sounds
 
@@ -33,8 +33,10 @@ Gain: the six-shooter's shot is 1.0. `game\wave-18-low-water.json` has the gains
 | `harpoon_wood` | 2 | 0.32 to 0.33 s | 11 KB | 0.7 | the harpoon goes into wood and stands there trembling; into a wall of stone axe_stone or the usual; into water ball_water. Placed, reach 14 m |
 | `harpoon_man` | 2 | 0.34 to 0.34 s | 12 KB | 0.882 | the harpoon into a man, with his own cry on top. Placed, reach 14 m |
 | `harpoon_load` | 1 | 1.51 s | 9 KB | 0.479 | loaded, 1.5 s: the iron lifted, into the barrel at 0.35, home at 1.0, the hammer back at 1.45 s. At the ear; play it so the last click falls when it can fire |
+| `bridge_rope` | 1 | 2.74 s | 15 KB | 0.263 | he turns the winch in the saw mill: the catch is knocked out, the drum runs ever faster and two ropes hiss over the boards till the bridge lies at 2.2 s, then the drum runs out. Started with the flood's 'then', placed at the winch, reach 14 m, never under 0.3 |
+| `bridge_land` | 1 | 1.66 s | 11 KB | 0.692 | the bridge's end meets the church, 2.2 s after the 'then': the blow at 0, it jumps once at 0.26 s, stones in the water from 0.7 s. Placed where it lands (the church's edge), reach 40 m, never under 0.4 |
 
-**35 files, 712 KB in all**, a folder of its own, fetched when the level opens; nothing in the first load.
+**37 files, 739 KB in all**, a folder of its own, fetched when the level opens; nothing in the first load.
 
 ## The dam breaks
 
@@ -45,6 +47,11 @@ start. No song from the last fuse on; it comes back with the scow. `flood_air` c
 
 His bubbles are how one follows him: they must be placed where they rise, and never be silent while he is under. As he comes up they stop first, 0.3 s before `tarr_up`. The harpoon gun under water has a file of its own.
 
+## The bridge from the mill
+
+Two sounds, for the drum is a metre from his hands and the bridge lands 36 m away, over the street. Both are cut to the picture, which lets it fall ever faster and has it down at 2.2 s (`view\flood.js`). On the flood's `then`: `bridge_rope` at once, placed at the winch (24.4, 42.7);
+`bridge_land` 2.2 s later, placed at the church's edge (-6, 63.3), in place of `scow_bump`. If the fall gets another length, tell me: the drum's nine turns are laid on those 2.2 s. The other 35 files and their gains have not changed, so only these two and the list (`wave-18-low-water.json`) need copying.
+
 ## Measured
 
 Every master peaks at -1 dBFS. The dam is as loud as the guns and lasts 9.6 s: the biggest sound in the game, by its length and its width and not by going over them. The valley is quieter than Bitter Wells' street, so that the dam is heard from far. All loops join without a step.
@@ -52,7 +59,7 @@ The packed files have the masters' length and level.
 
 ## For Robin's ear
 
-Is it a dam, or a wave on a beach? Does the wall sound as if it will not hold? Can you follow Tarr by his bubbles?
+Is it a dam, or a wave on a beach? Does the wall sound as if it will not hold? Can you follow Tarr by his bubbles? Is the bridge heavy enough, heard from over the street?
 
 ## Where it comes from
 

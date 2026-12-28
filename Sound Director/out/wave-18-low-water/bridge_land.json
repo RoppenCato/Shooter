@@ -1,0 +1,13 @@
+{
+  "name": "bridge_land",
+  "category": "wave-18-low-water",
+  "gain": 0.692,
+  "use": "the bridge's end meets the church, 2.2 s after the 'then': the blow at 0, it jumps once at 0.26 s, stones in the water from 0.7 s. Placed where it lands (the church's edge), reach 40 m, never under 0.4",
+  "variations": [
+    {
+      "file": "bridge_land_1.wav",
+      "seconds": 1.657,
+      "peak_dbfs": -1
+    }
+  ]
+}

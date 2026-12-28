@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Low Water (level 8): a dry town under a huge dam of timber; the dam breaks; back over the flooded roofs. Built offline (Hank, SD, 2026-12-28; all "mine" until Robin has heard it).
+// Low Water (level 9): a dry town under a huge dam of timber; the dam breaks; back over the flooded roofs. Built offline (Hank, SD, 2026-12-28; all "mine" until Robin has heard it).
 //     node sfx\wave-18-low-water\build.js [name ...]
 //
 // Robin, 2026-12-28, in Wade, GD's chat: "Two ideas: * Your Town under the dam ...". The plan: ..\Game Developer\docs\plan-two-levels.md. A grey morning before rain.
@@ -152,11 +152,46 @@ const man = (v) => finishHard(K.mix([[K.norm(load('library/sacrifice_stab_a_' + 
 // Loaded: the iron lifted (0), down the barrel (0.35 to 0.95), home with a knock (1.0), the hammer back (1.45). 1.6 s.
 const loadIt = () => finish(K.mix([[K.lp(hit('kenney/handleSmallLeather2.ogg', 240, 0.9, 190), 3400), 0, -10], [K.lp(hit('rubberduck/metal_hit_01.ogg', 120, 0.62, 90), 3600), 60, -9], [K.lp(K.hp(part('ways/bsb_0303.ogg', 250, 600, 1.15, 60, 60), 520), 5200), 350, -9], [K.lp(K.hp(part('ropes/bsb_1819.ogg', 300, 560, 1.1, 60, 160), 600), 4600), 380, -13], [K.lp(hit('rubberduck/metal_slam_01.ogg', 260, 0.95, 170), 3600), 1000, -1], [K.lp(hit('kenney/impactWood_medium_002.ogg', 150, 0.62, 100), 1500), 1001, -5], [K.hp(hit('rubberduck/hammer_03.ogg', 40, 0.72, 26), 500), 1390, -10], [K.lp(K.hp(hit('bsb/bsb_1236.ogg', 60, 0.62, 36), 300), 6000), 1452, 0], [K.lp(hit('kenney/impactMetal_medium_001.ogg', 90, 0.66, 60), 3800), 1452.4, -4]], 1650), 8500, -46, 50, 90);
 
+// ================= the bridge from the mill =================
+// The flume's last piece, twelve metres of planks on two ropes, hangs on its end till he turns the winch. The picture lets it fall ever faster and it lies at 2.2 s (view\flood.js), so the
+// rope runs the same way: nothing for half a second, then the drum turns nine times before 2.2 s, each turn sooner than the last. In two sounds: the drum is a metre from his hands, the blow comes from over the street.
+const FALLS = 2200, faster = (x, from, pts, len) => { const y = new Float32Array(K.n(len)); let p = from * 48; for (let i = 0; i < y.length; i++) { const j = Math.floor(p) % (x.length - 1), f = p - Math.floor(p); y[i] = x[j] * (1 - f) + x[j + 1] * f; p += at(pts, i / 48); } return y; };
+function bridgeRope() {
+  const r = K.rng(1971), len = 3250, L = [];
+  // the catch knocked out of the wheel, and the drum takes the weight
+  L.push([K.lp(hit('kenney/impactMetal_medium_001.ogg', 110, 0.62, 80), 4200), 0, -5], [K.lp(hit('snow/bsb_0902.ogg', 60, 0.6, 46), 4600), 3, -7], [strain(700, 640, 0.6), 40, -13], [groan(1300, 700, 0.55, 1300), 60, -11]);
+  // the drum: two knocks a turn, one harder than the other, till the bridge lies; then it runs on, slack, and stands
+  for (let i = 1; i <= 18; i++) { const u = Math.sqrt(i / 18); L.push([K.lp(K.mix([[hit('kenney/impactWood_medium_00' + (i % 5) + '.ogg', 120, 0.62 + 0.14 * u, 80), 0, 0], [thud(i, 130, 0.72, 420), 0, -8]]), 1900 + 1200 * u), FALLS * u - 6 + 10 * r(), -12 + 7 * u - (i % 2 ? 2.5 : 0) - 1.5 * r()]); }
+  [[2290, -9], [2430, -12], [2660, -16]].forEach(([t, g], i) => L.push([K.lp(hit('kenney/impactWood_medium_00' + i + '.ogg', 130, 0.5, 90), 1300), t, g]));
+  // its axle, dry, climbing with it
+  const axle = K.lp(K.hp(faster(K.cut(load('cart/bsb_2516.ogg'), 5200, 6000), 0, [[0, 0.3], [600, 0.45], [2200, 0.98], [2450, 0.5], [2900, 0.2]], 2900), 140), 2400);
+  L.push([ride(K.norm(axle, 0), [[0, -34], [300, -20], [1200, -9], [2150, -2], [2300, -10], [2900, -40]]), 0, -8]);
+  // two ropes over the edge of the boards: a hiss that rises
+  const strand = (n, seed) => K.lp(K.hp(faster(spread(part('ropes/bsb_18' + n + '.ogg', 220, 860, 1, 20, 20), 5200, 160, seed), 0, [[0, 0.5], [500, 0.62], [2200, 1.35], [2400, 0.7], [2700, 0.5]], 2700), 380), 5200), RUN = [[0, -40], [350, -22], [1000, -10], [2170, 0], [2240, -9], [2500, -24], [2700, -44]];
+  L.push([ride(K.norm(strand(19, 1973), 0), RUN), 0, 0], [ride(K.norm(strand(20, 1974), 0), RUN), 0, -3]);
+  // it lies: both ropes go slack and drop on the boards
+  L.push([K.lp(part('ropes/bsb_1818.ogg', 520, 260, 0.7, 4, 210), 3400), 2236, -9], [cloth(2, 220, 0.6, 8), 2262, -12], [thud(3, 160, 0.9, 700), 2300, -12]);
+  return finish(room(K.mix(L, len), 1975, 420, 2600, 700, 14, -13, 250), 6200, -44, 260, 85);
+}
+// The blow, 0 s: its whole end on the leads and the stone of the church, every plank of it answering; it jumps once (0.26 s) and lies (0.43); a few stones go down into the water, and the far side of the street gives it back.
+function bridgeLand() {
+  // the front is one hard crack of wood, the body the boards above 170 Hz, the weight short and under them
+  const slap = (k, i) => K.norm(K.mix([[K.hp(K.lp(hit(CRACK[i % 6], 130, k * 1.25, 60), 5200), 420), 0, 1], [K.hp(K.lp(hit('rubberduck/wood_slam_02.ogg', 460, k * (1 + 0.06 * i), 260), 4200), 170), 0, 2], [K.hp(hit('kenney/impactPlank_medium_004.ogg', 260, k * 1.3, 170), 200), 0.5, -1], [K.lp(hit('kenney/impactWood_heavy_00' + (i + 1) % 5 + '.ogg', 260, k * 0.8, 150), 900), 0.5, -4]]), 0), L = [];
+  L.push([slap(0.62, 1), 0, 0], [K.shape(K.sweep(320, 124, 52), 1.5, 40, 150), 0.5, -9], [thud(1, 300, 0.56, 480), 0.5, -8], [K.lp(hit('stone/stone_2.flac', 240, 0.6, 170), 3000), 2, -5]);
+  // the planks run after one another, away from the end that struck
+  [[34, 1.02, -8], [62, 0.9, -8], [88, 1.1, -10], [121, 0.96, -10], [150, 1.14, -13], [186, 1.04, -14]].forEach(([t, k, g], i) => L.push([K.hp(K.lp(hit(['kenney/impactPlank_medium_002.ogg', 'rubberduck/wood_hit_02.ogg', 'kenney/impactPlank_medium_000.ogg', 'rubberduck/wood_hit_04.ogg'][i % 4], 170, k, 110), 4200), 240), t, g + 2]));
+  L.push([boards(1, 0.72, 520), 40, -5], [boards(4, 0.8, 420), 180, -9], [slap(0.66, 2), 262, -8], [thud(2, 220, 0.6, 480), 262, -15], [slap(0.74, 0), 431, -15], [groan(2100, 900, 0.5, 1200), 330, -15]);
+  // what it broke off the wall
+  L.push([K.lp(K.hp(part('mine/bsb_1634.ogg', 5950, 700, 0.9, 30, 460), 200), 3800), 70, -14]); [[690, 0.72, -13], [835, 1, -17], [1120, 0.86, -18]].forEach(([t, k, g], i) => L.push([drop(i, k), t, g], [K.lp(K.hp(whole('library/fish_splash_a_' + (1 + i % 3) + '.wav', 0.9), 300), 4200), t + 6, g - 6]));
+  return finish(K.sat(K.norm(room(K.mix(L, 1700), 1981, 900, 1900, 420, 95, -12, 500), 0), 2.6), 6200, -42, 520, 48);
+}
+
 const SOUNDS = {
   dam_break: { count: 2, make: damSide }, valley_air: { make: valley }, thunder_far: { count: 2, make: thunder }, dam_air: { make: damAir }, dam_crack: { count: 4, make: damCrack },
   flood_air: { make: flood }, bell_drown: { count: 3, make: bell }, scow_drift: { make: scowDrift }, scow_pole: { count: 3, make: pole }, scow_bump: { count: 3, make: bump },
   sluice_open: { make: sluice }, tarr_dive: { count: 2, make: dive }, tarr_bubbles: { make: bubbles }, tarr_up: { count: 2, make: up },
   harpoon_shot: { count: 2, make: shot }, harpoon_under: { make: under }, harpoon_wood: { count: 2, make: wood }, harpoon_man: { count: 2, make: man }, harpoon_load: { make: loadIt },
+  bridge_rope: { make: bridgeRope }, bridge_land: { make: bridgeLand },
 };
 module.exports = { SOUNDS };
 if (require.main === module) P.run(SOUNDS, OUT);
