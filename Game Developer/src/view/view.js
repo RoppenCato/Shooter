@@ -75,6 +75,10 @@ import { makeSigns } from '../../assets/models/signs/signs.js';
 import signSheet from '../../assets/models/signs/signs.webp?url';
 import SIGNS from '../../assets/models/signs/signs.json';
 import SIGN_PLACES from '../../assets/models/signs/places.js';
+import { makeLow } from '../../assets/models/low/low.js';
+import lowSheet from '../../assets/models/low/low.webp?url';
+import LOW from '../../assets/models/low/low.json';
+import { LOWWATER } from '../data/lowwater.js';
 import { makeLand } from '../../assets/models/land/land.js';
 import { makeDress } from '../../assets/models/land/dress.js';
 import DRESSING from '../../assets/models/land/dressing.js';
@@ -265,6 +269,8 @@ export function createView(canvas, opts = {}) {
   let work = []; // the men on the board, in the order of the levels
   let round = null;
   let path = null;
+  const low = makeLow({ file: lowSheet, data: LOW, plans: LOWWATER, dress: skyLit }); // the town under the dam: its boards, wallpaper, mud and weed (Virgil, AD)
+  let lowTown = null;
   let flood = null; // the dam and its water, in a level that has them (src/view/flood.js)
   let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
@@ -427,6 +433,7 @@ export function createView(canvas, opts = {}) {
       if (flood) { scene.remove(flood.group); flood.dispose(); flood = null; }
       if (herd) herd.dispose();
       if (boards) boards.dispose();
+      if (lowTown) { lowTown.dispose(); lowTown = null; }
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
       if (grand) { scene.remove(grand.group); grand.dispose?.(); grand = null; }
       if (paper) { scene.remove(paper.group); paper.dispose(); paper = null; }
@@ -513,6 +520,11 @@ export function createView(canvas, opts = {}) {
     boards = signs.build(level, { sky: probe, more: SIGN_PLACES[level.id] });
     boards.on = (what, at, strength) => onSign?.(what, at, strength);
     scene.add(boards.group);
+    lowTown = low.build(level, { sky: probe }); // null in every level without its houses
+    if (lowTown) {
+      lowTown.on = boards.on;
+      scene.add(lowTown.group);
+    }
     small = dress.build(level, { data: DRESSING[level.id], sky: probe, ground: world.ground, dark });
     small.on = (what, at, strength) => {
       if (what === 'pot' || what === 'pumpkin') fx.thump(at[0], at[1] - 0.1, at[2], 0.35 * strength);
@@ -940,7 +952,7 @@ export function createView(canvas, opts = {}) {
             lanterns(ev.origin, ev.dir, 200);
           }
           smallBy = null;
-          boards?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
+          for (const b of [boards, lowTown]) b?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
         } else if (ev.type === 'enemyShot') {
           smallBy = 'outlaw';
           shotAt(ev.from, ev.to);
@@ -1104,6 +1116,7 @@ export function createView(canvas, opts = {}) {
       path?.update(camera.position, world.time.value, g);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
+      lowTown?.update(g, dt, t, camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
       grand?.update?.(g, alpha, dt, t, camera.position);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);

@@ -542,6 +542,8 @@ and are seen only while his files load. Their picture: `docs/shots/14-a-place-yo
 
 **Low Water** (2026-12-28) is my stand-in too: the dam, the eight houses, the mill, the church, the wave, the water that falls, the rain, the drifting logs, the scow, the sky `lowwater` with a second look for after the flood. Virgil, AD's three
 looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 242.
+**Its dressing is Virgil, AD's** since 2026-12-28 (commit 8471e21; `assets/models/low`, `makeLow` in `view.js`; his `NOTES.md` there): boards and swinging signs, notices, wallpaper with the line of an old flood, shutters, lace, ruts, pools and
+planks, and after the dam a wet edge that climbs with the water and weed on the rails. It fits all three looks, reads the plans, stops nobody, and is fetched in this level only (210 KB). Seen at all four heights of the water. Picture: 253.
 
 **The harpoon gun** (Virgil, AD, 2026-12-28, commit 36122c4) is in: `assets/models/harpoon` (the gun with its clips, the iron in the air and in what it struck), its place on the rack, the find on the ground, and Pell and Tarr on their
 bills. **The boulders** (Virgil, AD, 2026-12-28, commit e75bf1a) are broken stone in four levels (`assets/models/land/rocks.js`, `rocks-NOTES.md`). **The walls of the gulches** (Virgil, AD, 2026-12-28,
