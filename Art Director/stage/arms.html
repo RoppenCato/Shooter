@@ -18,6 +18,7 @@ import { loadLook } from './lib/look.js';
 import { HANDS, setStage, finishStill } from './lib/still.js';
 import { poseClip as poseRig, makeRig } from './lib/arms-kit.js';
 import { poseGlb } from './lib/sixgun-glb.js';
+import { makeRagFire } from './lib/light/ragfire.js';
 
 const q = query(), id = q.gun || 'rifle', def = (await import('./lib/arms.js')).ARMS[id], look = await loadLook();
 const level = (await import('/game/data/levels/bitter-wells.js')).default;
@@ -25,6 +26,9 @@ const st = await setStage({ look, level, hand: HANDS['2'], time: q.time || 'gold
 if (q.short || q.long) { const m = await import('./lib/arms-shotgun.js'), [p, r, y, a, b, c] = (q.short || q.long).split(',').map(Number); Object.assign(q.short ? m.SHORT : m.LONG, { pitch: p, roll: r, yaw: y, ...(a === undefined ? {} : { gp: [a, b, c] }) }); } // to try another way to hold a shotgun while it is loaded
 if (q.tune) { const m = await import(`./lib/arms-${id}.js`); for (const [k, v] of Object.entries(JSON.parse(q.tune))) Object.assign(m[k], v); } // to try other numbers: &tune={"LOADL":{"roll":-40}} (what the gun's file exports)
 const { scene, cam, renderer, gun } = st, poseClip = q.glb ? poseGlb : poseRig;
+// what burns on it (def.fire: from when in which clip): the bottle's rag
+const flame = def.fire ? makeRagFire(1) : null; if (flame) scene.add(flame.mesh);
+const burn = (name, t) => { if (!flame) return; const k = def.fire.k(name, t), at = gun.getObjectByName(def.fire.at).getWorldPosition(new THREE.Vector3()); flame.set(k > 0 ? [{ at, up: new THREE.Vector3(0, 1, 0), tall: def.fire.tall, wide: def.fire.wide, k }] : []); flame.update(3.7 + t); };
 let tris = 0; gun.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
 log(id, 'triangles', Math.round(tris), 'of them the gun', (() => { let t = 0; (gun.userData.rig?.gun ?? gun).traverse((o) => { if (o.isMesh) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return Math.round(t); })());
 if (q.glb) { // every moving part of the file against the same part of the rig, in the gun's own space
@@ -59,7 +63,7 @@ if (q.alone) {
     for (let i = 0; i < n; i++) {
       if (spins) gun.userData.rig.trySpin(spins[i]);
       const t = at ? at[i] : n === 1 || spins ? t0 : t0 + ((t1 - t0) * i) / (n - 1), x = (i % cols) * cw, y = (k * rows + Math.floor(i / cols)) * ch;
-      poseClip(gun, name ?? 'idle', t); scene.updateMatrixWorld(true); renderer.render(scene, cam);
+      poseClip(gun, name ?? 'idle', t); scene.updateMatrixWorld(true); burn(name, t); renderer.render(scene, cam);
       g.drawImage(finishStill(st), crop[0], crop[1], crop[2], crop[3], x, y, cw, ch); if (name) label(`${name} ${t.toFixed(3)}${spins ? ' spin ' + spins[i] : ''}`, x, y);
     }
   });

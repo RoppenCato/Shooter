@@ -21,7 +21,7 @@ import { stepRamp } from './lib/steppaint.js';
 
 const q = query(), id = q.gun || 'rifle', def = ARMS[id], CLIPS = def.clips, REST = def.rest, OUT = q.out || `out/${id}/${id}`;
 // for a game without the stepped paints: how rough and how much metal
-const PAINT = { steel: [0.34, 0.55], brass: [0.5, 0.45], walnut: [0.55, 0], skin: [0.75, 0], cuff: [0.9, 0], sleeve: [0.95, 0] };
+const PAINT = { steel: [0.34, 0.55], brass: [0.5, 0.45], walnut: [0.55, 0], skin: [0.75, 0], cuff: [0.9, 0], sleeve: [0.95, 0], glass: [0.2, 0] };
 
 const root = makeRig(def);
 poseClip(root, 'idle', 0); // the pose the file rests in
@@ -33,7 +33,7 @@ root.updateMatrixWorld(true);
 // ---- the skins: one for each paint
 const meshes = []; root.traverse((o) => { if (o.isMesh) meshes.push(o); });
 const stiff = meshes.filter((m) => !m.isSkinnedMesh), soft = meshes.filter((m) => m.isSkinnedMesh);
-const bones = [...new Set(stiff.map((m) => m.parent))];
+const bones = [...new Set(stiff.flatMap((m) => [m.parent, ...(m.userData.hinge ? [rig.nodesByName[m.userData.hinge.node]] : [])]))];
 const groups = new Map(), gunBox = new THREE.Box3(), box = new THREE.Box3();
 const paints = {}; for (const m of meshes) paints[m.material.name] ??= m.material;
 let trianglesIn = 0;
@@ -53,6 +53,7 @@ for (const m of stiff) {
   trianglesIn += n / 3;
   const b = bones.indexOf(m.parent), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) { si[i * 4] = b; sw[i * 4] = 1; }
+  if (m.userData.hinge) for (const i of m.userData.hinge.idx) si[i * 4] = bones.indexOf(rig.nodesByName[m.userData.hinge.node]); // corners that go with another part (the ring where the oil ends)
   out.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
   if (m.matrixWorld.determinant() < 0) turnOut(out);
   put1(name, out);
@@ -146,6 +147,7 @@ Object.assign(data, {
   hold: { at: REST.at, turn: REST.turn, ...(def.aim ? { aim: def.aim } : {}) }, ...(def.holds ? { holds: def.holds } : {}), ...(def.scope ? { scope: def.scope } : {}),
   places: Object.fromEntries(Object.entries(rig.marks).map(([k, o]) => [k, at(o)])),
   moving: nodes.map((nd) => nd.name),
+  ...(def.data ?? {}),
 });
 
 root.traverse((o) => { o.userData = {}; }); // the stage's own notes stay in the stage

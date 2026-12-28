@@ -38,7 +38,7 @@ function build() {
 }
 /** The cigar as it lies between thumb and fingers: its origin where they hold it, the ember at +z. */
 export const CIGAR = 66;
-function cigar(B) {
+export function cigar(B) {
   const T = (runs, n = 9) => turned(runs, n);
   return B.loose('cigar', 'walnut', wears('#leaf', T([[[0, -34], [3.6, -33]], [[3.6, -33], [6.4, -22], [7.2, 0], [7.2, 34], [6.8, 48]]])), wears('#band', T([[[7.5, -14], [7.7, -9], [7.5, -4]]])), wears('#leafDark', T([[[6.9, 47.5], [6.8, 52]]])), wears('#ash', T([[[6.8, 52], [6.4, 60], [4.4, 63.4]]])), wears('#ember', T([[[4.4, 63.4], [2.4, CIGAR - 1], [0, CIGAR]]], 7)));
 }

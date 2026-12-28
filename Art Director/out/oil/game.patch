@@ -1,0 +1,439 @@
+diff --git a/src/data/arms.js b/src/data/arms.js
+index b910846..3d90d71 100644
+--- a/src/data/arms.js
++++ b/src/data/arms.js
+@@ -1,4 +1,4 @@
+-// Virgil, AD's numbers for his weapons of 2026-12-24 and 2026-12-27 (assets/models/<gun>/<gun>.json): how long each clip is and
++// Virgil, AD's numbers for his weapons of 2026-12-24, 2026-12-27 and 2026-12-28 (assets/models/<gun>/<gun>.json): how long each clip is and
+ // the moments inside it (the lever down, a shell in, the gun shut, the hammers back), where the gun is held, and
+ // its paints. The picture (src/view/arms.js) and the sound (src/audio/sound.js) both read the moments here, so the
+ // eye and the ear agree, and a new cut of a gun brings its own numbers. Nothing here is a rule of the game.
+@@ -14,8 +14,9 @@ import derringer from '../../assets/models/derringer/derringer.json';
+ import dynamite from '../../assets/models/dynamite/dynamite.json';
+ import lasso from '../../assets/models/lasso/lasso.json';
+ import axe from '../../assets/models/axe/axe.json';
++import oil from '../../assets/models/oil/oil.json';
+ 
+-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe };
++export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil };
+ 
+ /**
+  * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays when `missing`
+diff --git a/src/view/arms.js b/src/view/arms.js
+index d5502bb..77321a1 100644
+--- a/src/view/arms.js
++++ b/src/view/arms.js
+@@ -1,7 +1,7 @@
+ // Virgil, AD's weapons in the hands (assets/models/rifle, shotgun, sawnoff, longrifle, knife of 2026-12-24; heavy, pair,
+-// derringer, dynamite, lasso of 2026-12-27): each model with its own clips, and when each clip plays. They are painted
++// derringer, dynamite, lasso, axe of 2026-12-27; oil of 2026-12-28): each model with its own clips, and when each clip plays. They are painted
+ // as the six-shooter is (his steppaint.js). A file is fetched when its weapon is on the belt or lies in the level; until
+-// it is in, Wade, GD's block gun holds its place. The pair, the dynamite and the lasso have hands of their own (tricks.js).
++// it is in, Wade, GD's block gun holds its place. The pair, the dynamite, the oil, the lasso and the axe have hands of their own (tricks.js).
+ //
+ // As with the six-shooter (src/view/sixgun.js): the rules say when a thing happens, each clip has the moment that
+ // goes with it (his data files, read in src/data/arms.js), and a clip is started, or played a little faster or
+@@ -14,7 +14,7 @@ import { landsOn } from '../sim/weapons.js';
+ import { WEAPONS } from '../data/weapons.js';
+ import { makeActs, makeLayer, takeOut } from './clips.js';
+ import { dress } from './sixgun.js';
+-import { makeAxe, makeDynamite, makeLasso, makePair } from './tricks.js';
++import { makeAxe, makeDynamite, makeLasso, makeOil, makePair } from './tricks.js';
+ import rifleFile from '../../assets/models/rifle/rifle.glb?url';
+ import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
+ import sawnoffFile from '../../assets/models/sawnoff/sawnoff.glb?url';
+@@ -26,13 +26,15 @@ import derringerFile from '../../assets/models/derringer/derringer.glb?url';
+ import dynamiteFile from '../../assets/models/dynamite/dynamite.glb?url';
+ import lassoFile from '../../assets/models/lasso/lasso.glb?url';
+ import axeFile from '../../assets/models/axe/axe.glb?url';
++import oilFile from '../../assets/models/oil/oil.glb?url';
+ import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
+ 
+ const FILES = {
+   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
+-  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile,
++  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
+ };
+-const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe };
++const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
++const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
+ const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
+ const FADE = 0.1; // back into the hold
+ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+@@ -236,14 +238,14 @@ function weaponOf(id, gltf) {
+   const A = ARMS[id];
+   const model = gltf.scene;
+   dress(model, A.paint ?? {}, A.light ?? {});
+-  const loose = id === 'dynamite' ? takeOut(model, 'stick', ['burning', 'spark']) : null; // the stick for the air and the ground
++  const loose = LOOSE[id] ? takeOut(model, LOOSE[id][0], LOOSE[id].slice(1)) : null; // the stick, the bottle, for the air and the ground
+   // The model points at +z and the eye looks along -z.
+   model.rotation.y = Math.PI;
+   const group = new THREE.Group();
+   group.rotation.set(A.hold.turn[0], A.hold.turn[1], A.hold.turn[2]);
+   group.add(model);
+   const part = (name) => model.getObjectByName(name);
+-  // Where the fire leaves; of the dynamite and the lasso, where the fuse burns and the rope begins.
++  // Where the fire leaves; of the dynamite, the oil and the lasso, where the fuse and the rag burn and the rope begins.
+   const muzzle = part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
+   return {
+     group,
+diff --git a/src/view/bosses.js b/src/view/bosses.js
+index 60e5b09..812b39a 100644
+--- a/src/view/bosses.js
++++ b/src/view/bosses.js
+@@ -5,17 +5,20 @@
+ import * as THREE from 'three';
+ import { stepLit } from './batch.js';
+ import { ARMS } from '../data/arms.js';
++import { FLYING } from '../data/bosses.js';
+ import { bottleOfOil } from './standins.js';
++import { makeRagFire } from '../../assets/models/oil/ragfire.js';
+ import { plainThing, TIP } from '../../assets/models/outlaws/gang-things.js';
+ 
+ const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask', oil: 'oil' }; // what flies, and which of his shapes it is: the player's own sticks are the same
+ 
+ const STICK = 1.5; // his own stick in the world is this much bigger than in his hand: a hand's length is lost on the ground (mine)
+ const THROWN = 0.05; // and until one he throws is: before that it would fill the picture
++const BOTTLE = 1.6; // and his bottle of oil
+ const LAID = 0.15; // seconds until a stick he lays down is out of his hand (Virgil, AD's clip `lay`: on the ground at 0.16)
+ 
+-/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; hand(): where that hand is in the world. */
+-export function makeBossView(scene, fx, figures, stick = () => null, hand = null) {
++/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; bottle(): his bottle of oil, the same; hand(): where that hand is in the world. */
++export function makeBossView(scene, fx, figures, stick = () => null, hand = null, bottle = () => null) {
+   const group = new THREE.Group();
+   group.name = 'boss fights';
+   scene.add(group);
+@@ -44,6 +47,27 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+       }
+     return pool.stick.length > 0;
+   }
++  /** The bottles are his model too, once it is in; until then they are the stand-ins made above. */
++  let his = false;
++  function bottles() {
++    const model = his ? null : bottle();
++    if (!model) return;
++    his = true;
++    pool.oil.forEach((old, i) => {
++      group.remove(old);
++      const m = model.clone();
++      m.scale.setScalar(BOTTLE);
++      m.visible = false;
++      pool.oil[i] = m;
++      group.add(m);
++    });
++    NECK.fromArray(ARMS.oil.places.spark);
++    FOOT = ARMS.oil.foot;
++  }
++  // The rags that burn in the air: his flame, dragged out behind the bottle.
++  const rags = makeRagFire(6, { front: 0.03 });
++  group.add(rags.mesh);
++  const alight = [];
+   const END = new THREE.Vector3(ARMS.dynamite.places.spark[0], ARMS.dynamite.places.spark[1], ARMS.dynamite.places.spark[2]);
+   for (let i = 0; i < 9; i++) {
+     for (const kind of ['dynamite', 'cask']) {
+@@ -57,6 +81,8 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+   }
+   const tip = new THREE.Vector3();
+   const NECK = new THREE.Vector3(-0.012, 0.18, 0);
++  let FOOT = 0.06; // how far its foot is under its middle
++  const SKY = new THREE.Vector3(0, 1, 0);
+   const turnTo = new THREE.Quaternion();
+   let glintT = 0;
+   const since = new Map(); // when each of his own sticks was first in the world: its own clock is the fuse's
+@@ -67,6 +93,8 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+     sync(g, alpha, dt, t) {
+       if (!g.flying.length) since.clear();
+       const used = { dynamite: 0, cask: 0, stick: 0, oil: 0 };
++      alight.length = 0;
++      if (g.flying.some((o) => o.kind === 'oil')) bottles();
+       const show = (kind, x, y, z) => {
+         const m = pool[kind][used[kind]];
+         if (!m) return null;
+@@ -88,21 +116,29 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+           age = t - since.get(o.id);
+           if (age < (o.laid ? LAID : THROWN)) continue;
+         }
++        if (o.kind === 'oil' && his && age < (o.laid ? 0.2 : 0.06)) continue; // by its own clock: until then it is still in his hand (`throw`, `lay`)
+         const shape = o.kind === 'stick' && sticks() ? 'stick' : SHAPE[o.kind];
+         const m = show(shape, o.px + (o.x - o.px) * alpha, o.py + (o.y - o.py) * alpha, o.pz + (o.z - o.pz) * alpha);
+         if (!m) continue;
+         const turn = o.lies ? 0 : o.t * (o.kind === 'cask' ? 5 : 11);
+-        if (o.lies) m.rotation.set(o.kind === 'oil' ? 0 : Math.PI / 2, 0, o.kind === 'oil' ? 0 : o.x * 7);
++        if (o.lies) m.rotation.set(o.kind === 'oil' ? 0 : Math.PI / 2, o.kind === 'oil' ? o.x * 7 : 0, o.kind === 'oil' ? 0 : o.x * 7);
+         else m.rotation.set(turn, Math.atan2(o.vx, o.vz), 0, 'YXZ');
+         const k = age < 0.14 ? age / 0.14 : 1;
+-        if (o.kind === 'oil' && !o.laid) spark(m, 2.2, NECK);
+         if ((o.kind === 'stick' || o.kind === 'oil') && !o.laid && k < 1) m.position.lerpVectors(hand(), tip.copy(m.position), k);
+         else if (k < 1) for (const h of left.values()) if (h.kind === o.kind && t - h.t < 0.4 && h.at.distanceTo(m.position) < 2) {
+           m.position.lerpVectors(h.at, tip.copy(m.position), k);
+           m.quaternion.slerpQuaternions(h.q, turnTo.copy(m.quaternion), k);
+         }
++        if (o.kind === 'oil' && o.lies) m.position.y += FOOT * m.scale.y - FLYING.oil.size; // it stands on its foot
++        if (o.kind === 'oil' && !o.laid) {
++          spark(m, 0.7, NECK);
++          m.updateMatrixWorld();
++          alight.push({ at: NECK.clone().applyMatrix4(m.matrixWorld), up: SKY, tall: 0.15 + 0.3 * Math.min(1, age * 4), wide: 0.09 + 0.17 * Math.min(1, age * 4), bend: new THREE.Vector3(o.vx, o.vy, o.vz).multiplyScalar(-0.045), k: 1, seed: 0.31 });
++        }
+         if (SHAPE[o.kind] === 'dynamite' && !o.laid) spark(m, 1 + (o.t / o.fuse) * 1.5, shape === 'stick' ? END : TIP.dynamite); // it burns harder the nearer it is
+       }
++      rags.set(alight);
++      if (alight.length) rags.update(t);
+       for (const e of g.enemies) {
+         if (!e.act || !e.alive) continue;
+         const has = figures.held(e.id);
+diff --git a/src/view/tricks.js b/src/view/tricks.js
+index 790601c..d705c58 100644
+--- a/src/view/tricks.js
++++ b/src/view/tricks.js
+@@ -1,11 +1,12 @@
+ // Three of Virgil, AD's weapons of 2026-12-27 whose hands do more than fire and load: two six-shooters (each hand its own
+-// clips, so both may go at once), dynamite (lit at a cigar, burning, thrown or laid down) and the lasso. As with his
++// clips, so both may go at once), dynamite (lit at a cigar, burning, thrown or laid down), lamp oil (the same, of 2026-12-28) and the lasso. As with his
+ // other guns (src/view/arms.js) the rules say when a thing happens and each clip has the moment that goes with it.
+ 
+ import * as THREE from 'three';
+ import { ARMS } from '../data/arms.js';
+ import { WEAPONS } from '../data/weapons.js';
+ import { makeActs, makeLayer } from './clips.js';
++import { makeRagFire } from '../../assets/models/oil/ragfire.js';
+ 
+ const FADE = 0.1; // back into the hold
+ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+@@ -143,6 +144,148 @@ export function makeDynamite(root, clips) {
+   };
+ }
+ 
++const LEAN = 19 * (Math.PI / 180); // how far the oil may lie off the square before it would reach the shoulder of the bottle
++
++/**
++ * Lamp oil: the bottle in his right hand, the dynamite's cigar in his left. The rag burns as long as he holds it, in Virgil, AD's own
++ * painted flame, which stands up in the world and streams out behind when he runs, turns or throws. The oil lies level however he
++ * looks and swings when he moves: the ring where it ends is a part of its own (`level`).
++ */
++export function makeOil(root, clips) {
++  const A = ARMS.oil;
++  const loops = (name) => !!A.clips[name]?.loops;
++  const { mixer, acts } = makeActs(root, clips, loops);
++  const L = makeLayer(acts, loops);
++  const mark = root.getObjectByName('spark');
++  const level = root.getObjectByName('level');
++  const bottle = root.getObjectByName('bottle');
++  const fire = makeRagFire(5);
++  fire.mesh.matrixWorldAutoUpdate = false; // it is told where in the gun's own scene, not in the bottle's space
++  root.add(fire.mesh);
++  let glass = null; // the oil glows in the light of its own flame
++  root.traverse((o) => {
++    if (o.isMesh && o.material.name === 'glass') glass = o.material;
++  });
++  if (glass) {
++    glass.emissive.set(0);
++    glass.emissiveMap = glass.map;
++  }
++  const up = new THREE.Vector3();
++  const at = new THREE.Vector3();
++  const after = new THREE.Vector3(); // it follows the rag a little late: the flame leans that way
++  const wind = new THREE.Vector3();
++  const pull = new THREE.Vector3();
++  const v = new THREE.Vector3();
++  const q = new THREE.Quaternion();
++  const e = new THREE.Euler();
++  const lie = { a: 0, b: 0, va: 0, vb: 0 }; // how the oil lies, about x and about z, and how fast that changes
++  const drops = [];
++  const last = { yaw: null, x: 0, z: 0, turn: 0 };
++  let t = 0;
++  let glow = 0;
++  let away = 0; // seconds since he began to throw: the rag burns on until it is out of the hand
++  let next = 0.3;
++  const hold = (g) => (g.weapons.mag.oil > 0 ? 'idle' : 'empty');
++
++  /** The oil in the bottle: a weight on a spring that wants to lie level, pushed by how he moves and turns. */
++  function swing(dt) {
++    up.applyQuaternion(bottle.getWorldQuaternion(q).invert());
++    const y = Math.max(0.25, up.y);
++    const a = Math.atan2(up.z, y);
++    const b = -Math.atan2(up.x, y);
++    for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) {
++      const h = Math.min(left, 1 / 120);
++      lie.va += ((a - lie.a) * 330 - lie.va * 5.5) * h;
++      lie.vb += ((b - lie.b) * 330 - lie.vb * 5.5) * h;
++      lie.a = clamp(lie.a + lie.va * h, -LEAN, LEAN);
++      lie.b = clamp(lie.b + lie.vb * h, -LEAN, LEAN);
++    }
++    level.quaternion.setFromEuler(e.set(lie.a, 0, lie.b));
++    level.scale.set(1 / Math.cos(lie.b), 1, 1 / Math.cos(lie.a));
++  }
++
++  return {
++    draw() {
++      L.play('draw');
++      lie.va = 3;
++      lie.vb = -4;
++    },
++    stop() {
++      mixer.stopAllAction();
++      L.stop();
++      fire.set([]);
++      drops.length = 0;
++      glow = 0;
++      if (glass) glass.emissive.set(0);
++    },
++    event(ev) {
++      if (ev.type === 'lit') L.play('light', { fade: 0.03 });
++      else if (ev.type === 'thrown') {
++        L.play('throw', { fade: 0.03 });
++        away = 0;
++      }
++      else if (ev.type === 'stickLaid') L.play('lay', { fade: 0.04 });
++    },
++    update(g, dt) {
++      const w = g.weapons;
++      const p = g.player;
++      L.count(dt);
++      const lit = w.lit !== null && w.current === 'oil';
++      if (L.back <= 0) {
++        // Lit, it burns as long as he holds it; the bottle gone from the hand, the next comes up.
++        if (L.now === 'light' && lit) L.play('burn', { fade: 0.05 });
++        else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag.oil > 0 ? 'draw' : 'empty');
++        else if (!loops(L.now)) L.play(hold(g), { fade: FADE });
++      }
++      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag.oil > 0 ? 'draw' : 'empty');
++      else if (loops(L.now) && L.now !== 'burn' && L.now !== hold(g)) L.play(L.now === 'empty' ? 'draw' : 'empty', { fade: FADE });
++      mixer.update(L.fresh ? 0 : dt);
++      L.fresh = false;
++      if (dt <= 0) return;
++      t += dt;
++      away += dt;
++      root.updateWorldMatrix(true, true);
++
++      // How he moves, as the gun's own camera sees it (it looks along -z): the air goes the other way.
++      const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
++      const x = p.vx * c - p.vz * s;
++      const z = p.vx * s + p.vz * c;
++      let turn = last.yaw === null ? 0 : p.yaw - last.yaw;
++      turn = clamp(Math.atan2(Math.sin(turn), Math.cos(turn)) / dt, -9, 9);
++      const push = (now, was) => clamp((now - was) / dt, -14, 14) * Math.min(1, dt * 30);
++      pull.set(push(x, last.x) - push(turn, last.turn) * 0.4, 0, push(z, last.z));
++      Object.assign(last, { yaw: p.yaw, x, z, turn });
++      up.set(0, Math.cos(p.pitch), -Math.sin(p.pitch)).addScaledVector(pull, 0.09).normalize();
++      swing(dt);
++
++      const k = L.now === 'throw' && away < A.moments.throw.gone + 0.02 ? 1 : lit ? clamp((w.lit - A.moments.light.lit) / 0.2, 0, 1) : 0;
++      glow += (k - glow) * Math.min(1, dt * (k > glow ? 14 : 5));
++      if (glass) glass.emissive.set('#ff8a24').multiplyScalar(glow * (0.13 + 0.03 * Math.sin(t * 31) * Math.sin(t * 13)));
++      mark.getWorldPosition(at);
++      if (k <= 0) after.copy(at);
++      else after.lerp(at, 1 - Math.exp(-dt * 11));
++      wind.lerp(v.set(-x * 0.011 + turn * 0.012, 0, -z * 0.011), Math.min(1, dt * 9));
++      // Burning drops fall from the rag.
++      next -= dt;
++      if (k >= 1 && next <= 0) {
++        next = 0.35 + 0.5 * Math.abs(Math.sin(t * 91.7));
++        drops.push({ at: at.clone().add(v.set(0.006 * Math.sin(t * 57), -0.008, 0.006)), vy: 0, t: 0 });
++      }
++      for (const d of drops) {
++        d.t += dt;
++        d.vy -= 2.6 * dt;
++        d.at.addScaledVector(up, d.vy * dt).addScaledVector(wind, dt * 6);
++      }
++      while (drops.length && drops[0].t > 0.5) drops.shift();
++      up.set(0, Math.cos(p.pitch), -Math.sin(p.pitch));
++      const list = drops.map((d, i) => ({ at: d.at, up, tall: 0.03 * (1 - d.t), wide: 0.013 * (1 - d.t), k: 1, seed: 0.2 + i * 0.3 }));
++      if (k > 0) list.push({ at, up, tall: A.fire.tall, wide: A.fire.wide, bend: v.subVectors(after, at).multiplyScalar(2.4).clampLength(0, 0.16).add(wind), k, seed: 0.11 });
++      fire.set(list);
++      fire.update(t);
++    },
++  };
++}
++
+ /** The lasso: the loop in his right hand, the coil in his left. The rope in the air is src/view/rope.js. */
+ export function makeLasso(root, clips) {
+   const A = ARMS.lasso;
+diff --git a/src/view/view.js b/src/view/view.js
+index 053f728..4483258 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -100,6 +100,8 @@ const BOTH = 1.33;
+ /** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
+ const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
+ 
++const RAG_LIGHT = 0.16; // how much of a fire on the floor the burning rag of a bottle of oil is. Virgil, AD's
++const at3 = (v) => ({ x: v.x, y: v.y, z: v.z });
+ const LANTERN_LIGHT = 5.5; // his own lantern, in a level that has one. Mine; Robin's to feel
+ const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
+ 
+@@ -272,7 +274,7 @@ export function createView(canvas, opts = {}) {
+   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
+   fx.setStrike(loose.strike);
+   const knives = makeKnives(scene, glowTex);
+-  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow());
++  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle());
+   const rope = makeRope(scene);
+   const blastAt = new THREE.Vector3();
+   const vm = makeViewmodel();
+@@ -281,7 +283,7 @@ export function createView(canvas, opts = {}) {
+   scene.add(beams.mesh);
+   // And his flames, on every fire out of doors (those in the houses are drawn with the hearth).
+   const fires = makeFires();
+-  const oils = makeFires(63); // lamp oil on the floor: nine of the same flames a fire
++  const oils = makeFires(63, { oil: true }); // lamp oil on the floor: nine of the same flames a fire, in a deeper orange
+   scene.add(fires.mesh, oils.mesh);
+   const pmrem = new THREE.PMREMGenerator(renderer);
+ 
+@@ -626,16 +628,21 @@ export function createView(canvas, opts = {}) {
+       oils.set(cards);
+       oils.update(t);
+     }
+-    if (!now.length && !lampsOn.some((l) => l.oil)) return;
+-    for (const f of now) if (!lampsOn.some((l) => l.oil === f.id)) lampsOn.push({ oil: f.id, kind: 'fire', x: f.x, y: f.y + 0.5, z: f.z, at: [f.x, f.y + 0.35, f.z], phase: f.x * 7, k: 0 });
++    // A rag that burns, in his hand or in the air, lights what is round it as well, a good deal less (Virgil, AD, 2026-12-28).
++    const lit = [...now];
++    if (g?.weapons.current === 'oil' && g.weapons.lit > 0.1 && g.player.alive) lit.push({ id: 'rag', rag: true, ...at3(muzzleNow()) });
++    for (const o of g?.flying ?? []) if (o.kind === 'oil' && !o.laid) lit.push({ id: `rag ${o.id}`, rag: true, x: o.x, y: o.y + 0.3, z: o.z });
++    if (!lit.length && !lampsOn.some((l) => l.oil)) return;
++    for (const f of lit) if (!lampsOn.some((l) => l.oil === f.id)) lampsOn.push({ oil: f.id, kind: 'fire', x: f.x, y: f.y + 0.5, z: f.z, at: [f.x, f.y + 0.35, f.z], phase: f.x * 7, k: 0 });
+     for (const l of lampsOn) {
+       if (!l.oil) continue;
+-      const f = now.find((o) => o.id === l.oil);
++      const f = lit.find((o) => o.id === l.oil);
++      if (f?.rag) [l.x, l.y, l.z, l.at] = [f.x, f.y, f.z, [f.x, f.y - 0.35, f.z]];
+       l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
+-      l.k += ((f ? Math.min(1, (f.time - f.t) / 1.4) : 0) - l.k) * Math.min(1, dt * (f ? 12 : 9));
++      l.k += ((f ? (f.rag ? RAG_LIGHT : Math.min(1, (f.time - f.t) / 1.4)) : 0) - l.k) * Math.min(1, dt * (f ? 12 : 9));
+       l.sort = l.d > 34 ? l.d + 1000 : l.d - 30;
+     }
+-    if (dt > 0) lampsOn = lampsOn.filter((l) => !l.oil || l.k > 0.02 || now.some((o) => o.id === l.oil));
++    if (dt > 0) lampsOn = lampsOn.filter((l) => !l.oil || l.k > 0.02 || lit.some((o) => o.id === l.oil));
+   }
+ 
+   function lamps(dt, t, g = null) {
+diff --git a/src/view/viewmodel.js b/src/view/viewmodel.js
+index d3161e2..294844c 100644
+--- a/src/view/viewmodel.js
++++ b/src/view/viewmodel.js
+@@ -504,7 +504,7 @@ export function makeViewmodel() {
+       scene.environmentRotation.setFromQuaternion(q);
+       st.flashT += dt;
+       // The fire of a shot on the hands; a burning fuse lends them a little, and it flickers.
+-      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && (st.shown === 'dynamite' || st.shown === 'oil') ? (st.shown === 'oil' ? 0.8 : 0.35) + 0.3 * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
++      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && (st.shown === 'dynamite' || st.shown === 'oil') ? (st.shown === 'oil' ? 0.3 : 0.35) + (st.shown === 'oil' ? 0.12 : 0.3) * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
+       if (!st.shown) return;
+       const G = guns[st.shown];
+       const W = (g.weapons.beat ? WEAPONS_BEAT : WEAPONS)[st.shown];
+@@ -739,6 +739,7 @@ export function makeViewmodel() {
+         G.barrels.rotation.x = -0.62 * st.breakK;
+       }
+       flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
++      if (st.shown === 'oil') flashLight.position.add(v.set(-0.03, 0.05, 0.05)); // out of the rag itself, in the middle of its flame
+     },
+     /** The muzzle the last shot left by: kept with the shot, for two guns have two. */
+     mouth: () => (st.shown ? guns[st.shown].muzzle : null),
+@@ -749,6 +750,8 @@ export function makeViewmodel() {
+     },
+     /** Virgil, AD's stick of dynamite out of the hand, once his file is in. */
+     stick: () => guns.dynamite.loose ?? null,
++    /** And his bottle of lamp oil. */
++    bottle: () => guns.oil.loose ?? null,
+     /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
+     zoom(g) {
+       const W = WEAPONS[g.weapons.current];

@@ -34,7 +34,7 @@ says what it does and its command; this is the short list.
 | `stage\grip.html` | closes the fingers on the grip and finds the thumb's places on the hammer, by measuring: `solve=1`, `show=rest\|over\|reach\|half\|pulled` | `work\hand\` |
 | `stage\pinch.html` | finds how a cartridge is held between thumb and finger and pushed home | `work\hand\` |
 | `stage\fx.html` | a gunfight frame by frame with the blood and the gunfire: `take=`, `at=`, `film=1`, `slow=`, `from=`, `to=`, `rig=1` (the hands with their clips) | `work\fx\` |
-| `stage\arms.html` | one of the new guns (`gun=rifle\|shotgun\|sawnoff\|longrifle\|knife\|heavy\|pair\|derringer\|dynamite\|lasso\|axe`): held, a clip as moments (`clip=`, several with commas, `n=`, `at=`), `alone=1`, `aimed=1` (right button), `glb=1` (the finished file, measured against the rig) | `work\arms\` |
+| `stage\arms.html` | one of the new guns (`gun=rifle\|shotgun\|sawnoff\|longrifle\|knife\|heavy\|pair\|derringer\|dynamite\|lasso\|axe\|oil`): held, a clip as moments (`clip=`, several with commas, `n=`, `at=`), `alone=1`, `aimed=1` (right button), `glb=1` (the finished file, measured against the rig) | `work\arms\` |
 | `tools\glb-small.mjs` | makes a `.glb` about 40 % smaller with nothing seen (directions, picture places, weights and turns in small whole numbers): `node tools/glb-small.mjs in.glb [out.glb]`. Run it after `arms-export.html` for the five guns of 2026-12-27 |
 | `stage\arms-bend.html` | how hard each wrist is bent in every clip (`hand=L\|R`, `gun=`, `clip=`; `spins=1&at=` tries a hand turned round what it holds) | the terminal |
 | `stage\pinch-point.html` | finds how a round is held to point on past the fingers | `work\hand\` |
