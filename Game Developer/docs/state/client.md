@@ -18,7 +18,8 @@ the sun, the mist at night and the shade of clouds that drifts over the land. `a
 beam of lit dust in every window and open door the sun stands on. `view.js` `light()` lets the eye need a
 moment out of a dark room and into one. A lamp that is shot goes out until the level starts anew (the glow,
 its light and its share of the walls' still light). A sky may say `clouds.much: 0` to have none of the great
-clouds (the lake's first light does). Not measured on a weak laptop.
+clouds (the lake's first light does), and `clouds.calm` (0 to 1) to have them lit softly by their broad form (Silver Stair).
+Not measured on a weak laptop.
 
 - `view.js`: the renderer, the camera, the passes. The world, then the gun in hand over it (its own small scene, so
   it never pokes through a wall), then a soft bloom, then the screen's own finish (a light vignette and grain).

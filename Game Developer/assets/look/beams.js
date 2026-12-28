@@ -5,11 +5,12 @@
 //   beams.update(dt, doorOpen, eye, out)          doorOpen(i): is the level's door i open now
 // One draw for all of them. A beam is the opening pushed along the light until it meets the floor: a slanted box. The shader asks how
 // many metres of that box the eye looks through, so a beam is thick where it is deep and has the window's own firm edges.
+import { AIR } from './air.js';
 import { AdditiveBlending, BoxGeometry, Color, FrontSide, InstancedBufferAttribute, InstancedMesh, Matrix4, ShaderMaterial, Vector3 } from 'three';
 
 const VERT = `attribute vec4 beam; varying vec3 vP; varying vec3 vW; flat varying vec3 vE; flat varying vec4 vB;
 void main() { vP = position + 0.5; vec4 w = instanceMatrix * vec4( vP, 1.0 ); vW = w.xyz; vE = ( inverse( instanceMatrix ) * vec4( cameraPosition, 1.0 ) ).xyz; vB = beam; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const FRAG = `precision highp float; varying vec3 vP; varying vec3 vW; flat varying vec3 vE; flat varying vec4 vB; uniform vec3 uColor, uSun; uniform float uTime;
+const FRAG = `precision highp float; varying vec3 vP; varying vec3 vW; flat varying vec3 vE; flat varying vec4 vB; uniform vec3 uColor, uSun; uniform float uTime; uniform vec4 airU[ 6 ];
 void main() {
   vec3 d = vP - vE, way = vW - cameraPosition; d += step( abs( d ), vec3( 1e-5 ) ) * 1e-5; vec3 a = - vE / d, b = ( 1.0 - vE ) / d, lo = min( a, b ), hi = max( a, b );
   float t0 = max( max( lo.x, lo.y ), max( lo.z, 0.0 ) ), t1 = min( hi.x, min( hi.y, hi.z ) );
@@ -19,12 +20,15 @@ void main() {
   float streak = 0.86 + 0.14 * sin( q.x * 23.0 + sin( q.y * 9.0 + uTime * 0.13 ) * 1.4 );
   float see = 0.55 + 0.9 * pow( max( dot( way / m, uSun ), 0.0 ), 2.0 );
   float k = ( 1.0 - exp( - deep * 1.1 ) ) * mix( 1.0, 0.3, smoothstep( 0.0, 1.0, q.z ) ) * bars * streak * see * vB.x * smoothstep( 0.05, 0.6, t0 * m );
+  if ( airU[ 5 ].z > 0.5 ) { // seen through a sea of cloud (air.js, "deep") it is lost as the houses are
+    float r = airU[ 4 ].x, y0 = cameraPosition.y - airU[ 4 ].y, y1 = y0 + way.y, a = min( y1, 0.0 ) - min( y0, 0.0 ) + ( exp( - r * max( y0, 0.0 ) ) - exp( - r * max( y1, 0.0 ) ) ) / r; k *= exp( - airU[ 3 ].w * m * a / ( abs( way.y ) > 0.05 ? way.y : 0.05 ) );
+  }
   gl_FragColor = vec4( uColor * k, 1.0 );
 }`;
 const MAX = 160;
 
 export function makeBeams() {
-  const box = new BoxGeometry(1, 1, 1), data = new InstancedBufferAttribute(new Float32Array(MAX * 4), 4), uniforms = { uColor: { value: new Color() }, uSun: { value: new Vector3() }, uTime: { value: 0 } }; box.setAttribute('beam', data);
+  const box = new BoxGeometry(1, 1, 1), data = new InstancedBufferAttribute(new Float32Array(MAX * 4), 4), uniforms = { uColor: { value: new Color() }, uSun: { value: new Vector3() }, uTime: { value: 0 }, airU: { value: AIR } }; box.setAttribute('beam', data);
   const mesh = new InstancedMesh(box, new ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: AdditiveBlending, side: FrontSide, fog: false }), MAX);
   mesh.name = 'beams'; mesh.count = 0; mesh.frustumCulled = false; mesh.renderOrder = 6; mesh.castShadow = mesh.receiveShadow = false;
   let list = []; const M = new Matrix4(), U = new Vector3(), V = new Vector3(), W = new Vector3();

@@ -8,7 +8,7 @@ import { recut, farShade, snowRock } from './rock.js';
 import { plant, pines } from './pines.js';
 import { cloudSea } from './cloud.js';
 import { peaks } from './peaks.js';
-import { noise, fold, sm, lerp, min, max, hypot, abs, floor } from './bits.js';
+import { noise, fold, some, sm, lerp, clamp, min, max, hypot, abs, floor } from './bits.js';
 
 /** How far a place lies from everything that is walked, or that has to meet the rock exactly (a mouth, the ore cart's way). */
 function nearOf(level) {
@@ -30,7 +30,7 @@ function outline(level) {
 export function makeAlpine({ renderer, skyLit, sunVector, air, lean = false }) {
   return { build(level, world, def) {
     const group = new T.Group(), own = [], old = {}, hid = [], count = {}, S = level.snow; group.name = 'alpine'; world.traverse((o) => { if (/^(land-rock|cloud-sea)$/.test(o.name)) old[o.name] = o; });
-    const near = nearOf(level), sun = sunVector(def.sun.azimuth, def.sun.height), [x0, z0, x1, z1] = level.bounds, mid = [(x0 + x1) / 2, 30], hide = (o) => { if (o) { o.visible = false; hid.push(o); } }, rock = old['land-rock'], top = new Map(), T4 = (x, z) => `${floor(x / 4)},${floor(z / 4)}`;
+    const near = nearOf(level), sun = sunVector(def.sun.azimuth, def.sun.height), [x0, z0, x1, z1] = level.bounds, mid = [(x0 + x1) / 2, 30], hide = (o) => { if (o) { o.visible = false; hid.push(o); } }, rock = old['land-rock'], top = new Map(), T4 = (x, z) => `${floor(x / 4)},${floor(z / 4)}`, T32 = (x, z) => `${floor(x / 32)},${floor(z / 32)}`;
     // Where the ore cart rides in, the land itself stood across the tunnel's mouth: its box is cut out of the rock, as deep as the first of the caves.
     const holes = (level.land.mouths ?? []).filter((m) => m.track).flatMap(({ rect: [a, b, c, d], y0, y1 }) => [[a + 0.05, y0 + 0.05, b - 2.4, c - 0.05, y1 - 0.4, d + 6], [a - 0.9, y0 - 0.5, b - 11, c + 0.9, y1 + 0.4, b - 2.4]]);
     let g = null; if (rock) {
@@ -39,9 +39,14 @@ export function makeAlpine({ renderer, skyLit, sunVector, air, lean = false }) {
       const list = plant(g, { near, low: S.cloud + 6, high: 190, clear: 5, reach: 300, tries: 9000, many: lean ? 160 : 330, grove: (x, z) => sm(0.42, 0.72, noise(x * 0.03 + 5, z * 0.03 + 2)) }), wood = pines(T, skyLit, list), shade = farShade(T, renderer, [{ geometry: g, matrixWorld: new T.Matrix4(), updateMatrixWorld() {} }, ...wood.children], sun), m = new T.Mesh(g, snowRock(T, skyLit, shade)); m.name = 'alpine:rock'; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m, wood); own.push(g, m.material, shade, { dispose: m.material.userData.dispose }, ...wood.children.map((q) => q.geometry), wood.children[0].material);
       count.rock = [rock.geometry.attributes.position.count / 3, g.attributes.position.count / 3]; count.pines = [list.length, wood.children.reduce((n, q) => n + (q.count * q.geometry.attributes.position.count) / 3, 0)];
     }
-    const ways = (level.lifts ?? []).filter((l) => l.look === 'cart').map((l) => l.wayOf.points), cart = (z, r) => ways.length ? min(...ways.map((w) => { let y = 1e9; for (let i = 1; i < w.length; i++) for (const q of [z - r, z, z + r]) { const [a, b] = [w[i - 1], w[i]]; if ((q - a.z) * (q - b.z) <= 0) y = min(y, a.z === b.z ? min(a.y, b.y) : lerp(a.y, b.y, (q - a.z) / (b.z - a.z))); } return y; })) : 1e9;
-    hide(old['cloud-sea']); const ropes = S.ropes ?? [0], sea = cloudSea(T, { y: S.cloud, sun, air, mid, rise: (x, z) => 9 * sm(26, 90, abs(x)) * sm(170, 60, abs(z - 20)) - 1.5 * sm(16, 4, abs(x)), open: (x, y, z, r) => (top.get(T4(x, z)) ?? -99) < y + r * 0.4, clear: (x, y, z, r) => abs(x) - r > max(...ropes.map(abs)) + 2.2 || y + r < cart(z, r) - 1.1, lean }); group.add(sea); count.cloud = [sea.userData.balls, sea.userData.triangles]; for (const q of [sea, sea.children[0]]) own.push(q.geometry, q.material);
+    hide(old['cloud-sea']); // the sea lies flat and low where the rock comes up out of it, and under the streets; it swells up on both sides of the way in
+    const land = [], L = level.land ?? {}; for (const [k, y] of top) if (y > S.cloud - 3) { const [i, j] = k.split(',').map(Number); land.push([i * 4 + 2, j * 4 + 2]); } const cell = new Map(); for (const q of land) { const k = T32(q[0], q[1]); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(q); }
+    const shore = (x, z) => { let d = 60; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const q of cell.get(T32(x + i * 32, z + j * 32)) ?? []) d = min(d, hypot(q[0] - x, q[1] - z)); return d; };
+    const under = [...(L.decks ?? []).map((q) => q.rect), ...(L.stands ?? []).map((q) => [q.x - q.w / 2, q.z0, q.x + q.w / 2, q.z1])], legs = (x, z) => { let d = 60; for (const r of under) d = min(d, hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - z, 0, z - r[3]))); return d; };
+    // the drifts of mist beside the cable, from the foot of it to where it comes out
+    const drifts = [], cable = (level.lifts ?? []).find((l) => l.look === 'cart')?.wayOf.points; if (cable) for (let i = 0; i < (lean ? 18 : 34); i++) { const t = (i + 0.5) / (lean ? 18 : 34), y = lerp(cable[0].y - 1, S.cloud + 5, t), a = cable.findIndex((p, k) => k && p.y >= y), [p, q] = [cable[max(0, a - 1)], cable[max(1, a)]], z = lerp(p.z, q.z, clamp((y - p.y) / (q.y - p.y || 1))) - 6 - 12 * some(i, 1), side = i % 2 ? 1 : -1; drifts.push([p.x + side * (5 + 13 * some(i, 2) ** 1.4), y + 2 + 5 * (some(i, 3) - 0.4), z, 5 + 5 * some(i, 4), some(i, 5), 0.34 + 0.2 * some(i, 6), 0.34 + 0.3 * some(i, 7), i % 5 < 2 ? 0 : 1]); }
+    const sea = cloudSea(T, { renderer, y: S.cloud - 3.5, sun, air, mid, mist: { ...def.air.mist }, drifts, lean, layout: (x, z) => { const a = sm(2, 34, shore(x, z)), b = sm(0, 26, legs(x, z)), e = sm(645, 520, max(abs(x - mid[0]), abs(z - mid[1]))); const way = sm(30, 9, abs(x) + 0.35 * max(0, z - 118)); return [e * (lerp(-2.4, 0, a) + lerp(-1.2, 0, b) + 4 * a * sm(30, 90, abs(x)) * sm(190, 70, abs(z - 20)) - 0.8 * way), lerp(1, lerp(0.15, 1, a) * lerp(0.45, 1, b) * lerp(1, 0.12, way), e)]; } }); group.add(sea.group); own.push(sea); count.cloud = sea.triangles;
     const far = peaks(T, skyLit, { mid }); group.add(far); own.push(far.geometry, far.material); count.peaks = far.geometry.attributes.position.count / 3;
-    return { group, count, update(eye, here, t) { sea.userData.time.value = t; }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
+    return { group, count, update(eye, here, t) { sea.update(eye, t); }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
   } };
 }

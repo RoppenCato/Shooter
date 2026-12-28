@@ -667,10 +667,20 @@ plan that is `dug` and not drawn yet. Seen in the pane at 1920 by 1080: 238 to 3
 
 ## The town in the snow (`assets/models/alpine/`, Virgil, AD, copied 2026-12-27 from his `out\silver-stair`)
 
-Code, 35 KB, no pictures: the rock cut into big uneven faces with the snow lying on it in patches, 330 pines, the sea of cloud (16 000 round balls), eleven peaks far off.
+Code, no pictures of its own: the rock cut into big uneven faces with the snow lying on it in patches, 330 pines, the sea of cloud, eleven peaks far off.
 Built by `view.js` for a level with `snow`; it finds the meshes `land-rock` and `cloud-sea` by name, hides them and stands in their place. What must meet the rock exactly
 goes into `land.keep`. The light is the sky `alpine` in `look.json`; its mist lies at the cloud's height, so the two move together. `lean` (the low quality) thins it.
 Measured 2026-12-27 at 1920 by 1080: 530 to 920 draws, 680 000 to 730 000 triangles (before his rock: up to 865 000). The most draws are seen from the cable cart.
+
+**The clouds are new since 2026-12-28** (Robin: "The clouds were also buggy at the start. The clouds look kinda crap tbh."; Virgil, AD's `out\clouds`, commit 59bf1c4, `NOTES-clouds.md` and
+`clouds-before-after.jpg` beside the code). He rides up through mist, which is the game's own air: `air.mist` of `alpine` in `look.json` with `deep` (`air.js`), as thick all the way down under
+its height. Over it lies one soft net that goes with the eye, with soft heaps on it (`cloud.js`; the colours are `CLOUD` at its top). The sunbeams fade in the mist (`beams.js`). The great cloud
+in the sky is lit softly by `clouds.calm` in `look.json` and the small strip `clouds-soft.webp` (14 KB, fetched only when a sky asks). The grey shell and the grey haze in `snow.js` and
+`view.js` are gone, and the level's `snow.thick` with them. How it looks is Virgil, AD's choice; Robin has not judged it yet.
+Measured the same day on Robin's PC at 1920 by 1080, with the clouds and without: on Low the graphics card needs at most 0.03 ms more of about 0.7 ms a frame; on High no difference that stands
+out from the noise (6 to 8 ms a frame, in a pane that was not shown). Triangles: the sea is 149 000 on High and 64 000 on Low; the ride's worst view is 945 000, **a little over the 900 000 on
+High** (allowed, mine: it costs next to nothing), 813 000 on Low. Not tried on a weak laptop: Virgil, AD's frame with no graphics card at all went from about 95 to 210 ms (Low, 960 by 540),
+so there the clouds are the first thing to thin (`half` 36 in `cloud.js`).
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
 (`src/view/snow.js`, `rails.js`), and since 2026-12-28 the five signposts (`signTexture` there; asked for in his hand).

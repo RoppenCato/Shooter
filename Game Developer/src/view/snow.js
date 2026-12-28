@@ -1,5 +1,5 @@
 // The picture of a town on a cliff in the snow (a level's "snow"): the beams its streets stand on, the cable with its towers
-// and wheels, the carts, the sea of cloud under it all and the thick of it, the flakes in the air, the snow that comes
+// and wheels, the carts, the sea of cloud under it all, the flakes in the air, the snow that comes
 // down, the traps, the ice. Robin, 2026-12-27: "I like town on a cliff. Would be cool if you enter by going in on a cable
 // cart up the mountain", "I like the big beams under the houses making it look fragile yet well built." All of it is
 // Wade, GD's stand-in until Virgil, AD's.
@@ -210,12 +210,6 @@ export function makeSnow(level, mats, probe) {
   const rng = makeRng(level.seed + 3);
   group.add(cloudSea(level));
 
-  // In the thick of the cloud: a shell of its grey, 26 m round him. What is nearer stands before it.
-  const shell = new THREE.Mesh(new THREE.SphereGeometry(26, 24, 14), new THREE.MeshBasicMaterial({ color: '#c6cfda', side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
-  shell.renderOrder = -9;
-  shell.frustumCulled = false;
-  group.add(shell);
-
   // The carts, and the wheels the rope goes round.
   // Virgil, AD's, and his traps. A cart's lantern that lights the way is a lamp like the others, only that it goes along.
   const made = makeCarts({ Batch, mats });
@@ -421,15 +415,7 @@ void main() {
   return {
     group,
     lamps,
-    /** How deep in the cloud the eye is, 0 to 1. */
-    thick(y) {
-      const t = Math.min(1, Math.max(0, (S.cloud + 2.6 - y) / 4.6));
-      return t * t * (3 - 2 * t);
-    },
     update(g, alpha, dt, t, camera, open, fx, heightPx) {
-      shell.position.copy(camera.position);
-      shell.material.opacity = this.thick(camera.position.y);
-      shell.visible = shell.material.opacity > 0.004;
       flakes.material.uniforms.uEye.value.copy(camera.position);
       flakes.material.uniforms.uT.value = t;
       flakes.material.uniforms.uSize.value = heightPx / (2 * Math.tan((camera.fov * Math.PI) / 360));
@@ -502,7 +488,6 @@ void main() {
     },
     dispose() {
       group.traverse((o) => o.geometry?.dispose());
-      shell.material.dispose();
       flakes.material.dispose();
       heap.dispose();
       ice.dispose();

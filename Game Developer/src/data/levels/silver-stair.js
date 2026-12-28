@@ -330,7 +330,7 @@ export default {
   sky: 'alpine',
   rails: { ore: { under: RAIL, bents } },
   // `falls`: ice to look at, `pit`: where the day comes down into the hall.
-  snow: { signs: [{ text: 'MOUNTAIN CABLE CO.', at: [0, DECK + 6.1, TOP.front + 0.16], w: 5.6, h: 0.92 }], falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, thick: 0.085, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, posts: POSTS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel, over: { y: DECK + 12.3, z: 3.1, r: 3.3, foot: DECK + 5.6 } }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
+  snow: { signs: [{ text: 'MOUNTAIN CABLE CO.', at: [0, DECK + 6.1, TOP.front + 0.16], w: 5.6, h: 0.92 }], falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, posts: POSTS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel, over: { y: DECK + 12.3, z: 3.1, r: 3.3, foot: DECK + 5.6 } }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
   seed: 1886,
   stacks: houses.flatMap((h) => (CLIFF[h.plan].smokes ?? []).filter((_, i) => !i).map(([x, y, z]) => ({ at: [h.at[0] + x, h.y + y, h.at[1] + z], kind: 'smoke', size: 0.32, pale: 0.85 }))).filter((_, i) => i % 2 === 0),
   par: 1140,

@@ -153,7 +153,6 @@ function sstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
-const CLOUD_GREY = new THREE.Color('#c6cfda');
 export function createView(canvas, opts = {}) {
   const quality = QUALITY[opts.quality] ?? QUALITY.high;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -937,13 +936,6 @@ export function createView(canvas, opts = {}) {
         under = sunk;
         scene.fog.color.set(under ? '#1f4a4a' : def.haze.color);
         scene.fog.density = under ? 0.2 : def.haze.density * (level.haze ?? 1);
-      }
-      // In the thick of the cloud under a town on a cliff one sees a few steps; over it the air is clear.
-      if (world.snow) {
-        const k = world.snow.thick(camera.position.y);
-        scene.fog.color.set(def.haze.color).lerp(CLOUD_GREY, k);
-        const thin = def.haze.density * (level.haze ?? 1);
-        scene.fog.density = thin + (level.snow.thick - thin) * k * k;
       }
       camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2] + sway);
       zoomNow = vm.zoom(g);
