@@ -1,0 +1,70 @@
+diff --git a/src/data/cliff.js b/src/data/cliff.js
+index 92f64c3..bdce0cc 100644
+--- a/src/data/cliff.js
++++ b/src/data/cliff.js
+@@ -386,7 +386,8 @@ export const CLIFF = {
+   'cliff-lower': lower,
+   'cliff-wheelhouse': wheelhouse,
+   'cliff-stamps': stamps,
+-  'cliff-church': again(LAKE['lake-church'], '#eee3cc'),
++  // (its spire, its cross and its bell are Virgil, AD's: assets/models/alpine/church.js)
++  'cliff-church': (({ trim, ...p }) => ({ ...p, trim: trim.filter((q) => !((q.hip || q.up) && q.y0 > 8)) }))(again(LAKE['lake-church'], '#eee3cc')),
+   'cliff-lodge': again(LAKE['lake-inn'], '#8a5a3c'),
+   // The streets' houses, no two alike.
+   'cliff-store': store,
+diff --git a/src/view/snow.js b/src/view/snow.js
+index c485096..299c4fd 100644
+--- a/src/view/snow.js
++++ b/src/view/snow.js
+@@ -280,38 +280,6 @@ export function makeSnow(level, mats, probe) {
+     group.add(m);
+   }
+ 
+-  // Signposts: a pole, a cap of snow, and boards that end in a point, each turned the way it says. A stand-in until Virgil, AD's.
+-  const pole = stepLit(new THREE.MeshLambertMaterial({ color: '#6b4a33' }));
+-  const cap = snowy({ color: '#e6ecf4' });
+-  for (const p of S.posts ?? []) {
+-    const add = (geometry, mat, y, more = {}) => {
+-      const m = new THREE.Mesh(geometry, mat);
+-      m.position.set(p.at[0], p.y + y, p.at[1]);
+-      Object.assign(m, { castShadow: true, receiveShadow: true, ...more });
+-      group.add(m);
+-      return m;
+-    };
+-    add(new THREE.BoxGeometry(0.17, 3.1, 0.17), pole, 1.55);
+-    add(new THREE.SphereGeometry(0.17, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), cap, 3.09);
+-    p.boards.forEach(([text, to], i) => {
+-      const [w, h] = [0.66 + text.length * 0.125, 0.34];
+-      const shape = new THREE.Shape([[-0.22, -h / 2], [w - 0.2, -h / 2], [w, 0], [w - 0.2, h / 2], [-0.22, h / 2]].map(([x, y]) => new THREE.Vector2(x, y)));
+-      const g = new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
+-      const m = add(g, pole, 2.8 - i * 0.42);
+-      m.rotation.y = Math.atan2(-(to[1] - p.at[1]), to[0] - p.at[0]);
+-      // The words on both sides, read from left to right on each.
+-      for (const side of [1, -1]) {
+-        const face = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.33, h * 0.86), stepLit(new THREE.MeshLambertMaterial({ map: signTexture(text) })));
+-        face.position.set((w - 0.33) / 2 + 0.12, 0, side > 0 ? 0.056 : -0.006);
+-        face.rotation.y = side > 0 ? 0 : Math.PI;
+-        m.add(face);
+-      }
+-      const lid = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, 0.045, 0.1), cap);
+-      lid.position.set((w - 0.4) / 2, h / 2 + 0.015, 0.025);
+-      m.add(lid);
+-    });
+-  }
+-
+   // Banks of shovelled snow, and the ice he can climb.
+   const heap = snowy({ color: '#ccd3df' }); // its steep sides meet the low sun square on: at the full white they glared
+   for (const [x, z, w, d, y] of S.banks ?? []) {
+diff --git a/src/view/view.js b/src/view/view.js
+index 1037f34..453344b 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -235,7 +235,7 @@ export function createView(canvas, opts = {}) {
+   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
+   const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
+   // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
+-  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean: !!quality.lean });
++  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint: houses.own, lean: !!quality.lean });
+   // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
+   const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
+   // Virgil, AD's train under way: the wheels, the track, the land that runs past, the smoke (assets/models/train).
