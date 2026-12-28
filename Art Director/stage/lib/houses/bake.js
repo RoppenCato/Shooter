@@ -3,7 +3,7 @@
 // Rays against the plan's own boxes, through a grid. Run from tools\houses-light.mjs, never in the game.  Virgil, AD, 2026-12-24.
 const G = 1.0;
 export function makeRays(plan) {
-  const B = plan.boxes.concat(plan.things.flatMap((t) => t.boxes ?? [])), hard = plan.look.hard ?? B.length, [w, h, d] = plan.size, x0 = -w / 2 - 1, y0 = -0.5, z0 = -d / 2 - 1, nx = Math.ceil((w + 2) / G), ny = Math.ceil((h + 2) / G), nz = Math.ceil((d + 2) / G), cells = Array.from({ length: nx * ny * nz }, () => []);
+  const B = plan.boxes.concat(plan.things.flatMap((t) => t.boxes ?? [])), hard = plan.look.hard ?? B.length, soft = plan.look.soft ?? 0, [w, h, d] = plan.size, x0 = -w / 2 - 1, y0 = -0.5, z0 = -d / 2 - 1, nx = Math.ceil((w + 2) / G), ny = Math.ceil((h + 2) / G), nz = Math.ceil((d + 2) / G), cells = Array.from({ length: nx * ny * nz }, () => []);
   B.forEach((b, i) => { for (let y = Math.max(0, Math.floor((b[1] - y0) / G)); y <= Math.min(ny - 1, Math.floor((b[4] - y0) / G)); y++) for (let z = Math.max(0, Math.floor((b[2] - z0) / G)); z <= Math.min(nz - 1, Math.floor((b[5] - z0) / G)); z++) for (let x = Math.max(0, Math.floor((b[0] - x0) / G)); x <= Math.min(nx - 1, Math.floor((b[3] - x0) / G)); x++) cells[(y * nz + z) * nx + x].push(i); });
   const F = new Float32Array(B.length * 6); B.forEach((b, i) => { for (let k = 0; k < 6; k++) F[i * 6 + k] = b[k]; });
   const stamp = new Int32Array(B.length); let run = 0;
@@ -14,7 +14,7 @@ export function makeRays(plan) {
     while (t <= best) {
       if (ix >= 0 && iy >= 0 && iz >= 0 && ix < nx && iy < ny && iz < nz) { const c = cells[(iy * nz + iz) * nx + ix]; for (let q = 0; q < c.length; q++) { const i = c[q]; if (stamp[i] === run) continue; stamp[i] = run; const k = i * 6;
         let a = (F[k] - ox) / ux, b = (F[k + 3] - ox) / ux; if (a > b) { const e = a; a = b; b = e; } let lo = a, hi = b; a = (F[k + 1] - oy) / uy; b = (F[k + 4] - oy) / uy; if (a > b) { const e = a; a = b; b = e; } if (a > lo) lo = a; if (b < hi) hi = b; a = (F[k + 2] - oz) / uz; b = (F[k + 5] - oz) / uz; if (a > b) { const e = a; a = b; b = e; } if (a > lo) lo = a; if (b < hi) hi = b;
-        if (hi < lo || hi < 1e-4) continue; if (lo < 0) { if (i >= hard) continue; lo = 0; } if (lo < best) { best = lo; got = true; } } }
+        if (hi < lo || hi < 1e-4) continue; if (lo < 0) { if (i >= hard || hi < soft) continue; lo = 0; } if (lo < best) { best = lo; got = true; } } }
       else if ((sx > 0 ? ix >= nx : ix < 0) || (sy > 0 ? iy >= ny : iy < 0) || (sz > 0 ? iz >= nz : iz < 0)) break;
       if (tx < ty && tx < tz) { t = tx; tx += ax; ix += sx; } else if (ty < tz) { t = ty; ty += ay; iy += sy; } else { t = tz; tz += az; iz += sz; }
     }

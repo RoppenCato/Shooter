@@ -143,3 +143,9 @@ two at the lake.
 **The train's `light.bin`:** I changed nothing, because the built game does what the notes say. In a build I opened the menu, the lake and the train, and the
 file is fetched on the train only. The dev server does ask for `light.bin?import&url` on every page, for all three lights, but that is a line of 400 bytes with
 the address in it, not the file. If you saw the whole 116 KB somewhere else, tell me where.
+
+## 2026-12-28: the shade in fields too
+
+`land.js`, `leaf.js`, `dress.js` and `dressing.js` here are the newest, the same as in `out\wells\models\land\`. The plants' shade was one mesh for the whole level, always
+drawn; now each square of 42 metres has its own, and it costs the picture nothing: only the sun's shadow pass draws it. Read `out\wells\NOTES.md` for the numbers and for the
+one line of `view.js` that must change with it.
