@@ -1,0 +1,47 @@
+diff --git a/src/view/view.js b/src/view/view.js
+index 0991fcb..a56c8d7 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -77,4 +77,5 @@ import SIGNS from '../../assets/models/signs/signs.json';
+ import SIGN_PLACES from '../../assets/models/signs/places.js';
+ import { makeLow } from '../../assets/models/low/low.js';
++import { makeYard } from '../../assets/models/yard/yard.js';
+ import lowSheet from '../../assets/models/low/low.webp?url';
+ import LOW from '../../assets/models/low/low.json';
+@@ -272,4 +273,6 @@ export function createView(canvas, opts = {}) {
+   const low = makeLow({ file: lowSheet, data: LOW, plans: LOWWATER, dress: skyLit }); // the town under the dam: its boards, wallpaper, mud and weed (Virgil, AD)
+   let lowTown = null;
++  const yard = makeYard({ skyLit, paint: houses.own }); // wagons, wells, tents and what else stands about, in every level (Virgil, AD)
++  let yards = null;
+   let flood = null; // the dam and its water, in a level that has them (src/view/flood.js)
+   let rack = []; // what hangs on the wall in his house
+@@ -435,4 +438,5 @@ export function createView(canvas, opts = {}) {
+       if (boards) boards.dispose();
+       if (lowTown) { lowTown.dispose(); lowTown = null; }
++      if (yards) { scene.remove(yards.group); yards.dispose(); yards = null; }
+       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
+       if (grand) { scene.remove(grand.group); grand.dispose?.(); grand = null; }
+@@ -521,4 +525,6 @@ export function createView(canvas, opts = {}) {
+     boards.on = (what, at, strength) => onSign?.(what, at, strength);
+     scene.add(boards.group);
++    yards = yard.build(level, { sky: probe, dark }); // null where nothing of it stands
++    if (yards) scene.add(yards.group);
+     lowTown = low.build(level, { sky: probe }); // null in every level without its houses
+     if (lowTown) {
+diff --git a/src/view/world.js b/src/view/world.js
+index e2129f1..3c3915b 100644
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -17,4 +17,5 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+ import { Batch, chill, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
+ import { buildProp, clumpGeometry, rockGeometry, tuftGeometry, BUSH } from './props.js';
++import { YARD } from '../../assets/models/yard/yard.js';
+ import { signTexture, grassTexture } from './paint.js';
+ import { blockedAt, raycast } from '../sim/collide.js';
+@@ -862,5 +863,5 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+   buildCliffs(batch, level); // Virgil, AD's walls of rock, one for every `cliff` among the props
+   const loose = { sage: [], chamisa: [], grass: [] };
+-  for (const p of level.view.props) if (!(level.circus && ['hay', 'wagon', 'trough'].includes(p.kind)) && !(land && GROWN.has(p.kind)) && p.kind !== 'cliff' && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
++  for (const p of level.view.props) if (!YARD.has(p.kind) && !(land && GROWN.has(p.kind)) && p.kind !== 'cliff' && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
+ 
+   // The lamps and fires: a fitting for each, and the list the lights are dealt from.
