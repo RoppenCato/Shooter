@@ -246,6 +246,7 @@ export function makeViewmodel() {
   // the upper left and a little behind, in the fill's colour; it is gone in full sun.
   const room = new THREE.DirectionalLight('#ffffff', 0);
   room.position.set(-0.55, 0.75, 0.5);
+  // The sun first and the room light second: the metal's paint (steppaint.js) knows them by that order.
   scene.add(sun, sun.target, hemi, flashLight, room, room.target);
 
   const M = {

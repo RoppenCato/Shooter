@@ -1,0 +1,18 @@
+{
+  "name": "step_vault",
+  "category": "wave-20-stone",
+  "gain": 0.064,
+  "use": "what a vault gives back to a step: started with the step, the same moment, the same scale (a crouched one at a quarter), at the ear for his and placed for an outlaw's. The crypts, both dungeons, the cellar, a tunnel in the rock. No step in it",
+  "variations": [
+    {
+      "file": "step_vault_1.wav",
+      "seconds": 0.892,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_vault_2.wav",
+      "seconds": 0.963,
+      "peak_dbfs": -1
+    }
+  ]
+}

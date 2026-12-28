@@ -272,4 +272,4 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 
 | What | When | Now |
 | --- | --- | --- |
-| A boot on stone, his (`step_stone`) and an outlaw's (`outlaw_step_stone`) | crypts, dungeons, the cathedral, the hotel's cellar and forecourt, the caves | asked; the step on earth stands in |
+| A boot on stone, his (`step_stone`) and an outlaw's (`outlaw_step_stone`) | crypts, dungeons, the cathedral, the hotel's cellar and forecourt, the caves | **in, 2026-12-29**, wave-20-stone, with a wet pair and what a vault gives back |

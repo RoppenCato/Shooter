@@ -159,3 +159,5 @@ node tools/shot.js "stage/export.html"                          the .glb and the
 node tools/shot.js "stage/gun.html?clip=reloadRound"            one clip as a sheet of moments (&glb=1 for the file itself, &check=1 to measure it)
 node tools/shot.js "stage/fx.html?take=1&rig=1&fps=60&film=1&nolabel=1" --wait 600     the frames of the film; &slow=4&from=4.6&to=5.75 for a slow stretch; &end=quick for the quick last round
 ```
+
+**2026-12-29:** `steppaint.js` is new: metal and glass mirror the place he stands in. How: `out\metal\NOTES.md`.

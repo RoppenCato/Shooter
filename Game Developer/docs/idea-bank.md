@@ -243,6 +243,7 @@ and built). The rest are Wade, GD's, none decided:
 46. **A bow.** Silent and far, where the knife is silent and near. Mouse 2 a burning arrow, for lamps, hay and canvas. Cost: the draw of the string; fire, if it is to spread.
 47. **The wanted men's own things.** Bring one down and what he fought with is yours: Rook's sabre, Shrike's mallet. Virgil, AD has modelled both. Cost: a swing for each hand,
     and a save of what he has.
+- **One step too many** (Hank, SD, 2026-12-29): in the lower dungeon under All Souls, twice at most, when he stops walking, one more step is heard behind him, and nobody is there. The sounds are in the game already. For Robin.
 
 ## Decided (moved to the brief; kept here as a record)
 

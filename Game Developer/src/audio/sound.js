@@ -294,6 +294,10 @@ export function makeSound(opts = {}) {
       if (near.length) loadStart('wave-10-weapons/weapon_found');
       // Hay under him sounds the same in every level that has some (Hank, SD's, 38 KB).
       if (g.world.boxes.some((b) => b.mat === 'hay')) for (const n of ['land_hay', 'step_hay']) loadStart(`wave-11-ranch/${n}`);
+      // Water, the same: he wades, swims and shoots into it in more places than by the lake (Hank, SD's wave-5-lake).
+      if (g.level.water) for (const n of ['step_water', 'step_bridge', 'splash_in', 'swim_stroke', 'ball_water']) loadStart(`wave-5-lake/${n}`);
+      // Stone under him, the same (124 KB): the floor of a church, a cellar, a crypt.
+      if (g.level.air?.stone || g.level.land?.caves?.length || g.world.boxes.some((b) => b.mat === 'stone')) loadStart('wave-20-stone');
     }
     // The wick: from a quarter of a second after the match until he lets go of it, or it goes off.
     const burns = w.lit !== null && w.lit !== undefined && w.lit > 0.25 && w.current !== 'oil';
@@ -1510,13 +1514,12 @@ export function makeSound(opts = {}) {
     }, 1200);
   }
   /** Which of the four he is in. */
-  const ward = (g) => {
+  const ward = (g, p = g.player) => {
     const e = g.level.ear.graves;
-    const p = g.player;
     if (p.y < e.low) return 'low';
     if (p.y > e.floor - 1.5 && inRect(e.church, p.x, p.z)) return 'nave';
     if (p.z < e.vault && p.y < e.floor - 1.5) return 'nave';
-    return p.y < e.floor - 10 || (p.z < e.face && caveAt(g)) ? 'crypt' : 'hill';
+    return p.y < e.floor - 10 || (p.z < e.face && caveAt(g, p)) ? 'crypt' : 'hill';
   };
   /** How loud the organist is where he stands (of his file's gain), and how thin: 0 to 1. */
   function organAt(g, where) {
@@ -1739,8 +1742,7 @@ export function makeSound(opts = {}) {
     return !!h && h.box.mat !== 'edge';
   };
   /** Which cave he is in: null out of doors, 1 between the rock walls of a tunnel, 2 in a hall, where they stand far off. */
-  const caveAt = (g) => {
-    const p = g.player;
+  const caveAt = (g, p = g.player) => {
     let in_ = null;
     for (const c of g.level.land?.caves ?? []) {
       if (!inRect(c.rect, p.x, p.z) || p.y < c.y - 0.5 || p.y > c.top) continue;
@@ -1749,6 +1751,22 @@ export function makeSound(opts = {}) {
     }
     return in_;
   };
+  /**
+   * What the place he (or a man `p`: x, y, z) stands in gives back to a step on stone (Hank, SD's wave-20-stone): a vault's short answer
+   * in a crypt, a dungeon, a cellar or a tunnel, a nave's long one in a cathedral or a hall in the rock, nothing under the sky.
+   */
+  const roomOf = (g, p = g.player) => {
+    if (g.level.ear?.graves) {
+      const at = ward(g, p);
+      return at === 'hill' ? null : at === 'nave' ? 'step_nave' : 'step_vault';
+    }
+    const cave = caveAt(g, p);
+    if (cave) return cave === 2 ? 'step_nave' : 'step_vault';
+    const u = g.level.air?.under;
+    return u && inRect(u.rect, p.x, p.z) && p.y < u.below ? 'step_vault' : null;
+  };
+  /** Is the stone wet under him: the lower dungeon, where the floor is not under water. */
+  const wetStone = (g, p = g.player) => !!g.level.ear?.graves && ward(g, p) === 'low';
   /**
    * Does a boot come down on stone here? A thing of stone, the rock of a cave or a dungeon cut into the land, or ground
    * the level says is paved (`air.stone`: rings [x, z, r] and squares [x0, z0, x1, z1]). Bare rock out of doors is not: it lies under dust.
@@ -2556,8 +2574,12 @@ export function makeSound(opts = {}) {
       if (ev.mat === 'hay' && sample('step_hay', { gain: k })) return;
       if (g.level.snow && !riding(g) && !covered(g) && sample('step_snow', { gain: k })) return;
       if (wood && overWater(g) && sample('step_bridge', { gain: k })) return;
-      // Stone: asked of Hank, SD; until his file is there it is the step on earth.
-      if (SAMPLES.step_stone && onStone(g, ev.mat, g.player.x, g.player.y, g.player.z) && sample('step_stone', { gain: k })) return;
+      // Stone (Hank, SD's wave-20-stone), wet in the lower dungeon; and what the vault over him gives back, at the same instant.
+      if (onStone(g, ev.mat, g.player.x, g.player.y, g.player.z) && sample(wetStone(g) ? 'step_stone_wet' : 'step_stone', { gain: k })) {
+        const room = roomOf(g);
+        if (room) sample(room, { gain: k });
+        return;
+      }
       if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
       if (wood) tone({ dur: 0.07, gain: 0.14 * k, from: 150, to: 80 });
@@ -2583,6 +2605,11 @@ export function makeSound(opts = {}) {
       if (ev.mat === 'hay' && sample('bush_shake', { gain: 0.5 + 0.5 * k })) return void sample('land', { gain: 0.4 * k });
       if (yard?.inside && g.player.y > 2.5) creak(g, 0.3); // a loft gives a little under him
       if (g.level.snow && !covered(g) && sample('land_snow', { gain: k })) return;
+      if (onStone(g, ev.mat, g.player.x, g.player.y, g.player.z) && sample('land_stone', { gain: k })) {
+        const room = roomOf(g);
+        if (room) sample(room, { gain: 2.2 * k });
+        return;
+      }
       if (sample('land', { gain: k })) return;
       noise({ dur: 0.12, gain: 0.3 * k, from: 600, to: 120 });
       tone({ dur: 0.12, gain: 0.35 * k, from: 110, to: 45 });
@@ -3110,6 +3137,12 @@ export function makeSound(opts = {}) {
       if (what !== 'down' && what !== 'gun' && what !== 'hat' && what !== 'step') return;
       if (what === 'step') {
         const w = place(g, at[0], at[2], SMALL_NEAR);
+        // Rock between two floors: a metre up or down counts for as many as it does for the men's own ears (`muffle`).
+        const deep = Math.abs(at[1] - g.player.y) * g.level.muffle;
+        if (deep > 0) {
+          w.d = Math.hypot(w.d, deep);
+          w.k = 1 / (1 + (w.d / SMALL_NEAR) * (w.d / SMALL_NEAR));
+        }
         const loud = smallGain(w, STEP_END);
         if (loud <= 0) return;
         let nearer = 0;
@@ -3120,8 +3153,10 @@ export function makeSound(opts = {}) {
         if (nearer >= STEPS_HEARD) return;
         const below = raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);
         const mat = below?.box.mat;
+        const man = { x: at[0], y: at[1], z: at[2] };
+        const stone = !!bank.outlaw_step_stone && onStone(g, mat, man.x, man.y, man.z);
         const name = BULLET_WOOD.has(mat) && SAMPLES.outlaw_step_wood ? 'outlaw_step_wood'
-          : SAMPLES.outlaw_step_stone && onStone(g, mat, at[0], at[1], at[2]) ? 'outlaw_step_stone' : 'outlaw_step';
+          : stone ? (wetStone(g, man) ? 'outlaw_step_stone_wet' : 'outlaw_step_stone') : 'outlaw_step';
         const n = SAMPLES[name]?.files.length ?? 0;
         if (!n) return;
         const last = stepLast.get(id) ?? -1;
@@ -3130,6 +3165,9 @@ export function makeSound(opts = {}) {
         stepLast.set(id, index);
         const pace = Math.max(0.6, Math.min(1, STEP_WALK + ((1 - STEP_WALK) * (speed - 1.4)) / 1.6));
         sample(name, { index, gain: loud * pace, pan: w.pan });
+        // In a vault with him, his echo carries further than his boots, and says less of where he is. The nearest two only (Hank, SD).
+        const room = stone && nearer < 2 ? roomOf(g, man) : null;
+        if (room && room === roomOf(g)) sample(room, { gain: Math.sqrt(loud * pace), pan: w.pan / 3 });
         return;
       }
       const under = raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);

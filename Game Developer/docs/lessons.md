@@ -156,6 +156,8 @@ date. A number he has not judged is marked "pending".
     in Node before the next step, not only build.
 37. **A limit in a test is a guess too.** The test player was "still at" a door in All Souls after 900 seconds; its trace showed it on its way out, 14 seconds from the end. Rule: before the level is changed, or the limit, trace that one game; and write
     beside a raised limit what it was measured from.
+38. **A stand-in hides what is missing.** Two new levels never fetched the sounds of wading and swimming; the old made noise played in their place, no error, no silence, for a day. Rule: what a place needs is asked by what is in it (water, stone, hay), not
+    by a list each level keeps by hand; and a check in the page writes down which sounds really play.
 
 ## Harvested
 
@@ -171,3 +173,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-28: lessons 32 to 34, from the town under the dam, and Hank, SD's rule on sites that ask AI not to fetch (the template's mistakes 129 to 132).
 - 2026-12-28: lesson 35, from the scoped rifle (the template's mistake 133).
 - 2026-12-28: lesson 36 and the weapons' table, from the round through the levels and weapons (the template's mistakes 134 and 135).
+- 2026-12-29: lesson 38, from the boots on stone (the template's mistake 136).

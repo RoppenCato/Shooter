@@ -1,0 +1,28 @@
+{
+  "name": "outlaw_step_stone_wet",
+  "category": "wave-20-stone",
+  "gain": 0.148,
+  "use": "in the place of outlaw_step_stone there",
+  "variations": [
+    {
+      "file": "outlaw_step_stone_wet_1.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_stone_wet_2.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_stone_wet_3.wav",
+      "seconds": 0.158,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_stone_wet_4.wav",
+      "seconds": 0.166,
+      "peak_dbfs": -1
+    }
+  ]
+}

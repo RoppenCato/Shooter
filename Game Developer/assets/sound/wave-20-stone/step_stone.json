@@ -1,0 +1,28 @@
+{
+  "name": "step_stone",
+  "category": "wave-20-stone",
+  "gain": 0.202,
+  "use": "footstep on stone: his own boot, at the ear. A quiet step is the same file at a quarter, as step_dirt. Dry: where stone is also over his head, step_vault or step_nave goes with it",
+  "variations": [
+    {
+      "file": "step_stone_1.wav",
+      "seconds": 0.128,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_stone_2.wav",
+      "seconds": 0.136,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_stone_3.wav",
+      "seconds": 0.139,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_stone_4.wav",
+      "seconds": 0.142,
+      "peak_dbfs": -1
+    }
+  ]
+}

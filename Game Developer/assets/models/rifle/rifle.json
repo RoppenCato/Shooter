@@ -6,7 +6,7 @@
       "picture": "the gun"
     },
     "brass": {
-      "triangles": 532,
+      "triangles": 568,
       "colour": "#ffffff",
       "picture": "the gun"
     },
@@ -31,8 +31,8 @@
       "picture": "the hand: not in this file, take the map of `skin` in six-shooter.glb"
     }
   },
-  "triangles": 8510,
-  "points": 7201,
+  "triangles": 8546,
+  "points": 7273,
   "light": {
     "cuff": [
       0.058,
@@ -548,5 +548,5 @@
     "round",
     "case"
   ],
-  "bytes": 781568
+  "bytes": 803544
 }

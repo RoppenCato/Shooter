@@ -32,7 +32,7 @@ works.
 | --- | --- | --- |
 | `step_dirt` | `footstep`, any ground that is not wood | a crouched step is the same file at a quarter |
 | `step_planks` | `footstep` on floor, planks, roof or post | the same |
-| `step_stone` (asked of Hank, SD 2026-12-28; `step_dirt` till it is there) | `footstep` on stone | `onStone` in `sound.js`: a thing of stone, the rock floor of a cave or a dungeon, or ground the level calls paved (`air.stone`). `outlaw_step_stone` the same for an outlaw's boot |
+| `step_stone`, `step_stone_wet`, `land_stone` | `footstep` and `land` on stone | see "A boot on stone" below |
 | `jump` | `jump` | |
 | `land` | `land` | scaled by the speed of the fall, full from 10 m/s |
 | `door_open`, `door_close` | `door`, open or shut | at the ear when the player works it; from the doorway when an outlaw does. Half a second late when the door was unlocked in the same moment, so the key is heard first |
@@ -599,6 +599,19 @@ Fetched by its own level alone. The level says where the dam, its cracks, the be
 - **No song** (`song: null`) until Robin has picked. The slot is ready: silent from the fuse until the scow moves, half as loud while Tarr is under.
 
 All were seen to start in the running game (`dev.heard`), the burst and the bridge at the right moment; nobody has listened to them.
+
+## A boot on stone (`assets/sound/wave-20-stone/`, Hank, SD, copied whole 2026-12-29 from his commit 2c09e0a, without the MP3)
+
+Seven sounds, 124 KB, fetched when a level has stone, a cave or paving. Nobody has listened to them yet.
+
+- **What is stone** (`onStone` in `sound.js`): a thing of stone; the rock floor of a cave or a dungeon (`land.caves`); ground the level calls paved (`air.stone`: rings [x, z, r], squares [x0, z0, x1, z1]; today the hotel's forecourt).
+  Bare rock out of doors is earth. Snow and hay go before stone; under water it is `step_water`.
+- **Wet** (`wetStone`): the lower dungeon under All Souls has `step_stone_wet` and `outlaw_step_stone_wet`.
+- **The room** (`roomOf`): with each step on stone, at the same instant, `step_vault` (a crypt, a dungeon, a cellar, a tunnel) or `step_nave` (the cathedral, Pell's hall, a hall in the rock); under the sky nothing. A landing: 2.2 times. An outlaw's echo
+  at the square root of his step and a third of its pan, the nearest two, and only when he stands in the same kind of room.
+- **Between floors** (mine): in a level with `muffle` a metre of height counts for as many in the outlaws' steps too, so a man in the dungeon below is not heard as if he stood beside.
+- **Water** (mine, 2026-12-29): every level with `water` fetches the lake's steps, strokes, splash and ball. All Souls and Low Water had not, and played the stand-ins.
+- Hank, SD's idea, not made: once in a long while one step more behind him when he stops. In `docs/idea-bank.md`.
 
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
