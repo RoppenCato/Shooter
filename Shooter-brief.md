@@ -183,7 +183,10 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **The music** (Robin, 2026-12-28, in Hank, SD's chat, of three new songs after four examples of his own): "Yeah this is the kind of
   music I want. Make fitting songs for all the levels, the ranch and the main menu (main theme)", and of the nine: "Use the new songs, and archive
   the six older ones. Add them to the game". Each level, the ranch and the menu has its own.
-- **The sound effects**: not asked yet (open question 11). Western, of the time and the place.
+- **The sound effects**: how they should sound in general is not asked yet (open question 11). Western, of the time and the place.
+  Decided one by one, in Hank, SD's chat: real recordings may be fetched ("Download sounds you need", Robin, 2026-12-27); the clown's laugh is
+  "funny and creepy" and stays (Robin, 2026-12-27); in the great tent the clown laughs after the cheer, and a ball into iron sounds
+  as it does ("Stove, and let him laugh after the cheer", Robin, 2026-12-28).
 
 ## The work
 
