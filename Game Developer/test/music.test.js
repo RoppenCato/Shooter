@@ -4,7 +4,7 @@ import { LEVELS } from '../src/data/levels/index.js';
 import RANCH from '../src/data/ranch.js';
 import { readLevel } from '../src/sim/level.js';
 import { SAMPLES } from '../src/audio/samples.js';
-import { beside, inKey, makeMusic } from '../src/audio/music.js';
+import { beside, givesWay, inKey, makeMusic } from '../src/audio/music.js';
 
 // A sound card of paper: a clock turned by hand, and knobs that go where they are told.
 function card() {
@@ -62,8 +62,13 @@ describe('the songs', () => {
     expect(SAMPLES[level.song].beat).toBeCloseTo(level.train.rail / level.train.speed, 6);
   });
 
-  it('is gone beside the organ and whole again a street away; a star rings in its key', () => {
-    expect([beside(0), beside(8), beside(16.5), beside(25), beside(Infinity)]).toEqual([0, 0, 0.5, 1, 1]);
+  it('the song and the carousel\'s organ are never heard together', () => {
+    expect([beside(0), beside(17), beside(23), beside(29), beside(Infinity)]).toEqual([0, 0, 0.5, 1, 1]);
+    expect([givesWay(0), givesWay(9), givesWay(14.5), givesWay(20), givesWay(Infinity)]).toEqual([1, 1, 0.5, 0, 0]);
+    for (let d = 0; d < 60; d += 0.25) expect(Math.min(beside(d), givesWay(d)), `${d} m`).toBeLessThan(0.15);
+  });
+
+  it('a star rings in its key', () => {
     const stars = [[0, 0.9], [47, 1], [64, 0.9]];
     expect([inKey(stars, 0), inKey(stars, 50), inKey(stars, 64), inKey(null, 9)]).toEqual([0.9, 1, 0.9, 1]);
   });

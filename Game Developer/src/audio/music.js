@@ -19,8 +19,11 @@ const END = 0.7; // down as the level is won
 const AWAY = 0.8; // down as he goes to another place; the next song begins after it
 const LIFT = 4; // the slider was moved in a pause: the song at its full for so long, to be judged (mine)
 
-/** How much of the song is left `d` metres from something that plays a tune of its own (the carousel's organ). */
-export const beside = (d) => Math.max(0, Math.min(1, (d - 8) / 17));
+// Two tunes in two keys are never heard together (Hank, SD, 2026-12-28): `d` metres from something that plays its own
+// (the carousel's organ), how much is left of the song, and how much of the other tune where a song is on. Between the
+// two lies a quiet ring, some 15 to 20 m out, with only the machines in it: that is meant.
+export const beside = (d) => Math.max(0, Math.min(1, (d - 17) / 12));
+export const givesWay = (d) => Math.max(0, Math.min(1, (20 - d) / 11));
 
 /** At which rate the stars' strings ring in the song's key, `at` seconds into it. `stars`: [[from second, rate], ...]. */
 export function inKey(stars, at) {

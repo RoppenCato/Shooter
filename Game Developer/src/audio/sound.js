@@ -14,7 +14,7 @@ import { LEVELS } from '../data/levels/index.js';
 import RANCH from '../data/ranch.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
-import { makeMusic } from './music.js';
+import { givesWay, makeMusic } from './music.js';
 import { CAR, CARS, ENGINE } from '../data/cars.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
@@ -95,6 +95,7 @@ export function makeSound(opts = {}) {
   let quiet = false; // another window is in front, and the player wants no sound then
   let noiseBuf = null;
   let music = null; // the songs (src/audio/music.js)
+  let sung = false; // a song belongs to this place and is not turned off: another tune gives way to it
   let wheels = null; // a train whose song has begun: where the wheels' zero is on the sound's clock, for as long as they run
   let wind = null;
   let air = null; // the time of day whose air is wanted now, or null
@@ -1184,7 +1185,7 @@ export function makeSound(opts = {}) {
       }
       const w = placed(g, e.carousel, ORGAN.reach);
       const in_ = fair.roof ? ORGAN.indoors : 1;
-      fair.organ.gn.gain.setTargetAtTime(SAMPLES.circus_organ.gain * Math.max(ORGAN.least, w.k) * in_, now, 0.3);
+      fair.organ.gn.gain.setTargetAtTime(SAMPLES.circus_organ.gain * Math.max(ORGAN.least, w.k) * in_ * (sung ? givesWay(d) : 1), now, 0.3);
       fair.organ.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
       fair.dull.frequency.setTargetAtTime(ORGAN.near * (ORGAN.far / ORGAN.near) ** Math.min(1, d / ORGAN.away) * in_, now, 0.3);
     }
@@ -2196,6 +2197,8 @@ export function makeSound(opts = {}) {
       const organ = g?.level.ear?.carousel;
       const d = organ ? Math.hypot(organ[0] - g.player.x, organ[2] - g.player.z) : Infinity;
       const train = g?.level.train;
+      // Still so when the level is won and the song has gone: the organ must not come up under the end's strings.
+      sung = !drum.level && !!SAMPLES[name] && (opts.music ?? 1) > 0;
       music.tick(drum.level ? null : name, how, { d, wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
     },
     /** Seconds the train's wheels are ahead of the game's own clock, so the picture knocks when they do. */
@@ -2203,6 +2206,7 @@ export function makeSound(opts = {}) {
     /** For a test: the song that plays, how far into it and how loud; on a train, how far its wheels run ahead of it. */
     playing() {
       const s = music?.now() ?? null;
+      if (fair?.organ) return { ...s, organ: +fair.organ.gn.gain.value.toFixed(4) };
       return s && rail ? { ...s, wheels: +(rail.pos + s.from - rail.seen).toFixed(3) } : s;
     },
     /** Another window came in front (or went): silence, for as long as it is there. */

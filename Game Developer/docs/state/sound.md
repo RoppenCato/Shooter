@@ -442,7 +442,8 @@ and at most one in 0.03 s; `target_down` for a gallery's target; `card_up` as a 
 `circus-organ.json` is Wade, GD's. Hank, SD's numbers: gain 0.3, reach 20 m, never under 0.12 of its gain, a low-pass from 8 kHz beside it to
 2.5 kHz at 60 m. Mine: under another roof than the carousel's own it is half as loud and duller. The crooked house has no roof in the
 rules, so the level's `ear.indoors` gives its outline. It is in the world, so "how loud the place is" in Settings turns it down with the
-rest. Read off in the running game (its own gain): beside the carousel 0.26, 25 m off 0.12, at the gate 0.04, in the big top 0.035.
+rest. **Since the circus has its song (2026-12-28) the organ is gone 20 m out** ("The songs", below). Read off in the running game (its own
+gain): 5 m from the carousel 0.28, 9 m 0.25, 14.5 m 0.10, 18.5 m 0.02, from 20 m nothing; with no song 0.09 at 30 m.
 
 ## A gold star, the end of a level, a hidden place (`assets/sound/wave-8-stings/`, Hank, SD, copied 2026-12-27 from his `out\wave-8-stings`, his commits bbd8242 and a492c6c)
 
@@ -521,13 +522,15 @@ How they are played, Hank, SD's word but where it says mine:
   level again from the pause (mine). **The level won**: gone in 0.7 s, before `cleared` at 0.75 s, and nothing under the numbers.
 - **The stars and the hidden place** ring in the song's key (`star_rate`: they are played faster or slower by the song's place). A last star that ends
   the level takes `cleared` along at its own rate, so the two stay one piece (mine).
-- **The Paper Circus**: silent within 8 m of the carousel, whole from 25 m, for the organ plays another tune in another key.
+- **The Paper Circus**: the carousel's organ plays another tune in another key, so the two are never heard together (Hank, SD's numbers, 2026-12-28).
+  The song is silent up to 17 m from the carousel and whole from 29 m; the organ is whole up to 9 m and gone at 20 m, its floor too. About 15 to
+  20 m out only the machines are heard, and that is meant. With no song (the slider at nothing, the beat test) the organ is as it was. The level
+  won, the organ stays where the song left it, not to come up under `cleared`.
 - **Settings, Sound, "Music"**: 0 to 200%, 100% being Hank, SD's 0.26 (the room above it is mine, so that Robin can find his own level). At nothing no
   song is fetched. Moved in a pause, the song is heard whole for 4 s to be judged (mine).
 
 `test/music.test.js` holds this with a sound card of paper; in the running game every song was started, and the pause, the death, the end, the
-carousel, the slider and the train's wheels read off (`dev.song()`). **Nobody has heard them in the game.** Open, for Hank, SD: 25 m from the
-carousel the organ is only 7 dB under the whole song.
+carousel, the slider and the train's wheels read off (`dev.song()`). **Nobody has heard them in the game.**
 
 ## The settings
 
