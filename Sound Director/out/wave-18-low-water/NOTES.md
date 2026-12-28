@@ -1,7 +1,7 @@
 # Low Water: the town under the dam
 
 Hank, SD, built and delivered 2026-12-28, asked by Wade, GD the same day. Robin, 2026-12-28, in Wade, GD's chat: "Your Town under the dam". All the sounds are **mine** until Robin has heard them.
-**Nobody has heard them**: I cannot hear; they are measured. The first 19 are in the game since the same day (Wade, GD, 63a5fe2), played as written here; **the two of the bridge are new** (asked by him the same evening) and are not in it yet.
+**Nobody has heard them**: I cannot hear; they are measured. All in the game since the same day (Wade, GD, 63a5fe2; the two of the bridge 43cf3a5), played as written here.
 
 ## To listen
 
