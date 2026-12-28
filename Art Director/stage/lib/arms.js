@@ -11,6 +11,7 @@ import dynamite from './arms-dynamite.js';
 import lasso from './arms-lasso.js';
 import axe from './arms-axe.js';
 import oil from './arms-oil.js';
-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, pair, heavy, derringer, dynamite, lasso, axe, oil };
+import harpoon from './arms-harpoon.js';
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, pair, heavy, derringer, dynamite, lasso, axe, oil, harpoon };
 /** For stage/lib/still.js (gunlib=arms) and the pages: buildGun({ gun: 'rifle' }). */
 export function buildGun(o = {}) { return makeRig(ARMS[o.gun ?? 'rifle'], { clip: o.clip, t: o.t0 }); }

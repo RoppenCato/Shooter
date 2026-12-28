@@ -2,7 +2,7 @@
 <meta charset="utf-8"><title>The wanted men engraved</title>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 <script type="module">
-// The six wanted men as they stand on a printed bill: one ink, lines cut round the form, as thick as the shade is deep.
+// The nine wanted men as they stand on a printed bill: one ink, lines cut round the form, as thick as the shade is deep.
 //   node tools/shot.js "stage/engrave.html" --wait 200     -> work\menu\men\<name>-print.png, twice the size;  then: python tools/menu-men.py
 // The lines are where level planes cut him, a little tipped towards us; on steep planes every second line is left out, on
 // flat ones a line is put between, so the grey stays even. Virgil, AD, 2026-12-27.
@@ -12,8 +12,11 @@ import { loadLook } from './lib/look.js';
 import { HANDS, setStage } from './lib/still.js';
 import { wardrobe } from './lib/gang-out.js';
 import { makeOutlaws } from './lib/outlaws.js';
+import { cutWanted } from './lib/gang-wanted.js';
+import { LATE } from './lib/gang-late.js';
 const q = query(), look = await loadLook(), level = (await import('/game/data/levels/bitter-wells.js')).default, W = 1440, H = 1840, WIDE = 0.72, TALL = 0.92, MIDDLE = 1.58, YAW = 0.42, D = 2.6;
 const st = await setStage({ look, level, hand: structuredClone(HANDS[2]), time: 'golden', size: [W, H], q: { cx: 4.4, cz: 24.6, yaw: 1.7, pitch: -4.3, fov: 40, plain: 1 } }), S = st.scene, R = st.renderer, kit = wardrobe();
+kit.bosses.push(...LATE.map((m) => { const b = cutWanted(m), t = new THREE.CanvasTexture(b.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return { ...b, map: t }; })); // not in the game's file of outlaws yet
 S.traverse((o) => { if (o.isMesh || o.isSprite || o.isPoints || o.isLine) o.visible = false; }); S.fog = null; S.background = new THREE.Color(0);
 { const u = st.lit.sun, c = u.shadow.camera; u.target.position.set(3, 1.4, 14); u.position.set(3 - 3.4, 7.4, 14 + 6.6); u.target.updateMatrixWorld(); c.left = c.bottom = -1; c.right = c.top = 1; c.updateProjectionMatrix(); }
 R.setPixelRatio(1); R.setSize(W, H, false); const cam = new THREE.PerspectiveCamera((2 * Math.atan(TALL / 2 / D) * 180) / Math.PI, W / H, 0.1, 60); cam.position.set(3 + Math.sin(YAW) * D, MIDDLE, 14 + Math.cos(YAW) * D); cam.lookAt(3, MIDDLE, 14); cam.updateMatrixWorld();

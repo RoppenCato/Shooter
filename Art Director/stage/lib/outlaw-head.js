@@ -123,6 +123,7 @@ export function faceColour(o, S, p, n) {
     lay(Math.hypot((x - 44) / 1.5, (y - 88 + (x - 44) * 0.25)) - 12 + wob * 7, C.warm, 0.75); // burnt cheeks, a burnt nose
     lay(Math.hypot((X - o.bent * 0.3) / 0.95, (y - 86 + o.noseLong) / 1.25) - 11 + wob * 4, C.warm, 0.7);
     lay(stroke(X - o.bent, y, [[0, 122], [0, 92]], 1.6, 3.2, 2.0), C.light, 0.9);
+    if (o.hollow) { lay(Math.hypot((x - 31) / 1.35, (y - 112) / 1.05) - 15 + wob * 3, C.dark, 0.85 * o.hollow, 2.5); lay(stroke(x, y, [[55, 92], [51, 70], [42, 50]], 1, 8, 1) + wob * 3, C.dark, 0.7 * o.hollow, 2); } // one who has not slept in years: the sockets, the hollow of the cheek
     // the shape of the socket: darker over the lid, in to the nose
     lay(stroke(x, y, [[14, 118], [20, 124], [33, 126], [46, 121]], 2, 3.6, 1.2), C.dark, 0.75);
     lay(stroke(x, y, [[17, 109], [26, 103.5], [38, 104], [46, 109]], 0.6, 1.5, 0.3), C.dark, 0.8); // the bag

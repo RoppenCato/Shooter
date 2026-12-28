@@ -11,6 +11,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { ARMS } from './arms.js';
 import { makeRig } from './arms-kit.js';
 import { lowly } from './gun.js';
+import { ironShape } from './harpoon/iron.js';
 
 const TAU = Math.PI * 2, DEG = Math.PI / 180, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const INK = '#2b211b', BUFF = '#d9c491', GREEN = '#48573f', BLUE = '#2f5563', BRASS = '#c79a45', BRASSD = '#8d6a30', LEAD = '#878c90', PINE = '#b98a52', PINED = '#8f683c', IRON = '#66707a', PAPER = '#a5763f', CORD = '#cdb98a', FUSE = '#d8c79c', ROPE = '#bd9c5f', ROPED = '#7f6037', AMBER = '#9a5a1e', WOOL = '#58707a', STRAW = '#d3ab55';
@@ -102,6 +103,8 @@ function gunShape(id, light = 1.55) {
   });
   return mergeGeometries(out);
 }
+/** The irons of a bundle without their rings (the last 21 pairs): too small to see, and there are four of them. */
+const cutRing = (g) => { const n = g.attributes.position.count - 7 * 3 * 2 * 3, o = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv', 'color']) { const a = g.attributes[k]; o.setAttribute(k, new THREE.BufferAttribute(a.array.slice(0, n * a.itemSize), a.itemSize)); } return o; };
 const middle = (g) => { g.computeBoundingBox(); const c = g.boundingBox.getCenter(V()); g.translate(-c.x, -c.y, -c.z); return g; };
 
 const MAKE = {
@@ -123,6 +126,10 @@ const MAKE = {
     for (let i = 0; i < 6; i++) out.push(dress(new THREE.BoxGeometry(0.06, 0.003, 0.005).rotateZ(0.3 * Math.sin(i * 3.1)).rotateY(i * 2.4).translate((((i * 61) % 100) / 100 - 0.5) * (w - 0.08), h * 0.84 + 0.008 * (i % 3), (((i * 37) % 100) / 100 - 0.5) * (d - 0.05)), i % 3 ? STRAW : '#b98d3f'));
     [-0.078, 0.002, 0.079].forEach((x, i) => out.push(bottleOil([0.12, -0.2, 0.06][i], i !== 1).rotateZ([0.05, 0, -0.06][i]).translate(x, 0.066 + 0.004 * i, 0.002 * (i - 1)))); return mergeGeometries(out); },
   'ammo-oil': () => { const g = mergeGeometries([bottleOil(0.2).translate(0.036, 0, 0.004), bottleOil(2.9).translate(-0.036, 0, -0.004)]); return g; },
+  'weapon-harpoon': () => gunShape('harpoon'),
+  // four irons in a bundle, their points up, tied twice with tarred cord
+  'ammo-harpoon': () => { const out = [[-0.021, -0.015, 0, 0.3], [0.022, -0.014, 0.034, -0.9], [-0.016, 0.021, 0.05, 1.7], [0.019, 0.019, 0.012, 2.6]].map(([x, z, up, spin]) => { const g = ironShape(THREE, 5), n = g.attributes.position.count, w = new Float32Array(n * 2); for (let k = 0; k < n; k++) w.set(WHITE, k * 2); g.setAttribute('uv', new THREE.BufferAttribute(w, 2)); return cutRing(g).rotateX(-Math.PI / 2).rotateY(spin).rotateZ(up * 0.4 - 0.01).rotateX(0.008 - up * 0.3).translate(x, up, z); });
+    for (const y of [-0.62, -0.80]) out.push(tube(Array.from({ length: 7 }, (_, j) => { const a = (j / 7) * TAU + y; return [0.047 * Math.cos(a), y + 0.004 * Math.sin(a * 2), 0.045 * Math.sin(a)]; }), 0.0085, 3, () => '#5a4a38', true)); return mergeGeometries(out.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k); return g; })); },
   'ammo-revolver': () => { const w = 0.150, h = 0.072, d = 0.104; return mergeGeometries([...carton(w, h, d, BUFF, 'rounds', 'roundsLid', '#6b5433'), ...heads('rounds', w, h, d)]); },
   'ammo-shotgun': () => { const w = 0.156, h = 0.080, d = 0.110; return mergeGeometries([...carton(w, h, d, GREEN, 'shells', 'shellsLid', '#26331f'), ...heads('shells', w, h, d)]); },
   'ammo-longrifle': () => { const w = 0.182, h = 0.052, d = 0.062; return mergeGeometries([...carton(w, h, d, BLUE, 'big', 'bigLid', '#1c343d').slice(0, 5), ...[0, 1, 2, 3, 4].map((i) => longRound((i - 2) * 0.033, h * 0.62 - 0.02, 0, [0.05, -0.04, 0, 0.06, -0.07][i]))]); },
@@ -155,7 +162,7 @@ const key = (id) => mergeGeometries(KEYS[id]());
 /** The two six-shooters of the hand, taken apart: the left one or the right one. */
 function onePistol() { const all = gunShape('pair'), p = all.attributes.position, pick = (left) => { const keep = []; for (let i = 0; i < p.count; i += 3) if ((p.getX(i) > 0) === left) keep.push(i, i + 1, i + 2); const g = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'uv', 'color']) { const a = all.attributes[k], s = a.itemSize, xs = new Float32Array(keep.length * s); keep.forEach((i, n) => { for (let j = 0; j < s; j++) xs[n * s + j] = a.array[i * s + j]; }); g.setAttribute(k, new THREE.BufferAttribute(xs, s)); } return middle(g); }; return pick; }
 /** How it is shown while it floats and turns: tilt (radians about x, before the turn) and how many times its own size, so it is seen across a street. */
-export const SHOW = { 'weapon-rifle': [-0.35, 1.0], 'weapon-shotgun': [-0.35, 1.1], 'weapon-sawnoff': [-0.35, 1.35], 'weapon-longrifle': [-0.35, 0.95], 'weapon-heavy': [-0.35, 1.7], 'weapon-revolver': [-0.35, 1.7], 'weapon-pair': [0, 1.45], 'weapon-derringer': [-0.35, 2.4], 'weapon-dynamite': [0, 1.15], 'weapon-lasso': [0, 1.25], 'weapon-axe': [-0.9, 1.15], knife: [-0.7, 1.5], 'ammo-revolver': [0, 1.5], 'ammo-shotgun': [0, 1.5], 'ammo-longrifle': [0, 1.4], 'ammo-dynamite': [0.3, 1.35], 'weapon-oil': [0, 1.2], 'ammo-oil': [0.12, 1.3], tonic: [0, 1.45], canteen: [0, 1.25], 'key-iron': [0, 2.1], 'key-brass': [0, 2.1], 'key-gate': [0, 1.8], 'key-silver': [0, 2.1], 'key-gold': [0, 2.1] };
+export const SHOW = { 'weapon-rifle': [-0.35, 1.0], 'weapon-shotgun': [-0.35, 1.1], 'weapon-sawnoff': [-0.35, 1.35], 'weapon-longrifle': [-0.35, 0.95], 'weapon-heavy': [-0.35, 1.7], 'weapon-revolver': [-0.35, 1.7], 'weapon-pair': [0, 1.45], 'weapon-derringer': [-0.35, 2.4], 'weapon-dynamite': [0, 1.15], 'weapon-lasso': [0, 1.25], 'weapon-axe': [-0.9, 1.15], knife: [-0.7, 1.5], 'ammo-revolver': [0, 1.5], 'ammo-shotgun': [0, 1.5], 'ammo-longrifle': [0, 1.4], 'ammo-dynamite': [0.3, 1.35], 'weapon-oil': [0, 1.2], 'ammo-oil': [0.12, 1.3], 'weapon-harpoon': [-0.35, 1.05], 'ammo-harpoon': [0.3, 1.0], tonic: [0, 1.45], canteen: [0, 1.25], 'key-iron': [0, 2.1], 'key-brass': [0, 2.1], 'key-gate': [0, 1.8], 'key-silver': [0, 2.1], 'key-gold': [0, 2.1] };
 /** Corners that differ by less than can be seen are made one: a third of the file. */
 const weld = (g) => { for (const [k, n] of [['normal', 40], ['color', 48], ['position', 20000]]) { const a = g.attributes[k].array; for (let i = 0; i < a.length; i++) a[i] = Math.round(a[i] * n) / n; } const out = mergeVertices(g, 1e-5); out.normalizeNormals(); out.computeBoundingBox(); return out; };
 export function foundThings() { const shapes = {}; for (const [k, make] of Object.entries(MAKE)) shapes[k] = weld(middle(make())); return { shapes, picture: picture() }; }

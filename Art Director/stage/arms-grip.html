@@ -18,7 +18,7 @@ import * as S from './lib/handsculpt.js';
 
 const q = query(), id = q.gun || 'rifle', def = ARMS[id], V = (...a) => new THREE.Vector3(...a);
 const kept = await fetch('/stage/assets/grips.json').then((r) => r.json()).catch(() => ({}));
-const B = def.build({}), gun = B.gun; gun.updateMatrixWorld(true);
+const B = def.build({}), gun = B.gun; def.also?.(B); gun.updateMatrixWorld(true); // also: a loose thing a hand closes on (the iron of the harpoon gun)
 const all = []; gun.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { const t = new THREE.Triangle(...[0, 1, 2].map((k) => V().fromBufferAttribute(p, i + k).applyMatrix4(m.matrixWorld).multiplyScalar(1000))); t.part = m.parent.name; all.push(t); } });
 const near = V(), rows = [];
 for (const [name, g] of Object.entries(def.grips)) {

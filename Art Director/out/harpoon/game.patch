@@ -1,0 +1,297 @@
+diff --git a/src/data/arms.js b/src/data/arms.js
+index 3d90d71..11e06e4 100644
+--- a/src/data/arms.js
++++ b/src/data/arms.js
+@@ -16,6 +16,7 @@ import lasso from '../../assets/models/lasso/lasso.json';
+ import axe from '../../assets/models/axe/axe.json';
+ import oil from '../../assets/models/oil/oil.json';
++import harpoon from '../../assets/models/harpoon/harpoon.json';
+ 
+-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil };
++export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil, harpoon };
+ 
+ /**
+diff --git a/src/ui/menu.js b/src/ui/menu.js
+index fbdb0f4..3cd0372 100644
+--- a/src/ui/menu.js
++++ b/src/ui/menu.js
+@@ -31,5 +31,5 @@ const BOARDS = Object.values(import.meta.glob('../../assets/menu/signs/*.webp',
+ const MEN = Object.fromEntries(Object.entries(import.meta.glob('../../assets/menu/men/*.webp', { eager: true, import: 'default', query: '?url' })).map(([p, url]) => [p.match(/([^/]+)\.webp$/)[1], url]));
+ const picture = (man) => (man ? (MEN[man.id === 'boss' ? 'crane' : man.id] ?? null) : null);
+-const hat = (man) => man.type === 'quill' || man.id === 'quill'; // his picture goes up to the top; in the others there is air over the hat
++const hat = (man) => man.type === 'quill' || ['quill', 'pell', 'tarr'].includes(man.id); // their pictures go up to the top; in the others there is air over the hat
+ 
+ function clock(seconds) {
+diff --git a/src/view/arms.js b/src/view/arms.js
+index 77321a1..0ca613a 100644
+--- a/src/view/arms.js
++++ b/src/view/arms.js
+@@ -15,5 +15,5 @@ import { WEAPONS } from '../data/weapons.js';
+ import { makeActs, makeLayer, takeOut } from './clips.js';
+ import { dress } from './sixgun.js';
+-import { makeAxe, makeDynamite, makeLasso, makeOil, makePair } from './tricks.js';
++import { makeAxe, makeDynamite, makeLasso, makeOil, makePair, ROPE_HOME } from './tricks.js';
+ import rifleFile from '../../assets/models/rifle/rifle.glb?url';
+ import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
+@@ -28,4 +28,5 @@ import lassoFile from '../../assets/models/lasso/lasso.glb?url';
+ import axeFile from '../../assets/models/axe/axe.glb?url';
+ import oilFile from '../../assets/models/oil/oil.glb?url';
++import harpoonFile from '../../assets/models/harpoon/harpoon.glb?url';
+ import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
+ 
+@@ -33,4 +34,5 @@ const FILES = {
+   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
+   heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
++  harpoon: harpoonFile,
+ };
+ const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
+@@ -56,4 +58,5 @@ function makeHands(id, root, clips, group) {
+   let whole = null; // the reload done in one clip that plays now (breakMoments)
+   const laid = { round: false, end: false };
++  const drum = id === 'harpoon' ? makeDrum(root) : null; // the harpoon gun's line, and what it does to the hands
+   const cases = acts.reloadLast ? [0, 1, 2, 3, 4].map((i) => root.getObjectByName('case' + i)).filter(Boolean) : [];
+ 
+@@ -69,4 +72,16 @@ function makeHands(id, root, clips, group) {
+   const round = (last) => (rounds++, last && acts.reloadLast ? 'reloadLast' : rounds % 2 === 0 && acts.reloadRoundB ? 'reloadRoundB' : 'reloadRound');
+ 
++  /** The harpoon gun after a shot with the line on it: drawn along for as long as the iron holds, then home as the line is in. */
++  const onLine = (rope) => {
++    const out = rope?.mode === 'out' || rope?.mode === 'post';
++    if (L.now === 'pull') {
++      if (!out && !(rope && rope.t < ROPE_HOME - A.moments.home.caught)) play('home', { fade: 0.05 });
++      return true;
++    }
++    if (L.now !== 'alt' || L.back > 0) return false;
++    play(out ? 'pull' : 'home', { fade: 0.06 });
++    return true;
++  };
++
+   return {
+     /** The gun comes up. */
+@@ -93,10 +108,10 @@ function makeHands(id, root, clips, group) {
+           // The right barrel first, then the left; or both at once. A quick second barrel cuts into the first.
+           const before = w.mag[id] + (ev.shells ?? 1);
+-          play(ev.shells === 2 ? 'alt' : before >= 2 ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
++          play(ev.shells === 2 ? 'alt' : before >= 2 || !acts.fireB ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
+         } else play('fire');
+       } else if (ev.type === 'dry') play('dry');
+       else if (ev.type === 'swing') {
+         // The knife: a slash and a backhand in turn, or the throw. After a throw the next knife is drawn.
+-        // The heavy revolver: the blow with its barrel.
++        // The heavy revolver: the blow with its barrel. The harpoon gun: the shot with the line on it.
+         play(ev.throw || ev.blow ? 'alt' : ev.back ? 'fireB' : 'fire', { fade: L.now === 'fire' || L.now === 'fireB' ? 0.04 : 0 });
+       } else if (ev.type === 'reloadStart') {
+@@ -173,5 +188,8 @@ function makeHands(id, root, clips, group) {
+       if (!r && (L.now === 'reloadStart' || L.now === 'reloadRound' || L.now === 'reloadRoundB' || L.now === 'reloadLast')) L.back = 0;
+       L.count(dt);
+-      if (L.back <= 0 && !isHold(L.now)) {
++      const rope = drum && g.rope?.by === id ? g.rope : null;
++      if (drum && onLine(rope)) {
++        // The line has the gun; `onLine` said what the hands do.
++      } else if (L.back <= 0 && !isHold(L.now)) {
+         // After a throw the hand is empty and out of the picture: the next knife comes up, if there is one.
+         if (id === 'knife' && L.now === 'alt') {
+@@ -182,4 +200,5 @@ function makeHands(id, root, clips, group) {
+       mixer.update(L.fresh ? 0 : dt);
+       L.fresh = false;
++      drum?.(rope, dt);
+       if (hide && L.now === 'reloadStart') for (let i = 0; i < hide; i++) cases[i].scale.setScalar(0.001);
+     },
+@@ -187,4 +206,17 @@ function makeHands(id, root, clips, group) {
+ }
+ 
++/** The drum the harpoon gun's line runs off, and back on as it draws him; the snap at the line's end is gone while it is out. */
++function makeDrum(root) {
++  const drum = root.getObjectByName('drum');
++  const hook = root.getObjectByName('hook');
++  let turned = 0;
++  return (rope, dt) => {
++    const mode = rope?.mode;
++    turned = (turned + dt * (mode === 'out' ? 75 : mode === 'post' ? -34 : mode === 'home' && rope.t < ROPE_HOME ? -60 : 0)) % (Math.PI * 2);
++    drum.rotation.set(turned, 0, 0);
++    if (mode === 'out' || mode === 'post') hook.scale.setScalar(0.001);
++  };
++}
++
+ /**
+  * The weapons' files. want(ids) asks for some of them; they come one after another, each handed over as it is in, in the
+diff --git a/src/view/irons.js b/src/view/irons.js
+index 4bf7f04..07388be 100644
+--- a/src/view/irons.js
++++ b/src/view/irons.js
+@@ -1,29 +1,23 @@
+ // The irons of the harpoon gun out of the barrel: one flies from the mouth to where the ball already is (the rules strike at
+-// once), stands trembling in wood or stone, and stays a while. His and Enoch Tarr's alike. Wade, GD's stand-in.
++// once), stands trembling in wood or stone, and stays a while. His and Enoch Tarr's alike. The shape is Virgil, AD's (iron.js).
+ 
+ import * as THREE from 'three';
+ import { stepLit } from './batch.js';
++import { IRON, ironShape } from '../../assets/models/harpoon/iron.js';
+ 
+ const SPEED = 95; // metres a second: seen, and still at once
+ const STAY = 45;
+ const MOST = 16;
+-export const IRON = 1.05; // its length
++export { IRON };
+ 
+-/** The iron: a shaft along +z with its point at the origin, two barbs and a ring for the line. */
+-export function buildIron(steel, wood) {
+-  const g = new THREE.Group();
+-  const add = (geo, mat, x, y, z, rx = 0, ry = 0) => {
+-    const m = new THREE.Mesh(geo, mat);
+-    m.position.set(x, y, z);
+-    m.rotation.set(rx, ry, 0);
+-    m.castShadow = true;
+-    g.add(m);
+-  };
+-  add(new THREE.ConeGeometry(0.022, 0.14, 4), steel, 0, 0, -0.07, Math.PI / 2);
+-  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.008, 0.012, 0.13), steel, s * 0.026, 0, -0.17, 0, -s * 0.32);
+-  add(new THREE.CylinderGeometry(0.0095, 0.0095, 0.42, 6), steel, 0, 0, -0.33, Math.PI / 2);
+-  add(new THREE.CylinderGeometry(0.015, 0.013, 0.5, 6), wood, 0, 0, -0.78, Math.PI / 2);
+-  add(new THREE.TorusGeometry(0.02, 0.005, 5, 10), steel, 0, 0, -IRON);
+-  return g;
++let shape = null;
++let paint = null;
++/** The iron: along +z with its point at the origin, two barbs, and at its tail the ring for the line. */
++export function buildIron() {
++  shape ??= ironShape(THREE);
++  paint ??= stepLit(new THREE.MeshLambertMaterial({ vertexColors: true }));
++  const iron = new THREE.Mesh(shape, paint);
++  iron.castShadow = true;
++  return iron;
+ }
+ 
+@@ -32,6 +26,4 @@ export function makeIrons(scene) {
+   group.name = 'irons';
+   scene.add(group);
+-  const steel = stepLit(new THREE.MeshLambertMaterial({ color: '#8d9096' }));
+-  const wood = stepLit(new THREE.MeshLambertMaterial({ color: '#8a6238' }));
+   const list = [];
+   const at = new THREE.Vector3();
+@@ -41,5 +33,5 @@ export function makeIrons(scene) {
+     let it = list.length < MOST ? null : list[n++ % MOST];
+     if (!it) {
+-      it = { root: buildIron(steel, wood) };
++      it = { root: buildIron() };
+       group.add(it.root);
+       list.push(it);
+diff --git a/src/view/rope.js b/src/view/rope.js
+index ed66d9a..73d6edd 100644
+--- a/src/view/rope.js
++++ b/src/view/rope.js
+@@ -6,5 +6,5 @@ import * as THREE from 'three';
+ import { stepLit } from './batch.js';
+ import { ROPE_HOME } from './tricks.js';
+-import { buildIron } from './irons.js';
++import { buildIron, IRON } from './irons.js';
+ 
+ const FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+@@ -32,5 +32,5 @@ export function makeRope(scene) {
+   loop.castShadow = true;
+   group.add(line, loop);
+-  const iron = buildIron(stepLit(new THREE.MeshLambertMaterial({ color: '#8d9096' })), mat); // the harpoon gun's line has its iron at the end
++  const iron = buildIron(); // the harpoon gun's line has its iron at the end
+   group.add(iron);
+   const a = new THREE.Vector3();
+@@ -51,5 +51,5 @@ export function makeRope(scene) {
+       b.set(r.px + (r.x - r.px) * alpha, r.py + (r.y - r.py) * alpha, r.pz + (r.z - r.pz) * alpha);
+       // It leaves from his hand, not from his eye, and opens as it goes.
+-      const gone = r.mode === 'out' ? Math.min(1, r.t / 0.16) : 1;
++      const gone = r.mode === 'out' ? Math.min(1, r.t / (r.by === 'harpoon' ? 0.06 : 0.16)) : 1;
+       if (gone < 1) b.lerpVectors(a, b, gone);
+       if (r.mode === 'home') b.lerp(a, Math.min(1, r.t / ROPE_HOME) ** 2);
+@@ -60,4 +60,12 @@ export function makeRope(scene) {
+       const whip = r.mode === 'out' ? 0.07 : 0;
+       along.subVectors(b, a).normalize();
++      const shot = r.by === 'harpoon';
++      iron.visible = shot && far > IRON; // not until it is clear of the barrel
++      // The line is tied to the ring at the iron's tail: it ends there, and the iron goes on.
++      if (iron.visible) {
++        iron.position.copy(b);
++        iron.lookAt(p.copy(b).add(along));
++        b.addScaledVector(along, -IRON);
++      }
+       for (let i = 0; i <= PARTS; i++) {
+         const k = i / PARTS;
+@@ -83,11 +91,6 @@ export function makeRope(scene) {
+       geo.attributes.position.needsUpdate = true;
+       geo.attributes.normal.needsUpdate = true;
+-      iron.visible = r.by === 'harpoon';
+-      loop.visible = !iron.visible;
+-      if (iron.visible) {
+-        iron.position.copy(b);
+-        iron.lookAt(p.copy(b).add(along));
+-        return;
+-      }
++      loop.visible = !shot;
++      if (shot) return;
+       loop.position.copy(b);
+       // Open in the air, drawn tight round what it caught.
+diff --git a/src/view/view.js b/src/view/view.js
+index d535133..71bdb68 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -99,8 +99,8 @@ export const QUALITY = {
+  */
+ // The new ones' (2026-12-27) are mine too.
+-const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65, heavy: 1.5, pair: 0.95, derringer: 0.6 };
++const FIRE = { revolver: 1, rifle: 1.15, longrifle: 1.65, shotgun: 1.5, sawnoff: 1.65, heavy: 1.5, pair: 0.95, derringer: 0.6, harpoon: 1.3 };
+ const BOTH = 1.33;
+ /** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
+-const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
++const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3, harpoon: 1.2 };
+ 
+ const RAG_LIGHT = 0.16; // how much of a fire on the floor the burning rag of a bottle of oil is. Virgil, AD's
+@@ -930,5 +930,8 @@ export function createView(canvas, opts = {}) {
+           if (ev.weapon === 'harpoon') {
+             const h = ev.hits.at(-1);
+-            irons.fly(ev.origin.map((v, i) => v + ev.dir[i] * 0.8), h ? h.point : ev.origin.map((v, i) => v + ev.dir[i] * 90), !!h && !h.enemy && !['water', 'edge', 'glass'].includes(h.mat));
++            const to = h ? h.point : ev.origin.map((v, i) => v + ev.dir[i] * 90);
++            // Out of the barrel, as the picture has it; close before him along his eye, or it would fly askew.
++            const far = Math.hypot(...to.map((v, i) => v - ev.origin[i])) > 2.5;
++            irons.fly(far ? muzzleNow(vm.mouth()).toArray() : ev.origin, to, !!h && !h.enemy && !['water', 'edge', 'glass'].includes(h.mat));
+           }
+           if (!ev.hits.length) {
+diff --git a/src/view/viewmodel.js b/src/view/viewmodel.js
+index 672326d..6c0f66c 100644
+--- a/src/view/viewmodel.js
++++ b/src/view/viewmodel.js
+@@ -295,4 +295,5 @@ export function makeViewmodel() {
+     swingBack: false,
+     blowT: 9, // seconds since a blow with the heavy revolver's barrel began
++    wetK: 0, // how much he swims, with the harpoon gun held up
+     handT: 9, // and since he threw or laid down a stick, or threw the rope
+     handLow: false, // he laid it down
+@@ -451,6 +452,8 @@ export function makeViewmodel() {
+         arms.want([...w.slots, ...g.pickups.filter((k) => k.kind.startsWith('weapon-')).map((k) => k.kind.slice(7))]);
+       }
+-      // With a thing in his arms the gun is put away, and while he swims: his hands are in the water.
+-      const want = !p.alive || g.carry !== null || p.swim ? null : w.swap ? w.swap.to : w.current;
++      // With a thing in his arms the gun is put away, and while he swims: his hands are in the water. But not the
++      // harpoon gun, the one that shoots in there: it is held up out of it, and it rides on the waves.
++      const next = w.swap ? w.swap.to : w.current;
++      const want = !p.alive || g.carry !== null || (p.swim && !WEAPONS[next].wet) ? null : next;
+       if (want !== st.shown) {
+         st.raise -= dt / 0.13;
+@@ -576,4 +579,10 @@ export function makeViewmodel() {
+       );
+ 
++      st.wetK += ((p.swim ? 1 : 0) - st.wetK) * Math.min(1, dt * 5);
++      if (st.wetK > 0.001) {
++        rig.position.y += (0.035 + 0.008 * Math.sin(t * 1.9)) * st.wetK;
++        rig.rotation.x += (0.045 + 0.012 * Math.sin(t * 1.9 - 0.8)) * st.wetK;
++        rig.rotation.z += 0.03 * Math.sin(t * 1.3) * st.wetK;
++      }
+       if (st.run > 0.001) {
+         rig.position.y -= 0.022 * st.run;
+diff --git a/test/weapons.test.js b/test/weapons.test.js
+index b516550..a7e045c 100644
+--- a/test/weapons.test.js
++++ b/test/weapons.test.js
+@@ -114,5 +114,5 @@ describe('the guns', () => {
+   it("a gun that breaks open takes each round when Virgil, AD's clip shows it go in", () => {
+     for (const W of Object.values(WEAPONS)) {
+-      if (W.reload?.style !== 'break' || !ARMS[W.id]) continue; // (the harpoon gun is a stand-in yet: it has no clip)
++      if (W.reload?.style !== 'break' || !ARMS[W.id]) continue; // (one that is still a stand-in has no clip)
+       const clip = breakMoments(W.id, W.mag, W.reload.time).in;
+       const mine = W.reload.in.map((t) => t * W.reload.time);

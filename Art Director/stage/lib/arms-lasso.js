@@ -14,7 +14,7 @@ function sheet() {
   return S;
 }
 /** A rope along a line of points (gun space, mm), shut or open. */
-function cord(points, r = r0, shut = false, sides = 5) {
+export function cord(points, r = r0, shut = false, sides = 5) {
   const n = points.length, m = shut ? n : n - 1, pos = [], nor = [], uv = [], P = points.map((p) => (p.isVector3 ? p : V(...p))), T = P.map((p, i) => { const a = P[shut ? (i + n - 1) % n : Math.max(0, i - 1)], b = P[shut ? (i + 1) % n : Math.min(n - 1, i + 1)]; return b.clone().sub(a).normalize(); });
   const side = []; let u = V(0, 1, 0); if (Math.abs(T[0].y) > 0.9) u = V(1, 0, 0); for (let i = 0; i < n; i++) { u = u.clone().addScaledVector(T[i], -u.dot(T[i])).normalize(); side.push(u); }
   const ring = (i, j) => { const a = (j / sides) * TAU, w = V().crossVectors(T[i], side[i]), d = side[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(w, Math.sin(a)); return [P[i].clone().addScaledVector(d, r), d]; };

@@ -20,7 +20,7 @@ const shades = (c, k = 0.09) => { const C = new THREE.Color(c), a = '#' + C.clon
 const arms = [['armL', J.armL, J.handL, true], ['armR', J.armR, J.handR, false]];
 
 /** A coat. o: { c, lapel, lining, foot, edge(y): degrees from the middle where its front begins, tails(y): how far the skirt is cut back, fold, collar } */
-function coat(X, o) {
+export function coat(X, o) {
   const K = X.K, { pile } = X, foot = o.foot ?? 0.3, deep = (y) => (o.fold ?? 0.022) * (1 - smooth(y, 0.35, 1.0)) + 0.002, edge = o.edge, tail = o.tails ?? edge, n = 15;
   const low = steps(foot, 0.99, foot < 0.5 ? 8 : 6), high = [0.99, 1.05, 1.12, 1.2, 1.28, 1.36, 1.42, 1.465, 1.505], at = (a, y, l) => K.at(a, y, l);
   const wave = (a, y) => 0.024 * Math.exp(-(((y - 0.965) / 0.055) ** 2)) + deep(y) * (0.65 * sin(a * DEG * 7 + y * 2) + 0.45 * sin(a * DEG * 12 - y * 5));
@@ -38,7 +38,7 @@ function coat(X, o) {
 /** Loose triangles, each turned to look the way `out` points. */
 export function flat(list, out) { const pos = []; for (const [a, b, c] of list) { const n = b.clone().sub(a).cross(c.clone().sub(a)); pos.push(...(n.dot(out) > 0 ? [a, b, c] : [a, c, b]).flatMap((p) => p.toArray())); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.computeVertexNormals(); return g; }
 /** The sleeves of a coat, a cuff, and the hands: bare or in gloves. */
-function sleeves(X, o) {
+export function sleeves(X, o) {
   const arm = [[-0.85, 0.054, 0.052, 0.058, 0.058, 2], [-0.35, 0.070, 0.066, 0.070, 0.070, 2.2], [0.02, 0.076, 0.066, 0.070, 0.070, 2.2], [0.3, 0.066, 0.060, 0.064, 0.064, 2], [0.45, 0.070, 0.063, 0.067, 0.067, 2], [0.62, 0.061, 0.058, 0.060, 0.060, 2], [0.76, 0.066, 0.061, 0.063, 0.063, 2], [0.95, 0.064, 0.054, 0.060, 0.060, 2], [1.1, 0.062, 0.056, 0.060, 0.060, 2], [1.5, 0.050, 0.048, 0.052, 0.052, 2]];
   const cuff = [[1.44, 0.050, 0.048, 0.050, 0.050, 2], [1.45, 0.063, 0.059, 0.061, 0.061, 2.2], [1.78, 0.067, 0.063, 0.065, 0.065, 2.2], [1.79, 0.048, 0.046, 0.048, 0.048, 2.2]];
   for (const [tag, L, , left] of arms) { X.pile.tag = tag; X.pile.add('cloth', sleeve(L, arm, 14, { s: [-0.85, -0.45, -0.1, 0.15, 0.32, 0.48, 0.64, 0.8, 0.95, 1.1, 1.3, 1.5], soft: 0.14, crease: 34, fold: (a, t) => 0.005 * sin(a * 2 + t * 11 + (left ? 1 : 0)) * smooth(t, 0, 0.3) }), shades(o.c, 0.05)); X.pile.add('cloth', sleeve(L, cuff, 14, { soft: 0.12, crease: 40 }), o.cuff ?? o.lapel); if (o.braid) for (const s of [1.5, 1.72]) X.pile.add('cloth', sleeve(L, [[s, 0.0645, 0.0605, 0.0625, 0.0625, 2.2], [s + 0.035, 0.066, 0.062, 0.064, 0.064, 2.2]], 14, { soft: 0.12 }), o.braid); X.pile.add('cloth', sleeve(L, [[1.6, 0.036, 0.034, 0.040, 0.040, 2], [1.9, 0.036, 0.034, 0.041, 0.041, 2.2], [1.95, 0.030, 0.028, 0.036, 0.036, 2.2]], 12, { soft: 0.12, crease: 40 }), o.linen ?? X.C.shirt); }
@@ -46,9 +46,9 @@ function sleeves(X, o) {
 /** Tall boots over the trousers. */
 function tallBoots(X, c, top = null, high = 1.12) { const S = [[high - 0.01, 0.066, 0.066, 0.064, 0.062, 2], [high, 0.080, 0.074, 0.074, 0.072, 2.1], [high + 0.13, 0.076, 0.074, 0.071, 0.069, 2.1], [1.45, 0.068, 0.074, 0.067, 0.065, 2.1], [1.75, 0.056, 0.058, 0.055, 0.053, 2.1], [1.93, 0.064, 0.060, 0.058, 0.058, 2.1], [2.04, 0.068, 0.060, 0.059, 0.059, 2.1]];
   for (const [tag, L] of [['legL', J.legL], ['legR', J.legR]]) { X.pile.tag = tag; X.pile.add('cloth', sleeve(L, S, 14, { soft: 0.12, crease: 36, fold: (a, t) => (t > 1.6 ? 0.004 * sin(t * 36 + a) : 0) }), shades(c, 0.12)); if (top) X.pile.add('cloth', sleeve(L, [[high - 0.004, 0.078, 0.072, 0.072, 0.070, 2], [high, 0.083, 0.077, 0.077, 0.075, 2.1], [high + 0.12, 0.079, 0.077, 0.074, 0.072, 2.1]], 14, { soft: 0.12 }), top); } }
-const button = (X, B, a, y, lift, r, c, h = 0.007) => X.pile.add('cloth', cut(pipe(r * 0.86, r, h, 7).rotateX(PI / 2)), c, Frame.ways(B.at(a, y, lift), B.out(a, y), V(0, 1, 0)));
+export const button = (X, B, a, y, lift, r, c, h = 0.007) => X.pile.add('cloth', cut(pipe(r * 0.86, r, h, 7).rotateX(PI / 2)), c, Frame.ways(B.at(a, y, lift), B.out(a, y), V(0, 1, 0)));
 /** Hair behind, from the crown to `long` metres under the chin's height; a lock before each ear. */
-function longHair(X, who, c, c2, long) { const O = J.head.o, az = [84, 104, 126, 150, 180, 210, 234, 256, 276], net = [46, 14, -20, -40].map((el, i) => az.map((a, j) => { const p = headNet(who, [a], 1, () => el, 5 + i * 3 + (j % 2 ? 2 : 0))[0][0].add(O); return p; })), last = net[3].map((p, j) => { const q = p.clone(); q.y = O.y - long + (j % 2 ? 0.022 : 0) - 0.02 * cos((az[j] - 180) * DEG * 1.4); q.z = min(q.z, -0.02) * 1.0 - 0.018; q.x *= 1.16; return q; });
+export function longHair(X, who, c, c2, long) { const O = J.head.o, az = [84, 104, 126, 150, 180, 210, 234, 256, 276], net = [46, 14, -20, -40].map((el, i) => az.map((a, j) => { const p = headNet(who, [a], 1, () => el, 5 + i * 3 + (j % 2 ? 2 : 0))[0][0].add(O); return p; })), last = net[3].map((p, j) => { const q = p.clone(); q.y = O.y - long + (j % 2 ? 0.022 : 0) - 0.02 * cos((az[j] - 180) * DEG * 1.4); q.z = min(q.z, -0.02) * 1.0 - 0.018; q.x *= 1.16; return q; });
   X.pile.tag = 'head'; X.pile.add('cloth', skin([...net, net[3].map((p, j) => p.clone().lerp(last[j], 0.5).add(V(0, 0, -0.006))), last].reverse(), { open: true, crease: 26 }), (p, n, i) => (i % 5 === 1 || i % 7 === 3 ? c2 : c));
   for (const s of [1, -1]) X.pile.add('cloth', lock([[70, 128, 14], [76, 92, 18], [76, 50, 20], [70, 6, 22], [62, 100 - long * 1000 * 1.25, 26]], [[0, 5, 9], [0.3, 7, 13], [0.7, 6, 11], [1, 1, 2]], s, { n: 7, steps: 7, strands: 0.8, crease: 40 }), (p, n, i) => (i % 5 === 1 ? c2 : c), J.head); }
 /** Hair cut short behind: from the hat down to the collar. */
