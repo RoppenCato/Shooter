@@ -31,11 +31,11 @@ on to step 1. Measure a library sound's band shares before it ships for a phone 
 - **From a reference, always** (Robin, 2026-10-15): a recording Robin likes, or candidates for him to pick from.
   Synthesis from Sonic Pi's built-ins alone missed every time it had no reference. He picks the plain recording nearly
   every time: lead with the best single recording, layer only to fix it.
-- If nothing on disk fits, look online for free recordings (CC0 first: Kenney, OpenGameArt, BigSoundBank, qubodup; the
+- If nothing on disk fits, look online for free recordings (CC0 first: Kenney, the Internet Archive, BigSoundBank's pages; the
   itch.io packs that allow use in games). **List each download for Robin (name, source, licence, size) and wait for his
   yes.** Each pack goes into its own new folder under `sfx\<category>\ref\`, unchanged, with a credits README. Never a
   site that needs a sign-in or a terms click.
-  **BigSoundBank: read its pages, never fetch its files**: it asks AI assistants not to. Give Robin the pages. Read a new site's `robots.txt` before its first file.
+  **BigSoundBank: read its pages, never fetch its files**: it asks AI assistants not to. Give Robin the pages. **OpenGameArt shuts AI tools out altogether: open nothing there.** Read a new site's `robots.txt` before its first file.
 
 ## 2. Get the recordings ready
 

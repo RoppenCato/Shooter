@@ -1,0 +1,28 @@
+{
+  "name": "outlaw_step_stone",
+  "category": "wave-20-stone",
+  "gain": 0.193,
+  "use": "an outlaw's boot on stone, placed, as outlaw_step_wood (never one file twice running, a walk at 0.75). Dry, as his",
+  "variations": [
+    {
+      "file": "outlaw_step_stone_1.wav",
+      "seconds": 0.144,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_stone_2.wav",
+      "seconds": 0.144,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_stone_3.wav",
+      "seconds": 0.144,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_stone_4.wav",
+      "seconds": 0.144,
+      "peak_dbfs": -1
+    }
+  ]
+}

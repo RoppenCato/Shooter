@@ -484,3 +484,15 @@ Nothing was downloaded.
 | the bridge from the mill (`bridge_*`) | the drum and the ropes: `kenney\impactMetal_medium_001.ogg`, `impactWood_medium_*`, `impactSoft_heavy_*`, `cloth2.ogg`, `snow\bsb_0902.ogg` (the catch), `water\tree_creak.flac`, `barn\bsb_0539.ogg`, `cart\bsb_2516.ogg` (the axle), `ropes\bsb_1818` to `1820.ogg`; the blow: `woodcrack\crack*.flac`, `rubberduck\wood_slam_02.ogg`, `wood_hit_02`, `04.ogg`, `wood_falling_0*`, `kenney\impactPlank_medium_*`, `impactWood_heavy_*`, `impactSoft_heavy_*`, `stone\stone_2.flac`, `mine\bsb_1634.ogg`, `library\fish_plop_a_*`, `fish_splash_a_*` |
 
 The layers, line by line, are in `sfx\wave-18-low-water\build.js`.
+
+## `steps\` (2026-12-28, wave 20)
+
+`tile_1` to `tile_8.flac`: a man in hard shoes on a tiled floor, one step each, 0.36 s, its heel at 20 ms and its sole near 130 ms; `leather_1` to `leather_6.flac`: a leather shoe that creaks. Cut from "R10-05 Footsteps on Hard Tile Floor" and "R10-23 Steady Leather Shoe",
+"Red Library: Footsteps 1", Internet Archive (USC cinema school and the Sunset Editorial collection), **CC0**, https://archive.org/details/Red_Library_Footsteps_1. The whole files are in `work\ia-red-steps\` on this PC. The same item has boots and heels on wood, gravel and stairs.
+
+| Sound (wave 20) | Built from |
+| --- | --- |
+| his step on stone (`step_stone`, and the source of `step_vault`, `step_nave`) | `steps\tile_1`, `2`, `3`, `5.flac`, `kenney\footstep_concrete_001` to `004.ogg`, `stone\stone_1`, `2`, `3`, `5.flac`, `mine\bsb_1635.flac` (sand) |
+| an outlaw's (`outlaw_step_stone`) | `steps\leather_1` to `6.flac`, `kenney\footstep_concrete_*`, `stone\stone_*`, `mine\bsb_1635.flac`, the spur from `rubberduck\keys_04`, `06`, `05`, `01.ogg` |
+| wet stone (`step_stone_wet`, `outlaw_step_stone_wet`) | the same, `library\step_wetsand_v_2.wav`, `splash_a_2`, `4.wav`, `ore\bsb_1385`, `1387.ogg` (drops) |
+| a landing (`land_stone`) | `steps\tile_2`, `3`, `5` to `8.flac`, `kenney\footstep_concrete_*`, `impactSoft_heavy_001` to `003.ogg`, `stone\stone_*`, `mine\bsb_1635.flac` |

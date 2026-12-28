@@ -1,0 +1,9 @@
+{
+  "step_stone": { "target": -19, "max": 0.23, "even": true, "use": "footstep on stone: his own boot, at the ear. A quiet step is the same file at a quarter, as step_dirt. Dry: where stone is also over his head, step_vault or step_nave goes with it" },
+  "outlaw_step_stone": { "target": -18.5, "max": 0.23, "even": true, "use": "an outlaw's boot on stone, placed, as outlaw_step_wood (never one file twice running, a walk at 0.75). Dry, as his" },
+  "land_stone": { "target": -13, "max": 0.25, "even": true, "use": "land on stone: both boots. Scaled by the fall's speed, as land" },
+  "step_stone_wet": { "target": -19, "max": 0.25, "even": true, "use": "in the place of step_stone in the lower dungeon (`where` low), where the floor is wet but not under water" },
+  "outlaw_step_stone_wet": { "target": -18.5, "max": 0.25, "even": true, "use": "in the place of outlaw_step_stone there" },
+  "step_vault": { "target": -24, "max": 1.2, "even": true, "use": "what a vault gives back to a step: started with the step, the same moment, the same scale (a crouched one at a quarter), at the ear for his and placed for an outlaw's. The crypts, both dungeons, the cellar, a tunnel in the rock. No step in it" },
+  "step_nave": { "target": -25, "max": 2.8, "even": true, "use": "the same in the cathedral, Pell's hall and a hall in the rock: the answer comes late and lasts more than 2 s" }
+}

@@ -136,6 +136,7 @@ Variation: three seeds per sound; the body's rate moves 5 percent, the detail's 
   OpenGameArt, BigSoundBank, qubodup, rubberduck, HaelDB; the itch.io packs that allow use in games). Every download is
   listed for Robin (name, source, licence, size) and waits for his yes; the studio never downloads from a site that
   needs a sign-in or a terms click. **BigSoundBank**: **never fetch its audio by script or tool: its `robots.txt` and `ai.txt` ask AI assistants not to, not even one file** (read 2026-12-28). Reading and searching its pages is welcome; give Robin the pages (`bigsoundbank.com/s<number>.html`, a button on each; a search's page has one zip of all its results).
+  **OpenGameArt**: the same, and its pages too: its `robots.txt` shuts out AI tools by name, Claude's among them (read 2026-12-28). What is there Robin fetches. **The Internet Archive** lets everybody in (`archive.org/details/<item>`; look for CC0): its "Red Library" items are an old film sound library, some hiss, real things; Wikimedia Commons lets its pages and files be read, not its search.
   **Read a site's `robots.txt` (and `ai.txt`) before the first file from it.**
 
 ## 10. Sources
@@ -335,3 +336,5 @@ What that showed here, for the next sound:
 - **A breath at the ear** is one file a side, the far side 9 dB lower, duller, and half a millisecond late. In mono it is only a noise.
 - **A kettle drum's strongest tone is not its note.** The pitch finder took the second or third tone; read the spectrum: tones at 1, 1.5 and 2 times.
 - **`tools\sfx-small.js <set>`** packs any set from its `_pack.json`, so a set no longer needs a `_small.js` of its own.
+- **Stone against wood** (wave 20): a hard shoe on a tiled floor rings at 500 to 630 Hz, just where a boot on boards does. Cut that by 9 to 11 dB and lift what is over 1.5 kHz, or stone reads as wood. Stone's own clack lies at 1.25 to 2 kHz.
+- **The room as a sound of its own** (wave 20): steps dry, and what the room gives back in a second file without the step in it, started together. One step then serves a crypt, a cathedral and a yard. Measure it BETWEEN two steps against the place's air: 5 dB over it is a room, level with it is nothing.

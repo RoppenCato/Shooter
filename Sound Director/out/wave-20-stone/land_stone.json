@@ -1,0 +1,23 @@
+{
+  "name": "land_stone",
+  "category": "wave-20-stone",
+  "gain": 0.417,
+  "use": "land on stone: both boots. Scaled by the fall's speed, as land",
+  "variations": [
+    {
+      "file": "land_stone_1.wav",
+      "seconds": 0.162,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "land_stone_2.wav",
+      "seconds": 0.139,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "land_stone_3.wav",
+      "seconds": 0.139,
+      "peak_dbfs": -1
+    }
+  ]
+}

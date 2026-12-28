@@ -1,0 +1,28 @@
+{
+  "name": "step_stone_wet",
+  "category": "wave-20-stone",
+  "gain": 0.141,
+  "use": "in the place of step_stone in the lower dungeon (`where` low), where the floor is wet but not under water",
+  "variations": [
+    {
+      "file": "step_stone_wet_1.wav",
+      "seconds": 0.158,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_stone_wet_2.wav",
+      "seconds": 0.152,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_stone_wet_3.wav",
+      "seconds": 0.151,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_stone_wet_4.wav",
+      "seconds": 0.16,
+      "peak_dbfs": -1
+    }
+  ]
+}

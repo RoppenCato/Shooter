@@ -1,0 +1,154 @@
+{
+  "about": "The wave-20-stone sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The files are stored at the \"rate\" named with each, not at 48 kHz (they hold nothing above half of it).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "step_stone": {
+      "files": [
+        "step_stone_1.ogg",
+        "step_stone_2.ogg",
+        "step_stone_3.ogg",
+        "step_stone_4.ogg"
+      ],
+      "gain": 0.202,
+      "seconds": [
+        0.128,
+        0.136,
+        0.139,
+        0.142
+      ],
+      "peak_ms": [
+        7,
+        10,
+        10,
+        8
+      ],
+      "event": "footstep on stone: his own boot, at the ear. A quiet step is the same file at a quarter, as step_dirt. Dry: where stone is also over his head, step_vault or step_nave goes with it",
+      "rate": 32000
+    },
+    "outlaw_step_stone": {
+      "files": [
+        "outlaw_step_stone_1.ogg",
+        "outlaw_step_stone_2.ogg",
+        "outlaw_step_stone_3.ogg",
+        "outlaw_step_stone_4.ogg"
+      ],
+      "gain": 0.193,
+      "seconds": [
+        0.144,
+        0.144,
+        0.144,
+        0.144
+      ],
+      "peak_ms": [
+        11,
+        10,
+        9,
+        9
+      ],
+      "event": "an outlaw's boot on stone, placed, as outlaw_step_wood (never one file twice running, a walk at 0.75). Dry, as his",
+      "rate": 32000
+    },
+    "land_stone": {
+      "files": [
+        "land_stone_1.ogg",
+        "land_stone_2.ogg",
+        "land_stone_3.ogg"
+      ],
+      "gain": 0.417,
+      "seconds": [
+        0.162,
+        0.139,
+        0.139
+      ],
+      "peak_ms": [
+        7,
+        7,
+        9
+      ],
+      "event": "land on stone: both boots. Scaled by the fall's speed, as land",
+      "rate": 32000
+    },
+    "step_stone_wet": {
+      "files": [
+        "step_stone_wet_1.ogg",
+        "step_stone_wet_2.ogg",
+        "step_stone_wet_3.ogg",
+        "step_stone_wet_4.ogg"
+      ],
+      "gain": 0.141,
+      "seconds": [
+        0.158,
+        0.152,
+        0.151,
+        0.16
+      ],
+      "peak_ms": [
+        8,
+        10,
+        10,
+        8
+      ],
+      "event": "in the place of step_stone in the lower dungeon (`where` low), where the floor is wet but not under water",
+      "rate": 32000
+    },
+    "outlaw_step_stone_wet": {
+      "files": [
+        "outlaw_step_stone_wet_1.ogg",
+        "outlaw_step_stone_wet_2.ogg",
+        "outlaw_step_stone_wet_3.ogg",
+        "outlaw_step_stone_wet_4.ogg"
+      ],
+      "gain": 0.148,
+      "seconds": [
+        0.15,
+        0.15,
+        0.158,
+        0.166
+      ],
+      "peak_ms": [
+        11,
+        10,
+        9,
+        10
+      ],
+      "event": "in the place of outlaw_step_stone there",
+      "rate": 32000
+    },
+    "step_vault": {
+      "files": [
+        "step_vault_1.ogg",
+        "step_vault_2.ogg"
+      ],
+      "gain": 0.064,
+      "seconds": [
+        0.892,
+        0.963
+      ],
+      "peak_ms": [
+        11,
+        8
+      ],
+      "event": "what a vault gives back to a step: started with the step, the same moment, the same scale (a crouched one at a quarter), at the ear for his and placed for an outlaw's. The crypts, both dungeons, the cellar, a tunnel in the rock. No step in it",
+      "rate": 16000
+    },
+    "step_nave": {
+      "files": [
+        "step_nave_1.ogg",
+        "step_nave_2.ogg"
+      ],
+      "gain": 0.074,
+      "seconds": [
+        2.224,
+        2.118
+      ],
+      "peak_ms": [
+        103,
+        10
+      ],
+      "event": "the same in the cathedral, Pell's hall and a hall in the rock: the answer comes late and lasts more than 2 s",
+      "rate": 16000
+    }
+  }
+}

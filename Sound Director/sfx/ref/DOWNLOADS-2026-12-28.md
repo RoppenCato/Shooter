@@ -96,3 +96,18 @@ cellos plucked (10) and shivering (8), a bassoon held (10) and short (11), kettl
 
 BigSoundBank's own rule (its `robots.txt` and `ai.txt`, read 2026-12-28) asks AI assistants not to fetch its audio files, not even slowly or one at a time. I had fetched from it by script on 23, 24, 27 and 28 December without reading that. The licence (CC0) lets the game
 use what is here, so nothing has to go. From now on **I fetch no file there**: I read and search its pages, and give Robin the list; a sound's page has a download button, and a search's page gives all its results in one zip, no account.
+
+## Steps on stone (the night of 28 December)
+
+From the Internet Archive, "Red Library: Footsteps 1" (https://archive.org/details/Red_Library_Footsteps_1; USC cinema school and the Sunset Editorial collection), **CC0**, no sign-in, its `robots.txt` read first (it lets everybody in). Under Robin's "Download sounds you need" (2026-12-27).
+
+| File | Size | Used |
+| --- | --- | --- |
+| R10-05 Footsteps on Hard Tile Floor.wav | 7.5 MB, 31 s | his steps, the landing |
+| R10-23 Steady Leather Shoe.wav | 14.3 MB, 99 s | the outlaws' steps |
+| R10-22 Shoes on Tile Floor.wav | 10.6 MB, 53 s | no, too much noise |
+
+## OpenGameArt too: never again by a script
+
+Before this I read OpenGameArt's `robots.txt` as well. It names some hundred AI tools, Claude's among them, and shuts them out of the whole site. I had fetched two things there on 28 December without reading it: `oooooooooo.ogg` (50 KB) and `bear.zip`. Both are CC0, so the game may keep
+them. From now on **I open nothing there**, neither its pages nor its files; if something there is wanted, Robin fetches it.
