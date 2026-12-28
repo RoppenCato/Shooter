@@ -1,5 +1,5 @@
 // The mountain of the town in the snow: Wade, GD's land cut anew into firm uneven faces, its rock violet-grey, the snow lying on it in patches with hard edges.
-//   geometry = recut(T, geometry, { near, warp })     his triangles in, fewer and bigger ones out; where `near` says 0 nothing moves
+//   geometry = recut(T, geometry, { near, warp, holes })   his triangles in, fewer and bigger ones out; where `near` says 0 nothing moves; holes: boxes cut out of it
 //   material = snowRock(T, skyLit, shade)             shade: from farShade below, one shadow picture for all that the game's own does not reach
 // The rule of the snow, in words: it lies where a face looks up by more than a third (its normal's y over 0.33); a slow noise along the wall moves that line up and
 // down by a fifth, so on a steep wall it still lies in patches and on a slope bare rock shows through.               Virgil, AD, 2026-12-27.
@@ -7,6 +7,14 @@ import { noise, some, sm, lerp, min, max, floor, hypot, abs } from './bits.js';
 
 /** The colours, as painted: the rock's bands [colour, about how many metres], the snow in light, the snow's hollows, the dark that runs down the wall. */
 export const ROCK = { bands: [['#8a7d7f', 9], ['#75697a', 6], ['#968783', 8], ['#6a6072', 5], ['#80747a', 11], ['#a08f86', 3]], snow: '#eef2fb', hollow: '#d3dcee', dark: '#4d4a5e' };
+
+/** What is left of a flat piece (corners [x, y, z, sky]) when the box [x0, y0, z0, x1, y1, z1] is cut out of it: pieces of it, or the piece itself. */
+function outside(poly, B) {
+  for (let i = 0; i < 3; i++) if (poly.every((p) => p[i] <= B[i]) || poly.every((p) => p[i] >= B[i + 3])) return [poly];
+  const out = []; let rest = poly; for (let i = 0; i < 6 && rest.length > 2; i++) { const a = i % 3, s = i < 3 ? 1 : -1, lim = B[i], d = (p) => s * (p[a] - lim), In = [], Off = []; // In: on the box's side of this face
+    rest.forEach((p, k) => { const q = rest[(k + 1) % rest.length], u = d(p), v = d(q); (u >= 0 ? In : Off).push(p); if ((u >= 0) !== (v >= 0)) { const t = u / (u - v), m = p.map((w, j) => w + (q[j] - w) * t); In.push(m); Off.push(m); } }); if (Off.length > 2) out.push(Off); rest = In; }
+  return out;
+}
 
 /** near(x, z): how far a place lies from what is walked (0: leave it be). warp(x, y, z, d): the place moved, for the mountain's outline. */
 export function recut(T, g, o) {
@@ -21,7 +29,8 @@ export function recut(T, g, o) {
   let id = 0; for (const c of cell.values()) { c.x /= c.n; c.y /= c.n; c.z /= c.n; c.s /= c.n; c.id = id++; c.seen = null; }
   const pos = [], nor = [], sky = [], had = new Set();
   for (let t = 0; t < n; t += 3) { const [a, b, c] = [of[t], of[t + 1], of[t + 2]]; if (a === b || b === c || a === c) continue; const key = [a.id, b.id, c.id].sort((p, q) => p - q).join(); if (had.has(key)) continue; had.add(key);
-    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = hypot(nx, ny, nz); if (l < 1e-6 || o.drop?.((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3)) continue; nx /= l; ny /= l; nz /= l; for (const p of [a, b, c]) { pos.push(p.x, p.y, p.z); nor.push(nx, ny, nz); sky.push(p.s); } }
+    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = hypot(nx, ny, nz); if (l < 1e-6 || o.drop?.((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3)) continue; nx /= l; ny /= l; nz /= l; let parts = [[a, b, c].map((p) => [p.x, p.y, p.z, p.s])]; for (const B of o.holes ?? []) parts = parts.flatMap((q) => outside(q, B));
+    for (const q of parts) for (let k = 1; k < q.length - 1; k++) for (const p of [q[0], q[k], q[k + 1]]) { pos.push(p[0], p[1], p[2]); nor.push(nx, ny, nz); sky.push(p[3]); } }
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); G.setAttribute('skyVis', new T.Float32BufferAttribute(sky, 1)); G.computeBoundingSphere(); return G;
 }
 

@@ -338,7 +338,7 @@
     "ground": "#c9d3e6"
    },
    "clouds": {
-    "cover": 0.24,
+    "cover": 0.24, "calm": 0.8,
     "much": 0.9,
     "lit": "#fff3da",
     "shade": "#9fb4d4",
@@ -373,10 +373,11 @@
     },
     "skim": 0.35,
     "mist": {
-     "color": "#e6e9f4",
-     "thick": 0.009,
-     "high": 5,
-     "at": 12.4
+     "color": "#dde4f3",
+     "thick": 0.17,
+     "high": 2,
+     "at": 12.5,
+     "deep": true
     },
     "beams": {
      "color": "#ffdca0",

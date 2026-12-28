@@ -1,0 +1,153 @@
+diff --git a/src/view/sky.js b/src/view/sky.js
+index 6552d97..c503817 100644
+--- a/src/view/sky.js
++++ b/src/view/sky.js
+@@ -4,6 +4,7 @@
+ 
+ import * as THREE from 'three';
+ import cloudFile from '../../assets/look/clouds.webp?url';
++import softFile from '../../assets/look/clouds-soft.webp?url';
+ import { AIR } from '../../assets/look/air.js';
+ 
+ const VERT = /* glsl */ `
+@@ -23,6 +24,8 @@ uniform vec3 uSunDir, uSunColor, uMoonDir;
+ uniform vec3 uCloudLit, uCloudShade, uCloudRim;
+ uniform float uCover, uStars, uMoon, uTime, uSunDisc, uDrift;
+ uniform vec4 airU[6]; // the air (assets/look/air.js): the haze on the land's edge glows towards the sun as the land does
++uniform sampler2D uSoft; // the same, smoothed over their single balls: for a sky whose clouds must be calm (clouds.calm in look.json, 0 to 1)
++uniform float uCalm;
+ uniform sampler2D uClouds; // Virgil, AD's clouds: red and green which way a face looks, blue how free it stands, alpha how much
+ varying vec3 vDir;
+ 
+@@ -38,13 +41,15 @@ float noise(vec2 p) {
+ }
+ float ring(float a, float b) { return smoothstep(a + 0.35, a - 0.35, b); }
+ 
+-// One row of clouds laid over the sky: the light falls on them in three firm steps, their feet melt into the air.
+-vec4 cloud(vec4 t, vec3 d, vec2 flatD, float sd, float far) {
+-  vec2 n = t.rg * 2.0 - 1.0;
++// One row of clouds laid over the sky: the light falls on them in three firm steps (a calm sky: on their broad form, softly), their feet melt into the air.
++vec4 cloud(vec2 uv, vec3 d, vec2 flatD, float sd, float far) {
++  vec4 t = texture2D(uClouds, uv);
++  vec3 form = uCalm > 0.0 ? mix(t.rgb, texture2D(uSoft, uv).rgb, uCalm) : t.rgb;
++  vec2 n = form.rg * 2.0 - 1.0;
+   float nz = sqrt(max(0.0, 1.0 - dot(n, n)));
+   vec3 L = vec3(dot(uSunDir.xz, vec2(-flatD.y, flatD.x)), uSunDir.y, -dot(uSunDir.xz, flatD));
+-  float l = dot(vec3(n, nz), L) * 0.5 + 0.56 + max(t.b - 0.9, -0.45) * 0.85;
+-  float q = 0.3 * smoothstep(0.40, 0.48, l) + 0.38 * smoothstep(0.56, 0.63, l) + 0.32 * smoothstep(0.73, 0.79, l);
++  float l = dot(vec3(n, nz), L) * 0.5 + 0.56 + max(form.b - 0.9, -0.45) * 0.85;
++  float w = 0.09 * uCalm, q = 0.3 * smoothstep(0.40 - w, 0.48 + w, l) + 0.38 * smoothstep(0.56 - w, 0.63 + w, l) + 0.32 * smoothstep(0.73 - w, 0.79 + w, l);
+   vec3 c = mix(uCloudShade, uCloudLit, q);
+   float a = smoothstep(0.42, 0.58, t.a) * smoothstep(0.0, 0.3, t.b);
+   float edge = (1.0 - smoothstep(0.62, 0.98, t.a)) * smoothstep(0.35, 0.8, t.b);
+@@ -99,10 +104,10 @@ void main() {
+     vec2 flatD = normalize(d.xz);
+     float az = atan(d.x, -d.z) / 6.2831853;
+     if (el > 0.0 && el < 16.0) {
+-      vec4 f = cloud(texture2D(uClouds, vec2(az * 2.0 + uDrift * 1.2, 0.375 * clamp(el / 16.0, 0.004, 0.996))), d, flatD, sd, 0.5);
++      vec4 f = cloud(vec2(az * 2.0 + uDrift * 1.2, 0.375 * clamp(el / 16.0, 0.004, 0.996)), d, flatD, sd, 0.5);
+       col = mix(col, f.rgb, f.a * 0.92);
+     }
+-    vec4 g = cloud(texture2D(uClouds, vec2(az + uDrift, 0.375 + 0.625 * clamp((el + 1.0) / 56.0, 0.002, 0.998))), d, flatD, sd, 0.0);
++    vec4 g = cloud(vec2(az + uDrift, 0.375 + 0.625 * clamp((el + 1.0) / 56.0, 0.002, 0.998)), d, flatD, sd, 0.0);
+     col = mix(col, g.rgb, g.a * uCover);
+   }
+ 
+@@ -145,18 +150,23 @@ export function makeSky() {
+     uTime: { value: 0 },
+     uDrift: { value: 0 },
+     uClouds: { value: null },
++    uSoft: { value: null },
++    uCalm: { value: 0 },
+     airU: { value: AIR },
+   };
+   // The picture holds directions, not colours: read as it is. Without it the sky stands clear.
+-  const ready = new THREE.TextureLoader().loadAsync(cloudFile).then((t) => {
++  const read = (file) => new THREE.TextureLoader().loadAsync(file).then((t) => {
+     t.wrapS = THREE.RepeatWrapping;
+     t.minFilter = THREE.LinearFilter;
+     t.generateMipmaps = false;
+     t.premultiplyAlpha = false;
++    return t;
++  });
++  const ready = read(cloudFile).then((t) => {
+     uniforms.uClouds.value = t;
+     uniforms.uCover.value = cover;
+   }).catch(() => {});
+-  let cover = 0;
++  let cover = 0, calm = 0, soft = null;
+   const material = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false });
+   const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), material);
+   mesh.frustumCulled = false;
+@@ -177,6 +187,10 @@ export function makeSky() {
+     uniforms.uCloudRim.value.set(def.clouds.rim);
+     cover = def.clouds.much ?? 1;
+     if (uniforms.uClouds.value) uniforms.uCover.value = cover;
++    // Calm clouds need the second, small strip: fetched the first time a sky asks for it.
++    calm = def.clouds.calm ?? 0;
++    uniforms.uCalm.value = uniforms.uSoft.value ? calm : 0;
++    if (calm > 0 && !soft) soft = read(softFile).then((t) => { uniforms.uSoft.value = t; uniforms.uCalm.value = calm; }).catch(() => {});
+     uniforms.uStars.value = def.stars ?? 0;
+     sunVector(def.sun.azimuth, def.sun.height, uniforms.uSunDir.value);
+     uniforms.uSunColor.value.set(def.sun.color);
+diff --git a/src/view/snow.js b/src/view/snow.js
+index 0f1a816..2d8a39d 100644
+--- a/src/view/snow.js
++++ b/src/view/snow.js
+@@ -210,12 +210,6 @@ export function makeSnow(level, mats, probe) {
+   const rng = makeRng(level.seed + 3);
+   group.add(cloudSea(level));
+ 
+-  // In the thick of the cloud: a shell of its grey, 26 m round him. What is nearer stands before it.
+-  const shell = new THREE.Mesh(new THREE.SphereGeometry(26, 24, 14), new THREE.MeshBasicMaterial({ color: '#c6cfda', side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+-  shell.renderOrder = -9;
+-  shell.frustumCulled = false;
+-  group.add(shell);
+-
+   // The carts, and the wheels the rope goes round.
+   // Virgil, AD's, and his traps. A cart's lantern that lights the way is a lamp like the others, only that it goes along.
+   const made = makeCarts({ Batch, mats });
+@@ -427,9 +421,6 @@ void main() {
+       return t * t * (3 - 2 * t);
+     },
+     update(g, alpha, dt, t, camera, open, fx, heightPx) {
+-      shell.position.copy(camera.position);
+-      shell.material.opacity = this.thick(camera.position.y);
+-      shell.visible = shell.material.opacity > 0.004;
+       flakes.material.uniforms.uEye.value.copy(camera.position);
+       flakes.material.uniforms.uT.value = t;
+       flakes.material.uniforms.uSize.value = heightPx / (2 * Math.tan((camera.fov * Math.PI) / 360));
+@@ -502,7 +493,6 @@ void main() {
+     },
+     dispose() {
+       group.traverse((o) => o.geometry?.dispose());
+-      shell.material.dispose();
+       flakes.material.dispose();
+       heap.dispose();
+       ice.dispose();
+diff --git a/src/view/view.js b/src/view/view.js
+index b778d1f..1037f34 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -153,7 +153,6 @@ function sstep(a, b, x) {
+   return t * t * (3 - 2 * t);
+ }
+ 
+-const CLOUD_GREY = new THREE.Color('#c6cfda');
+ export function createView(canvas, opts = {}) {
+   const quality = QUALITY[opts.quality] ?? QUALITY.high;
+   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+@@ -938,13 +937,6 @@ export function createView(canvas, opts = {}) {
+         scene.fog.color.set(under ? '#1f4a4a' : def.haze.color);
+         scene.fog.density = under ? 0.2 : def.haze.density * (level.haze ?? 1);
+       }
+-      // In the thick of the cloud under a town on a cliff one sees a few steps; over it the air is clear.
+-      if (world.snow) {
+-        const k = world.snow.thick(camera.position.y);
+-        scene.fog.color.set(def.haze.color).lerp(CLOUD_GREY, k);
+-        const thin = def.haze.density * (level.haze ?? 1);
+-        scene.fog.density = thin + (level.snow.thick - thin) * k * k;
+-      }
+       camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2] + sway);
+       zoomNow = vm.zoom(g);
+       setFov(zoomNow);

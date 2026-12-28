@@ -19,7 +19,7 @@ export const AIR = new Float32Array(24);
 //  8 how dark the shade of a cloud   9 one over its size   10, 11 how far it has drifted
 // 12-14 the mist's colour    15 how thick it is at the ground
 // 16 how fast it thins upwards   17 the height it lies on   18 how much of the land is under clouds   19 how soft their edge is
-// 20 how much the light skims    21 how much thicker the haze is towards the sun
+// 20 how much the light skims    21 how much thicker the haze is towards the sun   22 is the mist deep: thick all the way down under its height (a sea of cloud he can be in)
 const PARS = `
 	uniform vec4 airU[ 6 ];
 	varying vec3 vAirWay;
@@ -37,7 +37,9 @@ const PARS = `
 		if ( airU[ 3 ].w > 0.0 ) {
 			float k = airU[ 4 ].x, y0 = cameraPosition.y - airU[ 4 ].y, dy = way.y, e = exp( - k * max( y0, 0.0 ) );
 			float m = abs( dy ) > 0.02 ? ( e - exp( - k * max( y0 + dy, 0.0 ) ) ) / ( k * dy ) : e;
-			m = 1.0 - exp( - airU[ 3 ].w * far * max( m, 0.0 ) );
+			if ( airU[ 5 ].z > 0.5 ) m = abs( dy ) > 0.05 ? ( min( y0 + dy, 0.0 ) - min( y0, 0.0 ) ) / dy + ( e - exp( - k * max( y0 + dy, 0.0 ) ) ) / ( k * dy ) : e; // deep: under its height it is as thick all the way down
+			m = 1.0 - exp( - airU[ 3 ].w * ( far - airU[ 5 ].z * min( far, 2.5 ) ) * max( m, 0.0 ) ); // deep: what he can touch stays clear
+			if ( airU[ 5 ].z > 0.5 ) m = 1.0 - ( 1.0 - m ) * ( 1.0 - smoothstep( -1.5, 2.5, - y0 - dy ) * smoothstep( 0.5, 4.5, y0 ) * smoothstep( 3.0, 8.0, far ) * smoothstep( 42.0, 18.0, far ) ); // and seen from over it, what stands in it near him is gone a few metres down
 			c = mix( c, airU[ 3 ].rgb, m / max( m + a, 0.001 ) ); a = a + m - a * m;
 		}
 		return vec4( c, a );
@@ -78,7 +80,7 @@ export function setAir(def, sun) {
   AIR.set([s.dark ?? 0, 6.283 / (s.size ?? 150), 0, 0], 8);
   c.set(m.color ?? def.haze.color); AIR.set([c.r, c.g, c.b, m.thick ?? 0], 12);
   AIR.set([1 / (m.high ?? 2), m.at ?? 0, s.cover ?? 0.35, s.soft ?? 0.16], 16);
-  AIR.set([a.skim ?? 0, g.thick ?? 0, 0, 0], 20);
+  AIR.set([a.skim ?? 0, g.thick ?? 0, m.deep ? 1 : 0, 0], 20);
   wind = s.wind ?? [1.6, 0.7];
 }
 export function blowAir(t, landX = 0, landZ = 0) { AIR[10] = -wind[0] * t - landX; AIR[11] = -wind[1] * t - landZ; }

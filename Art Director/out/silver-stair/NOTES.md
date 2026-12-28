@@ -1,5 +1,7 @@
 # Silver Stair, the town in the snow: the mountain, the pines, the cloud
 
+The sea of cloud here is the old one: since 2026-12-28 it is in `out\clouds\`.
+
 Robin, 2026-12-27, with picture 1 of the town on the cliff: "It should be more like this look". Virgil, AD, 2026-12-27.
 The form (the houses, the streets, the track, where he walks) is Wade, GD's. This is what lies round it.
 
