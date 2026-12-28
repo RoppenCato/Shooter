@@ -18,7 +18,7 @@ import { makeGlints } from './glints.js';
 /** Which gate wears what, by its name in the level. */
 const LEAVES = { 'green-gate': G.toll, 'covered-gate': G.covered, 'den-hall': G.denHall, 'den-street': G.denStreet, 'den-inn': G.denInn, 'cab-gate': G.plates, 'mine-gate': heavy, 'hall-gate': heavy, 'hoist-gate': (m, k, W, H) => G.covered(m, 1, W, H) };
 /** The drifts: from which side the wind came, and whether a door of a house stands behind. */
-const DRIFTS = { drift: [1, 'behind'], 'track-drift': [-1, 'frame'] };
+const DRIFTS = { drift: [1, 'behind'], 'track-drift': [-1, 'frame'], 'mine-drift': [1, 'behind'] };
 /** Gates that go up: how high, in how many seconds, in how many hauls (Hank, SD's gate_chains: five, home at 3.34 s), and how high over their floor the chains are wound up. */
 const RISING = { 'loft-gate': { up: 2.42, s: 3.34, hauls: 5, top: 5.2 } };
 export const TRIANGLES = {};
@@ -43,8 +43,8 @@ export function makeWays({ paint, air }) {
     // ---- the guest book on its desk, its lamp always lit
     for (const q of level.pulls ?? []) { if (q.id !== 'book') continue; const hold = new T.Group(), m = new Mesh(), a = q.x < 0 ? 1 : -1; /* it lies open to the room */ hold.position.set(q.x, q.y - 0.08, q.z); hold.rotation.y = (a * Math.PI) / 2 - 0.12 * a; group.add(hold); book(m); const how = light(hold, [q.x + a * 0.3, q.y + 0.5, q.z], null); how.lamps.push([BULB[0], BULB[1] - 0.02, BULB[2] + 0.02, 0.9, 1.7]); far(add(m, hold, 'book', how), q.x, q.z, 40);
       const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [f, w] of [[0, 1], [0.12, 0.62], [0.35, 0.2], [0.7, 0.04], [1, 0]]) r.addColorStop(f, `rgba(255,255,255,${w})`); x.fillStyle = r; x.fillRect(0, 0, 64, 64); const map = new T.CanvasTexture(c), glow = makeGlints(T, { map, air, room: 1 }), p = hold.localToWorld(v.set(...BULB)); glow.begin(); glow.add(p.x, p.y, p.z, 1.5, [0.75, 0.47, 0.17]); glow.end(); own.push(map, glow); group.add(glow.mesh); far(glow.mesh, q.x, q.z, 40); }
-    // ---- the drifts
-    for (const d of level.doors) { const how = DRIFTS[d.id]; if (d.fall !== 'snow' || !how) continue; const heap = named[`fall:${d.id}`]?.[0], rest = named[`rest:${d.id}`]?.[0]; if (!heap) continue; bare(heap); if (rest) bare(rest); const lay = (draw, into, name) => { const m = new Mesh(); m.push(d.cx, d.y0, d.cz, d.alongX ? 0 : Math.PI / 2); draw(m, d.width, d.height, ...how); m.pop(); return far(add(m, into, name), d.cx, d.cz, 90); }; lay(drift, heap, d.id); lay(gone, rest ?? group, `${d.id}-gone`); }
+    // ---- the drifts: each four times, whole and as the first, the second and the third blow of the axe leave it
+    const packs = []; for (const d of level.doors) { const how = DRIFTS[d.id]; if (d.fall !== 'snow' || !how) continue; const heap = named[`fall:${d.id}`]?.[0], rest = named[`rest:${d.id}`]?.[0]; if (!heap) continue; bare(heap); if (rest) bare(rest); const lay = (draw, into, name) => { const m = new Mesh(); m.push(d.cx, d.y0, d.cz, d.alongX ? 0 : Math.PI / 2); draw(m, d.width, d.height, ...how); m.pop(); return add(m, into, name); }; const hold = new T.Group(); group.add(hold); far(hold, d.cx, d.cz, 90); packs.push({ d, at: null, a: 1, all: [0, 1, 2, 3].map((k) => { const o = lay((m, ...q) => drift(m, ...q, k), hold, `${d.id}-${k}`); o.visible = k === 0; return o; }) }); lay(gone, rest ?? group, `${d.id}-gone`); }
     // ---- the steam engine, and what it drives
     const run = engine({ level, group, add, light, own, air });
 
@@ -52,6 +52,12 @@ export function makeWays({ paint, air }) {
     return { group, update(eye, t = 0, g = null) {
       const dt = last === null ? 0 : min(0.1, max(0, t - last)); last = t; for (const [o, x, z, r] of near) o.visible = hypot(eye.x - x, eye.z - z) < r;
       for (const r of rising) { const d = g?.doors?.find((q) => q.id === r.id), up = d ? d.open && g.t >= (d.from ?? 0) : false; r.a = max(0, min(1, r.a + (up ? dt / r.s : -dt * 4))); const h = r.up * ease(r.a, r); r.gate.position.y = h; r.links.geometry.setDrawRange(0, Math.ceil(((r.long - h) / r.long) * (r.all / 48)) * 48 /* a row: two links of eight triangles */); }
+      for (const r of packs) { // a blow, and it sinks to its next shape in a tenth of a second; the last one takes it to the ground
+        const d = g?.doors?.find((q) => q.id === r.d.id), k = (d ? d.open && g.t >= (d.from ?? 0) : r.d.open) ? 4 : min(3, d?.dug ?? 0), left = (n) => 1 - n / 4;
+        if (r.at === null || k < r.at) { r.at = k; r.a = k === 4 ? 0 : 1; } else if (k > r.at) { if (k < 4) r.a = left(r.at) / left(k); r.at = k; }
+        r.a += ((k === 4 ? 0 : 1) - r.a) * min(1, dt * (k === 4 ? 9 : 16)); const now = k < 4 ? k : r.all.findIndex((o) => o.visible);
+        r.all.forEach((o, i) => { o.visible = i === now && r.a > 0.05; o.scale.y = r.a; o.position.y = r.d.y0 * (1 - r.a); });
+      }
       run?.update(eye, t, dt, g);
     }, dispose() { for (const q of own) q.dispose(); group.clear(); } };
   } };

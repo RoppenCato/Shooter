@@ -12,7 +12,7 @@ index 5e64517..2349e91 100644
    scatter: { sage: 260, chamisa: 90, grass: 520 },
    houses,
 diff --git a/src/ui/hud.js b/src/ui/hud.js
-index 5009578..befbd34 100644
+index 01f354e..d2a18f6 100644
 --- a/src/ui/hud.js
 +++ b/src/ui/hud.js
 @@ -13,6 +13,7 @@ import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
@@ -22,10 +22,10 @@ index 5009578..befbd34 100644
 +import { keySign } from '../../assets/models/ways/keysigns.js';
  import scopePicture from '../../assets/models/longrifle/scope.png';
  
- const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof' };
-@@ -336,9 +337,14 @@ export function makeHud(root, settings) {
-       put('goal', el.goal, goal);
-       if (st.last.long !== goal.length > 44) el.goal.classList.toggle('long', (st.last.long = goal.length > 44)); // a sentence is not set in capitals
+ const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
+@@ -359,9 +360,14 @@ export function makeHud(root, settings) {
+       const newGoal = st.goalT >= 0 && st.goalT < NEW_TIME && !!goal && g.level.goal.type !== 'home';
+       if (st.last.goalNew !== newGoal) el.goal.classList.toggle('new', (st.last.goalNew = newGoal));
        put('left', el.left, g.status === 'cleared' || g.level.goal.type === 'home' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
 -      const keys = Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(', ');
 -      if (st.last.keys !== keys) el.keys.hidden = !keys;
@@ -42,10 +42,10 @@ index 5009578..befbd34 100644
        // What E would do
        const pr = g.prompt;
 diff --git a/src/ui/ui.css b/src/ui/ui.css
-index 11453e9..273ba41 100644
+index 023eea4..ea2cb01 100644
 --- a/src/ui/ui.css
 +++ b/src/ui/ui.css
-@@ -109,7 +109,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
+@@ -113,7 +113,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
  #guns .up { color: var(--gold); }
  #guns .up b { background: var(--gold); }
  #guns .none { opacity: 0.45; }
@@ -116,7 +116,7 @@ index 822c388..f72885e 100644
    };
  }
 diff --git a/src/view/view.js b/src/view/view.js
-index b778d1f..fc926aa 100644
+index 1037f34..6d78abd 100644
 --- a/src/view/view.js
 +++ b/src/view/view.js
 @@ -33,7 +33,7 @@ import { DARK, headshots } from '../data/feel.js';
@@ -136,7 +136,7 @@ index b778d1f..fc926aa 100644
  import { makeGulch, gulchCoats } from '../../assets/models/gulch/gulch.js';
  import { ranchPlans } from '../../assets/models/ranch/plans.js';
  import ranchLight from '../../assets/models/ranch/light.bin?url';
-@@ -184,6 +185,7 @@ export function createView(canvas, opts = {}) {
+@@ -183,6 +184,7 @@ export function createView(canvas, opts = {}) {
    sun.shadow.normalBias = 0.05;
    const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
    scene.add(sun, sun.target, hemi);
@@ -144,7 +144,7 @@ index b778d1f..fc926aa 100644
    const pool = Array.from({ length: quality.lights }, () => new THREE.PointLight('#ffb060', 0, 18, 1.8));
    const muzzleLight = new THREE.PointLight('#ffc070', 0, 16, 1.8);
    scene.add(...pool, muzzleLight);
-@@ -243,11 +245,14 @@ export function createView(canvas, opts = {}) {
+@@ -242,11 +244,14 @@ export function createView(canvas, opts = {}) {
    const ride = makeRide({ skyLit, paint: houses.material, plans: CARS, lean: !!quality.lean });
    // Virgil, AD's north gate and the gully behind it (assets/models/wells).
    const wells = makeWells({ skyLit, paint: houses.own });
@@ -159,7 +159,7 @@ index b778d1f..fc926aa 100644
    let rack = []; // what hangs on the wall in his house
    const loose = makeLoose(scene, houses.furniture);
    // Virgil, AD's horses (assets/models/horses).
-@@ -403,6 +408,7 @@ export function createView(canvas, opts = {}) {
+@@ -402,6 +407,7 @@ export function createView(canvas, opts = {}) {
        world.dispose();
        if (town) { scene.remove(town.group); town.dispose(); }
        if (round) { scene.remove(round.group); round.dispose(); round = null; }
@@ -167,7 +167,7 @@ index b778d1f..fc926aa 100644
        if (herd) herd.dispose();
        if (boards) boards.dispose();
        if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
-@@ -465,6 +471,8 @@ export function createView(canvas, opts = {}) {
+@@ -464,6 +470,8 @@ export function createView(canvas, opts = {}) {
        scene.add(round.group);
      }
      probe = makeSkyProbe(level.world);
@@ -176,7 +176,7 @@ index b778d1f..fc926aa 100644
      beams.build(level, {
        sun: sunDir,
        def,
-@@ -959,6 +967,7 @@ export function createView(canvas, opts = {}) {
+@@ -951,6 +959,7 @@ export function createView(canvas, opts = {}) {
        }
        town.update(g, dt, t, camera.position);
        round?.update(camera.position, town?.here, world.time.value, world.train?.gone, g);
@@ -185,7 +185,7 @@ index b778d1f..fc926aa 100644
        boards.update(dt, t, camera.position);
        paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
 diff --git a/src/view/world.js b/src/view/world.js
-index d234717..ad3ad93 100644
+index b32a75f..5252dcf 100644
 --- a/src/view/world.js
 +++ b/src/view/world.js
 @@ -403,6 +403,8 @@ function fallen(d, group, paint) {

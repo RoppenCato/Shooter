@@ -24,7 +24,12 @@ How it looks is mine, for Robin to judge.
 - **Five keys:** brass (round), iron (square), gate (long, rusty), silver (a clover), gold (a crown), each with its own tag. In the corner of the screen each is a small sign in place of its name.
 
 **Silver Stair**
-- **Two drifts** that lean from the wind, with an edge on top; a spade stuck in one, boards behind the other. When one goes, a low rest is left at the sides.
+- **Three drifts** (`drift`, `mine-drift`, `track-drift`) that lean from the wind, with an edge on top, a spade stuck in them, boards behind the one on the track.
+  **They go down blow by blow** (2026-12-28, for your four blows with the ice axe): each blow hacks the top off lower and throws lumps to the sides, the boards are hacked away, the spade falls and
+  lies in the snow, the door behind comes free. After the last a low rest is left at the sides.
+
+![the mine's drift and the track's, blow by blow](drift-stages.jpg)
+
 - **Marten's three gates:** poles tied with rope and capped with snow. Hides and antlers on the hall's, a grey hide and two traps on the street's, round pelts on hoops and snowshoes on the inn's.
 
 **Amber Lake**
@@ -47,7 +52,8 @@ Nothing newer than 1880. Nothing from outside: all of it is drawn in code by me.
 | `gulch\gulch.js` | `gulch\` | one word: the mine's gate can be used by Silver Stair's gates too |
 | `found\found.glb`, `found.json` | `found\` | the five keys. 752 KB, was 728 |
 
-`game.patch` goes on `src\` (made on 22f4fad, applies clean there). **All of it must go in together.**
+`game.patch` goes on `src\`. **Made anew on 6b13ba6 (2026-12-28); `git apply --directory="Game Developer"`, from the root of the repo, takes it on 466ed2f.** The one of c105282 no longer fits `hud.js`: throw it away.
+**All of it must go in together.**
 
 ## What the patch changes
 
@@ -61,6 +67,9 @@ Nothing newer than 1880. Nothing from outside: all of it is drawn in code by me.
 
 If you move a wall or a lamp on the train or the lake: `node tools/train-light.mjs <cars.js> <light.bin>` and `node tools/lake-light.mjs --lake <lake.js> --out <light.bin>` in my studio, two seconds each.
 
+**The drifts follow your numbers:** `ways.js` reads `dug` of the way and shows the shape for it. All four shapes are built when the level opens and one is drawn. It has four; if `DRIFT.blows` changes,
+tell me. A new drift: a line in `DRIFTS`, on top of `ways.js`.
+
 ## The numbers
 
 | triangles | allowed | is |
@@ -70,7 +79,7 @@ If you move a wall or a lamp on the train or the lake: `node tools/train-light.m
 | toll gate, covered bridge | 1 500 each | 1 380, 1 104 |
 | Marten's gates: hall, street, inn | 1 500 each | 1 433, 1 332, 1 414 |
 | the loft's grating with its chains | | 700 |
-| the drifts, and what is left | | 665 and 855; 684 and 760 |
+| a drift: whole, after 1, 2 and 3 blows, and what is left | | 665, 800, 947, 1 082; 684. The track's: 855, 960, 1 063, 1 178; 760 |
 | the guest book with its lamp | 600 | 537 |
 | a key | 300 | 136 to 288 |
 
@@ -94,6 +103,9 @@ a man in a shut car is not drawn while his car is not (`blind` in the cars' plan
 
 In a copy of the running game on 22f4fad: your whole test suite, 465 of 465 pass. All seven levels open without an error and every house finds its still light in Chrome. The lever, the engine, the grating
 and the drifts thrown and seen; the book read from its new place by the game's own key; the five signs seen in the corner of the screen.
+
+**The drifts in stages and the new patch**, in a copy on 6b13ba6 with the signposts and the church: 480 of 480 pass. All three drifts seen after each blow; I set the count of blows by hand (`dug`), I did not swing the axe.
+The draws in the table above were counted on 22f4fad and not again.
 
 **Not tested:** played through by a person; a weak laptop; Firefox and Safari.
 
