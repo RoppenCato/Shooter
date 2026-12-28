@@ -29,7 +29,8 @@ How all nine are played: `out\songs\NOTES.md`.
 `out\songs\game\paper-teeth.ogg`: stereo, 48 kHz, 1921 KB (the budget is 2.5 MB), 6,144,000 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5000 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 **The carousel plays The card parade from its place in the world** (D minor, 100), and this is C minor at 120: the two must not be heard together at full.
-Mine: from about 25 m off the carousel this song goes down with the distance, and beside the carousel it is silent. The organ stays as Robin picked it.
+Mine: the organ has the carousel and this song has the rest: the organ is gone from 20 m, the song begins at 17 m and is whole from 29 m (`out\songs\NOTES.md`). The tune at the carousel stays
+the one Robin picked.
 
 ## Measured
 

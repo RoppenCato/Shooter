@@ -152,7 +152,9 @@ where its notes say how each is played; the MP3 and what a song is: `out\music\<
 | Level 7, Silver Stair | Cold Iron | F minor, up to G minor | 108 | 2:13 | a horn; hammers on iron answer; a fiddle, a trumpet | 2056 KB |
 | The ranch | Porch Light | E minor and G major, up a step | 104 | 2:09 | a picked guitar, a whistle, a fiddle | 2025 KB |
 
-The Noon Train's song keeps to 100, the time of the wheels. Near the carousel in the Paper Circus the song steps back: the organ plays another tune there.
+The Noon Train's song keeps to 100, the time of the wheels. In the Paper Circus the organ has the carousel (gone from 20 m) and the song has the rest (from 17 m, whole
+from 29 m).
+In the game since 2026-12-28 (Wade, GD's 263c1a5, `src\audio\music.js`), with a Music slider; nobody has said how it sounds yet.
 
 ## Decided
 

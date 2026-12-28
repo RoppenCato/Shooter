@@ -32,6 +32,11 @@ an organ when he stands by it. Duller with the distance if that is cheap (a low-
 
 Measured: -18.6 LUFS, peak -4.3 dBFS, every four bars within about 1.5 dB of each other, no hole.
 
+## Since the level has a song (2026-12-28)
+
+The organ gives way to Paper Teeth: as below up to 9 m from the carousel, nothing from 20 m, no floor (`out\songs\NOTES.md`). It is no longer heard from the gate. With the music
+turned off it is as below.
+
 ## In the game (Wade, GD, 2026-12-27)
 
 In the game as `circus_organ`, the file under this folder's `circus-organ-b.ogg` byte for byte. My gain, reach, floor and
