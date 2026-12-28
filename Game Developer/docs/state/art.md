@@ -544,7 +544,9 @@ and are seen only while his files load. Their picture: `docs/shots/14-a-place-yo
 looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 242.
 
 **The harpoon gun** (Virgil, AD, 2026-12-28, commit 36122c4) is in: `assets/models/harpoon` (the gun with its clips, the iron in the air and in what it struck), its place on the rack, the find on the ground, and Pell and Tarr on their
-bills. **The boulders** (Virgil, AD, 2026-12-28, commit e75bf1a) are broken stone in four levels (`assets/models/land/rocks.js`, `rocks-NOTES.md`). Both seen in the game.
+bills. **The boulders** (Virgil, AD, 2026-12-28, commit e75bf1a) are broken stone in four levels (`assets/models/land/rocks.js`, `rocks-NOTES.md`). **The walls of the gulches** (Virgil, AD, 2026-12-28,
+commit d961571) are sandstone in layers, with ledges, cracks and a few old signs, in Bitter Wells and Lantern Gulch: `buildCliffs` (`assets/models/land/cliffs.js`, `cliffs-NOTES.md`) draws every `cliff` of a level by itself. My boxes
+stop the man and the ball as before. Counted at 48 places and turns in Bitter Wells' gully with all of it in: 974 000 triangles at the worst, five over the 900 000. All three seen in the game.
 
 **The set pieces of the round through the levels** (`src/data/camps.js`, 2026-12-28) are my stand-ins till Virgil, AD has his: shapes of boxes and posts, in the levels' own surfaces. Pictures: 250, 251.
 
