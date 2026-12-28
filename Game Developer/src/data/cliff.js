@@ -386,7 +386,8 @@ export const CLIFF = {
   'cliff-lower': lower,
   'cliff-wheelhouse': wheelhouse,
   'cliff-stamps': stamps,
-  'cliff-church': again(LAKE['lake-church'], '#eee3cc'),
+  // (its spire, its cross and its bell are Virgil, AD's: assets/models/alpine/church.js)
+  'cliff-church': (({ trim, ...p }) => ({ ...p, trim: trim.filter((q) => !((q.hip || q.up) && q.y0 > 8)) }))(again(LAKE['lake-church'], '#eee3cc')),
   'cliff-lodge': again(LAKE['lake-inn'], '#8a5a3c'),
   // The streets' houses, no two alike.
   'cliff-store': store,

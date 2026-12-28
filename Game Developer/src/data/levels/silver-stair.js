@@ -222,14 +222,14 @@ land.tunnels = caves.filter((c) => c.wood).map((c) => ({ rect: c.rect, y0: c.y, 
 
 /**
  * Signposts, where a man has to choose (Robin, 2026-12-28: "hard to know where to go"). Each board: its word, and the place it points at.
- * The picture draws them (src/view/snow.js), a stand-in until Virgil, AD's.
+ * Virgil, AD paints them from these words (assets/models/alpine/signposts.js).
  */
 const POSTS = [
   { at: [0.4, -10.6], y: T, boards: [['CHURCH', [-21, -10]], ['BUNKHOUSE', [23, -15]], ['MINE', [15, -24]]] },
   { at: [-4.6, -5.4], y: B.y, boards: [['STREETS', [-13.4, -10]], ['DEN', [-16.4, -7.9]], ['UP TO THE SQUARE', [13.4, -20.7]]] },
   { at: [-10.2, 13.2], y: A.y, boards: [['STORE', [-5.4, 10]], ['MIDDLE STREET', [19, 15.6]], ['MINE AND SQUARE', [-13.3, 4]]] },
   { at: [28.4, 22.2], y: B.y, boards: [['ASSAY OFFICE', [5.9, 18.4]], ['LOWEST STREET', [-19, 24]], ['TOP STREET', [30, 15.6]]] },
-  { at: [-28.6, 27.4], y: C.y, boards: [['INN', [-10.4, 27]], ['MIDDLE STREET', [-30, 24]]] },
+  { at: [-28.6, 27.4], y: C.y, boards: [['INN', [-10.4, 27]], ['MIDDLE STREET', [-30, 24]], ['CHURCH AND SQUARE', [-30, 24]]] },
 ];
 
 const box = (x0, z0, x1, z1, y0, y1, mat, how) => ({ at: [(x0 + x1) / 2, (z0 + z1) / 2], size: [x1 - x0, y1 - y0, z1 - z0], y: y0, mat, ...(how ? { how } : {}) });

@@ -683,7 +683,12 @@ High** (allowed, mine: it costs next to nothing), 813 000 on Low. Not tried on a
 so there the clouds are the first thing to thin (`half` 36 in `cloud.js`).
 
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
-(`src/view/snow.js`, `rails.js`), and since 2026-12-28 the five signposts (`signTexture` there; asked for in his hand).
+(`src/view/snow.js`, `rails.js`).
+
+**The signposts and the church are his** (2026-12-28, his commit 94c9994, ordered by Robin: "add the new signposts and church when they're ready"): `assets/models/alpine/signposts.js` paints
+each board from the level's own words (`snow.posts`; a new word needs nothing from him, a word he knows gets its small picture: `KINDS` there); `church.js` lays a spire with a gilt cross,
+pointed windows, a hood with a lantern and a swinging bell over the house, so the plan `cliff-church` leaves out my small roof, rod and bell. Nothing new to bump into. 7 draws, about
+10 500 triangles. The church cannot be seen from the inn's street, so the inn's post has a third board, "Church and square" (his idea). Notes: `NOTES-signs-church.md` beside the code. Picture 219.
 
 **The ice axe and the frozen falls are his** (the same day, his commit 5d753e7): `assets/models/axe/` (352 KB, 7 300 triangles, 5 draws), its hands in `makeAxe` (`src/view/tricks.js`):
 two chops turn about, the hook, and up the ice hand over hand, by how far he has climbed and not by the clock; down, the same backwards. `BITES` counts each bite as it is seen: the

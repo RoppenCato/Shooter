@@ -8,6 +8,8 @@ import { recut, farShade, snowRock } from './rock.js';
 import { plant, pines } from './pines.js';
 import { cloudSea } from './cloud.js';
 import { peaks } from './peaks.js';
+import { makeChurch } from './church.js';
+import { makePosts } from './signposts.js';
 import { noise, fold, some, sm, lerp, clamp, min, max, hypot, abs, floor } from './bits.js';
 
 /** How far a place lies from everything that is walked, or that has to meet the rock exactly (a mouth, the ore cart's way). */
@@ -27,7 +29,7 @@ function outline(level) {
   };
 }
 
-export function makeAlpine({ renderer, skyLit, sunVector, air, lean = false }) {
+export function makeAlpine({ renderer, skyLit, sunVector, air, paint, lean = false }) {
   return { build(level, world, def) {
     const group = new T.Group(), own = [], old = {}, hid = [], count = {}, S = level.snow; group.name = 'alpine'; world.traverse((o) => { if (/^(land-rock|cloud-sea)$/.test(o.name)) old[o.name] = o; });
     const near = nearOf(level), sun = sunVector(def.sun.azimuth, def.sun.height), [x0, z0, x1, z1] = level.bounds, mid = [(x0 + x1) / 2, 30], hide = (o) => { if (o) { o.visible = false; hid.push(o); } }, rock = old['land-rock'], top = new Map(), T4 = (x, z) => `${floor(x / 4)},${floor(z / 4)}`, T32 = (x, z) => `${floor(x / 32)},${floor(z / 32)}`;
@@ -47,6 +49,8 @@ export function makeAlpine({ renderer, skyLit, sunVector, air, lean = false }) {
     const drifts = [], cable = (level.lifts ?? []).find((l) => l.look === 'cart')?.wayOf.points; if (cable) for (let i = 0; i < (lean ? 18 : 34); i++) { const t = (i + 0.5) / (lean ? 18 : 34), y = lerp(cable[0].y - 1, S.cloud + 5, t), a = cable.findIndex((p, k) => k && p.y >= y), [p, q] = [cable[max(0, a - 1)], cable[max(1, a)]], z = lerp(p.z, q.z, clamp((y - p.y) / (q.y - p.y || 1))) - 6 - 12 * some(i, 1), side = i % 2 ? 1 : -1; drifts.push([p.x + side * (5 + 13 * some(i, 2) ** 1.4), y + 2 + 5 * (some(i, 3) - 0.4), z, 5 + 5 * some(i, 4), some(i, 5), 0.34 + 0.2 * some(i, 6), 0.34 + 0.3 * some(i, 7), i % 5 < 2 ? 0 : 1]); }
     const sea = cloudSea(T, { renderer, y: S.cloud - 3.5, sun, air, mid, mist: { ...def.air.mist }, drifts, lean, layout: (x, z) => { const a = sm(2, 34, shore(x, z)), b = sm(0, 26, legs(x, z)), e = sm(645, 520, max(abs(x - mid[0]), abs(z - mid[1]))); const way = sm(30, 9, abs(x) + 0.35 * max(0, z - 118)); return [e * (lerp(-2.4, 0, a) + lerp(-1.2, 0, b) + 4 * a * sm(30, 90, abs(x)) * sm(190, 70, abs(z - 20)) - 0.8 * way), lerp(1, lerp(0.15, 1, a) * lerp(0.45, 1, b) * lerp(1, 0.12, way), e)]; } }); group.add(sea.group); own.push(sea); count.cloud = sea.triangles;
     const far = peaks(T, skyLit, { mid }); group.add(far); own.push(far.geometry, far.material); count.peaks = far.geometry.attributes.position.count / 3;
-    return { group, count, update(eye, here, t) { sea.update(eye, t); }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
+    // the church on the square, and the signposts where he has to choose
+    const church = makeChurch({ paint }).build(level), posts = makePosts({ paint, skyLit }).build(S.posts, (x, y, z) => (L.caves ?? []).some(({ rect: r, y: a, top: b }) => x > r[0] && x < r[2] && z > r[1] && z < r[3] && y > a - 1 && y < b)); for (const q of [church, posts]) if (q) { group.add(q.group); own.push(q); }
+    return { group, count, update(eye, here, t, gone, g) { sea.update(eye, t); church?.update(eye, t, g); }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
   } };
 }

@@ -86,7 +86,7 @@ As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. 
 - Pause: "Paused" · "Keep playing" · "Start again" · "Settings" · "How to play" · "Main menu" · on the small board: the level's name · "Gold stars" · "Outlaws left" · "Time" · "A quick man needs" · "The outlaws"
 - Paid: "Paid in full" · the man's name · "More than you ever got here" · "A quick man needs" · "Busiest gun" ·
   "Home to the ranch" · "Next level" / "Play it again" · "Main menu" · the stamp: "Paid"
-- Snow (2026-12-28): "Take the ice axe" · "Dig through the snow" · "Deep snow. An ice axe digs through it" · the signposts of Silver Stair: "Church", "Bunkhouse", "Mine", "Store", "Middle street" and the others in the level's `POSTS`
+- Snow (2026-12-28): "Take the ice axe" · "Dig through the snow" · "Deep snow. An ice axe digs through it" · the signposts of Silver Stair: "Church and square", "Church", "Bunkhouse", "Mine", "Store", "Middle street" and the others in the level's `POSTS`
 - The boss is down (2026-12-28): "Find the three gold stars" · "In <name>'s pocket, a note" and three hints, each level's own (`hint` in the level's `stars`)
 - A part of a level (2026-12-28): the lines are in the level's `parts` · a fall in a long level: "Get up", "where you last stood safe", "From the start" · on the last page: "Got up again"
 - Fallen: "Here lies a stranger" · "Nine outlaws still standing." · "Get up" · "From the start" · "Main menu"; off the train: "Left behind" · "The train went on without you."

@@ -235,7 +235,7 @@ export function createView(canvas, opts = {}) {
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
   const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
   // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
-  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean: !!quality.lean });
+  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint: houses.own, lean: !!quality.lean });
   // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
   const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
   // Virgil, AD's train under way: the wheels, the track, the land that runs past, the smoke (assets/models/train).
