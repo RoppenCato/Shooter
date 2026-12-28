@@ -1,10 +1,10 @@
 # The ranch: Porch Light
 
 Hank, SD, 2026-12-28. For the ranch. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 Home. The same kind as the levels' songs with lighter hands: a picked guitar has the tune, hands on knees keep the time, a whistle goes out over the land.
-The three older tunes for the ranch (`out\music\ranch-a`, `-b`, `-c`) stay until he says they can go.
+The three older tunes for the ranch are in `out\_archive\ranch-candidates-2026-12-28\`.
 
 E minor and G major, up a step; 104 beats a minute; 56 bars; 2:09; goes round without a seam. Leads: a picked guitar, a whistle, a fiddle.
 
@@ -24,7 +24,9 @@ E minor and G major, up a step; 104 beats a minute; 56 bars; 2:09; goes round wi
 
 ## For the game (Wade, GD)
 
-`game\porch-light.ogg`: stereo, 48 kHz, 2025 KB (the budget is 2.5 MB), 6,203,077 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\porch-light.ogg`: stereo, 48 kHz, 2025 KB (the budget is 2.5 MB), 6,203,077 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5769 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 
 ## Measured

@@ -11,5 +11,6 @@
   "rendered": "2026-12-28",
   "seamless": true,
   "gain": 0.26,
-  "file": "game/short-fuse.ogg"
+  "file": "../../songs/game/short-fuse.ogg",
+  "key": "song_lantern_gulch"
 }

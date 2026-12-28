@@ -1,7 +1,7 @@
 # Level 2, Lantern Gulch: Short Fuse
 
 Hank, SD, 2026-12-28. For `lantern-gulch`. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 Night, and he creeps up on a camp. A brush hisses like a burning fuse under a plucked bass. At 0:42 it goes off, and it is a chase.
 
@@ -24,7 +24,9 @@ G minor, up a half-step; 104 beats a minute; 64 bars; 2:28; goes round without a
 
 ## For the game (Wade, GD)
 
-`game\short-fuse.ogg`: stereo, 48 kHz, 2151 KB (the budget is 2.5 MB), 7,089,231 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\short-fuse.ogg`: stereo, 48 kHz, 2151 KB (the budget is 2.5 MB), 7,089,231 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5769 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 
 ## Measured

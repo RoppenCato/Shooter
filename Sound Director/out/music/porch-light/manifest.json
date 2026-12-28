@@ -11,5 +11,6 @@
   "rendered": "2026-12-28",
   "seamless": true,
   "gain": 0.26,
-  "file": "game/porch-light.ogg"
+  "file": "../../songs/game/porch-light.ogg",
+  "key": "song_ranch"
 }

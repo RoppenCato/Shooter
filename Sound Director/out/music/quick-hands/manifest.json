@@ -11,5 +11,6 @@
   "rendered": "2026-12-28",
   "seamless": true,
   "gain": 0.26,
-  "file": "game/quick-hands.ogg"
+  "file": "../../songs/game/quick-hands.ogg",
+  "key": "song_bitter_wells"
 }

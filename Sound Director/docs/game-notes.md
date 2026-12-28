@@ -132,12 +132,13 @@ file of the drums alone, to take his drum's place in the beat test.
 - **The second: a gulch at night** (`lantern-gulch`), chapter 2. Crickets, a fire, wind in rock.
 - **The title.**
 - **Their music** (Robin, 2026-12-27: "I like this one Bitter Wells and the title, A: The whistler."): the title has the minute he picked,
-  the first level the same tune written out to 2:34. D Dorian, 100. Since 2026-12-28 each has a quicker song beside it (below); which of the two is his to say.
+  the first level the same tune written out to 2:34. D Dorian, 100. Replaced 2026-12-28 by the quicker songs (below).
 
 ## The songs, place by place (2026-12-28)
 
 Robin, 2026-12-28: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main menu (main theme)".
-Everything else here is mine. A place's folder is `out\music\<song>\`; the gain to start from is 0.26 for all nine.
+Everything else here is mine. Then: "Use the new songs, and archive the six older ones. Add them to the game" (Robin, 2026-12-28). The set for the game is `out\songs\`,
+where its notes say how each is played; the MP3 and what a song is: `out\music\<song>\`; the gain to start from is 0.26 for all nine.
 
 | Place | Song | Home | Beats a minute | Length | Leads | OGG |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -688,7 +689,7 @@ fuse, a blast as Varn's; the lasso leaves the hand at 0.18 s (0.12 to climb), fl
 His `sample()` has no playback rate: a sound that is to be higher or lower is a file of its own from here (`pair_left`).
 
 **The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
-a level is picked. Budget: small, with their levels, nothing in the first load. A windmill beside the corral since that evening (its turn is told within 25 m: at the well, the barn and the corral, not at the board); its song is Porch Light (2026-12-28), waiting for Robin's ear. The sets are `wave-10-weapons` (431 KB) and
+a level is picked. Budget: small, with their levels, nothing in the first load. A windmill beside the corral since that evening (its turn is told within 25 m: at the well, the barn and the corral, not at the board); its song is Porch Light (Robin's pick, 2026-12-28). The sets are `wave-10-weapons` (431 KB) and
 `wave-11-ranch` (420 KB). A step or a landing in hay comes as `footstep` or `land` with mat `hay`, in every level. His gravity is 20 m a second a second: from the barn's loft he lands at about 9 m a second.
 
 ## The town on the cliff, in the snow (level 7; "Silver Stair" is Wade, GD's working name), 2026-12-27

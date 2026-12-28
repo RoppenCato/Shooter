@@ -115,7 +115,7 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 ## What is open, for Robin
 
 1. Songs he likes: **four, given 2026-12-27** ("I gave you an "examples" folder with songs that i like"), from the game Outlaws
-   (1997); what they teach is in `docs\studies\outlaws\STUDY.md`. The title and the first level have his pick, The whistler. The kind is picked
+   (1997); what they teach is in `docs\studies\outlaws\STUDY.md`. Every place has his pick since 2026-12-28 (`out\songs\`). The kind is picked
    (2026-12-28, above). Open: may the music have an electric guitar; do the men in Rail Gang stay.
 2. Do the outlaws shout words (open question 11)? Until then: grunts and yells, no words.
 3. The shots are built from recordings already on this PC (a whip's crack, thunder, drums) because his other games

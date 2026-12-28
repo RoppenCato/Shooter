@@ -1,10 +1,10 @@
 # Level 7, Silver Stair: Cold Iron
 
 Hank, SD, 2026-12-28. For `silver-stair`. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 The cart comes out of the cloud, a horn calls and the rock answers with hammers, and the sun comes over the edge on a fiddle.
-The three older songs for the town on the cliff (`out\music\silver-stair-a`, `-b`, `-c`) stay until he says they can go.
+The three older songs for the town on the cliff are in `out\_archive\silver-stair-candidates-2026-12-28\`.
 
 F minor, up to G minor; 108 beats a minute; 60 bars; 2:13; goes round without a seam. Leads: a horn; hammers on iron answer; a fiddle, a trumpet.
 
@@ -24,7 +24,9 @@ F minor, up to G minor; 108 beats a minute; 60 bars; 2:13; goes round without a 
 
 ## For the game (Wade, GD)
 
-`game\cold-iron.ogg`: stereo, 48 kHz, 2056 KB (the budget is 2.5 MB), 6,400,000 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\cold-iron.ogg`: stereo, 48 kHz, 2056 KB (the budget is 2.5 MB), 6,400,000 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5556 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 
 ## Measured

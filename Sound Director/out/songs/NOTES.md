@@ -1,0 +1,40 @@
+# The songs: one for each level, the ranch and the main menu
+
+Hank, SD, 2026-12-28. Robin, 2026-12-28, in my chat: "Use the new songs, and archive the six older ones. Add them to the game". A set like every other: `game\songs.json` and nine OGG files, stereo, 48 kHz,
+18.7 MB in all, one song at most 2.2 MB. Copy the folder to `assets\sound\songs\` and the loader finds it. What each song is, with an MP3: `out\music\<song>\`.
+
+| Place | Key in the game | Song | File | Length | A beat |
+| --- | --- | --- | --- | --- | --- |
+| title | `song_title` | Long Gone | `long-gone.ogg` | 2:04 | 0.5357 s |
+| bitter-wells | `song_bitter_wells` | Quick Hands | `quick-hands.ogg` | 2:17 | 0.5357 s |
+| lantern-gulch | `song_lantern_gulch` | Short Fuse | `short-fuse.ogg` | 2:28 | 0.5769 s |
+| noon-train | `song_noon_train` | Rail Gang | `rail-gang.ogg` | 2:14 | 0.6000 s |
+| canyon-queen | `song_canyon_queen` | Ten Paces | `ten-paces.ogg` | 2:12 | 0.5172 s |
+| amber-lake | `song_amber_lake` | Barrel Run | `barrel-run.ogg` | 2:17 | 0.5357 s |
+| paper-circus | `song_paper_circus` | Paper Teeth | `paper-teeth.ogg` | 2:08 | 0.5000 s |
+| silver-stair | `song_silver_stair` | Cold Iron | `cold-iron.ogg` | 2:13 | 0.5556 s |
+| ranch | `song_ranch` | Porch Light | `porch-light.ogg` | 2:09 | 0.5769 s |
+
+## How the game plays them (mine, until Robin has heard it)
+
+- **Fetch only the song of the place**, never all nine: `songs/song_bitter_wells` in the level's `sounds`, as the bosses' sounds are. The title's comes after the
+  first load is done. **Unpacked, a song is about 50 MB in memory**: let go of the last place's when the next one is in.
+- **Loop the whole file**, end to start (`src.loop = true`): it is cut to the sample. Never stretched or bent.
+- **At the ear**, not placed, past the place's room (`around`). Gain 0.26 against the shot's 1.0, the same for all nine: about 15 dB under the six-shooter.
+- **A level's song starts at bar one as the level starts.** Silver Stair's opening is written for the cart coming out of the cloud. The menu's starts at the first click or key,
+  as the browser demands. From one place to the next: down in 0.8 s, then the new one from its start.
+- **A level finished:** down to nothing in 0.7 s, so that `cleared` (0.75 s after the event) stands alone. It is in D and most songs are not. No song under the numbers.
+- **He dies:** down to a third in 0.3 s, back up in 1 s as he stands again. It does not start over: a hard fight would have only the first ten seconds.
+- **A pause:** down to 0.4 of its gain, and it goes on; on the Noon Train as the train's clock needs it.
+- **Settings, Sound:** a slider of its own, "Music", from none to full, under "Everything". Full is 0.26.
+- **The Noon Train** runs at 100, and the wheels follow the song's place, as Wade, GD laid down (55d124f).
+- **The Paper Circus:** the carousel's organ plays The card parade in another key. This song is silent within 8 m of the carousel, full from 25 m, straight in between, eased over 0.3 s.
+- **The stars and the hidden place** (`star`, `star_last`, `secret`) are in D. `star_rate` in the list says at which rate to play them from which second of the
+  song, so that they ring in its key: `[[0, 0.8909], [47.14, 1], ...]`. Their gain stays.
+- **"Guns on the beat"** counts 100 a minute, and only the Noon Train's song does. With the test on, either the guns take the song's `beat`, or the test goes: Robin's to say.
+
+## Measured
+
+-18.1 LUFS or within 0.1 of it, true peak under -1.5 dBFS, whole bars to the sample. **Nobody has heard them in the game, under the guns.**
+
+Real players, one note at a time (VSCO 2 Community Edition, CC0); the guitars and the whistle made in code; six shouts by HaelDB (CC0). Written by Hank, SD.

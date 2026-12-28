@@ -1,7 +1,7 @@
 # Level 3, The Noon Train: Rail Gang
 
 Hank, SD, 2026-12-28. For `noon-train`. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 The song Robin heard on 2026-12-28, written out. The first 1:12 is as he heard it; after that it is new.
 The version he heard is in `out\_archive\quick-songs-one-minute-2026-12-28\`. The first 1:12 is the same song played again: the same notes and players, checked bar by bar by measurement.
@@ -25,7 +25,9 @@ D minor, up to E minor; 100 beats a minute; 56 bars; 2:14; goes round without a 
 
 ## For the game (Wade, GD)
 
-`game\rail-gang.ogg`: stereo, 48 kHz, 2062 KB (the budget is 2.5 MB), 6,451,200 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\rail-gang.ogg`: stereo, 48 kHz, 2062 KB (the budget is 2.5 MB), 6,451,200 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.6000 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 It runs at 100, the time of the train's wheels and engine: a rail joint every 0.6 s, the song's beat. The loop is 224 beats, so the wheels come round with it.
 

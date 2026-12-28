@@ -1,7 +1,7 @@
 # Level 1, Bitter Wells: Quick Hands
 
 Hank, SD, 2026-12-28. For `bitter-wells`. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 The song Robin heard on 2026-12-28, written out. The first minute is as he heard it; after 1:04 it is new.
 The one-minute version he heard is in `out\_archive\quick-songs-one-minute-2026-12-28\`. The first minute is the same song played again: the same notes and players, checked bar by bar by measurement.
@@ -25,7 +25,9 @@ A minor, up to B minor; 112 beats a minute; 64 bars; 2:17; goes round without a 
 
 ## For the game (Wade, GD)
 
-`game\quick-hands.ogg`: stereo, 48 kHz, 2119 KB (the budget is 2.5 MB), 6,582,857 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\quick-hands.ogg`: stereo, 48 kHz, 2119 KB (the budget is 2.5 MB), 6,582,857 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5357 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 It runs at 112, not 100: a sixteenth is 0.134 s, for the test of the gun's clicks on the beat.
 

@@ -1,7 +1,7 @@
 # Level 6, The Paper Circus: Paper Teeth
 
 Hank, SD, 2026-12-28. For `paper-circus`. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 Sly, crooked, a little too quick: a clarinet that sneaks in half-steps, wooden bars like bones, a trombone, and at 0:36 the whole tent, very grand.
 
@@ -24,7 +24,9 @@ C minor, up to D minor; 120 beats a minute; 64 bars; 2:08; goes round without a 
 
 ## For the game (Wade, GD)
 
-`game\paper-teeth.ogg`: stereo, 48 kHz, 1921 KB (the budget is 2.5 MB), 6,144,000 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\paper-teeth.ogg`: stereo, 48 kHz, 1921 KB (the budget is 2.5 MB), 6,144,000 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5000 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 **The carousel plays The card parade from its place in the world** (D minor, 100), and this is C minor at 120: the two must not be heard together at full.
 Mine: from about 25 m off the carousel this song goes down with the distance, and beside the carousel it is silent. The organ stays as Robin picked it.

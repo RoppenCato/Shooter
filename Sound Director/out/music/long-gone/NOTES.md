@@ -1,10 +1,10 @@
 # The main menu: Long Gone
 
 Hank, SD, 2026-12-28. For the title screen. Robin, 2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want. Make
-fitting songs for all the levels, the ranch and the main menu (main theme)". **I cannot hear it**: it is measured only.
+fitting songs for all the levels, the ranch and the main menu (main theme)". Then: "Use the new songs, and archive the six older ones. Add them to the game". **I cannot hear it**: it is measured only.
 
 The game's own theme. The tune is The whistler's, the one Robin picked for the title, with shorter notes and over two fast guitars. New: a broad refrain for trumpet and horns.
-The whistler as he heard it (`out\music\title\`) stays until he says which of the two the menu gets.
+The whistler as he heard it is in `out\_archive\the-whistler-2026-12-28\`.
 
 D, the Dorian way, up to E; 112 beats a minute; 58 bars; 2:04; goes round without a seam. Leads: a whistle, then a trumpet and horns.
 
@@ -24,7 +24,9 @@ D, the Dorian way, up to E; 112 beats a minute; 58 bars; 2:04; goes round withou
 
 ## For the game (Wade, GD)
 
-`game\long-gone.ogg`: stereo, 48 kHz, 1764 KB (the budget is 2 MB), 5,965,714 samples, whole bars: loop it end to start, no fade. Bar one is at the first
+How all nine are played: `out\songs\NOTES.md`.
+
+`out\songs\game\long-gone.ogg`: stereo, 48 kHz, 1764 KB (the budget is 2 MB), 5,965,714 samples, whole bars: loop it end to start, no fade. Bar one is at the first
 sample. A beat is 0.5357 s. A start for its gain: **0.26**, mine, the same for all nine songs: as loud as The whistler at 0.28, so the guns stay the loudest.
 
 ## Measured
