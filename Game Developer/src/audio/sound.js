@@ -24,7 +24,7 @@ const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 const BULLET_WOOD = new Set(['wood', 'darkWood', 'planks', 'floor', 'roof', 'post', 'door']);
 const BULLET_STONE = new Set(['rock', 'stone']);
 // The unseen wall round a level ('edge') is struck in silence.
-const bulletInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
+const bulletInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'iron' ? 'bullet_iron' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
 // What a thing is made of, for the ear, where its stuff in the rules says something else (Hank, SD's wave-6-things).
 const STUFFED = new Set(['seat', 'sofa', 'armchair', 'stack']); // cloth over a frame, and a heap of bags
 const RINGS = new Set(['spittoon', 'pot']); // a landing of metal (the bucket is drawn of boards)

@@ -3,7 +3,8 @@
 Hank, SD, built and delivered 2026-12-28. Asked by Wade, GD the same day. Robin, 2026-12-28, in Wade, GD's chat: "The circus
 level needs to be bigger and also have those massive tents with audience seats etc and swings comjng down feom the roof,
 flaming rings etc. Right now it looks more like the backstage of a circus." Every choice here is **mine** until Robin has heard
-it. **Nobody has heard any of it**: I cannot hear. Not in the game yet.
+it. **Nobody has heard any of it**: I cannot hear. In the game the same day, whole (Wade, GD, 6874bcb): The Paper Circus, the great tent behind the show gate
+at the north end; the rope hangs on the band's balcony, over the way in.
 
 **The idea: the audience is people cut out of paper.** Real crowds, and with every sound they make, the paper they are made
 of: their words rustle, they clap with paper hands. The show itself is rope, wood and fire. The fire is real: a ring of petrol a
@@ -93,6 +94,12 @@ At the game's gains, RMS on each side: the murmur -45 dBFS (the level's song -33
 all of it low, a ring at arm's length -29, the air on a swing at full speed -33. The cheer's loudest 50 ms are 9 dB under a shot,
 the clapping's and the "oooh" 12, a ring catching 7, the net 8. Every file peaks at -1 dBFS; the masters' loops have
 no step at the join, and in the packed files the join is smaller than what the loop has inside it.
+
+## In the game, against these notes (read in the code 2026-12-28, not heard)
+
+As written here. Three things I asked of Wade, GD the same day are in too (his 09930c1): `swing_creak` lands on the lowest point, `ring_light` goes 1, 2, 3 and the first ring
+lights 0.65 s after the rope, behind the catch. The rings are 0.3 s apart, not 0.8, and
+the swings come down from the start, in 3.4 s: his numbers, with the picture.
 
 ## What is open
 

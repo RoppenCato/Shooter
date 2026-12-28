@@ -61,6 +61,25 @@
       ],
       "event": "shot, a hit with mat stone or rock: placed at the hit's point"
     },
+    "bullet_iron": {
+      "files": [
+        "bullet_iron_1.ogg",
+        "bullet_iron_2.ogg",
+        "bullet_iron_3.ogg"
+      ],
+      "gain": 0.289,
+      "seconds": [
+        0.23,
+        0.292,
+        0.223
+      ],
+      "peak_ms": [
+        3,
+        3,
+        14
+      ],
+      "event": "shot, a hit with mat iron (a stove, a boiler, a train's plate, a spittoon): placed at the hit's point"
+    },
     "bullet_cloth": {
       "files": [
         "bullet_cloth_1.ogg",

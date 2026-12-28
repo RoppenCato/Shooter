@@ -2,7 +2,7 @@
 
 Hank, SD, built and delivered 2026-12-27. Asked by Wade, GD the same day, after Virgil, AD's art went in: things now
 take more balls and show them, lamps go out when shot, and a carried thing is put down. Every choice here is
-**mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. Not in the game yet.
+**mine** until Robin has heard it. **Nobody has heard any of it**: I cannot hear. In the game since 2026-12-28 (Wade, GD, 3a4abfa).
 
 Until now the game played stand-ins from my own files: a lamp and a pot used `smash_glass`, a picture and a
 hatbox `smash_chair` quietly, a ball into a sofa the wood hit (Virgil, AD's notes,
@@ -76,7 +76,7 @@ The names follow the game's own: `worn` is its event for a thing that took a bal
 
 ## Not tested
 
-Not heard by anyone. Not in the game. Measured: lengths, peaks, where each file's loudest moment is, the bands, the
+Not heard by anyone. Measured: lengths, peaks, where each file's loudest moment is, the bands, the
 levels against the shot and against the sounds they replace, the weight.
 
 ## Where it comes from

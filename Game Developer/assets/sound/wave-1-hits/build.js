@@ -80,6 +80,20 @@ const SOUNDS = {
     const grit = K.shape(K.wobble(K.hp(K.noise(220, 'white', seed + 1), 2500), 0.95, 80, seed + 2), 20, 30, 170);
     return finish(K.mix([[chip, PRE, 0], [body, PRE + 0.5, -22], [chip2, PRE + 38 + 14 * r(), -9], [K.norm(grit, 0), PRE + 15, -16]]), 11000);
   } },
+  // A bullet into iron (`shot` hitting mat `iron`: a stove, a boiler, the train's plates; Wade, GD's request, 2026-12-28): soft lead
+  // flat on heavy plate. A hard clank, the lead spattering, the plate's ring and the hull behind it, all short, for iron this thick does
+  // not sing. Dull beside `star_shot`, which is gold and rings high. No whine, as for stone.
+  bullet_iron: { count: 3, make(v) {
+    const i = v - 1, seed = 640 + v * 3, r = K.rng(seed);
+    const clank = click('kenney/impactMetal_medium_00' + [0, 3, 1][i] + '.ogg', 150, [0.78, 0.7, 0.86][i], 300, 130);
+    const bite = K.norm(K.hp(click('rubberduck/metal_hit_0' + [3, 1, 3][i] + '.ogg', 90, [1.15, 0.8, 1.3][i], 1000, 60), 1100), 0);
+    const hull = K.lp(take('rubberduck/metal_sheet_0' + [5, 3, 5][i] + '.ogg', 330, [0.72, 0.62, 0.86][i], 200), 1500);
+    // what says iron and not a box: the plate's own tones between 1 and 3 kHz, a real clang at about half its speed
+    const ring = K.norm(K.hp(K.lp(take('rubberduck/metal_hit_0' + [2, 2, 4][i] + '.ogg', 260, [0.56, 0.47, 0.42][i], 170), 4500), 900), 0);
+    const weight = K.lp(K.hp(take('rubberduck/metal_slam_01.ogg', 130, [1.15, 1, 1.3][i], 90), 110), 700);
+    const lead = K.shape(K.lp(K.hp(K.noise(60, 'white', seed), 3000), 7500), 0.5, 6, 32);
+    return finish(K.mix([[clank, PRE, 0], [bite, PRE, 0], [K.norm(hull, 0), PRE + 1, [-12, -15, -11][i]], [ring, PRE, [-6, -5, -5][i]], [K.norm(weight, 0), PRE + 1, -11], [K.norm(lead, 0), PRE + 1.5 + 2 * r(), -6]], 400), 9000);
+  } },
   // A bullet into cloth (`shot` hitting mat `cloth`: an awning, a coat, a sack): a dull slap of cloth, nothing hard.
   bullet_cloth: { count: 3, make(v) {
     const seed = 620 + v * 3, r = K.rng(seed);

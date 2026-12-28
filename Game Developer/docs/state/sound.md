@@ -451,7 +451,8 @@ In the first load (107 KB). 15 files, three each.
 | `smash` of a lamp; a lamp on a ball's way in Virgil, AD's rooms, a lantern | `smash_lamp` | in place of `smash_glass` |
 
 A bucket lands as wood: it is drawn of boards (mine). The knife and the axe keep their own hits. Dark wood was heard as
-ground until 2026-12-28; now it is wood. Still without a sound of its own: a ball into iron (it sounds as ground).
+ground until 2026-12-28; now it is wood. A ball into iron (a stove, a boiler, the
+train's plates, a spittoon) has `bullet_iron` (3, in `wave-1-hits`) since the same day; until then it was heard as ground.
 
 ## The circus (`assets/sound/wave-7-circus/`, Hank, SD, copied 2026-12-27 from his `out\wave-7-circus`, his commits 92c4c09 and 3e28d22, without the WAV masters)
 
