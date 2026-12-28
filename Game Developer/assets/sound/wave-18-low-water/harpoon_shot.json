@@ -1,0 +1,18 @@
+{
+  "name": "harpoon_shot",
+  "category": "wave-18-low-water",
+  "gain": 0.795,
+  "use": "the harpoon gun fires, at the ear (his own) or placed",
+  "variations": [
+    {
+      "file": "harpoon_shot_1.wav",
+      "seconds": 1.317,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "harpoon_shot_2.wav",
+      "seconds": 1.317,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -13,6 +13,7 @@ const E = 1e-4;
  * world.ladders: the spaces in which a body is on a ladder (src/sim/player.js).
  * A box with `paper` (canvas, card) stops a body and a look, and a ball goes through it. world.cards: the cards
  * that slide (src/sim/cards.js): they stop a look alone.
+ * A box with `tide` [from, to] is there only while world.tide is one of these (src/sim/flood.js); undefined: every box is.
  */
 export function makeWorld(boxes, cell = 4) {
   let minX = Infinity;
@@ -34,7 +35,7 @@ export function makeWorld(boxes, cell = 4) {
   const cols = Math.max(1, Math.ceil((maxX - minX) / cell));
   const rows = Math.max(1, Math.ceil((maxZ - minZ) / cell));
   const cells = Array.from({ length: cols * rows }, () => []);
-  const world = { boxes, dyn: [], ladders: [], cell, minX, minZ, cols, rows, cells, stamp: 0 };
+  const world = { boxes, dyn: [], ladders: [], cell, minX, minZ, cols, rows, cells, stamp: 0, tide: undefined };
   boxes.forEach((b, i) => {
     b.i = i;
     b.stamp = 0;
@@ -46,6 +47,9 @@ export function makeWorld(boxes, cell = 4) {
   });
   return world;
 }
+
+/** Is this box not there now? */
+const away = (b, tide) => b.tide !== undefined && tide !== undefined && (tide < b.tide[0] || tide > b.tide[1]);
 
 function col(w, x) {
   const c = Math.floor((x - w.minX) / w.cell);
@@ -72,7 +76,7 @@ export function gather(world, x0, z0, x1, z1, out) {
         const b = list[k];
         if (b.stamp !== s) {
           b.stamp = s;
-          out.push(b);
+          if (!away(b, world.tide)) out.push(b);
         }
       }
     }
@@ -339,7 +343,7 @@ export function raycast(world, ox, oy, oz, dx, dy, dz, maxT, still = false, look
       const b = list[k];
       if (b.stamp === s) continue;
       b.stamp = s;
-      if (b.see || (b.paper && !look)) continue;
+      if (b.see || (b.paper && !look) || away(b, world.tide)) continue;
       const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, HIT);
       if (t >= 0 && t < best) {
         best = t;
@@ -370,7 +374,7 @@ export function raycastSlow(world, ox, oy, oz, dx, dy, dz, maxT) {
   let best = maxT;
   let bestBox = null;
   for (const b of world.boxes) {
-    if (b.see || b.paper) continue;
+    if (b.see || b.paper || away(b, world.tide)) continue;
     const t = rayBox(b, ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;

@@ -142,6 +142,11 @@ date. A number he has not judged is marked "pending".
 31. **Eight levels, one list of names.** The gravedigger got the name a sexton had two levels before, and the undertaker shared his first name with a brewer; nobody would have noticed but Robin. Rule: a test reads all
     names in the game and refuses the same one twice (`test/level.test.js`).
 
+32. **What the rules know, the picture may not.** Sofas and clocks stood in the new town for the outlaws to hide behind and for nobody to see; under All Souls a gun rack had stood unseen since the day before. Each half was right by itself.
+    Rule: when a list of kinds is drawn in two places, a test walks every level and asks of each thing who draws it (`test/drawn.test.js`).
+33. **A clue must be seen from where the player stands.** The bubbles that say where Tarr swims were true to life, and from a roof fifteen metres off they were four white dots. Rule: judge a clue at its real distance, in the rain, with the
+    fight's own light, before the fight is balanced; the bot does not need to see it, so it will not tell.
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).

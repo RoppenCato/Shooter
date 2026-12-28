@@ -19,6 +19,7 @@ import { ENEMIES, ENEMY_BODY as B, DIFFICULTY } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 import { layTrap } from './snow.js';
 import { springOpen } from './doors.js';
+import { openSluice, waterTo } from './flood.js';
 
 const harm = (g) => (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).damage;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -33,7 +34,8 @@ export function makeFight(spec) {
 export function fightHurt(e, damage) {
   const f = e.fight;
   const F = FIGHTS[f.kind];
-  if (e.act === 'reload' || e.act === 'spent' || e.act === 'duel' || e.act === 'step') damage *= F.open;
+  if (e.act === 'reload' || e.act === 'spent' || e.act === 'duel' || e.act === 'step' || e.act === 'drip' || e.under) damage *= F.open;
+  if (F.most && f.begun && !e.under) damage = Math.min(damage, Math.max(0, e.health - (f.left - F.most))); // no more than this while he is up, however near one stands
   const next = f.hold ?? F.phases[f.phase];
   if (next === undefined) return damage;
   const room = e.health - next * e.max;
@@ -49,7 +51,7 @@ export function fightHurt(e, damage) {
 /** He has fired: the next of the row follows at once, or his gun is empty. */
 export function fightFired(e, events) {
   const f = e.fight;
-  if (f.kind === 'snow' || f.kind === 'coffins') {
+  if (f.kind === 'snow' || f.kind === 'coffins' || f.kind === 'diver') {
     begin(e, 'reload', FIGHTS[f.kind].reload);
     tell(e, 'load', events);
   }
@@ -185,6 +187,23 @@ function lidFor(g, e) {
   list.sort((a, b) => a.bad - b.bad || a.i - b.i);
   const { i } = list[Math.min(list.length - 1, Math.floor(range(g.rng, 0, 2.999)))];
   f.been[i] = (f.been[i] ?? 0) + 2;
+  return i;
+}
+
+/** Which roof he comes up on: over where the water will stand, in the player's sight, neither under his nose nor far off. */
+function roofFor(g, e) {
+  const f = e.fight;
+  const p = g.player;
+  const top = waterTo(g) + 0.15;
+  const list = [];
+  f.posts.forEach((q, i) => {
+    if (q.y < top) return;
+    const d = Math.hypot(q.x - p.x, q.z - p.z);
+    list.push({ i, bad: (i === f.at ? 60 : 0) + (d < 5 ? 40 : 0) + Math.max(0, d - 16) * 2 + (sees(g, q.x, q.y, q.z) ? 0 : 12) + (f.been[i] ?? 0) * 3 });
+  });
+  list.sort((a, b) => a.bad - b.bad || a.i - b.i);
+  const { i } = list[Math.min(list.length - 1, Math.floor(range(g.rng, 0, 2.5)))];
+  f.been[i] = (f.been[i] ?? 0) + 1;
   return i;
 }
 
@@ -452,6 +471,121 @@ const FIGHT = {
     return null;
   },
 
+  // The diver: from a roof into the water, unseen but for his bubbles, and up on another roof with a wet gun.
+  diver(g, e, f, F, dt, events, api, s, done) {
+    const p = g.player;
+    if (!f.begun) {
+      e.hold = true;
+      // He waits for him: nobody shoots it out with him over half the town.
+      if (s.flat > F.near && e.health >= e.max) return { face: s.face };
+      f.begun = true;
+      f.left = e.health;
+      f.cool = F.first;
+      f.mark = 0;
+      f.nip = 0;
+      if (f.at < 0) f.at = f.posts.reduce((b, q, i) => (Math.hypot(q.x - e.x, q.z - e.z) < Math.hypot(f.posts[b].x - e.x, f.posts[b].z - e.z) ? i : b), 0);
+    }
+    f.cool -= dt;
+    f.nip = Math.max(0, f.nip - dt);
+    f.mark += dt;
+    /** In a bow through the air from a to b; true when he is there. */
+    const leap = (a, b, len, high) => {
+      const k = Math.min(1, e.actT / len);
+      e.x = a[0] + (b[0] - a[0]) * k;
+      e.y = a[1] + (b[1] - a[1]) * k + high * 4 * k * (1 - k);
+      e.z = a[2] + (b[2] - a[2]) * k;
+      e.yaw = Math.atan2(a[0] - b[0], a[2] - b[2]);
+      return k >= 1;
+    };
+    if (e.under) {
+      const q = f.posts[f.at];
+      const [tx, tz] = q.edge;
+      const d = Math.hypot(tx - e.x, tz - e.z);
+      const go = Math.min(d, F.swim * dt);
+      f.gone -= dt;
+      if (d > 1e-6) {
+        e.x += ((tx - e.x) / d) * go;
+        e.z += ((tz - e.z) / d) * go;
+        e.yaw = Math.atan2(e.x - tx, e.z - tz);
+      }
+      e.y = g.water.y - F.deep;
+      // He is at home down there: a swimmer he passes he cuts.
+      if (p.alive && p.swim && f.nip <= 0 && Math.hypot(p.x - e.x, p.z - e.z) < F.cut.r) {
+        f.nip = F.cut.every;
+        api.hurtPlayer(Math.round(F.cut.damage * harm(g)), e.x, e.z);
+        tell(e, 'cut', events);
+      }
+      if (d > 0.05 || f.gone > 0) return { face: e.yaw };
+      e.under = false;
+      e.hid = false;
+      f.from = [e.x, g.water.y - 0.9, e.z];
+      begin(e, 'rise', F.rise);
+      tell(e, 'up', events);
+      return { face: e.yaw };
+    }
+    if (e.act === 'rise') {
+      const q = f.posts[f.at];
+      if (!leap(f.from, [q.x, q.y, q.z], F.rise, 0.7)) return { face: e.yaw };
+      done();
+      Object.assign(e, { fly: false, vy: 0, onGround: true, homeX: q.x, homeY: q.y, homeZ: q.z, homeYaw: q.yaw, leash: F.leash, path: null, lastX: p.x, lastY: p.y, lastZ: p.z, lostT: 0 });
+      begin(e, 'drip', F.drip); // the water runs out of his gun: now is the time
+      f.cool = range(g.rng, ...F.every);
+      f.mark = 0;
+      f.left = e.health;
+      return { face: s.face };
+    }
+    if (e.act === 'dive') {
+      const q = f.posts[f.at];
+      const over = e.actT >= F.crouch;
+      if (over && !e.fly) {
+        e.fly = true;
+        f.from = [e.x, e.y, e.z];
+        tell(e, 'leap', events);
+      }
+      if (over) {
+        e.actT -= F.crouch;
+        const there = leap(f.from, [q.edge[0], g.water.y - 0.9, q.edge[1]], F.dive, 0.9);
+        e.actT += F.crouch;
+        if (there) {
+          end(e);
+          e.under = true;
+          e.hid = true;
+          f.gone = range(g.rng, ...F.gone);
+          tell(e, 'dive', events);
+          f.at = roofFor(g, e);
+        }
+      }
+      return { face: e.yaw };
+    }
+    if (e.act === 'drip') {
+      if (!done()) return { face: s.face };
+      end(e);
+      e.cool = F.draw;
+    }
+    if (e.act === 'whistle') {
+      if (!done()) return { face: s.face };
+      end(e);
+      openSluice(g, events);
+      f.cool = 0;
+      f.hold = null;
+    }
+    if (f.due) {
+      f.due = false;
+      begin(e, 'whistle', F.whistle);
+      tell(e, 'sluice', events);
+      return { face: s.face };
+    }
+    if (e.act === 'reload') {
+      if (!done()) return { face: s.face };
+      end(e);
+    }
+    if (f.cool <= 0 || (f.left > 0 && f.left - e.health > F.bite) || (f.mark > F.rest && s.flat < F.close && Math.abs(s.up) < 2) || e.y < g.water.y - 0.25) {
+      begin(e, 'dive', F.crouch + F.dive);
+      return { face: s.face };
+    }
+    return e.hasLos ? null : { face: s.lastFace };
+  },
+
   steam(g, e, f, F, dt, events, api, s, done) {
     if (f.run) {
       const order = running(g, e, F, dt);
@@ -632,7 +766,8 @@ const FIGHT = {
 export function stepFight(g, e, dt, events, api) {
   const f = e.fight;
   const p = g.player;
-  if (!p.alive || (e.state !== 'combat' && !e.act && !f.run)) return null;
+  const midway = e.under || e.fly || e.act === 'rise'; // in the water or in a leap he goes on, whatever happens
+  if (!midway && (!p.alive || (e.state !== 'combat' && !e.act && !f.run))) return null;
   if (e.act) {
     e.actT += dt;
     e.actK = Math.min(1, e.actT / e.actLen);

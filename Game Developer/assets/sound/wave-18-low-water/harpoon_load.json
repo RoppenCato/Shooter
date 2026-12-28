@@ -1,0 +1,13 @@
+{
+  "name": "harpoon_load",
+  "category": "wave-18-low-water",
+  "gain": 0.479,
+  "use": "loaded, 1.5 s: the iron lifted, into the barrel at 0.35, home at 1.0, the hammer back at 1.45 s. At the ear; play it so the last click falls when it can fire",
+  "variations": [
+    {
+      "file": "harpoon_load_1.wav",
+      "seconds": 1.511,
+      "peak_dbfs": -1
+    }
+  ]
+}

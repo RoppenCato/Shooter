@@ -48,10 +48,10 @@ export function stepDynamite(w, W, input, dt, ready, origin, dir, hand, events) 
 }
 
 /** He throws the loop: at a man or a thing, or (`climb`) at something that holds. */
-export function throwRope(g, climb, events) {
+export function throwRope(g, climb, events, by = 'lasso') {
   if (g.rope) return false;
-  g.rope = { mode: 'swing', t: 0, climb, x: g.player.x, y: g.player.y + g.player.eye, z: g.player.z, px: 0, py: 0, pz: 0, dx: 0, dy: 0, dz: 0, far: 0, who: null, stuck: 0 };
-  events.push({ type: 'swing', weapon: 'lasso', throw: true, climb });
+  g.rope = { mode: 'swing', by, t: 0, climb, x: g.player.x, y: g.player.y + g.player.eye, z: g.player.z, px: 0, py: 0, pz: 0, dx: 0, dy: 0, dz: 0, far: 0, who: null, stuck: 0 };
+  events.push({ type: 'swing', weapon: by, throw: true, climb });
   return true;
 }
 
@@ -65,16 +65,16 @@ export function stepRope(g, dir, dt, events, api) {
   const r = g.rope;
   if (!r) return;
   const p = g.player;
-  const W = WEAPONS.lasso;
+  const W = WEAPONS[r.by];
   const S = r.climb ? W.alt : W.primary;
-  const tell = (what) => events.push({ type: 'rope', what, x: r.x, y: r.y, z: r.z });
+  const tell = (what) => events.push({ type: 'rope', what, by: r.by, x: r.x, y: r.y, z: r.z });
   const miss = () => {
     tell('miss');
     r.mode = 'home';
     r.t = 0;
   };
   // His hands are full, he swims, he is down, or another weapon came up: the rope is let go.
-  if (!p.alive || p.swim || g.weapons.current !== 'lasso' || (g.carry !== null && r.mode !== 'home')) {
+  if (!p.alive || (p.swim && !W.wet) || g.weapons.current !== r.by || (g.carry !== null && r.mode !== 'home')) {
     dropRope(g);
     return;
   }

@@ -182,6 +182,24 @@ export function makeThings(scene, glowTexture) {
       a.rotation.x = 0.5;
       g.add(a, b);
     },
+    'ammo-harpoon': (g) => {
+      for (const [x, z] of [[-0.05, 0], [0, 0.03], [0.05, 0]]) {
+        drum(g, M.walnut, 0.013, 0.013, 0.34, x, -0.06, z);
+        drum(g, M.steel, 0.008, 0.008, 0.26, x, 0.2, z);
+        drum(g, M.steel, 0.002, 0.024, 0.09, x, 0.36, z);
+      }
+      drum(g, M.cork, 0.085, 0.085, 0.03, 0, -0.02, 0);
+      g.rotation.z = 0.4;
+    },
+    'weapon-harpoon': (g) => {
+      drum(g, M.steel, 0.028, 0.028, 0.42, 0, 0.03, -0.24, Math.PI / 2);
+      for (const z of [-0.08, -0.42]) drum(g, M.brass, 0.034, 0.034, 0.026, 0, 0.03, z, Math.PI / 2);
+      box(g, M.brass, 0.056, 0.08, 0.13, 0, 0.02, 0.04);
+      box(g, M.walnut, 0.05, 0.085, 0.3, 0, -0.02, 0.25);
+      drum(g, M.steel, 0.01, 0.01, 0.2, 0, 0.03, -0.54, Math.PI / 2);
+      drum(g, M.steel, 0.026, 0.002, 0.1, 0, 0.03, -0.69, Math.PI / 2);
+      g.rotation.x = 0.35;
+    },
     'weapon-axe': (g) => {
       box(g, M.walnut, 0.03, 0.62, 0.04, 0, 0, 0);
       box(g, M.steel, 0.036, 0.06, 0.07, 0, 0.3, 0);

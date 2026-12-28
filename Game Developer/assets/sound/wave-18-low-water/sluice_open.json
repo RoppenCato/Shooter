@@ -1,0 +1,13 @@
+{
+  "name": "sluice_open",
+  "category": "wave-18-low-water",
+  "gain": 0.956,
+  "use": "Tarr opens another sluice and the water climbs: the bar out at 0, the board up and stopped at 0.75 s, then the water. Placed at the sluice, reach 40 m, never under 0.4",
+  "variations": [
+    {
+      "file": "sluice_open_1.wav",
+      "seconds": 3.85,
+      "peak_dbfs": -1
+    }
+  ]
+}

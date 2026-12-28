@@ -532,6 +532,12 @@ and are seen only while his files load. Their picture: `docs/shots/14-a-place-yo
 **All Souls** (2026-12-28) is all my stand-in: the graves, crypts, dungeon, cathedral, coffins, the bottle of oil and the hand that holds it, the sky `souls` in `src/data/skies.js`. Virgil, AD's three looks
 (`Art Director/out/concepts-souls`) wait for Robin's pick. Pictures: 221 to 229.
 
+**Low Water** (2026-12-28) is my stand-in too: the dam, the eight houses, the mill, the church, the wave, the water that falls, the rain, the drifting logs, the scow, the harpoon gun and its irons, the sky `lowwater` with a second look for after the flood. Virgil, AD's three
+looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 240.
+
+**The large furniture out of his houses** (2026-12-28): a sofa, a piano, a clock, a bookcase and the like were drawn only in Virgil, AD's own houses; in mine they stood unseen (a gun rack and two desks in All Souls' dungeon). Now
+`src/view/loose.js` draws them with his shapes wherever they stand (`BIG`), and `test/drawn.test.js` holds that no level has a thing no picture draws.
+
 **The train** is Virgil, AD's, inside and out, since 2026-12-27 (the next section). Wade, GD's stand-in for its outside, its engine and its
 land is in `archive/view/train-outside.js`; its pictures `docs/shots/43` to `46`.
 

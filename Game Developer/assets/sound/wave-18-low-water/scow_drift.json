@@ -1,0 +1,13 @@
+{
+  "name": "scow_drift",
+  "category": "wave-18-low-water",
+  "gain": 0.331,
+  "use": "while the scow is under way: water along her side, her planks. A loop of 12 s, at the ear or placed at her, by her speed",
+  "variations": [
+    {
+      "file": "scow_drift_1.wav",
+      "seconds": 12,
+      "peak_dbfs": -1
+    }
+  ]
+}

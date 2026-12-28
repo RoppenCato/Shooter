@@ -68,7 +68,8 @@ const picture = (file, wrap) => {
   return t;
 };
 function makeMaterials(paint) {
-  const lam = (map, extra = {}) => skyLit(new THREE.MeshLambertMaterial({ map, vertexColors: true, ...extra }));
+  // A wall casts its shade with both its faces: with the inner one alone the sun came in as a bright line along the corners of a room.
+  const lam = (map, extra = {}) => skyLit(new THREE.MeshLambertMaterial({ map, vertexColors: true, shadowSide: THREE.DoubleSide, ...extra }));
   return {
     ground: lam(paint.ground),
     planks: lam(paint.planks),
@@ -830,7 +831,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
 
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
   for (const b of level.world.boxes) {
-    if (!b.draw) continue;
+    if (!b.draw || b.tide) continue; // (what is there only for a while: src/view/flood.js)
     if (level.queen && mine(b)) continue; // Virgil, AD's bridge
     const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;

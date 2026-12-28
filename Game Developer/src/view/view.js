@@ -23,10 +23,11 @@ import { makeCircus } from '../../assets/models/circus/door.js';
 import { tentRing } from '../data/tents.js';
 import { PLANS } from '../sim/level.js';
 import { makeThings } from './things.js';
-import { makeLoose } from './loose.js';
+import { BIG, makeLoose } from './loose.js';
 import { makeKnives } from './knives.js';
 import { makeBossView } from './bosses.js';
 import { makeRope } from './rope.js';
+import { makeIrons } from './irons.js';
 import { riding } from '../sim/lifts.js';
 import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
@@ -35,6 +36,7 @@ import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
 import EFFECTS from '../../assets/effects/effects.json';
 import paintFile from '../../assets/effects/paint.webp?url';
 import { makeHouses, shadowPass } from '../../assets/models/houses/houses.js';
+import { drawPiece } from '../../assets/models/houses/furniture.js';
 import housePaint from '../../assets/models/houses/surfaces.webp?url';
 import houseLight from '../../assets/models/houses/light.bin?url';
 import { HOUSES } from '../data/houses.js';
@@ -46,6 +48,7 @@ import { GRAND } from '../data/grand.js';
 import { mansionPlans, QUEEN_LOOKS } from '../../assets/models/queen/plan4.js';
 import { makeQueen, myTree } from '../../assets/models/queen/queen.js';
 import queenLight from '../../assets/models/queen/light.bin?url';
+import { makeFloodView } from './flood.js';
 import { makeLake } from '../../assets/models/lake/door.js';
 import { makeAlpine } from '../../assets/models/alpine/alpine.js';
 import { makeRanch } from '../../assets/models/ranch/ranch.js';
@@ -239,7 +242,7 @@ export function createView(canvas, opts = {}) {
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
   const mansion = mansionPlans(GRAND);
-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind }) }])), ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
@@ -260,6 +263,7 @@ export function createView(canvas, opts = {}) {
   let work = []; // the men on the board, in the order of the levels
   let round = null;
   let path = null;
+  let flood = null; // the dam and its water, in a level that has them (src/view/flood.js)
   let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
@@ -274,6 +278,7 @@ export function createView(canvas, opts = {}) {
   const knives = makeKnives(scene, glowTex);
   const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow());
   const rope = makeRope(scene);
+  const irons = makeIrons(scene);
   const blastAt = new THREE.Vector3();
   const vm = makeViewmodel();
   // Virgil, AD's beams: the sun coming in through windows and open doors (assets/look/beams.js).
@@ -417,6 +422,7 @@ export function createView(canvas, opts = {}) {
       if (town) { scene.remove(town.group); town.dispose(); }
       if (round) { scene.remove(round.group); round.dispose(); round = null; }
       if (path) { scene.remove(path.group); path.dispose(); path = null; }
+      if (flood) { scene.remove(flood.group); flood.dispose(); flood = null; }
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
@@ -484,6 +490,8 @@ export function createView(canvas, opts = {}) {
       scene.add(round.group);
     }
     probe = makeSkyProbe(level.world);
+    flood = level.flood && level.land?.dam ? makeFloodView(level, world, def, probe) : null;
+    if (flood) scene.add(flood.group);
     path = ways.build(level, world, { sky: probe, ray: (x, y, z, dx, dy, dz, far) => raycast(level.world, x, y, z, dx, dy, dz, far, true)?.t ?? Infinity });
     scene.add(path.group);
     beams.build(level, {
@@ -529,7 +537,7 @@ export function createView(canvas, opts = {}) {
     }
     veil = level.view.veil ? { ...level.view.veil, list: behind(level) } : null;
     lampsOn = world.lamps.filter((l) => l.on);
-    fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
+    lightFires();
     figures.reset(probe, dealt, level.enemies);
     things.reset();
     fx.setLight(def, world.lamps, probe, level.haze ?? 1);
@@ -591,6 +599,21 @@ export function createView(canvas, opts = {}) {
     finish.uniforms.uSun.value.z = ahead > 0.05 ? eye.glare : 0;
     fires.update(t);
     beams.update(dt, t, (i) => !!g?.doors[i].open, shadeAt);
+  }
+
+  function lightFires() {
+    fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare && !l.out).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
+  }
+
+  /** Water that has climbed over a lamp or a fire puts it out. */
+  function douse(water) {
+    let fire = false;
+    for (const l of world.lamps) {
+      if (l.out || l.y > water + 0.1) continue;
+      world.lampOut(l, true);
+      fire ||= l.kind === 'fire';
+    }
+    if (fire) lightFires();
   }
 
   /** Under the ground the sky's light, the moon, the mist and the blue haze are gone, and the dark closes in sooner (the sky's `under`). */
@@ -751,8 +774,10 @@ export function createView(canvas, opts = {}) {
       loose.reset();
       town?.reset();
       for (const l of world.lamps) if (l.out) world.lampOut(l, false);
+      if (flood) lightFires();
       paper?.reset();
       knives.reset();
+      irons.reset();
       fx.setLight(def, world.lamps);
       frights.clear();
       thrown.clear();
@@ -895,6 +920,10 @@ export function createView(canvas, opts = {}) {
           smallBy = 'shot';
           world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
           for (const h of ev.hits) shotAt(ev.origin, h.point);
+          if (ev.weapon === 'harpoon') {
+            const h = ev.hits.at(-1);
+            irons.fly(ev.origin.map((v, i) => v + ev.dir[i] * 0.8), h ? h.point : ev.origin.map((v, i) => v + ev.dir[i] * 90), !!h && !h.enemy && !['water', 'edge', 'glass'].includes(h.mat));
+          }
           if (!ev.hits.length) {
             small?.struck(ev.origin, ev.dir, 200);
             paper?.struck(ev.origin, ev.dir, 200);
@@ -907,6 +936,7 @@ export function createView(canvas, opts = {}) {
           shotAt(ev.from, ev.to);
           smallBy = null;
           fx.enemyShot(ev);
+          if (ev.weapon === 'harpoon') irons.fly(ev.from, ev.to, !ev.hit && !!ev.mat && !['water', 'edge', 'glass'].includes(ev.mat));
           // His fire and smoke are thrown paint too, from the end of his barrel as the picture has it.
           const l = Math.hypot(ev.to[0] - ev.from[0], ev.to[1] - ev.from[1], ev.to[2] - ev.from[2]) || 1;
           thrown.shot({ from: figures.muzzle(ev.id) ?? ev.from, dir: [(ev.to[0] - ev.from[0]) / l, (ev.to[1] - ev.from[1]) / l, (ev.to[2] - ev.from[2]) / l], to: ev.to, big: HIS_FIRE[ev.weapon] ?? 0.85 });
@@ -1027,11 +1057,22 @@ export function createView(canvas, opts = {}) {
       const knock = ride ? 0.008 * Math.exp(-9 * ((((g.t + joint) % every) + every) % every)) : 0;
       camera.position.set(ex, ey - cam.dip - knock, ez);
       // His eyes under the lake's surface (a jump off a jetty): green murk a few metres deep. Mine.
-      const sunk = !!level.water && camera.position.y < level.water.y;
-      if (sunk !== under) {
+      const sunk = !!level.water && camera.position.y < (g?.water?.y ?? level.water.y);
+      if (sunk !== under || flood) {
         under = sunk;
         scene.fog.color.set(under ? '#1f4a4a' : def.haze.color);
         scene.fog.density = under ? 0.2 : def.haze.density * (level.haze ?? 1);
+        if (flood) {
+          // The storm that comes with the water: less sun, thicker air.
+          const s = flood.storm;
+          if (under) scene.fog.color.set('#2c3a30');
+          else {
+            scene.fog.color.lerp(flood.air.color, s);
+            scene.fog.density += (flood.air.density - scene.fog.density) * s;
+          }
+          sun.intensity = def.sun.power * (1 + (flood.air.sun - 1) * s);
+          hemi.intensity = def.fill.power * (1 + (flood.air.fill - 1) * s);
+        }
       }
       camera.rotation.set(Math.min(1.55, look.pitch + cam.kick) - cam.death * 0.25 + jolt[0], look.yaw + cam.side + jolt[1], cam.roll + cam.death * 0.6 + jolt[2] + sway);
       zoomNow = vm.zoom(g);
@@ -1063,6 +1104,7 @@ export function createView(canvas, opts = {}) {
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);
       knives.sync(g, alpha, dt, t);
+      irons.update(dt);
       bossView.sync(g, alpha, dt, t);
 
       // Is the player in the sun, and under the sky? The gun in his hands is lit to match.
@@ -1072,6 +1114,11 @@ export function createView(canvas, opts = {}) {
       gunPass.enabled = !(p.alive && !g.weapons.swap && scopeIn(WEAPONS[g.weapons.current], g.weapons.aim) > 0.3);
       const open = probe(ex, ey, ez);
       light(g, dt, t, lit, open);
+      if (flood) {
+        flood.update(g, alpha, dt, t, camera, open);
+        if (g?.flood?.stage) douse(g.water.y);
+        sky.storm(flood.storm);
+      }
       world.snow?.update(g, alpha, dt, t, camera, open, fx, renderer.domElement.height);
       vm.update(g, dt, t, camera, lit * eye.sunny, open, lampAtEye);
       if (BITES.n !== bites) {

@@ -422,6 +422,15 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     events.push({ type: 'swing', weapon: id, throw: false, back: false, blow: true });
     return;
   }
+  // The harpoon with a line on it: it is shot, and the line draws him (src/sim/hands.js).
+  if (W.alt.mode === 'line' && (input.altPressed || w.wantAlt > 0) && !input.fire && w.mag[id] > 0) {
+    if (resting || !blade?.throwRope(true, id)) return;
+    w.wantAlt = 0;
+    if (!w.free) w.mag[id] -= 1;
+    w.kickT = 0.12;
+    rest(W.alt.interval);
+    return;
+  }
   // Two guns: the left hand has its own time, so both may go at once.
   if (W.alt.mode === 'pair') {
     if (w.mag[id] <= 0) {
@@ -444,7 +453,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
     }
     return;
   }
-  const altNow = W.alt.mode !== 'blow' && (wantAlt || (w.wantAlt > 0 && !input.fire));
+  const altNow = W.alt.mode !== 'blow' && W.alt.mode !== 'line' && (wantAlt || (w.wantAlt > 0 && !input.fire));
   if (resting || !(input.fire || altNow || remembered)) return;
   w.want = 0;
   w.wantAlt = 0;

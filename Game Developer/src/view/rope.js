@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { stepLit } from './batch.js';
 import { ROPE_HOME } from './tricks.js';
+import { buildIron } from './irons.js';
 
 const FLAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
 const PARTS = 22;
@@ -30,6 +31,8 @@ export function makeRope(scene) {
   const loop = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.02, 6, 24), mat);
   loop.castShadow = true;
   group.add(line, loop);
+  const iron = buildIron(stepLit(new THREE.MeshLambertMaterial({ color: '#8d9096' })), mat); // the harpoon gun's line has its iron at the end
+  group.add(iron);
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const p = new THREE.Vector3();
@@ -79,6 +82,13 @@ export function makeRope(scene) {
       }
       geo.attributes.position.needsUpdate = true;
       geo.attributes.normal.needsUpdate = true;
+      iron.visible = r.by === 'harpoon';
+      loop.visible = !iron.visible;
+      if (iron.visible) {
+        iron.position.copy(b);
+        iron.lookAt(p.copy(b).add(along));
+        return;
+      }
       loop.position.copy(b);
       // Open in the air, drawn tight round what it caught.
       const tight = r.mode === 'out' ? 0.2 + 0.8 * gone : r.mode === 'man' ? 0.72 : 0.4;

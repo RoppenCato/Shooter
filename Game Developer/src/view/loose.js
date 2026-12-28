@@ -20,7 +20,9 @@ import { worn } from '../../assets/models/houses/wear.js';
 // The furniture and the small things of a room (2026-12-24): plain boxes of their own size until Virgil, AD's
 // pictures of them land; they keep the turn the plan gives them.
 const ROOM = ['table', 'roundtable', 'sidetable', 'dresser', 'wardrobe', 'washstand', 'bench', 'trunk', 'screen', 'stool', 'lamp', 'jug', 'plate', 'mirror', 'bag', 'case', 'hatbox', 'basket', 'bedroll', 'hat', 'sack', 'bucket', 'spittoon', 'pot'];
-const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass', ...ROOM];
+/** The large furniture, which is his to draw in his own houses (a thing there has `fixed`). */
+export const BIG = ['seat', 'sofa', 'armchair', 'desk', 'flatdesk', 'worktable', 'bookcase', 'hutch', 'piano', 'billiard', 'stack', 'sacks', 'firewood', 'gunrack', 'sink', 'clock', 'palm'];
+export const KINDS = ['crate', 'barrel', 'chair', 'cart', 'bottle', 'glass', ...ROOM];
 const QUARTER = Math.PI / 2;
 const TAU = Math.PI * 2;
 /** After how much of a turn a tumbling thing stands in its box again: there it comes to rest, the short way. */
@@ -408,7 +410,8 @@ export function makeLoose(scene, furniture = null) {
     glassMat.color.copy(light3);
     const by = new Map();
     things.forEach((t, i) => {
-      if (!KINDS.includes(t.kind)) return;
+      // A sofa, a piano, a clock: drawn with Virgil, AD's houses where it stands in one of them, else here.
+      if (!KINDS.includes(t.kind) && (t.fixed || !BIG.includes(t.kind) || !furniture?.shape(t.kind))) return;
       const name = shapeOf(t);
       if (!by.has(name)) by.set(name, []);
       by.get(name).push(i);
@@ -665,7 +668,7 @@ export function makeLoose(scene, furniture = null) {
       st = (level.things ?? []).map((t) => {
         const yaw =
           t.kind === 'cart' ? (t.axis === 'z' ? QUARTER : 0)
-          : t.kind === 'chair' || ROOM.includes(t.kind) ? rad(t.rot ?? 0)
+          : t.kind === 'chair' || ROOM.includes(t.kind) || BIG.includes(t.kind) ? rad(t.rot ?? 0)
           : t.kind === 'crate' ? Math.floor(luck(t.seed, 1) * 4) * QUARTER // its four sides differ: a whole quarter turn
           : t.kind === 'barrel' ? luck(t.seed, 2) * TAU
           : t.kind === 'bottle' ? (t.shelved ? rad(t.rot) + (luck(t.seed, 5) - 0.5) * 0.66 : luck(t.seed, 5) * TAU) // in a shelf its label shows, a little turned
@@ -1011,6 +1014,15 @@ export function makeLoose(scene, furniture = null) {
         panes.list.forEach((i, n) => {
           const t = things[i];
           const cell = !t.alive ? 2 : t.cracked ? 1 : 0;
+          // A window that has gone under: no glass is seen through the water.
+          const deep = !!g.flood?.stage && t.y + t.h < g.water.y + 0.1;
+          if (deep !== !!st[i].deep) {
+            st[i].deep = deep;
+            panes.mesh.getMatrixAt(n, M);
+            M.elements[13] += deep ? -90 : 90;
+            panes.mesh.setMatrixAt(n, M);
+            panes.mesh.instanceMatrix.needsUpdate = true;
+          }
           if (st[i].cell === cell) return;
           st[i].cell = cell;
           panes.cell.setX(n, cell);

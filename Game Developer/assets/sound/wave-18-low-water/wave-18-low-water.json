@@ -1,0 +1,312 @@
+{
+  "about": "The wave-18-low-water sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-28T17:01:37.454Z",
+  "sounds": {
+    "dam_break": {
+      "files": [
+        "dam_break_1.wav",
+        "dam_break_2.wav"
+      ],
+      "seconds": [
+        9.6,
+        9.6
+      ],
+      "loud_db": -7.8,
+      "target_db": 2.4,
+      "use": "Low Water: the dam breaks, once, when the last fuse has burned. Both files at the same moment, 1 to the left and 2 to the right (`pair`), at the ear. It lets go at 2.0 s, is whole at 2.4, reaches the first houses at 6.3 s, the church at 7.0, and is a river from 7.5. flood_air comes up from 7 s",
+      "gain": 0.945,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target 2.4 dB relative to it"
+    },
+    "thunder_far": {
+      "files": [
+        "thunder_far_1.wav",
+        "thunder_far_2.wav"
+      ],
+      "seconds": [
+        5.074,
+        4.883
+      ],
+      "loud_db": -9.8,
+      "target_db": -19,
+      "use": "before the break: thunder a long way off, one every 40 to 90 s, at the ear. Never after the dam has gone",
+      "gain": 0.101,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19 dB relative to it"
+    },
+    "valley_air": {
+      "files": [
+        "valley_air_1.wav"
+      ],
+      "seconds": [
+        26
+      ],
+      "loud_db": -12.2,
+      "target_db": -27.5,
+      "use": "Low Water, out of doors before the break: a grey morning, dry grass and a wind that has not made up its mind. A loop of 26 s with one side: play it twice. Out by 2 s into dam_break",
+      "loop": true,
+      "gain": 0.05,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -27.5 dB relative to it"
+    },
+    "dam_air": {
+      "files": [
+        "dam_air_1.wav"
+      ],
+      "seconds": [
+        24
+      ],
+      "loud_db": -13.6,
+      "target_db": -21,
+      "use": "the dam close by: water that comes through, drops, timber under load. A loop of 24 s, placed at the foot of the dam (and on the crest at a third), reach 14 m: the nearer he is, the louder. None after the break",
+      "loop": true,
+      "gain": 0.125,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    },
+    "flood_air": {
+      "files": [
+        "flood_air_1.wav"
+      ],
+      "seconds": [
+        28
+      ],
+      "loud_db": -17,
+      "target_db": -17.3,
+      "use": "Low Water after the break, everywhere: slow water against walls, a wave now and then, timber that knocks. A loop of 28 s with one side: play it twice",
+      "loop": true,
+      "gain": 0.282,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17.3 dB relative to it"
+    },
+    "scow_drift": {
+      "files": [
+        "scow_drift_1.wav"
+      ],
+      "seconds": [
+        12
+      ],
+      "loud_db": -16.9,
+      "target_db": -15.8,
+      "use": "while the scow is under way: water along her side, her planks. A loop of 12 s, at the ear or placed at her, by her speed",
+      "loop": true,
+      "gain": 0.331,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15.8 dB relative to it"
+    },
+    "tarr_bubbles": {
+      "files": [
+        "tarr_bubbles_1.wav"
+      ],
+      "seconds": [
+        6
+      ],
+      "loud_db": -12.1,
+      "target_db": -14.3,
+      "use": "while Tarr swims under water: his bubbles. A loop of 6 s, placed where they rise, reach 18 m, never under 0.25: it is how the player follows him",
+      "loop": true,
+      "gain": 0.227,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14.3 dB relative to it"
+    },
+    "dam_crack": {
+      "files": [
+        "dam_crack_1.wav",
+        "dam_crack_2.wav",
+        "dam_crack_3.wav",
+        "dam_crack_4.wav"
+      ],
+      "seconds": [
+        1.1,
+        1.154,
+        1.663,
+        1.651
+      ],
+      "loud_db": -14.9,
+      "target_db": -10,
+      "use": "near the dam: 1 and 2 a beam cracks, 3 and 4 it only groans. One every 7 to 18 s, placed on its face, reach 20 m; the more fuse is burnt, the oftener (every 2 s in the end)",
+      "gain": 0.513,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "bell_drown": {
+      "files": [
+        "bell_drown_1.wav",
+        "bell_drown_2.wav",
+        "bell_drown_3.wav"
+      ],
+      "seconds": [
+        3.607,
+        3.625,
+        3.667
+      ],
+      "loud_db": -10.7,
+      "target_db": -13,
+      "use": "the flooded town: the water moves the church bell. One every 6 to 15 s, placed at the belfry, reach 30 m",
+      "gain": 0.224,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "scow_pole": {
+      "files": [
+        "scow_pole_1.wav",
+        "scow_pole_2.wav",
+        "scow_pole_3.wav"
+      ],
+      "seconds": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "loud_db": -12.3,
+      "target_db": -15,
+      "use": "one push of the scow's pole, every 3 to 4 s while it is poled, placed at the man or at the ear",
+      "gain": 0.214,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "scow_bump": {
+      "files": [
+        "scow_bump_1.wav",
+        "scow_bump_2.wav",
+        "scow_bump_3.wav"
+      ],
+      "seconds": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "loud_db": -17.5,
+      "target_db": -9,
+      "use": "the scow meets a wall, a post or a roof: at the ear while he stands in it, by its speed (0.4 to 1)",
+      "gain": 0.777,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "sluice_open": {
+      "files": [
+        "sluice_open_1.wav"
+      ],
+      "seconds": [
+        3.85
+      ],
+      "loud_db": -12.3,
+      "target_db": -2,
+      "use": "Tarr opens another sluice and the water climbs: the bar out at 0, the board up and stopped at 0.75 s, then the water. Placed at the sluice, reach 40 m, never under 0.4",
+      "gain": 0.956,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -2 dB relative to it"
+    },
+    "tarr_dive": {
+      "files": [
+        "tarr_dive_1.wav",
+        "tarr_dive_2.wav"
+      ],
+      "seconds": [
+        1.457,
+        1.538
+      ],
+      "loud_db": -14.8,
+      "target_db": -7,
+      "use": "Tarr leaves his roof: started as his feet leave it, he meets the water at 0.21 s. Placed at him, reach 20 m",
+      "gain": 0.717,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "tarr_up": {
+      "files": [
+        "tarr_up_1.wav",
+        "tarr_up_2.wav"
+      ],
+      "seconds": [
+        1.599,
+        1.599
+      ],
+      "loud_db": -14.3,
+      "target_db": -8,
+      "use": "Tarr comes up and gasps (the water at 0, the breath at 0.24 s): the moment his gun is wet. Placed at him, reach 20 m",
+      "gain": 0.603,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "harpoon_shot": {
+      "files": [
+        "harpoon_shot_1.wav",
+        "harpoon_shot_2.wav"
+      ],
+      "seconds": [
+        1.317,
+        1.317
+      ],
+      "loud_db": -7.7,
+      "target_db": 1,
+      "use": "the harpoon gun fires, at the ear (his own) or placed",
+      "gain": 0.795,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target 1 dB relative to it"
+    },
+    "harpoon_under": {
+      "files": [
+        "harpoon_under_1.wav"
+      ],
+      "seconds": [
+        1.123
+      ],
+      "loud_db": -10.6,
+      "target_db": -4,
+      "use": "the same with his head under water, in its place",
+      "gain": 0.624,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4 dB relative to it"
+    },
+    "harpoon_wood": {
+      "files": [
+        "harpoon_wood_1.wav",
+        "harpoon_wood_2.wav"
+      ],
+      "seconds": [
+        0.33,
+        0.324
+      ],
+      "loud_db": -13.6,
+      "target_db": -6,
+      "use": "the harpoon goes into wood and stands there trembling; into a wall of stone axe_stone or the usual; into water ball_water. Placed, reach 14 m",
+      "gain": 0.7,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "harpoon_man": {
+      "files": [
+        "harpoon_man_1.wav",
+        "harpoon_man_2.wav"
+      ],
+      "seconds": [
+        0.34,
+        0.337
+      ],
+      "loud_db": -13.6,
+      "target_db": -4,
+      "use": "the harpoon into a man, with his own cry on top. Placed, reach 14 m",
+      "gain": 0.882,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4 dB relative to it"
+    },
+    "harpoon_load": {
+      "files": [
+        "harpoon_load_1.wav"
+      ],
+      "seconds": [
+        1.511
+      ],
+      "loud_db": -15.3,
+      "target_db": -11,
+      "use": "loaded, 1.5 s: the iron lifted, into the barrel at 0.35, home at 1.0, the hammer back at 1.45 s. At the ear; play it so the last click falls when it can fire",
+      "gain": 0.479,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    }
+  }
+}

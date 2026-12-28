@@ -18,6 +18,7 @@ import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
 import { givesWay, makeMusic } from './music.js';
 import { CAR, CARS, ENGINE } from '../data/cars.js';
+import { FIGHTS } from '../data/bosses.js';
 
 const WOOD = new Set(['floor', 'planks', 'roof', 'post']);
 // What a bullet strikes (Hank, SD, 2026-12-22). Anything not named is ground: the least wrong for hay and plants.
@@ -27,6 +28,8 @@ const BULLET_STONE = new Set(['rock', 'stone']);
 const bulletInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'iron' ? 'bullet_iron' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
 // What a thing is made of, for the ear, where its stuff in the rules says something else (Hank, SD's wave-6-things).
 const STUFFED = new Set(['seat', 'sofa', 'armchair', 'stack']); // cloth over a frame, and a heap of bags
+/** The iron of the harpoon gun: it stands in wood, and rings off stone. */
+const ironInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'harpoon_wood' : BULLET_STONE.has(mat) && SAMPLES.axe_stone ? 'axe_stone' : bulletInto(mat));
 const RINGS = new Set(['spittoon', 'pot']); // a landing of metal (the bucket is drawn of boards)
 const CASES = new Set(['case', 'trunk', 'hatbox']); // leather over board, packed
 /** What a ball sounds like in a thing that takes it and stands; null: as the wall it might have been. */
@@ -36,7 +39,7 @@ const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kin
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
 const GUN = {
   revolver: 'revolver', rifle: 'rifle', shotgun: 'shotgun', sawnoff: 'sawnoff', longrifle: 'sniper', knife: 'knife',
-  heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso', axe: 'axe', oil: 'dynamite',
+  heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso', axe: 'axe', oil: 'dynamite', harpoon: 'harpoon',
 };
 /**
  * The sounds that go with a weapon (wave-10-weapons), as the starts of their names: fetched when it is on his belt or lies
@@ -49,6 +52,7 @@ const WITH = {
   dynamite: ['wave-10-weapons/dynamite_', 'wave-9-bosses/boss_fuse', 'wave-9-bosses/boss_blast'],
   lasso: ['wave-10-weapons/lasso_', 'wave-10-weapons/outlaw_'],
   axe: ['wave-11-snow/axe_', 'wave-10-weapons/outlaw_'],
+  harpoon: ['harpoon_', 'wave-11-snow/axe_stone'],
   oil: ['oil_', 'wave-10-weapons/dynamite_'], // (a name alone: whichever set it is in)
 };
 /** A gun loaded round by round, its hammer the last thing heard. */
@@ -478,7 +482,7 @@ export function makeSound(opts = {}) {
     if (g.level.air) peaks(g, now);
     else if (peak) peakStop();
     if (g.level.sounds) for (const set of g.level.sounds) loadSet(set);
-    if (g.level.water && !g.level.ear?.graves) waters(g, now);
+    if (g.level.water && !g.level.ear?.graves && !g.level.flood) waters(g, now);
     else if (lake) lakeStop();
     if (g.level.ear?.carousel) fairground(g, now);
     else if (fair) fairStop();
@@ -488,6 +492,8 @@ export function makeSound(opts = {}) {
     else if (mission) missionStop();
     if (g.level.ear?.graves) graves(g, now);
     else if (dead) deadStop();
+    if (g.level.ear?.dam) valley(g, now);
+    else if (vale) valeStop();
     if (g.level.ear?.mine) mine(g, now);
     else if (hill) hillStop();
     if (g.level.snow) cliff(g, now);
@@ -715,6 +721,11 @@ export function makeSound(opts = {}) {
     return { d, pan: -Math.sin(a) * Math.min(1, d / 4), k: 1 / (1 + (d / reach) * (d / reach)), far: Math.min(1, d / 70) };
   }
 
+  /** The harpoon gun goes off in his hands, over the water or under it. */
+  function harpoon(g) {
+    const p = g.player;
+    if (!sample(g.water && p.y + p.eye < g.water.y ? 'harpoon_under' : 'harpoon_shot')) gunshot('shotgun', 0.8);
+  }
   /** A bullet into the world, heard from where it struck: one sound a kind of surface a shot, however many balls. */
   function impacts(g, ev) {
     const done = {};
@@ -731,7 +742,7 @@ export function makeSound(opts = {}) {
         continue;
       }
       if (h.on && batch.worn.has(h.on)) continue; // a thing that stands has its own hit (`worn`)
-      const name = bulletInto(h.mat);
+      const name = ev.weapon === 'harpoon' ? ironInto(h.mat) : bulletInto(h.mat);
       if (!name || done[name]) continue;
       done[name] = true;
       const w = place(g, h.point[0], h.point[2], 14);
@@ -1620,6 +1631,90 @@ export function makeSound(opts = {}) {
     return true;
   }
 
+  // ---- A town under a dam, dry and then drowned (Hank, SD's wave-18, 2026-12-28; how each plays: its NOTES.md): the air of the
+  // valley, the dam that leaks and cracks, thunder a long way off; the dam breaks; the flood's own air, the church bell the water
+  // moves, the scow, and the diver's bubbles. The level's `ear.dam`: { foot (z), top (m), across (half its width), y (its foot),
+  // crack [y0, y1], belfry [x, y, z], sluice [x, y, z] }.
+  let vale = null;
+  const BREAKS = 2; // seconds into dam_break where it lets go
+  function valeStop() {
+    if (!vale) return;
+    const v = vale;
+    vale = null;
+    for (const s of v.gone) breakOff(s, 0.4);
+    const all = Object.values(v.air).filter(Boolean);
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  function valley(g, now) {
+    const D = g.level.ear.dam;
+    const p = g.player;
+    const f = g.flood;
+    if (!vale) vale = { air: {}, gone: [], look: 0, roof: false, crack: now + 5, thunder: now + 25 + Math.random() * 30, bell: now + 8, pole: 0, broke: f.stage ? -99 : null, scow: 0, back: 0 };
+    const v = vale;
+    const dry = f.stage === 0;
+    if (now >= v.look) {
+      v.look = now + 0.4;
+      v.roof = covered(g);
+    }
+    /** One of its loops at this loudness (0: not wanted; it starts by itself when its file is in). */
+    const bed = (name, k, { twice = false, pan = 0, slow = 0.5 } = {}) => {
+      if (!v.air[name] && k > 0) v.air[name] = airLoop(name, now + 0.03, twice);
+      const l = v.air[name];
+      if (!l) return;
+      l.gn.gain.setTargetAtTime(SAMPLES[name].gain * k, now, slow);
+      l.pan?.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan * 0.8)), now, 0.1);
+    };
+    const under = g.water && p.y + p.eye < g.water.y;
+    bed('valley_air', v.broke !== null || f.fuse !== null ? 0 : v.roof ? 0.25 : 1, { twice: true, slow: 0.7 });
+    const up = v.broke === null ? 0 : Math.max(0, Math.min(1, (now - v.broke - 5) / 3)); // it is a river seven seconds and a half into the file
+    bed('flood_air', up * (under ? 0.4 : v.roof ? 0.6 : 1), { twice: true });
+    // The dam: water through it, timber under its load.
+    const face = [Math.max(-D.across, Math.min(D.across, p.x)), D.y, D.foot];
+    const w = placed(g, face, 14);
+    bed('dam_air', !dry ? 0 : p.y > D.top - 3 && p.z < D.foot + 4 ? 1 / 3 : w.k > 0.02 ? w.k : 0, { pan: w.pan, slow: 0.2 });
+    if (dry && now >= v.crack) {
+      v.crack = now + (f.fuse !== null ? 0.9 + Math.random() * 0.9 : 7 + Math.random() * 11);
+      const at = placed(g, [(Math.random() * 2 - 1) * D.across * 0.5, D.crack[0] + Math.random() * (D.crack[1] - D.crack[0]), D.foot], 20);
+      if (at.k > 0.06) sample('dam_crack', { gain: at.k, pan: at.pan });
+    }
+    if (dry && f.fuse === null && now >= v.thunder) {
+      v.thunder = now + 40 + Math.random() * 50;
+      sample('thunder_far', { gain: v.roof ? 0.5 : 1, pan: Math.random() * 1.2 - 0.6 });
+    }
+    if (!dry && f.stands && now >= v.bell) {
+      v.bell = now + 6 + Math.random() * 9;
+      const at = placed(g, D.belfry, 30);
+      if (at.k > 0.05) sample('bell_drown', { gain: at.k, pan: at.pan });
+    }
+    // The scow: the water along her side by her speed, and a push of the pole every three or four seconds.
+    const boat = g.lifts.find((l) => l.def.look === 'scow');
+    const go = boat?.moving ? Math.min(1, boat.v / boat.def.speed) : 0;
+    const mine = go > 0 && riding(g) === boat;
+    const at = boat && !mine ? placed(g, [boat.x, boat.y, boat.z], 14) : { k: 1, pan: 0 };
+    bed('scow_drift', go * at.k, { pan: at.pan, slow: 0.25 });
+    if (go > 0.3 && now >= v.pole) {
+      v.pole = now + 3 + Math.random();
+      sample('scow_pole', { gain: at.k, pan: at.pan });
+    }
+    v.scow = go;
+    // The man under water: it is how one follows him. Out a moment before he comes up.
+    const him = g.enemies.find((e) => e.alive && e.under);
+    const q = him && him.fight?.posts[him.fight.at]?.edge;
+    const near = him && him.fight.gone < 0.3 && Math.hypot(q[0] - him.x, q[1] - him.z) < 2;
+    const b = him ? placed(g, [him.x, g.water.y, him.z], 18) : null;
+    bed('tarr_bubbles', him && !near ? Math.max(0.25, b.k) : 0, { pan: b?.pan ?? 0, slow: him ? 0.06 : 0.03 });
+    // No song from the fuse on; it comes back with the scow. Lower while he is under, so that the bubbles are heard.
+    const lost = f.fuse !== null || (!dry && f.stage === 1 && boat && boat.k === 0 && !boat.moving && !g.pulls.find((o) => o.id === g.level.flood.then)?.done);
+    v.back = lost ? 1 : him ? 0.5 : 0;
+  }
+
   // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
   // the rope's hum while he rides the cable cart, the ore cart's wheels on their irons, and the air in the great hall.
   let snow = null;
@@ -1866,11 +1961,40 @@ export function makeSound(opts = {}) {
   }
 
   const PLAY = {
+    flood: (g, ev) => {
+      const F = g.level.flood;
+      if (ev.what === 'cracks') {
+        // It lets go two seconds into his file: laid so that this is when the rules let it.
+        const at = Math.max(0, F.after - BREAKS);
+        const both = [0, 1].map((i) => sample('dam_break', { index: i, pan: i ? 1 : -1, at })).filter(Boolean);
+        if (vale) {
+          vale.gone = both;
+          vale.crack = ctx.currentTime + 0.35;
+        }
+        if (!both.length) noise({ at: F.after, dur: 6, gain: 0.8, from: 900, to: 90, attack: 0.3 });
+      } else if (ev.what === 'breaks') {
+        if (vale) vale.broke = ctx.currentTime;
+      } else if (ev.what === 'sluice') {
+        const w = placed(g, g.level.ear.dam.sluice, 40);
+        if (!sample('sluice_open', { gain: Math.max(0.4, w.k), pan: w.pan })) noise({ dur: 2.5, gain: 0.3, from: 500, to: 120, attack: 0.4 });
+      } else if (ev.what === 'then') {
+        // The bridge comes down onto the church's roof (the wood of a scow against a wall, until it has its own).
+        sample('scow_bump', { at: 2.1, gain: 0.8 });
+      }
+    },
+    drowned: (g, ev) => {
+      const w = place(g, ev.x, ev.z, 14);
+      if (w.k > 0.06) sample('splash_in', { gain: 0.7 * w.k, pan: w.pan });
+    },
     // The carts of a town in the snow, the bell and what it brings down, the traps (Hank, SD's wave-11-snow).
     ride: (g, ev) => {
       const l = g.lifts.find((o) => o.id === ev.id);
       const mine = l && riding(g) === l || ev.what === 'stop' && Math.hypot(ev.x - g.player.x, ev.z - g.player.z) < 2;
       const w = mine ? { k: 1, pan: 0 } : place(g, ev.x, ev.z, 14);
+      if (l?.def.look === 'scow') {
+        if (ev.what === 'go' || ev.what === 'stop') sample('scow_bump', { gain: w.k * (ev.what === 'stop' ? 0.8 : 0.4), pan: w.pan });
+        return;
+      }
       if (l?.def.rail) {
         const name = { in: 'ore_start', stop: 'ore_stop' }[ev.what];
         if (name) sample(name, { gain: w.k, pan: w.pan });
@@ -2090,6 +2214,15 @@ export function makeSound(opts = {}) {
       if (ev.weapon !== 'revolver') {
         const name = GUN[ev.weapon];
         const both = ev.shells === 2;
+        if (ev.weapon === 'harpoon') {
+          harpoon(g);
+          const man = ev.hits.find((h) => h.enemy);
+          if (man) {
+            const w = place(g, man.point[0], man.point[2], 14);
+            sample('harpoon_man', { at: late(w.d), gain: 0.25 + 0.75 * w.k, pan: w.pan });
+          }
+          return;
+        }
         if (ev.weapon === 'pair') {
           // The right hand's gun is his six-shooter, the left one a shade lower, each a little to its side (Hank, SD).
           if (!sample(ev.alt ? 'pair_left' : 'revolver_shot', { pan: ev.alt ? -0.25 : 0.25 })) gunshot('revolver', 1, ev.alt ? -0.25 : 0.25);
@@ -2132,8 +2265,9 @@ export function makeSound(opts = {}) {
         if (t < 1) real = !!sample(`${his}_near`, { gain: Math.cos((t * Math.PI) / 2) * (0.4 + 0.6 * w.k), pan: w.pan }) || real;
         if (t > 0) real = !!sample(`${his}_far`, { gain: Math.sin((t * Math.PI) / 2) / (1 + (Math.max(0, w.d - 60) / 120) ** 2), pan: w.pan }) || real;
       }
+      if (his === 'harpoon') real = !!sample('harpoon_shot', { gain: 0.35 + 0.65 * w.k, pan: w.pan });
       if (!real) gunshot(ev.weapon, 0.25 + 0.6 * w.k, w.pan, w.far);
-      if (ev.hit) return;
+      if (ev.hit) return void (his === 'harpoon' && sample('harpoon_man', { at: hitDelay(w.d), gain: 0.8 }));
       // A miss. Where the ball came nearest the player's head on its way, and whether it went by him at all (cover
       // may have stopped it first).
       const p = g.player;
@@ -2152,7 +2286,7 @@ export function makeSound(opts = {}) {
         }
       }
       // And into whatever it struck, heard from there.
-      const into = ev.mat && !(ev.on && batch.worn.has(ev.on)) ? bulletInto(ev.mat) : null;
+      const into = ev.mat && !(ev.on && batch.worn.has(ev.on)) ? (his === 'harpoon' ? ironInto : bulletInto)(ev.mat) : null;
       if (into) {
         const at = place(g, ev.to[0], ev.to[2], 14);
         sample(into, { at: hitDelay(len), gain: 0.25 + 0.75 * at.k, pan: at.pan });
@@ -2193,6 +2327,11 @@ export function makeSound(opts = {}) {
         // Both loaded in one move: one file for all of it, taken back if he puts them away.
         laid = [sample('pair_reload')].filter(Boolean);
         if (laid.length) return;
+      }
+      if (id === 'harpoon' && bank.harpoon_load?.[0]) {
+        // One file for all of it; its last click falls when it can fire.
+        laid = [sample('harpoon_load', { land: land(g, g.weapons.reload?.t ?? WEAPONS.harpoon.reload.time) })].filter(Boolean);
+        return;
       }
       if (id === 'derringer' && bank.derringer_open?.[0]) {
         const m = breakMoments(id, ev.missing, g.weapons.reload?.t ?? WEAPONS.derringer.reload.time);
@@ -2240,7 +2379,7 @@ export function makeSound(opts = {}) {
       if (g.weapons.reload?.phase === 'break') {
         // Its sounds were laid whole at the start. Let go early, or full early: what has not sounded yet is taken back, and
         // it is shut, and cocked, when the rules shut it.
-        if (!ev.cut || !laid.length) return;
+        if (!ev.cut || !laid.length || !ARMS[id]) return;
         const all = WEAPONS[id].reload.time;
         const m = breakMoments(id, 2, all);
         const left = g.weapons.reload.t;
@@ -2620,6 +2759,15 @@ export function makeSound(opts = {}) {
           return;
         }
       }
+      if (g.enemies.find((e) => e.id === ev.id)?.fight?.kind === 'diver') {
+        const q = place(g, ev.x, ev.z, 20);
+        if (ev.what === 'leap') return void sample('tarr_dive', { gain: Math.max(0.3, q.k), pan: q.pan, at: Math.max(0, FIGHTS.diver.dive - 0.21) });
+        if (ev.what === 'dive') return;
+        if (ev.what === 'up') return void sample('tarr_up', { gain: Math.max(0.35, q.k), pan: q.pan });
+        if (ev.what === 'sluice') return void (sample('boss_whistle', { gain: Math.max(0.4, q.k), pan: q.pan }) || tone({ dur: 0.7, gain: 0.2 * Math.max(0.4, q.k), from: 1900, to: 2300, type: 'square', pan: q.pan }));
+        if (ev.what === 'load') return void sample('harpoon_load', { gain: 0.8 * q.k, pan: q.pan });
+        if (ev.what === 'cut') return void sample('knife_cut', { gain: 0.8 });
+      }
       const gain = 0.3 + 0.7 * w.k;
       const pan = w.pan;
       if (ev.what === 'laugh' || ev.what === 'flees') {
@@ -2688,6 +2836,12 @@ export function makeSound(opts = {}) {
     },
     // The rope of the lasso: let go, round a man, round a post, on nothing.
     rope: (g, ev) => {
+      if (ev.by === 'harpoon') {
+        if (ev.what === 'throw') return void harpoon(g);
+        const w = place(g, ev.x, ev.z, 14);
+        if (ev.what !== 'miss') sample('harpoon_wood', { gain: 0.35 + 0.65 * w.k, pan: w.pan });
+        return;
+      }
       if (ev.what === 'throw') {
         sample('lasso_throw');
         ropeRun = sample('lasso_run');
@@ -2787,7 +2941,7 @@ export function makeSound(opts = {}) {
       const train = g?.level.train;
       // Still so when the level is won and the song has gone: the organ must not come up under the end's strings.
       sung = !drum.level && !!SAMPLES[name] && (opts.music ?? 1) > 0;
-      music.tick(drum.level ? null : name, how, { d, back: dead ? dead.back : 0.5 * inHill(g), wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
+      music.tick(drum.level ? null : name, how, { d, back: dead ? dead.back : vale ? vale.back : 0.5 * inHill(g), wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
     },
     /** Seconds the train's wheels are ahead of the game's own clock, so the picture knocks when they do. */
     joint: () => (rail && wheels !== null && drum.zero !== null ? drum.zero - wheels : 0),
@@ -3071,6 +3225,7 @@ export function makeSound(opts = {}) {
       tentStop();
       missionStop();
       deadStop();
+      valeStop();
       snowStop();
       yardStop();
       horseWait = [];

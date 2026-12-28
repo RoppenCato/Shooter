@@ -287,3 +287,18 @@ First Robin picks one of Virgil, AD's three looks (`out\concepts-souls`). Then, 
 | The six crypts, the graves, the angels, the dead trees | mine | each crypt its own at a glance; gravestones as instances, eight shapes |
 | Lazarus Pell and his eight coffins; the men who lie among the bones | the wanted man's look; a box with a lid | an undertaker (a tall hat, a black coat); a coffin that stands, with a lid that swings and a light inside; the gang in grave clothes |
 | The sky `souls` | mine, in the look's own form | his |
+
+## Low Water (2026-12-28; built with stand-ins, playable)
+
+First Robin picks one of Virgil, AD's three looks (`out\concepts-lowwater`). Then, in this order. The layout, the boxes, the heights and the lamps are in `src/data/lowwater.js` and stay.
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The harpoon gun in the hand | mine: two hinged barrels, a drum with the line, the iron seen when it is loaded | `idle`, `fire`, `alt` (the line runs off the drum), `reload` (1.5 s, one iron from the belt), `draw`. Under 8 000 triangles. Held just over the water too |
+| The iron, flying and standing in a wall; the gun and four irons to be found | mine | under 200, 600 and 400 triangles |
+| The dam: its face, its top, the gate house, the broken middle | logs, struts, planks | the look he picks; it is the first thing one sees. Under 120 000 triangles, the middle (12 m) by itself so that it can burst |
+| The eight houses, dry and drowned | false fronts, plain rooms with his furniture | the same boxes in the look he picks; every upper floor is seen from a boat at eye height |
+| The wave and the flood water; what drifts | my shader, logs, planks, barrels | his, if he sees it better; no full-screen pass |
+| The scow, the saw mill, the church with its tower | mine | the look he picks |
+| Enoch Tarr | the wanted man's look, no face on his bill | a river man: oilskins, wet through; he drips as he climbs out. And he and Lazarus Pell engraved for the bills, like the other seven |
+| The sky `lowwater`, dry and after | mine, in the look's own form | his |

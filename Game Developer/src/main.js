@@ -68,7 +68,7 @@ let ranch = null;
   else report(`The ranch cannot be read:\n  ${r.errors.join('\n  ')}`);
 }
 /** `?guns=1`: every weapon there is, the new ones on the keys and the rest on the wheel. */
-const ALL_GUNS = ['knife', 'revolver', 'heavy', 'pair', 'derringer', 'dynamite', 'oil', 'lasso', 'axe', 'rifle', 'shotgun', 'sawnoff', 'longrifle'];
+const ALL_GUNS = ['knife', 'revolver', 'heavy', 'pair', 'derringer', 'dynamite', 'oil', 'harpoon', 'lasso', 'axe', 'rifle', 'shotgun', 'sawnoff', 'longrifle'];
 
 const settings = loadSettings();
 let save = loadSave();

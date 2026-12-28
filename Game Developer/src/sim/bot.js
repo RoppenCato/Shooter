@@ -10,12 +10,13 @@ import { goalDown } from './game.js';
 import { starOf } from './stars.js';
 import { turnToward } from './enemies.js';
 import { steamBetween } from './bosses.js';
-import { riding } from './lifts.js';
+import { riding, pullAt } from './lifts.js';
 import { placesIn } from './way.js';
 import { makeRng, next } from './rand.js';
 import { WEAPONS } from '../data/weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
 import { PICKUPS } from '../data/pickups.js';
+import { FIGHTS } from '../data/bosses.js';
 
 export function makeBot(skill = {}) {
   // A fair hand, not a machine's: it turns at a person's pace, needs a moment to take a new target in, and its aim wanders a little.
@@ -39,6 +40,7 @@ export function botInput(g, bot, dt) {
     return input;
   }
   bot.swim = null;
+  if (boat(g, bot, input, dt)) return input;
   const ex = p.x;
   const ey = p.y + p.eye;
   const ez = p.z;
@@ -54,6 +56,7 @@ export function botInput(g, bot, dt) {
     let bestD = has('rifle') || has('longrifle') ? 90 : 45;
     for (const e of g.enemies) {
       if (!e.alive || e.hid || e.lies !== null || e.peaceful) continue;
+      if (e.fight && !e.fight.begun && FIGHTS[e.fight.kind].near) continue; // he waits, a long way off: go there
       const d = Math.hypot(e.x - ex, e.y + 1.2 - ey, e.z - ez);
       if (d < bestD && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z) && !(g.clouds.length && steamBetween(g, ex, ey, ez, e.x, e.y + 1.2, e.z))) {
         best = e;
@@ -64,13 +67,13 @@ export function botInput(g, bot, dt) {
   }
   // With nothing left to shoot with, it does not stand and look at him: it goes for rounds.
   // The knife is not counted: it draws that only on a man within a few steps, with nothing left to shoot.
-  const GUNS = ['revolver', 'pair', 'heavy', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'derringer'];
+  const GUNS = ['revolver', 'pair', 'heavy', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'derringer', 'harpoon'];
   const armed = GUNS.some(has);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive && !e.hid) : null;
 
   const near = armed || !w.owned.knife || !w.mag.knife ? null : g.enemies.filter((e) => e.alive && !e.peaceful && !(bot.avoid[`knife ${e.id}`] > g.t) && Math.abs(e.y - p.y) < 0.8 && Math.hypot(e.x - p.x, e.z - p.z) < 6 && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
 
-  const mark = target ? null : starMark(g, bot, ex, ey, ez);
+  const mark = target || !armed ? null : starMark(g, bot, ex, ey, ez);
   if (near) {
     // Every gun empty and a man this close: the knife, as anybody would (it stood and looked at him until it fell, 2026-12-28).
     const d = Math.hypot(near.x - ex, near.z - ez);
@@ -471,6 +474,10 @@ function swim(g, bot, input, dt) {
     const rows = Math.ceil(bz1 - bz0);
     const nav = g.nav;
     const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, g.level.foot.x, g.level.foot.y, g.level.foot.z))];
+    // An edge a little over the water he pulls himself up on (src/sim/player.js).
+    const high = (y) => Math.max(y + 0.42, y <= floatY + 0.01 ? world.water.y + P.swimOut : -Infinity);
+    // Over a drowned town: not to the nearest balcony but to one from which there is a way to where he is going.
+    const shores = g.flood?.stage > 0 ? landsOf(g) : null;
     // Where in its square he passes: another place in it when the first finds no way (between two piles). And an
     // islet nothing leads on from (the ice house's) is no shore, unless there is no other.
     for (const [at, islets] of [[0.37, false], [0.63, false], [0.5, false], [0.15, false], [0.85, false], [0.37, true]]) {
@@ -508,18 +515,25 @@ function swim(g, bot, input, dt) {
           let mid = false;
           near.length = 0;
           for (const b of gather(world, x - 0.3, z - 0.3, x + 0.3, z + 0.3, near)) {
-            if (b.see || b.y1 > feet[k] + 0.42 || !(x + 0.3 > b.x0 && x - 0.3 < b.x1 && z + 0.3 > b.z0 && z - 0.3 < b.z1)) continue;
+            if (b.see || b.y1 > high(feet[k]) || !(x + 0.3 > b.x0 && x - 0.3 < b.x1 && z + 0.3 > b.z0 && z - 0.3 < b.z1)) continue;
             if (b.y1 > floor) floor = b.y1;
             if (b.y1 > floatY && x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) mid = true;
           }
           const y = mid ? Math.max(floor, floatY) : floatY;
           if (blockedAt(world, x, y + 0.02, z, 0.3, y <= floatY ? P.swimHeight : P.crouchHeight)) continue;
+          // Between the two places too: a wall is thinner than a square, and under a rail or a roof's edge there is no climbing out.
+          const up = y > feet[k] + 0.42;
+          if (up || shores) {
+            const [hx, hz] = [bx0 + (k % cols) + at, bz0 + Math.floor(k / cols) + at];
+            const high2 = up || y > floatY ? P.crouchHeight : P.swimHeight;
+            if ((up && blockedAt(world, hx, y + 0.02, hz, 0.3, high2)) || [0.25, 0.5, 0.75].some((q) => blockedAt(world, hx + (x - hx) * q, Math.max(y, feet[k]) + 0.02, hz + (z - hz) * q, 0.2, high2))) continue;
+          }
           const n = r * cols + c;
           from[n] = k;
           feet[n] = y;
           if (y > world.water.y - 0.3) {
             const land = islets ? -1 : nearestOpen(nav, x, y, z);
-            if (land >= 0 && nav.piece[land] !== main) continue;
+            if (land >= 0 && (nav.piece[land] !== main || (shores && !shores[land]))) continue;
             out = n;
             break;
           }
@@ -625,7 +639,11 @@ function chooseGoal(g, bot) {
   // and looks at it.
   const part = [g.level.parts[g.part]?.done ?? {}].flat().find((q) => q.pull)?.pull;
   const rope = part ? g.pulls.find((q) => q.id === part && !q.done) : null;
-  if (rope && !(bot.avoid[rope.id] > g.t)) return { id: rope.id, x: rope.x, z: rope.z, y: rope.y - 1.35, pull: rope.id };
+  if (rope && !rope.on && !(bot.avoid[rope.id] > g.t)) return { id: rope.id, x: rope.x, z: rope.z, y: rope.y - 1.35, pull: rope.id };
+  if (rope?.go) {
+    const l = g.lifts.find((o) => o.id === rope.go);
+    return { x: l.x, z: l.z, y: l.y };
+  }
   // The nearest outlaw that can be walked to; one with a key before the rest.
   // (Two of them, one over the other with a long way round between: he turned back half way for ever. After four such turns
   // with nobody down in between he makes up his mind. The graveyard, 2026-12-28.)
@@ -673,4 +691,57 @@ function lowAhead(g, yaw) {
   if (p.ladder || p.swim) return false;
   const [x, z] = [p.x - Math.sin(yaw) * 0.4, p.z - Math.cos(yaw) * 0.4];
   return !!blockedAt(g.world, x, p.y + 0.02, z, p.r, P.standHeight) && !blockedAt(g.world, x, p.y + 0.02, z, p.r, P.crouchHeight);
+}
+
+/** The standing places from which there is a way on foot to what the line in the corner tells him to do: 1 for each, or null for any. */
+function landsOf(g) {
+  const to = [g.level.parts[g.part]?.done ?? {}].flat();
+  const nav = g.nav;
+  const from = [];
+  for (const q of to) {
+    const rope = q.pull && g.pulls.find((o) => o.id === q.pull && !o.done && !o.on);
+    if (rope) from.push(nearestOpen(nav, rope.x, rope.y - 1.35, rope.z));
+    else if (q.at) from.push(...placesIn(nav, q.at));
+  }
+  if (goalDown(g) || !from.length) {
+    from.length = 0;
+    for (const k of g.pickups) if (k.kind === 'star' && !k.taken) from.push(nearestOpen(nav, k.x, k.hangs ? k.to : k.y, k.z));
+    const chief = g.enemies.find((e) => e.id === g.level.goal.enemy && e.alive && !e.later);
+    if (chief) from.push(...(chief.fight?.posts ?? []).filter((q) => q.y > g.water.y).map((q) => nearestOpen(nav, q.x, q.y, q.z)));
+  }
+  const seen = new Uint8Array(nav.n);
+  const queue = from.filter((j) => j >= 0 && !nav.blocked[j]);
+  if (!queue.length) return null;
+  for (const j of queue) seen[j] = 1;
+  for (let q = 0; q < queue.length; q++) for (let k = 0; k < 8; k++) {
+    const j = nav.link[queue[q] * 8 + k];
+    if (j < 0 || seen[j] || nav.blocked[j]) continue;
+    seen[j] = 1;
+    queue.push(j);
+  }
+  return seen;
+}
+
+/** The boat he is to push off: to the edge beside it, over its side, and E. True while he is at it. */
+function boat(g, bot, input, dt) {
+  const p = g.player;
+  const id = [g.level.parts[g.part]?.done ?? {}].flat().find((q) => q.pull)?.pull;
+  const q = id && g.pulls.find((o) => o.id === id && o.go && !o.done);
+  const l = q && g.lifts.find((o) => o.id === q.go);
+  if (!l || g.t < (bot.boatAt ?? 0)) return false;
+  const [x0, z0, x1, z1] = l.def.floor;
+  const inside = p.x > l.x + x0 && p.x < l.x + x1 && p.z > l.z + z0 && p.z < l.z + z1 && Math.abs(p.y - l.y) < 0.4;
+  if (!inside && (Math.hypot(l.x - p.x, l.z - p.z) > 6 || Math.abs(l.y - p.y) > 0.6)) return false;
+  const [x, y, z] = pullAt(g, q);
+  const [tx, tz] = inside ? [x, z] : [l.x, l.z];
+  const d = Math.hypot(tx - p.x, tz - p.z);
+  bot.yaw = turnToward(bot.yaw, Math.atan2(-(tx - p.x), -(tz - p.z)), 8 * dt);
+  bot.pitch = turnToward(bot.pitch, inside ? Math.atan2(y - p.y - p.eye, Math.max(0.3, d)) : 0, 6 * dt);
+  // Not in before the water has her: he would stand in a boat on a hill.
+  if (d > 1.2 && g.flood?.stands !== false) input.fwd = 1;
+  if (inside && g.prompt?.pull?.id === id && g.prompt.can) input.use = true;
+  input.yaw = bot.yaw;
+  input.pitch = bot.pitch;
+  bot.path = null;
+  return true;
 }

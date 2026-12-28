@@ -95,7 +95,10 @@ export function makeEnemy(spec, i) {
     dread: 0, // how long he has had a lit stick by him
     lies: spec.lies ?? null, // he lies among the dead until somebody comes this near (metres), or `wakes` has happened
     wakes: spec.wakes ?? null,
-    hid: false, // he is nowhere to be seen or struck: the undertaker behind his coffins (src/sim/bosses.js)
+    under: false, // he swims under water, and `fly`: he is in the air by a leap of his own (the diver, src/sim/bosses.js)
+    fly: false,
+    later: spec.comes ?? null, // he comes with the flood: till then he is nowhere (src/sim/flood.js)
+    hid: !!spec.comes, // he is nowhere to be seen or struck: the undertaker behind his coffins (src/sim/bosses.js)
     shotT: 9,
   };
 }
@@ -114,6 +117,7 @@ export function stepEnemy(g, e, dt, events, api) {
   e.px = e.x;
   e.py = e.y;
   e.pz = e.z;
+  if (e.later) return;
   e.shotT += dt;
   e.hurtT = Math.max(0, e.hurtT - dt);
   const world = g.world;
@@ -210,6 +214,11 @@ export function stepEnemy(g, e, dt, events, api) {
 
   // A wanted man does first what is his own (src/sim/bosses.js).
   const order = e.fight ? stepFight(g, e, dt, events, api) : fromStick(g, e, dt);
+  if (e.under || e.fly || e.act === 'rise') {
+    e.aiming = false;
+    e.moving = 0;
+    return;
+  }
   if (order) {
     if (e.hasLos) {
       e.lastX = p.x;
@@ -566,11 +575,11 @@ function investigate(e, x, y, z, events, notice, go) {
 
 /** A friend fell close by: he comes to see, knowing roughly where from. */
 export function startle(g, e, events) {
-  if (e.alive && e.state !== 'combat') investigate(e, g.player.x, g.player.y, g.player.z, events, 0.7, true);
+  if (e.alive && !e.later && e.state !== 'combat') investigate(e, g.player.x, g.player.y, g.player.z, events, 0.7, true);
 }
 
 export function startCombat(g, e, events, api) {
-  if (e.state === 'combat' || !e.alive || e.peaceful) return;
+  if (e.state === 'combat' || !e.alive || e.peaceful || e.later) return;
   e.state = 'combat';
   e.notice = 1;
   e.lastX = g.player.x;

@@ -48,6 +48,7 @@ describe('the wanted men', () => {
 
   it('no single hit takes him past what he has to show, but a fall from a train ends him', () => {
     for (const [kind, F] of Object.entries(FIGHTS)) {
+      if (kind === 'diver') continue; // he needs his water: test/flood.test.js asks the same of him there
       const [g, e] = one(kind);
       hit(g, e, 5000);
       expect(e.alive, kind).toBe(true);

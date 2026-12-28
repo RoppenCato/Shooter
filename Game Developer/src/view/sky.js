@@ -174,7 +174,11 @@ export function makeSky() {
   mesh.name = 'sky';
 
   /** Sets the dome to a time of day from src/data/skies.js. */
+  let now = null;
+  let dark = 0;
   function set(def) {
+    now = def;
+    dark = 0;
     uniforms.uTop.value.set(def.sky.top);
     uniforms.uMid.value.set(def.sky.mid);
     uniforms.uLow.value.set(def.sky.low ?? def.sky.horizon);
@@ -202,5 +206,15 @@ export function makeSky() {
     } else uniforms.uMoon.value = 0;
   }
 
-  return { mesh, uniforms, set, ready };
+  /** The storm comes over: the clouds lose their light and the sky its last clear strip (0 to 1, after `set`). */
+  function storm(k) {
+    if (k === dark || !now) return;
+    dark = k;
+    uniforms.uCloudLit.value.set(now.clouds.lit).lerp(uniforms.uCloudShade.value, 0.72 * k);
+    uniforms.uCloudRim.value.set(now.clouds.rim).lerp(uniforms.uCloudShade.value, 0.45 * k);
+    uniforms.uHorizon.value.set(now.sky.horizon).lerp(uniforms.uLow.value, 0.6 * k);
+    uniforms.uHaze.value.set(now.haze.color).lerp(uniforms.uLow.value, 0.6 * k);
+  }
+
+  return { mesh, uniforms, set, storm, ready };
 }

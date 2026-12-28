@@ -585,6 +585,19 @@ A test holds every level to fetching what its gates and levers sound like (`test
 
 All but `keys_ring` were seen to start in the running game (`dev.heard`); nobody has listened to them.
 
+## The town under the dam (`assets/sound/wave-18-low-water/`, Hank, SD, copied whole 2026-12-28 from his commit f7af96f, without the WAV masters and the MP3)
+
+Fetched by its own level alone. The level says where the dam, its cracks, the belfry and the sluice are (`ear.dam`), read by `valley()` in `src/audio/sound.js`.
+
+- **Dry**: `valley_air` everywhere, `dam_air` (the water leaning on the timber) louder the nearer he is, `dam_crack` now and then from its face, oftener while the fuse burns.
+- **The break**: `dam_break` starts two seconds early, so that its burst falls on the moment the dam goes. Then `flood_air`, `thunder_far`, and `bell_drown` from the church's tower, moved by the water.
+- **The scow**: `scow_drift` as long as she moves, `scow_pole` now and then, `scow_bump` as she lands. The bridge from the mill borrows `scow_bump`.
+- **The harpoon gun**: `harpoon_shot` over the water and `harpoon_under` in it, `harpoon_wood` or a stone's sound where it sticks, `harpoon_man`, `harpoon_load`.
+- **Enoch Tarr**: `tarr_dive`, `tarr_bubbles` from where he swims, `tarr_up`; he whistles (`boss_whistle`) and `sluice_open` answers from the dam.
+- **No song** (`song: null`) until Robin has picked. The slot is ready: silent from the fuse until the scow moves, half as loud while Tarr is under.
+
+All were seen to start in the running game (`dev.heard`), the burst on the right frame; nobody has listened to them.
+
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main

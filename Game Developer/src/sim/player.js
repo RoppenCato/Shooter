@@ -266,6 +266,10 @@ export function stepPlayer(world, p, input, dt, events) {
       }
       p.over = null;
     }
+  } else if (p.swim && p.hitWall && !p.ladder && !p.burden && top > 0) {
+    // Out of the water, over the edge of a jetty, a balcony, a raft: what lies no more than an arm over it.
+    p.over = edgeBefore(world, p, wx / top, wz / top, water.y + P.swimOut - p.y, p.h);
+    if (p.over) events.push({ type: 'over', mat: p.over.mat, wet: true });
   } else if (p.hitWall && !p.onGround && !p.swim && !p.ladder && !p.burden && !(p.snared > 0) && p.offLadder <= 0 && p.vy > -6 && top > 0) {
     p.over = edgeBefore(world, p, wx / top, wz / top);
     if (p.over) events.push({ type: 'over', mat: p.over.mat });
@@ -326,7 +330,7 @@ const BEFORE = [];
  * The edge he pushes at in the air, near enough over his feet to climb over, with room for him on it (bent, if he must), or
  * null. Not where a wall nobody sees stands on it, and not one of glass.
  */
-function edgeBefore(world, p, dx, dz) {
+function edgeBefore(world, p, dx, dz, reach = P.overReach, high = P.crouchHeight) {
   // Square to the wall, as his body is: the side he pushes at more.
   const [sx, sz] = Math.abs(dx) > Math.abs(dz) ? [Math.sign(dx), 0] : [0, Math.sign(dz)];
   if (Math.abs(dx * sx + dz * sz) < 0.5) return null;
@@ -338,8 +342,8 @@ function edgeBefore(world, p, dx, dz) {
   for (let again = true; again; ) {
     again = false;
     for (const b of near) {
-      if (!hits(b, x - p.r, y, z - p.r, x + p.r, y + P.crouchHeight, z + p.r)) continue;
-      if (b.mat === 'edge' || b.mat === 'glass' || b.air || b.y1 - p.y > P.overReach) return null;
+      if (!hits(b, x - p.r, y, z - p.r, x + p.r, y + (mat === null ? high : P.crouchHeight), z + p.r)) continue;
+      if (b.mat === 'edge' || b.mat === 'glass' || b.air || b.y1 - p.y > reach) return null;
       y = b.y1;
       mat = b.mat;
       again = true;

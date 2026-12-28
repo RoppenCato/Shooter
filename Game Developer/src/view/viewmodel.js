@@ -10,7 +10,7 @@ import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
 import { roofLight } from './batch.js';
 import { loadArms } from './arms.js';
 import { loadSixgun } from './sixgun.js';
-import { buildAxe, buildDerringer, buildDynamite, buildHeavy, buildLasso, buildOil, buildPair } from './standins.js';
+import { buildAxe, buildDerringer, buildDynamite, buildHarpoon, buildHeavy, buildLasso, buildOil, buildPair } from './standins.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const WHITE = new THREE.Color(1, 1, 1);
@@ -263,7 +263,7 @@ export function makeViewmodel() {
   scene.add(rig);
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
   const kit = { box, tube, hand, buildRevolver };
-  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), oil: buildOil(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
+  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), oil: buildOil(M, kit), harpoon: buildHarpoon(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
   for (const g of Object.values(guns)) {
     g.group.visible = false;
     rig.add(g.group);
@@ -737,6 +737,7 @@ export function makeViewmodel() {
         } else G.shells.visible = false;
         st.breakK += (open - st.breakK) * Math.min(1, dt * 14);
         G.barrels.rotation.x = -0.62 * st.breakK;
+        if (G.iron) G.iron.visible = w.mag[st.shown] > 0 || st.breakK > 0.5;
       }
       flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
     },

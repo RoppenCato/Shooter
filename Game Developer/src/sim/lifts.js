@@ -12,11 +12,12 @@
 //   rail: true              a cart on rails (Robin, 2026-12-27: "Would be cool with a cart that goes into the mountain
 //                           also"): it waits for its rider, who gets in with E and sits, looks and shoots; it runs by the
 //                           slope, up to `fast`, and turns with the track. Its boxes are those of a cart that faces north
+//   moored: true            it lies still until somebody casts it off (a pull's `go`), and only one who stands in it can
 //   twin: <id>              it hangs on the same rope as another: when that goes up this comes down
 //   boxes: [[x0, y0, z0, x1, y1, z1, mat, how]]   what it is made of, round the middle of its floor. how: 'see', 'air'
 //                           (nobody climbs over it), 'gate' (open where it stops), 'hid' (felt, drawn another way)
 // }]
-// "pulls": [{ id, at: [x, z], y, on?: <lift> (at is then round the lift's middle), text, fast?: <lift>, slide?: <id>, seat?: <rail cart>,
+// "pulls": [{ id, at: [x, z], y, on?: <lift> (at is then round the lift's middle), text, fast?: <lift>, slide?: <id>, seat?: <rail cart>, go?: <moored one>,
 //          opens?: [door ids that spring open], stick?: [x, y, z] (a charge there whose fuse it lights), sound?, again?,
 //          needs?: <another pull that comes first>, without?: what it says until then,
 //          stand?: [w, n, e, s] (a bolt: he has it only from there), look?: 'lever', face? }]
@@ -75,7 +76,7 @@ const turned = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from)
 export function makeLifts(level) {
   const lifts = level.lifts.map((L) => {
     const at = placeOn(L.wayOf, L.twin ? L.wayOf.length : 0);
-    const l = { id: L.id, def: L, k: 0, v: 0, dir: 1, wait: L.rail ? Infinity : L.wait, yaw: L.rail ? facing(L.wayOf, 0).yaw : 0, fall: 0, pyaw: 0, pfall: 0, moving: false, over: false, quick: false, x: at.x, y: at.y, z: at.z, px: at.x, py: at.y, pz: at.z, boxes: [] };
+    const l = { id: L.id, def: L, k: 0, v: 0, dir: 1, wait: L.rail || L.moored ? Infinity : L.wait, yaw: L.rail ? facing(L.wayOf, 0).yaw : 0, fall: 0, pyaw: 0, pfall: 0, moving: false, over: false, quick: false, x: at.x, y: at.y, z: at.z, px: at.x, py: at.y, pz: at.z, boxes: [] };
     l.boxes = L.boxes.map((b, i) => ({ id: `${L.id}-${i}`, lift: L.id, mat: b.mat, see: b.see, gate: b.gate, solid: !b.gate || shut(l), rel: b, x0: 0, y0: 0, z0: 0, x1: 0, y1: 0, z1: 0 }));
     l.pyaw = l.yaw;
     set(l);
@@ -85,7 +86,7 @@ export function makeLifts(level) {
 }
 
 /** Its gate: shut while it moves, and before a cart that goes only once has gone. */
-const shut = (l) => l.moving || (!l.def.back && !l.over);
+const shut = (l) => l.moving || (!l.def.back && !l.over && !l.def.moored);
 
 function set(l) {
   // On rails: the boxes stand by the nearest quarter of a turn.
@@ -173,6 +174,12 @@ export function sit(g, id, events) {
   events.push({ type: 'ride', id, what: 'in', x: l.x, y: l.y, z: l.z });
 }
 
+/** The rope is off: in a moment it goes. */
+export function castOff(g, id) {
+  const l = g.lifts.find((o) => o.id === id);
+  if (l.wait === Infinity) l.wait = 0.8;
+}
+
 /** Keeps the rider in his seat, his look turning with the track; at the end he stands up. */
 function hold(g, l, by, dt, events) {
   const p = g.player;
@@ -248,6 +255,7 @@ export function pullSeen(g, dir) {
   for (const q of g.pulls) {
     if ((q.done && !q.again) || (q.seat && p.seat)) continue;
     if (q.stand && !(p.x > q.stand[0] && p.x < q.stand[2] && p.z > q.stand[1] && p.z < q.stand[3])) continue; // a bolt, from its own side
+    if (q.go && !rides(g.lifts.find((o) => o.id === q.go), p)) continue; // from within it
     if (q.fast) {
       const l = g.lifts.find((o) => o.id === q.fast);
       if (!l || !l.moving || l.quick) continue;

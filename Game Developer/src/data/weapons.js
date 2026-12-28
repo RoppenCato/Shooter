@@ -19,6 +19,7 @@ export const AMMO = {
   big: { name: 'Heavy rounds', max: 24 }, // the buffalo rifle and the heavy revolver
   sticks: { name: 'Dynamite', max: 0 }, // each stick is in his hand or his belt: there are no spare ones beside `mag`
   oil: { name: 'Lamp oil', max: 0 }, // as the sticks: every bottle hangs on his belt
+  harpoons: { name: 'Harpoons', max: 14 }, // the boatmen's gun
   knife: { name: 'Bowie knife', max: 0 },
 };
 
@@ -301,6 +302,27 @@ export const WEAPONS = {
     noise: 0,
     draw: 0.35,
   },
+  // The harpoon gun ("mine", 2026-12-28), from the town under the dam: one iron at a time, very hard, and the only gun that
+  // works in the water. Mouse 2 shoots it with a line on it: it sticks in wood and draws him there, out of the water too.
+  harpoon: {
+    id: 'harpoon',
+    name: 'Harpoon gun',
+    ammo: 'harpoons',
+    mag: 1,
+    startReserve: 6,
+    wet: true, // it is held and shot while he swims, and its iron goes on under the water
+    primary: { interval: 0.5, pellets: 1, damage: 180, spread: 0.25, bloom: 0, kick: 3.4 },
+    alt: { mode: 'line', interval: 0.7, spread: 0.25, bloom: 0, kick: 2.4, at: 0.02, speed: 44, reach: 21, pull: 10 },
+    moveSpread: 1,
+    bloomRecover: 6,
+    reload: { style: 'break', time: 1.5, in: [0.62], auto: true },
+    head: 1.8,
+    falloff: [30, 70, 0.7],
+    range: 90,
+    noise: 24,
+    pierce: 0.6,
+    draw: 0.4,
+  },
 };
 
 /**
@@ -374,6 +396,7 @@ export const BEAT = {
     lasso: { primary: 0.6, alt: 0.45, draw: 0.3 },
     axe: { primary: 0.6, alt: 0.75, draw: 0.45 },
     oil: { primary: 0.75, alt: 0.6, draw: 0.3 },
+    harpoon: { primary: 0.45, alt: 0.75, draw: 0.45, reload: { time: 1.5 } },
   },
 };
 
@@ -383,7 +406,7 @@ export function isHeld(W) {
 }
 
 /** Every weapon, in the order the lists of the game show them. */
-export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'oil', 'lasso', 'axe'];
+export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'oil', 'lasso', 'axe', 'harpoon'];
 
 /** The same guns with their times on the beat. Nothing but the times differs. */
 export const WEAPONS_BEAT = Object.fromEntries(

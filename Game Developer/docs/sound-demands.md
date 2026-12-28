@@ -259,3 +259,11 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | --- | --- | --- |
 | The four airs, the organ, the frights, the lantern, the coffins, the lamp oil, the men who get up, the lid | see `docs/state/sound.md` | **in**, wave-19-all-souls |
 | The song | the whole level, silent under the organ | three to pick from (`out\music\all-souls-a`, `-b`, `-c`); then the one he picks at full length, and the organist plays its tune |
+
+## Low Water (2026-12-28)
+
+| What | When | Now |
+| --- | --- | --- |
+| The valley's air, the dam at work, its cracks, the break, the flood, the drowned bell, the sluice, the scow, the harpoon gun, Tarr in the water | see `docs/state/sound.md` | **in**, wave-18-low-water |
+| The bridge that comes down (the flume's last piece, 12 m of planks on two ropes) | he turns the winch: 2 s of rope and drum, then it lands on stone | it borrows `scow_bump`; one of its own would be better |
+| The song | from the start; it goes as the fuse burns and is back when the scow moves | three to pick from (`out\music\low-water-a`, `-b`, `-c`); then the one he picks at full length |

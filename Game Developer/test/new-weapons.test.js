@@ -21,12 +21,12 @@ const arm = (level, id, opts) => {
 };
 
 describe('the ammunition', () => {
-  it('is of four kinds, and two or more guns share a kind', () => {
+  it('is of five kinds, and two or more guns share a kind; the irons are the harpoon gun’s alone', () => {
     const by = {};
     for (const W of Object.values(WEAPONS)) if (W.ammo && AMMO[W.ammo].max) (by[W.ammo] ??= []).push(W.id);
     console.log(`what takes what: ${Object.entries(by).map(([k, v]) => `${AMMO[k].name}: ${v.join(', ')}`).join(' · ')}`);
-    expect(Object.keys(by).sort()).toEqual(['big', 'rounds', 'shells']);
-    for (const [kind, guns] of Object.entries(by)) expect(guns.length, kind).toBeGreaterThan(1);
+    expect(Object.keys(by).sort()).toEqual(['big', 'harpoons', 'rounds', 'shells']);
+    for (const [kind, guns] of Object.entries(by)) if (kind !== 'harpoons') expect(guns.length, kind).toBeGreaterThan(1);
   });
 
   it('a box none of his guns take is worth rounds for the gun he has', () => {

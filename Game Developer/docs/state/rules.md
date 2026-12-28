@@ -112,7 +112,7 @@ built so, and the others follow when Robin says the length is right.
   hitches: every man was moved sixty times a second though he stood still. Now one who stands on firm ground, and one who lies, is asked eight
   times a second whether the floor still holds him (`rests` in `sim/enemies.js`).
 
-## Eight fights, each his own (Robin, 2026-12-27)
+## Nine fights, each his own (Robin, 2026-12-27)
 
 His words: "Make the bosses have something special to them that makes them feel different. Like the one in the circus can be
 a clown qnd mid fight he runs into "crazy house" and you fight him there." The clown and his flight are Robin's; the other
@@ -129,6 +129,7 @@ health since 2026-12-28** (Robin: "The bosses needs qbout 30% more hp"): Crane 5
 | Ezra Shrike, casks | Lifts a full cask and throws it; close by, a mallet on the floor | Shoot the cask in his hands or in the air; jump the mallet |
 | Ambrose Quill, the clown | At half his health he runs for the crooked house, and laughs from the room he hides in. Struck there, he runs on to another | Follow the laugh: an arc on the screen points to it. He cannot fall on the way, only in the house |
 | Lazarus Pell, the coffins (2026-12-28) | Eight coffins stand along the walls of his vault. He steps into one, the lid shuts, and a way behind them all brings him to another. A lid creaks for 1.25 s with light round it: there he comes out, one shot or two, then he loads. At half his health all the candles go out, and his guest's lantern for 2.6 s | Stand where one sees many lids; shoot as he steps out or while he loads: 1.6 times the harm. Health 620 |
+| Enoch Tarr, the diver (2026-12-28) | Stands on the roofs of a drowned town with a harpoon gun: two irons, each told by a crouch, then he leaps into the water. Only his bubbles and a white wake show where he swims, and he comes up on another roof (the bar says so). At two thirds and at one third of his health he whistles to the dam, a sluice opens and the water climbs: the low roofs go. Too much harm in one go (110) and he is off into the water at once; more than 170 nobody does him before that | Watch the bubbles, be there as he climbs out: his gun drips for 1.4 s and he can do nothing. The harpoon gun reaches him under water. Health 780 |
 
 `node tools/fight.mjs all normal 12` plays each fight alone. 2026-12-27: Gunslinger 72 of 72 won; Greenhorn 48 of 48;
 Desperado 47 of 48 (Crane won one). They last 8 to 40 seconds for the bot, which aims better than a person at rest and
@@ -226,7 +227,7 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 - **The rounds** (`AMMO`): `rounds` (96 spare at most) for the six-shooter, the pair, the lady's pistol and the repeater; `shells` (30) for both
   shotguns; `big` (24) for the buffalo rifle and the heavy revolver. A box he has no gun for becomes rounds.
 - **Where they lie**: Bitter Wells repeater and coach gun; Lantern Gulch lasso and dynamite; the Noon Train sawn-off and lady's pistol; the Canyon Queen
-  heavy revolver; Amber Lake buffalo rifle; the Paper Circus the pair; All Souls the lamp oil. Every level can be done with the knife and the six-shooter alone (the bot, below).
+  heavy revolver; Amber Lake buffalo rifle; the Paper Circus the pair; All Souls the lamp oil; Low Water the harpoon gun. Every level can be done with the knife and the six-shooter alone (the bot, below).
 
 | | Mouse 1 | Mouse 2 | Holds, loads | Heard |
 | --- | --- | --- | --- | --- |
@@ -235,6 +236,7 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 | Lady's pistol | 48 close, a quarter of it past 16 m; up in 0.12 s | held: behind his back. A man who has not made up his mind takes 3.5 times as long over it, and the first ball from there does three times as much to one who has noticed nothing | 2, in 1.1 s | 14 m |
 | Dynamite | pressed it is lit, let go it is thrown; 2.6 s of fuse in all, in his hand too | lays a stick down, not lit: a ball or another blast sets it off | 3 at a level's start, 5 at most | the blast |
 | Lamp oil (2026-12-28, All Souls) | pressed the rag is lit, let go it is thrown; it breaks where it lands and burns 7 s | stands a bottle on the ground, not lit: a ball breaks it | 3 at a level's start, 5 at most | the bottle, 16 m |
+| Harpoon gun (2026-12-28, Low Water) | an iron: 180, goes on through a man, the only shot that goes on under water, his gun also while he swims | the iron with a line on it, 21 m: where it sticks (wood or stone) it pulls him there, out of the water too | 1, in 1.5 s, loads itself; 14 irons at most | 24 m |
 | Lasso | the loop, 13 m: a man is off his feet for 2.4 s and dragged to 2.2 m before him, or falls off his roof; a thing or a box of rounds comes to his hand | a rope to a wall, a post or a roof's edge, 14 m: it pulls him up; rock and iron let it slide off (`ROPE_SLIDES`) | | not at all |
 
 - **A man off his feet** (`e.down`, `tripEnemy` in `sim/enemies.js`) lies, does nothing, and what strikes him does half as much again (`DOWN_HURT`); a cut there is
@@ -549,7 +551,24 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
 - **Lamp oil** (`src/sim/oil.js`, `FIRE` in `src/data/weapons.js`): Mouse 1 held lights the rag, let go throws the bottle; it breaks where it lands. Mouse 2 stands one on the ground: a ball breaks it.
   The fire is 1.9 m round, burns 7 s, takes 40 of a man as it breaks out and 14 every quarter of a second in it, 3 of the player, and **it lights the dark**. Water puts it out. `g.fires`; events `spill`, `burntOut`, `burnt`.
 
+## A town that is flooded (Wade, GD, 2026-12-28; `src/sim/flood.js`, `src/view/flood.js`)
+
+- **`flood`** (a level): `pull` which pull lets it go, `after` how many seconds later, `lag` till the wave is there, `time` to rise, `y` the heights (dry, dry, first, later). `ashore`: the places
+  on the dry side where whoever is swept away is set down. `g.water.y` is the water now, for everybody: the man, the outlaws, the things, the oil, the way-finding, the sound.
+- **`changes`** on a box: it goes, or it comes, with a pull or with the flood (`tide`): the middle of the dam, the bridge to the church. The picture reads the same boxes.
+- **`comes: 'flood'`** on a man: he is not there before. `comes: 'then'`: not before the pull named in `then` (the winch). Everybody still in the street as the wave comes is taken by it, and that counts as beaten.
+- **He in deep water** swims, can hold no gun but the harpoon gun, and climbs out over an edge up to 0.55 m over the surface. In the wave itself he is taken off his feet and set down at the nearest place of `ashore`.
+- **A boat** is a lift with `look: 'scow'` and `moored`: it lies still until its pull (`go`), then floats along its `way`.
+
 ## The levels
+
+- **Low Water** (a late sun under a thunder cloud), since 2026-12-28 (Robin: "Your Town under the dam"; the rest mine). A town in a red valley under a wall of logs 16 m high. **He comes back down the street he went up, and
+  it is under water.** In eleven short parts: up the main street · the clerk Horace Dill, upstairs in the water company's house, has the key · the stair up the dam · along its top to the gate house, where Silas Crow
+  has lit two fuses · he stamps one out; the other goes, the middle of the dam bursts and the wave takes the town · down to the landing, the harpoon gun, and a scow on dry land that now floats · down between
+  the upper windows to the hotel's balcony · the winch's handle in the sawyer's room · over the hotel's roof and a rope bridge, through the store to the saw mill · the winch under its roof lets the last piece
+  of the flume down · over it to the church's roof and **Enoch Tarr** ($1500). 49 outlaws, 17 of them only after the flood. Eight big houses one can walk through from cellar floor to roof, 2050 boxes. Par 25 minutes. New to find: the
+  harpoon gun. Stars: the valve house out in the lake, a trunk upstairs in the boarding house, one on the bell's beam on the church (shoot it down). **It has no song until Robin has picked one of Hank, SD's
+  three** (mine). The plan and the map: `docs/plan-two-levels.md`.
 
 - **All Souls** (after dark), since 2026-12-28 (Robin: "A massive cemetary with catacombs. A massive cathedral and some smaller houses. Very dark and creepy", then "Good crypts and big dungeon."). Three
   storeys over one another: **the graveyard** (76 by 70 m, hundreds of graves, the keeper's lodge, the gravedigger's cottage, the coffin maker's, the stonecutter's), **six crypts** in the face of a hill, each its
@@ -705,7 +724,7 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-**All eight levels, seven of them after they were made longer** (2026-12-28, `test/bot.test.js`, the knife and the six-shooter only, 6 seeds a difficulty; the mean time and the mean lowest
+**All nine levels, seven of them after they were made longer** (2026-12-28, `test/bot.test.js`, the knife and the six-shooter only, 6 seeds a difficulty; the mean time and the mean lowest
 health on Gunslinger; the bot fetches the stars too, and a person needs two to three times as long):
 
 | Level | Greenhorn / Gunslinger / Desperado, of 6 | Time | Lowest health | Par |
@@ -718,6 +737,7 @@ health on Gunslinger; the bot fetches the stars too, and a person needs two to t
 | The Paper Circus | 6 / 5 / 1 | 10:43 | 45 | 18:00 |
 | Silver Stair | 6 / 6 / 6 | 6:17 | 64 | 19:00 |
 | All Souls | 6 / 6 / 4 | 11:01 | 52 | 25:00 |
+| Low Water | 5 / 5 / 2 | 9:16 | 32 | 25:00 |
 
 The train is still the shortest by far. The lake and the circus are the hard ones; on Desperado the bot clears the circus on 0 to 2 seeds
 of 6, from run to run. What follows is older.
@@ -856,6 +876,9 @@ rules stay free of the real clock; the drum that stands in for the music follows
 (a test holds it so). Not built, and not to be without Robin's word: any reward for shooting on the beat.
 
 ## Known and open
+
+- **Low Water** (2026-12-28): Tarr swims in a straight line, also under the church, where nobody sees his bubbles for two or three seconds. The lit windows go on shining under water (kept: it looks good, mine). The harpoon's
+  line holds in stone as in wood (mine).
 
 - **All Souls** (2026-12-28): on Desperado the bot walked for ever between Pell below and one man on the terrace above (seed 3). That was the bot, not the place: `bot.turns` in `sim/bot.js` makes it keep to one of them.
 

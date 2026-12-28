@@ -164,6 +164,36 @@ export const FIGHTS = {
     reload: 1.8,
     says: { enter: '%s shuts the lid. Watch for the light under the others.', dark: '%s puts out the lights!' },
   },
+  // Enoch Tarr, who had the dam blown, over the drowned town: the diver. He shoots his harpoon gun from a roof, leaps into the
+  // water and only his bubbles show; he comes up on another roof, and while the water runs out of his gun he can do nothing.
+  // Twice he whistles to the dam, and the water climbs. His bubbles can be shot, with the one gun that shoots under water.
+  diver: {
+    health: 780,
+    phases: [0.67, 0.34],
+    open: 1.4,
+    bite: 110, // so much harm in one go, and he is off into the water
+    most: 170, // and more than this nobody does him before he is
+    swims: true, // his places need no way on foot between them; each has an `edge`: [x, z] in the water beside it
+    near: 19, // metres: so near before he begins
+    first: 4,
+    every: [5.5, 7.5], // seconds he stays up: two shots
+    rest: 3,
+    close: 4,
+    crouch: 0.35, // the warning
+    dive: 0.6,
+    deep: 1.7,
+    swim: 6.4,
+    gone: [1.4, 2.4],
+    rise: 0.65,
+    drip: 1.4,
+    draw: 0.4,
+    whistle: 1.2,
+    leash: 1.5,
+    cut: { r: 1.5, damage: 14, every: 2 },
+    shot: { aim: 0.9, damage: 25, weapon: 'harpoon' },
+    reload: 1.5,
+    says: { dive: '%s is under water. Watch for his bubbles.', sluice: '%s whistles to the dam. The water is rising!' },
+  },
 };
 
 /** What flies: how it is thrown (metres a second over the ground, the pull down), and what it does where it ends. */

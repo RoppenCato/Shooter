@@ -1,0 +1,23 @@
+{
+  "name": "scow_bump",
+  "category": "wave-18-low-water",
+  "gain": 0.777,
+  "use": "the scow meets a wall, a post or a roof: at the ear while he stands in it, by its speed (0.4 to 1)",
+  "variations": [
+    {
+      "file": "scow_bump_1.wav",
+      "seconds": 1.25,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "scow_bump_2.wav",
+      "seconds": 1.25,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "scow_bump_3.wav",
+      "seconds": 1.25,
+      "peak_dbfs": -1
+    }
+  ]
+}

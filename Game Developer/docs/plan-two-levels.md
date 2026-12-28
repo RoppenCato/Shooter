@@ -87,3 +87,23 @@ health the candles go out, and the light under the lid is all there is.
 second on a laptop. The lantern is one light more and throws no shadow. The water is one surface, never two that reflect.
 
 **Done when** he can start each from the board, is told where to go all the way, and can finish it; the bot clears both; no test fails.
+
+## Low Water, as it is built (Wade, GD, 2026-12-28; all mine)
+
+**Heights** (metres; the unseen ground of every level is 0): the town's ground G 2.0 · ground floors 2.2 · upper floors and balconies 5.5 · flat roofs 8.9 ·
+the dam's crest 18. The brook 1.0. The flood stops at 5.1, so every balcony is a jetty. Tarr's two sluices: 6.4 and 7.7: only roofs, the flume and the church are left.
+
+**Map** (x east, z south; he comes from the south). Main street x -6 to 6, from z 90 to z -40. West side: the church (-13, 68), the hotel (z 26 to 46), the boarding
+house (6 to 18), the water company's office (-14 to 0). East side: the smithy (54 to 66), the store (28 to 40), the assay house (8 to 20), the saloon (-12 to 0); behind
+them the brook, and on it the saw mill (x 22 to 34, z 26 to 44). The works' yard z -40 to -16. The dam z -58 to -52, across the whole valley. Its west stair (locked), its crest, the
+gate house in the east, and behind that a stair down to the landing, 3.5 m over the yard, where a scow lies high and dry on a slip.
+
+**The way**: up the street · the clerk's key, upstairs in the office · the west stair · along the crest to the gate house · stamp out the fuse; the other one goes, the middle of the dam
+breaks, the water takes the town · down to the landing · push the scow off · down the street between the upper windows, to the hotel's balcony · up to the roofs, over the rope bridge to the
+store, over logs to the saw mill (the winch's handle first: the sawyer's room in the hotel) · the winch in its loft lets the flume's last piece down · over the flume to the church roof, and Enoch Tarr.
+
+**New in the rules** (`src/sim/flood.js`): a level's `flood` (by which pull, how long after, the heights) and `changes` (boxes that go or come with a pull or with the flood); men with
+`comes: 'flood'`, or `'then'` with the winch; whoever stands too deep is swept away; the way-finding loses every place under water; a swimmer climbs out over an edge up to 0.55 m over the surface.
+**The fight** `diver`. **The weapon** harpoon gun: Mouse 1 the harpoon, also while he swims; Mouse 2 the line: it pulls him to where it sticks.
+
+**Done 2026-12-28** (Wade, GD): built, tested, played by the bot, with stand-in art and Hank, SD's sounds. What it is now: `docs/state/rules.md`, "A town that is flooded" and "The levels". Open: Robin's pick of the look and of the song.

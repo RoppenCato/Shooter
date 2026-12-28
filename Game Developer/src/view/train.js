@@ -88,7 +88,10 @@ export function drawTrim(batch, plan, x, z, coat, up = 0, turn = 0) {
       const r = (n === 's' || n === 'w' ? 1 : -1) * h; // to the right for who stands before it
       const v = p.lit ? 0.5 : 0;
       batch.picture('window', [at(-r, p.y0), at(r, p.y0), at(r, p.y1), at(-r, p.y1)], [p.k / 4 + 0.002, v + 0.004, (p.k + 1) / 4 - 0.002, v + 0.496], { tint: p.lit ? [1.12, 1.06, 1] : [0.8, 0.84, 0.92] });
-    } else if (p.gable) drawGable(batch, p, x, z, up, coat); // only for houses with their front to the south
+    } else if (p.gable) {
+      const [a, b] = [pt0(p.gable[0], p.gable[1]), pt0(p.gable[2], p.gable[3])];
+      drawGable(batch, { ...p, gable: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])], ridge: k % 2 ? (p.ridge === 'x' ? 'z' : 'x') : p.ridge }, x, z, up, coat);
+    }
     else if (p.hip) {
       if (k === 0) hip(batch, p, x, z, up, o, coat);
       else {

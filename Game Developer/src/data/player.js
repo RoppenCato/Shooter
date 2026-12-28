@@ -47,6 +47,7 @@ export const PLAYER = {
   swimRise: 1.6, // how fast the water lifts him, m/s
   swimStroke: 1.7, // metres between two strokes heard
   noiseSwim: 3,
+  swimOut: 0.55, // an edge this much over the water and no more he pulls himself up on (a jetty, a balcony, a raft)
   swimHeight: 1.5, // a swimmer lies low in the water: he goes under a bridge, a jetty
   swimEye: 1.42, // and his eyes are a hand over its surface
 };

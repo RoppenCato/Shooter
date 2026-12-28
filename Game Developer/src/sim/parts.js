@@ -10,6 +10,7 @@
 //   { "down": "an outlaw's id" }      that man is down
 //   { "open": "a door's id" }         that door is unlocked
 //   { "pull": "a rope's id" }         he has pulled it (level.pulls)
+//   { "flood": true }                 the dam has broken and the water stands (src/sim/flood.js)
 //   { "at": [west, north, east, south] }  he has set foot there (and two heights more, from and to, where places lie over one another)
 // or a list of these, any one of which will do (the front door's key, or a way in he found himself).
 // A part may also say "way": [ends in the same form], what the gold mark points at on the way there, one after the other (src/sim/way.js).
@@ -31,6 +32,7 @@ export function isDone(g, d) {
   if (d.down) return !g.enemies.find((e) => e.id === d.down)?.alive;
   if (d.open) return !g.doors.find((q) => q.id === d.open)?.locked;
   if (d.pull) return !!g.pulls.find((q) => q.id === d.pull)?.done;
+  if (d.flood) return !!g.flood && (g.flood.stage > 1 || (g.flood.stage === 1 && g.flood.stands));
   const p = g.player;
   return p.x > d.at[0] && p.x < d.at[2] && p.z > d.at[1] && p.z < d.at[3] && (d.at.length < 6 || (p.y > d.at[4] && p.y < d.at[5]));
 }
@@ -71,6 +73,8 @@ export function fromPlace(level, kept) {
   const g = { ...structuredClone(kept.rest), level, world: level.world, nav: cloneNav(kept.nav) };
   g.world.dyn = g.dyn;
   g.world.cards = g.cards;
+  g.world.water = g.water;
+  g.world.tide = g.flood?.stage;
   g.player.health = Math.max(g.player.health, GET_UP.health);
   const short = GET_UP.rounds - (g.weapons.reserve.rounds ?? 0);
   if (short > 0) giveAmmo(g.weapons, 'rounds', short);

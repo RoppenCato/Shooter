@@ -1,0 +1,28 @@
+{
+  "name": "dam_crack",
+  "category": "wave-18-low-water",
+  "gain": 0.513,
+  "use": "near the dam: 1 and 2 a beam cracks, 3 and 4 it only groans. One every 7 to 18 s, placed on its face, reach 20 m; the more fuse is burnt, the oftener (every 2 s in the end)",
+  "variations": [
+    {
+      "file": "dam_crack_1.wav",
+      "seconds": 1.1,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dam_crack_2.wav",
+      "seconds": 1.154,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dam_crack_3.wav",
+      "seconds": 1.663,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "dam_crack_4.wav",
+      "seconds": 1.651,
+      "peak_dbfs": -1
+    }
+  ]
+}

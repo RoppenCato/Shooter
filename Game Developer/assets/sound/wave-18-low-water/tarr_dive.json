@@ -1,0 +1,18 @@
+{
+  "name": "tarr_dive",
+  "category": "wave-18-low-water",
+  "gain": 0.717,
+  "use": "Tarr leaves his roof: started as his feet leave it, he meets the water at 0.21 s. Placed at him, reach 20 m",
+  "variations": [
+    {
+      "file": "tarr_dive_1.wav",
+      "seconds": 1.457,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "tarr_dive_2.wav",
+      "seconds": 1.538,
+      "peak_dbfs": -1
+    }
+  ]
+}

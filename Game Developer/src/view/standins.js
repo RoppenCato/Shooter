@@ -176,3 +176,50 @@ export function buildAxe(M, kit) {
   g.add(muzzle);
   return { group: g, muzzle, axe, rest: [0.215, -0.225, -0.5], turn: [-0.28, 0.32, -0.16], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
 }
+
+/** The harpoon gun: one wide short barrel that breaks open, a heavy stock, and the iron standing out of its mouth. */
+export function buildHarpoon(kitM, kit) {
+  // Wet river iron, not polished: with a low sun behind him the bright steel of the other stand-ins burnt out white.
+  const dull = (color, metalness = 0.15) => new THREE.MeshStandardMaterial({ color, metalness, roughness: 0.82 });
+  const M = { ...kitM, steel: dull('#66645f'), brass: dull('#8a672c', 0.25), blued: dull('#2b2f36'), walnut: dull('#5a3420', 0) };
+  const g = new THREE.Group();
+  kit.box(g, M.steel, 0.04, 0.058, 0.1, 0, 0.022, -0.06);
+  kit.box(g, M.brass, 0.042, 0.016, 0.1, 0, -0.004, -0.06);
+  kit.box(g, M.steel, 0.008, 0.022, 0.011, 0, 0.058, -0.016, -0.3);
+  kit.box(g, M.steel, 0.008, 0.003, 0.05, 0, -0.012, -0.02);
+  kit.box(g, M.walnut, 0.038, 0.066, 0.32, 0, -0.018, 0.15, 0.16);
+  const barrels = new THREE.Group();
+  barrels.position.set(0, 0.014, -0.112);
+  g.add(barrels);
+  kit.tube(barrels, M.blued, 0.0245, 0.36, 0, 0.026, -0.18);
+  for (const z of [-0.03, -0.2, -0.345]) kit.tube(barrels, M.brass, 0.0285, 0.022, 0, 0.026, z);
+  kit.box(barrels, M.walnut, 0.05, 0.034, 0.2, 0, -0.008, -0.13);
+  // The drum the line is wound on, under the barrel.
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 12), new THREE.MeshStandardMaterial({ color: '#b08c58', roughness: 1 }));
+  drum.rotation.z = Math.PI / 2;
+  drum.position.set(0, -0.034, -0.255);
+  barrels.add(drum);
+  for (const x of [-0.029, 0.029]) {
+    const side = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.006, 12), M.brass);
+    side.rotation.z = Math.PI / 2;
+    side.position.set(x, -0.034, -0.255);
+    barrels.add(side);
+  }
+  const iron = new THREE.Group();
+  barrels.add(iron);
+  kit.tube(iron, M.steel, 0.0095, 0.16, 0, 0.026, -0.43, 8);
+  const point = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.09, 4), M.steel);
+  point.rotation.x = -Math.PI / 2;
+  point.position.set(0, 0.026, -0.55);
+  iron.add(point);
+  for (const s of [-1, 1]) kit.box(iron, M.steel, 0.006, 0.01, 0.07, s * 0.018, 0.026, -0.49).rotation.y = s * 0.35;
+  const shells = new THREE.Group();
+  barrels.add(shells);
+  kit.tube(shells, M.brass, 0.021, 0.055, 0, 0.026, 0.014, 10);
+  shells.visible = false;
+  kit.hand(g, M, 0.004, -0.028, 0.04, 0.4, 0.3, 0);
+  const left = kit.hand(barrels, M, -0.004, -0.03, -0.14, 0.45, -0.6, 0, true);
+  const muzzle = at(0, 0.026, -0.4);
+  barrels.add(muzzle);
+  return { group: g, muzzle, barrels, shells, left, iron, rest: [0.155, -0.175, -0.36], turn: [0.01, 0.05, 0], reloadPos: [-0.03, 0.005, 0.03], reloadRot: [0.12, 0.36, 0.3] };
+}

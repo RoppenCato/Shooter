@@ -20,6 +20,7 @@ import { mine } from '../../assets/models/queen/queen.js';
 import { chill, skyLit, rgb } from './batch.js';
 import { buildCaves } from './caves.js';
 import { SOULS } from '../data/souls.js';
+import { LOWWATER } from '../data/lowwater.js';
 import { PALETTE } from '../data/skies.js';
 import { makeRng, range, next, hash } from '../sim/rand.js';
 
@@ -29,7 +30,7 @@ const GRASS = PALETTE.grass.map((c) => rgb(c, 1.18));
 const MEADOW = PALETTE.leaves.map((c) => rgb(c, 1.3)); // by water the grass is green (a stand-in of Wade, GD's)
 const MUD = [0.13, 0.2, 0.21]; // the lake's bed
 /** The plans this picture knows how to dress: the mountain hotel's and the lake village's. */
-const OWN = { ...GRAND, ...LAKE, ...CLIFF, ...SOULS };
+const OWN = { ...GRAND, ...LAKE, ...CLIFF, ...SOULS, ...LOWWATER };
 
 const sstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -350,7 +351,7 @@ function cliffMaterial(map, strata) {
  * into it), small waves that move, and the sun's road on it. A stand-in of Wade, GD's until Virgil, AD's water:
  * it mirrors no land and no lit window. Painted as the sky's dome is (src/view/sky.js), so the two meet far off.
  */
-function waterMaterial(def, time) {
+export function waterMaterial(def, time) {
   const col = (hex) => ({ value: new THREE.Color(hex) });
   const a = (def.sun.azimuth * Math.PI) / 180;
   const e = (def.sun.height * Math.PI) / 180;
@@ -804,6 +805,9 @@ function buildLand(level, shape, mats, probe, time) {
     if (k.rock) {
       if (next(rng) < 0.5) continue;
       const r = range(rng, 0.6, 2.3);
+      const h = shape.heightOf(k, x, z);
+      // None on a side too steep to lie on: it hung there (a town under a dam, 2026-12-28).
+      if (lake && [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]].some(([a, b]) => { const q = shape.kind(x + a, z + b); return !q.rock || Math.abs(shape.heightOf(q, x + a, z + b) - h) > 1.5; })) continue;
       boulder(x, shape.heightOf(k, x, z) + r * 0.15, z, r, 1);
       made += 1;
     } else if (k.open) {

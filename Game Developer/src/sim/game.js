@@ -8,7 +8,7 @@ import { raycast, rayBox, moveBody, clearLine } from './collide.js';
 import { cloneNav } from './nav.js';
 import { makeRng, next } from './rand.js';
 import { makePlayer, stepPlayer, lookDir } from './player.js';
-import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife, ofUse } from './weapons.js';
+import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife, ofUse, usable } from './weapons.js';
 import { stepRope, throwRope, dropRope } from './hands.js';
 import { bodyBox, headBox } from './shape.js';
 import { slash, throwKnife, stepKnives } from './knife.js';
@@ -17,11 +17,12 @@ import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from '.
 import { throwOil, layOil } from './oil.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { begins, KEY_TURNS, springOpen, stepDoors } from './doors.js';
-import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
+import { makeLifts, stepLifts, pullAt, pullSeen, sit, castOff } from './lifts.js';
 import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './show.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
 import { stepParts } from './parts.js';
 import { makeFrights, stepFrights, stepLantern } from './night.js';
+import { makeFlood, stepFlood, shutLater, ebb } from './flood.js';
 import { shootStars, stepStars, starOf, freeStar } from './stars.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, openBox, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
@@ -61,6 +62,8 @@ export function createGame(level, opts = {}) {
     cards: makeCards(level), // the cards that move: targets, men of card, sliding scenery (src/sim/cards.js)
     lifts: makeLifts(level), // what hangs on a cable and carries men (src/sim/lifts.js)
     pulls: level.pulls.map((q) => ({ ...q, done: false })), // a brake, a bell's rope
+    water: level.water ? { ...level.water } : null, // where it stands now: { y }
+    flood: makeFlood(level), // the dam that breaks, and how far the water has come (src/sim/flood.js)
     slides: makeSlides(level), // the snow that can come down, and the traps in it (src/sim/snow.js)
     traps: makeTraps(level),
     frights: makeFrights(level), // what happens once in the graveyard at night (src/sim/night.js)
@@ -89,6 +92,9 @@ export function createGame(level, opts = {}) {
   g.dyn = [...g.doors, ...g.things, ...g.lifts.flatMap((l) => l.boxes)];
   g.world.dyn = g.dyn;
   g.world.cards = g.cards;
+  g.world.water = g.water;
+  g.world.tide = g.flood?.stage;
+  if (g.flood) shutLater(g);
   settle(g);
   g.player.lantern = !!level.lantern; // where it is that dark he comes with it lit
   // Beside what he took along: any a test asks for (`?guns=1` in the page gives them all).
@@ -100,6 +106,8 @@ export function stepGame(g, input, dt = STEP) {
   const events = [];
   g.world.dyn = g.dyn;
   g.world.cards = g.cards;
+  g.world.water = g.water;
+  g.world.tide = g.flood?.stage;
   g.step += 1;
   g.t += dt;
   stepDoors(g);
@@ -185,10 +193,12 @@ export function stepGame(g, input, dt = STEP) {
     // A swimmer's hands are in the water: no gun, no knife, nothing carried (what he held he lets go of).
     if (p.swim && g.carry !== null) putDown(g, events);
     if (!input.alt) g.altSpent = false;
-    const busy = full || g.carry !== null || p.swim;
+    // Only the harpoon gun works in there: if he has it, it comes into his hand.
+    const wet = p.swim && g.carry === null && !full && usable(g.weapons, 'harpoon');
+    const busy = full || g.carry !== null || (p.swim && !(wet && WEAPONS[g.weapons.current].wet));
     if (busy) g.weapons.due = null;
     g.weapons.free = g.level.goal.type === 'home';
-    const hands = g.altSpent && !busy ? { ...input, alt: false, altPressed: false } : busy ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0 } : input;
+    const hands = g.altSpent && !busy ? { ...input, alt: false, altPressed: false } : busy ? { ...input, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: wet ? 'harpoon' : null, cycle: 0 } : input;
     const blade = {
       slash: (origin, dir, W, spec) => slash(g, origin, dir, W, spec, events, api),
       throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
@@ -197,7 +207,7 @@ export function stepGame(g, input, dt = STEP) {
       throwOil: (origin, dir) => throwOil(g, origin, dir, events),
       layOil: () => layOil(g, events),
       goesOff: () => burst(g, throwStick(g, [p.x, p.y + p.eye - 0.3, p.z], [0, 0, 0], 0, []), events, api, 'blast'),
-      throwRope: (climb) => throwRope(g, climb, events),
+      throwRope: (climb, by) => throwRope(g, climb, events, by),
     };
     stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step, blade);
     if (g.rope) stepRope(g, lookDir(p.yaw, p.pitch), dt, events, api);
@@ -217,6 +227,7 @@ export function stepGame(g, input, dt = STEP) {
   stepKnives(g, dt, events, api);
   stepFlying(g, dt, events, api);
   for (const e of g.enemies) stepEnemy(g, e, dt, events, api);
+  if (g.flood) stepFlood(g, dt, events, api);
   if (g.lifts.length) stepLifts(g, dt, events);
   if (g.slides.length) stepSlides(g, dt, events, api);
   if (g.traps.length) stepTraps(g, dt, events, api);
@@ -284,7 +295,10 @@ function count(g, events) {
     else if (ev.type === 'slash' && ev.hit?.killed) down(ev.weapon, ev.hit.enemy);
     else if (ev.type === 'knifeHit' && ev.killed) down('knife', ev.enemy);
     else if (ev.type === 'smash' && ev.by !== 'outlaw') s.smashed += 1;
-    else if (ev.type === 'enemyDied' && ev.id === g.level.goal.enemy) s.bossAt = g.t;
+    else if (ev.type === 'enemyDied' && ev.id === g.level.goal.enemy) {
+      s.bossAt = g.t;
+      if (g.flood) ebb(g, events); // nobody keeps the sluices open for him now
+    }
   }
 }
 
@@ -318,7 +332,7 @@ function shoot(g, origin, dir, W, spec, events, api, after = null) {
   let best = wall ? wall.t : W.range;
   // Water stops a ball: one that goes down into the lake ends at its surface.
   const water = g.world.water ?? null;
-  if (water && oy > water.y && dy < 0) {
+  if (water && !W.wet && oy > water.y && dy < 0) {
     const t = (water.y - oy) / dy;
     if (t < best) {
       best = t;
@@ -328,7 +342,7 @@ function shoot(g, origin, dir, W, spec, events, api, after = null) {
   let who = null;
   let head = false;
   for (const e of g.enemies) {
-    if (!e.alive || e.hid || e.id === after?.not) continue;
+    if (!e.alive || (e.hid && !(W.wet && e.under)) || e.id === after?.not) continue;
     let t = rayBox(bodyBox(e, BOX), ox, oy, oz, dx, dy, dz, best, null);
     if (t >= 0 && t < best) {
       best = t;
@@ -529,6 +543,7 @@ function findUse(g) {
   let bestScore = Infinity;
   for (const d of g.doors) {
     if (d.stays && d.open) continue;
+    if (g.water && d.y1 < g.water.y + 0.3 && p.y + p.eye > g.water.y) continue; // it is under water
     // Of a door as wide as a stage its nearest part counts, not its middle.
     const near = (a, b, mid, at) => (d.width > 2.6 && b - a > 2 ? Math.max(a + 0.6, Math.min(b - 0.6, at)) : mid);
     const dx = near(d.x0, d.x1, d.cx, p.x) - p.x;
@@ -556,6 +571,7 @@ function findUse(g) {
   const q = (g.pulls.length ? pullSeen(g, e) : null) ?? lid;
   if (q) {
     const can = !q.needs || !!g.pulls.find((o) => o.id === q.needs)?.done;
+    if (can && q.go && g.flood && !g.flood.stands) return { kind: 'pull', pull: q, id: q.id, text: 'She does not float yet. Wait for the water', can: false };
     return { kind: 'pull', pull: q, id: q.id, text: can ? q.text : q.without, can };
   }
   const bar = g.level.show ? swingSeen(g) : null;
@@ -603,6 +619,7 @@ function pull(g, q, events) {
   }
   if (q.slide) letGo(g, q.slide, events);
   if (q.seat) sit(g, q.seat, events);
+  if (q.go) castOff(g, q.go);
   for (const id of q.opens) springOpen(g, id, q.id, events);
   // The fuse of a stick that lies ready somewhere: it burns longer than one he throws, so he can get clear.
   if (q.stick) Object.assign(throwStick(g, q.stick, [0, 0, 0], FUSE, events), { vx: 0, vy: 0, vz: 0 });

@@ -1,0 +1,13 @@
+{
+  "name": "tarr_bubbles",
+  "category": "wave-18-low-water",
+  "gain": 0.227,
+  "use": "while Tarr swims under water: his bubbles. A loop of 6 s, placed where they rise, reach 18 m, never under 0.25: it is how the player follows him",
+  "variations": [
+    {
+      "file": "tarr_bubbles_1.wav",
+      "seconds": 6,
+      "peak_dbfs": -1
+    }
+  ]
+}

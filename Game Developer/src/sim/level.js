@@ -3,6 +3,7 @@
 // out, and says in plain words what is wrong. Nothing else in the game reads a level file, and nothing in the
 // game's code knows a level by name.
 
+import { tidePlaces } from './flood.js';
 import { makeWorld, blockedAt, gather, raycast } from './collide.js';
 import { makeNav, cellOf, cloneNav, findPath, mark, standAt, nodeX, nodeZ } from './nav.js';
 import { PROPS } from '../data/props.js';
@@ -29,6 +30,7 @@ import { MISSION } from '../data/mission.js';
 import { MINE } from '../data/mine.js';
 import { BIGSHOW } from '../data/bigshow.js';
 import { SOULS } from '../data/souls.js';
+import { LOWWATER } from '../data/lowwater.js';
 import { wayOf, placeOn } from './lifts.js';
 import { FRIGHTS } from '../data/night.js';
 import { HIGH } from './stars.js';
@@ -39,7 +41,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE, ...SOULS };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE, ...SOULS, ...LOWWATER };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -153,7 +155,7 @@ export function readLevel(data, plans = PLANS) {
     }
     const y = num(b.y, 0);
     // "see": it stops a body and lets a ball and a look through; "hid": it is felt and nobody draws it.
-    add(at[0] - size[0] / 2, y, at[1] - size[2] / 2, at[0] + size[0] / 2, y + size[1], at[1] + size[2] / 2, b.mat ?? 'planks', { ...(b.how === 'see' || b.how === 'rail' || b.how === 'air' ? { see: true } : {}), ...(b.how === 'rail' ? { rail: true, draw: false } : {}), ...(b.how === 'air' ? { air: true, draw: false } : {}), ...(b.how === 'hid' ? { draw: false } : {}), ...(b.how === 'paper' || b.how === 'veil' ? { paper: true, draw: b.how === 'paper' } : {}), ...(threeNumbers(b.tint) ? { tint: b.tint } : {}) });
+    add(at[0] - size[0] / 2, y, at[1] - size[2] / 2, at[0] + size[0] / 2, y + size[1], at[1] + size[2] / 2, b.mat ?? 'planks', { ...(b.how === 'see' || b.how === 'rail' || b.how === 'air' ? { see: true } : {}), ...(b.how === 'rail' ? { rail: true, draw: false } : {}), ...(b.how === 'air' ? { air: true, draw: false } : {}), ...(b.how === 'hid' ? { draw: false } : {}), ...(b.how === 'paper' || b.how === 'veil' ? { paper: true, draw: b.how === 'paper' } : {}), ...(threeNumbers(b.tint) ? { tint: b.tint } : {}), ...(twoNumbers(b.tide) ? { tide: b.tide } : {}) });
   }
 
   for (const [n, s] of (data.stairs ?? []).entries()) {
@@ -650,6 +652,14 @@ export function readLevel(data, plans = PLANS) {
     else water = { y: data.water.y };
   }
   world.water = water;
+  // Water that rises when he has done something, and how high (src/sim/flood.js has the form).
+  let flood = null;
+  if (data.flood !== undefined) {
+    const F = data.flood;
+    const good = water && typeof F?.pull === 'string' && [F.after, F.lag, F.time, F.rise].every((v) => v > 0) && Array.isArray(F.y) && F.y.length && F.y.every((v, i) => (F.then && i === 1 ? v === F.y[0] : v > (i ? F.y[i - 1] : water.y))) && Array.isArray(F.ashore) && F.ashore.length && F.ashore.every(threeNumbers);
+    if (!good) say('The flood needs "water", "pull", "after", "lag", "time" and "rise" (seconds), "y": heights that climb, and "ashore": places [x, z, height] he sets foot on after it.');
+    else flood = { pull: F.pull, then: F.then ?? null, after: F.after, lag: F.lag, time: F.time, rise: F.rise, y: F.y, ashore: F.ashore, places: [] };
+  }
   world.soft = !!data.snow; // a fall into snow hurts less (src/sim/player.js)
   // A ladder must let a man off at its top: floor ahead of it (the way he looks) or to a side.
   for (const l of ladders) {
@@ -699,6 +709,11 @@ export function readLevel(data, plans = PLANS) {
   const inThing = (x, y, z, r, h) => loose.some((t) => THINGS[t.kind].solid && !THINGS[t.kind].see && x + r > t.x - t.w / 2 && x - r < t.x + t.w / 2 && z + r > t.z - t.d / 2 && z - r < t.z + t.d / 2 && y < t.y + t.h && y + h > t.y);
   const nav = makeNav(world, bounds, 0.5, ENEMY_BODY.r + 0.02, ENEMY_BODY.h);
   if (!data.train) openRails(boxes, nav);
+  if (flood) {
+    // The way-finding knows the places of both times; which of them are there now is the game's (src/sim/flood.js).
+    flood.places = tidePlaces(nav, boxes);
+    world.tide = 0;
+  }
   // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its places then).
   for (const d of doors) {
     d.cells = [];
@@ -720,7 +735,7 @@ export function readLevel(data, plans = PLANS) {
     const flat = made.filter((b) => b.y1 <= 0.01);
     if (!flat.length) say(`The lift "${lid}" has no floor (a box with its top at 0).`);
     const floor = [Math.min(...flat.map((b) => b.x0)), Math.min(...flat.map((b) => b.z0)), Math.max(...flat.map((b) => b.x1)), Math.max(...flat.map((b) => b.z1))];
-    lifts.push({ id: lid, look: raw.look ?? 'cart', way: raw.way, wayOf: wayOf(raw.way, num(raw.sag, 0), !!raw.rail), speed: num(raw.speed, 1), fast: num(raw.fast, num(raw.speed, 1)), wait: num(raw.wait, 1.5), back: !!raw.back, rail: !!raw.rail, twin: raw.twin ?? null, boxes: made, floor });
+    lifts.push({ id: lid, look: raw.look ?? 'cart', way: raw.way, wayOf: wayOf(raw.way, num(raw.sag, 0), !!raw.rail), speed: num(raw.speed, 1), fast: num(raw.fast, num(raw.speed, 1)), wait: num(raw.wait, 1.5), back: !!raw.back, rail: !!raw.rail, moored: !!raw.moored, twin: raw.twin ?? null, boxes: made, floor });
   }
   for (const l of lifts) if (l.twin && !lifts.some((o) => o.id === l.twin && !o.twin)) say(`The lift "${l.id}" hangs with "${l.twin}", which the level does not have.`);
   /** Where a lift's floor is as the level begins. */
@@ -733,8 +748,9 @@ export function readLevel(data, plans = PLANS) {
     const o = local(q, `The pull number ${n + 1}`);
     const at = twoNumbers(o.at);
     if (!at || typeof q.text !== 'string' || (q.on && !liftAt(q.on)) || (q.fast && !liftAt(q.fast)) || (q.seat && !lifts.some((l) => l.id === q.seat && l.rail)) || (q.slide && !(data.slides ?? []).some((s) => s.id === q.slide))) say(`The pull number ${n + 1} needs "at", "text", and a "fast", an "on" or a "slide" the level has.`);
-    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null, look: q.look ?? null, face: num(q.face, 0), stand: fourNumbers(q.stand) });
+    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, go: q.go ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null, look: q.look ?? null, face: num(q.face, 0), stand: fourNumbers(q.stand) });
     for (const id of q.opens ?? []) if (!doors.some((d) => d.id === id)) say(`The pull "${q.id}" opens the door "${id}", which the level does not have.`);
+    if (q.go && !lifts.some((l) => l.id === q.go && l.moored)) say(`The pull "${q.id}" casts off "${q.go}", which is no lift that is "moored".`);
     if (q.needs && !(data.pulls ?? []).some((o) => o.id === q.needs)) say(`The pull "${q.id}" needs the pull "${q.needs}" first, which the level does not have.`);
     if (q.stick && !threeNumbers(q.stick)) say(`The pull "${q.id}" needs "stick": [x, height, z], where the dynamite lies that it lights.`);
   }
@@ -804,6 +820,8 @@ export function readLevel(data, plans = PLANS) {
     }
     if (enemyIds.has(eid)) say(`Two outlaws are called "${eid}".`);
     enemyIds.add(eid);
+    if (e.comes && !(flood && (e.comes === 'flood' || (e.comes === 'then' && flood.then)))) say(`The outlaw "${eid}" comes with "${e.comes}", which this level does not have.`);
+    if (flood) world.tide = e.comes ? 1 : 0;
     const y = num(e.y, floorAt(world, at[0], at[1], ENEMY_BODY.r, base(at[0], at[1])));
     if (!inside(at[0], at[1])) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
     else if (blockedAt(world, at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h) || inThing(at[0], y, at[1], ENEMY_BODY.r, ENEMY_BODY.h)) say(`The outlaw "${eid}" at (${at[0]}, ${at[1]}) stands inside something solid.`);
@@ -824,11 +842,16 @@ export function readLevel(data, plans = PLANS) {
         for (const raw of e.fight.posts ?? []) {
           const q = local(typeof raw === 'string' ? { post: raw } : raw, `The fight of "${eid}"`);
           const to = twoNumbers(q.at);
-          if (to) fight.posts.push({ x: to[0], y: num(q.y, floorAt(world, to[0], to[1], ENEMY_BODY.r, base(to[0], to[1]))), z: to[1], yaw: (num(q.face, 180) * Math.PI) / 180 });
+          if (to) fight.posts.push({ x: to[0], y: num(q.y, floorAt(world, to[0], to[1], ENEMY_BODY.r, base(to[0], to[1]))), z: to[1], yaw: (num(q.face, 180) * Math.PI) / 180, ...(twoNumbers(q.edge) ? { edge: q.edge } : {}) });
         }
+        if (FIGHTS[kind].swims && (!flood || !fight.posts.every((q) => q.edge) || fight.posts.filter((q) => q.y > flood.y[flood.y.length - 1] + 0.15).length < 3)) say(`The outlaw "${eid}" dives: he needs a level with a "flood", an "edge": [x, z] for each place of his fight, and three places that stay over the water.`);
       }
     }
-    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, keeps: !!e.keeps, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null, lies: Number.isFinite(e.lies) ? e.lies : null, wakes: e.wakes ?? null });
+    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, keeps: !!e.keeps, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null, lies: Number.isFinite(e.lies) ? e.lies : null, wakes: e.wakes ?? null, ...(e.comes ? { comes: e.comes } : {}) });
+  }
+  if (flood) {
+    world.tide = 0;
+    for (const id of [flood.pull, flood.then]) if (id && !pulls.some((q) => q.id === id)) say(`The flood waits for the pull "${id}", which the level does not have.`);
   }
 
   // The pickups
@@ -845,7 +868,7 @@ export function readLevel(data, plans = PLANS) {
       continue;
     }
     if (!inside(at[0], at[1])) say(`The ${p.kind} at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
-    pickups.push({ id: `p${n + 1}`, kind: p.kind, x: at[0], y: num(p.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1]))), z: at[1] });
+    pickups.push({ id: `p${n + 1}`, kind: p.kind, x: at[0], y: num(p.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1]))), z: at[1], ...(p.comes ? { hidden: true, comes: true } : {}) });
   }
 
   // The gold stars (Robin, 2026-12-27: "add three golden stars to be found on each level"): things to pick up like
@@ -901,7 +924,7 @@ export function readLevel(data, plans = PLANS) {
   if (goal.type !== 'home' && !enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
 
   // The parts of a long level (src/sim/parts.js has the form).
-  const isEnd = (d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.has && pickups.some((p) => p.kind === `weapon-${d.has}`)) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite));
+  const isEnd = (d) => (d.flood && flood) || (d.key && PICKUPS[`key-${d.key}`]) || (d.has && pickups.some((p) => p.kind === `weapon-${d.has}`)) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite));
   const parts = [];
   for (const [n, q] of (data.parts ?? []).entries()) {
     const ends = Array.isArray(q?.done) ? q.done : [q?.done ?? {}];
@@ -952,12 +975,13 @@ export function readLevel(data, plans = PLANS) {
       const there = way && Math.abs(way[way.length - 1][2] - e.y) < 0.6;
       // A man above the ground with no stair to him holds his post (a roof, a balcony reached by a ladder); a
       // man on the ground must be reachable.
-      for (const q of [...(e.fight?.posts ?? []), ...(e.fight?.via ? [e.fight.via] : [])]) {
+      for (const q of FIGHTS[e.fight?.kind]?.swims ? [] : [...(e.fight?.posts ?? []), ...(e.fight?.via ? [e.fight.via] : [])]) {
         const on = findPath(open, e.x, e.y, e.z, q.x, q.y, q.z, 400000);
         const end = on?.[on.length - 1];
         if (!end || Math.hypot(end[0] - q.x, end[1] - q.z) > 0.6 || Math.abs(end[2] - q.y) > 0.6) say(`The outlaw "${e.id}" cannot get to (${q.x.toFixed(1)}, ${q.z.toFixed(1)}), a place of his fight.`);
       }
-      if (!there && e.y > 0.6) e.hold = true;
+      if (!there && e.carries) say(`The outlaw "${e.id}" has something one needs, and at (${e.x}, ${e.z}), height ${e.y}, nobody can walk to him.`);
+      else if (!there && e.y > 0.6) e.hold = true;
       else if (!there) say(`The outlaw "${e.id}" at (${e.x}, ${e.z}) cannot be walked to from the start.`);
     }
     // Every door leads somewhere: a man walks from the one side of it to the other in a few steps (locked and hidden
@@ -990,7 +1014,7 @@ export function readLevel(data, plans = PLANS) {
     const plain = cloneNav(nav);
     for (const d of doors) if (!d.secret && !sets.some((s) => s.opens === d.id)) for (const c of d.cells) plain.blocked[c] = 0;
     for (const p of pickups) {
-      if (p.kind !== 'star') continue;
+      if (p.kind !== 'star' || flood) continue; // (where water rises it is what stands over it that counts: below)
       const y = p.hangs ? p.to : p.y; // one that hangs comes down to the floor under it
       const way = findPath(plain, foot.x, foot.y, foot.z, p.x, y, p.z, 400000);
       const end = way?.[way.length - 1];
@@ -1000,6 +1024,34 @@ export function readLevel(data, plans = PLANS) {
       if (p.y > 0.6 || p.kind === 'star') continue;
       if (!findPath(open, foot.x, foot.y, foot.z, p.x, p.y, p.z, 400000)) say(`The ${p.kind} at (${p.x}, ${p.z}) cannot be walked to from the start.`);
     }
+  }
+  // And after the flood: from where he comes ashore every man who is not at his post, and every star.
+  if (flood && !errors.length) {
+    const after = cloneNav(nav);
+    const top = flood.y[0] - 0.3;
+    for (const d of doors) if (!d.secret) for (const c of d.cells) after.blocked[c] = 0;
+    for (const s of flood.places) if (s.from > 1 || s.to < 1) for (const j of s.nodes) after.blocked[j] = 1;
+    for (let j = 0; j < after.n; j++) if (after.y[j] < top) after.blocked[j] = 1;
+    const there = (x, y, z, near) => flood.ashore.some((q) => {
+      const way = findPath(after, q[0], q[2], q[1], x, y, z, 400000);
+      const end = way?.[way.length - 1];
+      return !!end && Math.hypot(end[0] - x, end[1] - z) < near && Math.abs(end[2] - y) < 0.8;
+    });
+    for (const e of enemies) {
+      if (e.comes && !e.hold && !FIGHTS[e.fight?.kind]?.swims && !there(e.x, e.y, e.z, 0.7)) say(`The outlaw "${e.id}" comes with the flood, and at (${e.x}, ${e.z}) nobody can walk to him from where he comes ashore.`);
+      if (!e.comes && pickups.some((p) => p.with === e.id)) say(`The gold star with "${e.id}" could be lost in the flood: he must be one who "comes" with it.`);
+    }
+    // The second time, when a bridge has come down: from what brings it there is a way to each who comes with it.
+    if (flood.then) {
+      for (const s of flood.places) if (s.from <= 2 && s.to >= 2) for (const j of s.nodes) after.blocked[j] = after.y[j] < top ? 1 : 0;
+      const q = pulls.find((o) => o.id === flood.then);
+      for (const e of enemies) if (e.comes === 'then') {
+        const end = findPath(after, q.x, q.y - 1.2, q.z, e.x, e.y, e.z, 400000)?.at(-1);
+        if (!end || Math.hypot(end[0] - e.x, end[1] - e.z) > 0.7 || Math.abs(end[2] - e.y) > 0.8) say(`The outlaw "${e.id}" waits behind the pull "${q.id}", and from there nobody can walk to him.`);
+      }
+      for (const s of flood.places) if (s.from > 1 || s.to < 1) for (const j of s.nodes) after.blocked[j] = 1;
+    }
+    for (const p of pickups) if (p.kind === 'star' && p.how !== 'with' && !there(p.x, p.hangs ? p.to : p.y, p.z, PICKUP_REACH)) say(`The gold star "${p.id}" at (${p.x}, ${p.z}) cannot be walked to after the flood from where he comes ashore.`);
   }
   for (const e of enemies) delete e.perch;
 
@@ -1047,6 +1099,7 @@ export function readLevel(data, plans = PLANS) {
     train,
     land,
     water,
+    flood,
     // Under this height everything is gone: beside a train the land takes it, in the mountains the canyon does.
     gone: train ? train.floor : land && Number.isFinite(land.low) ? land.low : null,
     hear: Math.max(0, num(data.hear, 1)),

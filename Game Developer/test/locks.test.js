@@ -5,12 +5,16 @@
 import { describe, expect, test } from 'vitest';
 import { LEVELS } from '../src/data/levels/index.js';
 import { readLevel } from '../src/sim/level.js';
-import { createGame } from '../src/sim/game.js';
+import { createGame, stepGame } from '../src/sim/game.js';
 import { springOpen } from '../src/sim/doors.js';
 import { findPath } from '../src/sim/nav.js';
+import { keys } from './helpers.js';
 
-/** Ways round that are meant: the hotel in Bitter Wells has stairs outside and a balcony, for him who looks. */
-const MEANT = { 'bitter-wells': ['brass'] };
+/**
+ * Ways round that are meant: the hotel in Bitter Wells has stairs outside and a balcony, for him who looks. The flume in Low
+ * Water can be walked from the smithy's roof too, and ends in the air: what the winch keeps is its last piece (tested below).
+ */
+const MEANT = { 'bitter-wells': ['brass'], 'low-water': ['winch'] };
 
 describe('what is locked', () => {
   const some = LEVELS.filter((l) => l.parts?.length);
@@ -37,5 +41,22 @@ describe('what is locked', () => {
       }
     }
     expect(round, round.join(', ')).toEqual([]);
+  }, 60000);
+  test('low-water: nobody walks to the church’s roof before the winch is turned, dry or flooded, and then he does', () => {
+    const { level } = readLevel(LEVELS.find((l) => l.id === 'low-water'));
+    const g = createGame(level, { seed: 1 });
+    for (const d of g.doors) if (d.locked) springOpen(g, d.id, 'test', []);
+    const way = () => !!findPath(g.nav, 28.8, 8.9, 50, -10, 8.9, 63.4, 400000);
+    const seen = [way()];
+    const ev = [];
+    const stage = (id) => {
+      g.pulls.find((q) => q.id === id).done = true;
+      for (let i = 0; i < 60 * 40 && !(g.flood.stands && ev.some((v) => v.type === 'flood' && v.what === (id === 'fuse' ? 'stands' : 'then'))); i++) ev.push(...stepGame(g, keys()));
+      seen.push(way());
+    };
+    g.player.health = 1e9;
+    stage('fuse');
+    stage('winch');
+    expect(seen).toEqual([false, false, true]);
   }, 60000);
 });

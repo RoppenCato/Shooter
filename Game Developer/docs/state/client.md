@@ -324,7 +324,18 @@ mine; what lives in it is his (`openShow` in `assets/models/circus/show.js`; `do
 - **His lantern** is one lamp more in the pool, at his left hip, and casts no shadow. A lamp that is `out` takes its flame out of the picture too. Each burning spill of oil is a lamp as well, with nine of Virgil, AD's flames.
 - **A man who is `hid`** (in a coffin) is not drawn: one word in Virgil, AD's `figures.js`, told to him.
 
+## A town that is flooded (`src/view/flood.js`, `irons.js`, Wade, GD, 2026-12-28; stand-ins until Virgil, AD's)
+
+- **What it is built of** is `src/data/lowwater.js` (houses, dam, landing, mill, church), in the plain way of the other towns (`gable.js`). The flood's picture adds the logs of the dam (its middle is a mesh of its own that bursts into logs), the lake,
+  thin leaks before it goes, the wave (a shader: a brown front, white crest and foot), the water through the gap, planks and barrels that drift, the bridge that comes down, the scow, the rain, the bubbles and the wake.
+- **The sky changes** (`after` in `skies.js`): the haze, the sun and the fill go over to the storm's while the water rises; the street's lamps and fires under water go out.
+- **Shade** (`world.js`): a wall now casts its shade with both faces. With the inner one alone the sun came in as a bright line along the corners of every room. No other place looked at has changed but for the better; the shadow pass has the same triangles.
+- **Cost**: 460 000 to 755 000 triangles, 300 to 510 draws, the most from the store's roof over the drowned town.
+
 ## Not checked
+
+Low Water (2026-12-28): looked at in the pane at 1920 × 1080 dry and flooded, in five of the houses, on the dam, in the scow, under water, the wave, the bridge, Tarr's leap and his bubbles; High and Low. Not played with a mouse, not heard by an ear,
+the frame rate not measured on Robin's computer.
 
 All Souls (2026-12-28): looked at in the pane at 1920 × 1080 from some thirty places, every fright, the lid, both grates' sounds, the coffins and the oil; High and Low. Not played with a mouse, not heard by an ear, the frame
 rate not measured on Robin's computer. The dark is judged on this screen only: another screen may show it darker.

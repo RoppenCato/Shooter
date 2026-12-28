@@ -67,6 +67,20 @@ const STAND_INS = {
     under: { haze: '#04070a', density: 0.021, fill: 0.34, nave: 4.4 }, // in the crypts and the dungeon: no mist, and all of it goes black with the distance. nave: how much more of the night one sees in the cathedral
     finish: { deep: 0.2, rich: 1.05, vignette: 0.5 },
   },
+  //   lowwater: the town under the dam (Robin, 2026-12-28), after the second of Virgil, AD's three looks: the sun low behind him and
+  //   still in the valley, a black storm standing over the dam. When the dam has gone the storm is there (`after`, src/view/flood.js).
+  lowwater: {
+    name: 'Before the storm',
+    sun: { azimuth: 201, height: 29, color: '#ffbd78', power: 7.4 },
+    sky: { top: '#0b1524', mid: '#152639', low: '#2c4152', horizon: '#6e6a66', glow: '#e0a468', ground: '#3a342e' },
+    clouds: { cover: 0.62, much: 0.95, lit: '#b9a494', shade: '#1c2836', rim: '#f0c08c' },
+    fill: { sky: '#6f98bc', ground: '#8e6c4a', power: 2.3, roof: { above: 0.55, below: 0.6 } },
+    haze: { color: '#5a6064', density: 0.0026 },
+    after: { haze: '#39454a', density: 0.0075, sun: 0.42, fill: 1.2 }, // when the dam has gone
+    exposure: 0.98,
+    stars: 0,
+    finish: { deep: 0.22, rich: 1.08, vignette: 0.4 },
+  },
 };
 
 export const SKIES = Object.fromEntries(Object.entries({ ...STAND_INS, ...look.skies }).map(([id, sky]) => [id, { ...sky, sightScale: SIGHT[id] ?? 1 }]));

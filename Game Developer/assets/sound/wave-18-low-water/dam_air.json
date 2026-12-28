@@ -1,0 +1,13 @@
+{
+  "name": "dam_air",
+  "category": "wave-18-low-water",
+  "gain": 0.125,
+  "use": "the dam close by: water that comes through, drops, timber under load. A loop of 24 s, placed at the foot of the dam (and on the crest at a third), reach 14 m: the nearer he is, the louder. None after the break",
+  "variations": [
+    {
+      "file": "dam_air_1.wav",
+      "seconds": 24,
+      "peak_dbfs": -1
+    }
+  ]
+}

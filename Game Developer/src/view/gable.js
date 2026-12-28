@@ -81,7 +81,8 @@ export function drawGable(batch, p, x, z, up, coat) {
   // The gables themselves, in the walls' own plane.
   for (const [u, d] of [[u0, -1], [u1, 1]]) quad('end', at(u, mid - half, y), at(u, mid + half, y), at(u, mid, top), null, lengthways(d));
   const own = (raw, other) => (Array.isArray(raw) && raw[0] === 'coat' ? (coat?.wall ? coat.wall.map((v) => v * raw[1]) : [raw[1], raw[1], raw[1]]) : raw ?? other);
-  const how = { roof: ['darkWood', [0.62, 0.5, 0.42], 0.5], snow: ['cream', SNOW, 1], trim: ['cream', p.trim, 0.95], end: [coat?.clad ? 'siding' : 'planks', own(p.end, null), 0.95] };
+  const how = { roof: ['darkWood', [0.62, 0.5, 0.42], 0.5], snow: p.snow === 0 ? ['roof', p.shingle ?? [0.9, 0.88, 0.86], 1] : ['cream', SNOW, 1], // where none has fallen: the shingles
+    trim: ['cream', p.trim, 0.95], end: [coat?.clad ? 'siding' : 'planks', own(p.end, null), 0.95] };
   for (const [which, P] of Object.entries(lists)) {
     const [mat, tint, sky] = how[which];
     const g = new THREE.BufferGeometry();
