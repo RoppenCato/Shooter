@@ -73,6 +73,7 @@ export default {
     { kind: 'cliff', at: [-18.5, -46], size: [3, 15, 12] },
     { kind: 'cliff', at: [3, -46], size: [34, 15, 12] },
     { kind: 'lantern', at: [-13.4, -39.4], y: 0 }, // by the cleft: the one hint of it
+    { kind: 'lantern', at: [-14.35, -44.6], y: 0 }, // the gang left it by their gate (Virgil, AD: else it is not seen at night)
     // The wash: between the rocks it goes east, then north, then west again
     { kind: 'cliff', at: [-30, -59], size: [18, 15, 18] },
     { kind: 'cliff', at: [14, -58], size: [36, 14, 13] },
@@ -160,6 +161,8 @@ export default {
     { kind: 'lamppost', at: [12.9, -126.2] },
     { kind: 'lamppost', at: [-11.8, -134.4] },
     { kind: 'lantern', at: [-9.9, -121.5], y: 1.8 },
+    { kind: 'lantern', at: [19.4, -148.7], y: 0 }, // by the barrow at the great heap (Virgil, AD)
+    { kind: 'lantern', at: [-21.8, -149.4], y: 0 }, // and at the western one
     // The hill over the mine, its long sides
     { kind: 'cliff', at: [-33.4, -184], size: [15, 15, 50] },
     { kind: 'cliff', at: [33.4, -184], size: [15, 14, 50] },

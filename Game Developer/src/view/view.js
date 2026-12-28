@@ -49,6 +49,7 @@ import { makeLake } from '../../assets/models/lake/door.js';
 import { makeAlpine } from '../../assets/models/alpine/alpine.js';
 import { makeRanch } from '../../assets/models/ranch/ranch.js';
 import { makeWells } from '../../assets/models/wells/wells.js';
+import { makeGulch, gulchCoats } from '../../assets/models/gulch/gulch.js';
 import { ranchPlans } from '../../assets/models/ranch/plans.js';
 import ranchLight from '../../assets/models/ranch/light.bin?url';
 import { HOME } from '../data/home.js';
@@ -58,6 +59,9 @@ import { TOWN } from '../data/town.js';
 import { missionPlans } from '../../assets/models/mission/plans.js';
 import missionLight from '../../assets/models/mission/light.bin?url';
 import { MISSION } from '../data/mission.js';
+import { minePlans } from '../../assets/models/mine/plans.js';
+import mineLight from '../../assets/models/mine/light.bin?url';
+import { MINE } from '../data/mine.js';
 import { AIR } from '../../assets/look/air.js';
 import { LAKE } from '../data/lake.js';
 import { makeHorses } from '../../assets/models/horses/horses.js';
@@ -226,7 +230,7 @@ export function createView(canvas, opts = {}) {
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
   const mansion = mansionPlans(GRAND);
-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
@@ -239,6 +243,9 @@ export function createView(canvas, opts = {}) {
   const ride = makeRide({ skyLit, paint: houses.material, plans: CARS, lean: !!quality.lean });
   // Virgil, AD's north gate and the gully behind it (assets/models/wells).
   const wells = makeWells({ skyLit, paint: houses.own });
+  // And what moves by his mine: two gates, the fallen rock, the diggings before it, the sparks on the vein (assets/models/gulch).
+  const gulch = makeGulch({ skyLit, paint: houses.own });
+  houses.more(gulchCoats({ ...HOUSES, ...ranchPlans(HOME), ...townPlans(TOWN) })); // the diggings' three houses in coats of their own
   let work = []; // the men on the board, in the order of the levels
   let round = null;
   let rack = []; // what hangs on the wall in his house
@@ -445,7 +452,7 @@ export function createView(canvas, opts = {}) {
     if (level.snow) { round = alpine.build(level, world.group, def); scene.add(round.group); }
     if (home) { round = ranch.build(level); round.show(work); round.arm(rack); scene.add(round.group); }
     if (level.train) { round = ride.build(level); scene.add(round.group); }
-    if (!round) { round = wells.build(level, world.group); if (round) scene.add(round.group); } // nothing where no gate is the north gate
+    if (!round) { round = wells.build(level, world.group) ?? gulch.build(level, world.group); if (round) scene.add(round.group); } // nothing where no gate is the north gate, or none of the gulch's
     if (level.lake) {
       // The houses are built once more when their plans are there.
       round = lake.build(level, world, def, () => {
@@ -951,7 +958,7 @@ export function createView(canvas, opts = {}) {
         if (seen !== veil.seen) { veil.seen = seen; for (const o of veil.list) o.visible = seen; }
       }
       town.update(g, dt, t, camera.position);
-      round?.update(camera.position, town?.here, world.time.value, world.train?.gone);
+      round?.update(camera.position, town?.here, world.time.value, world.train?.gone, g);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);

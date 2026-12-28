@@ -241,14 +241,8 @@ copied, and they stay out of the repo.
 
 One block for each level as it is built. Nothing waits on these: my stand-ins are in the game.
 
-**Lantern Gulch** (built)
-
-| What | Now | Wanted, in this order |
-| --- | --- | --- |
-| The mine (`src/data/mine.js`, plan `mine`; its rock is drawn by `src/view/diggings.js` from the plan's `dug`) | rough rock by Wade, GD; plain timbers, plain rails, boxes for the ore cart and the bench | a mine of Virgil, AD's own: the same rooms, posts and timbers; under 60 000 triangles; the vein of silver in the high room's back wall is what one should remember |
-| The fallen rock (`fallen()` in `src/view/world.js`) and its box of dynamite | tumbled stones, two timbers | his own, under 3 000 triangles, and what is left lying after the blast |
-| The two gates (`cleft-gate`, `mine-gate`) | dark boards | the cleft's: poles and rope, the gang's; the mine's: heavy boards with iron. Under 1 500 triangles each |
-| The diggings (z -114 to -160) | the assay office, the barn and the adobe house in their Bitter Wells coats, tents, a water tower | their own coats, heaps of broken rock, a few tools; no more than 30 draws |
+**Lantern Gulch** (built): **all four in** (Virgil, AD, 2026-12-28, `out\gulch`): the mine, the fallen rock, the two gates, the diggings. Open: the hill's rock outside, beside the mine's
+front, is still the plain cliff, and the bands of colour stop where it begins.
 
 **The Noon Train** (built)
 

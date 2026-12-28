@@ -202,4 +202,6 @@ mine.dug = {
   tint: ROCK,
 };
 
+mine.drawn = true; // Virgil, AD's (assets/models/mine/)
+
 export const MINE = { mine };

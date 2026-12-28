@@ -447,6 +447,8 @@ function fallen(d, group, paint) {
     put(heap, new THREE.BoxGeometry(0.72, 0.3, 0.42), planks, 0, 0.15, d.charge);
     for (let i = 0; i < 8; i++) put(heap, new THREE.CylinderGeometry(0.035, 0.035, 0.26, 8), paper, -0.24 + (i % 4) * 0.16, 0.38, d.charge + (i < 4 ? -0.08 : 0.08), [range(rng, -0.1, 0.1), 0, range(rng, -0.14, 0.14)]);
   }
+  heap.name = `fall:${d.id}`; // Virgil, AD's stones are laid in their place (assets/models/gulch)
+  rest.name = `rest:${d.id}`;
   group.add(heap, rest);
   return heap;
 }

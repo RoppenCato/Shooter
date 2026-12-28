@@ -653,6 +653,18 @@ moved there needs his `tools/mission-out.mjs` again. The front was mended and co
 the gate's leaves hang on the game's hinges (`door:<id>` in `world.js`). The plants of every level lie in squares of 42 m now (`plants:far x/z`), which `behind()` in `view.js`
 hides by name. My one change in his files, told to him: the blinds of the church's front windows stand on their wall (they hung in the air).
 
+Copied again the same day, with the mine: a row of bricks was counted another way in Chrome than in Node, so the front stood without its still light.
+
+## The mine and the diggings of Lantern Gulch (`assets/models/mine/`, `gulch/`, Virgil, AD, copied whole 2026-12-28 from `out\gulch`, commit bc087d9)
+
+"Last Candle": bands of colour through every room, a thread of white quartz from the mouth to a hollow full of crystals behind the stage. Drawn on my plan
+(`src/data/mine.js`, `mine.drawn`), 57 888 triangles in five pieces; its light is `mine/light.bin`. **A wall, a post, a heap or a lamp moved there needs
+`tools/mine-out.mjs` in the art studio again.** `makeGulch` builds the gang's gate, the mine's gate, the fallen rock with its box and cord, what the blast leaves,
+the six heaps of the diggings and the sparks on the vein, only in a level with the house `mine`; the gates hang on the game's hinges, the stones take the
+place of `fall:<id>` and `rest:<id>` from `world.js`. The three houses of the diggings wear coats of their own (`plan@house`). `round.update` gets the game as a
+fifth thing. Three lanterns were added to the level so that the gate and the heaps are seen at night. My rough rock (`src/view/diggings.js`) is still there for a
+plan that is `dug` and not drawn yet. Seen in the pane at 1920 by 1080: 238 to 352 draws, 344 000 to 494 000 triangles; cord, match, blast and the way through tried; not measured on a weak laptop.
+
 ## The town in the snow (`assets/models/alpine/`, Virgil, AD, copied 2026-12-27 from his `out\silver-stair`)
 
 Code, 35 KB, no pictures: the rock cut into big uneven faces with the snow lying on it in patches, 330 pines, the sea of cloud (16 000 round balls), eleven peaks far off.

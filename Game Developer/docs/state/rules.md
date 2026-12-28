@@ -89,7 +89,8 @@ built so, and the others follow when Robin says the length is right.
   there: who is down stays down, what is found stays found, 60 health and 18 spare rounds at the least. "From the start" is
   there too. It is kept while the page is open, **not in the save**: closing the page loses it. The last page says how often he got up.
 - **A gate** (`gates: [{ id, at, width, height, along, locked }]`) is a door outside, between two posts. **A house's locks**: `locks:
-  { door1: 'brass' }` on the house; one turn of a key opens all its doors that have the same lock.
+  { door1: 'brass' }` on the house; one turn of a key opens all its doors that have the same lock. **When a gate moves** (2026-12-28, `begins` in
+  `sim/doors.js`): 0.5 s after a key, `after` seconds after a lever or bolt; until then it stands in the way. The `door` event carries it as `wait`; the sound and the picture follow it.
 - **Pulls that do something** (`pulls`, `sim/lifts.js`; 2026-12-28): a lever `opens: [door ids]`; `needs: <another pull>` with what it says
   until then (`without`); `stick: [x, y, z]` lights a charge that lies there and burns 6 s. A part can ask for one (`done: { pull }`). A door only a lever opens needs no key.
 - **Rock that has come down** (a gate with `fall: true`; `charge`: the box of dynamite drawn before it): no key opens it, any blast of the player's or an outlaw's
@@ -673,15 +674,16 @@ health on Gunslinger; the bot fetches the stars too, and a person needs two to t
 
 | Level | Greenhorn / Gunslinger / Desperado, of 6 | Time | Lowest health | Par |
 | --- | --- | --- | --- | --- |
-| Bitter Wells | 6 / 6 / 6 | 5:46 | 65 | 15:00 |
-| Lantern Gulch | 6 / 6 / 6 | 5:26 | 62 | 12:00 |
-| The Noon Train | 6 / 6 / 6 | 2:05 | 66 | 11:00 |
+| Bitter Wells | 6 / 6 / 5 | 6:42 | 51 | 15:00 |
+| Lantern Gulch | 6 / 6 / 6 | 5:15 | 66 | 12:00 |
+| The Noon Train | 6 / 6 / 6 | 2:08 | 75 | 11:00 |
 | The Canyon Queen | 6 / 5 / 6 | 5:29 | 68 | 18:00 |
-| Amber Lake | 6 / 5 / 4 | 7:43 | 38 | 21:00 |
-| The Paper Circus | 6 / 5 / 2 | 12:27 | 30 | 18:00 |
-| Silver Stair | 6 / 6 / 6 | 6:21 | 67 | 19:00 |
+| Amber Lake | 6 / 5 / 4 | 7:41 | 37 | 21:00 |
+| The Paper Circus | 6 / 5 / 1 | 10:43 | 45 | 18:00 |
+| Silver Stair | 6 / 6 / 6 | 6:17 | 64 | 19:00 |
 
-The train is still the shortest by far. The lake and the circus are the hard ones. What follows is older.
+The train is still the shortest by far. The lake and the circus are the hard ones; on Desperado the bot clears the circus on 0 to 2 seeds
+of 6, from run to run. What follows is older.
 
 **With only the knife and the six-shooter** (2026-12-27, the belt; `test/bot.test.js`, cleared of 6 seeds on Greenhorn / Gunslinger / Desperado): Bitter Wells
 6, 6, 5, Lantern Gulch 6, 6, 6, the Noon Train 6, 6, 6, the Canyon Queen 6, 5, 4, Amber Lake 6, 6, 1, the Paper Circus 6, 4, 1. The bot uses no dynamite and no rope. On

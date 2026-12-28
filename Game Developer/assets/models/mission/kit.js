@@ -5,7 +5,7 @@ import { cutRects } from '../houses/shell.js';
 import { arch, glow } from '../queen/build.js';
 export { Mesh, hex, dim, cutRects, arch, glow };
 export const { PI, sin, cos, abs, min, max, floor, hypot, sqrt, round } = Math, TAU = 2 * PI;
-export const lerp = (a, b, t) => a + (b - a) * t, some = (a, b = 0) => { const s = sin(a * 127.1 + b * 311.7 + 7.3) * 43758.5453; return s - floor(s); }, pick = (l, a, b = 0) => l[floor(some(a, b) * l.length) % l.length];
+export const lerp = (a, b, t) => a + (b - a) * t, some = (a, b = 0) => { const s = (round(sin(a * 127.1 + b * 311.7 + 7.3) * 1e10) / 1e10) * 43758.5453; return s - floor(s); /* rounded: browsers differ in the last digit of a sine, and the light is matched by the count of corners */ }, pick = (l, a, b = 0) => l[floor(some(a, b) * l.length) % l.length];
 export const mix = (a, b, t) => { const p = hex(a), q = hex(b); return p.map((v, i) => lerp(v, q[i], t)); };
 export const smooth = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Soft noise over space, 0 to 1. */
