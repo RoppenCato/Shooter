@@ -59,15 +59,30 @@ export function botInput(g, bot, dt) {
     bot.targetId = best ? best.id : null;
   }
   // With nothing left to shoot with, it does not stand and look at him: it goes for rounds.
-  // The knife is not counted: the bot does not use it.
+  // The knife is not counted: it draws that only on a man within a few steps, with nothing left to shoot.
   // Something in it, or something to put in it. Dynamite and the lasso it leaves in the belt.
   const has = (id) => w.owned[id] && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0;
   const GUNS = ['revolver', 'pair', 'heavy', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'derringer'];
   const armed = GUNS.some(has);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
 
+  const near = armed || !w.owned.knife || !w.mag.knife ? null : g.enemies.filter((e) => e.alive && !e.peaceful && Math.abs(e.y - p.y) < 0.8 && Math.hypot(e.x - p.x, e.z - p.z) < 6 && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+
   const mark = target ? null : starMark(g, bot, ex, ey, ez);
-  if (mark) {
+  if (near) {
+    // Every gun empty and a man this close: the knife, as anybody would (it stood and looked at him until it fell, 2026-12-28).
+    const d = Math.hypot(near.x - ex, near.z - ez);
+    if (w.current !== 'knife' && !w.swap) input.weapon = 'knife';
+    const wantYaw = Math.atan2(-(near.x - ex), -(near.z - ez));
+    bot.yaw = turnToward(bot.yaw, wantYaw, bot.turn * dt);
+    bot.pitch = turnToward(bot.pitch, Math.atan2(near.y + 1.2 - ey, d), bot.turn * dt);
+    input.fwd = d > 1.1 ? 1 : 0;
+    if (d < 1.9 && w.current === 'knife' && Math.abs(turnToward(bot.yaw, wantYaw, 9) - bot.yaw) < 0.2) {
+      input.fire = true;
+      input.firePressed = w.cool <= 0 && !w.snap;
+    }
+    bot.path = null;
+  } else if (mark) {
     // A gold star that hangs, or the trunk one is in: stand, look at it, shoot.
     const gun = GUNS.find(has);
     if (gun && gun !== w.current && !w.swap) input.weapon = gun;
@@ -563,7 +578,7 @@ function chooseGoal(g, bot) {
   }
   // The rope he is told to pull, once he is close to it or nobody else is left to walk to: he goes to the floor under it
   // and looks at it.
-  const part = g.level.parts[g.part]?.done.pull;
+  const part = [g.level.parts[g.part]?.done ?? {}].flat().find((q) => q.pull)?.pull;
   const rope = part ? g.pulls.find((q) => q.id === part && !q.done) : null;
   if (rope && !(bot.avoid[rope.id] > g.t)) return { id: rope.id, x: rope.x, z: rope.z, y: rope.y - 1.35, pull: rope.id };
   // The nearest outlaw that can be walked to; one with a key before the rest.
@@ -572,11 +587,14 @@ function chooseGoal(g, bot) {
     // A man on another floor is a long walk off, however near he stands on the map. One no way was found to a
     // moment ago comes after all the others; when he is the last, the bot walks at him all the same (a man on a
     // roof is shot from under it).
-    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries || (over && starOf(g, e.id)) ? 0.3 : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
+    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries || (over && starOf(g, e.id)) ? 0.3 : 1) * (bot.manId === e.id ? 0.7 : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
     if (d < bestD) {
       best = e;
       bestD = d;
     }
   }
+  // The man he set out for stays the nearest until another is a good deal nearer: between two as far off he walked to and
+  // fro in a kitchen until the time was up (2026-12-28).
+  bot.manId = best?.id ?? null;
   return best;
 }

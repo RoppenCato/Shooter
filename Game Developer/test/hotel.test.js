@@ -3,6 +3,7 @@
 // should be a great reveal as you come up around the path further up... Secret tunnels connecting."
 import { describe, test, expect } from 'vitest';
 import data from '../src/data/levels/canyon-queen.js';
+import { springOpen } from '../src/sim/doors.js';
 import { readLevel, PLANS } from '../src/sim/level.js';
 import { landFloor } from '../src/data/land.js';
 import { findPath } from '../src/sim/nav.js';
@@ -72,8 +73,8 @@ describe('the hotel on the mesa', () => {
       for (const c of d.cells) g.nav.blocked[c] = 0;
     }
     expect(reaches(g.nav, [-36, 8, 106], [rook.x, rook.y, rook.z])).toBe(true);
-    // The key is in the strongroom, behind bars but not behind a lock of its own.
-    const key = g.pickups.find((p) => p.kind === 'key-iron');
+    // The ballroom's key is in the strongroom; the captain in the ballroom has the colonel's.
+    const key = g.pickups.find((p) => p.kind === 'key-gold');
     expect(key).toBeTruthy();
     expect(reaches(g.nav, [-36, 8, 106], [key.x, key.y, key.z])).toBe(true);
   });
@@ -138,7 +139,31 @@ describe('the hotel on the mesa', () => {
 // Robin, 2026-12-27 (in Virgil, AD's chat): "There should also be places like: a restaurant, a kitchen, bars, a
 // cards/games rooms of the time... connected hallways and multiple entrances. Hidden places you crawl through...
 // basement + engine room... different size bedrooms... lounges. Outdoor areas to sit".
+describe('the hotel’s keys (Robin, 2026-12-28: "Make the other levels longer")', () => {
+  test('each lies behind the lock before it: the gatekeeper, the deacon, the vault, the captain in the ballroom', () => {
+    const g = createGame(level, { seed: 1 });
+    const at = (key) => { const e = level.enemies.find((q) => q.carries === key) ?? g.pickups.find((q) => q.kind === key); return [e.x, e.y, e.z]; };
+    const start = [-36, 8, 106];
+    const turn = (key) => { for (const d of g.doors) if (d.locked === key) springOpen(g, d.id, 'test', []); };
+    const seen = () => ['key-brass', 'key-silver', 'key-gold', 'key-iron'].map((k) => reaches(g.nav, start, at(k)));
+    expect(g.doors.filter((d) => d.locked && d.open), 'a locked door is shut').toEqual([]);
+    expect(seen()).toEqual([true, true, false, false]); // the chapel stands open; the book in the house says that he is in there
+    turn('brass');
+    expect(seen()).toEqual([true, true, false, false]);
+    turn('silver');
+    expect(seen()).toEqual([true, true, true, false]);
+    turn('gold');
+    expect(seen()).toEqual([true, true, true, true]);
+  });
+});
+
 describe('the rooms of the hotel', () => {
+  /** The house with every key turned: what is measured here is the house, not the order of its keys. */
+  const unlocked = () => {
+    const g = createGame(level, { seed: 1 });
+    for (const d of g.doors) if (d.locked && d.id !== 'hotel-suite') springOpen(g, d.id, 'test', []);
+    return g;
+  };
   const HZ = -43; // the hotel's middle is at (0, -43); its floors are at 20.6, 25 and 28.6
   const long = (p) => p.slice(1).reduce((sum, q, i) => sum + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
   // A way that ends where it was asked to (the way-finder itself ends at the nearest place it can walk to).
@@ -158,7 +183,7 @@ describe('the rooms of the hotel', () => {
   test('the ballroom is two floors high, and its own stair goes up to the band’s balcony', () => {
     const up = raycast(level.world, -16, 25.2, HZ + 8.35, 0, 1, 0, 12);
     expect(up.t).toBeGreaterThan(6.4);
-    const g = createGame(level, { seed: 1 });
+    const g = unlocked();
     const p = way(g.nav, [-16, 25, HZ + 8.35], [-16, 28.6, HZ + 3.0]);
     expect(p && p.length > 1).toBe(true);
     const e = p[p.length - 1];
@@ -167,7 +192,7 @@ describe('the rooms of the hotel', () => {
   });
 
   test('every big room upstairs has more than one way out', () => {
-    const g = createGame(level, { seed: 1 });
+    const g = unlocked();
     // From the lobby's gallery straight into the ballroom and the games room, and from there to the lounge.
     for (const [name, a, b, most] of [
       ['gallery to ballroom', [-7.6, 25, HZ + 11.6], [-12, 25, HZ + 11.4], 8],
@@ -185,7 +210,7 @@ describe('the rooms of the hotel', () => {
   });
 
   test('there are more ways into the house than the front door', () => {
-    const g = createGame(level, { seed: 1 });
+    const g = unlocked();
     for (const [id, out, inn] of [
       ['hotel-kitchen', [-25.6, 20, HZ - 11.4], [-20, 20.6, HZ - 8]],
       ['hotel-side', [25.6, 20, HZ + 6.25], [18, 20.6, HZ + 8]],
@@ -198,7 +223,7 @@ describe('the rooms of the hotel', () => {
   });
 
   test('behind the house: a door under each back stair into a wing, the court between them, the roofs by ladder', () => {
-    const g = createGame(level, { seed: 1 });
+    const g = unlocked();
     for (const id of ['hotel-west wing', 'hotel-east wing', 'hotel-library', 'hotel-garden']) expect(g.doors.find((d) => d.id === id), id).toBeTruthy();
     for (const [name, a, b, most] of [
       ['west stairs to library', [-12, 20.6, HZ - 6.5], [-17, 20.6, HZ - 14.6], 16],

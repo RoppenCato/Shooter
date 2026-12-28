@@ -24,6 +24,8 @@ export const PICKUPS = {
   'key-iron': { key: 'iron', text: 'Iron key' },
   'key-brass': { key: 'brass', text: 'Brass key' },
   'key-gate': { key: 'gate', text: 'Gate key' },
+  'key-silver': { key: 'silver', text: 'Silver key' },
+  'key-gold': { key: 'gold', text: 'Gold key' },
   star: { star: true, text: 'A gold star' }, // three to a level (Robin, 2026-12-27); a level names its own under "stars"
 };
 

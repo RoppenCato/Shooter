@@ -10,6 +10,13 @@
 // the hotel: a gatehouse at the bridge, a stable, a bath house, a chapel, a pavilion on the north rim. Under each
 // of them a shaft goes down to a tunnel, and the tunnels end at hidden doors in the hotel's cellar.
 //
+// Since 2026-12-28 (Robin: "Make the other levels longer. THis was a great change.") he is sent through it, in nine
+// parts: up the path; the gatekeeper has the key to the house's doors; the guest book on the desk says who has the
+// vault's; the deacon has it, in the chapel out behind the house; down the chapel's hatch and through the tunnel; the vault, where
+// the ballroom's key lies; the captain who has locked himself in there has the colonel's; and up to him. Who finds another way in is not sent back for the first key. And
+// easier: the test player fell on the drive and in the lobby in the first three minutes, so fewer look at the drive at once, and
+// the men of the rooms keep to them.
+//
 // The way a level is written is at the top of bitter-wells.js; the land's form is in src/data/land.js; the hotel
 // and the small houses are plans in src/data/grand.js. The layout, the outlaws and every number are Wade, GD's
 // ("mine"); the names are stand-ins (docs/names.md).
@@ -23,7 +30,7 @@ const FLOOR = TOP + UNDER.tunnel; // the tunnels' floor, level with the cellar's
 const ROOF = TOP - SLAB; // their roof: the mesa's underside
 
 const houses = [
-  { id: 'hotel', plan: 'grand-hotel', at: [0, -43], front: 's', y: TOP },
+  { id: 'hotel', plan: 'grand-hotel', at: [0, -43], front: 's', y: TOP, locks: { front: 'brass', kitchen: 'brass', side: 'brass', library: 'brass', garden: 'brass', 'west wing': 'brass', 'east wing': 'brass', cage: 'silver', dance: 'gold', 'dance side': 'gold', ballroom: 'gold', band: 'gold' } },
   { id: 'gate', plan: 'grand-gatehouse', at: [16, -9], front: 's', y: TOP }, // east of the bridge's end, clear of the hotel's front as it is first seen
   { id: 'stable', plan: 'grand-stable', at: [-38, -44], front: 's', y: TOP },
   { id: 'baths', plan: 'grand-baths', at: [38, -44], front: 's', y: TOP },
@@ -215,7 +222,7 @@ const { BF, G, F1, F2 } = HOTEL;
 export default {
   id: 'canyon-queen',
   name: 'The Canyon Queen',
-  brief: "Rook was never a colonel. He has taken the whole hotel, kept the best rooms for himself and locked them. The key is in the vault, and the vault is in the basement. The stairs are not the only way down.",
+  brief: "Rook was never a colonel. He has taken the whole hotel, kept the best rooms for himself and locked them. Every key in the house leads to another, and the first one hangs in the gatehouse by the bridge. The front door is not the only way in.",
   sky: 'mansion',
   queen: true, // Virgil, AD's land, bridge and small houses round it (assets/models/queen/queen.js)
   // For the ear alone (src/audio/sound.js): where the air changes, after Hank, SD's table of 2026-12-27.
@@ -237,12 +244,24 @@ export default {
     billiard: [10.6, 25, -37.8, 13.4, 25.87, -36.3], // the billiard table, for its balls
   },
   seed: 1884,
-  par: 780,
+  par: 1080,
   bounds: [-64, -92, 64, 112],
   spawn: { at: [-36, 106], y: 8, yaw: 0 }, // at the foot of the path, looking up it
   front: { at: [2.2, 27], y: 21.9, yaw: 8, pitch: 9 }, // out of the slot: the bridge and the house
   song: 'song_canyon_queen',
   goal: { type: 'boss', enemy: 'rook', said: "Runs at you with his sabre, in a straight line. Step aside." },
+  parts: [
+    { said: 'Go up the path. The hotel lies beyond the rocks', done: { at: [-8, -10, 8, 24] } },
+    { said: 'The house is locked. The gatekeeper, right behind the bridge, has the key', done: [{ key: 'brass' }, { at: BODY }] },
+    { said: 'Go into the hotel', done: { at: BODY } },
+    { said: 'Who has the key to the vault? Look in the guest book, on the desk in the reception', done: [{ pull: 'book' }, { key: 'silver' }] },
+    { said: 'Deacon Sloane has it. He is in the chapel, out behind the house to the north-west', done: { key: 'silver' } },
+    { said: 'The vault is in the cellar, at its east end. A hatch in the chapel leads down there too', done: { open: 'hotel-cage' } },
+    { said: 'The gold key lies by the safe. It is the key to the ballroom', done: { key: 'gold' } },
+    { said: 'Captain Lorne has locked himself in the ballroom, on the first floor in the west. He has the colonel’s key', done: { key: 'iron' } },
+    { said: 'The colonel’s rooms are on the second floor, in the east', done: { open: 'hotel-suite' } },
+  ],
+  pulls: [{ id: 'book', in: 'hotel', at: [-6.66, 2.45], y: G + 1.2, text: 'Read the guest book', sound: 'page' }],
   land,
   scatter: { sage: 260, chamisa: 90, grass: 520 },
   houses,
@@ -393,53 +412,57 @@ export default {
     // The path: one man in the cleft, who looks down it to the first corner.
     { id: 'cleft', type: 'gunman', at: [-9, 73], y: on(-9, 73), face: 90 },
     // The bridge's far end and the gatehouse.
-    { id: 'bridge', type: 'rifleman', at: [-1.6, -7.5], face: 180, leash: 8 },
-    { id: 'gate', type: 'gunman', post: 'gate/guard' },
+    { id: 'bridge', type: 'gunman', at: [-1.6, -7.5], face: 180, leash: 7 },
+    { id: 'gate', type: 'gunman', name: 'Lyle Fenn', bounty: 60, post: 'gate/guard', leash: 4, keeps: true, carries: 'key-brass' },
     // The forecourt, the veranda and the balcony over it.
     { id: 'court', type: 'gunman', at: [6, -18], face: 180, patrol: [[-6, -19], [-6, -11], [6, -11]] },
-    { id: 'steps', type: 'shotgunner', post: 'hotel/steps' },
-    { id: 'porch', type: 'gunman', post: 'hotel/porch west' },
+    { id: 'steps', type: 'shotgunner', post: 'hotel/steps', leash: 6, keeps: true },
+    { id: 'porch', type: 'gunman', post: 'hotel/porch west', leash: 6, keeps: true },
     { id: 'balcony', type: 'rifleman', post: 'hotel/balcony east', hold: true },
     // The small houses.
     { id: 'groom', type: 'gunman', post: 'stable/groom' },
     { id: 'bather', type: 'gunman', post: 'baths/pool' },
     { id: 'bell', type: 'rifleman', post: 'chapel/bell', hold: true },
+    { id: 'sloane', type: 'shotgunner', name: 'Deacon Sloane', bounty: 120, in: 'chapel', at: [0, -4.2], y: UNDER.floor, face: 180, leash: 5, keeps: true, carries: 'key-silver' },
+    { id: 'pews', type: 'gunman', post: 'chapel/aisle', leash: 5, keeps: true },
     { id: 'view', type: 'gunman', post: 'pavilion/view' },
     // The ground floor: the reception, the stairs, the dining room and the kitchen, the saloon, the office.
     // A man of a room keeps to his room and its door (a short leash): the lobby is open through three floors, and
     // with the usual 16 m the men of two floors came down into it together (the bot's playtest, 2026-12-27).
-    { id: 'lobby', type: 'gunman', post: 'hotel/lobby', leash: 10 },
-    { id: 'dealer', type: 'gunman', post: 'hotel/cards', leash: 8 },
-    { id: 'stairs', type: 'shotgunner', post: 'hotel/stairs', leash: 7 },
-    { id: 'diner', type: 'gunman', post: 'hotel/dining', leash: 8 },
-    { id: 'cook', type: 'shotgunner', post: 'hotel/kitchen', leash: 8 },
-    { id: 'barman', type: 'gunman', post: 'hotel/bar', leash: 8 },
-    { id: 'clerk', type: 'gunman', post: 'hotel/office', leash: 8 },
+    { id: 'lobby', type: 'gunman', post: 'hotel/lobby', leash: 7, keeps: true },
+    { id: 'dealer', type: 'gunman', post: 'hotel/cards', leash: 8, keeps: true },
+    { id: 'stairs', type: 'shotgunner', post: 'hotel/stairs', leash: 7, keeps: true },
+    { id: 'diner', type: 'gunman', post: 'hotel/dining', leash: 8, keeps: true },
+    { id: 'cook', type: 'shotgunner', post: 'hotel/kitchen', leash: 8, keeps: true },
+    { id: 'barman', type: 'gunman', post: 'hotel/bar', leash: 8, keeps: true },
+    { id: 'clerk', type: 'gunman', post: 'hotel/office', leash: 8, keeps: true },
     // The galleries and the floors of rooms.
-    { id: 'gallery', type: 'rifleman', post: 'hotel/gallery west', leash: 6 },
-    { id: 'first', type: 'gunman', post: 'hotel/first east', leash: 7 },
-    { id: 'guest', type: 'gunman', post: 'hotel/ballroom', leash: 7 },
+    { id: 'gallery', type: 'rifleman', post: 'hotel/gallery west', leash: 6, keeps: true },
+    { id: 'first', type: 'gunman', post: 'hotel/first east', leash: 7, keeps: true },
+    // The ballroom, locked: the captain, one who drinks with him, and one with a rifle on the band's balcony over them.
+    { id: 'lorne', type: 'shotgunner', name: 'Captain Lorne', bounty: 160, post: 'hotel/ballroom', leash: 7, keeps: true, carries: 'key-iron' },
+    { id: 'guest', type: 'gunman', in: 'hotel', at: [-20.2, 9.4], y: F1, face: 90, leash: 7, keeps: true },
     { id: 'fiddler', type: 'rifleman', post: 'hotel/band', hold: true }, // on the band's balcony, over the dance floor
-    { id: 'gambler', type: 'gunman', post: 'hotel/games', leash: 7 },
-    { id: 'smoker', type: 'shotgunner', post: 'hotel/lounge', leash: 7 },
-    { id: 'sleeper', type: 'gunman', post: 'hotel/first west', leash: 7 },
-    { id: 'upstairs', type: 'gunman', post: 'hotel/second hall', leash: 7 },
-    { id: 'guard', type: 'shotgunner', post: 'hotel/suite door', leash: 5 },
+    { id: 'gambler', type: 'gunman', post: 'hotel/games', leash: 7, keeps: true },
+    { id: 'smoker', type: 'shotgunner', post: 'hotel/lounge', leash: 7, keeps: true },
+    { id: 'sleeper', type: 'gunman', post: 'hotel/first west', leash: 7, keeps: true },
+    { id: 'upstairs', type: 'gunman', post: 'hotel/second hall', leash: 7, keeps: true },
+    { id: 'guard', type: 'shotgunner', post: 'hotel/suite door', leash: 5, keeps: true },
     { id: 'roof', type: 'rifleman', post: 'hotel/roof', hold: true },
     { id: 'lookout', type: 'gunman', post: 'hotel/tower', hold: true }, // in the tower room, over the hatch down to the colonel
     // Behind the house (Robin, 2026-12-27: "fill it with enemies"): the library and the rooms shut up behind it,
     // the winter garden, the court between the wings, a rifle on the west wing's roof.
-    { id: 'librarian', type: 'gunman', post: 'hotel/library', leash: 8 },
-    { id: 'bookman', type: 'shotgunner', post: 'hotel/reader', leash: 6 },
+    { id: 'librarian', type: 'gunman', post: 'hotel/library', leash: 8, keeps: true },
+    { id: 'bookman', type: 'shotgunner', post: 'hotel/reader', leash: 6, keeps: true },
     { id: 'hider', type: 'gunman', post: 'hotel/shut', hold: true },
-    { id: 'gardener', type: 'gunman', post: 'hotel/garden', leash: 8 },
-    { id: 'palms', type: 'gunman', post: 'hotel/palms', leash: 6 },
+    { id: 'gardener', type: 'gunman', post: 'hotel/garden', leash: 8, keeps: true },
+    { id: 'palms', type: 'gunman', post: 'hotel/palms', leash: 6, keeps: true },
     { id: 'yard', type: 'gunman', at: [2.4, -66.6], face: 0, leash: 10, patrol: [[-6.5, -66], [-6.5, -59.5], [6.5, -59.5], [6.5, -66]] },
     { id: 'wingroof', type: 'rifleman', post: 'hotel/west roof', hold: true },
     // The cellar and the tunnels.
-    { id: 'wine', type: 'gunman', post: 'hotel/wine', leash: 9 },
-    { id: 'boiler', type: 'shotgunner', post: 'hotel/boiler', leash: 9 },
-    { id: 'keeper', type: 'gunman', post: 'hotel/stores', leash: 9 },
+    { id: 'wine', type: 'gunman', post: 'hotel/wine', leash: 9, keeps: true },
+    { id: 'boiler', type: 'shotgunner', post: 'hotel/boiler', leash: 9, keeps: true },
+    { id: 'keeper', type: 'gunman', post: 'hotel/stores', leash: 9, keeps: true },
     { id: 'vault', type: 'shotgunner', post: 'hotel/strongroom', hold: true }, // behind the bars, with the key
     { id: 'mole', type: 'gunman', at: [south[0], -16], y: FLOOR, face: 180, hold: true },
     { id: 'digger', type: 'gunman', at: [-12, BRANCH], y: FLOOR, face: 270, hold: true },
@@ -451,7 +474,12 @@ export default {
   pickups: [
     { kind: 'ammo-revolver', at: [-34.6, 72.0] },
     { kind: 'ammo-rifle', at: [6.7, 21.2] },
+    { kind: 'tonic', at: [-6.6, 21.6] }, // by the bridge, before the first real fight
+    { kind: 'ammo-revolver', at: [-5.4, 21.4] },
+    { kind: 'tonic', at: [13.0, -20.6] }, // behind the barrels on the drive
     { kind: 'tonic', in: 'gate', at: [-2.4, 1.0], y: UNDER.floor },
+    { kind: 'ammo-revolver', in: 'gate', at: [-1.4, 2.2], y: UNDER.floor }, // the gatekeeper's own: whoever has got here has shot a good deal
+    { kind: 'ammo-revolver', at: [15.4, -25.0] }, // at the veranda's foot
     { kind: 'ammo-revolver', at: [-12.5, -19.5] },
     { kind: 'ammo-shotgun', in: 'stable', at: [4.2, -3.4], y: UNDER.floor },
     { kind: 'tonic', in: 'stable', at: [-4.4, -1.4], y: UNDER.floor + 2.7 },
@@ -461,6 +489,8 @@ export default {
     { kind: 'canteen', in: 'pavilion', at: [-2.6, -2.4], y: UNDER.floor },
     // The hotel
     inHotel(-7.9, 5.6, G, { kind: 'tonic' }),
+    inHotel(-8.2, 1.9, G, { kind: 'ammo-revolver' }), // behind the desk
+    { kind: 'tonic', in: 'chapel', at: [-3.2, -5.6], y: UNDER.floor },
     inHotel(8.2, 4.0, G, { kind: 'weapon-heavy' }),
     inHotel(-21.0, 11.9, G, { kind: 'ammo-rifle' }),
     inHotel(-20.6, -7.6, G, { kind: 'canteen' }),
@@ -479,8 +509,8 @@ export default {
     inHotel(-12.6, -21.2, G, { kind: 'ammo-longrifle' }),
     inHotel(18.6, -15.0, G, { kind: 'canteen' }), // the winter garden
     inHotel(-21.5, -15.0, F1, { kind: 'ammo-rifle' }), // on the west wing's roof
-    // The cellar: the key to the colonel's rooms lies by the safe.
-    inHotel(20.2, -4.6, BF, { kind: 'key-iron' }),
+    // The cellar: the key to the ballroom lies by the safe, and he who has shut himself in there has the colonel's.
+    inHotel(20.2, -4.6, BF, { kind: 'key-gold' }),
     inHotel(16.5, -10.2, BF, { kind: 'ammo-dynamite' }),
     inHotel(1.6, 7.0, BF, { kind: 'tonic' }),
     inHotel(-19.6, 7.2, BF, { kind: 'canteen' }),

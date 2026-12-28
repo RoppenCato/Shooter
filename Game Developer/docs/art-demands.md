@@ -257,3 +257,10 @@ One block for each level as it is built. Nothing waits on these: my stand-ins ar
 | Five more cars, each a second one of its kind (`stock2`, `box2`, `flat2`, `coach2`, `sleeper2`) | the same picture twice | the second of a kind told apart at a glance: its paint, its load, what lies about; no new walls. `box2` is the gang's: they live in it |
 | The draws | 235 to 314, it was 214 at the most | under 250: far cars of one kind drawn together |
 | The cab's shut doors (`cab-gate`, 4.2 by 3.1 m, two leaves) | the plain gate's dark boards | iron plates with rivets that he bolted on in a hurry, under 1 500 triangles |
+
+**The Canyon Queen** (built)
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The guest book on the reception desk (he reads it with E) | a pale cloth, 25 by 50 cm | a great open book that is seen from the front door, a pen, a lamp over it, under 600 triangles |
+| The five keys (`key-brass`, `key-iron`, `key-gate`, `key-silver`, `key-gold`) | one shape in three metals | each its own shape and tag, told apart in the hand's corner of the screen too, under 300 triangles each |

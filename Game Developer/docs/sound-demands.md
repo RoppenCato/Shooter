@@ -246,3 +246,5 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | Lantern Gulch: the mine's air | inside the hill, under its rock | the houses' air |
 | Lantern Gulch: rock coming away (`rock_fall`) | the charge goes off, once in the level: 3 s after the blast itself, stones and dust | only `boss_blast` |
 | `lever_throw` | an iron lever thrown over (more levels will have one) | the heavy revolver's gate, slowed, and a knock |
+| The Noon Train: the cab's iron doors | he unlocks them, once, in the wind of the train | the gate's own sound |
+| The Canyon Queen: `page_turn` | a heavy book opened on a desk, once | two breaths of noise |

@@ -1744,6 +1744,7 @@ export function makeSound(opts = {}) {
       // A match on a box and the fuse taking it; a lever of iron thrown over; a thing taken off a table.
       if (ev.sound === 'match') return void (sample('dynamite_match') || noise({ dur: 0.4, gain: 0.14, type: 'bandpass', from: 2600, to: 4200, q: 0.8, attack: 0.02 }));
       if (ev.sound === 'lever') return void (sample('lever_throw') || (sample('heavy_gate', { rate: 0.6 }), sample('cart_knock', { at: 0.12, gain: 0.8 })));
+      if (ev.sound === 'page') return void (sample('page_turn') || (noise({ dur: 0.16, gain: 0.1, type: 'bandpass', from: 1800, to: 3600, q: 0.7, attack: 0.03 }), noise({ at: 0.2, dur: 0.1, gain: 0.07, type: 'bandpass', from: 3200, to: 1500, q: 0.7, attack: 0.01 })));
       if (ev.sound === 'take') return void sample('pickup_rounds');
       if (ev.sound !== 'bell') return;
       const w = place(g, ev.x, ev.z, 40);

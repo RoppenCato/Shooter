@@ -10,6 +10,7 @@
 //   { "open": "a door's id" }         that door is unlocked
 //   { "pull": "a rope's id" }         he has pulled it (level.pulls)
 //   { "at": [west, north, east, south] }  he has set foot there
+// or a list of these, any one of which will do (the front door's key, or a way in he found himself).
 // After the last part the wanted man is all that is left. The parts are looked at in their order, and one that is
 // done already when its turn comes is passed over.
 
@@ -22,6 +23,7 @@ const QUIET = 1.5;
 export const GET_UP = { health: 60, rounds: 18 };
 
 function isDone(g, d) {
+  if (Array.isArray(d)) return d.some((q) => isDone(g, q));
   if (d.key) return !!g.keys[d.key];
   if (d.down) return !g.enemies.find((e) => e.id === d.down)?.alive;
   if (d.open) return !g.doors.find((q) => q.id === d.open)?.locked;

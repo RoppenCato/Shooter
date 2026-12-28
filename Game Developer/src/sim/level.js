@@ -233,7 +233,10 @@ export function readLevel(data, plans = PLANS) {
       // A hidden door (kind "secret") looks like what it is in ("look": a wine rack, a bookcase, a wall of stone):
       // nobody but the player opens it, and the outlaws know no way through it until he has.
       const secret = d.kind === 'secret';
-      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : secret ? 'secret' : 'door', side: alongX ? 's' : 'e', alongX, locked: raw.locks?.[d.id ?? `door${k + 1}`] ?? d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y + up, y1: d.y + up + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
+      // A door the plan leaves standing open is shut where a level locks it (it stood open and locked at once, and the key shut it).
+      const locked = raw.locks?.[d.id ?? `door${k + 1}`] ?? d.locked ?? null;
+      const open = !!d.open && !locked;
+      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : secret ? 'secret' : 'door', side: alongX ? 's' : 'e', alongX, locked, open, width: w, height: h, y0: d.y + up, y1: d.y + up + h, solid: !open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
       if (d.stays) door.stays = true; // once open it is never shut again
       if (typeof d.hint === 'string') door.hint = d.hint; // what the screen says of its lock
       if (d.beam) door.beam = d.beam; // how thick the sunbeam through it is, 1 if not said
@@ -858,10 +861,10 @@ export function readLevel(data, plans = PLANS) {
   // The parts of a long level (src/sim/parts.js has the form).
   const parts = [];
   for (const [n, q] of (data.parts ?? []).entries()) {
-    const d = q?.done ?? {};
-    const good = typeof q?.said === 'string' && ((d.key && PICKUPS[`key-${d.key}`]) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at));
+    const ends = Array.isArray(q?.done) ? q.done : [q?.done ?? {}];
+    const good = typeof q?.said === 'string' && ends.length && ends.every((d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at));
     if (!good) say(`Part number ${n + 1} needs "said" (what he is to do) and "done": a "key", an outlaw who is "down", a locked door that is "open", a rope one has to "pull", or a place "at": [west, north, east, south].`);
-    else parts.push({ said: q.said, done: { ...d } });
+    else parts.push({ said: q.said, done: Array.isArray(q.done) ? ends.map((d) => ({ ...d })) : { ...ends[0] } });
   }
 
   // Places where E opens a page of the menu: the board and the rack at home. { id, at, y, text, opens }.

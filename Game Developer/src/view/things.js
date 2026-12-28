@@ -178,6 +178,9 @@ export function makeThings(scene, glowTexture) {
     },
     'key-iron': key(M.iron),
     'key-brass': key(M.brass),
+    'key-gate': key(M.iron),
+    'key-silver': key(M.steel),
+    'key-gold': key(M.brass),
   };
   // His shapes by the game's own names, each with how it floats (`show`), and their one paint.
   const his = {};

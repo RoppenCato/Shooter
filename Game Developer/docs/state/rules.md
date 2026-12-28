@@ -82,6 +82,8 @@ built so, and the others follow when Robin says the length is right.
 - **Parts** (`sim/parts.js`): a level's `parts: [{ said, done }]`, `done` one of `{ key }`, `{ down: 'an outlaw' }`, `{ open:
   'a door' }`, `{ at: [west, north, east, south] }`. The corner of the screen says one part at a time; after the last one, the
   wanted man. A part that is done before its turn is passed over.
+  `done` may be a list of these: any one ends the part (the front door's key, or a way in he found himself). A part done before its turn is passed over.
+- **Keys**: brass, iron, gate, silver, gold (`src/data/pickups.js`). A door the house's plan leaves standing open is shut where a level locks it.
 - **He gets up where the last part ended**: 1.5 s after a part is done with nobody shooting at him, his feet on the ground and
   his hands free (`rest`), the whole game is kept (`keepPlace`) and the screen says so. When he falls, "Get up" goes on from
   there: who is down stays down, what is found stays found, 60 health and 18 spare rounds at the least. "From the start" is
@@ -581,7 +583,7 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   (a test holds it). On the mesa: the gatehouse, the stable, the bath house, the chapel with its bell tower, the
   pavilion on the north headland, a fountain, trees. The hotel is 46 by 26 m on four floors and a roof. The
   basement: storage, the wine cellar, the engine room (the boiler and a steam engine), the vault behind bars
-  with the iron key. The ground floor: a veranda with tables, the lobby open through three floors with
+  with the ballroom's key. The ground floor: a veranda with tables, the lobby open through three floors with
   galleries, the reception desk, the grand stairs, the restaurant, the kitchen (its door in the west wall), the
   saloon (a side door east), the office. The first floor (since 2026-12-27, after Robin's list of places and
   Virgil, AD's map): west a ballroom two floors high with a bar, a buffet and its own stair up to the band's
@@ -606,6 +608,10 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   (Robin, 2026-12-27: "fill it with enemies"), the last of them Colonel Rook: every part of the house has its
   man or two, and a man of a room is on a short leash (5 to 10 m) so that he keeps to his room and its door;
   34 pickups; 8 hidden places; par 780 s. Every number and name in it is mine.
+  **Longer since 2026-12-28** (Robin: "Make the other levels longer. THis was a great change."; how is mine): four keys, nine parts. The house is locked, and the gatekeeper
+  Lyle Fenn has its key (brass; it fits all seven doors; a shutter, the coal chute or a tunnel lead in as well, and then that part is passed over) · the guest book on the
+  desk (E) says who has the vault's key · Deacon Sloane, in the chapel (silver) · the vault, where the ballroom's key lies (gold) · Captain Lorne, locked in the ballroom,
+  has the colonel's (iron) · the colonel. 47 outlaws, par 18 minutes. A test holds the order of the keys. Picture: `docs/shots/206`.
 - **The Noon Train** (noon), since 2026-12-26: eleven cars, 163 m, running north. From the rear: the caboose
   (he starts in it), the stock car (two horses in its stalls, a gunman), the box car (two gunmen, one at its
   open door), the flat car of sawn timber (a shotgunner), the passenger car with its seats (two gunmen, and a
@@ -666,13 +672,14 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | Lantern Gulch, the long one (6 seeds on Gunslinger, one each on the others; the belt only) | 1 of 1 / 6 of 6 / 1 of 1 | 5:31 | 12:00 |
 | The Noon Train, before 2026-12-28 | 16 / 16 / 16 | 1:00 | 7:00 |
 | The Noon Train, sixteen cars (6 seeds on Gunslinger, one each on the others; the belt only) | 1 of 1 / 6 of 6 / 1 of 1 | 2:58 | 11:00 |
-| The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
+| The Canyon Queen, before 2026-12-28 | 16 / 16 / 14 | 4:11 | 13:00 |
+| The Canyon Queen with its keys (6 seeds on Gunslinger, one on Desperado; the belt only) | – / 6 of 6 / 1 of 1 | 5:23 | 18:00 |
 | Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
 | The Paper Circus, before 2026-12-28 | 16 / 15 / 16 | 5:59 | 10:00 |
 | The Paper Circus with the Grand Tent (6 seeds, only the knife and what is on the belt) | 6 / 6 / 2 of 6 | 14:18 | 18:00 |
 
-**The Canyon Queen has grown hard for the bot**: with the belt and the tougher bosses it clears 10 of 16 on Gunslinger (2026-12-28; the same games before and after
-the circus's change). It falls outside and in the lobby in the first three minutes. To be eased when that level is made longer.
+**The Canyon Queen was hard for the bot** (10 of 16 on Gunslinger on 2026-12-28: it fell on the drive and in the lobby in the first three minutes). Since the same day
+the men of the rooms keep to their rooms (`keeps`), the bridge's man has a six-shooter for a rifle, and rounds and tonic lie by the bridge and in the gatehouse: 7 of 7.
 
 With the doors mended the outlaws came from more sides, and the hotel read 16 / 15 / 10 and the lake 16 / 12 / 6. Eased
 the same day (mine): the lake lost four men (the fair's east, two in the yard, one in the vats) and the coopers' rifle

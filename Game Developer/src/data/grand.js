@@ -761,7 +761,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
       t.wall('z', s * 9, -Z, 1.3, y, top, [arch(y, -3.3, 1.4, 2.3), arch(y, 0, 2.0, 2.4)], wing(WEAR.hall));
       // South of the corridor: the ballroom on both floors (west); the games room, and over it the suite (east).
       const room = s < 0 ? (y === F1 ? WEAR.ball : WEAR.ballTop) : y === F1 ? WEAR.games : WEAR.suite;
-      t.wall('z', s * 9, 1.3, Z, y, top, y === F1 ? [door(y, s < 0 ? 11.6 : 8.6, { open: true })] : [], wing(room));
+      t.wall('z', s * 9, 1.3, Z, y, top, y === F1 ? [s < 0 ? door(y, 11.6, { id: 'dance side', open: true }) : door(y, 8.6, { open: true })] : [], wing(room));
     }
   }
   // Its front wall: the great door, tall windows, the balcony's door above.
@@ -1044,7 +1044,7 @@ const hotel = plan('The grand hotel', [X * 2, 21, 34.4], { coat: '#cdb98f', post
         t.wall('x', zs, GX, X, y, top, [door(y, 20.6, { id: 'lounge', w: 1.4, h: 2.3 })], { w: WO, a: WEAR.smoke });
         t.wall('z', GX, 1.2, Z, y, top, [door(y, 10.6, { open: true })], { a: WEAR.games, b: WEAR.smoke });
       } else {
-        const way = suite ? door(y, 16, { id: 'suite', w: 1.3, locked: 'iron' }) : floor ? door(y, -16, { open: true }) : door(y, -16, { w: 2.0, h: 2.4, open: true });
+        const way = suite ? door(y, 16, { id: 'suite', w: 1.3, locked: 'iron' }) : floor ? door(y, -16, { id: 'band', open: true }) : door(y, -16, { id: 'dance', w: 2.0, h: 2.4, open: true });
         t.wall('x', 1.2, xa, xb, y, top, [way], { a: hall, b: big });
         t.wall('x', zs, xa, xb, y, top, [0, 1, 2].map((k) => (ball && floor === 0 && k === 1 ? door(y, -16, { id: 'ballroom', w: 1.6, h: 2.3 }) : win(k))), { w: WO, a: big });
       }
