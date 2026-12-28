@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>all souls: the stone below</title><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+// The stone and the marks under All Souls: work\souls\<name>.png (made .webp by tools\sheet-pack.py) and marks.json; work\souls\see.png: each square twice by twice, and the marks on stone.  Virgil, AD.
+import { tile, sheet, SMALL, SHEET } from './lib/souls/paint.js';
+import { log, save, done } from './lib/boot.js';
+const S = 512, c = document.getElementById('c'), x = c.getContext('2d'), T = {}; for (const n of ['wall', 'floor', 'rough', 'mud']) { T[n] = tile(n, S); await save(T[n], `work/souls/${n}.png`); }
+const M = sheet(); await save(M, 'work/souls/marks.png'); await fetch('/save?file=out/depths/models/souls/marks.json', { method: 'POST', body: JSON.stringify({ file: 'marks.webp', madeBy: 'Virgil, AD', made: '2026-12-28', sheet: SHEET, marks: Object.fromEntries(Object.entries(SMALL).map(([k, v]) => [k, { px: v.px, m: v.m }])) }) });
+c.width = 2048; c.height = 1024 + 512; Object.values(T).forEach((t, i) => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) x.drawImage(t, (i % 4) * 512 + a * 256, b * 256, 256, 256); x.drawImage(t, (i % 4) * 512, 512); }); x.fillStyle = '#5d6058'; x.fillRect(0, 1024, 2048, 512); x.drawImage(M, 0, 1024); await save(c, 'work/souls/see.png'); log('painted'); done();
+</script>

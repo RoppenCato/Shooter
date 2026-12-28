@@ -4,11 +4,11 @@ Virgil, AD, 2026-12-28. Robin: "Go through the levels one by one and see what im
 signs, no trim, no curtains; the rooms have plain brown walls and the street is one flat colour." All of it is **mine** until Robin has judged it. `before-after.jpg`.
 Nothing here belongs to only one of the three looks: whichever Robin picks, it stays.
 
-- **Boards on the false fronts**: Lake View (hotel, hot baths, dry rooms), Mrs. Pruitt (board and bed, no dogs, no river men), Valley Water Co. ("The dam is safe"), Dry Goods
+- **Boards on the false fronts**: Lake View (hotel, hot baths, dry rooms), Mrs. Haskell (board and bed, no dogs, no river men), Valley Water Co. ("The dam is safe"), Dry Goods
   ("Everything must go"), Assay Office, High & Dry (the saloon), Iron & Wheels, and Low Water Lumber painted on the mill. A sign swings before each house. The town's own board
   stands on the road in: population 163, 88, 41. The names are mine; Robin may rename any of them.
 - **Notices** by the doors: the crack is quite small, wagons leave daily, a good house for eleven dollars, Enoch Tarr wanted.
-- **Wallpaper** in every room: roses in the hotel and the saloon, a vine at Mrs. Pruitt's and the water company's, stars at the assay office, old newspapers in the smithy and the store.
+- **Wallpaper** in every room: roses in the hotel and the saloon, a vine at Mrs. Haskell's and the water company's, stars at the assay office, old newspapers in the smithy and the store.
   On the ground floors the brown line of an old flood runs round every wall, inside and out, at 1.6 metres. A board on the lamp post says "The water, May 1868".
   Pale marks where pictures hung, and here and there paper that has let go: the people are leaving.
 - **Windows**: a cap and shutters outside (some hang askew, some are gone), lace curtains inside.
