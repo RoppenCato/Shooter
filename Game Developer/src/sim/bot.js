@@ -18,7 +18,7 @@ import { PICKUPS } from '../data/pickups.js';
 
 export function makeBot(skill = {}) {
   // A fair hand, not a machine's: it turns at a person's pace, needs a moment to take a new target in, and its aim wanders a little.
-  return { yaw: null, pitch: 0, targetId: null, lastTarget: null, seenT: 0, lookT: 0, path: null, pathI: 0, repathT: 0, goalKey: '', useT: 0, strafe: 1, strafeT: 0, stuckT: 0, sx: 0, sz: 0, jumpT: 0, turn: skill.turn ?? 5, steady: skill.steady ?? 0.02, reaction: skill.reaction ?? 0.3, wobble: skill.wobble ?? 0.012, err: [0, 0], errT: 0, avoid: {}, rng: makeRng(skill.seed ?? 9), trail: [] };
+  return { yaw: null, pitch: 0, targetId: null, lastTarget: null, seenT: 0, lookT: 0, path: null, pathI: 0, repathT: 0, goalKey: '', useT: 0, strafe: 1, strafeT: 0, stuckT: 0, low: 0, sx: 0, sz: 0, jumpT: 0, turn: skill.turn ?? 5, steady: skill.steady ?? 0.02, reaction: skill.reaction ?? 0.3, wobble: skill.wobble ?? 0.012, err: [0, 0], errT: 0, avoid: {}, rng: makeRng(skill.seed ?? 9), trail: [] };
 }
 
 /** The input for the next step. */
@@ -290,7 +290,9 @@ export function botInput(g, bot, dt) {
     // Not getting anywhere: hop, step aside, look for another way.
     bot.stuckT += dt;
     if (bot.stuckT > 1.2) {
-      if (input.fwd && Math.hypot(p.x - bot.sx, p.z - bot.sz) < 0.4) {
+      const still = input.fwd && Math.hypot(p.x - bot.sx, p.z - bot.sz) < 0.4;
+      if (still && lowAhead(g, bot.yaw)) bot.low = 0.8;
+      else if (still) {
         bot.jumpT = 0.5;
         bot.path = null;
         bot.strafe = -bot.strafe;
@@ -306,7 +308,12 @@ export function botInput(g, bot, dt) {
       bot.sx = p.x;
       bot.sz = p.z;
     }
-    if (bot.jumpT > 0) {
+    // Boards over his head that he goes under only bent: under the seats of the Grand Tent they lie at 1.80 m, and he walked up and
+    // down there for good (2026-12-28).
+    if (bot.low > 0) {
+      bot.low = lowAhead(g, bot.yaw) ? 0.8 : bot.low - dt;
+      input.crouch = true;
+    } else if (bot.jumpT > 0) {
       bot.jumpT -= dt;
       input.jump = p.onGround;
       input.strafe = bot.strafe;
@@ -605,4 +612,12 @@ function chooseGoal(g, bot) {
   const to = !best || bestD >= 500 ? [g.level.parts[g.part]?.done ?? {}].flat().find((q) => q.at)?.at : null;
   if (to) return { x: (to[0] + to[2]) / 2, z: (to[1] + to[3]) / 2, y: to.length > 4 ? to[4] + 1 : p.y };
   return best;
+}
+
+/** Whether there is room a step ahead for a man who bends down, and none for one who stands. */
+function lowAhead(g, yaw) {
+  const p = g.player;
+  if (p.ladder || p.swim) return false;
+  const [x, z] = [p.x - Math.sin(yaw) * 0.4, p.z - Math.cos(yaw) * 0.4];
+  return !!blockedAt(g.world, x, p.y + 0.02, z, p.r, P.standHeight) && !blockedAt(g.world, x, p.y + 0.02, z, p.r, P.crouchHeight);
 }
