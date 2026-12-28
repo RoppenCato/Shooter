@@ -1194,5 +1194,386 @@
    "file": "click_2.ogg",
    "from": "wood_click_f2.wav"
   }
+ ],
+ "organ_full": [
+  {
+   "file": "organ_full_1.ogg",
+   "from": "Rode_Man3Open_10.wav",
+   "hz": 110.03
+  },
+  {
+   "file": "organ_full_2.ogg",
+   "from": "Rode_Man3Open_13.wav",
+   "hz": 130.98
+  },
+  {
+   "file": "organ_full_3.ogg",
+   "from": "Rode_Man3Open_16.wav",
+   "hz": 155.76
+  },
+  {
+   "file": "organ_full_4.ogg",
+   "from": "Rode_Man3Open_19.wav",
+   "hz": 185.38
+  },
+  {
+   "file": "organ_full_5.ogg",
+   "from": "Rode_Man3Open_22.wav",
+   "hz": 219.93
+  },
+  {
+   "file": "organ_full_6.ogg",
+   "from": "Rode_Man3Open_25.wav",
+   "hz": 261.35
+  },
+  {
+   "file": "organ_full_7.ogg",
+   "from": "Rode_Man3Open_28.wav",
+   "hz": 310.71
+  },
+  {
+   "file": "organ_full_8.ogg",
+   "from": "Rode_Man3Open_31.wav",
+   "hz": 369.91
+  },
+  {
+   "file": "organ_full_9.ogg",
+   "from": "Rode_Man3Open_34.wav",
+   "hz": 440.2
+  },
+  {
+   "file": "organ_full_10.ogg",
+   "from": "Rode_Man3Open_37.wav",
+   "hz": 522.69
+  },
+  {
+   "file": "organ_full_11.ogg",
+   "from": "Rode_Man3Open_40.wav",
+   "hz": 621.79
+  },
+  {
+   "file": "organ_full_12.ogg",
+   "from": "Rode_Man3Open_43.wav",
+   "hz": 740.03
+  }
+ ],
+ "organ_pedal": [
+  {
+   "file": "organ_pedal_1.ogg",
+   "from": "Rode_Pedal_01.wav",
+   "hz": 65.28
+  },
+  {
+   "file": "organ_pedal_2.ogg",
+   "from": "Rode_Pedal_04.wav",
+   "hz": 77.69
+  },
+  {
+   "file": "organ_pedal_3.ogg",
+   "from": "Rode_Pedal_07.wav",
+   "hz": 92.53
+  },
+  {
+   "file": "organ_pedal_4.ogg",
+   "from": "Rode_Pedal_10.wav",
+   "hz": 109.82
+  },
+  {
+   "file": "organ_pedal_5.ogg",
+   "from": "Rode_Pedal_13.wav",
+   "hz": 130.68
+  },
+  {
+   "file": "organ_pedal_6.ogg",
+   "from": "Rode_Pedal_16.wav",
+   "hz": 155.55
+  }
+ ],
+ "pizz": [
+  {
+   "file": "pizz_1.ogg",
+   "from": "VlnEns_Pizz_G2_v2_rr1.wav",
+   "hz": 197.48
+  },
+  {
+   "file": "pizz_2.ogg",
+   "from": "VlnEns_Pizz_A2_v2_rr1.wav",
+   "hz": 218.37
+  },
+  {
+   "file": "pizz_3.ogg",
+   "from": "VlnEns_Pizz_B2_v2_rr1.wav",
+   "hz": 245.09
+  },
+  {
+   "file": "pizz_4.ogg",
+   "from": "VlnEns_Pizz_D3_v2_rr1.wav",
+   "hz": 293.31
+  },
+  {
+   "file": "pizz_5.ogg",
+   "from": "VlnEns_Pizz_F#3_v2_rr1.wav",
+   "hz": 371.96
+  },
+  {
+   "file": "pizz_6.ogg",
+   "from": "VlnEns_Pizz_A3_v2_rr1.wav",
+   "hz": 437.84
+  },
+  {
+   "file": "pizz_7.ogg",
+   "from": "VlnEns_Pizz_C4_v2_rr1.wav",
+   "hz": 524.13
+  },
+  {
+   "file": "pizz_8.ogg",
+   "from": "VlnEns_Pizz_E4_v2_rr1.wav",
+   "hz": 650.98
+  },
+  {
+   "file": "pizz_9.ogg",
+   "from": "VlnEns_Pizz_G4_v2_rr1.wav",
+   "hz": 779.99
+  },
+  {
+   "file": "pizz_10.ogg",
+   "from": "VlnEns_Pizz_B4_v2_rr1.wav",
+   "hz": 979.19
+  },
+  {
+   "file": "pizz_11.ogg",
+   "from": "VlnEns_Pizz_D5_v2_rr1.wav",
+   "hz": 1167.07
+  }
+ ],
+ "pizz_low": [
+  {
+   "file": "pizz_low_1.ogg",
+   "from": "pizzT_C1_v2_RR1.wav",
+   "hz": 65.65
+  },
+  {
+   "file": "pizz_low_2.ogg",
+   "from": "pizzT_E1_v2_RR1.wav",
+   "hz": 82.43
+  },
+  {
+   "file": "pizz_low_3.ogg",
+   "from": "pizzT_G1_v2_RR1.wav",
+   "hz": 97.78
+  },
+  {
+   "file": "pizz_low_4.ogg",
+   "from": "pizzT_B1_v2_RR1.wav",
+   "hz": 122.26
+  },
+  {
+   "file": "pizz_low_5.ogg",
+   "from": "pizzT_D2_v2_RR1.wav",
+   "hz": 144.84
+  },
+  {
+   "file": "pizz_low_6.ogg",
+   "from": "pizzT_F2_v2_RR1.wav",
+   "hz": 174.05
+  },
+  {
+   "file": "pizz_low_7.ogg",
+   "from": "pizzT_A2_v2_RR1.wav",
+   "hz": 219.07
+  },
+  {
+   "file": "pizz_low_8.ogg",
+   "from": "pizzT_C3_v2_RR1.wav",
+   "hz": 262.61
+  },
+  {
+   "file": "pizz_low_9.ogg",
+   "from": "pizzT_E3_v2_RR1.wav",
+   "hz": 327.44
+  },
+  {
+   "file": "pizz_low_10.ogg",
+   "from": "pizzT_G3_v2_RR1.wav",
+   "hz": 384.41
+  }
+ ],
+ "shiver_low": [
+  {
+   "file": "shiver_low_1.ogg",
+   "from": "trem_C1_v2_1.wav",
+   "hz": 64.86
+  },
+  {
+   "file": "shiver_low_2.ogg",
+   "from": "trem_E1_v2_1.wav",
+   "hz": 82.08
+  },
+  {
+   "file": "shiver_low_3.ogg",
+   "from": "trem_G1_v2_1.wav",
+   "hz": 98.15
+  },
+  {
+   "file": "shiver_low_4.ogg",
+   "from": "trem_D2_v2_1.wav",
+   "hz": 146.36
+  },
+  {
+   "file": "shiver_low_5.ogg",
+   "from": "trem_F2_v2_1.wav",
+   "hz": 174.39
+  },
+  {
+   "file": "shiver_low_6.ogg",
+   "from": "trem_A2_v2_1.wav",
+   "hz": 219.7
+  },
+  {
+   "file": "shiver_low_7.ogg",
+   "from": "trem_C3_v2_1.wav",
+   "hz": 261.57
+  },
+  {
+   "file": "shiver_low_8.ogg",
+   "from": "trem_E3_v2_1.wav",
+   "hz": 330.87
+  }
+ ],
+ "bassoon": [
+  {
+   "file": "bassoon_1.ogg",
+   "from": "PSBassoon_G1_v2_1.wav",
+   "hz": 98
+  },
+  {
+   "file": "bassoon_2.ogg",
+   "from": "PSBassoon_A1_v2_1.wav",
+   "hz": 109.97
+  },
+  {
+   "file": "bassoon_3.ogg",
+   "from": "PSBassoon_C2_v2_1.wav",
+   "hz": 130.81
+  },
+  {
+   "file": "bassoon_4.ogg",
+   "from": "PSBassoon_G2_v2_1.wav",
+   "hz": 196.01
+  },
+  {
+   "file": "bassoon_5.ogg",
+   "from": "PSBassoon_A2_v2_1.wav",
+   "hz": 220
+  },
+  {
+   "file": "bassoon_6.ogg",
+   "from": "PSBassoon_C3_v2_1.wav",
+   "hz": 261.6
+  },
+  {
+   "file": "bassoon_7.ogg",
+   "from": "PSBassoon_E3_v2_1.wav",
+   "hz": 329.87
+  },
+  {
+   "file": "bassoon_8.ogg",
+   "from": "PSBassoon_G3_v2_1.wav",
+   "hz": 392
+  },
+  {
+   "file": "bassoon_9.ogg",
+   "from": "PSBassoon_A3_v2_1.wav",
+   "hz": 439.61
+  },
+  {
+   "file": "bassoon_10.ogg",
+   "from": "PSBassoon_C4_v2_1.wav",
+   "hz": 523.24
+  }
+ ],
+ "bassoon_short": [
+  {
+   "file": "bassoon_short_1.ogg",
+   "from": "PSBassoon_D1_v2_rr1.wav",
+   "hz": 73.4
+  },
+  {
+   "file": "bassoon_short_2.ogg",
+   "from": "PSBassoon_F1_v2_rr1.wav",
+   "hz": 87.26
+  },
+  {
+   "file": "bassoon_short_3.ogg",
+   "from": "PSBassoon_A1_v2_rr1.wav",
+   "hz": 109.92
+  },
+  {
+   "file": "bassoon_short_4.ogg",
+   "from": "PSBassoon_C2_v2_rr1.wav",
+   "hz": 130.99
+  },
+  {
+   "file": "bassoon_short_5.ogg",
+   "from": "PSBassoon_E2_v2_rr1.wav",
+   "hz": 164.62
+  },
+  {
+   "file": "bassoon_short_6.ogg",
+   "from": "PSBassoon_G2_v2_rr1.wav",
+   "hz": 196.17
+  },
+  {
+   "file": "bassoon_short_7.ogg",
+   "from": "PSBassoon_A2_v2_rr1.wav",
+   "hz": 219.94
+  },
+  {
+   "file": "bassoon_short_8.ogg",
+   "from": "PSBassoon_C3_v2_rr1.wav",
+   "hz": 261.38
+  },
+  {
+   "file": "bassoon_short_9.ogg",
+   "from": "PSBassoon_E3_v2_rr1.wav",
+   "hz": 329.48
+  },
+  {
+   "file": "bassoon_short_10.ogg",
+   "from": "PSBassoon_G3_v2_rr1.wav",
+   "hz": 392.34
+  },
+  {
+   "file": "bassoon_short_11.ogg",
+   "from": "PSBassoon_C4_v2_rr1.wav",
+   "hz": 523.61
+  }
+ ],
+ "timp": [
+  {
+   "file": "timp_1.ogg",
+   "from": "Timpani1_Hit_v3_rr1_Sum.wav",
+   "hz": 89.7
+  },
+  {
+   "file": "timp_2.ogg",
+   "from": "Timpani2_Hit_v4_rr1_Sum.wav",
+   "hz": 122.3
+  },
+  {
+   "file": "timp_3.ogg",
+   "from": "Timpani3_Hit_v4_rr1_Sum.wav",
+   "hz": 142.8
+  },
+  {
+   "file": "timp_4.ogg",
+   "from": "Timpani4_Hit_v4_rr1_Sum.wav",
+   "hz": 169.6
+  },
+  {
+   "file": "timp_5.ogg",
+   "from": "Timpani5_Hit_v4_rr1_Sum.wav",
+   "hz": 191.9
+  }
  ]
 }

@@ -1,0 +1,18 @@
+{
+  "name": "fright_breath",
+  "category": "wave-19-all-souls",
+  "gain": 0.372,
+  "use": "fright breath: his lantern gutters (0), somebody breathes in (0.25) and slowly out (1.1 to 2.3) at his left ear, the lantern takes again at 2.6 s. Both files at the same moment, 1 to the left and 2 to the right (`pair`), at the ear. Everything else 6 dB down while it lasts",
+  "variations": [
+    {
+      "file": "fright_breath_1.wav",
+      "seconds": 2.9,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "fright_breath_2.wav",
+      "seconds": 2.9,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "oil_burn",
+  "category": "wave-19-all-souls",
+  "gain": 0.502,
+  "use": "lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
+  "variations": [
+    {
+      "file": "oil_burn_1.wav",
+      "seconds": 5,
+      "peak_dbfs": -1
+    }
+  ]
+}

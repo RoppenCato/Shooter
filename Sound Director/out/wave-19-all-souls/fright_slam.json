@@ -1,0 +1,13 @@
+{
+  "name": "fright_slam",
+  "category": "wave-19-all-souls",
+  "gain": 1,
+  "use": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6",
+  "variations": [
+    {
+      "file": "fright_slam_1.wav",
+      "seconds": 1.99,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+ "about": "what tools\\sfx-small.js does with this set: [rate, quality] for single sounds; loops: [rate, quality, played twice at once]; pair: file 1 left and file 2 right, together",
+ "single": [
+  24000,
+  "2"
+ ],
+ "own": {
+  "crow_far": [
+   16000,
+   "2"
+  ],
+  "gate_far": [
+   16000,
+   "2"
+  ],
+  "chain_far": [
+   16000,
+   "2"
+  ],
+  "fright_bell": [
+   16000,
+   "2"
+  ],
+  "oil_break": [
+   32000,
+   "2"
+  ],
+  "lantern_on": [
+   32000,
+   "2"
+  ],
+  "lantern_off": [
+   32000,
+   "2"
+  ],
+  "keys_ring": [
+   32000,
+   "2"
+  ],
+  "fright_slam": [
+   32000,
+   "2"
+  ]
+ },
+ "loops": {
+  "graves_air": [
+   16000,
+   "1",
+   true
+  ],
+  "cata_air": [
+   16000,
+   "1",
+   true
+  ],
+  "deep_air": [
+   16000,
+   "1",
+   true
+  ],
+  "nave_air": [
+   16000,
+   "1",
+   true
+  ],
+  "oil_burn": [
+   16000,
+   "1"
+  ],
+  "organ_loft": [
+   24000,
+   "2"
+  ]
+ },
+ "pair": [
+  "fright_breath"
+ ]
+}

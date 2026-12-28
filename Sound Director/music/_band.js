@@ -11,13 +11,15 @@
 const fs = require('fs'), { spawnSync } = require('child_process'), K = require('../tools/sfxkit.js'), FF = require('../tools/paths.json').ffmpeg;
 const DIR = 'music/samples/band/', BAND = JSON.parse(fs.readFileSync(require('path').join(__dirname, 'samples/band/band.json'), 'utf8'));
 // hands and boots, from music\samples\ (the ones The whistler has); `made` parts (music\_hands.js: guitar, whistle, the gang) are put in with part.put
+BAND.bell = [{ file: '../../../sfx/ref/graves/bell_0830.flac', hz: 360 }];     // a real church bell, one stroke, tuned to the song (sfx\ref\README.md)
 BAND.clap = [1, 2, 3].map((n) => ({ file: `../clap${n}.wav` })); BAND.stomp = [1, 2].map((n) => ({ file: `../stomp${n}.wav` }));
 const midi = (t) => { const m = /^([a-g])(#|b)?(\d)$/.exec(t); if (!m) throw new Error('not a note: ' + t); return 12 * (Number(m[3]) + 1) + { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
 const hz = (t) => 440 * Math.pow(2, (midi(t) - 69) / 12);
 const up = (t, oct) => t.replace(/\d$/, (d) => Number(d) + oct);
 // how each one starts and lets go: ms in, ms out, ms in when slurred
-const HAND = { fiddle: [12, 150, 55], horn: [15, 190, 60], horn_loud: [12, 190, 60], cello: [18, 220, 70], cello_short: [1, 90, 1], clarinet_short: [0.5, 80, 0.5], trombone: [8, 140, 45], xylo: [0.5, 200, 0.5], shiver: [250, 500, 250], bass: [15, 200, 60], clarinet: [12, 130, 45], piano: [0.5, 260, 0.5], organ: [60, 320, 90], trumpet: [8, 140, 40], trumpet_short: [0.5, 90, 0.5], fiddle_short: [0.5, 80, 0.5], bass_pluck: [0.5, 90, 0.5], trombone_short: [0.5, 100, 0.5] };
-const STRUCK = /_short$|_pluck$|^piano$|^xylo$/;
+const HAND = { fiddle: [12, 150, 55], horn: [15, 190, 60], horn_loud: [12, 190, 60], cello: [18, 220, 70], cello_short: [1, 90, 1], clarinet_short: [0.5, 80, 0.5], trombone: [8, 140, 45], xylo: [0.5, 200, 0.5], shiver: [250, 500, 250], bass: [15, 200, 60], clarinet: [12, 130, 45], piano: [0.5, 260, 0.5], organ: [60, 320, 90], trumpet: [8, 140, 40], trumpet_short: [0.5, 90, 0.5], fiddle_short: [0.5, 80, 0.5], bass_pluck: [0.5, 90, 0.5], trombone_short: [0.5, 100, 0.5],
+  organ_full: [22, 170, 60], organ_pedal: [30, 220, 80], shiver_low: [250, 500, 250], bassoon: [12, 130, 45], bassoon_short: [0.5, 80, 0.5], pizz: [0.5, 160, 0.5], pizz_low: [0.5, 200, 0.5], timp: [0.5, 500, 0.5], bell: [0.5, 900, 0.5] };
+const STRUCK = /_short$|_pluck$|^piano$|^xylo$|^pizz|^timp$|^bell$/;
 // the ear's measure of a part while it plays: 400 ms blocks, high-passed and lifted on top, the quiet ones left out
 function heard(x) { const y = K.hishelf(K.hp(x, 90), 1500, 4), w = K.n(400), e = []; for (let i = 0; i + w <= y.length; i += w >> 1) { const r = K.rms(y.subarray(i, i + w)); if (r > 1e-6) e.push(r * r); }
   if (!e.length) return -99; const m = e.reduce((a, b) => a + b, 0) / e.length, k = e.filter((a) => a > m * 0.1); return 10 * Math.log10(k.reduce((a, b) => a + b, 0) / k.length); }

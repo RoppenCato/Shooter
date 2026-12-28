@@ -1,0 +1,497 @@
+{
+  "about": "The wave-19-all-souls sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-28T17:15:57.248Z",
+  "sounds": {
+    "graves_air": {
+      "files": [
+        "graves_air_1.wav"
+      ],
+      "seconds": [
+        28
+      ],
+      "loud_db": -14,
+      "target_db": -27,
+      "use": "All Souls, out of doors: the hill at night, wind in the yews, boughs that squeak. A loop of 28 s with one side: play it twice",
+      "loop": true,
+      "gain": 0.065,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -27 dB relative to it"
+    },
+    "cata_air": {
+      "files": [
+        "cata_air_1.wav"
+      ],
+      "seconds": [
+        28
+      ],
+      "loud_db": -11.1,
+      "target_db": -24,
+      "use": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air",
+      "loop": true,
+      "gain": 0.066,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -24 dB relative to it"
+    },
+    "deep_air": {
+      "files": [
+        "deep_air_1.wav"
+      ],
+      "seconds": [
+        28
+      ],
+      "loud_db": -16.6,
+      "target_db": -25,
+      "use": "the lower dungeon, the old prison: lower, wider, wet; black water, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air",
+      "loop": true,
+      "gain": 0.111,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
+    },
+    "nave_air": {
+      "files": [
+        "nave_air_1.wav"
+      ],
+      "seconds": [
+        28
+      ],
+      "loud_db": -13,
+      "target_db": -25,
+      "use": "the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice",
+      "loop": true,
+      "gain": 0.073,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
+    },
+    "organ_loft": {
+      "files": [
+        "organ_loft_1.wav"
+      ],
+      "seconds": [
+        40.96
+      ],
+      "loud_db": -10.2,
+      "target_db": -8,
+      "use": "the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6",
+      "loop": true,
+      "gain": 0.376,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "organ_stop": {
+      "files": [
+        "organ_stop_1.wav"
+      ],
+      "seconds": [
+        3.599
+      ],
+      "loud_db": -10.9,
+      "target_db": -1,
+      "use": "the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m",
+      "gain": 0.913,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -1 dB relative to it"
+    },
+    "crow_far": {
+      "files": [
+        "crow_far_1.wav",
+        "crow_far_2.wav",
+        "crow_far_3.wav"
+      ],
+      "seconds": [
+        0.902,
+        1.462,
+        1.298
+      ],
+      "loud_db": -8,
+      "target_db": -20,
+      "use": "the hill: a crow in the dead trees. One every 20 to 50 s, placed 20 m or more away, reach 25 m",
+      "gain": 0.073,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "gate_far": {
+      "files": [
+        "gate_far_1.wav",
+        "gate_far_2.wav",
+        "gate_far_3.wav"
+      ],
+      "seconds": [
+        1.439,
+        1.07,
+        1.534
+      ],
+      "loud_db": -11.3,
+      "target_db": -21,
+      "use": "the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
+      "gain": 0.096,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
+    },
+    "stone_shift": {
+      "files": [
+        "stone_shift_1.wav",
+        "stone_shift_2.wav",
+        "stone_shift_3.wav"
+      ],
+      "seconds": [
+        1.494,
+        1.455,
+        1.255
+      ],
+      "loud_db": -10.7,
+      "target_db": -17,
+      "use": "the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone",
+      "gain": 0.141,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    },
+    "chain_far": {
+      "files": [
+        "chain_far_1.wav",
+        "chain_far_2.wav",
+        "chain_far_3.wav"
+      ],
+      "seconds": [
+        1.297,
+        1.454,
+        2.1
+      ],
+      "loud_db": -16,
+      "target_db": -18,
+      "use": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a door of iron, far down. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
+      "gain": 0.232,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+    },
+    "fright_slam": {
+      "files": [
+        "fright_slam_1.wav"
+      ],
+      "seconds": [
+        1.99
+      ],
+      "loud_db": -11.8,
+      "target_db": 2,
+      "use": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6",
+      "gain": 1,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target 2 dB relative to it"
+    },
+    "fright_crows": {
+      "files": [
+        "fright_crows_1.wav"
+      ],
+      "seconds": [
+        4.483
+      ],
+      "loud_db": -10.3,
+      "target_db": -5,
+      "use": "fright crows: they all go up, 5 s. Placed at x, y, z (and up with them), reach 25 m",
+      "gain": 0.537,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "fright_candles": {
+      "files": [
+        "fright_candles_1.wav"
+      ],
+      "seconds": [
+        3.292
+      ],
+      "loud_db": -13.1,
+      "target_db": -9,
+      "use": "fright candles: eleven, the farthest first, the last beside him at 2.8 s, 3.2 s in all. At the ear: the coming nearer is in it",
+      "gain": 0.468,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "fright_ghost": {
+      "files": [
+        "fright_ghost_1.wav"
+      ],
+      "seconds": [
+        4.069
+      ],
+      "loud_db": -12,
+      "target_db": -11,
+      "use": "fright ghost: a sheet, bare feet on stone, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
+      "gain": 0.328,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
+    },
+    "fright_lid": {
+      "files": [
+        "fright_lid_1.wav"
+      ],
+      "seconds": [
+        1.166
+      ],
+      "loud_db": -15.9,
+      "target_db": 3,
+      "use": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5",
+      "gain": 1,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target 3 dB relative to it"
+    },
+    "fright_knock": {
+      "files": [
+        "fright_knock_1.wav"
+      ],
+      "seconds": [
+        2.142
+      ],
+      "loud_db": -11.5,
+      "target_db": -6,
+      "use": "fright knock: three from inside, at 0, 0.8 and 1.6 s. Placed at the coffin, reach 12 m, never under 0.35",
+      "gain": 0.55,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "fright_breath": {
+      "files": [
+        "fright_breath_1.wav",
+        "fright_breath_2.wav"
+      ],
+      "seconds": [
+        2.9,
+        2.9
+      ],
+      "loud_db": -11.1,
+      "target_db": -9,
+      "use": "fright breath: his lantern gutters (0), somebody breathes in (0.25) and slowly out (1.1 to 2.3) at his left ear, the lantern takes again at 2.6 s. Both files at the same moment, 1 to the left and 2 to the right (`pair`), at the ear. Everything else 6 dB down while it lasts",
+      "gain": 0.372,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "fright_bell": {
+      "files": [
+        "fright_bell_1.wav"
+      ],
+      "seconds": [
+        5.759
+      ],
+      "loud_db": -10.4,
+      "target_db": -6,
+      "use": "fright bell: one stroke, far up. Placed at the tower, reach 60 m; under the ground at the ear at 0.4",
+      "gain": 0.485,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
+    },
+    "lid_drag": {
+      "files": [
+        "lid_drag_1.wav",
+        "lid_drag_2.wav"
+      ],
+      "seconds": [
+        2.509,
+        2.506
+      ],
+      "loud_db": -10.6,
+      "target_db": -9,
+      "use": "a stone lid pushed off (the founders' crypt): 2.0 s until it drops. Placed, reach 14 m",
+      "gain": 0.351,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "grave_rise": {
+      "files": [
+        "grave_rise_1.wav",
+        "grave_rise_2.wav",
+        "grave_rise_3.wav",
+        "grave_rise_4.wav"
+      ],
+      "seconds": [
+        1.541,
+        1.524,
+        1.725,
+        1.743
+      ],
+      "loud_db": -11.6,
+      "target_db": -8,
+      "use": "`rises`: he gets up, 1.6 s. 1 and 2 out of earth (the yard, the graves), 3 and 4 out of the wall among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
+      "gain": 0.442,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "keys_ring": {
+      "files": [
+        "keys_ring_1.wav",
+        "keys_ring_2.wav",
+        "keys_ring_3.wav"
+      ],
+      "seconds": [
+        0.272,
+        0.283,
+        0.337
+      ],
+      "loud_db": -16.2,
+      "target_db": -15,
+      "use": "unasked: the turnkey's ring of keys, one with every second step of his while he does not fight. Placed at him, reach 12 m: he is heard before he is seen",
+      "gain": 0.335,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "coffin_slam": {
+      "files": [
+        "coffin_slam_1.wav",
+        "coffin_slam_2.wav",
+        "coffin_slam_3.wav"
+      ],
+      "seconds": [
+        1.294,
+        1.254,
+        1.222
+      ],
+      "loud_db": -11.8,
+      "target_db": -5,
+      "use": "Pell, `enter`: the lid falls to (0) and two steps go off behind the wall. Placed at that coffin, reach 18 m. Any other coffin's lid too",
+      "gain": 0.639,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "coffin_open": {
+      "files": [
+        "coffin_open_1.wav",
+        "coffin_open_2.wav",
+        "coffin_open_3.wav"
+      ],
+      "seconds": [
+        1.43,
+        1.413,
+        1.418
+      ],
+      "loud_db": -10.8,
+      "target_db": -5,
+      "use": "Pell, `creak`: a lid opens slowly, 1.25 s. Placed exactly at that coffin, reach 20 m, never under 0.6: the player must hear WHERE. A real panner (HRTF) for this one if you can. Any other coffin's lid too, at 0.5",
+      "gain": 0.569,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    },
+    "pell_step": {
+      "files": [
+        "pell_step_1.wav",
+        "pell_step_2.wav"
+      ],
+      "seconds": [
+        0.752,
+        0.747
+      ],
+      "loud_db": -12.2,
+      "target_db": -3,
+      "use": "Pell, `step`: the lid thrown back (0), his boots (0.17, 0.42 s). Placed at him, reach 18 m, never under 0.5",
+      "gain": 0.842,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -3 dB relative to it"
+    },
+    "pell_dark": {
+      "files": [
+        "pell_dark_1.wav"
+      ],
+      "seconds": [
+        2.391
+      ],
+      "loud_db": -13.4,
+      "target_db": -7,
+      "use": "Pell, `dark`: a wind through his hall, the lights go near to far, 0.42 to 1.9 s. At the ear",
+      "gain": 0.61,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "lantern_on": {
+      "files": [
+        "lantern_on_1.wav",
+        "lantern_on_2.wav"
+      ],
+      "seconds": [
+        0.766,
+        0.734
+      ],
+      "loud_db": -15.6,
+      "target_db": -14,
+      "use": "`lantern` on: at the ear. The light at 0.45 s",
+      "gain": 0.351,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "lantern_off": {
+      "files": [
+        "lantern_off_1.wav",
+        "lantern_off_2.wav"
+      ],
+      "seconds": [
+        0.18,
+        0.184
+      ],
+      "loud_db": -12.4,
+      "target_db": -16,
+      "use": "`lantern` off: at the ear. The light gone at 0.1 s",
+      "gain": 0.193,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+    },
+    "oil_throw": {
+      "files": [
+        "oil_throw_1.wav",
+        "oil_throw_2.wav"
+      ],
+      "seconds": [
+        0.446,
+        0.442
+      ],
+      "loud_db": -10.9,
+      "target_db": -13,
+      "use": "lamp oil: the bottle leaves his hand, at the ear",
+      "gain": 0.229,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "oil_break": {
+      "files": [
+        "oil_break_1.wav",
+        "oil_break_2.wav"
+      ],
+      "seconds": [
+        0.855,
+        0.963
+      ],
+      "loud_db": -11.4,
+      "target_db": -3,
+      "use": "the bottle breaks and the oil takes fire: where it lands, reach 18 m. oil_burn comes in at 0.4 s",
+      "gain": 0.768,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -3 dB relative to it"
+    },
+    "oil_burn": {
+      "files": [
+        "oil_burn_1.wav"
+      ],
+      "seconds": [
+        5
+      ],
+      "loud_db": -17.7,
+      "target_db": -13,
+      "use": "lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
+      "loop": true,
+      "gain": 0.502,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "oil_out": {
+      "files": [
+        "oil_out_1.wav"
+      ],
+      "seconds": [
+        0.47
+      ],
+      "loud_db": -10.2,
+      "target_db": -15,
+      "use": "the oil has burnt out. Placed, reach 10 m",
+      "gain": 0.168,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    }
+  }
+}

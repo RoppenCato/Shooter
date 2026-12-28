@@ -1,0 +1,177 @@
+{
+  "graves_air": {
+    "target": -27,
+    "max": 28.1,
+    "loop": true,
+    "use": "All Souls, out of doors: the hill at night, wind in the yews, boughs that squeak. A loop of 28 s with one side: play it twice"
+  },
+  "cata_air": {
+    "target": -24,
+    "max": 28.1,
+    "loop": true,
+    "use": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air"
+  },
+  "deep_air": {
+    "target": -25,
+    "max": 28.1,
+    "loop": true,
+    "use": "the lower dungeon, the old prison: lower, wider, wet; black water, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air"
+  },
+  "nave_air": {
+    "target": -25,
+    "max": 28.1,
+    "loop": true,
+    "use": "the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice"
+  },
+  "organ_loft": {
+    "target": -8,
+    "max": 60,
+    "loop": true,
+    "use": "the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6"
+  },
+  "organ_stop": {
+    "target": -1,
+    "max": 6,
+    "use": "the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m"
+  },
+  "crow_far": {
+    "target": -20,
+    "max": 1.6,
+    "even": true,
+    "use": "the hill: a crow in the dead trees. One every 20 to 50 s, placed 20 m or more away, reach 25 m"
+  },
+  "gate_far": {
+    "target": -21,
+    "max": 1.7,
+    "even": true,
+    "use": "the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m"
+  },
+  "stone_shift": {
+    "target": -17,
+    "max": 1.7,
+    "even": true,
+    "use": "the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone"
+  },
+  "chain_far": {
+    "target": -18,
+    "max": 2.3,
+    "even": true,
+    "use": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a door of iron, far down. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m"
+  },
+  "fright_slam": {
+    "target": 2,
+    "max": 2.6,
+    "use": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6"
+  },
+  "fright_crows": {
+    "target": -5,
+    "max": 5.2,
+    "use": "fright crows: they all go up, 5 s. Placed at x, y, z (and up with them), reach 25 m"
+  },
+  "fright_candles": {
+    "target": -9,
+    "max": 3.5,
+    "use": "fright candles: eleven, the farthest first, the last beside him at 2.8 s, 3.2 s in all. At the ear: the coming nearer is in it"
+  },
+  "fright_ghost": {
+    "target": -11,
+    "max": 4.3,
+    "use": "fright ghost: a sheet, bare feet on stone, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m"
+  },
+  "fright_lid": {
+    "target": 3,
+    "max": 2.6,
+    "use": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5"
+  },
+  "fright_knock": {
+    "target": -6,
+    "max": 2.6,
+    "use": "fright knock: three from inside, at 0, 0.8 and 1.6 s. Placed at the coffin, reach 12 m, never under 0.35"
+  },
+  "fright_breath": {
+    "target": -9,
+    "max": 3,
+    "use": "fright breath: his lantern gutters (0), somebody breathes in (0.25) and slowly out (1.1 to 2.3) at his left ear, the lantern takes again at 2.6 s. Both files at the same moment, 1 to the left and 2 to the right (`pair`), at the ear. Everything else 6 dB down while it lasts"
+  },
+  "fright_bell": {
+    "target": -6,
+    "max": 6.2,
+    "use": "fright bell: one stroke, far up. Placed at the tower, reach 60 m; under the ground at the ear at 0.4"
+  },
+  "lid_drag": {
+    "target": -9,
+    "max": 2.7,
+    "even": true,
+    "use": "a stone lid pushed off (the founders' crypt): 2.0 s until it drops. Placed, reach 14 m"
+  },
+  "grave_rise": {
+    "target": -8,
+    "max": 1.8,
+    "even": true,
+    "use": "`rises`: he gets up, 1.6 s. 1 and 2 out of earth (the yard, the graves), 3 and 4 out of the wall among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning"
+  },
+  "keys_ring": {
+    "target": -15,
+    "max": 0.5,
+    "even": true,
+    "use": "unasked: the turnkey's ring of keys, one with every second step of his while he does not fight. Placed at him, reach 12 m: he is heard before he is seen"
+  },
+  "coffin_slam": {
+    "target": -5,
+    "max": 1.4,
+    "even": true,
+    "use": "Pell, `enter`: the lid falls to (0) and two steps go off behind the wall. Placed at that coffin, reach 18 m. Any other coffin's lid too"
+  },
+  "coffin_open": {
+    "target": -5,
+    "max": 1.6,
+    "even": true,
+    "use": "Pell, `creak`: a lid opens slowly, 1.25 s. Placed exactly at that coffin, reach 20 m, never under 0.6: the player must hear WHERE. A real panner (HRTF) for this one if you can. Any other coffin's lid too, at 0.5"
+  },
+  "pell_step": {
+    "target": -3,
+    "max": 1.2,
+    "even": true,
+    "use": "Pell, `step`: the lid thrown back (0), his boots (0.17, 0.42 s). Placed at him, reach 18 m, never under 0.5"
+  },
+  "pell_dark": {
+    "target": -7,
+    "max": 2.7,
+    "use": "Pell, `dark`: a wind through his hall, the lights go near to far, 0.42 to 1.9 s. At the ear"
+  },
+  "lantern_on": {
+    "target": -14,
+    "max": 0.9,
+    "even": true,
+    "use": "`lantern` on: at the ear. The light at 0.45 s"
+  },
+  "lantern_off": {
+    "target": -16,
+    "max": 0.3,
+    "even": true,
+    "use": "`lantern` off: at the ear. The light gone at 0.1 s"
+  },
+  "oil_throw": {
+    "target": -13,
+    "max": 0.6,
+    "even": true,
+    "use": "lamp oil: the bottle leaves his hand, at the ear"
+  },
+  "oil_break": {
+    "target": -3,
+    "max": 1.3,
+    "even": true,
+    "use": "the bottle breaks and the oil takes fire: where it lands, reach 18 m. oil_burn comes in at 0.4 s"
+  },
+  "oil_burn": {
+    "target": -13,
+    "max": 5.1,
+    "loop": true,
+    "use": "lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out"
+  },
+  "oil_out": {
+    "target": -15,
+    "max": 0.9,
+    "use": "the oil has burnt out. Placed, reach 10 m"
+  }
+}

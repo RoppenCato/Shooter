@@ -743,3 +743,7 @@ bolt of the mine's gate; the Canyon Queen's guest book (`sound: 'page'`); the No
 
 **He digs and he climbs** (Wade, GD, 2026-12-28, not pushed when I read it). The ice axe digs a drift away in four blows, one every 0.62 s, the axe landing 0.2 s after the press (event `dug` { left }; with the last, the gate opens and `drift_go` plays).
 Pushing at an edge in the air, up to 0.46 m over his feet, he goes over it by himself (event `over` { mat }), 0.15 to 0.3 s after his jump; he is up after 0.1 s and down about 0.45 s after the event. Sounds: `out\wave-17-dig-climb\`.
+
+**All Souls** (level 9, built before Low Water: Robin, 2026-12-28, "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon."; the plan is `docs\plan-two-levels.md`, the rules `src\data\night.js`, the undertaker `src\data\bosses.js`). A yard with iron gates, six crypts, a dungeon
+on two floors, the cathedral over it. His lantern (F) is the light he can trust. Events: `lantern` { on }, `rises` { id, x, y, z } (1.6 s until he stands), `fright` { what, x, y, z, from, to, time } (slam 0.7 s, crows 5, candles 3.2 farthest first, ghost 4, lid 1.2, knock 2.4, breath 2.6, bell 6; at least 9 s apart), and
+Pell's `boss`: enter (when the lid is shut), creak (1.25 s before he is out), step, load, dark. Sounds: `out\wave-19-all-souls\`.

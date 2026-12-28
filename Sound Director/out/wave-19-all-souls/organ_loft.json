@@ -1,0 +1,13 @@
+{
+  "name": "organ_loft",
+  "category": "wave-19-all-souls",
+  "gain": 0.376,
+  "use": "the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6",
+  "variations": [
+    {
+      "file": "organ_loft_1.wav",
+      "seconds": 40.96,
+      "peak_dbfs": -1
+    }
+  ]
+}

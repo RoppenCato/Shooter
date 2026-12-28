@@ -1,0 +1,13 @@
+{
+  "name": "fright_knock",
+  "category": "wave-19-all-souls",
+  "gain": 0.55,
+  "use": "fright knock: three from inside, at 0, 0.8 and 1.6 s. Placed at the coffin, reach 12 m, never under 0.35",
+  "variations": [
+    {
+      "file": "fright_knock_1.wav",
+      "seconds": 2.142,
+      "peak_dbfs": -1
+    }
+  ]
+}

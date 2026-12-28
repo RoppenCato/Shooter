@@ -35,6 +35,7 @@ on to step 1. Measure a library sound's band shares before it ships for a phone 
   itch.io packs that allow use in games). **List each download for Robin (name, source, licence, size) and wait for his
   yes.** Each pack goes into its own new folder under `sfx\<category>\ref\`, unchanged, with a credits README. Never a
   site that needs a sign-in or a terms click.
+  **BigSoundBank: read its pages, never fetch its files**: it asks AI assistants not to. Give Robin the pages. Read a new site's `robots.txt` before its first file.
 
 ## 2. Get the recordings ready
 

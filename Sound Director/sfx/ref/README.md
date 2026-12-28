@@ -440,3 +440,31 @@ Nothing was downloaded.
 | --- | --- |
 | the ice axe into a drift (`dug`) | `library\step_snow_b_1` to `4.wav` and `snow\snowB_1`, `4.wav` at 0.7 to 1.3, `kenney\impactSoft_heavy_000` to `004.ogg`, `impactWood_medium_001` to `004.ogg` (the shaft); the powder is noise |
 | over a fence (`over`) | `flesh\slap_02`, `06.flac` at 0.56 to 0.66 (his palms), `kenney\impactWood_medium_000` to `004.ogg`, `impactSoft_heavy_000` to `002.ogg`, `cloth1`, `2`, `4.ogg`, `handleSmallLeather`, `handleSmallLeather2`, `clothBelt.ogg`, `footstep_wood_001` to `003.ogg` (the boot), `bsb\bsb_1103.ogg` at 9.88, 21.13 and 19.8 s (what I take for three out-breaths) |
+
+## `water\` and `graves\` (2026-12-28, waves 18 and 19)
+
+| File | What it is | Origin, licence |
+| --- | --- | --- |
+| `water\bsb_0651.ogg` | "Stir in water #2", water stirred by hand in a sink, from the Survival game's fishing set | BigSoundBank 0651, Joseph Sardin, CC0; was on this PC |
+| `water\tree_creak.flac` | a tree that creaks | AntumDeluge, from Department64, OpenGameArt (node 132362), CC0; was on this PC |
+| `water\wave_01` to `wave_04.flac` | single waves | jasinski (Freesound 18363), cut by qubodup, OpenGameArt, CC0; were on this PC |
+| `graves\bell_0830.flac` | one stroke of a church bell, 360 Hz, cut at 64.72 s | BigSoundBank 0830, Joseph Sardin, CC0; was on this PC |
+| `graves\bsb_0306.ogg` | "Long creaking door" | BigSoundBank 0306, Joseph Sardin, CC0; was on this PC |
+| `graves\bsb_0580.ogg` | "Tombstone: opening" | BigSoundBank 0580, Joseph Sardin, CC0; was on this PC |
+| `graves\yews_1051.flac` | wind and trees that squeak, 44 to 80 s of it | BigSoundBank 1051, Joseph Sardin, CC0; was on this PC |
+
+## What All Souls uses (wave 19)
+
+| Sound | Built from |
+| --- | --- |
+| the gates (`fright_slam`) | `ways\bsb_0303.ogg`, `graves\bsb_0306.ogg` (the hinge), `rubberduck\metal_slam_01`, `metal_hit_01` to `05.ogg`, `mine\bsb_1231.ogg`, `kenney\impactMetal_medium_002.ogg` |
+| the crows (`fright_crows`, `crow_far`) | `sonicpi\misc_crow.flac`, `wells\bsb_0840.ogg` (a pigeon that takes off), `animals\bsb_2892` to `2894.ogg` (a hen's wings) |
+| the candles, Pell's dark (`fright_candles`, `pell_dark`) | noise; `library\gust_a_2.wav` |
+| the figure in white (`fright_ghost`) | `kenney\footstep_carpet_000` to `004.ogg`, `cloth1` to `4.ogg`, noise |
+| the breath (`fright_breath`, and in `grave_rise` 3 and 4) | `show\bsb_1405.ogg`, `bsb_1345.flac`, `bsb_1340.ogg` |
+| the bell (`fright_bell`) | `graves\bell_0830.flac` at 0.43 |
+| stone (`fright_lid`, `lid_drag`, `stone_shift`) | `mine\bsb_1634.ogg`, `graves\bsb_0580.ogg`, `stone\*`, `library\rock_split_a_1.wav` |
+| coffins (`coffin_open`, `coffin_slam`, `pell_step`, `fright_knock`) | `graves\bsb_0306.ogg`, `ways\bsb_0304.ogg`, `woodcrack\*`, `rubberduck\wood_slam_*`, `wood_hit_*`, `kenney\impactPlank_medium_*`, `impactWood_medium_*`, `footstep_wood_*` |
+| chain, iron door, keys (`chain_far`, `keys_ring`) | `snow\bsb_0359.ogg`, `ways\bsb_0304.ogg`, `rubberduck\metal_hit_02`, `metal_slam_01`, `keys_01`, `04`, `06.ogg` |
+| the airs | `graves\yews_1051.flac`, the draught and the drops of the mine, `lake\bsb_1444.flac`, noise |
+| the organist | VSCO 2 CE's organ (`music\samples\band\organ_full_*`, `organ_pedal_*`) |

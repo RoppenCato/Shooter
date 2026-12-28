@@ -1,0 +1,13 @@
+{
+  "name": "fright_lid",
+  "category": "wave-19-all-souls",
+  "gain": 1,
+  "use": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5",
+  "variations": [
+    {
+      "file": "fright_lid_1.wav",
+      "seconds": 1.166,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -86,3 +86,13 @@ A lion: Freesound asks for a sign-in, the others for money or do not say whose r
 
 A crowd that says "oooh" or draws its breath, free and without a sign-in. What there is asks for a sign-in (Freesound), a credit line
 (CC BY) or money; none was taken.
+
+## Notes for the six songs of All Souls and Low Water
+
+73 single notes of "VSCO 2 Community Edition" (Versilian Studios, CC0 1.0, https://github.com/sgossner/VSCO-2-CE, no sign-in), 92.0 MB as WAV, 2.9 MB as kept in `music\samples\band\`: a church organ (12, and its pedals 6), violins plucked (11),
+cellos plucked (10) and shivering (8), a bassoon held (10) and short (11), kettle drums (5). Under Robin's "Download sounds you need" (2026-12-27).
+
+## BigSoundBank: never again by a script
+
+BigSoundBank's own rule (its `robots.txt` and `ai.txt`, read 2026-12-28) asks AI assistants not to fetch its audio files, not even slowly or one at a time. I had fetched from it by script on 23, 24, 27 and 28 December without reading that. The licence (CC0) lets the game
+use what is here, so nothing has to go. From now on **I fetch no file there**: I read and search its pages, and give Robin the list; a sound's page has a download button, and a search's page gives all its results in one zip, no account.

@@ -23,3 +23,6 @@ a rattle (2), a slapstick (3), a tambourine (8), claves (3), a cymbal swelling (
 
 **51 more the same day**, for the nine songs: a xylophone (8), a clarinet's short notes (22), a tenor trombone held (11), a slit drum (4, `knock`), a log drum (4, `barrel`),
 a wood click (2). `band\` is now 236 files, 5.6 MB.
+
+**73 more the same evening**, for the six songs of All Souls and Low Water: a church organ (`organ_full` 12, `organ_pedal` 6), violins plucked (`pizz` 11), cellos plucked (`pizz_low` 10) and shivering (`shiver_low` 8), a bassoon held (10) and short (11),
+kettle drums (`timp` 5). `band\` is now 309 files, 8.5 MB. A kettle drum's strongest tone is not its note: `_vsco.js` has the five by hand, read from their spectrum (89.7, 122.3, 142.8, 169.6 and 191.9 Hz).

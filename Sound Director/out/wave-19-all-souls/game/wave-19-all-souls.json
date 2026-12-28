@@ -1,0 +1,525 @@
+{
+  "about": "The wave-19-all-souls sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The files are stored at the \"rate\" named with each, not at 48 kHz (they hold nothing above half of it). \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94). \"pair\": true is one sound in two halves: play both files at the same moment, 1 to the left, 2 to the right.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "graves_air": {
+      "files": [
+        "graves_air_1.ogg"
+      ],
+      "gain": 0.065,
+      "seconds": [
+        28
+      ],
+      "peak_ms": [
+        26063
+      ],
+      "event": "All Souls, out of doors: the hill at night, wind in the yews, boughs that squeak. A loop of 28 s with one side: play it twice",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "cata_air": {
+      "files": [
+        "cata_air_1.ogg"
+      ],
+      "gain": 0.066,
+      "seconds": [
+        28
+      ],
+      "peak_ms": [
+        17631
+      ],
+      "event": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "deep_air": {
+      "files": [
+        "deep_air_1.ogg"
+      ],
+      "gain": 0.111,
+      "seconds": [
+        28
+      ],
+      "peak_ms": [
+        5729
+      ],
+      "event": "the lower dungeon, the old prison: lower, wider, wet; black water, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "nave_air": {
+      "files": [
+        "nave_air_1.ogg"
+      ],
+      "gain": 0.073,
+      "seconds": [
+        28
+      ],
+      "peak_ms": [
+        4095
+      ],
+      "event": "the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "organ_loft": {
+      "files": [
+        "organ_loft_1.ogg"
+      ],
+      "gain": 0.376,
+      "seconds": [
+        40.96
+      ],
+      "peak_ms": [
+        39169
+      ],
+      "event": "the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6",
+      "loop": true,
+      "rate": 24000
+    },
+    "organ_stop": {
+      "files": [
+        "organ_stop_1.ogg"
+      ],
+      "gain": 0.913,
+      "seconds": [
+        3.599
+      ],
+      "peak_ms": [
+        644
+      ],
+      "event": "the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m",
+      "rate": 24000
+    },
+    "crow_far": {
+      "files": [
+        "crow_far_1.ogg",
+        "crow_far_2.ogg",
+        "crow_far_3.ogg"
+      ],
+      "gain": 0.073,
+      "seconds": [
+        0.902,
+        1.462,
+        1.298
+      ],
+      "peak_ms": [
+        306,
+        148,
+        133
+      ],
+      "event": "the hill: a crow in the dead trees. One every 20 to 50 s, placed 20 m or more away, reach 25 m",
+      "rate": 16000
+    },
+    "gate_far": {
+      "files": [
+        "gate_far_1.ogg",
+        "gate_far_2.ogg",
+        "gate_far_3.ogg"
+      ],
+      "gain": 0.096,
+      "seconds": [
+        1.439,
+        1.07,
+        1.534
+      ],
+      "peak_ms": [
+        344,
+        224,
+        452
+      ],
+      "event": "the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
+      "rate": 16000
+    },
+    "stone_shift": {
+      "files": [
+        "stone_shift_1.ogg",
+        "stone_shift_2.ogg",
+        "stone_shift_3.ogg"
+      ],
+      "gain": 0.141,
+      "seconds": [
+        1.494,
+        1.455,
+        1.255
+      ],
+      "peak_ms": [
+        488,
+        394,
+        143
+      ],
+      "event": "the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone",
+      "rate": 24000
+    },
+    "chain_far": {
+      "files": [
+        "chain_far_1.ogg",
+        "chain_far_2.ogg",
+        "chain_far_3.ogg"
+      ],
+      "gain": 0.232,
+      "seconds": [
+        1.297,
+        1.454,
+        2.1
+      ],
+      "peak_ms": [
+        323,
+        731,
+        1100
+      ],
+      "event": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a door of iron, far down. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
+      "rate": 16000
+    },
+    "fright_slam": {
+      "files": [
+        "fright_slam_1.ogg"
+      ],
+      "gain": 1,
+      "seconds": [
+        1.99
+      ],
+      "peak_ms": [
+        689
+      ],
+      "event": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6",
+      "rate": 32000
+    },
+    "fright_crows": {
+      "files": [
+        "fright_crows_1.ogg"
+      ],
+      "gain": 0.537,
+      "seconds": [
+        4.483
+      ],
+      "peak_ms": [
+        846
+      ],
+      "event": "fright crows: they all go up, 5 s. Placed at x, y, z (and up with them), reach 25 m",
+      "rate": 24000
+    },
+    "fright_candles": {
+      "files": [
+        "fright_candles_1.ogg"
+      ],
+      "gain": 0.468,
+      "seconds": [
+        3.292
+      ],
+      "peak_ms": [
+        2717
+      ],
+      "event": "fright candles: eleven, the farthest first, the last beside him at 2.8 s, 3.2 s in all. At the ear: the coming nearer is in it",
+      "rate": 24000
+    },
+    "fright_ghost": {
+      "files": [
+        "fright_ghost_1.ogg"
+      ],
+      "gain": 0.328,
+      "seconds": [
+        4.069
+      ],
+      "peak_ms": [
+        1522
+      ],
+      "event": "fright ghost: a sheet, bare feet on stone, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
+      "rate": 24000
+    },
+    "fright_lid": {
+      "files": [
+        "fright_lid_1.ogg"
+      ],
+      "gain": 1,
+      "seconds": [
+        1.166
+      ],
+      "peak_ms": [
+        6
+      ],
+      "event": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5",
+      "rate": 24000
+    },
+    "fright_knock": {
+      "files": [
+        "fright_knock_1.ogg"
+      ],
+      "gain": 0.55,
+      "seconds": [
+        2.142
+      ],
+      "peak_ms": [
+        1625
+      ],
+      "event": "fright knock: three from inside, at 0, 0.8 and 1.6 s. Placed at the coffin, reach 12 m, never under 0.35",
+      "rate": 24000
+    },
+    "fright_breath": {
+      "files": [
+        "fright_breath_1.ogg",
+        "fright_breath_2.ogg"
+      ],
+      "gain": 0.372,
+      "seconds": [
+        2.9,
+        2.9
+      ],
+      "peak_ms": [
+        1624,
+        1624
+      ],
+      "event": "fright breath: his lantern gutters (0), somebody breathes in (0.25) and slowly out (1.1 to 2.3) at his left ear, the lantern takes again at 2.6 s. Both files at the same moment, 1 to the left and 2 to the right (`pair`), at the ear. Everything else 6 dB down while it lasts",
+      "rate": 24000,
+      "pair": true
+    },
+    "fright_bell": {
+      "files": [
+        "fright_bell_1.ogg"
+      ],
+      "gain": 0.485,
+      "seconds": [
+        5.759
+      ],
+      "peak_ms": [
+        596
+      ],
+      "event": "fright bell: one stroke, far up. Placed at the tower, reach 60 m; under the ground at the ear at 0.4",
+      "rate": 16000
+    },
+    "lid_drag": {
+      "files": [
+        "lid_drag_1.ogg",
+        "lid_drag_2.ogg"
+      ],
+      "gain": 0.351,
+      "seconds": [
+        2.509,
+        2.506
+      ],
+      "peak_ms": [
+        202,
+        1405
+      ],
+      "event": "a stone lid pushed off (the founders' crypt): 2.0 s until it drops. Placed, reach 14 m",
+      "rate": 24000
+    },
+    "grave_rise": {
+      "files": [
+        "grave_rise_1.ogg",
+        "grave_rise_2.ogg",
+        "grave_rise_3.ogg",
+        "grave_rise_4.ogg"
+      ],
+      "gain": 0.442,
+      "seconds": [
+        1.541,
+        1.524,
+        1.725,
+        1.743
+      ],
+      "peak_ms": [
+        392,
+        416,
+        298,
+        289
+      ],
+      "event": "`rises`: he gets up, 1.6 s. 1 and 2 out of earth (the yard, the graves), 3 and 4 out of the wall among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
+      "rate": 24000
+    },
+    "keys_ring": {
+      "files": [
+        "keys_ring_1.ogg",
+        "keys_ring_2.ogg",
+        "keys_ring_3.ogg"
+      ],
+      "gain": 0.335,
+      "seconds": [
+        0.272,
+        0.283,
+        0.337
+      ],
+      "peak_ms": [
+        110,
+        77,
+        138
+      ],
+      "event": "unasked: the turnkey's ring of keys, one with every second step of his while he does not fight. Placed at him, reach 12 m: he is heard before he is seen",
+      "rate": 32000
+    },
+    "coffin_slam": {
+      "files": [
+        "coffin_slam_1.ogg",
+        "coffin_slam_2.ogg",
+        "coffin_slam_3.ogg"
+      ],
+      "gain": 0.639,
+      "seconds": [
+        1.294,
+        1.254,
+        1.222
+      ],
+      "peak_ms": [
+        16,
+        12,
+        10
+      ],
+      "event": "Pell, `enter`: the lid falls to (0) and two steps go off behind the wall. Placed at that coffin, reach 18 m. Any other coffin's lid too",
+      "rate": 24000
+    },
+    "coffin_open": {
+      "files": [
+        "coffin_open_1.ogg",
+        "coffin_open_2.ogg",
+        "coffin_open_3.ogg"
+      ],
+      "gain": 0.569,
+      "seconds": [
+        1.43,
+        1.413,
+        1.418
+      ],
+      "peak_ms": [
+        991,
+        936,
+        1036
+      ],
+      "event": "Pell, `creak`: a lid opens slowly, 1.25 s. Placed exactly at that coffin, reach 20 m, never under 0.6: the player must hear WHERE. A real panner (HRTF) for this one if you can. Any other coffin's lid too, at 0.5",
+      "rate": 24000
+    },
+    "pell_step": {
+      "files": [
+        "pell_step_1.ogg",
+        "pell_step_2.ogg"
+      ],
+      "gain": 0.842,
+      "seconds": [
+        0.752,
+        0.747
+      ],
+      "peak_ms": [
+        15,
+        94
+      ],
+      "event": "Pell, `step`: the lid thrown back (0), his boots (0.17, 0.42 s). Placed at him, reach 18 m, never under 0.5",
+      "rate": 24000
+    },
+    "pell_dark": {
+      "files": [
+        "pell_dark_1.ogg"
+      ],
+      "gain": 0.61,
+      "seconds": [
+        2.391
+      ],
+      "peak_ms": [
+        993
+      ],
+      "event": "Pell, `dark`: a wind through his hall, the lights go near to far, 0.42 to 1.9 s. At the ear",
+      "rate": 24000
+    },
+    "lantern_on": {
+      "files": [
+        "lantern_on_1.ogg",
+        "lantern_on_2.ogg"
+      ],
+      "gain": 0.351,
+      "seconds": [
+        0.766,
+        0.734
+      ],
+      "peak_ms": [
+        159,
+        101
+      ],
+      "event": "`lantern` on: at the ear. The light at 0.45 s",
+      "rate": 32000
+    },
+    "lantern_off": {
+      "files": [
+        "lantern_off_1.ogg",
+        "lantern_off_2.ogg"
+      ],
+      "gain": 0.193,
+      "seconds": [
+        0.18,
+        0.184
+      ],
+      "peak_ms": [
+        109,
+        114
+      ],
+      "event": "`lantern` off: at the ear. The light gone at 0.1 s",
+      "rate": 32000
+    },
+    "oil_throw": {
+      "files": [
+        "oil_throw_1.ogg",
+        "oil_throw_2.ogg"
+      ],
+      "gain": 0.229,
+      "seconds": [
+        0.446,
+        0.442
+      ],
+      "peak_ms": [
+        81,
+        75
+      ],
+      "event": "lamp oil: the bottle leaves his hand, at the ear",
+      "rate": 24000
+    },
+    "oil_break": {
+      "files": [
+        "oil_break_1.ogg",
+        "oil_break_2.ogg"
+      ],
+      "gain": 0.768,
+      "seconds": [
+        0.855,
+        0.963
+      ],
+      "peak_ms": [
+        210,
+        240
+      ],
+      "event": "the bottle breaks and the oil takes fire: where it lands, reach 18 m. oil_burn comes in at 0.4 s",
+      "rate": 32000
+    },
+    "oil_burn": {
+      "files": [
+        "oil_burn_1.ogg"
+      ],
+      "gain": 0.502,
+      "seconds": [
+        5
+      ],
+      "peak_ms": [
+        1159
+      ],
+      "event": "lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
+      "loop": true,
+      "rate": 16000
+    },
+    "oil_out": {
+      "files": [
+        "oil_out_1.ogg"
+      ],
+      "gain": 0.168,
+      "seconds": [
+        0.47
+      ],
+      "peak_ms": [
+        107
+      ],
+      "event": "the oil has burnt out. Placed, reach 10 m",
+      "rate": 24000
+    }
+  }
+}

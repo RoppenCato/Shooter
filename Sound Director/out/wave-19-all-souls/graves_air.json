@@ -1,0 +1,13 @@
+{
+  "name": "graves_air",
+  "category": "wave-19-all-souls",
+  "gain": 0.065,
+  "use": "All Souls, out of doors: the hill at night, wind in the yews, boughs that squeak. A loop of 28 s with one side: play it twice",
+  "variations": [
+    {
+      "file": "graves_air_1.wav",
+      "seconds": 28,
+      "peak_dbfs": -1
+    }
+  ]
+}

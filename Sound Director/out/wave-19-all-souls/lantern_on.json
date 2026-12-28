@@ -1,0 +1,18 @@
+{
+  "name": "lantern_on",
+  "category": "wave-19-all-souls",
+  "gain": 0.351,
+  "use": "`lantern` on: at the ear. The light at 0.45 s",
+  "variations": [
+    {
+      "file": "lantern_on_1.wav",
+      "seconds": 0.766,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lantern_on_2.wav",
+      "seconds": 0.734,
+      "peak_dbfs": -1
+    }
+  ]
+}
