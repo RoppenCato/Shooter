@@ -740,3 +740,6 @@ door is new for any level (`pulled` with sound `lever`). My set is `out\wave-15-
 bolt of the mine's gate; the Canyon Queen's guest book (`sound: 'page'`); the Noon Train's `cab-gate`. A gate over 3 m wide takes 1.8 s to open in the picture; a smaller one is open at once.
 
 **`wave-16-ways` is in the game** (Wade, GD's 2452f4d, 2026-12-28). A gate's leaves wait as long as its sound does (0.5 s after a key, 0.34 s after a bolt, 5 s for the loft's gate), so a strike in the file falls with the picture. `engine_start` goes through the same channel as its loop.
+
+**He digs and he climbs** (Wade, GD, 2026-12-28, not pushed when I read it). The ice axe digs a drift away in four blows, one every 0.62 s, the axe landing 0.2 s after the press (event `dug` { left }; with the last, the gate opens and `drift_go` plays).
+Pushing at an edge in the air, up to 0.46 m over his feet, he goes over it by himself (event `over` { mat }), 0.15 to 0.3 s after his jump; he is up after 0.1 s and down about 0.45 s after the event. Sounds: `out\wave-17-dig-climb\`.

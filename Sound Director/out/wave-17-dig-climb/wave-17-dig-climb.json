@@ -1,0 +1,47 @@
+{
+  "about": "The wave-17-dig-climb sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-28T15:52:32.675Z",
+  "sounds": {
+    "dug": {
+      "files": [
+        "dug_1.wav",
+        "dug_2.wav",
+        "dug_3.wav",
+        "dug_4.wav"
+      ],
+      "seconds": [
+        0.461,
+        0.448,
+        0.443,
+        0.468
+      ],
+      "loud_db": -14.8,
+      "target_db": -9,
+      "use": "Silver Stair: the ice axe goes into a drift (slash with mat `snow`, or `dug`), at the blow, in the place of thud_dirt. Four files for four blows: never the same twice running. With the fourth, in the same instant, drift_go. Placed where it lands, reach 8 m, as the axe's other blows",
+      "gain": 0.569,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "over": {
+      "files": [
+        "over_1.wav",
+        "over_2.wav",
+        "over_3.wav"
+      ],
+      "seconds": [
+        0.441,
+        0.422,
+        0.47
+      ],
+      "loud_db": -13.3,
+      "target_db": -18,
+      "use": "every level: his hands meet an edge and he heaves himself over (`over`), at the ear, started with the event. jump before it and land after it stay as they are. Never the same file twice running",
+      "gain": 0.17,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
+    }
+  }
+}

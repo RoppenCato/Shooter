@@ -433,3 +433,10 @@ Nothing was downloaded.
 | the cab's iron doors (`cab_doors`) | `ways\bsb_0303.ogg`, `bsb_0304.ogg`, `mine\bsb_1231.ogg`, `wells\bsb_1540.ogg`, `rubberduck\metal_slam_01`, `metal_sheet_02`, `05`, `metal_hit_03.ogg`, `kenney\impactMetal_medium_001`, `004.ogg` |
 | the guest book (`page_turn`) | `library\book_open_b_1.wav` at 0.62, `book_page_b_1`, `3.wav` at 0.78 and 0.72, `kenney\bookFlip1`, `2`, `bookPlace1`, `handleSmallLeather2`, `impactWood_medium_002.ogg` |
 | the drift goes (`drift_go`) | `library\step_snow_b_1` to `4.wav` at 0.5 to 0.8, `kenney\impactSoft_heavy_000` to `004.ogg`, `impactPlank_medium_001.ogg`, `barn\bsb_0539.ogg` at 0.7; the weight and the powder are noise |
+
+## What digging and climbing use (wave 17)
+
+| Sound | Built from |
+| --- | --- |
+| the ice axe into a drift (`dug`) | `library\step_snow_b_1` to `4.wav` and `snow\snowB_1`, `4.wav` at 0.7 to 1.3, `kenney\impactSoft_heavy_000` to `004.ogg`, `impactWood_medium_001` to `004.ogg` (the shaft); the powder is noise |
+| over a fence (`over`) | `flesh\slap_02`, `06.flac` at 0.56 to 0.66 (his palms), `kenney\impactWood_medium_000` to `004.ogg`, `impactSoft_heavy_000` to `002.ogg`, `cloth1`, `2`, `4.ogg`, `handleSmallLeather`, `handleSmallLeather2`, `clothBelt.ogg`, `footstep_wood_001` to `003.ogg` (the boot), `bsb\bsb_1103.ogg` at 9.88, 21.13 and 19.8 s (what I take for three out-breaths) |

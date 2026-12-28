@@ -1,0 +1,4 @@
+{
+  "dug": { "target": -9, "max": 0.56, "even": true, "use": "Silver Stair: the ice axe goes into a drift (slash with mat `snow`, or `dug`), at the blow, in the place of thud_dirt. Four files for four blows: never the same twice running. With the fourth, in the same instant, drift_go. Placed where it lands, reach 8 m, as the axe's other blows" },
+  "over": { "target": -18, "max": 0.62, "even": true, "use": "every level: his hands meet an edge and he heaves himself over (`over`), at the ear, started with the event. jump before it and land after it stay as they are. Never the same file twice running" }
+}
