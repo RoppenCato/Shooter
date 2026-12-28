@@ -222,7 +222,7 @@ describe('the cart', () => {
     for (const data of LEVELS) {
       const { level } = readLevel(data);
       for (const c of of(game(level, { seed: 5 }), 'cart')) {
-        const over = level.world.boxes.filter((b) => b.x0 < c.x && b.x1 > c.x && b.z0 < c.z && b.z1 > c.z && b.y0 > c.y1 && b.mat !== 'ground');
+        const over = level.world.boxes.filter((b) => b.x0 < c.x && b.x1 > c.x && b.z0 < c.z && b.z1 > c.z && b.y0 > c.y1 && b.mat !== 'ground' && b.mat !== 'rock');
         expect(over.map((b) => b.mat), `${data.id}: over the cart at ${c.x}, ${c.z}`).toEqual([]);
       }
     }

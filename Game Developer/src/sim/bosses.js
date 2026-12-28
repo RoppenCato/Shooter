@@ -603,6 +603,12 @@ export function burst(g, o, events, api, by = 'outlaw') {
     const d = Math.hypot(t.x - o.x, t.y + t.h / 2 - o.y, t.z - o.z);
     if (d < K.r) damageThing(g, t, K.things * (1 - (d / K.r) * 0.7), events, api, by);
   }
+  // Rock that has come down over a way (a level's gate with `fall`) is blown out of it.
+  for (const d of g.doors) {
+    if (!d.fall || d.open) continue;
+    const off = Math.hypot(Math.max(d.x0 - o.x, 0, o.x - d.x1), Math.max(d.y0 - o.y, 0, o.y - d.y1), Math.max(d.z0 - o.z, 0, o.z - d.z1));
+    if (off < K.r * 0.6) springOpen(g, d.id, by, events);
+  }
   // Another stick near it goes off a moment after: a row of them runs along.
   if (o.kind !== 'cask') {
     for (const s of g.flying) {

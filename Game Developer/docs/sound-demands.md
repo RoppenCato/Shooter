@@ -238,3 +238,11 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | A gold star knocked loose | a ball hits it on its string, up to 15 m away; then it lands | the star's own ring as he takes it, nothing before |
 | The north gate | two heavy leaves of boards, once in a level | the houses' big door |
 | The mission's air | a cool church, a covered court with a well | the houses' air |
+
+## The other levels made longer (2026-12-28)
+
+| What | When | Now |
+| --- | --- | --- |
+| Lantern Gulch: the mine's air | inside the hill, under its rock | the houses' air |
+| Lantern Gulch: rock coming away (`rock_fall`) | the charge goes off, once in the level: 3 s after the blast itself, stones and dust | only `boss_blast` |
+| `lever_throw` | an iron lever thrown over (more levels will have one) | the heavy revolver's gate, slowed, and a knock |

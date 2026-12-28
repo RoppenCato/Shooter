@@ -236,3 +236,16 @@ copied, and they stay out of the repo.
 | The north gate at (24, -66) and the palisade | dark boards | a gate the gang has knocked together, under 2 000 triangles |
 | The gully and its camp | cliffs of the shared rock, a campfire | loose stones, a dead tree, tracks; no more than 20 draws |
 | `plants:shade` in `land.js` | one mesh for the level, always drawn | cut in fields as the far plants are: 120 000 triangles less in the town |
+
+## The other levels made longer (2026-12-28, after Robin: "Make the other levels longer. THis was a great change.")
+
+One block for each level as it is built. Nothing waits on these: my stand-ins are in the game.
+
+**Lantern Gulch** (built)
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The mine (`src/data/mine.js`, plan `mine`; its rock is drawn by `src/view/diggings.js` from the plan's `dug`) | rough rock by Wade, GD; plain timbers, plain rails, boxes for the ore cart and the bench | a mine of Virgil, AD's own: the same rooms, posts and timbers; under 60 000 triangles; the vein of silver in the high room's back wall is what one should remember |
+| The fallen rock (`fallen()` in `src/view/world.js`) and its box of dynamite | tumbled stones, two timbers | his own, under 3 000 triangles, and what is left lying after the blast |
+| The two gates (`cleft-gate`, `mine-gate`) | dark boards | the cleft's: poles and rope, the gang's; the mine's: heavy boards with iron. Under 1 500 triangles each |
+| The diggings (z -114 to -160) | the assay office, the barn and the adobe house in their Bitter Wells coats, tents, a water tower | their own coats, heaps of broken rock, a few tools; no more than 30 draws |

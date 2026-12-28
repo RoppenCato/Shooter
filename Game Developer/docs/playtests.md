@@ -210,4 +210,4 @@ Not found by this, and his to feel: whether the ride up is too long (48 s; the b
 | Robin's words | What was found | Done | Rule |
 | --- | --- | --- | --- |
 | "Couldnt find the star in "the trunk in the hotel". I Searched all over in the hotel." | The star was there, but its trunk looked like the hotel's five others, nothing said it had to be broken, and that took nine balls. "Third floor" can be counted two ways. | Gold light comes out under the lid, E opens it, two balls break it, and the hint says how many stairs and which room. The same for the box stars in five other levels. | What is hidden may be hard to reach, never hard to recognise. A hint counts stairs, not floors. |
-| "Make the other levels longer. THis was a great change." | His yes to the length. | One level after the other, in parts, as Bitter Wells. | |
+| "Make the other levels longer. THis was a great change." | His yes to the length. | One level after the other, in parts, as Bitter Wells: Lantern Gulch from 1:12 to about 5:30 for the test player. | |

@@ -213,7 +213,13 @@ export function botInput(g, bot, dt) {
         wx = wp[0];
         wz = wp[1];
       }
-      if (Math.hypot(wx - p.x, wz - p.z) > 0.2) {
+      const by = goal.pull ? Math.hypot(goal.x - p.x, goal.z - p.z) : 9;
+      if (by < 1.6 && Math.abs(goal.y - p.y) < 1.6) {
+        // Before the thing he is to pull or take: he stops and looks at it (it may lie on a table he cannot stand on).
+        const high = goal.y + 1.35 - p.y - p.eye;
+        bot.yaw = turnToward(bot.yaw, Math.atan2(-(goal.x - p.x), -(goal.z - p.z)), 10 * dt);
+        bot.pitch = turnToward(bot.pitch, Math.atan2(high, Math.max(by, 0.2)), 6 * dt);
+      } else if (Math.hypot(wx - p.x, wz - p.z) > 0.2) {
         bot.yaw = turnToward(bot.yaw, Math.atan2(-(wx - p.x), -(wz - p.z)), 10 * dt);
         bot.pitch = turnToward(bot.pitch, 0, 4 * dt);
         input.fwd = 1;

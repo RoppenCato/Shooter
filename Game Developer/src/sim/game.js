@@ -15,6 +15,7 @@ import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from './enemies.js';
 import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
+import { springOpen } from './doors.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
 import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './show.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
@@ -162,7 +163,7 @@ export function stepGame(g, input, dt = STEP) {
     }
     else if (input.use && g.prompt) {
       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
-      else if (g.prompt.kind === 'pull') pull(g, g.prompt.pull, events);
+      else if (g.prompt.kind === 'pull') g.prompt.can && pull(g, g.prompt.pull, events);
       else if (g.prompt.kind === 'swing') takeSwing(g, g.prompt.swing, events);
       else if (g.prompt.kind === 'place') events.push({ type: 'opens', id: g.prompt.id, page: g.prompt.opens });
       else if (g.prompt.kind === 'box') openBox(g, g.prompt.thing, events);
@@ -536,7 +537,10 @@ function findUse(g) {
   // The board or the rack at home, a brake, a bell's rope: near it, and looking at it.
   const e = lookDir(p.yaw, p.pitch);
   const q = g.pulls.length ? pullSeen(g, e) : null;
-  if (q) return { kind: 'pull', pull: q, id: q.id, text: q.text, can: true };
+  if (q) {
+    const can = !q.needs || !!g.pulls.find((o) => o.id === q.needs)?.done;
+    return { kind: 'pull', pull: q, id: q.id, text: can ? q.text : q.without, can };
+  }
   const bar = g.level.show ? swingSeen(g) : null;
   if (bar) return { kind: 'swing', swing: bar.i, id: bar.id, text: 'Take the swing', can: true };
   for (const s of g.level.places) {
@@ -555,15 +559,18 @@ function findUse(g) {
   let can = true;
   if (best.locked) {
     can = !!g.keys[best.locked];
-    text = can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? `Locked. It needs the ${best.locked} key`;
+    text = can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? (best.fall ? 'The rock has come down here. It takes dynamite' : `Locked. It needs the ${best.locked} key`);
   }
   return { kind: 'door', door: best, id: best.id, text, can };
 }
 
-/** What a door says that no key opens, but a row of targets (level.sets, src/sim/cards.js), or null. */
+/** What a door says that no key opens, but a row of targets (level.sets, src/sim/cards.js) or a lever, or null. */
 const hintOf = (g, d) => d.hint ?? (g.level.sets ?? []).find((s) => s.opens === d.id)?.hint ?? null;
 
-/** A brake let off, a bell rung. */
+/** Seconds from the match to the blast, for a charge laid by somebody else (a pull with `stick`). */
+const FUSE = 6;
+
+/** A brake let off, a bell rung, a lever thrown, a fuse lit. */
 function pull(g, q, events) {
   const [x, y, z] = pullAt(g, q);
   events.push({ type: 'pulled', id: q.id, sound: q.sound ?? null, x, y, z });
@@ -574,6 +581,9 @@ function pull(g, q, events) {
   }
   if (q.slide) letGo(g, q.slide, events);
   if (q.seat) sit(g, q.seat, events);
+  for (const id of q.opens) springOpen(g, id, q.id, events);
+  // The fuse of a stick that lies ready somewhere: it burns longer than one he throws, so he can get clear.
+  if (q.stick) Object.assign(throwStick(g, q.stick, [0, 0, 0], FUSE, events), { vx: 0, vy: 0, vz: 0 });
   if (g.level.show?.pull === q.id) startShow(g, events);
   if (!q.again) q.done = true;
 }

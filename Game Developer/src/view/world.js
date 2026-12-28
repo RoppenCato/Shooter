@@ -7,11 +7,12 @@ import { coatOf } from '../../assets/models/land/coats.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch, chill, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
-import { buildProp, clumpGeometry, tuftGeometry, BUSH } from './props.js';
+import { buildProp, clumpGeometry, rockGeometry, tuftGeometry, BUSH } from './props.js';
 import { signTexture, grassTexture } from './paint.js';
 import { blockedAt, raycast } from '../sim/collide.js';
 import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
+import { digOut } from './diggings.js';
 import { buildTrain, carCoat, drawTrim } from './train.js';
 import { buildMountain, landCoat } from './mountain.js';
 import { buildSnowStill, makeSnow } from './snow.js';
@@ -366,6 +367,66 @@ function buildWheels(level, group, paint) {
   });
 }
 
+/** Rock that has come down over a way, broken timbers in it, and what is left at the sides when it is blown out. */
+function fallen(d, group, paint) {
+  const cover = { value: 0.12 };
+  const stone = skyLit(new THREE.MeshLambertMaterial({ map: paint.rock, vertexColors: true, flatShading: true }), cover);
+  const wood = skyLit(new THREE.MeshLambertMaterial({ map: paint.darkWood }), cover);
+  const rng = makeRng(hash(`fall:${d.id}`));
+  const [heap, rest] = [new THREE.Group(), new THREE.Group()];
+  const put = (to, geometry, mat, x, y, z, turn = [0, 0, 0]) => {
+    const m = new THREE.Mesh(geometry, mat);
+    m.position.set(d.cx + (d.alongX ? x : z), d.y0 + y, d.cz + (d.alongX ? z : x));
+    m.rotation.set(...turn);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    to.add(m);
+  };
+  const boulder = (w, h, deep, n) => {
+    const g = rockGeometry(w, h, deep, 300 + n, 0.55, 0.12);
+    const { position: pos, normal: nor } = g.attributes;
+    const col = new Float32Array(pos.count * 3);
+    const k = range(rng, 0.62, 1.12);
+    for (let i = 0; i < pos.count; i++) {
+      const [nx, ny, nz] = [Math.abs(nor.getX(i)), Math.abs(nor.getY(i)), Math.abs(nor.getZ(i))];
+      const [x, y, z] = [pos.getX(i) + n * 0.37, pos.getY(i) + n * 0.61, pos.getZ(i)];
+      const uv = nx >= ny && nx >= nz ? [z, y] : ny >= nz ? [x, z] : [x, y];
+      g.attributes.uv.setXY(i, uv[0] / 3.4, uv[1] / 3.4);
+      col.set([k * 0.92, k * 0.86, k * 0.82], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  };
+  const w = d.width;
+  let n = 0;
+  // Great blocks behind, tumbled over one another, and smaller ones in front of them on both sides, fewer the higher up.
+  for (let y = 0; y < d.height - 0.2; y += 0.62) for (let x = -w / 2 + 0.3; x < w / 2; x += 0.95) {
+    const s = range(rng, 0.95, 1.4);
+    put(heap, boulder(s, s * range(rng, 0.7, 0.95), s, n++), stone, x + range(rng, -0.2, 0.3), y + range(rng, -0.1, 0.2), range(rng, -0.2, 0.2), [range(rng, -0.5, 0.5), range(rng, 0, 3), range(rng, -0.4, 0.4)]);
+  }
+  for (let i = 0; i < 26; i++) {
+    const side = i % 2 ? 1 : -1;
+    const y = Math.max(0, range(rng, -0.8, d.height * 0.55));
+    const s = range(rng, 0.3, 0.8) * (1 - (y / d.height) * 0.3);
+    put(heap, boulder(s, s * 0.8, s * range(rng, 0.8, 1.2), n++), stone, range(rng, -w / 2 + 0.2, w / 2 - 0.2), y, side * (1.25 - (y / d.height) * 0.75) * range(rng, 0.75, 1.05), [range(rng, -0.6, 0.6), range(rng, 0, 3), range(rng, -0.6, 0.6)]);
+  }
+  for (let i = 0; i < 12; i++) {
+    const s = range(rng, 0.2, 0.5);
+    put(rest, boulder(s, s * 0.8, s, n++), stone, (i % 4 < 2 ? 1 : -1) * (w / 2 - s * 0.4), s * 0.2, (i % 2 ? 1 : -1) * range(rng, 0.1, 1.3), [0, range(rng, 0, 3), range(rng, -0.3, 0.3)]);
+  }
+  put(heap, new THREE.BoxGeometry(0.22, d.height * 1.02, 0.22), wood, -w * 0.18, d.height * 0.46, 0.92, [0.3, 0, 0.5]);
+  put(heap, new THREE.BoxGeometry(0.2, d.height * 0.8, 0.2), wood, w * 0.24, d.height * 0.34, 1.0, [0.42, 0, -0.62]);
+  put(heap, new THREE.BoxGeometry(0.2, d.height * 0.9, 0.2), wood, w * 0.22, d.height * 0.4, -0.95, [-0.3, 0, -0.62]);
+  if (d.charge) {
+    const paper = skyLit(new THREE.MeshLambertMaterial({ color: '#b8482c' }), cover);
+    const planks = skyLit(new THREE.MeshLambertMaterial({ map: paint.planks }), cover);
+    put(heap, new THREE.BoxGeometry(0.72, 0.3, 0.42), planks, 0, 0.15, d.charge);
+    for (let i = 0; i < 8; i++) put(heap, new THREE.CylinderGeometry(0.035, 0.035, 0.26, 8), paper, -0.24 + (i % 4) * 0.16, 0.38, d.charge + (i < 4 ? -0.08 : 0.08), [range(rng, -0.1, 0.1), 0, range(rng, -0.14, 0.14)]);
+  }
+  group.add(heap, rest);
+  return heap;
+}
+
 function buildDoors(level, group, paint) {
   // A door sits in a wall and mostly under a porch: it sees little sky.
   const cover = { value: 0.2 };
@@ -410,6 +471,7 @@ function buildDoors(level, group, paint) {
   return level.doors.map((d) => {
     // A door of a house whose picture is Virgil, AD's is drawn there.
     if (d.drawn) return { id: d.id, leaves: [], a: d.open ? 1 : 0 };
+    if (d.fall) return { id: d.id, leaves: [], heap: fallen(d, group, paint), a: d.open ? 1 : 0 };
     if (d.flat) {
       // A hatch (a stand-in until his): a lid that lifts on one edge.
       const w = d.x1 - d.x0;
@@ -665,6 +727,13 @@ function buildMesas(level, place = null) {
   return mesh;
 }
 
+/** A house's own metres to the world's, as src/sim/level.js turns it. */
+function turned(h) {
+  const a = ((h.deg ?? 0) * Math.PI) / 180;
+  const [c, s] = [Math.round(Math.cos(a)), Math.round(Math.sin(a))];
+  return (x, z) => [h.at[0] + x * c + z * s, h.at[1] - x * s + z * c];
+}
+
 /** Builds the whole picture of a level. `dark`: the lamps out of doors are lit. */
 export function buildWorld(level, paint, quality, dark, painted = () => false, land = null) {
   const group = new THREE.Group();
@@ -699,6 +768,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   if (!train && !mountain) {
     for (const h of level.view.houses ?? []) {
       const plan = PLANS[h.plan];
+      if (plan?.dug && !plan.drawn) digOut(batch, plan.dug, turned(h), h.y ?? 0, plan.dug.tint);
       if (plan && !plan.drawn && plan.trim) drawTrim(batch, plan, h.at[0], h.at[1], coatOf(level.id, h.id, BARE), h.y ?? 0, (h.deg ?? 0) / 90);
     }
   }
@@ -790,6 +860,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         const target = g && g.doors[i].open ? 1 : 0;
+        if (d.heap) d.heap.visible = !target;
         // A gate's two heavy leaves take 1.8 s to open and 1 s to shut, as they are heard (Hank, SD's gate_open, gate_close).
         if (d.heavy) d.a += Math.max(-dt, Math.min(dt / 1.8, target - d.a));
         else d.a += (target - d.a) * Math.min(1, dt * 7);

@@ -16,7 +16,9 @@
 //   boxes: [[x0, y0, z0, x1, y1, z1, mat, how]]   what it is made of, round the middle of its floor. how: 'see', 'air'
 //                           (nobody climbs over it), 'gate' (open where it stops), 'hid' (felt, drawn another way)
 // }]
-// "pulls": [{ id, at: [x, z], y, on?: <lift> (at is then round the lift's middle), text, fast?: <lift>, slide?: <id>, seat?: <rail cart>, again? }]
+// "pulls": [{ id, at: [x, z], y, on?: <lift> (at is then round the lift's middle), text, fast?: <lift>, slide?: <id>, seat?: <rail cart>,
+//          opens?: [door ids that spring open], stick?: [x, y, z] (a charge there whose fuse it lights), sound?, again?,
+//          needs?: <another pull that comes first>, without?: what it says until then }]
 //
 // Who stands on it goes with it: the player and the outlaws. Events pushed: ride { id, what: 'in' | 'go' | 'stop' | 'tower' | 'fast',
 // x, y, z }, pulled { id, x, y, z }.

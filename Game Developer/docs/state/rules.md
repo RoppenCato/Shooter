@@ -64,7 +64,7 @@ sure stars are reachable". Which man, which places and which numbers: mine.
   The Canyon Queen: Colonel Rook, $750 · Amber Lake: Ezra Shrike, $900 · The Paper Circus: Ambrose Quill, $1000. What each
   does in his fight: the next section.
 - **The stars** (hangs = shoot it down): Bitter Wells: hangs before the mission's bell, a trunk in the hotel's front room to the east, two stairs up, on
-  the man in the last house to the east · Lantern Gulch: hangs by the rock near the start, a barrel behind the wagon, on the
+  the man in the last house to the east · Lantern Gulch: hangs by the rock near the start, a barrel at the end of the mine's drift, on the
   man by the rocks in the hollow · the train: hangs over the open car, a trunk in the sleeping car, on the clerk in the
   express car · the Canyon Queen: on the man in the bath house, a barrel in the wine cellar, hangs over the great hall's lamp ·
   the lake: on the man in the school, a barrel in the coopers' shop, hangs over the brewhouse's yard · the circus: behind the
@@ -88,6 +88,11 @@ built so, and the others follow when Robin says the length is right.
   there too. It is kept while the page is open, **not in the save**: closing the page loses it. The last page says how often he got up.
 - **A gate** (`gates: [{ id, at, width, height, along, locked }]`) is a door outside, between two posts. **A house's locks**: `locks:
   { door1: 'brass' }` on the house; one turn of a key opens all its doors that have the same lock.
+- **Pulls that do something** (`pulls`, `sim/lifts.js`; 2026-12-28): a lever `opens: [door ids]`; `needs: <another pull>` with what it says
+  until then (`without`); `stick: [x, y, z]` lights a charge that lies there and burns 6 s. A part can ask for one (`done: { pull }`). A door only a lever opens needs no key.
+- **Rock that has come down** (a gate with `fall: true`; `charge`: the box of dynamite drawn before it): no key opens it, any blast of the player's or an outlaw's
+  within 2.6 m does. It never comes back.
+- **Rooms dug out of rock** (a plan's `dug`: open rooms, pillars, heaps, fronts; `view/diggings.js`): flat for the rules, rough in the picture, up to 17 cm off.
 - **He keeps to his room** (`keeps: true` on an outlaw): he hears no farther than 6 m past his leash, a floor counting three
   times its height, turns to it, and never leaves his room to look. Without it the first shot in the street brought ten men to the
   hotel's windows at once (traced with the bot); with it five at the most.
@@ -632,8 +637,12 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   altar. The plan `mission` (`src/data/mission.js`): a church of mud brick with a loft, a court with a covered walk, three cells, a hall,
   a kitchen, a roof to walk on. 48 outlaws, 2 387 boxes, bounds 108 by 260 m, par 15 minutes. The assay office's star moved.
 - **Lantern Gulch** (night): a camp in a gulch, and since 2026-12-27 a cleft in the rock behind it, three metres wide, to
-  a hollow nobody sees from the gulch: a cabin with **Silas Varn** in its kitchen. 11 outlaws, bring Varn down. Par 6
-  minutes. Starts with every gun. (Until then: the camp alone, 7 outlaws, clear them all.)
+  a hollow nobody sees from the gulch: a cabin with **Silas Varn** in its kitchen. 11 outlaws then, par 6 minutes.
+  **Since 2026-12-28 four times as long** (Robin: "Make the other levels longer. THis was a great change."; the rest mine), in eight parts:
+  Dutch Weller in the camp has the key (brass) to a gate in the cleft · a crooked wash with lanterns up through the rocks, a digger's claim
+  in a pocket off it · the diggings, where the foreman Abel Stroud has the mine's key (iron) in his office · the mine, whose way on is buried: the fuse
+  lies in the powder store, the charge before the rock · a hall under the hill · the hollow and Varn, 156 m farther north than they were. The mine is the plan
+  `mine` (`src/data/mine.js`). 30 outlaws, 507 boxes, bounds 80 by 278 m, par 12 minutes. Pictures: `docs/shots/202`, `203`.
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
@@ -648,7 +657,8 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | --- | --- | --- | --- |
 | Bitter Wells, before 2026-12-28 | 16 / 16 / 16 | 1:47 | 6:00 |
 | Bitter Wells, the long one (12 seeds on Gunslinger, 9 on Desperado) | - / 12 / 7 | 6:20 | 15:00 |
-| Lantern Gulch | 16 / 16 / 16 | 1:12 | 6:00 |
+| Lantern Gulch, before 2026-12-28 | 16 / 16 / 16 | 1:12 | 6:00 |
+| Lantern Gulch, the long one (6 seeds on Gunslinger, one each on the others; the belt only) | 1 of 1 / 6 of 6 / 1 of 1 | 5:31 | 12:00 |
 | The Noon Train | 16 / 16 / 16 | 1:00 | 7:00 |
 | The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
 | Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |

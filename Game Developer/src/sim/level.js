@@ -26,6 +26,7 @@ import { CLIFF } from '../data/cliff.js';
 import { HOME } from '../data/home.js';
 import { TOWN } from '../data/town.js';
 import { MISSION } from '../data/mission.js';
+import { MINE } from '../data/mine.js';
 import { BIGSHOW } from '../data/bigshow.js';
 import { wayOf, placeOn } from './lifts.js';
 import { HIGH } from './stars.js';
@@ -36,7 +37,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -321,7 +322,9 @@ export function readLevel(data, plans = PLANS) {
       rooms: (plan.rooms ?? []).filter((q) => fourNumbers(q.rect)).map((q) => ({ name: q.name ?? 'room', rect: f.rect(q.rect[0], q.rect[1], q.rect[2], q.rect[3]), y: num(q.y, 0) + up })),
     });
   }
-  // A gate across a way, on its own: { id, at: [x, z], width, height, along: "x" | "z" (the way it runs), locked, y }.
+  // A gate across a way, on its own: { id, at: [x, z], width, height, along: "x" | "z" (the way it runs), locked, y, hint }.
+  // `fall: true`: it is no gate but rock that has come down, a metre thick, and only a blast near it opens the way;
+  // `charge`: a box of dynamite is laid against it, that many metres before its middle (south or east of it).
   for (const [n, raw] of (data.gates ?? []).entries()) {
     const at = twoNumbers(raw.at);
     const gid = raw.id ?? `gate${n + 1}`;
@@ -333,7 +336,8 @@ export function readLevel(data, plans = PLANS) {
     const h = num(raw.height, 3);
     const y = num(raw.y, base(at[0], at[1]));
     const alongX = raw.along === 'x';
-    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : 0.06), x1: at[0] + (alongX ? w : 0.06), z0: at[1] - (alongX ? 0.06 : w), z1: at[1] + (alongX ? 0.06 : w) });
+    const thick = raw.fall ? 0.6 : 0.06;
+    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.fall ? { fall: true, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? 'rock' : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
   // give its place in a house's own metres ("in": the house's id).
@@ -684,7 +688,10 @@ export function readLevel(data, plans = PLANS) {
     const o = local(q, `The pull number ${n + 1}`);
     const at = twoNumbers(o.at);
     if (!at || typeof q.text !== 'string' || (q.on && !liftAt(q.on)) || (q.fast && !liftAt(q.fast)) || (q.seat && !lifts.some((l) => l.id === q.seat && l.rail)) || (q.slide && !(data.slides ?? []).some((s) => s.id === q.slide))) say(`The pull number ${n + 1} needs "at", "text", and a "fast", an "on" or a "slide" the level has.`);
-    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, slide: q.slide ?? null, again: !!q.again, sound: q.sound ?? null });
+    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null });
+    for (const id of q.opens ?? []) if (!doors.some((d) => d.id === id)) say(`The pull "${q.id}" opens the door "${id}", which the level does not have.`);
+    if (q.needs && !(data.pulls ?? []).some((o) => o.id === q.needs)) say(`The pull "${q.id}" needs the pull "${q.needs}" first, which the level does not have.`);
+    if (q.stick && !threeNumbers(q.stick)) say(`The pull "${q.id}" needs "stick": [x, height, z], where the dynamite lies that it lights.`);
   }
   // The show in the great tent: the rope that starts it, the doors that open with it, and the swings and burning rings the
   // plans of its houses have (src/sim/show.js has the form).
@@ -869,7 +876,7 @@ export function readLevel(data, plans = PLANS) {
   // Every lock has a key somewhere.
   for (const d of doors) {
     // A row of targets opens this one, or the show, or the wanted man on his way.
-    if (!d.locked || sets.some((s) => s.opens === d.id) || show?.opens.includes(d.id) || enemies.some((e) => e.fight?.opens.includes(d.id))) continue;
+    if (!d.locked || d.fall || pulls.some((q) => q.opens.includes(d.id)) || sets.some((s) => s.opens === d.id) || show?.opens.includes(d.id) || enemies.some((e) => e.fight?.opens.includes(d.id))) continue;
     const kind = `key-${d.locked}`;
     if (!PICKUPS[kind]) say(`The door "${d.id}" is locked with the "${d.locked}" key, which the game does not know.`);
     else if (!pickups.some((p) => p.kind === kind) && !enemies.some((e) => e.carries === kind)) say(`The door "${d.id}" is locked with the ${d.locked} key, but nobody carries one and none lies about.`);
