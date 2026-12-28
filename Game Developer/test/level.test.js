@@ -13,6 +13,12 @@ describe('every level comes through the door', () => {
     expect(ids.length).toBeGreaterThan(0);
   });
 
+  it('gives no two men in the game the same name', () => {
+    // (Two sextons were called Amos Rudd, one in the village by the lake and one in the graveyard.)
+    const names = LEVELS.flatMap((l) => l.enemies.map((e) => e.name).filter(Boolean));
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+
   for (const data of LEVELS) {
     it(`${data.id} is whole and playable`, () => {
       const r = readLevel(data);

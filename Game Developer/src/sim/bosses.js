@@ -9,6 +9,7 @@
 // Events pushed: boss { what, id, x, y, z, text }, blast { kind, x, y, z, r }, steam { x, y, z, r, time },
 // lampsOut { x, y, z, r }, slam { x, y, z, r }, thrown { id, kind, x, y, z }.
 
+import { meetsMan, spill, stepFires } from './oil.js';
 import { raycast, clearLine, moveBody } from './collide.js';
 import { findPath } from './nav.js';
 import { range } from './rand.js';
@@ -671,6 +672,7 @@ export function flyingHit(g, ox, oy, oz, dx, dy, dz, maxT) {
  * says whose it was (`mine`) and which men it ended (`killed`).
  */
 export function burst(g, o, events, api, by = 'outlaw') {
+  if (o.kind === 'oil') return void spill(g, o, events, api);
   const K = FLYING[o.kind];
   const p = g.player;
   o.gone = true;
@@ -743,7 +745,7 @@ export function stepFlying(g, dt, events, api) {
         const [dx, dy, dz] = [(o.vx * dt) / n, (o.vy * dt) / n, (o.vz * dt) / n];
         const h = l > 0 ? raycast(g.world, o.x, o.y, o.z, dx, dy, dz, l + K.size * 0.6) : null;
         // A window, a bottle in its way: it goes through and takes them along.
-        if (l > 0) shootSoft(g, o.x, o.y, o.z, dx, dy, dz, h ? h.t : l, 90, events, api, o.kind === 'stick' ? 'throw' : 'outlaw');
+        if (l > 0) shootSoft(g, o.x, o.y, o.z, dx, dy, dz, h ? h.t : l, 90, events, api, o.by === 'player' ? 'throw' : 'outlaw');
         if (!h) {
           o.x += o.vx * dt;
           o.y += o.vy * dt;
@@ -753,7 +755,7 @@ export function stepFlying(g, dt, events, api) {
           o.x += dx * go;
           o.y += dy * go;
           o.z += dz * go;
-          if (o.kind === 'cask') {
+          if (o.kind === 'cask' || o.kind === 'oil') {
             burst(g, o, events, api);
             continue;
           }
@@ -763,6 +765,10 @@ export function stepFlying(g, dt, events, api) {
           o.vz = (o.vz - h.nz * into * (1 + K.bounce)) * 0.6;
           if (-into > 1.5 && !o.laid) events.push({ type: 'boss', what: 'knock', id: o.by, x: o.x, y: o.y, z: o.z, text: null });
           if (h.ny > 0.7 && Math.hypot(o.vx, o.vy, o.vz) < 0.9) o.lies = true;
+        }
+        if (o.kind === 'oil' && meetsMan(g, o)) {
+          burst(g, o, events, api);
+          continue;
         }
         // A barrel that meets the player has come where it was going.
         if (o.kind === 'cask' && p.alive && Math.hypot(p.x - o.x, p.z - o.z) < p.r + K.size && o.y > p.y - 0.2 && o.y < p.y + p.h + 0.3) {
@@ -774,6 +780,7 @@ export function stepFlying(g, dt, events, api) {
     }
     if (g.flying.some((o) => o.gone)) g.flying = g.flying.filter((o) => !o.gone);
   }
+  stepFires(g, dt, events, api, harm(g), (o) => burst(g, o, events, api, 'blast'));
   if (g.clouds.length) {
     for (const c of g.clouds) {
       c.t += dt;

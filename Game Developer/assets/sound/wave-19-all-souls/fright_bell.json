@@ -1,0 +1,13 @@
+{
+  "name": "fright_bell",
+  "category": "wave-19-all-souls",
+  "gain": 0.485,
+  "use": "fright bell: one stroke, far up. Placed at the tower, reach 60 m; under the ground at the ear at 0.4",
+  "variations": [
+    {
+      "file": "fright_bell_1.wav",
+      "seconds": 5.759,
+      "peak_dbfs": -1
+    }
+  ]
+}

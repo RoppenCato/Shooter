@@ -252,3 +252,10 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | A bolt drawn | iron through iron, from the inside of a gate | **in**, wave-16-ways |
 | Amber Lake: the engine starts | he throws its lever: steam lets go, the wheel takes hold, slow and then even, 5 s, once; then its own loop | **in**, wave-16-ways |
 | Amber Lake: the loft's gate goes up on its chains | right after, heard from the yard | **in**, wave-16-ways |
+
+## All Souls (2026-12-28)
+
+| What | When | Now |
+| --- | --- | --- |
+| The four airs, the organ, the frights, the lantern, the coffins, the lamp oil, the men who get up, the lid | see `docs/state/sound.md` | **in**, wave-19-all-souls |
+| The song | the whole level, silent under the organ | three to pick from (`out\music\all-souls-a`, `-b`, `-c`); then the one he picks at full length, and the organist plays its tune |

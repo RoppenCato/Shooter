@@ -93,6 +93,46 @@ export function buildDynamite(M, kit) {
   return { group: g, muzzle, stick, spark, rest: [0.14, -0.13, -0.36], turn: [0.05, 0.1, 0], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
 }
 
+/** Lamp oil: a square brown bottle, a rag in its neck, and the flame on the rag. A stand-in until Virgil, AD's is in. */
+export function bottleOfOil(material = (o) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...o })) {
+  const g = new THREE.Group();
+  const glass = material({ color: '#5a3512', roughness: 0.25 });
+  const add = (geo, mat, y) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = y;
+    g.add(m);
+    return m;
+  };
+  add(new THREE.CylinderGeometry(0.034, 0.036, 0.12, 10), glass, 0);
+  add(new THREE.CylinderGeometry(0.014, 0.034, 0.03, 10), glass, 0.075);
+  add(new THREE.CylinderGeometry(0.013, 0.013, 0.035, 8), glass, 0.105);
+  add(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 10, 1, true), material({ color: '#cdb98c' }), -0.005).scale.set(1.04, 1, 1.04);
+  const rag = add(new THREE.CylinderGeometry(0.011, 0.016, 0.055, 6), material({ color: '#a89a80', roughness: 1 }), 0.142);
+  rag.rotation.z = 0.35;
+  return g;
+}
+
+export function buildOil(M, kit) {
+  const g = new THREE.Group();
+  const stick = bottleOfOil();
+  g.add(stick);
+  stick.rotation.x = -0.25;
+  stick.scale.setScalar(0.62);
+  const spark = new THREE.Group();
+  spark.position.set(-0.012, 0.165, 0);
+  for (const [r, h, c, o] of [[0.006, 0.03, '#fff3c4', 1], [0.011, 0.05, '#ffb347', 0.6], [0.017, 0.072, '#ff7a1e', 0.28]]) {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, depthWrite: false }));
+    m.position.y = h / 2;
+    spark.add(m);
+  }
+  spark.visible = false;
+  stick.add(spark);
+  kit.hand(g, M, 0.004, -0.03, 0.012, 0.3, 0.3, 0);
+  const muzzle = at(0, 0.18, -0.03);
+  g.add(muzzle);
+  return { group: g, muzzle, stick, spark, flame: true, rest: [0.16, -0.17, -0.42], turn: [0.05, 0.1, 0], reloadPos: [0, 0, 0], reloadRot: [0, 0, 0] };
+}
+
 export function buildLasso(M, kit) {
   const g = new THREE.Group();
   const hemp = new THREE.MeshStandardMaterial({ color: '#a98452', roughness: 1 });

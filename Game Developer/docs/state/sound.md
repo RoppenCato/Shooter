@@ -573,6 +573,18 @@ A test holds every level to fetching what its gates and levers sound like (`test
 40 KB. **`dug`** (4 files, gain 0.569): the ice axe into a drift, from the `slash` event when it struck `snow`; fetched by Silver Stair alone. With the fourth blow `drift_go` sounds in the same instant.
 **`over`** (3 files, gain 0.17, 0.44 s): he heaves himself over a rail, at the ear, on the event `over`; in the first load (17 KB). Heard by nobody yet. For Robin's ear: is the blow snow, and does he tire of the breath in the climb?
 
+## The graveyard (`assets/sound/wave-19-all-souls/`, Hank, SD, copied whole 2026-12-28 from his commit a64b210, without the WAV masters and the MP3)
+
+1.3 MB, fetched by its own level alone. A level says where it all lies (`ear.graves`), read by `graves()` in `src/audio/sound.js`.
+
+- **Four airs**, one at a time by where he stands: `graves_air`, `cata_air`, `deep_air`, `nave_air`. On the hill now and then `crow_far` and `gate_far`, below `stone_shift` and `chain_far`.
+- **The organ** (`organ_loft`) plays till the organist falls: whole in the nave, through the stone on the hill and dull. Then `organ_stop`, and the great bell. The turnkey is heard by his keys (`keys_ring`) before he is seen.
+- **The frights** by their own names (`fright_*`); `grave_rise` for a man who gets up, `lantern_on` and `_off`, `lid_drag`, `oil_throw`, `_break`, `_burn`, `_out`.
+- **Lazarus Pell**: `coffin_slam`, then `coffin_open` **from its own place all round him** (the one sound in the game that tells behind from before: headphones), `pell_step`, `pell_dark`.
+- **No song** (`song: null`) until Robin has picked. The slot is ready: silent while the organ plays, low while Pell is in his coffins.
+
+All but `keys_ring` were seen to start in the running game (`dev.heard`); nobody has listened to them.
+
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main

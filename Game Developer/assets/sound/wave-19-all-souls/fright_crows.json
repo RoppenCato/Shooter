@@ -1,0 +1,13 @@
+{
+  "name": "fright_crows",
+  "category": "wave-19-all-souls",
+  "gain": 0.537,
+  "use": "fright crows: they all go up, 5 s. Placed at x, y, z (and up with them), reach 25 m",
+  "variations": [
+    {
+      "file": "fright_crows_1.wav",
+      "seconds": 4.483,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -285,7 +285,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-28: two more levels, one of them from Wade, GD's seven ideas of that day: "Two ideas: * Your Town under the dam * A massive cemetary with
   catacombs. A massive cathedral and some smaller houses. Very dark and creepy. Make a plan for these and then create them". The plan:
   `Game Developer\docs\plan-two-levels.md`; the names (Low Water, All Souls) and all that is not in his words are Wade, GD's (mine).
-- 2026-12-28, of the second: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon." It is built first.
+- 2026-12-28, of the second: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon." It is built first: All Souls, the
+  eighth level, stands since the same day with stand-in art. For Robin to pick: one of Virgil, AD's three looks and one of Hank, SD's three songs.
 
 ## Open questions
 

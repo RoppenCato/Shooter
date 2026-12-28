@@ -315,7 +315,19 @@ mine; what lives in it is his (`openShow` in `assets/models/circus/show.js`; `do
 - **The land behind** rises by `land.climb` (how steep, from west to east) and lies lower under what passes over it (`land.clear`, the ore cart's track).
 - 900 flakes fall round the eye, not under a roof. A bank of snow, the slide, the falls and the day in the pit are drawn there too.
 
+## A graveyard, a dungeon and a cathedral (`src/view/souls.js`, `frights.js`, Wade, GD, 2026-12-28; stand-ins until Virgil, AD's)
+
+- **What it is built of** is `src/data/souls.js`: rooms cut out of rock (`air`), pieces, lamps. The picture adds graves (instances), trees, grass, the angels, the windows of coloured glass, the shaft of moonlight, the black water.
+- **Drawn in three groups**: `above` (the hill), `deep` (the dungeon), `shaft` (the long stair). Which are drawn hangs on where the eye is (`seesUp`, `seesRooms`, `seesShaft`), and lamps of the other storey give no light
+  there (`lit`). Before the shaft was its own, the nave drew the dungeon under its floor: 896 000 triangles, now 650 000. The worst view is 845 000 (before the open lid). 230 000 to 390 000 in the dungeon.
+- **Under the ground** (`under` in the sky, `depth()`): the sky's light, the mist and the haze go, and all of it turns black with the distance. In the nave more of the night comes in (`nave: 4.4`).
+- **His lantern** is one lamp more in the pool, at his left hip, and casts no shadow. A lamp that is `out` takes its flame out of the picture too. Each burning spill of oil is a lamp as well, with nine of Virgil, AD's flames.
+- **A man who is `hid`** (in a coffin) is not drawn: one word in Virgil, AD's `figures.js`, told to him.
+
 ## Not checked
+
+All Souls (2026-12-28): looked at in the pane at 1920 × 1080 from some thirty places, every fright, the lid, both grates' sounds, the coffins and the oil; High and Low. Not played with a mouse, not heard by an ear, the frame
+rate not measured on Robin's computer. The dark is judged on this screen only: another screen may show it darker.
 
 The engraved circus (2026-12-27): looked at in the pane at 1920 × 1080 from some twenty places, every room of the crooked
 house but the drum, the maze, the three stars, a lamp and a mirror shot, no error; not played with a mouse, not fought to

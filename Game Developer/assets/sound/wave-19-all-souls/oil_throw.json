@@ -1,0 +1,18 @@
+{
+  "name": "oil_throw",
+  "category": "wave-19-all-souls",
+  "gain": 0.229,
+  "use": "lamp oil: the bottle leaves his hand, at the ear",
+  "variations": [
+    {
+      "file": "oil_throw_1.wav",
+      "seconds": 0.446,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "oil_throw_2.wav",
+      "seconds": 0.442,
+      "peak_dbfs": -1
+    }
+  ]
+}

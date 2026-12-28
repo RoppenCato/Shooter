@@ -112,7 +112,7 @@ built so, and the others follow when Robin says the length is right.
   hitches: every man was moved sixty times a second though he stood still. Now one who stands on firm ground, and one who lies, is asked eight
   times a second whether the floor still holds him (`rests` in `sim/enemies.js`).
 
-## Six fights, each his own (Robin, 2026-12-27)
+## Eight fights, each his own (Robin, 2026-12-27)
 
 His words: "Make the bosses have something special to them that makes them feel different. Like the one in the circus can be
 a clown qnd mid fight he runs into "crazy house" and you fight him there." The clown and his flight are Robin's; the other
@@ -128,6 +128,7 @@ health since 2026-12-28** (Robin: "The bosses needs qbout 30% more hp"): Crane 5
 | Colonel Rook, the sabre | Calls his guards. Raises the sabre, then runs in a straight line | One step to the side; he stands spent and is hurt more |
 | Ezra Shrike, casks | Lifts a full cask and throws it; close by, a mallet on the floor | Shoot the cask in his hands or in the air; jump the mallet |
 | Ambrose Quill, the clown | At half his health he runs for the crooked house, and laughs from the room he hides in. Struck there, he runs on to another | Follow the laugh: an arc on the screen points to it. He cannot fall on the way, only in the house |
+| Lazarus Pell, the coffins (2026-12-28) | Eight coffins stand along the walls of his vault. He steps into one, the lid shuts, and a way behind them all brings him to another. A lid creaks for 1.25 s with light round it: there he comes out, one shot or two, then he loads. At half his health all the candles go out, and his guest's lantern for 2.6 s | Stand where one sees many lids; shoot as he steps out or while he loads: 1.6 times the harm. Health 620 |
 
 `node tools/fight.mjs all normal 12` plays each fight alone. 2026-12-27: Gunslinger 72 of 72 won; Greenhorn 48 of 48;
 Desperado 47 of 48 (Crane won one). They last 8 to 40 seconds for the bot, which aims better than a person at rest and
@@ -225,7 +226,7 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 - **The rounds** (`AMMO`): `rounds` (96 spare at most) for the six-shooter, the pair, the lady's pistol and the repeater; `shells` (30) for both
   shotguns; `big` (24) for the buffalo rifle and the heavy revolver. A box he has no gun for becomes rounds.
 - **Where they lie**: Bitter Wells repeater and coach gun; Lantern Gulch lasso and dynamite; the Noon Train sawn-off and lady's pistol; the Canyon Queen
-  heavy revolver; Amber Lake buffalo rifle; the Paper Circus the pair. Every level can be done with the knife and the six-shooter alone (the bot, below).
+  heavy revolver; Amber Lake buffalo rifle; the Paper Circus the pair; All Souls the lamp oil. Every level can be done with the knife and the six-shooter alone (the bot, below).
 
 | | Mouse 1 | Mouse 2 | Holds, loads | Heard |
 | --- | --- | --- | --- | --- |
@@ -233,6 +234,7 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 | Two six-shooters | the right hand: 34, one every 0.30 s, wider than one gun | the left hand, on its own time: both at once is twice as fast | 12, all in one move of 3.2 s | 48 m |
 | Lady's pistol | 48 close, a quarter of it past 16 m; up in 0.12 s | held: behind his back. A man who has not made up his mind takes 3.5 times as long over it, and the first ball from there does three times as much to one who has noticed nothing | 2, in 1.1 s | 14 m |
 | Dynamite | pressed it is lit, let go it is thrown; 2.6 s of fuse in all, in his hand too | lays a stick down, not lit: a ball or another blast sets it off | 3 at a level's start, 5 at most | the blast |
+| Lamp oil (2026-12-28, All Souls) | pressed the rag is lit, let go it is thrown; it breaks where it lands and burns 7 s | stands a bottle on the ground, not lit: a ball breaks it | 3 at a level's start, 5 at most | the bottle, 16 m |
 | Lasso | the loop, 13 m: a man is off his feet for 2.4 s and dragged to 2.2 m before him, or falls off his roof; a thing or a box of rounds comes to his hand | a rope to a wall, a post or a roof's edge, 14 m: it pulls him up; rock and iron let it slide off (`ROPE_SLIDES`) | | not at all |
 
 - **A man off his feet** (`e.down`, `tripEnemy` in `sim/enemies.js`) lies, does nothing, and what strikes him does half as much again (`DOWN_HURT`); a cut there is
@@ -534,7 +536,30 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
 - **Ice to climb** (`ice`): with the ice axe, Mouse 2 held before it, he climbs. The axe chops with Mouse 1 (82, slow) and hooks a man off his feet with Mouse 2 where there is no ice.
 - **A fall into the cloud** is a fall into the canyon. The cloud itself hurts nobody.
 
+## The night in the graveyard (Robin, 2026-12-28: "Very dark and creepy"; "should be dark and scary. Good crypts and big dungeon."; every rule and number is mine)
+
+- **His lantern** (`lantern: true` in a level; F; `src/sim/night.js`, numbers in `src/data/night.js`): he comes with it lit. With it the outlaws see him 1.75 times as far off. It never burns out.
+  Event `lantern { on }`; a line at the side tells it once, some nine seconds into the level.
+- **Men who lie among the dead** (`lies: metres` on an enemy): they look like the bones beside them, and get up in 1.6 s when he is that near, on their own floor, or when they are shot. `wakes: <id>`: a
+  fright or a lever stirs him instead. Event `rises`.
+- **The frights** (`frights`): each once, none hurts, nine seconds apart at the least and never in a fight: `slam` (a gate falls shut), `crows`, `candles` (they go out one after another towards him),
+  `ghost`, `lid`, `knock`, `breath` (his lantern goes out for 2.6 s), `bell`. The angels on the graves turn while nobody looks (picture only). Event `fright`.
+- **The lid** (a gate with `deep`, `look: 'lid'`): lies over a stair and slides off when it is pushed (a pull); anybody at its foot who turns to it may push. **`look: 'grate'`** goes up and down; `'iron'` swings, bars.
+- **`muffle: 5`** (a level): a shot is heard through a floor as if it were so many metres farther off for each metre of height.
+- **Lamp oil** (`src/sim/oil.js`, `FIRE` in `src/data/weapons.js`): Mouse 1 held lights the rag, let go throws the bottle; it breaks where it lands. Mouse 2 stands one on the ground: a ball breaks it.
+  The fire is 1.9 m round, burns 7 s, takes 40 of a man as it breaks out and 14 every quarter of a second in it, 3 of the player, and **it lights the dark**. Water puts it out. `g.fires`; events `spill`, `burntOut`, `burnt`.
+
 ## The levels
+
+- **All Souls** (after dark), since 2026-12-28 (Robin: "A massive cemetary with catacombs. A massive cathedral and some smaller houses. Very dark and creepy", then "Good crypts and big dungeon."). Three
+  storeys over one another: **the graveyard** (76 by 70 m, hundreds of graves, the keeper's lodge, the gravedigger's cottage, the coffin maker's, the stonecutter's), **six crypts** in the face of a hill, each its
+  own (the soldiers', the bride's, the founders', the miser's, the empty one, the drowned one), **the dungeon** on two floors under it (the monks' gallery with the dead in the walls, the bone cellar, the chapel of bones,
+  the undertaker's store, the well, ten cells, the great hall with the moon through a hole in its roof, the black water), and **the cathedral** on top (60 m long, 20 m high, an organ loft, a tower).
+  **In fourteen short parts**: the gates fall shut behind him · Jonah Creel, the gravedigger, has the founders' key · the lid off the middle tomb · west and north to the lever in the chapel of bones ·
+  back east through the bars · down the well · Micah Grole, the turnkey, has the last gate's · the great hall, the black water · up the long stair into the nave · Edwin Thorne, the organist, has the altar's key
+  up in the loft, and the organ stops when he falls · down behind the altar to **Lazarus Pell**, the undertaker ($1400). 47 outlaws, 12 of them lying. Par 25 minutes. Two ways into the dungeon more: the soldiers'
+  ladder and the drowned one's hole. New to find: lamp oil in the gravedigger's cottage. Stars: the miser's trunk (his gate falls shut; a lever inside lifts it), the shut cell, up the bell tower. **It has no song until
+  Robin has picked one of Hank, SD's three** (mine). The plan: `docs/plan-two-levels.md`.
 
 - **Silver Stair** (sunrise in the snow), since 2026-12-27 (Robin: "I like town on a cliff", and with Virgil, AD's picture of it: "It should be more like this look"): a silver
   town on tall legs over a sea of cloud. He starts in the cloud, rides the cable cart out of it (48 s, about half of it with the brake off) and gets out on top, in the wheel house. The square has the church
@@ -680,7 +705,7 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
 
 ## The balance, as the bot plays it (2026-12-24, after "no swarm")
 
-**All seven levels after they were made longer** (2026-12-28, `test/bot.test.js`, the knife and the six-shooter only, 6 seeds a difficulty; the mean time and the mean lowest
+**All eight levels, seven of them after they were made longer** (2026-12-28, `test/bot.test.js`, the knife and the six-shooter only, 6 seeds a difficulty; the mean time and the mean lowest
 health on Gunslinger; the bot fetches the stars too, and a person needs two to three times as long):
 
 | Level | Greenhorn / Gunslinger / Desperado, of 6 | Time | Lowest health | Par |
@@ -692,6 +717,7 @@ health on Gunslinger; the bot fetches the stars too, and a person needs two to t
 | Amber Lake | 6 / 5 / 4 | 7:41 | 37 | 21:00 |
 | The Paper Circus | 6 / 5 / 1 | 10:43 | 45 | 18:00 |
 | Silver Stair | 6 / 6 / 6 | 6:17 | 64 | 19:00 |
+| All Souls | 6 / 6 / 4 | 11:01 | 52 | 25:00 |
 
 The train is still the shortest by far. The lake and the circus are the hard ones; on Desperado the bot clears the circus on 0 to 2 seeds
 of 6, from run to run. What follows is older.
@@ -830,6 +856,8 @@ rules stay free of the real clock; the drum that stands in for the music follows
 (a test holds it so). Not built, and not to be without Robin's word: any reward for shooting on the beat.
 
 ## Known and open
+
+- **All Souls** (2026-12-28): on Desperado the bot walked for ever between Pell below and one man on the terrace above (seed 3). That was the bot, not the place: `bot.turns` in `sim/bot.js` makes it keep to one of them.
 
 - **Bitter Wells** (2026-12-28): behind the rocks along the edges lie four pockets with no way out (near (-53, -88), (-40, -209), (-40, -81)). Nobody can get
   up on those rocks from the ground or the roofs; the walker finds them only because it is set down up there.

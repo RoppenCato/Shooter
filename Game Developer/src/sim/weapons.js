@@ -10,6 +10,7 @@
 
 import { WEAPONS, WEAPONS_BEAT, BEAT, WEAPON_ORDER, AMMO, START_GUNS, isHeld } from '../data/weapons.js';
 import { stepDynamite } from './hands.js';
+import { stepOil } from './oil.js';
 import { next } from './rand.js';
 import { lookDir } from './player.js';
 
@@ -56,11 +57,12 @@ export function giveWeapon(w, id) {
   return false;
 }
 
-/** Adds rounds of a kind; returns how many were taken (0 when he is full). A stick of dynamite goes straight to the belt. */
+/** Adds rounds of a kind; returns how many were taken (0 when he is full). A stick of dynamite, a bottle of oil goes straight to the belt. */
 export function giveAmmo(w, ammo, amount) {
-  if (ammo === 'sticks') {
-    const took = Math.min(amount, WEAPONS.dynamite.mag - w.mag.dynamite);
-    w.mag.dynamite += took;
+  const belt = { sticks: 'dynamite', oil: 'oil' }[ammo];
+  if (belt) {
+    const took = Math.max(0, Math.min(amount, WEAPONS[belt].mag - (w.mag[belt] ?? 0)));
+    w.mag[belt] = (w.mag[belt] ?? 0) + took;
     return took;
   }
   const before = w.reserve[ammo] ?? 0;
@@ -248,6 +250,12 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
   if (W.hand) {
     if (W.hand === 'dynamite') {
       const t = stepDynamite(w, W, input, dt, !resting, [player.x, player.y + player.eye, player.z], lookDir(player.yaw, player.pitch), blade, events);
+      if (t) {
+        rest(t);
+        if (w.mag[id] <= 0) putAway();
+      }
+    } else if (W.hand === 'oil') {
+      const t = stepOil(w, W, input, dt, !resting, [player.x, player.y + player.eye, player.z], lookDir(player.yaw, player.pitch), blade, events);
       if (t) {
         rest(t);
         if (w.mag[id] <= 0) putAway();

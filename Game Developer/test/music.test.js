@@ -46,9 +46,10 @@ describe('the songs', () => {
   const songs = Object.entries(SAMPLES).filter(([, s]) => s.place);
 
   it('every level, the ranch and the title has its own, and its file is there', () => {
-    const named = [...LEVELS, RANCH].map((data) => readLevel(data).level.song);
+    // A level whose song Robin has not picked yet has none (`song: null`).
+    const named = [...LEVELS, RANCH].map((data) => readLevel(data).level.song).filter(Boolean);
     expect([...named, 'song_title'].sort()).toEqual(songs.map(([name]) => name).sort());
-    for (const data of LEVELS) expect(SAMPLES[data.song].place).toBe(data.id);
+    for (const data of LEVELS) if (data.song !== null) expect(SAMPLES[data.song].place).toBe(data.id);
     for (const [name, s] of songs) {
       expect(s.loop, name).toBe(true);
       expect(existsSync(`.${s.files[0].url}`), name).toBe(true);

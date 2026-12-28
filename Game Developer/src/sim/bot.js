@@ -11,6 +11,7 @@ import { starOf } from './stars.js';
 import { turnToward } from './enemies.js';
 import { steamBetween } from './bosses.js';
 import { riding } from './lifts.js';
+import { placesIn } from './way.js';
 import { makeRng, next } from './rand.js';
 import { WEAPONS } from '../data/weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
@@ -199,12 +200,22 @@ export function botInput(g, bot, dt) {
             bot.path = null;
           }
         }
+        // A man behind a door that is barred from inside: the way ends before it. The others first (the front of the cathedral).
+        if (bot.path && goal.alive && !goal.hold && Math.abs(goal.y - p.y) < 3) {
+          const end = bot.path[bot.path.length - 1];
+          if (Math.hypot(end[0] - goal.x, end[1] - goal.z) > 6) bot.avoid[goal.id] = g.t + 40;
+        }
         if (bot.path && goal.kind) {
           let left = 0;
           let [ax, az, ay] = [p.x, p.z, p.y];
           for (const [bx, bz, by] of bot.path) {
             left += Math.hypot(bx - ax, bz - az) + Math.abs(by - ay);
             [ax, az, ay] = [bx, bz, by];
+          }
+          // A star near by through the rock and a long way round on foot: not now (half way up a stair he turned back for one).
+          if (goal.kind === 'star' && left > 90 && !goalDown(g)) {
+            (bot.later ??= {})[goal.id] = true; // till the wanted man is down
+            bot.path = null;
           }
           if (left < (bot.wantLeft ?? Infinity) - 1) {
             bot.wantLeft = left;
@@ -552,6 +563,10 @@ function swim(g, bot, input, dt) {
 function chooseGoal(g, bot) {
   const p = g.player;
   const w = g.weapons;
+  // A gate has fallen shut behind him: what lifts it hangs in here somewhere.
+  const shut = g.doors.filter((d) => d.locked === 'shut' && !d.open).map((d) => d.id);
+  const lifts = shut.length && g.pulls.find((q) => q.opens?.some((id) => shut.includes(id)) && !q.done && Math.hypot(q.x - p.x, q.z - p.z) < 14 && Math.abs(q.y - p.y) < 3 && !(bot.avoid[q.id] > g.t));
+  if (lifts) return { id: lifts.id, x: lifts.x, z: lifts.z, y: lifts.y - 1.35, pull: lifts.id };
   // A gun lying about first, then health when hurt.
   let best = null;
   let bestD = Infinity;
@@ -566,7 +581,7 @@ function chooseGoal(g, bot) {
   // a man on a tower with an empty gun, with nine boxes on the floors below, 2026-12-27).
   const dry = !w.slots.some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0);
   const kept = bot.wantId ? g.pickups.find((k) => k.id === bot.wantId) : null;
-  if (kept && !kept.taken && !(kept.hidden && kept.how === 'with') && !(bot.avoid[kept.id] > g.t) && wanted(kept)) return kept.hangs ? { ...kept, y: kept.to } : kept;
+  if (kept && !kept.taken && !(kept.hidden && kept.how === 'with') && !(bot.avoid[kept.id] > g.t) && !(bot.later?.[kept.id] && !goalDown(g)) && wanted(kept)) return kept.hangs ? { ...kept, y: kept.to } : kept;
   for (const k of g.pickups) {
     const def = PICKUPS[k.kind];
     // (A key he fetches from any floor and any distance: without it he gets no further.)
@@ -583,7 +598,7 @@ function chooseGoal(g, bot) {
   const over = goalDown(g);
   for (const k of g.pickups) {
     // One an outlaw has in his pocket nobody knows of: it comes with him.
-    if (k.kind !== 'star' || k.taken || (k.hidden && k.how === 'with') || bot.avoid[k.id] > g.t) continue;
+    if (k.kind !== 'star' || k.taken || (k.hidden && k.how === 'with') || bot.avoid[k.id] > g.t || (bot.later?.[k.id] && !over)) continue;
     const d = Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8;
     if (d < bestD && (over || d < 18)) {
       best = k.hangs ? { ...k, y: k.to } : k; // to where it will fall, unless he sees it on the way
@@ -612,12 +627,17 @@ function chooseGoal(g, bot) {
   const rope = part ? g.pulls.find((q) => q.id === part && !q.done) : null;
   if (rope && !(bot.avoid[rope.id] > g.t)) return { id: rope.id, x: rope.x, z: rope.z, y: rope.y - 1.35, pull: rope.id };
   // The nearest outlaw that can be walked to; one with a key before the rest.
+  // (Two of them, one over the other with a long way round between: he turned back half way for ever. After four such turns
+  // with nobody down in between he makes up his mind. The graveyard, 2026-12-28.)
+  const left = g.enemies.filter((e) => e.alive).length;
+  if (bot.turns?.left !== left) bot.turns = { left, n: 0 };
+  const loyal = bot.turns.n > 4 ? 0.05 : 0.7;
   for (const e of g.enemies) {
     if (!e.alive || e.peaceful) continue;
     // A man on another floor is a long walk off, however near he stands on the map. One no way was found to a
     // moment ago comes after all the others; when he is the last, the bot walks at him all the same (a man on a
     // roof is shot from under it).
-    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries || (over && starOf(g, e.id)) ? 0.3 : 1) * (bot.manId === e.id ? 0.7 : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
+    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries || (over && starOf(g, e.id)) ? 0.3 : 1) * (bot.manId === e.id ? loyal : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
     if (d < bestD) {
       best = e;
       bestD = d;
@@ -625,10 +645,25 @@ function chooseGoal(g, bot) {
   }
   // The man he set out for stays the nearest until another is a good deal nearer: between two as far off he walked to and
   // fro in a kitchen until the time was up (2026-12-28).
+  if (best && bot.manId && best.id !== bot.manId) bot.turns.n++;
   bot.manId = best?.id ?? null;
   // Nobody he can get to from here: where the line in the corner of the screen sends him, as a player would go.
   const to = !best || bestD >= 500 ? [g.level.parts[g.part]?.done ?? {}].flat().find((q) => q.at)?.at : null;
-  if (to) return { x: (to[0] + to[2]) / 2, z: (to[1] + to[3]) / 2, y: to.length > 4 ? to[4] + 1 : p.y };
+  if (to) {
+    // Where a man can stand in it, the nearest to him: the middle of a cellar with many rooms may be rock.
+    if (bot.sent?.part === g.part && g.t < bot.sent.until) return { ...bot.sent.to };
+    const nav = g.nav;
+    let near = null;
+    let nearD = Infinity;
+    for (const j of placesIn(nav, to)) {
+      const [x, z, y] = [nav.px[j], nav.pz[j], nav.y[j]];
+      const d = Math.hypot(x - p.x, z - p.z) + Math.abs(y - p.y) * 2;
+      if (d < nearD && !nav.blocked[j]) [near, nearD] = [{ x, z, y }, d];
+    }
+    near ??= { x: (to[0] + to[2]) / 2, z: (to[1] + to[3]) / 2, y: to.length > 4 ? to[4] + 1 : p.y };
+    bot.sent = { part: g.part, until: g.t + 6, to: near };
+    return { ...near };
+  }
   return best;
 }
 

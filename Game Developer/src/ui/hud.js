@@ -16,7 +16,7 @@ import { keyOf } from '../game/keys.js';
 import { keySign } from '../../assets/models/ways/keysigns.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
-const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
+const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', stand: 'stands a bottle down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
 const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
 const HINTS_TIME = 9; // seconds the stars' hints stand large, before they draw back into the corner
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
@@ -78,7 +78,7 @@ export function makeHud(root, settings) {
   };
   /** `{fire}` and its like in a line, as the keys stand now. */
   const keyed = (text) => text.replace(/\{(\w+)\}/g, (_, id) => keyOf(settings.keys, id));
-  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, goalT: 99, saidT: 0, resting: false, last: {}, arcs: [], feed: [], bossId: null };
+  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, goalT: 99, saidT: 0, resting: false, lampT: null, last: {}, arcs: [], feed: [], bossId: null };
 
   /** Writes a text only when it changed (the page is not touched sixty times a second for nothing). */
   const put = (key, node, text) => {
@@ -147,6 +147,7 @@ export function makeHud(root, settings) {
       el.boss.hidden = true;
       el.hints.hidden = true;
       st.hintsT = 99;
+      st.lampT = level.lantern ? 9 : null; // told once, as the level's name has gone
     },
     onEvents(g, events) {
       for (const ev of events) {
@@ -195,6 +196,7 @@ export function makeHud(root, settings) {
         } else if (ev.type === 'slide') {
           if (ev.what === 'crack' && ev.text) say(ev.text, true, 9);
         }
+        else if (ev.type === 'fright') { if (ev.text) say(ev.text); }
         else if (ev.type === 'setDone') say(ev.text);
         else if (ev.type === 'unlocked') say('Unlocked.');
         else if (ev.type === 'boss') {
@@ -213,6 +215,10 @@ export function makeHud(root, settings) {
       const w = g.weapons;
       const W = WEAPONS[w.current];
 
+      if (st.lampT !== null && p.alive && (st.lampT -= dt) <= 0) {
+        st.lampT = null;
+        if (settings.hints) say(keyed('{lantern} shuts your lantern and lights it. While it is lit they see you from farther off.'));
+      }
       // The crosshair opens as far as the shot may stray.
       const spread = spreadNow(w, p, altHeld && W.alt.mode !== 'aim');
       const px = (Math.tan((spread * Math.PI) / 180) / Math.tan((vfov * Math.PI) / 360)) * (height / 2);

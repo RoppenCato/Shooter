@@ -1,0 +1,23 @@
+{
+  "name": "gate_far",
+  "category": "wave-19-all-souls",
+  "gain": 0.096,
+  "use": "the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
+  "variations": [
+    {
+      "file": "gate_far_1.wav",
+      "seconds": 1.439,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "gate_far_2.wav",
+      "seconds": 1.07,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "gate_far_3.wav",
+      "seconds": 1.534,
+      "peak_dbfs": -1
+    }
+  ]
+}

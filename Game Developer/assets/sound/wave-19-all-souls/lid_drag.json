@@ -1,0 +1,18 @@
+{
+  "name": "lid_drag",
+  "category": "wave-19-all-souls",
+  "gain": 0.351,
+  "use": "a stone lid pushed off (the founders' crypt): 2.0 s until it drops. Placed, reach 14 m",
+  "variations": [
+    {
+      "file": "lid_drag_1.wav",
+      "seconds": 2.509,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lid_drag_2.wav",
+      "seconds": 2.506,
+      "peak_dbfs": -1
+    }
+  ]
+}

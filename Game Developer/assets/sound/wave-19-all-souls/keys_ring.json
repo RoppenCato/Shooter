@@ -1,0 +1,23 @@
+{
+  "name": "keys_ring",
+  "category": "wave-19-all-souls",
+  "gain": 0.335,
+  "use": "unasked: the turnkey's ring of keys, one with every second step of his while he does not fight. Placed at him, reach 12 m: he is heard before he is seen",
+  "variations": [
+    {
+      "file": "keys_ring_1.wav",
+      "seconds": 0.272,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "keys_ring_2.wav",
+      "seconds": 0.283,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "keys_ring_3.wav",
+      "seconds": 0.337,
+      "peak_dbfs": -1
+    }
+  ]
+}

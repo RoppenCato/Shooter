@@ -678,6 +678,22 @@ export function makeFx(scene, quality) {
         chips([x, y + 0.2, z], [Math.cos(a) * 0.8, 1, Math.sin(a) * 0.8], SPLINTER, 6, SPLINTER_CELL);
       }
     },
+    /** A bottle of oil breaks: the fire leaps up, and bits of glass. */
+    spill(ev) {
+      if (!ev.r) return dust([ev.x, ev.y + 0.05, ev.z], [0, 0.6, 0], MAT_DUST.stone, 3, 1, 0.4);
+      glow.spawn(ev.x, ev.y + 0.5, ev.z, 0, 0, 0, 0.14, ev.r, ev.r * 1.8, 3.4, 2, 0.8, 1, 0, 0);
+      for (let i = 0; i < 22; i++) {
+        const a = rnd() * Math.PI * 2;
+        glow.spawn(ev.x, ev.y + 0.15, ev.z, Math.cos(a) * r2(1, 5), r2(0.6, 3.4), Math.sin(a) * r2(1, 5), r2(0.25, 0.55), r2(0.35, 0.8), 0.12, 2.8, r2(1, 1.7), 0.3, 1, 3, 0);
+      }
+    },
+    /** What goes up from oil that burns on the floor, sparks and a dark smoke (its flames: view.js, `burning`). `f`: { x, y, z, r, t, time }. */
+    burns(f, dt) {
+      const left = Math.min(1, (f.time - f.t) / 1.6);
+      const wide = f.r * Math.min(1, 0.45 + f.t * 2.4) * (0.55 + 0.45 * left);
+      if (rnd() < dt * 12 * left) glow.spawn(f.x + r2(-wide, wide) * 0.6, f.y + 0.3, f.z + r2(-wide, wide) * 0.6, r2(-0.4, 0.4), r2(1.4, 2.8), r2(-0.4, 0.4), r2(0.6, 1.3), 0.03, 0.012, 3, 1.5, 0.4, 1, 0.3, 0);
+      if (rnd() < dt * 9) smoke.spawn(f.x + r2(-0.5, 0.5), f.y + 0.9, f.z + r2(-0.5, 0.5), r2(-0.2, 0.2), r2(0.8, 1.4), r2(-0.2, 0.2), r2(1.4, 2.4), 0.3, r2(0.9, 1.6), 0.16 * lit.r, 0.16 * lit.g, 0.16 * lit.b, 0.3, 0.3, -0.05);
+    },
     /** The engine's steam: thick at first, thinning as it goes. `c`: { x, y, z, r, t, time }. */
     steam(c, dt) {
       const left = 1 - c.t / c.time;

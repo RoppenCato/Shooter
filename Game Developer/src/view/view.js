@@ -17,6 +17,7 @@ import { makeFigures, ready as menReady } from '../../assets/models/outlaws/figu
 import { makeViewmodel } from './viewmodel.js';
 import { BITES } from './tricks.js';
 import { makeFx } from './fx.js';
+import { makeFrights } from './frights.js';
 import { makePaper } from './paper.js';
 import { makeCircus } from '../../assets/models/circus/door.js';
 import { tentRing } from '../data/tents.js';
@@ -99,6 +100,7 @@ const BOTH = 1.33;
 /** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
 const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
 
+const LANTERN_LIGHT = 5.5; // his own lantern, in a level that has one. Mine; Robin's to feel
 const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
 
 /**
@@ -185,6 +187,10 @@ export function createView(canvas, opts = {}) {
   const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
   scene.add(sun, sun.target, hemi);
   shadowPass(scene, sun); // what is there for its shadow alone is left out of the picture itself (one drawing a house)
+  const lantern = { k: 0, walk: 0 }; // how brightly it burns, and his steps
+  let below = 0; // how far under the ground the eye is (0 to 1)
+  let aisle = 0; // and whether it is in the cathedral
+  const blend = new THREE.Color();
   const pool = Array.from({ length: quality.lights }, () => new THREE.PointLight('#ffb060', 0, 18, 1.8));
   const muzzleLight = new THREE.PointLight('#ffc070', 0, 16, 1.8);
   scene.add(...pool, muzzleLight);
@@ -227,6 +233,8 @@ export function createView(canvas, opts = {}) {
   let dealt = 1; // the seed the gang was dealt from
   const things = makeThings(scene, glowTex);
   const fx = makeFx(scene, quality);
+  const frights = makeFrights(scene);
+  const jars = []; // what will strike the ground in a moment: { in: seconds, x, y, z }
   // Virgil, AD's houses with rooms (assets/models/houses).
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
@@ -273,7 +281,8 @@ export function createView(canvas, opts = {}) {
   scene.add(beams.mesh);
   // And his flames, on every fire out of doors (those in the houses are drawn with the hearth).
   const fires = makeFires();
-  scene.add(fires.mesh);
+  const oils = makeFires(63); // lamp oil on the floor: nine of the same flames a fire
+  scene.add(fires.mesh, oils.mesh);
   const pmrem = new THREE.PMREMGenerator(renderer);
 
   const size = new THREE.Vector2(2, 2);
@@ -432,6 +441,11 @@ export function createView(canvas, opts = {}) {
     snowOn.value = level.snow ? 1 : 0;
     for (const light of pool) light.color.set(level.snow ? '#ffd690' : '#ffb060'); // a fire on blue snow goes pink: here it is yellower
     renderer.toneMappingExposure = def.exposure * own.bright;
+    for (const light of pool) light.decay = 1.8;
+    if (level.lantern) pool[pool.length - 1].color.set('#ffbe78');
+    below = aisle = 0;
+    renderer.shadowMap.autoUpdate = true;
+    frights.clear();
     setAir(def, sunDir);
     blowAir(0);
     const f = finish.uniforms;
@@ -579,20 +593,82 @@ export function createView(canvas, opts = {}) {
     beams.update(dt, t, (i) => !!g?.doors[i].open, shadeAt);
   }
 
-  function lamps(dt, t) {
+  /** Under the ground the sky's light, the moon, the mist and the blue haze are gone, and the dark closes in sooner (the sky's `under`). */
+  function underGround(dt, x, y, z) {
+    const U = def.under;
+    if (!U) return;
+    const want = world.souls.depth(x, y, z);
+    below = Math.abs(want - below) > 0.9 && dt > 0.05 ? want : below + (want - below) * Math.min(1, dt * 2.2);
+    scene.fog.color.set(def.haze.color).lerp(blend.set(U.haze), below);
+    scene.fog.density = def.haze.density + (U.density - def.haze.density) * below;
+    aisle += (world.souls.nave(x, y, z) - aisle) * Math.min(1, dt * 1.6);
+    hemi.intensity = (def.fill.power + (U.fill - def.fill.power) * below) * (1 + (U.nave - 1) * aisle);
+    sun.intensity = def.sun.power * (1 - below);
+    renderer.shadowMap.autoUpdate = below < 0.98; // no moon, no shadows of it to draw
+    AIR[15] = (def.air?.mist?.thick ?? 0) * (1 - below); // no mist down there, and no glow from the moon in the haze
+    AIR[7] = (def.air?.glow?.much ?? 0) * (1 - below);
+  }
+
+  // Lamp oil on the floor lights the dark (src/sim/oil.js): each fire is a lamp while it burns, before the others in the row.
+  function burning(g, dt, t) {
+    const now = g?.fires ?? [];
+    if (oils.mesh.count || now.length) {
+      // Tall in the middle, low at the edge: the outer ones stand deeper in the floor, and all of them sink as it runs out.
+      const cards = [];
+      for (const f of now) {
+        const up = Math.min(1, f.t * 3.2) * Math.min(1, (f.time - f.t) / 1.5);
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2.4 + f.x * 5;
+          const d = i ? f.r * (0.32 + 0.06 * i) * Math.min(1, 0.4 + f.t * 2.6) : 0;
+          cards.push({ x: f.x + Math.cos(a) * d, y: f.y - (i ? 0.28 + 0.055 * i : 0) - (1 - up) * 1.3, z: f.z + Math.sin(a) * d });
+        }
+      }
+      oils.set(cards);
+      oils.update(t);
+    }
+    if (!now.length && !lampsOn.some((l) => l.oil)) return;
+    for (const f of now) if (!lampsOn.some((l) => l.oil === f.id)) lampsOn.push({ oil: f.id, kind: 'fire', x: f.x, y: f.y + 0.5, z: f.z, at: [f.x, f.y + 0.35, f.z], phase: f.x * 7, k: 0 });
+    for (const l of lampsOn) {
+      if (!l.oil) continue;
+      const f = now.find((o) => o.id === l.oil);
+      l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
+      l.k += ((f ? Math.min(1, (f.time - f.t) / 1.4) : 0) - l.k) * Math.min(1, dt * (f ? 12 : 9));
+      l.sort = l.d > 34 ? l.d + 1000 : l.d - 30;
+    }
+    if (dt > 0) lampsOn = lampsOn.filter((l) => !l.oil || l.k > 0.02 || now.some((o) => o.id === l.oil));
+  }
+
+  function lamps(dt, t, g = null) {
     // The few real lights go to the lamps nearest the eye; each fades out before it is dropped, so none pops.
     // A lamp in one of Virgil, AD's houses lights the men and the things only while the eye is in that house, and
     // those of the storey first: his walls carry its light in their paint, and a real light would shine through them.
     const here = town?.here;
     fx.glows(camera.position, here?.house ?? null);
+    burning(g, dt, t);
     for (const l of lampsOn) {
+      if (l.oil) continue;
       l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
-      const on = l.out ? false : !l.house || (level?.circus && Math.abs(l.y - camera.position.y) < 9) || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
+      const on = l.out ? false : world.souls ? world.souls.lit(l) : !l.house || (level?.circus && Math.abs(l.y - camera.position.y) < 9) || (here?.house === l.house && Math.abs(l.y - camera.position.y) < 4.6);
       l.k = l.out ? 0 : (l.k ?? 0) + ((on ? 1 : 0) - (l.k ?? 0)) * Math.min(1, dt * 6);
       l.sort = l.d + (l.k < 0.02 ? 1000 : 0);
     }
     lampsOn.sort((a, b) => a.sort - b.sort);
-    for (let i = 0; i < pool.length; i++) {
+    // The lantern on his belt takes one of them (F, src/sim/night.js): low at his left side, and it swings as he walks.
+    const last = level?.lantern ? pool.length - 1 : pool.length;
+    if (last < pool.length) {
+      const p = g?.player;
+      const lit = p && p.lantern && p.alive ? 1 : 0;
+      const gust = p && p.gutter > 0;
+      lantern.k += ((gust ? 0 : lit) - lantern.k) * Math.min(1, dt * (gust ? 7 : lit ? 5 : 12));
+      lantern.walk += dt * (p?.onGround ? Math.min(7, p.speed) * 1.25 : 0);
+      const light = pool[last];
+      const swing = Math.sin(lantern.walk) * 0.06 * Math.min(1, (p?.speed ?? 0) / 3);
+      light.position.set(-0.34 + swing, -0.5 + Math.abs(swing) * 0.4, -0.3).applyAxisAngle(UP, camera.rotation.y).add(camera.position);
+      light.intensity = LANTERN_LIGHT * lantern.k * (0.94 + 0.06 * Math.sin(t * 8.3) * Math.sin(t * 5.1 + 1));
+      light.distance = 18;
+      light.decay = 1.15; // it lights the room rather than the wall beside him
+    }
+    for (let i = 0; i < last; i++) {
       const l = lampsOn[i];
       const light = pool[i];
       if (!l) {
@@ -603,7 +679,7 @@ export function createView(canvas, opts = {}) {
       const flicker = fire ? 0.8 + 0.2 * Math.sin(t * 11 + l.phase) * Math.sin(t * 7.3 + l.phase * 2) + 0.08 * Math.sin(t * 23) : 0.96 + 0.04 * Math.sin(t * 9 + l.phase);
       light.position.set(l.at[0], l.at[1] + (fire ? 0.45 : -0.05), l.at[2]);
       light.intensity = (fire ? (l.house ? 34 : l.pale ? 14 : 52) : (dark ? 30 : 16) * (l.small ? 0.4 : 1)) * (l.k ?? 1) * flicker * (1 - sstep(26, 40, l.d ?? 0));
-      light.distance = fire ? 26 : 18;
+      light.distance = fire ? 26 : world.souls && l.small ? 11 : 18; // (a few candles in a crypt light the crypt)
     }
     // How much lamplight reaches the eye, 0 to 1: the strongest of the real lights, never the sum (Virgil, AD,
     // 2026-12-24). The hands and the gun are lit by it at night (viewmodel.js).
@@ -678,6 +754,7 @@ export function createView(canvas, opts = {}) {
       paper?.reset();
       knives.reset();
       fx.setLight(def, world.lamps);
+      frights.clear();
       thrown.clear();
       falls.length = 0;
       vm.reset();
@@ -886,12 +963,17 @@ export function createView(canvas, opts = {}) {
             blastAt.set(ev.x, ev.y + 0.8, ev.z);
             cam.blast = 0.22;
           }
-        } else if (ev.type === 'slam') {
+        } else if (ev.type === 'spill') fx.spill(ev);
+        else if (ev.type === 'slam') {
           fx.slam(ev);
           const near = Math.max(0, 1 - Math.hypot(ev.x - camera.position.x, ev.z - camera.position.z) / 10);
           cam.shake = Math.max(cam.shake, near * 1.8);
           cam.dip = Math.max(cam.dip, near * 0.07);
-        } else if (ev.type === 'lampsOut') {
+        } else if (ev.type === 'fright') {
+          frights.begin(ev, world, camera.position, fx);
+          if (ev.what === 'slam' || ev.what === 'lid') jars.push({ in: ev.what === 'slam' ? 0.7 : 0, x: ev.x, y: ev.y, z: ev.z });
+        } else if (ev.type === 'rises') fx.thump(ev.x, ev.y, ev.z, 1);
+        else if (ev.type === 'lampsOut') {
           // He blows them all out: the lamps, and the rooms their light was painted in.
           for (const l of world.lamps) {
             if (l.kind !== 'lamp' || l.out || Math.hypot(l.x - ev.x, l.z - ev.z) > ev.r || Math.abs(l.y - ev.y) > 3) continue;
@@ -928,6 +1010,12 @@ export function createView(canvas, opts = {}) {
       if (cam.hold > 0) cam.hold -= dt;
       else cam.punch *= Math.exp((-dt * 3.4) / cam.back);
       cam.shake *= Math.exp(-dt * 16);
+      // Iron that strikes, a slab that falls: it is felt in the feet, near it.
+      for (let i = jars.length - 1; i >= 0; i--) {
+        if ((jars[i].in -= dt) > 0) continue;
+        const j = jars.splice(i, 1)[0];
+        cam.shake = Math.max(cam.shake, 1.3 * Math.max(0, 1 - Math.hypot(j.x - ex, j.y - p.y, j.z - (p.pz + (p.z - p.pz) * alpha)) / 24));
+      }
       if (dt > 0) for (let i = 0; i < 3; i++) jolt[i] = cam.shake > 0.02 ? (fx.rnd() * 2 - 1) * cam.shake * own.shake * (Math.PI / 180) : 0;
       cam.death += ((p.alive ? 0 : 1) - cam.death) * Math.min(1, dt * 3);
       cam.flash += dt;
@@ -951,7 +1039,10 @@ export function createView(canvas, opts = {}) {
       camera.updateMatrixWorld();
 
       followSun(ex, ey, ez);
-      lamps(dt, t);
+      lamps(dt, t, g);
+      world.souls?.update(g, dt, t, camera);
+      if (world.souls) underGround(dt, ex, ey, ez);
+      frights.update(dt, t, world);
       world.update(g, dt, t, alpha);
       if (veil) {
         const seen = camera.position.z < veil.from || camera.position.y > veil.under;
@@ -966,7 +1057,8 @@ export function createView(canvas, opts = {}) {
       grand?.update?.(g, alpha, dt, t, camera.position);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
-      figures.seen = town.seen;
+      const souls = world.souls;
+      figures.seen = souls ? (x, y, z, wide) => souls.seen(y) && town.seen(x, y, z, wide) : town.seen; // and nobody through the floor of the hill
       figures.sync(g, alpha, dt, t, camera);
       things.sync(g, t);
       loose.sync(g, alpha, dt, look, ex, p.py + (p.y - p.py) * alpha, ez, p.peye + (p.eye - p.peye) * alpha, fx.forget, town);

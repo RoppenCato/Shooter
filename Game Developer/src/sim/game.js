@@ -14,6 +14,7 @@ import { bodyBox, headBox } from './shape.js';
 import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from './enemies.js';
 import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
+import { throwOil, layOil } from './oil.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { begins, KEY_TURNS, springOpen, stepDoors } from './doors.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
@@ -46,6 +47,7 @@ export function createGame(level, opts = {}) {
     difficulty: opts.difficulty ?? 'normal',
     sightScale: SKIES[level.sky]?.sightScale ?? 1,
     sight0: SKIES[level.sky]?.sightScale ?? 1, // and without his lantern (src/sim/night.js)
+    muffle: level.muffle ?? 0, // how much a metre of height deadens a sound (floors of a dungeon under one another)
     hear: level.hear ?? 1, // how well the outlaws hear in this place (a train is loud)
     t: 0,
     step: 0,
@@ -70,6 +72,7 @@ export function createGame(level, opts = {}) {
     flying: [], // what the wanted men throw: dynamite, barrels (src/sim/bosses.js)
     flyN: 0,
     clouds: [], // steam that hides and burns
+    fires: [], // lamp oil that burns on the floor (src/sim/oil.js)
     pickups: level.pickups.map((p) => ({ ...p, taken: false })),
     secrets: level.secrets.map((s) => ({ ...s, found: false })),
     keys: {},
@@ -191,6 +194,8 @@ export function stepGame(g, input, dt = STEP) {
       throwKnife: (origin, dir, W, spec) => throwKnife(g, origin, dir, W, spec, events),
       throwStick: (origin, dir, fuse) => throwStick(g, origin, dir, fuse, events),
       layStick: () => layStick(g, events),
+      throwOil: (origin, dir) => throwOil(g, origin, dir, events),
+      layOil: () => layOil(g, events),
       goesOff: () => burst(g, throwStick(g, [p.x, p.y + p.eye - 0.3, p.z], [0, 0, 0], 0, []), events, api, 'blast'),
       throwRope: (climb) => throwRope(g, climb, events),
     };
@@ -275,6 +280,7 @@ function count(g, events) {
     if (ev.type === 'shot') {
       for (const h of ev.hits) if (h.killed) down(ev.weapon, h.enemy);
     } else if (ev.type === 'blast' && ev.mine) for (const id of ev.killed) down('dynamite', id);
+    else if (ev.type === 'burnt') down('oil', ev.enemy);
     else if (ev.type === 'slash' && ev.hit?.killed) down(ev.weapon, ev.hit.enemy);
     else if (ev.type === 'knifeHit' && ev.killed) down('knife', ev.enemy);
     else if (ev.type === 'smash' && ev.by !== 'outlaw') s.smashed += 1;
@@ -545,7 +551,9 @@ function findUse(g) {
   }
   // The board or the rack at home, a brake, a bell's rope: near it, and looking at it.
   const e = lookDir(p.yaw, p.pitch);
-  const q = g.pulls.length ? pullSeen(g, e) : null;
+  // The lid over a stair: anybody who stands at the foot of it and turns to it may push, he need not look for the very spot.
+  const lid = best?.deep && !best.open ? g.pulls.find((o) => !o.done && o.opens?.includes(best.id) && Math.hypot(o.x - p.x, o.z - p.z) < 1.9) : null;
+  const q = (g.pulls.length ? pullSeen(g, e) : null) ?? lid;
   if (q) {
     const can = !q.needs || !!g.pulls.find((o) => o.id === q.needs)?.done;
     return { kind: 'pull', pull: q, id: q.id, text: can ? q.text : q.without, can };

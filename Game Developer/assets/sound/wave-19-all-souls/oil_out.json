@@ -1,0 +1,13 @@
+{
+  "name": "oil_out",
+  "category": "wave-19-all-souls",
+  "gain": 0.168,
+  "use": "the oil has burnt out. Placed, reach 10 m",
+  "variations": [
+    {
+      "file": "oil_out_1.wav",
+      "seconds": 0.47,
+      "peak_dbfs": -1
+    }
+  ]
+}

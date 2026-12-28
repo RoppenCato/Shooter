@@ -380,7 +380,7 @@ const stamps = plan('The stamps', [9, 8.6, 7.4], { coat: '#6d5a48', post: [0.46,
 });
 
 /** One of the lake's houses, drawn by the game itself and not from Virgil, AD's files of that village. */
-const again = (p, coat) => ({ ...p, drawn: false, paint: { ...p.paint, coat } });
+export const again = (p, coat) => ({ ...p, drawn: false, paint: { ...p.paint, coat } });
 
 export const CLIFF = {
   'cliff-lower': lower,

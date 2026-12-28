@@ -1,0 +1,18 @@
+{
+  "name": "oil_break",
+  "category": "wave-19-all-souls",
+  "gain": 0.768,
+  "use": "the bottle breaks and the oil takes fire: where it lands, reach 18 m. oil_burn comes in at 0.4 s",
+  "variations": [
+    {
+      "file": "oil_break_1.wav",
+      "seconds": 0.855,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "oil_break_2.wav",
+      "seconds": 0.963,
+      "peak_dbfs": -1
+    }
+  ]
+}

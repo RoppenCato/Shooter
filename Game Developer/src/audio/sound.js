@@ -36,7 +36,7 @@ const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kin
 // Hank, SD's names for the guns' sounds (wave-2-guns, 2026-12-24): the game's `longrifle` is his `sniper`.
 const GUN = {
   revolver: 'revolver', rifle: 'rifle', shotgun: 'shotgun', sawnoff: 'sawnoff', longrifle: 'sniper', knife: 'knife',
-  heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso', axe: 'axe',
+  heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso', axe: 'axe', oil: 'dynamite',
 };
 /**
  * The sounds that go with a weapon (wave-10-weapons), as the starts of their names: fetched when it is on his belt or lies
@@ -49,6 +49,7 @@ const WITH = {
   dynamite: ['wave-10-weapons/dynamite_', 'wave-9-bosses/boss_fuse', 'wave-9-bosses/boss_blast'],
   lasso: ['wave-10-weapons/lasso_', 'wave-10-weapons/outlaw_'],
   axe: ['wave-11-snow/axe_', 'wave-10-weapons/outlaw_'],
+  oil: ['oil_', 'wave-10-weapons/dynamite_'], // (a name alone: whichever set it is in)
 };
 /** A gun loaded round by round, its hammer the last thing heard. */
 const BY_ROUND = new Set(['revolver', 'heavy']);
@@ -186,7 +187,7 @@ export function makeSound(opts = {}) {
   function loadStart(start) {
     if (fetched.has(start)) return;
     fetched.add(start);
-    for (const [name, s] of Object.entries(SAMPLES)) if (`${s.set}/${name}`.startsWith(start)) fetchSound(name, s);
+    for (const [name, s] of Object.entries(SAMPLES)) if (`${s.set}/${name}`.startsWith(start) || name.startsWith(start)) fetchSound(name, s);
   }
 
   /**
@@ -291,7 +292,7 @@ export function makeSound(opts = {}) {
       if (g.world.boxes.some((b) => b.mat === 'hay')) for (const n of ['land_hay', 'step_hay']) loadStart(`wave-11-ranch/${n}`);
     }
     // The wick: from a quarter of a second after the match until he lets go of it, or it goes off.
-    const burns = w.lit !== null && w.lit !== undefined && w.lit > 0.25;
+    const burns = w.lit !== null && w.lit !== undefined && w.lit > 0.25 && w.current !== 'oil';
     if (burns && !wick) {
       wick = sample('dynamite_fuse');
       if (wick) wick.loop = true;
@@ -477,7 +478,7 @@ export function makeSound(opts = {}) {
     if (g.level.air) peaks(g, now);
     else if (peak) peakStop();
     if (g.level.sounds) for (const set of g.level.sounds) loadSet(set);
-    if (g.level.water) waters(g, now);
+    if (g.level.water && !g.level.ear?.graves) waters(g, now);
     else if (lake) lakeStop();
     if (g.level.ear?.carousel) fairground(g, now);
     else if (fair) fairStop();
@@ -485,6 +486,8 @@ export function makeSound(opts = {}) {
     else if (tent) tentStop();
     if (g.level.ear?.church) wells(g, now);
     else if (mission) missionStop();
+    if (g.level.ear?.graves) graves(g, now);
+    else if (dead) deadStop();
     if (g.level.ear?.mine) mine(g, now);
     else if (hill) hillStop();
     if (g.level.snow) cliff(g, now);
@@ -1036,7 +1039,7 @@ export function makeSound(opts = {}) {
   function placed(g, at, reach) {
     const w = place(g, at[0], at[2], reach);
     const d = Math.hypot(w.d, at[1] - (g.player.y + g.player.eye));
-    return { pan: w.pan, k: 1 / (1 + (d / reach) * (d / reach)) };
+    return { pan: w.pan, k: 1 / (1 + (d / reach) * (d / reach)), d2: w.d };
   }
   /** Once a frame in the mountains. */
   function peaks(g, now) {
@@ -1473,6 +1476,148 @@ export function makeSound(opts = {}) {
     hill.k = k;
     hill.air?.gn.gain.setTargetAtTime(SAMPLES.mine_air.gain * k, now, 0.25);
     wind?.g.gain.setTargetAtTime((SAMPLES[`street_${air}`]?.gain ?? 0.035) * (1 - k), now, 0.25);
+  }
+
+  // ---- A graveyard, its crypts, the dungeon under it and the cathedral (Hank, SD's wave-19, 2026-12-28; how each plays:
+  // its NOTES.md): an air of its own for each of the four, an organist until he falls, and now and then a small thing far off.
+  // The level's `ear.graves`: { face (the hill's face, z), church [w, n, e, s], floor (the church's, m), vault (z: behind it lies the
+  // hall under the altar), low (m: under it the lower dungeon), organ [x, y, z], organist, turnkey (two men's ids), gates: [[x, y, z]] }.
+  const AIRS = { hill: 'graves_air', crypt: 'cata_air', low: 'deep_air', nave: 'nave_air' };
+  let dead = null;
+  function deadStop() {
+    if (!dead) return;
+    const all = [...Object.values(dead.airs), dead.organ].filter(Boolean);
+    dead = null;
+    around?.gain.setTargetAtTime(opts.place ?? 1, ctx.currentTime, 0.1);
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  /** Which of the four he is in. */
+  const ward = (g) => {
+    const e = g.level.ear.graves;
+    const p = g.player;
+    if (p.y < e.low) return 'low';
+    if (p.y > e.floor - 1.5 && inRect(e.church, p.x, p.z)) return 'nave';
+    if (p.z < e.vault && p.y < e.floor - 1.5) return 'nave';
+    return p.y < e.floor - 10 || (p.z < e.face && caveAt(g)) ? 'crypt' : 'hill';
+  };
+  /** How loud the organist is where he stands (of his file's gain), and how thin: 0 to 1. */
+  function organAt(g, where) {
+    const e = g.level.ear.graves;
+    const p = g.player;
+    const w = placed(g, e.organ, 30);
+    if (where === 'nave') return p.y < e.floor - 1.5 ? { k: 0.2, pan: w.pan, thin: 1 } : { k: Math.max(0.25, w.k), pan: w.pan, thin: 0 };
+    if (where === 'hill') return { k: 0.12 + 0.18 * Math.max(0, 1 - Math.max(0, w.d2 - 14) / 60), pan: w.pan, thin: 1 };
+    // Under the ground only the long stair up lets it down to him.
+    const up = Math.max(0, Math.min(1, (p.y - 6) / 14));
+    return Math.abs(p.x) < 4 && p.z < 20 && p.z > -18 && p.y > 5 ? { k: 0.2 + 0.4 * up, pan: 0, thin: 1 - up } : { k: 0, pan: 0, thin: 1 };
+  }
+  function graves(g, now) {
+    const e = g.level.ear.graves;
+    const p = g.player;
+    if (!dead) dead = { airs: {}, organ: null, low: null, fell: null, thing: now + 9, far: now + 14, keys: 0, rose: -9, breath: -9, back: 0, was: null };
+    const when = now + 0.03;
+    const where = ward(g);
+    dead.where = where;
+    for (const [n, file] of Object.entries(AIRS)) {
+      if (!dead.airs[n] && n === where) dead.airs[n] = airLoop(file, when, true);
+      dead.airs[n]?.gn.gain.setTargetAtTime(n === where ? SAMPLES[file].gain : 0, now, 0.7);
+    }
+    // The breath behind him: all else half as loud while it lasts.
+    around.gain.setTargetAtTime((opts.place ?? 1) * (now - dead.breath < 2.6 ? 0.45 : 1), now, 0.12);
+    // The organist.
+    const man = g.enemies.find((o) => o.id === e.organist);
+    const plays = !!man?.alive;
+    if (plays && !dead.organ && bank.organ_loft?.[0]) {
+      dead.organ = airLoop('organ_loft', when, false);
+      // Through the walls only its low half comes: a filter before the place's own knob.
+      dead.low = ctx.createBiquadFilter();
+      dead.low.type = 'lowpass';
+      dead.low.frequency.value = 700;
+      dead.organ.pan.disconnect();
+      dead.organ.pan.connect(dead.low).connect(master);
+    }
+    const o = plays ? organAt(g, where) : { k: 0, pan: 0, thin: 0 };
+    if (dead.organ) {
+      dead.organ.gn.gain.setTargetAtTime(SAMPLES.organ_loft.gain * o.k, now, plays ? 0.35 : 0.03);
+      dead.organ.pan.pan.setTargetAtTime(o.pan * 0.8, now, 0.1);
+      dead.low.frequency.setTargetAtTime(o.thin > 0.5 ? 700 : 9000, now, 0.5);
+    }
+    if (man && !plays && dead.fell === null) {
+      dead.fell = now;
+      const w = placed(g, e.organ, 40);
+      if (where === 'nave' && p.y > e.floor - 2) sample('organ_stop', { gain: Math.max(0.4, w.k), pan: w.pan });
+    }
+    // The song: none while he plays in there, nor for a moment after; low while the undertaker is gone (one must hear the lid).
+    const pell = g.enemies.find((q) => q.fight?.kind === 'coffins');
+    const want = plays ? Math.min(1, Math.max(0, (o.k - 0.12) / 0.13)) : dead.fell !== null && now - dead.fell < 6 ? 1 : pell?.alive && pell.hid ? 0.67 : now - dead.breath < 2.6 ? 0.5 : 0;
+    dead.back = want;
+    // The turnkey's ring of keys: he is heard before he is seen.
+    const keys = g.enemies.find((q) => q.id === e.turnkey);
+    if (keys?.alive && keys.state !== 'combat' && Math.hypot(keys.x - keys.px, keys.z - keys.pz) > 0.002 && now > dead.keys) {
+      dead.keys = now + 1.05;
+      const w = placed(g, [keys.x, keys.y + 1, keys.z], 12);
+      if (w.k > 0.08 && Math.abs(keys.y - p.y) < 4) sample('keys_ring', { gain: w.k, pan: w.pan });
+    }
+    // The small things far off. Never in a fight, and no stone moves just after a man got up: it must stay a stone.
+    if (g.enemies.some((q) => q.alive && q.state === 'combat' && q.hasLos)) return;
+    const round = (near, far) => {
+      const a = p.yaw + Math.PI + (Math.random() - 0.5) * 2.4 + (Math.random() < 0.3 ? Math.PI : 0);
+      const d = near + Math.random() * (far - near);
+      return [p.x - Math.sin(a) * d, p.y + 1 + Math.random() * 2, p.z - Math.cos(a) * d];
+    };
+    const far = (name, at, reach) => {
+      const w = placed(g, at, reach);
+      sample(name, { gain: w.k, pan: w.pan });
+    };
+    if (now > dead.thing) {
+      if (where === 'hill') {
+        dead.thing = now + 20 + Math.random() * 30;
+        const at = round(20, 34);
+        far('crow_far', [at[0], at[1] + 5, at[2]], 25);
+      } else if (where === 'crypt' && now - dead.rose > 5) {
+        dead.thing = now + 25 + Math.random() * 25;
+        far('stone_shift', round(6, 12), 12);
+      } else if (where === 'low') {
+        dead.thing = now + 20 + Math.random() * 25;
+        far('chain_far', round(10, 20), 14);
+      }
+    }
+    if (now > dead.far && where === 'hill') {
+      dead.far = now + 15 + Math.random() * 20;
+      far('gate_far', e.gates[Math.floor(Math.random() * e.gates.length)], 40);
+    }
+  }
+  /** A sound whose place must be told by the ear alone, front from back too: one of the undertaker's lids. */
+  function around3(g, name, at, gain) {
+    const bufs = bank[name];
+    if (!bufs?.length) return false;
+    const i = Math.floor(Math.random() * bufs.length);
+    if (!bufs[i]) return false;
+    const p = g.player;
+    const [dx, dy, dz] = [at[0] - p.x, at[1] - p.y - p.eye, at[2] - p.z];
+    const src = ctx.createBufferSource();
+    src.buffer = bufs[i];
+    const gn = ctx.createGain();
+    gn.gain.value = SAMPLES[name].gain * gain;
+    const pn = ctx.createPanner();
+    pn.panningModel = 'HRTF';
+    pn.rolloffFactor = 0;
+    const [c, s] = [Math.cos(p.yaw), Math.sin(p.yaw)];
+    const l = Math.hypot(dx, dy, dz) || 1;
+    pn.positionX.value = (dx * c - dz * s) / l;
+    pn.positionY.value = dy / l;
+    pn.positionZ.value = (dx * s + dz * c) / l;
+    src.connect(gn).connect(pn).connect(master);
+    src.start();
+    opts.heard?.push(`${name} ${i + 1} round him`);
+    return true;
   }
 
   // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
@@ -2428,10 +2573,53 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.08, gain: 0.14, from: 660, type: 'triangle' });
       tone({ at: 0.07, dur: 0.14, gain: 0.14, from: 880, type: 'triangle' });
     },
+    // ---- The graveyard (src/sim/night.js, Hank, SD's wave-19).
+    lantern: (g, ev) => {
+      sample(ev.on ? 'lantern_on' : 'lantern_off') || click(0, 0.2, ev.on ? 2100 : 900);
+    },
+    /** One who lay among the dead gets up: it is the warning, so it is never faint. */
+    rises: (g, ev) => {
+      if (dead) dead.rose = ctx.currentTime;
+      const w = placed(g, [ev.x, ev.y + 0.5, ev.z], 14);
+      const under = g.level.ear?.graves ? ward(g) !== 'hill' : false;
+      sample('grave_rise', { index: (under ? 2 : 0) + Math.floor(Math.random() * 2), gain: Math.max(0.35, w.k), pan: w.pan }) || noise({ dur: 1.2, gain: 0.16, from: 380, to: 120, attack: 0.2, pan: w.pan });
+    },
+    fright: (g, ev) => {
+      const at = [ev.x, ev.y, ev.z];
+      const near = (reach, least = 0) => {
+        const w = placed(g, at, reach);
+        return { gain: Math.max(least, w.k), pan: w.pan };
+      };
+      if (ev.what === 'breath') {
+        if (dead) dead.breath = ctx.currentTime;
+        sample('fright_breath', { index: 0, pan: -1 });
+        sample('fright_breath', { index: 1, pan: 1 });
+      } else if (ev.what === 'candles') sample('fright_candles');
+      else if (ev.what === 'ghost' && ev.from && ev.to) {
+        const from = g.t;
+        carry(g, 'fright_ghost', 12, (now) => {
+          const k = (now.t - from) / ev.time;
+          return k > 1 ? null : [0, 1, 2].map((i) => ev.from[i] + (ev.to[i] - ev.from[i]) * k + (i === 1 ? 1 : 0));
+        });
+      } else if (ev.what === 'bell') sample('fright_bell', dead && dead.where !== 'hill' && dead.where !== 'nave' ? { gain: 0.4 } : near(60));
+      else sample(`fright_${ev.what}`, near(...({ slam: [25, 0.6], crows: [25], lid: [18, 0.5], knock: [12, 0.35] }[ev.what] ?? [16])));
+    },
     // The wanted men's own fights (src/sim/bosses.js). Hank, SD's sounds by the names asked for (boss_laugh, boss_fuse
     // and so on: docs/sound-demands.md); under each a stand-in from his library or made in code, until his is in.
     boss: (g, ev) => {
       const w = place(g, ev.x, ev.z, ev.what === 'laugh' || ev.what === 'flees' ? 34 : 24);
+      if (g.enemies.find((e) => e.id === ev.id)?.fight?.kind === 'coffins') {
+        // The undertaker: a lid falls to, another opens somewhere, he throws it back; his coach gun; the lights go.
+        const q = place(g, ev.x, ev.z, 18);
+        if (ev.what === 'enter') return void sample('coffin_slam', { gain: Math.max(0.3, q.k), pan: q.pan });
+        if (ev.what === 'creak') return void (around3(g, 'coffin_open', [ev.x, ev.y + 1.2, ev.z], Math.max(0.6, place(g, ev.x, ev.z, 20).k)) || noise({ dur: 1.2, gain: 0.2, type: 'bandpass', from: 700, to: 1500, q: 6, pan: q.pan }));
+        if (ev.what === 'step') return void sample('pell_step', { gain: Math.max(0.5, q.k), pan: q.pan });
+        if (ev.what === 'dark') return void sample('pell_dark');
+        if (ev.what === 'load') {
+          for (const [name, t] of [['shotgun_open', 0.15], ['shotgun_shell', 0.7], ['shotgun_shell', 1.1], ['shotgun_shut', 1.6]]) sample(name, { gain: Math.max(0.3, q.k), pan: q.pan, land: (peak) => Math.max(0, t - peak) });
+          return;
+        }
+      }
       const gain = 0.3 + 0.7 * w.k;
       const pan = w.pan;
       if (ev.what === 'laugh' || ev.what === 'flees') {
@@ -2470,6 +2658,7 @@ export function makeSound(opts = {}) {
     },
     /** It leaves his hand: the fuse burns until it goes off. */
     thrown: (g, ev) => {
+      if (ev.kind === 'oil' && sample('oil_throw')) return;
       const w = place(g, ev.x, ev.z, 16);
       // His own stick (`stick`) leaves his hand at the ear; a wanted man's from where he stands.
       if (ev.kind !== 'stick' || !sample('dynamite_throw')) sample('throw', { gain: 0.3 + 0.7 * w.k, pan: w.pan });
@@ -2483,6 +2672,16 @@ export function makeSound(opts = {}) {
     },
     lit: () => {
       if (!sample('dynamite_match')) noise({ dur: 0.4, gain: 0.14, type: 'bandpass', from: 2600, to: 4200, q: 0.8, attack: 0.02 });
+    },
+    // Lamp oil (src/sim/oil.js): it breaks, burns where it lies, and goes out.
+    spill: (g, ev) => {
+      const w = placed(g, [ev.x, ev.y, ev.z], 18);
+      sample('oil_break', { gain: w.k, pan: w.pan }) || sample('bottle_break', { gain: w.k, pan: w.pan });
+      if (ev.r) carry(g, 'oil_burn', 12, (now) => (now.fires.some((f) => f.id === ev.id && f.time - f.t > 0.5) ? [ev.x, ev.y, ev.z] : null), 1, 0.4);
+    },
+    burntOut: (g, ev) => {
+      const w = placed(g, [ev.x, ev.y, ev.z], 10);
+      sample('oil_out', { gain: w.k, pan: w.pan });
     },
     stickLaid: () => {
       if (!sample('dynamite_lay')) sample('putdown_wood', { gain: 0.6 });
@@ -2588,7 +2787,7 @@ export function makeSound(opts = {}) {
       const train = g?.level.train;
       // Still so when the level is won and the song has gone: the organ must not come up under the end's strings.
       sung = !drum.level && !!SAMPLES[name] && (opts.music ?? 1) > 0;
-      music.tick(drum.level ? null : name, how, { d, back: 0.5 * inHill(g), wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
+      music.tick(drum.level ? null : name, how, { d, back: dead ? dead.back : 0.5 * inHill(g), wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
     },
     /** Seconds the train's wheels are ahead of the game's own clock, so the picture knocks when they do. */
     joint: () => (rail && wheels !== null && drum.zero !== null ? drum.zero - wheels : 0),
@@ -2871,6 +3070,7 @@ export function makeSound(opts = {}) {
       fairStop();
       tentStop();
       missionStop();
+      deadStop();
       snowStop();
       yardStop();
       horseWait = [];

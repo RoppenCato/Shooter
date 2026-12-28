@@ -24,7 +24,7 @@ describe('the doors', () => {
     const full = game().world;
     let n = 0;
     for (const d of level.doors) {
-      if (d.kind === 'hatch' || d.flat || d.fall === 'snow') continue;
+      if (d.kind === 'hatch' || d.flat || d.deep || d.fall === 'snow') continue; // (`deep`: a lid in the floor over a stair: one goes down through it, test/graves.test.js)
       n++;
       for (const q of [-1, 1]) {
         // Where he starts: up to six places on this side with nothing in them (an armchair by the door, a screen).

@@ -51,6 +51,9 @@ the graves and plays at ghosts; nobody in the town dares go up there.
 | 6 | The organist has the key to the stair behind the altar, up in the organ loft; the organ plays till he is down | over the great doors |
 | Last | Down behind the altar, to Pell among his coffins | the undertaker's hall |
 
+**Built 2026-12-28**, with stand-in art, Hank, SD's sounds and no song yet. What came out other than planned: the well stair is a square one round a shaft; two crypts more lead down (the
+soldiers' ladder, the drowned one's hole). How it stands: `docs/state/rules.md`, "The levels".
+
 **The six crypts** (each can be entered, each its own): the founders' (the stair down), the bride's (candles, a veiled figure, something
 knocks in the coffin), the soldiers' (eight lie in the walls, two of them get up), the miser's (gold in it, and the door falls shut
 behind him), the drowned one (black water, a hole in its wall leads into the dungeon), and the empty one (a new name on the plate).

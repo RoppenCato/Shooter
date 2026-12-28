@@ -3,6 +3,7 @@
 // (assets/models/found, 2026-12-27), fetched after the first picture; those made in code here hold their places till then.
 
 import * as THREE from 'three';
+import { bottleOfOil } from './standins.js';
 import { PALETTE } from '../data/skies.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stepLit } from './batch.js';
@@ -139,6 +140,23 @@ export function makeThings(scene, glowTexture) {
       box(g, M.walnut, 0.34, 0.16, 0.24, 0, -0.05, 0);
       for (const x of [-0.1, -0.034, 0.034, 0.1]) for (const z of [-0.05, 0.05]) drum(g, M.red, 0.026, 0.026, 0.2, x, 0.06, z);
       box(g, M.cream, 0.345, 0.07, 0.12, 0, -0.05, 0);
+    },
+    'ammo-oil': (g) => {
+      for (const x of [-0.05, 0.05]) {
+        const b = bottleOfOil((o) => new THREE.MeshLambertMaterial({ color: o.color }));
+        b.position.set(x, 0, x * 0.6);
+        b.scale.setScalar(1.5);
+        g.add(b);
+      }
+    },
+    'weapon-oil': (g) => {
+      box(g, M.walnut, 0.34, 0.1, 0.22, 0, -0.08, 0);
+      for (const x of [-0.1, 0, 0.1]) {
+        const b = bottleOfOil((o) => new THREE.MeshLambertMaterial({ color: o.color }));
+        b.position.set(x, 0.06, 0.03 * Math.sign(x));
+        b.scale.setScalar(1.35);
+        g.add(b);
+      }
     },
     'weapon-lasso': (g) => {
       for (let i = 0; i < 5; i++) {

@@ -24,7 +24,7 @@ const DC = [-1, 0, 1, -1, 1, -1, 0, 1];
 const DR = [-1, -1, -1, 0, 0, 1, 1, 1];
 
 /** Every standing place in a rectangle (and between two heights). */
-function placesIn(nav, [x0, z0, x1, z1, y0 = -Infinity, y1 = Infinity]) {
+export function placesIn(nav, [x0, z0, x1, z1, y0 = -Infinity, y1 = Infinity]) {
   const out = [];
   const c0 = Math.max(0, Math.floor((x0 - nav.x0) / nav.cell));
   const c1 = Math.min(nav.cols - 1, Math.floor((x1 - nav.x0) / nav.cell));

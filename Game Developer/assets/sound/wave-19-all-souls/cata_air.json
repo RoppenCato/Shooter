@@ -1,0 +1,13 @@
+{
+  "name": "cata_air",
+  "category": "wave-19-all-souls",
+  "gain": 0.066,
+  "use": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air",
+  "variations": [
+    {
+      "file": "cata_air_1.wav",
+      "seconds": 28,
+      "peak_dbfs": -1
+    }
+  ]
+}

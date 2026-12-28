@@ -1,0 +1,13 @@
+{
+  "name": "organ_stop",
+  "category": "wave-19-all-souls",
+  "gain": 0.913,
+  "use": "the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m",
+  "variations": [
+    {
+      "file": "organ_stop_1.wav",
+      "seconds": 3.599,
+      "peak_dbfs": -1
+    }
+  ]
+}

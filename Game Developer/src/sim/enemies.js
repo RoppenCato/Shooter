@@ -196,11 +196,11 @@ export function stepEnemy(g, e, dt, events, api) {
   }
   if (e.state !== 'combat') {
     // Ears: the player's feet, and a gunshot this very step.
-    if (p.alive && p.noise > 0 && dist < p.noise * T.hearing * g.hear) investigate(e, p.x, p.y, p.z, events, 0.25, true);
+    if (p.alive && p.noise > 0 && Math.hypot(flat, dy * Math.max(1, g.muffle)) < p.noise * T.hearing * g.hear) investigate(e, p.x, p.y, p.z, events, 0.25, true);
     else if (g.noise && g.noise.step === g.step) {
       // A shot: he goes to look only when it was near. Farther off he turns to it and stays at his post, wary;
       // one who saw the flash knows the player the sooner when he comes into view.
-      const d = Math.hypot(g.noise.x - e.x, g.noise.z - e.z);
+      const d = Math.hypot(g.noise.x - e.x, g.noise.z - e.z, ((g.noise.y ?? e.y) - e.y) * g.muffle);
       if (d < g.noise.r * g.hear) {
         const saw = d < T.sight * 1.5 && clearLine(world, e.x, e.y + B.eye, e.z, p.x, p.y + p.eye - 0.2, p.z);
         investigate(e, g.noise.x, g.noise.y ?? e.y, g.noise.z, events, saw ? 0.6 : 0.4, d < GO_LOOK);
@@ -585,7 +585,7 @@ export function startCombat(g, e, events, api) {
   // His friends hear him.
   for (const o of g.enemies) {
     if (o === e || !o.alive || o.state === 'combat') continue;
-    if (Math.hypot(o.x - e.x, o.y - e.y, o.z - e.z) < SHOUT) investigate(o, g.player.x, g.player.y, g.player.z, events, 0.6, true);
+    if (Math.hypot(o.x - e.x, (o.y - e.y) * Math.max(1, g.muffle), o.z - e.z) < SHOUT) investigate(o, g.player.x, g.player.y, g.player.z, events, 0.6, true);
   }
 }
 

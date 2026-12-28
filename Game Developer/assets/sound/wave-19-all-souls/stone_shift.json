@@ -1,0 +1,23 @@
+{
+  "name": "stone_shift",
+  "category": "wave-19-all-souls",
+  "gain": 0.141,
+  "use": "the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone",
+  "variations": [
+    {
+      "file": "stone_shift_1.wav",
+      "seconds": 1.494,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "stone_shift_2.wav",
+      "seconds": 1.455,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "stone_shift_3.wav",
+      "seconds": 1.255,
+      "peak_dbfs": -1
+    }
+  ]
+}

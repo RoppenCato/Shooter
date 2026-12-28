@@ -529,6 +529,9 @@ Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted m
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
 and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.
 
+**All Souls** (2026-12-28) is all my stand-in: the graves, crypts, dungeon, cathedral, coffins, the bottle of oil and the hand that holds it, the sky `souls` in `src/data/skies.js`. Virgil, AD's three looks
+(`Art Director/out/concepts-souls`) wait for Robin's pick. Pictures: 221 to 229.
+
 **The train** is Virgil, AD's, inside and out, since 2026-12-27 (the next section). Wade, GD's stand-in for its outside, its engine and its
 land is in `archive/view/train-outside.js`; its pictures `docs/shots/43` to `46`.
 

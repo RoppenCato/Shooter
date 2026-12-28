@@ -274,3 +274,16 @@ front, is still the plain cliff, and the bands of colour stop where it begins.
 | The gate on the stone bridge (`green-gate`, 3.6 by 2.6 m) and the covered bridge's (`covered-gate`, 3.76 by 2.7 m) | the plain gate's boards; the covered one nearly black in its shade | the village's own: the stone one a toll gate with iron, painted; the covered one the bridge's own doors, in its paint. Under 1 500 triangles each |
 | The engine (`lake-enginehouse`): since now he starts it himself | the engine stands still or runs as before, whatever he does | the wheel turns, the steam comes and the belt runs when the lever is thrown, and the brewhouse's shafts with it |
 | The gate before the malt loft's stair (`loft-gate`, 1.4 by 2.6 m) | dark boards | an iron grating on two chains that goes up when steam comes: one sees through it that the stair is there |
+
+## All Souls (2026-12-28; built with stand-ins, playable)
+
+First Robin picks one of Virgil, AD's three looks (`out\concepts-souls`). Then, in this order. The layout, the boxes and the lamps are in `src/data/souls.js` and stay.
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The bottle of lamp oil in the hand | my bottle in my plain hand | as the dynamite: `idle`, `draw`, light, `throw`, stand down; the rag burns; and as it lies to be found. Under 8 000 and 600 triangles |
+| The cathedral, outside and in | plain stone, coloured windows | the look he picks. The whole hill under 350 000 triangles, the nave with the hill under 850 000 |
+| The dungeon: the chapel of bones, the monks' gallery, the great hall, the cells | plain stone, skulls of a few boxes, bones | the same rooms as he paints them; the great hall is the big one. No view over 450 000 |
+| The six crypts, the graves, the angels, the dead trees | mine | each crypt its own at a glance; gravestones as instances, eight shapes |
+| Lazarus Pell and his eight coffins; the men who lie among the bones | the wanted man's look; a box with a lid | an undertaker (a tall hat, a black coat); a coffin that stands, with a lid that swings and a light inside; the gang in grave clothes |
+| The sky `souls` | mine, in the look's own form | his |

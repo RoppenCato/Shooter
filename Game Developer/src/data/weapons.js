@@ -18,6 +18,7 @@ export const AMMO = {
   shells: { name: 'Shells', max: 30 }, // both shotguns
   big: { name: 'Heavy rounds', max: 24 }, // the buffalo rifle and the heavy revolver
   sticks: { name: 'Dynamite', max: 0 }, // each stick is in his hand or his belt: there are no spare ones beside `mag`
+  oil: { name: 'Lamp oil', max: 0 }, // as the sticks: every bottle hangs on his belt
   knife: { name: 'Bowie knife', max: 0 },
 };
 
@@ -279,7 +280,34 @@ export const WEAPONS = {
     noise: 0,
     draw: 0.38,
   },
+  // Lamp oil ("mine", 2026-12-28): a bottle with a rag in its neck. Mouse 1 lights the rag, let go it is thrown: it breaks where
+  // it lands and burns there (FIRE below), and the dark is lit up. Mouse 2 stands one on the floor: a ball breaks it.
+  oil: {
+    id: 'oil',
+    name: 'Lamp oil',
+    ammo: 'oil',
+    mag: 5,
+    start: 3,
+    startReserve: 0,
+    hand: 'oil', // src/sim/oil.js
+    primary: { interval: 0.7, pellets: 1, damage: 0, spread: 0, bloom: 0, kick: 0, at: 0.16, speed: 13, up: 2.4 },
+    alt: { mode: 'stand', interval: 0.6, damage: 0, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1,
+    falloff: [2, 3, 1],
+    range: 26,
+    noise: 0,
+    draw: 0.35,
+  },
 };
+
+/**
+ * Oil that burns on the floor ("mine"): how wide, how long; what it costs a man it breaks on (`first`) and one who stands in it,
+ * each `every` seconds; the player; the things. A gunman who stays in it is down in about a second and a half.
+ */
+export const FIRE = { r: 1.9, time: 7, every: 0.25, first: 40, men: 14, damage: 3, things: 14, noise: 16 };
 
 /** What the loop of the lasso slides off when he means to climb: earth, rock, cloth, glass, paper. Everything else holds it. */
 export const ROPE_SLIDES = ['ground', 'edge', 'rock', 'cloth', 'glass', 'water', 'plant', 'hay', 'paper'];
@@ -345,6 +373,7 @@ export const BEAT = {
     dynamite: { primary: 0.6, alt: 0.6, draw: 0.3 },
     lasso: { primary: 0.6, alt: 0.45, draw: 0.3 },
     axe: { primary: 0.6, alt: 0.75, draw: 0.45 },
+    oil: { primary: 0.75, alt: 0.6, draw: 0.3 },
   },
 };
 
@@ -354,7 +383,7 @@ export function isHeld(W) {
 }
 
 /** Every weapon, in the order the lists of the game show them. */
-export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'lasso', 'axe'];
+export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'oil', 'lasso', 'axe'];
 
 /** The same guns with their times on the beat. Nothing but the times differs. */
 export const WEAPONS_BEAT = Object.fromEntries(

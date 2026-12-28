@@ -137,6 +137,10 @@ date. A number he has not judged is marked "pending".
     Rule: a place is named only when it can be seen or has a sign; a quiet mark in the picture shows the way; a line stands as long as it takes to read, at the side.
 29. **The test player knows too much.** It walked every level through without one question, because it asks the code where the key is. What it cannot find: a tool nobody explained, a fence 5 cm too high, a button
     whose name says nothing. Rule: before a level goes to Robin, walk it once in the pane reading only the screen, and write down every moment where it does not say what to do.
+30. **"Stuck" in a log is a question, not an answer.** The test player was "still at" the black water after 25 minutes; it looked like a trap in the level. A line every six seconds showed it walking to and fro between two
+    men, one over the other, for each was nearer on the map from where it stood. Rule: before a place is called a trap, or let go, trace the one game that failed and read where he goes, not only where he ended.
+31. **Eight levels, one list of names.** The gravedigger got the name a sexton had two levels before, and the undertaker shared his first name with a brewer; nobody would have noticed but Robin. Rule: a test reads all
+    names in the game and refuses the same one twice (`test/level.test.js`).
 
 ## Harvested
 
@@ -148,3 +152,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-27: lesson 23, from the menu he turned down (the template's mistake 123).
 - 2026-12-28: lessons 26 and 27, from the longer levels (the template's mistakes 124 and 125).
 - 2026-12-28: lessons 28 and 29, from Robin's round in the mountain town (the template's mistakes 126 and 127).
+- 2026-12-28: lesson 30, from the graveyard (the template's mistake 128).

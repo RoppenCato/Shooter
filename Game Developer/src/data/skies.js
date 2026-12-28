@@ -14,7 +14,7 @@ import lake from '../../assets/models/lake/sky.json' with { type: 'json' };
 import circus from '../../assets/models/circus/sky.json' with { type: 'json' };
 
 /** How far an outlaw sees at each time of day, against broad daylight ("mine", Wade, GD). */
-const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1, dawn: 0.9, alpine: 1 };
+const SIGHT = { golden: 1, dusk: 0.8, night: 0.5, noon: 1.1, dawn: 0.9, alpine: 1, souls: 0.45 };
 
 // Skies the look does not have yet: stand-ins of Wade, GD's ("mine"), each in the look's own form. A sky of the
 // same name in Virgil, AD's look.json takes its place the day it lands.
@@ -43,6 +43,29 @@ const STAND_INS = {
     haze: { color: '#c9d3e2', density: 0.0014 },
     exposure: 0.92,
     stars: 0,
+  },
+  //   souls: the graveyard after dark (Robin, 2026-12-28: "should be dark and scary"). The moon stands low behind the cathedral, so
+  //   everything he walks up to is black against the sky; a mist lies among the stones. What is under the ground has `under`.
+  souls: {
+    name: 'After dark',
+    sun: { azimuth: 344, height: 23, color: '#a8c8e6', power: 1.9 },
+    sky: { top: '#050d16', mid: '#0b1c2a', low: '#18323f', horizon: '#2a4a52', glow: '#5a7f86', ground: '#0a1416' },
+    clouds: { cover: 0.55, much: 0.9, lit: '#4c6470', shade: '#0a1620', rim: '#a9c4cc' },
+    fill: { sky: '#3c6484', ground: '#24343e', power: 0.62, roof: { above: 0.4, below: 0.5 } },
+    haze: { color: '#101f28', density: 0.0072 },
+    exposure: 1,
+    stars: 0.5,
+    moon: { azimuth: 344, height: 23 },
+    air: {
+      glow: { color: '#4f7782', bright: 0.8, tight: 5, much: 0.7, thick: 0.6 },
+      shade: { dark: 0.5, size: 90, cover: 0.55, soft: 0.25, wind: [1.6, 0.6] },
+      mist: { color: '#3b5560', thick: 0.055, high: 1.1, at: 16 },
+      skim: 0.7,
+      veil: { color: '#9fc0c8', much: 0.12 },
+      eye: { much: 0.5 },
+    },
+    under: { haze: '#04070a', density: 0.021, fill: 0.34, nave: 4.4 }, // in the crypts and the dungeon: no mist, and all of it goes black with the distance. nave: how much more of the night one sees in the cathedral
+    finish: { deep: 0.2, rich: 1.05, vignette: 0.5 },
   },
 };
 

@@ -28,6 +28,7 @@ import { TOWN } from '../data/town.js';
 import { MISSION } from '../data/mission.js';
 import { MINE } from '../data/mine.js';
 import { BIGSHOW } from '../data/bigshow.js';
+import { SOULS } from '../data/souls.js';
 import { wayOf, placeOn } from './lifts.js';
 import { FRIGHTS } from '../data/night.js';
 import { HIGH } from './stars.js';
@@ -38,7 +39,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION, ...BIGSHOW, ...MINE, ...SOULS };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -355,13 +356,14 @@ export function readLevel(data, plans = PLANS) {
       deg: f.deg,
       drawn,
       height: size[1],
-      rect: f.rect(-size[0] / 2, -size[2] / 2, size[0] / 2, size[2] / 2),
+      rect: plan.rect ? f.rect(...plan.rect) : f.rect(-size[0] / 2, -size[2] / 2, size[0] / 2, size[2] / 2), // a plan that is not laid out round its middle says where it lies
       rooms: (plan.rooms ?? []).filter((q) => fourNumbers(q.rect)).map((q) => ({ name: q.name ?? 'room', rect: f.rect(q.rect[0], q.rect[1], q.rect[2], q.rect[3]), y: num(q.y, 0) + up })),
     });
   }
   // A gate across a way, on its own: { id, at: [x, z], width, height, along: "x" | "z" (the way it runs), locked, y, hint }.
   // `fall: true`: it is no gate but rock that has come down, a metre thick, and only a blast near it opens the way
   // (`fall: 'snow'`: a drift, which a slide takes along too);
+  // `deep`: how thick it is; `look`: a picture of its own (`lid`: the stone over a tomb; `iron`: a gate of iron bars);
   // `after`: seconds from the lever (or bolt) that opens it until it moves; `sound`: a sound of its own for opening;
   // `charge`: a box of dynamite is laid against it, that many metres before its middle (south or east of it).
   for (const [n, raw] of (data.gates ?? []).entries()) {
@@ -375,8 +377,8 @@ export function readLevel(data, plans = PLANS) {
     const h = num(raw.height, 3);
     const y = num(raw.y, base(at[0], at[1]));
     const alongX = raw.along === 'x';
-    const thick = raw.fall ? 0.6 : 0.06;
-    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.high ? { high: true } : {}), ...(raw.after > 0 ? { after: raw.after } : {}), ...(typeof raw.sound === 'string' ? { sound: raw.sound } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
+    const thick = raw.fall ? 0.6 : raw.deep > 0 ? raw.deep / 2 : 0.06;
+    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.deep > 0 ? { deep: raw.deep } : {}), ...(raw.high ? { high: true } : {}), ...(raw.after > 0 ? { after: raw.after } : {}), ...(typeof raw.sound === 'string' ? { sound: raw.sound } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), ...(typeof raw.look === 'string' ? { look: raw.look } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
   // give its place in a house's own metres ("in": the house's id).
@@ -700,7 +702,9 @@ export function readLevel(data, plans = PLANS) {
   // A locked door is shut to the outlaws' way-finding until it is unlocked (the game opens its places then).
   for (const d of doors) {
     d.cells = [];
-    if ((d.locked || (d.secret && !d.found)) && !d.flat) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells, d.y0 - 0.5, d.y0 + 1);
+    const falls = (data.frights ?? []).some((f) => f?.shuts === d.id); // it stands open and will fall shut (src/sim/night.js)
+    if ((d.locked || falls || (d.secret && !d.found)) && !d.flat) mark(nav, d.x0 - 0.35, d.z0 - 0.35, d.x1 + 0.35, d.z1 + 0.35, 1, d.cells, d.y0 - 0.5, d.y0 + 1);
+    if (falls && !d.locked) for (const c of d.cells) nav.blocked[c] = 0;
   }
 
   // What hangs on a cable and carries men, and the things one pulls (src/sim/lifts.js has the form of both).
@@ -1046,6 +1050,7 @@ export function readLevel(data, plans = PLANS) {
     // Under this height everything is gone: beside a train the land takes it, in the mountains the canyon does.
     gone: train ? train.floor : land && Number.isFinite(land.low) ? land.low : null,
     hear: Math.max(0, num(data.hear, 1)),
+    muffle: Math.max(0, num(data.muffle, 0)), // a metre of height between them counts as this many for the ear: where floors lie under floors, in rock
     // For the picture only. `haze`: how thick this place's haze is against its sky's own (a canyon is seen far across).
     haze: Math.max(0.05, num(data.haze, 1)),
     // And `sun`: { azimuth, height } where it stands over this place, if not where its sky has it (degrees).

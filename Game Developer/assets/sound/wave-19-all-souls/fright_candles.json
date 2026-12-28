@@ -1,0 +1,13 @@
+{
+  "name": "fright_candles",
+  "category": "wave-19-all-souls",
+  "gain": 0.468,
+  "use": "fright candles: eleven, the farthest first, the last beside him at 2.8 s, 3.2 s in all. At the ear: the coming nearer is in it",
+  "variations": [
+    {
+      "file": "fright_candles_1.wav",
+      "seconds": 3.292,
+      "peak_dbfs": -1
+    }
+  ]
+}

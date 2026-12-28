@@ -5,9 +5,10 @@
 import * as THREE from 'three';
 import { stepLit } from './batch.js';
 import { ARMS } from '../data/arms.js';
+import { bottleOfOil } from './standins.js';
 import { plainThing, TIP } from '../../assets/models/outlaws/gang-things.js';
 
-const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask' }; // what flies, and which of his shapes it is: the player's own sticks are the same
+const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask', oil: 'oil' }; // what flies, and which of his shapes it is: the player's own sticks are the same
 
 const STICK = 1.5; // his own stick in the world is this much bigger than in his hand: a hand's length is lost on the ground (mine)
 const THROWN = 0.05; // and until one he throws is: before that it would fill the picture
@@ -22,7 +23,14 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
   const lam = (glow) => stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: glow }));
   const M = { dynamite: lam('#4a1408'), cask: lam('#000000') };
   // A handful of each, made once: nothing is built in the middle of a fight.
-  const pool = { dynamite: [], cask: [], stick: [] };
+  const pool = { dynamite: [], cask: [], stick: [], oil: [] };
+  for (let i = 0; i < 6; i++) {
+    const m = bottleOfOil((o) => stepLit(new THREE.MeshLambertMaterial({ color: o.color, flatShading: true, emissive: '#1c0d04' })));
+    m.scale.setScalar(1.35);
+    m.visible = false;
+    pool.oil.push(m);
+    group.add(m);
+  }
   /** The player's own sticks, copied when the first is thrown or laid. */
   function sticks() {
     const model = pool.stick.length ? null : stick();
@@ -48,6 +56,7 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
     }
   }
   const tip = new THREE.Vector3();
+  const NECK = new THREE.Vector3(-0.012, 0.18, 0);
   const turnTo = new THREE.Quaternion();
   let glintT = 0;
   const since = new Map(); // when each of his own sticks was first in the world: its own clock is the fuse's
@@ -57,7 +66,7 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
     /** Everything in the air, and in the hands of the men who are about to throw. */
     sync(g, alpha, dt, t) {
       if (!g.flying.length) since.clear();
-      const used = { dynamite: 0, cask: 0, stick: 0 };
+      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0 };
       const show = (kind, x, y, z) => {
         const m = pool[kind][used[kind]];
         if (!m) return null;
@@ -83,10 +92,11 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
         const m = show(shape, o.px + (o.x - o.px) * alpha, o.py + (o.y - o.py) * alpha, o.pz + (o.z - o.pz) * alpha);
         if (!m) continue;
         const turn = o.lies ? 0 : o.t * (o.kind === 'cask' ? 5 : 11);
-        if (o.lies) m.rotation.set(Math.PI / 2, 0, o.x * 7);
+        if (o.lies) m.rotation.set(o.kind === 'oil' ? 0 : Math.PI / 2, 0, o.kind === 'oil' ? 0 : o.x * 7);
         else m.rotation.set(turn, Math.atan2(o.vx, o.vz), 0, 'YXZ');
         const k = age < 0.14 ? age / 0.14 : 1;
-        if (o.kind === 'stick' && !o.laid && k < 1) m.position.lerpVectors(hand(), tip.copy(m.position), k);
+        if (o.kind === 'oil' && !o.laid) spark(m, 2.2, NECK);
+        if ((o.kind === 'stick' || o.kind === 'oil') && !o.laid && k < 1) m.position.lerpVectors(hand(), tip.copy(m.position), k);
         else if (k < 1) for (const h of left.values()) if (h.kind === o.kind && t - h.t < 0.4 && h.at.distanceTo(m.position) < 2) {
           m.position.lerpVectors(h.at, tip.copy(m.position), k);
           m.quaternion.slerpQuaternions(h.q, turnTo.copy(m.quaternion), k);
@@ -111,8 +121,9 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
           }
         }
       }
-      for (const kind of ['dynamite', 'cask', 'stick']) for (let i = used[kind]; i < pool[kind].length; i++) pool[kind][i].visible = false;
+      for (const kind of ['dynamite', 'cask', 'stick', 'oil']) for (let i = used[kind]; i < pool[kind].length; i++) pool[kind][i].visible = false;
       if (dt > 0) for (const c of g.clouds) fx.steam(c, dt);
+      if (dt > 0) for (const f of g.fires) fx.burns(f, dt);
     },
   };
 }

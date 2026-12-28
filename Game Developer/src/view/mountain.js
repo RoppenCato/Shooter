@@ -19,6 +19,7 @@ import { SKIES } from '../data/skies.js';
 import { mine } from '../../assets/models/queen/queen.js';
 import { chill, skyLit, rgb } from './batch.js';
 import { buildCaves } from './caves.js';
+import { SOULS } from '../data/souls.js';
 import { PALETTE } from '../data/skies.js';
 import { makeRng, range, next, hash } from '../sim/rand.js';
 
@@ -28,7 +29,7 @@ const GRASS = PALETTE.grass.map((c) => rgb(c, 1.18));
 const MEADOW = PALETTE.leaves.map((c) => rgb(c, 1.3)); // by water the grass is green (a stand-in of Wade, GD's)
 const MUD = [0.13, 0.2, 0.21]; // the lake's bed
 /** The plans this picture knows how to dress: the mountain hotel's and the lake village's. */
-const OWN = { ...GRAND, ...LAKE, ...CLIFF };
+const OWN = { ...GRAND, ...LAKE, ...CLIFF, ...SOULS };
 
 const sstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -869,7 +870,7 @@ function beam(batch, mat, a, b, w, h, o) {
 }
 
 /** What the plans and the level's boxes leave to the eye: trim, rails, bars, the bridge, the tunnels' timbers. */
-function dress(level, batch, probe, drawTrim, bare) {
+export function dress(level, batch, probe, drawTrim, bare) {
   const theirs = new Set(level.view.houses.filter((h) => OWN[h.plan]?.drawn).map((h) => h.id));
   for (const h of level.view.houses) {
     const plan = OWN[h.plan];
@@ -904,6 +905,15 @@ function dress(level, batch, probe, drawTrim, bare) {
     // wood within, bare timber on the mountain.
     const sky = probe(cx, b.y1 + 0.1, cz);
     const house = !!b.building;
+    // Under the graveyard and in its cathedral a rail is wrought iron.
+    if (level.land.built && /^(under|cathedral)$/.test(b.building ?? '')) {
+      const o = { tint: [0.3, 0.31, 0.35], sky: 0.1 };
+      const [m, q] = [Math.max(1, Math.round(len / 0.17)), 0.012];
+      const put = (u0, y0, u1, y1, w) => (alongZ ? batch.box('iron', cx - w, y0, b.z0 + u0, cx + w, y1, b.z0 + u1, o) : batch.box('iron', b.x0 + u0, y0, cz - w, b.x0 + u1, y1, cz + w, o));
+      for (let k = 0; k <= m; k++) put((len * k) / m - q, b.y0, (len * k) / m + q, b.y1 + (k % 4 ? 0 : 0.08), q);
+      for (const y of [b.y0 + 0.08, b.y1 - 0.09]) put(0, y, len, y + 0.05, 0.022);
+      continue;
+    }
     const mat = house ? (sky > 0.45 ? 'cream' : 'darkWood') : 'post';
     const tint = house ? (sky > 0.45 ? WHITE : POLISH) : [1.05, 0.95, 0.85];
     const o = { tint, sky: Math.max(0.25, sky) };

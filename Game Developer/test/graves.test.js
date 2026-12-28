@@ -2,7 +2,11 @@
 // who lie among the dead and get up, the frights, and the undertaker who goes from coffin to coffin.
 import { describe, expect, it } from 'vitest';
 import { readLevel } from '../src/sim/level.js';
-import { stepGame, STEP } from '../src/sim/game.js';
+import { createGame, stepGame, STEP } from '../src/sim/game.js';
+import { findPath } from '../src/sim/nav.js';
+import { springOpen } from '../src/sim/doors.js';
+import { FIRE } from '../src/data/weapons.js';
+import { LEVELS } from '../src/data/levels/index.js';
 import { FIGHTS } from '../src/data/bosses.js';
 import { APART, LANTERN, LIE } from '../src/data/night.js';
 import { fmt, game, keys, run, walkTo, yard } from './helpers.js';
@@ -161,5 +165,66 @@ describe('the undertaker among his coffins', () => {
     }
     expect(ev.some((v) => v.type === 'lampsOut')).toBe(true);
     expect(g.player.gutter).toBeGreaterThan(0);
+  });
+});
+
+describe('the lid of the founders’ tomb', () => {
+  const data = LEVELS.find((l) => l.lantern);
+  it('is the only way down: nobody comes under it till it is pushed off, and then they do', () => {
+    const { level } = readLevel(data);
+    const g = createGame(level, { seed: 1 });
+    const lid = g.doors.find((d) => d.deep);
+    for (const d of g.doors) if (d.locked && d !== lid && d.locked !== 'bar') springOpen(g, d.id, 'test', []);
+    const s = level.spawn;
+    const down = () => {
+      const under = g.enemies.filter((e) => e.y < lid.y0 - 3);
+      expect(under.length).toBeGreaterThan(3);
+      return under.filter((e) => {
+        const end = findPath(g.nav, s.x, s.y, s.z, e.x, e.y, e.z, 400000)?.at(-1);
+        return !!end && Math.hypot(end[0] - e.x, end[1] - e.z) < 1.2 && Math.abs(end[2] - e.y) < 1;
+      }).length / under.length;
+    };
+    expect(down()).toBe(0);
+    springOpen(g, lid.id, 'test', []);
+    expect(down()).toBeGreaterThan(0.9);
+  }, 60000);
+});
+
+describe('lamp oil', () => {
+  const at = (more = {}) => {
+    const g = game(yard({ ...open, enemies: [man({ at: [0, -8] }), man({ id: 'far', at: [-35, -35] })], spawn: { at: [0, 0], yaw: 0 }, ...more }), { carry: ['knife', 'oil', 'revolver'] });
+    run(g, 0.6, keys());
+    expect(g.weapons.current).toBe('oil');
+    return g;
+  };
+  const throwOne = (g, pitch) => {
+    run(g, 0.05, keys({ fire: true, firePressed: true, pitch }));
+    run(g, 0.3, keys({ fire: true, pitch }));
+    return run(g, 1.6, keys({ pitch }));
+  };
+  it('breaks where it lands and burns there, and a man who stands in it goes down', () => {
+    const g = at();
+    const n = g.weapons.mag.oil;
+    const ev = throwOne(g, -0.08);
+    expect(g.weapons.mag.oil).toBe(n - 1);
+    expect(ev.filter((e) => e.type === 'spill').length).toBe(1);
+    expect(g.enemies[0].health).toBeLessThan(g.enemies[0].max);
+    const more = run(g, FIRE.time, keys());
+    expect(more.some((e) => e.type === 'burntOut')).toBe(true);
+    expect(g.fires.length).toBe(0);
+  });
+  it('burns the one who stands in it', () => {
+    const g = at({ enemies: [man({ id: 'far', at: [-35, -35] })] });
+    throwOne(g, -1.3);
+    expect(g.player.health).toBeLessThan(g.player.max ?? 100);
+  });
+  it('one that stands on the floor is broken by the fire of another', () => {
+    const g = at({ enemies: [man({ id: 'far', at: [-35, -35] })] });
+    run(g, 0.05, keys({ alt: true, altPressed: true }));
+    run(g, 1, keys());
+    expect(g.flying.length).toBe(1);
+    expect(g.fires.length).toBe(0);
+    const ev = throwOne(g, -0.9);
+    expect(ev.filter((e) => e.type === 'spill').length).toBe(2);
   });
 });

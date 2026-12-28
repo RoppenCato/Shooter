@@ -8,6 +8,7 @@ export const PICKUPS = {
   'ammo-shotgun': { ammo: 'shells', amount: 6, text: 'Shells' },
   'ammo-longrifle': { ammo: 'big', amount: 5, text: 'Heavy rounds' },
   'ammo-dynamite': { ammo: 'sticks', amount: 2, text: 'Dynamite' },
+  'ammo-oil': { ammo: 'oil', amount: 2, text: 'Lamp oil' },
   tonic: { health: 25, text: 'Tonic' },
   canteen: { health: 10, text: 'Canteen' },
   'weapon-rifle': { weapon: 'rifle', text: 'Repeater' },
@@ -20,6 +21,7 @@ export const PICKUPS = {
   'weapon-dynamite': { weapon: 'dynamite', text: 'Dynamite' },
   'weapon-lasso': { weapon: 'lasso', text: 'Lasso' },
   'weapon-axe': { weapon: 'axe', text: 'Ice axe' },
+  'weapon-oil': { weapon: 'oil', text: 'Lamp oil' },
   knife: { weapon: 'knife', text: 'Bowie knife' }, // one more knife, if he carries fewer than three
   'key-iron': { key: 'iron', text: 'Iron key' },
   'key-brass': { key: 'brass', text: 'Brass key' },

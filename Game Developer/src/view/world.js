@@ -14,7 +14,8 @@ import { makeRng, next, range, hash } from '../sim/rand.js';
 import { PALETTE } from '../data/skies.js';
 import { digOut } from './diggings.js';
 import { buildTrain, carCoat, drawTrim } from './train.js';
-import { buildMountain, landCoat } from './mountain.js';
+import { buildSouls } from './souls.js';
+import { buildMountain, dress, landCoat } from './mountain.js';
 import { buildSnowStill, makeSnow } from './snow.js';
 import { PLANS } from '../sim/level.js';
 
@@ -527,6 +528,24 @@ function buildDoors(level, group, paint) {
   return level.doors.map((d) => {
     // A door of a house whose picture is Virgil, AD's is drawn there.
     if (d.drawn) return { id: d.id, leaves: [], a: d.open ? 1 : 0 };
+    if (d.look === 'lid') return { id: d.id, leaves: [], a: d.open ? 1 : 0 }; // the stone over a tomb: src/view/souls.js
+    if (d.look === 'grate') {
+      // Bars that come down out of the roof, and go up again: one piece, seen through.
+      const lift = new THREE.Group();
+      const put = (w, h, t, u, y) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(d.alongX ? w : t, h, d.alongX ? t : w), iron);
+        m.position.set(d.alongX ? u : 0, y, d.alongX ? 0 : u);
+        m.castShadow = true;
+        lift.add(m);
+      };
+      const n = Math.round(d.width / 0.16);
+      for (let k = 0; k <= n; k++) put(0.034, d.height + 0.1, 0.034, -d.width / 2 + (d.width * k) / n, d.height / 2 - 0.05);
+      for (let y = 0.3; y < d.height; y += 0.52) put(d.width, 0.06, 0.05, 0, y);
+      lift.position.set(d.cx, d.y0, d.cz);
+      lift.name = `grate:${d.id}`;
+      group.add(lift);
+      return { id: d.id, leaves: [], lift, foot: d.y0, high: d.height - 0.12, a: d.open ? 1 : 0 };
+    }
     if (d.fall) return { id: d.id, leaves: [], heap: fallen(d, group, paint), foot: d.y0, a: d.open ? 1 : 0 };
     if (d.flat) {
       // A hatch (a stand-in until his): a lid that lifts on one edge.
@@ -555,7 +574,7 @@ function buildDoors(level, group, paint) {
       if (d.alongX) pivot.position.set(far ? d.x1 : d.x0, d.y0, d.cz);
       else pivot.position.set(d.cx, d.y0, far ? d.z1 : d.z0);
       const base = d.alongX ? (far ? Math.PI : 0) : far ? Math.PI / 2 : -Math.PI / 2;
-      if (d.kind === 'bars') {
+      if (d.kind === 'bars' || d.look === 'iron') {
         // A cell's door (a stand-in until his): upright bars and three straps, seen and shot through.
         for (let u = 0.07; u < lw - 0.04; u += 0.14) {
           const bar = new THREE.Mesh(new THREE.BoxGeometry(0.03, d.height - 0.08, 0.03), iron);
@@ -805,7 +824,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   // A train's level has no ground of its own: the land runs past it, with the track (src/view/train.js).
   const train = level.train ? buildTrain(level, (place) => buildMesas(level, place)) : null;
   // Land that climbs (src/data/land.js) has its own picture too: the mountain, the canyon, the far rims.
-  const mountain = !train && level.land ? buildMountain(level, mats, batch, probe, drawTrim, BARE, lay, time) : null;
+  const souls = level.land?.built ? buildSouls(level, mats, batch, probe, drawTrim, BARE, dress) : null; // rooms of cut stone under a graveyard
+  const mountain = souls ?? (!train && level.land ? buildMountain(level, mats, batch, probe, drawTrim, BARE, lay, time) : null);
   group.add(train ? train.group : mountain ? mountain.group : buildGround(level, lay, mats, probe));
 
   // The boxes the level's door made: walls, floors, roofs, posts, stairs.
@@ -882,7 +902,8 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     }
   }
   if (level.snow) buildSnowStill(level, batch);
-  for (const mesh of batch.build(mats)) group.add(mesh);
+  if (souls) souls.finish(batch.build(mats), lamps);
+  else for (const mesh of batch.build(mats)) group.add(mesh);
   const snow = level.snow ? makeSnow(level, mats, probe) : null;
   if (snow) group.add(snow.group);
   if (snow) lamps.push(...snow.lamps);
@@ -904,6 +925,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
     train: train?.info ?? null,
     /** How high the ground stands at a place, as it is drawn. */
     ground: mountain ? mountain.shape.height : (x, z) => groundHeight(level.bounds, x, z),
+    souls,
     /** A lamp goes out (shot), or burns again at a new start: its glass is gone, or there. */
     lampOut(lamp, out) {
       lamp.out = out;
@@ -930,6 +952,11 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
           d.heap.position.y = d.foot * (1 - d.sunk);
         }
         // A gate's two heavy leaves take 1.8 s to open and 1 s to shut, as they are heard (Hank, SD's gate_open, gate_close).
+        if (d.lift) {
+          d.a += target > d.a ? Math.min(dt / 1.6, target - d.a) : Math.max(-dt / 0.28, target - d.a); // it is wound up, and it drops
+          d.lift.position.y = d.foot + d.a * d.high;
+          continue;
+        }
         if (d.heavy) d.a += Math.max(-dt, Math.min(dt / 1.8, target - d.a));
         else d.a += (target - d.a) * Math.min(1, dt * 7);
         for (const leaf of d.leaves) {

@@ -1,0 +1,13 @@
+{
+  "name": "nave_air",
+  "category": "wave-19-all-souls",
+  "gain": 0.073,
+  "use": "the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice",
+  "variations": [
+    {
+      "file": "nave_air_1.wav",
+      "seconds": 28,
+      "peak_dbfs": -1
+    }
+  ]
+}

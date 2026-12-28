@@ -19,11 +19,14 @@ describe('what is locked', () => {
     const s = level.spawn;
     const round = [];
     const lockOf = (d) => (d.locked === 'lever' || d.fall ? d.id : d.locked);
-    for (const lock of new Set(level.doors.filter((d) => d.locked).map(lockOf))) {
+    // A door barred from inside is the short way back out of the place the locks guard: it is shut till he has come round to it.
+    const inside = (d) => d.locked === 'bar';
+    // (`deep`: a lid in the floor over a stair has the same floor on both sides of it: test/graves.test.js asks who comes under it.)
+    for (const lock of new Set(level.doors.filter((d) => d.locked && !inside(d) && !d.deep).map(lockOf))) {
       if (MEANT[id]?.includes(lock)) continue;
       const g = createGame(level, { seed: 1 });
       const shut = g.doors.filter((d) => d.locked && lockOf(d) === lock);
-      for (const d of g.doors) if (d.locked && !shut.includes(d)) springOpen(g, d.id, 'test', []);
+      for (const d of g.doors) if (d.locked && !inside(d) && !shut.includes(d)) springOpen(g, d.id, 'test', []);
       for (const d of shut) {
         const sides = [-1, 1].map((q) => [0.8, 1.1, 1.4].some((far) => {
           const [x, y, z] = [d.cx + (d.alongX ? 0 : q * far), d.y0 + 0.1, d.cz + (d.alongX ? q * far : 0)];

@@ -1,0 +1,23 @@
+{
+  "name": "coffin_open",
+  "category": "wave-19-all-souls",
+  "gain": 0.569,
+  "use": "Pell, `creak`: a lid opens slowly, 1.25 s. Placed exactly at that coffin, reach 20 m, never under 0.6: the player must hear WHERE. A real panner (HRTF) for this one if you can. Any other coffin's lid too, at 0.5",
+  "variations": [
+    {
+      "file": "coffin_open_1.wav",
+      "seconds": 1.43,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "coffin_open_2.wav",
+      "seconds": 1.413,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "coffin_open_3.wav",
+      "seconds": 1.418,
+      "peak_dbfs": -1
+    }
+  ]
+}

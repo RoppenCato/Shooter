@@ -10,7 +10,7 @@ import { WEAPONS, WEAPONS_BEAT, scopeIn } from '../data/weapons.js';
 import { roofLight } from './batch.js';
 import { loadArms } from './arms.js';
 import { loadSixgun } from './sixgun.js';
-import { buildAxe, buildDerringer, buildDynamite, buildHeavy, buildLasso, buildPair } from './standins.js';
+import { buildAxe, buildDerringer, buildDynamite, buildHeavy, buildLasso, buildOil, buildPair } from './standins.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const WHITE = new THREE.Color(1, 1, 1);
@@ -263,7 +263,7 @@ export function makeViewmodel() {
   scene.add(rig);
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
   const kit = { box, tube, hand, buildRevolver };
-  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
+  Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), oil: buildOil(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
   for (const g of Object.values(guns)) {
     g.group.visible = false;
     rig.add(g.group);
@@ -424,7 +424,7 @@ export function makeViewmodel() {
       else if (ev.type === 'swing' && ev.blow) st.blowT = 0;
       else if (ev.type === 'swing' && ev.weapon === 'lasso') st.handT = 0;
       else if (ev.type === 'thrown' || ev.type === 'stickLaid') {
-        if (st.shown === 'dynamite' && (ev.kind ?? 'stick') === 'stick') {
+        if ((st.shown === 'dynamite' && (ev.kind ?? 'stick') === 'stick') || (st.shown === 'oil' && ev.kind === 'oil')) {
           held?.hands?.event(ev, g);
           st.handT = 0;
           st.handLow = ev.type === 'stickLaid';
@@ -504,7 +504,7 @@ export function makeViewmodel() {
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;
       // The fire of a shot on the hands; a burning fuse lends them a little, and it flickers.
-      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && st.shown === 'dynamite' ? 0.35 + 0.3 * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
+      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && (st.shown === 'dynamite' || st.shown === 'oil') ? (st.shown === 'oil' ? 0.8 : 0.35) + 0.3 * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
       if (!st.shown) return;
       const G = guns[st.shown];
       const W = (g.weapons.beat ? WEAPONS_BEAT : WEAPONS)[st.shown];
@@ -652,7 +652,7 @@ export function makeViewmodel() {
         rig.position.z += 0.07 * st.litK;
         rig.rotation.x += 0.4 * st.litK;
         G.spark.visible = lit;
-        if (lit) G.spark.scale.setScalar(0.8 + 0.5 * Math.random() + w.lit * 0.25);
+        if (lit) G.spark.scale.setScalar(G.flame ? 1 + 0.12 * Math.sin(t * 23) + 0.1 * Math.sin(t * 37) : 0.8 + 0.5 * Math.random() + w.lit * 0.25);
         const k = st.handT / 0.5;
         if (k < 1) {
           const go = k < 0.3 ? ease(k / 0.3) : 1 - ease((k - 0.3) / 0.7);
@@ -660,7 +660,7 @@ export function makeViewmodel() {
           rig.position.z -= (st.handLow ? 0.05 : 0.2) * go;
           rig.rotation.x -= (st.handLow ? 0.5 : 1) * go;
         }
-        G.stick.visible = lit || (w.mag.dynamite > 0 && k > 0.55);
+        G.stick.visible = lit || (w.mag[st.shown] > 0 && k > 0.55);
       } else if (G.coil) {
         // The rope: the loop goes round over his hand, then the arm is out until it is home.
         const mode = g.rope?.mode;
