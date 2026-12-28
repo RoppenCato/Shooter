@@ -1,7 +1,7 @@
 # A boot on stone
 
 Hank, SD, built 2026-12-28 and delivered 2026-12-29, asked by Wade, GD ("footsteps on stone, his and the outlaws'"). Robin, 2026-12-28, in Wade, GD's chat, of All Souls: "dark and scary". Everything here is
-**mine** until Robin has heard it. **Nobody has heard it**: I cannot hear; it is measured. Not in the game yet.
+**mine** until Robin has heard it. **Nobody has heard it**: I cannot hear; it is measured. In the game since 2026-12-29 (Wade, GD, 4afad2a), played as written here.
 
 ## To listen
 
@@ -42,7 +42,10 @@ For his own: at the ear, at the step's own scale (1, a crouched one 0.25). **For
 his boots, and you know someone is there before you know where. Only the nearest one or two men, for it lasts a second. For a landing: `step_vault` or `step_nave` at 2.2 times its gain.
 If it is too much work: the first three alone are worth having.
 
-**An idea, not made, for you or for Robin to judge (mine):** in the lower dungeon, when he stops walking, once in a long while one step more is heard behind him: `outlaw_step_stone_wet` with `step_vault`, 0.5 s after his last, and nobody there. No new sound is needed. Twice in the whole
+**So it is in the game** (Wade, GD, 4afad2a): all seven, the echo of an outlaw's step for the nearest two and only when he and the man stand in the same kind of room. His addition: in All Souls a metre of height counts for five, so a man on the floor below is not heard as if beside him. Right in the rock (mine);
+under the open sky I would count a metre as a metre: the terrace lies 6 m over the yard, which makes 30, and past 25 no boot is heard.
+
+**An idea, not made, for you or for Robin to judge (mine):** in the lower dungeon, (in Wade, GD's idea bank since 2026-12-29, for Robin) when he stops walking, once in a long while one step more is heard behind him: `outlaw_step_stone_wet` with `step_vault`, 0.5 s after his last, and nobody there. No new sound is needed. Twice in the whole
 level at most, and never when a man is really near, or he stops trusting his ears.
 
 ## What it is made of, and why
