@@ -25,14 +25,34 @@ function paint() {
     g.fillStyle = 'rgba(20,10,10,0.55)'; g.fillRect(176, -36, 2, 44); g.fillRect(218, -36, 2, 44); g.fillRect(0, -36, 4, 44);
   });
   S.region('brass', [-172, 6], [-52, 20], [0, 462, 700, 283], (g, R, b) => {
-    PAINT.brass(g, R, b, { base: '#8a7148', n: 26 });
-    const ink = '#4f3d2b';
-    // the vine: two curls and a border, cut by hand
-    g.strokeStyle = ink; g.lineWidth = 0.8; g.strokeRect(-104, -33, 92, 41); g.lineWidth = 0.4; g.strokeRect(-101.5, -30.5, 87, 36);
-    PAINT.scroll(g, -84, -12, 13.5, 1, ink, 0.8); PAINT.scroll(g, -57, -13, 13.5, -1, ink, 0.8); PAINT.scroll(g, -31, -12, 13, 1, ink, 0.8);
-    g.fillStyle = 'rgba(214,190,132,0.55)'; for (const [z, y, w, h] of [[-20, 12, 60, 2.2], [-128, 8, 16, 2], [-80, -39, 70, 1.6]]) g.fillRect(z - w / 2, y - h / 2, w, h); // rubbed bright on its edges
-    g.fillStyle = 'rgba(32,20,18,0.5)'; g.fillRect(-4, -40, 6, 60); g.beginPath(); g.moveTo(-160, -46); g.lineTo(-146, -46); g.lineTo(-150, -2); g.lineTo(-162, -4); g.fill();
-    for (const [z, y, r] of [[-134, -26, 3.6], [-46, -39.5, 3.4], [-113, -40, 3], [-12, 11, 2.2]]) { g.fillStyle = 'rgba(30,20,18,0.6)'; g.beginPath(); g.arc(z, y, r + 0.8, 0, 7); g.fill(); g.fillStyle = '#6d7980'; g.beginPath(); g.arc(z, y, r, 0, 7); g.fill(); g.strokeStyle = '#20242c'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(z - r * 0.8, y - r * 0.5); g.lineTo(z + r * 0.8, y + r * 0.5); g.stroke(); }
+    PAINT.brass(g, R, b, { base: '#7f6a49', n: 34 });
+    const ink = '#33241a', pale = '#b39a6c', wear = (z, y, w, h) => { g.beginPath(); g.moveTo(z - w / 2, y); g.quadraticCurveTo(z - w / 5, y + h, z + w * 0.1, y + h * 0.7); g.quadraticCurveTo(z + w * 0.3, y + h * 1.1, z + w / 2, y); g.quadraticCurveTo(z, y - h * 0.8, z - w / 2, y); g.fill(); };
+    // the years on it: brown towards the wrist and underneath, a breath of green in the corners
+    g.fillStyle = '#594632'; for (const [z, y, r, k] of [[-150, -34, 12, 2], [-132, -44, 8, 3], [-60, -45, 6, 6], [-8, -30, 6, 0.8], [-140, 2, 5, 1.6]]) { g.globalAlpha = 0.5; PAINT.blob(g, z, y, r, 0.5, 13, k); }
+    g.fillStyle = '#5f7a68'; for (const [z, y, r] of [[-134, -26, 7], [-46, -41, 6], [-113, -41, 5], [-6, -22, 5], [-124, 6, 4]]) { g.globalAlpha = 0.34; PAINT.blob(g, z, y, r, 0.7, 11, 1.5); }
+    // the plate: cut deep round its edge, its ground punched dark, and a rattlesnake left standing bright along the whole of it
+    g.globalAlpha = 1; const box = (z0, y0, z1, y1, c = 5) => { g.beginPath(); g.moveTo(z0 + c, y0); g.lineTo(z1 - c, y0); g.quadraticCurveTo(z1 - c, y0 + c, z1, y0 + c); g.lineTo(z1, y1 - c); g.quadraticCurveTo(z1 - c, y1 - c, z1 - c, y1); g.lineTo(z0 + c, y1); g.quadraticCurveTo(z0 + c, y1 - c, z0, y1 - c); g.lineTo(z0, y0 + c); g.quadraticCurveTo(z0 + c, y0 + c, z0 + c, y0); g.closePath(); };
+    box(-109, -36.5, -7, 10.5, 6); g.fillStyle = pale; g.fill(); box(-107.6, -35.4, -8.4, 9.4, 6); g.fillStyle = '#6f5b3e'; g.fill(); box(-105.4, -33.4, -10.6, 7.4, 5.4); g.fillStyle = '#4b3726'; g.fill(); g.strokeStyle = ink; g.lineWidth = 0.7; g.stroke();
+    g.save(); g.clip(); for (let i = 0; i < 900; i++) { g.fillStyle = R() < 0.7 ? '#35261b' : '#6a5238'; g.beginPath(); g.arc(R.range(-106, -10), R.range(-34, 8), R.range(0.25, 0.55), 0, 7); g.fill(); }
+    // its back is a river's line: the way it heads swings evenly from side to side, so every bend is round
+    const N = 90, raw = [[0, 0]]; for (let i = 0; i < N; i++) { const t = i / N, a = (1.36 - 0.5 * t * t) * Math.sin(t * 12.4 + 5.35); raw.push([raw[i][0] - Math.cos(a), raw[i][1] + Math.sin(a)]); }
+    const lo = Math.min(...raw.map((q) => q[1])), hi = Math.max(...raw.map((q) => q[1])), far = raw[N][0], P = raw.map(([z, y]) => [-26 + (z / far) * -67, -13 + ((y - lo) / (hi - lo) - 0.5) * 25]), thick = (t) => (t < 0.1 ? 2.6 + 12 * t : 3.8 * (1 - 0.62 * ((t - 0.1) / 0.9) ** 1.6));
+    // vine in the hollows the snake leaves, in the same bright brass
+    for (const [z, y, r, d] of [[-20, -26, 5.6, -1], [-20.5, 1, 4.6, 1], [-99, 0.5, 4.8, -1]]) { PAINT.scroll(g, z + 0.5, y - 0.5, r, d, '#2a1c14', 0.9); PAINT.scroll(g, z, y, r, d, '#8f784f', 0.75); }
+    const body = (grow, k) => { g.fillStyle = k; g.beginPath(); for (const side of [1, -1]) for (let j = 0; j <= N; j++) { const i = side > 0 ? j : N - j, q0 = P[Math.max(0, i - 1)], q1 = P[Math.min(N, i + 1)], dz = q1[0] - q0[0], dy = q1[1] - q0[1], L = Math.hypot(dz, dy), w = (thick(i / N) + grow) * side; const z = P[i][0] - (dy / L) * w, y = P[i][1] + (dz / L) * w; if (j || side < 0) g.lineTo(z, y); else g.moveTo(z, y); } g.closePath(); g.fill(); };
+    body(1.3, '#23170f'); body(0, '#c0a675');
+    for (let i = 7; i < N - 4; i += 5) { const [z, y] = P[i], q = P[i + 1], a = Math.atan2(q[1] - y, q[0] - z), w = thick(i / N); g.save(); g.translate(z, y); g.rotate(a); g.fillStyle = ink; g.beginPath(); g.moveTo(-1.9, 0); g.lineTo(0, w * 0.72); g.lineTo(1.9, 0); g.lineTo(0, -w * 0.72); g.fill(); g.fillStyle = '#c0a675'; g.beginPath(); g.moveTo(-0.8, 0); g.lineTo(0, w * 0.3); g.lineTo(0.8, 0); g.lineTo(0, -w * 0.3); g.fill(); g.restore(); }
+    { // its head to the muzzle, the tongue out; its rattle to the wrist
+      const [z, y] = P[0]; g.save(); g.translate(z, y); g.rotate(Math.atan2(P[0][1] - P[3][1], P[0][0] - P[3][0]) * 0.55); g.strokeStyle = '#c0a675'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(8, -0.4); g.lineTo(12.4, 0); g.lineTo(14.6, 1.8); g.moveTo(12.4, 0); g.lineTo(14.8, -1.2); g.stroke();
+      const skull = (k, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(-3 - k, 2.4 + k); g.quadraticCurveTo(0, 5.4 + k, 3.2, 4.2 + k); g.quadraticCurveTo(8, 2.8 + k, 9.4 + k, 0.2); g.quadraticCurveTo(8, -2.6 - k, 3, -4 - k); g.quadraticCurveTo(0, -5 - k, -3 - k, -2.4 - k); g.fill(); }; skull(1.2, '#23170f'); skull(0, '#cbb284');
+      g.fillStyle = ink; g.beginPath(); g.arc(4, 1.7, 1.05, 0, 7); g.fill(); g.strokeStyle = ink; g.lineWidth = 0.55; g.beginPath(); g.moveTo(9, -0.8); g.quadraticCurveTo(5, -2.2, 1.6, -1.8); g.stroke(); g.restore();
+      const e = P[N], f = P[N - 3], a = Math.atan2(e[1] - f[1], e[0] - f[0]); g.save(); g.translate(...e); g.rotate(a); for (let i = 0; i < 5; i++) { g.fillStyle = '#23170f'; g.beginPath(); g.ellipse(1 + i * 2.1, 0, 1.9, 3 - i * 0.28, 0, 0, 7); g.fill(); g.fillStyle = '#c0a675'; g.beginPath(); g.ellipse(1 + i * 2.1, 0, 1.15, 2.2 - i * 0.28, 0, 0, 7); g.fill(); } g.restore();
+    }
+    g.restore();
+    // rubbed bright where the hand and the saddle go: long worn places, not a frame
+    g.fillStyle = '#c4ab7c'; g.globalAlpha = 0.8; wear(-26, 12.6, 40, 1.5); wear(-84, 13, 46, 1.2); wear(-128, 7.5, 20, 1.6); wear(-88, -40.5, 54, 1.3); wear(-150, -7, 14, 1.4); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(28,18,16,0.55)'; g.fillRect(-3.4, -40, 6, 60); g.beginPath(); g.moveTo(-160, -46); g.lineTo(-146, -46); g.lineTo(-150, -2); g.lineTo(-162, -4); g.fill();
+    for (const [z, y, r] of [[-134, -26, 3.6], [-46, -40.5, 2.6], [-119, -40.5, 3], [-119, 7.6, 2.2]]) { g.fillStyle = 'rgba(30,20,18,0.6)'; g.beginPath(); g.arc(z, y, r + 0.8, 0, 7); g.fill(); g.fillStyle = '#6d7980'; g.beginPath(); g.arc(z, y, r, 0, 7); g.fill(); g.strokeStyle = '#20242c'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(z - r * 0.8, y - r * 0.5); g.lineTo(z + r * 0.8, y + r * 0.5); g.stroke(); }
   });
   S.region('barrel', [0, 580], [-30, 22], [0, 745, 1024, 120], (g, R, b) => {
     PAINT.blued(g, R, b, { muzzle: true, n: 26 });
@@ -76,6 +96,8 @@ function build() {
     limb([[-505, -80, 58.4, 19.8, 2.8], [-512, -81, 58, 19, 2.8]], { sides: 14, wear: () => 0.4 }),
     paintDark(block([-8.4, 13.4, -66], [8.4, 14.5, -25])),
     turned([[[3.4, -3], [3.4, 0, 0.6]], [[3.4, 0, 0.6], [0, 0.8, 0.6]]], 8).rotateY(Math.PI / 2).translate(15.8, RING[1], RING[2]));
+  // in the opening on top: the lifter lying in its well, with its groove (before: a plain black patch)
+  B.add('gun', 'brass', wears('#brassDark', block([-5.6, 14.4, -62.5], [5.6, 14.9, -29])), wears('#dark', block([-2.6, 14.8, -58.5], [2.6, 15.05, -34])), wears('#brassWorn', block([-5.6, 14.8, -31.4], [5.6, 15.1, -29.6])));
   // ---- what moves
   B.add('carrier', 'brass', wears('#brassWorn', block([-7.6, -16, -63], [7.6, 13.9, -28])), wears('#dark', block([-4.6, 13.8, -60], [4.6, 14.2, -34])));
   B.add('bolt', 'steel', turned([[[0, -125.5, 0.8], [5.2, -125.5, 0.8]], [[5.2, -125.5, 0.9], [6.4, -124, 0.8]], [[6.4, -124, 0.5], [6.4, -60, 0.4]]], 10));

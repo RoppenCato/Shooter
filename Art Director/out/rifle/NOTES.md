@@ -12,6 +12,10 @@ through the lever and work it.
 | `rifle.jpg` | six pictures: alone, held, the shot, at the eye, the lever, a round through the gate |
 | `rifle.mp4` | seven seconds, with sound. Not in git |
 
+**2026-12-29:** the brass side is drawn anew: a rattlesnake, bright on a dark punched ground, and years of wear (before: a thin
+vine that looked like cogwheels). In the opening on top lies the lifter with its groove. The clips, the hold and every moment
+are as they were. `rifle.jpg` still shows the first cut; the new one: `out\metal\before-after.jpg`.
+
 | Clip | Length | Moments |
 | --- | --- | --- |
 | `idle` | 2.40, loops | the hammer stands back |
