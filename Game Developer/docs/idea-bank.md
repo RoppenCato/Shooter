@@ -218,6 +218,23 @@ suggestions"). All Wade, GD's, none decided. Each has one thing the player does 
 48. **The ghost town in the dust** (idea 27 grown). A dead town in a sandstorm, brown and nearly blind: one hears them before one sees them, a bell gives the way, and the storm opens and
     shuts. The boss is never seen whole until the wind drops. Cost: sight that ends at 15 m for both sides, the wind.
 
+Six more places, asked for by Robin, 2026-12-28 ("What are some more unique fun level ideas? I liked the moving train, city in mountains etc"). All Wade, GD's, none decided. Offered with 46 and
+the sinking riverboat (32).
+
+49. **The rolling town** (sunset, a salt plain wet with rain that mirrors the sky). A whole town on wheels, hauled by steam engines: saloon, bank, church and jail each on its own great wagon, planks
+    and ropes between. He rides up beside it and jumps on. Wagons are cut loose and fall behind with whoever is on them. The boss is the mayor, in the front wagon. Wade, GD's first choice. Cost: big; the
+    running land and the cars that part exist (the train); the wagons side by side and the mirror are new.
+50. **The balloon fair** (early morning, over a canyon). Fifty bright balloons on ropes, with stands and walkways hung between them. A shot at the sandbags sends one up, a shot at the cloth lets it
+    down. The boss flees by balloon and he goes after in another. Cost: big; platforms that rise and sink (the cable cart is a start), the fall.
+51. **The town under the dam** (grey morning, then flood). First a dry valley town under a huge wooden dam. Halfway the gang blows the dam: the water climbs, and the same streets are played again over
+    the roofs, by raft and by swimming. The boss waits on the church tower, the last dry place. Cost: middling to big; the water and the swimming exist, a level that rises does not.
+52. **The ship in the desert** (hot noon, dunes). An old sailing ship lies stranded in the sand, far from any sea, and a gang lives in it: decks, masts, a hold full of loot. He can load and fire its
+    cannons. The boss is a captain who still thinks he is at sea. Cost: middling; one big model, the cannon.
+53. **The house in the storm** (night). A big old house on a hill, all lamps out. Lightning shows the rooms for a second, and he must remember where the men stood. A lamp helps him see and helps them see
+    him. The boss puts out the lights. Cost: the cheapest here; the lamps that go out exist, the lightning is new.
+54. **The hall of inventions** (evening, a great fair under a glass roof). Steam machines, a giant wheel, the first electric lights, a walking iron horse. He switches the machines on to crush, block or
+    lift; the glass roof comes down when shot. The boss is an inventor inside his own machine. Cost: big; machines that work, glass overhead.
+
 More weapons (Robin, 2026-12-27: "what interestinf could we add?"; 42, 43 and 45, dynamite, the lasso and the pair, are decided
 and built). The rest are Wade, GD's, none decided:
 
