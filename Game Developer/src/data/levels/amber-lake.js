@@ -266,12 +266,12 @@ export default {
   gates: [
     { id: 'green-gate', at: [-59.7, 21], y: L, width: 3.6, height: 2.6, along: 'z', locked: 'brass', hint: 'Locked. Gil Sadler has the key, upstairs in the inn' },
     { id: 'covered-gate', at: [-26.55, 17], y: L, width: 3.76, height: 2.7, along: 'z', locked: 'iron', hint: 'Locked. The sexton has the key, in the church on the south shore' },
-    { id: 'loft-gate', at: [BREW[0] + 6.88, BREW[1] + 2.78], y: L + BREWHOUSE.F2, width: 1.4, height: 2.6, along: 'x', locked: 'lever', stays: true, hint: 'Only the engine lifts it. It stands in the yard, by the chimney' },
-    { id: 'hoist-gate', at: [BREW[0] - 3.6, BREW[1] + BZ - 0.2], y: L + BREWHOUSE.F3, width: 1.5, height: 2.2, along: 'x', locked: 'lever', stays: true, high: true, hint: 'Bolted on the inside' },
+    { id: 'loft-gate', at: [BREW[0] + 6.88, BREW[1] + 2.78], y: L + BREWHOUSE.F2, width: 1.4, height: 2.6, along: 'x', locked: 'lever', stays: true, after: 5, sound: 'gate_chains', hint: 'Only the engine lifts it. It stands in the yard, by the chimney' },
+    { id: 'hoist-gate', at: [BREW[0] - 3.6, BREW[1] + BZ - 0.2], y: L + BREWHOUSE.F3, width: 1.5, height: 2.2, along: 'x', locked: 'lever', stays: true, high: true, after: 0.34, hint: 'Bolted on the inside' },
   ],
   pulls: [
     { id: 'engine', in: 'engine', at: [-0.7, 3.04], y: 1.6, text: 'Start the engine', opens: ['loft-gate'], sound: 'lever', look: 'lever', face: 180 },
-    { id: 'hoist-bolt', in: 'brewhouse', at: [-2.7, BZ - 0.45], y: BREWHOUSE.F3 + 1.2, stand: [BREW[0] - BX, BREW[1] - BZ, BREW[0] + BX, BREW[1] + BZ - 0.3], text: 'Draw the bolt', opens: ['hoist-gate'], sound: 'lever' },
+    { id: 'hoist-bolt', in: 'brewhouse', at: [-2.7, BZ - 0.45], y: BREWHOUSE.F3 + 1.2, stand: [BREW[0] - BX, BREW[1] - BZ, BREW[0] + BX, BREW[1] + BZ - 0.3], text: 'Draw the bolt', opens: ['hoist-gate'], sound: 'bolt' },
   ],
   scatter: { chamisa: 20, grass: 220 }, // the green grass of the banks is Virgil, AD's (assets/models/lake/grown.js)
   houses,
@@ -280,10 +280,11 @@ export default {
   // (One turn of the wheel is Hank, SD's loop of eight seconds and eight paddles.)
   wheels: [{ at: [WHEELHOUSE[0] + WHEEL.x, L + WHEEL.y, WHEELHOUSE[1]], r: WHEEL.r, wide: WHEEL.wide, axis: 'x', turn: (2 * Math.PI) / 8 }],
   // For the ear alone (src/audio/sound.js): the level's own set of sounds, and where the works are heard from.
-  sounds: ['wave-5-lake', 'wave-4-hotel', 'wave-9-bosses/boss_cask', 'wave-9-bosses/boss_slam', 'wave-15-mine/lever_throw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // the hotel's set for the bottle rack's sound (a hidden door)
+  sounds: ['wave-5-lake', 'wave-4-hotel', 'wave-9-bosses/boss_cask', 'wave-9-bosses/boss_slam', 'wave-15-mine/lever_throw', 'wave-16-ways/engine_start', 'wave-16-ways/gate_chains', 'wave-16-ways/bolt_draw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // the hotel's set for the bottle rack's sound (a hidden door)
   ear: {
     wheel: [WHEELHOUSE[0] + WHEEL.x, L + WHEEL.y, WHEELHOUSE[1]],
     engine: [ENGINE[0], L + 1.5, ENGINE[1]],
+    starts: 'engine', // it stands still until this lever is thrown
     coppers: [-3.4, 0, 3.4].map((x) => [BREW[0] + x, L + BREWHOUSE.F1 + 1.4, BREW[1] - 2.6]),
     steam: [BREW[0], L + BREWHOUSE.top + 4, BREW[1]],
   },

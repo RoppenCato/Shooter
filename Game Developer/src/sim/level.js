@@ -328,6 +328,7 @@ export function readLevel(data, plans = PLANS) {
   // A gate across a way, on its own: { id, at: [x, z], width, height, along: "x" | "z" (the way it runs), locked, y, hint }.
   // `fall: true`: it is no gate but rock that has come down, a metre thick, and only a blast near it opens the way
   // (`fall: 'snow'`: a drift, which a slide takes along too);
+  // `after`: seconds from the lever (or bolt) that opens it until it moves; `sound`: a sound of its own for opening;
   // `charge`: a box of dynamite is laid against it, that many metres before its middle (south or east of it).
   for (const [n, raw] of (data.gates ?? []).entries()) {
     const at = twoNumbers(raw.at);
@@ -341,7 +342,7 @@ export function readLevel(data, plans = PLANS) {
     const y = num(raw.y, base(at[0], at[1]));
     const alongX = raw.along === 'x';
     const thick = raw.fall ? 0.6 : 0.06;
-    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.high ? { high: true } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
+    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.high ? { high: true } : {}), ...(raw.after > 0 ? { after: raw.after } : {}), ...(typeof raw.sound === 'string' ? { sound: raw.sound } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
   // give its place in a house's own metres ("in": the house's id).

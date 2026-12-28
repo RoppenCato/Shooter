@@ -246,9 +246,9 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | Lantern Gulch: the mine's air | inside the hill, under its rock | **in**, wave-15-mine |
 | Lantern Gulch: rock coming away (`rock_fall`) | the charge goes off, once in the level: 3 s after the blast itself, stones and dust | **in**, wave-15-mine |
 | `lever_throw` | an iron lever thrown over (more levels will have one) | **in**, wave-15-mine |
-| The Noon Train: the cab's iron doors | he unlocks them, once, in the wind of the train | the gate's own sound |
-| The Canyon Queen: `page_turn` | a heavy book opened on a desk, once | two breaths of noise |
-| Silver Stair: a drift goes | the slide takes the snow before a door: a soft heavy push, once | the slide's own roar |
-| A bolt drawn | iron through iron, from the inside of a gate | `lever_throw` |
-| Amber Lake: the engine starts | he throws its lever: steam lets go, the wheel takes hold, slow and then even, 5 s, once; then its own loop | `lever_throw`; the engine's loop runs all the time |
-| Amber Lake: the loft's gate goes up on its chains | right after, heard from the yard | the gate's own sound |
+| The Noon Train: the cab's iron doors | he unlocks them, once, in the wind of the train | **in**, wave-16-ways |
+| The Canyon Queen: `page_turn` | a heavy book opened on a desk, once | **in**, wave-16-ways |
+| Silver Stair: a drift goes | the slide takes the snow before a door: a soft heavy push, once | **in**, wave-16-ways |
+| A bolt drawn | iron through iron, from the inside of a gate | **in**, wave-16-ways |
+| Amber Lake: the engine starts | he throws its lever: steam lets go, the wheel takes hold, slow and then even, 5 s, once; then its own loop | **in**, wave-16-ways |
+| Amber Lake: the loft's gate goes up on its chains | right after, heard from the yard | **in**, wave-16-ways |

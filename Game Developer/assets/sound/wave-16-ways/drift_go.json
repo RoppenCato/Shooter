@@ -1,0 +1,13 @@
+{
+  "name": "drift_go",
+  "category": "wave-16-ways",
+  "gain": 0.823,
+  "use": "Silver Stair: the slide, or a blast, takes the drift before a door (a gate with fall `snow` opens), on top of the slide. Placed at the drift, reach 25 m, never under 0.35",
+  "variations": [
+    {
+      "file": "drift_go_1.wav",
+      "seconds": 1.997,
+      "peak_dbfs": -1
+    }
+  ]
+}

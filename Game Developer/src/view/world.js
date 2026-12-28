@@ -914,7 +914,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       }
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
-        const target = g && g.doors[i].open ? 1 : 0;
+        const target = g && g.doors[i].open && g.t >= (g.doors[i].from ?? 0) ? 1 : 0;
         if (d.heap) d.heap.visible = !target;
         // A gate's two heavy leaves take 1.8 s to open and 1 s to shut, as they are heard (Hank, SD's gate_open, gate_close).
         if (d.heavy) d.a += Math.max(-dt, Math.min(dt / 1.8, target - d.a));

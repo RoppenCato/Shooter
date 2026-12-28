@@ -226,7 +226,7 @@ export default {
   sky: 'mansion',
   queen: true, // Virgil, AD's land, bridge and small houses round it (assets/models/queen/queen.js)
   // For the ear alone (src/audio/sound.js): where the air changes, after Hank, SD's table of 2026-12-27.
-  sounds: ['wave-4-hotel', 'wave-9-bosses/boss_whistle', 'wave-9-bosses/boss_sabre', 'wave-9-bosses/boss_cut'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-4-hotel', 'wave-9-bosses/boss_whistle', 'wave-9-bosses/boss_sabre', 'wave-9-bosses/boss_cut', 'wave-16-ways/page_turn'], // this level's own set of sound: fetched when it starts, not with the first load
   air: {
     slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
     bridge: [[-3, -4, 3, 18]],

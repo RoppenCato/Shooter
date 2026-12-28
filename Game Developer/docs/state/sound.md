@@ -549,9 +549,24 @@ first load (43 KB): `part_done` when a part of a level is done, `star_shot` and 
 
 123 KB, none in the first load. `mine_air` (a loop played twice) inside a level's `ear.mine` ([west, north, east, south], open to the south and the north): nothing at the
 mouth, all of it 8 m in; the night outside goes the other way and the song steps back to half (`back` in `src/audio/music.js`). `rock_fall` in the same instant as
-`boss_blast`, when rock that has come down (`fall: true`) goes; a drift (`fall: 'snow'`) makes no sound of its own yet. `lever_throw` on every pull with the sound
+`boss_blast`, when rock that has come down (`fall: true`) goes. `lever_throw` on every pull with the sound
 `lever`; the bar in the picture swings by its own time (0.33 s is where the iron meets). The wide gates' own sound is now in the train, the gulch, the lake and Silver
 Stair too. `church_air` and `hall_bed` were copied again: the small step in their loops is gone. Checked in the pane by `dev.heard`; heard by nobody.
+
+## The ways that open (`assets/sound/wave-16-ways/`, Hank, SD, copied whole 2026-12-28, his commit 0a5faa7)
+
+92 KB, fetched by name by the level that needs it, none in the first load.
+
+- **When a gate begins is the rules' to say** (`begins` in `src/sim/doors.js`): the `door` event carries `wait`, the seconds until it moves. 0.5 s after a
+  key, `after` in the level's data after a lever or a bolt (0.34 s a bolt, 5 s the loft's gate), nothing otherwise. The sound starts then, the
+  picture's leaves start then, and until then the gate stands in the way. A house's door swings at once and only its sound waits.
+- **`engine_start`** (Amber Lake): `ear.starts` names the lever; until it is thrown the engine is silent. Start and loop go through the same place in the
+  room (reach 6 m, a third through a wall), the loop begins at 5.000 s. Gains 0.485 and 0.214 belong together. If he gets up after that, the loop alone runs.
+- **`gate_chains`** (`loft-gate`, 25 m) and **`cab_doors`** (`cab-gate`, 20 m): a gate's own sound for opening is `sound` in its data; it is followed
+  while he walks. Shut again, the cab sounds as `gate_close`.
+- **`bolt_draw`**: a pull with the sound `bolt`. **`page_turn`**: the guest book. **`drift_go`**: a gate with `fall: 'snow'`, 25 m, never under 0.35.
+
+A test holds every level to fetching what its gates and levers sound like (`test/music.test.js`). Checked in the pane by `dev.heard`; heard by nobody.
 
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 

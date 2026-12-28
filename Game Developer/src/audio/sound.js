@@ -229,8 +229,8 @@ export function makeSound(opts = {}) {
   // A sound that goes with something that moves: a laugh with the man who laughs, a fuse with the stick that flies.
   // `at(g)` gives [x, y, z] and how loud, or null when it is over. Heard fainter with distance; walls change nothing.
   const carried = [];
-  function carry(g, name, reach, at, gain = 1) {
-    const src = sample(name, { via: true });
+  function carry(g, name, reach, at, gain = 1, wait = 0) {
+    const src = sample(name, { via: true, at: wait });
     if (!src) return false;
     const s = SAMPLES[name];
     src.loop = s.loop;
@@ -855,7 +855,7 @@ export function makeSound(opts = {}) {
       opts.heard?.push(`horse_${h.what} stand-in`);
     }
   }
-  const batch = { worn: new Map(), wornAs: new Set(), dead: new Set(), hurt: new Set(), head: new Map(), unlocked: new Set(), died: false, struck: false, rang: false, shot: false, key: 1 };
+  const batch = { worn: new Map(), wornAs: new Set(), dead: new Set(), hurt: new Set(), head: new Map(), died: false, struck: false, rang: false, shot: false, key: 1 };
   // What the player's own ball causes: never sooner than the hold after his shot (HOLD, above).
   const hold = Number.isFinite(opts.hold) ? Math.max(0, opts.hold) : HOLD;
   const late = (d) => Math.max(hold, hitDelay(d));
@@ -983,7 +983,7 @@ export function makeSound(opts = {}) {
   const AIR_OF = { open: [1, 0, 0, 0], slot: [0.4, 1, 0, 0], bridge: [1.4, 0, 0, 0], roof: [0.06, 0, 1, 0], cellar: [0, 0, 0.6, 0], tunnel: [0, 0, 0, 1] };
   let peak = null;
   const inRect = (r, x, z) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3];
-  function airLoop(name, when, twice, start = 0) {
+  function airLoop(name, when, twice, start = 0, loop = true) {
     const buf = bank[name]?.[0];
     if (!buf) return null;
     const gn = ctx.createGain();
@@ -995,7 +995,7 @@ export function makeSound(opts = {}) {
     for (const [side, rate, from] of twice ? [[-1, 1, 0], [1, 0.94, buf.duration / 2]] : [[0, 1, start]]) {
       const src = ctx.createBufferSource();
       src.buffer = buf;
-      src.loop = true;
+      src.loop = loop;
       src.playbackRate.value = rate;
       if (side) {
         const sp = ctx.createStereoPanner();
@@ -1005,7 +1005,7 @@ export function makeSound(opts = {}) {
       src.start(when, from);
       srcs.push(src);
     }
-    opts.heard?.push(`${name} loop${twice ? ' twice' : ''}${start ? ` from ${start.toFixed(2)}` : ''}`);
+    opts.heard?.push(`${name}${loop ? ' loop' : ''}${when > ctx.currentTime + 0.1 ? ` +${(when - ctx.currentTime).toFixed(2)}` : ''}${twice ? ' twice' : ''}${start ? ` from ${start.toFixed(2)}` : ''}`);
     return { srcs, gn, pan };
   }
   function peakStop() {
@@ -1125,7 +1125,7 @@ export function makeSound(opts = {}) {
   let lake = null;
   function lakeStop() {
     if (!lake) return;
-    const all = [lake.bed, lake.wheel, lake.engine, lake.copper].filter(Boolean);
+    const all = [lake.bed, lake.wheel, lake.engine, lake.start, lake.copper].filter(Boolean);
     lake = null;
     for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     setTimeout(() => {
@@ -1136,16 +1136,31 @@ export function makeSound(opts = {}) {
       }
     }, 1200);
   }
+  /**
+   * The lever of a level's engine (`ear.starts`) is thrown: it gets going for five seconds, and to the sample where that ends
+   * its own loop begins, on the next stroke (Hank, SD's wave-16-ways). Both through the same knob, so the place's
+   * loudness, the wall and the way he walks bear on both alike.
+   */
+  function engineOn(g) {
+    if (!lake?.cold) return;
+    lake.cold = false;
+    const now = ctx.currentTime;
+    const at = g.level.ear.engine;
+    lake.start = airLoop('engine_start', now, false, 0, false);
+    if (!lake.start) return; // its file is not in: the loop alone, by itself (waters)
+    lake.start.gn.gain.value = SAMPLES.engine_start.gain * placed(g, at, 6).k;
+    lake.engine = airLoop('steam_engine', now + 5, false);
+  }
   /** Once a frame by the water. */
   function waters(g, now) {
     const p = g.player;
     const e = g.level.ear ?? {};
-    if (!lake) lake = { bed: null, wheel: null, engine: null, copper: null, bird: now + 3 + Math.random() * 5, steam: now + 6 + Math.random() * 8, look: 0, near: true, roof: false, wall: 1 };
+    if (!lake) lake = { bed: null, wheel: null, engine: null, start: null, cold: !!e.starts && !g.pulls.find((q) => q.id === e.starts)?.done, copper: null, bird: now + 3 + Math.random() * 5, steam: now + 6 + Math.random() * 8, look: 0, near: true, roof: false, wall: 1 };
     // His files come in after the level began: each loop starts by itself when its file is in.
     const when = now + 0.03;
     if (!lake.bed) lake.bed = airLoop('lake_bed', when, true);
     if (!lake.wheel && e.wheel) lake.wheel = airLoop('water_wheel', when, false);
-    if (!lake.engine && e.engine) lake.engine = airLoop('steam_engine', when, false);
+    if (!lake.engine && e.engine && !lake.cold) lake.engine = airLoop('steam_engine', when, false);
     if (!lake.copper && e.coppers?.length) lake.copper = airLoop('copper_boil', when, false);
     const eye = p.y + p.eye;
     // Where he stands, looked at twice a second: under a roof, by the water, with the engine in sight.
@@ -1169,6 +1184,7 @@ export function makeSound(opts = {}) {
     };
     loopAt(lake.wheel, 'water_wheel', e.wheel, 6);
     loopAt(lake.engine, 'steam_engine', e.engine, 6, lake.wall);
+    loopAt(lake.start, 'engine_start', e.engine, 6, lake.wall);
     if (lake.copper) {
       // One boil, at the copper nearest to him.
       let best = e.coppers[0];
@@ -1782,10 +1798,12 @@ export function makeSound(opts = {}) {
       sample('star_land', { gain: w.k, pan: w.pan, rate: music.key() });
     },
     pulled: (g, ev) => {
+      if (g.level.ear?.starts === ev.id) engineOn(g);
       if (ev.sound === 'rope') return void (sample('show_rope') || noise({ at: 0.5, dur: 0.2, gain: 0.25, from: 500, to: 160 }));
       // A match on a box and the fuse taking it; a lever of iron thrown over; a thing taken off a table.
       if (ev.sound === 'match') return void (sample('dynamite_match') || noise({ dur: 0.4, gain: 0.14, type: 'bandpass', from: 2600, to: 4200, q: 0.8, attack: 0.02 }));
-      if (ev.sound === 'lever') return void (sample('lever_throw') || (sample('heavy_gate', { rate: 0.6 }), sample('cart_knock', { at: 0.12, gain: 0.8 })));
+      if (ev.sound === 'bolt' && sample('bolt_draw')) return;
+      if (ev.sound === 'lever' || ev.sound === 'bolt') return void (sample('lever_throw') || (sample('heavy_gate', { rate: 0.6 }), sample('cart_knock', { at: 0.12, gain: 0.8 })));
       if (ev.sound === 'page') return void (sample('page_turn') || (noise({ dur: 0.16, gain: 0.1, type: 'bandpass', from: 1800, to: 3600, q: 0.7, attack: 0.03 }), noise({ at: 0.2, dur: 0.1, gain: 0.07, type: 'bandpass', from: 3200, to: 1500, q: 0.7, attack: 0.01 })));
       if (ev.sound === 'take') return void sample('pickup_rounds');
       if (ev.sound !== 'bell') return;
@@ -2346,7 +2364,8 @@ export function makeSound(opts = {}) {
         if (sample('curtain_up', { pan: d ? place(g, d.cx, d.cz, 30).pan * 0.4 : 0 })) return;
       }
       // After the key has gone round and the bolt is drawn (about half a second: Hank, SD), when it was locked.
-      const wait = batch.unlocked.has(ev.id) ? 0.5 : 0;
+      // A gate that a lever opens may begin later still (its `after`): the rules say when (src/sim/doors.js).
+      const wait = ev.wait ?? 0;
       const w = atDoor(g, ev);
       // A cell's door of iron bars and a hatch in a roof have Hank, SD's sounds of their own (cell_open,
       // cell_close, hatch_open, hatch_close: assets/sound/wave-1-houses); without them they sound as a door.
@@ -2357,15 +2376,16 @@ export function makeSound(opts = {}) {
         if (sample(look === 'stone' ? 'secret_stone' : 'secret_wood', { at: wait, gain: w.gain, pan: w.pan })) return;
       }
       // Two heavy leaves across a road (wave-13-wells): from the middle of the way. Rock that a blast brings down begins
-      // under the blast itself (wave-15-mine's rock_fall); a drift goes in the slide's own roar.
+      // under the blast itself (wave-15-mine's rock_fall); a drift that a slide takes has its drift_go.
       if (ev.kind === 'gate') {
         const d = g.doors?.find((o) => o.id === ev.id);
-        if (d?.fall === 'snow') return;
         if (d?.fall) {
           const r = place(g, d.cx, d.cz, 25);
-          sample('rock_fall', { gain: 0.35 + 0.65 * r.k, pan: r.pan });
+          sample(d.fall === 'snow' ? 'drift_go' : 'rock_fall', { gain: 0.35 + 0.65 * r.k, pan: r.pan });
           return;
         }
+        // One with a sound of its own (`sound`): followed, for he may walk while a gate is slow to begin.
+        if (ev.open && d?.sound && carry(g, d.sound, d.sound === 'gate_chains' ? 25 : 20, () => [d.cx, d.y0 + 1.5, d.cz], 1, wait)) return;
         const q = d ? place(g, d.cx, d.cz, 20) : { k: w.gain, pan: w.pan };
         if (sample(ev.open ? 'gate_open' : 'gate_close', { at: wait, gain: q.k, pan: q.pan })) return;
       }
@@ -2772,7 +2792,6 @@ export function makeSound(opts = {}) {
       batch.wornAs.clear();
       batch.dead.clear();
       batch.head.clear();
-      batch.unlocked.clear();
       batch.died = false;
       batch.struck = false;
       batch.rang = false;
@@ -2789,7 +2808,6 @@ export function makeSound(opts = {}) {
         // Who took it in the head, counted as the paint counts it (src/data/feel.js).
         const hits = ev.type === 'shot' ? ev.hits : ev.type === 'slash' ? [ev.hit] : ev.type === 'knifeHit' ? [ev] : null;
         if (hits) for (const id of headshots(hits)) batch.head.set(id, { point: hits.find((h) => h.enemy === id && h.kind === 'head').point, dir: ev.dir });
-        if (ev.type === 'unlocked') batch.unlocked.add(ev.id);
         if (ev.type === 'died') batch.died = true;
       }
       for (const ev of events) PLAY[ev.type]?.(g, ev);

@@ -1,0 +1,13 @@
+{
+  "name": "gate_chains",
+  "category": "wave-16-ways",
+  "gain": 0.576,
+  "use": "Amber Lake: the malt loft's gate goes up on its chains, heard from the yard, once; best begun with the engine's loop (5 s after the lever), it goes in the loop's own beat. Home at the top at 3.34 s. Placed at the gate, reach 25 m",
+  "variations": [
+    {
+      "file": "gate_chains_1.wav",
+      "seconds": 3.965,
+      "peak_dbfs": -1
+    }
+  ]
+}

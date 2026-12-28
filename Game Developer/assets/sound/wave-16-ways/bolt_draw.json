@@ -1,0 +1,18 @@
+{
+  "name": "bolt_draw",
+  "category": "wave-16-ways",
+  "gain": 0.544,
+  "use": "an iron bolt drawn from the inside of a gate, any level: started as he draws it, stopped at 0.36 s; gate_open or door_open 0.34 s after it. At his hand",
+  "variations": [
+    {
+      "file": "bolt_draw_1.wav",
+      "seconds": 0.516,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bolt_draw_2.wav",
+      "seconds": 0.517,
+      "peak_dbfs": -1
+    }
+  ]
+}

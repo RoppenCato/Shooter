@@ -15,7 +15,7 @@ import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from './enemies.js';
 import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
-import { springOpen } from './doors.js';
+import { begins, KEY_TURNS, springOpen, stepDoors } from './doors.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
 import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './show.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
@@ -94,6 +94,7 @@ export function stepGame(g, input, dt = STEP) {
   g.world.cards = g.cards;
   g.step += 1;
   g.t += dt;
+  stepDoors(g);
   const p = g.player;
   const api = {
     hurtPlayer: (amount, x, z) => hurtPlayer(g, amount, x, z, events),
@@ -589,6 +590,7 @@ function pull(g, q, events) {
 }
 
 function useDoor(g, d, events) {
+  let wait = 0;
   if (d.locked) {
     if (!g.keys[d.locked]) {
       const text = hintOf(g, d);
@@ -603,6 +605,7 @@ function useDoor(g, d, events) {
       for (const c of o.cells) g.nav.blocked[c] = 0;
     }
     events.push({ type: 'unlocked', id: d.id });
+    wait = KEY_TURNS;
   }
   // A hidden door, opened for the first time: from now on the outlaws know the way through it too.
   if (d.secret && !d.found) {
@@ -616,7 +619,9 @@ function useDoor(g, d, events) {
     d.open = false;
   } else d.open = true;
   d.solid = !d.open;
-  events.push({ type: 'door', id: d.id, open: d.open, kind: d.kind });
+  // A gate's leaves wait for the key; a house's door swings at once, and only its sound waits.
+  if (d.open && d.kind === 'gate') begins(g, d, wait);
+  events.push({ type: 'door', id: d.id, open: d.open, kind: d.kind, wait });
 }
 
 function inDoorway(d, b) {

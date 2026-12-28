@@ -1,0 +1,95 @@
+{
+  "about": "The wave-16-ways sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-28T12:26:34.374Z",
+  "sounds": {
+    "engine_start": {
+      "files": [
+        "engine_start_1.wav"
+      ],
+      "seconds": [
+        5
+      ],
+      "loud_db": -11.5,
+      "target_db": -7,
+      "use": "Amber Lake: the steam engine starts, once. Started in the same instant as lever_throw (its steam lets go at 0.33 s). It ends at 5.000 s exactly: there steam_engine begins from its start, at its own gain. Placed as the loop: at the engine, reach 6 m, a third through a wall",
+      "gain": 0.49,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "gate_chains": {
+      "files": [
+        "gate_chains_1.wav"
+      ],
+      "seconds": [
+        3.965
+      ],
+      "loud_db": -12.9,
+      "target_db": -7,
+      "use": "Amber Lake: the malt loft's gate goes up on its chains, heard from the yard, once; best begun with the engine's loop (5 s after the lever), it goes in the loop's own beat. Home at the top at 3.34 s. Placed at the gate, reach 25 m",
+      "gain": 0.576,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "bolt_draw": {
+      "files": [
+        "bolt_draw_1.wav",
+        "bolt_draw_2.wav"
+      ],
+      "seconds": [
+        0.516,
+        0.517
+      ],
+      "loud_db": -14.4,
+      "target_db": -9,
+      "use": "an iron bolt drawn from the inside of a gate, any level: started as he draws it, stopped at 0.36 s; gate_open or door_open 0.34 s after it. At his hand",
+      "gain": 0.544,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "cab_doors": {
+      "files": [
+        "cab_doors_1.wav"
+      ],
+      "seconds": [
+        2.138
+      ],
+      "loud_db": -9.5,
+      "target_db": -3,
+      "use": "The Noon Train: the cab's two iron doors, once, in the place of gate_open (0.5 s after the key, as that). The leaves strike at 1.45 and 1.79 s. Placed at the doors, reach 20 m",
+      "gain": 0.617,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -3 dB relative to it"
+    },
+    "page_turn": {
+      "files": [
+        "page_turn_1.wav"
+      ],
+      "seconds": [
+        1.915
+      ],
+      "loud_db": -11.2,
+      "target_db": -13,
+      "use": "The Canyon Queen: the hotel's guest book opened (`pulled` with sound `page`), once: the cover laid over at 0.36 s, two leaves. At his hand",
+      "gain": 0.237,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "drift_go": {
+      "files": [
+        "drift_go_1.wav"
+      ],
+      "seconds": [
+        1.997
+      ],
+      "loud_db": -14,
+      "target_db": -5,
+      "use": "Silver Stair: the slide, or a blast, takes the drift before a door (a gate with fall `snow` opens), on top of the slide. Placed at the drift, reach 25 m, never under 0.35",
+      "gain": 0.823,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
+    }
+  }
+}

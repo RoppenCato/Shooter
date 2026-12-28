@@ -58,6 +58,34 @@ describe('a lever', () => {
     expect(g.doors.find((d) => d.id === 'gate').open).toBe(true);
   });
 
+  it('a gate slow to begin stands in the way until it moves', () => {
+    const slow = { ...gate, locked: 'lever', after: 2 };
+    const g = game(yard({ gates: [slow], pulls: [{ id: 'lever', at: [4, 28.4], y: 1.2, text: 'Throw the lever', opens: ['gate'] }] }));
+    const d = g.doors.find((q) => q.id === 'gate');
+    put(g, 4, 30);
+    expect(use(g, 0, -0.2).events.find((e) => e.type === 'door')).toMatchObject({ id: 'gate', open: true, wait: 2 });
+    expect([d.open, d.solid]).toEqual([true, true]);
+    run(g, 1.5, keys());
+    expect(d.solid).toBe(true);
+    run(g, 0.6, keys());
+    expect(d.solid).toBe(false);
+  });
+
+  it('a gate’s leaves wait for the key to go round, and once unlocked they wait no more', () => {
+    const g = game(yard({ gates: [{ ...gate, y: 0, height: 3 }], pickups: [{ kind: 'key-gate', at: [6, 30] }] }));
+    const d = g.doors.find((q) => q.id === 'gate');
+    g.keys.gate = true;
+    put(g, 0, 21.6);
+    expect(use(g, 0, -0.1).events.find((e) => e.type === 'door')).toMatchObject({ open: true, wait: 0.5 });
+    expect(d.solid).toBe(true);
+    run(g, 0.6, keys());
+    expect(d.solid).toBe(false);
+    use(g, 0, -0.1);
+    expect([d.open, d.solid]).toEqual([false, true]);
+    expect(use(g, 0, -0.1).events.find((e) => e.type === 'door')).toMatchObject({ open: true, wait: 0 });
+    expect([d.open, d.solid]).toEqual([true, false]);
+  });
+
   it('the level’s door says what is wrong: a door or a first pull it does not have', () => {
     const wrong = readLevel({ ...YARD, pulls: [{ id: 'lever', at: [4, 28], text: 'Throw', opens: ['nothing'], needs: 'nobody' }] });
     expect(wrong.ok).toBe(false);

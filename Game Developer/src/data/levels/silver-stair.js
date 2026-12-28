@@ -320,7 +320,7 @@ export default {
   seed: 1886,
   stacks: houses.flatMap((h) => (CLIFF[h.plan].smokes ?? []).filter((_, i) => !i).map(([x, y, z]) => ({ at: [h.at[0] + x, h.y + y, h.at[1] + z], kind: 'smoke', size: 0.32, pale: 0.85 }))).filter((_, i) => i % 2 === 0),
   par: 1140,
-  sounds: ['wave-11-snow', 'wave-15-mine/lever_throw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // this level's own set of sound: fetched when it starts, not with the first load
+  sounds: ['wave-11-snow', 'wave-15-mine/lever_throw', 'wave-16-ways/drift_go', 'wave-16-ways/bolt_draw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // this level's own set of sound: fetched when it starts, not with the first load
   bounds: [-46, -62, 46, 134],
   spawn: { at: [ROPE.west, way(0)[0][2] + 0.6], y: FOOT + 0.02, yaw: 0, then: [ROPE.west, 1.4, DECK] },
   front: { at: [ROPE.west, 60], y: 32, yaw: 0, pitch: 12 },
@@ -339,7 +339,7 @@ export default {
     { said: 'His den is in the rock behind the inn. The gate stands at the west end of the lowest street', done: [{ open: 'den-street' }, { open: 'den-inn' }, { open: 'den-hall' }] },
   ],
   gates: [
-    { id: 'mine-gate', at: [15, -24.4], y: T, width: 3.2, height: 2.9, along: 'x', locked: 'brass', hint: 'Locked. The shift boss has the key, in the bunkhouse' },
+    { id: 'mine-gate', at: [15, -24.4], y: T, width: 3.2, height: 2.9, along: 'x', locked: 'brass', after: 0.34, hint: 'Locked. The shift boss has the key, in the bunkhouse' },
     { id: 'track-drift', at: [24, 6.0], y: T, width: 2.4, height: 2.2, along: 'x', fall: 'snow', hint: 'The track lies under the snow. It would take a slide to clear it' },
     { id: 'hall-gate', at: [-13.3, -1], y: A.y, width: 2.6, height: 2.6, along: 'x', locked: 'lever', stays: true, hint: 'It hangs on a chain. The lever is down in the hall' },
     { id: 'den-hall', at: [-16.4, -7.9], y: B.y, width: 3, height: 2.8, along: 'z', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on the lowest street' },
@@ -364,7 +364,7 @@ export default {
     { id: 'brake', on: 'cart', at: [-0.95, -1.35], y: 1.05, text: 'Let off the brake', fast: 'cart' },
     { id: 'ride', on: 'ore', at: [0, 0], y: 0.5, text: 'Get in the ore cart', seat: 'ore', needs: 'bell', without: 'Its wheels are frozen to the rails. It wants a good shake' },
     // Whoever has climbed over the rail and dropped to the streets comes up by the mine, and finds its gate bolted on his side.
-    { id: 'bolt', at: [13.8, -24.6], y: T + 1.2, stand: [13.4, -31, 16.6, -24.4], text: 'Draw the bolt', opens: ['mine-gate'], sound: 'lever' },
+    { id: 'bolt', at: [13.8, -24.6], y: T + 1.2, stand: [13.4, -31, 16.6, -24.4], text: 'Draw the bolt', opens: ['mine-gate'], sound: 'bolt' },
     { id: 'gates', at: [-12.2, -7.98], y: B.y + 1.3, text: 'Throw the lever', opens: ['hall-gate'], sound: 'lever', look: 'lever', face: 0 },
     { id: 'bell', in: 'church', at: [0.9, 6.0], y: 1.5, text: 'Ring the bell', slide: 'square', sound: 'bell', again: true },
   ],

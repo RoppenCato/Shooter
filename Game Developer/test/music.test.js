@@ -181,3 +181,25 @@ describe('the songs', () => {
     });
   });
 });
+
+describe('the sounds a level names', () => {
+  // A level fetches its own sets when it starts; what its gates and levers name and it does not fetch would be silence.
+  const OF = { lever: 'lever_throw', bolt: 'bolt_draw', page: 'page_turn' };
+  it.each(LEVELS.map((l) => [l.id, l]))('%s fetches what its gates and levers sound like', (id, data) => {
+    const gates = data.gates ?? [];
+    const names = [
+      ...gates.map((q) => q.sound ?? (q.fall === 'snow' ? 'drift_go' : q.fall ? 'rock_fall' : 'gate_open')),
+      ...(data.pulls ?? []).map((q) => OF[q.sound]),
+      ...(data.ear?.starts ? ['engine_start', 'steam_engine'] : []),
+    ].filter(Boolean);
+    const late = new Set([...LEVELS, RANCH].flatMap((l) => l.sounds ?? []));
+    const mine = new Set(data.sounds ?? []);
+    const silent = [...new Set(names)].filter((n) => {
+      const s = SAMPLES[n];
+      if (!s) return true;
+      const ways = [s.set, `${s.set}/${n}`];
+      return ways.some((w) => late.has(w)) && !ways.some((w) => mine.has(w));
+    });
+    expect(silent).toEqual([]);
+  });
+});
