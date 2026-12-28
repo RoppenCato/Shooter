@@ -1,0 +1,208 @@
+diff --git a/src/data/levels/canyon-queen.js b/src/data/levels/canyon-queen.js
+index 5e64517..2349e91 100644
+--- a/src/data/levels/canyon-queen.js
++++ b/src/data/levels/canyon-queen.js
+@@ -261,7 +261,7 @@ export default {
+     { said: 'Captain Lorne has locked himself in the ballroom, on the first floor in the west. He has the colonel’s key', done: { key: 'iron' } },
+     { said: 'The colonel’s rooms are on the second floor, in the east', done: { open: 'hotel-suite' } },
+   ],
+-  pulls: [{ id: 'book', in: 'hotel', at: [-6.66, 2.45], y: G + 1.2, text: 'Read the guest book', sound: 'page' }],
++  pulls: [{ id: 'book', in: 'hotel', at: [-6.66, 4.9], y: G + 1.2, text: 'Read the guest book', sound: 'page' }],
+   land,
+   scatter: { sage: 260, chamisa: 90, grass: 520 },
+   houses,
+diff --git a/src/ui/hud.js b/src/ui/hud.js
+index 5009578..befbd34 100644
+--- a/src/ui/hud.js
++++ b/src/ui/hud.js
+@@ -13,6 +13,7 @@ import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
+ import { hints } from '../sim/stars.js';
+ import { partNow } from '../sim/parts.js';
+ import { keyOf } from '../game/keys.js';
++import { keySign } from '../../assets/models/ways/keysigns.js';
+ import scopePicture from '../../assets/models/longrifle/scope.png';
+ 
+ const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof' };
+@@ -336,9 +337,14 @@ export function makeHud(root, settings) {
+       put('goal', el.goal, goal);
+       if (st.last.long !== goal.length > 44) el.goal.classList.toggle('long', (st.last.long = goal.length > 44)); // a sentence is not set in capitals
+       put('left', el.left, g.status === 'cleared' || g.level.goal.type === 'home' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
+-      const keys = Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(', ');
+-      if (st.last.keys !== keys) el.keys.hidden = !keys;
+-      put('keys', el.keys, keys);
++      const keys = Object.keys(g.keys).join();
++      if (st.last.keys !== keys) {
++        // Each as its own sign (Virgil, AD), its name under the pointer and for a reader aloud.
++        st.last.keys = keys;
++        el.keys.hidden = !keys;
++        el.keys.replaceChildren(...Object.keys(g.keys).map((k) => Object.assign(document.createElement('span'), { className: 'keysign', innerHTML: keySign(k), title: `${k[0].toUpperCase()}${k.slice(1)} key` })));
++        for (const s of el.keys.children) s.setAttribute('aria-label', s.title);
++      }
+ 
+       // What E would do
+       const pr = g.prompt;
+diff --git a/src/ui/ui.css b/src/ui/ui.css
+index 11453e9..273ba41 100644
+--- a/src/ui/ui.css
++++ b/src/ui/ui.css
+@@ -109,7 +109,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
+ #guns .up { color: var(--gold); }
+ #guns .up b { background: var(--gold); }
+ #guns .none { opacity: 0.45; }
+-#keys { font: 1.25em/1 var(--thin); color: var(--gold); }
++#keys { font: 1.25em/1 var(--thin); color: var(--gold); display: flex; gap: 0.55em; margin-bottom: 0.25em; }
++#keys[hidden] { display: none; }
++.keysign svg { display: block; width: 1.8em; height: 3em; overflow: visible; filter: drop-shadow(0 0 0.06em #1d1009) drop-shadow(0 0.06em 0.1em rgba(20, 10, 6, 0.8)); }
+ 
+ #prompt { position: absolute; left: 50%; top: 61%; transform: translateX(-50%); font: 1.3em/1.2 var(--book); white-space: nowrap; padding: 0.3em 0.75em; background: rgba(20, 10, 6, 0.55); border-radius: 0.2em; }
+ #prompt.no { color: #ffb09c; }
+diff --git a/src/view/things.js b/src/view/things.js
+index 822c388..f72885e 100644
+--- a/src/view/things.js
++++ b/src/view/things.js
+@@ -9,6 +9,8 @@ import { stepLit } from './batch.js';
+ import FOUND from '../../assets/models/found/found.json';
+ import foundFile from '../../assets/models/found/found.glb?url';
+ import { makeStar } from '../../assets/models/star/star.js';
++import { makeGlints } from '../../assets/models/ways/glints.js';
++import { AIR } from '../../assets/look/air.js';
+ 
+ const BOX = new THREE.BoxGeometry(1, 1, 1);
+ 
+@@ -16,6 +18,8 @@ export function makeThings(scene, glowTexture) {
+   const group = new THREE.Group();
+   group.name = 'pickups';
+   scene.add(group);
++  const glints = makeGlints(THREE, { map: glowTexture, air: AIR }); // the glow behind each, all in one drawing
++  group.add(glints.mesh);
+   const lam = (c) => stepLit(new THREE.MeshLambertMaterial({ color: c }));
+   const M = {
+     cream: lam(PALETTE.cream),
+@@ -210,7 +214,6 @@ export function makeThings(scene, glowTexture) {
+       group.remove(it.root);
+       items.delete(id);
+       if (it.star) continue;
+-      it.halo.material.dispose();
+       if (!it.his) for (const m of it.parts) if (m.geometry !== BOX) m.geometry.dispose(); // or every start leaves its bottles and stars on the card (seen by Virgil, AD)
+     }
+   }
+@@ -265,6 +268,7 @@ export function makeThings(scene, glowTexture) {
+       const dt = Math.min(0.1, Math.max(0, t - last));
+       last = t;
+       eye.set(g.player.x, g.player.y + (g.player.eye ?? 1.65), g.player.z);
++      glints.begin();
+       for (const k of g.pickups) {
+         let it = items.get(k.id);
+         // The gold star is Virgil, AD's: it floats, turns its face, glints, and flies up in sparks when it is found.
+@@ -301,9 +305,7 @@ export function makeThings(scene, glowTexture) {
+             spin.add(m);
+           } else (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
+           const important = k.kind.startsWith('key') || k.kind.startsWith('weapon') || k.kind === 'knife';
+-          const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
+-          halo.scale.setScalar(important ? 0.95 : 0.6);
+-          root.add(halo);
++          const halo = important ? { size: 0.95, color: [0.88, 0.6875, 0.275] } : { size: 0.6, color: [0.27, 0.24, 0.165] };
+           const parts = [];
+           spin.traverse((m) => m.isMesh && parts.push(m));
+           it = { root, spin, halo, parts, his: real, shade: true, phase: items.size * 1.3, up: 0.36, seen: 40 };
+@@ -323,7 +325,9 @@ export function makeThings(scene, glowTexture) {
+         }
+         it.root.position.set(k.x, k.y + it.up + Math.sin(t * 2 + it.phase) * 0.045, k.z);
+         it.spin.rotation.y = t * 1.2 + it.phase;
++        glints.add(k.x, it.root.position.y, k.z, it.halo.size, it.halo.color, k.y);
+       }
++      glints.end();
+     },
+   };
+ }
+diff --git a/src/view/view.js b/src/view/view.js
+index b778d1f..fc926aa 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -33,7 +33,7 @@ import { DARK, headshots } from '../data/feel.js';
+ import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
+ import EFFECTS from '../../assets/effects/effects.json';
+ import paintFile from '../../assets/effects/paint.webp?url';
+-import { makeHouses } from '../../assets/models/houses/houses.js';
++import { makeHouses, shadowPass } from '../../assets/models/houses/houses.js';
+ import housePaint from '../../assets/models/houses/surfaces.webp?url';
+ import houseLight from '../../assets/models/houses/light.bin?url';
+ import { HOUSES } from '../data/houses.js';
+@@ -49,6 +49,7 @@ import { makeLake } from '../../assets/models/lake/door.js';
+ import { makeAlpine } from '../../assets/models/alpine/alpine.js';
+ import { makeRanch } from '../../assets/models/ranch/ranch.js';
+ import { makeWells } from '../../assets/models/wells/wells.js';
++import { makeWays } from '../../assets/models/ways/ways.js';
+ import { makeGulch, gulchCoats } from '../../assets/models/gulch/gulch.js';
+ import { ranchPlans } from '../../assets/models/ranch/plans.js';
+ import ranchLight from '../../assets/models/ranch/light.bin?url';
+@@ -184,6 +185,7 @@ export function createView(canvas, opts = {}) {
+   sun.shadow.normalBias = 0.05;
+   const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
+   scene.add(sun, sun.target, hemi);
++  shadowPass(scene, sun); // what is there for its shadow alone is left out of the picture itself (one drawing a house)
+   const pool = Array.from({ length: quality.lights }, () => new THREE.PointLight('#ffb060', 0, 18, 1.8));
+   const muzzleLight = new THREE.PointLight('#ffc070', 0, 16, 1.8);
+   scene.add(...pool, muzzleLight);
+@@ -243,11 +245,14 @@ export function createView(canvas, opts = {}) {
+   const ride = makeRide({ skyLit, paint: houses.material, plans: CARS, lean: !!quality.lean });
+   // Virgil, AD's north gate and the gully behind it (assets/models/wells).
+   const wells = makeWells({ skyLit, paint: houses.own });
++  // The levers, the longer levels' gates and drifts, and the engine with what it drives (assets/models/ways): by the names of gates and pulls, in any level.
++  const ways = makeWays({ paint: houses.own, air: AIR });
+   // And what moves by his mine: two gates, the fallen rock, the diggings before it, the sparks on the vein (assets/models/gulch).
+   const gulch = makeGulch({ skyLit, paint: houses.own });
+   houses.more(gulchCoats({ ...HOUSES, ...ranchPlans(HOME), ...townPlans(TOWN) })); // the diggings' three houses in coats of their own
+   let work = []; // the men on the board, in the order of the levels
+   let round = null;
++  let path = null;
+   let rack = []; // what hangs on the wall in his house
+   const loose = makeLoose(scene, houses.furniture);
+   // Virgil, AD's horses (assets/models/horses).
+@@ -403,6 +408,7 @@ export function createView(canvas, opts = {}) {
+       world.dispose();
+       if (town) { scene.remove(town.group); town.dispose(); }
+       if (round) { scene.remove(round.group); round.dispose(); round = null; }
++      if (path) { scene.remove(path.group); path.dispose(); path = null; }
+       if (herd) herd.dispose();
+       if (boards) boards.dispose();
+       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
+@@ -465,6 +471,8 @@ export function createView(canvas, opts = {}) {
+       scene.add(round.group);
+     }
+     probe = makeSkyProbe(level.world);
++    path = ways.build(level, world, { sky: probe, ray: (x, y, z, dx, dy, dz, far) => raycast(level.world, x, y, z, dx, dy, dz, far, true)?.t ?? Infinity });
++    scene.add(path.group);
+     beams.build(level, {
+       sun: sunDir,
+       def,
+@@ -959,6 +967,7 @@ export function createView(canvas, opts = {}) {
+       }
+       town.update(g, dt, t, camera.position);
+       round?.update(camera.position, town?.here, world.time.value, world.train?.gone, g);
++      path?.update(camera.position, world.time.value, g);
+       herd.update(g, dt, t, camera.position);
+       boards.update(dt, t, camera.position);
+       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
+diff --git a/src/view/world.js b/src/view/world.js
+index d234717..ad3ad93 100644
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -403,6 +403,8 @@ function fallen(d, group, paint) {
+     mound(heap, w * 0.6, d.height * 0.34, 1.0, -w * 0.1, 0.75, 4);
+     mound(rest, w * 0.4, 0.22, 0.6, -w * 0.95, 0.1, 5);
+     mound(rest, w * 0.35, 0.18, 0.7, w * 1.0, 0.3, 6);
++    heap.name = `fall:${d.id}`; // his drift lies there (assets/models/ways)
++    rest.name = `rest:${d.id}`;
+     group.add(heap, rest);
+     return heap;
+   }
+@@ -473,6 +475,8 @@ function buildLevers(level, group) {
+     put(arm, new THREE.BoxGeometry(0.055, 0.62, 0.05), iron, 0, 0.31, 0);
+     put(arm, new THREE.CylinderGeometry(0.042, 0.042, 0.2, 10), grip, 0, 0.66, 0);
+     arm.position.set(0, -0.1, 0.09);
++    all.name = `lever:${q.id}`; // Virgil, AD's is hung on it (assets/models/ways)
++    arm.name = `arm:${q.id}`;
+     all.add(arm);
+     group.add(all);
+     return { id: q.id, arm, a: 0 };

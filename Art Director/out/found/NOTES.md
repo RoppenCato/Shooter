@@ -11,13 +11,14 @@ One file, `found.glb` (one paint, one picture), with a shape for each kind **by 
 - **Ammunition, told apart by the colour of the box:** `ammo-revolver` buff ("ROUNDS, for rifle & pistol"), `ammo-shotgun` green
   ("SHELLS"), `ammo-longrifle` blue ("HEAVY ROUNDS", long ones standing), `ammo-dynamite` two sticks tied. `ammo-rifle` is the same
   shape as `ammo-revolver`: `same` in the `.json`. What lies in the box is what he gets: 12, 6, 5, 2 (`ammo-rifle` gives 8 out of the same box).
-- **The rest:** `tonic`, `canteen`, `key-iron`, `key-brass`.
+- **The rest:** `tonic`, `canteen`, and five keys, each with a shape and a tag of its own (2026-12-28): `key-brass` a round ring and a round tag; `key-iron` a square
+  one with a block of wood; `key-gate` long and rusty with a strip of leather; `key-silver` a clover and a teal tag; `key-gold` a crown and a card with a star. 136 to 288 triangles.
 
 **How to use it.** As `things.glb`: take each geometry by its name, `MeshLambertMaterial({ map, vertexColors: true })`. Real size,
 in metres, each round its own middle, a gun's muzzle towards +z. In `found.json` every shape has `show`: `tilt` (radians about x, inside
 your turning) and `scale` (how much bigger than life it floats, so it is seen across a street). A gun rack wants scale 1.
 
-**Numbers.** 678 KB, 19 shapes, one draw each. A weapon 800 to 2 000 triangles, the pair 3 300, a box 400 to 750, a key 250 to 400.
+**Numbers.** 752 KB, 23 shapes, one draw each. A weapon 800 to 2 000 triangles, the pair 3 300, a box 400 to 750, a key 136 to 288.
 Sizes and counts of each: `found.json`. It can come after the first picture: your stand-ins fill the time.
 
 Names on the labels are made up (MESA CARTRIDGE Co., QUAIL BRAND, CANYON QUEEN, OLD HOLLOW TONIC). Nothing from outside.

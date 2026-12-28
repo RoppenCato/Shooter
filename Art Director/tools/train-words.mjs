@@ -4,7 +4,8 @@ import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { text, FACES } from '../stage/lib/signs/letters.js';
 const { ShapeUtils, Vector2 } = await import(pathToFileURL('work/ranch/live/node_modules/three/build/three.module.js'));
-const LIST = { 'RIO SECO & WESTERN': 'fork', 'RIO SECO': 'fork', NOON: 'fork', 4: 'fork', 'EXPRESS & MAIL': 'fork', 'SAN LUCAS': 'wedge', 'EVENING STAR': 'wedge', 'DINING CAR': 'wedge', 'LONG GONE': 'fork', 'R. S. & W.': 'slab', 1142: 'slab', 318: 'slab', 27: 'slab', 'CABOOSE 13': 'slab' };
+const LIST = { 'RIO SECO & WESTERN': 'fork', 'RIO SECO': 'fork', NOON: 'fork', 4: 'fork', 'EXPRESS & MAIL': 'fork', 'SAN LUCAS': 'wedge', 'EVENING STAR': 'wedge', 'DINING CAR': 'wedge', 'LONG GONE': 'fork', 'R. S. & W.': 'slab', 1142: 'slab', 318: 'slab', 27: 'slab', 'CABOOSE 13': 'slab',
+  'SANTA INES': 'wedge', 'MORNING STAR': 'wedge', 'NORTH MESA': 'slab', 2207: 'slab', 421: 'slab', KEEP: 'slab', OUT: 'slab' }; // the second car of each kind
 const area = (p) => { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] - p[i][0]) * (p[j][1] + p[i][1]); return a / 2; }, within = ([x, y], p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 /** Leaves out the points a line runs through anyway. */
 const thin = (p, e = 0.0045) => { const out = []; for (let i = 0; i < p.length; i++) { const a = out[out.length - 1] ?? p[p.length - 1], b = p[i], c = p[(i + 1) % p.length], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.004) continue; if (Math.abs((c[0] - a[0]) * (a[1] - b[1]) - (a[0] - b[0]) * (c[1] - a[1])) / l < e && i % 6) continue; out.push(b); } return out.length > 2 ? out : p; };

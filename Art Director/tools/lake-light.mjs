@@ -9,7 +9,7 @@ import { makeRays, bakeMesh } from '../stage/lib/houses/bake.js';
 import { buildLeaves } from '../stage/lib/houses/leaves.js';
 import { lakePlans } from '../stage/lib/amber/plans.js';
 const opt = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const from = isMainThread ? resolve(opt('--lake', 'work/lake/live/src/data/lake.js')) : workerData.from, { LAKE } = await import(pathToFileURL(from)); await null; const P = lakePlans(LAKE);
+const from = isMainThread ? resolve(opt('--lake', 'work/ranch/live/src/data/lake.js')) : workerData.from, { LAKE } = await import(pathToFileURL(from)); await null; const P = lakePlans(LAKE);
 const meshes = (id) => ({ ...P[id].build(), leaves: buildLeaves(P[id]).mesh });
 if (isMainThread) {
   // a shared plan's plain key is only drawn when a house has no coat of its own: it is left out
@@ -17,7 +17,7 @@ if (isMainThread) {
   const work = async () => { const w = new Worker(new URL(import.meta.url), { workerData: { from } }); while (jobs.length) { const j = jobs.shift(); w.postMessage(j); const r = await new Promise((ok, no) => { w.removeAllListeners('error'); w.once('message', ok); w.once('error', no); }); ((got[j[0]] ??= {})[j[1]] ??= []).push([j[2], r]); } w.terminate(); };
   await Promise.all(Array.from({ length: 8 }, work));
   const head = {}, parts = []; let at = 0; for (const id of Object.keys(got).sort()) for (const c of Object.keys(got[id]).sort()) { const b = Buffer.concat(got[id][c].sort((p, q) => p[0] - q[0]).map((q) => q[1])), n = b.length / 3, s = new Uint8Array(b.length); (head[id] ??= {})[c] = [at, n]; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) s[k * n + i] = b[i * 3 + k]; parts.push(Buffer.from(s)); at += b.length; }
-  const j = Buffer.from(JSON.stringify(head)), size = Buffer.alloc(4); size.writeUInt32LE(j.length); const z = gzipSync(Buffer.concat([size, j, ...parts]), { level: 9 }), out = opt('--out', 'work/lake/live/assets/models/lake/light.bin'); mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, z); console.log(at / 3, 'corners, packed', Math.round(z.length / 1024), 'KB,', Math.round((Date.now() - t0) / 1000), 's');
+  const j = Buffer.from(JSON.stringify(head)), size = Buffer.alloc(4); size.writeUInt32LE(j.length); const z = gzipSync(Buffer.concat([size, j, ...parts]), { level: 9 }), out = opt('--out', 'work/ranch/live/assets/models/lake/light.bin'); mkdirSync(dirname(out), { recursive: true }); writeFileSync(out, z); console.log(at / 3, 'corners, packed', Math.round(z.length / 1024), 'KB,', Math.round((Date.now() - t0) / 1000), 's');
 } else {
   const M = {}, rays = {};
   parentPort.on('message', ([id, c, a, b]) => { const p = P[id], m = (M[id] ??= meshes(id))[c], how = p.lit[c], cut = { verts: b - a, nor: m.nor.slice(a * 3, b * 3), pos: m.pos.slice(a * 3, b * 3) }; if (typeof how === 'function') return parentPort.postMessage(how(cut)); if (c.startsWith('far') || !p.rooms.length) return parentPort.postMessage(new Uint8Array((b - a) * 3).map((_, i) => (i % 3 === 1 ? 0 : 255)));

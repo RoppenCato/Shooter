@@ -30,7 +30,7 @@ function cleft(m) {
   for (const [x, z] of [[-1.3, 0.35], [1.32, 0.42], [1.25, -0.5]]) tuft(m, x, 0, z, 1.1, x + 5);
 }
 /** One leaf of the mine's gate: thick boards that were painted once, iron across them. k 1: the right one, its hinge at x 0 too but seen from behind. */
-function heavy(m, k, W, H) {
+export function heavy(m, k, W, H) {
   const n = 5; for (let i = 0; i < n; i++) { const a = 0.02 + (i / n) * (W - 0.03), b = 0.02 + ((i + 1) / n) * (W - 0.03) - 0.007, t = pick(['#5f7f7b', '#6b8984', '#587571', '#74918a'], i, k + 2), y = 0.03 + 0.03 * some(i, k); m.box(a, y, -0.04, b, H - 0.03 - 0.03 * some(i, k + 5), 0.04 + 0.008 * (i % 2), 'wood', { tint: t, grain: 'y', split: 1.3 }); const f = 0.4 + 0.5 * some(i, k + 8), z = [0.0495, -0.0415]; for (const s of [0, 1]) m.quad(...(s ? [[b - 0.02, y, z[1]], [a + 0.02, y, z[1]], [a + 0.05, y + f, z[1]], [b - 0.06, y + f * 0.6, z[1]]] : [[a + 0.02, y, z[0]], [b - 0.02, y, z[0]], [b - 0.05, y + f * 0.7, z[0]], [a + 0.05, y + f, z[0]]]), 'wood', { tint: '#a08264', turn: true }); }
   for (const s of [-1, 1]) for (const y of [0.42, 1.36, 2.24]) { const z = s * 0.058; m.box(0.0, y - 0.055, min(z, s * 0.04), W - 0.05, y + 0.055, max(z, s * 0.04) + 0.006, 'metal', { tint: '#54565c' }); for (let i = 0; i < 5; i++) { const x = 0.12 + i * (W - 0.3) / 4; m.box(x - 0.018, y - 0.018, s > 0 ? 0.06 : -0.078, x + 0.018, y + 0.018, s > 0 ? 0.078 : -0.058, 'metal', { tint: '#83868d', edge: false, faces: s > 0 ? 'sudew' : 'nudew' }); } }
   for (const s of [-1, 1]) { const x = W - 0.2, z = s * 0.085, N = 7; for (let i = 0; i < N; i++) { const P = (j) => { const a = (j / N) * TAU; return [x + sin(a) * 0.075, 1.12 + cos(a) * 0.075, z]; }; m.rod(P(i), P(i + 1), 0.011, 0.011, 3, 'metal', { tint: '#8d8f95' }); } }
