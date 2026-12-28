@@ -52,6 +52,16 @@ the ones from before. So this drop brings that work and today's.
 
 If you move a wall, a door or a window of the mission, or a lamp: `node tools/mission-out.mjs <folder>` in my studio works the light out again, in a few seconds. Or tell me.
 
+## If the gully's shape moves
+
+I moved nothing in it: no cliff, no rock, no fire. Should Robin want it longer or shorter:
+
+- **Follows by itself:** the stones (they lie along your `cliff` and `rock` lines), the camp (round your `campfire` and `bedroll`), the gate and
+  the palisade (at your door `north-gate`). If the gate moves more than a few metres, tell me: the search for open ground starts just behind it.
+- **Must be moved by hand:** the ruts and hoofprints, one list of places along the road, `WAY` at the top of the gully's part in `wells.js`; the dead
+  tree, one line in `bitter-wells.js`, the only new thing that stops a man (leave it out if you like); some ten small things in `dressing.js`.
+- The gate, the mission and the plants do not depend on the gully's shape, so all of it can go in now.
+
 ## The numbers
 
 | | asked | is |

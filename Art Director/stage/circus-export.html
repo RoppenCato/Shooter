@@ -17,7 +17,7 @@ import { bake } from './lib/circus/bake.js';
 import { print } from './lib/paper/print.js';
 import { moves } from './lib/paper/moves.js';
 import { CAST } from './lib/paper/prints3.js';
-const q = query(), part = (q.part ?? 'prints,light,ink,plans').split(','), K = Number(q.k ?? 0.5), D = Math.PI / 180, all = plans(); usePlans({ ...all, ...CIRCUS }); const sets = LAYOUT().map(([make, at, deg]) => ({ P: make(), at, deg }));
+const q = query(), part = (q.part ?? 'prints,light,ink,plans').split(','), K = Number(q.k ?? 0.5), D = Math.PI / 180, all = plans(); usePlans(Object.fromEntries(Object.entries({ ...all, ...CIRCUS }).map(([k, v]) => [k, v.as ?? v]))); const sets = LAYOUT().map(([make, at, deg]) => ({ P: make(), at, deg }));
 const put = (name, u8) => fetch('/save?file=' + encodeURIComponent(name), { method: 'POST', body: u8 });
 const pack = (head, ...arrays) => { const h = new TextEncoder().encode(JSON.stringify(head)), n = 4 + h.length + ((4 - (h.length % 4)) % 4), u = new Uint8Array(n + arrays.reduce((s, a) => s + a.byteLength, 0)); new DataView(u.buffer).setUint32(0, h.length, true); u.set(h, 4); let at = n; for (const a of arrays) { u.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), at); at += a.byteLength; } return u; };
 

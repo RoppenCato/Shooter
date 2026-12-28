@@ -81,7 +81,7 @@ is not. `blender\` holds an earlier game's Blender scripts for sprites; its Mixa
 `work/land/solid-level.txt` for the level's data. It says which stand in a wall or in the air. `land-life.txt` is its list of what moves by itself.
 Every piece alone: `node tools/shot.js "stage/kit.html"`; the plants: `stage/land.html`.
 
-- `node tools/circus-out.mjs`: packs what `stage/circus-export.html` left in `work\circus\out\` into `out\circus\models\` (sheets as WebP, still light, rules for the game).
+- `node tools/circus-out.mjs`: packs what `stage/circus-export.html` left in `work\circus\out\` into `out\circus\models\` (sheets as WebP, still light, rules for the game). **After any change to `stage\lib\houses\shell.js`** (or anything else three of the town's houses in the circus are drawn with) their light must be worked out again: `node tools/shot.js "stage/circus-export.html?part=light" --wait 110`, 15 seconds.
 - `node tools/show-out.mjs`: packs what `stage/show-export.html` left in `work\show\out\` into `out\circus-show\models\` (the audience, the fire, the beasts of the great tent, with their code).
 - `node tools/mission-out.mjs <folder> [path to mission.js] [--count]`: writes the old mission's code and its light (`light.bin`) from `stage\lib\mission\` and Wade, GD's plan; says how many triangles each part has.
 - `bash tools/game-patch.sh out/<name>/game.patch src/view/view.js ..`: what my copy of the game changes in Wade, GD's files, as one patch, tried on a clean copy. `LIVE=work/circus/live` before it: from another copy.
