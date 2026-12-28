@@ -648,6 +648,8 @@ reach 20 m, never under 0.12 of its gain, duller with the distance (mine), half 
 feom the roof, flaming rings etc"): dim, 88 by 64 m, a paper audience in ten rows. He pulls a rope: the rings catch fire, the swings come
 down, the audience cheers, Quill laughs; then he flies over the rings on the swings, a net under him. The set is `wave-12-show`, fetched with this level only, under
 700 KB. How each sound plays, with the times: its `NOTES.md`. The song there is the level's, Paper Teeth; the organ is not heard so far off.
+In the game since the same day (`bigTent` and `PLAY` in `src\audio\sound.js`): the rings 0.3 s apart, the swings down in 3.4 s, a swing's rope 8 or 9 m (gravity 20: about 1.05 s from its end to its lowest
+point), the crowd's "oooh" only while no outlaw within 45 m has him in sight. Outside, the murmur at a fifth, dull, gone 20 m off.
 
 **Real recordings under old names**: `train_engine` (9.6 s now), `train_whistle`, `horse_step`, `horse_stamp`, `horse_paw`,
 `bush_shake`, `lake_bed`, `lake_bird`, `water_wheel`, `copper_boil`, `steam_off`: new files and new gains, no change in the
