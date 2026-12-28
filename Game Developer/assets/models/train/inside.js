@@ -22,7 +22,7 @@ export const inside = (plan, b) => plan.inner.has(b);
 
 /** A car being furnished: its mesh, and what its still light is worked out from. */
 export class Car {
-  constructor(plan) { this.plan = plan; this.len = plan.len; this.h = plan.len / 2; this.z0 = -this.h + PORCH + WALL; this.z1 = -this.z0; this.m = new Mesh(); this.lit = []; this.lamps = []; this.ups = []; this.r = row(plan.name.length * 7 + plan.len); this.rooms = [{ name: plan.car, rect: [-H, -this.h, H, this.h], y: F, h: 3.4, floor: 0 }]; this.raised = !plan.boxes.some((b) => b[0] < 0 && b[3] > 0 && b[2] < 0 && b[5] > 0 && b[1] >= TOP - 0.01 && b[1] < 4.3); }
+  constructor(plan) { this.plan = plan; this.len = plan.len; this.h = plan.len / 2; this.z0 = -this.h + PORCH + WALL; this.z1 = -this.z0; this.m = new Mesh(); this.lit = []; this.lamps = []; this.ups = []; this.r = row(plan.name.length * 7 + plan.len + (plan.second ? 5 : 0)); this.rooms = [{ name: plan.car, rect: [-H, -this.h, H, this.h], y: F, h: 3.4, floor: 0 }]; this.raised = !plan.boxes.some((b) => b[0] < 0 && b[3] > 0 && b[2] < 0 && b[5] > 0 && b[1] >= TOP - 0.01 && b[1] < 4.3); }
   /** The boxes that stop the light: whole walls first, furniture after. The little panes along the roof are holes here. */
   get boxes() {
     const wall = [], soft = []; for (const b of this.plan.boxes) { if (['rail', 'air', 'bars', 'see'].includes(b[7])) continue; if (this.raised && b[4] > ROOF + 0.01 && b[6] === 'roof') continue; (b[6] === 'planks' || b[6] === 'roof' || b[6] === 'floor' ? wall : soft).push(b.slice(0, 6)); }

@@ -13,6 +13,7 @@ import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
 import { hints } from '../sim/stars.js';
 import { partNow } from '../sim/parts.js';
 import { keyOf } from '../game/keys.js';
+import { keySign } from '../../assets/models/ways/keysigns.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
@@ -359,9 +360,14 @@ export function makeHud(root, settings) {
       const newGoal = st.goalT >= 0 && st.goalT < NEW_TIME && !!goal && g.level.goal.type !== 'home';
       if (st.last.goalNew !== newGoal) el.goal.classList.toggle('new', (st.last.goalNew = newGoal));
       put('left', el.left, g.status === 'cleared' || g.level.goal.type === 'home' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
-      const keys = Object.keys(g.keys).map((k) => `${k[0].toUpperCase()}${k.slice(1)} key`).join(', ');
-      if (st.last.keys !== keys) el.keys.hidden = !keys;
-      put('keys', el.keys, keys);
+      const keys = Object.keys(g.keys).join();
+      if (st.last.keys !== keys) {
+        // Each as its own sign (Virgil, AD), its name under the pointer and for a reader aloud.
+        st.last.keys = keys;
+        el.keys.hidden = !keys;
+        el.keys.replaceChildren(...Object.keys(g.keys).map((k) => Object.assign(document.createElement('span'), { className: 'keysign', innerHTML: keySign(k), title: `${k[0].toUpperCase()}${k.slice(1)} key` })));
+        for (const s of el.keys.children) s.setAttribute('aria-label', s.title);
+      }
 
       // What E would do
       const pr = g.prompt;

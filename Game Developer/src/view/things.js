@@ -9,6 +9,8 @@ import { stepLit } from './batch.js';
 import FOUND from '../../assets/models/found/found.json';
 import foundFile from '../../assets/models/found/found.glb?url';
 import { makeStar } from '../../assets/models/star/star.js';
+import { makeGlints } from '../../assets/models/ways/glints.js';
+import { AIR } from '../../assets/look/air.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 
@@ -16,6 +18,8 @@ export function makeThings(scene, glowTexture) {
   const group = new THREE.Group();
   group.name = 'pickups';
   scene.add(group);
+  const glints = makeGlints(THREE, { map: glowTexture, air: AIR }); // the glow behind each, all in one drawing
+  group.add(glints.mesh);
   const lam = (c) => stepLit(new THREE.MeshLambertMaterial({ color: c }));
   const M = {
     cream: lam(PALETTE.cream),
@@ -210,7 +214,6 @@ export function makeThings(scene, glowTexture) {
       group.remove(it.root);
       items.delete(id);
       if (it.star) continue;
-      it.halo.material.dispose();
       if (!it.his) for (const m of it.parts) if (m.geometry !== BOX) m.geometry.dispose(); // or every start leaves its bottles and stars on the card (seen by Virgil, AD)
     }
   }
@@ -265,6 +268,7 @@ export function makeThings(scene, glowTexture) {
       const dt = Math.min(0.1, Math.max(0, t - last));
       last = t;
       eye.set(g.player.x, g.player.y + (g.player.eye ?? 1.65), g.player.z);
+      glints.begin();
       for (const k of g.pickups) {
         let it = items.get(k.id);
         // The gold star is Virgil, AD's: it floats, turns its face, glints, and flies up in sparks when it is found.
@@ -301,9 +305,7 @@ export function makeThings(scene, glowTexture) {
             spin.add(m);
           } else (MAKE[k.kind] ?? MAKE['ammo-revolver'])(spin);
           const important = k.kind.startsWith('key') || k.kind.startsWith('weapon') || k.kind === 'knife';
-          const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, color: important ? new THREE.Color(1.6, 1.25, 0.5) : new THREE.Color(0.9, 0.8, 0.55), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: important ? 0.55 : 0.3 }));
-          halo.scale.setScalar(important ? 0.95 : 0.6);
-          root.add(halo);
+          const halo = important ? { size: 0.95, color: [0.88, 0.6875, 0.275] } : { size: 0.6, color: [0.27, 0.24, 0.165] };
           const parts = [];
           spin.traverse((m) => m.isMesh && parts.push(m));
           it = { root, spin, halo, parts, his: real, shade: true, phase: items.size * 1.3, up: 0.36, seen: 40 };
@@ -323,7 +325,9 @@ export function makeThings(scene, glowTexture) {
         }
         it.root.position.set(k.x, k.y + it.up + Math.sin(t * 2 + it.phase) * 0.045, k.z);
         it.spin.rotation.y = t * 1.2 + it.phase;
+        glints.add(k.x, it.root.position.y, k.z, it.halo.size, it.halo.color, k.y);
       }
+      glints.end();
     },
   };
 }

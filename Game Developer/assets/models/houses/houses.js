@@ -14,7 +14,7 @@
 // One material for everything: a picture sheet of 32 painted surfaces, a tint and a firm line at the edges from the corners, the still
 // light (sky through the windows, lamps behind walls) worked out beforehand. `dress` is the game's own rule for the fill light.
 // What is far is not drawn: a house keeps its outside, and dark blinds stand behind the glass.      Virgil, AD, 2026-12-24.
-import { BoxGeometry, BufferAttribute, BufferGeometry, Color, DataArrayTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh as Mesh3, MeshBasicMaterial, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, RepeatWrapping, SRGBColorSpace, Vector2, Vector4 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color, DataArrayTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh as Mesh3, MeshBasicMaterial, MeshDepthMaterial, MeshLambertMaterial, RGBADepthPacking, RepeatWrapping, SRGBColorSpace, Sphere, Vector2, Vector3, Vector4 } from 'three';
 import { buildHouse } from './shell.js';
 import { buildLeaves } from './leaves.js';
 import { LAYERS } from './layers.js';
@@ -105,7 +105,10 @@ async function readLight(url) {
 }
 
 /** A mesh that is there for its shadow alone: in the picture itself none of it is drawn. */
-export function shadeOnly(m) { let kept = null; m.onBeforeRender = (r, s, c, g) => { kept = [g.drawRange.start, g.drawRange.count]; g.setDrawRange(0, 0); }; m.onAfterRender = (r, s, c, g) => { if (kept) g.setDrawRange(...kept); kept = null; }; return m; }
+const NOWHERE = new Sphere(new Vector3(0, -1e6, 0), 0.001); let casting = null; // null: nobody told us which of the two passes it is
+/** Once, with the scene and the light that casts: from then on a shape that is there for its shadow alone is left out of the picture itself (it was an empty drawing there: one a house). */
+export function shadowPass(scene, light) { casting = false; const was = scene.onBeforeRender, S = light.shadow, up = S.updateMatrices; scene.onBeforeRender = function (...a) { casting = false; was?.apply(this, a); }; S.updateMatrices = function (...a) { casting = true; return up.apply(this, a); }; }
+export function shadeOnly(m) { if (!m.isInstancedMesh) Object.defineProperty(m, 'boundingSphere', { configurable: true, get() { if (casting === false) return NOWHERE; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere; } }); let kept = null; m.onBeforeRender = (r, s, c, g) => { kept = [g.drawRange.start, g.drawRange.count]; g.setDrawRange(0, 0); }; m.onAfterRender = (r, s, c, g) => { if (kept) g.setDrawRange(...kept); kept = null; }; return m; }
 export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, anisotropy = 4, half = false, share = 0.16 }) {
   const tex = new DataArrayTexture(new Uint8Array(LAYERS.length * 4).fill(200), 1, 1, LAYERS.length); Object.assign(tex, { colorSpace: SRGBColorSpace, wrapS: RepeatWrapping, wrapT: RepeatWrapping, magFilter: LinearFilter, minFilter: LinearMipmapLinearFilter, generateMipmaps: true, anisotropy, needsUpdate: true });
   const shared = { houseMap: { value: tex }, houseLamp: { value: new Color(LAMP).multiplyScalar(2.1) }, houseTime: { value: 0 }, houseNight: { value: 1 }, houseDay: { value: new Color('#dcecf4').multiplyScalar(DAY) }, houseShare: { value: share } }, paintUsual = patch(dress(new MeshLambertMaterial()), shared, null), caster = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: DoubleSide });
@@ -203,7 +206,7 @@ export function makeHouses({ plans, map, light, looks = {}, dress = (m) => m, an
       /** A number that changes whenever other parts of a house are drawn than before; `seen` answers for a place of the level: out of doors, or in a room that is drawn now? For what stands loose in the rooms: nobody sees a chair behind a shut door. */
       stamp: 0,
       seen(x, y, z, man = false) { // man: he is hidden only where the plan itself says what is in sight from where
-        for (const T of towns) { if (man && !T.e.plan.show) continue; const dx = x - T.h.at[0], dz = z - T.h.at[1], ly = y - (T.h.y ?? 0), lx = dx * T.cos - dz * T.sin, lz = dx * T.sin + dz * T.cos; let q = null; for (const r of T.e.plan.rooms) if (lx > r.rect[0] && lx < r.rect[2] && lz > r.rect[1] && lz < r.rect[3] && ly > r.y - 0.1 && ly < r.y + r.h && (!q || r.y > q.y)) q = r; if (!q) continue; const m = T.parts[q.paint?.skip ? 'hall' : q.part ?? (/^(stairs|service|well|lobby|gallery)/.test(q.name) ? 'core' : `f${q.floor}`)]; return !m || m.visible; }
+        for (const T of towns) { if (man && !T.e.plan.show && !(y - (T.h.y ?? 0) < T.e.plan.blind)) continue; /* blind: up to this height nobody looks in while its room is not drawn (the train's cars: their far windows are painted) */ const dx = x - T.h.at[0], dz = z - T.h.at[1], ly = y - (T.h.y ?? 0), lx = dx * T.cos - dz * T.sin, lz = dx * T.sin + dz * T.cos; let q = null; for (const r of T.e.plan.rooms) if (lx > r.rect[0] && lx < r.rect[2] && lz > r.rect[1] && lz < r.rect[3] && ly > r.y - 0.1 && ly < r.y + r.h && (!q || r.y > q.y)) q = r; if (!q) continue; const m = T.parts[q.paint?.skip ? 'hall' : q.part ?? (/^(stairs|service|well|lobby|gallery)/.test(q.name) ? 'core' : `f${q.floor}`)]; return !m || m.visible; }
         return true;
       },
       update(g, dt, t, eye) {

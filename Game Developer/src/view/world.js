@@ -403,6 +403,8 @@ function fallen(d, group, paint) {
     mound(heap, w * 0.6, d.height * 0.34, 1.0, -w * 0.1, 0.75, 4);
     mound(rest, w * 0.4, 0.22, 0.6, -w * 0.95, 0.1, 5);
     mound(rest, w * 0.35, 0.18, 0.7, w * 1.0, 0.3, 6);
+    heap.name = `fall:${d.id}`; // his drift lies there (assets/models/ways)
+    rest.name = `rest:${d.id}`;
     group.add(heap, rest);
     return heap;
   }
@@ -473,6 +475,8 @@ function buildLevers(level, group) {
     put(arm, new THREE.BoxGeometry(0.055, 0.62, 0.05), iron, 0, 0.31, 0);
     put(arm, new THREE.CylinderGeometry(0.042, 0.042, 0.2, 10), grip, 0, 0.66, 0);
     arm.position.set(0, -0.1, 0.09);
+    all.name = `lever:${q.id}`; // Virgil, AD's is hung on it (assets/models/ways)
+    arm.name = `arm:${q.id}`;
     all.add(arm);
     group.add(all);
     return { id: q.id, arm, a: 0 };

@@ -1,7 +1,7 @@
 {
   "file": "found.glb",
   "madeBy": "Virgil, AD",
-  "made": "2026-12-27",
+  "made": "2026-12-28",
   "units": "metres at its real size, y up, a gun's muzzle towards +z, each round its own middle",
   "material": "found: the picture times the colours of the corners, no metal",
   "show": "how it floats: turned `tilt` about x inside the turning, and `scale` times its size",
@@ -226,11 +226,11 @@
       }
     },
     "key-iron": {
-      "triangles": 244,
+      "triangles": 136,
       "size": [
-        0.059,
-        0.154,
-        0.016
+        0.083,
+        0.163,
+        0.021
       ],
       "show": {
         "tilt": 0,
@@ -238,11 +238,47 @@
       }
     },
     "key-brass": {
-      "triangles": 408,
+      "triangles": 216,
       "size": [
-        0.059,
-        0.161,
-        0.016
+        0.094,
+        0.168,
+        0.019
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 2.1
+      }
+    },
+    "key-gate": {
+      "triangles": 216,
+      "size": [
+        0.093,
+        0.228,
+        0.018
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 1.8
+      }
+    },
+    "key-silver": {
+      "triangles": 288,
+      "size": [
+        0.086,
+        0.172,
+        0.018
+      ],
+      "show": {
+        "tilt": 0,
+        "scale": 2.1
+      }
+    },
+    "key-gold": {
+      "triangles": 212,
+      "size": [
+        0.103,
+        0.178,
+        0.018
       ],
       "show": {
         "tilt": 0,

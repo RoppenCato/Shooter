@@ -685,6 +685,12 @@ so there the clouds are the first thing to thin (`half` 36 in `cloud.js`).
 **Stand-ins by Wade, GD, there**: the houses (`src/data/cliff.js`, their snowy roofs `src/view/gable.js`), the legs and stairs, the two great wheels, the track
 (`src/view/snow.js`, `rails.js`).
 
+**The longer levels are his too** (2026-12-28, his commit 009a10e, `assets/models/ways/`, with new files in `train`, `lake`, `queen`, `houses`, `gulch` and `found`): `ways.build(level, world, ...)` once
+a level, by the names of gates and pulls, `update(eye, time, g)` every frame. It hangs his iron lever on every pull with `look: 'lever'`, his gates on Marten's three, the lake's toll gate and
+covered bridge and the cab's doors, his drifts on whatever is in `DRIFTS` (four shapes, by `dug` on the door), the guest book, the engine with its wheel and belt, the grating on its chains. The five
+second cars of the train look each their own; the keys stand as signs in the corner (`keysigns.js`); the glows behind what can be picked up are one drawing (`glints.js`); a man in a shut car is not
+drawn. Seen in the running game: the drift at the inn dug through with four blows, the book, the train at 123 to 162 drawings a frame where its men stand (it was up to 314).
+
 **The signposts and the church are his** (2026-12-28, his commit 94c9994, ordered by Robin: "add the new signposts and church when they're ready"): `assets/models/alpine/signposts.js` paints
 each board from the level's own words (`snow.posts`; a new word needs nothing from him, a word he knows gets its small picture: `KINDS` there); `church.js` lays a spire with a gilt cross,
 pointed windows, a hood with a lantern and a swinging bell over the house, so the plan `cliff-church` leaves out my small roof, rod and bell. Nothing new to bump into. 7 draws, about

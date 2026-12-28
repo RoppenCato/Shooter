@@ -261,7 +261,7 @@ export default {
     { said: 'Captain Lorne has locked himself in the ballroom, on the first floor in the west. He has the colonel’s key', done: { key: 'iron' } },
     { said: 'The colonel’s rooms are on the second floor, in the east', done: { open: 'hotel-suite' } },
   ],
-  pulls: [{ id: 'book', in: 'hotel', at: [-6.66, 2.45], y: G + 1.2, text: 'Read the guest book', sound: 'page' }],
+  pulls: [{ id: 'book', in: 'hotel', at: [-6.66, 4.9], y: G + 1.2, text: 'Read the guest book', sound: 'page' }],
   land,
   scatter: { sage: 260, chamisa: 90, grass: 520 },
   houses,

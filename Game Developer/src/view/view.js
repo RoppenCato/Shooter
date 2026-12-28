@@ -33,7 +33,7 @@ import { DARK, headshots } from '../data/feel.js';
 import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
 import EFFECTS from '../../assets/effects/effects.json';
 import paintFile from '../../assets/effects/paint.webp?url';
-import { makeHouses } from '../../assets/models/houses/houses.js';
+import { makeHouses, shadowPass } from '../../assets/models/houses/houses.js';
 import housePaint from '../../assets/models/houses/surfaces.webp?url';
 import houseLight from '../../assets/models/houses/light.bin?url';
 import { HOUSES } from '../data/houses.js';
@@ -49,6 +49,7 @@ import { makeLake } from '../../assets/models/lake/door.js';
 import { makeAlpine } from '../../assets/models/alpine/alpine.js';
 import { makeRanch } from '../../assets/models/ranch/ranch.js';
 import { makeWells } from '../../assets/models/wells/wells.js';
+import { makeWays } from '../../assets/models/ways/ways.js';
 import { makeGulch, gulchCoats } from '../../assets/models/gulch/gulch.js';
 import { ranchPlans } from '../../assets/models/ranch/plans.js';
 import ranchLight from '../../assets/models/ranch/light.bin?url';
@@ -183,6 +184,7 @@ export function createView(canvas, opts = {}) {
   sun.shadow.normalBias = 0.05;
   const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
   scene.add(sun, sun.target, hemi);
+  shadowPass(scene, sun); // what is there for its shadow alone is left out of the picture itself (one drawing a house)
   const pool = Array.from({ length: quality.lights }, () => new THREE.PointLight('#ffb060', 0, 18, 1.8));
   const muzzleLight = new THREE.PointLight('#ffc070', 0, 16, 1.8);
   scene.add(...pool, muzzleLight);
@@ -242,11 +244,14 @@ export function createView(canvas, opts = {}) {
   const ride = makeRide({ skyLit, paint: houses.material, plans: CARS, lean: !!quality.lean });
   // Virgil, AD's north gate and the gully behind it (assets/models/wells).
   const wells = makeWells({ skyLit, paint: houses.own });
+  // The levers, the longer levels' gates and drifts, and the engine with what it drives (assets/models/ways): by the names of gates and pulls, in any level.
+  const ways = makeWays({ paint: houses.own, air: AIR });
   // And what moves by his mine: two gates, the fallen rock, the diggings before it, the sparks on the vein (assets/models/gulch).
   const gulch = makeGulch({ skyLit, paint: houses.own });
   houses.more(gulchCoats({ ...HOUSES, ...ranchPlans(HOME), ...townPlans(TOWN) })); // the diggings' three houses in coats of their own
   let work = []; // the men on the board, in the order of the levels
   let round = null;
+  let path = null;
   let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
   // Virgil, AD's horses (assets/models/horses).
@@ -402,6 +407,7 @@ export function createView(canvas, opts = {}) {
       world.dispose();
       if (town) { scene.remove(town.group); town.dispose(); }
       if (round) { scene.remove(round.group); round.dispose(); round = null; }
+      if (path) { scene.remove(path.group); path.dispose(); path = null; }
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
@@ -464,6 +470,8 @@ export function createView(canvas, opts = {}) {
       scene.add(round.group);
     }
     probe = makeSkyProbe(level.world);
+    path = ways.build(level, world, { sky: probe, ray: (x, y, z, dx, dy, dz, far) => raycast(level.world, x, y, z, dx, dy, dz, far, true)?.t ?? Infinity });
+    scene.add(path.group);
     beams.build(level, {
       sun: sunDir,
       def,
@@ -951,6 +959,7 @@ export function createView(canvas, opts = {}) {
       }
       town.update(g, dt, t, camera.position);
       round?.update(camera.position, town?.here, world.time.value, world.train?.gone, g);
+      path?.update(camera.position, world.time.value, g);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
