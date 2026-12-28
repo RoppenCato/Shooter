@@ -31,10 +31,10 @@ index c8f15e2..8609984 100644
    t.thing('barrel', 8.0, -1.6, 0.03);
    t.thing('crate', -0.6, 6.6, 0.03);
 diff --git a/src/view/bigshow.js b/src/view/bigshow.js
-index d254d86..0be0cd3 100644
+index 055254d..36b0f16 100644
 --- a/src/view/bigshow.js
 +++ b/src/view/bigshow.js
-@@ -15,6 +15,8 @@ import { fence, rigging, wagon } from '../../assets/models/circus/works.js';
+@@ -15,9 +15,11 @@ import { fence, rigging, wagon } from '../../assets/models/circus/works.js';
  import { boxes, stall, booth, van } from '../../assets/models/circus/shells.js';
  import { inkMat, shape } from '../../assets/models/circus/mat.js';
  import { bulbs } from '../../assets/models/circus/cast.js';
@@ -42,7 +42,20 @@ index d254d86..0be0cd3 100644
 +import { benches, seatsOf } from '../../assets/models/circus/bench.js';
  import { light } from '../../assets/models/circus/light.js';
  import { PLACE } from '../../assets/models/circus/circus.js';
- import { FACES, text as letters, lay } from '../../assets/letters/letters.js';
+-import { FACES, text as letters, lay } from '../../assets/letters/letters.js';
++import { circusSign as sign } from '../../assets/models/circus/signs.js';
+ import { BIG } from '../data/bigshow.js';
+ import { SHOW } from '../data/show.js';
+ import { barAt } from '../sim/show.js';
+@@ -78,7 +80,7 @@ function grandTent(plan, t) {
+   for (let i = 0; i < n; i++) for (let k = 0; k < rows; k++) {
+     const [a, b, c, d] = [at(i, k / rows), at(i + 1, k / rows), at(i + 1, (k + 1) / rows), at(i, (k + 1) / rows)];
+     const [x, z] = [(a[0] + c[0]) / 2, (a[2] + c[2]) / 2];
+-    const tint = ring(x, z) ? '#ffe9c8' : '#a48a70';
++    const tint = ring(x, z) ? '#ffecc8' : '#94808e';
+     const uv = [a, b, c, d].map((p) => [p[0] / 3.2, p[2] / 3.2]);
+     if (k) m.tri(a, b, c, 'sawdust', { tint, uvs: [uv[0], uv[1], uv[2]] });
+     m.tri(a, c, d, 'sawdust', { tint, uvs: [uv[0], uv[2], uv[3]] });
 @@ -102,6 +104,8 @@ function grandTent(plan, t) {
    const stageFloor = (b) => b[6] === 'floor' && b[4] === S && b[3] - b[0] > 20;
    boxes(m, plan, (b) => b[6] === 'net' || (b[6] === 'cream' && b[4] - b[1] > 2) || (b[6] === 'planks' && b[4] > 4 && b[3] - b[0] < 0.3) || stageFloor(b), { split: 2 });
@@ -52,7 +65,63 @@ index d254d86..0be0cd3 100644
    // Backstage: boards on both faces.
    const wall = (x0, z0, x1, z1, y0, y1, bands, holes = []) => {
      const L = hypot(x1 - x0, z1 - z0);
-@@ -314,222 +318,6 @@ function still(m, zone, sky, lists) {
+@@ -216,27 +220,27 @@ function grandTent(plan, t) {
+ 
+   // ---- The lamps. `in`: within the canvas. `on`: 'before' the show, 'after' it began, or always.
+   const L = (x, y, z, o) => P.lamps.push({ x, y, z, zone: 'in', ...o });
+-  for (const [x] of BIG.rings) { L(x, 8.6, 0, { c: x ? GLOW.teal : GLOW.gold, power: 1.5, reach: 6, on: 'before' }); }
++  for (const [x] of BIG.rings) { L(x, 7.4, 0, { c: x ? GLOW.warm : GLOW.gold, power: 2.4, reach: 5.4, on: 'before' }); }
+   for (const s of [-1, 1]) {
+     for (const x of [10.5, 21]) { L(s * x, 5.2, 21.5, { c: GLOW.warm, power: 2.6, reach: 5.2, on: 'before' }); L(s * x, 5.6, 21.5, { c: GLOW.rose, power: 0.9, reach: 5.6, on: 'after' }); }
+     L(s * 21.7, 5.4, -22, { c: GLOW.warm, power: 2.6, reach: 5.2, on: 'before' });
+     L(s * 21.7, 5.4, -22, { c: GLOW.rose, power: 0.9, reach: 5.4, on: 'after' });
+     for (const z of [-7.8, 7.8]) { L(s * 35.4, 5.0, z, { c: GLOW.gold, power: 2.4, reach: 5, on: 'before' }); L(s * 35.4, 5.2, z, { c: GLOW.violet, power: 0.9, reach: 5.4, on: 'after' }); }
+-    L(s * 14.5, 16.0, 1.4, { c: GLOW.warm, power: 1.8, reach: 5 });
+-    L(s * 28.5, 16.0, 1.4, { c: GLOW.teal, power: 1.5, reach: 4 });
++    L(s * 14.5, 16.0, 1.4, { c: GLOW.warm, power: 1.8, reach: 5, on: 'before' }); L(s * 14.5, 16.0, 1.4, { c: GLOW.rose, power: 1.0, reach: 4.4, on: 'after' });
++    L(s * 28.5, 16.0, 1.4, { c: GLOW.teal, power: 1.3, reach: 4 });
+     // Up under the roof; when the show begins the house goes dim and the colour of the fire takes over.
+-    for (const [x, y, z, power, reach] of [[8, 24, 3, 3.2, 11], [30, 13.4, 14, 2.2, 9], [30, 13.4, -14, 2.2, 9], [12, 15.5, 20, 2.0, 9], [12, 15.5, -20, 2.0, 9]]) {
++    for (const [x, y, z, power, reach] of [[8, 24, 3, 2.6, 8.5], [30, 13.4, 14, 1.5, 7], [30, 13.4, -14, 1.5, 7], [12, 15.5, 20, 1.3, 7], [12, 15.5, -20, 1.3, 7]]) {
+       L(s * x, y, z, { c: y > 20 ? GLOW.gold : GLOW.warm, power, reach, on: 'before' });
+-      L(s * x, y, z, { c: y > 20 ? GLOW.rose : GLOW.violet, power: power * 0.42, reach, on: 'after' });
++      L(s * x, y, z, { c: y > 20 ? GLOW.rose : GLOW.violet, power: power * 0.34, reach, on: 'after' });
+     }
+     L(s * 6.6, S + 4.4, -20.4, { c: GLOW.gold, power: 2.4, reach: 4.4 });
+     L(s * 8.5, S + 0.6, -16.6, { c: GLOW.gold, power: 1.9, reach: 3.6 });
+   }
+   L(0, S + 5.4, -24.5, { c: GLOW.rose, power: 2.2, reach: 4.6 });
+   // The limelight, when it is on: on the rings and on the curtain.
+-  L(0, 6.4, 0, { c: GLOW.white, power: 4.6, reach: 7.5, on: 'after' });
+-  L(-21.7, 5.6, 0, { c: GLOW.gold, power: 3.4, reach: 5.6, on: 'after' });
+-  L(21.7, 5.6, 0, { c: GLOW.gold, power: 3.4, reach: 5.6, on: 'after' });
++  L(0, 6.4, 0, { c: GLOW.white, power: 5.6, reach: 6.2, on: 'after' });
++  L(-21.7, 5.6, 0, { c: GLOW.gold, power: 3.6, reach: 4.6, on: 'after' });
++  L(21.7, 5.6, 0, { c: GLOW.gold, power: 3.6, reach: 4.6, on: 'after' });
+   L(0, 5.2, -14.8, { c: GLOW.white, power: 3.0, reach: 5.4, on: 'after' });
+   // The flames that can be shot out hang in these.
+   for (const l of plan.lamps) { lantern(m, l.x, l.y, l.z, GLOW.warm, l.y > 4 ? 1.2 : 0.35); L(l.x, l.y, l.z, { c: GLOW.warm, power: 1.4, reach: 2.8 }); }
+@@ -283,6 +287,8 @@ function ground(bounds) {
+   return P;
+ }
+ 
++/** What the shade in the tent holds: red, green, blue, each [from below, from above], before the show and when it is on. */
++const FILL = [[[0.17, 0.2], [0.085, 0.12], [0.2, 0.3]], [[0.105, 0.1], [0.045, 0.06], [0.17, 0.21]], [[0, 0], [0, 0], [0, 0]]];
+ // ---- The light, worked out for every corner of a mesh. sets: which lamps are on, before the show and after it began.
+ function still(m, zone, sky, lists) {
+   const n = m.verts;
+@@ -292,7 +298,9 @@ function still(m, zone, sky, lists) {
+   for (let i = 0; i < n; i++) {
+     const [x, y, z, a, b, c] = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3], N[i * 3 + 1], N[i * 3 + 2]];
+     lists.forEach((list, k) => {
+-      let [r, g, l] = [0, 0, 0];
++      // Within the tent no shade is only dark: the violet of the cloth, less of it when the house goes down (Virgil, AD).
++      const up = 0.5 + 0.5 * b, fill = zone === 'in' ? FILL[k] : FILL[2];
++      let [r, g, l] = fill.map(([lo, hi]) => lo + (hi - lo) * up);
+       for (const q of list) {
+         const [dx, dy, dz] = [q.x - x, q.y - y, q.z - z];
+         const d2 = dx * dx + dy * dy + dz * dz;
+@@ -314,222 +322,6 @@ function still(m, zone, sky, lists) {
    return { sets: out, air };
  }
  
@@ -275,7 +344,42 @@ index d254d86..0be0cd3 100644
  /** A beam of limelight: a pale cone from its lamp. */
  function beam(color, uShow) {
    const g = new THREE.CylinderGeometry(0.16, 1, 1, 28, 1, true);
-@@ -597,7 +385,9 @@ function netStuff() {
+@@ -545,34 +337,6 @@ function beam(color, uShow) {
+   return m;
+ }
+ 
+-/** A sign of painted letters: Virgil, AD's sign painter's alphabet (assets/letters), with a shade under it. */
+-function sign(text, w, h) {
+-  const c = document.createElement('canvas');
+-  c.width = 1024;
+-  c.height = Math.round((1024 * h) / w);
+-  const g = c.getContext('2d');
+-  const { polys, w: long } = letters(text, FACES.fork, { gap: 0.12 });
+-  const size = min(c.height * 0.72, (c.width * 0.93) / long);
+-  const [x0, y0] = [(c.width - long * size) / 2, (c.height - size) / 2];
+-  const at = (dx, dy) => lay(polys, (x, y) => [x0 + dx + x * size, y0 + dy + y * size]);
+-  g.lineJoin = 'round';
+-  const d = size * 0.07;
+-  g.strokeStyle = g.fillStyle = '#1a1830';
+-  g.lineWidth = size * 0.16;
+-  for (const k of [1.6, 1]) { const p = at(d * k, d * k); g.stroke(p); g.fill(p); }
+-  g.strokeStyle = '#8f3042';
+-  g.lineWidth = size * 0.1;
+-  const p = at(0, 0);
+-  g.stroke(p);
+-  g.fillStyle = '#ffe2a0';
+-  g.fill(p);
+-  const tex = new THREE.CanvasTexture(c);
+-  tex.colorSpace = THREE.SRGBColorSpace;
+-  tex.anisotropy = 8;
+-  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.05, fog: false });
+-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+-}
+-
+ /** Knotted cord: what the nets are. */
+ function netStuff() {
+   const c = document.createElement('canvas');
+@@ -597,7 +361,9 @@ function netStuff() {
   * level: read by the rules. real: Virgil, AD's circus as it stands (its `lamps` light the figures, its fence gives way to a longer
   * one). plans: the plans by name.
   */
@@ -286,7 +390,7 @@ index d254d86..0be0cd3 100644
    const group = new THREE.Group();
    group.name = 'bigshow';
    const own = [];
-@@ -624,17 +414,6 @@ export function buildBigShow(level, real, { plans, low = false }) {
+@@ -624,17 +390,6 @@ export function buildBigShow(level, real, { plans, low = false }) {
    const old = real.sets.find((s) => s.P.id === 'fence');
    if (old) old.root.visible = false;
    houses.forEach((h, i) => { if (!PLACE[h.id] && DRAWN[h.plan]) { const P = DRAWN[h.plan](); P.id = `${P.id}-${i}`; put(P, h.at, h.deg); } });
@@ -304,7 +408,7 @@ index d254d86..0be0cd3 100644
    // ---- The lamps, in the level's metres: before the show, and after it began.
    const color = new THREE.Color();
    const all = [];
-@@ -702,17 +481,32 @@ export function buildBigShow(level, real, { plans, low = false }) {
+@@ -704,17 +459,32 @@ export function buildBigShow(level, real, { plans, low = false }) {
    for (const h of houses) for (const q of plans[h.plan]?.audience ?? []) seats.push({ ...q, rect: [q.rect[0] + h.at[0], q.rect[1] + h.at[1], q.rect[2] + h.at[0], q.rect[3] + h.at[1]] });
    const near = { in: [[...lists.in[0], ...real.lamps.filter((l) => l.z > -48 && l.z < -18 && abs(l.x) < 17 && l.show === undefined).map((l) => { color.set(l.c ?? GLOW.warm); return { ...l, rgb: [color.r, color.g, color.b], power: l.power ?? 1, reach: l.reach ?? 3 }; })]] };
    near.in.push([...lists.in[1], ...near.in[0].filter((l) => l.z > -60)]);
@@ -330,7 +434,7 @@ index d254d86..0be0cd3 100644
 +  for (const c of crowd) { group.add(c); own.push(c.geometry); }
 +
 +  // ---- His fire, his white horses round the middle ring, his lions, and two who swing over the rings where nobody else does.
-+  const rings = acts.fire.rings(level.show.fires.map((f) => ({ stand: f.hang ? 'hang' : f.r > 3 ? 'none' : 'stand', floor: f.r > 3 ? 0 : undefined, tall: f.r > 3 ? 0.42 : 1 })));
++  const rings = acts.fire.rings(level.show.fires.map((f) => ({ stand: f.hang ? 'hang' : f.r > 3 ? 'none' : 'stand', floor: f.r > 3 ? 0 : undefined, tall: f.r > 3 ? 0.32 : 1 })));
 +  group.add(rings.group);
 +  const spin = new THREE.Matrix4();
 +  level.show.fires.forEach((f, k) => rings.set(k, spin.makeRotationY(f.along === 'x' ? PI / 2 : 0).scale(new THREE.Vector3().setScalar(f.r / 1.28)).setPosition(f.x, f.y, f.z)));
@@ -346,7 +450,7 @@ index d254d86..0be0cd3 100644
    const cord = netStuff();
    own.push(cord, cord.map);
    for (const [x0, x1, z0] of [[-13.1, 13.1, 3.4], [-27.2, -16.4, 2.8], [16.4, 27.2, 2.8]]) {
-@@ -849,15 +643,21 @@ export function buildBigShow(level, real, { plans, low = false }) {
+@@ -851,15 +621,21 @@ export function buildBigShow(level, real, { plans, low = false }) {
    for (const o of group.children) if (/^bigshow:(fence-(0|1|2|3|6|7)|street)$/.test(o.name)) far.push(o);
    return {
      group,
@@ -370,7 +474,7 @@ index d254d86..0be0cd3 100644
        all.forEach((l, i) => { if (l.on) shine[i].out = l.on === 'before' ? on : l.fire !== undefined ? !show?.fires[l.fire].lit : !on; });
        for (const [i, s] of swings.entries()) {
          const q = show?.swings[i];
-@@ -875,7 +675,10 @@ export function buildBigShow(level, real, { plans, low = false }) {
+@@ -877,7 +653,10 @@ export function buildBigShow(level, real, { plans, low = false }) {
        curtain.scale.y = 1 - 0.9 * ease(raised);
        const deep = hypot((eye.x - hx) / BIG.r[0], (eye.z - hz) / BIG.r[1]);
        for (const q of inside) q.o.visible = hypot(eye.x - q.at[0], eye.z - q.at[1]) < q.far;
@@ -382,7 +486,7 @@ index d254d86..0be0cd3 100644
        // From within the tent nothing of the fair can be seen.
        const shut = deep < 0.9 && eye.z < hz + 15;
        for (const o of far) o.visible = !shut;
-@@ -903,6 +706,8 @@ export function buildBigShow(level, real, { plans, low = false }) {
+@@ -905,6 +684,8 @@ export function buildBigShow(level, real, { plans, low = false }) {
        }
      },
      dispose() {

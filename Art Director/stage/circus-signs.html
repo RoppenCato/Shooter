@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>The great tent's boards</title>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+// The lettered boards of the great tent, one under the other.  Virgil, AD, 2026-12-28.
+import { lettered } from './lib/circus/signs.js'; import { save, done } from './lib/boot.js';
+const c = document.createElement('canvas'); c.width = 1920; c.height = 1000; const g = c.getContext('2d'); g.fillStyle = '#343a68'; g.fillRect(0, 0, 1920, 1000); let y = 30;
+for (const [t, w, h] of [['TO THE GRAND TENT', 6.2, 1.2], ['THE GREAT QUILL', 11.4, 2], ['THE PAPER CIRCUS', 13, 1.1]]) { const q = lettered(t, w, h), k = 1800 / q.width; g.drawImage(q, 60, y, 1800, q.height * k); y += q.height * k + 30; }
+await save(c, 'work/show/signs.png'); done();
+</script>

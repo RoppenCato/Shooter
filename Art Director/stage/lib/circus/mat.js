@@ -42,6 +42,11 @@ export async function readInk(from, size = 512) {
 export const inkTex = { value: null };
 /** out: how much the lamps out of doors reach it (0 in a closed room). dyes: four colours, for the things of cover.js. */
 export const inkMat = (out = 1, dyes = null) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: dyes ? { COVER: 1 } : {}, uniforms: { ...light, uInk: inkTex, uOut: { value: out }, ...(dyes ? { uDyes: { value: dyes.map((c) => new THREE.Color(c)) } } : {}) }, side: THREE.DoubleSide });
+/** A wide shape cut in square fields of so many metres, so that what lies behind one's back is not drawn: all of them use the same corners. */
+export function fields(g, size = 36) {
+  const P = g.attributes.position, I = g.index.array, by = new Map(); for (let i = 0; i < I.length; i += 3) { let x = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(I[i + k]) / 3; z += P.getZ(I[i + k]) / 3; } const k = `${Math.floor(x / size)},${Math.floor(z / size)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(I[i], I[i + 1], I[i + 2]); }
+  return [...by.values()].map((l) => { const q = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const [k, a] of Object.entries(g.attributes)) q.setAttribute(k, a); q.setIndex(new THREE.BufferAttribute(Uint32Array.from(l), 1)); for (const i of new Set(l)) box.expandByPoint(v.fromBufferAttribute(P, i)); q.boundingBox = box; q.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); return q; });
+}
 /** A mesh of the houses' kind as a shape for the card. baked: what bake() gave. */
 export function shape(m, baked = null) {
   const p = m.pack(), n = m.verts, g = new THREE.BufferGeometry(), still = new Uint8Array(n * 4), air = new Uint8Array(n * 2); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) still[i * 4 + k] = baked ? baked.lamp[i * 3 + k] : 0; still[i * 4 + 3] = m.own[i]; air[i * 2] = baked ? baked.air[i * 2] : 255; air[i * 2 + 1] = baked ? baked.air[i * 2 + 1] : 255; }
