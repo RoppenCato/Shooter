@@ -101,6 +101,10 @@ As written here. Three things I asked of Wade, GD the same day are in too (his 0
 lights 0.65 s after the rope, behind the catch. The rings are 0.3 s apart, not 0.8, and
 the swings come down from the start, in 3.4 s: his numbers, with the picture.
 
+**The clown's laugh after the rope** (`boss_laugh`, `wave-9-bosses`, at 0.7) never played until his 08dbb3b, so it has not been measured over the cheer before. At 3.6 s it lies in the middle
+of the cheer, 3 to 6 dB over it in its best octave: half drowned. **At 5.2 s the crowd has fallen by 10 dB and more, and the laugh stands 10 to 13 dB clear**: they cheer, they fall quiet, and one man laughs. Asked
+of Wade, GD (mine), with nothing else on it: no "oooh" before 7.6 s, no lion before 8 s. `opening.mp3` (0:19) is both: the rope at 0:01 with the laugh at 3.6 s, the rope at 0:10 with it at 5.2 s.
+
 ## What is open
 
 - For Robin's ear: are they people, and are they paper? Can a word be made out in the murmur? The cheer: a circus, or a school (they
