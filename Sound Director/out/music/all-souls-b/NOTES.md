@@ -1,6 +1,6 @@
 # All Souls, B: Evensong
 
-Hank, SD, 2026-12-28. **One of three to pick from**, for level 9, All Souls. Robin, 2026-12-28, in Wade, GD's chat: "Very dark and creepy"; "should be dark and scary. Good crypts and big dungeon."
+Hank, SD, 2026-12-28. **One of three to pick from**, for level 8, All Souls. Robin, 2026-12-28, in Wade, GD's chat: "Very dark and creepy"; "should be dark and scary. Good crypts and big dungeon."
 Written here, mine, in the way of the songs he picked ("Yeah this is the kind of music I want"): strummed or picked guitars that never rest, a hook of two bars said twice, a hole at its end that somebody answers, one drop. **I cannot hear it**: measured only.
 
 - **What it is:** the biggest and the fastest, the cathedral in a song. The organist in the loft would play this very tune.

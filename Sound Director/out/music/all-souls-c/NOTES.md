@@ -1,6 +1,6 @@
 # All Souls, C: No Flowers
 
-Hank, SD, 2026-12-28. **One of three to pick from**, for level 9, All Souls. Robin, 2026-12-28, in Wade, GD's chat: "Very dark and creepy"; "should be dark and scary. Good crypts and big dungeon."
+Hank, SD, 2026-12-28. **One of three to pick from**, for level 8, All Souls. Robin, 2026-12-28, in Wade, GD's chat: "Very dark and creepy"; "should be dark and scary. Good crypts and big dungeon."
 Written here, mine, in the way of the songs he picked ("Yeah this is the kind of music I want"): strummed or picked guitars that never rest, a hook of two bars said twice, a hole at its end that somebody answers, one drop. **I cannot hear it**: measured only.
 
 - **What it is:** the darkest and the slowest: the walk behind the coffin.

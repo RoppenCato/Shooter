@@ -744,9 +744,12 @@ bolt of the mine's gate; the Canyon Queen's guest book (`sound: 'page'`); the No
 **He digs and he climbs** (Wade, GD, 2026-12-28, not pushed when I read it). The ice axe digs a drift away in four blows, one every 0.62 s, the axe landing 0.2 s after the press (event `dug` { left }; with the last, the gate opens and `drift_go` plays).
 Pushing at an edge in the air, up to 0.46 m over his feet, he goes over it by himself (event `over` { mat }), 0.15 to 0.3 s after his jump; he is up after 0.1 s and down about 0.45 s after the event. Sounds: `out\wave-17-dig-climb\`.
 
-**All Souls** (level 9, built before Low Water: Robin, 2026-12-28, "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon."; the plan is `docs\plan-two-levels.md`, the rules `src\data\night.js`, the undertaker `src\data\bosses.js`). A yard with iron gates, six crypts, a dungeon
+**All Souls** (level 8, built before Low Water: Robin, 2026-12-28, "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon."; the plan is `docs\plan-two-levels.md`, the rules `src\data\night.js`, the undertaker `src\data\bosses.js`). A yard with iron gates, six crypts, a dungeon
 on two floors, the cathedral over it. His lantern (F) is the light he can trust. Events: `lantern` { on }, `rises` { id, x, y, z } (1.6 s until he stands), `fright` { what, x, y, z, from, to, time } (slam 0.7 s, crows 5, candles 3.2 farthest first, ghost 4, lid 1.2, knock 2.4, breath 2.6, bell 6; at least 9 s apart), and
 Pell's `boss`: enter (when the lid is shut), creak (1.25 s before he is out), step, load, dark. Sounds: `out\wave-19-all-souls\`.
 
-**Low Water** (level 8, built after All Souls; the plan is `docs\plan-two-levels.md`): a dry town under a timber dam; he burns fuses, the dam breaks while he stands on it, and he goes back over the flooded roofs in a scow; Enoch Tarr dives, opens sluices, and has the harpoon gun. Sounds: `out\wave-18-low-water\`.
+**Low Water** (level 9, built after All Souls; the plan is `docs\plan-two-levels.md`): a dry town under a timber dam; he burns fuses, the dam breaks while he stands on it, and he goes back over the flooded roofs in a scow; Enoch Tarr dives, opens sluices, and has the harpoon gun. Sounds: `out\wave-18-low-water\`.
 **The two songs wait for Robin's pick** (three candidates each); until then neither level has a song from me.
+
+**`wave-19-all-souls` is in the game** (Wade, GD's f1de9ab, 2026-12-28, pushed), played as its notes say: the organ through a low-pass of 700 Hz outside the cathedral; the rest at 0.45 while the breath lasts; `coffin_open` from its own place round the player. He read every sound but `keys_ring` in the game's log
+(the turnkey saw him first). The song's slot is empty until Robin picks: none while the organist plays and for 6 s after he falls, a third as loud while Pell is in a coffin. With the pick go two files: the song at full length, and `organ_loft` with its tune.

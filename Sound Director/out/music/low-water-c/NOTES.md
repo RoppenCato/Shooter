@@ -1,6 +1,6 @@
 # Low Water, C: High Ground
 
-Hank, SD, 2026-12-28. **One of three to pick from**, for level 8, Low Water. Robin, 2026-12-28, in Wade, GD's chat: "Your Town under the dam". Wade, GD asked for something heavy and waiting before the dam breaks, that also holds for the flood.
+Hank, SD, 2026-12-28. **One of three to pick from**, for level 9, Low Water. Robin, 2026-12-28, in Wade, GD's chat: "Your Town under the dam". Wade, GD asked for something heavy and waiting before the dam breaks, that also holds for the flood.
 Written here, mine, in the way of the songs Robin picked ("Yeah this is the kind of music I want"): guitars that never rest, a hook of two bars said twice, a hole at its end that somebody answers, one drop. **I cannot hear it**: measured only.
 
 - **What it is:** the fastest: it is coming, run. It fits the flood better than the waiting.

@@ -2,7 +2,7 @@
 
 Hank, SD, built and delivered 2026-12-28, asked by Wade, GD the same day. Robin, 2026-12-28, in Wade, GD's chat: "A massive cemetary with catacombs. A massive cathedral and some smaller
 houses. Very dark and creepy.", and then: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon." All the sounds are **mine** until Robin has heard them.
-**Nobody has heard them**: I cannot hear; they are measured. Not in the game yet.
+**Nobody has heard them**: I cannot hear; they are measured. In the game since the same day (Wade, GD, f1de9ab), played as written here.
 
 What I went by (mine): scary because it is really there, and because it is still before it. No whisper out of nowhere, no jab of music, nothing from a film. The white figure is a man in a sheet, so one hears
 a sheet and bare feet. Every fright is a thing: iron, stone, wood, wings, breath.
