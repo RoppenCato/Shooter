@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>low water: the sheet</title><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+// The painted sheet of Low Water and where each thing lies on it: work\low\low.png and out\low-water\models\low\low.json. ?view=see: on grey, tiled.  Virgil, AD.
+import { SIGNS, make, LAID } from './lib/low/sheet.js';
+import { log, save, done } from './lib/boot.js';
+const q = new URLSearchParams(location.search), c = document.getElementById('c'), x = c.getContext('2d'), W = 2048, H = Number(q.get('h') ?? 1536), gap = 6;
+const laid = Object.entries(LAID).map(([id, L]) => { const k = document.createElement('canvas'); [k.width, k.height] = L.px; L.f(k.getContext('2d'), ...L.px); return { id, c: k, laid: L }; });
+const all = [...laid, ...SIGNS.map((s) => ({ ...s, c: make(s).canvas, cut: !!s.o.cut }))].sort((a, b) => b.c.height - a.c.height || b.c.width - a.c.width), rows = []; let foot = gap;
+for (const o of all) { let best = null; for (const r of rows) if (r.x + o.c.width + gap <= W && o.c.height <= r.h && (!best || r.h < best.h)) best = r; if (!best || best.h > o.c.height * 2.2) { const r = { x: gap, y: foot, h: o.c.height }; if (foot + r.h + gap <= H - 24) { rows.push(r); foot += r.h + gap; best = r; } } if (!best) { log('NO ROOM for', o.id); continue; } o.at = [best.x, best.y]; best.x += o.c.width + gap; }
+if (q.get('view') === 'see') { c.width = W; c.height = foot + 20; x.fillStyle = '#8a7a5e'; x.fillRect(0, 0, W, H); for (const o of all) if (o.at) x.drawImage(o.c, ...o.at); await save(c, 'work/low/see.png'); }
+c.width = W; c.height = H; x.clearRect(0, 0, W, H); const sw = { wood: '#4a382b', plank: '#6b5139', pale: '#85694a', iron: '#2c2d35', lace: '#d8ccab', green: '#5d6b4c', ochre: '#a9803f', teal: '#3d6266', weed: '#46532f', weed2: '#5f6b3a', white: '#d8d2c0' }, signs = {}, swatches = {}, laidAt = {};
+for (const o of all) { if (!o.at) continue; const [X, Y] = o.at, w = o.c.width, h = o.c.height; if (!o.cut && !o.laid?.clear) for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2], [-1, 0], [1, 0], [0, 1], [0, -1]]) x.drawImage(o.c, X + dx, Y + dy); else if (o.laid?.clear) { x.drawImage(o.c, 0, 0, 1, h, X - 3, Y, 3, h); x.drawImage(o.c, w - 1, 0, 1, h, X + w, Y, 3, h); } x.clearRect(X, Y, w, h); x.drawImage(o.c, X, Y); if (o.laid) laidAt[o.id] = { px: [X, Y, w, h], m: o.laid.m }; else signs[o.id] = { px: [X, Y, w, h], size: [o.w, o.h], shape: (o.o.shape ?? [[-o.w / 2, -o.h / 2], [o.w / 2, -o.h / 2], [o.w / 2, o.h / 2], [-o.w / 2, o.h / 2]]).map((p) => p.map((v) => +v.toFixed(3))), ...(o.cut ? { cut: true } : {}) }; }
+Object.entries(sw).forEach(([n, col], i) => { const X = 8 + i * 20, Y = H - 20; x.fillStyle = col; x.fillRect(X, Y, 16, 16); swatches[n] = [X + 8, Y + 8]; }); log('foot', foot, 'of', H, all.length, 'things');
+await save(c, 'work/low/low.png'); await fetch('/save?file=out/low-water/models/low/low.json', { method: 'POST', body: JSON.stringify({ file: 'low.webp', madeBy: 'Virgil, AD', made: '2026-12-28', sheet: [W, H], swatches, signs, laid: laidAt }) });
+done();
+</script>
