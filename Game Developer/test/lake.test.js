@@ -8,11 +8,13 @@ import { readLevel, PLANS } from '../src/sim/level.js';
 import { findPath } from '../src/sim/nav.js';
 import { createGame, stepGame } from '../src/sim/game.js';
 import { makeBot, botInput } from '../src/sim/bot.js';
+import { springOpen } from '../src/sim/doors.js';
 import { keys, run } from './helpers.js';
 
 const read = readLevel(data, PLANS);
 const level = read.level;
 const WATER = data.water.y;
+const L_FLOOR = 4.3; // a floor in the yard
 const FLOAT = WATER - P.swimDepth;
 const YAW = { n: 0, w: Math.PI / 2, s: Math.PI, e: (3 * Math.PI) / 2 };
 /** Where the way from a to b ends, and how far that is from b ([x, y, z] each). */
@@ -37,6 +39,12 @@ function place(g, x, y, z) {
   p.z = p.pz = z;
   p.vx = p.vy = p.vz = 0;
 }
+/** The lake with every key turned and every lever thrown: the land and the houses are measured here, not the order of the keys. */
+function unlocked() {
+  const g = createGame(level, { seed: 1, difficulty: 'normal' });
+  for (const d of g.doors) if (d.locked) springOpen(g, d.id, 'test', []);
+  return g;
+}
 const hidden = (x, z) => data.secrets.some((s) => Math.abs(x - s.at[0]) <= s.size[0] / 2 + 0.6 && Math.abs(z - s.at[1]) <= s.size[1] / 2 + 0.6);
 
 describe('the village by the lake', () => {
@@ -49,7 +57,7 @@ describe('the village by the lake', () => {
   });
 
   test('the way from the village to the brewery is over the three bridges: nobody has to swim', () => {
-    const g = createGame(level, { seed: 1, difficulty: 'normal' });
+    const g = unlocked();
     const s = [level.spawn.x, level.spawn.y, level.spawn.z];
     const places = { 'the fair': [-33, 4, 18], "the coopers' island": [6, 4, 10], 'the brewery yard': [45, 4, 8], 'the hill': [60, 7, -30], 'the south shore': [0, 4, 60] };
     for (const [name, at] of Object.entries(places)) expect(wayEnd(g.nav, s, at), name).toBeLessThan(1);
@@ -58,7 +66,7 @@ describe('the village by the lake', () => {
   });
 
   test('every outlaw who walks and every thing that is not hidden can be walked to from the start', () => {
-    const g = createGame(level, { seed: 1, difficulty: 'normal' });
+    const g = unlocked();
     const s = [level.spawn.x, level.spawn.y, level.spawn.z];
     const off = [];
     for (const e of g.enemies) if (!e.hold && wayEnd(g.nav, s, [e.x, e.y, e.z]) > 1) off.push(`outlaw ${e.id}`);
@@ -186,5 +194,72 @@ describe('the village by the lake', () => {
     }
     expect([...wet]).toEqual([]);
     expect(longest / 60, 'seconds in the water at one go').toBeLessThan(40);
+  });
+
+  // Robin, 2026-12-28: "Make the other levels longer. THis was a great change."
+  test('one key or lever after another: what each opens, and that the next cannot be walked to before', () => {
+    const g = createGame(level, { seed: 1, difficulty: 'normal' });
+    const s = [level.spawn.x, level.spawn.y, level.spawn.z];
+    const man = (id) => { const e = g.enemies.find((q) => q.id === id); return [e.x, e.y, e.z]; };
+    const lever = g.pulls.find((q) => q.id === 'engine');
+    const far = {
+      fair: [-33, 4, 18],
+      coopers: [6, 4, 10],
+      yard: [45, 4, 8],
+      vats: man('vats'),
+      boss: man('shrike'),
+    };
+    const open = () => Object.keys(far).filter((k) => wayEnd(g.nav, s, far[k]) < 1);
+    const turn = (key) => { for (const d of g.doors) if (d.locked === key) springOpen(g, d.id, 'test', []); };
+    const carrier = (key) => g.enemies.find((e) => e.carries === key);
+    expect(open()).toEqual([]);
+    for (const [key, name] of [['key-brass', 'Gil Sadler'], ['key-iron', 'Amos Rudd']]) {
+      expect(carrier(key).name).toBe(name);
+      expect(wayEnd(g.nav, s, man(carrier(key).id)), name).toBeLessThan(1); // both keys are on this side of the water
+    }
+    turn('brass');
+    expect(open()).toEqual(['fair']);
+    turn('iron');
+    expect(open()).toEqual(['fair', 'coopers', 'yard']);
+    expect(carrier('key-silver').name).toBe('Dell Crane');
+    expect(wayEnd(g.nav, s, man('brewer')), 'the foreman on the hill').toBeLessThan(1);
+    expect(wayEnd(g.nav, s, [lever.x, L_FLOOR, lever.z - 0.7]), 'the engine').toBeLessThan(1.2);
+    turn('silver');
+    expect(open()).toEqual(['fair', 'coopers', 'yard', 'vats']);
+    expect(lever.opens).toEqual(['loft-gate']);
+    springOpen(g, 'loft-gate', 'engine', []);
+    expect(open()).toEqual(['fair', 'coopers', 'yard', 'vats', 'boss']);
+  });
+
+  test('nobody jumps past the gate on the bridge, and the hoist leads to a bolted door until its bolt is drawn from the inside', () => {
+    const g = alone();
+    for (const [x, z] of [[-61.2, 21], [-61.2, 19.2], [-61.2, 22.8]]) {
+      place(g, x, 4, z);
+      for (let k = 0; k < 6; k++) { run(g, 0.4, keys({ fwd: 1, yaw: YAW.e, jump: true })); run(g, 0.3, keys({ fwd: 1, yaw: YAW.e })); }
+      expect(g.player.x, `from z ${z}`).toBeLessThan(-59.5);
+    }
+    const gate = g.doors.find((d) => d.id === 'hoist-gate');
+    const bolt = g.pulls.find((q) => q.id === 'hoist-bolt');
+    const look = (x, z) => {
+      place(g, x, gate.y0, z);
+      const [dx, dy, dz] = [bolt.x - x, bolt.y - g.player.y - g.player.eye, bolt.z - z];
+      run(g, 0.1, keys({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }));
+      return g.prompt?.id;
+    };
+    expect(look(bolt.x, bolt.z - 1)).toBe('hoist-bolt');
+    run(g, 0.2, keys({ yaw: g.player.yaw, pitch: g.player.pitch, use: true }));
+    expect(gate.open).toBe(true);
+  });
+
+  test('Shrike and the men in rooms keep to them: nobody comes down to the yard for a shot there', () => {
+    const g = createGame(level, { seed: 1, difficulty: 'normal' });
+    const inside = ['vats', 'cellar', 'coppers', 'mash', 'loft', 'shrike'].map((id) => g.enemies.find((e) => e.id === id));
+    const from = inside.map((e) => e.y);
+    place(g, 66, 4, 4);
+    for (let i = 0; i < 40 * 60; i++) {
+      g.player.health = 100;
+      stepGame(g, keys({ yaw: YAW.n, firePressed: i % 90 === 0, fire: i % 90 === 0 }), 1 / 60);
+    }
+    inside.forEach((e, k) => expect(Math.abs(e.y - from[k]), e.id).toBeLessThan(1.5));
   });
 });

@@ -272,3 +272,11 @@ One block for each level as it is built. Nothing waits on these: my stand-ins ar
 | The two drifts (gates `drift` and `track-drift`, `fall: 'snow'`, 2.8 by 2.3 m and 2.4 by 2.2 m) | five soft mounds | snow the wind has packed against a door: one shape with a crest, blue in its shade, a door's top that shows behind it; under 1 500 triangles; and what is left after the slide |
 | The lever (`look: 'lever'` on a pull; `buildLevers` in `src/view/world.js`) | an iron plate, a bar, a red grip | his own, that swings over; it is used in every level from now on, so it should be known at a glance. Under 800 triangles |
 | Marten's three gates (`den-hall`, `den-street`, `den-inn`) | the plain gate's dark boards | a trapper's: poles, hides, horns, a trap nailed on it. Under 1 500 triangles each |
+
+**Amber Lake** (built)
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The gate on the stone bridge (`green-gate`, 3.6 by 2.6 m) and the covered bridge's (`covered-gate`, 3.76 by 2.7 m) | the plain gate's boards; the covered one nearly black in its shade | the village's own: the stone one a toll gate with iron, painted; the covered one the bridge's own doors, in its paint. Under 1 500 triangles each |
+| The engine (`lake-enginehouse`): since now he starts it himself | the engine stands still or runs as before, whatever he does | the wheel turns, the steam comes and the belt runs when the lever is thrown, and the brewhouse's shafts with it |
+| The gate before the malt loft's stair (`loft-gate`, 1.4 by 2.6 m) | dark boards | an iron grating on two chains that goes up when steam comes: one sees through it that the stair is there |

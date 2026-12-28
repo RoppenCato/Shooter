@@ -250,3 +250,5 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | The Canyon Queen: `page_turn` | a heavy book opened on a desk, once | two breaths of noise |
 | Silver Stair: a drift goes | the slide takes the snow before a door: a soft heavy push, once | the slide's own roar |
 | A bolt drawn | iron through iron, from the inside of a gate | `lever_throw` |
+| Amber Lake: the engine starts | he throws its lever: steam lets go, the wheel takes hold, slow and then even, 5 s, once; then its own loop | `lever_throw`; the engine's loop runs all the time |
+| Amber Lake: the loft's gate goes up on its chains | right after, heard from the yard | the gate's own sound |

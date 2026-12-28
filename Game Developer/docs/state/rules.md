@@ -573,13 +573,16 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   behind the hill with the ice house. The south shore (the church, three homes, a jetty) is reached round the
   lake's west end. **The brewhouse** is five floors: the cellar set into the hill (the fermenting floor and the
   cold cellars), the copper hall (three coppers on the boil), the mash floor, the malt loft, where Ezra Shrike
-  sits ($900). Up by the stairs, or by the hoist's ladder on the yard side straight to the loft (9 m). **Other
+  sits ($900). Up by the stairs; the hoist's ladder on the yard side (9 m) ends at the loft's door, bolted on the inside since 2026-12-28. **Other
   ways**: wade the cattle ford between the coopers' island and the yard; swim anywhere. **Hidden**: the brewer's
   vault behind the bottle rack in the cold cellar (E), the ice house (swim to its islet), the bell
   loft (the ladder in the church), the rock off the fair island (stepping stones). **40 outlaws** since the doors were mended (44 before: 29 with
-  revolvers, 8 with shotguns, 6 with rifles, Shrike); four hold their places (the inn's balcony, the barge, the
-  hoist, the bell loft). 41 pickups: rounds for four guns, 14 tonics, 2 canteens; no gun and no key lies here,
-  he brings his four. Par 15 minutes. 2 069 boxes, 46 doors, 6 ladders, 476 things, 126 lamps. All 34 plans are
+  revolvers, 8 with shotguns, 6 with rifles, Shrike); three hold their places (the inn's balcony, the barge, the
+  bell loft), and since 2026-12-28 those in the houses keep to them, Shrike to his loft too. Par 21 minutes. **Since 2026-12-28 in seven parts** (Robin: "Make the other
+  levels longer. THis was a great change."; the way is mine): the bridge off the green is locked, and Gil Sadler has the key, upstairs in the inn · the covered bridge's is with
+  the sexton Amos Rudd, in the church on the south shore · to the coopers' island · on to the brewery by the trestle or the ford · the brewhouse is locked, and the foreman Dell
+  Crane has the key, in the brewer's house on the hill · the steam engine in the yard lifts the gate before the malt loft's stair · up to Shrike. Who swims past a bridge is let
+  (the swim is slow, and nobody shoots while he swims). 2 071 boxes, 50 doors, 6 ladders, 476 things, 126 lamps. All 34 plans are
   in `src/data/lake.js`, built with the hotel's plan tool; the level's `wheels`, `stacks` (smoke and steam),
   `ear` and `sounds` are for the picture and the ear alone.
 
@@ -684,7 +687,8 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | The Canyon Queen with its keys (6 seeds on Gunslinger, one on Desperado; the belt only) | – / 6 of 6 / 1 of 1 | 5:23 | 18:00 |
 | Silver Stair, before 2026-12-28 (6 seeds) | – / 6 of 6 / – | 4:05 | 12:00 |
 | Silver Stair in ten parts (8 seeds on Gunslinger, 4 of 5 on Desperado; the belt only) | – / 8 of 8 / 4 of 5 | 6:00 | 19:00 |
-| Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
+| Amber Lake, before 2026-12-28 | 16 / 14 / 7 | 8:36 (much of it lost rounds across the water) | 15:00 |
+| Amber Lake in seven parts (6 seeds on Gunslinger, to the boss's fall; 3 on Desperado; the belt only) | – / 5 of 6 / 2 of 3 | 6:50 | 21:00 |
 | The Paper Circus, before 2026-12-28 | 16 / 15 / 16 | 5:59 | 10:00 |
 | The Paper Circus with the Grand Tent (6 seeds, only the knife and what is on the belt) | 6 / 6 / 2 of 6 | 14:18 | 18:00 |
 

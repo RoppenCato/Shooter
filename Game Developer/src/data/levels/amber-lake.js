@@ -8,6 +8,11 @@
 // The water is no wall: he wades where it is shallow and swims where it is deep, slowly and without his gun
 // (src/sim/player.js); the outlaws stay out of it.
 //
+// Since 2026-12-28 (Robin: "Make the other levels longer. THis was a great change.") one is sent through all of it, in seven
+// parts: the bridge off the green is locked, and its key is upstairs in the inn; the covered bridge's is in the church on the
+// south shore; over the islands to the brewery; the foreman has the brewhouse's key, in the brewer's house on the hill; and the
+// gate before the malt loft's stair is lifted by the steam engine. Who swims or wades is ahead of the parts, and they let him.
+//
 // The way a level is written is at the top of bitter-wells.js; the land's form is in src/data/land.js; the
 // houses' plans are in src/data/lake.js. x runs east, z south, y up.
 
@@ -56,7 +61,7 @@ const houses = [
   { id: 'jetty2', plan: 'lake-jetty', at: [-6, 24], y: L },
   // The brewery island: the yard below, the hill behind.
   { id: 'wheelhouse', plan: 'lake-wheelhouse', at: WHEELHOUSE, y: L },
-  { id: 'brewhouse', plan: 'lake-brewhouse', at: BREW, y: L },
+  { id: 'brewhouse', plan: 'lake-brewhouse', at: BREW, y: L, locks: { gate: 'silver', side: 'silver', hill: 'silver' } },
   { id: 'engine', plan: 'lake-enginehouse', at: ENGINE, y: L },
   { id: 'casks2', plan: 'lake-cask-yard', at: [44, 3], y: L },
   { id: 'pier', plan: 'lake-pier', at: [60, 16], y: L },
@@ -216,6 +221,9 @@ for (const x of [40, 48, 72, 80, 88]) built.push(slab([x - 0.16, 15.5, x + 0.16,
 const STONE = [-35.6, 0.4]; // the rock they lead to
 for (const [x, z, r] of [[-36, 7.4, 0.7], [-35.2, 5.3, 0.65], [-36.6, 3.3, 0.7], [...STONE, 1.5]]) built.push(slab([x - r, z - r, x + r, z + r], 0, WATER + 0.25, 'stone'));
 
+// Nobody walks round the gate on the stone bridge by its parapets.
+for (const z of [-2.1, 2.1]) built.push(slab([-60, 21 + z - 0.35, -59.4, 21 + z + 0.35], L + 1.3, L + 3.2, 'stone', { how: 'air' }));
+
 const P = (kind, x, z, more = {}) => ({ kind, at: [x, z], y: on(x, z) ?? L, ...more });
 const trees = [
   // Along the shore road and behind the homes.
@@ -238,7 +246,7 @@ export default {
   lake: true, // Virgil, AD draws the water, the far land and the houses (assets/models/lake/amber.js)
   haze: 0.75,
   seed: 1886,
-  par: 900,
+  par: 1260,
   bounds: [-112.5, -64.5, 103.5, 97.5],
   spawn: { at: [-86, -59], y: L, yaw: 180 }, // on the shore road, coming into the village from the north
   front: { at: [-58, 6], y: 9, yaw: 291, pitch: 3, zoom: 0.52 }, // over the water to the brewery
@@ -246,6 +254,25 @@ export default {
   goal: { type: 'boss', enemy: 'shrike', said: "Throws full barrels. Shoot them in the air. When the mallet comes down, jump." },
   land,
   water: { y: WATER },
+  parts: [
+    { said: 'The bridge off the green is locked. Gil Sadler has the key, upstairs in the inn', done: [{ key: 'brass' }, { at: [-49, 8, 94, 36] }] },
+    { said: 'The covered bridge beyond the fair is locked too. The sexton Amos Rudd has that key, in the church on the south shore', done: [{ key: 'iron' }, { at: [-14, -9, 94, 25] }] },
+    { said: 'Over the stone bridge, across the fair and through the covered bridge, to the coopers’ island', done: { at: [-14, -9, 94, 25] } },
+    { said: 'Go on to the brewery: over the trestle, or through the ford beside it', done: { at: [32.5, -40, 94, 16] } },
+    { said: 'The brewhouse is locked. The foreman Dell Crane has the key, in the brewer’s house on the hill', done: { key: 'silver' } },
+    { said: 'The stair to the malt loft is shut, and only steam lifts that gate. Start the engine, in the engine house by the yard’s chimney', done: { pull: 'engine' } },
+    { said: 'Go up through the brewhouse, to the malt loft', done: { at: [BREW[0] - BX, BREW[1] - BZ, BREW[0] + BX, BREW[1] + BZ, L + BREWHOUSE.F3 - 0.5, L + BREWHOUSE.F3 + 3] } },
+  ],
+  gates: [
+    { id: 'green-gate', at: [-59.7, 21], y: L, width: 3.6, height: 2.6, along: 'z', locked: 'brass', hint: 'Locked. Gil Sadler has the key, upstairs in the inn' },
+    { id: 'covered-gate', at: [-26.55, 17], y: L, width: 3.76, height: 2.7, along: 'z', locked: 'iron', hint: 'Locked. The sexton has the key, in the church on the south shore' },
+    { id: 'loft-gate', at: [BREW[0] + 6.88, BREW[1] + 2.78], y: L + BREWHOUSE.F2, width: 1.4, height: 2.6, along: 'x', locked: 'lever', stays: true, hint: 'Only the engine lifts it. It stands in the yard, by the chimney' },
+    { id: 'hoist-gate', at: [BREW[0] - 3.6, BREW[1] + BZ - 0.2], y: L + BREWHOUSE.F3, width: 1.5, height: 2.2, along: 'x', locked: 'lever', stays: true, high: true, hint: 'Bolted on the inside' },
+  ],
+  pulls: [
+    { id: 'engine', in: 'engine', at: [-0.7, 3.04], y: 1.6, text: 'Start the engine', opens: ['loft-gate'], sound: 'lever', look: 'lever', face: 180 },
+    { id: 'hoist-bolt', in: 'brewhouse', at: [-2.7, BZ - 0.45], y: BREWHOUSE.F3 + 1.2, stand: [BREW[0] - BX, BREW[1] - BZ, BREW[0] + BX, BREW[1] + BZ - 0.3], text: 'Draw the bolt', opens: ['hoist-gate'], sound: 'lever' },
+  ],
   scatter: { chamisa: 20, grass: 220 }, // the green grass of the banks is Virgil, AD's (assets/models/lake/grown.js)
   houses,
   boxes: built,
@@ -374,12 +401,12 @@ export default {
     // The village: few, and far apart. The gang is at the brewery; these were left to watch the road.
     { id: 'road', type: 'gunman', at: [-84.5, -30], y: L, face: 0, patrol: [[-84.5, -30], [-84.5, -6]] },
     { id: 'porch', type: 'gunman', post: 'home4/door' },
-    { id: 'green', type: 'gunman', at: [-73, 22.5], y: L, face: 270 },
-    { id: 'inn-door', type: 'shotgunner', post: 'inn/door' },
-    { id: 'inn-bar', type: 'gunman', post: 'inn/bar', leash: 8 },
+    { id: 'green', type: 'gunman', at: [-73, 22.5], y: L, face: 270, leash: 9 },
+    { id: 'inn-door', type: 'gunman', post: 'inn/door', leash: 7, keeps: true },
+    { id: 'inn-bar', type: 'gunman', post: 'inn/bar', leash: 8, keeps: true },
     { id: 'inn-balcony', type: 'rifleman', post: 'inn/balcony', hold: true },
-    { id: 'inn-landing', type: 'gunman', post: 'inn/landing', leash: 6 },
-    { id: 'baker', type: 'gunman', post: 'bakery/room', leash: 6 },
+    { id: 'inn-landing', type: 'gunman', name: 'Gil Sadler', bounty: 70, post: 'inn/landing', leash: 6, keeps: true, carries: 'key-brass' },
+    { id: 'baker', type: 'gunman', post: 'bakery/room', leash: 6, keeps: true },
     // The stone bridge and the fair.
     { id: 'bridge', type: 'gunman', post: 'bridge/east', leash: 8 },
     { id: 'band', type: 'gunman', post: 'fair/band', leash: 10 },
@@ -387,8 +414,8 @@ export default {
     { id: 'stall', type: 'shotgunner', post: 'fair/stall' },
     // The covered bridge and the coopers.
     { id: 'covered', type: 'shotgunner', post: 'covered/east', leash: 7 },
-    { id: 'cooper', type: 'gunman', post: 'cooperage/bench', leash: 9 },
-    { id: 'cooper-fire', type: 'gunman', post: 'cooperage/fire', leash: 9 },
+    { id: 'cooper', type: 'gunman', post: 'cooperage/bench', leash: 9, keeps: true },
+    { id: 'cooper-fire', type: 'gunman', post: 'cooperage/fire', leash: 9, keeps: true },
     { id: 'casks', type: 'gunman', post: 'casks/yard', leash: 8 },
     { id: 'coopers-jetty', type: 'gunman', post: 'jetty2/end', leash: 8 },
     // The trestle and the yard.
@@ -397,33 +424,42 @@ export default {
     { id: 'wheel', type: 'gunman', post: 'wheelhouse/door', leash: 6 },
     { id: 'gate', type: 'shotgunner', post: 'brewhouse/gate', leash: 9 },
     { id: 'barge', type: 'gunman', post: 'pier/barge', hold: true },
-    { id: 'engine', type: 'gunman', post: 'engine/engine', leash: 7 },
+    { id: 'engine', type: 'gunman', post: 'engine/engine', leash: 7, keeps: true },
     // The brewhouse, floor by floor.
     // (Short leashes: a man of one floor stays on it. With the usual ones the whole house came down to the gate.)
-    { id: 'vats', type: 'gunman', post: 'brewhouse/vats', leash: 6 },
-    { id: 'cellar', type: 'gunman', post: 'brewhouse/cellar', leash: 6 },
-    { id: 'cellar-deep', type: 'shotgunner', post: 'brewhouse/cellar deep', leash: 5 },
-    { id: 'coppers', type: 'gunman', post: 'brewhouse/coppers', leash: 6 },
-    { id: 'coppers-east', type: 'rifleman', post: 'brewhouse/coppers east', leash: 6 },
-    { id: 'mash', type: 'shotgunner', post: 'brewhouse/mash', leash: 6 },
-    { id: 'loft', type: 'gunman', post: 'brewhouse/loft', leash: 6 },
-    { id: 'hoist', type: 'rifleman', post: 'brewhouse/hoist', hold: true },
-    { id: 'shrike', type: 'boss', post: 'brewhouse/boss', name: 'Ezra Shrike', bounty: 900, fight: 'casks' },
+    { id: 'vats', type: 'gunman', post: 'brewhouse/vats', leash: 6, keeps: true },
+    { id: 'cellar', type: 'gunman', post: 'brewhouse/cellar', leash: 6, keeps: true },
+    { id: 'cellar-deep', type: 'shotgunner', post: 'brewhouse/cellar deep', leash: 5, keeps: true },
+    { id: 'coppers', type: 'gunman', post: 'brewhouse/coppers', leash: 6, keeps: true },
+    { id: 'coppers-east', type: 'rifleman', post: 'brewhouse/coppers east', leash: 6, keeps: true },
+    { id: 'mash', type: 'shotgunner', post: 'brewhouse/mash', leash: 6, keeps: true },
+    { id: 'loft', type: 'gunman', post: 'brewhouse/loft', leash: 6, keeps: true },
+    { id: 'hoist', type: 'gunman', post: 'brewhouse/hoist', leash: 5, keeps: true },
+    { id: 'shrike', type: 'boss', post: 'brewhouse/boss', name: 'Ezra Shrike', bounty: 900, fight: 'casks', leash: 9, keeps: true },
     // The hill.
     { id: 'hill-door', type: 'gunman', post: 'brewhouse/hill door', leash: 9 },
-    { id: 'malt', type: 'gunman', post: 'malthouse/floor', leash: 7 },
+    { id: 'malt', type: 'gunman', post: 'malthouse/floor', leash: 7, keeps: true },
     { id: 'hops', type: 'gunman', at: [67, -31], y: HILL, face: 90, patrol: [[58, -31], [76, -31], [76, -35], [58, -35]] },
-    { id: 'brewer', type: 'shotgunner', post: 'brewer/room', leash: 7 },
+    { id: 'brewer', type: 'shotgunner', name: 'Dell Crane', bounty: 170, post: 'brewer/room', leash: 7, keeps: true, carries: 'key-silver' },
     // The south shore: a lookout in the church's bell loft, who sees the islands, and the men under him.
     { id: 'bell', type: 'rifleman', post: 'church/bell', hold: true },
-    { id: 'church', type: 'gunman', post: 'church/aisle', leash: 8 },
+    { id: 'church', type: 'gunman', name: 'Amos Rudd', bounty: 90, post: 'church/aisle', leash: 8, keeps: true, carries: 'key-iron' },
     { id: 'lane', type: 'gunman', at: [-10, 59.5], y: L, face: 90, patrol: [[-10, 59.5], [16, 59.5]] },
-    { id: 'school', type: 'gunman', post: 'school/room', leash: 7 },
+    { id: 'school', type: 'gunman', post: 'school/room', leash: 7, keeps: true },
   ],
 
   pickups: [
     // The village.
     { kind: 'ammo-revolver', at: [-87.4, -45.2], y: L },
+    { kind: 'ammo-revolver', in: 'home2', at: [-2.2, 1.6], y: 0.3 },
+    { kind: 'ammo-revolver', at: [-87.6, -20.4], y: L },
+    { kind: 'ammo-revolver', in: 'home5', at: [2.4, -1.2], y: 0.3 },
+    { kind: 'ammo-revolver', in: 'bakery', at: [1.6, 2.4], y: 0.3 },
+    { kind: 'ammo-revolver', in: 'inn', at: [0.8, 0.4], y: 0.3 },
+    { kind: 'ammo-revolver', at: [-76.8, 40.4], y: L }, // on the road round to the church
+    { kind: 'ammo-revolver', at: [-48.6, 62.2], y: L },
+    { kind: 'ammo-revolver', in: 'church', at: [-2.9, -5.6], y: 0.3 },
+    { kind: 'tonic', in: 'church', at: [2.9, 3.0], y: 0.3 },
     { kind: 'canteen', in: 'home2', at: [1.2, 1.8], y: 0.3 },
     { kind: 'ammo-rifle', in: 'home3', at: [-3.0, 2.3], y: 0.3 },
     { kind: 'ammo-shotgun', in: 'bakery', at: [2.4, 1.9], y: 0.3 },
@@ -439,12 +475,15 @@ export default {
     { kind: 'ammo-revolver', in: 'cooperage', at: [-4.0, -2.3], y: 0.3 },
     { kind: 'tonic', in: 'cooperage', at: [3.9, -2.0], y: 0.3 },
     { kind: 'ammo-rifle', at: [5.6, 18.6], y: L },
+    { kind: 'ammo-revolver', at: [-38.4, 13.6], y: L },
+    { kind: 'ammo-revolver', at: [12.6, 7.4], y: L },
     // The south shore.
     { kind: 'ammo-longrifle', in: 'church', at: [1.9, -4.9], y: 0.3 },
     { kind: 'tonic', in: 'home7', at: [2.6, 1.2], y: 0.3 },
     { kind: 'ammo-shotgun', in: 'home8', at: [-2.2, 1.6], y: 0.3 },
     // The yard.
     { kind: 'ammo-revolver', at: [45.6, 6.6], y: L },
+    { kind: 'ammo-revolver', in: 'engine', at: [-3.6, 1.8], y: 0.3 },
     { kind: 'ammo-shotgun', in: 'wheelhouse', at: [2.6, -0.2], y: 0.3 },
     { kind: 'tonic', in: 'engine', at: [0.4, 1.6], y: 0.3 },
     { kind: 'ammo-dynamite', in: 'pier', at: [1.2, 8.4], y: 0 }, // somebody fishes the quick way
@@ -462,6 +501,7 @@ export default {
     // The hill.
     { kind: 'ammo-rifle', in: 'malthouse', at: [1.6, 2.2], y: 0.3 },
     { kind: 'tonic', in: 'brewer', at: [2.6, 1.4], y: 0.3 },
+    { kind: 'ammo-revolver', in: 'brewer', at: [-3.2, 0.4], y: 0.3 },
     { kind: 'ammo-revolver', at: [70.4, -35], y: HILL },
     // The hidden places.
     { kind: 'tonic', in: 'brewhouse', at: [0.9, -10.3], y: BREWHOUSE.G },

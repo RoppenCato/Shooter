@@ -42,12 +42,15 @@ export function botInput(g, bot, dt) {
   const ey = p.y + p.eye;
   const ez = p.z;
 
-  // Who can be seen? (looked for a few times a second)
+  // Something in it, or something to put in it. Dynamite and the lasso it leaves in the belt.
+  const has = (id) => w.owned[id] && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0;
+
+  // Who can be seen? (looked for a few times a second; across a lake only with a rifle: a six-shooter's rounds are lost there)
   bot.lookT -= dt;
   if (bot.lookT <= 0) {
     bot.lookT = 0.1;
     let best = null;
-    let bestD = 90;
+    let bestD = has('rifle') || has('longrifle') ? 90 : 45;
     for (const e of g.enemies) {
       if (!e.alive || e.peaceful) continue;
       const d = Math.hypot(e.x - ex, e.y + 1.2 - ey, e.z - ez);
@@ -60,8 +63,6 @@ export function botInput(g, bot, dt) {
   }
   // With nothing left to shoot with, it does not stand and look at him: it goes for rounds.
   // The knife is not counted: it draws that only on a man within a few steps, with nothing left to shoot.
-  // Something in it, or something to put in it. Dynamite and the lasso it leaves in the belt.
-  const has = (id) => w.owned[id] && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0;
   const GUNS = ['revolver', 'pair', 'heavy', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'derringer'];
   const armed = GUNS.some(has);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
@@ -233,7 +234,7 @@ export function botInput(g, bot, dt) {
         wz = wp[1];
       }
       const by = goal.pull ? Math.hypot(goal.x - p.x, goal.z - p.z) : 9;
-      if (by < 1.6 && Math.abs(goal.y - p.y) < 1.6) {
+      if (by < (clearLine(g.world, p.x, p.y + p.eye, p.z, goal.x, goal.y + 1.35, goal.z) ? 1.6 : 0.8) && Math.abs(goal.y - p.y) < 1.6) {
         // Before the thing he is to pull or take: he stops and looks at it (it may lie on a table he cannot stand on).
         const high = goal.y + 1.35 - p.y - p.eye;
         bot.yaw = turnToward(bot.yaw, Math.atan2(-(goal.x - p.x), -(goal.z - p.z)), 10 * dt);
