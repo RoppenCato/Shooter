@@ -42,10 +42,10 @@ export default {
   gates: [{ id: 'north-gate', at: [24, -66], width: 4.4, height: 3.2, along: 'x', locked: 'gate' }],
   boxes: [
     // The gate's posts, the beam over it and the palisade to the rock on either side
-    { at: [21.6, -66], size: [0.4, 4.3, 0.4], mat: 'post' },
-    { at: [26.4, -66], size: [0.4, 4.3, 0.4], mat: 'post' },
-    { at: [24, -66], size: [5.6, 0.32, 0.3], y: 3.75, mat: 'post' },
-    ...[20.35, 20.75, 21.15, 26.85, 27.25, 27.65].map((x, i) => ({ at: [x, -66], size: [0.36, 3 + ((i * 5) % 4) * 0.14, 0.3], mat: 'post' })),
+    { at: [21.6, -66], size: [0.4, 4.3, 0.4], mat: 'post', how: 'hid' },
+    { at: [26.4, -66], size: [0.4, 4.3, 0.4], mat: 'post', how: 'hid' },
+    { at: [24, -66], size: [5.6, 0.32, 0.3], y: 3.75, mat: 'post', how: 'hid' },
+    ...[20.35, 20.75, 21.15, 26.85, 27.25, 27.65].map((x, i) => ({ at: [x, -66], size: [0.36, 3 + ((i * 5) % 4) * 0.14, 0.3], mat: 'post', how: 'hid' })),
     // A low wall of mud brick round the plaza, broken down here and there
     { at: [-20, -141.6], size: [12, 1.0, 0.6], mat: 'adobe' },
     { at: [-31, -141.6], size: [5, 0.7, 0.6], mat: 'adobe' },
@@ -189,6 +189,7 @@ export default {
     // the graves
     ...[[19, -201], [22, -201.2], [25.2, -200.8], [28.6, -201.1], [32, -200.9], [35.4, -201.2], [19.4, -196], [23, -196.2], [29.6, -195.9], [33.2, -196.1], [20.2, -191.4], [26.4, -191.2], [35, -191.5]].map(([x, z], i) => ({ kind: i % 3 === 1 ? 'headboard' : 'cross', at: [x, z], deg: 0, seed: i })),
     { kind: 'deadtree', at: [27, -198], deg: 0 },
+    { kind: 'deadtree', at: [28.4, -90.6], deg: 140, seed: 2 }, // in the gully, where it bends
   ],
 
   buildings: [], // none of Wade, GD's plain ones is left: every house of the town is drawn by Virgil, AD ("houses", above)

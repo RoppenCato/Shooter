@@ -473,6 +473,7 @@ function buildDoors(level, group, paint) {
         pivot.add(lock);
       }
       pivot.rotation.y = base;
+      pivot.name = `door:${d.id}`; // a gate's leaves can be hung on it (assets/models/wells)
       group.add(pivot);
       leaves.push({ pivot, base, sign: far ? -swing : swing });
     }

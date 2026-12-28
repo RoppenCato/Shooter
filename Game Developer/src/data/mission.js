@@ -251,4 +251,6 @@ const mission = plan('The mission', [44, 12, 39], { coat: null }, (t) => {
   t.post('roof north', -10.4, -10.6, 180, RF);
 });
 
+mission.drawn = true; // Virgil, AD's (assets/models/mission/)
+
 export const MISSION = { mission };

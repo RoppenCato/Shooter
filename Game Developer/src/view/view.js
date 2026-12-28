@@ -48,12 +48,16 @@ import queenLight from '../../assets/models/queen/light.bin?url';
 import { makeLake } from '../../assets/models/lake/door.js';
 import { makeAlpine } from '../../assets/models/alpine/alpine.js';
 import { makeRanch } from '../../assets/models/ranch/ranch.js';
+import { makeWells } from '../../assets/models/wells/wells.js';
 import { ranchPlans } from '../../assets/models/ranch/plans.js';
 import ranchLight from '../../assets/models/ranch/light.bin?url';
 import { HOME } from '../data/home.js';
 import { townPlans } from '../../assets/models/town/plans.js';
 import townLight from '../../assets/models/town/light.bin?url';
 import { TOWN } from '../data/town.js';
+import { missionPlans } from '../../assets/models/mission/plans.js';
+import missionLight from '../../assets/models/mission/light.bin?url';
+import { MISSION } from '../data/mission.js';
 import { AIR } from '../../assets/look/air.js';
 import { LAKE } from '../data/lake.js';
 import { makeHorses } from '../../assets/models/horses/horses.js';
@@ -222,7 +226,7 @@ export function createView(canvas, opts = {}) {
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
   const mansion = mansionPlans(GRAND);
-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight]], looks: { ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
@@ -233,6 +237,8 @@ export function createView(canvas, opts = {}) {
   const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
   // Virgil, AD's train under way: the wheels, the track, the land that runs past, the smoke (assets/models/train).
   const ride = makeRide({ skyLit, paint: houses.material, plans: CARS, lean: !!quality.lean });
+  // Virgil, AD's north gate and the gully behind it (assets/models/wells).
+  const wells = makeWells({ skyLit, paint: houses.own });
   let work = []; // the men on the board, in the order of the levels
   let round = null;
   let rack = []; // what hangs on the wall in his house
@@ -375,11 +381,11 @@ export function createView(canvas, opts = {}) {
   /** Builds the picture of a level and sets its light. `seed`: which men the gang is (the same seed, the same men). */
   /** The things of the picture that stand wholly behind the rock a level names (`veil`): its houses, their small things, the far fields of plants. */
   function behind(l) {
-    const list = [], box = new THREE.Box3(), [, z0, , z1] = l.bounds, field = (z1 - z0 + 170) / 3; // Virgil, AD's nine fields (assets/models/land/land.js)
+    const list = [], box = new THREE.Box3(), field = 42; // Virgil, AD's squares of plants (CELL in assets/models/land/land.js)
     const take = (o, z) => z < l.view.veil.behind && list.push(o);
     for (const h of town.group.children) take(h, box.setFromObject(h).max.z);
     for (const o of small.group.children) if (/^dressing:-?\d/.test(o.name)) take(o, box.setFromObject(o).max.z);
-    for (const o of world.plants?.group?.children ?? []) if (/^plants:far (grass)?\d$/.test(o.name)) take(o, z0 - 85 + field * (Math.floor(Number(o.name.at(-1)) / 3) + 1));
+    for (const o of world.plants?.group?.children ?? []) { const at = /^plants:far -?\d+\/(-?\d+)$/.exec(o.name); if (at) take(o, field * (Number(at[1]) + 1)); }
     return list;
   }
 
@@ -439,6 +445,7 @@ export function createView(canvas, opts = {}) {
     if (level.snow) { round = alpine.build(level, world.group, def); scene.add(round.group); }
     if (home) { round = ranch.build(level); round.show(work); round.arm(rack); scene.add(round.group); }
     if (level.train) { round = ride.build(level); scene.add(round.group); }
+    if (!round) { round = wells.build(level, world.group); if (round) scene.add(round.group); } // nothing where no gate is the north gate
     if (level.lake) {
       // The houses are built once more when their plans are there.
       round = lake.build(level, world, def, () => {

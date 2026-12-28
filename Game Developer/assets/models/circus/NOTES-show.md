@@ -69,3 +69,25 @@ If it no longer fits, the places are easy to find: his `people()`, `flames()`, `
 ## Not tested
 The weakest laptop. A whole game played with it. The film was made before the new cloth and light, and has no sound.
 All drawn here in code; nothing from outside.
+
+## Afterwards, 2026-12-28: the boarding house's light, and shooting at the audience
+
+![the light back, and three of the audience hit](light-and-hits.jpg)
+
+Two files, on 8155848, both into `assets\models\circus\`. No change in `src\`.
+
+- **`light.bin`**: the still light of the blue boarding house (`town-family/out`, 17 996 corners now). It went missing when I put a board
+  under the houses' eaves (`shell.js`, 27 December) and forgot the circus. The rest of the file is the same to the last byte, but for a
+  little shade in that house's upper rooms. No warning left in the level.
+- **`crowd.js`**: `hit` follows them now. When they duck (`crowd.duck`) a ball over their heads misses; before, it still counted.
+
+**How to use `hit` and `knock`:**
+
+- `from` in the world, `dir` one metre long: then `t` and `far` are metres. `far` is how far the ball gets: where it meets the first thing that stops it.
+- Ask every block (there are eight) and take the smallest `t`. If a ball is to go on through the paper, as your rule says: knock him and ask the same block again. One who is
+  down is passed over for 2.4 seconds, so the same ball never counts him twice.
+- `knock(i)` is all there is to do. He folds back behind the board in 0.12 s, lies 2 s and comes up by himself. Nothing to reset.
+- `t` is where a sound or a puff of paper goes: `from + dir * t`. No blood: they are card.
+- Nobody calls `crowd.duck` yet. Mine to suggest: up to 1 within a quarter of a second after a shot in the tent, and back over three seconds.
+
+Tried in a copy of the running game: 887 people in eight blocks; of the 24 nearest, 22 were hit when aimed at and two sat behind another. Three knocked down and up again.

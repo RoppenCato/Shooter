@@ -644,7 +644,14 @@ up; white horses round the middle ring, one with a dancer on her back; a lion th
 lettered boards (`circusSign`). About 290 KB more than before, fetched with the level. His patch went into my picture as it was. The tent itself, its stage, poles, towers and nets
 are mine, made with his kit. In his patch and mine by consent: the elephants stand a metre further in, and my two acrobats and two white ponies of card are gone.
 Not used yet: `block.hit` and `block.knock`, for a ball that goes through one of the audience.
-Open with him: the blue boarding house (`town-family`) has 16 corners more than its baked light, so it stands without lamplight and the log says so.
+(The blue boarding house has its lamplight since 2026-12-28: his `light.bin` of 88e2fef.)
+
+## The old mission, the north gate and the gully of Bitter Wells (`assets/models/mission/`, `wells/`, Virgil, AD, copied 2026-12-28 from his `out\wells`)
+
+The mission is drawn on my plan (`src/data/mission.js`, `drawn`), 59 671 triangles, a room at a time; its light is `mission/light.bin`: a wall, a door, a window or a lamp
+moved there needs his `tools/mission-out.mjs` again. `makeWells` builds the gate, the palisade, the gully's stones and ruts and the camp when a level has a door `north-gate`;
+the gate's leaves hang on the game's hinges (`door:<id>` in `world.js`). The plants of every level lie in squares of 42 m now (`plants:far x/z`), which `behind()` in `view.js`
+hides by name. My one change in his files, told to him: the blinds of the church's front windows stand on their wall (they hung in the air).
 
 ## The town in the snow (`assets/models/alpine/`, Virgil, AD, copied 2026-12-27 from his `out\silver-stair`)
 
