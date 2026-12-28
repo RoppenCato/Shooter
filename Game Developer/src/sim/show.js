@@ -12,7 +12,7 @@
 // takes it with E, or in the air when it comes near his hands; Space lets go; at the far end he steps off by himself.
 //
 // Events pushed: show { x, y, z }, hoop { id, x, y, z, r }, trapeze { what: 'take' | 'low' | 'off' | 'step' | 'bump', id, x, y, z,
-// speed }, burn { id, x, y, z }.
+// speed, in: seconds until the lowest point (low) }, burn { id, x, y, z }.
 
 import { SHOW as S } from '../data/show.js';
 import { PLAYER as P } from '../data/player.js';
@@ -89,7 +89,6 @@ function sway(d, s, dt) {
   const was = s.th;
   s.th += s.w * dt;
   const turned = Math.abs(s.th) >= d.wide - 0.01 || (Math.abs(s.th) > d.wide * 0.88 && Math.sign(s.w) !== Math.sign(s.th));
-  if (Math.sign(was) !== Math.sign(s.th) && was !== 0) s.low = true;
   if (!turned || Math.sign(s.th) !== Math.sign(s.th - was || s.th)) return turned && Math.abs(s.th) > d.wide ? Math.sign(s.th) : 0;
   return Math.sign(s.th);
 }
@@ -138,9 +137,15 @@ export function hangOn(g, input, dt, events) {
     return;
   }
   s.pth = s.th;
-  s.low = false;
   const end = sway(d, s, dt);
-  if (s.low) events.push({ type: 'trapeze', what: 'low', id: s.id, x: p.x, y: p.y + S.hang, z: p.z, speed: Math.abs(s.w) * d.rope });
+  // On the way in: how long until the lowest point. It is told once a pass, a moment ahead.
+  const beat = Math.sqrt(P.gravity / d.rope);
+  const low = s.th * s.w < 0 ? Math.atan2(beat * Math.abs(s.th), Math.abs(s.w)) / beat : Infinity;
+  if (low === Infinity) h.told = false;
+  else if (!h.told && low <= S.early) {
+    h.told = true;
+    events.push({ type: 'trapeze', what: 'low', id: s.id, in: low, x: p.x, y: p.y + S.hang, z: p.z, speed: Math.hypot(s.w, beat * s.th) * d.rope });
+  }
   const [bx, by, bz] = barAt(d, s.th);
   const k = Math.max(0, 1 - h.t / S.take) ** 2;
   const [x, y, z] = [bx + h.ox * k, by - S.hang + h.oy * k, bz + h.oz * k];
@@ -189,7 +194,7 @@ export function stepShow(g, dt, events, api) {
   if (show.on) show.t += dt;
   show.fires.forEach((f, i) => {
     const d = L.fires[i];
-    if (!f.lit && show.on && show.t > (d.after ?? i) * S.spread) {
+    if (!f.lit && show.on && show.t > S.first + (d.after ?? i) * S.spread) {
       f.lit = true;
       events.push({ type: 'hoop', id: f.id, x: d.x, y: d.y, z: d.z, r: d.r });
     }

@@ -1586,20 +1586,24 @@ export function makeSound(opts = {}) {
       if (man) sample('boss_laugh', { at: 3.6, gain: 0.7, pan: place(g, man.x, man.z, 34).pan });
     },
     hoop: (g, ev) => {
+      const lit = Math.max(0, g.show.fires.filter((f, i) => f.lit && !g.level.show.fires[i].lit).length - 1);
       const w = placed(g, [ev.x, ev.y, ev.z], 14);
-      if (sample('ring_light', { gain: 0.25 + 0.75 * w.k, pan: w.pan })) return;
+      // The three files climb: in the order the rings light.
+      if (sample('ring_light', { index: lit % 3, gain: 0.25 + 0.75 * w.k, pan: w.pan })) return;
       noise({ dur: 0.9, gain: 0.3 * w.k, type: 'lowpass', from: 200, to: 900, attack: 0.15, pan: w.pan });
     },
     trapeze: (g, ev) => {
-      if (ev.what === 'take') sample('swing_take') || noise({ dur: 0.1, gain: 0.15, from: 700, to: 300 });
-      else if (ev.what === 'low') {
+      if (ev.what === 'take') {
+        if (tent) tent.side = 0; // a new swing begins on the way out
+        sample('swing_take') || noise({ dur: 0.1, gain: 0.15, from: 700, to: 300 });
+      } else if (ev.what === 'low') {
         // Files 1 and 3 on the way out, 2 and 4 on the way back.
         if (tent) tent.side += 1;
-        sample('swing_creak', { index: (tent?.side ?? 1) - 1 & 3, gain: 0.6 + 0.4 * Math.min(1, ev.speed / 9) });
+        sample('swing_creak', { index: (tent?.side ?? 1) - 1 & 3, land: (peak) => Math.max(0, ev.in - peak), gain: 0.6 + 0.4 * Math.min(1, ev.speed / 9) });
         const now = ctx.currentTime;
         if (tent && now > tent.ooh && quietHouse(g)) {
           tent.ooh = now + 4;
-          sample('crowd_ooh', { at: 0.25 });
+          sample('crowd_ooh', { at: ev.in + 0.24 });
         }
       } else if (ev.what === 'off' || ev.what === 'bump') sample('swing_let');
       else if (ev.what === 'step') {
@@ -1629,7 +1633,7 @@ export function makeSound(opts = {}) {
     },
     starDown: (g, ev) => {
       const w = placed(g, [ev.x, ev.y, ev.z], 12);
-      sample('star_land', { gain: w.k, pan: w.pan });
+      sample('star_land', { gain: w.k, pan: w.pan, rate: music.key() });
     },
     pulled: (g, ev) => {
       if (ev.sound === 'rope') return void (sample('show_rope') || noise({ at: 0.5, dur: 0.2, gain: 0.25, from: 500, to: 160 }));

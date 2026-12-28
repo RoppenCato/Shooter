@@ -109,6 +109,25 @@ describe('the show in the great tent', () => {
     expect(g.player.health).toBe(100);
   });
 
+  test('that he will pass the lowest point is told once a pass, a moment ahead, and it comes true to the hundredth part', () => {
+    const { g } = begun();
+    run(g, SHOW.first + SHOW.down + 1);
+    place(g, -13.7, BIG.perch, Z);
+    const told = [];
+    const passed = [];
+    let was = 0;
+    for (let i = 0; i < 60 * 8; i++) {
+      const ev = stepGame(g, { ...keys(), yaw: EAST, pitch: 0.2, use: i === 5 }) ?? [];
+      for (const e of ev) if (e.type === 'trapeze' && e.what === 'low') told.push(i / 60 + e.in);
+      const s = g.player.swing && g.show.swings[g.player.swing.i];
+      if (s && was * s.th < 0) passed.push(i / 60);
+      was = s ? s.th : 0;
+    }
+    expect(passed.length).toBeGreaterThan(1);
+    expect(told.length).toBeGreaterThanOrEqual(passed.length);
+    passed.forEach((t, k) => expect(Math.abs(told[k] - t)).toBeLessThan(0.04));
+  });
+
   test('fire burns him while he stands in it, a bite at a time, and not in the middle of the ring', () => {
     const { g } = begun();
     run(g, SHOW.down + 1);

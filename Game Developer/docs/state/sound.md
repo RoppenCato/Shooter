@@ -501,10 +501,14 @@ Once: `show_rope`, `crowd_cheer` 2.2 s after it, `ring_light`, `swing_take`, `sw
 `act_drum` and `crowd_clap` when he is over (the second time the clapping only, at half), `crowd_ooh` only while no outlaw sees him. Read in the running game's log at no
 volume on 2026-12-28; nobody has heard them there.
 
+After Hank, SD read the wiring (2026-12-28): the rules tell 0.56 s ahead that he will pass the lowest point (`trapeze`, `low`, `in`), so the creak's loudest moment lands on it and the
+"ooh" 0.24 s after; a new swing begins with file 1; the first ring catches 0.65 s after the rope, on the catch in `show_rope`, and the three `ring_light` go in order, climbing.
+Asked of Hank, SD the same day: the curtain going up (a house's door until then), hooves in sawdust and the lion.
+
 ## A longer first level (`assets/sound/wave-13-wells/`, Hank, SD, copied the same way the same day)
 
 261 KB. `church_air` and `court_air` in the outlines of `ear`, `well_drop` at the nearest well; `gate_open` and `gate_close` for every wide gate (its leaves take 1.8 s and 1 s to match). In the
-first load (43 KB): `part_done` when a part of a level is done, `star_shot` and `star_land` for a star shot off its string.
+first load (43 KB): `part_done` when a part of a level is done, `star_shot` and `star_land` for a star shot off its string; all three in the song's key.
 
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
