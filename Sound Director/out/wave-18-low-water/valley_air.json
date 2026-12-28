@@ -1,0 +1,13 @@
+{
+  "name": "valley_air",
+  "category": "wave-18-low-water",
+  "gain": 0.05,
+  "use": "Low Water, out of doors before the break: a grey morning, dry grass and a wind that has not made up its mind. A loop of 26 s with one side: play it twice. Out by 2 s into dam_break",
+  "variations": [
+    {
+      "file": "valley_air_1.wav",
+      "seconds": 26,
+      "peak_dbfs": -1
+    }
+  ]
+}

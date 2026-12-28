@@ -1,0 +1,60 @@
+{
+ "about": "what tools\\sfx-small.js does with this set: [rate, quality] for single sounds; loops: [rate, quality, played twice at once]; pair: file 1 left and file 2 right, together",
+ "single": [
+  24000,
+  "2"
+ ],
+ "own": {
+  "dam_break": [
+   24000,
+   "2"
+  ],
+  "thunder_far": [
+   8000,
+   "3"
+  ],
+  "bell_drown": [
+   16000,
+   "2"
+  ],
+  "harpoon_shot": [
+   32000,
+   "3"
+  ],
+  "harpoon_man": [
+   32000,
+   "2"
+  ],
+  "harpoon_wood": [
+   32000,
+   "2"
+  ]
+ },
+ "loops": {
+  "valley_air": [
+   16000,
+   "1",
+   true
+  ],
+  "dam_air": [
+   16000,
+   "1"
+  ],
+  "flood_air": [
+   16000,
+   "2",
+   true
+  ],
+  "scow_drift": [
+   16000,
+   "1"
+  ],
+  "tarr_bubbles": [
+   16000,
+   "2"
+  ]
+ },
+ "pair": [
+  "dam_break"
+ ]
+}

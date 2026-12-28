@@ -1,0 +1,13 @@
+{
+  "name": "flood_air",
+  "category": "wave-18-low-water",
+  "gain": 0.282,
+  "use": "Low Water after the break, everywhere: slow water against walls, a wave now and then, timber that knocks. A loop of 28 s with one side: play it twice",
+  "variations": [
+    {
+      "file": "flood_air_1.wav",
+      "seconds": 28,
+      "peak_dbfs": -1
+    }
+  ]
+}

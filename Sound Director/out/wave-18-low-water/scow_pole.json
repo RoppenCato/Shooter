@@ -1,0 +1,23 @@
+{
+  "name": "scow_pole",
+  "category": "wave-18-low-water",
+  "gain": 0.214,
+  "use": "one push of the scow's pole, every 3 to 4 s while it is poled, placed at the man or at the ear",
+  "variations": [
+    {
+      "file": "scow_pole_1.wav",
+      "seconds": 1.5,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "scow_pole_2.wav",
+      "seconds": 1.5,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "scow_pole_3.wav",
+      "seconds": 1.5,
+      "peak_dbfs": -1
+    }
+  ]
+}

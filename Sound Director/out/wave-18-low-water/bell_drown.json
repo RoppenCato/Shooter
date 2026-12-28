@@ -1,0 +1,23 @@
+{
+  "name": "bell_drown",
+  "category": "wave-18-low-water",
+  "gain": 0.224,
+  "use": "the flooded town: the water moves the church bell. One every 6 to 15 s, placed at the belfry, reach 30 m",
+  "variations": [
+    {
+      "file": "bell_drown_1.wav",
+      "seconds": 3.607,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bell_drown_2.wav",
+      "seconds": 3.625,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "bell_drown_3.wav",
+      "seconds": 3.667,
+      "peak_dbfs": -1
+    }
+  ]
+}

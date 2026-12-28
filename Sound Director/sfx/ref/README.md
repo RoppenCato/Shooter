@@ -457,14 +457,29 @@ Nothing was downloaded.
 
 | Sound | Built from |
 | --- | --- |
-| the gates (`fright_slam`) | `ways\bsb_0303.ogg`, `graves\bsb_0306.ogg` (the hinge), `rubberduck\metal_slam_01`, `metal_hit_01` to `05.ogg`, `mine\bsb_1231.ogg`, `kenney\impactMetal_medium_002.ogg` |
+| the gates (`fright_slam`) | `ways\bsb_0303.ogg`, a long creaking door (`graves\bsb_0306.ogg`), `rubberduck\metal_slam_01`, `metal_hit_01` to `05.ogg`, `mine\bsb_1231.ogg`, `kenney\impactMetal_medium_002.ogg` |
 | the crows (`fright_crows`, `crow_far`) | `sonicpi\misc_crow.flac`, `wells\bsb_0840.ogg` (a pigeon that takes off), `animals\bsb_2892` to `2894.ogg` (a hen's wings) |
 | the candles, Pell's dark (`fright_candles`, `pell_dark`) | noise; `library\gust_a_2.wav` |
 | the figure in white (`fright_ghost`) | `kenney\footstep_carpet_000` to `004.ogg`, `cloth1` to `4.ogg`, noise |
 | the breath (`fright_breath`, and in `grave_rise` 3 and 4) | `show\bsb_1405.ogg`, `bsb_1345.flac`, `bsb_1340.ogg` |
 | the bell (`fright_bell`) | `graves\bell_0830.flac` at 0.43 |
-| stone (`fright_lid`, `lid_drag`, `stone_shift`) | `mine\bsb_1634.ogg`, `graves\bsb_0580.ogg`, `stone\*`, `library\rock_split_a_1.wav` |
+| stone (`fright_lid`, `lid_drag`, `stone_shift`) | `mine\bsb_1634.ogg`, `graves\bsb_0580.ogg`, `stone\stone_1` to `5.flac`, `grind_1.wav`, `library\rock_split_a_1.wav`, `mine\bsb_1635.flac` |
 | coffins (`coffin_open`, `coffin_slam`, `pell_step`, `fright_knock`) | `graves\bsb_0306.ogg`, `ways\bsb_0304.ogg`, `woodcrack\*`, `rubberduck\wood_slam_*`, `wood_hit_*`, `kenney\impactPlank_medium_*`, `impactWood_medium_*`, `footstep_wood_*` |
 | chain, iron door, keys (`chain_far`, `keys_ring`) | `snow\bsb_0359.ogg`, `ways\bsb_0304.ogg`, `rubberduck\metal_hit_02`, `metal_slam_01`, `keys_01`, `04`, `06.ogg` |
-| the airs | `graves\yews_1051.flac`, the draught and the drops of the mine, `lake\bsb_1444.flac`, noise |
+| men who get up (`grave_rise`) | `cart\bsb_1317.ogg`, `ropes\bsb_342*`, `kenney\impactPlank_medium_*`, `mine\bsb_1635.flac` (earth); `rubberduck\wood_hit_0*`, `kenney\impactWood_medium_*` (bones), `footstep_concrete_*`, `show\bsb_1345.flac` |
+| the lantern, lamp oil (`lantern_*`, `oil_*`) | `ropes\bsb_1271`, `0004.ogg`, `show\bsb_1340.ogg`, `0987`, `1343.flac` (fire), `glass\bsb_0487`, `0649.ogg`, `ways\bsb_0303.ogg`, `rubberduck\metal_hit_0*`, `kenney\impactMetal_light_*`, `library\swing_e_1.wav` |
+| the airs | `graves\yews_1051.flac`, `snow\bsb_1714.ogg` (the draught), `ore\bsb_1385`, `1387.ogg` (drops), `lake\bsb_1444.flac`, `snow\bsb_0359.ogg` (the prison's chain), noise |
 | the organist | VSCO 2 CE's organ (`music\samples\band\organ_full_*`, `organ_pedal_*`) |
+
+## What Low Water uses (wave 18)
+
+| Sound | Built from |
+| --- | --- |
+| the dam (`dam_break`, `dam_crack`, `dam_air`) | `woodcrack\crack*.flac`, `kenney\impactWood_heavy_*`, `rubberduck\wood_breaking_0*`, `wood_falling_0*`, `barn\bsb_0539.ogg` and `water\tree_creak.flac` (the groan), `bsb\bsb_3180.flac` (thunder), `mine\bsb_1634.ogg` (stones), `water\wave_01` to `04.flac`, `lake\bsb_2768.flac`, `library\fish_plop_a_*` (drops), `graves\bell_0830.flac`, noise |
+| the valley, thunder (`valley_air`, `thunder_far`) | `ranch\bsb_0908.ogg`, `snow\bsb_1714.ogg`; `bsb\bsb_3180.flac`, `snow\bsb_3115.flac` |
+| the flood, the scow, the sluice (`flood_air`, `scow_*`, `sluice_open`) | `lake\bsb_1444.flac`, `water\bsb_0651.ogg`, `water\wave_0*`, `library\logthud_v_*`, `oar_a_*`, `splash_a_*`, `ropes\bsb_1818`, `bsb_342*`, `kenney\impactPlank_medium_*`, `impactWood_heavy_*`, `impactMetal_medium_003.ogg`, `rubberduck\metal_slam_01.ogg`, `ways\bsb_0303.ogg`, `snow\bsb_0902.ogg` |
+| the bell in the water (`bell_drown`) | `graves\bell_0830.flac`, `ways\bsb_0304.ogg` |
+| Enoch Tarr (`tarr_*`) | `library\fish_splash_a_*`, `splash_a_*`, `lake\bsb_0491.ogg`, `kenney\footstep_wood_*`, `bsb\bsb_1103.ogg` (a man out of breath) |
+| the harpoon gun (`harpoon_*`) | the shot: `bsb\bsb_29*`, `bsb_3180.flac`, `rubberduck\metal_slam_01.ogg`, `ropes\bsb_1795`, `1820.ogg`; wood: `circus\bsb_2531.ogg`, `library\logthud_v_*`; a man: `library\sacrifice_stab_a_*`, `flesh\lowpunch_*`, `slap_0*`, `kenney\beltHandle1.ogg`; loading: `kenney\handleSmallLeather2`, `impactWood_medium_002`, `impactMetal_medium_001.ogg`, `rubberduck\metal_hit_01`, `metal_slam_01`, `hammer_03.ogg`, `ways\bsb_0303`, `ropes\bsb_1819`, `bsb\bsb_1236.ogg` |
+
+The layers, line by line, are in `sfx\wave-18-low-water\build.js`.

@@ -1,0 +1,13 @@
+{
+  "name": "harpoon_under",
+  "category": "wave-18-low-water",
+  "gain": 0.624,
+  "use": "the same with his head under water, in its place",
+  "variations": [
+    {
+      "file": "harpoon_under_1.wav",
+      "seconds": 1.123,
+      "peak_dbfs": -1
+    }
+  ]
+}

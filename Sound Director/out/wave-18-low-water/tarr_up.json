@@ -1,0 +1,18 @@
+{
+  "name": "tarr_up",
+  "category": "wave-18-low-water",
+  "gain": 0.603,
+  "use": "Tarr comes up and gasps (the water at 0, the breath at 0.24 s): the moment his gun is wet. Placed at him, reach 20 m",
+  "variations": [
+    {
+      "file": "tarr_up_1.wav",
+      "seconds": 1.599,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "tarr_up_2.wav",
+      "seconds": 1.599,
+      "peak_dbfs": -1
+    }
+  ]
+}

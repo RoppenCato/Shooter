@@ -1,0 +1,330 @@
+{
+  "about": "The wave-18-low-water sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The files are stored at the \"rate\" named with each, not at 48 kHz (they hold nothing above half of it). \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94). \"pair\": true is one sound in two halves: play both files at the same moment, 1 to the left, 2 to the right.",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "dam_break": {
+      "files": [
+        "dam_break_1.ogg",
+        "dam_break_2.ogg"
+      ],
+      "gain": 0.945,
+      "seconds": [
+        9.6,
+        9.6
+      ],
+      "peak_ms": [
+        2303,
+        2195
+      ],
+      "event": "Low Water: the dam breaks, once, when the last fuse has burned. Both files at the same moment, 1 to the left and 2 to the right (`pair`), at the ear. It lets go at 2.0 s, is whole at 2.4, reaches the first houses at 6.3 s, the church at 7.0, and is a river from 7.5. flood_air comes up from 7 s",
+      "rate": 24000,
+      "pair": true
+    },
+    "thunder_far": {
+      "files": [
+        "thunder_far_1.ogg",
+        "thunder_far_2.ogg"
+      ],
+      "gain": 0.101,
+      "seconds": [
+        5.074,
+        4.883
+      ],
+      "peak_ms": [
+        1208,
+        1641
+      ],
+      "event": "before the break: thunder a long way off, one every 40 to 90 s, at the ear. Never after the dam has gone",
+      "rate": 8000
+    },
+    "valley_air": {
+      "files": [
+        "valley_air_1.ogg"
+      ],
+      "gain": 0.05,
+      "seconds": [
+        26
+      ],
+      "peak_ms": [
+        2209
+      ],
+      "event": "Low Water, out of doors before the break: a grey morning, dry grass and a wind that has not made up its mind. A loop of 26 s with one side: play it twice. Out by 2 s into dam_break",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "dam_air": {
+      "files": [
+        "dam_air_1.ogg"
+      ],
+      "gain": 0.125,
+      "seconds": [
+        24
+      ],
+      "peak_ms": [
+        11651
+      ],
+      "event": "the dam close by: water that comes through, drops, timber under load. A loop of 24 s, placed at the foot of the dam (and on the crest at a third), reach 14 m: the nearer he is, the louder. None after the break",
+      "loop": true,
+      "rate": 16000
+    },
+    "flood_air": {
+      "files": [
+        "flood_air_1.ogg"
+      ],
+      "gain": 0.282,
+      "seconds": [
+        28
+      ],
+      "peak_ms": [
+        2934
+      ],
+      "event": "Low Water after the break, everywhere: slow water against walls, a wave now and then, timber that knocks. A loop of 28 s with one side: play it twice",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "scow_drift": {
+      "files": [
+        "scow_drift_1.ogg"
+      ],
+      "gain": 0.331,
+      "seconds": [
+        12
+      ],
+      "peak_ms": [
+        8746
+      ],
+      "event": "while the scow is under way: water along her side, her planks. A loop of 12 s, at the ear or placed at her, by her speed",
+      "loop": true,
+      "rate": 16000
+    },
+    "tarr_bubbles": {
+      "files": [
+        "tarr_bubbles_1.ogg"
+      ],
+      "gain": 0.227,
+      "seconds": [
+        6
+      ],
+      "peak_ms": [
+        222
+      ],
+      "event": "while Tarr swims under water: his bubbles. A loop of 6 s, placed where they rise, reach 18 m, never under 0.25: it is how the player follows him",
+      "loop": true,
+      "rate": 16000
+    },
+    "dam_crack": {
+      "files": [
+        "dam_crack_1.ogg",
+        "dam_crack_2.ogg",
+        "dam_crack_3.ogg",
+        "dam_crack_4.ogg"
+      ],
+      "gain": 0.513,
+      "seconds": [
+        1.1,
+        1.154,
+        1.663,
+        1.651
+      ],
+      "peak_ms": [
+        83,
+        46,
+        525,
+        274
+      ],
+      "event": "near the dam: 1 and 2 a beam cracks, 3 and 4 it only groans. One every 7 to 18 s, placed on its face, reach 20 m; the more fuse is burnt, the oftener (every 2 s in the end)",
+      "rate": 24000
+    },
+    "bell_drown": {
+      "files": [
+        "bell_drown_1.ogg",
+        "bell_drown_2.ogg",
+        "bell_drown_3.ogg"
+      ],
+      "gain": 0.224,
+      "seconds": [
+        3.607,
+        3.625,
+        3.667
+      ],
+      "peak_ms": [
+        93,
+        170,
+        1409
+      ],
+      "event": "the flooded town: the water moves the church bell. One every 6 to 15 s, placed at the belfry, reach 30 m",
+      "rate": 16000
+    },
+    "scow_pole": {
+      "files": [
+        "scow_pole_1.ogg",
+        "scow_pole_2.ogg",
+        "scow_pole_3.ogg"
+      ],
+      "gain": 0.214,
+      "seconds": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "peak_ms": [
+        508,
+        585,
+        189
+      ],
+      "event": "one push of the scow's pole, every 3 to 4 s while it is poled, placed at the man or at the ear",
+      "rate": 24000
+    },
+    "scow_bump": {
+      "files": [
+        "scow_bump_1.ogg",
+        "scow_bump_2.ogg",
+        "scow_bump_3.ogg"
+      ],
+      "gain": 0.777,
+      "seconds": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "peak_ms": [
+        14,
+        24,
+        16
+      ],
+      "event": "the scow meets a wall, a post or a roof: at the ear while he stands in it, by its speed (0.4 to 1)",
+      "rate": 24000
+    },
+    "sluice_open": {
+      "files": [
+        "sluice_open_1.ogg"
+      ],
+      "gain": 0.956,
+      "seconds": [
+        3.85
+      ],
+      "peak_ms": [
+        1983
+      ],
+      "event": "Tarr opens another sluice and the water climbs: the bar out at 0, the board up and stopped at 0.75 s, then the water. Placed at the sluice, reach 40 m, never under 0.4",
+      "rate": 24000
+    },
+    "tarr_dive": {
+      "files": [
+        "tarr_dive_1.ogg",
+        "tarr_dive_2.ogg"
+      ],
+      "gain": 0.717,
+      "seconds": [
+        1.457,
+        1.538
+      ],
+      "peak_ms": [
+        257,
+        327
+      ],
+      "event": "Tarr leaves his roof: started as his feet leave it, he meets the water at 0.21 s. Placed at him, reach 20 m",
+      "rate": 24000
+    },
+    "tarr_up": {
+      "files": [
+        "tarr_up_1.ogg",
+        "tarr_up_2.ogg"
+      ],
+      "gain": 0.603,
+      "seconds": [
+        1.599,
+        1.599
+      ],
+      "peak_ms": [
+        440,
+        85
+      ],
+      "event": "Tarr comes up and gasps (the water at 0, the breath at 0.24 s): the moment his gun is wet. Placed at him, reach 20 m",
+      "rate": 24000
+    },
+    "harpoon_shot": {
+      "files": [
+        "harpoon_shot_1.ogg",
+        "harpoon_shot_2.ogg"
+      ],
+      "gain": 0.795,
+      "seconds": [
+        1.317,
+        1.317
+      ],
+      "peak_ms": [
+        26,
+        18
+      ],
+      "event": "the harpoon gun fires, at the ear (his own) or placed",
+      "rate": 32000
+    },
+    "harpoon_under": {
+      "files": [
+        "harpoon_under_1.ogg"
+      ],
+      "gain": 0.624,
+      "seconds": [
+        1.123
+      ],
+      "peak_ms": [
+        57
+      ],
+      "event": "the same with his head under water, in its place",
+      "rate": 24000
+    },
+    "harpoon_wood": {
+      "files": [
+        "harpoon_wood_1.ogg",
+        "harpoon_wood_2.ogg"
+      ],
+      "gain": 0.7,
+      "seconds": [
+        0.33,
+        0.324
+      ],
+      "peak_ms": [
+        22,
+        8
+      ],
+      "event": "the harpoon goes into wood and stands there trembling; into a wall of stone axe_stone or the usual; into water ball_water. Placed, reach 14 m",
+      "rate": 32000
+    },
+    "harpoon_man": {
+      "files": [
+        "harpoon_man_1.ogg",
+        "harpoon_man_2.ogg"
+      ],
+      "gain": 0.882,
+      "seconds": [
+        0.34,
+        0.337
+      ],
+      "peak_ms": [
+        13,
+        13
+      ],
+      "event": "the harpoon into a man, with his own cry on top. Placed, reach 14 m",
+      "rate": 32000
+    },
+    "harpoon_load": {
+      "files": [
+        "harpoon_load_1.ogg"
+      ],
+      "gain": 0.479,
+      "seconds": [
+        1.511
+      ],
+      "peak_ms": [
+        1466
+      ],
+      "event": "loaded, 1.5 s: the iron lifted, into the barrel at 0.35, home at 1.0, the hammer back at 1.45 s. At the ear; play it so the last click falls when it can fire",
+      "rate": 24000
+    }
+  }
+}

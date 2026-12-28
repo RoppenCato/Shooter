@@ -747,3 +747,6 @@ Pushing at an edge in the air, up to 0.46 m over his feet, he goes over it by hi
 **All Souls** (level 9, built before Low Water: Robin, 2026-12-28, "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon."; the plan is `docs\plan-two-levels.md`, the rules `src\data\night.js`, the undertaker `src\data\bosses.js`). A yard with iron gates, six crypts, a dungeon
 on two floors, the cathedral over it. His lantern (F) is the light he can trust. Events: `lantern` { on }, `rises` { id, x, y, z } (1.6 s until he stands), `fright` { what, x, y, z, from, to, time } (slam 0.7 s, crows 5, candles 3.2 farthest first, ghost 4, lid 1.2, knock 2.4, breath 2.6, bell 6; at least 9 s apart), and
 Pell's `boss`: enter (when the lid is shut), creak (1.25 s before he is out), step, load, dark. Sounds: `out\wave-19-all-souls\`.
+
+**Low Water** (level 8, built after All Souls; the plan is `docs\plan-two-levels.md`): a dry town under a timber dam; he burns fuses, the dam breaks while he stands on it, and he goes back over the flooded roofs in a scow; Enoch Tarr dives, opens sluices, and has the harpoon gun. Sounds: `out\wave-18-low-water\`.
+**The two songs wait for Robin's pick** (three candidates each); until then neither level has a song from me.
