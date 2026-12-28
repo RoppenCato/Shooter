@@ -3,10 +3,10 @@
 **On Robin's word of the day before, in his chat with Hank, SD: "Download sounds you need"** (Robin, 2026-12-27). I take it as his yes for the
 sounds a new request needs, as long as they are free, need no sign-in and are listed for him; he can take it back with a word.
 
-34 recordings, 37.2 MB. 33 are from BigSoundBank (https://bigsoundbank.com), each from `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`; one is from
-OpenGameArt. **Licence: CC0 all of them, free for any use, no credit needed**, read on each one's own page. No sign-in and nothing accepted. The whole
-files are kept in `work\bsb\show\`, `work\bsb\gate\` and `work\oga-ooh\` on this PC (not in the repository); the parts a sound uses are in `show\` and
-`wells\` beside this file (the long ones cut and stored as FLAC).
+45 recordings, 44.0 MB. 42 are from BigSoundBank (https://bigsoundbank.com), each from `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`; three are from
+OpenGameArt (one voice, two of a bear). **Licence: CC0 all of them, free for any use, no credit needed**, read on each one's own page. No sign-in and nothing accepted. The whole
+files are kept in `work\bsb\show\`, `work\bsb\gate\`, `work\bsb\acts\`, `work\oga-ooh\` and `work\oga-bear\` on this PC (not in the repository); the parts a sound uses are in `show\`,
+`wells\` and `acts\` beside this file (the long ones cut and stored as FLAC).
 
 ## The show in the great tent
 
@@ -54,7 +54,27 @@ used in `crowd_ooh` and `crowd_gasp` (`show\oga_oooo.ogg`).
 | 1539 | Barn lock, unlocking | Joseph Sardin | 87 KB | `gate_open` |
 | 1540 | Barn lock, locking | Joseph Sardin | 76 KB | `gate_close`, `show_rope`, `winch_stop` |
 
+## The acts in the great tent: the curtain, the horses, the lions
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0611 | Horse Gallop | Joseph Sardin | 246 KB | not used |
+| 0658 | Cat complaining | Joseph Sardin | 1.4 MB | not used |
+| 1633 | Flag in the Wind #2 | Joseph Sardin | 1.9 MB | `curtain_up` |
+| 1789 | Flag #3 | Joseph Sardin | 236 KB | not used |
+| 1850 | Horse gallop, tall grass | Joseph Sardin | 2.7 MB | not used |
+| 1881 | Cat roar #1 | Joseph Sardin | 43 KB | `lion_growl` |
+| 1882 | Cat roar #2 | Joseph Sardin | 35 KB | `lion_growl` |
+| 1883 | Cat roar #3 | Joseph Sardin | 35 KB | `lion_growl` |
+| 1884 | Cat roar #4 | Joseph Sardin | 33 KB | `lion_growl` |
+
+Two more, from OpenGameArt (https://opengameart.org/content/bear-growls): `bear.zip`, "Bear Growls", two growls of a real bear recorded by the U.S. Fish & Wildlife
+Service, put there by AntumDeluge, CC0, 113 KB; used in `lion_growl` (`acts\bear_01.flac`, `bear_02.flac`).
+
 ## Looked for and not found
+
+A lion: Freesound asks for a sign-in, the others for money or do not say whose recording it is.
+
 
 A crowd that says "oooh" or draws its breath, free and without a sign-in. What there is asks for a sign-in (Freesound), a credit line
 (CC BY) or money; none was taken.

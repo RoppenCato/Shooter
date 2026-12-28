@@ -1,0 +1,19 @@
+{
+  "curtain_up": {
+    "target": -12,
+    "max": 2.8,
+    "use": "level 6: the curtain goes up as the rope is pulled; started with the pull. It is made as heard from the band's balcony, 43 m away, where he always stands: play it at its full gain with no distance law, only a little to the side it lies on"
+  },
+  "mare_canter": {
+    "target": -16,
+    "max": 5,
+    "loop": true,
+    "use": "level 6: ONE white horse at a canter, eight strides of 0.62 s, a loop of 4.96 s. Placed at the horse, reach 7 m. Best three copies, one a horse, each begun at its own place in the stride (NOTES.md); one copy at the nearest horse is enough"
+  },
+  "lion_growl": {
+    "target": -9,
+    "max": 1.4,
+    "even": true,
+    "use": "level 6: a lion growls as he crouches before the leap; started with the crouch, loudest as he springs. Placed at the lion, reach 9 m; seldom (NOTES.md), never the same file twice"
+  }
+}

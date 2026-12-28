@@ -1,0 +1,55 @@
+{
+  "about": "The wave-14-acts sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "curtain_up": {
+      "files": [
+        "curtain_up_1.ogg"
+      ],
+      "gain": 0.232,
+      "seconds": [
+        2.708
+      ],
+      "peak_ms": [
+        1109
+      ],
+      "event": "level 6: the curtain goes up as the rope is pulled; started with the pull. It is made as heard from the band's balcony, 43 m away, where he always stands: play it at its full gain with no distance law, only a little to the side it lies on"
+    },
+    "mare_canter": {
+      "files": [
+        "mare_canter_1.ogg"
+      ],
+      "gain": 0.16,
+      "seconds": [
+        4.96
+      ],
+      "peak_ms": [
+        4126
+      ],
+      "event": "level 6: ONE white horse at a canter, eight strides of 0.62 s, a loop of 4.96 s. Placed at the horse, reach 7 m. Best three copies, one a horse, each begun at its own place in the stride (NOTES.md); one copy at the nearest horse is enough",
+      "loop": true,
+      "rate": 24000
+    },
+    "lion_growl": {
+      "files": [
+        "lion_growl_1.ogg",
+        "lion_growl_2.ogg",
+        "lion_growl_3.ogg"
+      ],
+      "gain": 0.347,
+      "seconds": [
+        1.284,
+        1.332,
+        1.228
+      ],
+      "peak_ms": [
+        541,
+        587,
+        543
+      ],
+      "event": "level 6: a lion growls as he crouches before the leap; started with the crouch, loudest as he springs. Placed at the lion, reach 9 m; seldom (NOTES.md), never the same file twice"
+    }
+  }
+}

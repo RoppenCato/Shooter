@@ -1,0 +1,23 @@
+{
+  "name": "lion_growl",
+  "category": "wave-14-acts",
+  "gain": 0.347,
+  "use": "level 6: a lion growls as he crouches before the leap; started with the crouch, loudest as he springs. Placed at the lion, reach 9 m; seldom (NOTES.md), never the same file twice",
+  "variations": [
+    {
+      "file": "lion_growl_1.wav",
+      "seconds": 1.284,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lion_growl_2.wav",
+      "seconds": 1.332,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lion_growl_3.wav",
+      "seconds": 1.228,
+      "peak_dbfs": -1
+    }
+  ]
+}

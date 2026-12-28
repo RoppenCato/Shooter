@@ -650,6 +650,8 @@ down, the audience cheers, Quill laughs; then he flies over the rings on the swi
 700 KB. How each sound plays, with the times: its `NOTES.md`. The song there is the level's, Paper Teeth; the organ is not heard so far off.
 In the game since the same day (`bigTent` and `PLAY` in `src\audio\sound.js`): the rings 0.3 s apart, the swings down in 3.4 s, a swing's rope 8 or 9 m (gravity 20: about 1.05 s from its end to its lowest
 point), the crowd's "oooh" only while no outlaw within 45 m has him in sight. Outside, the murmur at a fifth, dull, gone 20 m off.
+The acts (`wave-14-acts`): the curtain goes up in 2.0 s from the pull, 43 m from the balcony where he stands; three white horses at 8.1 m round the middle ring, a stride of 0.62 s, 0.37 of a stride apart; a lion
+through each side ring, a leap every 2.6 s.
 
 **Real recordings under old names**: `train_engine` (9.6 s now), `train_whistle`, `horse_step`, `horse_stamp`, `horse_paw`,
 `bush_shake`, `lake_bed`, `lake_bird`, `water_wheel`, `copper_boil`, `steam_off`: new files and new gains, no change in the

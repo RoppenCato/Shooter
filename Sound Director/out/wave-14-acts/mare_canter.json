@@ -1,0 +1,13 @@
+{
+  "name": "mare_canter",
+  "category": "wave-14-acts",
+  "gain": 0.16,
+  "use": "level 6: ONE white horse at a canter, eight strides of 0.62 s, a loop of 4.96 s. Placed at the horse, reach 7 m. Best three copies, one a horse, each begun at its own place in the stride (NOTES.md); one copy at the nearest horse is enough",
+  "variations": [
+    {
+      "file": "mare_canter_1.wav",
+      "seconds": 4.96,
+      "peak_dbfs": -1
+    }
+  ]
+}

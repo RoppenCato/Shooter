@@ -1,0 +1,13 @@
+{
+  "name": "curtain_up",
+  "category": "wave-14-acts",
+  "gain": 0.232,
+  "use": "level 6: the curtain goes up as the rope is pulled; started with the pull. It is made as heard from the band's balcony, 43 m away, where he always stands: play it at its full gain with no distance law, only a little to the side it lies on",
+  "variations": [
+    {
+      "file": "curtain_up_1.wav",
+      "seconds": 2.708,
+      "peak_dbfs": -1
+    }
+  ]
+}
