@@ -127,6 +127,12 @@ date. A number he has not judged is marked "pending".
 25. **A tool that cries wolf hides the wolf.** On the first level one rides into, the wanderer took the cable's lower station for home and called
     every place in the town a trap; in the same list stood a true one: who fell off the cliff lay alive on the unseen ground with no way up.
     Rule: when a checking tool lists what cannot be right, mend the tool before reading on; and a level one can fall out of has a test that throws him off.
+26. **A lock is only as good as the wall beside it.** The longer levels hang on keys, and three locks could be passed: a gap of 1.9 m at the end of the
+    circus's fence, a nailed door that stood before its steps and not in its doorway, a bell rung through the shut church door. The pictures looked right,
+    every test was green, and one of them was green only because of a hole. Rule: for every lock a test shuts that one, opens all the others, and
+    asks whether a man can come to both sides (`test/locks.test.js`); what one pulls is never had through a wall (`test/pulls.test.js`).
+27. **What is hidden may be hard to reach, never hard to recognise.** Robin searched a whole hotel for a star in "the trunk"; six trunks looked alike. Rule: the
+    thing itself shows it (light under the lid), the key that works everywhere opens it, and a hint counts stairs, not floors.
 
 ## Harvested
 
@@ -136,3 +142,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-27: lessons 15 to 18, from taking in Virgil, AD's art (the template's mistakes 114 to 117, and two lines in its `CHANGELOG.md`).
 - 2026-12-27: lesson 22, from Virgil, AD's circus (the template's mistake 122).
 - 2026-12-27: lesson 23, from the menu he turned down (the template's mistake 123).
+- 2026-12-28: lessons 26 and 27, from the longer levels (the template's mistakes 124 and 125).

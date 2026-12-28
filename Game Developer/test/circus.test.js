@@ -105,6 +105,12 @@ describe('the paper circus', () => {
     const g = createGame(level, { seed: 1, difficulty: 'normal' });
     const s = [level.spawn.x, level.spawn.y, level.spawn.z];
     const bad = [];
+    // The gate key's man stands on this side of the show gate, and the Grand Tent beyond it.
+    const way = (id) => { const e = g.enemies.find((q) => q.id === id); return wayEnd(g.nav, s, [e.x, e.y, e.z]); };
+    expect(way(g.enemies.find((e) => e.carries === 'key-gate').id)).toBeLessThan(1);
+    expect(way('grand-ring')).toBeGreaterThan(1);
+    expect(way('first'), 'the crooked house is shut until Quill runs there').toBeGreaterThan(1);
+    for (const d of g.doors) if (d.locked && !d.fall) springOpen(g, d.id, 'test', []);
     // Behind the curtain once the show has begun; up on the platforms by their ladders, and the star by the swings (test/show.test.js).
     for (const id of level.show.opens) springOpen(g, id, 'show', []);
     const climb = new Set(['perch', 'grand-perch', 'grand-tower']);

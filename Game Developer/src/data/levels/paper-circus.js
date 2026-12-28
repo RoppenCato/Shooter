@@ -44,6 +44,8 @@ for (let i = 0; i < 37; i++) {
 for (let i = 0; i < 18; i++) panel(-51 + i * PANEL, NORTH, 180);
 // The fence between the fair and the Grand Tent, with the show gate in the middle of it.
 for (let i = 0; i < 8; i++) for (const s of [-1, 1]) panel(s * (6.4 + i * PANEL), -60, 180);
+// The last 1.9 m to the side fences: a panel behind the others. (Until 2026-12-28 one walked round the locked gate there; a bot found it.)
+for (const s of [-1, 1]) panel(s * 50.3, -60.25, 180);
 
 const TREES = ['tree-red', 'tree-gold', 'tree-night'];
 const trees = [
@@ -214,7 +216,7 @@ export default {
     { id: 'show-gate', at: [0, -60], width: 6.4, height: 4.2, along: 'x', locked: 'gate', stays: true, hint: 'The show gate is locked. The stage manager has the key, in the tent behind you.' },
     { id: 'crooked-front', at: [28, -1.1], y: 0.62, width: 2.6, height: 2.7, along: 'x', locked: 'crooked', stays: true, hint: 'Closed tonight. Something is laughing in there.' },
     { id: 'crooked-side', at: [32.3, -1.2], y: 0.0, width: 2.4, height: 2.9, along: 'x', locked: 'crooked', stays: true, hint: 'Closed tonight. Something is laughing in there.' },
-    { id: 'crooked-back', at: [34.2, -20.2], y: 0.3, width: 2.8, height: 3.1, along: 'x', locked: 'crooked', stays: true, hint: 'Nailed shut from within.' },
+    { id: 'crooked-back', at: [33.4, -17.98], y: 1.24, width: 1.42, height: 2.7, along: 'x', locked: 'crooked', stays: true, hint: 'Nailed shut from within.' },
   ],
   pulls: [{ id: 'show-rope', in: 'grand', at: [0, 24.5], y: G.band + 1.35, text: 'Begin the show', sound: 'rope' }],
   show: {

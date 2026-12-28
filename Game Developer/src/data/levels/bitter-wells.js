@@ -32,7 +32,7 @@ export default {
   ear: { church: [-2.6, -198, 7.6, -172.4], court: [-21.1, -193.2, -1.9, -175.3], wells: [[0, 0.6, 2], [-2, 0.8, -156], [-12.4, 0.8, -184.4]] },
   goal: { type: 'boss', enemy: 'boss', said: "Lets the other man draw first. Six shots, and then he has to load." },
   parts: [
-    { said: 'Find Big Lem in the saloon. He has the key to the hotel', done: { key: 'brass' } },
+    { said: 'Find Big Lem in the saloon. He has the key to the hotel', done: [{ key: 'brass' }, { at: [-11.5, -25.2, 11.5, -11, 0, 14] }] }, // or in by the balcony, up the stairs outside
     { said: 'Go into the hotel. The paymaster is on the top floor', done: { key: 'iron' } },
     { said: 'His key opens the freight office, north of the hotel', done: { open: 'freight-door1' } },
     { said: 'Find the gate key in the freight office', done: { key: 'gate' } },

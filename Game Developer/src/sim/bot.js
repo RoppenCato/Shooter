@@ -67,7 +67,7 @@ export function botInput(g, bot, dt) {
   const armed = GUNS.some(has);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
 
-  const near = armed || !w.owned.knife || !w.mag.knife ? null : g.enemies.filter((e) => e.alive && !e.peaceful && Math.abs(e.y - p.y) < 0.8 && Math.hypot(e.x - p.x, e.z - p.z) < 6 && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
+  const near = armed || !w.owned.knife || !w.mag.knife ? null : g.enemies.filter((e) => e.alive && !e.peaceful && !(bot.avoid[`knife ${e.id}`] > g.t) && Math.abs(e.y - p.y) < 0.8 && Math.hypot(e.x - p.x, e.z - p.z) < 6 && clearLine(g.world, ex, ey, ez, e.x, e.y + 1.2, e.z)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0];
 
   const mark = target ? null : starMark(g, bot, ex, ey, ez);
   if (near) {
@@ -78,6 +78,10 @@ export function botInput(g, bot, dt) {
     bot.yaw = turnToward(bot.yaw, wantYaw, bot.turn * dt);
     bot.pitch = turnToward(bot.pitch, Math.atan2(near.y + 1.2 - ey, d), bot.turn * dt);
     input.fwd = d > 1.1 ? 1 : 0;
+    // Behind a counter he is not to be had: after three seconds it leaves him be and goes for rounds (the circus's sweets stall, 2026-12-28).
+    bot.rush = d < 1.9 || bot.rushAt !== near.id ? 0 : (bot.rush ?? 0) + dt;
+    bot.rushAt = near.id;
+    if (bot.rush > 3) bot.avoid[`knife ${near.id}`] = g.t + 20;
     if (d < 1.9 && w.current === 'knife' && Math.abs(turnToward(bot.yaw, wantYaw, 9) - bot.yaw) < 0.2) {
       input.fire = true;
       input.firePressed = w.cool <= 0 && !w.snap;
