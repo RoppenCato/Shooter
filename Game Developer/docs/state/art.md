@@ -583,6 +583,10 @@ Pictures: `docs/shots/84-train-saloon-car.jpg`, `85-train-coach.jpg`, `183` to `
 
 ## The hotel in the mountains: Virgil, AD's old mansion (`assets/models/queen/`, copied 2026-12-27 from his `out\canyon-queen`)
 
+**The forecourt** (Virgil, AD, 2026-12-28, commit 20609c8; `queen/court.js`, called from `queen.js`; `queen/court-NOTES.md`): a paved ring round the fountain and a drive from the bridge, the fountain with a lady who pours, two round beds,
+lavender, a rose garden, a croquet lawn, flagged paths. It stops nobody. `queen.js` draws the fountain's five stone boxes; its water box is still the game's. **The fountain's place stands in `court.js` too (`C`): whoever moves it tells Virgil, AD.**
+Wild sage keeps off (`onCourt`, read by `land.js`). The heaviest view, from the balcony, 713 000 triangles by Virgil, AD's count. Picture: 255.
+
 Robin, 2026-12-27, in Virgil, AD's chat, of his four looks: "Yeah do 4". The hotel is drawn by his code now
 (16 files, the still light `light.bin`, the hour `sky.json`): brown brick, weathered boards, steep shingle
 roofs, a square tower with a lit room, ivy; and every room of parts 1 to 3 dressed. The level's hour is his

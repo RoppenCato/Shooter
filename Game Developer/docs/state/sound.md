@@ -32,6 +32,7 @@ works.
 | --- | --- | --- |
 | `step_dirt` | `footstep`, any ground that is not wood | a crouched step is the same file at a quarter |
 | `step_planks` | `footstep` on floor, planks, roof or post | the same |
+| `step_stone` (asked of Hank, SD 2026-12-28; `step_dirt` till it is there) | `footstep` on stone | `onStone` in `sound.js`: a thing of stone, the rock floor of a cave or a dungeon, or ground the level calls paved (`air.stone`). `outlaw_step_stone` the same for an outlaw's boot |
 | `jump` | `jump` | |
 | `land` | `land` | scaled by the speed of the fall, full from 10 m/s |
 | `door_open`, `door_close` | `door`, open or shut | at the ear when the player works it; from the doorway when an outlaw does. Half a second late when the door was unlocked in the same moment, so the key is heard first |

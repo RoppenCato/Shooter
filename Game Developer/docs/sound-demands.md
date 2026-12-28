@@ -267,3 +267,9 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | The valley's air, the dam at work, its cracks, the break, the flood, the drowned bell, the sluice, the scow, the harpoon gun, Tarr in the water | see `docs/state/sound.md` | **in**, wave-18-low-water |
 | The bridge that comes down (the flume's last piece, 12 m of planks on two ropes) | he turns the winch: 2 s of rope and drum, then it lands on stone | **in, 2026-12-28** (`bridge_rope`, `bridge_land`) |
 | The song | from the start; it goes as the fuse burns and is back when the scow moves | three to pick from (`out\music\low-water-a`, `-b`, `-c`); then the one he picks at full length |
+
+## Every level (2026-12-28)
+
+| What | When | Now |
+| --- | --- | --- |
+| A boot on stone, his (`step_stone`) and an outlaw's (`outlaw_step_stone`) | crypts, dungeons, the cathedral, the hotel's cellar and forecourt, the caves | asked; the step on earth stands in |

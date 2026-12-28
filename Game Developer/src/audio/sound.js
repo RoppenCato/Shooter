@@ -1749,6 +1749,16 @@ export function makeSound(opts = {}) {
     }
     return in_;
   };
+  /**
+   * Does a boot come down on stone here? A thing of stone, the rock of a cave or a dungeon cut into the land, or ground
+   * the level says is paved (`air.stone`: rings [x, z, r] and squares [x0, z0, x1, z1]). Bare rock out of doors is not: it lies under dust.
+   */
+  const onStone = (g, mat, x, y, z) => {
+    if (mat === 'stone') return true;
+    if (mat === 'rock') return (g.level.land?.caves ?? []).some((c) => inRect(c.rect, x, z) && y > c.y - 0.5 && y < c.top);
+    if (mat !== 'ground') return false;
+    return (g.level.air?.stone ?? []).some((s) => (s.length === 3 ? Math.hypot(x - s[0], z - s[1]) < s[2] : inRect(s, x, z)));
+  };
   // The brake on the ore cart's wheels: it grinds until the cart stands, and is let go in 0.05 s.
   let grinds = null;
   function grind(on) {
@@ -2546,6 +2556,8 @@ export function makeSound(opts = {}) {
       if (ev.mat === 'hay' && sample('step_hay', { gain: k })) return;
       if (g.level.snow && !riding(g) && !covered(g) && sample('step_snow', { gain: k })) return;
       if (wood && overWater(g) && sample('step_bridge', { gain: k })) return;
+      // Stone: asked of Hank, SD; until his file is there it is the step on earth.
+      if (SAMPLES.step_stone && onStone(g, ev.mat, g.player.x, g.player.y, g.player.z) && sample('step_stone', { gain: k })) return;
       if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
       if (wood) tone({ dur: 0.07, gain: 0.14 * k, from: 150, to: 80 });
@@ -3107,7 +3119,9 @@ export function makeSound(opts = {}) {
         }
         if (nearer >= STEPS_HEARD) return;
         const below = raycast(g.world, at[0], at[1] + 0.4, at[2], 0, -1, 0, 3, true);
-        const name = below && BULLET_WOOD.has(below.box.mat) && SAMPLES.outlaw_step_wood ? 'outlaw_step_wood' : 'outlaw_step';
+        const mat = below?.box.mat;
+        const name = BULLET_WOOD.has(mat) && SAMPLES.outlaw_step_wood ? 'outlaw_step_wood'
+          : SAMPLES.outlaw_step_stone && onStone(g, mat, at[0], at[1], at[2]) ? 'outlaw_step_stone' : 'outlaw_step';
         const n = SAMPLES[name]?.files.length ?? 0;
         if (!n) return;
         const last = stepLast.get(id) ?? -1;

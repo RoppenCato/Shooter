@@ -230,6 +230,7 @@ export default {
   air: {
     slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
     bridge: [[-3, -4, 3, 18]],
+    stone: [[0, -15, 8], [-3, -27, 3, -4]], // the forecourt's paving (Virgil, AD): the ring round the fountain [x, z, r] and the drive; a boot rings there
     calm: [[-45, -73, 45, -15], [-29, -15, 29, -9], [-25, -79, 25, -73]], // on the mesa, more than 5 m from a rim: no gusts
     under: { rect: [-50, -84.7, 50, -4], below: TOP - 0.5 }, // under the mesa's top: the cellar inside `cellar`, a tunnel elsewhere
     cellar: [-23, -56, 23, -30],
