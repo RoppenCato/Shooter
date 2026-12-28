@@ -395,7 +395,7 @@ function frame(real) {
       n += 1;
     }
     if (n === 8) acc = 0;
-    sound.clock(g.t + acc, g);
+    sound.clock(g.t + acc, g, t);
     if (g.level.train) view.setJoint(sound.joint());
   }
   song(waiting);

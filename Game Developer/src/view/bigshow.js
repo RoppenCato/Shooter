@@ -21,7 +21,7 @@ import { light } from '../../assets/models/circus/light.js';
 import { PLACE } from '../../assets/models/circus/circus.js';
 import { circusSign as sign } from '../../assets/models/circus/signs.js';
 import { BIG } from '../data/bigshow.js';
-import { SHOW } from '../data/show.js';
+import { ACTS, SHOW } from '../data/show.js';
 import { barAt } from '../sim/show.js';
 
 const PI = Math.PI;
@@ -476,8 +476,8 @@ export function buildBigShow(level, real, { plans, low = false, show: acts }) {
   group.add(rings.group);
   const spin = new THREE.Matrix4();
   level.show.fires.forEach((f, k) => rings.set(k, spin.makeRotationY(f.along === 'x' ? PI / 2 : 0).scale(new THREE.Vector3().setScalar(f.r / 1.28)).setPosition(f.x, f.y, f.z)));
-  const horses = acts.gallop([0.2, 0.42, 0.72].map((late, i) => ({ at: [hx, 0.03, hz], r: 8.1, late, k: 1.08 - i * 0.03, rider: i === 0 })));
-  const lions = acts.leaps([-1, 1].map((s) => ({ at: [hx + s * 21.7, 1.05, hz], half: 3.7, high: 0.9, k: 0.8, late: s < 0 ? 0 : 0.35 })));
+  const horses = acts.gallop(ACTS.mares.late.map((late, i) => ({ at: [hx, 0.03, hz], r: ACTS.mares.r, every: ACTS.mares.every, late, k: 1.08 - i * 0.03, rider: i === 0 })));
+  const lions = acts.leaps([-1, 1].map((s, i) => ({ at: [hx + s * ACTS.lions.aside, ACTS.lions.y, hz], half: ACTS.lions.half, every: ACTS.lions.every, high: 0.9, k: 0.8, late: ACTS.lions.late[i] })));
   const FLY = [[-21.7, -7.4, 7.5], [21.7, -7.4, 7.5]];
   const fly = acts.swings(FLY.map(([, , rope]) => ({ rope, flyer: true })));
   for (const q of [horses, lions, fly]) group.add(q.group);

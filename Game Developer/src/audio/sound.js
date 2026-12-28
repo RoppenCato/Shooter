@@ -9,6 +9,7 @@ import { ARMS, breakMoments } from '../data/arms.js';
 import { PLAYER } from '../data/player.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
 import { headshots } from '../data/feel.js';
+import { ACTS, lionAt, mareAt } from '../data/show.js';
 import { STEP as TICK } from '../sim/game.js';
 import { raycast, clearLine } from '../sim/collide.js';
 import { LEVELS } from '../data/levels/index.js';
@@ -445,8 +446,11 @@ export function makeSound(opts = {}) {
     noise({ when, dur: 0.03, gain: s % 2 === 0 ? 0.05 : 0.022, type: 'highpass', from: 7000 });
   }
 
-  /** The game's clock, once a frame while it runs: lays the drum's next hits a little ahead on the sound's clock. */
-  function clock(gameT, g) {
+  /**
+   * The game's clock, once a frame while it runs: lays the drum's next hits a little ahead on the sound's clock. `seenT` is
+   * the picture's own clock, for what moves by that one.
+   */
+  function clock(gameT, g, seenT = gameT) {
     if (!ready()) return;
     horses();
     // Where the game's own clock stands on the sound's clock. Kept with the drum off too: the reload is laid by it.
@@ -477,7 +481,7 @@ export function makeSound(opts = {}) {
     else if (lake) lakeStop();
     if (g.level.ear?.carousel) fairground(g, now);
     else if (fair) fairStop();
-    if (g.level.show && g.level.ear?.grand) bigTent(g, now);
+    if (g.level.show && g.level.ear?.grand) bigTent(g, now, seenT);
     else if (tent) tentStop();
     if (g.level.ear?.church) wells(g, now);
     else if (mission) missionStop();
@@ -977,7 +981,7 @@ export function makeSound(opts = {}) {
   const AIR_OF = { open: [1, 0, 0, 0], slot: [0.4, 1, 0, 0], bridge: [1.4, 0, 0, 0], roof: [0.06, 0, 1, 0], cellar: [0, 0, 0.6, 0], tunnel: [0, 0, 0, 1] };
   let peak = null;
   const inRect = (r, x, z) => x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3];
-  function airLoop(name, when, twice) {
+  function airLoop(name, when, twice, start = 0) {
     const buf = bank[name]?.[0];
     if (!buf) return null;
     const gn = ctx.createGain();
@@ -986,7 +990,7 @@ export function makeSound(opts = {}) {
     if (pan) gn.connect(pan).connect(around);
     else gn.connect(around);
     const srcs = [];
-    for (const [side, rate, from] of twice ? [[-1, 1, 0], [1, 0.94, buf.duration / 2]] : [[0, 1, 0]]) {
+    for (const [side, rate, from] of twice ? [[-1, 1, 0], [1, 0.94, buf.duration / 2]] : [[0, 1, start]]) {
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
@@ -999,7 +1003,7 @@ export function makeSound(opts = {}) {
       src.start(when, from);
       srcs.push(src);
     }
-    opts.heard?.push(`${name} loop${twice ? ' twice' : ''}`);
+    opts.heard?.push(`${name} loop${twice ? ' twice' : ''}${start ? ` from ${start.toFixed(2)}` : ''}`);
     return { srcs, gn, pan };
   }
   function peakStop() {
@@ -1253,7 +1257,7 @@ export function makeSound(opts = {}) {
   const GASP = 5; // metres a second downward before the audience draws its breath
   function tentStop() {
     if (!tent) return;
-    const all = [tent.air, tent.bed, tent.winch, tent.wind, ...tent.fires].filter(Boolean);
+    const all = [tent.air, tent.bed, tent.winch, tent.wind, ...tent.fires, ...tent.mares.map((m) => m?.l)].filter(Boolean);
     tent = null;
     for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
     setTimeout(() => {
@@ -1267,9 +1271,58 @@ export function makeSound(opts = {}) {
   const inTent = (g) => !!g.level.ear?.grand && inRect(g.level.ear.grand, g.player.x, g.player.z);
   /** The audience is heard best when it is a show: not while anybody has him in sight. */
   const quietHouse = (g) => inTent(g) && !g.enemies.some((e) => e.alive && e.state === 'combat' && Math.hypot(e.x - g.player.x, e.z - g.player.z) < 45);
-  function bigTent(g, now) {
+  /**
+   * The horses and the lions (Hank, SD's wave-14-acts): they go by the picture's clock `t`, so each hoof falls as it is seen.
+   * One loop for each horse, begun where her stride is; one growl now and then, from the lion nearest to him.
+   */
+  function theActs(g, now, t, inside, cx, cz) {
     const p = g.player;
-    if (!tent) tent = { air: null, bed: null, dull: null, winch: null, wind: null, fires: [null, null], loud: 0, moving: false, side: 0, ooh: 0, seen: new Set(), gasped: false };
+    const M = ACTS.mares;
+    for (let i = 0; i < M.late.length; i++) {
+      let m = tent.mares[i];
+      if (!m && !inside) continue;
+      const [x, z] = mareAt(i, t);
+      const w = placed(g, [cx + x, 0.9, cz + z], 7);
+      const far = Math.hypot(cx + x - p.x, cz + z - p.z);
+      const long = bank.mare_canter?.[0]?.duration;
+      if (!long) return;
+      const strides = Math.round(long / M.stride);
+      const want = (at) => ((((at / M.stride + M.apart * i) % strides) + strides) % strides) * M.stride;
+      if (m) {
+        // How far the loop is from where her feet are; begun again when that shows, while she is far off or a round later.
+        const off = want(t) - ((m.from + now - m.at) % long);
+        const apart = Math.abs(off - long * Math.round(off / long));
+        if (apart < 0.1) m.since = now;
+        else if (now - m.at > 2 && (w.k < 0.3 || now - m.since > M.every)) {
+          m.l.gn.gain.setTargetAtTime(0, now, 0.03);
+          for (const s of m.l.srcs) s.stop(now + 0.2);
+          m = null;
+        }
+      }
+      if (!m) {
+        const from = want(t + 0.03);
+        const l = airLoop('mare_canter', now + 0.03, false, from);
+        if (!l) return;
+        m = tent.mares[i] = { l, from, at: now + 0.03, since: now };
+      }
+      m.l.gn.gain.setTargetAtTime(inside ? SAMPLES.mare_canter.gain * w.k * Math.min(1, Math.max(0, (25 - far) / 5)) : 0, now, 0.1);
+      m.l.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.06);
+    }
+    if (!inside || now < tent.growl) return;
+    // The lion nearest to him, as he begins to crouch: loudest just before he springs.
+    let best = null;
+    for (const i of [0, 1]) {
+      const [x, since] = lionAt(i, t);
+      const d = Math.hypot(cx + x - p.x, cz - p.z);
+      if (!best || d < best.d) best = { d, since, at: [cx + x, ACTS.lions.y + 0.6, cz] };
+    }
+    if (best.d > 25 || best.since > 0.1) return;
+    const w = placed(g, best.at, 9);
+    if (sample('lion_growl', { land: (peak) => Math.max(0, 0.7 - best.since - peak), gain: w.k, pan: w.pan })) tent.growl = now + 9 + 9 * Math.random();
+  }
+  function bigTent(g, now, t) {
+    const p = g.player;
+    if (!tent) tent = { air: null, bed: null, dull: null, winch: null, wind: null, fires: [null, null], loud: 0, moving: false, side: 0, ooh: 0, seen: new Set(), gasped: false, mares: [], growl: now + 3 + 6 * Math.random() };
     const when = now + 0.03;
     if (!tent.air) tent.air = airLoop('tent_air', when, true);
     if (!tent.bed) {
@@ -1291,6 +1344,7 @@ export function makeSound(opts = {}) {
       tent.bed.gn.gain.setTargetAtTime(SAMPLES.crowd_bed.gain * (inside ? 1 : 0.2 * Math.max(0, 1 - away / 20)) * (now < tent.loud ? 0.33 : 1), now, now < tent.loud ? 0.2 : 1);
       tent.dull.frequency.setTargetAtTime(inside ? 18000 : 900, now, 0.4);
     }
+    theActs(g, now, t, inside, (e[0] + e[2]) / 2, (e[1] + e[3]) / 2);
     // The two rings that burn nearest.
     const lit = [];
     g.show.fires.forEach((f, i) => {
@@ -1625,8 +1679,9 @@ export function makeSound(opts = {}) {
     // The show (wave-12-show). The rope, then the audience; his rings and the clown's laugh come by themselves after it.
     show: (g, ev) => {
       if (tent) tent.loud = ctx.currentTime + 6.5;
+      if (tent) tent.growl = Math.max(tent.growl, ctx.currentTime + 4); // the rings and the cheer have those
       sample('crowd_cheer', { at: 2.2, gain: inTent(g) ? 1 : 0.3 }) || noise({ at: 2.2, dur: 2.6, gain: 0.2, type: 'bandpass', from: 700, to: 1200, q: 0.6, attack: 0.5 });
-      const man = g.enemies.find((e) => e.boss && e.alive);
+      const man = g.enemies.find((e) => e.fight && e.alive);
       if (man) sample('boss_laugh', { at: 3.6, gain: 0.7, pan: place(g, man.x, man.z, 34).pan });
     },
     hoop: (g, ev) => {
@@ -2231,6 +2286,11 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.16, gain: 0.08, from: 420, to: 470, type: 'triangle', pan: w.pan });
     },
     door: (g, ev) => {
+      // The great curtain (wave-14-acts): made as heard from the band's balcony, where he always stands when it goes up.
+      if (ev.open && g.level.show && /-curtain$/.test(ev.id)) {
+        const d = g.doors?.find((o) => o.id === ev.id);
+        if (sample('curtain_up', { pan: d ? place(g, d.cx, d.cz, 30).pan * 0.4 : 0 })) return;
+      }
       // After the key has gone round and the bolt is drawn (about half a second: Hank, SD), when it was locked.
       const wait = batch.unlocked.has(ev.id) ? 0.5 : 0;
       const w = atDoor(g, ev);

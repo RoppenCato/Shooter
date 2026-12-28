@@ -8,7 +8,7 @@ import { readLevel, PLANS } from '../src/sim/level.js';
 import { createGame, stepGame } from '../src/sim/game.js';
 import { raycast, clearLine } from '../src/sim/collide.js';
 import { BIG } from '../src/data/bigshow.js';
-import { SHOW } from '../src/data/show.js';
+import { ACTS, SHOW, lionAt, mareAt } from '../src/data/show.js';
 import { keys } from './helpers.js';
 
 const { level } = readLevel(data, PLANS);
@@ -166,5 +166,31 @@ describe('the show in the great tent', () => {
     const names = lines.slice(from, lines.indexOf('  };', from)).map((l) => /^ {4}(\w+):/.exec(l)?.[1]).filter(Boolean);
     expect(names.length).toBeGreaterThan(30);
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+  });
+});
+
+describe('the horses and the lions, as the ear reads them', () => {
+  // Virgil, AD's builder (assets/models/circus/show.js) moves them; the ear works out the same places for itself.
+  const built = readFileSync(new URL('../assets/models/circus/show.js', import.meta.url), 'utf8');
+
+  test('the stride and the crouch are those of the picture', () => {
+    expect(built).toContain(`beat = (t / ${ACTS.mares.stride} + i * ${ACTS.mares.apart})`);
+    expect(built).toContain(`((w % 1) - ${ACTS.lions.crouch}) / 0.4`);
+    expect(built).toContain("b = (t / (q.every ?? 9.6) + (q.late ?? 0)) * Math.PI * 2");
+  });
+
+  test('a horse is on her ring and back after a round; a lion crouches on one side and lands on the other', () => {
+    for (const i of [0, 1, 2]) {
+      const [x, z] = mareAt(i, 3.3);
+      expect(Math.hypot(x, z)).toBeCloseTo(ACTS.mares.r, 6);
+      expect(mareAt(i, 3.3 + ACTS.mares.every)[0]).toBeCloseTo(x, 6);
+    }
+    const L = ACTS.lions;
+    expect(lionAt(0, 0)).toEqual([-L.aside + L.half, 0]);
+    const [there, since] = lionAt(0, L.every / 2 - 0.01);
+    expect(there).toBeCloseTo(-L.aside - L.half, 6);
+    expect(since).toBeCloseTo(L.every / 2 - 0.01, 6);
+    // He springs 0.78 s after he began to crouch: the growl is loudest at 0.70 (Hank, SD).
+    expect((L.crouch * L.every) / 2).toBeCloseTo(0.78, 6);
   });
 });
