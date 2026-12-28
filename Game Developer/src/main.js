@@ -12,7 +12,9 @@ import { SKIES } from './data/skies.js';
 import { HOLD_AGAIN } from './data/feel.js';
 import { readLevel, PLANS } from './sim/level.js';
 import { HOUSES } from './data/houses.js';
-import { createGame, stepGame, outlawsLeft, starsLeft, STEP } from './sim/game.js';
+import { createGame, stepGame, goalDown, outlawsLeft, starsLeft, STEP } from './sim/game.js';
+import { hints } from './sim/stars.js';
+import { fromPlace, keepPlace } from './sim/parts.js';
 import { WEAPONS } from './data/weapons.js';
 import { DIFFICULTY } from './data/enemies.js';
 import { makeBot, botInput } from './sim/bot.js';
@@ -119,7 +121,7 @@ view.ready.then(
   },
 );
 view.onLand = (what, at, speed, id) => {
-  if (g) sound.land(g, what, at, speed, id);
+  if (g && !(landedT > 0 && what !== 'step')) sound.land(g, what, at, speed, id);
 };
 view.onHorse = (what, at, strength, id) => {
   if (g) sound.horse(g, what, at, strength, id);
@@ -130,6 +132,8 @@ view.onSign = (what, at, strength) => {
 view.onSmall = (what, at, strength, by) => {
   if (g) sound.small(g, what, at, strength, by);
 };
+let place = null; // the game as it stood when the last part of a long level ended: he gets up there (src/sim/parts.js)
+let landedT = 0; // seconds after he got up in which the fall of men long dead is not heard
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
 let unlockedT = 0;
 let lastInput = null;
@@ -153,12 +157,13 @@ const menu = makeMenu(document.getElementById('menu'), {
   save: () => save,
   skyName: (level) => SKIES[level.sky]?.name ?? '',
   /** The game as it stands, for the pause. */
-  now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, par: g.level.par, hard: DIFFICULTY[g.difficulty].name }),
+  now: () => ({ name: g.level.name, goal: hud.goal(g), stars: g.level.goal.stars, found: g.level.goal.stars - starsLeft(g), left: outlawsLeft(g), time: g.t, par: g.level.par, hard: DIFFICULTY[g.difficulty].name, hints: goalDown(g) && starsLeft(g) ? hints(g) : [] }),
   start,
   home,
   atHome: () => !!g && g.level === ranch,
   resume,
   restart: () => (keepTry(), begin(g?.level ?? levels[levelIndex])),
+  getUp: () => (keepTry(), begin(g?.level ?? levels[levelIndex], place)),
   leave,
   setBelt(ids) {
     save = setBelt(save, ids);
@@ -215,13 +220,17 @@ function home() {
   begin(ranch);
 }
 
-function begin(level) {
+/** `from`: a place kept in this level, to go on from; without it the level begins at its start. */
+function begin(level, from = null) {
   sound.song(level.song, 'wait'); // the last place's song goes down, and this one's is fetched, while the place is built
   const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
   // The seed deals the gang too: other men each time a level starts, the same men with `?seed=`.
   if (view.level !== level) view.setLevel(level, seed);
   else view.restart(seed);
-  g = createGame(level, { seed, difficulty: settings.difficulty, carry: params.get('guns') === '1' ? ALL_GUNS : carried(save) });
+  if (from?.id !== level.id) from = null;
+  g = from ? fromPlace(level, from) : createGame(level, { seed, difficulty: settings.difficulty, carry: params.get('guns') === '1' ? ALL_GUNS : carried(save) });
+  place = from;
+  landedT = from ? 2.5 : 0;
   bot = botPlays ? makeBot() : null;
   acc = 0;
   held = 0;
@@ -229,10 +238,11 @@ function begin(level) {
   ending = null;
   unlockedT = 0;
   lastInput = null;
-  dev.yaw = level.spawn.yaw;
+  const yaw = from ? g.player.yaw : level.spawn.yaw;
+  dev.yaw = yaw;
   dev.pitch = 0;
   dev.once = {};
-  input.setLook(level.spawn.yaw, 0);
+  input.setLook(yaw, 0);
   cloth.firstElementChild.textContent = level.circus ? 'Lighting the lamps' : 'Saddling up'; // while something of it is still fetched
   hud.start(g);
   hud.show(true);
@@ -314,7 +324,8 @@ function step() {
   hud.onEvents(g, events);
   sound.onEvents(g, events);
   for (const ev of events) {
-    if (ev.type === 'opens') opens(ev.page);
+    if (ev.type === 'rest') place = keepPlace(g);
+    else if (ev.type === 'opens') opens(ev.page);
     else if (ev.type === 'turned') {
       // The cart he sits in goes round a bend, and his look with it.
       input.setLook(input.yaw + ev.by, input.pitch);
@@ -332,7 +343,7 @@ function step() {
       ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, stars: level.goal.stars, boss: g.enemies.find((e) => e.id === level.goal.enemy)?.name, best: before !== null && ev.stats.bounty > before } };
     } else if (ev.type === 'died') {
       keepTry();
-      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell, stars: g.level.goal.stars, found: g.stats.stars } };
+      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell, stars: g.level.goal.stars, found: g.stats.stars, place: !!place } };
     }
   }
 }
@@ -374,6 +385,7 @@ function frame(real) {
     // While the game holds, its steps wait; the picture's own things (the paint in the air, the gun in the hand)
     // go on.
     heldAgo += dt;
+    landedT -= dt;
     acc += Math.max(0, dt - held);
     held = Math.max(0, held - dt);
     let n = 0;
@@ -495,6 +507,9 @@ if (free) {
     },
     /** Stops as Esc does, which a driven game has no use for: to look at the pause. */
     pause,
+    /** The place kept last in a long level, and getting up there. */
+    kept: () => place,
+    getUp: () => begin(g.level, place),
     /** One of the end sheets, with the numbers it is told. */
     sheet: (kind, data) => menu.show(kind, data),
     /** What is kept, to look at or to try (`dev.keep({ found, belt })`); not written down. */

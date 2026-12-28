@@ -75,7 +75,7 @@ export function makeMenu(root, ctx) {
    * `under`: a small line beneath the word.
    */
   const pick = (text, fn, cls = '', under = null) => {
-    const b = h('button', { class: `pick ${cls}`, onclick: press(fn) }, h('span', {}, text), under ? h('small', {}, under) : null);
+    const b = h('button', { class: `pick ${cls}${under && !cls.includes('first') ? ' two' : ''}`, onclick: press(fn) }, h('span', {}, text), under ? h('small', {}, under) : null);
     b.addEventListener('mouseenter', () => {
       b.focus({ preventScroll: true }); // the mouse and the keys move the same mark
       point(b);
@@ -363,6 +363,7 @@ export function makeMenu(root, ctx) {
         h('aside', { class: 'card so-far' },
           h('h3', {}, now.name),
           h('p', { class: 'goal' }, now.goal),
+          now.hints?.length ? h('ul', { class: 'hints' }, now.hints.map((q) => h('li', { class: q.found ? 'found' : '' }, q.hint))) : null,
           h('div', { class: 'ledger' },
             now.stars ? entry('Gold stars', stars(now.found, now.stars)) : null,
             entry('Outlaws left', String(now.left)),
@@ -399,7 +400,8 @@ export function makeMenu(root, ctx) {
             busy ? entry('Busiest gun', `${WEAPONS[busy].name}, ${men} ${men === 1 ? 'man' : 'men'}`) : null,
             entry('Things broken', String(s.smashed)),
             data.secrets ? entry('Hidden places', `${s.secrets} of ${data.secrets}`) : null,
-            entry('Health lost', String(Math.round(s.damageTaken))))),
+            entry('Health lost', String(Math.round(s.damageTaken))),
+            s.falls ? entry('Got up again', s.falls === 1 ? 'once' : `${s.falls} times`) : null)),
         pick('Home to the ranch', () => ctx.home(), 'at'),
         h('div', { class: 'side' },
           pick('Do it again', () => ctx.restart(), 'small'),
@@ -413,7 +415,8 @@ export function makeMenu(root, ctx) {
           h('p', { class: 'big' }, data.fell ? 'The train went on without you.' : `${data.name}, after ${clock(data.time)}`),
           h('p', {}, `${number(data.left)} ${data.left === 1 ? 'outlaw' : 'outlaws'} still standing`),
           data.stars ? stars(data.found, data.stars) : null),
-        pick('Get up', () => ctx.restart(), 'at'),
+        data.place ? pick('Get up', () => ctx.getUp(), 'at', 'where you last stood safe') : pick('Get up', () => ctx.restart(), 'at'),
+        data.place ? pick('From the start', () => ctx.restart()) : null,
         pick('Home to the ranch', () => ctx.home())),
   };
 

@@ -663,6 +663,9 @@ against their own colour `#e4dccb`; four painted windows, lit and dark, on every
 
 ## Budgets
 
+**Bitter Wells since 2026-12-28** (four times the ground): 1.0 million triangles before the gate and in the plaza, 1.6 in the town (it was 2.1 before what the rock
+hides was left out: `veil` in the level, `behind` in `view.js`; and fewer plants outside the level: `scatter.out`). What is left to win is in `plants:shade`, one mesh for the whole level.
+
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
 him the same day to look for the rest.

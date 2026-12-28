@@ -3,10 +3,11 @@
 // outlaw. It only presses what a player can press (it gives stepGame the same input the keyboard does), so a
 // level it clears can be cleared, and where it gets stuck is worth a look. Pure, like the rest of src/sim.
 
-import { clearLine, blockedAt, gather } from './collide.js';
+import { clearLine, blockedAt, gather, raycast } from './collide.js';
 import { PLAYER as P } from '../data/player.js';
 import { findPath, standAt, nearestOpen } from './nav.js';
 import { goalDown } from './game.js';
+import { starOf } from './stars.js';
 import { turnToward } from './enemies.js';
 import { steamBetween } from './bosses.js';
 import { riding } from './lifts.js';
@@ -65,7 +66,23 @@ export function botInput(g, bot, dt) {
   const armed = GUNS.some(has);
   const target = armed && bot.targetId ? g.enemies.find((e) => e.id === bot.targetId && e.alive) : null;
 
-  if (target) {
+  const mark = target ? null : starMark(g, bot, ex, ey, ez);
+  if (mark) {
+    // A gold star that hangs, or the trunk one is in: stand, look at it, shoot.
+    const gun = GUNS.find(has);
+    if (gun && gun !== w.current && !w.swap) input.weapon = gun;
+    const wantYaw = Math.atan2(-(mark[0] - ex), -(mark[2] - ez));
+    const wantPitch = Math.atan2(mark[1] - ey, Math.hypot(mark[0] - ex, mark[2] - ez));
+    bot.yaw = turnToward(bot.yaw, wantYaw, bot.turn * dt);
+    bot.pitch = turnToward(bot.pitch, wantPitch, bot.turn * dt);
+    if (Math.abs(turnToward(bot.yaw, wantYaw, 9) - bot.yaw) + Math.abs(wantPitch - bot.pitch) < 0.012 && !w.swap && !w.reload) {
+      input.fire = true;
+      input.firePressed = w.cool <= 0 && !w.snap;
+    }
+    if (!w.mag[w.current]) input.reload = true;
+    bot.path = null;
+    bot.stuckT = 0;
+  } else if (target) {
     const d = Math.hypot(target.x - ex, target.z - ez);
     // The gun for the distance, of those with something in them.
     const gun = (d < 9 ? ['shotgun', 'sawnoff', 'pair'] : d > 24 ? ['rifle', 'longrifle'] : []).concat(GUNS).find(has) ?? w.current;
@@ -282,6 +299,31 @@ export function botInput(g, bot, dt) {
   return input;
 }
 
+/**
+ * Where to shoot for a gold star: one that hangs and is in sight, or the trunk or barrel one is in, seen from near.
+ * Only what he set out for, or one near by: he does not empty his gun at every star he sees over the roofs.
+ */
+function starMark(g, bot, ex, ey, ez) {
+  if (!g.weapons.slots.some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && g.weapons.mag[id] + (g.weapons.reserve[WEAPONS[id].ammo] ?? 0) > 0)) return null;
+  const over = goalDown(g);
+  for (const k of g.pickups) {
+    if (k.kind !== 'star' || k.taken) continue;
+    const d = Math.hypot(k.x - ex, k.y - ey, k.z - ez);
+    if (k.hangs && d < (over ? 30 : 16) && clearLine(g.world, ex, ey, ez, k.x, k.y + 0.85, k.z)) return [k.x, k.y + 0.85, k.z];
+    if (k.how !== 'box' || !k.hidden || d > (over ? 5 : 3.5)) continue;
+    const t = g.things.find((o) => o.star === k.id && o.alive);
+    if (!t) continue;
+    const h = raycast(g.world, ex, ey, ez, ...unit(t.x - ex, t.y + t.h * 0.6 - ey, t.z - ez), 8);
+    if (h && h.box === t) return [t.x, t.y + t.h * 0.6, t.z];
+  }
+  return null;
+}
+
+const unit = (x, y, z) => {
+  const l = Math.hypot(x, y, z) || 1;
+  return [x / l, y / l, z / l];
+};
+
 /** Dynamite near him (Silas Varn's): he runs from it, looking where he looked. */
 function fromDynamite(g, bot, input) {
   const p = g.player;
@@ -468,13 +510,14 @@ function chooseGoal(g, bot) {
   // a man on a tower with an empty gun, with nine boxes on the floors below, 2026-12-27).
   const dry = !w.slots.some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0);
   const kept = bot.wantId ? g.pickups.find((k) => k.id === bot.wantId) : null;
-  if (kept && !kept.taken && !(bot.avoid[kept.id] > g.t) && wanted(kept)) return kept;
+  if (kept && !kept.taken && !(kept.hidden && kept.how === 'with') && !(bot.avoid[kept.id] > g.t) && wanted(kept)) return kept.hangs ? { ...kept, y: kept.to } : kept;
   for (const k of g.pickups) {
-    if (k.taken || k.y > p.y + 1.2 || bot.avoid[k.id] > g.t) continue;
     const def = PICKUPS[k.kind];
+    // (A key he fetches from any floor and any distance: without it he gets no further.)
+    if (k.taken || (k.y > p.y + 1.2 && !def.key) || bot.avoid[k.id] > g.t) continue;
     if (def.star || !wanted(k)) continue;
     const d = (Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8) * (def.key || def.weapon ? 0.5 : 1);
-    if (d < bestD && (d < 60 || (dry && def.ammo))) {
+    if (d < bestD && (d < 60 || def.key || (dry && def.ammo))) {
       best = k;
       bestD = d;
     }
@@ -483,10 +526,11 @@ function chooseGoal(g, bot) {
   // A gold star close by is fetched on the way. Once the wanted man is down they are all that is left to do.
   const over = goalDown(g);
   for (const k of g.pickups) {
-    if (k.kind !== 'star' || k.taken || bot.avoid[k.id] > g.t) continue;
+    // One an outlaw has in his pocket nobody knows of: it comes with him.
+    if (k.kind !== 'star' || k.taken || (k.hidden && k.how === 'with') || bot.avoid[k.id] > g.t) continue;
     const d = Math.hypot(k.x - p.x, k.z - p.z) + Math.abs(k.y - p.y) * 8;
     if (d < bestD && (over || d < 18)) {
-      best = k;
+      best = k.hangs ? { ...k, y: k.to } : k; // to where it will fall, unless he sees it on the way
       bestD = d;
     }
   }
@@ -506,7 +550,7 @@ function chooseGoal(g, bot) {
     // A man on another floor is a long walk off, however near he stands on the map. One no way was found to a
     // moment ago comes after all the others; when he is the last, the bot walks at him all the same (a man on a
     // roof is shot from under it).
-    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries ? 0.3 : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
+    const d = (Math.hypot(e.x - p.x, e.z - p.z) + Math.abs(e.y - p.y) * 8) * (e.carries || (over && starOf(g, e.id)) ? 0.3 : 1) + (e.hold ? 40 : 0) + (bot.avoid[e.id] > g.t ? 500 : 0);
     if (d < bestD) {
       best = e;
       bestD = d;

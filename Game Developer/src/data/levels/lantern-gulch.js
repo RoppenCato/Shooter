@@ -122,11 +122,12 @@ export default {
     { kind: 'tonic', at: [-5.2, -80.4] },
   ],
 
-  // Three gold stars (Robin, 2026-12-27), far from one another. The places are Wade, GD's.
+  // Three gold stars (Robin, 2026-12-27), each hidden in a way of its own and with a hint (Robin, 2026-12-28; the ways:
+  // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
-    { at: [-17.6, 20.4], where: 'behind a rock, near where you came in' },
-    { at: [18.2, -28], where: 'in the dark behind the east ledge' },
-    { at: [14.6, -79.4], where: 'in the far corner of the hollow' },
+    { at: [-15.4, 24.6], y: 5.2, hangs: true, hint: 'Look up, near where you came in. It hangs by the rock wall, out of reach.' },
+    { at: [-12.9, -19.2], box: 'barrel', hint: 'Behind the wagon stands a barrel nobody drinks from.' },
+    { with: 'fire4', hint: 'He sits alone by the rocks east of the cabin, and he is richer than he looks.' },
   ],
 
   secrets: [],

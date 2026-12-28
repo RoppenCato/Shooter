@@ -521,7 +521,7 @@ function buildScatter(level, lay, group, time, quality, land, sky, site = null) 
     const out = [];
     let tries = (count + outside) * 8;
     let inLeft = count;
-    let outLeft = outside;
+    let outLeft = Math.round(outside * (want.out ?? 1));
     while ((inLeft > 0 || outLeft > 0) && tries-- > 0) {
       const x = range(rng, bx0 - margin, bx1 + margin);
       const z = range(rng, bz0 - margin, bz1 + margin);

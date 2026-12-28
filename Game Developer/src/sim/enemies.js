@@ -8,7 +8,7 @@ import { findPath } from './nav.js';
 import { next, range } from './rand.js';
 import { makeFight, stepFight, fightFired, fightAim, steamBetween } from './bosses.js';
 import { FIGHTS } from '../data/bosses.js';
-import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, FIRST_AIM, DOWN, RUN_FROM } from '../data/enemies.js';
+import { ENEMIES, ENEMY_BODY as B, DIFFICULTY, SHOUT, GO_LOOK, KEEPS, FIRST_AIM, DOWN, RUN_FROM } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 
 export function makeEnemy(spec, i) {
@@ -61,6 +61,7 @@ export function makeEnemy(spec, i) {
     waitT: 1 + (i % 4) * 0.6,
     hold: !!spec.hold,
     leash: spec.leash ?? null,
+    keeps: !!spec.keeps, // he keeps to his room: what happens in the street is not his business (KEEPS, src/data/enemies.js)
     stay: false,
     carries: spec.carries ?? null,
     goalX: spec.x,
@@ -99,6 +100,12 @@ export function makeEnemy(spec, i) {
  * api: { hurtPlayer(amount, x, z), openDoorAt(x, z, body), soft(ox, oy, oz, dx, dy, dz, maxT, damage) (what a ball
  * goes through: glass, bottles), hitThing(thing, damage) (the thing it stops in) } is the game's.
  */
+/**
+ * He stands still on firm ground, or lies there: whether the floor still holds him is asked eight times a second and not
+ * sixty. In a level of fifty men that was half of what a step of the rules cost (2026-12-28).
+ */
+const rests = (g, e) => e.onGround && (!e.alive || (Math.abs(e.vx) < 1e-6 && Math.abs(e.vz) < 1e-6)) && !g.lifts.length && (g.step + e.i) % 8 !== 0;
+
 export function stepEnemy(g, e, dt, events, api) {
   e.px = e.x;
   e.py = e.y;
@@ -108,7 +115,7 @@ export function stepEnemy(g, e, dt, events, api) {
   const world = g.world;
   if (!e.alive) {
     e.deadT += dt;
-    if (e.swept) return; // carried off by the land beside a train (src/sim/game.js)
+    if (e.swept || rests(g, e)) return; // swept: carried off by the land beside a train (src/sim/game.js)
     e.vy = Math.max(-28, e.vy - 20 * dt);
     moveBody(world, e, 0, e.vy * dt, 0, 0.4, false);
     if (e.onGround) e.vy = 0;
@@ -121,10 +128,11 @@ export function stepEnemy(g, e, dt, events, api) {
     e.fear = Math.max(0, e.fear - dt);
     if (g.noise && g.noise.step === g.step && Math.hypot(g.noise.x - e.x, g.noise.z - e.z) < g.noise.r) e.fear = 4;
     if (p.alive && Math.hypot(p.x - e.x, p.z - e.z) < 9 && Math.abs(p.y - e.y) < 2) e.yaw = turnToward(e.yaw, Math.atan2(-(p.x - e.x), -(p.z - e.z)), dt * 2.5);
+    e.moving = 0;
+    if (rests(g, e)) return;
     e.vy = Math.max(-28, e.vy - 20 * dt);
     moveBody(world, e, 0, e.vy * dt, 0, 0.4, e.onGround);
     if (e.onGround) e.vy = 0;
-    e.moving = 0;
     return;
   }
   if (e.down > 0) {
@@ -230,7 +238,7 @@ export function stepEnemy(g, e, dt, events, api) {
   } else if (e.state === 'alert') {
     e.alertT -= dt;
     const there = Math.hypot(e.goalX - e.x, e.goalZ - e.z) < 1.3 && Math.abs(e.goalY - e.y) < 1.5;
-    if (e.hold || e.stay || there) {
+    if (e.hold || e.stay || there || (e.keeps && offHome(e, e.goalX, e.goalY, e.goalZ) > (e.leash ?? 6))) {
       // Stand and look about.
       if (faceYaw === null) faceYaw = Math.atan2(-(e.goalX - e.x), -(e.goalZ - e.z)) + (there ? Math.sin(g.t * 1.3 + e.i) * 1.2 : 0);
       if (there) e.alertT -= dt;
@@ -266,10 +274,8 @@ export function stepEnemy(g, e, dt, events, api) {
       const standing = e.aiming && e.aimT < 0.32;
       if (!e.hold && !standing) {
         // He does not follow the player across the whole level: past his leash he holds and waits.
-        // A floor up or down counts three times its height: a man posted upstairs does not come down into the
-        // room under his post (in the grand hotel the men of two floors met in the lobby: 2026-12-27).
         const leash = e.leash ?? T.leash;
-        const off = (x, y, z) => Math.hypot(x - e.homeX, z - e.homeZ) + Math.abs(y - (e.homeY ?? y)) * 3;
+        const off = (x, y, z) => offHome(e, x, y, z);
         const strayed = off(e.x, e.y, e.z) > leash;
         if (!e.hasLos && e.lostT > 0.4) {
           tx = e.lastX;
@@ -376,11 +382,13 @@ export function stepEnemy(g, e, dt, events, api) {
     e.vx = 0;
     e.vz = 0;
   }
-  e.vy = Math.max(-28, e.vy - 20 * dt);
   const ox = e.x;
   const oz = e.z;
-  moveBody(world, e, e.vx * dt, e.vy * dt, e.vz * dt, 0.4, e.onGround);
-  if (e.onGround) e.vy = 0;
+  if (!rests(g, e)) {
+    e.vy = Math.max(-28, e.vy - 20 * dt);
+    moveBody(world, e, e.vx * dt, e.vy * dt, e.vz * dt, 0.4, e.onGround);
+    if (e.onGround) e.vy = 0;
+  }
   e.moving = Math.hypot(e.x - ox, e.z - oz) / dt;
   e.walk += e.moving * dt;
   if (speed > 0 && e.hitWall) {
@@ -498,8 +506,17 @@ function aimingNow(g) {
 }
 
 /** Something heard. `go`: he walks over to look; otherwise he turns to it and stays where he is, wary. */
+/** How far a place is from his post. A floor up or down counts three times its height: a man posted upstairs does not come
+ * down into the room under his post (in the grand hotel the men of two floors met in the lobby: 2026-12-27). */
+const offHome = (e, x, y, z) => Math.hypot(x - e.homeX, z - e.homeZ) + Math.abs(y - (e.homeY ?? y)) * 3;
+
 function investigate(e, x, y, z, events, notice, go) {
   if (e.peaceful) return;
+  if (e.keeps) {
+    const far = offHome(e, x, y, z);
+    if (far > (e.leash ?? 6) + KEEPS) return;
+    if (far > (e.leash ?? 6)) go = false; // he turns to it, and waits for who comes in at the door
+  }
   if (e.state === 'idle') events.push({ type: 'alert', id: e.id });
   if (e.state === 'alert' && !e.stay && !go) return; // already on his way to look: a far shot does not call him back
   e.state = 'alert';

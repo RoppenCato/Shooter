@@ -49,28 +49,57 @@ the level is finished. Showing some statistics", "for now we can just have that 
 sure stars are reachable". Which man, which places and which numbers: mine.
 
 - **Finished** when the boss is down and all three stars are found, in any order (`goalDown` and `starsLeft` in
-  `sim/game.js`). When the boss falls first, the corner of the screen says how many stars are left and where, in plain
-  words ("One gold star is left: in the church"): nobody should search a whole hotel blind (mine).
-- **A star** is a pickup of the kind `star`, written in the level as `stars: [{ at | in, y?, where }]`, three of them.
-  Walking over it takes it (`star` event, with how many are found). `sim/level.js` refuses a level whose star cannot be
-  walked to, or that has no boss.
+  `sim/game.js`). **The hints turn up when the boss falls** (Robin, 2026-12-28: "the stars placement should be more varied,
+  and have hints to them. The hints should turn up when the boss is killed"): a note from his pocket on the screen, one line
+  for each star, until the last is found (`hints` in `sim/stars.js`). What the lines say: mine.
+- **A star** is a pickup of the kind `star`, written in the level under `stars`, three of them, each with its `hint`. Four
+  ways to hide one (`sim/stars.js`, mine): it **lies** there (`at | in | post`); it **hangs** (`hangs: true`, 3 m up at the
+  least) until a bullet passes within 0.36 m of its middle, and falls to the floor under it; it is **in a thing** (`box:
+  'trunk'`, 'crate', 'barrel') that must be broken; an **outlaw has it in his pocket** (`with: 'id'`) and it lies where he
+  falls. Walking over it takes it (`star` event). `sim/level.js` refuses a level whose star cannot be walked to, that hangs
+  too low, or that has no hint.
 - **The bosses**: Bitter Wells: Josiah Crane, $250 · Lantern Gulch: Silas Varn, $400 · The Noon Train: Slim Hollis, $500 ·
   The Canyon Queen: Colonel Rook, $750 · Amber Lake: Ezra Shrike, $900 · The Paper Circus: Ambrose Quill, $1000. What each
   does in his fight: the next section.
-- **The stars**: Bitter Wells: the last house to the east, the assay office, the hotel's top floor · Lantern Gulch:
-  behind a rock near the start, behind the east ledge, the hollow's far corner · the train: the box car, a room of the
-  sleeping car, the express car · the hotel: the chapel, the wine cellar, the band's balcony · the lake: upstairs at the
-  inn, the church, the brewer's house · the circus: behind the theatre's paper sky, under the big wheel, the blue-green
-  caravan.
+- **The stars** (hangs = shoot it down): Bitter Wells: hangs before the mission's bell, a trunk on the hotel's third floor, on
+  the man in the last house to the east · Lantern Gulch: hangs by the rock near the start, a barrel behind the wagon, on the
+  man by the rocks in the hollow · the train: hangs over the open car, a trunk in the sleeping car, on the clerk in the
+  express car · the Canyon Queen: on the man in the bath house, a barrel in the wine cellar, hangs over the great hall's lamp ·
+  the lake: on the man in the school, a barrel in the coopers' shop, hangs over the brewhouse's yard · the circus: behind the
+  theatre's paper sky, under the big wheel, the blue-green caravan · Silver Stair: a trunk by the altar, over the frozen fall,
+  hangs under the beams over the lowest street.
 - **Counted for the last page** (`g.stats`): time, shots, hits, kills, headshots, health lost, hidden places, stars, when
   the boss fell, the longest shot that felled a man, the gun that felled the most, things broken, the bounty.
+
+## A long level: parts, gates, and getting up again (2026-12-28)
+
+Robin: "It felt like the levels were too small. It only takes like 5 min to clear a level". Until then the only thing a level
+asked for was its wanted man, 100 to 250 m from the start. The form and every number are mine; Bitter Wells is the first
+built so, and the others follow when Robin says the length is right.
+
+- **Parts** (`sim/parts.js`): a level's `parts: [{ said, done }]`, `done` one of `{ key }`, `{ down: 'an outlaw' }`, `{ open:
+  'a door' }`, `{ at: [west, north, east, south] }`. The corner of the screen says one part at a time; after the last one, the
+  wanted man. A part that is done before its turn is passed over.
+- **He gets up where the last part ended**: 1.5 s after a part is done with nobody shooting at him, his feet on the ground and
+  his hands free (`rest`), the whole game is kept (`keepPlace`) and the screen says so. When he falls, "Get up" goes on from
+  there: who is down stays down, what is found stays found, 60 health and 18 spare rounds at the least. "From the start" is
+  there too. It is kept while the page is open, **not in the save**: closing the page loses it. The last page says how often he got up.
+- **A gate** (`gates: [{ id, at, width, height, along, locked }]`) is a door outside, between two posts. **A house's locks**: `locks:
+  { door1: 'brass' }` on the house; one turn of a key opens all its doors that have the same lock.
+- **He keeps to his room** (`keeps: true` on an outlaw): he hears no farther than 6 m past his leash, a floor counting three
+  times its height, turns to it, and never leaves his room to look. Without it the first shot in the street brought ten men to the
+  hotel's windows at once (traced with the bot); with it five at the most.
+- **What a step costs** (measured with the bot, 40 s of play): 0.7 ms in Bitter Wells, 0.5 ms at the lake. It was 2.9 with the new men, with
+  hitches: every man was moved sixty times a second though he stood still. Now one who stands on firm ground, and one who lies, is asked eight
+  times a second whether the floor still holds him (`rests` in `sim/enemies.js`).
 
 ## Six fights, each his own (Robin, 2026-12-27)
 
 His words: "Make the bosses have something special to them that makes them feel different. Like the one in the circus can be
 a clown qnd mid fight he runs into "crazy house" and you fight him there." The clown and his flight are Robin's; the other
 five, and every number, are mine. The numbers: `src/data/bosses.js` (`FIGHTS`); the rules: `src/sim/bosses.js`; a level
-names the fight on its man. Every blow is told before it falls, by a line, a sound and something to see.
+names the fight on its man. Every blow is told before it falls, by a line, a sound and something to see. **All of them have 30% more
+health since 2026-12-28** (Robin: "The bosses needs qbout 30% more hp"): Crane 520, Varn 470, Hollis 520, Rook 650, Shrike 730, Quill 650, Marten 570.
 
 | Who | What he does | How to beat it |
 | --- | --- | --- |
@@ -107,7 +136,7 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
   repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
   barrels on Mouse 2. A head is worth 2.5 / 2.2 / 1.5 times. An outlaw who has not noticed takes half as much again.
   The sawn-off, the buffalo rifle and the knife: the next section.
-- **The outlaws** (`data/enemies.js`): gunman 60 health, rifleman 50, shotgunner 85, the wanted man 240. Each looks
+- **The outlaws** (`data/enemies.js`): gunman 60 health, rifleman 50, shotgunner 85, the wanted man 310 (his own in `data/bosses.js`). Each looks
   for a moment before he knows what he sees, and stands and aims before each shot (the player's warning).
 - **Difficulty**: Greenhorn (half the damage, 0.7 of the aim, one outlaw aims at a time), Gunslinger (two),
   Desperado (1.5 and 1.2, three).
@@ -209,7 +238,7 @@ the rules do about it, every number Wade, GD's ("mine"), his to feel:
 
 | What | Now | Before |
 | --- | --- | --- |
-| Outlaws in Bitter Wells | 10, standing apart; the first one alone; the store by the start empty | 15 |
+| Outlaws in Bitter Wells | 10 in the town, standing apart, the first one alone, the store by the start empty; since 2026-12-28 also 19 in the hotel (each keeps to his room), 3 in the homes and 17 north of the gate | 15 |
 | A shot (heard at 45 m) | the men within 14 m come to look; the others turn to it and stay at their posts, wary | within 20 m, and every man who saw the flash, from any distance |
 | A man who starts a fight | his friends within 9 m come | within 16 m |
 | A friend falls | the men within 7 m come | within 10 m |
@@ -573,6 +602,12 @@ numbers in `src/data/player.js`). The level says so on its card.
   climb all the way; two spare knives (the saloon, the freight yard). 1 745 boxes, 99 doors, 784 things to
   handle: 155 windows, 34 crates, 24 barrels, 80 chairs, 163 bottles, 55 glasses, 2 hand carts and the furniture.
   It was, until that day: a street of eight plain buildings, 282 things, the hotel a box of two storeys.
+  **Since 2026-12-28 about four times as long** (Robin: "the levels were too small"; "The hotell in the first level needs to have
+  more bad guys, even in some bed rooms"; the rest mine), in six parts: Big Lem in the saloon has the hotel's key (brass) · the
+  paymaster Cass Pruitt on its top floor has the freight office's key (iron) · the freight office · the gate key there, on Hob
+  Kettle · the north gate, a gully through the rock with a camp in it, and up to the old mission by the wells · Josiah Crane before the
+  altar. The plan `mission` (`src/data/mission.js`): a church of mud brick with a loft, a court with a covered walk, three cells, a hall,
+  a kitchen, a roof to walk on. 48 outlaws, 2 387 boxes, bounds 108 by 260 m, par 15 minutes. The assay office's star moved.
 - **Lantern Gulch** (night): a camp in a gulch, and since 2026-12-27 a cleft in the rock behind it, three metres wide, to
   a hollow nobody sees from the gulch: a cabin with **Silas Varn** in its kitchen. 11 outlaws, bring Varn down. Par 6
   minutes. Starts with every gun. (Until then: the camp alone, 7 outlaws, clear them all.)
@@ -588,7 +623,8 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 
 | Level | G / G / D | Time | Par |
 | --- | --- | --- | --- |
-| Bitter Wells | 16 / 16 / 16 | 1:47 | 6:00 |
+| Bitter Wells, before 2026-12-28 | 16 / 16 / 16 | 1:47 | 6:00 |
+| Bitter Wells, the long one (12 seeds on Gunslinger, 9 on Desperado) | - / 12 / 7 | 6:20 | 15:00 |
 | Lantern Gulch | 16 / 16 / 16 | 1:12 | 6:00 |
 | The Noon Train | 16 / 16 / 16 | 1:00 | 7:00 |
 | The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
@@ -702,6 +738,9 @@ rules stay free of the real clock; the drum that stands in for the music follows
 (a test holds it so). Not built, and not to be without Robin's word: any reward for shooting on the beat.
 
 ## Known and open
+
+- **Bitter Wells** (2026-12-28): behind the rocks along the edges lie four pockets with no way out (near (-53, -88), (-40, -209), (-40, -81)). Nobody can get
+  up on those rocks from the ground or the roofs; the walker finds them only because it is set down up there.
 
 - **The train** (2026-12-26): no outlaw climbs a ladder or jumps a gap, so a player on the roofs is fought only
   by those who can see him from where they stand. A shot does not push a man, so nobody is shot off a roof: he

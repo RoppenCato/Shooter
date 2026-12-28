@@ -276,6 +276,7 @@ export function createView(canvas, opts = {}) {
   composer.addPass(finish);
 
   let town = null;
+  let veil = null; // what a rock of the level hides, and from where
   let herd = null;
   let boards = null;
   let world = null;
@@ -370,6 +371,16 @@ export function createView(canvas, opts = {}) {
   }
 
   /** Builds the picture of a level and sets its light. `seed`: which men the gang is (the same seed, the same men). */
+  /** The things of the picture that stand wholly behind the rock a level names (`veil`): its houses, their small things, the far fields of plants. */
+  function behind(l) {
+    const list = [], box = new THREE.Box3(), [, z0, , z1] = l.bounds, field = (z1 - z0 + 170) / 3; // Virgil, AD's nine fields (assets/models/land/land.js)
+    const take = (o, z) => z < l.view.veil.behind && list.push(o);
+    for (const h of town.group.children) take(h, box.setFromObject(h).max.z);
+    for (const o of small.group.children) if (/^dressing:-?\d/.test(o.name)) take(o, box.setFromObject(o).max.z);
+    for (const o of world.plants?.group?.children ?? []) if (/^plants:far (grass)?\d$/.test(o.name)) take(o, z0 - 85 + field * (Math.floor(Number(o.name.at(-1)) / 3) + 1));
+    return list;
+  }
+
   function setLevel(next, seed = dealt) {
     dealt = seed;
     if (world) {
@@ -467,6 +478,7 @@ export function createView(canvas, opts = {}) {
       paper.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
       scene.add(paper.group);
     }
+    veil = level.view.veil ? { ...level.view.veil, list: behind(level) } : null;
     lampsOn = world.lamps.filter((l) => l.on);
     fires.set(world.lamps.filter((l) => l.kind === 'fire' && l.bare).map((l) => ({ x: l.x, y: l.y - 0.44, z: l.z })));
     figures.reset(probe, dealt, level.enemies);
@@ -912,6 +924,10 @@ export function createView(canvas, opts = {}) {
       followSun(ex, ey, ez);
       lamps(dt, t);
       world.update(g, dt, t, alpha);
+      if (veil) {
+        const seen = camera.position.z < veil.from || camera.position.y > veil.under;
+        if (seen !== veil.seen) { veil.seen = seen; for (const o of veil.list) o.visible = seen; }
+      }
       town.update(g, dt, t, camera.position);
       round?.update(camera.position, town?.here, world.time.value, world.train?.gone);
       herd.update(g, dt, t, camera.position);

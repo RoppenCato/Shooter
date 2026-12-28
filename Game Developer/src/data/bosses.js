@@ -6,7 +6,8 @@
 //
 //   phases  when his health comes down to these parts he does what is his. No single ball takes him past the next
 //           one, so nobody misses it.
-//   health  his own, more than the 240 of before, so a coach gun does not end him before he has shown what he can.
+//   health  his own, so a coach gun does not end him before he has shown what he can. All of them 30% up since Robin,
+//           2026-12-28 ("The bosses needs qbout 30% more hp"); before: 400, 360, 400, 500, 560, 500, 440.
 //   keep    while he does it and runs to his next place he loses no more than this much below that part.
 //   open    a hit while he is open (loading, out of breath) does this many times its harm.
 //   says    the line on the screen when he does a thing; %s is his name, %to where his level sends him (docs/names.md).
@@ -15,7 +16,7 @@ export const FIGHTS = {
   // Josiah Crane: the fast gun. He lets you draw first. Three shots in a row, and after six he must
   // load: that is the moment. From half his health he empties the whole gun at once.
   duel: {
-    health: 400,
+    health: 520,
     phases: [0.5],
     open: 1.5,
     near: 24, // he waits for the draw only this near
@@ -32,7 +33,7 @@ export const FIGHTS = {
   // Silas Varn: dynamite, thrown to drive you out of cover; hit him as he throws and it falls at his
   // own feet. At half his health he puts out every lamp in the cabin, and only the candle on his hat is left.
   dynamite: {
-    health: 360,
+    health: 470,
     phases: [0.5],
     keep: 0.1,
     open: 1,
@@ -51,7 +52,7 @@ export const FIGHTS = {
   // Slim Hollis, on the train: steam. Twice he pulls the valve, the cab fills with steam that burns and hides him,
   // and he is gone along the boiler to the engine's front, and back again.
   steam: {
-    health: 400,
+    health: 520,
     phases: [0.67, 0.34],
     keep: 0.08,
     open: 1,
@@ -64,7 +65,7 @@ export const FIGHTS = {
   // Colonel Rook, in the grand hotel: the officer. He runs at you with his sabre, straight; step aside and he is out of
   // breath. Twice his bugle calls his guards, and two of those still alive come.
   sabre: {
-    health: 500,
+    health: 650,
     phases: [0.7, 0.4],
     keep: 0.08,
     open: 1.75,
@@ -87,7 +88,7 @@ export const FIGHTS = {
   // Ezra Shrike, in the brewhouse: the strong man. He throws full barrels (shoot one in the air and it bursts) and brings
   // his mallet down on the boards when you come close: jump, and it does nothing. From half his health he throws two.
   casks: {
-    health: 560,
+    health: 730,
     phases: [0.5],
     open: 1,
     first: 1.2,
@@ -102,7 +103,7 @@ export const FIGHTS = {
   // Ambrose Quill: the clown (Robin). At half his health he laughs, and runs for the house his level names (`to`);
   // on the way he cannot be brought down. In there he fights from room to room, and his laugh tells where he is.
   clown: {
-    health: 500,
+    health: 650,
     phases: [0.5],
     keep: 0.1,
     open: 1,
@@ -122,7 +123,7 @@ export const FIGHTS = {
   // The trapper in white fur, in the town on the cliff: a man you do not see. One slow, hard shot, then he must load: that is
   // the moment. He throws up the snow, and when it falls he is somewhere else; where he stood lies a trap.
   snow: {
-    health: 440,
+    health: 570,
     phases: [0.67, 0.34],
     keep: 0.08,
     open: 1.6,

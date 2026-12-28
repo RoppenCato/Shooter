@@ -17,6 +17,8 @@ import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from '.
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
+import { stepParts } from './parts.js';
+import { shootStars, stepStars, starOf, freeStar } from './stars.js';
 import { makeThings, settle, stepThings, shootSoft, damageThing, lookedAt, lift, putDown, throwIt } from './things.js';
 import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
@@ -64,12 +66,14 @@ export function createGame(level, opts = {}) {
     pickups: level.pickups.map((p) => ({ ...p, taken: false })),
     secrets: level.secrets.map((s) => ({ ...s, found: false })),
     keys: {},
+    part: 0, // which part of a long level he is at, and how long nobody has shot at him since the last one ended (src/sim/parts.js)
+    quiet: null,
     noise: null,
     prompt: null, // what E would do right now, for the screen
     drops: 0,
     // What the page at the end counts. `bossAt`: when the wanted man fell. `longest`: metres of the longest shot that
     // brought a man down. `guns`: men brought down with each gun.
-    stats: { time: 0, shots: 0, hits: 0, kills: 0, headshots: 0, damageTaken: 0, secrets: 0, stars: 0, bossAt: null, longest: 0, guns: {}, smashed: 0, bounty: 0 },
+    stats: { time: 0, shots: 0, hits: 0, kills: 0, headshots: 0, damageTaken: 0, secrets: 0, stars: 0, bossAt: null, longest: 0, guns: {}, smashed: 0, bounty: 0, falls: 0 },
   };
   // What opens or moves, as the body and the ball feel it: the doors, then the things.
   g.dyn = [...g.doors, ...g.things, ...g.lifts.flatMap((l) => l.boxes)];
@@ -142,6 +146,7 @@ export function stepGame(g, input, dt = STEP) {
   if (g.status === 'playing') {
     g.stats.time = g.t;
     pushApart(g);
+    stepStars(g, dt, events);
     takePickups(g, events);
     findSecrets(g, events);
     g.prompt = findUse(g);
@@ -218,6 +223,7 @@ export function stepGame(g, input, dt = STEP) {
 
   if (g.status === 'playing') {
     count(g, events);
+    if (g.level.parts.length) stepParts(g, dt, events);
     // Finished when the wanted man is down and every gold star is found, in any order (Robin, 2026-12-27).
     if (goalDown(g) && starsLeft(g) === 0) {
       g.status = 'cleared';
@@ -326,6 +332,7 @@ function shoot(g, origin, dir, W, spec, events, api, after = null) {
   // Glass, a bottle, a chair in the way: struck, and the ball flies on.
   shootSoft(g, ox, oy, oz, dx, dy, dz, best, strength, events, api, 'shot');
   if (g.cards.length) strikeCards(g, ox, oy, oz, dx, dy, dz, best, events, 'shot');
+  shootStars(g, ox, oy, oz, dx, dy, dz, best, events);
   if (air) {
     if (!air[1].gone) burst(g, air[1], events, api, 'shot');
     return { kind: 'world', point, normal: [-dx, -dy, -dz], mat: 'wood', on: null, broke: true };
@@ -380,6 +387,7 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
     if (head) g.stats.headshots += 1;
   }
   if (e.carries) drop(g, e.carries, e.x, e.y, e.z);
+  freeStar(g, starOf(g, e.id), e.x, e.y, e.z, events);
   // Every dead man leaves the rounds he had for his gun (Robin, 2026-12-23), and the wanted man his tonic.
   const rounds = `ammo-${T.weapon}`;
   if (PICKUPS[rounds]) drop(g, rounds, e.x + 0.5, e.y, e.z + 0.3, LEFT_BY_DEAD[rounds]);
@@ -423,7 +431,7 @@ function takePickups(g, events) {
   const p = g.player;
   const w = g.weapons;
   for (const k of g.pickups) {
-    if (k.taken) continue;
+    if (k.taken || k.hidden) continue;
     if (Math.hypot(p.x - k.x, p.z - k.z) > PICKUP_REACH || p.y > k.y + 1.6 || p.y + p.h < k.y - 0.2) continue;
     const def = PICKUPS[k.kind];
     let took = false;
@@ -520,7 +528,7 @@ function findUse(g) {
   }
   if (seen && (!best || seen.dist < Math.hypot(best.cx - p.x, best.cz - p.z))) return { kind: 'thing', thing: seen.thing, id: seen.thing.id, text: `Pick up the ${THINGS[seen.thing.kind].name}`, can: true };
   if (!best) return null;
-  const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : best.kind === 'secret' ? best.name : 'door';
+  const name = best.kind === 'hatch' ? 'hatch' : best.kind === 'bars' ? 'cell door' : best.kind === 'secret' ? best.name : best.kind === 'gate' ? 'gate' : 'door';
   let text = best.open ? `Close the ${name}` : best.kind === 'secret' ? `Push the ${name}` : `Open the ${name}`;
   let can = true;
   if (best.locked) {
@@ -554,8 +562,13 @@ function useDoor(g, d, events) {
       events.push({ type: 'locked', id: d.id, key: d.locked, kind: d.kind, ...(text ? { text } : {}) });
       return;
     }
-    d.locked = null;
-    for (const c of d.cells) g.nav.blocked[c] = 0;
+    // One turn of the key opens every door of the same house that it fits: a hotel has six of them.
+    const key = d.locked;
+    for (const o of g.doors) {
+      if (o !== d && !(d.building && o.building === d.building && o.locked === key)) continue;
+      o.locked = null;
+      for (const c of o.cells) g.nav.blocked[c] = 0;
+    }
     events.push({ type: 'unlocked', id: d.id });
   }
   // A hidden door, opened for the first time: from now on the outlaws know the way through it too.

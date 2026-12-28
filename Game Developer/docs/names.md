@@ -13,7 +13,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 
 | Id (in the data) | Name shown | Whose | Since |
 | --- | --- | --- | --- |
-| `bitter-wells` | Bitter Wells (level 1, a town at golden hour) | mine | 2026-12-22 |
+| `bitter-wells` | Bitter Wells (level 1, a town at golden hour). Since 2026-12-28 also, north of the town: the north gate, the gully, the old mission. New men with a name: Cass Pruitt, the paymaster (the hotel's top floor), and Hob Kettle (the freight office), who has the gate key | mine | 2026-12-28 |
 | `lantern-gulch` | Lantern Gulch (level 2, a camp at night, and the hollow behind it). Its boss since 2026-12-27: Silas Varn, $400 | mine | 2026-12-22 |
 | `noon-train` | The Noon Train (level 3, a train under way at noon; ordered by Robin 2026-12-26, the name is mine) | mine | 2026-12-26 |
 | `canyon-queen` | The Canyon Queen (level 4, a grand hotel on a mesa over the canyons at dusk; ordered by Robin 2026-12-26, the name is mine). Its boss: Colonel Rook. Its hidden doors, as the game names them: the wine rack, the loose stones, the shelf, the coal bunker, the bookcase. Hidden places since 2026-12-27: The coal chute, The shut rooms, The tower room. A hidden door since then: the tall bookcase ("Push the tall bookcase"). More rooms: library, shut rooms, winter garden, court, tower room. Its rooms, as the level's data calls them: restaurant, kitchen, saloon, office, ballroom, band's balcony, cards and billiards, smoking lounge, storage, wine cellar, engine room, vault (restaurant, storage, vault and engine room are Robin's words of 2026-12-27; no room's name is shown on the screen yet) | mine | 2026-12-27 |
@@ -85,6 +85,8 @@ As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. 
 - Pause: "Paused" · "Back to it" · "Start again" · "Settings" · "How to play" · "Leave" · on the small board: the level's name · "Gold stars" · "Outlaws left" · "Time" · "A quick man needs" · "The outlaws"
 - Paid: "Paid in full" · the man's name · "More than you ever got here" · "A quick man needs" · "Busiest gun" ·
   "On to …" · "Do it again" · "Levels" · the stamp: "Paid"
+- The boss is down (2026-12-28): "Find the three gold stars" · "In <name>'s pocket, a note" and three hints, each level's own (`hint` in the level's `stars`)
+- A part of a level (2026-12-28): the lines are in the level's `parts` · a fall in a long level: "Get up", "where you last stood safe", "From the start" · on the last page: "Got up again"
 - Fallen: "Here lies a stranger" · "Nine outlaws still standing." · "Get up" · "Levels"; off the train: "Left behind" · "The train went on without you."
 - How hard: "Greenhorn" · "Gunslinger" ("They shoot as well as you would.") · "Desperado"
 

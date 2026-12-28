@@ -228,6 +228,7 @@ export function makeThings(scene, glowTexture) {
         let it = items.get(k.id);
         // The gold star is Virgil, AD's: it floats, turns its face, glints, and flies up in sparks when it is found.
         if (k.kind === 'star') {
+          if (k.hidden) continue; // in a trunk, or in somebody's pocket (src/sim/stars.js)
           if (!it) {
             const star = makeStar();
             items.set(k.id, (it = { root: star.root, star }));

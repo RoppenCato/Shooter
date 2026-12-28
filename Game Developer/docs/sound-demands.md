@@ -229,3 +229,12 @@ the second level's piece.
 Delivered whole into `out\<name>\` with the OGG, the gains, the loop points, a NOTES.md and an MP3 into the chat; on
 Robin's sound board page; inside the budgets or asked first; any song as three versions first. Western, of the time
 and the place (the Southwest about 1880), and the game's own: no tune, theme or sound from a film or another game.
+
+## The longer Bitter Wells (2026-12-28)
+
+| What | When | Now |
+| --- | --- | --- |
+| A part of the level done | the line in the corner changes (six times in a level) | silent |
+| A gold star knocked loose | a ball hits it on its string, up to 15 m away; then it lands | the star's own ring as he takes it, nothing before |
+| The north gate | two heavy leaves of boards, once in a level | the houses' big door |
+| The mission's air | a cool church, a covered court with a well | the houses' air |

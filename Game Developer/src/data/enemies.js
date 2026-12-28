@@ -70,7 +70,7 @@ export const ENEMIES = {
   },
   boss: {
     name: 'The wanted man',
-    health: 240,
+    health: 310, // (240) 30% more (Robin, 2026-12-28); those with a fight of their own have theirs in src/data/bosses.js
     weapon: 'revolver',
     speed: 3.4, // (3.6)
     sight: 50,
@@ -113,6 +113,12 @@ export const SHOUT = 9;
  * that was the swarm). A man farther off who hears it turns to it and stays at his post, wary.
  */
 export const GO_LOOK = 14;
+/**
+ * A man in a room of a house full of men ("keeps": true in a level): he hears no farther than this many metres past his
+ * leash, a floor counting three times its height, and he never leaves his room to look. Without it the first shot in the
+ * street brought the whole hotel to its windows, ten men at once (2026-12-28; Robin, 2026-12-24: "You get swarmed").
+ */
+export const KEEPS = 6;
 
 /**
  * A man pulled or knocked off his feet (the lasso, a blow with the heavy revolver). A fall faster than `safe` metres a

@@ -313,11 +313,12 @@ export default {
     { kind: 'ammo-revolver', at: [-37.4, -45.4] },
   ],
 
-  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  // Three gold stars (Robin, 2026-12-27), each hidden in a way of its own and with a hint (Robin, 2026-12-28; the ways:
+  // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
-    { in: 'theatre', at: [3.6, -3.6], y: 0.9, where: 'behind the paper sky of the theatre' },
-    { in: 'wheel', at: [3.2, 0.4], y: 0.35, where: 'under the big wheel' },
-    { post: 'teal/room', where: 'in the blue-green caravan' },
+    { in: 'theatre', at: [3.6, -3.6], y: 0.9, hint: 'Behind the paper sky, where the audience never comes.' },
+    { in: 'wheel', at: [3.2, 0.4], y: 0.35, hint: 'Under the thing that goes round and gets nowhere.' },
+    { post: 'teal/room', hint: 'The dancers keep it at home, behind a blue-green door.' },
   ],
 
   secrets: [

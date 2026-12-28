@@ -227,3 +227,12 @@ Judged at the judging size in the real scene, under the game's own light; whole 
 with a NOTES.md and a picture into the chat; small files; nothing from other games; the origin and licence of
 anything from outside written down. Robin's five paintings are a board for colour and light: nothing of them is
 copied, and they stay out of the repo.
+
+## The longer Bitter Wells (2026-12-28, after Robin: "It felt like the levels were too small")
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The old mission (`src/data/mission.js`, plan `mission`) | plain mud brick by Wade, GD, drawn as the plain houses | a house of Virgil, AD's own, as the hotel is: the same floors, doors, windows and posts; under 60 000 triangles, near rooms only when near |
+| The north gate at (24, -66) and the palisade | dark boards | a gate the gang has knocked together, under 2 000 triangles |
+| The gully and its camp | cliffs of the shared rock, a campfire | loose stones, a dead tree, tracks; no more than 20 draws |
+| `plants:shade` in `land.js` | one mesh for the level, always drawn | cut in fields as the far plants are: 120 000 triangles less in the town |

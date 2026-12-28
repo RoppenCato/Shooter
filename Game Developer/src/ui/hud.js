@@ -10,22 +10,24 @@ import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
 import { spreadNow, usable } from '../sim/weapons.js';
 import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
+import { hints } from '../sim/stars.js';
+import { partNow } from '../sim/parts.js';
 import { keyOf } from '../game/keys.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
 const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', climb: 'pulls you up to a roof' };
 const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
+const HINTS_TIME = 9; // seconds the stars' hints stand large, before they draw back into the corner
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
 
-/** What is to be done, in a line: the wanted man, and once he is down the gold stars still to find and where they are. */
+/** What is to be done, in a line: the wanted man, and once he is down the gold stars still to find (their hints stand under it). */
 function todo(g, boss) {
   if (g.level.goal.type === 'home') return g.level.goal.said ?? '';
+  if (!goalDown(g) && partNow(g)) return partNow(g); // a long level says one thing at a time
   if (!goalDown(g)) return boss ? (boss.fight?.where ?? `Bring down ${boss.name}`) : 'Clear out the outlaws';
-  const down = boss ? `${boss.name} is down. ` : '';
-  const left = g.pickups.filter((k) => k.kind === 'star' && !k.taken).map((k) => k.where);
-  if (!left.length) return down;
-  if (left.length === 1) return `${down}One gold star is left: ${left[0]}`;
-  return `${down}${['', '', 'Two', 'Three'][left.length] ?? left.length} gold stars are left: ${left.slice(0, -1).join('; ')}; and ${left[left.length - 1]}`;
+  const left = starsLeft(g);
+  if (!left) return boss ? `${boss.name} is down` : '';
+  return left === 1 ? 'Find the last gold star' : `Find the ${['', '', 'two', 'three'][left] ?? left} gold stars`;
 }
 
 export function makeHud(root, settings) {
@@ -45,6 +47,9 @@ export function makeHud(root, settings) {
     goal: $('#objective .goal'),
     left: $('#objective .count'),
     stars: $('#objective .stars'),
+    hints: $('#hints'),
+    hintsHead: $('#hints h4'),
+    hintsList: $('#hints ul'),
     boss: $('#boss'),
     bossName: $('#boss .name'),
     bossBar: $('#boss .bar i'),
@@ -68,7 +73,7 @@ export function makeHud(root, settings) {
   };
   /** `{fire}` and its like in a line, as the keys stand now. */
   const keyed = (text) => text.replace(/\{(\w+)\}/g, (_, id) => keyOf(settings.keys, id));
-  const st = { gap: 12, hintT: 0, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
+  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, last: {}, arcs: [], feed: [], bossId: null };
 
   /** Writes a text only when it changed (the page is not touched sixty times a second for nothing). */
   const put = (key, node, text) => {
@@ -109,7 +114,7 @@ export function makeHud(root, settings) {
       st.last = {};
       st.hitT = 9;
       st.hurtA = 0;
-      st.introT = 0;
+      st.introT = g.stats.falls ? 9 : 0; // he who gets up again knows where he is
       st.listGun = '';
       st.bossId = level.goal.type === 'boss' ? level.goal.enemy : null;
       for (const a of st.arcs) a.div.remove();
@@ -121,6 +126,8 @@ export function makeHud(root, settings) {
       el.intro.querySelector('.name').textContent = level.name;
       el.intro.querySelector('.brief').textContent = level.brief;
       el.boss.hidden = true;
+      el.hints.hidden = true;
+      st.hintsT = 99;
     },
     onEvents(g, events) {
       for (const ev of events) {
@@ -160,7 +167,13 @@ export function makeHud(root, settings) {
           void el.stars.offsetWidth; // so the swell starts again
           el.stars.classList.add('new');
         }
+        else if (ev.type === 'starOut') say(ev.how === 'hangs' ? 'It comes down.' : ev.how === 'with' ? 'He had a gold star on him.' : 'There was a gold star in it.');
         else if (ev.type === 'locked' && g.prompt?.can !== false) say(ev.text ?? `Locked. It needs the ${ev.key} key.`);
+        else if (ev.type === 'part') {
+          const man = g.enemies.find((o) => o.id === g.level.goal.enemy);
+          if (man?.alive) say(ev.said ?? `Bring down ${man.name}`, true, 4.5);
+        }
+        else if (ev.type === 'rest') say('If you fall, you get up again here.');
         else if (ev.type === 'setDone') say(ev.text);
         else if (ev.type === 'unlocked') say('Unlocked.');
         else if (ev.type === 'boss') {
@@ -298,6 +311,27 @@ export function makeHud(root, settings) {
         st.last.stars = row;
         count(el.stars, all, found, 'star on', 'star');
       }
+      // Where the stars are, in a riddle each: they turn up when the wanted man goes down (Robin, 2026-12-28).
+      const told = all > 0 && found < all && g.status === 'playing' && goalDown(g) ? hints(g) : null;
+      const list = told ? told.map((q) => `${q.found ? '+' : '-'}${q.hint}`).join('|') : '';
+      if (st.last.hints !== list) {
+        if (!st.last.hints && told) st.hintsT = 0; // new: large for a while
+        st.last.hints = list;
+        el.hints.hidden = !told;
+        if (told) {
+          const man = st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null;
+          el.hintsHead.textContent = man ? `In ${man.name}'s pocket, a note` : 'A note on the last of them';
+          el.hintsList.replaceChildren(...told.map((q) => {
+            const li = document.createElement('li');
+            li.className = q.found ? 'found' : '';
+            li.append(Object.assign(document.createElement('i'), { className: q.found ? 'star on' : 'star' }), Object.assign(document.createElement('span'), { textContent: q.hint }));
+            return li;
+          }));
+        }
+      }
+      st.hintsT = Math.min(99, st.hintsT + dt);
+      const fresh = !!told && st.hintsT < HINTS_TIME;
+      if (st.last.hintsNew !== fresh) el.hints.classList.toggle('new', (st.last.hintsNew = fresh));
       const goal = todo(g, st.bossId ? g.enemies.find((e) => e.id === st.bossId) : null);
       put('goal', el.goal, goal);
       if (st.last.long !== goal.length > 44) el.goal.classList.toggle('long', (st.last.long = goal.length > 44)); // a sentence is not set in capitals

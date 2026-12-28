@@ -62,7 +62,7 @@ describe('the village by the lake', () => {
     const s = [level.spawn.x, level.spawn.y, level.spawn.z];
     const off = [];
     for (const e of g.enemies) if (!e.hold && wayEnd(g.nav, s, [e.x, e.y, e.z]) > 1) off.push(`outlaw ${e.id}`);
-    for (const k of g.pickups) if (!hidden(k.x, k.z) && wayEnd(g.nav, s, [k.x, k.y, k.z]) > 1) off.push(`${k.kind} at (${k.x.toFixed(1)}, ${k.z.toFixed(1)})`);
+    for (const k of g.pickups) if (!hidden(k.x, k.z) && k.how !== 'box' && wayEnd(g.nav, s, [k.x, k.to ?? k.y, k.z]) > 1) off.push(`${k.kind} at (${k.x.toFixed(1)}, ${k.z.toFixed(1)})`);
     expect(off).toEqual([]);
     // And what is hidden is not on the way: up a ladder, behind the rack, over the water. (A gold star is never
     // hidden so: the church's stands under the bell loft, on the floor. test/stars.test.js walks to them all.)

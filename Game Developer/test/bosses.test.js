@@ -16,6 +16,9 @@ function one(fight, far = 10, extra = {}) {
   return [g, g.enemies.find((e) => e.id === 'him')];
 }
 /** A hit that does this much, by the way a ball's hit goes (a knife's strike). */
+/** More than half of the clown's health at one blow. */
+const HURT = FIGHTS.clown.health * 0.6;
+
 function hit(g, e, damage) {
   const o = { id: `t${g.step}`, kind: 'dynamite', by: 'test', x: e.x, y: e.y + 0.9, z: e.z, px: 0, py: 0, pz: 0, vx: 0, vy: 0, vz: 0, t: 9, fuse: 0, lies: true };
   const was = FLYING.dynamite;
@@ -83,7 +86,7 @@ describe('Ambrose Quill, the clown (Robin)', () => {
     // Before the stage, on the stage, behind the tent on his way, at the house's own door, and inside it.
     for (const at of [[0, 0, -31], [3, 1, -43], [9.6, 0, -50], [28.1, 0.71, 0.4], [35.6, 0.9, -5.4], [0, 0, 40]]) {
       const [g, e] = start(...at);
-      const first = hit(g, e, 300);
+      const first = hit(g, e, HURT);
       expect(did(first, 'flees') || did(until(g, 1, (a) => did(a, 'flees')), 'flees')).toBe(true);
       const t = g.t;
       let least = Infinity;
@@ -100,9 +103,9 @@ describe('Ambrose Quill, the clown (Robin)', () => {
 
   it('cannot be brought down on the way, can in the house, and the screen says where he is', () => {
     const [g, e] = start(0, 0, -31);
-    hit(g, e, 300);
+    hit(g, e, HURT);
     for (let i = 0; i < 6; i++) {
-      hit(g, e, 300);
+      hit(g, e, HURT);
       run(g, 0.5, keys({}));
     }
     expect(e.alive).toBe(true);
@@ -115,13 +118,13 @@ describe('Ambrose Quill, the clown (Robin)', () => {
 
   it('runs on to another room when he is struck there, and laughs while he is looked for', () => {
     const [g, e] = start(0, 0, -31);
-    hit(g, e, 300);
+    hit(g, e, HURT);
     until(g, 30, () => e.fight.inside);
     const heard = until(g, 16, () => false).filter((v) => v.type === 'boss' && v.what === 'laugh').length;
     expect(heard).toBeGreaterThanOrEqual(2);
     const rooms = new Set([e.fight.at]);
     for (let i = 0; i < 2; i++) {
-      hit(g, e, 60);
+      hit(g, e, HURT / 5);
       until(g, 12, () => !e.act && !e.fight.run && !rooms.has(e.fight.at));
       expect(inHouse(e)).toBe(true);
       rooms.add(e.fight.at);
@@ -132,7 +135,7 @@ describe('Ambrose Quill, the clown (Robin)', () => {
 
   it('one who can get nowhere is put in his room when nobody sees him', () => {
     const [g, e] = start(0, 0, 40);
-    hit(g, e, 300);
+    hit(g, e, HURT);
     run(g, 1, keys({}));
     // Walled in.
     for (const c of g.nav.blocked.keys()) g.nav.blocked[c] = 1;

@@ -472,11 +472,12 @@ export default {
     { kind: 'ammo-shotgun', at: STONE, y: WATER + 0.25 },
   ],
 
-  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  // Three gold stars (Robin, 2026-12-27), each hidden in a way of its own and with a hint (Robin, 2026-12-28; the ways:
+  // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
-    { in: 'inn', at: [-2.4, 0.9], y: 3.3, where: 'upstairs at the inn' },
-    { in: 'church', at: [0, 4.4], y: 0.3, where: 'in the church' },
-    { in: 'brewer', at: [-1.6, 1.0], y: 0.3, where: "in the brewer's house on the hill" },
+    { with: 'school', hint: 'Somebody sits in the school who did not come to learn.' },
+    { in: 'cooperage', at: [4.4, -0.2], y: 0.3, box: 'barrel', hint: 'The coopers on the island made one barrel too many. It stands in a corner of their shop.' },
+    { in: 'brewhouse', at: [-3.6, 11], y: 6.4, hangs: true, hint: 'It hangs over the yard, where the brewers haul up their sacks.' },
   ],
 
   secrets: [

@@ -482,11 +482,12 @@ export default {
     inHotel(11.4, 9.8, BF, { kind: 'ammo-shotgun' }),
   ],
 
-  // Three gold stars (Robin, 2026-12-27), far from one another and from the wanted man. The places are Wade, GD's.
+  // Three gold stars (Robin, 2026-12-27), each hidden in a way of its own and with a hint (Robin, 2026-12-28; the ways:
+  // src/sim/stars.js). The places and the hints are Wade, GD's.
   stars: [
-    { in: 'chapel', at: [0, -4.6], y: UNDER.floor, where: 'in the chapel' },
-    inHotel(-17, 4, BF, { where: 'down in the wine cellar' }),
-    inHotel(-20.5, 3, F2, { where: "on the band's balcony, over the ballroom" }),
+    { with: 'bather', hint: 'He sits in the bath house, and he has not left his treasure outside.' },
+    inHotel(8.2, 7.4, BF, { box: 'barrel', hint: 'One barrel in the wine cellar holds no wine.' }),
+    inHotel(0, 5.4, 9.9, { hangs: true, hint: 'In the great hall, higher than the big lamp. Look up from the stairs.' }),
   ],
 
   secrets: [

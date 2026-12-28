@@ -191,3 +191,15 @@ on the tenth time (the menu's "Levels" goes there at once).
 | The ore cart's inside was a black hole. | Its plates are rusty and take more light. | |
 
 Not found by this, and his to feel: whether the ride up is too long (48 s; the brake halves it), whether the ore cart is a joy, whether 24 outlaws are too many here.
+
+## Round of 2026-12-28, the levels as a whole (Robin)
+
+| Robin's words | What was found | Done | Rule |
+| --- | --- | --- | --- |
+| "It felt like the levels were too small. It only takes like 5 min to clear a level" | The wanted man stood 100 to 250 m from the start in every level, and nothing else had to be done: most of the ground could be passed by. | Bitter Wells is a row of six parts with keys and a gate, and the ground north of the town is new. The bot needs 6 to 8 minutes for it (it needed under 2). The other levels after his word on the length. | A level's length is what it asks for, not how wide it is. |
+| "The hotell in the first level needs to have more bad guys, even in some bed rooms" | One man in the lobby and one on a balcony. | 19 men in it, seven of them in bedrooms. | |
+| (the same) | With so many the first shot in the street brought ten of them to the windows at once. | They keep to their rooms (`keeps`). | A house full of men is a row of small fights: nobody in it hears the street. |
+| "the stars placement should be more varied, and have hints to them" | All 21 stars lay on a floor. | Four ways to hide one, and a note with three hints when the boss falls. | |
+| "The bosses needs qbout 30% more hp" | | 30% more for all seven. | |
+| (found by the bot, not by Robin) | The step from the vestry up to the altar was too high to walk: he had to jump. | Two low steps; the test that walks through every door goes a step farther. | |
+| "The circus level needs to be bigger... it looks more like the backstage of a circus" | The big top is 40 by 30 m with a few benches, and the way to it leads past the back lot. | Next. | |

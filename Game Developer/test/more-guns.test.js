@@ -149,12 +149,12 @@ describe('the buffalo rifle', () => {
     expect(scopeIn(WEAPONS.rifle, 1)).toBe(0); // the repeater has plain sights
   });
 
-  it('one ball brings down any outlaw but the wanted man, who takes two (one to the head)', () => {
+  it('one ball brings down any outlaw but the wanted man, who takes three (two to the head)', () => {
     const W = WEAPONS.longrifle;
     const rows = Object.entries(ENEMIES).map(([type, T]) => `  ${type.padEnd(10)} (${String(T.health).padStart(3)} hp): ${Math.ceil(T.health / W.primary.damage)} to the body, ${Math.ceil(T.health / (W.primary.damage * W.head))} to the head`);
     console.log(`buffalo rifle, ${W.primary.damage} a ball:\n${rows.join('\n')}`);
-    for (const [type, T] of Object.entries(ENEMIES)) expect(Math.ceil(T.health / W.primary.damage), type).toBe(type === 'boss' ? 2 : 1);
-    expect(W.primary.damage * W.head).toBeGreaterThan(ENEMIES.boss.health);
+    for (const [type, T] of Object.entries(ENEMIES)) expect(Math.ceil(T.health / W.primary.damage), type).toBe(type === 'boss' ? 3 : 1);
+    expect(2 * W.primary.damage * W.head).toBeGreaterThan(ENEMIES.boss.health); // 310 since 2026-12-28 (Robin: "30% more hp")
   });
 });
 

@@ -159,7 +159,10 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
   full"; "Here lies a stranger".
 
 **While playing** (`hud.js`) there are no boards: painted cream letters straight on the picture, the corners a little darker behind them. Upper left what is
-to be done, the stars, how many outlaws. The two lower corners are one shape turned round: a big number, beside it its name over what is left
+to be done, the stars, how many outlaws. In a level with parts it says one part at a time; when the wanted man is down it says "Find the three gold stars" and
+**the note with the hints** stands large for nine seconds, then small in the corner, a found star's line dimmed (`#hints`; Robin, 2026-12-28; the look is mine).
+The pause lists the hints too. After a fall in a level with parts, "Get up" goes on from the last kept place and "From the start" begins again (`main.js`, `kept`:
+in memory only, a closed page loses it). The two lower corners are one shape turned round: a big number, beside it its name over what is left
 (health and its bar, red from 30 down; the gun and its rounds one by one). "Crouched" stands in the word's place; the keys he carries
 stand over it. When he changes guns, and for five seconds as a level begins, **his guns stand in a list over the corner, each with its key**, the one
 coming up in gold, a knife he has thrown away pale; after 2.6 seconds it is gone (mine; the settings' "Tell the guns' keys and other ways" shuts it off). Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he

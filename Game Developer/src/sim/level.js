@@ -3,7 +3,7 @@
 // out, and says in plain words what is wrong. Nothing else in the game reads a level file, and nothing in the
 // game's code knows a level by name.
 
-import { makeWorld, blockedAt, gather } from './collide.js';
+import { makeWorld, blockedAt, gather, raycast } from './collide.js';
 import { makeNav, cloneNav, findPath, mark, standAt, nodeX, nodeZ } from './nav.js';
 import { PROPS } from '../data/props.js';
 import { ENEMIES, ENEMY_BODY } from '../data/enemies.js';
@@ -25,7 +25,9 @@ import { CIRCUS } from '../data/circus.js';
 import { CLIFF } from '../data/cliff.js';
 import { HOME } from '../data/home.js';
 import { TOWN } from '../data/town.js';
+import { MISSION } from '../data/mission.js';
 import { wayOf, placeOn } from './lifts.js';
+import { HIGH } from './stars.js';
 import { makeRng, next, range, hash } from './rand.js';
 
 const WALL = 0.22;
@@ -33,7 +35,7 @@ const DOOR_H = 2.15;
 const SIDES = ['n', 's', 'w', 'e'];
 const YAW = { n: 0, w: 90, s: 180, e: 270 }; // the way a side looks, in degrees: 0 north, 90 west
 /** Every plan a level may build to: Virgil, AD's houses, the cars of a train (src/data/cars.js), the hotel in the mountains and its small houses (src/data/grand.js). */
-export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN };
+export const PLANS = { ...HOUSES, ...CARS, ...GRAND, ...LAKE, ...CIRCUS, ...CLIFF, ...HOME, ...TOWN, ...MISSION };
 
 /**
  * How a house's own metres lie in the level: its plan has the front to the south; `front` turns it in quarter
@@ -229,7 +231,7 @@ export function readLevel(data, plans = PLANS) {
       // A hidden door (kind "secret") looks like what it is in ("look": a wine rack, a bookcase, a wall of stone):
       // nobody but the player opens it, and the outlaws know no way through it until he has.
       const secret = d.kind === 'secret';
-      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : secret ? 'secret' : 'door', side: alongX ? 's' : 'e', alongX, locked: d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y + up, y1: d.y + up + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
+      const door = { id: `${hid}-${d.id ?? `door${k + 1}`}`, building: hid, kind: bars ? 'bars' : secret ? 'secret' : 'door', side: alongX ? 's' : 'e', alongX, locked: raw.locks?.[d.id ?? `door${k + 1}`] ?? d.locked ?? null, open: !!d.open, width: w, height: h, y0: d.y + up, y1: d.y + up + h, solid: !d.open, see: bars, mat: bars ? 'iron' : 'door', drawn, cx, cz };
       if (d.beam) door.beam = d.beam; // how thick the sunbeam through it is, 1 if not said
       if (d.high) door.high = true; // the door of a hay loft: it opens on the air, and nobody walks through it
       if (secret) Object.assign(door, { secret: true, found: !!d.open, look: typeof d.look === 'string' ? d.look : 'panel', name: typeof d.name === 'string' ? d.name : 'panel' });
@@ -315,6 +317,20 @@ export function readLevel(data, plans = PLANS) {
       rect: f.rect(-size[0] / 2, -size[2] / 2, size[0] / 2, size[2] / 2),
       rooms: (plan.rooms ?? []).filter((q) => fourNumbers(q.rect)).map((q) => ({ name: q.name ?? 'room', rect: f.rect(q.rect[0], q.rect[1], q.rect[2], q.rect[3]), y: num(q.y, 0) + up })),
     });
+  }
+  // A gate across a way, on its own: { id, at: [x, z], width, height, along: "x" | "z" (the way it runs), locked, y }.
+  for (const [n, raw] of (data.gates ?? []).entries()) {
+    const at = twoNumbers(raw.at);
+    const gid = raw.id ?? `gate${n + 1}`;
+    if (!at || !(raw.width > 0.8) || (raw.along !== 'x' && raw.along !== 'z')) {
+      say(`The gate "${gid}" needs "at": [x, z], "width" in metres and "along": "x" or "z".`);
+      continue;
+    }
+    const w = raw.width / 2;
+    const h = num(raw.height, 3);
+    const y = num(raw.y, base(at[0], at[1]));
+    const alongX = raw.along === 'x';
+    doors.push({ id: gid, building: null, kind: 'gate', side: alongX ? 's' : 'e', alongX, locked: raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : 0.06), x1: at[0] + (alongX ? w : 0.06), z0: at[1] - (alongX ? 0.06 : w), z1: at[1] + (alongX ? 0.06 : w) });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
   // give its place in a house's own metres ("in": the house's id).
@@ -595,6 +611,18 @@ export function readLevel(data, plans = PLANS) {
       say(`The ladder "${l.id}" ends where nobody can step off it: at its top (height ${l.y1}) there is no free floor ahead of it or beside it.`);
     }
   }
+  // A trunk or a barrel with a gold star in it (src/sim/stars.js).
+  for (const [n, raw] of (data.stars ?? []).entries()) {
+    if (raw.box === undefined) continue;
+    const T = THINGS[raw.box];
+    const s = local(raw, `Gold star number ${n + 1}`);
+    const at = twoNumbers(s.at);
+    if (!T?.solid || !T.health || T.see) say(`Gold star number ${n + 1} is in a "${raw.box}": that is no thing it can be in, like a "trunk", a "crate" or a "barrel".`);
+    else if (at) {
+      const turned = s.rot === 90 || s.rot === 270;
+      loose.push({ kind: raw.box, x: at[0], y: Number.isFinite(s.y) ? s.y : null, z: at[1], w: turned ? T.d : T.w, h: T.h, d: turned ? T.w : T.d, holds: null, star: `star${n + 1}`, axis: null, rot: num(s.rot, 0), seed: n });
+    }
+  }
   // A thing with no height of its own stands on the floor under it.
   for (const t of loose) if (t.y === null) t.y = floorAt(world, t.x, t.z, Math.min(t.w, t.d) / 2, base(t.x, t.z));
   // A chair or a stool drawn in under a table (a plan sets them so, a hand's width) stands free in the rules, or
@@ -724,7 +752,7 @@ export function readLevel(data, plans = PLANS) {
         }
       }
     }
-    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null });
+    enemies.push({ fight, id: eid, type: e.type, x: at[0], y, z: at[1], yaw: (num(e.face, 180) * Math.PI) / 180, patrol, hold: !!e.hold, perch: y > 0.6 && e.hold !== false, leash: Number.isFinite(e.leash) ? e.leash : null, keeps: !!e.keeps, carries: e.carries ?? null, name: e.name ?? null, bounty: Number.isFinite(e.bounty) ? e.bounty : null });
   }
 
   // The pickups
@@ -745,21 +773,34 @@ export function readLevel(data, plans = PLANS) {
   }
 
   // The gold stars (Robin, 2026-12-27: "add three golden stars to be found on each level"): things to pick up like
-  // the rest, but the level is not finished without them. `where` is what the screen says of one still missing.
+  // the rest, but the level is not finished without them. The ways one can be hidden are in src/sim/stars.js; `hint` is
+  // what the screen says of it once the wanted man is down (Robin, 2026-12-28).
   let stars = 0;
   for (const [n, raw] of (data.stars ?? []).entries()) {
     const what = `Gold star number ${n + 1}`;
-    const s = local(raw, what);
+    const his = raw.with === undefined ? null : enemies.find((e) => e.id === raw.with);
+    if (raw.with !== undefined && !his) say(`${what} is with "${raw.with}", but no outlaw has that id.`);
+    const s = his ? { ...raw, at: [his.x, his.z], y: his.y } : local(raw, what);
     const at = twoNumbers(s.at);
+    if (typeof s.hint !== 'string') say(`${what} needs a "hint": a line that helps him find it, like "Where the bell hangs."`);
     if (!at) {
-      say(`${what} needs "at": [x, z], or a "post".`);
+      if (raw.with === undefined) say(`${what} needs "at": [x, z], a "post", or "with": an outlaw's id.`);
       continue;
     }
     const y = num(s.y, floorAt(world, at[0], at[1], 0.15, base(at[0], at[1])));
+    const more = { hint: String(s.hint ?? ''), how: his ? 'with' : raw.box ? 'box' : raw.hangs ? 'hangs' : 'lies', hidden: !!(his || raw.box), with: his?.id ?? null, hangs: !!raw.hangs, fall: null, to: null };
+    if (raw.hangs) {
+      const floor = raycast(world, at[0], y + 0.3, at[1], 0, -1, 0, 60);
+      more.to = floor ? y + 0.3 - floor.t : base(at[0], at[1]);
+      if (y - more.to < HIGH) say(`${what} hangs at (${at[0]}, ${at[1]}), ${(y - more.to).toFixed(1)} m over the floor: one that hangs must be ${HIGH} m up at the least.`);
+    }
     if (!inside(at[0], at[1])) say(`${what} at (${at[0]}, ${at[1]}) is outside the level's bounds.`);
-    else if (blockedAt(world, at[0], y + 0.15, at[1], 0.2, 0.5) || inThing(at[0], y + 0.15, at[1], 0.2, 0.5)) say(`${what} at (${at[0]}, ${at[1]}) is inside something solid.`);
-    if (typeof s.where !== 'string') say(`${what} needs "where": a few words on where it is, like "in the church".`);
-    pickups.push({ id: `star${n + 1}`, kind: 'star', x: at[0], y, z: at[1], where: String(s.where ?? '') });
+    else if (!more.hidden && (blockedAt(world, at[0], y + 0.15, at[1], 0.2, 0.5) || inThing(at[0], y + 0.15, at[1], 0.2, 0.5))) say(`${what} at (${at[0]}, ${at[1]}) is inside something solid.`);
+    // The trunk or the barrel it is in must have room to stand.
+    const box = raw.box ? loose.find((t) => t.star === `star${n + 1}`) : null;
+    const other = box && loose.find((t) => meets(box, t));
+    if (box && (other || blockedAt(world, box.x, box.y + 0.06, box.z, Math.min(box.w, box.d) / 2 - 0.02, box.h - 0.12))) say(`${what} at (${at[0]}, ${at[1]}) is in a ${raw.box} that stands in ${other ? `a ${other.kind} at (${other.x}, ${other.z})` : 'something solid'}.`);
+    pickups.push({ id: `star${n + 1}`, kind: 'star', x: at[0], y, z: at[1], ...more });
     stars += 1;
   }
 
@@ -782,6 +823,15 @@ export function readLevel(data, plans = PLANS) {
   if (goal.type === 'boss' && !enemyIds.has(goal.enemy)) say(`The goal is to bring down "${goal.enemy}", but no outlaw has that id.`);
   goal.stars = stars;
   if (goal.type !== 'home' && !enemies.some((e) => !ENEMIES[e.type].peaceful)) say('The level has no outlaws.');
+
+  // The parts of a long level (src/sim/parts.js has the form).
+  const parts = [];
+  for (const [n, q] of (data.parts ?? []).entries()) {
+    const d = q?.done ?? {};
+    const good = typeof q?.said === 'string' && ((d.key && PICKUPS[`key-${d.key}`]) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || fourNumbers(d.at));
+    if (!good) say(`Part number ${n + 1} needs "said" (what he is to do) and "done": a "key", an outlaw who is "down", a locked door that is "open", or a place "at": [west, north, east, south].`);
+    else parts.push({ said: q.said, done: { ...d } });
+  }
 
   // Places where E opens a page of the menu: the board and the rack at home. { id, at, y, text, opens }.
   const places = [];
@@ -849,9 +899,10 @@ export function readLevel(data, plans = PLANS) {
     for (const d of doors) if (!d.secret && !sets.some((s) => s.opens === d.id)) for (const c of d.cells) plain.blocked[c] = 0;
     for (const p of pickups) {
       if (p.kind !== 'star') continue;
-      const way = findPath(plain, foot.x, foot.y, foot.z, p.x, p.y, p.z, 400000);
+      const y = p.hangs ? p.to : p.y; // one that hangs comes down to the floor under it
+      const way = findPath(plain, foot.x, foot.y, foot.z, p.x, y, p.z, 400000);
       const end = way?.[way.length - 1];
-      if (!end || Math.hypot(end[0] - p.x, end[1] - p.z) > PICKUP_REACH - 0.4 || Math.abs(end[2] - p.y) > 0.8) say(`The gold star ${p.where} at (${p.x}, ${p.z}), height ${p.y}, cannot be walked to from the start.`);
+      if (!end || Math.hypot(end[0] - p.x, end[1] - p.z) > PICKUP_REACH - (p.how === 'box' ? 0 : 0.4) || Math.abs(end[2] - y) > 0.8) say(`The gold star "${p.id}" at (${p.x}, ${p.z}), height ${y}, cannot be walked to from the start.`);
     }
     for (const p of pickups) {
       if (p.y > 0.6 || p.kind === 'star') continue;
@@ -895,6 +946,7 @@ export function readLevel(data, plans = PLANS) {
     traps,
     foot,
     goal,
+    parts,
     // Where the title's picture is taken from: [x, z], the eye's height, which way (degrees), how near.
     front: data.front ? { x: data.front.at[0], z: data.front.at[1], y: data.front.y ?? 1.7, yaw: ((data.front.yaw ?? 0) * Math.PI) / 180, pitch: ((data.front.pitch ?? 0) * Math.PI) / 180, zoom: data.front.zoom ?? 0.8, drift: data.front.drift ?? 0.6 } : null,
     train,
@@ -920,7 +972,7 @@ export function readLevel(data, plans = PLANS) {
     horses,
     cards,
     sets,
-    view: { paper: { figures, screens, rounds, tents }, buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks) },
+    view: { paper: { figures, screens, rounds, tents }, buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks), veil: data.veil ?? null },
   };
   return { ok: errors.length === 0, errors, level: errors.length === 0 ? level : null };
 }

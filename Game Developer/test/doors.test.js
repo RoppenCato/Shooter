@@ -24,21 +24,21 @@ describe('the doors', () => {
         const starts = [];
         for (const far of [0.5, 0.65, 0.8, 0.95, 1.1, 1.4]) for (const off of [0, 0.25, -0.25]) {
           const [x, z] = [d.cx + (d.alongX ? off : q * far), d.cz + (d.alongX ? q * far : off)];
-          if (starts.length < 6 && !blockedAt(full, x, d.y0 + 0.03, z, 0.32, 1.8)) starts.push([x, z]);
+          for (const up of [0.03, 0.43]) if (starts.length < 6 && !blockedAt(full, x, d.y0 + up, z, 0.32, 1.8)) { starts.push([x, z, d.y0 + up]); break; } // a step up from the door is a place too
         }
         let through = false;
         // Straight at the middle of it, or a little to a side of that.
-        for (const [x, z, off] of starts.flatMap(([x, z]) => [0, 0.2, -0.2].map((o) => [x, z, o]))) {
+        for (const [x, z, y, off] of starts.flatMap(([x, z, y]) => [0, 0.2, -0.2].map((o) => [x, z, y, o]))) {
           const g = createGame(level, { seed: 1 });
           for (const e of g.enemies) Object.assign(e, { alive: false, state: 'dead' });
           const door = g.doors.find((o) => o.id === d.id);
           Object.assign(door, { locked: null, found: true });
           const p = g.player;
-          Object.assign(p, { x, y: d.y0 + 0.02, z, px: x, py: d.y0 + 0.02, pz: z });
+          Object.assign(p, { x, y: y - 0.01, z, px: x, py: y - 0.01, pz: z });
           for (let s = 0; s < 3 / STEP && !through; s++) {
             const [tx, tz] = [d.cx + (d.alongX ? off : -q * 1.5), d.cz + (d.alongX ? -q * 1.5 : off)];
             stepGame(g, { ...still, yaw: Math.atan2(-(tx - p.x), -(tz - p.z)), fwd: door.open ? 1 : 0, use: !door.open && s % 20 === 5 }, STEP);
-            through = (d.alongX ? p.z - d.cz : p.x - d.cx) * q < -0.36;
+            through = (d.alongX ? p.z - d.cz : p.x - d.cx) * q < -0.55; // past the wall and a step on: a step behind the door that is too high to walk up is found too (the mission's vestry, 2026-12-28)
           }
           if (through) break;
         }

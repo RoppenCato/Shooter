@@ -264,6 +264,13 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   cool with a cart that goes into the mountain also." And of the level as it stood in the game, with that same picture: "It should be more like this look".
 - 2026-12-27: how the train looks from outside, of Virgil, AD's three, in Virgil, AD's chat: "The lady", the green and gold passenger train through golden
   grass. The sun stands lower and in the west there, so that the sides of the train shine (Virgil, AD's and mine).
+- 2026-12-28: longer levels: "It felt like the levels were too small. It only takes like 5 min to clear a level". Bitter Wells first,
+  about four times as long, in parts, with a place to get up again after each (the way: Wade, GD's, mine).
+- 2026-12-28: "the stars placement should be more varied, and have hints to them. The hints should turn up when the boss is killed."
+- 2026-12-28: "The bosses needs qbout 30% more hp."
+- 2026-12-28: "The circus level needs to be bigger and also have those massive tents with audience seats etc and swings comjng down feom
+  the roof, flaming rings etc. Right now it looks more like the backstage of a circus."
+- 2026-12-28: "The hotell in the first level needs to have more bad guys, even in some bed rooms."
 
 ## Open questions
 
@@ -277,7 +284,7 @@ their section with the date.
 5. Where it is published, and when friends play (Wade, GD, 2026-12-22).
 6. Answered for the guns: what he finds is his, and he chooses before each level (Robin, 2026-12-27). Rounds do not carry over: each level starts with
    the same few for each gun (Wade, GD, mine).
-7. What a fall costs: the level again from its start, or from a checkpoint (Wade, GD).
+7. What a fall costs: in a long level he gets up where the last part ended (Wade, GD, mine, 2026-12-28, until Robin says otherwise).
 8. How the player is guided: a line of text for the goal as now, or more, or less (Wade, GD).
 9. Every level its own time of day, as now, or one day that passes through the game (Wade, GD).
 10. Answered: nine songs by Hank, SD (Robin, 2026-12-28).

@@ -167,7 +167,7 @@ describe('the train', () => {
 
   it('the outlaws hear less far over the wheels: a run 7 m from a man is not heard here, and is in a street', () => {
     // Only the man at the box car's door and the leader, so nobody else hears it and shouts.
-    const r = readLevel({ ...noonTrain, enemies: noonTrain.enemies.filter((e) => e.id === 'door' || e.id === 'hollis'), horses: [] });
+    const r = readLevel({ ...noonTrain, enemies: noonTrain.enemies.filter((e) => e.id === 'door' || e.id === 'hollis'), stars: noonTrain.stars.map((s) => (s.with ? { ...s, with: 'door' } : s)), horses: [] });
     expect(r.errors).toEqual([]);
     const level = r.level;
     const heard = (hear) => {

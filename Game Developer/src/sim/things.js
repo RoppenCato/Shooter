@@ -8,6 +8,7 @@
 
 import { moveBody, blockedAt, rayBox, raycast, gather, hits } from './collide.js';
 import { mark } from './nav.js';
+import { freeStar } from './stars.js';
 import { lookDir } from './player.js';
 import { THINGS, HANDLE as H } from '../data/things.js';
 import { PLAYER as P } from '../data/player.js';
@@ -59,6 +60,7 @@ export function makeThings(level) {
       spent: false, // it has struck somebody on this flight
       shelved: !!s.shelved || !!T.hangs, // it stands in a shelf or hangs on a wall: it never falls, it is shot or taken
       holds: s.holds ?? null, // what is inside a crate
+      star: s.star ?? null, // the gold star in it (src/sim/stars.js)
       cracked: !!s.mirror, // a window's glass cracks at the first ball and falls at the second; a mirror falls at once
       alongX: !!s.alongX,
       axis: s.axis ?? null, // a cart rolls along x or along z
@@ -177,10 +179,12 @@ export function breakThing(g, t, events, api, by) {
   release(g, S);
   wake(g, S.x, S.z, Math.max(1.7, S.w / 2 + 0.5, S.d / 2 + 0.5));
   events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: S.x, y: S.y, z: S.z, w: S.w, h: S.h, d: S.d, alongX: t.alongX, by, stood, ...(t.fixed ? { house: t.house, no: t.no } : {}) });
-  if (t.holds) {
+  if (t.holds || t.star) {
     // What was in it lies on whatever was under it.
     const under = raycast(g.world, t.x, t.y + 0.05, t.z, 0, -1, 0, 12);
-    api.drop(t.holds, t.x, under ? t.y + 0.05 - under.t : t.y, t.z);
+    const y = under ? t.y + 0.05 - under.t : t.y;
+    if (t.holds) api.drop(t.holds, t.x, y, t.z);
+    if (t.star) freeStar(g, g.pickups.find((k) => k.id === t.star), t.x, y, t.z, events);
   }
   noise(g, t.x, t.z, THINGS[t.kind].noise);
   return true;

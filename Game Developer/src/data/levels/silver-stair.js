@@ -433,9 +433,9 @@ export default {
     { kind: 'canteen', at: [-16.4, 8.4], y: C.y },
   ],
   stars: [
-    { post: 'church/altar', where: 'In the church' },
-    { at: [18.6, -15.2], y: G, where: 'Over the frozen fall' },
-    { at: [29.6, 25], y: C.y, where: 'At the far end of the lowest street' },
+    { in: 'church', at: [2.9, -5.9], y: 0.3, box: 'trunk', hint: 'The priest keeps a trunk by the altar.' },
+    { at: [18.6, -15.2], y: G, hint: 'Climb to where the water has stood still, over the frozen fall.' },
+    { at: [16.8, 30], y: C.y + 4.4, hangs: true, hint: 'Under the beams of a hanging house. Look up from the lowest street.' },
   ],
   secrets: [{ id: 'fall', at: [17.6, -13.6], size: [4.6, 5], y: G, name: 'The ledge over the frozen fall' }],
   scatter: {},
