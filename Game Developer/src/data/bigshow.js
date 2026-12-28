@@ -181,17 +181,13 @@ const grand = plan('The Grand Tent', [88, 32, 64], { coat: null }, (t) => {
   t.box(-13.1, N - 0.04, -3.4, 13.1, N, 3.4, 'net', 'see');
 
   // In the rings: the beasts of card at their act, and tubs of wood, which do stop a ball.
-  fig(t, 'elephant', -4.4, 5.2, 0.03, 180, { size: 1.15 });
-  fig(t, 'elephant', 4.6, 5.0, 0.03, 180, { size: 0.95, phase: 2, flip: true });
-  fig(t, 'pony-white', -5.6, -4.6, 0.03, 180, { size: 1.05, solid: false });
-  fig(t, 'pony-white', 5.2, -5.2, 0.03, 180, { size: 1.05, solid: false, phase: 1.3, flip: true });
+  fig(t, 'elephant', -3.6, 3.9, 0.03, 180, { size: 1.15 });
+  fig(t, 'elephant', 3.8, 3.7, 0.03, 180, { size: 0.95, phase: 2, flip: true });
   fig(t, 'strongman', 0.2, -6.4, 0.03, 180, { size: 1.3 });
   fig(t, 'bear', -24.4, 3.4, 0.03, 180, { size: 0.95 });
   fig(t, 'juggler', -18.4, -3.2, 0.03, 180, { size: 1.2 });
   fig(t, 'dancer', 18.6, 3.0, 0.03, 180, { size: 1.2 });
   fig(t, 'peacock', 24.6, -3.4, 0.03, 180, { size: 0.9 });
-  fig(t, 'acrobat', -21.0, -7.4, 11.0, 180);
-  fig(t, 'acrobat', 22.0, -7.0, 11.4, 180, { phase: 2.4, flip: true });
   const tubs = [[1.6, 2.6, 0.9, 0.95, RED], [-2.4, -2.2, 0.8, 1.05, TEAL], [7.0, 0.6, 0.7, 0.8, WINE], [-7.0, 1.4, 0.75, 0.9, GOLD], [2.6, -3.4, 0.6, 0.7, CREAM], [-25.0, -2.8, 0.7, 0.85, TEAL], [18.4, -2.6, 0.75, 0.95, RED], [25.2, 2.4, 0.65, 0.8, GOLD]];
   t.p.tubs = tubs;
   for (const [x, z, r, h] of tubs) t.box(x - r * 0.86, 0, z - r * 0.86, x + r * 0.86, h, z + r * 0.86, 'wood', 'hid');
@@ -200,7 +196,6 @@ const grand = plan('The Grand Tent', [88, 32, 64], { coat: null }, (t) => {
     const x = s * 21.7;
     t.box(x - 4.4, 0.5, -0.28, x + 4.4, 0.6, 0.28, 'wood', null, [1.1, 0.85, 0.6]);
     for (const d of [-4.0, -1.8, 1.8, 4.0]) t.box(x + d - 0.3, 0, -0.3, x + d + 0.3, 0.5, 0.3, 'wood', null, d * s > 0 ? RED : GOLD);
-    card(t, s < 0 ? 'lion' : 'pony-white', x - s * 3.8, 0, 0.6, 180, { size: 0.72, run: { x: s * 7.6, z: 0, every: s < 0 ? 5.2 : 6.4 } });
   }
   t.thing('barrel', 8.0, -1.6, 0.03);
   t.thing('crate', -0.6, 6.6, 0.03);

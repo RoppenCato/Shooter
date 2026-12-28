@@ -494,6 +494,7 @@ if (free) {
     beat: (n) => setBeat(n, { keep: false }),
     /** Stands the player somewhere, looking a way (degrees: 0 north, 90 west; up is positive). */
     place(x, z, yawDeg = 0, pitchDeg = 0, y) {
+      g.player.swing = null; // off the swing, if he hung on one
       const p = g.player;
       p.x = p.px = x;
       p.z = p.pz = z;

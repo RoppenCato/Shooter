@@ -11,7 +11,7 @@
 // A swing rests hooked at one of its ends, where a platform is. Whoever stands at the other end gets it sent over. He
 // takes it with E, or in the air when it comes near his hands; Space lets go; at the far end he steps off by himself.
 //
-// Events pushed: show { x, y, z }, lit { id, x, y, z, r }, swing { what: 'take' | 'low' | 'off' | 'step' | 'bump', id, x, y, z,
+// Events pushed: show { x, y, z }, hoop { id, x, y, z, r }, trapeze { what: 'take' | 'low' | 'off' | 'step' | 'bump', id, x, y, z,
 // speed }, burn { id, x, y, z }.
 
 import { SHOW as S } from '../data/show.js';

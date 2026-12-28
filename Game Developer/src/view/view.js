@@ -484,9 +484,10 @@ export function createView(canvas, opts = {}) {
         const mine = { group: new THREE.Group(), waiting: true };
         grand = mine;
         const [his, its] = [paper, level];
-        Promise.all([import('./bigshow.js'), his.ready]).then(([m]) => {
+        Promise.all([import('./bigshow.js'), his.ready]).then(async ([m]) => {
+          const show = await m.readShow(opts.quality === 'low');
           if (grand !== mine || !his.real) return;
-          Object.assign(mine, m.buildBigShow(its, his.real, { plans: PLANS, low: opts.quality === 'low' }));
+          Object.assign(mine, m.buildBigShow(its, his.real, { plans: PLANS, low: opts.quality === 'low', show }));
           scene.add(mine.group);
         }).catch((e) => console.error('The Grand Tent could not be drawn:', e)).finally(() => { mine.waiting = false; });
       }

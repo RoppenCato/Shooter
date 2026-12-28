@@ -6,7 +6,7 @@
 // Virgil, AD, 2026-12-27.
 import * as THREE from 'three';
 import { light, LAMPS } from './light.js';
-const TAU = Math.PI * 2, time = { value: 0 }, sheetTex = { value: null }, maskTex = { value: null };
+const TAU = Math.PI * 2, time = { value: 0 };
 const MOVE = `
 vec2 about(vec2 p, vec2 pin, float a) { float c = cos(a), s = sin(a); p -= pin; return vec2(c * p.x - s * p.y, s * p.x + c * p.y) + pin; }
 /* own, on: the pin, how far, when; rate, onr: how often a second, whole turns a second */
@@ -61,7 +61,7 @@ const inside = (l, x, y) => { let c = false; for (let i = 0, j = l.length - 1; i
 const back = (x, y, [px, py, deg, phase, rate, spin], t) => { if (!deg && !spin) return [x, y]; const a = -(deg * Math.sin(TAU * (t * rate + phase)) + TAU * t * spin), c = Math.cos(a), s = Math.sin(a); return [px + c * (x - px) - s * (y - py), py + s * (x - px) + c * (y - py)]; };
 
 export async function readCast({ cuts, sheet, half = false }) {
-  const picture = fetch(sheet).then((r) => r.blob()), [head, raw, at] = await HEAD(cuts), img = await createImageBitmap(await picture, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(half ? { resizeWidth: head.sheet[0] / 2, resizeHeight: head.sheet[1] / 2, resizeQuality: 'high' } : {}) });
+  const sheetTex = { value: null }, maskTex = { value: null }, picture = fetch(sheet).then((r) => r.blob()), [head, raw, at] = await HEAD(cuts), img = await createImageBitmap(await picture, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(half ? { resizeWidth: head.sheet[0] / 2, resizeHeight: head.sheet[1] / 2, resizeQuality: 'high' } : {}) });
   sheetTex.value = Object.assign(new THREE.Texture(img), { colorSpace: THREE.SRGBColorSpace, flipY: false, anisotropy: 8, needsUpdate: true });
   const pts = new Int16Array(raw, at, head.points * 2), tri = new Uint16Array(raw, at + head.points * 4, head.tris * 3), P = head.prints; let p = 0, t = 0;
   for (const q of Object.values(P)) for (const c of q.cards) { const take = (n) => Array.from({ length: n }, () => { const e = [pts[p * 2] / 1000, pts[p * 2 + 1] / 1000]; p++; return e; }); c.L = c.l.map(take); c.H = c.h.map(take); c.T = tri.subarray(t * 3, (t + c.t) * 3); t += c.t; }
@@ -100,5 +100,5 @@ export async function readCast({ cuts, sheet, half = false }) {
     for (const c of q.cards) { const t = (c.z - O.z) / D.z; if (t < 0 || t > far || (best && t > best.t)) continue; const x = O.x + D.x * t, y = O.y + D.y * t, T = now + late; let [u, v] = back(x, y, c.m.slice(6, 12), T); if (c.m[14]) { u -= c.m[12] * Math.sin(TAU * T * c.m[14]); v -= c.m[13] * Math.sin(TAU * T * c.m[14] + 1); } [u, v] = back(u, v, c.m.slice(0, 6), T); if (!c.L.some((l) => inside(l, u, v)) || c.H.some((l) => inside(l, u, v))) continue; best = { t, x, y, z: c.z, front: D.z < 0, still: !(c.m[2] || c.m[5] || c.m[8] || c.m[11] || c.m[14]), color: c.c }; }
     return best;
   }
-  return { many, lampsOf, hit, has: (n) => !!P[n], size: (n) => [P[n].w, P[n].h], prints: P, time };
+  return { many, lampsOf, hit, has: (n) => !!P[n], size: (n) => [P[n].w, P[n].h], prints: P, time, sheet: sheetTex, head, rest: raw.slice(at + head.points * 4 + head.tris * 6), dispose() { sheetTex.value.dispose(); maskTex.value.dispose(); } };
 }

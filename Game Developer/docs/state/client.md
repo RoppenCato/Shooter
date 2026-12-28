@@ -284,16 +284,19 @@ draws, 440 000 to 630 000 triangles, 3.4 ms a picture in the big top to 4.5 in t
 Not measured on a laptop without its own graphics card.
 For a look at every figure by itself: `tools/paper.html`.
 
-## The great show (`src/view/bigshow.js`, Wade, GD, 2026-12-28; a stand-in until Virgil, AD's)
+## The great show (`src/view/bigshow.js`, Wade, GD, and since the same day Virgil, AD's audience, fire, beasts, cloth, light and boards; 2026-12-28)
 
-Built after his paper for a level with `level.show`, with his kit, ink and lamps: the Grand Tent, the street, the yard, the copied stalls and houses.
+Built after his paper for a level with `level.show`, with his kit, ink and lamps: the Grand Tent, the street, the yard, the copied stalls and houses are
+mine; what lives in it is his (`openShow` in `assets/models/circus/show.js`; `docs/state/art.md`).
 - **Light** is baked when the level opens, twice for the tent: before the show and after it (`uShow` goes from one to the other).
-- **The audience** is one sheet of people, drawn once and stood in every rectangle of a plan's `audience`; they cheer when the show begins. Any house may have one.
-- **What moves**: the curtain, the swings (each rope only as long as the canvas over it allows), flames, the beams of limelight, paper snow.
+- **The audience** sits in every rectangle of a plan's `audience` (`seatsOf`, `benches`), one draw for a block of seats; they cheer when the show begins. Any house may have one.
+  On Low a third of them stay at home.
+- **What moves**: the curtain, the swings (each rope only as long as the canvas over it allows), flames, the beams of limelight, paper snow; the horses, the lions and the
+  two on their own swings are picture only: they stop nobody and hide nobody.
 - **Painted boards** come from `show.signs`, in his letters. They have no apostrophe: write without one.
 - **What cannot be seen is not drawn**: from inside the tent the old fair is hidden, but for the door's side.
-- Measured 2026-12-28 at 1920 by 1080: 340 to 480 draws and 470 000 to 690 000 triangles in the tent, about 430 and 730 000 in the street, 527 and 840 000 in the old
-  fair. **The most is looking south from the seats: 602 and 913 000**, a little over the 900 000 I allow a scene and under the million of `docs/platform.md`.
+- Measured 2026-12-28 at 1920 by 1080, his show in: 345 to 543 draws and 540 000 to 703 000 triangles in the tent, 400 and 600 000 before it, 467 and 660 000 in the small big
+  top (750 000 before he cut the fair's ground and trees in fields).
 - His small tents are drawn from one side only since then: their two skins lay in one place and flickered.
 
 ## A town on a cliff (`src/view/snow.js`, `gable.js`, `rails.js`, Wade, GD, 2026-12-27)

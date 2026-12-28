@@ -638,8 +638,12 @@ colours and where they stand are Virgil, AD's until Robin says otherwise. Pictur
 
 My 54 figures (`src/data/paper.js`, `src/view/paper.js`) still make the moving cards and stand ready for another level.
 
-**The Grand Tent of 2026-12-28 is a stand-in by Wade, GD** made with his kit (`src/view/bigshow.js`, `docs/state/client.md`). His own show (his commit f463db5: an
-audience, rings of fire, white horses, a lion through the fire, the trapeze) is on its way as `out\circus-tent`; not copied in yet, it was still being written.
+**The great show** (Robin, 2026-12-28: "massive tents with audience seats etc"; Virgil, AD, his commits f463db5 and 631d016, `out\circus-show`, copied whole the same day but for
+the film and the pictures; his notes: `NOTES-show.md`): 758 people in the great tent out of 17 heads, 10 bodies and 14 things they hold; rings of fire that catch from the bottom
+up; white horses round the middle ring, one with a dancer on her back; a lion through each side ring; the cloth, whose ink runs from the pole to the ground; the tent's light;
+lettered boards (`circusSign`). About 290 KB more than before, fetched with the level. His patch went into my picture as it was. The tent itself, its stage, poles, towers and nets
+are mine, made with his kit. In his patch and mine by consent: the elephants stand a metre further in, and my two acrobats and two white ponies of card are gone.
+Not used yet: `block.hit` and `block.knock`, for a ball that goes through one of the audience.
 Open with him: the blue boarding house (`town-family`) has 16 corners more than its baked light, so it stands without lamplight and the log says so.
 
 ## The town in the snow (`assets/models/alpine/`, Virgil, AD, copied 2026-12-27 from his `out\silver-stair`)

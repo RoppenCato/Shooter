@@ -6,7 +6,7 @@
 // Virgil, AD, 2026-12-27.
 import * as THREE from 'three';
 import { light, LAMPS } from './light.js';
-import { inkMat, shape, readInk } from './mat.js';
+import { inkMat, shape, fields, readInk } from './mat.js';
 import { readCast, readPacked, bulbs } from './cast.js';
 import { KINDS } from './kinds.js';
 import { LAYOUT, FIGS, OPEN } from './event.js';
@@ -51,9 +51,11 @@ export async function openCircus({ files, quality = 'high', plans, rings = null 
     for (const [name, x, z, a, k = 1, late = 0, y = 0, mirror = 0, o = {}] of FIGS) if (DRESS.has(name)) { const M = new THREE.Matrix4(), l = o.layers ?? 1; if (o.flat) M.compose(V.set(x, y, z), Q.setFromEuler(E.set(-Math.PI / 2, 0, a * D, 'XYZ')), W.set(k, -k, k)); else M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, a * D, 0, 'YXZ')), W.set(mirror ? -k : k, k, k * l)); figure(key(name, o), o, M, { phase: late }); }
     // what the rules move: the range's targets, the men who snap up
     const movers = (level.cards ?? []).map((c, i) => { const K = KINDS[c.kind]; return K && cast.has(key(K[0], K[2])) ? { c, i, K, q: figure(key(K[0], K[2]), K[2], NONE.clone(), { phase: i * 0.9, moving: true }) } : null; }).filter(Boolean);
-    for (const b of B.values()) { const m = cast.many(b.name, b.list, { ...b.o, moving: b.moving }); b.list.forEach((f, i) => { f.m = m; f.i = i; m.set(i, f.M); const l = b.moving ? null : cast.lampsOf(b.name, b.o.lampR ?? 0.07, b.o.lampC); if (l) { l.matrix.copy(f.M); group.add(l); own.push(l.geometry, l.material); } }); if (!b.moving) m.done(); group.add(m.group); own.push(m); tris += m.tris; }
+    // many of a kind (the trees round the fair) are cut in four by where they stand, so the ones behind one's back are not drawn
+    const parts = (b) => { if (b.moving || b.list.length < 8) return [b.list]; const by = [[], [], [], []]; for (const f of b.list) by[(f.M.elements[12] > 0 ? 1 : 0) + (f.M.elements[14] > 0 ? 2 : 0)].push(f); return by.filter((l) => l.length); };
+    for (const b of B.values()) for (const list of parts(b)) { const m = cast.many(b.name, list, { ...b.o, moving: b.moving }); list.forEach((f, i) => { f.m = m; f.i = i; m.set(i, f.M); const l = b.moving ? null : cast.lampsOf(b.name, b.o.lampR ?? 0.07, b.o.lampC); if (l) { l.matrix.copy(f.M); group.add(l); own.push(l.geometry, l.material); } }); if (!b.moving) m.done(); group.add(m.group); own.push(m); tris += m.tris; }
     // the ground
-    { const g = floor(OPEN.ground), G = shape(g, baked('open', 'ground', g.verts)), o = new THREE.Mesh(G, mat); o.name = 'circus:ground'; group.add(o); own.push(G); tris += g.idx.length / 3; }
+    { const g = floor(OPEN.ground), G = shape(g, baked('open', 'ground', g.verts)); for (const q of fields(G)) { const o = new THREE.Mesh(q, mat); o.name = 'circus:ground'; group.add(o); own.push(q); } tris += g.idx.length / 3; }
     // what one hides behind
     const cover = makeCover(lamps, own); { const G = cover.standing(level.view.props ?? []); if (G) { const o = new THREE.Mesh(G, mat); o.name = 'circus:cover'; group.add(o); own.push(G); tris += G.index.count / 3; } }
     for (const b of OPEN.bulbs) strings.push(b); const row = bulbs(strings); group.add(row); own.push(row.geometry, row.material);
@@ -79,7 +81,7 @@ export async function openCircus({ files, quality = 'high', plans, rings = null 
     const dark = [];
     // a lamp gone: its own glass goes dark, and its still light goes from what stands round it
     const kept = new Map(), undim = () => { for (const [q, old] of kept) { q.array.set(old); q.needsUpdate = true; } kept.clear(); }, inv = new THREE.Matrix4(), L0 = new THREE.Vector3();
-    const dim = (x, y, z, out) => { if (!out) return; const inside = sets.some((s) => s.P.size && s.P.lamps.some((l) => { const p = s.to([l.x, l.y, l.z]); return /^in/.test(l.mesh ?? '') && Math.hypot(p[0] - x, p[1] - y, p[2] - z) < 1; })); group.updateMatrixWorld(); group.traverse((o) => { const q = o.isMesh && !o.isInstancedMesh && o.geometry.attributes.still; if (!q || q.itemSize !== 4 || (!inside && /:in/.test(o.name))) return; const G = o.geometry, P = G.attributes.position; if (!G.boundingSphere) G.computeBoundingSphere(); L0.set(x, y, z).applyMatrix4(inv.copy(o.matrixWorld).invert()); if (G.boundingSphere.center.distanceTo(L0) > G.boundingSphere.radius + 5) return; let hit = false; const old = kept.get(q) ?? q.array.slice();
+    const dim = (x, y, z, out) => { if (!out) return; const inside = sets.some((s) => s.P.size && s.P.lamps.some((l) => { const p = s.to([l.x, l.y, l.z]); return /^in/.test(l.mesh ?? '') && Math.hypot(p[0] - x, p[1] - y, p[2] - z) < 1; })); group.updateMatrixWorld(); const seen = new Set(); group.traverse((o) => { const q = o.isMesh && !o.isInstancedMesh && o.geometry.attributes.still; if (!q || q.itemSize !== 4 || seen.has(q) || (!inside && /:in/.test(o.name))) return; const G = o.geometry, P = G.attributes.position; if (!G.boundingSphere) G.computeBoundingSphere(); L0.set(x, y, z).applyMatrix4(inv.copy(o.matrixWorld).invert()); if (G.boundingSphere.center.distanceTo(L0) > G.boundingSphere.radius + 5) return; seen.add(q); let hit = false; const old = kept.get(q) ?? q.array.slice();
       for (let i = 0; i < P.count; i++) { const dx = P.getX(i) - L0.x, dy = P.getY(i) - L0.y, dz = P.getZ(i) - L0.z, r = dx * dx + dy * dy + dz * dz; if (r > 25) continue; hit = true; if (r < 0.4 && q.array[i * 4 + 3] > 90) q.array[i * 4 + 3] = 0; const k = 1 - 0.62 * Math.exp(-r / 6); for (let c = 0; c < 3; c++) q.array[i * 4 + c] *= k; } if (hit) { kept.set(q, old); q.needsUpdate = true; } }); };
     const api = { group, on: null, sets, lamps, maze: glass?.mz ?? null, stats: () => ({ places: sets.length, figures: [...B.values()].reduce((n, b) => n + b.list.length, 0), kinds: B.size, corners: tris * 3 }),
       /** A mirror of the maze is shot to pieces: the axis and the number of its arch, as the plan's boxes name it ("h3,2"). */
