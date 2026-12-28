@@ -338,7 +338,7 @@ export function stepWeapons(w, player, input, dt, rng, shoot, events, tick = 0, 
 
   // Loading (Robin, 2026-12-27: "Reloading should be while holding, reloading one by one"). Held, round after round goes in;
   // let go, the one in his fingers goes in and the gun is shut: a quick press is one round ("mine"). A gun that takes one
-  // round (the buffalo rifle) loads by itself once the shot is over.
+  // round (the scoped rifle) loads by itself once the shot is over.
   const spare = w.reserve[W.ammo] ?? 0;
   const byItself = !!W.reload.auto && !resting && w.mag[id] <= 0;
   if (!w.reload) {

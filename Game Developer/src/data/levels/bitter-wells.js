@@ -491,8 +491,8 @@ export default {
     { kind: 'weapon-rifle', at: [13.4, 22.0], y: 0.12 }, // in the sheriff's office
     { kind: 'ammo-rifle', at: [14.5, 27.0], y: 0.12 },
     { kind: 'ammo-rifle', at: [13, 21], y: 3.54 }, // on the jail's roof: up the ladder in the passage and out of the hatch, or up the one at the back
-    // The new guns (Robin, 2026-12-24); where they lie is Wade, GD's. The buffalo rifle is up on the jail's roof, with
-    // the whole street under it; the sawn-off is behind the hotel's desk; two spare knives lie about.
+    // The new guns (Robin, 2026-12-24); where they lie is Wade, GD's. The sawn-off and the
+    // scoped rifle lie in later levels since 2026-12-27 (one or two new weapons on each map); two spare knives lie about.
     { kind: 'knife', at: [12.9, 19.5], y: 3.54 },
     { kind: 'ammo-longrifle', at: [13, 25.6], y: 3.54 },
     { kind: 'ammo-shotgun', at: [-4.2, -17.4], y: 0.3 },

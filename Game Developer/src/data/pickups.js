@@ -15,7 +15,7 @@ export const PICKUPS = {
   'weapon-rifle': { weapon: 'rifle', text: 'Repeater' },
   'weapon-shotgun': { weapon: 'shotgun', text: 'Coach gun' },
   'weapon-sawnoff': { weapon: 'sawnoff', text: 'Sawn-off' },
-  'weapon-longrifle': { weapon: 'longrifle', text: 'Buffalo rifle' },
+  'weapon-longrifle': { weapon: 'longrifle', text: 'Scoped rifle' },
   'weapon-heavy': { weapon: 'heavy', text: 'Heavy revolver' },
   'weapon-pair': { weapon: 'pair', text: 'Two six-shooters' },
   'weapon-derringer': { weapon: 'derringer', text: "Lady's pistol" },

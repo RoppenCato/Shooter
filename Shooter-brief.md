@@ -288,6 +288,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-28, of the second: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon." It is built first: All Souls, the
   eighth level, stands since the same day with stand-in art. For Robin to pick: one of Virgil, AD's three looks and one of Hank, SD's three songs.
 - 2026-12-28, the first of them: Low Water, the ninth level, stands too, with stand-in art. For Robin to pick here as well: one of Virgil, AD's three looks and one of Hank, SD's three songs.
+- 2026-12-28: "I want there to be a rifle with a scope, like a sniper". It was there since 2026-12-24 as the "Buffalo rifle", but its glass was blind since the 27th (Wade, GD's fault) and its name
+  said nothing of a scope. It is mended and called Scoped rifle; it lies upstairs in the inn at Amber Lake, and the levels' cards say which weapons are still to be found (mine).
 
 ## Open questions
 

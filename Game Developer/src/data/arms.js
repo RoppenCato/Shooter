@@ -19,7 +19,7 @@ import oil from '../../assets/models/oil/oil.json';
 export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil };
 
 /**
- * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays when `missing`
+ * A reload done in one move (the coach gun, the sawn-off, the scoped rifle, the lady's pistol): which clip plays when `missing`
  * rounds can go in, and when each thing in it happens, in seconds, when the whole reload takes `time`.
  * → { clip, speed, time, open, in: [a shell or the round, and the second shell], shut, cocked }
  */

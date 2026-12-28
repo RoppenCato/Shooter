@@ -90,7 +90,7 @@ clip in seconds** (`moments`), so one loader reads every gun.
 | Coach gun (`shotgun`) | idle, fire, alt, dry, draw, reload | second barrel 0.30, after both 0.55, reload 1.55, draw 0.40 | the two shells named, so one can be hidden; `empties` 1 or 2 |
 | Repeater (`rifle`) | idle, fire, dry, draw, reloadStart, reloadRound, reloadEnd | shot 0.62 with the lever, to the shoulder 0.16, draw 0.42 | `hold.aim`: where it is held with the sights on the middle |
 | Sawn-off (`sawnoff`) | as the coach gun, one hand | second barrel 0.20, after both 0.45, reload 1.20, draw 0.30 | |
-| Buffalo rifle (`longrifle`) | idle, fire, dry, draw, reload | shot 0.45, reload 1.50 by itself, to the eye 0.30, draw 0.60 | `hold.aim`; the telescope's picture: a square PNG of 1024 or 1080, under 200 KB, the glass clear, and `scope.glass` = the hole's share of the height (mine is 0.81) |
+| Scoped rifle (`longrifle`) | idle, fire, dry, draw, reload | shot 0.45, reload 1.50 by itself, to the eye 0.30, draw 0.60 | `hold.aim`; the telescope's picture: a square PNG of 1024 or 1080, under 200 KB, the glass clear, and `scope.glass` = the hole's share of the height (mine is 0.81) |
 | Bowie knife (`knife`) | idle, fire (forehand), fire2 (backhand), alt (throw, ends with the hand empty), draw | the cut lands at 0.12, one every 0.40; the knife leaves the hand at 0.15, the next is up at 0.75 (draw 0.30) | `knife-thrown.glb`: the blade along +z, the point at the origin, under 300 triangles |
 
 **The outlaws**: big work, so three stills first and Robin picks. Then the figure by the budget above, with the

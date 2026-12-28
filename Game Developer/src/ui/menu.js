@@ -241,6 +241,8 @@ export function makeMenu(root, ctx) {
       const level = ctx.levels[picked];
       const man = boss(level);
       const best = save.levels[level.id];
+      const mine = owned(save);
+      const lies = Object.keys(WORDS).filter((id) => !mine.includes(id) && level.pickups?.some((p) => p.kind === `weapon-${id}`)).map((id) => WEAPONS[id].name);
       const easy = h('p', { class: 'note' }, HOW_HARD[ctx.settings.difficulty]);
       const how = Object.entries(DIFFICULTY).map(([id, d]) => h('button', { class: `chip${ctx.settings.difficulty === id ? ' on' : ''}`, onclick: () => {
         ctx.click?.();
@@ -255,6 +257,7 @@ export function makeMenu(root, ctx) {
           h('div', { class: 'man' }, portrait(man), h('div', {}, h('b', {}, man?.name ?? level.name), man ? h('em', {}, money(worth(man))) : null, h('span', {}, level.name), h('span', {}, ctx.skyName(level)))),
           h('p', {}, level.brief),
           level.goal.said ? h('p', { class: 'said' }, level.goal.said) : null,
+          lies.length ? h('p', { class: 'lies' }, 'To be found there: ', h('b', {}, lies.join(', '))) : null, // the weapons of this level he does not have yet
           best?.cleared ? h('div', { class: 'ledger two' },
             entry('Best time', best.bestTime ? clock(best.bestTime) : 'none'),
             entry('Most money', best.bestBounty ? money(best.bestBounty) : 'none')) : null,

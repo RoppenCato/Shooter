@@ -32,7 +32,7 @@ Not measured on a weak laptop.
 - **The guns in the hands**: `viewmodel.js` is the gun's own small scene (its light, the sway of a walk and of
   the look, the lift of a gun at the eye, the fire at the muzzle) and my block guns, which show only until
   Virgil, AD's files are in. `sixgun.js` loads his six-shooter and plays its clips; `arms.js` does the same for
-  the repeater, the coach gun, the sawn-off, the buffalo rifle and the knife (one after another, after the
+  the repeater, the coach gun, the sawn-off, the scoped rifle and the knife (one after another, after the
   six-shooter), with every clip's moments read from his data files in `src/data/arms.js`. `knives.js`: the
   knives out of the hand, his model.
 - `world.js`: the land out to 1500 m, the buildings and their trim from the level's data, props, doors that swing,
@@ -43,7 +43,7 @@ Not measured on a weak laptop.
   impact"). Virgil, AD's module `assets/effects/thrownpaint.js` draws it, two draws in all; `view.js` feeds it:
   - **a shot** (`paint.shot`): the fire, the smoke and one streak, from the gun's mouth as it is seen on the
     screen; the fire follows the mouth while it lasts. Through the telescope a wisp only. How big, a gun
-    (`FIRE` in `view.js`): six-shooter 1, repeater 1.15, coach gun 1.5, sawn-off and buffalo rifle 1.65, both
+    (`FIRE` in `view.js`): six-shooter 1, repeater 1.15, coach gun 1.5, sawn-off and scoped rifle 1.65, both
     barrels a third more (the coach gun and the sawn-off are Virgil, AD's, the rest mine).
   - **a man struck**, by a ball, a cut or a thrown knife (`paint.struck`): the paint off him, more for a kill, far
     more for the head; what lands stays as marks on the ground and on a wall behind him (only on what never
@@ -72,7 +72,7 @@ Not measured on a weak laptop.
     iron; glass; where an outlaw's ball lands.
   - **Low** keeps fewer pieces: 260 in the air and 96 marks, against 420 and 160 (mine).
   **Robin has not seen or felt it in the game.** Seen in the pane at 1280 by 720 (`docs/shots/33`): the
-  six-shooter by day (a hit, a kill, the head), both barrels of the coach gun, the buffalo rifle through its
+  six-shooter by day (a hit, a kill, the head), both barrels of the coach gun, the scoped rifle through its
   glass at 30 m, a thrown knife to the head, the night level with the guns on the beat, the saloon with the
   splash on the shelves behind the bar. No errors. **The cost, on this computer only** (it has a graphics card):
   1.1 ms a frame in the quiet street, 1.2 to 1.4 with both barrels in a head at 3 m (157 pieces in the air), the
@@ -119,13 +119,16 @@ Not measured on a weak laptop.
   seen (found 2026-12-23: 21 new sounds were silent until the restart). The build is not touched by this.
 - **All of it is a stand-in made in code** until the Art Director's work lands (`docs/art-demands.md`).
 
-- **The new guns** (2026-12-24): the sawn-off, the buffalo rifle and the knife in the hand are my stand-ins of
+- **The new guns** (2026-12-24): the sawn-off, the scoped rifle and the knife in the hand are my stand-ins of
   boxes (`viewmodel.js`), with their own moves: the break, the lever and the round, the cut forehand and backhand,
   the throw. `knives.js` draws the knives out of the hand: turning in the air, standing in a wall or a man, lying
   in the dust, each with a soft glow where it can be taken back. With the eye at the telescope the gun is not drawn
   and the HUD lays a round glass with two wires over the picture (`#scope` in `index.html`, my stand-in); the
+  prompt to press E is hidden meanwhile. Its glass is a `u` in `index.html`: every `b` in the HUD is a key's cream sign (`test/scope.test.js`); the
   picture is 4.5 times bigger, the mouse that much slower, the punch of the shot that much smaller, and the powder
-  smoke a wisp at the lower edge so the hit is seen. Pictures: `docs/shots/20` to `22`.
+  smoke a wisp at the lower edge so the hit is seen. Pictures: `docs/shots/20` to `22`, and 246 to 248 (2026-12-28).
+- **What is still to be found** (2026-12-28): each level's card says "To be found there:" and the weapons of that level he does not have yet (`lies` in
+  `src/ui/menu.js`; picture 249). `?guns=1` hangs the scoped rifle on 3. With `?drive=1` nothing is written to the save.
 
 ## The input (`src/game/input.js`)
 

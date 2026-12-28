@@ -4,7 +4,7 @@
 //
 // Robin, 2026-12-24 (in Virgil, AD's chat): "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with
 // right click), knife (throw with right click)". The coach gun is his shotgun and the repeater his rifle. New:
-// the sawn-off, the buffalo rifle with a telescope (his sniper) and the bowie knife.
+// the sawn-off, the scoped rifle with a telescope (his sniper) and the bowie knife.
 //
 // Robin, 2026-12-27: "Do dynamite, lasso, six-shooters and a small pistol (like a lady would use). I also want a heavy
 // revolver. Maybe instead, you would start with knife on 1, six shooter on 2. Then before each level you would choose
@@ -16,7 +16,7 @@
 export const AMMO = {
   rounds: { name: 'Rounds', max: 96 }, // the six-shooter, the pair, the lady's pistol and the repeater: one round for all, as many carried it in 1880
   shells: { name: 'Shells', max: 30 }, // both shotguns
-  big: { name: 'Heavy rounds', max: 24 }, // the buffalo rifle and the heavy revolver
+  big: { name: 'Heavy rounds', max: 24 }, // the scoped rifle and the heavy revolver
   sticks: { name: 'Dynamite', max: 0 }, // each stick is in his hand or his belt: there are no spare ones beside `mag`
   oil: { name: 'Lamp oil', max: 0 }, // as the sticks: every bottle hangs on his belt
   harpoons: { name: 'Harpoons', max: 14 }, // the boatmen's gun
@@ -117,7 +117,7 @@ export const WEAPONS = {
   // One round in the gun; every shot is followed by its own reload, by itself or on R.
   longrifle: {
     id: 'longrifle',
-    name: 'Buffalo rifle',
+    name: 'Scoped rifle', // it was "Buffalo rifle" till Robin asked for "a rifle with a scope, like a sniper" (2026-12-28): he had it and could not know
     ammo: 'big',
     mag: 1,
     startReserve: 7,
@@ -385,7 +385,7 @@ export const BEAT = {
     shotgun: { primary: 0.3, alt: 0.6, draw: 0.45, reload: { time: 1.5 } },
     // sawn-off: the second barrel one step after the first (0.20); after both, 3 steps; the reload 8 steps
     sawnoff: { primary: 0.15, alt: 0.45, draw: 0.3, reload: { time: 1.2 } },
-    // buffalo rifle: 3 steps after the shot its reload begins, 10 steps; to the eye in 2 steps; up in 4
+    // scoped rifle: 3 steps after the shot its reload begins, 10 steps; to the eye in 2 steps; up in 4
     longrifle: { primary: 0.45, aim: 0.3, draw: 0.6, reload: { time: 1.5 } },
     // knife: a cut every 3 steps (0.40); after a throw the next knife is in the hand 5 steps on
     knife: { primary: 0.45, alt: 0.75, draw: 0.3 },

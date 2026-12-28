@@ -174,7 +174,7 @@ function buildSawnoff(M) {
   return { group: g, muzzle, barrels, shells, rest: [0.14, -0.135, -0.37], turn: [0.02, 0.06, 0], reloadPos: [-0.04, 0.03, 0.04], reloadRot: [0.3, 0.34, 0.45] };
 }
 
-/** The buffalo rifle: a heavy barrel, a falling block worked by the lever, and a brass telescope as long as the barrel. */
+/** The scoped rifle: a heavy barrel, a falling block worked by the lever, and a brass telescope as long as the barrel. */
 function buildLongrifle(M) {
   const g = new THREE.Group();
   box(g, M.steel, 0.034, 0.062, 0.11, 0, 0.03, -0.03);
@@ -634,7 +634,7 @@ export function makeViewmodel() {
         rig.rotation.x -= 0.035 * a * loose;
         rig.rotation.z += 0.05 * a * loose;
       } else if (G.block) {
-        // The buffalo rifle: the lever drops the block, the case is out, a round goes in, the lever shuts it.
+        // The scoped rifle: the lever drops the block, the case is out, a round goes in, the lever shuts it.
         const k = reloading && w.reload.phase === 'break' ? 1 - w.reload.t / W.reload.time : 0;
         // The block falls at 0.13 of the reload, the round is in at 0.5, the lever is up at 0.7 (the sounds' moments).
         st.breakK += ((k > 0.09 && k < 0.66 ? 1 : 0) - st.breakK) * Math.min(1, dt * 14);

@@ -149,6 +149,9 @@ date. A number he has not judged is marked "pending".
 
 34. **Words written for one level.** Who fell into the canyon read "The train went on without you": the page knew that he fell, not out of what. Rule: such words are tied to the level, and each way to lose is tried once in each level.
 
+35. **He asked for what he had.** The scope was blind for a day and a half: a style rule for every `b` in the HUD met the glass, all tests of the rifle were green (it hit what it was pointed at), and nobody had looked through it since. Rule: after a
+    change to the look of the screens, every thing that covers the picture is opened once and looked at: the scope, the map, the hurt, each page (`test/scope.test.js`).
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
@@ -161,3 +164,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-28: lessons 28 and 29, from Robin's round in the mountain town (the template's mistakes 126 and 127).
 - 2026-12-28: lesson 30, from the graveyard (the template's mistake 128).
 - 2026-12-28: lessons 32 to 34, from the town under the dam, and Hank, SD's rule on sites that ask AI not to fetch (the template's mistakes 129 to 132).
+- 2026-12-28: lesson 35, from the scoped rifle (the template's mistake 133).

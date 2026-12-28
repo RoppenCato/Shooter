@@ -100,7 +100,7 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
     "hold out", outlaws that arrive in rushes. Little new art.
 20. **The noose at noon** (beat the clock). A county town, the courthouse clock in sight from everywhere. A man
     hangs at twelve; the level is the last six minutes. It ends with one shot at the rope: far, from a roof with
-    the buffalo rifle, or close after fighting through. Cost: a goal with a clock, the rope, a new town square.
+    the scoped rifle, or close after fighting through. Cost: a goal with a clock, the rope, a new town square.
 21. **Out of the cells** (escape, with nothing). Night. He wakes behind bars without his guns. A knife, a thrown
     bottle to draw a guard off, his guns in the sheriff's desk, then over the wall to the horses. Cost: a goal
     "reach a place", a start without guns. The prison exists. Fits chapter 2, "The quiet way".
@@ -112,7 +112,7 @@ Gulch). Each idea below is a place, a time of day and a goal of another kind.
     or the roof hatch are the clever ways. If he hears the fight coming he runs over the roofs. Cost: a wanted man
     who flees. The hotel exists.
 24. **The man with the glass** (one far enemy). A canyon at golden hour, held by one sharpshooter (idea 15). A
-    glint warns before his shot. Rock to rock while he loads, find him, answer with the buffalo rifle. Slow and
+    glint warns before his shot. Rock to rock while he loads, find him, answer with the scoped rifle. Slow and
     tense, the opposite of a street fight. Cost: the sharpshooter, a canyon with real heights.
 25. **The bank** (shoot with care). Noon. The gang holds the bank with the townsfolk on the floor. Every outlaw
     down, no townsman hurt: through the windows (they break), the back door, the roof. Cost: people who are not

@@ -159,7 +159,7 @@ walked through by an outlaw, and the jail's barred door by nobody. Since then:
 - **The guns** (`data/weapons.js`): six-shooter 34 a shot, 6 rounds, fan = three times as fast and six times as wild;
   repeater 58, 12 rounds, sights = a tenth of the spread and half the speed on foot; coach gun 9 balls of 11, both
   barrels on Mouse 2. A head is worth 2.5 / 2.2 / 1.5 times. An outlaw who has not noticed takes half as much again.
-  The sawn-off, the buffalo rifle and the knife: the next section.
+  The sawn-off, the scoped rifle and the knife: the next section.
 - **The outlaws** (`data/enemies.js`): gunman 60 health, rifleman 50, shotgunner 85, the wanted man 310 (his own in `data/bosses.js`). Each looks
   for a moment before he knows what he sees, and stands and aims before each shot (the player's warning).
 - **Difficulty**: Greenhorn (half the damage, 0.7 of the aim, one outlaw aims at a time), Gunslinger (two),
@@ -177,7 +177,7 @@ goes in while it is; let go, the one in his fingers goes in and the gun is shut.
   only while the key is held. `test/weapons.test.js` holds these against the moments in Virgil, AD's clips (`src/data/arms.js`).
 - `reloadRound` of such a gun with `cut` or `skip` tells the picture and the ear that it is shut early.
 - Full, and one round, in seconds: six-shooter 2.92 / 1.25, repeater 5.45 / 1.23, heavy revolver 2.80 / 1.33, coach gun 1.57 / 1.42,
-  sawn-off 1.20 / 1.05, two six-shooters 3.22 / 1.65, lady's pistol 1.10 / 1.10. The buffalo rifle loads itself, as before.
+  sawn-off 1.20 / 1.05, two six-shooters 3.22 / 1.65, lady's pistol 1.10 / 1.10. The scoped rifle loads itself, as before.
 
 ## More guns (Robin, 2026-12-24)
 
@@ -185,7 +185,7 @@ Robin, in Virgil, AD's chat: "add more guns, like shotgun, sawn off shotgun, rif
 knife (throw with right click)". The coach gun is his shotgun and the repeater his rifle. Three are new. That they
 are these three is the studios' reading of his words; **every number and where they lie are mine**.
 
-| | Sawn-off | Buffalo rifle | Bowie knife |
+| | Sawn-off | Scoped rifle | Bowie knife |
 | --- | --- | --- | --- |
 | Holds | 2 shells, the coach gun's own (one stock for both guns) | 1 heavy round, 24 spare at most | 3 knives, from the start of every level |
 | Mouse 1 | one barrel: 9 balls of 11, 8.5° wide; the second 0.20 s after (coach gun 0.30) | one ball of 150: any outlaw but the wanted man (two, or one to the head) | a cut: 55, lands 0.12 s after the press, reaches 1.9 m, one every 0.40 s, forehand then backhand |
@@ -212,7 +212,7 @@ are these three is the studios' reading of his words; **every number and where t
   stuck, enemy, killed }`, `knifeFell`. `enemyDied` carries `unseen`: true when the knife, cut or thrown, ended a
   man who had not noticed the player (he goes down without a cry: Hank, SD's sound). New pickups: `weapon-sawnoff`, `weapon-longrifle`, `ammo-longrifle` (5),
   `knife` (one more, left lying when he has three).
-- On the beat test: the sawn-off 0.15 / 0.45 / 1.20, the buffalo rifle 0.45 / 0.30 / 1.50, the knife 0.45 / 0.75.
+- On the beat test: the sawn-off 0.15 / 0.45 / 1.20, the scoped rifle 0.45 / 0.30 / 1.50, the knife 0.45 / 0.75.
 
 ## The belt, five weapons more, and the rounds (Robin, 2026-12-27)
 
@@ -225,9 +225,9 @@ ammo, but also some sharing ammo so its not bothersome to use weapons." **Every 
 - **Found is his**: the moment he picks a weapon up it is kept in the save (`recordFound`), also if the try ends badly, and it goes into the belt for the
   next level when there is room. A weapon he owns already gives its rounds.
 - **The rounds** (`AMMO`): `rounds` (96 spare at most) for the six-shooter, the pair, the lady's pistol and the repeater; `shells` (30) for both
-  shotguns; `big` (24) for the buffalo rifle and the heavy revolver. A box he has no gun for becomes rounds.
+  shotguns; `big` (24) for the scoped rifle and the heavy revolver. A box he has no gun for becomes rounds.
 - **Where they lie**: Bitter Wells repeater and coach gun; Lantern Gulch lasso and dynamite; the Noon Train sawn-off and lady's pistol; the Canyon Queen
-  heavy revolver; Amber Lake buffalo rifle; the Paper Circus the pair; All Souls the lamp oil; Low Water the harpoon gun. Every level can be done with the knife and the six-shooter alone (the bot, below).
+  heavy revolver; Amber Lake scoped rifle; the Paper Circus the pair; All Souls the lamp oil; Low Water the harpoon gun. Every level can be done with the knife and the six-shooter alone (the bot, below).
 
 | | Mouse 1 | Mouse 2 | Holds, loads | Heard |
 | --- | --- | --- | --- | --- |
@@ -702,9 +702,8 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   a rifleman on the hotel's west balcony who does not see the start, two in the yard, two in the freight office),
   and four prisoners in the jail's cells, who are not counted. The wanted man Josiah Crane is behind an
   iron-locked door, Big Lem in the saloon carries the key. Par 6 minutes. The player starts with the six-shooter
-  and three knives. The repeater is in the sheriff's office; the buffalo rifle on the jail's roof (up the ladder
-  at the back, or up the one between the cells and out of the hatch), with rounds beside it; the sawn-off behind
-  the hotel's desk; a tonic in its kitchen; rifle rounds in its suite; buffalo rounds on its roof for those who
+  and three knives. The repeater is in the sheriff's office, the coach gun on the west side; the jail's roof (up the ladder
+  at the back, or up the one between the cells and out of the hatch) has rounds; a tonic in its kitchen; rifle rounds in its suite; buffalo rounds on its roof for those who
   climb all the way; two spare knives (the saloon, the freight yard). 1 745 boxes, 99 doors, 784 things to
   handle: 155 windows, 34 crates, 24 barrels, 80 chairs, 163 bottles, 55 glasses, 2 hand carts and the furniture.
   It was, until that day: a street of eight plain buildings, 282 things, the hotel a box of two storeys.
@@ -904,4 +903,4 @@ rules stay free of the real clock; the drum that stands in for the music follows
 - What a broken crate held lies where the crate stood; it does not fall again if what is under it goes.
 - Outlaws do not jump, climb or open locked doors.
 - A knife thrown out of the level is gone for that level. The bot does not use the three new guns, so the
-  balance it prints is without them. Lantern Gulch, too easy before, is easier still with the buffalo rifle.
+  balance it prints is without them. Lantern Gulch, too easy before, is easier still with the scoped rifle.

@@ -68,10 +68,11 @@ let ranch = null;
   else report(`The ranch cannot be read:\n  ${r.errors.join('\n  ')}`);
 }
 /** `?guns=1`: every weapon there is, the new ones on the keys and the rest on the wheel. */
-const ALL_GUNS = ['knife', 'revolver', 'heavy', 'pair', 'derringer', 'dynamite', 'oil', 'harpoon', 'lasso', 'axe', 'rifle', 'shotgun', 'sawnoff', 'longrifle'];
+const ALL_GUNS = ['knife', 'revolver', 'longrifle', 'rifle', 'shotgun', 'heavy', 'pair', 'dynamite', 'harpoon', 'oil', 'lasso', 'axe', 'derringer', 'sawnoff'];
 
 const settings = loadSettings();
 let save = loadSave();
+const writeSave = (s) => params.get('drive') !== '1' && storeSave(s); // an AI's test never writes over what he has won in this browser
 const qualityNow = QUALITY[params.get('q')] ? params.get('q') : settings.quality;
 
 const canvas = document.getElementById('view');
@@ -174,7 +175,7 @@ const menu = makeMenu(document.getElementById('menu'), {
   goOn: () => begin(parked.level, parked.place),
   setBelt(ids) {
     save = setBelt(save, ids);
-    storeSave(save);
+    writeSave(save);
     view.setRack(menu.rack());
   },
   set(key, value) {
@@ -195,7 +196,7 @@ const menu = makeMenu(document.getElementById('menu'), {
     if (name === 'try') sound.test();
     else if (name === 'forget') {
       save = newSave();
-      storeSave(save);
+      writeSave(save);
       view.setWork(menu.work()); // no man on his board is paid any more
       view.setRack(menu.rack());
     }
@@ -292,7 +293,7 @@ function keepTry() {
   const next = recordTry(save, g.level.id, g.stats.stars);
   if (next === save) return;
   save = next;
-  storeSave(save);
+  writeSave(save);
 }
 
 /** To the main menu. A level he is in the middle of is kept there, to go on with from the last safe place. */
@@ -346,12 +347,12 @@ function step() {
     else if (ev.type === 'pickup' && ev.weapon) {
       // Found is his for good, whatever becomes of him here ("mine", Wade, GD).
       const next = recordFound(save, ev.weapon);
-      if (next !== save) storeSave((save = next));
+      if (next !== save) writeSave((save = next));
     } else if (ev.type === 'cleared') {
       const level = g.level;
       const before = save.levels[level.id]?.bestBounty ?? null;
       save = recordClear(save, level.id, ev.stats, g.difficulty);
-      storeSave(save);
+      writeSave(save);
       ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, stars: level.goal.stars, boss: g.enemies.find((e) => e.id === level.goal.enemy)?.name, best: before !== null && ev.stats.bounty > before } };
     } else if (ev.type === 'died') {
       keepTry();

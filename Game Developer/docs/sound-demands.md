@@ -79,7 +79,7 @@ Robin's words are in the brief. In the player's hand, flat at the ear, as the si
 
 - **Sawn-off**: one barrel, both barrels (a sharper, harder bark than the coach gun's), broken open with the
   empties out (1 or 2), two shells in, snapped shut (the whole reload 1.20 s), the draw (0.30 s), the dry click.
-- **Buffalo rifle**: the shot (the biggest sound in the game: a deep boom and a long roll off the hills), the
+- **Scoped rifle**: the shot (the biggest sound in the game: a deep boom and a long roll off the hills), the
   lever down and the case out, one round in, the lever up (the whole reload 1.50 s, starting 0.45 s after the
   shot), the draw (0.60 s), the dry click, the rifle coming to the eye (0.30 s, soft).
 - **Bowie knife**: a cut through the air (forehand, backhand), the cut into a man (and a quiet end for a man who

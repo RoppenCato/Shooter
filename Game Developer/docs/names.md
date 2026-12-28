@@ -34,7 +34,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `rifle` | Repeater | mine | 2026-12-22 |
 | `shotgun` | Coach gun | mine | 2026-12-22 |
 | `sawnoff` | Sawn-off | Robin's word ("sawn off shotgun"), 2026-12-24 | 2026-12-24 |
-| `longrifle` | Buffalo rifle (his "sniper") | mine, from Virgil, AD's reading | 2026-12-24 |
+| `longrifle` | Scoped rifle (till 2026-12-28 "Buffalo rifle") | mine, from Robin's "a rifle with a scope, like a sniper" | 2026-12-28 |
 | `knife` | Bowie knife | mine, from Virgil, AD's reading | 2026-12-24 |
 | `gunman`, `rifleman`, `shotgunner` | Gunman, Rifleman, Shotgunner (not shown on screen yet) | mine | 2026-12-22 |
 | `prisoner` | Prisoner (a man behind the bars, no outlaw; not shown on screen yet) | mine | 2026-12-24 |
@@ -48,7 +48,7 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `axe` | Ice axe | mine | 2026-12-27 |
 | `oil` | Lamp oil | mine | 2026-12-28 |
 | `harpoon` | Harpoon gun (its rounds: Harpoons) | mine | 2026-12-28 |
-| `ammo-*` | Rounds (six-shooter, pair, lady's pistol, repeater), Shells (both shotguns), Heavy rounds (buffalo rifle, heavy revolver), Dynamite | mine | 2026-12-27 |
+| `ammo-*` | Rounds (six-shooter, pair, lady's pistol, repeater), Shells (both shotguns), Heavy rounds (scoped rifle, heavy revolver), Dynamite | mine | 2026-12-27 |
 | `key-iron`, `key-brass` | Iron key, Brass key | mine | 2026-12-22 |
 | difficulties | Greenhorn, Gunslinger, Desperado | mine | 2026-12-22 |
 

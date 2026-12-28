@@ -50,7 +50,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
    high as the screen, in the middle; the sides are filled with its own dark. Its wires cross in the middle. */
 #scope { position: absolute; inset: 0; opacity: 0; display: flex; }
 #scope i { flex: 1; background: rgb(13, 11, 16); }
-#scope b { flex: none; height: 100%; aspect-ratio: 1; margin: 0 -1px; background: center / 100% 100% no-repeat; }
+/* `u` and not `b`: every `b` in the HUD is a key's cream sign, and from 2026-12-27 to 28 that sign filled the glass. */
+#scope u { flex: none; height: 100%; aspect-ratio: 1; margin: 0 -1px; background: center / 100% 100% no-repeat; }
 #hurt { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, rgba(120, 10, 0, 0) 42%, rgba(120, 10, 0, 0.75) 100%); }
 .arc { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; }
 .arc::before { content: ''; position: absolute; left: -70px; top: -150px; width: 140px; height: 40px; border-top: 7px solid currentColor; border-radius: 50%; }
@@ -236,6 +237,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .man span { font: 1.3rem/1.35 var(--thin); }
 #menu .card p + p { margin-top: 0.6rem; }
 .said { font-style: italic; }
+#menu .lies { margin-top: 0.8rem; }
+.lies b { font: 1.35rem/1 var(--slab); font-weight: normal; color: var(--teal); }
 .hard { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 0.12rem solid rgba(43, 26, 17, 0.35); }
 #menu .hard .note { margin-top: 0.6rem; }
 

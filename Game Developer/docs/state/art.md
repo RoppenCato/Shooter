@@ -172,7 +172,7 @@ rifle with a brass telescope, a bowie knife.
     the fire of the shot leaves by the barrel that was shot. The hold shows the shots: `idle`, `idle1` or
     `idle0` by the shells left, a fired hammer stays down. `reload`, or `reloadOne` when one was fired, played
     as long as the rules' reload (the coach gun's is 1.55 s for his 1.50).
-  - Buffalo rifle: `fire`, and 0.45 s after it `reload` by itself (the lever down 0.20, the round in 0.75, the
+  - Scoped rifle: `fire`, and 0.45 s after it `reload` by itself (the lever down 0.20, the round in 0.75, the
     lever home 1.05, the hammer 1.32). Mouse 2: to his `hold.aim`, the telescope at the eye; from four fifths of
     the way the picture is the glass and the gun is not drawn.
   - Knife: `fire` and `fireB` in turn (the blade passes at 0.12 s, where the rules land the cut), `alt` the
@@ -199,7 +199,7 @@ rifle with a brass telescope, a bowie knife.
   says it: the elbow hung from a fixed place, so the wrist bent up to 106 degrees. The arm now hangs from a real
   shoulder (56 degrees at most on the left). Both shotguns and both rifles hold the round in a new way while
   loading, the coach gun is held muzzle higher while open, and the empties fly clear of the hands. New files
-  for the six-shooter, the repeater, the coach gun, the sawn-off and the buffalo rifle (his commit c83d9f5);
+  for the six-shooter, the repeater, the coach gun, the sawn-off and the scoped rifle (his commit c83d9f5);
   the knife is as it was. Clip names, lengths, moments, holds and paint are the same (compared key by key), so
   no code changed and Hank, SD's sounds stay on their moments. His picture:
   `assets/models/armoury/arm-before-after.jpg`. Seen in the pane on the porch by day: each of the five held and
@@ -207,7 +207,7 @@ rifle with a brass telescope, a bowie knife.
   **Robin has not seen them in the game yet.**
 - **Seen in the game, 2026-12-24** (the pane, 1280 by 720): each gun held, shot, reloaded; the repeater at the
   eye with the lever working; one barrel, the hold with one hammer down, both barrels; the sawn-off flicked
-  open; the buffalo rifle's round going in; the glass on an outlaw 22 m off; the slash, the backhand, the throw,
+  open; the scoped rifle's round going in; the glass on an outlaw 22 m off; the slash, the backhand, the throw,
   the next knife drawn, a knife standing in a wall; no errors. Pictures: `docs/shots/23` to `27`.
   **Stills only: nobody has judged them moving, and no frame rate is measured with them.** Virgil, AD has
   since looked at all six in the running game, by day in the street and the saloon, and at night (above).

@@ -8,7 +8,7 @@ export const WORDS = {
   heavy: ['Five slow, heavy balls. Each goes through a man into the next.', 'One shot', 'A blow with the barrel that knocks a man down'],
   derringer: ['Two barrels, up in a blink, hardly heard. No use past ten metres.', 'One barrel', 'Hold it behind your back: they are slow to see what you are'],
   rifle: ['For the far side of the street.', 'Shoot from the hip', 'Bring up the sights'],
-  longrifle: ['One round at a time, and one is enough.', 'Shoot', 'Look through the glass'],
+  longrifle: ['A brass scope on a long barrel, for a man so far off he does not know you are there. One round at a time, and one is enough.', 'Shoot. From the hip it goes anywhere', 'Hold it to look through the scope: four and a half times closer'],
   shotgun: ['For a room, or a doorway.', 'One barrel', 'Both barrels'],
   sawnoff: ['For a very small room.', 'One barrel, and the next at once', 'Both barrels'],
   dynamite: ['Three sticks to start with, five at the most.', 'Light it, hold it, let go to throw. Do not hold it too long', 'Lay one down. A ball sets it off'],

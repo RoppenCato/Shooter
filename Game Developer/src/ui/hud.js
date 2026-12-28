@@ -16,7 +16,7 @@ import { keyOf } from '../game/keys.js';
 import { keySign } from '../../assets/models/ways/keysigns.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
-const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the glass', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', stand: 'stands a bottle down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
+const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the scope', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', stand: 'stands a bottle down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
 const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
 const HINTS_TIME = 9; // seconds the stars' hints stand large, before they draw back into the corner
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
@@ -36,7 +36,7 @@ function todo(g, boss) {
 
 export function makeHud(root, settings) {
   const $ = (sel) => root.querySelector(sel);
-  $('#scope b').style.backgroundImage = `url(${scopePicture})`;
+  $('#scope u').style.backgroundImage = `url(${scopePicture})`;
   const el = {
     cross: $('#cross'),
     scope: $('#scope'),
@@ -231,6 +231,7 @@ export function makeHud(root, settings) {
       if (st.last.glass !== glass) {
         st.last.glass = glass;
         el.scope.style.opacity = String(glass);
+        el.prompt.style.visibility = glass > 0.3 ? 'hidden' : ''; // no "Open the door" across what he aims at
       }
       el.t.style.transform = `translateY(${-st.gap - 9 * settings.crossSize}px)`;
       el.b.style.transform = `translateY(${st.gap}px)`;

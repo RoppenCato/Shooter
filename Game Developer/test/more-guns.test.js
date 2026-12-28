@@ -1,6 +1,6 @@
 // Robin, 2026-12-24 (in Virgil, AD's chat): "add more guns, like shotgun, sawn off shotgun, rifle, sniper (aim with
 // right click), knife (throw with right click)". The coach gun and the repeater have their tests in
-// weapons.test.js; here: the sawn-off, the buffalo rifle and the bowie knife.
+// weapons.test.js; here: the sawn-off, the scoped rifle and the bowie knife.
 
 import { describe, expect, it } from 'vitest';
 import { WEAPONS, WEAPON_ORDER, KNIFE, AMBUSH, falloff, scopeIn } from '../src/data/weapons.js';
@@ -89,7 +89,7 @@ describe('the sawn-off', () => {
   });
 });
 
-describe('the buffalo rifle', () => {
+describe('the scoped rifle', () => {
   it('holds one round and reloads by itself after every shot', () => {
     const g = game(place('boss', 35));
     giveWeapon(g.weapons, 'longrifle');
@@ -105,7 +105,7 @@ describe('the buffalo rifle', () => {
       if (!began && e.some((x) => x.type === 'reloadStart')) began = g.t - t0;
       if (!ready && g.weapons.mag.longrifle === 1 && !g.weapons.reload && g.weapons.cool === 0) ready = g.t - t0;
     });
-    console.log(`buffalo rifle: its reload begins ${fmt(began)} s after the shot by itself; the next shot is ready after ${fmt(ready)} s; ${g.weapons.reserve.big} spare of ${spare}`);
+    console.log(`scoped rifle: its reload begins ${fmt(began)} s after the shot by itself; the next shot is ready after ${fmt(ready)} s; ${g.weapons.reserve.big} spare of ${spare}`);
     expect(began).toBeGreaterThan(0.4);
     expect(began).toBeLessThan(0.55);
     expect(ready).toBeGreaterThan(1.9);
@@ -140,7 +140,7 @@ describe('the buffalo rifle', () => {
     const x0 = g.player.x;
     run(g, 1, keys({ alt: true, fwd: 1, yaw: Math.PI / 2 }));
     const speed = x0 - g.player.x;
-    console.log(`buffalo rifle at a man 38 m off: ${hip} of 12 from the hip, ${glass} of 12 through the glass (${fmt(1 / W.alt.zoom, 1)} times bigger, up in ${W.alt.time} s); walking at ${fmt(speed)} m/s with the eye at it`);
+    console.log(`scoped rifle at a man 38 m off: ${hip} of 12 from the hip, ${glass} of 12 through the glass (${fmt(1 / W.alt.zoom, 1)} times bigger, up in ${W.alt.time} s); walking at ${fmt(speed)} m/s with the eye at it`);
     expect(glass).toBe(12);
     expect(hip).toBeLessThan(6);
     expect(speed).toBeLessThan(2);
@@ -152,7 +152,7 @@ describe('the buffalo rifle', () => {
   it('one ball brings down any outlaw but the wanted man, who takes three (two to the head)', () => {
     const W = WEAPONS.longrifle;
     const rows = Object.entries(ENEMIES).map(([type, T]) => `  ${type.padEnd(10)} (${String(T.health).padStart(3)} hp): ${Math.ceil(T.health / W.primary.damage)} to the body, ${Math.ceil(T.health / (W.primary.damage * W.head))} to the head`);
-    console.log(`buffalo rifle, ${W.primary.damage} a ball:\n${rows.join('\n')}`);
+    console.log(`scoped rifle, ${W.primary.damage} a ball:\n${rows.join('\n')}`);
     for (const [type, T] of Object.entries(ENEMIES)) expect(Math.ceil(T.health / W.primary.damage), type).toBe(type === 'boss' ? 3 : 1);
     expect(2 * W.primary.damage * W.head).toBeGreaterThan(ENEMIES.boss.health); // 310 since 2026-12-28 (Robin: "30% more hp")
   });

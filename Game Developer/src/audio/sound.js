@@ -59,7 +59,7 @@ const WITH = {
 const BY_ROUND = new Set(['revolver', 'heavy']);
 const RISE = 0.95; // a man off his feet is heard getting up this long before he stands (Hank, SD)
 /**
- * A gun that loads in one move (the coach gun, the sawn-off, the buffalo rifle): the sounds of its reload. Where
+ * A gun that loads in one move (the coach gun, the sawn-off, the scoped rifle): the sounds of its reload. Where
  * each one's loudest moment belongs is read from Virgil, AD's clip of that reload (`breakMoments` in
  * src/data/arms.js): open, the shells or the round in, shut, the hammers back. The picture plays that same clip.
  */
@@ -2372,7 +2372,7 @@ export function makeSound(opts = {}) {
       click(0, 0.2, 1500);
       if (ev.style === 'break') {
         // Open, a shell, a shell. On the beat: steps 1, 3 and 5 of the ten; the snap shut is the tenth.
-        // The buffalo rifle takes one round, the sawn-off is quicker with its two.
+        // The scoped rifle takes one round, the sawn-off is quicker with its two.
         const quick = id === 'sawnoff' ? 0.78 : 1;
         click(small(g, 1, 0.16), 0.3, 900);
         tone({ at: small(g, 3, 0.5 * quick), dur: 0.05, gain: 0.12, from: 620, to: 500 });
