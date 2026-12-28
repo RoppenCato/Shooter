@@ -85,7 +85,7 @@
       "stereo": true,
       "event": "the great hall inside the mountain, looped; not placed. 0.4 of it in the tunnels. cliff_wind at 0.12 under it. The fire is not in it",
       "rate": 24000,
-      "quality": 0
+      "quality": 1
     },
     "cable_start": {
       "files": [

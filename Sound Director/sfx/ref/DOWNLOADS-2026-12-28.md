@@ -3,10 +3,10 @@
 **On Robin's word of the day before, in his chat with Hank, SD: "Download sounds you need"** (Robin, 2026-12-27). I take it as his yes for the
 sounds a new request needs, as long as they are free, need no sign-in and are listed for him; he can take it back with a word.
 
-45 recordings, 44.0 MB. 42 are from BigSoundBank (https://bigsoundbank.com), each from `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`; three are from
+47 recordings, 46.7 MB. 44 are from BigSoundBank (https://bigsoundbank.com), each from `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`; three are from
 OpenGameArt (one voice, two of a bear). **Licence: CC0 all of them, free for any use, no credit needed**, read on each one's own page. No sign-in and nothing accepted. The whole
-files are kept in `work\bsb\show\`, `work\bsb\gate\`, `work\bsb\acts\`, `work\oga-ooh\` and `work\oga-bear\` on this PC (not in the repository); the parts a sound uses are in `show\`,
-`wells\` and `acts\` beside this file (the long ones cut and stored as FLAC).
+files are kept in `work\bsb\show\`, `work\bsb\gate\`, `work\bsb\acts\`, `work\bsb\mine\`, `work\oga-ooh\` and `work\oga-bear\` on this PC (not in the repository); the parts a sound uses are in `show\`,
+`wells\`, `acts\` and `mine\` beside this file (the long ones cut and stored as FLAC).
 
 ## The show in the great tent
 
@@ -71,10 +71,18 @@ used in `crowd_ooh` and `crowd_gasp` (`show\oga_oooo.ogg`).
 Two more, from OpenGameArt (https://opengameart.org/content/bear-growls): `bear.zip`, "Bear Growls", two growls of a real bear recorded by the U.S. Fish & Wildlife
 Service, put there by AntumDeluge, CC0, 113 KB; used in `lion_growl` (`acts\bear_01.flac`, `bear_02.flac`).
 
+## The mine under Lantern Gulch
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 1634 | Wheelbarrow of limestone, reversed | Joseph Sardin | 296 KB | `rock_fall` |
+| 1635 | Wheelbarrow of limestone, filling | Joseph Sardin | 2.4 MB | `rock_fall`, `mine_air` |
+
+(1231, a trailer's handbrake, used in `lever_throw`, was here since the 27th; I fetched the same file a second time by mistake.)
+
 ## Looked for and not found
 
 A lion: Freesound asks for a sign-in, the others for money or do not say whose recording it is.
-
 
 A crowd that says "oooh" or draws its breath, free and without a sign-in. What there is asks for a sign-in (Freesound), a credit line
 (CC BY) or money; none was taken.

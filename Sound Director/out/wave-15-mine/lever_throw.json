@@ -1,0 +1,18 @@
+{
+  "name": "lever_throw",
+  "category": "wave-15-mine",
+  "gain": 0.468,
+  "use": "an iron lever thrown over (`pulled` with sound `lever`), any level: started as he throws it, home at 0.33 s; at his hand, or placed at the lever, reach 10 m",
+  "variations": [
+    {
+      "file": "lever_throw_1.wav",
+      "seconds": 0.561,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "lever_throw_2.wav",
+      "seconds": 0.65,
+      "peak_dbfs": -1
+    }
+  ]
+}

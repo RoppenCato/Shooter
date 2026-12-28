@@ -319,3 +319,7 @@ What that showed here, for the next sound:
 - **A petrol fire in a ring** has its whoomp and its burning in one file (BigSoundBank 1343); the whoomp is under 250 Hz, so a phone shows it as a breath.
 - **A sound that must come where a body weighs most** (a creak on a swing) is a sound a pass, not part of a loop whose speed is bent.
 - **Iron is told from a slammed box by its ring over 1 kHz**, not by its first instant: measure 70 to 180 ms after the strike, at the game's gain, against wood and stone. A clang at half its speed on top of the plate does it.
+- **A packed loop can tick where its master does not.** Vorbis at quality 0 leaves a step at a file's ends; quality 1 was cleaner and no larger every time. Check with `node tools\loop-joins.js`: the step must be no
+  larger than the bends beside it. Where it is, begin the loop at another place (a rotation) or go up one quality.
+- **Rock coming down is a slide with stones in it, not stones in a row**: a barrow of limestone tipped out, at 0.42 and 0.55 of its speed, with single stones at 0.4 on top, and its last second nearly empty so that each
+  last stone is heard.

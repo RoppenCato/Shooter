@@ -730,3 +730,7 @@ A level is a row of parts now (the event `part`, `src\sim\parts.js`), and a gold
 (`starOut` with `how` `hangs`, then `starDown` as it lands; `src\sim\stars.js`). The set `wave-13-wells`: `part_done`, `star_shot` and `star_land` are for
 every level and in D like the other stars, so they go at the song's `star_rate`; `gate_open`, `gate_close` (two leaves of boards, 4.4 m across), `church_air`,
 `court_air` and `well_drop` are Bitter Wells' own. The mission: a long mud-brick church, a covered court with a well, cells, a hall, a kitchen.
+
+**The longer Lantern Gulch** (Wade, GD's 84b1127, 2026-12-28; the first of five levels made longer): a gate in the cleft, a wash with lanterns, the diggings, and **a mine** (`src\data\mine.js`): a tunnel 16 m
+long, a station, a high room dug out, a buried way, a hall on pillars of rock. He lights the charge (the fuse burns 6 s) and runs; the heap is gone in the picture in the instant it goes off. A **lever** that opens a
+door is new for any level (`pulled` with sound `lever`). My set is `out\wave-15-mine\`: `mine_air`, `rock_fall`, `lever_throw`. More levels follow: he asks as he builds them.

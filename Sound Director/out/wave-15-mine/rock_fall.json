@@ -1,0 +1,13 @@
+{
+  "name": "rock_fall",
+  "category": "wave-15-mine",
+  "gain": 0.832,
+  "use": "level 2: rock comes down as the charge goes off (the gate `fall` opens), once in the level. Started in the same instant as boss_blast, on top of it; placed at the buried way, reach 25 m as the blast",
+  "variations": [
+    {
+      "file": "rock_fall_1.wav",
+      "seconds": 3.737,
+      "peak_dbfs": -1
+    }
+  ]
+}

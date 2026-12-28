@@ -1,0 +1,53 @@
+{
+  "about": "The wave-15-mine sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "mine_air": {
+      "files": [
+        "mine_air_1.ogg"
+      ],
+      "gain": 0.071,
+      "seconds": [
+        28
+      ],
+      "peak_ms": [
+        13871
+      ],
+      "event": "level 2: the air under the hill, in the place of the houses' air and of the night outside. A bed with one side: two copies, as church_air. From nothing at the mouth to all of it 8 m in",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "rock_fall": {
+      "files": [
+        "rock_fall_1.ogg"
+      ],
+      "gain": 0.832,
+      "seconds": [
+        3.737
+      ],
+      "peak_ms": [
+        874
+      ],
+      "event": "level 2: rock comes down as the charge goes off (the gate `fall` opens), once in the level. Started in the same instant as boss_blast, on top of it; placed at the buried way, reach 25 m as the blast"
+    },
+    "lever_throw": {
+      "files": [
+        "lever_throw_1.ogg",
+        "lever_throw_2.ogg"
+      ],
+      "gain": 0.468,
+      "seconds": [
+        0.561,
+        0.65
+      ],
+      "peak_ms": [
+        331,
+        333
+      ],
+      "event": "an iron lever thrown over (`pulled` with sound `lever`), any level: started as he throws it, home at 0.33 s; at his hand, or placed at the lever, reach 10 m"
+    }
+  }
+}

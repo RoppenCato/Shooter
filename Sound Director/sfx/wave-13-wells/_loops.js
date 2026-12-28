@@ -10,7 +10,7 @@ const fs = require('fs'), { spawnSync } = require('child_process');
 const PATHS = require('../../tools/paths.json'), FFMPEG = fs.existsSync(PATHS.ffmpeg) ? PATHS.ffmpeg : 'ffmpeg';
 const OUT = 'out/wave-13-wells';
 const LOW = {   // name: [rate, quality, played twice at once]
-  church_air: [16000, '0', true], court_air: [24000, '1', true],
+  church_air: [16000, '1', true], court_air: [24000, '1', true],
 };
 const file = `${OUT}/game/wave-13-wells.json`, json = JSON.parse(fs.readFileSync(file, 'utf8'));
 json.about += ' The sounds with a "rate" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with "twice": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).';

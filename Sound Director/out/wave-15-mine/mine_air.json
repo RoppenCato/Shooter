@@ -1,0 +1,13 @@
+{
+  "name": "mine_air",
+  "category": "wave-15-mine",
+  "gain": 0.071,
+  "use": "level 2: the air under the hill, in the place of the houses' air and of the night outside. A bed with one side: two copies, as church_air. From nothing at the mouth to all of it 8 m in",
+  "variations": [
+    {
+      "file": "mine_air_1.wav",
+      "seconds": 28,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -212,7 +212,7 @@ The whole files are in `work\bsb\snow\`; the thirteen that are used, unchanged, 
 | 0683 | Grinding metal gate | Joseph Sardin | 645 KB | `ore_brake` |
 | 0857 | Metal grinding #2 | Joseph Sardin | 850 KB | not used |
 | 1043 | Metal grinding #3 | Joseph Sardin | 1.1 MB | not used |
-| 1231 | Squeaks of trailer handbrake | Joseph Sardin | 312 KB | not used |
+| 1231 | Squeaks of trailer handbrake | Joseph Sardin | 312 KB | `lever_throw` (2026-12-28) |
 | 1384 | Drops of water #1 | Joseph Sardin | 633 KB | not used |
 | 1385 | Drops of water #2 | Joseph Sardin | 679 KB | `hall_bed` |
 | 1386 | Drops of Water #3 | Joseph Sardin | 679 KB | not used |
