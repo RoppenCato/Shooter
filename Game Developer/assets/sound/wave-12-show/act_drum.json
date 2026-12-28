@@ -1,0 +1,13 @@
+{
+  "name": "act_drum",
+  "category": "wave-12-show",
+  "gain": 0.513,
+  "use": "level 6, the great tent (not asked for): the drummer marks an act done; a roll of 1.2 s, then the big drum and a cymbal (peak_ms). At the ear or at the ringside; crowd_clap starts on the drum",
+  "variations": [
+    {
+      "file": "act_drum_1.wav",
+      "seconds": 2.677,
+      "peak_dbfs": -1
+    }
+  ]
+}

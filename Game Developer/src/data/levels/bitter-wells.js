@@ -27,6 +27,9 @@ export default {
   spawn: { at: [-15.5, 38.5], yaw: 270 }, // inside the livery stable, looking out of its open doors
   front: { at: [4.2, 30.5], y: 1.8, yaw: 6, pitch: 5 }, // up the street, the hotel at its end
   song: 'song_bitter_wells',
+  sounds: ['wave-13-wells/church_air', 'wave-13-wells/court_air', 'wave-13-wells/well_drop', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close'], // fetched when it starts
+  // Where the mission's own air is heard, and its wells.
+  ear: { church: [-2.6, -198, 7.6, -172.4], court: [-21.1, -193.2, -1.9, -175.3], wells: [[0, 0.6, 2], [-2, 0.8, -156], [-12.4, 0.8, -184.4]] },
   goal: { type: 'boss', enemy: 'boss', said: "Lets the other man draw first. Six shots, and then he has to load." },
   parts: [
     { said: 'Find Big Lem in the saloon. He has the key to the hotel', done: { key: 'brass' } },

@@ -3,7 +3,8 @@
 //
 // A tent: { id, at: [x, z], y, r: [east-west, north-south] (half its size), square (2 an oval, 4 nearly a rectangle),
 //   eave (how high its wall is), peak (how high its poles are), peaks: [[x, z], …] (one pole or two), bands (how many
-//   stripes), colors: [a, b], trim, open: [[x, z, half its width], …] (where one walks in) }.
+//   stripes), colors: [a, b], trim, open: [[x, z, half its width], …] (where one walks in), tiers: [[how far in, how
+//   high], …] (its roof as the rules feel it, where men stand high up under it) }.
 
 /** The way to the right of one who looks at a thing that faces `deg` (0 north, 90 west, 180 south, 270 east). */
 export function sideOf(deg) {
@@ -51,7 +52,7 @@ export function tentBoxes(t) {
   const roof = [];
   const [cx, cz] = t.at;
   let was = 1.0;
-  for (const [k, lift] of [[0.62, 0.0], [0.3, 0.3], [0, 0.62]]) {
+  for (const [k, lift] of t.tiers ?? [[0.62, 0.0], [0.3, 0.3], [0, 0.62]]) {
     const y = t.y + t.eave + 0.1 + (t.peak - t.eave) * lift;
     const [ox, oz, ix, iz] = [t.r[0] * was * 0.97, t.r[1] * was * 0.97, t.r[0] * k, t.r[1] * k];
     if (k === 0) roof.push([cx - ox, y, cz - oz, cx + ox, y + 0.1, cz + oz]);

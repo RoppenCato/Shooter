@@ -1,0 +1,130 @@
+{
+  "about": "The wave-13-wells sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "part_done": {
+      "files": [
+        "part_done_1.ogg"
+      ],
+      "gain": 0.191,
+      "seconds": [
+        0.916
+      ],
+      "peak_ms": [
+        172
+      ],
+      "event": "a level in parts: a part is done (the event part); at the ear, at the song's star_rate as the stars. About 0.4 s after the thing that ended it, so the key's or the lock's own sound comes first"
+    },
+    "star_shot": {
+      "files": [
+        "star_shot_1.ogg",
+        "star_shot_2.ogg"
+      ],
+      "gain": 0.389,
+      "seconds": [
+        0.729,
+        0.76
+      ],
+      "peak_ms": [
+        17,
+        22
+      ],
+      "event": "every level: a ball knocks a hanging star loose (starOut with how hangs); placed at the star, reach 20 m, as the ball arrives. The star_rate too"
+    },
+    "star_land": {
+      "files": [
+        "star_land_1.ogg",
+        "star_land_2.ogg"
+      ],
+      "gain": 0.229,
+      "seconds": [
+        0.473,
+        0.429
+      ],
+      "peak_ms": [
+        2,
+        1
+      ],
+      "event": "every level: the star comes down on the floor (starDown); placed there, reach 12 m"
+    },
+    "gate_open": {
+      "files": [
+        "gate_open_1.ogg"
+      ],
+      "gain": 0.447,
+      "seconds": [
+        1.994
+      ],
+      "peak_ms": [
+        1789
+      ],
+      "event": "level 1: the north gate opened, two heavy leaves; placed at the gate. The leaves meet their posts at 1.45 s and at 1.79 s (peak_ms)"
+    },
+    "gate_close": {
+      "files": [
+        "gate_close_1.ogg"
+      ],
+      "gain": 0.525,
+      "seconds": [
+        1.387
+      ],
+      "peak_ms": [
+        1002
+      ],
+      "event": "level 1: the north gate shut; placed at the gate. The leaves meet at 0.84 s and at 1.0 s (peak_ms), then the bar falls"
+    },
+    "church_air": {
+      "files": [
+        "church_air_1.ogg"
+      ],
+      "gain": 0.05,
+      "seconds": [
+        24
+      ],
+      "peak_ms": [
+        19380
+      ],
+      "event": "level 1, inside the mission's church and its vestry: a loop of 24 s with one side: play it twice at once, one copy to the left, one to the right started 12 s in and 6 in 100 slower, as the other beds",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "court_air": {
+      "files": [
+        "court_air_1.ogg"
+      ],
+      "gain": 0.083,
+      "seconds": [
+        24
+      ],
+      "peak_ms": [
+        19333
+      ],
+      "event": "level 1, in the mission's court and under its walk: two swallows and the evening air, a loop of 24 s, played twice at once as church_air",
+      "loop": true,
+      "rate": 24000,
+      "twice": true
+    },
+    "well_drop": {
+      "files": [
+        "well_drop_1.ogg",
+        "well_drop_2.ogg",
+        "well_drop_3.ogg"
+      ],
+      "gain": 0.15,
+      "seconds": [
+        0.547,
+        0.583,
+        0.509
+      ],
+      "peak_ms": [
+        3,
+        14,
+        3
+      ],
+      "event": "level 1: a drop falls in the well of the court; placed at the well, reach 4 m, every 5 to 12 s by chance, never the same file twice"
+    }
+  }
+}

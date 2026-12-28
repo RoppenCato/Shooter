@@ -206,6 +206,8 @@ export function createView(canvas, opts = {}) {
   const card = makePaper();
   const fair = makeCircus({ quality: opts.quality ?? 'high', plans: PLANS, rings: tentRing }); // Virgil, AD's circus: fetched when its level opens
   let paper = null;
+  // The Grand Tent (src/view/bigshow.js), fetched when a level with a show opens; it stands on Virgil, AD's circus.
+  let grand = null;
   let smallBy = null; // whose ball is flying while the small things are asked: 'shot' the player's, 'outlaw' his
   // Off his feet: the dust as he hits the ground, and behind him while the rope drags him.
   figures.on = (what, at, id, speed) => {
@@ -391,6 +393,7 @@ export function createView(canvas, opts = {}) {
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
+      if (grand) { scene.remove(grand.group); grand.dispose?.(); grand = null; }
       if (paper) { scene.remove(paper.group); paper.dispose(); paper = null; }
     }
     level = next;
@@ -477,6 +480,16 @@ export function createView(canvas, opts = {}) {
       paper = level.circus ? fair.build(level, world.group) : card.build(level, { probe });
       paper.on = (what, at, strength) => onSmall?.(what, at, strength, smallBy);
       scene.add(paper.group);
+      if (level.show && paper.ready) {
+        const mine = { group: new THREE.Group(), waiting: true };
+        grand = mine;
+        const [his, its] = [paper, level];
+        Promise.all([import('./bigshow.js'), his.ready]).then(([m]) => {
+          if (grand !== mine || !his.real) return;
+          Object.assign(mine, m.buildBigShow(its, his.real, { plans: PLANS, low: opts.quality === 'low' }));
+          scene.add(mine.group);
+        }).catch((e) => console.error('The Grand Tent could not be drawn:', e)).finally(() => { mine.waiting = false; });
+      }
     }
     veil = level.view.veil ? { ...level.view.veil, list: behind(level) } : null;
     lampsOn = world.lamps.filter((l) => l.on);
@@ -584,6 +597,7 @@ export function createView(canvas, opts = {}) {
     renderer.info.reset();
     world.update(null, dt, t);
     paper?.update(null, 1, dt, t);
+    grand?.update?.(null, 1, dt, t, camera.position);
     town?.update(null, dt, t, camera.position);
     round?.update(camera.position, town?.here, world.time.value, world.train?.gone);
     sky.uniforms.uTime.value = t;
@@ -655,7 +669,7 @@ export function createView(canvas, opts = {}) {
     ready: menReady,
     /** True while something of the level is still being fetched (the circus): nobody should be let in yet. */
     get waiting() {
-      return !!paper?.waiting || !!round?.waiting || figures.waiting();
+      return !!paper?.waiting || !!grand?.waiting || !!round?.waiting || figures.waiting();
     },
     /**
      * `fn(what, at, speed, id)`: an outlaw ('down'), his hat ('hat') or his gun ('gun') meets the ground at
@@ -933,6 +947,7 @@ export function createView(canvas, opts = {}) {
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
+      grand?.update?.(g, alpha, dt, t, camera.position);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       world.plants?.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
       figures.seen = town.seen;
@@ -1035,7 +1050,7 @@ export function createView(canvas, opts = {}) {
     },
     /** For the tests in the browser pane: what the frame cost. */
     stats() {
-      return { ...(paper ? { paper: paper.stats() } : {}), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries };
+      return { ...(paper ? { paper: paper.stats() } : {}), ...(grand?.stats ? { grand: grand.stats() } : {}), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries };
     },
   };
 }

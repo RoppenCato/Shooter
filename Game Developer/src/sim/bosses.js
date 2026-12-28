@@ -17,6 +17,7 @@ import { FIGHTS, FLYING, STEAM } from '../data/bosses.js';
 import { ENEMIES, ENEMY_BODY as B, DIFFICULTY } from '../data/enemies.js';
 import { WEAPONS } from '../data/weapons.js';
 import { layTrap } from './snow.js';
+import { springOpen } from './doors.js';
 
 const harm = (g) => (DIFFICULTY[g.difficulty] ?? DIFFICULTY.normal).damage;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -24,7 +25,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** His fight as it stands at the start, from the level's `fight` ({ kind, posts }), or null. */
 export function makeFight(spec) {
   if (!spec) return null;
-  return { kind: spec.kind, posts: spec.posts ?? [], via: spec.via ?? null, to: spec.to ?? 'the next house', phase: 0, due: false, hold: null, begun: false, run: null, at: -1, been: [], cool: 0, slamCool: 0, rounds: 0, left: 0, more: 0, dark: false, inside: false, room: null, laughT: 0, mark: 0, way: [0, 0], struck: false, where: null };
+  return { kind: spec.kind, posts: spec.posts ?? [], via: spec.via ?? null, opens: spec.opens ?? [], to: spec.to ?? 'the next house', phase: 0, due: false, hold: null, begun: false, run: null, at: -1, been: [], cool: 0, slamCool: 0, rounds: 0, left: 0, more: 0, dark: false, inside: false, room: null, laughT: 0, mark: 0, way: [0, 0], struck: false, where: null };
 }
 
 /** What a hit does to a wanted man: more while he is open, and never past the next thing he has to show. */
@@ -490,6 +491,7 @@ const FIGHT = {
     if (f.due) {
       f.due = false;
       if (f.posts.length) {
+        for (const id of f.opens) springOpen(g, id, e.id, events); // the doors on his way
         f.where = words(e, F.chase);
         begin(e, 'laugh', F.laugh);
         tell(e, 'flees', events);

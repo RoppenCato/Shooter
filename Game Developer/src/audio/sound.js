@@ -6,6 +6,7 @@
 
 import { riding } from '../sim/lifts.js';
 import { ARMS, breakMoments } from '../data/arms.js';
+import { PLAYER } from '../data/player.js';
 import { BEAT, WEAPONS } from '../data/weapons.js';
 import { headshots } from '../data/feel.js';
 import { STEP as TICK } from '../sim/game.js';
@@ -470,6 +471,10 @@ export function makeSound(opts = {}) {
     else if (lake) lakeStop();
     if (g.level.ear?.carousel) fairground(g, now);
     else if (fair) fairStop();
+    if (g.level.show && g.level.ear?.grand) bigTent(g, now);
+    else if (tent) tentStop();
+    if (g.level.ear?.church) wells(g, now);
+    else if (mission) missionStop();
     if (g.level.snow) cliff(g, now);
     else if (snow) snowStop();
     if (!drum.level) return;
@@ -1197,6 +1202,123 @@ export function makeSound(opts = {}) {
     }
     if (fair.canvas) fair.canvas.gn.gain.setTargetAtTime(inRect(e.tent, p.x, p.z) ? SAMPLES.canvas.gain : 0, now, 0.5);
   }
+  // ---- The show in a great tent (Hank, SD's wave-12-show, 2026-12-28; how each plays: its NOTES.md): the tent's own air
+  // and the audience's murmur while he is in it, the rings that burn, the winch while the swings come down, the air
+  // going by on a swing. What happens once is in PLAY below (show, lit, swing, burn, land).
+  let tent = null;
+  const GASP = 5; // metres a second downward before the audience draws its breath
+  function tentStop() {
+    if (!tent) return;
+    const all = [tent.air, tent.bed, tent.winch, tent.wind, ...tent.fires].filter(Boolean);
+    tent = null;
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  const inTent = (g) => !!g.level.ear?.grand && inRect(g.level.ear.grand, g.player.x, g.player.z);
+  /** The audience is heard best when it is a show: not while anybody has him in sight. */
+  const quietHouse = (g) => inTent(g) && !g.enemies.some((e) => e.alive && e.state === 'combat' && Math.hypot(e.x - g.player.x, e.z - g.player.z) < 45);
+  function bigTent(g, now) {
+    const p = g.player;
+    if (!tent) tent = { air: null, bed: null, dull: null, winch: null, wind: null, fires: [null, null], loud: 0, moving: false, side: 0, ooh: 0, seen: new Set(), gasped: false };
+    const when = now + 0.03;
+    if (!tent.air) tent.air = airLoop('tent_air', when, true);
+    if (!tent.bed) {
+      tent.bed = airLoop('crowd_bed', when, true);
+      if (tent.bed) {
+        tent.dull = ctx.createBiquadFilter();
+        tent.dull.type = 'lowpass';
+        tent.dull.frequency.value = 900;
+        tent.bed.gn.disconnect();
+        tent.bed.gn.connect(tent.dull).connect(around);
+      }
+    }
+    const e = g.level.ear.grand;
+    const inside = inTent(g);
+    // Outside, from about 20 m, a fifth of the murmur comes through the canvas.
+    const away = Math.hypot(Math.max(e[0] - p.x, 0, p.x - e[2]), Math.max(e[1] - p.z, 0, p.z - e[3]));
+    if (tent.air) tent.air.gn.gain.setTargetAtTime(inside ? SAMPLES.tent_air.gain : 0, now, 0.5);
+    if (tent.bed) {
+      tent.bed.gn.gain.setTargetAtTime(SAMPLES.crowd_bed.gain * (inside ? 1 : 0.2 * Math.max(0, 1 - away / 20)) * (now < tent.loud ? 0.33 : 1), now, now < tent.loud ? 0.2 : 1);
+      tent.dull.frequency.setTargetAtTime(inside ? 18000 : 900, now, 0.4);
+    }
+    // The two rings that burn nearest.
+    const lit = [];
+    g.show.fires.forEach((f, i) => {
+      if (!f.lit) return;
+      const d = g.level.show.fires[i];
+      lit.push([Math.hypot(d.x - p.x, d.y - p.y - p.eye, d.z - p.z), d]);
+    });
+    lit.sort((a, b) => a[0] - b[0]);
+    for (const n of [0, 1]) {
+      if (!tent.fires[n] && lit[n]) tent.fires[n] = airLoop('ring_fire', when + n * 0.4, false);
+      const l = tent.fires[n];
+      if (!l) continue;
+      const w = lit[n] ? placed(g, [lit[n][1].x, lit[n][1].y, lit[n][1].z], 6) : { k: 0, pan: 0 };
+      l.gn.gain.setTargetAtTime(SAMPLES.ring_fire.gain * w.k, now, 0.2);
+      l.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, w.pan * 0.8)), now, 0.1);
+    }
+    // The winch, for as long as the swings come down.
+    const moving = g.show.on && g.show.swings.some((s) => s.up > 0);
+    if (moving && !tent.winch) tent.winch = airLoop('winch', when, false);
+    const top = place(g, (e[0] + e[2]) / 2, (e[1] + e[3]) / 2, 30);
+    if (tent.winch) {
+      tent.winch.gn.gain.setTargetAtTime(moving ? SAMPLES.winch.gain * top.k : 0, now, 0.05);
+      tent.winch.pan.pan.setTargetAtTime(top.pan * 0.6, now, 0.1);
+    }
+    if (tent.moving && !moving && g.show.on) sample('winch_stop', { gain: top.k, pan: top.pan * 0.6 });
+    tent.moving = moving;
+    // The air going by: v is his speed against the most he reaches on it.
+    const on = p.swing ? g.level.show.swings[p.swing.i] : null;
+    if (on && !tent.wind) tent.wind = airLoop('swing_air', when, false);
+    if (tent.wind) {
+      const v = on ? Math.min(1, Math.abs(g.show.swings[p.swing.i].w) / Math.sqrt((2 * PLAYER.gravity * (1 - Math.cos(on.wide))) / on.rope)) : 0;
+      tent.wind.gn.gain.setTargetAtTime(SAMPLES.swing_air.gain * v * v, now, on ? 0.1 : 0.27);
+      if (on) for (const s of tent.wind.srcs) s.playbackRate.setTargetAtTime(0.75 + 0.5 * v, now, 0.1);
+    }
+    // He falls: they draw breath, once.
+    if (p.onGround || p.swing) tent.gasped = false;
+    else if (!tent.gasped && inside && g.show.on && p.leap && p.vy < -GASP) {
+      tent.gasped = true;
+      sample('crowd_gasp');
+    }
+  }
+
+  // ---- An old mission with its wells (Hank, SD's wave-13-wells, 2026-12-28): the church's air, the court's, a drop in the well.
+  let mission = null;
+  function missionStop() {
+    if (!mission) return;
+    const all = [mission.church, mission.court].filter(Boolean);
+    mission = null;
+    for (const l of all) l.gn.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
+    setTimeout(() => {
+      try {
+        for (const l of all) for (const s of l.srcs) s.stop();
+      } catch {
+        // already stopped
+      }
+    }, 1200);
+  }
+  function wells(g, now) {
+    const p = g.player;
+    const e = g.level.ear;
+    if (!mission) mission = { church: null, court: null, drop: now + 6 };
+    for (const n of ['church', 'court']) {
+      if (!mission[n]) mission[n] = airLoop(`${n}_air`, now + 0.03, true);
+      mission[n]?.gn.gain.setTargetAtTime(inRect(e[n], p.x, p.z) ? SAMPLES[`${n}_air`].gain : 0, now, 0.4);
+    }
+    if (now < mission.drop) return;
+    mission.drop = now + 5 + Math.random() * 7;
+    const near = e.wells.reduce((a, b) => (Math.hypot(b[0] - p.x, b[2] - p.z) < Math.hypot(a[0] - p.x, a[2] - p.z) ? b : a));
+    const w = placed(g, near, 4);
+    if (w.k > 0.06) sample('well_drop', { gain: w.k, pan: w.pan });
+  }
+
   // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
   // the rope's hum while he rides the cable cart, the ore cart's wheels on their irons, and the air in the great hall.
   let snow = null;
@@ -1456,7 +1578,61 @@ export function makeSound(opts = {}) {
       if (sample({ go: 'cable_start', stop: 'cable_stop', tower: 'cable_tower', fast: 'cable_fast' }[ev.what], { gain: w.k, pan: w.pan })) return;
       noise({ dur: 0.25, gain: 0.25 * w.k, type: 'bandpass', from: 700, to: 300, q: 2, pan: w.pan });
     },
+    // The show (wave-12-show). The rope, then the audience; his rings and the clown's laugh come by themselves after it.
+    show: (g, ev) => {
+      if (tent) tent.loud = ctx.currentTime + 6.5;
+      sample('crowd_cheer', { at: 2.2, gain: inTent(g) ? 1 : 0.3 }) || noise({ at: 2.2, dur: 2.6, gain: 0.2, type: 'bandpass', from: 700, to: 1200, q: 0.6, attack: 0.5 });
+      const man = g.enemies.find((e) => e.boss && e.alive);
+      if (man) sample('boss_laugh', { at: 3.6, gain: 0.7, pan: place(g, man.x, man.z, 34).pan });
+    },
+    hoop: (g, ev) => {
+      const w = placed(g, [ev.x, ev.y, ev.z], 14);
+      if (sample('ring_light', { gain: 0.25 + 0.75 * w.k, pan: w.pan })) return;
+      noise({ dur: 0.9, gain: 0.3 * w.k, type: 'lowpass', from: 200, to: 900, attack: 0.15, pan: w.pan });
+    },
+    trapeze: (g, ev) => {
+      if (ev.what === 'take') sample('swing_take') || noise({ dur: 0.1, gain: 0.15, from: 700, to: 300 });
+      else if (ev.what === 'low') {
+        // Files 1 and 3 on the way out, 2 and 4 on the way back.
+        if (tent) tent.side += 1;
+        sample('swing_creak', { index: (tent?.side ?? 1) - 1 & 3, gain: 0.6 + 0.4 * Math.min(1, ev.speed / 9) });
+        const now = ctx.currentTime;
+        if (tent && now > tent.ooh && quietHouse(g)) {
+          tent.ooh = now + 4;
+          sample('crowd_ooh', { at: 0.25 });
+        }
+      } else if (ev.what === 'off' || ev.what === 'bump') sample('swing_let');
+      else if (ev.what === 'step') {
+        // Over: the drum, and the clapping on it. The second time over the same way they only clap, at half.
+        const way = `${ev.id} ${Math.round(ev.x)} ${Math.round(ev.z)}`;
+        const again = tent?.seen.has(way);
+        tent?.seen.add(way);
+        if (again) sample('crowd_clap', { gain: 0.5 });
+        else {
+          sample('act_drum');
+          sample('crowd_clap', { at: 1.2 });
+          if (tent) tent.loud = ctx.currentTime + 3.6;
+        }
+      }
+    },
+    burn: () => {
+      sample('ring_burn') || noise({ dur: 0.3, gain: 0.3, type: 'bandpass', from: 1500, to: 600, q: 0.8 });
+    },
+    // A part of the level is done, a moment after what ended it; a star shot off its string, and where it lands (wave-13-wells).
+    part: () => {
+      sample('part_done', { at: 0.4, rate: music.key() });
+    },
+    starOut: (g, ev) => {
+      if (ev.how !== 'hangs') return;
+      const w = placed(g, [ev.x, ev.y, ev.z], 20);
+      sample('star_shot', { gain: 0.3 + 0.7 * w.k, pan: w.pan, rate: music.key() });
+    },
+    starDown: (g, ev) => {
+      const w = placed(g, [ev.x, ev.y, ev.z], 12);
+      sample('star_land', { gain: w.k, pan: w.pan });
+    },
     pulled: (g, ev) => {
+      if (ev.sound === 'rope') return void (sample('show_rope') || noise({ at: 0.5, dur: 0.2, gain: 0.25, from: 500, to: 160 }));
       if (ev.sound !== 'bell') return;
       const w = place(g, ev.x, ev.z, 40);
       if (!sample('bell_snow', { gain: w.k, pan: w.pan })) tone({ dur: 2.5, gain: 0.3 * w.k, from: 330, to: 326, type: 'triangle', pan: w.pan });
@@ -1909,6 +2085,7 @@ export function makeSound(opts = {}) {
     land: (g, ev) => {
       const k = Math.min(1, ev.speed / 10);
       // Into the hay: it rustles and takes him (Hank, SD). Where his file is not read, the bush over a soft landing (mine).
+      if (ev.mat === 'net') return void (sample('net_catch', { gain: 0.5 + 0.5 * k }) || tone({ dur: 0.3, gain: 0.3 * k, from: 70, to: 120, type: 'triangle' }));
       if (ev.mat === 'hay' && sample('land_hay', { gain: 0.5 + 0.5 * k })) return;
       if (ev.mat === 'hay' && sample('bush_shake', { gain: 0.5 + 0.5 * k })) return void sample('land', { gain: 0.4 * k });
       if (yard?.inside && g.player.y > 2.5) creak(g, 0.3); // a loft gives a little under him
@@ -2001,6 +2178,12 @@ export function makeSound(opts = {}) {
       if (ev.kind === 'secret') {
         const look = g.doors?.find((o) => o.id === ev.id)?.look;
         if (sample(look === 'stone' ? 'secret_stone' : 'secret_wood', { at: wait, gain: w.gain, pan: w.pan })) return;
+      }
+      // Two heavy leaves across a road (wave-13-wells): from the middle of the way.
+      if (ev.kind === 'gate') {
+        const d = g.doors?.find((o) => o.id === ev.id);
+        const q = d ? place(g, d.cx, d.cz, 20) : { k: w.gain, pan: w.pan };
+        if (sample(ev.open ? 'gate_open' : 'gate_close', { at: wait, gain: q.k, pan: q.pan })) return;
       }
       const own = ev.kind === 'bars' ? 'cell' : ev.kind === 'hatch' ? 'hatch' : null;
       if (own && sample(ev.open ? `${own}_open` : `${own}_close`, { at: wait, gain: w.gain, pan: w.pan })) return;
@@ -2474,6 +2657,8 @@ export function makeSound(opts = {}) {
       peakStop();
       lakeStop();
       fairStop();
+      tentStop();
+      missionStop();
       snowStop();
       yardStop();
       horseWait = [];

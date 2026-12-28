@@ -150,6 +150,7 @@ export function botInput(g, bot, dt) {
         const times = ((bot.gaveUp ??= {})[goal.id] = (bot.gaveUp[goal.id] ?? 0) + 1);
         bot.avoid[goal.id] = g.t + 60 * 2 ** (times - 1);
         bot.wantT = 0;
+        bot.wantLeft = Infinity; // the next walk to it is measured afresh, from wherever he then is
       }
     }
     if (goal) {
@@ -252,7 +253,7 @@ export function botInput(g, bot, dt) {
     }
     // A shut door in the way that can be opened: open it.
     bot.useT -= dt;
-    if (g.prompt?.kind === 'door' && !g.prompt.door.open && g.prompt.can && bot.useT <= 0) {
+    if (g.prompt?.can && bot.useT <= 0 && ((g.prompt.kind === 'door' && !g.prompt.door.open) || (g.prompt.kind === 'pull' && goal?.pull === g.prompt.pull.id))) {
       input.use = true;
       bot.useT = 0.6;
     }
@@ -263,6 +264,12 @@ export function botInput(g, bot, dt) {
         bot.jumpT = 0.5;
         bot.path = null;
         bot.strafe = -bot.strafe;
+        // Up against a mirror or a window: he shoots it, as anybody would (he pushed at a mirror's edge for four minutes, 2026-12-28).
+        const before = raycast(g.world, p.x, p.y + 1.5, p.z, -Math.sin(bot.yaw), 0, -Math.cos(bot.yaw), 1);
+        if (before?.box?.mat === 'glass') {
+          bot.pitch = 0;
+          input.fire = input.firePressed = true;
+        }
         bot.trail.push([Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]);
       }
       bot.stuckT = 0;
@@ -544,6 +551,11 @@ function chooseGoal(g, bot) {
     const k = bot.flip?.[d.id] ? -1.2 : 1.2;
     return { x: d.cx + out[0] * k, z: d.cz + out[1] * k, y: d.y0, door: d.id };
   }
+  // The rope he is told to pull, once he is close to it or nobody else is left to walk to: he goes to the floor under it
+  // and looks at it.
+  const part = g.level.parts[g.part]?.done.pull;
+  const rope = part ? g.pulls.find((q) => q.id === part && !q.done) : null;
+  if (rope && !(bot.avoid[rope.id] > g.t)) return { id: rope.id, x: rope.x, z: rope.z, y: rope.y - 1.35, pull: rope.id };
   // The nearest outlaw that can be walked to; one with a key before the rest.
   for (const e of g.enemies) {
     if (!e.alive || e.peaceful) continue;

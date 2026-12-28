@@ -284,6 +284,18 @@ draws, 440 000 to 630 000 triangles, 3.4 ms a picture in the big top to 4.5 in t
 Not measured on a laptop without its own graphics card.
 For a look at every figure by itself: `tools/paper.html`.
 
+## The great show (`src/view/bigshow.js`, Wade, GD, 2026-12-28; a stand-in until Virgil, AD's)
+
+Built after his paper for a level with `level.show`, with his kit, ink and lamps: the Grand Tent, the street, the yard, the copied stalls and houses.
+- **Light** is baked when the level opens, twice for the tent: before the show and after it (`uShow` goes from one to the other).
+- **The audience** is one sheet of people, drawn once and stood in every rectangle of a plan's `audience`; they cheer when the show begins. Any house may have one.
+- **What moves**: the curtain, the swings (each rope only as long as the canvas over it allows), flames, the beams of limelight, paper snow.
+- **Painted boards** come from `show.signs`, in his letters. They have no apostrophe: write without one.
+- **What cannot be seen is not drawn**: from inside the tent the old fair is hidden, but for the door's side.
+- Measured 2026-12-28 at 1920 by 1080: 340 to 480 draws and 470 000 to 690 000 triangles in the tent, about 430 and 730 000 in the street, 527 and 840 000 in the old
+  fair. **The most is looking south from the seats: 602 and 913 000**, a little over the 900 000 I allow a scene and under the million of `docs/platform.md`.
+- His small tents are drawn from one side only since then: their two skins lay in one place and flickered.
+
 ## A town on a cliff (`src/view/snow.js`, `gable.js`, `rails.js`, Wade, GD, 2026-12-27)
 
 - **Snow on all that looks up** and lies open to the sky (`snowOn` in `batch.js`): on in a level with `snow`. A slanting timber gets little sky (`SLANT`), so that none lies on it.
@@ -297,6 +309,9 @@ For a look at every figure by itself: `tools/paper.html`.
 The engraved circus (2026-12-27): looked at in the pane at 1920 × 1080 from some twenty places, every room of the crooked
 house but the drum, the maze, the three stars, a lamp and a mirror shot, no error; not played with a mouse, not fought to
 its end by hand (the bot did), not heard, not fetched over a slow line.
+
+The Grand Tent (2026-12-28): looked at from some twenty places before and during the show, no error; the swings flown by the test and by script, never by a hand
+with a mouse; its sounds started by name and read in the log, never heard; the frame rate not measured on another computer.
 
 The train (2026-12-26): looked at in the pane at 1280 × 720 from nine places, a fall off it, no error; not played
 with a mouse, and the land was not watched in motion for longer than a few seconds at a time.

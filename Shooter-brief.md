@@ -112,6 +112,9 @@ Not asked yet: open question 2. The shell is solo, with the rules as a pure step
 - **A circus by night** (Robin, 2026-12-27): "Oh do the circus. I want it to have lots of those "papercut figures"
   style if you know what i mean. With moving parts and layers". What stands there, what card and canvas do to a
   ball, the shooting gallery and its prize, the names and the men are Wade, GD's (mine), to be shown and judged.
+  And the next day (Robin, 2026-12-28): "The circus level needs to be bigger and also have those massive tents with audience seats etc and
+  swings comjng down feom the roof, flaming rings etc. Right now it looks more like the backstage of a circus." How big, how the show
+  begins, how one swings and what the fire does are Wade, GD's (mine), to be played and judged.
 - **A place you can handle** (Robin, 2026-12-23): "I want the enviroment to feel interactable, thinga like:
   pushing on a cart to have it rolling to use as cover; windows to shoot/crack/break; objects to break;
   bottles/glasses to shoot on tables/bars etc; objects you can pick up and throw; barrels/boxes etc you can pick up

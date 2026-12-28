@@ -638,6 +638,10 @@ colours and where they stand are Virgil, AD's until Robin says otherwise. Pictur
 
 My 54 figures (`src/data/paper.js`, `src/view/paper.js`) still make the moving cards and stand ready for another level.
 
+**The Grand Tent of 2026-12-28 is a stand-in by Wade, GD** made with his kit (`src/view/bigshow.js`, `docs/state/client.md`). His own show (his commit f463db5: an
+audience, rings of fire, white horses, a lion through the fire, the trapeze) is on its way as `out\circus-tent`; not copied in yet, it was still being written.
+Open with him: the blue boarding house (`town-family`) has 16 corners more than its baked light, so it stands without lamplight and the log says so.
+
 ## The town in the snow (`assets/models/alpine/`, Virgil, AD, copied 2026-12-27 from his `out\silver-stair`)
 
 Code, 35 KB, no pictures: the rock cut into big uneven faces with the snow lying on it in patches, 330 pines, the sea of cloud (16 000 round balls), eleven peaks far off.

@@ -476,7 +476,7 @@ function buildDoors(level, group, paint) {
       group.add(pivot);
       leaves.push({ pivot, base, sign: far ? -swing : swing });
     }
-    return { id: d.id, leaves, a: d.open ? 1 : 0 };
+    return { id: d.id, leaves, heavy: d.kind === 'gate' && d.width > 3, a: d.open ? 1 : 0 };
   });
 }
 
@@ -789,7 +789,9 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         const target = g && g.doors[i].open ? 1 : 0;
-        d.a += (target - d.a) * Math.min(1, dt * 7);
+        // A gate's two heavy leaves take 1.8 s to open and 1 s to shut, as they are heard (Hank, SD's gate_open, gate_close).
+        if (d.heavy) d.a += Math.max(-dt, Math.min(dt / 1.8, target - d.a));
+        else d.a += (target - d.a) * Math.min(1, dt * 7);
         for (const leaf of d.leaves) {
           if (leaf.flat) leaf.pivot.rotation.z = d.a * 1.75;
           else leaf.pivot.rotation.y = leaf.base + leaf.sign * d.a * 1.75;

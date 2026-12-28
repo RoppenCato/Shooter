@@ -1,0 +1,13 @@
+{
+  "name": "tent_air",
+  "category": "wave-12-show",
+  "gain": 0.043,
+  "use": "level 6, inside the great tent: its own air, a loop of 20 s with one side: play it twice at once as crowd_bed, the second copy 10 s in",
+  "variations": [
+    {
+      "file": "tent_air_1.wav",
+      "seconds": 20,
+      "peak_dbfs": -1
+    }
+  ]
+}

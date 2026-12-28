@@ -479,6 +479,21 @@ numbers in `src/data/player.js`). The level says so on its card.
 - Events: `cardUp`, `cardDown` (with how many are `left`), `setDone`; `door` with `by: 'clockwork'`.
 - **Tents** (`src/data/tents.js`): a ring of canvas walls and a roof on one or more peaks, with openings.
 
+## The show in the great tent (Robin, 2026-12-28: "massive tents with audience seats etc and swings comjng down feom the roof, flaming rings etc"; every rule and number is mine)
+
+`src/sim/show.js`, the numbers in `src/data/show.js`, the tent's plan in `src/data/bigshow.js`; the level says `show: { with, opens, signs }` and a house's
+plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js`.
+
+- **It begins with a rope** (a pull, `show.with`). The rings catch fire one after another, the doors in `show.opens` open for good (the stage's curtain and the
+  back door), the swings come down from the roof in 3.4 s, the house lamps dim and the audience cheers. Until then nobody gets to the stage.
+- **A swing**: E within 2.3 m of its bar, or fly past it within 1.25 m and he takes it by himself. It swings by its own weight; he looks round and cannot shoot.
+  **Space lets go**, with the speed the swing has then, a small hop, and a lighter fall. Over a platform he steps off by himself. Four swings: two with a leap
+  between them, one from each great pole out to its tower. A leap let go between 22 and 34 degrees gets across (the test flies three).
+- **A net** under them throws him up a little and then holds him: no fall hurts there.
+- **A burning ring** hurts 8 for every 0.45 s he touches the hoop itself, never in its middle. The one between the two swings has a gold star in it; he may also shoot it down.
+- **The audience** is card: it hides a man, stops no ball, and nobody is hurt there.
+- What happens is told as `show`, `hoop`, `trapeze` (what: take, low, off, bump, step) and `burn`. Never `swing` or `lit`: those are the knife's and the dynamite's.
+
 ## Snow, carts and ice (Robin, 2026-12-27: "enter by going in on a cable cart up the mountain", "caves going in the mountain", "a cart that goes into the mountain also"; every number is mine)
 
 - **What carries men** (`src/sim/lifts.js`, a level's `lifts`): a cart on a cable goes by itself and takes whoever stands in it, the player and outlaws alike; `twin` hangs on
@@ -512,10 +527,16 @@ numbers in `src/data/player.js`). The level says so on its card.
   a room upside down, a room of wrong sizes, a hall of doors), **the mirror house** by the east fence (Robin: "mirror
   house"; a maze of 9 by 8 arches: open, mirror or plain glass), and **the big top** at the north end: the ring, benches
   one can go under, two poles with a perch each, and the stage where Ambrose Quill ($1000) stands among card men in his
-  own coat who slide to and fro before him. Behind it the back lot with three caravans, a dressing tent and a store
-  tent. **Hidden**: the range's prizes, the other side of the paper sky, the rope walker's perch (a ladder), the
+  own coat who slide to and fro before him (until 2026-12-28; now the stage manager's place, below). Behind it the back lot with three
+  caravans, a dressing tent and a store tent. **Hidden**: the range's prizes, the other side of the paper sky, the rope walker's perch (a ladder), the
   ringmaster's caravan. **37 outlaws** (24 with revolvers, 8 with shotguns, 4 with rifles, Quill); five men of card snap up in the grounds. Par 10
   minutes. He brings his guns.
+  **Since 2026-12-28 twice as deep, with the Grand Tent** (Robin: "needs to be bigger and also have those massive tents with audience seats"; the rest mine),
+  in five parts: the stage manager **Cornelius Flood** in the big top has the gate key · the show gate behind it · a street of lamps with stalls and
+  cages, and the yard before the tent · **the Grand Tent**, 88 by 64 m and 32 m high: three rings, seats in steps on all sides with more than 500 people of card, two great
+  poles and two towers with platforms at 13.5 m, a band's balcony over the way in · the rope there begins the show · Ambrose Quill on the stage behind the
+  curtain, who flees as before to the crooked house, far to the south; the way back stands open. The star over the poles hangs in the burning ring. More
+  hidden places: under the audience, the top of the west tower. 63 outlaws, 2 539 boxes, 41 doors, 72 pickups, par 18 minutes. The small big top has an audience too.
 
 - **Amber Lake** (first light), since 2026-12-27 (Robin: "create a new map. And get creative!... cozy big village
   by a big lake. Connected over some small island in the lake, with bridges... some type of working facility
@@ -629,7 +650,11 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | The Noon Train | 16 / 16 / 16 | 1:00 | 7:00 |
 | The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
 | Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
-| The Paper Circus (with the crooked house and the maze) | 16 / 15 / 16 | 5:59 | 10:00 |
+| The Paper Circus, before 2026-12-28 | 16 / 15 / 16 | 5:59 | 10:00 |
+| The Paper Circus with the Grand Tent (6 seeds, only the knife and what is on the belt) | 6 / 6 / 2 of 6 | 14:18 | 18:00 |
+
+**The Canyon Queen has grown hard for the bot**: with the belt and the tougher bosses it clears 10 of 16 on Gunslinger (2026-12-28; the same games before and after
+the circus's change). It falls outside and in the lobby in the first three minutes. To be eased when that level is made longer.
 
 With the doors mended the outlaws came from more sides, and the hotel read 16 / 15 / 10 and the lake 16 / 12 / 6. Eased
 the same day (mine): the lake lost four men (the fair's east, two in the yard, one in the vats) and the coopers' rifle

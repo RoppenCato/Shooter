@@ -12,6 +12,7 @@
 // Events pushed: cardUp { id, kind, x, y, z }, cardDown { id, kind, x, y, z, left }, setDone { id, text, x, y, z }.
 
 import { PAPER } from '../data/paper.js';
+import { springOpen } from './doors.js';
 
 const RISE = 0.16; // seconds a card takes to snap up
 const FALL = 0.22; // and to fall
@@ -98,14 +99,7 @@ function won(g, id, events) {
   const set = (g.level.sets ?? []).find((o) => o.id === id);
   if (!set) return;
   const d = set.opens ? g.doors.find((o) => o.id === set.opens) : null;
-  if (d && !d.open) {
-    d.locked = null;
-    d.found = true;
-    d.open = true;
-    d.solid = false;
-    for (const c of d.cells) g.nav.blocked[c] = 0;
-    events.push({ type: 'door', id: d.id, open: true, by: 'clockwork', kind: d.kind });
-  }
+  if (d) springOpen(g, d.id, 'clockwork', events);
   events.push({ type: 'setDone', id, text: set.text ?? 'Every target is down.', x: d ? d.cx : g.player.x, y: d ? d.y0 + 1 : g.player.y + 1, z: d ? d.cz : g.player.z });
 }
 

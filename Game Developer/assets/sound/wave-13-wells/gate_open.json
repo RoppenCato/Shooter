@@ -1,0 +1,13 @@
+{
+  "name": "gate_open",
+  "category": "wave-13-wells",
+  "gain": 0.447,
+  "use": "level 1: the north gate opened, two heavy leaves; placed at the gate. The leaves meet their posts at 1.45 s and at 1.79 s (peak_ms)",
+  "variations": [
+    {
+      "file": "gate_open_1.wav",
+      "seconds": 1.994,
+      "peak_dbfs": -1
+    }
+  ]
+}

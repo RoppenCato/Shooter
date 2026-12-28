@@ -1,0 +1,13 @@
+{
+  "name": "crowd_cheer",
+  "category": "wave-12-show",
+  "gain": 0.351,
+  "use": "level 6, the great tent: the show begins (the rope is pulled); once, about 1.2 s after show_rope, all round him",
+  "variations": [
+    {
+      "file": "crowd_cheer_1.wav",
+      "seconds": 4.156,
+      "peak_dbfs": -1
+    }
+  ]
+}

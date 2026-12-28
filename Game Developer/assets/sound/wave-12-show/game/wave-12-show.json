@@ -1,0 +1,293 @@
+{
+  "about": "The wave-12-show sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The sounds with a \"rate\" are stored at that rate, not 48 kHz (they hold nothing above half of it). A sound with \"twice\": true is a bed with one side: play two copies at once, one to the left at its own speed, one to the right started half the loop in and 6 in 100 slower (playbackRate 0.94).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "crowd_bed": {
+      "files": [
+        "crowd_bed_1.ogg"
+      ],
+      "gain": 0.06,
+      "seconds": [
+        16
+      ],
+      "peak_ms": [
+        9566
+      ],
+      "event": "level 6, inside the great tent: the paper audience talking before the show and through it, a loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. Under the song",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "crowd_cheer": {
+      "files": [
+        "crowd_cheer_1.ogg"
+      ],
+      "gain": 0.351,
+      "seconds": [
+        4.156
+      ],
+      "peak_ms": [
+        1264
+      ],
+      "event": "level 6, the great tent: the show begins (the rope is pulled); once, about 1.2 s after show_rope, all round him"
+    },
+    "crowd_ooh": {
+      "files": [
+        "crowd_ooh_1.ogg",
+        "crowd_ooh_2.ogg",
+        "crowd_ooh_3.ogg"
+      ],
+      "gain": 0.26,
+      "seconds": [
+        1.309,
+        1.176,
+        1.503
+      ],
+      "peak_ms": [
+        475,
+        431,
+        616
+      ],
+      "event": "level 6, the great tent: he goes out on a swing; at most once in 4 s, a file by chance and never the same twice"
+    },
+    "crowd_gasp": {
+      "files": [
+        "crowd_gasp_1.ogg",
+        "crowd_gasp_2.ogg"
+      ],
+      "gain": 0.246,
+      "seconds": [
+        0.575,
+        0.562
+      ],
+      "peak_ms": [
+        181,
+        162
+      ],
+      "event": "level 6, the great tent: he falls (off a swing or a platform), as he begins to fall; the net's own sound comes after it"
+    },
+    "crowd_clap": {
+      "files": [
+        "crowd_clap_1.ogg",
+        "crowd_clap_2.ogg"
+      ],
+      "gain": 0.289,
+      "seconds": [
+        3.34,
+        3.355
+      ],
+      "peak_ms": [
+        1183,
+        924
+      ],
+      "event": "level 6, the great tent: an act is done (he has come through a ring and stands on the next platform)"
+    },
+    "show_rope": {
+      "files": [
+        "show_rope_1.ogg"
+      ],
+      "gain": 0.324,
+      "seconds": [
+        0.945
+      ],
+      "peak_ms": [
+        631
+      ],
+      "event": "level 6, the great tent: he pulls the rope that starts the show; placed at the rope. The catch falls 0.62 s in (peak_ms)"
+    },
+    "ring_light": {
+      "files": [
+        "ring_light_1.ogg",
+        "ring_light_2.ogg",
+        "ring_light_3.ogg"
+      ],
+      "gain": 0.452,
+      "seconds": [
+        1.498,
+        1.486,
+        1.442
+      ],
+      "peak_ms": [
+        213,
+        357,
+        321
+      ],
+      "event": "level 6, the great tent: a ring catches fire; placed at the ring. Three files, each a little higher: play them in order, 0.5 s or more apart"
+    },
+    "ring_fire": {
+      "files": [
+        "ring_fire_1.ogg"
+      ],
+      "gain": 0.182,
+      "seconds": [
+        8
+      ],
+      "peak_ms": [
+        4006
+      ],
+      "event": "level 6, the great tent: a ring burning, a loop of 8 s; placed at each ring (the nearest two), reach 6 m",
+      "loop": true,
+      "rate": 24000
+    },
+    "ring_burn": {
+      "files": [
+        "ring_burn_1.ogg",
+        "ring_burn_2.ogg"
+      ],
+      "gain": 0.412,
+      "seconds": [
+        0.452,
+        0.443
+      ],
+      "peak_ms": [
+        79,
+        81
+      ],
+      "event": "level 6, the great tent: the fire burns him; at the ear"
+    },
+    "winch": {
+      "files": [
+        "winch_1.ogg"
+      ],
+      "gain": 0.38,
+      "seconds": [
+        3
+      ],
+      "peak_ms": [
+        27
+      ],
+      "event": "level 6, the great tent: the swings let down from the roof, a loop of 3 s for as long as they move; placed high over the ring. winch_stop ends it",
+      "loop": true,
+      "rate": 24000
+    },
+    "winch_stop": {
+      "files": [
+        "winch_stop_1.ogg"
+      ],
+      "gain": 0.398,
+      "seconds": [
+        0.524
+      ],
+      "peak_ms": [
+        5
+      ],
+      "event": "level 6, the great tent: the swings are down; the moment winch ends, at the same place"
+    },
+    "swing_take": {
+      "files": [
+        "swing_take_1.ogg",
+        "swing_take_2.ogg"
+      ],
+      "gain": 0.227,
+      "seconds": [
+        0.493,
+        0.458
+      ],
+      "peak_ms": [
+        214,
+        210
+      ],
+      "event": "level 6, the great tent: his hands on the bar; at the ear"
+    },
+    "swing_creak": {
+      "files": [
+        "swing_creak_1.ogg",
+        "swing_creak_2.ogg",
+        "swing_creak_3.ogg",
+        "swing_creak_4.ogg"
+      ],
+      "gain": 0.193,
+      "seconds": [
+        0.886,
+        0.926,
+        0.954,
+        0.815
+      ],
+      "peak_ms": [
+        228,
+        377,
+        455,
+        554
+      ],
+      "event": "level 6, the great tent: the ropes as he goes through the lowest point, one a pass; files 1 and 3 on the way out, 2 and 4 on the way back; at the ear"
+    },
+    "swing_air": {
+      "files": [
+        "swing_air_1.ogg"
+      ],
+      "gain": 0.112,
+      "seconds": [
+        6
+      ],
+      "peak_ms": [
+        2524
+      ],
+      "event": "level 6, the great tent: the air past him on a swing, a loop of 6 s with no gusts; at the ear, louder and quicker with his speed (NOTES.md)",
+      "loop": true,
+      "rate": 16000
+    },
+    "swing_let": {
+      "files": [
+        "swing_let_1.ogg",
+        "swing_let_2.ogg"
+      ],
+      "gain": 0.184,
+      "seconds": [
+        0.317,
+        0.328
+      ],
+      "peak_ms": [
+        127,
+        194
+      ],
+      "event": "level 6, the great tent: he lets go of the bar; at the ear"
+    },
+    "net_catch": {
+      "files": [
+        "net_catch_1.ogg",
+        "net_catch_2.ogg"
+      ],
+      "gain": 0.603,
+      "seconds": [
+        1.017,
+        0.943
+      ],
+      "peak_ms": [
+        27,
+        54
+      ],
+      "event": "level 6, the great tent: the net catches him; at the ear, as he touches it"
+    },
+    "tent_air": {
+      "files": [
+        "tent_air_1.ogg"
+      ],
+      "gain": 0.043,
+      "seconds": [
+        20
+      ],
+      "peak_ms": [
+        14055
+      ],
+      "event": "level 6, inside the great tent: its own air, a loop of 20 s with one side: play it twice at once as crowd_bed, the second copy 10 s in",
+      "loop": true,
+      "rate": 16000,
+      "twice": true
+    },
+    "act_drum": {
+      "files": [
+        "act_drum_1.ogg"
+      ],
+      "gain": 0.513,
+      "seconds": [
+        2.677
+      ],
+      "peak_ms": [
+        1203
+      ],
+      "event": "level 6, the great tent (not asked for): the drummer marks an act done; a roll of 1.2 s, then the big drum and a cymbal (peak_ms). At the ear or at the ringside; crowd_clap starts on the drum"
+    }
+  }
+}

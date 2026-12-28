@@ -5,6 +5,9 @@
 
 import { moveBody, blockedAt } from './collide.js';
 import { PLAYER as P } from '../data/player.js';
+import { SHOW } from '../data/show.js';
+
+const NET = SHOW.net;
 
 export function makePlayer(spawn) {
   return {
@@ -51,6 +54,9 @@ export function makePlayer(spawn) {
     seatOff: null, // how far he still is from its seat as he gets in
     seatTurn: 0, // and how far he still has to turn to its front
     pull: null, // the lasso holds and pulls him: where to (src/sim/hands.js)
+    swing: null, // he hangs on a swing in the great tent (src/sim/show.js)
+    leap: false, // he let go of one and flies: he falls slower until his feet are down
+    offSwing: 0, // seconds until he can take hold of one again
   };
 }
 
@@ -214,9 +220,10 @@ export function stepPlayer(world, p, input, dt, events) {
     if (water && p.y < floatY + 0.02) {
       const want = Math.max(-0.5, Math.min(P.swimRise, (floatY - p.y) * 6));
       p.vy += (want - p.vy) * Math.min(1, 9 * dt);
-    } else p.vy = Math.max(-P.maxFall, p.vy - P.gravity * dt);
+    } else p.vy = Math.max(-P.maxFall, p.vy - P.gravity * (p.leap ? SHOW.light : 1) * dt);
   }
 
+  if (p.onGround) p.leap = false;
   const wasGround = p.onGround;
   // A swimmer comes out where the ground rises to him: a beach, a step, a low stone (as a walker steps up).
   if (p.swim) p.onGround = true;
@@ -230,13 +237,18 @@ export function stepPlayer(world, p, input, dt, events) {
   }
   if (p.hitHead && p.vy > 0) p.vy = 0;
   let landed = 0;
+  let up = 0;
   if (p.onGround && !jumped) {
     if (!wasGround && !p.swim) {
       landed = fallSpeed;
-      const hurt = fallSpeed > P.fallHurtSpeed ? Math.round((fallSpeed - P.fallHurtSpeed) * P.fallHurtPerSpeed) : 0;
+      const net = p.ground?.mat === 'net';
+      const hurt = fallSpeed > P.fallHurtSpeed && !net ? Math.round((fallSpeed - P.fallHurtSpeed) * P.fallHurtPerSpeed) : 0;
       events.push({ type: 'land', speed: fallSpeed, hurt, mat: p.ground?.mat ?? 'ground' });
+      // A net takes the fall and throws him up again.
+      if (net && fallSpeed > NET.least) up = Math.min(NET.most, fallSpeed * NET.give);
     }
-    p.vy = 0;
+    p.vy = up;
+    if (up) p.onGround = false;
   }
 
   if (p.ladder) {

@@ -16,6 +16,7 @@ import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from '.
 import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit } from './lifts.js';
+import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './show.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
 import { stepParts } from './parts.js';
 import { shootStars, stepStars, starOf, freeStar } from './stars.js';
@@ -57,6 +58,7 @@ export function createGame(level, opts = {}) {
     pulls: level.pulls.map((q) => ({ ...q, done: false })), // a brake, a bell's rope
     slides: makeSlides(level), // the snow that can come down, and the traps in it (src/sim/snow.js)
     traps: makeTraps(level),
+    show: makeShow(level), // the swings and the burning rings of the great tent (src/sim/show.js)
     carry: null, // the number of the thing in his arms, or null
     knives: [], // the knives out of his hand: in the air, in a wall, in a man, on the ground (src/sim/knife.js)
     knifeN: 0,
@@ -111,7 +113,8 @@ export function stepGame(g, input, dt = STEP) {
 
   const before = events.length;
   p.axe = g.weapons.current === 'axe' && !g.weapons.swap && !!input.alt; // it holds in ice: he climbs with it
-  stepPlayer(g.world, p, g.status === 'playing' ? input : {}, dt, events);
+  if (p.swing && p.alive) hangOn(g, g.status === 'playing' ? input : {}, dt, events);
+  else stepPlayer(g.world, p, g.status === 'playing' ? input : {}, dt, events);
   for (let k = before; k < events.length; k++) if (events[k].type === 'land' && events[k].hurt > 0) hurtPlayer(g, events[k].hurt, p.x, p.z, events);
   // On a train the land runs past: who comes down on it is left behind, and the train goes on without him. From
   // then on the land carries him ("swept"), away to the rear and out of sight.
@@ -160,6 +163,7 @@ export function stepGame(g, input, dt = STEP) {
     else if (input.use && g.prompt) {
       if (g.prompt.kind === 'door') useDoor(g, g.prompt.door, events);
       else if (g.prompt.kind === 'pull') pull(g, g.prompt.pull, events);
+      else if (g.prompt.kind === 'swing') takeSwing(g, g.prompt.swing, events);
       else if (g.prompt.kind === 'place') events.push({ type: 'opens', id: g.prompt.id, page: g.prompt.opens });
       else if (g.prompt.kind === 'thing') lift(g, g.prompt.thing, events);
       else putDown(g, events);
@@ -201,6 +205,7 @@ export function stepGame(g, input, dt = STEP) {
   if (g.lifts.length) stepLifts(g, dt, events);
   if (g.slides.length) stepSlides(g, dt, events, api);
   if (g.traps.length) stepTraps(g, dt, events, api);
+  if (g.level.show) stepShow(g, dt, events, api);
   // An outlaw who comes down on the land beside a train is gone the same way.
   if (train) {
     for (const e of g.enemies) {
@@ -499,8 +504,11 @@ function findUse(g) {
   let best = null;
   let bestScore = Infinity;
   for (const d of g.doors) {
-    const dx = d.cx - p.x;
-    const dz = d.cz - p.z;
+    if (d.stays && d.open) continue;
+    // Of a door as wide as a stage its nearest part counts, not its middle.
+    const near = (a, b, mid, at) => (d.width > 2.6 && b - a > 2 ? Math.max(a + 0.6, Math.min(b - 0.6, at)) : mid);
+    const dx = near(d.x0, d.x1, d.cx, p.x) - p.x;
+    const dz = near(d.z0, d.z1, d.cz, p.z) - p.z;
     const dist = Math.hypot(dx, dz);
     if (d.flat) {
       // A hatch lies flat: it is reached from on top of it and from under it, as from a ladder.
@@ -521,6 +529,8 @@ function findUse(g) {
   const e = lookDir(p.yaw, p.pitch);
   const q = g.pulls.length ? pullSeen(g, e) : null;
   if (q) return { kind: 'pull', pull: q, id: q.id, text: q.text, can: true };
+  const bar = g.level.show ? swingSeen(g) : null;
+  if (bar) return { kind: 'swing', swing: bar.i, id: bar.id, text: 'Take the swing', can: true };
   for (const s of g.level.places) {
     const [dx, dy, dz] = [s.x - p.x, s.y - p.y - p.eye, s.z - p.z];
     const d = Math.hypot(dx, dy, dz);
@@ -539,7 +549,7 @@ function findUse(g) {
 }
 
 /** What a door says that no key opens, but a row of targets (level.sets, src/sim/cards.js), or null. */
-const hintOf = (g, d) => (g.level.sets ?? []).find((s) => s.opens === d.id)?.hint ?? null;
+const hintOf = (g, d) => d.hint ?? (g.level.sets ?? []).find((s) => s.opens === d.id)?.hint ?? null;
 
 /** A brake let off, a bell rung. */
 function pull(g, q, events) {
@@ -552,6 +562,7 @@ function pull(g, q, events) {
   }
   if (q.slide) letGo(g, q.slide, events);
   if (q.seat) sit(g, q.seat, events);
+  if (g.level.show?.pull === q.id) startShow(g, events);
   if (!q.again) q.done = true;
 }
 

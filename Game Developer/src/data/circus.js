@@ -7,6 +7,7 @@
 // The front of every plan is to +z. Card and canvas stop a man and hide him; a ball goes through.
 
 import { plan, door, arch, pane, bed } from './grand.js';
+import { audience } from './bigshow.js';
 import drawn from '../../assets/models/circus/rules.json' with { type: 'json' }; // Virgil, AD's, written by his tools/circus-out.mjs
 
 const WI = 0.16;
@@ -375,6 +376,16 @@ const bigtop = plan('The big top', [40, 15, 30], { coat: null }, (t) => {
       const y = 0.45 + k * 0.45;
       t.box(a, y - 0.1, -7.5, b, y, 9.5, 'floor', null, k % 2 ? [0.9, 0.8, 0.7] : null);
       t.box(a, k === 0 ? 0 : y - 0.45, -7.5, a + s * 0.06, y - 0.1, 9.5, 'cream', null, k % 2 ? WINE : NAVY);
+    }
+    // Who came to see it (Robin, 2026-12-28: "massive tents with audience seats"): people of card. Every other row or so is left free to
+    // walk along, and the rows where his men stand.
+    for (const k of s < 0 ? [1, 3, 4] : [1, 2, 4]) for (const [u0, u1] of [[-7.4, 0.3], [1.7, 9.4]]) {
+      if (s < 0 ? k === 1 && u0 > 0 : k === 2 && u0 < 0) continue;
+      audience(t.p, (a, b, d0, d1, y0, y1) => {
+        const [x0, x1] = [s * (9.6 + k * 1.05 + d0), s * (9.6 + k * 1.05 + d1)].sort((p, q) => p - q);
+        t.box(x0, y0, a, x1, y1, b, 'cloth', 'veil');
+        return [x0, a, x1, b];
+      }, u0, u1, 0.45 + k * 0.45, k, 0.9, s < 0 ? 270 : 90);
     }
     // Behind the topmost, a rail; at the north end, open: one may walk in under them.
     t.rail(s * 15.85, -7.5, s * 15.9, 9.5, 2.7, 0.9);

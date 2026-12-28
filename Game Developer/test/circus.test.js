@@ -11,6 +11,7 @@ import { createGame, stepGame } from '../src/sim/game.js';
 import { raycast, clearLine } from '../src/sim/collide.js';
 import { strikeCards, standing } from '../src/sim/cards.js';
 import { damageThing } from '../src/sim/things.js';
+import { springOpen } from '../src/sim/doors.js';
 import { keys } from './helpers.js';
 
 const read = readLevel(data, PLANS);
@@ -104,8 +105,12 @@ describe('the paper circus', () => {
     const g = createGame(level, { seed: 1, difficulty: 'normal' });
     const s = [level.spawn.x, level.spawn.y, level.spawn.z];
     const bad = [];
-    for (const e of g.enemies) if (wayEnd(g.nav, s, [e.x, e.y, e.z]) > 1 && e.id !== 'perch') bad.push(e.id);
-    for (const p of level.pickups) if (!hidden(p.x, p.z) && wayEnd(g.nav, s, [p.x, p.y, p.z]) > 1.2) bad.push(`${p.kind} at ${p.x}, ${p.z}`);
+    // Behind the curtain once the show has begun; up on the platforms by their ladders, and the star by the swings (test/show.test.js).
+    for (const id of level.show.opens) springOpen(g, id, 'show', []);
+    const climb = new Set(['perch', 'grand-perch', 'grand-tower']);
+    const high = (p) => p.y > 12;
+    for (const e of g.enemies) if (wayEnd(g.nav, s, [e.x, e.y, e.z]) > 1 && !climb.has(e.id)) bad.push(e.id);
+    for (const p of level.pickups) if (!high(p) && !hidden(p.x, p.z) && wayEnd(g.nav, s, [p.x, p.y, p.z]) > 1.2) bad.push(`${p.kind} at ${p.x}, ${p.z}`);
     expect(bad).toEqual([]);
   });
 

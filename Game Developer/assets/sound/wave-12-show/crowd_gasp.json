@@ -1,0 +1,18 @@
+{
+  "name": "crowd_gasp",
+  "category": "wave-12-show",
+  "gain": 0.246,
+  "use": "level 6, the great tent: he falls (off a swing or a platform), as he begins to fall; the net's own sound comes after it",
+  "variations": [
+    {
+      "file": "crowd_gasp_1.wav",
+      "seconds": 0.575,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "crowd_gasp_2.wav",
+      "seconds": 0.562,
+      "peak_dbfs": -1
+    }
+  ]
+}

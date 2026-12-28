@@ -8,6 +8,7 @@
 //   { "key": "brass" }                he has that key
 //   { "down": "an outlaw's id" }      that man is down
 //   { "open": "a door's id" }         that door is unlocked
+//   { "pull": "a rope's id" }         he has pulled it (level.pulls)
 //   { "at": [west, north, east, south] }  he has set foot there
 // After the last part the wanted man is all that is left. The parts are looked at in their order, and one that is
 // done already when its turn comes is passed over.
@@ -24,6 +25,7 @@ function isDone(g, d) {
   if (d.key) return !!g.keys[d.key];
   if (d.down) return !g.enemies.find((e) => e.id === d.down)?.alive;
   if (d.open) return !g.doors.find((q) => q.id === d.open)?.locked;
+  if (d.pull) return !!g.pulls.find((q) => q.id === d.pull)?.done;
   const p = g.player;
   return p.x > d.at[0] && p.x < d.at[2] && p.z > d.at[1] && p.z < d.at[3];
 }
@@ -34,7 +36,7 @@ export const partNow = (g) => g.level.parts[g.part]?.said ?? null;
 /** Does anything happen to him this moment that a new try should not begin with? */
 function busy(g) {
   const p = g.player;
-  if (!p.onGround || p.swim || p.ladder || g.carry !== null || g.rope || g.flying.length) return true;
+  if (!p.onGround || p.swim || p.ladder || p.swing || g.carry !== null || g.rope || g.flying.length) return true;
   return g.enemies.some((e) => e.alive && e.state === 'combat' && e.hasLos);
 }
 

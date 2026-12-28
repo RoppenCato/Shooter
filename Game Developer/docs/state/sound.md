@@ -493,6 +493,19 @@ of his own move: `rifle_lever_down` at 0.29 s, `rifle_round` at 1.05, `rifle_lev
 Which of the two is heard goes by the level's `land.caves` (`hall: true`: the walls are far off). Its song:
 "The songs", below.
 
+## The show in the great tent (`assets/sound/wave-12-show/`, Hank, SD, copied whole 2026-12-28 from his `out\wave-12-show`, his commit 1814667, without the WAV masters and the MP3)
+
+586 KB, fetched with the circus. The level's `ear.grand` is the tent's outline. In it: `tent_air`, and `crowd_bed` (outside duller and at a fifth, gone 20 m off; it goes down to a
+third while something is loud); `ring_fire` at the two nearest burning rings; `winch` while the swings come down and `winch_stop` after; `swing_air` with the swing's speed.
+Once: `show_rope`, `crowd_cheer` 2.2 s after it, `ring_light`, `swing_take`, `swing_creak` (files 1 and 3 out, 2 and 4 back), `swing_let`, `net_catch`, `ring_burn`, `crowd_gasp` in the leap,
+`act_drum` and `crowd_clap` when he is over (the second time the clapping only, at half), `crowd_ooh` only while no outlaw sees him. Read in the running game's log at no
+volume on 2026-12-28; nobody has heard them there.
+
+## A longer first level (`assets/sound/wave-13-wells/`, Hank, SD, copied the same way the same day)
+
+261 KB. `church_air` and `court_air` in the outlines of `ear`, `well_drop` at the nearest well; `gate_open` and `gate_close` for every wide gate (its leaves take 1.8 s and 1 s to match). In the
+first load (43 KB): `part_done` when a part of a level is done, `star_shot` and `star_land` for a star shot off its string.
+
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main

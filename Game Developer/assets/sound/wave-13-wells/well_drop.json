@@ -1,0 +1,23 @@
+{
+  "name": "well_drop",
+  "category": "wave-13-wells",
+  "gain": 0.15,
+  "use": "level 1: a drop falls in the well of the court; placed at the well, reach 4 m, every 5 to 12 s by chance, never the same file twice",
+  "variations": [
+    {
+      "file": "well_drop_1.wav",
+      "seconds": 0.547,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "well_drop_2.wav",
+      "seconds": 0.583,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "well_drop_3.wav",
+      "seconds": 0.509,
+      "peak_dbfs": -1
+    }
+  ]
+}
