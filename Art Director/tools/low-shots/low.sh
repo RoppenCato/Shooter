@@ -1,0 +1,3 @@
+# bash tools/low-shots/low.sh "scaffold mills ships" dry|flood|both     the looks of Low Water in my copy of the game (port 5207), into work/game/ and work/souls/low-*.jpg; SIZE=1920x1080 for the page.   Virgil, AD, 2026-12-28.
+cd "/c/dev/Shooter/Art Director"; node tools/low-shots/check.mjs || exit 1; export LIB=lowwater WIDE=${WIDE:-960} COLS=2; K=${1:-scaffold mills ships}
+[ "$2" != flood ] && bash tools/souls-shots/s.sh "$K" dry "${EYE:-0.4,1.65,11.6,0,7,66}" low-dry | cut -c1-600; [ "$2" != dry ] && bash tools/souls-shots/s.sh "$K" flood "${EYEF:-0.2,2.1,11.6,0,6,66}" low-flood | cut -c1-600
