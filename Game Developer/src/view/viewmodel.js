@@ -504,7 +504,7 @@ export function makeViewmodel() {
       scene.environmentRotation.setFromQuaternion(q);
       st.flashT += dt;
       // The fire of a shot on the hands; a burning fuse lends them a little, and it flickers.
-      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && (st.shown === 'dynamite' || st.shown === 'oil') ? (st.shown === 'oil' ? 0.8 : 0.35) + 0.3 * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
+      flashLight.intensity = st.flashT < 0.07 ? (st.shown === 'derringer' ? 1.2 : 3.5) : w.lit > 0.1 && (st.shown === 'dynamite' || st.shown === 'oil') ? (st.shown === 'oil' ? 0.3 : 0.35) + (st.shown === 'oil' ? 0.12 : 0.3) * Math.abs(Math.sin(Math.floor(t * 24) * 12.9)) : 0;
       if (!st.shown) return;
       const G = guns[st.shown];
       const W = (g.weapons.beat ? WEAPONS_BEAT : WEAPONS)[st.shown];
@@ -740,6 +740,7 @@ export function makeViewmodel() {
         if (G.iron) G.iron.visible = w.mag[st.shown] > 0 || st.breakK > 0.5;
       }
       flashLight.position.setFromMatrixPosition(G.muzzle.matrixWorld);
+      if (st.shown === 'oil') flashLight.position.add(v.set(-0.03, 0.05, 0.05)); // out of the rag itself, in the middle of its flame
     },
     /** The muzzle the last shot left by: kept with the shot, for two guns have two. */
     mouth: () => (st.shown ? guns[st.shown].muzzle : null),
@@ -750,6 +751,8 @@ export function makeViewmodel() {
     },
     /** Virgil, AD's stick of dynamite out of the hand, once his file is in. */
     stick: () => guns.dynamite.loose ?? null,
+    /** And his bottle of lamp oil. */
+    bottle: () => guns.oil.loose ?? null,
     /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
     zoom(g) {
       const W = WEAPONS[g.weapons.current];

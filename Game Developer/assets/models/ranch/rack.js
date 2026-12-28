@@ -10,9 +10,9 @@ export const AT = [-1.72, 0.3, -3.82, PI / 2];
 /** Each weapon's place: u, y, its turn in the board's plane, turned round (muzzle to the right), where the two pegs meet it along its length. */
 export const SPOTS = {
   longrifle: [-0.76, 2.36, 0, 0, [-0.3, 0.26]], rifle: [-0.76, 2.03, 0, 0, [-0.26, 0.26]], shotgun: [-0.76, 1.7, 0, 0, [-0.26, 0.24]], sawnoff: [-1.1, 1.33, 0, 0, [-0.02, 0.14]], derringer: [-0.42, 1.31, 0, 0, [0.035]],
-  revolver: [0.33, 2.36, 0, 0, [0.08]], heavy: [0.33, 2.03, 0, 0, [0.08]], pair: [0.33, 1.67, 0, 0, [0]], knife: [0.33, 1.3, 0, 0, [-0.1, 0.08]], lasso: [1.06, 2.27, 0, 0, []], axe: [1.02, 1.6, 0, 0, [-0.12, 0.14]], dynamite: [1.02, 0.985, 0, 0, null],
+  revolver: [0.33, 2.36, 0, 0, [0.08]], heavy: [0.33, 2.03, 0, 0, [0.08]], pair: [0.33, 1.67, 0, 0, [0]], knife: [0.33, 1.3, 0, 0, [-0.1, 0.08]], lasso: [1.06, 2.27, 0, 0, []], axe: [1.02, 1.6, 0, 0, [-0.12, 0.14]], dynamite: [1.02, 0.985, 0, 0, null], oil: [0.66, 1.034, 0, 0, null],
 };
-const TAGS = { dynamite: [1.02, 0.79, DEEP + 0.018], lasso: [1.06, 2.03], pair: [0.33, 1.49], axe: [1.02, 1.42] };
+const TAGS = { dynamite: [1.02, 0.79, DEEP + 0.018], oil: [0.6, 0.79, DEEP + 0.018], lasso: [1.06, 2.03], pair: [0.33, 1.49], axe: [1.02, 1.42] };
 
 export function drawWall(m) {
   m.push(...AT); const w = (t, o = {}) => ({ tint: t, ...o });
@@ -30,14 +30,14 @@ export function drawWall(m) {
 }
 
 /** The papers under the weapons, all on one picture. */
-const CELL = [256, 64], COLS = 4;
+const CELL = [256, 64], COLS = 4, ROWS = 4;
 function papers(list) {
-  const c = document.createElement('canvas'); c.width = CELL[0] * COLS; c.height = CELL[1] * 3; const g = c.getContext('2d'); list.forEach((q, i) => { const x = (i % COLS) * CELL[0], y = floor(i / COLS) * CELL[1], w = CELL[0], h = CELL[1]; g.save(); g.beginPath(); g.moveTo(x + 4, y + 5); g.lineTo(x + w - 5, y + 3 + 3 * some(i, 1)); g.lineTo(x + w - 3, y + h - 5); g.lineTo(x + 5, y + h - 3 - 3 * some(i, 2)); g.closePath(); g.fillStyle = q.have ? PAPER : '#d5c69d'; g.fill(); g.clip(); g.textAlign = 'center'; g.fillStyle = INK;
+  const c = document.createElement('canvas'); c.width = CELL[0] * COLS; c.height = CELL[1] * ROWS; const g = c.getContext('2d'); list.forEach((q, i) => { const x = (i % COLS) * CELL[0], y = floor(i / COLS) * CELL[1], w = CELL[0], h = CELL[1]; g.save(); g.beginPath(); g.moveTo(x + 4, y + 5); g.lineTo(x + w - 5, y + 3 + 3 * some(i, 1)); g.lineTo(x + w - 3, y + h - 5); g.lineTo(x + 5, y + h - 3 - 3 * some(i, 2)); g.closePath(); g.fillStyle = q.have ? PAPER : '#d5c69d'; g.fill(); g.clip(); g.textAlign = 'center'; g.fillStyle = INK;
     const say = (t, face, size, yy, wide) => { g.font = `${size}px "${face}"`; const m = g.measureText(t).width; g.save(); g.translate(x + w / 2, yy); g.scale(min(1, wide / m), 1); g.fillText(t, 0, 0); g.restore(); };
     if (q.have) say((q.name ?? q.id).toUpperCase(), 'Shooter Slab', 34, y + 44, w - 34); else { g.globalAlpha = 0.8; say(q.where ? `${q.where} ?` : '?', 'Shooter Slab Thin', 34, y + 44, w - 30); }
     g.restore(); }); return c;
 }
-const cell = (i) => [(i % COLS) / COLS, 1 - (floor(i / COLS) + 1) / 3, ((i % COLS) + 1) / COLS, 1 - floor(i / COLS) / 3];
+const cell = (i) => [(i % COLS) / COLS, 1 - (floor(i / COLS) + 1) / ROWS, ((i % COLS) + 1) / COLS, 1 - floor(i / COLS) / ROWS];
 
 /** The lowest point of a shape where a plane across its length cuts it: there a peg holds it. */
 function under(tris, z) { let y = Infinity; for (const t of tris) for (let k = 0; k < 3; k++) { const a = t.p[k], b = t.p[(k + 1) % 3]; if ((a[2] - z) * (b[2] - z) > 0) continue; const f = abs(b[2] - a[2]) < 1e-6 ? 0 : (z - a[2]) / (b[2] - a[2]); y = min(y, a[1] + (b[1] - a[1]) * f); } return y === Infinity ? 0 : y; }
@@ -46,7 +46,7 @@ export function makeRack({ T, sheets, paint, mat, shapes, light = [90, 150, 230]
   const group = new T.Group(); group.name = 'ranch:rack'; group.position.set(h.at[0], h.y ?? 0, h.at[1]); group.rotation.y = ((h.deg ?? 0) * PI) / 180; const inner = new T.Group(); inner.position.set(AT[0], AT[1], AT[2]); inner.rotation.y = AT[3]; group.add(inner);
   let own = [], map = null, tag = null; const col = new T.Color(), read = new Map();
   /** The triangles of a weapon with their colours, once. */
-  const trisOf = (id) => { if (read.has(id)) return read.get(id); const g = shapes?.[`weapon-${id}`] ?? shapes?.[id]; if (!g) return null; const P = g.attributes.position, C = g.attributes.color, ix = g.index, n = ix ? ix.count : P.count, out = []; for (let i = 0; i < n; i += 3) { const p = [], t = [0, 0, 0]; for (let k = 0; k < 3; k++) { const v = ix ? ix.getX(i + k) : i + k; p.push([P.getX(v), P.getY(v), P.getZ(v)]); const r = C.getX(v), q = C.getY(v), b = C.getZ(v); if (r > 0.985 && q > 0.985 && b > 0.985) col.set('#b98a52'); else col.setRGB(r, q, b); t[0] += col.r / 3; t[1] += col.g / 3; t[2] += col.b / 3; } out.push({ p, t: `#${col.setRGB(...t).getHexString()}` }); } read.set(id, out); return out; };
+  const trisOf = (id) => { if (read.has(id)) return read.get(id); const g = shapes?.[`weapon-${id}`] ?? shapes?.[id]; if (!g) return null; const P = g.attributes.position, C = g.attributes.color, ix = g.index, n = ix ? ix.count : P.count, out = []; for (let i = 0; i < n; i += 3) { const p = [], t = [0, 0, 0]; for (let k = 0; k < 3; k++) { const v = ix ? ix.getX(i + k) : i + k; p.push(id === 'oil' ? [P.getZ(v), P.getY(v), -P.getX(v)] : [P.getX(v), P.getY(v), P.getZ(v)]); /* the crate stands with its long side to the room */ const r = C.getX(v), q = C.getY(v), b = C.getZ(v); if (r > 0.985 && q > 0.985 && b > 0.985) col.set(id === 'oil' && P.getY(v) > -0.014 ? '#d29a3c' : id === 'oil' ? '#9c7a52' : '#b98a52'); else col.setRGB(r, q, b); t[0] += col.r / 3; t[1] += col.g / 3; t[2] += col.b / 3; } out.push({ p, t: `#${col.setRGB(...t).getHexString()}` }); } read.set(id, out); return out; };
   const clear = () => { for (const o of own) { inner.remove(o); o.geometry.dispose(); } own = []; map?.dispose(); map = null; tag?.dispose(); tag = null; };
   return { group, show(list) {
     clear(); const m = new Mesh(), S = list.filter((q) => SPOTS[q.id]);

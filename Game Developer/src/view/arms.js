@@ -1,7 +1,7 @@
 // Virgil, AD's weapons in the hands (assets/models/rifle, shotgun, sawnoff, longrifle, knife of 2026-12-24; heavy, pair,
-// derringer, dynamite, lasso of 2026-12-27): each model with its own clips, and when each clip plays. They are painted
+// derringer, dynamite, lasso, axe of 2026-12-27; oil of 2026-12-28): each model with its own clips, and when each clip plays. They are painted
 // as the six-shooter is (his steppaint.js). A file is fetched when its weapon is on the belt or lies in the level; until
-// it is in, Wade, GD's block gun holds its place. The pair, the dynamite and the lasso have hands of their own (tricks.js).
+// it is in, Wade, GD's block gun holds its place. The pair, the dynamite, the oil, the lasso and the axe have hands of their own (tricks.js).
 //
 // As with the six-shooter (src/view/sixgun.js): the rules say when a thing happens, each clip has the moment that
 // goes with it (his data files, read in src/data/arms.js), and a clip is started, or played a little faster or
@@ -14,7 +14,7 @@ import { landsOn } from '../sim/weapons.js';
 import { WEAPONS } from '../data/weapons.js';
 import { makeActs, makeLayer, takeOut } from './clips.js';
 import { dress } from './sixgun.js';
-import { makeAxe, makeDynamite, makeLasso, makePair } from './tricks.js';
+import { makeAxe, makeDynamite, makeLasso, makeOil, makePair } from './tricks.js';
 import rifleFile from '../../assets/models/rifle/rifle.glb?url';
 import shotgunFile from '../../assets/models/shotgun/shotgun.glb?url';
 import sawnoffFile from '../../assets/models/sawnoff/sawnoff.glb?url';
@@ -26,13 +26,15 @@ import derringerFile from '../../assets/models/derringer/derringer.glb?url';
 import dynamiteFile from '../../assets/models/dynamite/dynamite.glb?url';
 import lassoFile from '../../assets/models/lasso/lasso.glb?url';
 import axeFile from '../../assets/models/axe/axe.glb?url';
+import oilFile from '../../assets/models/oil/oil.glb?url';
 import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
 
 const FILES = {
   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
-  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile,
+  heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
 };
-const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe };
+const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
+const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
 const FADE = 0.1; // back into the hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -236,14 +238,14 @@ function weaponOf(id, gltf) {
   const A = ARMS[id];
   const model = gltf.scene;
   dress(model, A.paint ?? {}, A.light ?? {});
-  const loose = id === 'dynamite' ? takeOut(model, 'stick', ['burning', 'spark']) : null; // the stick for the air and the ground
+  const loose = LOOSE[id] ? takeOut(model, LOOSE[id][0], LOOSE[id].slice(1)) : null; // the stick, the bottle, for the air and the ground
   // The model points at +z and the eye looks along -z.
   model.rotation.y = Math.PI;
   const group = new THREE.Group();
   group.rotation.set(A.hold.turn[0], A.hold.turn[1], A.hold.turn[2]);
   group.add(model);
   const part = (name) => model.getObjectByName(name);
-  // Where the fire leaves; of the dynamite and the lasso, where the fuse burns and the rope begins.
+  // Where the fire leaves; of the dynamite, the oil and the lasso, where the fuse and the rag burn and the rope begins.
   const muzzle = part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
   return {
     group,

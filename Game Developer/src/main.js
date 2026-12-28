@@ -355,7 +355,7 @@ function step() {
       ending = { kind: 'cleared', t: 2.4, data: { name: level.name, stats: ev.stats, par: level.par, outlaws: g.enemies.filter((e) => !e.peaceful).length, secrets: g.secrets.length, stars: level.goal.stars, boss: g.enemies.find((e) => e.id === level.goal.enemy)?.name, best: before !== null && ev.stats.bounty > before } };
     } else if (ev.type === 'died') {
       keepTry();
-      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: !!ev.fell, stars: g.level.goal.stars, found: g.stats.stars, place: !!place } };
+      ending = { kind: 'dead', t: ev.fell ? 3 : 2.2, data: { name: g.level.name, left: outlawsLeft(g), time: g.t, fell: ev.fell ? (g.level.train ? 'train' : 'edge') : null, stars: g.level.goal.stars, found: g.stats.stars, place: !!place } };
     }
   }
 }

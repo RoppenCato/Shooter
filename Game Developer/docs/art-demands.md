@@ -281,7 +281,7 @@ First Robin picks one of Virgil, AD's three looks (`out\concepts-souls`). Then, 
 
 | What | Now | Wanted, in this order |
 | --- | --- | --- |
-| The bottle of lamp oil in the hand | my bottle in my plain hand | as the dynamite: `idle`, `draw`, light, `throw`, stand down; the rag burns; and as it lies to be found. Under 8 000 and 600 triangles |
+| The bottle of lamp oil in the hand | **in, 2026-12-28** (`out/oil`, c39c3a1) | done |
 | The cathedral, outside and in | plain stone, coloured windows | the look he picks. The whole hill under 350 000 triangles, the nave with the hill under 850 000 |
 | The dungeon: the chapel of bones, the monks' gallery, the great hall, the cells | plain stone, skulls of a few boxes, bones | the same rooms as he paints them; the great hall is the big one. No view over 450 000 |
 | The six crypts, the graves, the angels, the dead trees | mine | each crypt its own at a glance; gravestones as instances, eight shapes |

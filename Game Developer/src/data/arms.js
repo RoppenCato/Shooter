@@ -1,4 +1,4 @@
-// Virgil, AD's numbers for his weapons of 2026-12-24 and 2026-12-27 (assets/models/<gun>/<gun>.json): how long each clip is and
+// Virgil, AD's numbers for his weapons of 2026-12-24, 2026-12-27 and 2026-12-28 (assets/models/<gun>/<gun>.json): how long each clip is and
 // the moments inside it (the lever down, a shell in, the gun shut, the hammers back), where the gun is held, and
 // its paints. The picture (src/view/arms.js) and the sound (src/audio/sound.js) both read the moments here, so the
 // eye and the ear agree, and a new cut of a gun brings its own numbers. Nothing here is a rule of the game.
@@ -14,8 +14,9 @@ import derringer from '../../assets/models/derringer/derringer.json';
 import dynamite from '../../assets/models/dynamite/dynamite.json';
 import lasso from '../../assets/models/lasso/lasso.json';
 import axe from '../../assets/models/axe/axe.json';
+import oil from '../../assets/models/oil/oil.json';
 
-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe };
+export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil };
 
 /**
  * A reload done in one move (the coach gun, the sawn-off, the buffalo rifle, the lady's pistol): which clip plays when `missing`

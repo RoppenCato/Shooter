@@ -5,17 +5,20 @@
 import * as THREE from 'three';
 import { stepLit } from './batch.js';
 import { ARMS } from '../data/arms.js';
+import { FLYING } from '../data/bosses.js';
 import { bottleOfOil } from './standins.js';
+import { makeRagFire } from '../../assets/models/oil/ragfire.js';
 import { plainThing, TIP } from '../../assets/models/outlaws/gang-things.js';
 
 const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask', oil: 'oil' }; // what flies, and which of his shapes it is: the player's own sticks are the same
 
 const STICK = 1.5; // his own stick in the world is this much bigger than in his hand: a hand's length is lost on the ground (mine)
 const THROWN = 0.05; // and until one he throws is: before that it would fill the picture
+const BOTTLE = 1.6; // and his bottle of oil
 const LAID = 0.15; // seconds until a stick he lays down is out of his hand (Virgil, AD's clip `lay`: on the ground at 0.16)
 
-/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; hand(): where that hand is in the world. */
-export function makeBossView(scene, fx, figures, stick = () => null, hand = null) {
+/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; bottle(): his bottle of oil, the same; hand(): where that hand is in the world. */
+export function makeBossView(scene, fx, figures, stick = () => null, hand = null, bottle = () => null) {
   const group = new THREE.Group();
   group.name = 'boss fights';
   scene.add(group);
@@ -44,6 +47,27 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
       }
     return pool.stick.length > 0;
   }
+  /** The bottles are his model too, once it is in; until then they are the stand-ins made above. */
+  let his = false;
+  function bottles() {
+    const model = his ? null : bottle();
+    if (!model) return;
+    his = true;
+    pool.oil.forEach((old, i) => {
+      group.remove(old);
+      const m = model.clone();
+      m.scale.setScalar(BOTTLE);
+      m.visible = false;
+      pool.oil[i] = m;
+      group.add(m);
+    });
+    NECK.fromArray(ARMS.oil.places.spark);
+    FOOT = ARMS.oil.foot;
+  }
+  // The rags that burn in the air: his flame, dragged out behind the bottle.
+  const rags = makeRagFire(6, { front: 0.03 });
+  group.add(rags.mesh);
+  const alight = [];
   const END = new THREE.Vector3(ARMS.dynamite.places.spark[0], ARMS.dynamite.places.spark[1], ARMS.dynamite.places.spark[2]);
   for (let i = 0; i < 9; i++) {
     for (const kind of ['dynamite', 'cask']) {
@@ -57,6 +81,8 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
   }
   const tip = new THREE.Vector3();
   const NECK = new THREE.Vector3(-0.012, 0.18, 0);
+  let FOOT = 0.06; // how far its foot is under its middle
+  const SKY = new THREE.Vector3(0, 1, 0);
   const turnTo = new THREE.Quaternion();
   let glintT = 0;
   const since = new Map(); // when each of his own sticks was first in the world: its own clock is the fuse's
@@ -67,6 +93,8 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
     sync(g, alpha, dt, t) {
       if (!g.flying.length) since.clear();
       const used = { dynamite: 0, cask: 0, stick: 0, oil: 0 };
+      alight.length = 0;
+      if (g.flying.some((o) => o.kind === 'oil')) bottles();
       const show = (kind, x, y, z) => {
         const m = pool[kind][used[kind]];
         if (!m) return null;
@@ -88,21 +116,29 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
           age = t - since.get(o.id);
           if (age < (o.laid ? LAID : THROWN)) continue;
         }
+        if (o.kind === 'oil' && his && age < (o.laid ? 0.2 : 0.06)) continue; // by its own clock: until then it is still in his hand (`throw`, `lay`)
         const shape = o.kind === 'stick' && sticks() ? 'stick' : SHAPE[o.kind];
         const m = show(shape, o.px + (o.x - o.px) * alpha, o.py + (o.y - o.py) * alpha, o.pz + (o.z - o.pz) * alpha);
         if (!m) continue;
         const turn = o.lies ? 0 : o.t * (o.kind === 'cask' ? 5 : 11);
-        if (o.lies) m.rotation.set(o.kind === 'oil' ? 0 : Math.PI / 2, 0, o.kind === 'oil' ? 0 : o.x * 7);
+        if (o.lies) m.rotation.set(o.kind === 'oil' ? 0 : Math.PI / 2, o.kind === 'oil' ? o.x * 7 : 0, o.kind === 'oil' ? 0 : o.x * 7);
         else m.rotation.set(turn, Math.atan2(o.vx, o.vz), 0, 'YXZ');
         const k = age < 0.14 ? age / 0.14 : 1;
-        if (o.kind === 'oil' && !o.laid) spark(m, 2.2, NECK);
         if ((o.kind === 'stick' || o.kind === 'oil') && !o.laid && k < 1) m.position.lerpVectors(hand(), tip.copy(m.position), k);
         else if (k < 1) for (const h of left.values()) if (h.kind === o.kind && t - h.t < 0.4 && h.at.distanceTo(m.position) < 2) {
           m.position.lerpVectors(h.at, tip.copy(m.position), k);
           m.quaternion.slerpQuaternions(h.q, turnTo.copy(m.quaternion), k);
         }
+        if (o.kind === 'oil' && o.lies) m.position.y += FOOT * m.scale.y - FLYING.oil.size; // it stands on its foot
+        if (o.kind === 'oil' && !o.laid) {
+          spark(m, 0.7, NECK);
+          m.updateMatrixWorld();
+          alight.push({ at: NECK.clone().applyMatrix4(m.matrixWorld), up: SKY, tall: 0.15 + 0.3 * Math.min(1, age * 4), wide: 0.09 + 0.17 * Math.min(1, age * 4), bend: new THREE.Vector3(o.vx, o.vy, o.vz).multiplyScalar(-0.045), k: 1, seed: 0.31 });
+        }
         if (SHAPE[o.kind] === 'dynamite' && !o.laid) spark(m, 1 + (o.t / o.fuse) * 1.5, shape === 'stick' ? END : TIP.dynamite); // it burns harder the nearer it is
       }
+      rags.set(alight);
+      if (alight.length) rags.update(t);
       for (const e of g.enemies) {
         if (!e.act || !e.alive) continue;
         const has = figures.held(e.id);

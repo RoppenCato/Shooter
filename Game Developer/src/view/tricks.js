@@ -1,11 +1,12 @@
 // Three of Virgil, AD's weapons of 2026-12-27 whose hands do more than fire and load: two six-shooters (each hand its own
-// clips, so both may go at once), dynamite (lit at a cigar, burning, thrown or laid down) and the lasso. As with his
+// clips, so both may go at once), dynamite (lit at a cigar, burning, thrown or laid down), lamp oil (the same, of 2026-12-28) and the lasso. As with his
 // other guns (src/view/arms.js) the rules say when a thing happens and each clip has the moment that goes with it.
 
 import * as THREE from 'three';
 import { ARMS } from '../data/arms.js';
 import { WEAPONS } from '../data/weapons.js';
 import { makeActs, makeLayer } from './clips.js';
+import { makeRagFire } from '../../assets/models/oil/ragfire.js';
 
 const FADE = 0.1; // back into the hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -139,6 +140,148 @@ export function makeDynamite(root, clips) {
         m.rotation.z = n * 2.4 + i;
         m.scale.setScalar((0.75 + 0.5 * Math.abs(Math.sin(n * 12.9 + i * 4.1))) * (1 + 0.5 * clamp(w.lit / P.fuse, 0, 1)));
       });
+    },
+  };
+}
+
+const LEAN = 19 * (Math.PI / 180); // how far the oil may lie off the square before it would reach the shoulder of the bottle
+
+/**
+ * Lamp oil: the bottle in his right hand, the dynamite's cigar in his left. The rag burns as long as he holds it, in Virgil, AD's own
+ * painted flame, which stands up in the world and streams out behind when he runs, turns or throws. The oil lies level however he
+ * looks and swings when he moves: the ring where it ends is a part of its own (`level`).
+ */
+export function makeOil(root, clips) {
+  const A = ARMS.oil;
+  const loops = (name) => !!A.clips[name]?.loops;
+  const { mixer, acts } = makeActs(root, clips, loops);
+  const L = makeLayer(acts, loops);
+  const mark = root.getObjectByName('spark');
+  const level = root.getObjectByName('level');
+  const bottle = root.getObjectByName('bottle');
+  const fire = makeRagFire(5);
+  fire.mesh.matrixWorldAutoUpdate = false; // it is told where in the gun's own scene, not in the bottle's space
+  root.add(fire.mesh);
+  let glass = null; // the oil glows in the light of its own flame
+  root.traverse((o) => {
+    if (o.isMesh && o.material.name === 'glass') glass = o.material;
+  });
+  if (glass) {
+    glass.emissive.set(0);
+    glass.emissiveMap = glass.map;
+  }
+  const up = new THREE.Vector3();
+  const at = new THREE.Vector3();
+  const after = new THREE.Vector3(); // it follows the rag a little late: the flame leans that way
+  const wind = new THREE.Vector3();
+  const pull = new THREE.Vector3();
+  const v = new THREE.Vector3();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const lie = { a: 0, b: 0, va: 0, vb: 0 }; // how the oil lies, about x and about z, and how fast that changes
+  const drops = [];
+  const last = { yaw: null, x: 0, z: 0, turn: 0 };
+  let t = 0;
+  let glow = 0;
+  let away = 0; // seconds since he began to throw: the rag burns on until it is out of the hand
+  let next = 0.3;
+  const hold = (g) => (g.weapons.mag.oil > 0 ? 'idle' : 'empty');
+
+  /** The oil in the bottle: a weight on a spring that wants to lie level, pushed by how he moves and turns. */
+  function swing(dt) {
+    up.applyQuaternion(bottle.getWorldQuaternion(q).invert());
+    const y = Math.max(0.25, up.y);
+    const a = Math.atan2(up.z, y);
+    const b = -Math.atan2(up.x, y);
+    for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) {
+      const h = Math.min(left, 1 / 120);
+      lie.va += ((a - lie.a) * 330 - lie.va * 5.5) * h;
+      lie.vb += ((b - lie.b) * 330 - lie.vb * 5.5) * h;
+      lie.a = clamp(lie.a + lie.va * h, -LEAN, LEAN);
+      lie.b = clamp(lie.b + lie.vb * h, -LEAN, LEAN);
+    }
+    level.quaternion.setFromEuler(e.set(lie.a, 0, lie.b));
+    level.scale.set(1 / Math.cos(lie.b), 1, 1 / Math.cos(lie.a));
+  }
+
+  return {
+    draw() {
+      L.play('draw');
+      lie.va = 3;
+      lie.vb = -4;
+    },
+    stop() {
+      mixer.stopAllAction();
+      L.stop();
+      fire.set([]);
+      drops.length = 0;
+      glow = 0;
+      if (glass) glass.emissive.set(0);
+    },
+    event(ev) {
+      if (ev.type === 'lit') L.play('light', { fade: 0.03 });
+      else if (ev.type === 'thrown') {
+        L.play('throw', { fade: 0.03 });
+        away = 0;
+      }
+      else if (ev.type === 'stickLaid') L.play('lay', { fade: 0.04 });
+    },
+    update(g, dt) {
+      const w = g.weapons;
+      const p = g.player;
+      L.count(dt);
+      const lit = w.lit !== null && w.current === 'oil';
+      if (L.back <= 0) {
+        // Lit, it burns as long as he holds it; the bottle gone from the hand, the next comes up.
+        if (L.now === 'light' && lit) L.play('burn', { fade: 0.05 });
+        else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag.oil > 0 ? 'draw' : 'empty');
+        else if (!loops(L.now)) L.play(hold(g), { fade: FADE });
+      }
+      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag.oil > 0 ? 'draw' : 'empty');
+      else if (loops(L.now) && L.now !== 'burn' && L.now !== hold(g)) L.play(L.now === 'empty' ? 'draw' : 'empty', { fade: FADE });
+      mixer.update(L.fresh ? 0 : dt);
+      L.fresh = false;
+      if (dt <= 0) return;
+      t += dt;
+      away += dt;
+      root.updateWorldMatrix(true, true);
+
+      // How he moves, as the gun's own camera sees it (it looks along -z): the air goes the other way.
+      const [s, c] = [Math.sin(p.yaw), Math.cos(p.yaw)];
+      const x = p.vx * c - p.vz * s;
+      const z = p.vx * s + p.vz * c;
+      let turn = last.yaw === null ? 0 : p.yaw - last.yaw;
+      turn = clamp(Math.atan2(Math.sin(turn), Math.cos(turn)) / dt, -9, 9);
+      const push = (now, was) => clamp((now - was) / dt, -14, 14) * Math.min(1, dt * 30);
+      pull.set(push(x, last.x) - push(turn, last.turn) * 0.4, 0, push(z, last.z));
+      Object.assign(last, { yaw: p.yaw, x, z, turn });
+      up.set(0, Math.cos(p.pitch), -Math.sin(p.pitch)).addScaledVector(pull, 0.09).normalize();
+      swing(dt);
+
+      const k = L.now === 'throw' && away < A.moments.throw.gone + 0.02 ? 1 : lit ? clamp((w.lit - A.moments.light.lit) / 0.2, 0, 1) : 0;
+      glow += (k - glow) * Math.min(1, dt * (k > glow ? 14 : 5));
+      if (glass) glass.emissive.set('#ff8a24').multiplyScalar(glow * (0.13 + 0.03 * Math.sin(t * 31) * Math.sin(t * 13)));
+      mark.getWorldPosition(at);
+      if (k <= 0) after.copy(at);
+      else after.lerp(at, 1 - Math.exp(-dt * 11));
+      wind.lerp(v.set(-x * 0.011 + turn * 0.012, 0, -z * 0.011), Math.min(1, dt * 9));
+      // Burning drops fall from the rag.
+      next -= dt;
+      if (k >= 1 && next <= 0) {
+        next = 0.35 + 0.5 * Math.abs(Math.sin(t * 91.7));
+        drops.push({ at: at.clone().add(v.set(0.006 * Math.sin(t * 57), -0.008, 0.006)), vy: 0, t: 0 });
+      }
+      for (const d of drops) {
+        d.t += dt;
+        d.vy -= 2.6 * dt;
+        d.at.addScaledVector(up, d.vy * dt).addScaledVector(wind, dt * 6);
+      }
+      while (drops.length && drops[0].t > 0.5) drops.shift();
+      up.set(0, Math.cos(p.pitch), -Math.sin(p.pitch));
+      const list = drops.map((d, i) => ({ at: d.at, up, tall: 0.03 * (1 - d.t), wide: 0.013 * (1 - d.t), k: 1, seed: 0.2 + i * 0.3 }));
+      if (k > 0) list.push({ at, up, tall: A.fire.tall, wide: A.fire.wide, bend: v.subVectors(after, at).multiplyScalar(2.4).clampLength(0, 0.16).add(wind), k, seed: 0.11 });
+      fire.set(list);
+      fire.update(t);
     },
   };
 }

@@ -103,6 +103,8 @@ const BOTH = 1.33;
 /** The same for an outlaw's shot, seen from where the player stands (Virgil, AD). */
 const HIS_FIRE = { revolver: 0.85, rifle: 1.1, shotgun: 1.3, sawnoff: 1.3 };
 
+const RAG_LIGHT = 0.16; // how much of a fire on the floor the burning rag of a bottle of oil is. Virgil, AD's
+const at3 = (v) => ({ x: v.x, y: v.y, z: v.z });
 const LANTERN_LIGHT = 5.5; // his own lantern, in a level that has one. Mine; Robin's to feel
 const SHADOW_REACH = 72; // metres round the player that cast and take the sun's shadows
 
@@ -276,7 +278,7 @@ export function createView(canvas, opts = {}) {
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
   const knives = makeKnives(scene, glowTex);
-  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow());
+  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle());
   const rope = makeRope(scene);
   const irons = makeIrons(scene);
   const blastAt = new THREE.Vector3();
@@ -286,7 +288,7 @@ export function createView(canvas, opts = {}) {
   scene.add(beams.mesh);
   // And his flames, on every fire out of doors (those in the houses are drawn with the hearth).
   const fires = makeFires();
-  const oils = makeFires(63); // lamp oil on the floor: nine of the same flames a fire
+  const oils = makeFires(63, { oil: true }); // lamp oil on the floor: nine of the same flames a fire, in a deeper orange
   scene.add(fires.mesh, oils.mesh);
   const pmrem = new THREE.PMREMGenerator(renderer);
 
@@ -649,16 +651,21 @@ export function createView(canvas, opts = {}) {
       oils.set(cards);
       oils.update(t);
     }
-    if (!now.length && !lampsOn.some((l) => l.oil)) return;
-    for (const f of now) if (!lampsOn.some((l) => l.oil === f.id)) lampsOn.push({ oil: f.id, kind: 'fire', x: f.x, y: f.y + 0.5, z: f.z, at: [f.x, f.y + 0.35, f.z], phase: f.x * 7, k: 0 });
+    // A rag that burns, in his hand or in the air, lights what is round it as well, a good deal less (Virgil, AD, 2026-12-28).
+    const lit = [...now];
+    if (g?.weapons.current === 'oil' && g.weapons.lit > 0.1 && g.player.alive) lit.push({ id: 'rag', rag: true, ...at3(muzzleNow()) });
+    for (const o of g?.flying ?? []) if (o.kind === 'oil' && !o.laid) lit.push({ id: `rag ${o.id}`, rag: true, x: o.x, y: o.y + 0.3, z: o.z });
+    if (!lit.length && !lampsOn.some((l) => l.oil)) return;
+    for (const f of lit) if (!lampsOn.some((l) => l.oil === f.id)) lampsOn.push({ oil: f.id, kind: 'fire', x: f.x, y: f.y + 0.5, z: f.z, at: [f.x, f.y + 0.35, f.z], phase: f.x * 7, k: 0 });
     for (const l of lampsOn) {
       if (!l.oil) continue;
-      const f = now.find((o) => o.id === l.oil);
+      const f = lit.find((o) => o.id === l.oil);
+      if (f?.rag) [l.x, l.y, l.z, l.at] = [f.x, f.y, f.z, [f.x, f.y - 0.35, f.z]];
       l.d = Math.hypot(l.x - camera.position.x, l.y - camera.position.y, l.z - camera.position.z);
-      l.k += ((f ? Math.min(1, (f.time - f.t) / 1.4) : 0) - l.k) * Math.min(1, dt * (f ? 12 : 9));
+      l.k += ((f ? (f.rag ? RAG_LIGHT : Math.min(1, (f.time - f.t) / 1.4)) : 0) - l.k) * Math.min(1, dt * (f ? 12 : 9));
       l.sort = l.d > 34 ? l.d + 1000 : l.d - 30;
     }
-    if (dt > 0) lampsOn = lampsOn.filter((l) => !l.oil || l.k > 0.02 || now.some((o) => o.id === l.oil));
+    if (dt > 0) lampsOn = lampsOn.filter((l) => !l.oil || l.k > 0.02 || lit.some((o) => o.id === l.oil));
   }
 
   function lamps(dt, t, g = null) {

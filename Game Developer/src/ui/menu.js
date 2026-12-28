@@ -39,6 +39,7 @@ function clock(seconds) {
 const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const NUMBER = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const number = (n) => NUMBER[n] ?? String(n);
+const FELL = { train: ['Left behind', 'The train went on without you.'], edge: ['Over the edge', 'It was a long way down.'] }; // who fell out of the level, and off what
 
 function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -419,8 +420,8 @@ export function makeMenu(root, ctx) {
     dead: () =>
       hang('grave',
         h('div', { class: 'panel' },
-          h('h2', {}, data.fell ? 'Left behind' : 'Here lies a\u00a0stranger'),
-          h('p', { class: 'big' }, data.fell ? 'The train went on without you.' : `${data.name}, after ${clock(data.time)}`),
+          h('h2', {}, data.fell ? FELL[data.fell][0] : 'Here lies a\u00a0stranger'),
+          h('p', { class: 'big' }, data.fell ? FELL[data.fell][1] : `${data.name}, after ${clock(data.time)}`),
           h('p', {}, `${number(data.left)} ${data.left === 1 ? 'outlaw' : 'outlaws'} still standing`),
           data.stars ? stars(data.found, data.stars) : null),
         data.place ? pick('Get up', () => ctx.getUp(), 'at', 'where you last stood safe') : pick('Get up', () => ctx.restart(), 'at'),

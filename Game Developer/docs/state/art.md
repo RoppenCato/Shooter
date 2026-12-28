@@ -127,6 +127,14 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
   the same day, after I found it stayed half on in the noon sun). His pictures: `room-light.jpg` beside the
   model, and the noon hand in the things' `second-cut.jpg`.
 
+## Lamp oil (`assets/models/oil`; Virgil, AD, 2026-12-28, from their commit c39c3a1)
+
+A square bottle with a rag in it and the dynamite's cigar in the other hand. The rag burns in a painted flame that stands up in the
+world and is dragged behind when he runs or throws; the oil lies level; lit, it lights what is round him (`RAG_LIGHT` in
+`src/view/view.js`, one of the few real lamps). `src/view/tricks.js` (`makeOil`) drives the hand, `src/view/bosses.js` the bottle in the
+air and set down, `assets/look/fire.js` with `{ oil: true }` the fire on the floor. To be found: `weapon-oil` and `ammo-oil` in
+`found.glb`; on his wall beside the dynamite. `bottleOfOil` in `standins.js` holds the place until the file is in. Pictures: 243 to 245.
+
 ## The five new weapons in the hands (`assets/models/heavy`, `pair`, `derringer`, `dynamite`, `lasso`; Virgil, AD, 2026-12-27)
 
 Copied whole from `Art Director\out\<name>\` (his commit 7009cf2) but for the films; his notes with every moment lie beside each. How they look and move is **his own choice**
@@ -529,11 +537,11 @@ Virgil, AD's come. Silas Varn, the new boss of Lantern Gulch, wears the wanted m
 of the same day (`src/view/props.js`, and the window glass drawn in `src/view/loose.js`) are still in the code
 and are seen only while his files load. Their picture: `docs/shots/14-a-place-you-can-handle.jpg`.
 
-**All Souls** (2026-12-28) is all my stand-in: the graves, crypts, dungeon, cathedral, coffins, the bottle of oil and the hand that holds it, the sky `souls` in `src/data/skies.js`. Virgil, AD's three looks
+**All Souls** (2026-12-28) is all my stand-in: the graves, crypts, dungeon, cathedral, coffins, the sky `souls` in `src/data/skies.js`. Virgil, AD's three looks
 (`Art Director/out/concepts-souls`) wait for Robin's pick. Pictures: 221 to 229.
 
 **Low Water** (2026-12-28) is my stand-in too: the dam, the eight houses, the mill, the church, the wave, the water that falls, the rain, the drifting logs, the scow, the harpoon gun and its irons, the sky `lowwater` with a second look for after the flood. Virgil, AD's three
-looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 240.
+looks (`Art Director/out/concepts-lowwater`) wait for Robin's pick; mine leans on the first for the houses and on the second for the light. Pictures: 231 to 242.
 
 **The large furniture out of his houses** (2026-12-28): a sofa, a piano, a clock, a bookcase and the like were drawn only in Virgil, AD's own houses; in mine they stood unseen (a gun rack and two desks in All Souls' dungeon). Now
 `src/view/loose.js` draws them with his shapes wherever they stand (`BIG`), and `test/drawn.test.js` holds that no level has a thing no picture draws.
