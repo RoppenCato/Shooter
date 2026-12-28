@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// The show's first seconds, twice: the clown's laugh at 3.6 s after the rope, and at 5.2 s (Hank, SD, 2026-12-28).
+// The show's first seconds: the rope, the curtain, the rings, the cheer, and the clown's laugh at 5.2 s, after the cheer (Robin, 2026-12-28;
+// the file that had both moments is in out\_archive\clown-laugh-two-moments-2026-12-28\). Hank, SD.
 //     node sfx\wave-12-show\_opening.js        writes work\opening_L.wav, _R.wav
-// Every sound at the game's own time and gain (Wade, GD's 08dbb3b), as heard on the band's balcony; all of it 5 dB up.
+// Every sound at the game's own time and gain (Wade, GD's), as heard on the band's balcony; all of it 5 dB up.
 'use strict';
 const fs = require('fs'), K = require('../../tools/sfxkit.js'), SR = 48000;
 const db = K.lin;
@@ -18,10 +19,10 @@ function save(name, st) { const p = Math.max(K.peakOf(st.L).peak, K.peakOf(st.R)
 
 
 
-const S = set('wave-12-show'), A = set('wave-14-acts'), B = set('wave-9-bosses'), UP = db(5), ONE = 9.5, st = stage(2 * ONE + 1);
-{ const song = K.load('out/music/paper-teeth/loop.wav'), whole = line([[0, 0], [0.4, 1], [2 * ONE - 0.8, 1], [2 * ONE, 0]]);
-  st.add(loop(song, 2 * ONE, whole), 0, 0.26 * 0.7071 * UP); bed(st, S.one('tent_air'), 0, 2 * ONE, S.g('tent_air') * UP, whole); }
-[3.6, 5.2].forEach((laugh, i) => { const t = 0.8 + i * ONE, put = (q, s, v, at, pan, k) => st.add(q.one(s, v), t + at, q.g(s) * UP * (k === undefined ? 1 : k), pan);
+const S = set('wave-12-show'), A = set('wave-14-acts'), B = set('wave-9-bosses'), UP = db(5), ONE = 9.5, st = stage(ONE + 1);
+{ const song = K.load('out/music/paper-teeth/loop.wav'), whole = line([[0, 0], [0.4, 1], [ONE - 0.8, 1], [ONE, 0]]);
+  st.add(loop(song, ONE, whole), 0, 0.26 * 0.7071 * UP); bed(st, S.one('tent_air'), 0, ONE, S.g('tent_air') * UP, whole); }
+[5.2].forEach((laugh, i) => { const t = 0.8 + i * ONE, put = (q, s, v, at, pan, k) => st.add(q.one(s, v), t + at, q.g(s) * UP * (k === undefined ? 1 : k), pan);
   put(S, 'show_rope', 1, 0, 0); put(A, 'curtain_up', 1, 0, 0.1); [[0.65, -0.4], [0.95, 0.4], [1.25, 0]].forEach(([at, p], n) => put(S, 'ring_light', n + 1, at, p, 0.45));
   put(S, 'crowd_cheer', 1, 2.2, 0); put(B, 'boss_laugh', 1, laugh, 0.1, 0.7); });
-st.L = st.L.subarray(0, Math.round((2 * ONE) * SR)); st.R = st.R.subarray(0, Math.round((2 * ONE) * SR)); save('opening', st);
+st.L = st.L.subarray(0, Math.round((ONE) * SR)); st.R = st.R.subarray(0, Math.round((ONE) * SR)); save('opening', st);
