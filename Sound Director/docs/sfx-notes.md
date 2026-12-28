@@ -323,3 +323,6 @@ What that showed here, for the next sound:
   larger than the bends beside it. Where it is, begin the loop at another place (a rotation) or go up one quality.
 - **Rock coming down is a slide with stones in it, not stones in a row**: a barrow of limestone tipped out, at 0.42 and 0.55 of its speed, with single stones at 0.4 on top, and its last second nearly empty so that each
   last stone is heard.
+- **A start that runs into a loop** is made at the loop's own scale, of the loop's own strokes, and ends to the sample where the next stroke is the loop's first. The gain follows from the loop's; it is never levelled
+  by ear or by the set. Check it with the packed files and their gains (`work\enginejoin.js`).
+- **The packing cuts about 10 ms off the end of a short file at 24 kHz.** Give it 20 ms of nothing to cut (`apad` in `_small.js`).

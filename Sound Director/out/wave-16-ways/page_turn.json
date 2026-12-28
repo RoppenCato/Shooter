@@ -1,0 +1,13 @@
+{
+  "name": "page_turn",
+  "category": "wave-16-ways",
+  "gain": 0.237,
+  "use": "The Canyon Queen: the hotel's guest book opened (`pulled` with sound `page`), once: the cover laid over at 0.36 s, two leaves. At his hand",
+  "variations": [
+    {
+      "file": "page_turn_1.wav",
+      "seconds": 1.915,
+      "peak_dbfs": -1
+    }
+  ]
+}

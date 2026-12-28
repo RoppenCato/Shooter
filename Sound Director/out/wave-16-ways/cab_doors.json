@@ -1,0 +1,13 @@
+{
+  "name": "cab_doors",
+  "category": "wave-16-ways",
+  "gain": 0.617,
+  "use": "The Noon Train: the cab's two iron doors, once, in the place of gate_open (0.5 s after the key, as that). The leaves strike at 1.45 and 1.79 s. Placed at the doors, reach 20 m",
+  "variations": [
+    {
+      "file": "cab_doors_1.wav",
+      "seconds": 2.138,
+      "peak_dbfs": -1
+    }
+  ]
+}

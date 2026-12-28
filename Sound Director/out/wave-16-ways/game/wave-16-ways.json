@@ -1,0 +1,96 @@
+{
+  "about": "The wave-16-ways sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. All are stored at 24 kHz (\"rate\").",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "engine_start": {
+      "files": [
+        "engine_start_1.ogg"
+      ],
+      "gain": 0.485,
+      "seconds": [
+        5
+      ],
+      "peak_ms": [
+        1890
+      ],
+      "event": "Amber Lake: the steam engine starts, once. Started in the same instant as lever_throw (its steam lets go at 0.33 s). It ends at 5.000 s exactly: there steam_engine begins from its start, at its own gain. Placed as the loop: at the engine, reach 6 m, a third through a wall",
+      "rate": 24000,
+      "hand_ms": 5000
+    },
+    "gate_chains": {
+      "files": [
+        "gate_chains_1.ogg"
+      ],
+      "gain": 0.576,
+      "seconds": [
+        3.965
+      ],
+      "peak_ms": [
+        3346
+      ],
+      "event": "Amber Lake: the malt loft's gate goes up on its chains, heard from the yard, once; best begun with the engine's loop (5 s after the lever), it goes in the loop's own beat. Home at the top at 3.34 s. Placed at the gate, reach 25 m",
+      "rate": 24000
+    },
+    "bolt_draw": {
+      "files": [
+        "bolt_draw_1.ogg",
+        "bolt_draw_2.ogg"
+      ],
+      "gain": 0.544,
+      "seconds": [
+        0.516,
+        0.517
+      ],
+      "peak_ms": [
+        368,
+        381
+      ],
+      "event": "an iron bolt drawn from the inside of a gate, any level: started as he draws it, stopped at 0.36 s; gate_open or door_open 0.34 s after it. At his hand",
+      "rate": 24000
+    },
+    "cab_doors": {
+      "files": [
+        "cab_doors_1.ogg"
+      ],
+      "gain": 0.617,
+      "seconds": [
+        2.138
+      ],
+      "peak_ms": [
+        1813
+      ],
+      "event": "The Noon Train: the cab's two iron doors, once, in the place of gate_open (0.5 s after the key, as that). The leaves strike at 1.45 and 1.79 s. Placed at the doors, reach 20 m",
+      "rate": 24000
+    },
+    "page_turn": {
+      "files": [
+        "page_turn_1.ogg"
+      ],
+      "gain": 0.237,
+      "seconds": [
+        1.915
+      ],
+      "peak_ms": [
+        412
+      ],
+      "event": "The Canyon Queen: the hotel's guest book opened (`pulled` with sound `page`), once: the cover laid over at 0.36 s, two leaves. At his hand",
+      "rate": 24000
+    },
+    "drift_go": {
+      "files": [
+        "drift_go_1.ogg"
+      ],
+      "gain": 0.823,
+      "seconds": [
+        1.997
+      ],
+      "peak_ms": [
+        101
+      ],
+      "event": "Silver Stair: the slide, or a blast, takes the drift before a door (a gate with fall `snow` opens), on top of the slide. Placed at the drift, reach 25 m, never under 0.35",
+      "rate": 24000
+    }
+  }
+}

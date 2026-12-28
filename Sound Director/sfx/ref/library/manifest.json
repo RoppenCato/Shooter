@@ -515,5 +515,22 @@
       "C:\\dev\\SG\\Game Developer\\assets\\sfx\\runes\\NOTES.md"
     ],
     "taken": "2026-12-27"
+  },
+  "book_open_b": {
+    "from": "C:/dev/SG/Sound Director/out/sfx/ui",
+    "set": "ui",
+    "group": "ui",
+    "files": [
+      "book_open_b_1.wav",
+      "book_open_b_2.wav",
+      "book_open_b_3.wav",
+      "book_open_b_4.wav"
+    ],
+    "gain": 0.68,
+    "use": "the Lore Book opening (Robin's B): Kenney's book sounds are about 20 dB louder files than the leather ones, and he heard them so",
+    "read": [
+      "C:\\dev\\SG\\Sound Director\\out\\sfx\\ui\\NOTES.md"
+    ],
+    "taken": "2026-12-28"
   }
 }

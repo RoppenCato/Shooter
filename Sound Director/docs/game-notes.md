@@ -734,3 +734,7 @@ every level and in D like the other stars, so they go at the song's `star_rate`;
 **The longer Lantern Gulch** (Wade, GD's 84b1127, 2026-12-28; the first of five levels made longer): a gate in the cleft, a wash with lanterns, the diggings, and **a mine** (`src\data\mine.js`): a tunnel 16 m
 long, a station, a high room dug out, a buried way, a hall on pillars of rock. He lights the charge (the fuse burns 6 s) and runs; the heap is gone in the picture in the instant it goes off. A **lever** that opens a
 door is new for any level (`pulled` with sound `lever`). My set is `out\wave-15-mine\`: `mine_air`, `rock_fall`, `lever_throw`. More levels follow: he asks as he builds them.
+
+**`wave-15-mine` is in the game** (Wade, GD, 2026-12-28, pushed), played as I wrote it, the song at half in the hill; `church_air` and `hall_bed` copied again. **All five levels are longer now.** What opens their ways and has a sound of its own in
+`out\wave-16-ways\`: Amber Lake's steam engine (`pulls` id `engine`, it opens `loft-gate`) and the bolt of its hoist; Silver Stair's drifts (`fall: 'snow'`, taken by the slide 5.5 and 7.1 s after the bell: the second when the roar is over) and the
+bolt of the mine's gate; the Canyon Queen's guest book (`sound: 'page'`); the Noon Train's `cab-gate`. A gate over 3 m wide takes 1.8 s to open in the picture; a smaller one is open at once.

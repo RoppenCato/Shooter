@@ -1,0 +1,8 @@
+{
+  "engine_start": { "target": -7, "max": 5.1, "use": "Amber Lake: the steam engine starts, once. Started in the same instant as lever_throw (its steam lets go at 0.33 s). It ends at 5.000 s exactly: there steam_engine begins from its start, at its own gain. Placed as the loop: at the engine, reach 6 m, a third through a wall" },
+  "gate_chains": { "target": -7, "max": 4.2, "use": "Amber Lake: the malt loft's gate goes up on its chains, heard from the yard, once; best begun with the engine's loop (5 s after the lever), it goes in the loop's own beat. Home at the top at 3.34 s. Placed at the gate, reach 25 m" },
+  "bolt_draw": { "target": -9, "max": 0.7, "even": true, "use": "an iron bolt drawn from the inside of a gate, any level: started as he draws it, stopped at 0.36 s; gate_open or door_open 0.34 s after it. At his hand" },
+  "cab_doors": { "target": -3, "max": 2.4, "use": "The Noon Train: the cab's two iron doors, once, in the place of gate_open (0.5 s after the key, as that). The leaves strike at 1.45 and 1.79 s. Placed at the doors, reach 20 m" },
+  "page_turn": { "target": -13, "max": 2.1, "use": "The Canyon Queen: the hotel's guest book opened (`pulled` with sound `page`), once: the cover laid over at 0.36 s, two leaves. At his hand" },
+  "drift_go": { "target": -5, "max": 2.4, "use": "Silver Stair: the slide, or a blast, takes the drift before a door (a gate with fall `snow` opens), on top of the slide. Placed at the drift, reach 25 m, never under 0.35" }
+}

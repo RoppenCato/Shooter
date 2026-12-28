@@ -206,8 +206,8 @@ The whole files are in `work\bsb\snow\`; the thirteen that are used, unchanged, 
 | Number | Name | By | Size | Used in |
 | --- | --- | --- | --- | --- |
 | 0212 | Car micheline | gamin | 3.1 MB | not used |
-| 0303 | Grinding Metal Gate #1 | DenisChardonnet | 42 KB | not used |
-| 0304 | Grinding metal gate #2 | DenisChardonnet | 34 KB | not used |
+| 0303 | Grinding Metal Gate #1 | DenisChardonnet | 42 KB | `cab_doors`, `gate_chains`, `bolt_draw` (2026-12-28) |
+| 0304 | Grinding metal gate #2 | DenisChardonnet | 34 KB | `cab_doors` (2026-12-28) |
 | 0322 | Small metal grinding #1 | DavidGreck | 31 KB | not used |
 | 0683 | Grinding metal gate | Joseph Sardin | 645 KB | `ore_brake` |
 | 0857 | Metal grinding #2 | Joseph Sardin | 850 KB | not used |

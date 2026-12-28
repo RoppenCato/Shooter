@@ -1,0 +1,28 @@
+{
+  "name": "book_open_b",
+  "category": "ui",
+  "gain": 0.68,
+  "use": "the Lore Book opening (Robin's B): Kenney's book sounds are about 20 dB louder files than the leather ones, and he heard them so",
+  "variations": [
+    {
+      "file": "book_open_b_1.wav",
+      "seconds": 0.148,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "book_open_b_2.wav",
+      "seconds": 0.153,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "book_open_b_3.wav",
+      "seconds": 0.146,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "book_open_b_4.wav",
+      "seconds": 0.15,
+      "peak_dbfs": -1
+    }
+  ]
+}
