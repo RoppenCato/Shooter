@@ -32,7 +32,7 @@ export default {
   seed: 1117,
   par: 1500,
   sounds: ['wave-15-mine/lever_throw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close', 'wave-16-ways/bolt_draw', 'wave-9-bosses/boss_whistle', 'wave-18-low-water'],
-  ear: { dam: { foot: DAM.face, top: CREST, across: 30, y: G, crack: [G + 2, CREST - 2], belfry: [-8.4, ROOF + 4.6, 68], sluice: [22, 9, DAM.face] } },
+  ear: { dam: { foot: DAM.face, top: CREST, across: 30, y: G, crack: [G + 2, CREST - 2], belfry: [-8.4, ROOF + 4.6, 68], sluice: [22, 9, DAM.face], bridge: { winch: [24.4, ROOF + 1, 42.7], lands: [-6, ROOF, 63.3] } } },
   bounds: BOUNDS,
   spawn: { at: [0, 115], y: 10, yaw: 0 },
   front: { at: [-3.4, 74], y: G + 1.7, yaw: 2, pitch: 6 },

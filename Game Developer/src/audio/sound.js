@@ -1978,8 +1978,13 @@ export function makeSound(opts = {}) {
         const w = placed(g, g.level.ear.dam.sluice, 40);
         if (!sample('sluice_open', { gain: Math.max(0.4, w.k), pan: w.pan })) noise({ dur: 2.5, gain: 0.3, from: 500, to: 120, attack: 0.4 });
       } else if (ev.what === 'then') {
-        // The bridge comes down onto the church's roof (the wood of a scow against a wall, until it has its own).
-        sample('scow_bump', { at: 2.1, gain: 0.8 });
+        // The bridge comes down onto the church's roof: the drum and the ropes at his hands, the blow from over the street when the
+        // picture has it down (2.2 s, src/view/flood.js; Hank, SD cut both to that).
+        const { winch, lands } = g.level.ear.dam.bridge;
+        const w = placed(g, winch, 14);
+        const l = placed(g, lands, 40);
+        sample('bridge_rope', { gain: Math.max(0.3, w.k), pan: w.pan });
+        if (!sample('bridge_land', { at: 2.2, gain: Math.max(0.4, l.k), pan: l.pan })) sample('scow_bump', { at: 2.1, gain: 0.8 });
       }
     },
     drowned: (g, ev) => {

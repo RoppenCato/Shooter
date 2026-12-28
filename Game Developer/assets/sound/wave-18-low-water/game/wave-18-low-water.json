@@ -325,6 +325,34 @@
       ],
       "event": "loaded, 1.5 s: the iron lifted, into the barrel at 0.35, home at 1.0, the hammer back at 1.45 s. At the ear; play it so the last click falls when it can fire",
       "rate": 24000
+    },
+    "bridge_rope": {
+      "files": [
+        "bridge_rope_1.ogg"
+      ],
+      "gain": 0.263,
+      "seconds": [
+        2.739
+      ],
+      "peak_ms": [
+        2140
+      ],
+      "event": "he turns the winch in the saw mill: the catch is knocked out, the drum runs ever faster and two ropes hiss over the boards till the bridge lies at 2.2 s, then the drum runs out. Started with the flood's 'then', placed at the winch, reach 14 m, never under 0.3",
+      "rate": 24000
+    },
+    "bridge_land": {
+      "files": [
+        "bridge_land_1.ogg"
+      ],
+      "gain": 0.692,
+      "seconds": [
+        1.657
+      ],
+      "peak_ms": [
+        25
+      ],
+      "event": "the bridge's end meets the church, 2.2 s after the 'then': the blow at 0, it jumps once at 0.26 s, stones in the water from 0.7 s. Placed where it lands (the church's edge), reach 40 m, never under 0.4",
+      "rate": 24000
     }
   }
 }

@@ -147,6 +147,8 @@ date. A number he has not judged is marked "pending".
 33. **A clue must be seen from where the player stands.** The bubbles that say where Tarr swims were true to life, and from a roof fifteen metres off they were four white dots. Rule: judge a clue at its real distance, in the rain, with the
     fight's own light, before the fight is balanced; the bot does not need to see it, so it will not tell.
 
+34. **Words written for one level.** Who fell into the canyon read "The train went on without you": the page knew that he fell, not out of what. Rule: such words are tied to the level, and each way to lose is tried once in each level.
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
@@ -158,3 +160,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-28: lessons 26 and 27, from the longer levels (the template's mistakes 124 and 125).
 - 2026-12-28: lessons 28 and 29, from Robin's round in the mountain town (the template's mistakes 126 and 127).
 - 2026-12-28: lesson 30, from the graveyard (the template's mistake 128).
+- 2026-12-28: lessons 32 to 34, from the town under the dam, and Hank, SD's rule on sites that ask AI not to fetch (the template's mistakes 129 to 132).
