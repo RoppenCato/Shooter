@@ -750,6 +750,13 @@ against their own colour `#e4dccb`; four painted windows, lit and dark, on every
 **Bitter Wells since 2026-12-28** (four times the ground): 1.0 million triangles before the gate and in the plaza, 1.6 in the town (it was 2.1 before what the rock
 hides was left out: `veil` in the level, `behind` in `view.js`; and fewer plants outside the level: `scatter.out`). What is left to win is in `plants:shade`, one mesh for the whole level.
 
+**The yard** (Virgil, AD, 2026-12-29, commit 4c7f455; `assets/models/yard/yard.js`, built in `view.js`; its `NOTES.md` there): the wagon, trough, well, water tower, hitching rail, hay, fence, privy, tent, campfire, lamppost, lantern and bedroll,
+about 230 of them in eight levels, at the same places and sizes; `YARD` says which kinds `world.js` leaves to it. The circus keeps its own hay, wagons and troughs; the train has none. A wagon's load is dealt by where it stands, or said in the
+level's data (`load`: canvas, lumber, sacks, hay, kegs, bows). My boxes of them are in `archive/view/props-yard.js`. Every level looked at. Picture: 258.
+
+**Counted 2026-12-29 with the yard in** (1920 by 1080, High, four ways at a few places each, the worst): Bitter Wells 1 187 000 in the plaza (the yard is 45 000 of it; the wild plants more than a third), Silver Stair 907 000,
+Canyon Queen 820 000, Paper Circus 816 000, Lantern Gulch 756 000, Amber Lake 727 000, Low Water 719 000, All Souls 655 000. Virgil, AD is asked for fewer far plants in Bitter Wells.
+
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
 him the same day to look for the rest.

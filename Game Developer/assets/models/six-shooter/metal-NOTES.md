@@ -45,3 +45,9 @@ Wade, GD saw it in the crypt and in a cell: by lamplight the metal was darker an
 light from the sky alone, and under ground there is none. Now, where there is little sky, it mirrors a room by its lamplight (the
 second directional light, `room` in viewmodel.js) and keeps nine tenths of its paint. The order of the two lights, sun then room,
 must stay. The street is as it was.
+
+## What is cut into the metal stays dark
+
+Wade, GD saw that the roses on the lady's pistol were gone under the bands. A groove is darker than the metal round it: the paint is
+compared with its own blurred self, and where it is darker no picture lies. It gives back the roses, the vines on both shotguns,
+the buffalo on the scoped rifle and the bison on the heavy revolver, and the damascus barrels show their rings.

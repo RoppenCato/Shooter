@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Batch, chill, makeSkyProbe, skyLit, stepLit, stepped, rgb } from './batch.js';
 import { buildProp, clumpGeometry, rockGeometry, tuftGeometry, BUSH } from './props.js';
+import { YARD } from '../../assets/models/yard/yard.js';
 import { signTexture, grassTexture } from './paint.js';
 import { blockedAt, raycast } from '../sim/collide.js';
 import { makeRng, next, range, hash } from '../sim/rand.js';
@@ -861,7 +862,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   for (const b of level.view.buildings) dressBuilding(batch, b, group, signs, painted, coatOf(level.id, b.id, BARE));
   buildCliffs(batch, level); // Virgil, AD's walls of rock, one for every `cliff` among the props
   const loose = { sage: [], chamisa: [], grass: [] };
-  for (const p of level.view.props) if (!(level.circus && ['hay', 'wagon', 'trough'].includes(p.kind)) && !(land && GROWN.has(p.kind)) && p.kind !== 'cliff' && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
+  for (const p of level.view.props) if (!YARD.has(p.kind) && !(land && GROWN.has(p.kind)) && p.kind !== 'cliff' && !buildProp(batch, p) && loose[p.kind]) loose[p.kind].push(p);
 
   // The lamps and fires: a fitting for each, and the list the lights are dealt from.
   const lit = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.0, 0.85) });

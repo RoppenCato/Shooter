@@ -76,6 +76,7 @@ import signSheet from '../../assets/models/signs/signs.webp?url';
 import SIGNS from '../../assets/models/signs/signs.json';
 import SIGN_PLACES from '../../assets/models/signs/places.js';
 import { makeLow } from '../../assets/models/low/low.js';
+import { makeYard } from '../../assets/models/yard/yard.js';
 import lowSheet from '../../assets/models/low/low.webp?url';
 import LOW from '../../assets/models/low/low.json';
 import { LOWWATER } from '../data/lowwater.js';
@@ -271,6 +272,8 @@ export function createView(canvas, opts = {}) {
   let path = null;
   const low = makeLow({ file: lowSheet, data: LOW, plans: LOWWATER, dress: skyLit }); // the town under the dam: its boards, wallpaper, mud and weed (Virgil, AD)
   let lowTown = null;
+  const yard = makeYard({ skyLit, paint: houses.own }); // wagons, wells, tents and what else stands about, in every level (Virgil, AD)
+  let yards = null;
   let flood = null; // the dam and its water, in a level that has them (src/view/flood.js)
   let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
@@ -434,6 +437,7 @@ export function createView(canvas, opts = {}) {
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (lowTown) { lowTown.dispose(); lowTown = null; }
+      if (yards) { scene.remove(yards.group); yards.dispose(); yards = null; }
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
       if (grand) { scene.remove(grand.group); grand.dispose?.(); grand = null; }
       if (paper) { scene.remove(paper.group); paper.dispose(); paper = null; }
@@ -520,6 +524,8 @@ export function createView(canvas, opts = {}) {
     boards = signs.build(level, { sky: probe, more: SIGN_PLACES[level.id] });
     boards.on = (what, at, strength) => onSign?.(what, at, strength);
     scene.add(boards.group);
+    yards = yard.build(level, { sky: probe, dark }); // null where nothing of it stands
+    if (yards) scene.add(yards.group);
     lowTown = low.build(level, { sky: probe }); // null in every level without its houses
     if (lowTown) {
       lowTown.on = boards.on;
