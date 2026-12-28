@@ -66,7 +66,7 @@ I moved nothing in it: no cliff, no rock, no fire. Should Robin want it longer o
 
 | | asked | is |
 |---|---|---|
-| the mission, all of it | under 60 000 triangles | 59 671: `out` 12 200, `nave` 14 700, `court` 16 200, `hall` 7 200, the rest under 5 000 each. A room is drawn when he is in it or can look in through open doors and arches |
+| the mission, all of it | under 60 000 triangles | 59 605: `out` 12 200, `nave` 14 700, `court` 16 200, `hall` 7 200, the rest under 5 000 each. A room is drawn when he is in it or can look in through open doors and arches |
 | gate, leaves and palisade | under 2 000 | 1 976, three draws |
 | the gully | no more than 20 draws | three draws and two for shadows; 27 000 triangles, hidden from the town |
 | all files | | 359 KB, 86 KB of it the light |
@@ -102,3 +102,14 @@ programs busy). Far fewer triangles, but about 80 more draws. I expect the weak 
 
 - **Robin's eye** on all of it, and on the words TOLL ROAD, 1 DOLLAR A CUP, LINE and WATER.
 - The worst views are in the middle of the town, not up here. If they are too heavy, the houses are the next place to look.
+
+## Afterwards, 2026-12-28: the black squares and the bell
+
+![the front, and the bell in its open arch](bell.jpg)
+
+Wade, GD saw two black squares hanging left of the church. They were the blind of the front window and one for the bell's opening, both drawn round
+the wrong middle. His change put them in their places, but then the bell hung before a black board. It hangs in an open arch, so it gets no blind,
+and no window frame either: the frame's bars ran through the bell from the start, my slip too.
+
+**Take `out.js` and `light.bin` together**, both from `models\mission\`: the shape has some corners less, and the light is counted by corners.
+Counted afterwards: each of the 19 blinds left stands in a pane of glass.

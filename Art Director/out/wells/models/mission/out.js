@@ -63,7 +63,7 @@ export function outside(m, plan, far1, far2) {
 
   // ---- the front
   K.facing(m, 's', CX, 0, FZ, () => front(m));
-  K.facing(m, 's', CX, 0, FZ, () => m.push(0, 0, 0) && K.holesOn(plan, 's', FZ, 1, 12, 4).forEach((h) => { windowOut(m, { ...h }, COL.teal, { band: 0.16 }); blind(far1, h); }) || m.pop());
+  K.facing(m, 's', CX, 0, FZ, () => m.push(0, 0, 0) && K.holesOn(plan, 's', FZ, 1, 12, 4).filter((h) => h.glass).forEach((h) => { windowOut(m, { ...h }, COL.teal, { band: 0.16 }); K.facing(far1, 's', CX, 0, FZ, () => blind(far1, h)); /* the bell hangs in an open arch: no window there */ }) || m.pop());
   gable(m); bell(m);
   // the step before the door, of cut stone
   for (let i = 0; i < 6; i++) { const a = 3.6 + i * (5.8 / 6), t = pick(['#d8bd94', '#cbb08a', '#e0c79e'], i); m.box(a, -0.1, 12, a + 5.8 / 6, 0.1, 13.6, L, { tint: t, faces: 'seuw' }); }
