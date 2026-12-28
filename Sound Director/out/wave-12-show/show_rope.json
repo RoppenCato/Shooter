@@ -1,0 +1,13 @@
+{
+  "name": "show_rope",
+  "category": "wave-12-show",
+  "gain": 0.324,
+  "use": "level 6, the great tent: he pulls the rope that starts the show; placed at the rope. The catch falls 0.62 s in (peak_ms)",
+  "variations": [
+    {
+      "file": "show_rope_1.wav",
+      "seconds": 0.945,
+      "peak_dbfs": -1
+    }
+  ]
+}

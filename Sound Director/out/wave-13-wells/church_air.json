@@ -1,0 +1,13 @@
+{
+  "name": "church_air",
+  "category": "wave-13-wells",
+  "gain": 0.05,
+  "use": "level 1, inside the mission's church and its vestry: a loop of 24 s with one side: play it twice at once, one copy to the left, one to the right started 12 s in and 6 in 100 slower, as the other beds",
+  "variations": [
+    {
+      "file": "church_air_1.wav",
+      "seconds": 24,
+      "peak_dbfs": -1
+    }
+  ]
+}

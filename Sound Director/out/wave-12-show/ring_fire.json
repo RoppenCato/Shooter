@@ -1,0 +1,13 @@
+{
+  "name": "ring_fire",
+  "category": "wave-12-show",
+  "gain": 0.182,
+  "use": "level 6, the great tent: a ring burning, a loop of 8 s; placed at each ring (the nearest two), reach 6 m",
+  "variations": [
+    {
+      "file": "ring_fire_1.wav",
+      "seconds": 8,
+      "peak_dbfs": -1
+    }
+  ]
+}

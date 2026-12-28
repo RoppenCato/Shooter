@@ -1,0 +1,47 @@
+{
+  "part_done": {
+    "target": -14,
+    "max": 1.1,
+    "use": "a level in parts: a part is done (the event part); at the ear, at the song's star_rate as the stars. About 0.4 s after the thing that ended it, so the key's or the lock's own sound comes first"
+  },
+  "star_shot": {
+    "target": -8,
+    "max": 0.85,
+    "even": true,
+    "use": "every level: a ball knocks a hanging star loose (starOut with how hangs); placed at the star, reach 20 m, as the ball arrives. The star_rate too"
+  },
+  "star_land": {
+    "target": -13,
+    "max": 0.7,
+    "even": true,
+    "use": "every level: the star comes down on the floor (starDown); placed there, reach 12 m"
+  },
+  "gate_open": {
+    "target": -6,
+    "max": 2.3,
+    "use": "level 1: the north gate opened, two heavy leaves; placed at the gate. The leaves meet their posts at 1.45 s and at 1.79 s (peak_ms)"
+  },
+  "gate_close": {
+    "target": -6,
+    "max": 1.7,
+    "use": "level 1: the north gate shut; placed at the gate. The leaves meet at 0.84 s and at 1.0 s (peak_ms), then the bar falls"
+  },
+  "church_air": {
+    "target": -27,
+    "max": 24,
+    "loop": true,
+    "use": "level 1, inside the mission's church and its vestry: a loop of 24 s with one side: play it twice at once, one copy to the left, one to the right started 12 s in and 6 in 100 slower, as the other beds"
+  },
+  "court_air": {
+    "target": -20,
+    "max": 24,
+    "loop": true,
+    "use": "level 1, in the mission's court and under its walk: two swallows and the evening air, a loop of 24 s, played twice at once as church_air"
+  },
+  "well_drop": {
+    "target": -19,
+    "max": 1.1,
+    "even": true,
+    "use": "level 1: a drop falls in the well of the court; placed at the well, reach 4 m, every 5 to 12 s by chance, never the same file twice"
+  }
+}

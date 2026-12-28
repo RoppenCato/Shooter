@@ -1,0 +1,23 @@
+{
+  "name": "ring_light",
+  "category": "wave-12-show",
+  "gain": 0.452,
+  "use": "level 6, the great tent: a ring catches fire; placed at the ring. Three files, each a little higher: play them in order, 0.5 s or more apart",
+  "variations": [
+    {
+      "file": "ring_light_1.wav",
+      "seconds": 1.498,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ring_light_2.wav",
+      "seconds": 1.486,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ring_light_3.wav",
+      "seconds": 1.442,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "star_land",
+  "category": "wave-13-wells",
+  "gain": 0.229,
+  "use": "every level: the star comes down on the floor (starDown); placed there, reach 12 m",
+  "variations": [
+    {
+      "file": "star_land_1.wav",
+      "seconds": 0.473,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "star_land_2.wav",
+      "seconds": 0.429,
+      "peak_dbfs": -1
+    }
+  ]
+}

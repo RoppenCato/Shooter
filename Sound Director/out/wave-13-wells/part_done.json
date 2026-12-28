@@ -1,0 +1,13 @@
+{
+  "name": "part_done",
+  "category": "wave-13-wells",
+  "gain": 0.191,
+  "use": "a level in parts: a part is done (the event part); at the ear, at the song's star_rate as the stars. About 0.4 s after the thing that ended it, so the key's or the lock's own sound comes first",
+  "variations": [
+    {
+      "file": "part_done_1.wav",
+      "seconds": 0.916,
+      "peak_dbfs": -1
+    }
+  ]
+}

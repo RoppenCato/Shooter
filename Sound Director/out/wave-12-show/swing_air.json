@@ -1,0 +1,13 @@
+{
+  "name": "swing_air",
+  "category": "wave-12-show",
+  "gain": 0.112,
+  "use": "level 6, the great tent: the air past him on a swing, a loop of 6 s with no gusts; at the ear, louder and quicker with his speed (NOTES.md)",
+  "variations": [
+    {
+      "file": "swing_air_1.wav",
+      "seconds": 6,
+      "peak_dbfs": -1
+    }
+  ]
+}

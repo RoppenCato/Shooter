@@ -1,0 +1,292 @@
+{
+  "about": "The wave-12-show sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-28T09:45:15.923Z",
+  "sounds": {
+    "crowd_bed": {
+      "files": [
+        "crowd_bed_1.wav"
+      ],
+      "seconds": [
+        16
+      ],
+      "loud_db": -14.3,
+      "target_db": -28,
+      "use": "level 6, inside the great tent: the paper audience talking before the show and through it, a loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. Under the song",
+      "loop": true,
+      "gain": 0.06,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -28 dB relative to it"
+    },
+    "crowd_cheer": {
+      "files": [
+        "crowd_cheer_1.wav"
+      ],
+      "seconds": [
+        4.156
+      ],
+      "loud_db": -10.6,
+      "target_db": -9,
+      "use": "level 6, the great tent: the show begins (the rope is pulled); once, about 1.2 s after show_rope, all round him",
+      "gain": 0.351,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "crowd_ooh": {
+      "files": [
+        "crowd_ooh_1.wav",
+        "crowd_ooh_2.wav",
+        "crowd_ooh_3.wav"
+      ],
+      "seconds": [
+        1.309,
+        1.176,
+        1.503
+      ],
+      "loud_db": -11,
+      "target_db": -12,
+      "use": "level 6, the great tent: he goes out on a swing; at most once in 4 s, a file by chance and never the same twice",
+      "gain": 0.26,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "crowd_gasp": {
+      "files": [
+        "crowd_gasp_1.wav",
+        "crowd_gasp_2.wav"
+      ],
+      "seconds": [
+        0.575,
+        0.562
+      ],
+      "loud_db": -10.5,
+      "target_db": -12,
+      "use": "level 6, the great tent: he falls (off a swing or a platform), as he begins to fall; the net's own sound comes after it",
+      "gain": 0.246,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "crowd_clap": {
+      "files": [
+        "crowd_clap_1.wav",
+        "crowd_clap_2.wav"
+      ],
+      "seconds": [
+        3.34,
+        3.355
+      ],
+      "loud_db": -11.9,
+      "target_db": -12,
+      "use": "level 6, the great tent: an act is done (he has come through a ring and stands on the next platform)",
+      "gain": 0.289,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "show_rope": {
+      "files": [
+        "show_rope_1.wav"
+      ],
+      "seconds": [
+        0.945
+      ],
+      "loud_db": -10.9,
+      "target_db": -10,
+      "use": "level 6, the great tent: he pulls the rope that starts the show; placed at the rope. The catch falls 0.62 s in (peak_ms)",
+      "gain": 0.324,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -10 dB relative to it"
+    },
+    "ring_light": {
+      "files": [
+        "ring_light_1.wav",
+        "ring_light_2.wav",
+        "ring_light_3.wav"
+      ],
+      "seconds": [
+        1.498,
+        1.486,
+        1.442
+      ],
+      "loud_db": -10.8,
+      "target_db": -7,
+      "use": "level 6, the great tent: a ring catches fire; placed at the ring. Three files, each a little higher: play them in order, 0.5 s or more apart",
+      "gain": 0.452,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    },
+    "ring_fire": {
+      "files": [
+        "ring_fire_1.wav"
+      ],
+      "seconds": [
+        8
+      ],
+      "loud_db": -11.4,
+      "target_db": -15.5,
+      "use": "level 6, the great tent: a ring burning, a loop of 8 s; placed at each ring (the nearest two), reach 6 m",
+      "loop": true,
+      "gain": 0.182,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15.5 dB relative to it"
+    },
+    "ring_burn": {
+      "files": [
+        "ring_burn_1.wav",
+        "ring_burn_2.wav"
+      ],
+      "seconds": [
+        0.452,
+        0.443
+      ],
+      "loud_db": -12,
+      "target_db": -9,
+      "use": "level 6, the great tent: the fire burns him; at the ear",
+      "gain": 0.412,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "winch": {
+      "files": [
+        "winch_1.wav"
+      ],
+      "seconds": [
+        3
+      ],
+      "loud_db": -14.3,
+      "target_db": -12,
+      "use": "level 6, the great tent: the swings let down from the roof, a loop of 3 s for as long as they move; placed high over the ring. winch_stop ends it",
+      "loop": true,
+      "gain": 0.38,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "winch_stop": {
+      "files": [
+        "winch_stop_1.wav"
+      ],
+      "seconds": [
+        0.524
+      ],
+      "loud_db": -11.7,
+      "target_db": -9,
+      "use": "level 6, the great tent: the swings are down; the moment winch ends, at the same place",
+      "gain": 0.398,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "swing_take": {
+      "files": [
+        "swing_take_1.wav",
+        "swing_take_2.wav"
+      ],
+      "seconds": [
+        0.493,
+        0.458
+      ],
+      "loud_db": -10.8,
+      "target_db": -13,
+      "use": "level 6, the great tent: his hands on the bar; at the ear",
+      "gain": 0.227,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
+    },
+    "swing_creak": {
+      "files": [
+        "swing_creak_1.wav",
+        "swing_creak_2.wav",
+        "swing_creak_3.wav",
+        "swing_creak_4.wav"
+      ],
+      "seconds": [
+        0.886,
+        0.926,
+        0.954,
+        0.815
+      ],
+      "loud_db": -11.4,
+      "target_db": -15,
+      "use": "level 6, the great tent: the ropes as he goes through the lowest point, one a pass; files 1 and 3 on the way out, 2 and 4 on the way back; at the ear",
+      "gain": 0.193,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -15 dB relative to it"
+    },
+    "swing_air": {
+      "files": [
+        "swing_air_1.wav"
+      ],
+      "seconds": [
+        6
+      ],
+      "loud_db": -11.2,
+      "target_db": -19.5,
+      "use": "level 6, the great tent: the air past him on a swing, a loop of 6 s with no gusts; at the ear, louder and quicker with his speed (NOTES.md)",
+      "loop": true,
+      "gain": 0.112,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19.5 dB relative to it"
+    },
+    "swing_let": {
+      "files": [
+        "swing_let_1.wav",
+        "swing_let_2.wav"
+      ],
+      "seconds": [
+        0.317,
+        0.328
+      ],
+      "loud_db": -10,
+      "target_db": -14,
+      "use": "level 6, the great tent: he lets go of the bar; at the ear",
+      "gain": 0.184,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -14 dB relative to it"
+    },
+    "net_catch": {
+      "files": [
+        "net_catch_1.wav",
+        "net_catch_2.wav"
+      ],
+      "seconds": [
+        1.017,
+        0.943
+      ],
+      "loud_db": -14.3,
+      "target_db": -8,
+      "use": "level 6, the great tent: the net catches him; at the ear, as he touches it",
+      "gain": 0.603,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "tent_air": {
+      "files": [
+        "tent_air_1.wav"
+      ],
+      "seconds": [
+        20
+      ],
+      "loud_db": -10.9,
+      "target_db": -27.5,
+      "use": "level 6, inside the great tent: its own air, a loop of 20 s with one side: play it twice at once as crowd_bed, the second copy 10 s in",
+      "loop": true,
+      "gain": 0.043,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -27.5 dB relative to it"
+    },
+    "act_drum": {
+      "files": [
+        "act_drum_1.wav"
+      ],
+      "seconds": [
+        2.677
+      ],
+      "loud_db": -11.9,
+      "target_db": -7,
+      "use": "level 6, the great tent (not asked for): the drummer marks an act done; a roll of 1.2 s, then the big drum and a cymbal (peak_ms). At the ear or at the ringside; crowd_clap starts on the drum",
+      "gain": 0.513,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
+    }
+  }
+}

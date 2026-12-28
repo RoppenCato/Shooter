@@ -1,0 +1,105 @@
+{
+  "crowd_bed": {
+    "target": -28,
+    "max": 16,
+    "loop": true,
+    "use": "level 6, inside the great tent: the paper audience talking before the show and through it, a loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. Under the song"
+  },
+  "crowd_cheer": {
+    "target": -9,
+    "max": 4.3,
+    "use": "level 6, the great tent: the show begins (the rope is pulled); once, about 1.2 s after show_rope, all round him"
+  },
+  "crowd_ooh": {
+    "target": -12,
+    "max": 1.7,
+    "even": true,
+    "use": "level 6, the great tent: he goes out on a swing; at most once in 4 s, a file by chance and never the same twice"
+  },
+  "crowd_gasp": {
+    "target": -12,
+    "max": 1.1,
+    "even": true,
+    "use": "level 6, the great tent: he falls (off a swing or a platform), as he begins to fall; the net's own sound comes after it"
+  },
+  "crowd_clap": {
+    "target": -12,
+    "max": 3.6,
+    "even": true,
+    "use": "level 6, the great tent: an act is done (he has come through a ring and stands on the next platform)"
+  },
+  "show_rope": {
+    "target": -10,
+    "max": 1.2,
+    "use": "level 6, the great tent: he pulls the rope that starts the show; placed at the rope. The catch falls 0.62 s in (peak_ms)"
+  },
+  "ring_light": {
+    "target": -7,
+    "max": 1.7,
+    "use": "level 6, the great tent: a ring catches fire; placed at the ring. Three files, each a little higher: play them in order, 0.5 s or more apart"
+  },
+  "ring_fire": {
+    "target": -15.5,
+    "max": 8,
+    "loop": true,
+    "use": "level 6, the great tent: a ring burning, a loop of 8 s; placed at each ring (the nearest two), reach 6 m"
+  },
+  "ring_burn": {
+    "target": -9,
+    "max": 0.6,
+    "even": true,
+    "use": "level 6, the great tent: the fire burns him; at the ear"
+  },
+  "winch": {
+    "target": -12,
+    "max": 3,
+    "loop": true,
+    "use": "level 6, the great tent: the swings let down from the roof, a loop of 3 s for as long as they move; placed high over the ring. winch_stop ends it"
+  },
+  "winch_stop": {
+    "target": -9,
+    "max": 1,
+    "use": "level 6, the great tent: the swings are down; the moment winch ends, at the same place"
+  },
+  "swing_take": {
+    "target": -13,
+    "max": 0.65,
+    "even": true,
+    "use": "level 6, the great tent: his hands on the bar; at the ear"
+  },
+  "swing_creak": {
+    "target": -15,
+    "max": 1.1,
+    "even": true,
+    "use": "level 6, the great tent: the ropes as he goes through the lowest point, one a pass; files 1 and 3 on the way out, 2 and 4 on the way back; at the ear"
+  },
+  "swing_air": {
+    "target": -19.5,
+    "max": 6,
+    "loop": true,
+    "use": "level 6, the great tent: the air past him on a swing, a loop of 6 s with no gusts; at the ear, louder and quicker with his speed (NOTES.md)"
+  },
+  "swing_let": {
+    "target": -14,
+    "max": 0.6,
+    "even": true,
+    "use": "level 6, the great tent: he lets go of the bar; at the ear"
+  },
+  "net_catch": {
+    "target": -8,
+    "max": 1.25,
+    "even": true,
+    "use": "level 6, the great tent: the net catches him; at the ear, as he touches it"
+  },
+  "tent_air": {
+    "target": -27.5,
+    "max": 20,
+    "loop": true,
+    "use": "level 6, inside the great tent: its own air, a loop of 20 s with one side: play it twice at once as crowd_bed, the second copy 10 s in"
+  },
+  "act_drum": {
+    "target": -7,
+    "max": 2.8,
+    "use": "level 6, the great tent (not asked for): the drummer marks an act done; a roll of 1.2 s, then the big drum and a cymbal (peak_ms). At the ear or at the ringside; crowd_clap starts on the drum"
+  }
+}

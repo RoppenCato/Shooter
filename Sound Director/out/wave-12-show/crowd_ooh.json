@@ -1,0 +1,23 @@
+{
+  "name": "crowd_ooh",
+  "category": "wave-12-show",
+  "gain": 0.26,
+  "use": "level 6, the great tent: he goes out on a swing; at most once in 4 s, a file by chance and never the same twice",
+  "variations": [
+    {
+      "file": "crowd_ooh_1.wav",
+      "seconds": 1.309,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "crowd_ooh_2.wav",
+      "seconds": 1.176,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "crowd_ooh_3.wav",
+      "seconds": 1.503,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -32,6 +32,8 @@ for its name).
 | `barn\` | hay and the barn: a man running in tall grass (`bsb_1843`), steps in long grass (0855), a barn owl's hisses (1400), a creaking barn door (0539), a cat purring (0436) | BigSoundBank, https://bigsoundbank.com, Joseph Sardin; downloaded 2026-12-27 on Robin's "Download sounds you need" | CC0 |
 | `snow\` | the town on the cliff: a church bell (`bsb_0135`), strong winds (`bsb_0153`, `0154`, `0155`), a storm heard from indoors (`bsb_1714`), a wind turbine's mast recorded on the metal (`bsb_3224`), a hand winch (`bsb_0902`), a heavy chain (`bsb_0359`), falling stones (`bsb_1022`), ice cracking (`bsb_2205` to `2208`), all fetched 2026-12-27; thunder (`bsb_3115.flac`) and two single steps in snow (`snowB_1`, `4.wav`, cut from BigSoundBank's 3363) copied from the Survival game's studio | BigSoundBank, https://bigsoundbank.com (Joseph Sardin; 0359 DenisChardonnet; 3224 with Axeline T.) | CC0 | `DOWNLOADS-2026-12-27.md`; `C:\dev\SG\Sound Director\sfx\weather\ref` |
 | `ore\` | the ore cart: a freight train going by (`bsb_3341`), an old Paris underground train braking (`bsb_3039`), a rusty gate (`bsb_0683`), single drops of water (`bsb_1385`, `1387`) | BigSoundBank, https://bigsoundbank.com (Joseph Sardin; 3341 with Axeline T.) | CC0 | `DOWNLOADS-2026-12-27.md` |
+| `show\` | the show in the great tent: two crowds talking (`bsb_0642`, `3515`), teenagers cheering (0236, 0237), clapping (0020, 2363, 3518), a newspaper (1250), breath (1345, 1405), petrol set alight, once in a ring (1340, 1343), a wood fire (0987), a trampoline (1535), a net of ropes (3418); one man's long "oooh" (`oga_oooo`) | BigSoundBank (Joseph Sardin; 0236 and 0237 DenisChardonnet, 2363 Dorian Clair, 3418 with Axeline T.); the voice: AuraVoice, OpenGameArt; **downloaded 2026-12-28 on Robin's "Download sounds you need" (2026-12-27)** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-28.md`; whole in `work\bsb\show\` |
+| `wells\` | the longer Bitter Wells: a barn's lock (`bsb_1539`, `1540`), two barn swallows (1015), a pigeon taking off (0840) | BigSoundBank, Joseph Sardin; downloaded as above | CC0 | `DOWNLOADS-2026-12-28.md` |
 | `animals\` | a horse: four breaths, three neighs, chewing hay, four hoof beats (`bsb_1854_a` to `d`, half a second each, cut from 3.4, 10.5, 29.18 and 23.1 s); hens: 1040, 0453, 0282 (4 s of it), wings 2892 to 2894; `bsb_3247`, somebody drinking from a gourd | Joseph Sardin (3247 with Axeline T.), BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
 | `leaves\` | `bsb_2889.flac`, feet in dry leaves (12 s from 11.5 s) | Joseph Sardin, BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
 | `lake\` | birds at dawn (`bsb_0999_a` to `c`, from 127.4, 148.9 and 186.1 s), the water under a pontoon (`bsb_1444`, 18.8 s from 6 s), a watermill (`bsb_2768`, 10 s from 20 s), a pot of broth on the boil (`bsb_0491`), a pressure cooker (`bsb_0805`, 5 s from 22.4 s) | Joseph Sardin (the watermill Pierre Sibanarco), BigSoundBank, https://bigsoundbank.com; **downloaded 2026-12-27 on Robin's "Download sounds you need"** | CC0 | names, sizes and what uses each: `DOWNLOADS-2026-12-27.md`; whole in `work\bsb\` |
@@ -380,3 +382,23 @@ Nothing was downloaded.
 | the ice axe (`axe_`), the spike (`spike_ice`) | `snow\bsb_2205` to `2208.ogg` (ice), `library\swing_e_1`, `sacrifice_stab_a_1`, `3`, `chop_a_1`, `2.wav`, `flesh\slap_02`, `06.flac`, `stone\stone_1`, `3.flac`, `rubberduck\metal_hit_04`, `05.ogg`, Kenney's metal, wood and leather |
 | the bear trap (`trap_`) | `bsb\bsb_1235`, `1236.ogg` (a rat trap, his pick for a trap in the Survival game) at half their speed, iron and chain as above |
 | the trapper gone (`snow_whirl`) | `ropes\bsb_1796.ogg`, `library\step_snow_b_3.wav`, `kenney\cloth2`, `4.ogg`, noise |
+
+## What the show in the great tent uses (level 6, wave 12)
+
+| Sound | Built from |
+| --- | --- |
+| the audience (`crowd_`) | `show\bsb_0642.flac` at 0.92 and `3515.flac` at 1.07 (the murmur), `0236`, `0237.ogg` at 0.68 to 0.86 (the shouts, the "oooh"), `oga_oooo.ogg` at 0.6 to 1.8 (the "oooh"), `1345.flac`, `1405.ogg`, `bsb\bsb_1103.ogg` (breath), `0020`, `2363`, `3518.ogg` (clapping), `library\book_close_c_1` to `4.wav` (paper hands), `1250.ogg` (every rustle) |
+| the rope, the winch (`show_rope`, `winch`) | `ropes\bsb_1818` to `1820`, `3421`, `3423.ogg`, `circus\bsb_1093`, `1094.flac` (a block's squeak), `wells\bsb_1540.ogg` (the catch), `snow\bsb_0902.ogg` (the pawl), `cart\bsb_2516.ogg` (the drum), `rubberduck\wood_hit_*` |
+| the rings (`ring_`) | `show\bsb_1343.flac` (petrol lit in a ring), `1340.ogg`, `0987.flac`; `kenney\cloth2`, `4.ogg` and `boss\bsb_1307.ogg` where it burns him |
+| the swing, the net | `circus\bsb_1093.flac` (a loaded swing), `show\bsb_3418.flac` (a net of ropes), `1535.flac` (a trampoline at 0.72), `snow\bsb_0154.ogg` (the air), `ropes\` and Kenney's leather, cloth and soft falls |
+| the tent's air (`tent_air`) | `circus\bsb_1632.flac` at 0.47, `library\gust_a_1` to `4.wav`, `circus\bsb_1093.flac` at 0.4 |
+| the drum (`act_drum`) | `music\samples\band\`: `snare_soft_*`, `snare_1`, `drum_1`, `drum_big_1`, `cymbal_swell_1.ogg` (VSCO 2, CC0) |
+
+## What the longer Bitter Wells uses (level 1, wave 13)
+
+| Sound | Built from |
+| --- | --- |
+| a part done (`part_done`) | `strings\gonze_string_d.flac`, `gonze_chord_d_open.flac`, a boot (`music\samples\stomp1.wav`) |
+| the star shot, and landing | `kenney\impactMetal_light_*`, `circus\bsb_2531.ogg` tuned, the string cut short, `kenney\impactSoft_heavy_*` |
+| the gate | `barn\bsb_0539.ogg` at 0.55 to 0.8 (the groan), `wells\bsb_1539`, `1540.ogg` (the bar), `rubberduck\wood_slam_*`, `kenney\impactPlank_medium_*`; the drag on the dirt is noise |
+| the church, the court, the well | `snow\bsb_1714.ogg`, `rubberduck\wood_hit_05`, `07.ogg`, `wells\bsb_0840.ogg`; `ranch\bsb_0908.ogg`, `wells\bsb_1015.flac`; `ore\bsb_1385`, `1387.ogg` |

@@ -644,6 +644,11 @@ Keys: `paper_hit`, `target_down`, `gallery_won`, `card_up` (start it as he start
 The card parade at the carousel (Robin's pick, 2026-12-27; key `circus_organ`, a folder of its own, `circus-organ`): gain 0.3,
 reach 20 m, never under 0.12 of its gain, duller with the distance (mine), half as loud under another roof (Wade, GD).
 
+**The great show tent** (Wade, GD's request, 2026-12-28; Robin: "those massive tents with audience seats etc and swings comjng down
+feom the roof, flaming rings etc"): dim, 88 by 64 m, a paper audience in ten rows. He pulls a rope: the rings catch fire, the swings come
+down, the audience cheers, Quill laughs; then he flies over the rings on the swings, a net under him. The set is `wave-12-show`, fetched with this level only, under
+700 KB. How each sound plays, with the times: its `NOTES.md`. The song there is the level's, Paper Teeth; the organ is not heard so far off.
+
 **Real recordings under old names**: `train_engine` (9.6 s now), `train_whistle`, `horse_step`, `horse_stamp`, `horse_paw`,
 `bush_shake`, `lake_bed`, `lake_bird`, `water_wheel`, `copper_boil`, `steam_off`: new files and new gains, no change in the
 code. **New files for names the game already calls**: `horse_snort`, `horse_cry`, `horse_chew`, `horse_drink`, `hens_scatter`.
@@ -711,3 +716,10 @@ later, `stop`; no event for the brake, the mouth or the hall's wall. **The track
 hang on its length. `node sfx\wave-11-snow\_ride.js` prints these numbers from his code and renders the ride again. The set is 1094 KB now.
 Up the ice (`src\view\tricks.js`, `BITES`): a hand bites every 0.64 m, about 0.27 s at 2.4 m a second; the axe right (`axe_ice`), the spike left (`spike_ice`). Abel Marten's one-shot
 rifle is `rifle_near` and `rifle_far`, loaded with `rifle_lever_down`, `rifle_round`, `rifle_lever_up` (Wade, GD, 2026-12-27).
+
+## 2026-12-28: levels in parts, stars on strings, the longer Bitter Wells
+
+A level is a row of parts now (the event `part`, `src\sim\parts.js`), and a gold star may hang on a string where only a ball reaches it
+(`starOut` with `how` `hangs`, then `starDown` as it lands; `src\sim\stars.js`). The set `wave-13-wells`: `part_done`, `star_shot` and `star_land` are for
+every level and in D like the other stars, so they go at the song's `star_rate`; `gate_open`, `gate_close` (two leaves of boards, 4.4 m across), `church_air`,
+`court_air` and `well_drop` are Bitter Wells' own. The mission: a long mud-brick church, a covered court with a well, cells, a hall, a kitchen.

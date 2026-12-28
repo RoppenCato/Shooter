@@ -1,0 +1,13 @@
+{
+  "name": "winch_stop",
+  "category": "wave-12-show",
+  "gain": 0.398,
+  "use": "level 6, the great tent: the swings are down; the moment winch ends, at the same place",
+  "variations": [
+    {
+      "file": "winch_stop_1.wav",
+      "seconds": 0.524,
+      "peak_dbfs": -1
+    }
+  ]
+}

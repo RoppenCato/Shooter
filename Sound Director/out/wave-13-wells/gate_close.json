@@ -1,0 +1,13 @@
+{
+  "name": "gate_close",
+  "category": "wave-13-wells",
+  "gain": 0.525,
+  "use": "level 1: the north gate shut; placed at the gate. The leaves meet at 0.84 s and at 1.0 s (peak_ms), then the bar falls",
+  "variations": [
+    {
+      "file": "gate_close_1.wav",
+      "seconds": 1.387,
+      "peak_dbfs": -1
+    }
+  ]
+}

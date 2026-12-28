@@ -1,0 +1,18 @@
+{
+  "name": "ring_burn",
+  "category": "wave-12-show",
+  "gain": 0.412,
+  "use": "level 6, the great tent: the fire burns him; at the ear",
+  "variations": [
+    {
+      "file": "ring_burn_1.wav",
+      "seconds": 0.452,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "ring_burn_2.wav",
+      "seconds": 0.443,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+# What was downloaded on 28 December 2026 (Hank, SD)
+
+**On Robin's word of the day before, in his chat with Hank, SD: "Download sounds you need"** (Robin, 2026-12-27). I take it as his yes for the
+sounds a new request needs, as long as they are free, need no sign-in and are listed for him; he can take it back with a word.
+
+34 recordings, 37.2 MB. 33 are from BigSoundBank (https://bigsoundbank.com), each from `https://bigsoundbank.com/UPLOAD/ogg/<number>.ogg`; one is from
+OpenGameArt. **Licence: CC0 all of them, free for any use, no credit needed**, read on each one's own page. No sign-in and nothing accepted. The whole
+files are kept in `work\bsb\show\`, `work\bsb\gate\` and `work\oga-ooh\` on this PC (not in the repository); the parts a sound uses are in `show\` and
+`wells\` beside this file (the long ones cut and stored as FLAC).
+
+## The show in the great tent
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0019 | Applause: 150 People | Joseph Sardin | 862 KB | not used |
+| 0020 | Applause: 300 people | Joseph Sardin | 952 KB | `crowd_cheer` |
+| 0057 | Gas stove #1 | Joseph Sardin | 578 KB | not used |
+| 0236 | Shouts and Applauses of Teens #1 | DenisChardonnet | 137 KB | `crowd_cheer`, `crowd_ooh` |
+| 0237 | Shouts and Applauses of Teens #2 | DenisChardonnet | 183 KB | `crowd_cheer`, `crowd_ooh` |
+| 0642 | Intermission at the Palace Theater | Joseph Sardin | 4.9 MB | `crowd_bed` |
+| 0669 | Newspaper page | Joseph Sardin | 3.2 MB | not used |
+| 0670 | Newspaper ball | Joseph Sardin | 1.4 MB | not used |
+| 0684 | Walla Group: Averages Discussions | Joseph Sardin | 3.1 MB | not used |
+| 0987 | Big Branching Fire #1 | Joseph Sardin | 1.4 MB | `ring_light`, `ring_fire` |
+| 1250 | News paper, pages | Joseph Sardin | 865 KB | everything of paper in the audience |
+| 1251 | News Paper, Manipulations | Joseph Sardin | 1.8 MB | not used |
+| 1340 | Gasoline fire #1 | Joseph Sardin | 341 KB | `ring_light`, `ring_fire`, `ring_burn` |
+| 1341 | Gasoline Fire #2 | Joseph Sardin | 912 KB | not used |
+| 1343 | Gasoline fire #4 | Joseph Sardin | 3.1 MB | `ring_light`, `ring_fire` |
+| 1345 | Breathless Woman | Joseph Sardin | 2.1 MB | `crowd_gasp` |
+| 1405 | Sigh by the Mouth | Joseph Sardin | 162 KB | `crowd_ooh`, `crowd_gasp` |
+| 1535 | Trampoline | Joseph Sardin | 960 KB | `net_catch` |
+| 1765 | Applause #1 | Joseph Sardin | 361 KB | not used |
+| 2363 | Applause #1 | Dorian Clair | 71 KB | `crowd_clap` |
+| 3417 | Rope | Joseph Sardin, Axeline T. | 2.5 MB | not used |
+| 3418 | Rope #2 | Joseph Sardin, Axeline T. | 1.4 MB | `swing_creak`, `net_catch`, `tent_air` |
+| 3419 | Rope #3 | Joseph Sardin, Axeline T. | 2.2 MB | not used |
+| 3515 | Crowd of 50-60 People #1 | Joseph Sardin | 1.5 MB | `crowd_bed` |
+| 3518 | Applause from 40 People #2 | Joseph Sardin | 150 KB | `crowd_clap` |
+| 3522 | Applause from 40 People #6 | Joseph Sardin | 242 KB | not used |
+| 3534 | Surprise Exclamation | Joseph Sardin, Axeline T. | 26 KB | not used |
+
+One more, from OpenGameArt (https://opengameart.org/content/oooooooooooooo): `oooooooooo.ogg`, "OoOoOoOoOoOoOo", one man's long "oooh", by AuraVoice, CC0, 50 KB;
+used in `crowd_ooh` and `crowd_gasp` (`show\oga_oooo.ogg`).
+
+## The longer Bitter Wells
+
+| Number | Name | By | Size | Used in |
+| --- | --- | --- | --- | --- |
+| 0306 | Long creaking door | DenisChardonnet | 235 KB | not used |
+| 0476 | Flight of a pigeon | Joseph Sardin | 172 KB | not used |
+| 0840 | Flight of a Pigeon | Joseph Sardin | 69 KB | `church_air` |
+| 1015 | Swallows #1 | Joseph Sardin | 1.1 MB | `court_air` |
+| 1539 | Barn lock, unlocking | Joseph Sardin | 87 KB | `gate_open` |
+| 1540 | Barn lock, locking | Joseph Sardin | 76 KB | `gate_close`, `show_rope`, `winch_stop` |
+
+## Looked for and not found
+
+A crowd that says "oooh" or draws its breath, free and without a sign-in. What there is asks for a sign-in (Freesound), a credit line
+(CC BY) or money; none was taken.

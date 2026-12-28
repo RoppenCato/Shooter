@@ -1,0 +1,28 @@
+{
+  "name": "swing_creak",
+  "category": "wave-12-show",
+  "gain": 0.193,
+  "use": "level 6, the great tent: the ropes as he goes through the lowest point, one a pass; files 1 and 3 on the way out, 2 and 4 on the way back; at the ear",
+  "variations": [
+    {
+      "file": "swing_creak_1.wav",
+      "seconds": 0.886,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swing_creak_2.wav",
+      "seconds": 0.926,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swing_creak_3.wav",
+      "seconds": 0.954,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swing_creak_4.wav",
+      "seconds": 0.815,
+      "peak_dbfs": -1
+    }
+  ]
+}

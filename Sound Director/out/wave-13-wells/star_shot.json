@@ -1,0 +1,18 @@
+{
+  "name": "star_shot",
+  "category": "wave-13-wells",
+  "gain": 0.389,
+  "use": "every level: a ball knocks a hanging star loose (starOut with how hangs); placed at the star, reach 20 m, as the ball arrives. The star_rate too",
+  "variations": [
+    {
+      "file": "star_shot_1.wav",
+      "seconds": 0.729,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "star_shot_2.wav",
+      "seconds": 0.76,
+      "peak_dbfs": -1
+    }
+  ]
+}

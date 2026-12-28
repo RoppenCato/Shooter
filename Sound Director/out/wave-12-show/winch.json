@@ -1,0 +1,13 @@
+{
+  "name": "winch",
+  "category": "wave-12-show",
+  "gain": 0.38,
+  "use": "level 6, the great tent: the swings let down from the roof, a loop of 3 s for as long as they move; placed high over the ring. winch_stop ends it",
+  "variations": [
+    {
+      "file": "winch_1.wav",
+      "seconds": 3,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "crowd_clap",
+  "category": "wave-12-show",
+  "gain": 0.289,
+  "use": "level 6, the great tent: an act is done (he has come through a ring and stands on the next platform)",
+  "variations": [
+    {
+      "file": "crowd_clap_1.wav",
+      "seconds": 3.34,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "crowd_clap_2.wav",
+      "seconds": 3.355,
+      "peak_dbfs": -1
+    }
+  ]
+}

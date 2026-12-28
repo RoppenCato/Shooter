@@ -1,0 +1,18 @@
+{
+  "name": "swing_take",
+  "category": "wave-12-show",
+  "gain": 0.227,
+  "use": "level 6, the great tent: his hands on the bar; at the ear",
+  "variations": [
+    {
+      "file": "swing_take_1.wav",
+      "seconds": 0.493,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swing_take_2.wav",
+      "seconds": 0.458,
+      "peak_dbfs": -1
+    }
+  ]
+}

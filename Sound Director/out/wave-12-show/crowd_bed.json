@@ -1,0 +1,13 @@
+{
+  "name": "crowd_bed",
+  "category": "wave-12-show",
+  "gain": 0.06,
+  "use": "level 6, inside the great tent: the paper audience talking before the show and through it, a loop of 16 s with one side: play it twice at once, one copy to the left, one to the right started 8 s in and 6 in 100 slower. Under the song",
+  "variations": [
+    {
+      "file": "crowd_bed_1.wav",
+      "seconds": 16,
+      "peak_dbfs": -1
+    }
+  ]
+}

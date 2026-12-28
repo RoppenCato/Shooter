@@ -1,0 +1,18 @@
+{
+  "name": "swing_let",
+  "category": "wave-12-show",
+  "gain": 0.184,
+  "use": "level 6, the great tent: he lets go of the bar; at the ear",
+  "variations": [
+    {
+      "file": "swing_let_1.wav",
+      "seconds": 0.317,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "swing_let_2.wav",
+      "seconds": 0.328,
+      "peak_dbfs": -1
+    }
+  ]
+}

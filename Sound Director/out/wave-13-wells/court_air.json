@@ -1,0 +1,13 @@
+{
+  "name": "court_air",
+  "category": "wave-13-wells",
+  "gain": 0.083,
+  "use": "level 1, in the mission's court and under its walk: two swallows and the evening air, a loop of 24 s, played twice at once as church_air",
+  "variations": [
+    {
+      "file": "court_air_1.wav",
+      "seconds": 24,
+      "peak_dbfs": -1
+    }
+  ]
+}

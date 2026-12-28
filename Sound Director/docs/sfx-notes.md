@@ -306,3 +306,15 @@ What that showed here, for the next sound:
   of the set again. Put the untouched ones back (`git checkout -- <the files>`) so the game sees only what changed.
 - **BigSoundBank's files**: `https://bigsoundbank.com/UPLOAD/ogg/<number, four digits>.ogg`. Cut with the kit, not with ffmpeg's `-ss`
   (its cuts in these OGGs are not exact).
+
+## Crowds, fire and closed loops (learnt 2026-12-28, the show in the great tent)
+
+- **A limiter is not a waveshaper.** To take the peaks off a flapping canvas, a `tanh` on the samples made square waves of it (steps of 0.39). A
+  gain that looks a few milliseconds ahead and comes down over the peak keeps the wave (`tame` in `sfx\wave-12-show\build.js`).
+- **Everything done to a loop after it is closed is done to the loop with itself before and after it** (`round`), then the middle is kept: a filter, a limiter or a
+  resampling that begins at the loop's first sample leaves a step at the join. Measure the join on the packed file too, against the steps inside.
+- **A crowd that says one thing** ("oooh") is not to be had free. One voice at twenty-two pitches, each with its own start and its own slope, over a real crowd's shout with the
+  top taken off, measures as one. Whether it sounds as one is for Robin's ear.
+- **No word can be made out** when two crowds lie over each other at two speeds, low-passed; one crowd alone still says words.
+- **A petrol fire in a ring** has its whoomp and its burning in one file (BigSoundBank 1343); the whoomp is under 250 Hz, so a phone shows it as a breath.
+- **A sound that must come where a body weighs most** (a creak on a swing) is a sound a pass, not part of a loop whose speed is bent.
