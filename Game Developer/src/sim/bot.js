@@ -164,7 +164,11 @@ export function botInput(g, bot, dt) {
         // (Not while he stands on a bed or a stove himself: he steps down from it first, and then looks again. He
         // stood on a bed's footboard for nine minutes and gave the star up every 25 seconds, 2026-12-27.)
         if (!bot.path && goal.id && !(p.onGround && stepDown(g))) bot.avoid[goal.id] = g.t + 25;
-        if (!bot.path && goal.door) (bot.flip ??= {})[goal.door] = !bot.flip[goal.door];
+        if (!bot.path && goal.door) {
+          // From neither side: another door the same key opens may be nearer (a train's car has one at each end).
+          if (bot.flip?.[goal.door]) bot.avoid[goal.door] = g.t + 15;
+          (bot.flip ??= {})[goal.door] = !bot.flip[goal.door];
+        }
         // The way-finder ends at the nearest place it can walk to. A thing whose way ends somewhere else lies
         // up a ladder, behind a hidden door or on a roof: not for him (a man is still walked up to and shot
         // from below). Without this he spent his ten minutes under boxes on the wing's roof (2026-12-27).
@@ -552,7 +556,7 @@ function chooseGoal(g, bot) {
   // on the side a house's door looks out of, else on one side of its leaf; when no way is found to that side,
   // the other is tried (`bot.flip`). The door's own square is shut to way-finding while it is locked.
   for (const d of g.doors) {
-    if (!d.locked || !g.keys[d.locked]) continue;
+    if (!d.locked || !g.keys[d.locked] || bot.avoid[d.id] > g.t) continue;
     const out = d.side === 'n' ? [0, -1] : d.side === 's' ? [0, 1] : d.side === 'w' ? [-1, 0] : d.side === 'e' ? [1, 0] : d.x1 - d.x0 < d.z1 - d.z0 ? [1, 0] : [0, 1];
     const k = bot.flip?.[d.id] ? -1.2 : 1.2;
     return { x: d.cx + out[0] * k, z: d.cz + out[1] * k, y: d.y0, door: d.id };

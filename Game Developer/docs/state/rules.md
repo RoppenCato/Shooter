@@ -65,8 +65,8 @@ sure stars are reachable". Which man, which places and which numbers: mine.
   does in his fight: the next section.
 - **The stars** (hangs = shoot it down): Bitter Wells: hangs before the mission's bell, a trunk in the hotel's front room to the east, two stairs up, on
   the man in the last house to the east · Lantern Gulch: hangs by the rock near the start, a barrel at the end of the mine's drift, on the
-  man by the rocks in the hollow · the train: hangs over the open car, a trunk in the sleeping car, on the clerk in the
-  express car · the Canyon Queen: on the man in the bath house, a barrel in the wine cellar, hangs over the great hall's lamp ·
+  man by the rocks in the hollow · the train: hangs over the open car, a trunk in the sleeping car, on the cook in the
+  dining car · the Canyon Queen: on the man in the bath house, a barrel in the wine cellar, hangs over the great hall's lamp ·
   the lake: on the man in the school, a barrel in the coopers' shop, hangs over the brewhouse's yard · the circus: behind the
   theatre's paper sky, under the big wheel, the blue-green caravan · Silver Stair: a trunk by the altar, over the frozen fall,
   hangs under the beams over the lowest street.
@@ -401,6 +401,11 @@ empty." Everything below is mine.
   0.8 m deep at each end of a closed car, a door 1.2 × 2.15 in each end wall. Cars stand 0.5 m apart with an
   iron plate over the gap. Eleven plans: caboose 10 m, stock car 13, box car 13, flat car 13, passenger car 18,
   dining car 18, sleeping car 18, saloon car 18, express car 14, tender 9, engine 14.
+- **Sixteen cars and 240 m since 2026-12-28** (Robin: "Make the other levels longer. THis was a great change."; the rest mine): two stock cars, two box
+  cars (the gang plays cards in one), two flat cars, two passenger cars, two sleeping cars. Six parts: the brakeman Ike Tolliver in a box car has the key
+  (brass) to the express car · the passenger cars · Faro Ned Ames in a bedroom has the cage's key (iron) · the express car · the clerk in the cage has the cab's
+  key · Hollis has shut the cab (`cab-gate`). The keys lie inside the cars: the roofs lead round a fight, not round the level. 29 outlaws, par 11 minutes.
+  A car may stand in the train twice: same plan, its own name. 580 000 to 710 000 triangles, 235 to 314 draws. Pictures: `docs/shots/204`, `205`.
 - **There is a way through every car**, not always down its middle: the dining car's kitchen, the sleeping
   car's four rooms and the express car's cage are walked round. A test walks it from the caboose to the cab and
   to every outlaw, with every thing standing in its place.
@@ -659,7 +664,8 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | Bitter Wells, the long one (12 seeds on Gunslinger, 9 on Desperado) | - / 12 / 7 | 6:20 | 15:00 |
 | Lantern Gulch, before 2026-12-28 | 16 / 16 / 16 | 1:12 | 6:00 |
 | Lantern Gulch, the long one (6 seeds on Gunslinger, one each on the others; the belt only) | 1 of 1 / 6 of 6 / 1 of 1 | 5:31 | 12:00 |
-| The Noon Train | 16 / 16 / 16 | 1:00 | 7:00 |
+| The Noon Train, before 2026-12-28 | 16 / 16 / 16 | 1:00 | 7:00 |
+| The Noon Train, sixteen cars (6 seeds on Gunslinger, one each on the others; the belt only) | 1 of 1 / 6 of 6 / 1 of 1 | 2:58 | 11:00 |
 | The Canyon Queen | 16 / 16 / 14 | 4:11 | 13:00 |
 | Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
 | The Paper Circus, before 2026-12-28 | 16 / 15 / 16 | 5:59 | 10:00 |

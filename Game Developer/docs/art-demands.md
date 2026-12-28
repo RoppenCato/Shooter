@@ -249,3 +249,11 @@ One block for each level as it is built. Nothing waits on these: my stand-ins ar
 | The fallen rock (`fallen()` in `src/view/world.js`) and its box of dynamite | tumbled stones, two timbers | his own, under 3 000 triangles, and what is left lying after the blast |
 | The two gates (`cleft-gate`, `mine-gate`) | dark boards | the cleft's: poles and rope, the gang's; the mine's: heavy boards with iron. Under 1 500 triangles each |
 | The diggings (z -114 to -160) | the assay office, the barn and the adobe house in their Bitter Wells coats, tents, a water tower | their own coats, heaps of broken rock, a few tools; no more than 30 draws |
+
+**The Noon Train** (built)
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| Five more cars, each a second one of its kind (`stock2`, `box2`, `flat2`, `coach2`, `sleeper2`) | the same picture twice | the second of a kind told apart at a glance: its paint, its load, what lies about; no new walls. `box2` is the gang's: they live in it |
+| The draws | 235 to 314, it was 214 at the most | under 250: far cars of one kind drawn together |
+| The cab's shut doors (`cab-gate`, 4.2 by 3.1 m, two leaves) | the plain gate's dark boards | iron plates with rivets that he bolted on in a hurry, under 1 500 triangles |
