@@ -82,6 +82,7 @@ is not. `blender\` holds an earlier game's Blender scripts for sprites; its Mixa
 Every piece alone: `node tools/shot.js "stage/kit.html"`; the plants: `stage/land.html`.
 
 - `node tools/circus-out.mjs`: packs what `stage/circus-export.html` left in `work\circus\out\` into `out\circus\models\` (sheets as WebP, still light, rules for the game).
+- `node tools/show-out.mjs`: packs what `stage/show-export.html` left in `work\show\out\` into `out\circus-show\models\` (the audience, the fire, the beasts of the great tent, with their code).
 - `bash tools/game-patch.sh out/<name>/game.patch src/view/view.js ..`: what my copy of the game changes in Wade, GD's files, as one patch, tried on a clean copy. `LIVE=work/circus/live` before it: from another copy.
 - `node tools/train-light.mjs [cars.js] [light.bin]`: the still light of the whole train, inside and outside, written where you say. `node tools/train-export.mjs [--try]`: the rooms alone, as the game reads them.
 - `node tools/train-words.mjs`: the words painted on the train, cut into triangles from our own letters, into `stage/lib/train/words.js`.

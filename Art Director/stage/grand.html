@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>The Grand Tent, to walk in</title><style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Wade, GD's Grand Tent on the stage, with its audience, its rings of fire, its swings and those who perform.
+//   node tools/shot.js "stage/grand.html?view=ring,row,fire"   into work\show\grand-<view>.png   &quick=1 light without shade   &t= time   &lit=0..1 the fire   &cheer=0..1   &duck=0..1
+//   &x= &y= &z= &yaw= &pitch= &fov= &name=  a view of one's own    &film=from,to,fps with a view: pictures into work\show\film\
+// It reads work\show\models (node tools/show-out.mjs work/show/models).   Virgil, AD, 2026-12-28.
+import * as THREE from 'three';
+import { log, save, done, query } from './lib/boot.js';
+import { loadLook } from './lib/look.js';
+import { finishStill } from './lib/still.js';
+import { grounds } from './lib/circus/grounds.js';
+import { light } from './lib/circus/light.js';
+import { grand, seatsOf, lampsAt } from './lib/circus/grand.js';
+import { openShow } from './lib/circus/show.js';
+import { BIGSHOW, BIG } from '/game/data/bigshow.js';
+import './lib/paper/prints3.js';
+const q = query(), N = (k, d) => Number(q[k] ?? d), size = (q.size ?? '1920x1080').split('x').map(Number), plan = BIGSHOW['circus-grand'], P = grand(plan, BIG);
+const T = await grounds({ look: await loadLook(), size, plain: q.plain === '1', quick: q.full !== '1', sets: [{ P, at: [0, 0], deg: 0 }], ground: 34, men: [[3.4, -3, 0.6], [-5.4, 4.2, 2.4], [9.6, -6.4, -0.9]].map(([x, z, yaw]) => ({ x, y: 0.03, z, yaw, kind: 'gunman' })) });
+const show = await openShow({ cuts: '/work/show/models/show.bin', sheet: '/work/show/models/show.webp' }), places = seatsOf(plan.audience).map((s) => ({ ...s, lit: lampsAt(P.lamps, s.x, s.y + 0.4, s.z) })), sides = new Map(); for (const s of places) { const k = `${s.yaw}|${Math.sign(s.x)}`; if (!sides.has(k)) sides.set(k, []); sides.get(k).push(s); }
+const crowd = [...sides.values()].map((l, i) => show.crowd.seat(l, { seed: i + 3 })); for (const c of crowd) T.scene.add(c);
+const M = (x, y, z, ry = 0, k = 1, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz, 'YXZ')), new THREE.Vector3(k, k, Math.abs(k)));
+const F = plan.show.fires, rings = show.fire.rings(F.map((f) => ({ stand: f.hang ? 'hang' : f.id === 'door' ? 'none' : 'stand', floor: f.id === 'door' ? 0 : undefined, tall: f.id === 'door' ? 0.42 : 1 }))); T.scene.add(rings.group); F.forEach((f, i) => { rings.set(i, M(f.x, f.y, f.z, f.along === 'x' ? Math.PI / 2 : 0, f.r / 1.28)); rings.lit(i, N('lit', 1)); }); T.all.push(...rings.lamps.map((l) => Object.assign(l, { c: '#ff9a4c' })));
+const S = plan.show.swings, sw = show.swings(S.map((s, i) => ({ rope: s.rope, flyer: i % 2 === 0 }))); T.scene.add(sw.group);
+const horses = show.gallop([{ at: [0, 0.03, 0], r: 8.1, late: 0.2, k: 1.08, rider: true }, { at: [0, 0.03, 0], r: 8.1, late: 0.42 }, { at: [0, 0.03, 0], r: 8.1, late: 0.72, k: 1.04 }]); T.scene.add(horses.group); const lions = show.leaps([-1, 1].map((s) => ({ at: [s * 21.7, 1.05, 0], half: 3.7, high: 0.9, k: 0.8, late: s < 0 ? 0 : 0.35 }))); T.scene.add(lions.group);
+const acts = [['poser', [[-BIG.pole - 0.8, BIG.perch, 0.5, 0, 1], [BIG.pole + 0.8, BIG.perch, 0.5, 0, 1]]]].map(([n, l]) => { const a = show.many(n, l.map((_, i) => ({ phase: i * 0.31 })), { moving: true, layers: 1.5, self: 0.12 }); l.forEach((e, i) => a.set(i, M(...e))); T.scene.add(a.group); return [n, a, l]; });
+if (q.night !== '1') show.inside(1); show.crowd.cheer(N('cheer', 0.35)); show.crowd.duck(N('duck', 0));
+T.before.push((t) => { show.time.value = t; horses.update(t); lions.update(t + 0.35); if (q.film) { const on = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a))); F.forEach((f, i) => rings.lit(i, on(1.2 + 0.35 * i, 2.3 + 0.35 * i))); show.crowd.cheer(0.9 * on(1.6, 2.8) * (1 - 0.6 * on(5, 7))); } S.forEach((s, i) => { const a = Math.sin(t * 1.9 + i * 1.1) * s.wide * 0.9 * Math.PI / 180; sw.set(i, M(s.x, s.top, s.z, 0, 1, a)); }); });
+log('people', places.length, 'draws', crowd.length, 'triangles', crowd.reduce((s, c) => s + c.tris, 0), 'rings', rings.tris, 'swings', sw.tris, 'horses', horses.tris, 'lions', lions.tris, 'acts', acts.map(([n, a]) => n + ' ' + a.tris).join(' '), 'tent', JSON.stringify(T.counts), T.ms + ' ms');
+const V = { ring: [2.5, 1.68, 8.2, 22, 9, 66], row: [13.4, 2.0, 13.4, 200, 5, 60], fire: [-15.4, 1.7, 4.6, 58, 4, 60], high: [-14.0, 15.1, 1.0, -96, -14, 66], door: [0, 1.7, 29, 0, 8, 66], seat: [16.5, 5.3, 25.4, 24, 4, 66], face: [15.4, 3.4, 17.2, 180, 2, 40] };
+const shoot = async (n, to) => { T.renderer.info.reset(); T.renderer.render(T.scene, T.cam); const i = T.renderer.info.render, tri = i.triangles, calls = i.calls; await save(finishStill(T), to ?? `work/show/grand-${n}.png`, ...(to ? ['image/jpeg', 0.92] : [])); if (!to) log(n, tri, 'triangles', calls, 'draws'); };
+const list = q.x !== undefined ? [[q.name ?? 'view', [N('x', 0), N('y', 1.65), N('z', 0), N('yaw', 0), N('pitch', 0), N('fov', 60)]]] : (q.view ?? 'ring,row,fire').split(',').map((n) => [n, V[n]]);
+for (const [n, v] of list) { T.see(...v); if (q.film) { const [a, b, fps] = q.film.split(',').map(Number); let k = 0; for (let t = a; t < b; t += 1 / fps) { T.at(t); await shoot(n, `work/show/film/${n}-${String(k++).padStart(4, '0')}.jpg`); } log('film', n, k); } else { for (let i = 0; i < 3; i++) T.at(N('t', 1.2) + i / 30); await shoot(n); } }
+await done();
+</script>

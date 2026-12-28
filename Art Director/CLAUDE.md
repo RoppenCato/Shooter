@@ -84,6 +84,7 @@ node tools/shot.js "stage/gang-film.html?scene=5&at=0.46,0.6"  moments of a fall
 node tools/shot.js "stage/acts.html?act=throw,lift"         the wanted men's own moves as moments, into work\acts\ (film=1 every frame; acts-check.html measures them)
 node tools/shot.js "stage/engrave.html"                   the wanted men engraved for the bills, then: python tools/menu-men.py
 node tools/shot.js "stage/grounds.html?place=all&view=lane"  the paper circus, whole or one place (event.js names the views); circus-export.html --wait 580, then tools\circus-out.mjs, writes out\circus\models
+node tools/shot.js "stage/grand.html?view=ring,seat,fire&full=1"  the Grand Tent on Wade, GD's plan with its audience, fire and beasts (film=from,to,fps); crowd-sheet.html: the people in parts; show-export.html, then tools\show-out.mjs
 node tools/game-shot.js "await g.shot('porch', [-7.9, 9, 0, 0])"   the running game itself, from the command line, into work\game\ (--men: with out\outlaws in it)
 ```
 

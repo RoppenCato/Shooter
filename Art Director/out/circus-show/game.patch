@@ -1,0 +1,410 @@
+diff --git a/src/data/bigshow.js b/src/data/bigshow.js
+index c8f15e2..8609984 100644
+--- a/src/data/bigshow.js
++++ b/src/data/bigshow.js
+@@ -181,17 +181,13 @@ const grand = plan('The Grand Tent', [88, 32, 64], { coat: null }, (t) => {
+   t.box(-13.1, N - 0.04, -3.4, 13.1, N, 3.4, 'net', 'see');
+ 
+   // In the rings: the beasts of card at their act, and tubs of wood, which do stop a ball.
+-  fig(t, 'elephant', -4.4, 5.2, 0.03, 180, { size: 1.15 });
+-  fig(t, 'elephant', 4.6, 5.0, 0.03, 180, { size: 0.95, phase: 2, flip: true });
+-  fig(t, 'pony-white', -5.6, -4.6, 0.03, 180, { size: 1.05, solid: false });
+-  fig(t, 'pony-white', 5.2, -5.2, 0.03, 180, { size: 1.05, solid: false, phase: 1.3, flip: true });
++  fig(t, 'elephant', -3.6, 3.9, 0.03, 180, { size: 1.15 });
++  fig(t, 'elephant', 3.8, 3.7, 0.03, 180, { size: 0.95, phase: 2, flip: true });
+   fig(t, 'strongman', 0.2, -6.4, 0.03, 180, { size: 1.3 });
+   fig(t, 'bear', -24.4, 3.4, 0.03, 180, { size: 0.95 });
+   fig(t, 'juggler', -18.4, -3.2, 0.03, 180, { size: 1.2 });
+   fig(t, 'dancer', 18.6, 3.0, 0.03, 180, { size: 1.2 });
+   fig(t, 'peacock', 24.6, -3.4, 0.03, 180, { size: 0.9 });
+-  fig(t, 'acrobat', -21.0, -7.4, 11.0, 180);
+-  fig(t, 'acrobat', 22.0, -7.0, 11.4, 180, { phase: 2.4, flip: true });
+   const tubs = [[1.6, 2.6, 0.9, 0.95, RED], [-2.4, -2.2, 0.8, 1.05, TEAL], [7.0, 0.6, 0.7, 0.8, WINE], [-7.0, 1.4, 0.75, 0.9, GOLD], [2.6, -3.4, 0.6, 0.7, CREAM], [-25.0, -2.8, 0.7, 0.85, TEAL], [18.4, -2.6, 0.75, 0.95, RED], [25.2, 2.4, 0.65, 0.8, GOLD]];
+   t.p.tubs = tubs;
+   for (const [x, z, r, h] of tubs) t.box(x - r * 0.86, 0, z - r * 0.86, x + r * 0.86, h, z + r * 0.86, 'wood', 'hid');
+@@ -200,7 +196,6 @@ const grand = plan('The Grand Tent', [88, 32, 64], { coat: null }, (t) => {
+     const x = s * 21.7;
+     t.box(x - 4.4, 0.5, -0.28, x + 4.4, 0.6, 0.28, 'wood', null, [1.1, 0.85, 0.6]);
+     for (const d of [-4.0, -1.8, 1.8, 4.0]) t.box(x + d - 0.3, 0, -0.3, x + d + 0.3, 0.5, 0.3, 'wood', null, d * s > 0 ? RED : GOLD);
+-    card(t, s < 0 ? 'lion' : 'pony-white', x - s * 3.8, 0, 0.6, 180, { size: 0.72, run: { x: s * 7.6, z: 0, every: s < 0 ? 5.2 : 6.4 } });
+   }
+   t.thing('barrel', 8.0, -1.6, 0.03);
+   t.thing('crate', -0.6, 6.6, 0.03);
+diff --git a/src/view/bigshow.js b/src/view/bigshow.js
+index d254d86..0be0cd3 100644
+--- a/src/view/bigshow.js
++++ b/src/view/bigshow.js
+@@ -15,6 +15,8 @@ import { fence, rigging, wagon } from '../../assets/models/circus/works.js';
+ import { boxes, stall, booth, van } from '../../assets/models/circus/shells.js';
+ import { inkMat, shape } from '../../assets/models/circus/mat.js';
+ import { bulbs } from '../../assets/models/circus/cast.js';
++import { openShow } from '../../assets/models/circus/show.js';
++import { benches, seatsOf } from '../../assets/models/circus/bench.js';
+ import { light } from '../../assets/models/circus/light.js';
+ import { PLACE } from '../../assets/models/circus/circus.js';
+ import { FACES, text as letters, lay } from '../../assets/letters/letters.js';
+@@ -102,6 +104,8 @@ function grandTent(plan, t) {
+   const stageFloor = (b) => b[6] === 'floor' && b[4] === S && b[3] - b[0] > 20;
+   boxes(m, plan, (b) => b[6] === 'net' || (b[6] === 'cream' && b[4] - b[1] > 2) || (b[6] === 'planks' && b[4] > 4 && b[3] - b[0] < 0.3) || stageFloor(b), { split: 2 });
+ 
++  benches(m, plan.audience); // what the audience sits on, and the board before them
++
+   // Backstage: boards on both faces.
+   const wall = (x0, z0, x1, z1, y0, y1, bands, holes = []) => {
+     const L = hypot(x1 - x0, z1 - z0);
+@@ -314,222 +318,6 @@ function still(m, zone, sky, lists) {
+   return { sets: out, air };
+ }
+ 
+-// ---- The audience: people of card, cut out of one sheet, in rows. They rock, and when the show is on they clap and wave.
+-const PEOPLE = 12;
+-function peopleSheet() {
+-  const [W, H] = [128, 192];
+-  const c = document.createElement('canvas');
+-  c.width = W * PEOPLE;
+-  c.height = H * 2;
+-  const g = c.getContext('2d');
+-  g.lineJoin = g.lineCap = 'round';
+-  const coats = ['#8f3042', '#343a68', '#46aaa6', '#5c3a5a', '#d79a40', '#2a6a76', '#cc7078', '#5d8c6a', '#946044', '#9474b8', '#2c2a44', '#d6803a'];
+-  const skins = ['#e8b98c', '#d9a070', '#c98a5c', '#9a6844', '#efc9a2'];
+-  const hats = ['derby', 'bonnet', 'wide', 'bun', 'high', 'cap'];
+-  for (let i = 0; i < PEOPLE; i++) for (let pose = 0; pose < 2; pose++) {
+-    const coat = coats[i];
+-    const skin = skins[(i * 3) % 5];
+-    const hat = hats[i % 6];
+-    const lady = hat === 'bonnet' || hat === 'bun';
+-    const small = i % 5 === 4 ? 0.8 : 1;
+-    const X = i * W + W / 2;
+-    const Y = (pose + 1) * H - 4;
+-    const p = (x, y) => [X + x * small, Y - y * small];
+-    const path = (pts) => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(...p(x, y)) : g.moveTo(...p(x, y)))); g.closePath(); };
+-    const blob = (x, y, rx, ry = rx) => { g.beginPath(); g.ellipse(...p(x, y), rx * small, ry * small, 0, 0, PI * 2); };
+-    const body = [[-34, 0], [-36, 48], [-30, 78], [-15, 92], [15, 92], [30, 78], [36, 48], [34, 0]];
+-    const arms = pose ? [[[-28, 76], [-46, 104], [-40, 140]], [[28, 76], [47, 108], [38, 146]]] : [[[-28, 76], [-40, 44], [-12, 34]], [[28, 76], [40, 44], [12, 34]]];
+-    const headgear = () => {
+-      if (hat === 'derby') { blob(0, 140, 21, 17); g.fill(); path([[-30, 134], [30, 134], [30, 139], [-30, 139]]); g.fill(); }
+-      if (hat === 'high') { path([[-17, 136], [-19, 172], [19, 172], [17, 136]]); g.fill(); path([[-29, 134], [29, 134], [29, 140], [-29, 140]]); g.fill(); }
+-      if (hat === 'wide') { path([[-42, 136], [42, 136], [36, 142], [18, 143], [14, 160], [-14, 160], [-18, 143], [-36, 142]]); g.fill(); }
+-      if (hat === 'bonnet') { blob(0, 126, 29, 30); g.fill(); }
+-      if (hat === 'bun') { blob(0, 138, 23, 18); g.fill(); blob(0, 158, 11); g.fill(); }
+-      if (hat === 'cap') { blob(0, 138, 22, 12); g.fill(); path([[2, 132], [32, 130], [30, 137], [4, 140]]); g.fill(); }
+-    };
+-    const draw = (line) => {
+-      const fill = (color) => { g.fillStyle = line ?? color; };
+-      if (hat === 'bonnet') { fill('#efdfb6'); headgear(); if (line) g.stroke(); }
+-      fill(coat);
+-      path(body);
+-      g.fill();
+-      if (line) g.stroke();
+-      for (const a of arms) {
+-        g.beginPath();
+-        a.forEach(([x, y], k) => (k ? g.lineTo(...p(x, y)) : g.moveTo(...p(x, y))));
+-        const keep = [g.lineWidth, g.strokeStyle];
+-        g.lineWidth = (line ? 28 : 17) * small;
+-        g.strokeStyle = line ?? coat;
+-        g.stroke();
+-        [g.lineWidth, g.strokeStyle] = keep;
+-        fill(skin);
+-        blob(...a[2], line ? 14 : 9);
+-        g.fill();
+-      }
+-      fill(skin);
+-      blob(0, 118, line ? 26 : 20, line ? 29 : 23);
+-      g.fill();
+-      if (hat !== 'bonnet') { fill(['#2c2a44', '#5a3b34', '#343a68'][i % 3]); headgear(); if (line) g.stroke(); }
+-    };
+-    // The pale edge of the card, a line of ink within it, then what is painted.
+-    g.lineWidth = 13;
+-    g.strokeStyle = '#e6d3a2';
+-    draw('#e6d3a2');
+-    g.lineWidth = 5;
+-    g.strokeStyle = '#1a1830';
+-    draw('#1a1830');
+-    draw(null);
+-    g.strokeStyle = 'rgba(16,14,34,0.55)';
+-    g.lineWidth = 2;
+-    for (let y = 8; y < 86; y += 7) { g.beginPath(); g.moveTo(...p(-31 + (y > 60 ? (y - 60) * 0.5 : 0), y)); g.lineTo(...p(-12, y + 3)); g.stroke(); }
+-    g.fillStyle = lady ? '#efdfb6' : '#f4e8c8';
+-    path(lady ? [[-12, 92], [12, 92], [6, 76], [-6, 76]] : [[-8, 92], [8, 92], [0, 58]]);
+-    g.fill();
+-    g.fillStyle = '#1a1830';
+-    blob(-7, 120, 2.4);
+-    g.fill();
+-    blob(7, 120, 2.4);
+-    g.fill();
+-    g.beginPath();
+-    if (pose) g.ellipse(...p(0, 107), 5, 5, 0, 0, PI * 2);
+-    else g.arc(...p(0, 110), 7, 0.2, PI - 0.2);
+-    pose ? g.fill() : g.stroke();
+-    if (!lady && i % 2) { g.fillStyle = '#5a3b34'; path([[-11, 112], [0, 116], [11, 112], [0, 111]]); g.fill(); }
+-    g.fillStyle = '#cc7078';
+-    g.globalAlpha = 0.5;
+-    blob(-12, 113, 4);
+-    g.fill();
+-    blob(12, 113, 4);
+-    g.fill();
+-    g.globalAlpha = 1;
+-  }
+-  const tex = new THREE.CanvasTexture(c);
+-  tex.colorSpace = THREE.SRGBColorSpace;
+-  tex.anisotropy = 4;
+-  return tex;
+-}
+-
+-function people(seats, lists, uShow, uTime) {
+-  const list = [];
+-  for (const q of seats) {
+-    const [x0, z0, x1, z1] = q.rect;
+-    const long = x1 - x0 > z1 - z0;
+-    const L = long ? x1 - x0 : z1 - z0;
+-    const n = max(1, Math.round(L / 0.6));
+-    for (let i = 0; i < n; i++) {
+-      const u = (i + 0.5) / n;
+-      const s = luck(x0 + i * 3.1, z0 + q.y);
+-      list.push({ x: long ? x0 + L * u : (x0 + x1) / 2, z: long ? (z0 + z1) / 2 : z0 + L * u, y: q.y - 0.02, yaw: (q.face * PI) / 180 + PI + (s - 0.5) * 0.4, who: Math.floor(luck(z0 * 7.7 + i, x0) * PEOPLE), phase: s * 20, k: 0.94 + 0.16 * luck(i, x0 + z0) });
+-    }
+-  }
+-  const g = new THREE.InstancedBufferGeometry();
+-  g.setAttribute('position', new THREE.Float32BufferAttribute([-0.42, 0, 0, 0.42, 0, 0, 0.42, 1.26, 0, -0.42, 1.26, 0], 3));
+-  g.setIndex([0, 1, 2, 0, 2, 3]);
+-  const at = new Float32Array(list.length * 4);
+-  const own = new Float32Array(list.length * 3);
+-  const lit = lists.map(() => new Float32Array(list.length * 3));
+-  list.forEach((q, i) => {
+-    at.set([q.x, q.y, q.z, q.yaw], i * 4);
+-    own.set([q.who, q.phase, q.k], i * 3);
+-    const m = { verts: 1, pos: [q.x, q.y + 0.8, q.z], nor: [-sin(q.yaw), 0.3, -cos(q.yaw)] };
+-    still(m, 'in', 0, lists).sets.forEach((s, k) => lit[k].set([0, 1, 2].map((c) => (s[c] / 255) ** 2 * 4), i * 3));
+-  });
+-  g.setAttribute('iAt', new THREE.InstancedBufferAttribute(at, 4));
+-  g.setAttribute('iOwn', new THREE.InstancedBufferAttribute(own, 3));
+-  g.setAttribute('iLit', new THREE.InstancedBufferAttribute(lit[0], 3));
+-  g.setAttribute('iLit2', new THREE.InstancedBufferAttribute(lit[1], 3));
+-  g.instanceCount = list.length;
+-  const mat = new THREE.ShaderMaterial({
+-    side: THREE.DoubleSide,
+-    uniforms: { uMap: { value: peopleSheet() }, uShow, uTime, uHaze: light.uHaze, uThick: light.uThick, uFlashAt: light.uFlashAt, uFlash: light.uFlash },
+-    vertexShader: `attribute vec4 iAt; attribute vec3 iOwn, iLit, iLit2; uniform float uShow, uTime; varying vec2 vT; varying vec3 vL, vW;
+-void main() {
+-  float on = uShow, t = uTime + iOwn.y, up = step(0.35, on) * step(0.25 + 0.3 * fract(iOwn.y * 3.3), 0.5 + 0.5 * sin(t * (2.4 + fract(iOwn.y) * 1.6)));
+-  vec3 p = position * iOwn.z; float lean = sin(t * mix(0.7, 2.6, on)) * mix(0.025, 0.07, on);
+-  p.x += p.y * lean; p.y += abs(sin(t * 3.1)) * 0.07 * on;
+-  float c = cos(iAt.w), s = sin(iAt.w); vec3 w = vec3(iAt.x + p.x * c, iAt.y + p.y, iAt.z - p.x * s);
+-  vT = vec2((iOwn.x + uv0(position)) / ${PEOPLE}.0, (position.y / 1.26 + (up > 0.5 ? 0.0 : 1.0)) * 0.5);
+-  vL = mix(iLit, iLit2, on); vW = w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+-}`.replace('void main()', 'float uv0(vec3 p) { return p.x / 0.84 + 0.5; }\nvoid main()'),
+-    fragmentShader: `uniform sampler2D uMap; uniform vec3 uHaze, uFlashAt, uFlash; uniform float uThick; varying vec2 vT; varying vec3 vL, vW;
+-void main() {
+-  vec4 q = texture2D(uMap, vT); if (q.a < 0.5) discard; float far = length(cameraPosition - vW), r = length(uFlashAt - vW);
+-  vec3 c = q.rgb * (vL + vec3(0.035, 0.03, 0.055) + uFlash * smoothstep(16.0, 2.0, r) / (1.0 + r * r / 12.0) * 0.6);
+-  c = mix(uHaze, c, exp(-uThick * uThick * far * far)); gl_FragColor = vec4(c, 1.0);
+-  #include <tonemapping_fragment>
+-  #include <colorspace_fragment>
+-}`,
+-  });
+-  const o = new THREE.Mesh(g, mat);
+-  o.frustumCulled = false;
+-  o.name = 'bigshow:people';
+-  return { o, n: list.length };
+-}
+-
+-// ---- Flames of cut paper on a hoop: three tongues one before the other, wine, orange and yellow.
+-const FLAME = [[-0.5, 0], [-0.46, 0.22], [-0.3, 0.42], [-0.34, 0.6], [-0.12, 0.72], [-0.02, 1], [0.14, 0.76], [0.16, 0.6], [0.36, 0.5], [0.34, 0.3], [0.5, 0.16], [0.44, 0], [0.2, -0.12], [-0.2, -0.12]];
+-function flames(fires, uTime, uLit) {
+-  const pos = [];
+-  const layer = [];
+-  const tris = THREE.ShapeUtils.triangulateShape(FLAME.map(([x, y]) => new THREE.Vector2(x, y)), []);
+-  for (const side of [1, -1]) for (const [k, s] of [[0, 1], [1, 0.72], [2, 0.42]]) for (const f of tris) for (const i of side > 0 ? f : [f[0], f[2], f[1]]) { const [x, y] = FLAME[i]; pos.push(x * s * (k === 1 ? -1 : 1), y * s - 0.02, side * (0.012 + k * 0.03)); layer.push(k); }
+-  const g = new THREE.InstancedBufferGeometry();
+-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+-  g.setAttribute('layer', new THREE.Float32BufferAttribute(layer, 1));
+-  const at = [];
+-  const own = [];
+-  fires.forEach((f, k) => {
+-    const n = Math.round(f.r * 17);
+-    for (let i = 0; i < n; i++) {
+-      const a = (i / n) * PI * 2;
+-      const [u, v] = [cos(a), sin(a)];
+-      const y = f.y + v * f.r;
+-      if (y < 0.1) continue;
+-      const lean = Math.atan2(-u * 0.6, v * 0.6 + 1.0);
+-      at.push(f.x + (f.along === 'x' ? 0 : u * f.r), y, f.z + (f.along === 'x' ? u * f.r : 0), 0.34 + 0.2 * luck(i, k) + min(0.18, f.r * 0.05));
+-      own.push(lean, luck(i, k + 5) * 20, k, f.along === 'x' ? 1 : 0);
+-    }
+-  });
+-  g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(at), 4));
+-  g.setAttribute('iOwn', new THREE.InstancedBufferAttribute(new Float32Array(own), 4));
+-  g.instanceCount = at.length / 4;
+-  const mat = new THREE.ShaderMaterial({
+-    side: THREE.DoubleSide,
+-    uniforms: { uTime, uLit },
+-    vertexShader: `attribute float layer; attribute vec4 iAt, iOwn; uniform float uTime, uLit[8]; varying float vK, vY;
+-void main() {
+-  float lit = uLit[int(iOwn.z + 0.5)], t = uTime * 7.0 + iOwn.y + layer * 0.9; vec3 p = position; p.y *= 1.35 + 0.42 * sin(t) + 0.2 * sin(t * 1.7 + 1.0); p.x += sin(t * 0.8 + p.y * 2.6) * 0.16 * max(0.0, p.y);
+-  float c = cos(iOwn.x), s = sin(iOwn.x), k = iAt.w * lit; vec2 q = vec2(p.x * c - p.y * s, p.x * s + p.y * c) * k;
+-  vec3 w = iAt.xyz + (iOwn.w > 0.5 ? vec3(p.z, q.y, q.x) : vec3(q.x, q.y, p.z)); vK = layer; vY = p.y; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+-}`,
+-    fragmentShader: `varying float vK, vY; void main() { vec3 c = vK < 0.5 ? vec3(0.95, 0.16, 0.05) : vK < 1.5 ? vec3(1.5, 0.52, 0.08) : vec3(2.1, 1.45, 0.5); c *= 1.25 - 0.4 * clamp(vY, 0.0, 1.0); gl_FragColor = vec4(c, 1.0);
+-  #include <tonemapping_fragment>
+-  #include <colorspace_fragment>
+-}`,
+-  });
+-  const o = new THREE.Mesh(g, mat);
+-  o.frustumCulled = false;
+-  o.name = 'bigshow:flames';
+-  return o;
+-}
+-
+-/** The light a burning hoop throws into the air round it. */
+-function halo(f, k, uLit) {
+-  const R = f.r + 2.2;
+-  const g = new THREE.PlaneGeometry(R * 2, R * 2);
+-  if (f.along === 'x') g.rotateY(PI / 2);
+-  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+-    uniforms: { uLit, uK: { value: k }, uR: { value: f.r }, uHalf: { value: R } },
+-    vertexShader: 'varying vec2 vU; void main() { vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+-    fragmentShader: 'uniform float uLit[8], uR, uHalf; uniform int uK; varying vec2 vU; void main() { float r = length(vU) * uHalf, d = abs(r - uR), a = exp(-d * d * 1.5) * 0.34 + exp(-d * 1.4) * 0.12; a *= smoothstep(uHalf, uHalf - 1.0, r) * uLit[uK]; gl_FragColor = vec4(vec3(1.0, 0.42, 0.12) * a, 1.0); }',
+-  }));
+-  m.position.set(f.x, f.y, f.z);
+-  m.renderOrder = 5;
+-  m.name = 'bigshow:halo';
+-  return m;
+-}
+-
+ /** A beam of limelight: a pale cone from its lamp. */
+ function beam(color, uShow) {
+   const g = new THREE.CylinderGeometry(0.16, 1, 1, 28, 1, true);
+@@ -597,7 +385,9 @@ function netStuff() {
+  * level: read by the rules. real: Virgil, AD's circus as it stands (its `lamps` light the figures, its fence gives way to a longer
+  * one). plans: the plans by name.
+  */
+-export function buildBigShow(level, real, { plans, low = false }) {
++/** Virgil, AD's audience, fire and beasts: fetched before the tent is built. */
++export const readShow = (low = false) => openShow({ cuts: new URL('../../assets/models/circus/show.bin', import.meta.url), sheet: new URL('../../assets/models/circus/show.webp', import.meta.url), half: low });
++export function buildBigShow(level, real, { plans, low = false, show: acts }) {
+   const group = new THREE.Group();
+   group.name = 'bigshow';
+   const own = [];
+@@ -624,17 +414,6 @@ export function buildBigShow(level, real, { plans, low = false }) {
+   const old = real.sets.find((s) => s.P.id === 'fence');
+   if (old) old.root.visible = false;
+   houses.forEach((h, i) => { if (!PLACE[h.id] && DRAWN[h.plan]) { const P = DRAWN[h.plan](); P.id = `${P.id}-${i}`; put(P, h.at, h.deg); } });
+-  // The hoops themselves, and what they stand on.
+-  const hoops = put(new Place('hoops'));
+-  for (const f of level.show.fires) {
+-    const m = hoops.mesh(f.id.includes('door') ? 'out' : 'in-hoops');
+-    const p = (a, r = f.r) => (f.along === 'x' ? [f.x, f.y + sin(a) * r, f.z + cos(a) * r] : [f.x + cos(a) * r, f.y + sin(a) * r, f.z]);
+-    const n = Math.round(f.r * 14);
+-    for (let i = 0; i < n; i++) { const [a, c] = [(i / n) * 2 * PI, ((i + 1) / n) * 2 * PI]; if (p(a)[1] > -0.1 || p(c)[1] > -0.1) m.rod(p(a), p(c), 0.055, 0.055, 6, 'metal', { tint: i % 2 ? T.gold : T.wine }); }
+-    if (f.hang) for (const a of [0.9, PI - 0.9]) { const [x, y, z] = p(a); m.rod([x, y, z], [x, y + 9.6, z], 0.016, 0.016, 4, 'cloth', { tint: T.cream }); }
+-    else if (f.y - f.r > 0.1) for (const s of [-1, 1]) { const [x, y, z] = p(s > 0 ? 0 : PI); m.rod([x, 0, z], [x, y, z], 0.06, 0.05, 6, 'wood', { tint: T.gold }); m.lathe(x, 0, z, [[0.3, 0], [0.3, 0.06], [0.08, 0.16]], 8, 'metal', { tint: T.ink }); }
+-  }
+-
+   // ---- The lamps, in the level's metres: before the show, and after it began.
+   const color = new THREE.Color();
+   const all = [];
+@@ -702,17 +481,32 @@ export function buildBigShow(level, real, { plans, low = false }) {
+   for (const h of houses) for (const q of plans[h.plan]?.audience ?? []) seats.push({ ...q, rect: [q.rect[0] + h.at[0], q.rect[1] + h.at[1], q.rect[2] + h.at[0], q.rect[3] + h.at[1]] });
+   const near = { in: [[...lists.in[0], ...real.lamps.filter((l) => l.z > -48 && l.z < -18 && abs(l.x) < 17 && l.show === undefined).map((l) => { color.set(l.c ?? GLOW.warm); return { ...l, rgb: [color.r, color.g, color.b], power: l.power ?? 1, reach: l.reach ?? 3 }; })]] };
+   near.in.push([...lists.in[1], ...near.in[0].filter((l) => l.z > -60)]);
+-  const crowd = people(seats, near.in, uShow, uTime);
+-  group.add(crowd.o);
+-  own.push(crowd.o.geometry, crowd.o.material, crowd.o.material.uniforms.uMap.value);
+-
+-  // ---- Fire.
+-  const fire = flames(level.show.fires, uTime, uLit);
+-  group.add(fire);
+-  own.push(fire.geometry, fire.material);
+-  level.show.fires.forEach((f, k) => { const h = halo(f, k, uLit); group.add(h); own.push(h.geometry, h.material); });
++  // His people (Virgil, AD): a place each half metre, lit as before the show and as when it is on; a block for each side, so that what is behind one is not drawn.
++  const blocks = new Map();
++  for (const q of seatsOf(seats)) {
++    const a = (q.yaw * PI) / 180;
++    const [lit, lit2] = still({ verts: 1, pos: [q.x, q.y + 0.5, q.z], nor: [sin(a), 0.3, cos(a)] }, 'in', 0, near.in).sets.map((s) => [0, 1, 2].map((c) => (s[c] / 255) ** 2 * 4));
++    const key = `${q.yaw}|${Math.sign(q.x)}|${q.z > -60}`;
++    if (!blocks.has(key)) blocks.set(key, []);
++    blocks.get(key).push({ ...q, lit, lit2 });
++  }
++  const crowd = [...blocks.values()].map((list, i) => acts.crowd.seat(list, { seed: i + 3, full: low ? 0.7 : 1 }));
++  for (const c of crowd) { group.add(c); own.push(c.geometry); }
++
++  // ---- His fire, his white horses round the middle ring, his lions, and two who swing over the rings where nobody else does.
++  const rings = acts.fire.rings(level.show.fires.map((f) => ({ stand: f.hang ? 'hang' : f.r > 3 ? 'none' : 'stand', floor: f.r > 3 ? 0 : undefined, tall: f.r > 3 ? 0.42 : 1 })));
++  group.add(rings.group);
++  const spin = new THREE.Matrix4();
++  level.show.fires.forEach((f, k) => rings.set(k, spin.makeRotationY(f.along === 'x' ? PI / 2 : 0).scale(new THREE.Vector3().setScalar(f.r / 1.28)).setPosition(f.x, f.y, f.z)));
++  const horses = acts.gallop([0.2, 0.42, 0.72].map((late, i) => ({ at: [hx, 0.03, hz], r: 8.1, late, k: 1.08 - i * 0.03, rider: i === 0 })));
++  const lions = acts.leaps([-1, 1].map((s) => ({ at: [hx + s * 21.7, 1.05, hz], half: 3.7, high: 0.9, k: 0.8, late: s < 0 ? 0 : 0.35 })));
++  const FLY = [[-21.7, -7.4, 7.5], [21.7, -7.4, 7.5]];
++  const fly = acts.swings(FLY.map(([, , rope]) => ({ rope, flyer: true })));
++  for (const q of [horses, lions, fly]) group.add(q.group);
++  own.push(rings, horses, lions, fly);
+ 
+   // ---- The nets.
++
+   const cord = netStuff();
+   own.push(cord, cord.map);
+   for (const [x0, x1, z0] of [[-13.1, 13.1, 3.4], [-27.2, -16.4, 2.8], [16.4, 27.2, 2.8]]) {
+@@ -849,15 +643,21 @@ export function buildBigShow(level, real, { plans, low = false }) {
+   for (const o of group.children) if (/^bigshow:(fence-(0|1|2|3|6|7)|street)$/.test(o.name)) far.push(o);
+   return {
+     group,
+-    stats: () => ({ people: crowd.n, triangles: tris, lamps: all.length, bulbs: strings.length }),
++    stats: () => ({ people: crowd.reduce((n, c) => n + c.people.length, 0), triangles: tris, lamps: all.length, bulbs: strings.length }),
+     update(g, alpha, dt, now, eye) {
+       uTime.value = now;
++      acts.time.value = now;
++      horses.update(now);
++      lions.update(now);
++      FLY.forEach(([x, z, rope], i) => fly.set(i, spin.makeRotationZ(0.62 * sin(now * Math.sqrt(9.81 / rope) + i * 1.9)).setPosition(hx + x, 12.6 + rope, hz + z)));
+       const show = g?.show;
+       const on = !!show?.on;
+       if (!on) began = null;
+       else began ??= now;
+       uShow.value = on ? ease(min(1, show.t / 1.6)) : 0;
+-      level.show.fires.forEach((f, k) => { const want = show ? (show.fires[k].lit ? 1 : 0) : f.lit ? 1 : 0; const v = uLit.value[k]; uLit.value[k] = want < v ? want : min(want, v + dt * 2.2); });
++      level.show.fires.forEach((f, k) => { const want = show ? (show.fires[k].lit ? 1 : 0) : f.lit ? 1 : 0; const v = uLit.value[k]; uLit.value[k] = want < v ? want : min(want, v + dt * 0.9); rings.lit(k, uLit.value[k]); });
++      acts.crowd.light(uShow.value);
++      acts.crowd.cheer(on ? 0.35 + 0.6 * max(0, 1 - max(0, show.t - 5) / 6) : 0);
+       all.forEach((l, i) => { if (l.on) shine[i].out = l.on === 'before' ? on : l.fire !== undefined ? !show?.fires[l.fire].lit : !on; });
+       for (const [i, s] of swings.entries()) {
+         const q = show?.swings[i];
+@@ -875,7 +675,10 @@ export function buildBigShow(level, real, { plans, low = false }) {
+       curtain.scale.y = 1 - 0.9 * ease(raised);
+       const deep = hypot((eye.x - hx) / BIG.r[0], (eye.z - hz) / BIG.r[1]);
+       for (const q of inside) q.o.visible = hypot(eye.x - q.at[0], eye.z - q.at[1]) < q.far;
+-      crowd.o.visible = eye.z < -10;
++      const seen = eye.z < hz + BIG.r[1] + 20; // from the street of lamps nobody sees in
++      for (const c of crowd) c.visible = c.people[0].z > -60 ? eye.z < -10 && !(deep < 1) : seen;
++      for (const q of [horses, lions, fly]) q.group.visible = seen;
++      acts.inside(min(1, max(0, (1.02 - deep) / 0.1)));
+       // From within the tent nothing of the fair can be seen.
+       const shut = deep < 0.9 && eye.z < hz + 15;
+       for (const o of far) o.visible = !shut;
+@@ -903,6 +706,8 @@ export function buildBigShow(level, real, { plans, low = false }) {
+       }
+     },
+     dispose() {
++      acts.inside(0);
++      acts.dispose();
+       if (old) old.root.visible = true;
+       for (const q of own) q?.dispose?.();
+       group.clear();
+diff --git a/src/view/view.js b/src/view/view.js
+index d82ed9d..65c38b9 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -484,9 +484,10 @@ export function createView(canvas, opts = {}) {
+         const mine = { group: new THREE.Group(), waiting: true };
+         grand = mine;
+         const [his, its] = [paper, level];
+-        Promise.all([import('./bigshow.js'), his.ready]).then(([m]) => {
++        Promise.all([import('./bigshow.js'), his.ready]).then(async ([m]) => {
++          const show = await m.readShow(opts.quality === 'low');
+           if (grand !== mine || !his.real) return;
+-          Object.assign(mine, m.buildBigShow(its, his.real, { plans: PLANS, low: opts.quality === 'low' }));
++          Object.assign(mine, m.buildBigShow(its, his.real, { plans: PLANS, low: opts.quality === 'low', show }));
+           scene.add(mine.group);
+         }).catch((e) => console.error('The Grand Tent could not be drawn:', e)).finally(() => { mine.waiting = false; });
+       }
