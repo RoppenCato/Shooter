@@ -1,0 +1,15 @@
+{
+  "name": "rail-gang",
+  "title": "Rail Gang",
+  "place": "noon-train",
+  "bpm": 100,
+  "bars": 56,
+  "beats": 4,
+  "loop_seconds": 134.4,
+  "sample_rate": 48000,
+  "loop_frames": 6451200,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/rail-gang.ogg"
+}

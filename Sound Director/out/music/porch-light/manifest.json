@@ -1,0 +1,15 @@
+{
+  "name": "porch-light",
+  "title": "Porch Light",
+  "place": "the ranch",
+  "bpm": 104,
+  "bars": 56,
+  "beats": 4,
+  "loop_seconds": 129.2308,
+  "sample_rate": 48000,
+  "loop_frames": 6203077,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/porch-light.ogg"
+}

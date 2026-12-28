@@ -65,6 +65,10 @@ bigger.
 
 ## The music
 
+**The kind Robin picked** (2026-12-28, having heard Quick Hands, Ten Paces and Rail Gang: "Yeah this is the kind of music I want"): fast strummed guitars left
+and right that never rest; a hook of two bars on short notes, said twice; a hole at its end that somebody answers (claps, a whip, trombones, a hammer and six
+men); a broad tune in the middle over the same fast hands; one drop to boots and hands; one lift to a higher key. Minor or Spanish, 100 to 120.
+
 A small band, the kind a town of 1880 could put together.
 
 - **It may use:** a guitar (picked and strummed), a fiddle, a harmonica, a banjo, a saloon piano a little out of
@@ -111,8 +115,8 @@ The six-shooter's shot is the measure; everything else is set against it, as the
 ## What is open, for Robin
 
 1. Songs he likes: **four, given 2026-12-27** ("I gave you an "examples" folder with songs that i like"), from the game Outlaws
-   (1997); what they teach is in `docs\studies\outlaws\STUDY.md`. The title and the first level have his pick, The whistler. Open: which of the
-   four is closest and what in it; may the music have an electric guitar and men's voices, and may it stop and start, as they do.
+   (1997); what they teach is in `docs\studies\outlaws\STUDY.md`. The title and the first level have his pick, The whistler. The kind is picked
+   (2026-12-28, above). Open: may the music have an electric guitar; do the men in Rail Gang stay.
 2. Do the outlaws shout words (open question 11)? Until then: grunts and yells, no words.
 3. The shots are built from recordings already on this PC (a whip's crack, thunder, drums) because his other games
    have no guns. "Yeah try to find good free gun sounds for black powder guns" (Robin, 2026-12-22): found and

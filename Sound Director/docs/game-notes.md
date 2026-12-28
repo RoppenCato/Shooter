@@ -132,7 +132,26 @@ file of the drums alone, to take his drum's place in the beat test.
 - **The second: a gulch at night** (`lantern-gulch`), chapter 2. Crickets, a fire, wind in rock.
 - **The title.**
 - **Their music** (Robin, 2026-12-27: "I like this one Bitter Wells and the title, A: The whistler."): the title has the minute he picked,
-  the first level the same tune written out to 2:34. D Dorian, 100.
+  the first level the same tune written out to 2:34. D Dorian, 100. Since 2026-12-28 each has a quicker song beside it (below); which of the two is his to say.
+
+## The songs, place by place (2026-12-28)
+
+Robin, 2026-12-28: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main menu (main theme)".
+Everything else here is mine. A place's folder is `out\music\<song>\`; the gain to start from is 0.26 for all nine.
+
+| Place | Song | Home | Beats a minute | Length | Leads | OGG |
+| --- | --- | --- | --- | --- | --- | --- |
+| The main menu | Long Gone | D, the Dorian way, up to E | 112 | 2:04 | a whistle, then a trumpet and horns | 1764 KB |
+| Level 1, Bitter Wells | Quick Hands | A minor, up to B minor | 112 | 2:17 | a whistle; two claps answer | 2119 KB |
+| Level 2, Lantern Gulch | Short Fuse | G minor, up a half-step | 104 | 2:28 | a sly clarinet, a low guitar, then a fiddle for the chase | 2151 KB |
+| Level 3, The Noon Train | Rail Gang | D minor, up to E minor | 100 | 2:14 | a low guitar riff, six men and a hammer; a fiddle, a whistle, a trumpet | 2062 KB |
+| Level 4, The Canyon Queen | Ten Paces | E, the Spanish way, up to F sharp | 116 | 2:12 | a trumpet; a whip and trombones answer | 2064 KB |
+| Level 5, Amber Lake | Barrel Run | B minor, up to C sharp minor | 112, twelve eighths | 2:17 | a fiddle, a clarinet, a whistle for the lake; barrels answer | 2077 KB |
+| Level 6, The Paper Circus | Paper Teeth | C minor, up to D minor | 120 | 2:08 | a clarinet, wooden bars (a xylophone), a trombone | 1921 KB |
+| Level 7, Silver Stair | Cold Iron | F minor, up to G minor | 108 | 2:13 | a horn; hammers on iron answer; a fiddle, a trumpet | 2056 KB |
+| The ranch | Porch Light | E minor and G major, up a step | 104 | 2:09 | a picked guitar, a whistle, a fiddle | 2025 KB |
+
+The Noon Train's song keeps to 100, the time of the wheels. Near the carousel in the Paper Circus the song steps back: the organ plays another tune there.
 
 ## Decided
 
@@ -544,8 +563,8 @@ loops and the gusts are stored at 16 kHz, the fountain and the clock at 24 kHz. 
 **Mine, said to him:** the clock has a place and is not in the hush; the beds are short with one side, for the
 weight; the lower rates, for the weight; these files need not be in the first load.
 
-**The level's song:** none yet. Three candidates turned down (Robin, 2026-12-27: "The others not so much"); in
-`out\_archive\canyon-queen-candidates-2026-12-27\`. The next three start from his example songs (`docs\studies\outlaws\`).
+**The level's song:** Ten Paces (2026-12-28). The three before it were turned down (Robin, 2026-12-27: "The others not so much"); in
+`out\_archive\canyon-queen-candidates-2026-12-27\`.
 
 **In the game** (Wade, GD, 2026-12-27; `peaks` in his `src\audio\sound.js`): the folder copied whole, my three
 changes taken as made, played by my table. His own choices: one glide of about 1.5 s for every change; gusts also on
@@ -586,7 +605,7 @@ between; one copper loop at the nearest of three in the brewhouse (58.6, 62 and 
 steam above the brewhouse roof every 9 to 20 s, reach 12 m. Not used: the two barrel sounds (barrels do not roll
 in the rules). No outlaw wades or falls in. The hotel's engine room does not play `steam_engine`: the hotel does
 not fetch this set.
-**The level's song:** none yet; three candidates turned down the same day as the hotel's, in
+**The level's song:** Barrel Run (2026-12-28); the three before it were turned down the same day as the hotel's, in
 `out\_archive\amber-lake-candidates-2026-12-27\`.
 
 ## 2026-12-27: the hotel's rooms, and what takes a ball (Wade, GD's two requests the same day)
@@ -669,7 +688,7 @@ fuse, a blast as Varn's; the lasso leaves the hand at 0.18 s (0.12 to climb), fl
 His `sample()` has no playback rate: a sound that is to be higher or lower is a file of its own from here (`pair_left`).
 
 **The ranch** is the place between the levels (Robin's idea; Wade, GD builds it): golden hour, nobody shoots, a board outside where
-a level is picked. Budget: small, with their levels, nothing in the first load. A windmill beside the corral since that evening (its turn is told within 25 m: at the well, the barn and the corral, not at the board); no music until Robin has picked one. The sets are `wave-10-weapons` (431 KB) and
+a level is picked. Budget: small, with their levels, nothing in the first load. A windmill beside the corral since that evening (its turn is told within 25 m: at the well, the barn and the corral, not at the board); its song is Porch Light (2026-12-28), waiting for Robin's ear. The sets are `wave-10-weapons` (431 KB) and
 `wave-11-ranch` (420 KB). A step or a landing in hay comes as `footstep` or `land` with mat `hay`, in every level. His gravity is 20 m a second a second: from the barn's loft he lands at about 9 m a second.
 
 ## The town on the cliff, in the snow (level 7; "Silver Stair" is Wade, GD's working name), 2026-12-27

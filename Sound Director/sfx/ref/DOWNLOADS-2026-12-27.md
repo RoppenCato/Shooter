@@ -273,3 +273,8 @@ in `music\samples\band\`, 3.7 MB.
 The same library, the same licence (**CC0 1.0**), fetched the same way: a trumpet held with vibrato (7) and short (14), a solo violin's short strokes (30), a
 double bass plucked (6), a tenor trombone short (7), a vibraslap (2), a slapstick (3), a tambourine (8), claves (3), a cymbal's swell (1). Every path and size:
 `music\samples\_vsco-notes.json`.
+
+## The band, 51 notes more, 20.4 MB (2026-12-28)
+
+The same library, the same licence (**CC0 1.0**), fetched the same way, for the nine songs: a xylophone (8), a clarinet short (22), a tenor trombone held (11), a slit
+drum (4), a log drum (4), a wood click (2). Every path and size: `music\samples\_vsco-notes.json`.

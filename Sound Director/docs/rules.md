@@ -124,5 +124,8 @@ the fight sprite) under 3 MB. The WAV masters stay out of git; the notes give ea
   waltz), a march, trumpets, a piano, a music box, a boat song. What it says is a guess of mine: a voice near a man's own, space round
   the tune, and nobody dancing. The next songs start from the four he gave the same evening
   ("songs that i like": Outlaws, 1997, by Clint Bajakian; `docs\studies\outlaws\`), not from my taste.
+- **Catchy and snappy** (2026-12-27: "I want them to be more catchy and snappy"; 2026-12-28, of the three made from that: "Yeah this is the kind of music
+  I want"): short notes, a two-bar hook said twice, a hole somebody answers, hands that never rest, wide. A trumpet and a fiddle are welcome in it, though a slow
+  trumpet and a reel were turned down a day before: it was the kind, not the instrument.
 - **Silence while working** (2026-10-14). **Make it easy to test** (2026-10-23). **Clear what is not wanted**
   (2026-10-23): turned-down work is archived and taken off the page.

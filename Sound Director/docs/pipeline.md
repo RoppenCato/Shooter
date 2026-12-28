@@ -64,6 +64,9 @@ that plays single recorded notes (`music\_band.js`; the example is `music\silver
   `node music\samples\_vsco.js` fetches and cuts it.
 - **Write:** `S.part(who, { db, pan, send })`, `part.tune(bar, beats a bar, ['d4:2 a4:2', ...])`, `part.note(...)`, `drum.hit(...)`. `db` is against the lead,
   as the ear weighs it, so the balance is in one line. The room lies `room.db` under the band, measured: 7 to 10.
+- **A whole song on one page (2026-12-28, the way for the kind of music Robin picked):** `music\ride\<place>.js`, played by `node music\_ride.js <place> ...`.
+  Sections of bars; in each the chords, a row of signs a player (`C.duD.eU` is a strummed guitar, `X..x` a drum, `1...5...` a bass), the tune, and the `hole`
+  bars where everybody stops and `hits` answer. The head of `_ride.js` has the signs. It always makes a loop of whole bars.
 - **Render:** `node music\<place>\build.js a b c`: 10 to 20 s a piece, silent; it prints the loudness of every bar and stops on a bar with the wrong beats.
 - **Check:** `SOLO=fiddle DRY=1` renders one part without the room (is it in tune?), `RAW=1` with `SOLO=fiddle` and `SOLO=-fiddle` how far the
   tune stands over the rest.

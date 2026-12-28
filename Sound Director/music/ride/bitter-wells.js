@@ -1,0 +1,23 @@
+// Level 1, Bitter Wells: "Quick Hands", written out (Hank, SD, 2026-12-28; mine). A minor, 112, up to B minor. The town at golden hour, and a man who draws first.
+// Robin heard the first minute (0:00 to 1:04) on 2026-12-28: "Yeah this is the kind of music I want". New after it: a fiddle's tune, the hook low on one
+// guitar, the broad tune whistled, the hook with everybody.
+const T = ['a4:0.5 a4:0.5 c5:0.5 a4:1 g4:0.5 a4:1', 'e5:1.5 d5:0.5 c5:0.5 d5:0.5 r:1', 'a4:0.5 a4:0.5 c5:0.5 a4:1 g4:0.5 a4:1', 'g4:1.5 e4:0.5 a4:1 r:1', 'c5:0.5 c5:0.5 d5:0.5 c5:1 b4:0.5 c5:1', 'g5:1.5 e5:0.5 d5:0.5 e5:0.5 r:1', 'f5:0.5 e5:0.5 d5:0.5 c5:1 d5:0.5 b4:1', 'a4:1.5 g#4:0.5 a4:1 r:1'];
+const WIDE = ['c5:3 a4:1', 'b4:3 g4:1', 'a4:1.5 b4:0.5 c5:1 b4:1', 'a4:2 r:2', 'c5:3 d5:1', 'd5:2 b4:2', 'b4:1.5 c5:0.5 b4:1 a4:1', 'g#4:2 r:2'];
+const STREET = ['d5:0.5 d5:0.5 f5:0.5 d5:0.5 a5:1 r:1', 'c5:0.5 c5:0.5 e5:0.5 c5:0.5 a4:1 r:1', 'b4:0.5 b4:0.5 d5:0.5 b4:0.5 g#4:0.5 b4:0.5 e5:1', 'c5:1.5 b4:0.5 a4:1 r:1', 'd5:0.5 d5:0.5 f5:0.5 d5:0.5 a5:1 r:1', 'c5:0.5 c5:0.5 e5:0.5 c5:0.5 a4:1 r:1', 'f5:1 e5:0.5 d5:0.5 c5:1 d5:1', 'e5:2 g#4:1 r:1'];
+const CH = 'Am C Am G/Am F C Dm/E Am', WCH = 'F G Am Am F G E E';
+const G = { gl: 'C.duD.eUC.duD.eU', gr: 'C.muD.eUC.muD.eU' };
+const BASE = { ...G, bass: '1...5...1...5...', stomp: 'X.......Y.......', clap: '....o.......o...', sn: 'x-oxX-oxx-oxX-ox', crack: '....o...........' };
+const FULL = { ...G, bass: '1...5...1...5...', low: '1.111.111.111.11', stomp: 'X.......Y.......', sn: 'x-oxX-oxx-oxX-ox', crack: '....X.......X...', big: 'X.........x.....', tamb: '..x...x...x...x.' };
+const TWO = { clap: '............X.X.', gl: '............m...', gr: '............m...' }, HOLES = [1, 3, 5, 7];
+const STAB = { who: 'trumpet', v: -4, t: ['r:4', 'r:3 a4:0.5 e5:0.5', 'r:4', 'r:3 a4:0.5 e5:0.5', 'r:4', 'r:3 a4:0.5 e5:0.5', 'r:4', 'r:3 a4:0.5 e5:0.5'] };
+module.exports = { bpm: 112, seed: 1891, room: [-8, 200, 1500], floor: { bones: 45, runs: 57 }, band: { trumpet: { db: -0.5, pan: 0.16, send: -2 } }, sections: [
+  { say: 'the guitars', n: 2, ch: 'Am Am', g: { ...BASE, sn: '', crack: '' }, hole: [1], hits: TWO },
+  { say: 'the hook, whistled', n: 8, ch: CH, g: BASE, hole: HOLES, hits: TWO, lead: [{ who: 'whistle', t: T }] },
+  { say: 'the trumpet, broad', n: 8, ch: WCH, g: FULL, lead: [{ who: 'trumpet', t: WIDE, slur: true }, { who: 'whistle', at: 3, t: ['r:2 a4:0.5 a4:0.5 c5:0.5 a4:0.5'], v: -1 }, { who: 'whistle', at: 7, t: ['r:2 e5:0.5 d5:0.5 c5:0.5 b4:0.5'], v: -1 }] },
+  { say: 'boots and hands', n: 4, ch: 'Am C Am G/Am', v: { all: -4 }, g: { gl: 'm...m...m...m...', gr: '..m...m...m...m.', bass: '1...5...1...5...', stomp: 'X.....x.Y.......', clap: '....o.......o...' }, hole: [1, 3], hits: { clap: '............X.X.' }, fill: { crack: '........oxYX....', swell: '.X..............' }, lead: [{ who: 'whistle', t: T.slice(0, 4) }] },
+  { say: 'the hook a step up', n: 8, ch: CH, up: 2, g: FULL, hole: HOLES, hits: TWO, lead: [{ who: 'whistle', t: T, v: 1.5 }, STAB, { who: 'trumpet', up: -2, oct: -1, slur: true, v: -4, t: ['b4:3 r:1', 'd5:3 r:1', 'b4:3 r:1', 'a4:2 b4:1 r:1', 'd5:3 r:1', 'f#5:3 r:1', 'e5:2 c#5:2', 'b4:3 r:1'] }] },
+  { say: 'a fiddle has a tune of its own', n: 8, ch: 'Dm Am E Am Dm Am F E', g: { ...BASE, clap: '', low: '1.......5.......', tamb: '..x...x...x...x.' }, hole: [0, 1, 3, 4, 5, 7], hits: { clap: '............X.X.', bones: '............1.1.' }, pad: { cellos: 'a3' }, lead: [{ who: 'fiddle', t: STREET }] },
+  { say: 'the hook low, on one guitar', n: 8, ch: CH, v: { all: -2 }, g: { gl: 'm.m.e.m.m.m.e.m.', gr: 'C...m.duC...m.du', bass: '1...5...1...5...', stomp: 'X.......Y.......', tamb: '....o.......o...' }, hole: HOLES, hits: { clap: '............X.X.', stomp: '............X...' }, pad: { organ: ['a3', 'e4'] }, lead: [{ who: 'pick', t: T, oct: -1, v: 3 }, { who: 'whistle', t: ['r:4', 'r:4', 'e5:3 r:1', 'd5:1.5 c5:1.5 r:1', 'r:4', 'r:4', 'a5:2 g#5:2', 'a5:3 r:1'], v: -4 }] },
+  { say: 'the broad tune, whistled', n: 8, ch: WCH, g: { ...FULL, runs: '1.1.1.1.1.1.1.1.' }, pad: { horns: ['a3', 'c4'] }, lead: [{ who: 'whistle', t: WIDE, v: 0.5 }, { who: 'trumpet', at: 3, t: ['r:2 a4:0.5 a4:0.5 c5:0.5 a4:0.5'], v: -1 }, { who: 'trumpet', at: 7, t: ['r:2 e5:0.5 d5:0.5 c5:0.5 b4:0.5'], v: -1 }] },
+  { say: 'the hook, everybody', n: 8, ch: CH, g: { ...FULL, runs: '1111111111111111' }, hole: HOLES, hits: { ...TWO, bones: '............1.5.' }, lead: [{ who: 'whistle', t: T, v: 1 }, STAB] },
+  { say: 'round again', n: 2, ch: 'F E', g: { gl: 'D.._D.._D.._D.du', gr: 'D.._D.._D.._D.du', bass: '1...1...1...1...', big: 'X...x...X...x...', crack: 'X...x...X...x...' }, hole: [1], from: 4, hits: { clap: '....x...X...X.X.', stomp: '....X...X.......' } } ] };

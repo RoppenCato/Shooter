@@ -1,0 +1,15 @@
+{
+  "name": "ten-paces",
+  "title": "Ten Paces",
+  "place": "canyon-queen",
+  "bpm": 116,
+  "bars": 64,
+  "beats": 4,
+  "loop_seconds": 132.4138,
+  "sample_rate": 48000,
+  "loop_frames": 6355862,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/ten-paces.ogg"
+}

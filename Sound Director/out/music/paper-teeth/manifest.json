@@ -1,0 +1,15 @@
+{
+  "name": "paper-teeth",
+  "title": "Paper Teeth",
+  "place": "paper-circus",
+  "bpm": 120,
+  "bars": 64,
+  "beats": 4,
+  "loop_seconds": 128.0,
+  "sample_rate": 48000,
+  "loop_frames": 6144000,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/paper-teeth.ogg"
+}

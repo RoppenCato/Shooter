@@ -16,8 +16,8 @@ const midi = (t) => { const m = /^([a-g])(#|b)?(\d)$/.exec(t); if (!m) throw new
 const hz = (t) => 440 * Math.pow(2, (midi(t) - 69) / 12);
 const up = (t, oct) => t.replace(/\d$/, (d) => Number(d) + oct);
 // how each one starts and lets go: ms in, ms out, ms in when slurred
-const HAND = { fiddle: [12, 150, 55], horn: [15, 190, 60], horn_loud: [12, 190, 60], cello: [18, 220, 70], cello_short: [1, 90, 1], shiver: [250, 500, 250], bass: [15, 200, 60], clarinet: [12, 130, 45], piano: [0.5, 260, 0.5], organ: [60, 320, 90], trumpet: [8, 140, 40], trumpet_short: [0.5, 90, 0.5], fiddle_short: [0.5, 80, 0.5], bass_pluck: [0.5, 90, 0.5], trombone_short: [0.5, 100, 0.5] };
-const STRUCK = /_short$|_pluck$|^piano$/;
+const HAND = { fiddle: [12, 150, 55], horn: [15, 190, 60], horn_loud: [12, 190, 60], cello: [18, 220, 70], cello_short: [1, 90, 1], clarinet_short: [0.5, 80, 0.5], trombone: [8, 140, 45], xylo: [0.5, 200, 0.5], shiver: [250, 500, 250], bass: [15, 200, 60], clarinet: [12, 130, 45], piano: [0.5, 260, 0.5], organ: [60, 320, 90], trumpet: [8, 140, 40], trumpet_short: [0.5, 90, 0.5], fiddle_short: [0.5, 80, 0.5], bass_pluck: [0.5, 90, 0.5], trombone_short: [0.5, 100, 0.5] };
+const STRUCK = /_short$|_pluck$|^piano$|^xylo$/;
 // the ear's measure of a part while it plays: 400 ms blocks, high-passed and lifted on top, the quiet ones left out
 function heard(x) { const y = K.hishelf(K.hp(x, 90), 1500, 4), w = K.n(400), e = []; for (let i = 0; i + w <= y.length; i += w >> 1) { const r = K.rms(y.subarray(i, i + w)); if (r > 1e-6) e.push(r * r); }
   if (!e.length) return -99; const m = e.reduce((a, b) => a + b, 0) / e.length, k = e.filter((a) => a > m * 0.1); return 10 * Math.log10(k.reduce((a, b) => a + b, 0) / k.length); }
@@ -53,12 +53,15 @@ function song(o) {
       for (let i = 0; i < n; i++) { const v = x[i] || 0; L[i] += v * l; R[i] += v * rr; sendL[i] += v * s * (0.6 * l + 0.4); sendR[i] += v * s * (0.6 * rr + 0.4); } const top = K.toDb(K.peakOf(x).peak); console.log('  ' + name.padEnd(12) + String(all.length).padStart(4) + ' notes  ' + p.db + ' dB' + (top > -10 ? ', strokes up to ' + top.toFixed(0) : '')); }
     const wet = (x, seed) => K.lp(K.hp(K.echo(x, { seed, returns: q.room.returns.map(([t, d, f], i) => [t * (seed % 2 ? 1 : 1.07) + i, d, f]), tail: q.room.tail }), 160), 5200), wL = wet(sendL, 21), wR = wet(sendR, 32);
     const under = K.lin(q.room.db - K.toDb(Math.hypot(K.rms(wL), K.rms(wR))) + K.toDb(Math.hypot(K.rms(L), K.rms(R)))) * (process.env.DRY ? 0 : 1);     // the room lies room.db under the band, measured
-    let oL = L.map((v, i) => v + wL[i] * under), oR = R.map((v, i) => v + wR[i] * under); oL = K.hp(oL, 32); oR = K.hp(oR, 32); if (q.fade) { oL = K.fade(oL, 1, q.fade); oR = K.fade(oR, 1, q.fade); }
+    let oL = L.map((v, i) => v + wL[i] * under), oR = R.map((v, i) => v + wR[i] * under); oL = K.hp(oL, 32); oR = K.hp(oR, 32);
+    // a loop: what sounds before the first beat and after the last goes round to the other end, so the seam is a bar line like any other
+    if (q.loop) { const a = K.n(400), len = Math.round(q.beats * beat * K.SR / 1000), round = (x) => { const y = new Float32Array(len); for (let i = 0; i < x.length; i++) y[(((i - a) % len) + len) % len] += x[i]; return y; }; oL = round(oL); oR = round(oR); }
+    if (q.fade) { oL = K.fade(oL, 1, q.fade); oR = K.fade(oR, 1, q.fade); }
     const put = () => { K.save(q.file + '_L.wav', oL); K.save(q.file + '_R.wav', oR); const s = spawnSync(FF, ['-v', 'error', '-y', '-i', q.file + '_L.wav', '-i', q.file + '_R.wav', '-filter_complex', '[0:a][1:a]join=inputs=2:channel_layout=stereo', '-c:a', 'pcm_s16le', q.file + '.wav']); if (s.status) throw new Error(String(s.stderr)); };
     const read = () => { const t = spawnSync(FF, ['-hide_banner', '-nostats', '-i', q.file + '.wav', '-af', 'ebur128', '-f', 'null', '-']).stderr.toString(); return Number([...t.matchAll(/I:\s+(-?[\d.]+) LUFS/g)].pop()[1]); };
     const pk = Math.max(K.peakOf(oL).peak, K.peakOf(oR).peak); if (pk > 0.9 && !process.env.RAW) { oL = K.gain(oL, -1 - K.toDb(pk)); oR = K.gain(oR, -1 - K.toDb(pk)); } let most = 0;
-    for (let k = 0; k < 3 && !process.env.RAW; k++) { put(); const now = read(); if (k && Math.abs(q.lufs - now) < 0.15) break; oL = K.gain(oL, q.lufs - now); oR = K.gain(oR, q.lufs - now); const h = held(oL, oR, K.lin(-1.5)); oL = h[0]; oR = h[1]; most = Math.min(most, h[2]); } put();
-    fs.rmSync(q.file + '_L.wav'); fs.rmSync(q.file + '_R.wav'); const m = oL.map((v, i) => (v + oR[i]) / 2); let bars = ''; const w = K.n(q.per * beat); for (let i = K.n(400); i + w <= m.length; i += w) bars += ' ' + K.toDb(K.rms(m.subarray(i, i + w))).toFixed(0);
+    for (let k = 0; k < 3 && !process.env.RAW; k++) { put(); const now = read(); if (k && Math.abs(q.lufs - now) < 0.15) break; oL = K.gain(oL, q.lufs - now); oR = K.gain(oR, q.lufs - now); const two = (x) => { const y = new Float32Array(x.length * 2); y.set(x); y.set(x, x.length); return y; }, h = q.loop ? held(two(oL), two(oR), K.lin(-1.5)).map((x) => x.length ? x.slice(x.length >> 1) : x) : held(oL, oR, K.lin(-1.5)); oL = h[0]; oR = h[1]; most = Math.min(most, h[2]); } put();
+    fs.rmSync(q.file + '_L.wav'); fs.rmSync(q.file + '_R.wav'); const m = oL.map((v, i) => (v + oR[i]) / 2); let bars = ''; const w = K.n(q.per * beat); for (let i = q.loop ? 0 : K.n(400); i + w <= m.length + 480; i += w) bars += ' ' + K.toDb(K.rms(m.subarray(i, i + w))).toFixed(0);
     console.log(`${q.file}.wav  ${(oL.length / 48000).toFixed(1)} s, ${read()} LUFS, peak ${K.toDb(Math.max(K.peakOf(oL).peak, K.peakOf(oR).peak)).toFixed(1)}, held ${most.toFixed(1)} dB at most\n  each bar:${bars}`);
   }
   return { part, render, r, beat };

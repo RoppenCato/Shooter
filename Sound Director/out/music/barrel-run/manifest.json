@@ -1,0 +1,15 @@
+{
+  "name": "barrel-run",
+  "title": "Barrel Run",
+  "place": "amber-lake",
+  "bpm": 112,
+  "bars": 64,
+  "beats": 12,
+  "loop_seconds": 137.1429,
+  "sample_rate": 48000,
+  "loop_frames": 6582857,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/barrel-run.ogg"
+}

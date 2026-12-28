@@ -1,0 +1,15 @@
+{
+  "name": "quick-hands",
+  "title": "Quick Hands",
+  "place": "bitter-wells",
+  "bpm": 112,
+  "bars": 64,
+  "beats": 4,
+  "loop_seconds": 137.1429,
+  "sample_rate": 48000,
+  "loop_frames": 6582857,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/quick-hands.ogg"
+}

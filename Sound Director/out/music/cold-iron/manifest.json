@@ -1,0 +1,15 @@
+{
+  "name": "cold-iron",
+  "title": "Cold Iron",
+  "place": "silver-stair",
+  "bpm": 108,
+  "bars": 60,
+  "beats": 4,
+  "loop_seconds": 133.3333,
+  "sample_rate": 48000,
+  "loop_frames": 6400000,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/cold-iron.ogg"
+}

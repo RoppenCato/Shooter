@@ -1,0 +1,15 @@
+{
+  "name": "long-gone",
+  "title": "Long Gone",
+  "place": "the title screen",
+  "bpm": 112,
+  "bars": 58,
+  "beats": 4,
+  "loop_seconds": 124.2857,
+  "sample_rate": 48000,
+  "loop_frames": 5965714,
+  "rendered": "2026-12-28",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "game/long-gone.ogg"
+}
