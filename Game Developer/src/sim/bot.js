@@ -596,5 +596,8 @@ function chooseGoal(g, bot) {
   // The man he set out for stays the nearest until another is a good deal nearer: between two as far off he walked to and
   // fro in a kitchen until the time was up (2026-12-28).
   bot.manId = best?.id ?? null;
+  // Nobody he can get to from here: where the line in the corner of the screen sends him, as a player would go.
+  const to = !best || bestD >= 500 ? [g.level.parts[g.part]?.done ?? {}].flat().find((q) => q.at)?.at : null;
+  if (to) return { x: (to[0] + to[2]) / 2, z: (to[1] + to[3]) / 2, y: to.length > 4 ? to[4] + 1 : p.y };
   return best;
 }

@@ -326,7 +326,8 @@ export function readLevel(data, plans = PLANS) {
     });
   }
   // A gate across a way, on its own: { id, at: [x, z], width, height, along: "x" | "z" (the way it runs), locked, y, hint }.
-  // `fall: true`: it is no gate but rock that has come down, a metre thick, and only a blast near it opens the way;
+  // `fall: true`: it is no gate but rock that has come down, a metre thick, and only a blast near it opens the way
+  // (`fall: 'snow'`: a drift, which a slide takes along too);
   // `charge`: a box of dynamite is laid against it, that many metres before its middle (south or east of it).
   for (const [n, raw] of (data.gates ?? []).entries()) {
     const at = twoNumbers(raw.at);
@@ -340,7 +341,7 @@ export function readLevel(data, plans = PLANS) {
     const y = num(raw.y, base(at[0], at[1]));
     const alongX = raw.along === 'x';
     const thick = raw.fall ? 0.6 : 0.06;
-    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.fall ? { fall: true, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? 'rock' : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
+    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
   // give its place in a house's own metres ("in": the house's id).
@@ -691,7 +692,7 @@ export function readLevel(data, plans = PLANS) {
     const o = local(q, `The pull number ${n + 1}`);
     const at = twoNumbers(o.at);
     if (!at || typeof q.text !== 'string' || (q.on && !liftAt(q.on)) || (q.fast && !liftAt(q.fast)) || (q.seat && !lifts.some((l) => l.id === q.seat && l.rail)) || (q.slide && !(data.slides ?? []).some((s) => s.id === q.slide))) say(`The pull number ${n + 1} needs "at", "text", and a "fast", an "on" or a "slide" the level has.`);
-    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null });
+    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null, look: q.look ?? null, face: num(q.face, 0), stand: fourNumbers(q.stand) });
     for (const id of q.opens ?? []) if (!doors.some((d) => d.id === id)) say(`The pull "${q.id}" opens the door "${id}", which the level does not have.`);
     if (q.needs && !(data.pulls ?? []).some((o) => o.id === q.needs)) say(`The pull "${q.id}" needs the pull "${q.needs}" first, which the level does not have.`);
     if (q.stick && !threeNumbers(q.stick)) say(`The pull "${q.id}" needs "stick": [x, height, z], where the dynamite lies that it lights.`);
@@ -862,7 +863,7 @@ export function readLevel(data, plans = PLANS) {
   const parts = [];
   for (const [n, q] of (data.parts ?? []).entries()) {
     const ends = Array.isArray(q?.done) ? q.done : [q?.done ?? {}];
-    const good = typeof q?.said === 'string' && ends.length && ends.every((d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at));
+    const good = typeof q?.said === 'string' && ends.length && ends.every((d) => (d.key && PICKUPS[`key-${d.key}`]) || (d.down && enemyIds.has(d.down)) || (d.open && doors.some((o) => o.id === d.open && o.locked)) || (d.pull && pulls.some((o) => o.id === d.pull)) || fourNumbers(d.at) || (Array.isArray(d.at) && d.at.length === 6 && d.at.every(Number.isFinite)));
     if (!good) say(`Part number ${n + 1} needs "said" (what he is to do) and "done": a "key", an outlaw who is "down", a locked door that is "open", a rope one has to "pull", or a place "at": [west, north, east, south].`);
     else parts.push({ said: q.said, done: Array.isArray(q.done) ? ends.map((d) => ({ ...d })) : { ...ends[0] } });
   }

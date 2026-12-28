@@ -18,10 +18,13 @@
 // }]
 // "pulls": [{ id, at: [x, z], y, on?: <lift> (at is then round the lift's middle), text, fast?: <lift>, slide?: <id>, seat?: <rail cart>,
 //          opens?: [door ids that spring open], stick?: [x, y, z] (a charge there whose fuse it lights), sound?, again?,
-//          needs?: <another pull that comes first>, without?: what it says until then }]
+//          needs?: <another pull that comes first>, without?: what it says until then,
+//          stand?: [w, n, e, s] (a bolt: he has it only from there), look?: 'lever', face? }]
 //
 // Who stands on it goes with it: the player and the outlaws. Events pushed: ride { id, what: 'in' | 'go' | 'stop' | 'tower' | 'fast',
 // x, y, z }, pulled { id, x, y, z }.
+
+import { raycast } from './collide.js';
 
 const E = 1e-6;
 
@@ -243,7 +246,8 @@ export function pullAt(g, q) {
 export function pullSeen(g, dir) {
   const p = g.player;
   for (const q of g.pulls) {
-    if (q.done || (q.seat && p.seat)) continue;
+    if ((q.done && !q.again) || (q.seat && p.seat)) continue;
+    if (q.stand && !(p.x > q.stand[0] && p.x < q.stand[2] && p.z > q.stand[1] && p.z < q.stand[3])) continue; // a bolt, from its own side
     if (q.fast) {
       const l = g.lifts.find((o) => o.id === q.fast);
       if (!l || !l.moving || l.quick) continue;
@@ -251,7 +255,10 @@ export function pullSeen(g, dir) {
     const [x, y, z] = pullAt(g, q);
     const [dx, dy, dz] = [x - p.x, y - p.y - p.eye, z - p.z];
     const d = Math.hypot(dx, dy, dz);
-    if (d < 2.5 && (dx * dir[0] + dy * dir[1] + dz * dir[2]) / (d || 1) > 0.72) return q;
+    if (d >= 2.5 || (dx * dir[0] + dy * dir[1] + dz * dir[2]) / (d || 1) <= 0.72) continue;
+    // Not through a wall or a shut door (the church's bell was rung from the street, 2026-12-28). What hangs on a cart is had over its side.
+    const hit = q.on || d < 0.5 ? null : raycast(g.world, p.x, p.y + p.eye, p.z, dx / d, dy / d, dz / d, d);
+    if (!hit || hit.t > d - 0.45) return q;
   }
   return null;
 }

@@ -94,6 +94,10 @@ built so, and the others follow when Robin says the length is right.
   until then (`without`); `stick: [x, y, z]` lights a charge that lies there and burns 6 s. A part can ask for one (`done: { pull }`). A door only a lever opens needs no key.
 - **Rock that has come down** (a gate with `fall: true`; `charge`: the box of dynamite drawn before it): no key opens it, any blast of the player's or an outlaw's
   within 2.6 m does. It never comes back.
+- **Snow that has drifted together** (a gate with `fall: 'snow'`): soft mounds before a door or over a track. A slide that runs over it takes it along (`src/sim/snow.js`), and so does a blast.
+- **What one pulls** (`pulls`) is had from 2.5 m, looking at it, and since 2026-12-28 never through a wall or a shut door (`test/pulls.test.js` stands beside every one in every level).
+  `stand: [w, n, e, s]`: a bolt, had only from its own side. `look: 'lever'`: an iron lever with a red grip that swings over. `needs`: another pull first, and `without` says why.
+- **A part's place** (`at` in `parts`) may have heights too: `[w, n, e, s, from, to]`, for floors over one another.
 - **Rooms dug out of rock** (a plan's `dug`: open rooms, pillars, heaps, fronts; `view/diggings.js`): flat for the rules, rough in the picture, up to 17 cm off.
 - **He keeps to his room** (`keeps: true` on an outlaw): he hears no farther than 6 m past his leash, a floor counting three
   times its height, turns to it, and never leaves his room to look. Without it the first shot in the street brought ten men to the
@@ -527,8 +531,12 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   and its bell, the mine's mouth, and a pit with a rail round it, through which the day falls into the great hall in the mountain. Three streets hang one under the other,
   their houses on the rock's side and out over the edge on legs of their own, joined by open stairs and by tunnels through the rock. **The ore cart** goes from the square out
   over the roofs, in a wide bend over the cloud, into the rock and down to the hall (33 s, up to 7 m a second). The boss, **Abel Marten**, a trapper ($1200), lives in a den
-  behind the lowest street: one shot, then he must load; when the snow flies he is at another of his six places, and a trap lies where he stood. 24 outlaws. The ice axe
-  lies in the bunk house. Hidden: the ledge over the frozen fall. Par 12 minutes.
+  behind the lowest street: one shot, then he must load; when the snow flies he is at another of his six places, and a trap lies where he stood. 30 outlaws. The ice axe
+  lies in the bunk house. Hidden: the ledge over the frozen fall. Par 19 minutes. **Since 2026-12-28 in ten parts** (Robin: "Make the other levels longer. THis was a
+  great change."; the way is mine): up in the cart · the shift boss Owen Creed (the bunkhouse on the square) has the mine's key · down to the hall · a lever there lifts the
+  gate to the streets · the storekeeper Cole Vance on the top street has the assay office's key · its clerk Nat Grimes has the church's · the bunkhouse on the lowest street
+  lies behind a drift, so up again and ring the bell: the slide clears it · it has shaken the ore cart loose too: down in that · Jory Flint, snowed in, has the den's key ·
+  the den, whose three gates were shut. Who drops from the square to the streets without the first key comes up through the mine and draws the bolt on its gate.
 - **The Paper Circus** (night), since 2026-12-27 (Robin: "Oh do the circus. I want it to have lots of those
   "papercut figures" style"), and all in engraved paper since the same day (Virgil, AD). 116 by 121 m inside a fence. He
   walks in **through a jester's mouth** as high as a house. North from there: **the midway** (a ticket booth, stalls for
@@ -674,6 +682,8 @@ cleared of 16 on Greenhorn / Gunslinger / Desperado, and the mean time on Gunsli
 | The Noon Train, sixteen cars (6 seeds on Gunslinger, one each on the others; the belt only) | 1 of 1 / 6 of 6 / 1 of 1 | 2:58 | 11:00 |
 | The Canyon Queen, before 2026-12-28 | 16 / 16 / 14 | 4:11 | 13:00 |
 | The Canyon Queen with its keys (6 seeds on Gunslinger, one on Desperado; the belt only) | – / 6 of 6 / 1 of 1 | 5:23 | 18:00 |
+| Silver Stair, before 2026-12-28 (6 seeds) | – / 6 of 6 / – | 4:05 | 12:00 |
+| Silver Stair in ten parts (8 seeds on Gunslinger, 4 of 5 on Desperado; the belt only) | – / 8 of 8 / 4 of 5 | 6:00 | 19:00 |
 | Amber Lake | 16 / 14 / 7 | 8:36 | 15:00 |
 | The Paper Circus, before 2026-12-28 | 16 / 15 / 16 | 5:59 | 10:00 |
 | The Paper Circus with the Grand Tent (6 seeds, only the knife and what is on the belt) | 6 / 6 / 2 of 6 | 14:18 | 18:00 |

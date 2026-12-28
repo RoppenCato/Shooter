@@ -7,6 +7,7 @@ import { LEVELS } from '../src/data/levels/index.js';
 import { readLevel } from '../src/sim/level.js';
 import { createGame, stepGame, STEP } from '../src/sim/game.js';
 import { blockedAt } from '../src/sim/collide.js';
+import { springOpen } from '../src/sim/doors.js';
 
 const still = { fwd: 0, strafe: 0, crouch: false, sprint: false, jump: false, use: false, fire: false, firePressed: false, alt: false, altPressed: false, reload: false, weapon: null, cycle: 0, pitch: 0 };
 
@@ -14,10 +15,16 @@ describe('the doors', () => {
   test.each(LEVELS.map((l) => [l.id, l]))('%s: a man walks through every door, both ways', (id, data) => {
     const { level } = readLevel(data);
     const shut = [];
-    const full = createGame(level, { seed: 1 }).world;
+    // A snowdrift before a door (`fall: 'snow'`) is no door: a slide takes it away, and test/snow.test.js sees to that. Here it has.
+    const game = () => {
+      const g = createGame(level, { seed: 1 });
+      for (const o of g.doors) if (o.fall === 'snow') springOpen(g, o.id, 'slide', []);
+      return g;
+    };
+    const full = game().world;
     let n = 0;
     for (const d of level.doors) {
-      if (d.kind === 'hatch' || d.flat) continue;
+      if (d.kind === 'hatch' || d.flat || d.fall === 'snow') continue;
       n++;
       for (const q of [-1, 1]) {
         // Where he starts: up to six places on this side with nothing in them (an armchair by the door, a screen).
@@ -29,7 +36,7 @@ describe('the doors', () => {
         let through = false;
         // Straight at the middle of it, or a little to a side of that.
         for (const [x, z, y, off] of starts.flatMap(([x, z, y]) => [0, 0.2, -0.2].map((o) => [x, z, y, o]))) {
-          const g = createGame(level, { seed: 1 });
+          const g = game();
           for (const e of g.enemies) Object.assign(e, { alive: false, state: 'dead' });
           const door = g.doors.find((o) => o.id === d.id);
           Object.assign(door, { locked: null, found: true });

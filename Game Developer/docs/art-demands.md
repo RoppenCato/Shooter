@@ -264,3 +264,11 @@ One block for each level as it is built. Nothing waits on these: my stand-ins ar
 | --- | --- | --- |
 | The guest book on the reception desk (he reads it with E) | a pale cloth, 25 by 50 cm | a great open book that is seen from the front door, a pen, a lamp over it, under 600 triangles |
 | The five keys (`key-brass`, `key-iron`, `key-gate`, `key-silver`, `key-gold`) | one shape in three metals | each its own shape and tag, told apart in the hand's corner of the screen too, under 300 triangles each |
+
+**Silver Stair** (built)
+
+| What | Now | Wanted, in this order |
+| --- | --- | --- |
+| The two drifts (gates `drift` and `track-drift`, `fall: 'snow'`, 2.8 by 2.3 m and 2.4 by 2.2 m) | five soft mounds | snow the wind has packed against a door: one shape with a crest, blue in its shade, a door's top that shows behind it; under 1 500 triangles; and what is left after the slide |
+| The lever (`look: 'lever'` on a pull; `buildLevers` in `src/view/world.js`) | an iron plate, a bar, a red grip | his own, that swings over; it is used in every level from now on, so it should be known at a glance. Under 800 triangles |
+| Marten's three gates (`den-hall`, `den-street`, `den-inn`) | the plain gate's dark boards | a trapper's: poles, hides, horns, a trap nailed on it. Under 1 500 triangles each |

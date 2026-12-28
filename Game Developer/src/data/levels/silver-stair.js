@@ -12,6 +12,12 @@
 // street is a ledge in the rock with the houses' backs to it, and planks on beams out over the roofs below. Behind C lies
 // the den of the trapper, and his lodge stands before it.
 //
+// Since 2026-12-28 (Robin: "Make the other levels longer. THis was a great change.") one goes round the whole of it, in ten parts:
+// up in the cart; the shift boss has the mine's key; down to the hall, whose ways out hang on one lever; the storekeeper on A
+// has the key to the assay office on B; the clerk in there has the church's; the bunkhouse on C lies behind a drift, and only a
+// slide clears it: so up to the square again, ring the bell, and down in the ore cart, which the slide has shaken loose; the
+// den's key is in that bunkhouse; and into the den, whose three gates are shut till then.
+//
 // The way a level is written is at the top of bitter-wells.js; the lifts and pulls: src/sim/lifts.js; the slide and the
 // traps: src/sim/snow.js; the caves: src/data/land.js; the houses: src/data/cliff.js.
 
@@ -70,7 +76,7 @@ const PLANKS = [
 const houses = [
   { id: 'station', plan: 'cliff-lower', at: [0, LOWER], front: 's', y: FOOT },
   { id: 'wheel', plan: 'cliff-wheelhouse', at: [0, 0], front: 's', y: DECK },
-  { id: 'church', plan: 'cliff-church', at: [-21, -14.6], front: 's', y: T },
+  { id: 'church', plan: 'cliff-church', at: [-21, -14.6], front: 's', y: T, locks: { door: 'iron', vestry: 'iron' } },
   { id: 'bunks', plan: 'cliff-bunks', at: [23, -18.8], front: 's', y: T },
   { id: 'stamps', plan: 'cliff-stamps', at: [1.6, -11.4], front: 's', y: B.y },
   // The back doors of three of them lead into the mountain.
@@ -82,7 +88,7 @@ const houses = [
   { id: 'b0', plan: 'cliff-small', at: [-28.2, 13.6], front: 's', y: B.y },
   { id: 'b1', plan: 'cliff-green', at: [-20.6, 14.0], front: 's', y: B.y },
   { id: 'bakery', plan: 'cliff-bakery', at: [-8.6, 14.0], front: 's', y: B.y },
-  { id: 'b3', plan: 'cliff-long', at: [5.95, 13.8], front: 's', y: B.y },
+  { id: 'b3', plan: 'cliff-long', at: [5.95, 13.8], front: 's', y: B.y, locks: { door: 'silver', back: 'silver' } },
   { id: 'b4', plan: 'cliff-miners', at: [16.2, 13.9], front: 's', y: B.y },
   { id: 'lodge', plan: 'cliff-lodge', at: [-10.4, 24.2], front: 's', y: C.y },
   { id: 'c2', plan: 'cliff-blue', at: [2.4, 22.2], front: 's', y: C.y },
@@ -313,13 +319,34 @@ export default {
   snow: { signs: [{ text: 'MOUNTAIN CABLE CO.', at: [0, DECK + 6.1, TOP.front + 0.16], w: 5.6, h: 0.92 }], falls: [{ x: -6.4, z: -22, y0: B.y, y1: T - 3.7, nx: 0, nz: -1, w: 3.4 }], pit: { rect: PIT, y0: B.y, y1: T }, cloud: CLOUD, thick: 0.085, ropes: [ROPE.west, ROPE.east], high: ROPE.high, towers, banks: BANKS, wheels: [{ x: 0, y: DECK + ROPE.high, z: TOP.wheel, r: ROPE.wheel, over: { y: DECK + 12.3, z: 3.1, r: 3.3, foot: DECK + 5.6 } }, { x: 0, y: FOOT + ROPE.high, z: LOWER + 1.4, r: ROPE.wheel }] },
   seed: 1886,
   stacks: houses.flatMap((h) => (CLIFF[h.plan].smokes ?? []).filter((_, i) => !i).map(([x, y, z]) => ({ at: [h.at[0] + x, h.y + y, h.at[1] + z], kind: 'smoke', size: 0.32, pale: 0.85 }))).filter((_, i) => i % 2 === 0),
-  par: 720,
+  par: 1140,
   sounds: ['wave-11-snow'], // this level's own set of sound: fetched when it starts, not with the first load
   bounds: [-46, -62, 46, 134],
   spawn: { at: [ROPE.west, way(0)[0][2] + 0.6], y: FOOT + 0.02, yaw: 0, then: [ROPE.west, 1.4, DECK] },
   front: { at: [ROPE.west, 60], y: 32, yaw: 0, pitch: 12 },
   song: 'song_silver_stair',
   goal: { type: 'boss', enemy: 'marten', said: 'Shoots once, then has to load. When the snow flies he is somewhere else, and there is a trap where he stood.' },
+  parts: [
+    { said: 'Take the cable cart up to the town', done: { at: [-32, -24, 32, 6, T - 1, T + 12] } },
+    { said: 'The way down is through the mine, and it is locked. The shift boss Owen Creed has the key, in the bunkhouse on the square', done: [{ key: 'brass' }, { at: [...HALL, B.y - 1, T - 4] }] },
+    { said: 'Go down through the mine, in the rock behind the square, to the great hall', done: { at: [HALL[0], HALL[1], HALL[2], HALL[3], B.y - 1, B.y + 2] } },
+    { said: 'The ways out to the streets are shut. The lever is in the hall, on a post at the west end', done: [{ pull: 'gates' }, { key: 'silver' }] },
+    { said: 'Go up to the gallery and out to the top street. The storekeeper Cole Vance has the key to the assay office', done: { key: 'silver' } },
+    { said: 'The assay office is on the middle street. The stairs down are outside, at the east end', done: { open: 'b3-door' } },
+    { said: 'The clerk in there, Nat Grimes, has the key to the church', done: { key: 'iron' } },
+    { said: 'The trapper’s bunkhouse, on the lowest street, lies behind a drift. Only a slide clears it. Ring the church bell, up on the square', done: [{ pull: 'bell' }, { open: 'drift' }] },
+    { said: 'The slide has shaken the ore cart loose: ride it down. The key to his den is in the bunkhouse on the lowest street', done: { key: 'gate' } },
+    { said: 'His den is in the rock behind the inn. The gate stands at the west end of the lowest street', done: [{ open: 'den-street' }, { open: 'den-inn' }, { open: 'den-hall' }] },
+  ],
+  gates: [
+    { id: 'mine-gate', at: [15, -24.4], y: T, width: 3.2, height: 2.9, along: 'x', locked: 'brass', hint: 'Locked. The shift boss has the key, in the bunkhouse' },
+    { id: 'track-drift', at: [24, 6.0], y: T, width: 2.4, height: 2.2, along: 'x', fall: 'snow', hint: 'The track lies under the snow. It would take a slide to clear it' },
+    { id: 'hall-gate', at: [-13.3, -1], y: A.y, width: 2.6, height: 2.6, along: 'x', locked: 'lever', stays: true, hint: 'It hangs on a chain. The lever is down in the hall' },
+    { id: 'den-hall', at: [-16.4, -7.9], y: B.y, width: 3, height: 2.8, along: 'z', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on the lowest street' },
+    { id: 'den-street', at: [-18.8, 17.4], y: C.y, width: 2.8, height: 2.7, along: 'x', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on this street' },
+    { id: 'den-inn', at: [-6.2, 17.2], y: C.y, width: 2.4, height: 2.6, along: 'x', locked: 'gate', hint: 'Marten’s own gate. The key is in his bunkhouse, on this street' },
+    { id: 'drift', at: [10.8, 26.3], y: C.y, width: 2.8, height: 2.3, along: 'x', fall: 'snow', hint: 'The snow lies as high as the door. It would take a slide to clear it, or a blast' },
+  ],
   land,
   houses,
   lifts: [
@@ -335,7 +362,10 @@ export default {
   ],
   pulls: [
     { id: 'brake', on: 'cart', at: [-0.95, -1.35], y: 1.05, text: 'Let off the brake', fast: 'cart' },
-    { id: 'ride', on: 'ore', at: [0, 0], y: 0.5, text: 'Get in the ore cart', seat: 'ore' },
+    { id: 'ride', on: 'ore', at: [0, 0], y: 0.5, text: 'Get in the ore cart', seat: 'ore', needs: 'bell', without: 'Its wheels are frozen to the rails. It wants a good shake' },
+    // Whoever has climbed over the rail and dropped to the streets comes up by the mine, and finds its gate bolted on his side.
+    { id: 'bolt', at: [13.8, -24.6], y: T + 1.2, stand: [13.4, -31, 16.6, -24.4], text: 'Draw the bolt', opens: ['mine-gate'], sound: 'lever' },
+    { id: 'gates', at: [-12.2, -7.98], y: B.y + 1.3, text: 'Throw the lever', opens: ['hall-gate'], sound: 'lever', look: 'lever', face: 0 },
     { id: 'bell', in: 'church', at: [0.9, 6.0], y: 1.5, text: 'Ring the bell', slide: 'square', sound: 'bell', again: true },
   ],
   slides: [{ id: 'square', x: [6.6, 31], way: [[-24, TOPDECK, T], [TOPDECK, A.out, A.y], [A.out, B.out, B.y], [B.out, C.out, C.y]], text: 'The snow is coming down! Get under a roof.' }],
@@ -386,25 +416,32 @@ export default {
     { id: 'square1', type: 'gunman', at: [-7.2, -7], y: T, face: 90, patrol: [[-16, -4, T]] },
     { id: 'square2', type: 'shotgunner', at: [13.6, -4.2], y: T, face: 90, patrol: [[24, -5, T]] },
     { id: 'square3', type: 'gunman', at: [19.8, -11.6], y: T, face: 180 },
-    { id: 'tower', type: 'rifleman', post: 'church/bell', hold: true },
-    { id: 'bunk', type: 'gunman', post: 'bunks/table' },
+    { id: 'tower', type: 'gunman', post: 'church/door', leash: 7, keeps: true }, // (up in the tower he wore the test player down before it had the first key)
+    { id: 'bunk', type: 'gunman', name: 'Owen Creed', bounty: 60, post: 'bunks/table', leash: 5, keeps: true, carries: 'key-brass' },
+    { id: 'altar', type: 'shotgunner', post: 'church/altar', leash: 5, keeps: true },
     // The mountain.
     { id: 'gallery', type: 'rifleman', at: [-13.4, -12], y: G, face: 90, hold: true },
     { id: 'hall1', type: 'gunman', at: [-5.6, -8.2], y: B.y, face: 0 },
     { id: 'hall2', type: 'shotgunner', at: [6.4, -16.6], y: B.y, face: 0, patrol: [[-6, -14.6, B.y]] },
     // A.
     { id: 'a1', type: 'gunman', at: [-9.4, 12.6], y: A.y, face: 270, patrol: [[-24, 12.8, A.y]] },
-    { id: 'a2', type: 'shotgunner', post: 'store/stove' },
+    { id: 'a2', type: 'shotgunner', name: 'Cole Vance', bounty: 90, post: 'store/stove', leash: 5, keeps: true, carries: 'key-silver' },
+    { id: 'a4', type: 'gunman', post: 'school/room', leash: 5, keeps: true },
     { id: 'a3', type: 'rifleman', at: [22.4, 12.4], y: A.y, face: 90 },
     // B.
     { id: 'b1', type: 'gunman', at: [-12, 20.8], y: B.y, face: 90 },
     { id: 'b2', type: 'gunman', at: [9.8, 21.4], y: B.y, face: 270, patrol: [[1, 21.0, B.y]] },
-    { id: 'b3', type: 'shotgunner', post: 'b4/table' },
+    { id: 'b3', type: 'shotgunner', post: 'b4/table', leash: 5, keeps: true },
+    { id: 'grimes', type: 'gunman', name: 'Nat Grimes', bounty: 110, post: 'b3/room', leash: 5, keeps: true, carries: 'key-iron' },
+    { id: 'b5', type: 'gunman', in: 'bakery', at: [-1.9, 2.0], y: 0.2, face: 180, leash: 5, keeps: true },
     { id: 'b4', type: 'rifleman', at: [28, 21], y: B.y, face: 90 },
     // C, and the trapper's own.
     { id: 'c1', type: 'shotgunner', at: [-17.8, 29.6], y: C.y, face: 90 },
     { id: 'c2', type: 'gunman', at: [13.6, 30.4], y: C.y, face: 90, patrol: [[24.6, 30.8, C.y]] },
-    { id: 'c3', type: 'gunman', post: 'lodge/bar' },
+    { id: 'c3', type: 'gunman', post: 'lodge/bar', leash: 6, keeps: true },
+    // Snowed in since the last storm, with the den's key.
+    { id: 'flint', type: 'shotgunner', name: 'Jory Flint', bounty: 130, post: 'c3/table', leash: 5, keeps: true, carries: 'key-gate' },
+    { id: 'snowed', type: 'gunman', post: 'c3/room', leash: 5, keeps: true },
     { id: 'den', type: 'gunman', at: [-14.8, 9.4], y: C.y, face: 90 },
     { id: 'marten', type: 'boss', name: 'Abel Marten', bounty: 1200, at: [-7.4, 11], y: C.y, face: 90, fight: { kind: 'snow', posts: [
       { at: [-25.6, 29.8], y: C.y, face: 270 }, { at: [4.2, 31.6], y: C.y, face: 90 }, { at: [28.4, 29.4], y: C.y, face: 90 }, { at: [16.4, 28.4], y: C.y, face: 90 }, { at: [-8.4, 9.2], y: C.y, face: 90 }, { at: [-14, 32], y: C.y, face: 270 }] } },
@@ -415,6 +452,8 @@ export default {
     { kind: 'ammo-revolver', at: [3.8, -6.4], y: DECK },
     { kind: 'tonic', at: [-3.4, 1.2], y: DECK },
     { kind: 'canteen', at: [-29.6, -18], y: T },
+    { kind: 'ammo-revolver', at: [9.4, -21.4], y: T }, // by the crates, out of the tower's sight
+    { kind: 'ammo-revolver', at: [28.6, -14.6], y: T },
     { kind: 'ammo-shotgun', post: 'church/aisle' },
     { kind: 'tonic', in: 'bunks', at: [-1.2, 0.2] },
     { kind: 'ammo-revolver', at: [0.8, -24], y: G },
@@ -431,6 +470,13 @@ export default {
     { kind: 'ammo-revolver', at: [-0.8, 24], y: C.y },
     { kind: 'tonic', at: [19.6, 24], y: C.y },
     { kind: 'canteen', at: [-16.4, 8.4], y: C.y },
+    { kind: 'ammo-revolver', in: 'school', at: [-3.0, -2.2] },
+    { kind: 'ammo-revolver', in: 'b3', at: [-3.6, 2.0] },
+    { kind: 'tonic', in: 'b3', at: [4.2, -1.6] },
+    { kind: 'tonic', in: 'church', at: [-2.8, -5.6] },
+    { kind: 'ammo-revolver', in: 'church', at: [-2.8, 3.0] },
+    { kind: 'tonic', in: 'c3', at: [-1.2, 0.2] },
+    { kind: 'ammo-shotgun', in: 'c3', at: [3.6, 2.4] },
   ],
   stars: [
     { in: 'church', at: [2.9, -5.9], y: 0.3, box: 'trunk', hint: 'The priest keeps a trunk by the altar in the church. Its lid shines. Open it.' },

@@ -382,6 +382,30 @@ function fallen(d, group, paint) {
     m.receiveShadow = true;
     to.add(m);
   };
+  if (d.fall === 'snow') {
+    // A drift: soft mounds that run into one another, highest against the wall behind it, and what is left when it is gone.
+    const white = skyLit(new THREE.MeshLambertMaterial({ color: '#e6ecf4' }), { value: 0.6 });
+    const mound = (to, w, h, deep, x, z, n) => {
+      const g = new THREE.SphereGeometry(1, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56);
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const [a, b, c] = [pos.getX(i), pos.getY(i), pos.getZ(i)];
+        const k = 1 + 0.07 * Math.sin(a * 5 + n * 2.1) * Math.cos(c * 4 - n) + 0.04 * Math.sin(b * 9 + a * 7 + n);
+        pos.setXYZ(i, a * w * k, b * h * k, c * deep * k);
+      }
+      g.computeVertexNormals();
+      put(to, g, white, x, 0, z);
+    };
+    const w = d.width / 2;
+    mound(heap, w * 0.98, d.height, 0.95, 0, -0.2, 1);
+    mound(heap, w * 0.7, d.height * 0.7, 1.05, -w * 0.55, 0.15, 2);
+    mound(heap, w * 0.75, d.height * 0.56, 1.15, w * 0.6, 0.2, 3);
+    mound(heap, w * 0.6, d.height * 0.34, 1.0, -w * 0.1, 0.75, 4);
+    mound(rest, w * 0.4, 0.22, 0.6, -w * 0.95, 0.1, 5);
+    mound(rest, w * 0.35, 0.18, 0.7, w * 1.0, 0.3, 6);
+    group.add(heap, rest);
+    return heap;
+  }
   const boulder = (w, h, deep, n) => {
     const g = rockGeometry(w, h, deep, 300 + n, 0.55, 0.12);
     const { position: pos, normal: nor } = g.attributes;
@@ -425,6 +449,32 @@ function fallen(d, group, paint) {
   }
   group.add(heap, rest);
   return heap;
+}
+
+/** An iron lever on a wall or a post (a pull with `look: 'lever'`, `face`: which way he stands who throws it): it comes down when thrown. */
+function buildLevers(level, group) {
+  const iron = skyLit(new THREE.MeshLambertMaterial({ color: '#3a3430' }), { value: 0.35 });
+  const grip = skyLit(new THREE.MeshLambertMaterial({ color: '#a3402c' }), { value: 0.35 });
+  return level.pulls.filter((q) => q.look === 'lever').map((q) => {
+    const all = new THREE.Group();
+    all.position.set(q.x, q.y, q.z);
+    all.rotation.y = (q.face * Math.PI) / 180;
+    const arm = new THREE.Group();
+    const put = (to, geometry, mat, x, y, z) => {
+      const m = new THREE.Mesh(geometry, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      to.add(m);
+    };
+    put(all, new THREE.BoxGeometry(0.3, 0.52, 0.05), iron, 0, -0.1, -0.02);
+    for (const s of [-1, 1]) put(all, new THREE.BoxGeometry(0.05, 0.3, 0.12), iron, s * 0.08, -0.1, 0.05);
+    put(arm, new THREE.BoxGeometry(0.055, 0.62, 0.05), iron, 0, 0.31, 0);
+    put(arm, new THREE.CylinderGeometry(0.042, 0.042, 0.2, 10), grip, 0, 0.66, 0);
+    arm.position.set(0, -0.1, 0.09);
+    all.add(arm);
+    group.add(all);
+    return { id: q.id, arm, a: 0 };
+  });
 }
 
 function buildDoors(level, group, paint) {
@@ -831,6 +881,7 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   if (snow) group.add(snow.group);
   if (snow) lamps.push(...snow.lamps);
   const doors = buildDoors(level, group, paint);
+  const levers = buildLevers(level, group);
   const wheels = level.lake ? [] : buildWheels(level, group, paint); // Virgil, AD's own wheel turns there
   const plants = train ? null : buildScatter(level, lay, group, time, quality, land, probe, mountain?.site ?? null);
   if (!train && !mountain) group.add(buildMesas(level));
@@ -857,6 +908,10 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
       time.value = t;
       train?.update(g, t, alpha);
       for (const w of wheels) w.spin.rotation.z = t * w.turn;
+      for (const l of levers) {
+        l.a += ((g?.pulls.find((q) => q.id === l.id)?.done ? 1 : 0) - l.a) * Math.min(1, dt * 9);
+        l.arm.rotation.x = 0.35 + l.a * 1.9;
+      }
       for (let i = 0; i < doors.length; i++) {
         const d = doors[i];
         const target = g && g.doors[i].open ? 1 : 0;

@@ -8,6 +8,7 @@
 // Events pushed: slide { id, what: 'crack' | 'run' | 'over', x, y, z, text }, trap { x, y, z, by: 'player' | 'shot' }.
 
 import { raycast, moveBody } from './collide.js';
+import { springOpen } from './doors.js';
 import { DIFFICULTY } from '../data/enemies.js';
 import { SLIDE, TRAP } from '../data/snow.js';
 
@@ -48,6 +49,8 @@ export function stepSlides(g, dt, events, api) {
     }
     s.front += SLIDE.speed * dt;
     const end = s.way[s.way.length - 1][1];
+    // What the wind has blown together before a door (a level's gate with `fall: 'snow'`) goes along with it.
+    for (const d of g.doors) if (d.fall === 'snow' && !d.open && d.cx > s.x[0] && d.cx < s.x[1] && s.front > d.cz) springOpen(g, d.id, s.id, events);
     const hit = (b) => {
       if (b.x < s.x[0] || b.x > s.x[1] || b.z > s.front || b.z < s.front - SLIDE.deep) return false;
       const y = slideFloor(s, b.z);

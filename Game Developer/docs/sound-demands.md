@@ -248,3 +248,5 @@ and the place (the Southwest about 1880), and the game's own: no tune, theme or 
 | `lever_throw` | an iron lever thrown over (more levels will have one) | the heavy revolver's gate, slowed, and a knock |
 | The Noon Train: the cab's iron doors | he unlocks them, once, in the wind of the train | the gate's own sound |
 | The Canyon Queen: `page_turn` | a heavy book opened on a desk, once | two breaths of noise |
+| Silver Stair: a drift goes | the slide takes the snow before a door: a soft heavy push, once | the slide's own roar |
+| A bolt drawn | iron through iron, from the inside of a gate | `lever_throw` |

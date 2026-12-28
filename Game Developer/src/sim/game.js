@@ -585,7 +585,7 @@ function pull(g, q, events) {
   // The fuse of a stick that lies ready somewhere: it burns longer than one he throws, so he can get clear.
   if (q.stick) Object.assign(throwStick(g, q.stick, [0, 0, 0], FUSE, events), { vx: 0, vy: 0, vz: 0 });
   if (g.level.show?.pull === q.id) startShow(g, events);
-  if (!q.again) q.done = true;
+  q.done = true; // (one marked `again` can still be pulled: a bell)
 }
 
 function useDoor(g, d, events) {

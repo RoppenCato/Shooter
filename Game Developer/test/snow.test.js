@@ -207,6 +207,9 @@ describe('the town on the cliff', () => {
   it('the ore cart takes its rider out over the roofs, into the rock and down to the hall', () => {
     const g = createGame(r.level, { seed: 3 });
     g.enemies.length = 0;
+    g.pulls.find((q) => q.id === 'bell').done = true; // the bell has rung, and the slide has shaken it loose
+    g.doors.find((d) => d.id === 'track-drift').open = true;
+    g.doors.find((d) => d.id === 'track-drift').solid = false;
     const p = g.player;
     const l = g.lifts.find((o) => o.id === 'ore');
     const step = (more = {}) => stepGame(g, { ...keys(), yaw: p.yaw, pitch: p.pitch, ...more });
@@ -244,6 +247,49 @@ describe('the town on the cliff', () => {
     // And he can walk out of it at the front.
     for (let i = 0; i < 60; i++) step({ fwd: 1 });
     expect(p.x).toBeLessThan(-9.6);
+  });
+});
+
+describe('the way round the town (Robin, 2026-12-28: "Make the other levels longer")', () => {
+  const r = readLevel(LEVELS.find((l) => l.lifts));
+  const still = () => {
+    const g = createGame(r.level, { seed: 3 });
+    g.enemies.length = 0;
+    return g;
+  };
+  const go = (g, seconds, more = {}) => {
+    const all = [];
+    for (let i = 0; i < seconds * 60; i++) all.push(...stepGame(g, { ...keys(), yaw: g.player.yaw, pitch: g.player.pitch, ...(i ? {} : more) }));
+    return all;
+  };
+  const put = (g, x, y, z, yaw, pitch = 0) => Object.assign(g.player, { x, y, z, px: x, py: y, pz: z, yaw, pitch, vx: 0, vy: 0, vz: 0 });
+
+  it('the bell brings the slide down, the slide takes the drifts along, and the ore cart is loose', () => {
+    const g = still();
+    const open = (id) => g.doors.find((d) => d.id === id).open;
+    const ride = () => { const l = g.lifts.find((o) => o.id === 'ore'); put(g, l.x - 1.3, l.y - 0.5, l.z, -Math.PI / 2, -0.6); go(g, 0.1); return g.prompt; };
+    expect(ride()).toMatchObject({ id: 'ride', can: false });
+    const bell = g.pulls.find((q) => q.id === 'bell');
+    put(g, bell.x, 58.3, bell.z - 1.2, Math.PI, 0);
+    go(g, 0.1);
+    expect(g.prompt?.id).toBe('bell');
+    expect([open('drift'), open('track-drift')]).toEqual([false, false]);
+    go(g, 14, { use: true });
+    expect([open('drift'), open('track-drift')]).toEqual([true, true]);
+    expect(ride()).toMatchObject({ id: 'ride', can: true });
+  });
+
+  it('whoever drops to the streets without the first key comes up through the mine: its gate has a bolt on the inside, and none outside', () => {
+    const g = still();
+    const gate = g.doors.find((d) => d.id === 'mine-gate');
+    put(g, 14.2, 58, -23.4, 0, 0);
+    go(g, 0.1);
+    expect(g.prompt).toMatchObject({ kind: 'door', can: false });
+    put(g, 14.4, 58, -25.6, Math.PI, 0);
+    go(g, 0.1);
+    expect(g.prompt?.id).toBe('bolt');
+    go(g, 0.2, { use: true });
+    expect(gate.open).toBe(true);
   });
 });
 

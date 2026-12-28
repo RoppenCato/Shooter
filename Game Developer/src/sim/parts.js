@@ -9,7 +9,7 @@
 //   { "down": "an outlaw's id" }      that man is down
 //   { "open": "a door's id" }         that door is unlocked
 //   { "pull": "a rope's id" }         he has pulled it (level.pulls)
-//   { "at": [west, north, east, south] }  he has set foot there
+//   { "at": [west, north, east, south] }  he has set foot there (and two heights more, from and to, where places lie over one another)
 // or a list of these, any one of which will do (the front door's key, or a way in he found himself).
 // After the last part the wanted man is all that is left. The parts are looked at in their order, and one that is
 // done already when its turn comes is passed over.
@@ -29,7 +29,7 @@ function isDone(g, d) {
   if (d.open) return !g.doors.find((q) => q.id === d.open)?.locked;
   if (d.pull) return !!g.pulls.find((q) => q.id === d.pull)?.done;
   const p = g.player;
-  return p.x > d.at[0] && p.x < d.at[2] && p.z > d.at[1] && p.z < d.at[3];
+  return p.x > d.at[0] && p.x < d.at[2] && p.z > d.at[1] && p.z < d.at[3] && (d.at.length < 6 || (p.y > d.at[4] && p.y < d.at[5]));
 }
 
 /** What he is to do now, in a line, or null when the parts are behind him. */
