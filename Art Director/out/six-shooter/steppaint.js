@@ -75,8 +75,14 @@ const BANDS = `
 		#endif
 		float mLum = dot( material.diffuseColor, vec3( 0.333 ) ), mPol = uMirror.z * ( 1.0 - 0.5 * smoothstep( 0.16, 0.5, mLum ) ); // bright metal is polished: less paint, more picture
 		mPol = mix( mPol, 0.9, mDim ); // in the dark it keeps its paint
+		// What is cut into the metal is darker than the metal round it: no picture lies in a groove, and the ink stays.
+		float mCut = 1.0;
+		#ifdef USE_MAP
+			mCut = smoothstep( 0.5, 0.9, dot( texture2D( map, vMapUv ).rgb, vec3( 0.333 ) ) / max( 0.004, dot( texture2D( map, vMapUv, 3.0 ).rgb, vec3( 0.333 ) ) ) );
+		#endif
+		mPol *= 0.35 + 0.65 * mCut;
 		vec3 mC = mix( uMirrorGrey * ( 0.25 + 1.2 * mLum / 0.2 ), material.diffuseColor, uMirror.y );
-		reflectedLight.directDiffuse *= mPol; reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * mPol + mC * mE * uMirror.x * RECIPROCAL_PI;
+		reflectedLight.directDiffuse *= mPol; reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * mPol + mC * mE * uMirror.x * ( 0.12 + 0.88 * mCut ) * RECIPROCAL_PI;
 	}
 #endif`;
 
