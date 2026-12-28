@@ -38,3 +38,10 @@ churchyard, the train and the pass; a shot with the repeater and the heavy revol
 size nobody sees it.
 
 Everything is drawn here; nothing is from outside.
+
+## Mended the same night
+
+Wade, GD saw it in the crypt and in a cell: by lamplight the metal was darker and flatter than before. He was right. It took its
+light from the sky alone, and under ground there is none. Now, where there is little sky, it mirrors a room by its lamplight (the
+second directional light, `room` in viewmodel.js) and keeps nine tenths of its paint. The order of the two lights, sun then room,
+must stay. The street is as it was.

@@ -12,7 +12,8 @@
 // Metal mirrors the place he stands in (2026-12-28): over the land a pale sky and higher up a deeper one, a dark line where
 // the land begins, then warm ground, and his own shade underneath. Flat bands with firm, hand-drawn edges that slide
 // over the gun as it moves. Its colours are the scene's own hemisphere light, so it is blue at noon, cold at night and dim
-// under a roof. Which paints: MIRROR below, by the paint's name, or `shine.mirror` ({ much, tint, base }, or false).
+// under a roof. Under ground, where there is no sky, it mirrors a room by its lamplight: the second directional light (the
+// order in the game's gun scene is the sun, then the room). Which paints: MIRROR below, by the paint's name, or `shine.mirror` ({ much, tint, base }, or false).
 import * as THREE from 'three';
 
 /** The steps as a picture one point high: the way it is read is three's own (left: turned away, right: at the light). */
@@ -47,6 +48,7 @@ const BANDS = `
 		#endif
 		float mH = dot( mR, mUp ) + mWob, mW = min( 0.08, fwidth( mH ) ) + 0.004;
 		vec3 mSky = hemisphereLights[ 0 ].skyColor, mLand = hemisphereLights[ 0 ].groundColor;
+		float mDim = 1.0 - smoothstep( 0.05, 0.6, dot( mSky, vec3( 0.3, 0.55, 0.15 ) ) ); // 1: under ground, 0: under the open sky
 		mSky = mix( vec3( dot( mSky, vec3( 0.3, 0.55, 0.15 ) ) ), mSky, uMirrorSky.x );
 		vec3 mE = mLand * 0.18;
 		mE = mix( mE, mLand * 0.55, smoothstep( -0.74 - mW, -0.74 + mW, mH ) );
@@ -59,7 +61,20 @@ const BANDS = `
 			float mS = dot( mR, directionalLights[ 0 ].direction ) + mWob;
 			mE += directionalLights[ 0 ].color * uMirrorSky.y * smoothstep( 0.86 - mW, 0.86 + mW, mS );
 		#endif
+		#if NUM_DIR_LIGHTS > 1
+			// Where there is little sky it mirrors the room by its lamplight: a lit wall, the dark line where the floor begins, the floor, and
+			// one small hot stroke for the lamp itself.
+			vec3 mR1 = directionalLights[ 1 ].color * mDim;
+			float mK = mix( 0.03, 0.12, smoothstep( -0.74 - mW, -0.74 + mW, mH ) );
+			mK = mix( mK, 0.26, smoothstep( -0.44 - mW, -0.44 + mW, mH ) );
+			mK = mix( mK, 0.04, smoothstep( -0.12 - mW, -0.12 + mW, mH ) );
+			mK = mix( mK, 0.52, smoothstep( 0.04 - mW, 0.04 + mW, mH ) );
+			mK = mix( mK, 0.22, smoothstep( 0.3 - mW, 0.3 + mW, mH ) );
+			mK = mix( mK, 0.07, smoothstep( 0.66 - mW, 0.66 + mW, mH ) );
+			mE += mR1 * ( mK + 0.7 * smoothstep( 0.92 - mW, 0.92 + mW, dot( mR, directionalLights[ 1 ].direction ) + mWob ) );
+		#endif
 		float mLum = dot( material.diffuseColor, vec3( 0.333 ) ), mPol = uMirror.z * ( 1.0 - 0.5 * smoothstep( 0.16, 0.5, mLum ) ); // bright metal is polished: less paint, more picture
+		mPol = mix( mPol, 0.9, mDim ); // in the dark it keeps its paint
 		vec3 mC = mix( uMirrorGrey * ( 0.25 + 1.2 * mLum / 0.2 ), material.diffuseColor, uMirror.y );
 		reflectedLight.directDiffuse *= mPol; reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * mPol + mC * mE * uMirror.x * RECIPROCAL_PI;
 	}

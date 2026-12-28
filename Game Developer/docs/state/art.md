@@ -64,8 +64,8 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
   (0.125, -0.152, -0.385), turned (0.055, 0.17, 0.02), the model itself turned half round, in the gun scene's own
   camera (54 degrees).
 - **The metal** (Virgil, AD, 2026-12-29, commit fa8428d; `six-shooter/metal-NOTES.md`): brass, steel, nickel and glass mirror the place in flat bands: sky, a dark line of land, warm ground, a stroke of sun. For all fourteen weapons and the thrown
-  knife, by the paint's name (`MIRROR` in `steppaint.js`). It reads the hemisphere light and the first directional light of `viewmodel.js`, so the lights keep their order. The repeater has a rattlesnake on its brass. **Open:** by lamplight and in the dark
-  the metal is darker and flatter than it was (it does not see the room light); Virgil, AD is asked. Picture: 256.
+  knife, by the paint's name (`MIRROR` in `steppaint.js`). It reads the hemisphere light and the first directional light of `viewmodel.js`, so the lights keep their order. The repeater has a rattlesnake on its brass. Under ground, where there is
+  little sky, it mirrors the room by its lamplight: the second directional light, `room` (commit 4dcee47). Pictures: 256, 257.
 - **The paints**: his own paint, `steppaint.js`, copied in beside the model and used as it is, for all six (steel,
   brass, walnut, skin, cuff, sleeve). A step of light is a colour and not a number: the shade on skin is plum, on
   steel blue, and the metals carry one flat glint. The steps and the glint are in `six-shooter.json` under
