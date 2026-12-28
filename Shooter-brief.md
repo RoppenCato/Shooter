@@ -282,6 +282,10 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   away and take cover etc, but it was kinda hard to track him down." Also the fences he could not jump, the ice axe and the drifts nobody explained, the clouds ("look kinda crap tbh") and the church he could not find.
 - 2026-12-28: "The main menu is also a bit weird and confusing ... Its like theres 2 menus overlapping somehow. You need to streamline it."
 
+- 2026-12-28: two more levels, one of them from Wade, GD's seven ideas of that day: "Two ideas: * Your Town under the dam * A massive cemetary with
+  catacombs. A massive cathedral and some smaller houses. Very dark and creepy. Make a plan for these and then create them". The plan:
+  `Game Developer\docs\plan-two-levels.md`; the names (Low Water, All Souls) and all that is not in his words are Wade, GD's (mine).
+
 ## Open questions
 
 Numbered, so Robin can answer any of them whenever he likes. Each with who asked and when. Answered ones move up into

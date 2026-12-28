@@ -226,7 +226,7 @@ the sinking riverboat (32).
     running land and the cars that part exist (the train); the wagons side by side and the mirror are new.
 50. **The balloon fair** (early morning, over a canyon). Fifty bright balloons on ropes, with stands and walkways hung between them. A shot at the sandbags sends one up, a shot at the cloth lets it
     down. The boss flees by balloon and he goes after in another. Cost: big; platforms that rise and sink (the cable cart is a start), the fall.
-51. **The town under the dam** (grey morning, then flood). First a dry valley town under a huge wooden dam. Halfway the gang blows the dam: the water climbs, and the same streets are played again over
+51. **The town under the dam** (grey morning, then flood). **Ordered by Robin, 2026-12-28** (Low Water, `docs/plan-two-levels.md`). First a dry valley town under a huge wooden dam. Halfway the gang blows the dam: the water climbs, and the same streets are played again over
     the roofs, by raft and by swimming. The boss waits on the church tower, the last dry place. Cost: middling to big; the water and the swimming exist, a level that rises does not.
 52. **The ship in the desert** (hot noon, dunes). An old sailing ship lies stranded in the sand, far from any sea, and a gang lives in it: decks, masts, a hold full of loot. He can load and fire its
     cannons. The boss is a captain who still thinks he is at sea. Cost: middling; one big model, the cannon.
