@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The marks of a ball, written as one picture</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// Writes the picture of the marks alone (stage/lib/thingspaint.js), and a sheet of it on red, violet and grey rock to look at.
+//
+//   node tools/shot.js "stage/marks-out.html"      out\things\marks.webp and work\things\marks-sheet.jpg
+// Virgil, AD, 2026-12-29.
+import { save, done } from './lib/boot.js';
+import * as TP from './lib/thingspaint.js';
+const c = TP.paintMarks(128); await save(c, 'out/things/marks.webp', 'image/webp', 0.92);
+const s = document.createElement('canvas'); s.width = 1152; s.height = 576; const g = s.getContext('2d');
+[['#7a3f2c', '#e09a78'], ['#6f6577', '#c3bbd2'], ['#77706a', '#cfc6bb']].forEach(([rock, tint], i) => { g.fillStyle = rock; g.fillRect(i * 384, 0, 384, 576); const t = document.createElement('canvas'); t.width = 256; t.height = 128; const q = t.getContext('2d'); q.drawImage(c, 0, 256, 256, 128, 0, 0, 256, 128); q.globalCompositeOperation = 'multiply'; q.fillStyle = tint; q.fillRect(0, 0, 256, 128); q.globalCompositeOperation = 'destination-in'; q.drawImage(c, 0, 256, 256, 128, 0, 0, 256, 128); g.drawImage(t, 0, 0, 128, 128, i * 384 + 48, 0, 288, 288); g.drawImage(t, 128, 0, 128, 128, i * 384 + 48, 288, 288, 288); });
+await save(s, 'work/things/marks-sheet.jpg', 'image/jpeg', 0.9); done();
+</script>

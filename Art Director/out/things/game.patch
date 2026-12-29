@@ -1,0 +1,56 @@
+diff --git a/src/view/fx.js b/src/view/fx.js
+index d7875aa..f57e8fe 100644
+--- a/src/view/fx.js
++++ b/src/view/fx.js
+@@ -232,2 +232,14 @@ const WHITE = new THREE.Color(1, 1, 1);
+ const MARKS = KIT.marks;
++/**
++ * Rock by the level (its sky's name, or `snow`; the rest is red): the dust and crumbs that fly off it, and the colour
++ * of a fresh break in it (over 1 where the rock
++ * itself is dark). `dirt`: what the furrow in the ground is tinted with. (Virgil, AD)
++ */
++const ROCKS = {
++  red: { dust: new THREE.Color('#c07a56'), mark: new THREE.Color('#ffb48c').multiplyScalar(1.35), dirt: WHITE },
++  snow: { dust: new THREE.Color('#a79fb4'), mark: new THREE.Color('#d9d0ea'), dirt: new THREE.Color('#b9c0f4') },
++  lake: { dust: new THREE.Color('#8f90a0'), mark: new THREE.Color('#ebdfd0').multiplyScalar(2), dirt: WHITE },
++  souls: { dust: new THREE.Color('#918b7a'), mark: new THREE.Color('#c9c3ac'), dirt: WHITE },
++};
++const CUT_STONE = new THREE.Color('#e8c393'); // a break in the stone of a wall
+ 
+@@ -347,3 +359,4 @@ export function makeFx(scene, quality) {
+   };
+-  /** The mark of a ball on wood, a wall, the ground or iron. `fly`: the way the ball flew. */
++  let rock = ROCKS.red; // this level's (setRock)
++  /** The mark of a ball on wood, a wall, rock, the ground or iron. `fly`: the way the ball flew. */
+   const mark = (kind, mat, p, nrm, owner, fly, small = false) => {
+@@ -365,3 +378,4 @@ export function makeFx(scene, quality) {
+     } else if (kind === 'ground' && fly) along = fly; // in the dirt, up is the way the ball flew
+-    dab(p, nrm, size, WHITE, 1, owner, 0.012, 1, turn, square, along);
++    else if (kind === 'rock' && !flat) turn = r2(-0.45, 0.45); // its upper lip is in the shade
++    dab(p, nrm, size, kind === 'rock' ? (mat === 'rock' ? rock.mark : CUT_STONE) : kind === 'ground' ? rock.dirt : WHITE, 1, owner, 0.012, 1, turn, square, along);
+   };
+@@ -482,3 +496,3 @@ export function makeFx(scene, quality) {
+       } else {
+-        const c = MAT_DUST[h.mat] ?? MAT_DUST.stone;
++        const c = h.mat === 'rock' ? rock.dust : MAT_DUST[h.mat] ?? MAT_DUST.stone;
+         dust(p, nrm, c, 4, 1.6, 0.45);
+@@ -491,3 +505,3 @@ export function makeFx(scene, quality) {
+         if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly, small);
+-        else if (stays && h.mat !== 'glass') mark('wall', h.mat, p, nrm, h.on, fly, small);
++        else if (stays && h.mat !== 'glass') mark(h.mat === 'rock' || h.mat === 'stone' ? 'rock' : 'wall', h.mat, p, nrm, h.on, fly, small);
+       }
+@@ -595,2 +609,6 @@ export function makeFx(scene, quality) {
+     },
++    /** What the rock of this level is: a name in ROCKS, or red. */
++    setRock(name) {
++      rock = ROCKS[name] ?? ROCKS.red;
++    },
+     /** A level's chimneys and vents: [{ at: [x, y, z], kind: 'smoke' | 'steam', size, pale }] (the level's "stacks"). */
+diff --git a/src/view/view.js b/src/view/view.js
+index 5f66d5c..094198f 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -611,2 +611,3 @@ export function createView(canvas, opts = {}) {
+     fx.setTrain(world.train);
++    fx.setRock(level.snow ? 'snow' : level.sky);
+     fx.setStacks(level.view.stacks);

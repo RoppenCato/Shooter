@@ -147,11 +147,11 @@ export function paintPanes(S = 256) {
   return c;
 }
 
-// ---- the marks of a ball: 4 by 2 squares; wood, wood, adobe, adobe / dirt, dirt, iron, iron. Up in the picture is along
+// ---- the marks of a ball: 4 by 3 squares; wood, wood, adobe, adobe / dirt, dirt, iron, iron / rock, rock (grey: the game gives them the colour of the rock). Up in the picture is along
 //      the grain. The light comes from above, so the upper lip of a hole is dark and the lower one bright.
-export const MARKS = { cols: 4, rows: 2, wood: [0, 1], wall: [2, 3], ground: [4, 5], iron: [6, 7], metres: { wood: 0.26, wall: 0.26, ground: 0.3, iron: 0.11 } };
+export const MARKS = { cols: 4, rows: 3, wood: [0, 1], wall: [2, 3], ground: [4, 5], iron: [6, 7], rock: [8, 9], metres: { wood: 0.26, wall: 0.26, ground: 0.3, iron: 0.11, rock: 0.3 } };
 export function paintMarks(S = 128) {
-  const c = canvas(S * 4, S * 2), g = c.getContext('2d'); g.scale(S / 128, S / 128);
+  const c = canvas(S * 4, S * 3), g = c.getContext('2d'); g.scale(S / 128, S / 128);
   const cell = (i, seed, draw) => { g.save(); g.translate((i % 4) * 128 + 64, Math.floor(i / 4) * 128 + 64); g.beginPath(); g.rect(-63, -63, 126, 126); g.clip(); draw(rng(seed)); g.restore(); };
   const spike = (a, r0, r1, w, col) => { g.fillStyle = col; const x = Math.cos(a), y = Math.sin(a); g.beginPath(); g.moveTo(x * r0 - y * w, y * r0 + x * w); g.lineTo(x * r1, y * r1); g.lineTo(x * r0 + y * w, y * r0 - x * w); g.fill(); };
   for (const [i, seed] of [[0, 5], [1, 16]]) cell(i, seed, (R) => {
@@ -183,6 +183,17 @@ export function paintMarks(S = 128) {
   for (const [i, seed] of [[6, 61], [7, 75]]) cell(i, seed, (R) => {
     const a = R.range(-0.5, 0.5); for (let j = 0; j < 5; j++) spike(a + R.range(-0.35, 0.35), 10, R.range(38, 60), R.range(4, 8), css(j % 2 ? '#b9bdba' : '#8b9092', 0.95));
     blob(g, R, 0, 0, 24, 9, css('#a7abaa'), 0.14); blob(g, R, -2, -2, 18, 9, css('#17191c'), 0.16); g.fillStyle = css('#4c5056'); g.beginPath(); g.moveTo(-12, 8); g.lineTo(2, 0); g.lineTo(14, 4); g.lineTo(4, 14); g.fill();
+  });
+  // rock: no hole. A shallow bowl has sprung out of it in flakes, each its own way to the light; crushed white in the middle with a smear of lead, and hair cracks
+  for (const [i, seed] of [[8, 83], [9, 97]]) cell(i, seed, (R) => {
+    const n = 9, P = Array.from({ length: n }, (_, j) => { const a = (j / n) * Math.PI * 2 + R.range(-0.22, 0.22), d = R.range(23, 41) * (j % 3 === 1 ? 0.78 : 1); return [Math.cos(a) * d * 1.08, Math.sin(a) * d * 0.92]; });
+    for (let j = 0; j < 4; j++) { const [x, y] = P[(j * 2 + (seed % 3)) % n], k = R.range(1.35, 1.75); g.strokeStyle = css('#4c4448', 0.75); g.lineWidth = 1.8; g.beginPath(); g.moveTo(x * 0.9, y * 0.9); g.lineTo(x * (1 + k) / 2 + R.range(-4, 4), y * (1 + k) / 2 + R.range(-4, 4)); g.lineTo(Math.max(-60, Math.min(60, x * k)), Math.max(-60, Math.min(60, y * k))); g.stroke(); }
+    const m = [R.range(-4, 4), R.range(-3, 5)], half = P.map(([x, y]) => [m[0] + (x - m[0]) * R.range(0.42, 0.6), m[1] + (y - m[1]) * R.range(0.42, 0.6)]);
+    const fill = (col, L) => { g.fillStyle = css(col); g.beginPath(); L.forEach(([x, y], j) => g[j ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fill(); g.strokeStyle = css(col); g.lineWidth = 0.6; g.stroke(); };
+    fill('#59504f', P.map(([x, y]) => [x * 1.04, y * 1.04 - 2])); // the shade under the upper lip
+    for (let j = 0; j < n; j++) { const q = (j + 1) % n, up = -(P[j][1] + P[q][1]) / 74, v = R.range(-0.07, 0.07) - up * 0.3; fill(v > 0.16 ? '#e9e4de' : v > 0.02 ? '#d3ccc5' : v > -0.12 ? '#b3aaa4' : '#8d8480', [P[j], P[q], half[q], half[j]]); fill(v > 0.1 ? '#f2eee8' : v > -0.08 ? '#dcd6cf' : '#bdb4ae', [half[j], half[q], m]); }
+    blob(g, R, m[0], m[1], 8.5, 8, css('#fbf8f2'), 0.4); blob(g, R, m[0] + 1.5, m[1] - 1.5, 4.2, 7, css('#6c696d'), 0.4);
+    for (let j = 0; j < 6; j++) { const q = R.range(0, 6.28), d = R.range(42, 56); blob(g, R, Math.cos(q) * d, Math.sin(q) * d, R.range(1.4, 3.4), 5, css(j % 2 ? '#d8d2cb' : '#8f8783', 0.95)); }
   });
   return c;
 }
