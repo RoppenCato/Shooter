@@ -294,7 +294,15 @@ export function createView(canvas, opts = {}) {
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
   // A mark on what Virgil, AD draws in place of a box lies on what he drew. Undefined: on the box, as before. Null: the ball went into a gap.
+  let beds = { of: null, parts: [] }; // the walls of rock that stand in beds (assets/models/land/walls.js), for this level
   fx.setDrawn((from, to, mat) => {
+    if (level && mat === 'rock') {
+      if (beds.of !== world) {
+        beds = { of: world, parts: [] };
+        world?.group.traverse((o) => { if (o.isMesh && o.name.startsWith('batch:bedrock')) beds.parts.push({ mesh: o }); });
+      }
+      return (beds.parts.length && struck(beds.parts, from, to, 0.35)) || undefined;
+    }
     if (!level || UNSHAPED.has(mat)) return undefined;
     const [dx, dy, dz] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     const len = Math.hypot(dx, dy, dz) || 1;

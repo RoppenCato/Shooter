@@ -786,6 +786,11 @@ through a window, an open door or a hatch is drawn. Its shadow stays. `shadowPas
 The switch does not cover the hotel's upper halls and inner doors, left out from the street: put back by hand, 32 of 282 views round the hotel differ, by 1 071 dots of 518 400 at the most. In two narrow stair windows at the back one sees the sky where the hall was (open, with Virgil, AD).
 A man behind the painted windows of a far floor, or seen through a whole house in at one window and out at another, is not drawn; he was not to be seen before either. Picture: 265.
 
+**The rock walls of the Canyon Queen's road and of Low Water** (Virgil, AD, 2026-12-29, commit c030266; `assets/models/land/walls.js`, `bedrock.webp`, `land/NOTES-rock-walls.md`): walls of rock in beds of hard and soft stone. A level asks for them with `land.layers` (`calm: [from, to]`:
+flat between these heights, for a swimmer); without it a level is as it was. Built in `buildLand` (`src/view/mountain.js`), in the batch as `batch:bedrock@…`. No box of the rules has moved. Measured by Wade, GD: up to 1.5 m over the ground nothing stands out more than 22 cm but the next wall in an
+inner corner; from 1.7 m a few plates, 42 cm at most. Where three walls meet (one goes on a storey higher) the two on one ground are joined: before that one looked out of the world at (-38, 84) in Low Water (Wade, GD). Looked at dry and at 5.1, 6.4 and 7.7. Triangles: the canyon road 538 000, the slot 573 000,
+the balcony 893 000; Low Water's start 756 000. Picture: 266.
+
 **The 900 000:** in front of the hotel in Bitter Wells 798 000 to 857 000 (984 000 to 1 026 000 before the drop), the hotel's third floor (10.2, -12.3) 648 000 (1 084 000 with the switch on). Still over it: the third floor's north windows (-5.2, -19) 1 040 000, the paper circus at (24.8, -164.4)
 looking south 1 014 000, the Canyon Queen at (-0.6, -53.3) looking south 907 000 (the last two counted by Virgil, AD).
 

@@ -114,7 +114,7 @@ Not measured on a weak laptop.
   picture of eight: splintered wood round a hole, a bite out of a wall, a scoop in the dirt, iron struck bright.
   **A mark lies on what is drawn, not on the rules' box** (`struck.js`, Wade, GD, 2026-12-29): for every loose thing, and for what Virgil, AD draws in place of a box (his houses, the yard, the dead). The ball's line is followed from
   16 cm before the box to 70 cm into it; where the surface is round, narrow or cloth the small hole is used, and where the ball meets nothing no mark is left in the air. 0.3 to 0.8 ms a ball on average, 4 at the most. Shapes that
-  only cast a shadow (`colorWrite` false) and films one sees through do not count. Picture: 264.
+  only cast a shadow (`colorWrite` false) and films one sees through do not count. Picture: 264. Rock that stands in beds (`batch:bedrock@…`) is asked too, to 35 cm behind the rules' wall; other rock is marked on the rules' surface.
   One dab a mark, lit as the surface it lies on; the newest 640 stay. A mark on a door or a thing goes when that
   swings, is moved or breaks. **What flies** (shards, splinters, crumbs) is his picture of four flecks, turning.
 - **A new folder of sounds or a new file matched by a pattern needs the dev server started again**: the lists in

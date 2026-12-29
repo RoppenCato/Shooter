@@ -769,7 +769,7 @@ function buildLand(level, shape, mats, probe, time, batch) {
   const theirs = land.layers ? walls.filter((w) => w.soft && !w.gap && w.hi0 + w.hi1 - w.lo0 - w.lo1 > 3.2 && inside(w)) : [];
   if (theirs.length) {
     const at = (g) => [xs[g[0]], zs[g[1]]], mine = new Set(theirs);
-    buildWalls(batch, { calm: land.layers.calm, sun: (SKIES[level.sky] ?? SKIES.golden).sun, seed: hash(`beds:${level.id}`) % 9973, sky: (x, y, z) => (y > 0 ? probe(x, y, z) : depthSky(y)), walls: theirs.map((w) => ({ a: at(w.g0), b: at(w.g1), n: w.n, lo: [w.lo0, w.lo1], hi: [w.hi0, w.hi1], edge: [moved(w.g0[0], w.g0[1], w.hi0, false), moved(w.g1[0], w.g1[1], w.hi1, false)], walked: w.path, on: [w.g0, w.g1].map((g) => walls.some((v) => !mine.has(v) && v.n[0] === w.n[0] && v.n[1] === w.n[1] && [v.g0, v.g1].some((q) => q[0] === g[0] && q[1] === g[1]))) })) });
+    buildWalls(batch, { calm: land.layers.calm, sun: (SKIES[level.sky] ?? SKIES.golden).sun, seed: hash(`beds:${level.id}`) % 9973, sky: (x, y, z) => (y > 0 ? probe(x, y, z) : depthSky(y)), walls: theirs.map((w) => ({ a: at(w.g0), b: at(w.g1), n: w.n, lo: [w.lo0, w.lo1], hi: [w.hi0, w.hi1], edge: [moved(w.g0[0], w.g0[1], w.hi0, false), moved(w.g1[0], w.g1[1], w.hi1, false)], walked: w.path, on: [w.g0, w.g1].map((g) => walls.some((v) => v !== w && (!mine.has(v) || Math.abs(v.lo0 - w.lo0) > 2.2) && v.n[0] === w.n[0] && v.n[1] === w.n[1] && [v.g0, v.g1].some((q) => q[0] === g[0] && q[1] === g[1]))) })) });
     for (const w of theirs) w.theirs = true;
   }
   for (const w of walls) {
