@@ -625,6 +625,22 @@ function buildLand(level, shape, mats, probe, time, batch) {
     }
     walls.push(w);
   };
+  // A step too low for a wall (under 3 cm, the foot of a ramp mostly) was a crack one could see the water or the sky through:
+  // there the ramp's edge is laid on the ground beside it. Only what is drawn; the rules keep their numbers. (Virgil, AD, 2026-12-29)
+  const sew = (A, B, a, b) => {
+    if (!A?.h || !B?.h || Math.abs(A.h[a[0]] - B.h[b[0]]) >= 0.03 || Math.abs(A.h[a[1]] - B.h[b[1]]) >= 0.03) return;
+    for (const q of [0, 1]) {
+      const y = A.k.flat ? A.h[a[q]] : B.k.flat ? B.h[b[q]] : Math.min(A.h[a[q]], B.h[b[q]]);
+      A.h[a[q]] = y;
+      B.h[b[q]] = y;
+    }
+  };
+  for (let j = 0; j < nz - 1; j++) {
+    for (let i = 0; i < nx - 1; i++) {
+      sew(cell(i, j), cell(i + 1, j), [1, 3], [0, 2]);
+      sew(cell(i, j), cell(i, j + 1), [2, 3], [0, 1]);
+    }
+  }
   for (let j = 0; j < nz - 1; j++) {
     for (let i = 0; i < nx - 1; i++) {
       const A = cell(i, j);
