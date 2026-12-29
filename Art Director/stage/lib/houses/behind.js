@@ -2,7 +2,7 @@
 // thing is left out only when every corner of it lies behind that box, seen from the eye. Where he can look right through the house (in
 // at a window, out at another, over an open stair, through a door that stands open) what he would see there is drawn. Its shadow stays.
 // From inside it is the other way round: of what stands outside the box only that is drawn which he can see through a window, an open door
-// or a hole in the roof of the open space he stands in.
+// or a hole in the roof of the open space he stands in, and only through those that a line from his eye reaches past the inner walls and floors.
 //   const S = solidOf(plan)                  the closed boxes of a plan, their openings, and which of them share one open space inside
 //   const look = sightOf(S, isOpen, blind)   once a house: isOpen(door) does it stand open; blind(floor) are its rooms not drawn now: its windows painted, its doorways dark
 //   look.from(x, y, z)                       the eye, in the house's own measure, each frame
@@ -42,12 +42,26 @@ export function solidOf(plan) {
   // floors of one outline are one box
   const out = []; for (const B of boxes) if (B) B.rooms = [{ y: B.y0, at: B.cells }]; for (const B of boxes) { const A = out[out.length - 1]; if (!B) continue; if (A && ['x0', 'x1', 'z0', 'z1'].every((k) => abs(A[k] - B[k]) < 0.12) && B.y0 - A.y1 < 0.5) { A.y1 = B.y1; A.open.push(...B.open); A.rooms.push(...B.rooms); } else out.push(B); }
   for (const B of out) { delete B.cells; B.rooms.sort((a, b) => a.y - b.y); if (B.y0 > 0 && B.y0 < 0.5) B.y0 = 0; } // the foot of a house, down to the ground
-  return { boxes: out, links, up: up.map((_, i) => root(i)) };
+  // what stands in the way inside: every wall with its holes (0.15 m wider than they are, so that nothing is lost at an edge), every floor with its own
+  const W = 0.15, inner = walls.filter((w) => w.y1 - w.y0 > 0.5).map((w) => ({ X: w.ax === 'x', at: w.at, u0: w.u0 + 0.02, u1: w.u1 - 0.02, y0: w.y0 + 0.02, y1: w.y1 - 0.02, holes: w.holes.map((h) => [h.u0 - W, h.u1 + W, h.y0 - W, h.y1 + W, h.hole === 'door' && leafShut(w, h) ? doorAt(w, h) : -1]) }));
+  const slabs = (plan.look?.slabs ?? []).filter((q) => q.r).map((q) => ({ y: (q.y0 + q.y1) / 2, r: q.r, holes: (q.holes ?? []).map(([a, b, c, d]) => [a - W, b - W, c + W, d + W]) }));
+  return { boxes: out, links, up: up.map((_, i) => root(i)), inner, slabs };
 }
 
 export function sightOf(S, isOpen, blind) {
   const now = S.boxes.map((B) => ({ B, on: false, through: [], inside: false, sees: [] })); let E = [0, 0, 0], up = S.up, key = '';
   const root = (i) => { while (up[i] !== i) i = up[i]; return i; };
+  /** Does a line from the eye reach this opening? Tried at a point every 0.2 m of it; a wall he stands in, and the opening's own, count for nothing. */
+  const reached = (o) => {
+    const T = o.side === 't', X = o.side === 'n' || o.side === 's', d = o.side === 'n' || o.side === 'w' ? 0.06 : -0.06, nu = max(2, ceil((o.u1 - o.u0) / 0.2)), nv = max(2, ceil((o.y1 - o.y0) / 0.3));
+    for (let i = 0; i <= nu; i++) next: for (let j = 0; j <= nv; j++) {
+      const u = o.u0 + ((o.u1 - o.u0) * i) / nu, v = o.y0 + ((o.y1 - o.y0) * j) / nv, px = T || X ? u : o.at + d, py = T ? o.at - 0.4 : v, pz = T ? v : X ? o.at + d : u, dx = px - E[0], dy = py - E[1], dz = pz - E[2];
+      for (const w of S.inner) { const e = w.X ? E[2] : E[0], f = w.X ? dz : dx; if (abs(w.at - e) < 0.25 || (!T && w.X === X && abs(w.at - o.at) < 0.1)) continue; const t = (w.at - e) / f; if (!(t > 0 && t < 1)) continue; const a = w.X ? E[0] + dx * t : E[2] + dz * t, b = E[1] + dy * t; if (a < w.u0 || a > w.u1 || b < w.y0 || b > w.y1) continue; if (!w.holes.some((h) => a > h[0] && a < h[1] && b > h[2] && b < h[3] && (h[4] < 0 || isOpen(h[4])))) continue next; }
+      for (const q of S.slabs) { const t = (q.y - E[1]) / dy; if (!(t > 0 && t < 1)) continue; const a = E[0] + dx * t, b = E[2] + dz * t; if (a > q.r[0] && a < q.r[2] && b > q.r[1] && b < q.r[3] && !q.holes.some((h) => a > h[0] && a < h[2] && b > h[1] && b < h[3])) continue next; }
+      return true;
+    }
+    return false;
+  };
   /** What is seen through an opening from the eye: the wall's plane and four planes along its sides (or the wall's alone when he stands in it). */
   const cone = (o) => {
     const M = 0.12, a = o.u0 - M, b = o.u1 + M, c = o.y0 - M, d = o.y1 + M, X = o.side === 'n' || o.side === 's', C = o.side === 't' ? [[a, o.at, c], [b, o.at, c], [b, o.at, d], [a, o.at, d]] : X ? [[a, c, o.at], [b, c, o.at], [b, d, o.at], [a, d, o.at]] : [[o.at, c, a], [o.at, c, b], [o.at, d, b], [o.at, d, a]];
@@ -56,8 +70,8 @@ export function sightOf(S, isOpen, blind) {
     for (let i = 0; i < 4; i++) { const p = C[i].map((v, k) => v - E[k]), q = C[(i + 1) % 4].map((v, k) => v - E[k]); let n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) n = n.map((v) => -v); L.push([...n, n[0] * E[0] + n[1] * E[1] + n[2] * E[2]]); }
     return L;
   };
-  return {
-    boxes: now,
+  const api = {
+    boxes: now, /** true: every opening of the space he stands in counts (to compare). */ wide: false,
     from(x, y, z) {
       E = [x, y, z]; let k = ''; for (const l of S.links) k += isOpen(l[0]) ? 1 : 0;
       if (k !== key) { key = k; up = S.up.slice(); S.links.forEach((l, i) => { if (k[i] === '1') up[root(l[1])] = root(l[2]); }); }
@@ -66,7 +80,7 @@ export function sightOf(S, isOpen, blind) {
         const list = B.open.filter((o) => !blind(o.f) && !(o.door >= 0 && !isOpen(o.door)));
         if (q.inside) { // the open spaces round where he stands
           let R = B.rooms[0]; for (const r of B.rooms) if (r.y < y) R = r; const mine = new Set(); for (const i of [-CELL, 0, CELL]) for (const j of [-CELL, 0, CELL]) { const c = R.at(x + i, z + j); if (c !== undefined) mine.add(root(c)); }
-          q.sees = list.filter((o) => mine.has(root(o.c))).map(cone); continue;
+          q.sees = list.filter((o) => mine.has(root(o.c)) && (api.wide || reached(o))).map(cone); continue;
         }
         if (!q.on) continue;
         for (const a of list) if (face[a.side]) for (const b of list) { if (face[b.side] || root(a.c) !== root(b.c)) continue;
@@ -91,4 +105,5 @@ export function sightOf(S, isOpen, blind) {
       return false;
     },
   };
+  return api;
 }

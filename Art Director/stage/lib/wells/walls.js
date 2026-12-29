@@ -1,0 +1,48 @@
+// The old wall round the mission's plaza and the graveyard beside the church: mud brick under lime, worn through where the weather gets at it, a coping of
+// bricks (the graveyard's of burnt tiles), rubble where it has broken down; and the two piers of the plaza's gate, painted like the church, a niche in each.
+// They stand on Wade, GD's boxes of adobe, face on face, so a mark of a ball lies on them: no box is thicker, the coping stands up to 6 cm over its top.
+//   const { plaza, graves } = oldBoxes(level); oldWalls(m, plaza)     every box of `mat: 'adobe', how: 'hid'` that stands on the ground: higher than 2 m a pier, thinner than 0.55 m the graveyard's, else the plaza's
+// Virgil, AD, 2026-12-29.
+import * as K from '../mission/kit.js';
+const { COL, some, pick, lerp, dim, mix, max, min, floor, round, sin, cos, PI, TAU } = K, L = 'plaster', LIME = '#d9c39a', CLAY = '#b98a64', DUST = '#e6d2aa',  LOW = '#cdb084', BRICK = ['#b98254', '#a87348', '#c39062', '#9d6a43', '#b07a50'];
+
+/** Bricks that have come down: they lie round (x, z), none higher than 22 cm. */
+function rubble(m, x, z, dx, dz, n, seed) { for (let i = 0; i < n; i++) { const a = some(seed, i), b = some(seed, i + 30), w = 0.09 + 0.09 * some(seed, i + 60), near = a * a, y = i < n * 0.25 ? 0.07 : 0; m.push(x + dx * near + (some(seed, i + 90) - 0.5) * (dx ? 0.3 : 0.75), y + 0.035, z + dz * near + (some(seed, i + 120) - 0.5) * (dz ? 0.3 : 0.75), TAU * b, 0.5 * (some(seed, i + 150) - 0.5), 0.5 * (some(seed, i + 180) - 0.5)); m.box(-w, -0.045, -w * 0.62, w, 0.045, w * 0.62, L, { tint: dim(pick(BRICK, i, seed), 0.86 + 0.24 * a) }); m.pop(); } }
+
+/** A stretch of wall [x0, z0, x1, z1], h high. */
+function stretch(m, [x0, z0, x1, z1], h, seed, tiles) {
+  const v0 = m.verts, X = x1 - x0 > z1 - z0, len = X ? x1 - x0 : z1 - z0, tint = tiles ? LIME : LOW, P = K.outline(x0, z0, x1, z1, 0.07, { n: 2, step: 0.9 }), rows = [0, 0.3, 0.62, h - 0.05]; for (let i = 0; i < 3; i++) K.sweep(m, P, [[0, rows[i], 1, 0], [0, rows[i + 1], 1, 0]], L, { tint });
+  K.lid(m, x0 + 0.02, z0 + 0.02, x1 - 0.02, z1 - 0.02, h - 0.05, L, dim('#b98254', 0.9), { up: true, split: 1 }); K.weather(m, v0, { much: 0.85, up: 0.8, clouds: 0.95, old: '#cf9f6e' });
+  // where the lime has fallen, on both faces and at the ends
+  for (const s of X ? ['s', 'n'] : ['e', 'w']) { const q = s === 's' ? z1 : s === 'n' ? z0 : s === 'e' ? x1 : x0; K.facing(m, s, X ? (x0 + x1) / 2 : q, 0, X ? q : (z0 + z1) / 2, () => { const n = max(1, round(len / 3.2)); for (let i = 0; i < n; i++) { const k = seed * 7 + i + (s === 's' || s === 'e' ? 0 : 50); if (some(k, 1) < 0.25) continue; const w = 0.7 + 1.0 * some(k, 2), bh = 0.25 + 0.36 * some(k, 3), x = -len / 2 + ((i + 0.25 + 0.5 * some(k, 4)) * len) / n, low = some(k, 5) < 0.55; K.bare(m, max(-len / 2 + w / 2 + 0.1, min(len / 2 - w / 2 - 0.1, x)), low ? 0.02 : h - 0.12 - bh, w, bh, k); }
+    for (const e of [-1, 1]) K.bare(m, e * (len / 2 - 0.34), 0.1 + 0.2 * some(seed, e + 3), 0.4, h - 0.35, seed + e * 3); }); } // the ends go first
+  // ---- the coping
+  if (tiles) { const n = round(len / 0.36), T = len / n; for (let i = 0; i < n; i++) { const k = some(seed, i + 7); if (k < 0.07) continue; const u = (X ? x0 : z0) + (i + 0.5) * T, tilt = 0.05 * (some(i, seed) - 0.5), tn = mix(dim(pick(COL.tile, i * 3, seed), 0.86 + 0.2 * some(i, seed + 2)), DUST, 0.34), r = (X ? z1 - z0 : x1 - x0) / 2 + 0.035, N = 4, broken = k > 0.93 ? 0.55 : 1; m.push(X ? u : (x0 + x1) / 2, h - 0.055 + 0.01 * some(i, 9), X ? (z0 + z1) / 2 : u, X ? tilt : PI / 2 + tilt, 0, 0); // a half round tile, one end wider and over the next
+      const p = (j, e) => { const g = PI * (j / N), R = e < 0 ? r : r * 0.93, l = e * (T / 2 + 0.025) * (e > 0 ? broken : 1); return [l, 0.02 + sin(g) * R * 0.52 + (e < 0 ? 0.012 : 0), cos(g) * R]; }; for (let j = 0; j < N; j++) m.quad(p(j, -1), p(j, 1), p(j + 1, 1), p(j + 1, -1), L, { tint: tn, edge: 'lr' }); for (const e of [-1, 1]) for (let j = 0; j < N; j++) { const c = [p(0, e)[0], 0.02, 0]; e > 0 ? m.tri(c, p(j + 1, e), p(j, e), L, { tint: '#6f4a38' }) : m.tri(c, p(j, e), p(j + 1, e), L, { tint: '#7d5440' }); } m.pop(); } }
+  else { let u = 0, i = 0; while (u < len - 0.06) { const w = min(len - u, 0.26 + 0.16 * some(seed, i + 11)), worn = some(seed, i + 13) < 0.12, t = worn ? 0.045 : 0.085 + 0.025 * some(seed, i + 15), out = 0.02 * some(seed, i + 17); m.push(X ? x0 + u + w / 2 : (x0 + x1) / 2, h - 0.055, X ? (z0 + z1) / 2 : z0 + u + w / 2, (X ? 0 : PI / 2) + 0.05 * (some(i, seed + 19) - 0.5), 0, 0.03 * (some(i, seed + 21) - 0.5)); const d = (X ? z1 - z0 : x1 - x0) / 2 + 0.012 + out; m.box(-w / 2 + 0.006, 0, -d, w / 2 - 0.006, t, d, L, { tint: worn ? dim('#a87348', 0.95) : mix(pick(BRICK, i, seed), LIME, some(seed, i + 23) < 0.5 ? 0.75 : 0.36) }); m.pop(); u += w; i++; } }
+  // what has come down lies at the ends
+  const c = X ? (z0 + z1) / 2 : (x0 + x1) / 2; for (const e of [-1, 1]) { const u = e < 0 ? (X ? x0 : z0) : X ? x1 : z1; X ? rubble(m, u + e * 0.08, c, e * 0.75, 0, 9 + floor(6 * some(seed, e + 40)), seed * 3 + e) : rubble(m, c, u + e * 0.08, 0, e * 0.75, 8 + floor(5 * some(seed, e + 40)), seed * 3 + e); }
+}
+
+/** A pier of the gate [x0, z0, x1, z1], h high; whole: its ball still stands on it (else it lies in the sand). */
+function pier(m, [x0, z0, x1, z1], h, seed, whole) {
+  const v0 = m.verts, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = (x1 - x0) / 2, S = '#dccaa6';
+  K.block(m, x0, z0, x1, z1, [[0, 0.02, S], [0.42, 0.02, S], [0.48, -0.012, S], [1.2, -0.012, S], [h - 0.36, -0.012, S]], { r: 0.07, lid: false, L }); K.weather(m, v0, { much: 0.85, up: 1.0, clouds: 0.9, old: '#cf9f6e' });
+  K.block(m, x0, z0, x1, z1, [[h - 0.385, -0.03, dim(CLAY, 0.8)], [h - 0.37, 0.05, CLAY], [h - 0.3, 0.09, CLAY], [h - 0.24, 0.09, CLAY], [h - 0.2, 0.03, S], [h - 0.02, 0.03, S], [h, 0.1, CLAY], [h + 0.07, 0.1, CLAY]], { r: 0.05, lid: false, L });
+  { const a = r + 0.1, y = h + 0.07, t = [cx, h + 0.42, cz], q = [[cx - a, y, cz + a], [cx + a, y, cz + a], [cx + a, y, cz - a], [cx - a, y, cz - a]], b = q.map((p) => p.map((v, i) => lerp(v, t[i], 0.82))); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; m.quad(q[i], q[j], b[j], b[i], L, { tint: mix(COL.tile[i], DUST, 0.5) }); } m.quad(b[0], b[1], b[2], b[3], L, { tint: mix(COL.tile[0], DUST, 0.6) }); } // its roof
+  const ball = (x, y, z, k) => m.lathe(x, y, z, [[0.07, 0], [0.09, 0.05], ...Array.from({ length: 7 }, (_, i) => { const w = -PI / 2 + 0.55 + ((PI - 0.55) * i) / 6; return [max(0.001, cos(w) * 0.17), 0.2 + sin(w) * 0.17]; })], 9, L, { tint: k }); if (whole) ball(cx, h + 0.34, cz, S); else { m.push(cx + 1.05, 0.12, cz + 0.55, 0.6, 1.9, 0.4); ball(0, -0.2, 0, dim(S, 0.92)); m.pop(); rubble(m, cx + 0.62, cz + 0.4, 0.5, 0, 7, seed); }
+  for (const s of 'senw') K.facing(m, s, s === 'e' ? x1 : s === 'w' ? x0 : cx, 0, s === 's' ? z1 : s === 'n' ? z0 : cz, () => { const f = -0.004, a = r - 0.075;
+    K.stripe(m, -a, a, h - 0.62, h - 0.42, COL.teal, [], f); K.gems(m, -a, a, h - 0.52, 0.075, 0.25, [COL.ochre, COL.white], [], f + 0.004); K.stripe(m, -a, a, h - 0.68, h - 0.65, COL.ochre, [], f); K.teeth(m, -a, a, 0.5, 0.13, 0.16, COL.mud2, [], f);
+    if (s === 's' || s === 'n') { // the niche: a shelf, a little house of wood over it, a candle and what somebody has laid there
+      m.quad([-0.17, 0.98, f + 0.004], [0.17, 0.98, f + 0.004], [0.17, 1.42, f + 0.004], [-0.17, 1.42, f + 0.004], L, { tint: COL.deep }); m.quad([-0.17, 1.42, f + 0.004], [0.17, 1.42, f + 0.004], [0.1, 1.53, f + 0.004], [-0.1, 1.53, f + 0.004], L, { tint: COL.deep }); m.box(-0.24, 0.93, -0.01, 0.24, 0.975, 0.13, 'wood', { tint: COL.beam }); for (const e of [-1, 1]) { m.box(e * 0.2 - 0.02, 0.975, -0.01, e * 0.2 + 0.02, 1.44, 0.06, 'wood', { tint: COL.beam2 }); m.push(e * 0.115, 1.545, 0.05, 0, 0, -e * 0.62); m.box(-0.17, -0.018, -0.06, 0.17, 0.018, 0.09, 'wood', { tint: COL.beam }); m.pop(); }
+      m.box(-0.012, 1.02, 0.0, 0.012, 1.36, 0.022, 'wood', { tint: '#e2c58c' }); m.box(-0.075, 1.23, 0.0, 0.075, 1.254, 0.022, 'wood', { tint: '#e2c58c' }); K.candle(m, 0.105, 0.975, 0.065, 0.1 + 0.07 * some(seed, 3), 0.02); K.candle(m, -0.11, 0.975, 0.07, 0.07, 0.018); for (let i = 0; i < 5; i++) { const x = -0.06 + 0.03 * i; m.rod([x * 0.4, 0.985, 0.1], [x, 1.07 + 0.03 * some(i, seed), 0.115], 0.004, 0.003, 3, L, { tint: '#7f8f62' }); m.disc?.(x, 1.075 + 0.03 * some(i, seed), 0.118, 0.018, 5, L, { tint: pick([COL.gold, COL.white, '#c98f6a'], i, seed) }); } }
+    K.bare(m, (some(seed, s.charCodeAt(0)) - 0.5) * 0.3, 0.56 + 0.1 * some(seed, 8), 0.42, 0.3, seed + s.charCodeAt(0)); if (s === 'e' || s === 'w') K.bare(m, 0.16, 1.18, 0.4, 0.36, seed + 4); });
+}
+
+/** The boxes there are, in their parts: the plaza's wall with its gate, and the graveyard's. */
+export const oldBoxes = (level) => { const old = level.world.boxes.filter((b) => b.mat === 'adobe' && !b.draw && b.y0 < 0.1 && b.y1 < 3), thin = (b) => min(b.x1 - b.x0, b.z1 - b.z0) < 0.55; return { plaza: old.filter((b) => !thin(b)), graves: old.filter(thin) }; };
+export function oldWalls(m, boxes, tiles) {
+  let piers = 0; boxes.forEach((b, i) => { const r = [b.x0, b.z0, b.x1, b.z1], h = b.y1; if (h > 2) pier(m, r, h, i + 1, piers++ === 0); else stretch(m, r, h, i + 1, tiles); }); return m;
+}
+/** What throws their shade: plain boxes, a little inside. */
+export function shadeOf(m, boxes) { for (const b of boxes) { m.box(b.x0 + 0.03, b.y0, b.z0 + 0.03, b.x1 - 0.03, b.y1 - 0.02, b.z1 - 0.03, L, { edge: false }); if (b.y1 > 2) { m.box(b.x0 - 0.08, b.y1 - 0.02, b.z0 - 0.08, b.x1 + 0.08, b.y1 + 0.07, b.z1 + 0.08, L, { edge: false }); m.box(b.x0 + 0.2, b.y1 + 0.07, b.z0 + 0.2, b.x1 - 0.2, b.y1 + 0.3, b.z1 - 0.2, L, { edge: false }); } } return m; }
