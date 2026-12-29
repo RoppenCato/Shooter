@@ -1,0 +1,19 @@
+diff --git a/src/view/view.js b/src/view/view.js
+index d04e7ac..5f66d5c 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -266,5 +266,5 @@ export function createView(canvas, opts = {}) {
+   const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
+   // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
+-  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint: houses.own, lean: !!quality.lean });
++  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint: houses.own, plans: PLANS, lean: !!quality.lean });
+   // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
+   const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
+@@ -302,4 +302,7 @@ export function createView(canvas, opts = {}) {
+   let beds = { of: null, parts: [] }; // the walls of rock that stand in beds (assets/models/land/walls.js), for this level
+   fx.setDrawn((from, to, mat) => {
++    // The paper, the panels, the stove and the beds he lays over the rooms of a house (assets/models/alpine/rooms.js).
++    const skin = level && round?.skin && mat !== 'glass' && mat !== 'horse' ? struck(round.skin, from, to, 0.12) : null;
++    if (skin) return skin;
+     if (level && mat === 'rock') {
+       if (beds.of !== world) {
