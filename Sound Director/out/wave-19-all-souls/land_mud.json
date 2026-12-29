@@ -1,0 +1,18 @@
+{
+  "name": "land_mud",
+  "category": "wave-19-all-souls",
+  "gain": 0.227,
+  "use": "land there, both boots. Scaled by the fall's speed, as land",
+  "variations": [
+    {
+      "file": "land_mud_1.wav",
+      "seconds": 0.253,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "land_mud_2.wav",
+      "seconds": 0.251,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "name": "grave_rise",
   "category": "wave-19-all-souls",
   "gain": 0.442,
-  "use": "`rises`: he gets up, 1.6 s. 1 and 2 out of earth (the yard, the graves), 3 and 4 out of the wall among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
+  "use": "`rises`: he gets up, 1.6 s. 1 and 2 out of the ground (the yard, the graves), 3 and 4 out of a wall of earth, among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
   "variations": [
     {
       "file": "grave_rise_1.wav",
@@ -16,12 +16,12 @@
     },
     {
       "file": "grave_rise_3.wav",
-      "seconds": 1.725,
+      "seconds": 1.548,
       "peak_dbfs": -1
     },
     {
       "file": "grave_rise_4.wav",
-      "seconds": 1.743,
+      "seconds": 1.585,
       "peak_dbfs": -1
     }
   ]

@@ -40,7 +40,7 @@
   "fright_slam": [
    32000,
    "2"
-  ]
+  ], "gate_drop": [32000, "2"], "step_mud": [32000, "2"], "outlaw_step_mud": [32000, "2"], "land_mud": [32000, "2"]
  },
  "loops": {
   "graves_air": [

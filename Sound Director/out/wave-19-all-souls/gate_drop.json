@@ -1,0 +1,13 @@
+{
+  "name": "gate_drop",
+  "category": "wave-19-all-souls",
+  "gain": 1,
+  "use": "fright slam at the miser's gate, in the place of fright_slam: iron on chains, they run out from 0, it is down at 0.72 s and rings once. Placed at the gate, reach 25 m, never under 0.6",
+  "variations": [
+    {
+      "file": "gate_drop_1.wav",
+      "seconds": 1.672,
+      "peak_dbfs": -1
+    }
+  ]
+}

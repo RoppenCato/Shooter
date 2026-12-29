@@ -1,22 +1,22 @@
 {
   "name": "coffin_slam",
   "category": "wave-19-all-souls",
-  "gain": 0.639,
+  "gain": 0.61,
   "use": "Pell, `enter`: the lid falls to (0) and two steps go off behind the wall. Placed at that coffin, reach 18 m. Any other coffin's lid too",
   "variations": [
     {
       "file": "coffin_slam_1.wav",
-      "seconds": 1.294,
+      "seconds": 1.082,
       "peak_dbfs": -1
     },
     {
       "file": "coffin_slam_2.wav",
-      "seconds": 1.254,
+      "seconds": 1.09,
       "peak_dbfs": -1
     },
     {
       "file": "coffin_slam_3.wav",
-      "seconds": 1.222,
+      "seconds": 1.064,
       "peak_dbfs": -1
     }
   ]

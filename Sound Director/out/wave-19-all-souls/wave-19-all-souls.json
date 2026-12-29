@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-29T15:28:39.894Z",
+  "made": "2026-12-29T16:14:47.517Z",
   "sounds": {
     "graves_air": {
       "files": [
@@ -29,7 +29,7 @@
       ],
       "loud_db": -11.1,
       "target_db": -24,
-      "use": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air",
+      "use": "the crypts, the upper dungeon and the undertaker's hall, dug in dry earth: a draught from deep in that comes and goes, and now and then earth runs down a wall. No drops, and no wood: a creak in his hall is his lid. A loop of 28 s with one side: play it twice, in the place of graves_air",
       "loop": true,
       "gain": 0.066,
       "loudness": "weighted",
@@ -42,11 +42,11 @@
       "seconds": [
         28
       ],
-      "loud_db": -16.6,
+      "loud_db": -16.7,
       "target_db": -25,
-      "use": "the lower dungeon, the old prison: lower, wider, wet; black water, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air",
+      "use": "the lower dungeon, the old prison, dug in wet earth: lower, near and dull; black water under loose planks, drops that fall in mud, a prop, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air",
       "loop": true,
-      "gain": 0.111,
+      "gain": 0.112,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
     },
@@ -119,14 +119,14 @@
         "gate_far_3.wav"
       ],
       "seconds": [
-        1.439,
-        1.07,
-        1.534
+        1.488,
+        1.119,
+        1.7
       ],
-      "loud_db": -11.3,
+      "loud_db": -10.9,
       "target_db": -21,
-      "use": "the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
-      "gain": 0.096,
+      "use": "the hill: a gate of planks moves on its iron hinges in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
+      "gain": 0.091,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -21 dB relative to it"
     },
@@ -137,14 +137,14 @@
         "stone_shift_3.wav"
       ],
       "seconds": [
-        1.494,
-        1.455,
-        1.255
+        1.502,
+        2.072,
+        1.422
       ],
-      "loud_db": -10.7,
+      "loud_db": -11.6,
       "target_db": -17,
-      "use": "the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone",
-      "gain": 0.141,
+      "use": "the crypts and the upper dungeon: a prop gives and earth runs down after (the name is from when it was a stone). One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises, and not in the undertaker's hall",
+      "gain": 0.157,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
     },
@@ -155,14 +155,14 @@
         "chain_far_3.wav"
       ],
       "seconds": [
-        1.297,
-        1.454,
-        2.1
+        0.871,
+        1.04,
+        1.841
       ],
-      "loud_db": -16,
+      "loud_db": -16.1,
       "target_db": -18,
-      "use": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a door of iron, far down. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
-      "gain": 0.232,
+      "use": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a cage of lashed poles that swings on its chain and touches the wall. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
+      "gain": 0.235,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -18 dB relative to it"
     },
@@ -171,11 +171,11 @@
         "fright_slam_1.wav"
       ],
       "seconds": [
-        1.99
+        1.625
       ],
-      "loud_db": -11.8,
+      "loud_db": -11.3,
       "target_db": 2,
-      "use": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6",
+      "use": "fright slam at the front gates: two heavy leaves of planks with iron bands: they swing from 0, the first strikes at 0.72 s, the second at 0.84, the latch drops at 1.2. Placed at the gate, reach 25 m, never under 0.6. Not for the miser's gate: that is gate_drop",
       "gain": 1,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target 2 dB relative to it"
@@ -199,7 +199,7 @@
         "fright_candles_1.wav"
       ],
       "seconds": [
-        3.292
+        3.149
       ],
       "loud_db": -13.1,
       "target_db": -9,
@@ -213,12 +213,12 @@
         "fright_ghost_1.wav"
       ],
       "seconds": [
-        4.069
+        4.009
       ],
-      "loud_db": -12,
+      "loud_db": -13.1,
       "target_db": -11,
-      "use": "fright ghost: a sheet, bare feet on stone, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
-      "gain": 0.328,
+      "use": "fright ghost: a sheet, bare feet on trodden earth, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
+      "gain": 0.372,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -11 dB relative to it"
     },
@@ -227,11 +227,11 @@
         "fright_lid_1.wav"
       ],
       "seconds": [
-        1.166
+        1.289
       ],
-      "loud_db": -15.9,
+      "loud_db": -10.2,
       "target_db": 3,
-      "use": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5",
+      "use": "fright lid: a coffin's lid falls to the earth: one end (0), then all of it flat (0.24). Placed, reach 18 m, never under 0.5",
       "gain": 1,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target 3 dB relative to it"
@@ -241,12 +241,12 @@
         "fright_knock_1.wav"
       ],
       "seconds": [
-        2.142
+        1.839
       ],
-      "loud_db": -11.5,
+      "loud_db": -11.6,
       "target_db": -6,
       "use": "fright knock: three from inside, at 0, 0.8 and 1.6 s. Placed at the coffin, reach 12 m, never under 0.35",
-      "gain": 0.55,
+      "gain": 0.556,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
     },
@@ -280,6 +280,134 @@
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -6 dB relative to it"
     },
+    "gate_drop": {
+      "files": [
+        "gate_drop_1.wav"
+      ],
+      "seconds": [
+        1.672
+      ],
+      "loud_db": -12.5,
+      "target_db": 2,
+      "use": "fright slam at the miser's gate, in the place of fright_slam: iron on chains, they run out from 0, it is down at 0.72 s and rings once. Placed at the gate, reach 25 m, never under 0.6",
+      "gain": 1,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target 2 dB relative to it"
+    },
+    "poles_lift": {
+      "files": [
+        "poles_lift_1.wav"
+      ],
+      "seconds": [
+        2.639
+      ],
+      "loud_db": -10.9,
+      "target_db": -8,
+      "use": "the bars the lever lifts (door `bars`), in the place of gate_chains: poles lashed together, on iron chains. Four pulls, up at 1.6 s as in the picture. Placed at the gate and followed, reach 25 m",
+      "gain": 0.408,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "iron_lift": {
+      "files": [
+        "iron_lift_1.wav"
+      ],
+      "seconds": [
+        2.631
+      ],
+      "loud_db": -12.3,
+      "target_db": -8,
+      "use": "the miser's gate goes up again (door `miser`), in the place of gate_chains: the same wheel and chains, but iron hangs on them. Up at 1.6 s as in the picture. Placed at the gate and followed, reach 25 m",
+      "gain": 0.479,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "gate_iron": {
+      "files": [
+        "gate_iron_1.wav"
+      ],
+      "seconds": [
+        1.809
+      ],
+      "loud_db": -10.6,
+      "target_db": -8,
+      "use": "the last gate and the gate behind the altar, in the place of gate_open: iron that has stood shut for years. It sticks (0), groans round and rests on its stop at 1.5 s. After the key, as gate_open. Placed, reach 20 m",
+      "gain": 0.394,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
+    },
+    "step_mud": {
+      "files": [
+        "step_mud_1.wav",
+        "step_mud_2.wav",
+        "step_mud_3.wav",
+        "step_mud_4.wav"
+      ],
+      "seconds": [
+        0.167,
+        0.177,
+        0.186,
+        0.176
+      ],
+      "loud_db": -12.1,
+      "target_db": -20,
+      "use": "his step on the wet earth of the lower dungeon (`where` low), off the planks and out of the water, in the place of step_stone_wet: it sucks at the boot",
+      "gain": 0.118,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    },
+    "outlaw_step_mud": {
+      "files": [
+        "outlaw_step_mud_1.wav",
+        "outlaw_step_mud_2.wav",
+        "outlaw_step_mud_3.wav",
+        "outlaw_step_mud_4.wav"
+      ],
+      "seconds": [
+        0.206,
+        0.215,
+        0.205,
+        0.194
+      ],
+      "loud_db": -11.5,
+      "target_db": -19.5,
+      "use": "an outlaw's there, with his spur, in the place of outlaw_step_stone_wet",
+      "gain": 0.116,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -19.5 dB relative to it"
+    },
+    "land_mud": {
+      "files": [
+        "land_mud_1.wav",
+        "land_mud_2.wav"
+      ],
+      "seconds": [
+        0.253,
+        0.251
+      ],
+      "loud_db": -11.3,
+      "target_db": -13.5,
+      "use": "land there, both boots. Scaled by the fall's speed, as land",
+      "gain": 0.227,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -13.5 dB relative to it"
+    },
+    "step_dug": {
+      "files": [
+        "step_dug_1.wav",
+        "step_dug_2.wav"
+      ],
+      "seconds": [
+        0.227,
+        0.253
+      ],
+      "loud_db": -12.7,
+      "target_db": -28,
+      "use": "what a room dug in the earth gives back to a step: hardly anything, near and at once. Started with the step, the same scale, in the place of step_vault: the crypts, both dungeons, the undertaker's hall. The great hall is high and open: step_church there. No step in it",
+      "gain": 0.05,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -28 dB relative to it"
+    },
     "lid_drag": {
       "files": [
         "lid_drag_1.wav",
@@ -306,12 +434,12 @@
       "seconds": [
         1.541,
         1.524,
-        1.725,
-        1.743
+        1.548,
+        1.585
       ],
       "loud_db": -11.6,
       "target_db": -8,
-      "use": "`rises`: he gets up, 1.6 s. 1 and 2 out of earth (the yard, the graves), 3 and 4 out of the wall among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
+      "use": "`rises`: he gets up, 1.6 s. 1 and 2 out of the ground (the yard, the graves), 3 and 4 out of a wall of earth, among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
       "gain": 0.442,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
@@ -341,14 +469,14 @@
         "coffin_slam_3.wav"
       ],
       "seconds": [
-        1.294,
-        1.254,
-        1.222
+        1.082,
+        1.09,
+        1.064
       ],
-      "loud_db": -11.8,
+      "loud_db": -11.4,
       "target_db": -5,
       "use": "Pell, `enter`: the lid falls to (0) and two steps go off behind the wall. Placed at that coffin, reach 18 m. Any other coffin's lid too",
-      "gain": 0.639,
+      "gain": 0.61,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -5 dB relative to it"
     },
@@ -376,13 +504,13 @@
         "pell_step_2.wav"
       ],
       "seconds": [
-        0.752,
-        0.747
+        0.533,
+        0.571
       ],
-      "loud_db": -12.2,
+      "loud_db": -10.9,
       "target_db": -3,
       "use": "Pell, `step`: the lid thrown back (0), his boots (0.17, 0.42 s). Placed at him, reach 18 m, never under 0.5",
-      "gain": 0.842,
+      "gain": 0.725,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -3 dB relative to it"
     },
@@ -391,12 +519,12 @@
         "pell_dark_1.wav"
       ],
       "seconds": [
-        2.391
+        2.379
       ],
-      "loud_db": -13.4,
+      "loud_db": -13.2,
       "target_db": -7,
       "use": "Pell, `dark`: a wind through his hall, the lights go near to far, 0.42 to 1.9 s. At the ear",
-      "gain": 0.61,
+      "gain": 0.596,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -7 dB relative to it"
     },
@@ -473,7 +601,7 @@
       ],
       "loud_db": -17.7,
       "target_db": -13,
-      "use": "lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
+      "use": "lamp oil burning on earth or wood. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
       "loop": true,
       "gain": 0.502,
       "loudness": "weighted",

@@ -1,12 +1,12 @@
 {
   "name": "fright_ghost",
   "category": "wave-19-all-souls",
-  "gain": 0.328,
-  "use": "fright ghost: a sheet, bare feet on stone, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
+  "gain": 0.372,
+  "use": "fright ghost: a sheet, bare feet on trodden earth, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
   "variations": [
     {
       "file": "fright_ghost_1.wav",
-      "seconds": 4.069,
+      "seconds": 4.009,
       "peak_dbfs": -1
     }
   ]

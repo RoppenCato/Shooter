@@ -1,0 +1,13 @@
+{
+  "name": "gate_iron",
+  "category": "wave-19-all-souls",
+  "gain": 0.394,
+  "use": "the last gate and the gate behind the altar, in the place of gate_open: iron that has stood shut for years. It sticks (0), groans round and rests on its stop at 1.5 s. After the key, as gate_open. Placed, reach 20 m",
+  "variations": [
+    {
+      "file": "gate_iron_1.wav",
+      "seconds": 1.809,
+      "peak_dbfs": -1
+    }
+  ]
+}

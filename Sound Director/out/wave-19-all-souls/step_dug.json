@@ -1,0 +1,18 @@
+{
+  "name": "step_dug",
+  "category": "wave-19-all-souls",
+  "gain": 0.05,
+  "use": "what a room dug in the earth gives back to a step: hardly anything, near and at once. Started with the step, the same scale, in the place of step_vault: the crypts, both dungeons, the undertaker's hall. The great hall is high and open: step_church there. No step in it",
+  "variations": [
+    {
+      "file": "step_dug_1.wav",
+      "seconds": 0.227,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_dug_2.wav",
+      "seconds": 0.253,
+      "peak_dbfs": -1
+    }
+  ]
+}

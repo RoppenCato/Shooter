@@ -1,17 +1,17 @@
 {
   "name": "pell_step",
   "category": "wave-19-all-souls",
-  "gain": 0.842,
+  "gain": 0.725,
   "use": "Pell, `step`: the lid thrown back (0), his boots (0.17, 0.42 s). Placed at him, reach 18 m, never under 0.5",
   "variations": [
     {
       "file": "pell_step_1.wav",
-      "seconds": 0.752,
+      "seconds": 0.533,
       "peak_dbfs": -1
     },
     {
       "file": "pell_step_2.wav",
-      "seconds": 0.747,
+      "seconds": 0.571,
       "peak_dbfs": -1
     }
   ]

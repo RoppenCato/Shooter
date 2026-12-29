@@ -2,11 +2,11 @@
   "name": "fright_lid",
   "category": "wave-19-all-souls",
   "gain": 1,
-  "use": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5",
+  "use": "fright lid: a coffin's lid falls to the earth: one end (0), then all of it flat (0.24). Placed, reach 18 m, never under 0.5",
   "variations": [
     {
       "file": "fright_lid_1.wav",
-      "seconds": 1.166,
+      "seconds": 1.289,
       "peak_dbfs": -1
     }
   ]

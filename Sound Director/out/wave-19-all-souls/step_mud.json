@@ -1,0 +1,28 @@
+{
+  "name": "step_mud",
+  "category": "wave-19-all-souls",
+  "gain": 0.118,
+  "use": "his step on the wet earth of the lower dungeon (`where` low), off the planks and out of the water, in the place of step_stone_wet: it sucks at the boot",
+  "variations": [
+    {
+      "file": "step_mud_1.wav",
+      "seconds": 0.167,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_mud_2.wav",
+      "seconds": 0.177,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_mud_3.wav",
+      "seconds": 0.186,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_mud_4.wav",
+      "seconds": 0.176,
+      "peak_dbfs": -1
+    }
+  ]
+}

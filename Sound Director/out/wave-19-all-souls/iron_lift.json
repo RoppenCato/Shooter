@@ -1,0 +1,13 @@
+{
+  "name": "iron_lift",
+  "category": "wave-19-all-souls",
+  "gain": 0.479,
+  "use": "the miser's gate goes up again (door `miser`), in the place of gate_chains: the same wheel and chains, but iron hangs on them. Up at 1.6 s as in the picture. Placed at the gate and followed, reach 25 m",
+  "variations": [
+    {
+      "file": "iron_lift_1.wav",
+      "seconds": 2.631,
+      "peak_dbfs": -1
+    }
+  ]
+}

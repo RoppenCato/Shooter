@@ -1,0 +1,13 @@
+{
+  "name": "poles_lift",
+  "category": "wave-19-all-souls",
+  "gain": 0.408,
+  "use": "the bars the lever lifts (door `bars`), in the place of gate_chains: poles lashed together, on iron chains. Four pulls, up at 1.6 s as in the picture. Placed at the gate and followed, reach 25 m",
+  "variations": [
+    {
+      "file": "poles_lift_1.wav",
+      "seconds": 2.639,
+      "peak_dbfs": -1
+    }
+  ]
+}

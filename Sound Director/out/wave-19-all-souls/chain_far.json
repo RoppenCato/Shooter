@@ -1,22 +1,22 @@
 {
   "name": "chain_far",
   "category": "wave-19-all-souls",
-  "gain": 0.232,
-  "use": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a door of iron, far down. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
+  "gain": 0.235,
+  "use": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a cage of lashed poles that swings on its chain and touches the wall. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
   "variations": [
     {
       "file": "chain_far_1.wav",
-      "seconds": 1.297,
+      "seconds": 0.871,
       "peak_dbfs": -1
     },
     {
       "file": "chain_far_2.wav",
-      "seconds": 1.454,
+      "seconds": 1.04,
       "peak_dbfs": -1
     },
     {
       "file": "chain_far_3.wav",
-      "seconds": 2.1,
+      "seconds": 1.841,
       "peak_dbfs": -1
     }
   ]

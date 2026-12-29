@@ -1,0 +1,28 @@
+{
+  "name": "outlaw_step_mud",
+  "category": "wave-19-all-souls",
+  "gain": 0.116,
+  "use": "an outlaw's there, with his spur, in the place of outlaw_step_stone_wet",
+  "variations": [
+    {
+      "file": "outlaw_step_mud_1.wav",
+      "seconds": 0.206,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_mud_2.wav",
+      "seconds": 0.215,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_mud_3.wav",
+      "seconds": 0.205,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "outlaw_step_mud_4.wav",
+      "seconds": 0.194,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -29,9 +29,9 @@
         28
       ],
       "peak_ms": [
-        17631
+        17632
       ],
-      "event": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air",
+      "event": "the crypts, the upper dungeon and the undertaker's hall, dug in dry earth: a draught from deep in that comes and goes, and now and then earth runs down a wall. No drops, and no wood: a creak in his hall is his lid. A loop of 28 s with one side: play it twice, in the place of graves_air",
       "loop": true,
       "rate": 16000,
       "twice": true
@@ -40,14 +40,14 @@
       "files": [
         "deep_air_1.ogg"
       ],
-      "gain": 0.111,
+      "gain": 0.112,
       "seconds": [
         28
       ],
       "peak_ms": [
         5729
       ],
-      "event": "the lower dungeon, the old prison: lower, wider, wet; black water, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air",
+      "event": "the lower dungeon, the old prison, dug in wet earth: lower, near and dull; black water under loose planks, drops that fall in mud, a prop, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air",
       "loop": true,
       "rate": 16000,
       "twice": true
@@ -123,18 +123,18 @@
         "gate_far_2.ogg",
         "gate_far_3.ogg"
       ],
-      "gain": 0.096,
+      "gain": 0.091,
       "seconds": [
-        1.439,
-        1.07,
-        1.534
+        1.488,
+        1.119,
+        1.7
       ],
       "peak_ms": [
-        344,
-        224,
-        452
+        457,
+        355,
+        1255
       ],
-      "event": "the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
+      "event": "the hill: a gate of planks moves on its iron hinges in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m",
       "rate": 16000
     },
     "stone_shift": {
@@ -143,18 +143,18 @@
         "stone_shift_2.ogg",
         "stone_shift_3.ogg"
       ],
-      "gain": 0.141,
+      "gain": 0.157,
       "seconds": [
-        1.494,
-        1.455,
-        1.255
+        1.502,
+        2.072,
+        1.422
       ],
       "peak_ms": [
-        488,
-        394,
-        143
+        527,
+        749,
+        318
       ],
-      "event": "the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone",
+      "event": "the crypts and the upper dungeon: a prop gives and earth runs down after (the name is from when it was a stone). One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises, and not in the undertaker's hall",
       "rate": 24000
     },
     "chain_far": {
@@ -163,18 +163,18 @@
         "chain_far_2.ogg",
         "chain_far_3.ogg"
       ],
-      "gain": 0.232,
+      "gain": 0.235,
       "seconds": [
-        1.297,
-        1.454,
-        2.1
+        0.871,
+        1.04,
+        1.841
       ],
       "peak_ms": [
-        323,
-        731,
-        1100
+        329,
+        122,
+        1001
       ],
-      "event": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a door of iron, far down. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
+      "event": "the lower dungeon: 1 and 2 a chain that turns on its hook, 3 a cage of lashed poles that swings on its chain and touches the wall. One every 20 to 45 s, placed 10 to 20 m off, reach 14 m",
       "rate": 16000
     },
     "fright_slam": {
@@ -183,12 +183,12 @@
       ],
       "gain": 1,
       "seconds": [
-        1.99
+        1.625
       ],
       "peak_ms": [
-        689
+        829
       ],
-      "event": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6",
+      "event": "fright slam at the front gates: two heavy leaves of planks with iron bands: they swing from 0, the first strikes at 0.72 s, the second at 0.84, the latch drops at 1.2. Placed at the gate, reach 25 m, never under 0.6. Not for the miser's gate: that is gate_drop",
       "rate": 32000
     },
     "fright_crows": {
@@ -211,7 +211,7 @@
       ],
       "gain": 0.468,
       "seconds": [
-        3.292
+        3.149
       ],
       "peak_ms": [
         2717
@@ -223,14 +223,14 @@
       "files": [
         "fright_ghost_1.ogg"
       ],
-      "gain": 0.328,
+      "gain": 0.372,
       "seconds": [
-        4.069
+        4.009
       ],
       "peak_ms": [
-        1522
+        1517
       ],
-      "event": "fright ghost: a sheet, bare feet on stone, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
+      "event": "fright ghost: a sheet, bare feet on trodden earth, the air behind him, 4 s. Placed on the figure and moved with it, reach 12 m",
       "rate": 24000
     },
     "fright_lid": {
@@ -239,24 +239,24 @@
       ],
       "gain": 1,
       "seconds": [
-        1.166
+        1.289
       ],
       "peak_ms": [
-        6
+        272
       ],
-      "event": "fright lid: a slab of stone falls (0) and rocks still. Placed, reach 18 m, never under 0.5",
+      "event": "fright lid: a coffin's lid falls to the earth: one end (0), then all of it flat (0.24). Placed, reach 18 m, never under 0.5",
       "rate": 24000
     },
     "fright_knock": {
       "files": [
         "fright_knock_1.ogg"
       ],
-      "gain": 0.55,
+      "gain": 0.556,
       "seconds": [
-        2.142
+        1.839
       ],
       "peak_ms": [
-        1625
+        25
       ],
       "event": "fright knock: three from inside, at 0, 0.8 and 1.6 s. Placed at the coffin, reach 12 m, never under 0.35",
       "rate": 24000
@@ -293,6 +293,142 @@
       "event": "fright bell: one stroke, far up. Placed at the tower, reach 60 m; under the ground at the ear at 0.4",
       "rate": 16000
     },
+    "gate_drop": {
+      "files": [
+        "gate_drop_1.ogg"
+      ],
+      "gain": 1,
+      "seconds": [
+        1.672
+      ],
+      "peak_ms": [
+        741
+      ],
+      "event": "fright slam at the miser's gate, in the place of fright_slam: iron on chains, they run out from 0, it is down at 0.72 s and rings once. Placed at the gate, reach 25 m, never under 0.6",
+      "rate": 32000
+    },
+    "poles_lift": {
+      "files": [
+        "poles_lift_1.ogg"
+      ],
+      "gain": 0.408,
+      "seconds": [
+        2.639
+      ],
+      "peak_ms": [
+        1597
+      ],
+      "event": "the bars the lever lifts (door `bars`), in the place of gate_chains: poles lashed together, on iron chains. Four pulls, up at 1.6 s as in the picture. Placed at the gate and followed, reach 25 m",
+      "rate": 24000
+    },
+    "iron_lift": {
+      "files": [
+        "iron_lift_1.ogg"
+      ],
+      "gain": 0.479,
+      "seconds": [
+        2.631
+      ],
+      "peak_ms": [
+        1614
+      ],
+      "event": "the miser's gate goes up again (door `miser`), in the place of gate_chains: the same wheel and chains, but iron hangs on them. Up at 1.6 s as in the picture. Placed at the gate and followed, reach 25 m",
+      "rate": 24000
+    },
+    "gate_iron": {
+      "files": [
+        "gate_iron_1.ogg"
+      ],
+      "gain": 0.394,
+      "seconds": [
+        1.809
+      ],
+      "peak_ms": [
+        576
+      ],
+      "event": "the last gate and the gate behind the altar, in the place of gate_open: iron that has stood shut for years. It sticks (0), groans round and rests on its stop at 1.5 s. After the key, as gate_open. Placed, reach 20 m",
+      "rate": 24000
+    },
+    "step_mud": {
+      "files": [
+        "step_mud_1.ogg",
+        "step_mud_2.ogg",
+        "step_mud_3.ogg",
+        "step_mud_4.ogg"
+      ],
+      "gain": 0.118,
+      "seconds": [
+        0.167,
+        0.177,
+        0.186,
+        0.176
+      ],
+      "peak_ms": [
+        6,
+        11,
+        7,
+        7
+      ],
+      "event": "his step on the wet earth of the lower dungeon (`where` low), off the planks and out of the water, in the place of step_stone_wet: it sucks at the boot",
+      "rate": 32000
+    },
+    "outlaw_step_mud": {
+      "files": [
+        "outlaw_step_mud_1.ogg",
+        "outlaw_step_mud_2.ogg",
+        "outlaw_step_mud_3.ogg",
+        "outlaw_step_mud_4.ogg"
+      ],
+      "gain": 0.116,
+      "seconds": [
+        0.206,
+        0.215,
+        0.205,
+        0.194
+      ],
+      "peak_ms": [
+        12,
+        8,
+        8,
+        7
+      ],
+      "event": "an outlaw's there, with his spur, in the place of outlaw_step_stone_wet",
+      "rate": 32000
+    },
+    "land_mud": {
+      "files": [
+        "land_mud_1.ogg",
+        "land_mud_2.ogg"
+      ],
+      "gain": 0.227,
+      "seconds": [
+        0.253,
+        0.251
+      ],
+      "peak_ms": [
+        66,
+        30
+      ],
+      "event": "land there, both boots. Scaled by the fall's speed, as land",
+      "rate": 32000
+    },
+    "step_dug": {
+      "files": [
+        "step_dug_1.ogg",
+        "step_dug_2.ogg"
+      ],
+      "gain": 0.05,
+      "seconds": [
+        0.227,
+        0.253
+      ],
+      "peak_ms": [
+        15,
+        13
+      ],
+      "event": "what a room dug in the earth gives back to a step: hardly anything, near and at once. Started with the step, the same scale, in the place of step_vault: the crypts, both dungeons, the undertaker's hall. The great hall is high and open: step_church there. No step in it",
+      "rate": 24000
+    },
     "lid_drag": {
       "files": [
         "lid_drag_1.ogg",
@@ -321,16 +457,16 @@
       "seconds": [
         1.541,
         1.524,
-        1.725,
-        1.743
+        1.548,
+        1.585
       ],
       "peak_ms": [
         392,
         416,
         298,
-        289
+        245
       ],
-      "event": "`rises`: he gets up, 1.6 s. 1 and 2 out of earth (the yard, the graves), 3 and 4 out of the wall among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
+      "event": "`rises`: he gets up, 1.6 s. 1 and 2 out of the ground (the yard, the graves), 3 and 4 out of a wall of earth, among bones (crypts, dungeon). Placed, reach 14 m, never under 0.35: it is the warning",
       "rate": 24000
     },
     "keys_ring": {
@@ -359,15 +495,15 @@
         "coffin_slam_2.ogg",
         "coffin_slam_3.ogg"
       ],
-      "gain": 0.639,
+      "gain": 0.61,
       "seconds": [
-        1.294,
-        1.254,
-        1.222
+        1.082,
+        1.09,
+        1.064
       ],
       "peak_ms": [
         16,
-        12,
+        35,
         10
       ],
       "event": "Pell, `enter`: the lid falls to (0) and two steps go off behind the wall. Placed at that coffin, reach 18 m. Any other coffin's lid too",
@@ -398,14 +534,14 @@
         "pell_step_1.ogg",
         "pell_step_2.ogg"
       ],
-      "gain": 0.842,
+      "gain": 0.725,
       "seconds": [
-        0.752,
-        0.747
+        0.533,
+        0.571
       ],
       "peak_ms": [
         15,
-        94
+        27
       ],
       "event": "Pell, `step`: the lid thrown back (0), his boots (0.17, 0.42 s). Placed at him, reach 18 m, never under 0.5",
       "rate": 24000
@@ -414,9 +550,9 @@
       "files": [
         "pell_dark_1.ogg"
       ],
-      "gain": 0.61,
+      "gain": 0.596,
       "seconds": [
-        2.391
+        2.379
       ],
       "peak_ms": [
         993
@@ -503,7 +639,7 @@
       "peak_ms": [
         1159
       ],
-      "event": "lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
+      "event": "lamp oil burning on earth or wood. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out",
       "loop": true,
       "rate": 16000
     },

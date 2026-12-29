@@ -9,12 +9,23 @@
 //
 // Real recordings, all CC0 (which one is where: sfx\ref\README.md), none downloaded for this: a tomb's stone being moved, trees that squeak in the wind, a long creaking door, stones, drops,
 // matches, a bottle breaking, petrol set alight, a crow, earth poured out, a man's breath. The great rooms and the low air are noise. The organ (organ_loft, organ_stop) is made by organ.js.
+//
+// 2026-12-29: Robin picked the look, "The crooked church." Below the ground nothing is built any more, it is dug: earth held up by timber (what is what: Virgil, AD). So the rooms are close and dull and hardly ring, what moves is a
+// prop and not a stone, the gates and the bars are planks and poles, and the floors are trodden earth, wet earth and loose planks. Stone is only the founders' lid (lid_drag, made in the vault of before and left as it was);
+// iron is the miser's gate, the last gate, the one behind the altar, and the chains. The sounds as they were in stone: out\_archive\all-souls-stone-2026-12-29\, their source in git (40024a6).
 'use strict';
 const P = require('../_parts.js'), { K, PRE, load, whole, even, clip, part, hit, thud, cloth, finish, line, ride, at, fold, wrap, spread, room } = P;
 const OUT = 'work/sfx/wave-19-all-souls';
 const TOMB = 'graves/bsb_0580.ogg', DOOR = 'graves/bsb_0306.ogg', YEWS = 'graves/yews_1051.flac', AIR = 'snow/bsb_1714.ogg';
 // the rooms: the crypt and the catacombs (stone, near, 1.3 s), the cathedral (4 s, and its first answer comes late)
 const crypt = (x, seed, db) => room(x, seed, 1500, 1900, 260, 45, db, 700), nave = (x, seed, db, extra) => room(x, seed, 4600, 2600, 260, 95, db, extra || 2600);
+// a room dug in the earth: its first answer comes at once and is gone in a third of a second, and there is nothing bright in it. And outdoors in the yard: one soft answer from the hill
+const dug = (x, seed, db) => room(x, seed, 620, 1000, 240, 13, db === undefined ? -13 : db, 300), yard = (x, seed, db) => room(x, seed, 1500, 1300, 240, 130, db, 700);
+// real dirt that runs down a slope ("Mountain climbing; much dirt debris", SSE Library, CC0); [which, from, how long]
+const runs = (i, from, len, r, inMs, outMs) => K.lp(K.hp(part('earth/ia_dirt_' + i + '.flac', from, len, r, inMs || len * 0.12, outMs || len * 0.6), 260), 5600);
+// a pole of the cage or the bars: round wood on round wood, no board's hollow in it
+const pole = (i, r, len) => K.norm(K.mix([[K.lp(hit('rubberduck/wood_hit_0' + (1 + i % 9) + '.ogg', len || 170, r, (len || 170) * 0.7), 3000), 0, 0], [K.lp(hit('kenney/impactWood_medium_00' + (i % 5) + '.ogg', len || 170, r * 0.85, (len || 170) * 0.8), 1500), 1, -4]]), 0);
+const chainPart = (from, len, r, lp) => K.lp(K.hp(part('snow/bsb_0359.ogg', from, len, r, Math.min(80, len * 0.2), len * 0.5), 260), lp || 3200);
 const drip = (i, r) => K.norm(K.shape(K.hp(K.rate(K.head(load(i % 2 ? 'ore/bsb_1387.ogg' : 'ore/bsb_1385.ogg'), 240 * r, 1, 24), r), 300), 0, 40, 110), 0);
 const oldDoor = (from, len, rate, lp) => K.peak(K.lp(K.hp(part(DOOR, from, len, rate, len * 0.12, len * 0.3), 190), lp || 3000), 700, 4, 0.7);
 const slab = (from, len, rate, lp) => K.norm(K.lp(K.peak(K.loshelf(K.hp(part(TOMB, from, len, rate, len * 0.12, len * 0.25), 60), 210, -8), 900, 6, 0.6), lp || 2600), 0);
@@ -29,21 +40,22 @@ function graves() {
   const slow = [[0, -4], [4000, 0], [8000, -6], [12500, -1], [17500, -8], [22500, -2], [28000, -4], [31500, -0.5]];
   return K.norm(fold(ride(K.mix([[even(yews, -26), 0, 0], [even(clip(low, LEN + f), -26), 0, -1]], LEN + f), slow), LEN, f), -1);
 }
-// Under the hill: a draught that comes from deep in and goes back again, slowly, as if the place breathed (it is only the wind over some hole above); drops, each with the passage behind it.
+// Under the hill, in the dug earth, dry: a draught that comes from deep in and goes back again, slowly, as if the place breathed (it is only the wind over some hole above), and now and then a handful of earth that runs down a wall.
+// No drops: it is dry here. And nothing of wood: in the undertaker's hall, which has this air too, a creak must be his lid and nothing else.
 function cata() {
-  const LEN = 28000, f = 3000, r = K.rng(1951), L = [], deep = K.wobble(K.noise(LEN + f, 'brown', 1952), 0.3, 1.1, 1953), hollow = K.norm(K.lp(K.hp(K.peak(K.peak(deep, 96, 9, 2.2), 163, 8, 2.4), 70), 620), 0), air = K.lp(K.hp(K.rate(K.cut(load(AIR), 5000, 18000), 0.55), 140), 1300);
+  const LEN = 28000, f = 3000, L = [], deep = K.wobble(K.noise(LEN + f, 'brown', 1952), 0.3, 1.1, 1953), hollow = K.norm(K.lp(K.hp(K.peak(K.peak(deep, 96, 9, 2.2), 163, 8, 2.4), 70), 520), 0), air = K.lp(K.hp(K.rate(K.cut(load(AIR), 5000, 18000), 0.55), 140), 1000);
   const breath = [[0, -9], [3400, -1], [6800, -10], [10800, -2], [14400, -11], [18200, 0], [22000, -9], [25400, -3], [28000, -9], [31000, -2]];
-  for (const [t, i, k, g] of [[700, 0, 0.8, 0], [2300, 1, 1.05, -7], [5200, 0, 0.8, -2], [6100, 1, 0.92, -9], [9700, 0, 0.82, -1], [11900, 1, 1.12, -8], [14300, 0, 0.8, -3], [15000, 0, 0.8, -8], [18800, 1, 0.95, -5], [20600, 0, 0.8, -1], [23400, 1, 1.05, -8], [25300, 0, 0.81, -3]]) L.push([drip(i, k), t + 60 * r(), g]);
-  const drops = room(K.mix(L, LEN), 1955, 2200, 2400, 320, 70, -5, 2600);
-  const bed = fold(ride(K.mix([[even(hollow, -27), 0, 0], [K.peak(even(clip(air, LEN + f), -27), 420, 5, 0.8), 0, 3]], LEN + f), breath), LEN, f);
-  return K.norm(K.mix([[bed, 0, 0], [K.gain(wrap(drops, LEN), -K.toDb(K.peakOf(drops).peak) - 15), 0, 0]], LEN), -1);
+  for (const [t, i, from, len, k, g] of [[1600, 1, 300, 900, 0.8, -3], [6900, 2, 1500, 1500, 0.72, 0], [8500, 1, 2600, 500, 0.9, -9], [13700, 2, 5200, 1100, 0.78, -2], [17900, 1, 4300, 700, 0.85, -7], [21700, 2, 3600, 1700, 0.7, -1], [25200, 1, 5600, 600, 0.9, -8]]) L.push([K.lp(runs(i, from, len, k), 3600), t, g]);
+  const things = dug(K.mix(L, LEN), 1955, -9), bed = fold(ride(K.mix([[even(hollow, -27), 0, 0], [K.peak(even(clip(air, LEN + f), -27), 380, 5, 0.8), 0, 3]], LEN + f), breath), LEN, f);
+  return K.norm(K.mix([[bed, 0, 0], [K.gain(wrap(things, LEN), -K.toDb(K.peakOf(things).peak) - 13), 0, 0]], LEN), -1);
 }
-// The old prison under it: lower, wider, wet. The same draught an octave down, black water that moves against a wall, a chain somewhere that has not hung still since they left.
+// The prison under it: lower, and wet. Black water that moves under loose planks, drops that fall into mud, a prop that takes the weight, a chain that has not hung still since they left. All of it near and dull.
 function deep() {
-  const LEN = 28000, f = 3000, r = K.rng(2221), L = [], floor = K.wobble(K.noise(LEN + f, 'brown', 2222), 0.35, 0.8, 2223), hum = K.norm(K.lp(K.hp(K.peak(K.peak(floor, 82, 9, 2.2), 123, 8, 2.4), 60), 520), 0), air = K.peak(K.lp(K.hp(K.rate(K.cut(load(AIR), 9000, 14500), 0.45), 130), 1000), 330, 6, 0.8), water = K.lp(K.hp(spread(K.rate(load('lake/bsb_1444.flac'), 0.6), LEN + f, 2600, 2224), 140), 1500);
-  for (const [t, i, k, g] of [[1200, 0, 0.62, 0], [4700, 1, 0.8, -6], [8300, 0, 0.62, -2], [10100, 0, 0.66, -7], [13800, 1, 0.74, -4], [17400, 0, 0.62, -1], [21900, 1, 0.8, -7], [25200, 0, 0.64, -3]]) L.push([drip(i, k), t + 60 * r(), g]);
-  [[6300, 300, 700, 0.5, -9], [15500, 1500, 900, 0.44, -7], [23300, 700, 600, 0.52, -11]].forEach(([t, from, len, k, g]) => L.push([K.lp(K.hp(part('snow/bsb_0359.ogg', from, len, k, 60, len * 0.6), 250), 2200), t, g]));
-  const things = room(K.mix(L, LEN), 2225, 3400, 2000, 240, 110, -4, 3600), bed = fold(ride(K.mix([[even(hum, -27), 0, 0], [even(clip(air, LEN + f), -27), 0, 1], [even(water, -27), 0, -3]], LEN + f), [[0, -4], [5000, 0], [10500, -7], [16000, -1], [21500, -8], [26000, -2], [28000, -4], [31000, -1.5]]), LEN, f);
+  const LEN = 28000, f = 3000, r = K.rng(2221), L = [], floor = K.wobble(K.noise(LEN + f, 'brown', 2222), 0.35, 0.8, 2223), hum = K.norm(K.lp(K.hp(K.peak(K.peak(floor, 82, 9, 2.2), 123, 8, 2.4), 60), 460), 0), air = K.peak(K.lp(K.hp(K.rate(K.cut(load(AIR), 9000, 14500), 0.45), 130), 850), 330, 6, 0.8), water = K.lp(K.hp(spread(K.rate(load('lake/bsb_1444.flac'), 0.6), LEN + f, 2600, 2224), 140), 1300);
+  for (const [t, i, k, g] of [[1200, 0, 0.62, 0], [4700, 1, 0.8, -6], [8300, 0, 0.62, -2], [10100, 0, 0.66, -7], [13800, 1, 0.74, -4], [17400, 0, 0.62, -1], [21900, 1, 0.8, -7], [25200, 0, 0.64, -3]]) L.push([K.lp(drip(i, k), 1900), t + 60 * r(), g]);
+  [[6300, 300, 700, 0.5, -9], [23300, 700, 600, 0.52, -11]].forEach(([t, from, len, k, g]) => L.push([chainPart(from, len, k, 1900), t, g]));
+  L.push([K.norm(K.lp(K.hp(part('barn/bsb_0539.ogg', 13440, 1300, 0.32, 400, 600), 100), 900), 0), 15300, -5], [K.lp(runs(2, 6400, 900, 0.72), 2400), 16600, -9], [K.lp(pole(4, 0.55, 220), 900), 11600, -10]);
+  const things = dug(K.mix(L, LEN), 2225, -8), bed = fold(ride(K.mix([[even(hum, -27), 0, 0], [even(clip(air, LEN + f), -27), 0, 1], [even(water, -27), 0, -2]], LEN + f), [[0, -4], [5000, 0], [10500, -7], [16000, -1], [21500, -8], [26000, -2], [28000, -4], [31000, -1.5]]), LEN, f);
   return K.norm(K.mix([[bed, 0, 0], [K.gain(wrap(things, LEN), -K.toDb(K.peakOf(things).peak) - 13), 0, 0]], LEN), -1);
 }
 // The church (2026-12-29: Robin picked "The crooked church.": black timber, storey on storey, all of it leaning and held up by whole trunks; until then this was a cathedral of stone). High and still, but it is wood and it stands
@@ -62,21 +74,22 @@ function crow(v) {
   const L = v === 1 ? [[c(0.84), 0, 0]] : v === 2 ? [[c(0.88), 0, 0], [c(0.85), 640, -3]] : [[c(0.8), 0, 0], ...[0, 1, 2, 3, 4, 5].map((k) => wing(430 + 118 * k, k))];
   return finish(room(K.lp(K.mix(L), 3000), 1970 + v, 1700, 1800, 300, 130, -9, 900), 3000, -38, 500, 200);
 }
-// The iron gates far down the hill: one wing moves on its hinge and touches the other. Never slammed.
+// The gates far down the hill, heavy planks on iron hinges: a leaf moves, its hinge complains, and it touches the other. Never slammed.
 function gate(v) {
-  const i = v - 1, L = [[K.peak(K.lp(K.hp(part('ways/bsb_0303.ogg', [120, 420, 60][i], [900, 700, 1100][i], [0.52, 0.6, 0.47][i], 300, 300), 260), 2400), 900, 5, 1), 0, 0], [oldDoor([1300, 2700, 3600][i], [1000, 800, 1200][i], 0.62, 1800), 60, -7]];
-  if (i !== 1) L.push([K.lp(hit('rubberduck/metal_hit_0' + [2, 0, 4][i] + '.ogg', 420, 0.5, 300), 1900), [980, 0, 1190][i], -5], [K.lp(hit('rubberduck/metal_slam_01.ogg', 500, 0.6, 330), 1300), [981, 0, 1191][i], -8]);
-  return finish(room(K.mix(L), 1975 + v, 1500, 1500, 280, 120, -9, 700), 2400, -38, 500, 130);
+  const i = v - 1, L = [[oldDoor([1300, 2700, 3600][i], [1000, 800, 1200][i], 0.62, 2000), 0, 0], [K.peak(K.lp(K.hp(part('ways/bsb_0303.ogg', [120, 420, 60][i], [900, 700, 1100][i], [0.52, 0.6, 0.47][i], 300, 300), 260), 2000), 900, 5, 1), 60, -9]];
+  if (i !== 1) L.push([K.lp(hit('earth/ia_knock_' + [1, 0, 2][i] + '.flac', 260, 0.7, 180), 1200), [980, 0, 1190][i], -2], [K.lp(hit('rubberduck/metal_hit_02.ogg', 120, 0.6, 80), 1500), [984, 0, 1195][i], -17]);
+  return finish(yard(K.mix(L), 1975 + v, -12), 2400, -38, 500, 130);
 }
-// Now and then, in the catacombs, a stone moves: a hand's breadth, and stops, and a little dirt comes after.
+// Now and then, in the dug passages, a prop gives (`stone_shift`, its name from when it was a stone): the wood takes the weight with a groan, cracks once, and a little earth runs down after. Never near the undertaker's hall.
 function shift(v) {
-  const i = v - 1; return finish(crypt(K.mix([[slab([4600, 8000, 11200][i], [760, 980, 620][i], [0.72, 0.64, 0.8][i], 1900), 0, 0], [K.lp(hit('stone/stone_' + [1, 5, 2][i] + '.flac', 220, 0.5, 150), 1500), [690, 900, 560][i], -3], [grit(400 + 700 * i, 620, 0.8), [760, 960, 640][i], -12]]), 1980 + v, -8), 3200, -40, 400, 60);
+  const i = v - 1, groan = K.norm(K.lp(K.hp(part('barn/bsb_0539.ogg', [13440, 3130, 440][i], [760, 900, 640][i], [0.42, 0.36, 0.46][i], 260, 260), 120), 1300), 0), give = K.lp(hit('woodcrack/crack0' + [3, 8, 6][i] + '.flac', 160, 0.62, 100), 2600), at0 = [560, 720, 470][i];
+  return finish(dug(K.mix([[groan, 0, -1], [give, at0, 0], [K.lp(thud(i, 200, 0.6, 420), 420), at0 + 4, -6], [runs(1 + i % 2, [900, 4100, 2300][i], [1000, 1300, 850][i], 0.8, 60), at0 + 90, -7], [runs(2 - i % 2, [6100, 3300, 5200][i], 420, 0.9), at0 + 620, -13]]), 1980 + v, -12), 4200, -42, 400, 70);
 }
 
-// The cells: a chain that turns on its hook and touches the wall; a door of iron, two floors down, that somebody has not shut.
+// The cells: a chain that turns on its hook over the mud (1, 2); a cage of lashed poles that swings on its chain and touches the wall of earth (3).
 function chain(v) {
-  const i = v - 1, L = i < 2 ? [[K.lp(K.hp(part('snow/bsb_0359.ogg', [300, 1500][i], [900, 1200][i], [0.6, 0.52][i], 80, 500), 260), 3000), 0, 0], [K.lp(hit('rubberduck/metal_hit_02.ogg', 300, 0.6, 200), 2400), [420, 700][i], -8]] : [[K.peak(K.lp(K.hp(part('ways/bsb_0304.ogg', 400, 1000, 0.44, 250, 300), 240), 2000), 700, 5, 1), 0, -2], [K.lp(hit('rubberduck/metal_slam_01.ogg', 700, 0.5, 450), 1600), 1050, 0]];
-  return finish(room(K.mix(L), 2230 + v, 3000, 1700, 230, 110, -7, 1300), 2800, -40, 700, 120);
+  const i = v - 1, L = i < 2 ? [[chainPart([300, 1500][i], [900, 1200][i], [0.6, 0.52][i], 2600), 0, 0], [K.lp(hit('rubberduck/metal_hit_02.ogg', 180, 0.6, 110), 2000), [420, 700][i], -10]] : [[K.norm(K.lp(K.hp(part('ropes/bsb_3421.ogg', 200, 1500, 0.5, 350, 400), 160), 1500), 0), 0, -3], [chainPart(900, 700, 0.5, 2000), 180, -7], [pole(2, 0.62, 260), 1050, 0], [pole(5, 0.7, 180), 1130, -6], [pole(7, 0.58, 200), 1720, -9]];
+  return finish(dug(K.mix(L), 2230 + v, -11), 2800, -42, 450, 110);
 }
 // The turnkey's ring of keys, a step at a time: he is heard before he is seen, and it is the ring one needs.
 const keys = (v) => finish(K.mix([[K.lp(K.hp(K.head(load('rubberduck/keys_0' + [1, 4, 6][v - 1] + '.ogg'), 330, 1, 60), 700), 6500), 0, 0], [cloth(v, 120, 0.9), 0, -14]], 420), 7000, -40, 120, 500);
@@ -88,10 +101,10 @@ function lid(v) {
   return finish(crypt(K.mix([[bite, 0, -5], [a, 40, 0], [b, 1010, 0], [grit(200 + 900 * i, 800, 0.9), 300, -14], [K.lp(hit('mine/bsb_1634.ogg', 420, 0.5, 260), 1600), 1960, -1], [thud(i, 260, 0.62, 700), 1960, -7], [grit(1500, 700, 0.8), 2030, -13]], 2500), 1984 + v, -12), 4200, -42, 350, 50);
 }
 // A man who lay still in an open grave gets up: the boards under him, earth running off him, cloth, one breath pulled in. No groan and no word: that he says nothing is what is wrong with him.
-// Two in the earth (1, 2); two in the walls of the dungeon, where he lay among bones and they fall when he moves (3, 4). 1.6 s until he stands.
+// Two in the earth (1, 2); two in the earthen walls of the dungeon, where he lay among bones: the earth runs and they fall when he moves (3, 4). 1.6 s until he stands.
 function rise(v) {
   if (v > 2) { const q = K.rng(2200 + v), L = []; for (let i = 0, t = 40; t < 1150; i++) { L.push([K.lp(K.hp(hit(['rubberduck/wood_hit_0' + (1 + i % 9) + '.ogg', 'kenney/impactWood_medium_00' + (i % 5) + '.ogg'][i % 2], 90, 1.35 + 0.8 * q(), 50), 500), 5200), t, -5 - 9 * q()]); t += 25 + 150 * q() * (1 + t / 700); }
-    const b = K.norm(K.shape(K.lp(K.hp(K.rate(K.cut(load('show/bsb_1345.flac'), [3200, 1500][v - 3], 640), 0.74), 260), 3200), 160, 220, 320), 0); return finish(crypt(K.mix([...L, [cloth(v - 2, 320, 0.7), 260, -3], [grit(900 * (v - 2), 600, 0.9), 420, -10], [cloth(v, 260, 0.8), 800, -6], [K.lp(hit('kenney/footstep_concrete_00' + (v - 2) + '.ogg', 130, 0.72, 90), 2400), 1000, -2], [b, 1020, -5]], 1750), 2210 + v, -13), 5200, -40, 250, 110); }
+    const b = K.norm(K.shape(K.lp(K.hp(K.rate(K.cut(load('show/bsb_1345.flac'), [3200, 1500][v - 3], 640), 0.74), 260), 3200), 160, 220, 320), 0); return finish(dug(K.mix([...L, [runs(v - 2, 1800, 1100, 0.8, 80), 60, -4], [cloth(v - 2, 320, 0.7), 260, -3], [grit(900 * (v - 2), 600, 0.9), 420, -10], [cloth(v, 260, 0.8), 800, -6], [K.lp(thud(v, 200, 0.7, 700), 700), 1000, -2], [b, 1020, -5]], 1750), 2210 + v, -13), 5200, -40, 250, 110); }
   const i = v - 1, earth = K.lp(K.hp(part('cart/bsb_1317.ogg', [300, 1500][i], 1100, [0.82, 0.74][i], 160, 700), 180), 4200), breath = K.norm(K.shape(K.lp(K.hp(K.rate(K.cut(load('show/bsb_1345.flac'), [1500, 40][i], 640), 0.8), 300), 3400), 160, 200, 300), 0);
   return finish(K.mix([[K.lp(hit('kenney/impactPlank_medium_00' + (1 + i) + '.ogg', 240, 0.6, 170), 1500), 0, -5], [part('ropes/bsb_342' + (2 + i) + '.ogg', 200, 600, 0.6, 120, 300), 60, -10], [earth, 130, 0], [grit(600 + 800 * i, 700, 0.9), 260, -7], [cloth(1 + i, 300, 0.75), 330, -4], [cloth(3 + i, 260, 0.8), 760, -6], [thud(i, 200, 0.7, 700), 900, -3], [breath, 980, -5]], 1750), 5000, -40, 250, 80);
 }
@@ -114,7 +127,7 @@ const out = () => finish(K.mix([[K.shape(K.glide(K.noise(700, 'pink', 2031), 150
 const boot = (i, r) => K.mix([[box(i, r, 220), 0, 0], [K.lp(hit('kenney/footstep_wood_00' + (i % 5) + '.ogg', 110, 0.76, 80), 2000), 0, -2]]);
 // `enter`: the lid falls to over him (0); then, through the boards and the wall, two steps that go away, and nothing.
 const through = (x) => K.peak(K.loshelf(K.lp(x, 950), 200, -8), 480, 5, 0.8);
-const slam = (v) => { const i = v - 1; return finish(crypt(K.mix([[box(i, [0.62, 0.57, 0.68][i], 420), 0, 0], [K.lp(hit('rubberduck/wood_slam_0' + (1 + i) + '.ogg', 300, 0.74, 200), 3400), 0.5, -2], [thud(i, 180, 0.7, 600), 0, -10], [K.hp(K.lp(hit('kenney/impactPlank_medium_00' + (i + 1) + '.ogg', 120, 0.95, 70), 5000), 400), 0.3, i ? -3 : 0], [K.lp(hit('kenney/impactMetal_light_00' + i + '.ogg', 90, 0.6, 60), 3600), 46, -14], [box(i + 2, 0.72, 200), 92, -15], [through(boot(i, 0.72)), 520, -12], [through(boot(i + 2, 0.68)), 940, -16]]), 1994 + v, -7), 5200, -44, 350, 70); };
+const slam = (v) => { const i = v - 1; return finish(dug(K.mix([[box(i, [0.62, 0.57, 0.68][i], 420), 0, 0], [K.lp(hit('rubberduck/wood_slam_0' + (1 + i) + '.ogg', 300, 0.74, 200), 3400), 0.5, -2], [thud(i, 180, 0.7, 600), 0, -10], [K.hp(K.lp(hit('kenney/impactPlank_medium_00' + (i + 1) + '.ogg', 120, 0.95, 70), 5000), 400), 0.3, i ? -3 : 0], [K.lp(hit('kenney/impactMetal_light_00' + i + '.ogg', 90, 0.6, 60), 3600), 46, -14], [box(i + 2, 0.72, 200), 92, -15], [through(boot(i, 0.72)), 520, -12], [through(boot(i + 2, 0.68)), 940, -16]]), 1994 + v, -10), 5200, -44, 350, 70); };
 // `creak`: the one fair thing about him. A lid opens slowly, 1.25 s, and stops when he is out. All of it lies between 500 and 4000 Hz and none of it is a single tone: that is what the ear
 // needs to say WHERE. Three lids, so that it is never the same one twice.
 function open(v) {
@@ -123,17 +136,38 @@ function open(v) {
   for (let t = 20, n = 0; t < len - 30; n++) { L.push([K.shape(K.hp(hit('woodcrack/crack0' + [7, 1, 6][n % 3] + '.flac', 60, 1 + 0.5 * q(), 30), 700), 0, 6, 26), t, -7 - 5 * q()]); t += 150 - 95 * t / len + 40 * q(); }
   return finish(room(K.mix([[ride(x, [[0, -7], [250, -3], [1000, 0], [1250, -2]]), 0, 0], [ride(hinge, [[0, -12], [700, -4], [1250, 0]]), 0, -6], ...L, [K.lp(hit('kenney/impactWood_medium_00' + i + '.ogg', 90, 0.8, 60), 2600), 0, -6]], len), 1988 + v, 900, 2400, 400, 30, -15, 250), 6000, -40, 200, 300);
 }
-// `step`: the lid is thrown back against the wall (0) and he stands in it: a boot on the edge (0.17), the other on the stones (0.42).
-const comes = (v) => finish(crypt(K.mix([[K.lp(hit('rubberduck/wood_slam_0' + (2 + v) + '.ogg', 360, 0.7, 240), 3600), 0, 0], [box(v + 1, 0.66, 420), 0, 0], [K.hp(K.lp(hit('kenney/impactPlank_medium_00' + v + '.ogg', 130, 0.9, 80), 5000), 400), 0, -3], [thud(v, 200, 0.6, 420), 0, -7], [box(v, 0.74, 220), 105, -9], [boot(v, 0.92), 172, -5], [K.lp(hit('kenney/footstep_concrete_00' + v + '.ogg', 120, 0.76, 90), 2600), 420, -7]]), 2050 + v, -10), 5200, -44, 350, 70);
+// `step`: the lid is thrown back against the wall (0) and he stands in it: a boot on the edge (0.17), the other on the boards of his hall, which lie on earth (0.42).
+const comes = (v) => finish(dug(K.mix([[K.lp(hit('rubberduck/wood_slam_0' + (2 + v) + '.ogg', 360, 0.7, 240), 3600), 0, 0], [box(v + 1, 0.66, 420), 0, 0], [K.hp(K.lp(hit('kenney/impactPlank_medium_00' + v + '.ogg', 130, 0.9, 80), 5000), 400), 0, -3], [thud(v, 200, 0.6, 420), 0, -7], [box(v, 0.74, 220), 105, -9], [boot(v, 0.92), 172, -5], [K.lp(hit('kenney/footstep_wood_00' + (v + 2) + '.ogg', 130, 0.7, 95), 1500), 420, -5], [thud(v + 1, 120, 0.7, 380), 421, -11]]), 2050 + v, -11), 5200, -44, 350, 70);
 // `dark`: a wind goes through his hall and the lights go, row after row, near to far, and the guest's lantern with them. 2.4 s.
 const gust = (seed, ms, pts) => ride(K.norm(K.glide(K.noise(ms, 'pink', seed), 260, 900, 'lp', 0.8), 0), pts), snuff = (i) => K.shape(K.glide(K.noise(150, 'pink', 2070 + i), 2600, 420, 'lp', 0.7), 6, 12, 50);
-const dark = () => { const q = K.rng(2060), L = [[gust(2061, 2400, [[0, -30], [500, -4], [1000, 0], [1700, -8], [2400, -34]]), 0, 0], [K.lp(K.hp(part('library/gust_a_2.wav', 0, 1500, 0.6, 500, 700), 90), 900), 100, -4]]; for (let i = 0; i < 13; i++) L.push([snuff(i), 420 + 1450 * Math.pow(i / 13, 0.85) + 50 * q(), -3 - 0.7 * i]); return finish(crypt(K.mix(L, 2500), 2065, -9), 4200, -40, 600, 80); };
+const dark = () => { const q = K.rng(2060), L = [[gust(2061, 2400, [[0, -30], [500, -4], [1000, 0], [1700, -8], [2400, -34]]), 0, 0], [K.lp(K.hp(part('library/gust_a_2.wav', 0, 1500, 0.6, 500, 700), 90), 900), 100, -4]]; for (let i = 0; i < 13; i++) L.push([snuff(i), 420 + 1450 * Math.pow(i / 13, 0.85) + 50 * q(), -3 - 0.7 * i]); return finish(dug(K.mix(L, 2500), 2065, -11), 4200, -40, 600, 80); };
 
 // ================= the frights: each happens once =================
-// `slam`: the iron gates fall shut behind him: they swing for 0.7 s with a dry hinge, and then all of their bars ring, the latch drops, and it is still.
+// `slam`: the front gates fall shut behind him, two heavy leaves of planks with iron bands: they swing for 0.7 s and their hinges groan, the first strikes its post (0.72), the second the first (0.84), the bands rattle, and the latch
+// drops into its hook (1.2). A real door slammed twice, with the boom of a heavier one under it.
 function gates() {
-  const swing = K.peak(K.lp(K.hp(part('ways/bsb_0303.ogg', 60, 690, 0.8, 200, 40), 300), 3800), 1100, 5, 1), bars = [[1, 0.62, 0], [2, 0.55, 7], [4, 0.7, 13], [5, 0.48, 3]].map(([n, r, t]) => [K.lp(hit('rubberduck/metal_hit_0' + n + '.ogg', 1300, r, 950), 4200), 722 + t, -4]);
-  return finish(room(K.mix([[ride(swing, [[0, -14], [500, -3], [690, 0]]), 0, -7], [oldDoor(1300, 640, 0.9, 2600), 40, -13], [K.lp(hit('rubberduck/metal_slam_01.ogg', 900, 0.5, 600), 3600), 722, 0], [K.lp(hit('mine/bsb_1231.ogg', 700, 0.5, 450), 2600), 722, -4], ...bars, [thud(2, 260, 0.6, 500), 700, -5], [K.lp(hit('rubberduck/metal_hit_03.ogg', 200, 0.8, 120), 5200), 790, -6], [K.lp(hit('kenney/impactMetal_medium_002.ogg', 220, 0.7, 150), 4200), 1010, -5], [K.lp(hit('rubberduck/metal_hit_02.ogg', 160, 0.9, 90), 4800), 1130, -12]]), 2101, 3400, 2600, 260, 120, -6, 1900), 6500, -46, 900, 70);
+  const groan = K.norm(K.lp(K.hp(part('barn/bsb_0539.ogg', 13440, 690, 0.62, 200, 60), 110), 1700), 0), leaf = (i, r) => K.mix([[K.hp(hit('earth/ia_slam_' + i + '.flac', 900, r, 620), 60), 0, 0], [K.lp(hit('earth/ia_boom_' + i + '.flac', 420, r * 0.8, 260), 420), 6, -3], [K.hp(K.lp(hit('rubberduck/wood_slam_0' + i + '.ogg', 200, 0.8, 120), 5200), 500), -0.5 + 1, -3]]);
+  const bands = [[2, 0.8, 0], [3, 0.72, 34], [5, 0.9, 88]].map(([n, r, t]) => [K.lp(hit('rubberduck/metal_hit_0' + n + '.ogg', 200, r, 110), 3400), 850 + t, -14]);
+  return finish(yard(K.mix([[ride(groan, [[0, -14], [450, -3], [690, 0]]), 0, -9], [oldDoor(1300, 640, 0.9, 2600), 40, -9], [leaf(1, 0.82), 722, 0], [leaf(2, 0.88), 842, -2], ...bands, [K.lp(hit('rubberduck/metal_hit_03.ogg', 170, 0.8, 100), 4600), 1200, -8], [pole(1, 0.8, 160), 1202, -7], [pole(3, 0.9, 120), 1262, -14]]), 2101, -10), 6500, -46, 700, 48);
+}
+// The miser trusted nobody: his gate is iron, and it drops (`gate_drop`, 0.7 s as every `slam`). The chains run out over their wheel, faster and faster, it comes down into the earth, its bars ring once, and dirt runs in after it.
+function drops() {
+  const L = []; for (let t = 0, k = 0; t < 690; k++) { L.push([chainPart(200 + 260 * (k % 7), 90, 0.9 + 0.5 * t / 700, 4200), t, -9 + 6 * t / 700]); t += 92 - 62 * t / 700; }
+  const bars = [[1, 0.62, 0], [2, 0.55, 7], [4, 0.7, 13]].map(([n, r, t]) => [K.lp(hit('rubberduck/metal_hit_0' + n + '.ogg', 800, r, 420), 3800), 722 + t, -2]);
+  return finish(dug(K.mix([...L, [K.lp(hit('rubberduck/metal_slam_01.ogg', 700, 0.55, 380), 3600), 722, 0], [K.hp(K.lp(hit('mine/bsb_1231.ogg', 520, 0.6, 300), 3200), 180), 722, -2], [thud(2, 340, 0.6, 500), 720, -8], [thud(0, 260, 0.75, 900), 724, -10], ...bars, [chainPart(1500, 520, 0.8, 2600), 800, -10], [runs(1, 3300, 900, 0.85, 40), 800, -11]]), 2103, -11), 6000, -46, 450, 55);
+}
+// The bars that the lever lifts (`poles_lift`): poles lashed together, on iron chains. And the miser's gate going up again (`iron_lift`): the same wheel and the same chains, but what hangs on them is iron.
+// Four pulls of the wheel, each a turn of chain and the thing knocking in its frame; up at 1.6 s, as in the picture (src/view/world.js, `grate`: 1.6 s), and it swings.
+function lifts(iron) {
+  const L = [], bar = (i, r, len) => K.lp(hit('rubberduck/metal_hit_0' + [2, 4, 1, 5, 3][i % 5] + '.ogg', len * 1.6, r * 0.9, len), 3400), knocks = iron ? bar : pole;
+  for (let k = 0; k < 4; k++) { const t = 400 * k; L.push([chainPart([300, 1500, 700, 1100][k], 330, 0.78 + 0.03 * k, 3000), t, -3], [knocks(k, 0.66 + 0.04 * k, 190), t + 30, -3 - (k % 2)], [knocks(k + 4, 0.8, 130), t + 100 + 14 * k, -9], [K.lp(hit('snow/bsb_0902.ogg', 90, 0.9, 60), 2600), t + 270, -9]); }
+  const drag = iron ? K.norm(K.peak(K.lp(K.hp(part('ways/bsb_0303.ogg', 60, 1100, 0.5, 200, 400), 200), 2400), 600, 4, 1), 0) : K.norm(K.lp(K.hp(part('barn/bsb_0539.ogg', 13440, 900, 0.44, 200, 400), 120), 1300), 0);
+  return finish(dug(K.mix([[drag, 40, -9], ...L, [knocks(2, 0.5, 300), 1600, 0], [thud(3, 220, 0.6, 500), 1602, -6], [K.lp(knocks(6, 0.62, 200), 1800), 1790, -9], [chainPart(1500, 900, 0.62, 2200), 1720, -9], [runs(2, 700, 1000, 0.8, 80), 1660, -12]], 2900), iron ? 2106 : 2105, -11), 5200, -44, 450, 70);
+}
+// The last gate, and the one behind the altar (`gate_iron`): iron that has stood shut for years. The key's bolt is the game's own; this is the hinge: it sticks (0), lets go, groans round, and the leaf comes to rest on its stop (1.5 s).
+function irons() {
+  const groan = K.norm(K.peak(K.lp(K.hp(part('ways/bsb_0303.ogg', 60, 1450, 0.44, 120, 300), 150), 3000), 480, 4, 1), 0), low = K.norm(K.lp(K.hp(part('mine/bsb_1231.ogg', 300, 1400, 0.42, 200, 400), 80), 900), 0);
+  return finish(dug(K.mix([[K.lp(hit('rubberduck/metal_hit_04.ogg', 300, 0.55, 200), 2600), 0, -3], [K.lp(hit('kenney/impactMetal_medium_002.ogg', 220, 0.6, 150), 2200), 4, -5], [ride(groan, [[0, -9], [300, 0], [1100, -2], [1450, -8]]), 70, 0], [low, 90, -5], [K.lp(hit('rubberduck/metal_slam_01.ogg', 520, 0.48, 330), 2000), 1500, -4], [thud(1, 220, 0.6, 420), 1500, -8]], 2200), 2107, -9), 5200, -44, 400, 60);
 }
 // `crows`: something wakes them all at once, ten or more: wings first, then every one of them says so, and they go off over the hill. 5 s.
 function crows() {
@@ -146,19 +180,19 @@ function crows() {
 // `candles`: one after another, the farthest first, each a little nearer, until the last one beside him; and the air that did it reaches him last. 3.2 s.
 function candles() {
   const L = []; const n = 11; for (let i = 0; i < n; i++) { const u = i / (n - 1), t = 60 + 2700 * u; L.push([K.lp(snuff(20 + i), 900 + 4500 * u * u), t, -15 + 15 * u], [K.shape(K.hp(K.noise(420, 'pink', 2140 + i), 1800), 60, 30, 130), t + 40, -34 + 15 * u]); }
-  return finish(crypt(K.mix([...L, [gust(2131, 3200, [[0, -40], [1500, -22], [2500, -7], [2850, -3], [3200, -26]]), 0, -2]], 3250), 2132, -11), 5200, -42, 400, 110);
+  return finish(dug(K.mix([...L, [gust(2131, 3200, [[0, -40], [1500, -22], [2500, -7], [2850, -3], [3200, -26]]), 0, -2]], 3250), 2132, -13), 5200, -42, 400, 110);
 }
-// `ghost`: a sheet that drags, bare feet that run on stone, and the air that closes behind him. No voice. 4 s, loudest in the middle; the game moves it along with the figure.
+// `ghost`: a sheet that drags, bare feet that run on trodden earth, and the air that closes behind him. No voice. 4 s, loudest in the middle; the game moves it along with the figure.
 function ghost() {
   const q = K.rng(2151), L = [], swell = [[0, -16], [900, -5], [1900, 0], [3000, -6], [4000, -24]];
-  for (let i = 0, t = 120; t < 3700; i++) { L.push([K.lp(K.hp(hit('kenney/footstep_carpet_00' + (i % 5) + '.ogg', 110, 1.02 + 0.1 * q(), 70), 160), 2600), t, at(swell, t) - 4 - 2 * q()], [K.lp(K.hp(hit('kenney/cloth' + (1 + i % 4) + '.ogg', 300, 0.62 + 0.12 * q(), 240), 260), 3800), t + 70, at(swell, t) - 3 - 3 * q()]); t += 235 + 25 * q(); }
+  for (let i = 0, t = 120; t < 3700; i++) { L.push([K.lp(K.hp(hit('kenney/footstep_carpet_00' + (i % 5) + '.ogg', 110, 0.88 + 0.1 * q(), 70), 110), 1700), t, at(swell, t) - 3 - 2 * q()], [runs(1 + i % 2, 300 + 410 * i, 130, 1, 12), t + 14, at(swell, t) - 13 - 3 * q()], [K.lp(K.hp(hit('kenney/cloth' + (1 + i % 4) + '.ogg', 300, 0.62 + 0.12 * q(), 240), 260), 3800), t + 70, at(swell, t) - 3 - 3 * q()]); t += 235 + 25 * q(); }
   const linen = K.wobble(K.lp(K.hp(K.noise(4000, 'pink', 2152), 700), 2800), 0.6, 8, 2153), air = K.peak(K.glide(K.noise(4000, 'pink', 2154), 1300, 420, 'lp', 0.7), 460, 9, 2.2);
-  return finish(crypt(K.mix([...L, [ride(even(linen, -26), swell), 0, 0], [ride(even(air, -24), [[0, -30], [1300, -6], [2300, 0], [4000, -30]]), 0, 0]], 4000), 2155, -9), 4800, -44, 500, 140);
+  return finish(dug(K.mix([...L, [ride(even(linen, -26), swell), 0, 0], [ride(even(air, -24), [[0, -30], [1300, -6], [2300, 0], [4000, -30]]), 0, 0]], 4000), 2155, -11), 4800, -44, 500, 140);
 }
-// `lid`: a slab of stone falls off a tomb: its edge, its face, once more on its corner, and what was under it for a hundred years runs after.
-const fallen = () => finish(room(K.mix([[K.norm(K.lp(hit('mine/bsb_1634.ogg', 900, 0.42, 600), 2600), 0), 0, 0], [K.lp(hit('library/rock_split_a_1.wav', 300, 0.62, 200), 5200), 1, -2], [K.lp(hit('stone/stone_1.flac', 300, 0.42, 220), 3000), 3, -2], [thud(0, 320, 0.5, 420), 0, -4], [K.lp(hit('stone/stone_5.flac', 300, 0.5, 200), 3200), 265, -4], [thud(3, 220, 0.6, 500), 266, -8], [K.lp(hit('stone/stone_2.flac', 260, 0.62, 160), 3400), 430, -9], [K.lp(hit('stone/stone_3.flac', 220, 0.7, 130), 3400), 540, -14], [grit(500, 1000, 0.8), 180, -9]]), 2161, 2800, 2300, 240, 55, -4, 1500), 6000, -46, 700, 50);
+// `lid`: a coffin's lid falls to the earth (thick boards, as long as a man): its foot end (0), then all of it flat, with the air pressed out from under it (0.24), once more a corner; and what lay on it for a hundred years runs off.
+const fallen = () => finish(dug(K.mix([[box(0, 0.62, 300), 0, 0], [K.lp(hit('earth/ia_knock_2.flac', 300, 0.72, 200), 2600), 0, -2], [K.hp(K.lp(hit('kenney/impactPlank_medium_003.ogg', 130, 0.85, 80), 5200), 400), 0, -4], [K.lp(hit('earth/ia_boom_2.flac', 420, 0.8, 260), 520), 238, -5], [K.hp(box(3, 0.62, 420), 130), 240, 0], [K.hp(K.lp(hit('kenney/impactPlank_medium_001.ogg', 140, 0.8, 90), 4800), 350), 240, 0], [K.lp(hit('earth/ia_slam_2.flac', 400, 1.1, 240), 3200), 236, -3], [thud(0, 320, 0.55, 420), 240, -9], [K.shape(K.lp(K.hp(K.noise(420, 'pink', 2162), 200), 1500), 20, 60, 180), 246, -13], [K.lp(box(2, 0.74, 160), 1800), 430, -12], [runs(1, 2100, 1000, 0.85, 60), 300, -10]]), 2161, -11), 6000, -46, 450, 55);
 // `knock`: three, from inside a coffin, all the same, with all the time in the world between them: 0, 0.8 and 1.6 s. A knuckle on thick boards, and the hollow behind it.
-const knock = () => { const k = (g) => [K.mix([[box(1, 0.72, 300), 0, 0], [K.lp(hit('rubberduck/wood_hit_05.ogg', 160, 0.68, 100), 3200), 0, 0], [K.hp(K.lp(hit('kenney/impactWood_medium_002.ogg', 60, 0.8, 34), 4200), 600), 0, -3]]), 0, g]; return finish(room(K.mix([[k(0)[0], 0, 0], [k(0)[0], 800, -0.5], [k(0)[0], 1600, 0.5]]), 2171, 1700, 1900, 260, 50, -8, 800), 4600, -44, 500, 75); };
+const knock = () => { const k = (g) => [K.mix([[box(1, 0.72, 300), 0, 0], [K.lp(hit('rubberduck/wood_hit_05.ogg', 160, 0.68, 100), 3200), 0, 0], [K.hp(K.lp(hit('kenney/impactWood_medium_002.ogg', 60, 0.8, 34), 4200), 600), 0, -3]]), 0, g]; return finish(dug(K.mix([[k(0)[0], 0, 0], [k(0)[0], 800, -0.5], [k(0)[0], 1600, 0.5]]), 2171, -10), 4600, -44, 500, 75); };
 // `breath`: somebody stands behind him. In (0.25 to 0.9), and slowly out (1.1 to 2.3), at his left ear; the lantern gutters at once, and takes again by itself at 2.6 s. Two files, left and right.
 function breath(v) {
   const hz = v === 1 ? 5200 : 1500, far = v === 1 ? 0 : -9, late = v === 1 ? 0 : 0.6, b = (f, from, len, r, a, z) => K.norm(K.shape(K.lp(K.hp(K.rate(K.cut(load(f), from, len * r + 40), r), 170), hz), a, len - a - z, z * 0.6), 0);
@@ -168,9 +202,21 @@ function breath(v) {
 // `bell`: one stroke, far up in the tower, that nobody rang. 6 s.
 const tower = () => { const b = K.fade(K.rate(load('graves/bell_0830.flac'), 0.43), 3, 1500); return finish(room(K.mix([[K.lp(K.hp(b, 110), 2600), 0, 0], [K.lp(K.hp(K.rate(b, 0.5 / 0.43 * 1.006), 200), 1800), 4, -14]]), 2181, 13000, 1900, 240, 160, -4, 4200), 3000, -52, 2200, 100); };
 
+// ================= the floors: earth, wet earth =================
+// Trodden earth is the street's own step (step_dirt, outlaw_step, land). In the lower dungeon the earth is wet: the boot goes down soft (0), the wet closes round it, and it has to be pulled out again (0.1 to 0.2 s). The suck is the common
+// library's step in mud (Robin's verdict there: play). An outlaw's is heavier, slower to come loose, and has his spur.
+const MUD = [[2, 40, 1.0], [1, 200, 1.05], [3, 170, 0.96], [4, 190, 1.0]], suck = (k, from, len, r, lp) => K.norm(K.shape(K.lp(K.hp(K.rate(K.cut(load('library/step_mud_a_' + k + '.wav'), from, len * r + 20), r), 380), lp), len * 0.3, len * 0.2, len * 0.45), 0);
+const press = (i, r) => K.mix([[K.hp(K.lp(hit('kenney/footstep0' + [0, 5, 1, 7][i % 4] + '.ogg', 120, r, 90), 1300), 110), 0, 0], [K.hp(thud(i, 130, r * 0.9, 420), 90), 1, -8]]), wet = (k, len, r) => K.norm(K.shape(K.lp(K.hp(K.head(load('library/step_mud_a_' + k + '.wav'), len * r + 20, 1, 20), 420), 4200), 6, len * 0.3, len * 0.5), 0);
+const mudHis = (v) => { const [k, from, r] = MUD[v - 1]; return finish(K.sat(K.norm(K.mix([[press(v - 1, 0.86), PRE, 0], [wet(1 + v % 4, 120, 1.05), PRE + 8, -5], [suck(k, from, 140, r, 3600), PRE + 66, -7]]), 0), 1.5), 5200, -46, 60, 60); };
+const mudTheirs = (v) => { const [k, from, r] = MUD[v % 4], f = ['04', '06', '05', '01'][v - 1], raw = load('rubberduck/keys_' + f + '.ogg'), ching = K.norm(K.shape(K.hp(K.cut(raw, Math.max(0, K.peakOf(raw).ms - 4), 70), 3000), 1, 10, 44), 0); return finish(K.sat(K.norm(K.mix([[press(v, 0.72), PRE, 0], [wet(1 + (v + 1) % 4, 130, 0.9), PRE + 10, -5], [suck(k, from, 160, r * 0.86, 3000), PRE + 78, -6], [ching, PRE + 26, -15]]), 0), 1.5), 6500, -46, 45, 50); };
+const mudLand = (v) => finish(K.sat(K.norm(K.mix([[press(v, 0.62), PRE, 0], [press(v + 2, 0.66), PRE + 22, -3], [K.hp(thud(v + 1, 200, 0.7, 520), 70), PRE, -5], [wet(1 + v, 170, 0.8), PRE + 8, -1], [suck(v === 1 ? 3 : 1, v === 1 ? 170 : 200, 180, 0.8, 3000), PRE + 110, -7]]), 0), 1.6), 5600, -44, 60, 45);
+// What a dug room gives back to a step, without the step in it: hardly anything, but it is near and it is at once. In the place of step_vault here.
+const dugStep = (v) => finish(K.echo(K.lp(K.hp(press(v, 0.9), 170), 1500), { seed: 2380 + v, returns: [[7, -4, 1200], [12 + v, -6, 1000], [19, -9, 850], [28 + 2 * v, -13, 700]], tail: { startMs: 12, fallMs: 420, db: -12, fromHz: 1100, toHz: 300, riseMs: 10 } }), 1700, -44, 120, 150);
+
 const SOUNDS = {
   graves_air: { make: graves }, cata_air: { make: cata }, deep_air: { make: deep }, nave_air: { make: naveAir }, crow_far: { count: 3, make: crow }, gate_far: { count: 3, make: gate }, stone_shift: { count: 3, make: shift }, chain_far: { count: 3, make: chain },
   fright_slam: { make: gates }, fright_crows: { make: crows }, fright_candles: { make: candles }, fright_ghost: { make: ghost }, fright_lid: { make: fallen }, fright_knock: { make: knock }, fright_breath: { count: 2, make: breath }, fright_bell: { make: tower },
+  gate_drop: { make: drops }, poles_lift: { make: () => lifts(false) }, iron_lift: { make: () => lifts(true) }, gate_iron: { make: irons }, step_mud: { count: 4, make: mudHis }, outlaw_step_mud: { count: 4, make: mudTheirs }, land_mud: { count: 2, make: mudLand }, step_dug: { count: 2, make: dugStep },
   lid_drag: { count: 2, make: lid }, grave_rise: { count: 4, make: rise }, keys_ring: { count: 3, make: keys }, coffin_slam: { count: 3, make: slam }, coffin_open: { count: 3, make: open }, pell_step: { count: 2, make: comes }, pell_dark: { make: dark },
   lantern_on: { count: 2, make: lit }, lantern_off: { count: 2, make: shut }, oil_throw: { count: 2, make: thrown }, oil_break: { count: 2, make: broken }, oil_burn: { make: burn }, oil_out: { make: out },
 };

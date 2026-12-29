@@ -1,12 +1,12 @@
 {
   "name": "pell_dark",
   "category": "wave-19-all-souls",
-  "gain": 0.61,
+  "gain": 0.596,
   "use": "Pell, `dark`: a wind through his hall, the lights go near to far, 0.42 to 1.9 s. At the ear",
   "variations": [
     {
       "file": "pell_dark_1.wav",
-      "seconds": 2.391,
+      "seconds": 2.379,
       "peak_dbfs": -1
     }
   ]

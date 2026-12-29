@@ -2,7 +2,7 @@
   "name": "cata_air",
   "category": "wave-19-all-souls",
   "gain": 0.066,
-  "use": "the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air",
+  "use": "the crypts, the upper dungeon and the undertaker's hall, dug in dry earth: a draught from deep in that comes and goes, and now and then earth runs down a wall. No drops, and no wood: a creak in his hall is his lid. A loop of 28 s with one side: play it twice, in the place of graves_air",
   "variations": [
     {
       "file": "cata_air_1.wav",

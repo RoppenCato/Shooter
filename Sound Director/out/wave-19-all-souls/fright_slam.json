@@ -2,11 +2,11 @@
   "name": "fright_slam",
   "category": "wave-19-all-souls",
   "gain": 1,
-  "use": "fright slam: the iron gates fall shut: they swing from 0, they strike at 0.7 s. Placed at the gate, reach 25 m, never under 0.6",
+  "use": "fright slam at the front gates: two heavy leaves of planks with iron bands: they swing from 0, the first strikes at 0.72 s, the second at 0.84, the latch drops at 1.2. Placed at the gate, reach 25 m, never under 0.6. Not for the miser's gate: that is gate_drop",
   "variations": [
     {
       "file": "fright_slam_1.wav",
-      "seconds": 1.99,
+      "seconds": 1.625,
       "peak_dbfs": -1
     }
   ]
