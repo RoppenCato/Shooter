@@ -217,6 +217,15 @@ court.push({ at: FOUNT, size: [1.0, 1.5, 1.0], y: TOP, mat: 'stone' });
 court.push({ at: FOUNT, size: [1.7, 0.16, 1.7], y: TOP + 1.5, mat: 'stone' });
 court.push({ at: FOUNT, size: [0.4, 0.9, 0.4], y: TOP + 1.66, mat: 'stone' });
 
+// ---- The terrace behind the house (Virgil, AD's garden, `SOLID` in assets/models/queen/terrace.js; drawn there, so `hid` here). The two straw butts are the only real cover.
+const terrace = [
+  [-13.4, -80.95, 1.7, 0.48, 0.5, 'stone'], [13.6, -80.95, 1.7, 0.48, 0.5, 'stone'], [25.3, -80.95, 1.7, 0.48, 0.5, 'stone'], // the benches
+  [38.4, -57.0, 0.5, 0.46, 1.7, 'wood'], // the archers' bench
+  [-25.05, -79.925, 1.7, 0.4, 0.95, 'wood'], [-25.05, -78.525, 1.7, 0.4, 0.95, 'wood'], // the glass frames
+  [32.5, -76.3, 1.24, 1.55, 0.3, 'hay'], [35.6, -76.4, 1.24, 1.55, 0.3, 'hay'], // the butts
+  [10.7, -78.4, 0.44, 1.0, 0.44, 'stone'], [-8.7, -83.2, 0.5, 1.3, 0.5, 'wood'], [-16.3, -77.95, 0.3, 1.8, 0.3, 'wood'], // the sundial, the telescope, the scarecrow
+].map(([x, z, w, h, d, mat]) => ({ at: [x, z], size: [w, h, d], y: TOP, mat, how: 'hid' }));
+
 const inHotel = (x, z, y, more = {}) => ({ in: 'hotel', at: [x, z], y, ...more });
 const { BF, G, F1, F2 } = HOTEL;
 
@@ -231,7 +240,12 @@ export default {
   air: {
     slot: [[-33.5, 70.5, 2.5, 79], [-6.5, 26, 6.5, 70.5]], // the cleft and the slot: the wind squeezed
     bridge: [[-3, -4, 3, 18]],
-    stone: [[0, -15, 8], [-3, -27, 3, -4]], // the forecourt's paving (Virgil, AD): the ring round the fountain [x, z, r] and the drive; a boot rings there
+    // The paving (Virgil, AD), where a boot rings: the ring round the fountain [x, z, r] and the drive; behind the house the rim walk with its two ends, and the flags in the court.
+    stone: [
+      [0, -15, 8], [-3, -27, 3, -4],
+      [-29.5, -83.4, 29.5, -81.5], [-29.5, -81.5, -27.7, -75], [27.7, -81.5, 29.5, -75],
+      [-1.2, -69.4, 1.2, -65], [-2.8, -65, 2.8, -59.5], [-11.4, -60.4, -2.8, -58], [2.8, -61.7, 6.6, -60.1],
+    ],
     calm: [[-45, -73, 45, -15], [-29, -15, 29, -9], [-25, -79, 25, -73]], // on the mesa, more than 5 m from a rim: no gusts
     under: { rect: [-50, -84.7, 50, -4], below: TOP - 0.5 }, // under the mesa's top: the cellar inside `cellar`, a tunnel elsewhere
     cellar: [-23, -56, 23, -30],
@@ -272,7 +286,7 @@ export default {
     { id: 'coach', plan: 'coach', at: [9.0, -9.6], front: 's', y: TOP },
     { id: 'casks', plan: 'cask-lanes', at: [-13.6, -50.4], front: 's', y: TOP - 3.2 },
   ],
-  boxes: [...dug, ...edges, ...court],
+  boxes: [...dug, ...edges, ...court, ...terrace],
 
   props: [
     // On the path: a wagon that came no farther, what fell off it.

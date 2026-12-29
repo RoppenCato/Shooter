@@ -791,6 +791,10 @@ flat between these heights, for a swimmer); without it a level is as it was. Bui
 inner corner; from 1.7 m a few plates, 42 cm at most. Where three walls meet (one goes on a storey higher) the two on one ground are joined: before that one looked out of the world at (-38, 84) in Low Water (Wade, GD). Looked at dry and at 5.1, 6.4 and 7.7. Triangles: the canyon road 538 000, the slot 573 000,
 the balcony 893 000; Low Water's start 756 000. Picture: 266.
 
+**The terrace behind the Canyon Queen** (Virgil, AD, 2026-12-29, commit 732b309; `assets/models/queen/terrace.js`, `beds.js`, `terrace-NOTES.md`): where bare earth was, a garden nobody keeps any more: a rim walk of flagstones, a kitchen garden with a scarecrow, a cactus garden with a sundial, an archery lawn,
+gravel drives, grass in the court. Drawn from code, no picture; cut in pieces, so what is behind his back is not drawn. Eleven boxes stop a man (`terrace` in `src/data/levels/canyon-queen.js`, drawn by Virgil, AD, so `hid`); the two straw butts (1.24 x 1.55 m) are the only real cover (Wade, GD, mine). Men find their
+way round all of them. A boot rings on the walk and on the flags in the court (`air.stone`), and a ball marks the things as they are drawn (`queen:terrace…`, `queen:round` in view.js). Triangles: the balcony's room 883 000, the yard 456 000 to 645 000. Picture: 268.
+
 **The 900 000:** in front of the hotel in Bitter Wells 798 000 to 857 000 (984 000 to 1 026 000 before the drop), the hotel's third floor (10.2, -12.3) 648 000 (1 084 000 with the switch on). Still over it: the third floor's north windows (-5.2, -19) 1 040 000, the paper circus at (24.8, -164.4)
 looking south 1 014 000, the Canyon Queen at (-0.6, -53.3) looking south 907 000 (the last two counted by Virgil, AD).
 

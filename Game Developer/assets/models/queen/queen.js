@@ -12,6 +12,7 @@ import { bridge, BRIDGE_LAMPS, PAINT } from './hotel4.js';
 import { extra } from './lobby4.js';
 import { garden, pines } from './trees.js';
 import { makeCourt } from './court.js';
+import { makeTerrace } from './terrace.js';
 import { shadeOnly } from '../houses/houses.js';
 
 /** Is this box of the level drawn by me (the bridge; the fountain's stone, court.js)? The hotel's own are its plan's. */
@@ -40,23 +41,27 @@ export function makeQueen({ renderer, skyLit, paint, plans, sunVector }) {
     if (M.river) { const c = new T.CatmullRomCurve3(M.river.map(([x, z]) => new T.Vector3(x, DEEP + 0.8, z))), N = 160, p = [], w = M.river, q = (t) => { const a = c.getPoint(t), b = c.getTangent(t), k = t * (w.length - 1), j = Math.min(w.length - 2, Math.floor(k)), W = (w[j][2] + (w[j + 1][2] - w[j][2]) * (k - j)) * (0.42 + 0.12 * Math.sin(t * 61)); return [[a.x - b.z * W, a.y, a.z + b.x * W], [a.x + b.z * W, a.y, a.z - b.x * W]]; }; for (let i = 0; i < N; i++) { const [A, B] = q(i / N), [C, D] = q((i + 1) / N); p.push(...A, ...C, ...B, ...B, ...C, ...D); } const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(p, 3)); keep(new T.Mesh(r, new T.MeshBasicMaterial({ color: new T.Color(def.sky.low).lerp(new T.Color(def.sky.mid), 0.45).multiplyScalar(1.05), side: T.DoubleSide }))).name = 'queen:river'; }
     if (M.trees.length) { const on = M.trees.filter(([x, y, z]) => Math.abs(x) < 60 && z > -95 && y > 15); keep(pines(T, skyLit, M.trees.filter((t) => !on.includes(t)), 'mansion')); }
     // ---- the bridge, the small houses' coats and the old trees, all in one mesh
-    const m = new Mesh(), spots = level.view.props.filter(myTree).map((q) => [q.x, q.z]); bridge(m); for (const h of level.view.houses) if (h.id !== 'hotel' && plans[h.plan] && !plans[h.plan].drawn) { m.push(h.at[0], h.y ?? 0, h.at[1]); coat(m, plans[h.plan], PAINT); m.pop(); }
+    const m = new Mesh(), yard = new Mesh(), spots = level.view.props.filter(myTree).map((q) => [q.x, q.z]); bridge(m); for (const h of level.view.houses) if (h.id !== 'hotel' && plans[h.plan] && !plans[h.plan].drawn) { m.push(h.at[0], h.y ?? 0, h.at[1]); coat(m, plans[h.plan], PAINT); m.pop(); }
     const green = garden(T, skyLit, m, 'mansion', spots), leaves = green ? split(green, 12) : []; if (green) own.push(green.geometry, green.material); for (const q of leaves) { own.push(q.geometry); group.add(q); }
     const court = makeCourt({ skyLit, paint, ground: old.land?.material, m, lamps: level.view.props.filter((p) => p.kind === 'lamppost' && p.z < -4 && p.z > -28).map((p) => [p.x, 22.9, p.z, 0.8, 5]) }); group.add(court.group);
-    const k = m.pack(still(m, [], BRIDGE_LAMPS.map(([x, y, z, p, r]) => [x, y, z, p * 0.9, r]))), G = new T.BufferGeometry(), a = (n, arr, c, norm) => G.setAttribute(n, new T.BufferAttribute(arr, c, norm)); a('position', k.position, 3); a('normal', k.normal, 4, true); a('uv', k.uv, 2); a('paint', k.paint, 4); a('edge', k.edge, 4); a('still', k.light, 4); G.setIndex(new T.BufferAttribute(k.index, 1)); G.computeBoundingSphere();
-    const o = new T.Mesh(G, paint); o.castShadow = o.receiveShadow = true; o.name = 'queen:round'; own.push(G); group.add(o);
+    const terrace = makeTerrace({ skyLit, paint, ground: old.land?.material, m: yard, lamps: level.view.props.filter((p) => p.kind === 'lamppost' && p.z < -45 && p.z > -90).map((p) => [p.x, 22.9, p.z, 0.8, 5]) }); group.add(...terrace.groups);
+    // the round and the thin things: the front of the house and the terrace behind it are two pieces, so the one behind his back is not drawn
+    const rounds = [[m, BRIDGE_LAMPS.map(([x, y, z, p, r]) => [x, y, z, p * 0.9, r])], [yard, terrace.lamps]].flatMap(([f, lamps]) => {
+      const k = f.pack(still(f, [], lamps)), G = new T.BufferGeometry(), a = (n, arr, c, norm) => G.setAttribute(n, new T.BufferAttribute(arr, c, norm)); a('position', k.position, 3); a('normal', k.normal, 4, true); a('uv', k.uv, 2); a('paint', k.paint, 4); a('edge', k.edge, 4); a('still', k.light, 4); G.setIndex(new T.BufferAttribute(k.index, 1)); G.computeBoundingSphere();
+      const o = new T.Mesh(G, paint); o.castShadow = o.receiveShadow = true; o.name = 'queen:round'; own.push(G); const all = f === yard ? split(o, 4) : [o]; for (const q of all) { own.push(q.geometry); group.add(q); } return all;
+    });
     // ---- the light that falls in the hall, seen from within it only
     const hall = new T.Group(), h = level.view.houses.find((q) => q.id === 'hotel'); hall.name = 'queen:hall'; extra({ T, group: hall, real: true }); group.add(hall); hall.traverse((q) => { if (q.geometry) own.push(q.geometry, q.material); });
     const rocks = old['land-rock'] ? split(old['land-rock'], 32) : [], ground = old.land ? split(old.land, 24) : []; for (const q of [...rocks, ...ground]) { own.push(q.geometry); group.add(q); } for (const q of Object.values(old)) q.visible = false;
-    const outdoors = [...rim, ...rocks, ...ground, ...group.children.filter((q) => /^queen:(floor|river|pines|leaves|court)$/.test(q.name))], shades = []; world.traverse((q) => { if (/^plants:far/.test(q.name)) outdoors.push(q); if (q.name === 'plants:shade') { q.userData.queenShade = q.castShadow; shades.push(shadeOnly(q)); } });
+    const outdoors = [...rim, ...rocks, ...ground, ...group.children.filter((q) => /^queen:(floor|river|pines|leaves|court|terrace-west|terrace-east)$/.test(q.name))], shades = []; world.traverse((q) => { if (/^plants:far/.test(q.name)) outdoors.push(q); if (q.name === 'plants:shade') { q.userData.queenShade = q.castShadow; shades.push(shadeOnly(q)); } });
     return { group, sky: def,
       /** eye: where he looks from; here: the room he is in (houses' own word for it), or null out of doors. */
       update(eye, here = null) {
-        const inn = here?.house === 'hotel', under = inn && here.floor === 0; for (const q of leaves) { const b = q.geometry.boundingSphere; q.castShadow = !inn && Math.hypot(b.center.x - eye.x, b.center.z - eye.z) < b.radius + 22; } for (const q of rocks) q.castShadow = !inn; o.castShadow = !inn;
+        const inn = here?.house === 'hotel', under = inn && here.floor === 0; for (const q of leaves) { const b = q.geometry.boundingSphere; q.castShadow = !inn && Math.hypot(b.center.x - eye.x, b.center.z - eye.z) < b.radius + 22; } for (const q of rocks) q.castShadow = !inn; for (const q of rounds) q.castShadow = !inn;
         court.update(performance.now() / 1000); for (const q of outdoors) q.visible = !under; for (const q of shades) q.castShadow = q.userData.queenShade && !inn;
         hall.visible = !!h && Math.abs(eye.x - h.at[0]) < 9.2 && Math.abs(eye.z - h.at[1]) < 14 && eye.y > (h.y ?? 0);
       },
-      dispose() { court.dispose(); for (const q of own) q?.dispose?.(); shade.map.value.dispose(); group.clear(); } };
+      dispose() { court.dispose(); terrace.dispose(); for (const q of own) q?.dispose?.(); shade.map.value.dispose(); group.clear(); } };
   }
   return { build };
 }

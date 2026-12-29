@@ -308,7 +308,7 @@ export function createView(canvas, opts = {}) {
     const len = Math.hypot(dx, dy, dz) || 1;
     const box = raycast(level.world, from[0], from[1], from[2], dx / len, dy / len, dz / len, len + 0.05, true)?.box;
     if (!box || box.draw !== false) return undefined; // the game draws that one, and just as it is
-    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group]), from, to);
+    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round)/.test(o.name)) : [])]), from, to);
     if (met) return Math.abs(met.deep) < 0.03 && met.wide ? undefined : met; // flat on its box, and room for the big mark: as before
     const plan = PLANS[level.view.houses?.find((h) => h.id === box.building)?.plan];
     return mat === 'cloth' || YARD.has(box.prop) || (plan?.rough && plan.drawn) ? null : undefined;
