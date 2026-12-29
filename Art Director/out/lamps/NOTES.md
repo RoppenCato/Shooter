@@ -11,7 +11,8 @@ can read the boards of the crate. The glow round the lamp stays.
 
 - `git apply` `game.patch` on 4383f2a: five lines in `src/view/view.js`, right after `installTone`. It is one law for every material, so
   nothing else changes, and no file is added.
-- From a metre out the light is as it was: 3 in a hundred less at one metre, nothing at two.
+- From a metre out the light is as it was: 3 in a hundred less at one metre, nothing at two. (Since drop 17 the number is 0.5
+  instead of 0.13, and it is 10 in a hundred less at one metre: `out\canyon-road\game.patch`.)
 - The gun's own flash in the hand and the lantern on his belt keep the old law (their decay is under 1.7). The light a shot throws on the world
   takes the new one, so a wall right before the muzzle burns a little less white.
 - Triangles and draws: none more. The sum for each lamp and point is two square roots longer; I have not timed it.

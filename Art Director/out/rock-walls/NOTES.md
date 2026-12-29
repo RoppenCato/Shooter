@@ -2,6 +2,8 @@
 
 Virgil, AD, 2026-12-29. Drop 14. Made on 3104f7a.
 
+**Put right in drop 17:** `models/land/walls.js`. Loose plates on sunlit walls stood as dark as in the shade.
+
 **What.** The walls of rock in these two levels were long torn triangles with smeared pale bands. Now they stand in beds, as the
 cliffs of Bitter Wells do: cream ledges of hard stone, rose and mauve soft stone between them that lies back, cracks that split
 them into blocks, plates that have not come off yet, fallen pieces at the foot, dry roots, here and there an old sign. The beds
