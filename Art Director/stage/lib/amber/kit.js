@@ -1,6 +1,7 @@
 // Turns one of Wade, GD's plans for the lake (his src\data\lake.js) into a house of my painter's (../houses/shell.js), and holds the pieces the village
 // is dressed with. Every wall, floor, stair, door, window and thing to stand behind is where his plan has it; the look is laid over them. What no
 // dress claims is drawn all the same, plainly, so nothing that stops a body is ever unseen.                              Virgil, AD, 2026-12-27.
+import { stack } from '../houses/sacks.js';
 import { buildHouse } from '../houses/shell.js';
 import { Mesh } from '../houses/mesh.js';
 import { drawPiece, flames } from '../houses/furniture.js';
@@ -36,7 +37,7 @@ export function rail(m, ax, az, bx, bz, y, h = 0.95, o = {}) { const L = hypot(b
 /** An iron stove, its door to +z, its pipe up to `top`. */
 export function stove(m, top) { piece(m, 'potbelly', {}, 0.98); m.rod([0, 1.1, 0], [0, top, 0], 0.07, 0.07, 8, 'metal', { tint: '#3c4044' }); }
 export const rug = (m, name, w, d, tint = '#ffffff') => { const C = cut(name); m.quad([-w / 2, 0.014, d / 2], [w / 2, 0.014, d / 2], [w / 2, 0.014, -d / 2], [-w / 2, 0.014, -d / 2], C.L, { sub: C.sub, tint, split: 1.2 }); };
-export const sacks = (m, w, d, h, seed = 0) => { const n = max(1, Math.round(w / 0.55)), k = max(1, Math.round(d / 0.6)), l = max(1, Math.round(h / 0.36)); for (let q = 0; q < l; q++) for (let i = 0; i < n; i++) for (let j = 0; j < k; j++) { const x = -w / 2 + ((i + 0.5) * w) / n, z = -d / 2 + ((j + 0.5) * d) / k, a = w / n / 2 - 0.01, b = d / k / 2 - 0.01, y = (q * h) / l, t = dim('#dcc9a2', 0.86 + 0.24 * some(i * 3 + q, j + seed)); m.push(x, y, z, (some(i + q, j) - 0.5) * 0.12); m.cushion(-a, 0, -b, a, h / l - 0.005, b, 0.07, 'cloth', { tint: t, all: true }); m.pop(); } };
+export const sacks = (m, w, d, h, seed = 0) => stack(m, w, d, h, '#d2bb8f', Math.floor(some(seed, 3) * 997));
 
 // ---- what no dress claims, plainly
 const PLAIN = { stone: ['stone', '#dccfb8'], floor: ['plank', DECK], planks: ['boards', '#cdb088'], roof: ['shingle', ROOF[0]], wood: ['wood', '#8f795f'], post: ['wood', TR], darkWood: ['wood', '#84694f'], cloth: ['cloth', '#e2d6b8'], iron: ['metal', '#45494c'], hay: ['cloth', '#d0b060'], ground: ['plaster', '#8a7a60'], cream: ['wood', TR], plant: ['cloth', '#6f8a52'], glass: ['plaster', '#8fb0ae'] };

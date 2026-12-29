@@ -17,10 +17,9 @@ Renewed 2026-12-29, after the walk through all nine levels and the fourteen weap
    eight houses and the flood with Enoch Tarr.
 2. The rock walls of the Canyon Queen's road and of Low Water have no layers; they are smooth beside the walls of
    Lantern Gulch. They are cut in Wade, GD's `mountain.js`.
-3. The piano left on the road out of Low Water is still his block (`props.js`), without black keys. The plain tables
-   of the saloon in Bitter Wells are his too, and right as they are.
-4. Small ones: the back yard of the Canyon Queen is bare earth; the wagon that leaves in Low Water has block wheels; the
-   lock of the harpoon gun is one dark piece; a lamp on a boulder burns its top white; the ring round the crosshair.
+3. The back yard of the Canyon Queen is bare earth, and so is the ground from the path up.
+4. Small ones: the lock of the harpoon gun is one dark piece; a lamp on a boulder burns its top white; the ring round
+   the crosshair.
 5. Robin's eye on what is in the game since 2026-12-24: the outlaws, the blood and gunfire, the hand and the guns, the
    lamp oil and the harpoon gun.
 
@@ -37,7 +36,8 @@ Renewed 2026-12-29, after the walk through all nine levels and the fourteen weap
 | Surfaces | `stage\lib\paint.js` | dirt, road, grass, planks, dark wood, floor, adobe, stone, roof, rock, hay, paint; each tiles; three hands | stage only | wave 1: finish in the picked hand, 512 or 1024 px WebP; the roof and the stone are crude, the planks' bleached streaks repeat |
 | The things you can handle | `out\things\` (`stage\lib\things.js`, `thingspaint.js`, `glass.js`) | crate, barrel, chair, cart and wheel, three bottles, drinking glass, eight broken pieces, window glass, marks, shards; one picture for the wood, one for the glass | in the game (Wade, GD's commit e45db08), mine; second cut and the cut marks too (c26032a, 9f116c0) | Robin's eye; the pale wood of a mark glows a little too white in full sun: quieter in `marks.webp` at the next drop; see it moving in the game; the table, bar, shelf and wagon beside them are still stand-ins |
 | The yard: what stands about | `out\yard\` (`stage\lib\yard\yard.js`) | wagon (six loads, five coats), trough, well, water tower, hitching rail, hay, fence, privy, tent, campfire, lamppost, lantern, bedroll; all nine levels | in the game (22277ab, the new hay 43461a5) (`out\set-pieces\`) | not looked at in the Noon Train; the rails of the fence are smooth |
-| The dead under All Souls | `out\dead\` (`stage\lib\souls\dead.js`) | three skulls (310 to 358 triangles), three who lie in shrouds (650 to 1 210), coffins closed and open (324, 218), heaps; far forms; drawn as instances; mine | delivered 2026-12-29 | the lid beside the empty coffin is a plank |
+| The dead under All Souls | `out\dead\` (`stage\lib\souls\dead.js`) | three skulls (310 to 358 triangles), three who lie in shrouds (650 to 1 210), coffins closed and open (324, 218), heaps; far forms; drawn as instances; the lid alone and a spade (`out\stores\`); mine | in the game (bab2d87) | the thin gap beside one pier of the shelves |
+| What is packed and stored | `out\stores\` (`stage\lib\yard\stores.js`, `stage\lib\houses\sacks.js`) | the packed wagons (3 700 to 3 800 triangles) and the piano (1 670) of Low Water; hay stooks, hives and the hop loft (12 800) of Amber Lake; the casks (5 700) of the Canyon Queen; round sacks everywhere; mine | delivered 2026-12-29 | the sacks shot to pieces not looked at |
 | The set pieces | `out\set-pieces\` (`stage\lib\yard\camps.js`) | the coach of the Canyon Queen (3 484 triangles), the burnt cabin (5 411) and the sluice (2 698) of Lantern Gulch, on the boxes of Wade, GD's plans; mine | in the game (43461a5) | the ash on the cabin's floor is a flat patch |
 | The town's dressing | `stage\lib\town.js` | houses from Wade, GD's level data with paint, trim, doors, windows, false fronts, signs, porches; barrel, crate, trough, hitching rail, hay, wagon, well, privy, lamp post, water tower, fence, rock | stage only | an early stage stand-in; the game's own is "The small things" below |
 | Plants | `out\land\` (`plants.js`, `land.js`), `stage\lib\land\`; `stage\land.html` | sage, chamisa, grass, yucca, prickly pear, saguaro, barrel cactus, ocotillo, flowers, cottonwood, juniper, rock; move in the wind, shake when struck | in the game 2026-12-24 (ac61b00), mine until Robin has judged them | not measured on a weak laptop; a third fewer triangles in the town since 2026-12-27 (`out\land\NOTES.md`), to be copied in |

@@ -1,0 +1,37 @@
+diff --git a/src/data/camps.js b/src/data/camps.js
+index b7f2373..9485416 100644
+--- a/src/data/camps.js
++++ b/src/data/camps.js
+@@ -356,3 +356,3 @@ const caskLanes = plan('Casks in the cellar', [12, 2, 3], paint, (t) => {
+ export const CAMPS = { 'watch-walk': watchWalk, 'burnt-cabin': burntCabin, sluice, 'hay-stooks': hayStooks, beehives, coach, leaving, 'hop-loft': hopLoft, 'cask-lanes': caskLanes };
+ for (const p of Object.values(CAMPS)) p.rough = true;
+-for (const p of [burntCabin, sluice, coach]) p.drawn = true; // Virgil, AD draws these (assets/models/yard/camps.js); the boxes stay
++for (const p of [burntCabin, sluice, coach, leaving, hayStooks, beehives, hopLoft, caskLanes]) p.drawn = true; // Virgil, AD draws these (assets/models/yard/camps.js, stores.js); the boxes stay
+diff --git a/src/data/souls.js b/src/data/souls.js
+index ca8a2a2..c637076 100644
+--- a/src/data/souls.js
++++ b/src/data/souls.js
+@@ -274,8 +274,10 @@ const under = plan('The crypts and the dungeon', [1, 1, 1], { coat: null }, (t)
+     crypt(x, 5.4, 6.4, 3);
+     coffin(t, x, 9.2, G, 'z', { lid: false, tint: [0.7, 0.5, 0.36] });
+-    t.box(x + 1.0, G, 8.0, x + 1.5, G + 0.12, 10.1, 'darkWood', null, [0.7, 0.5, 0.36]); // its lid beside it
++    t.box(x + 1.0, G, 8.0, x + 1.5, G + 0.12, 10.1, 'darkWood', 'hid'); // its lid beside it
++    p.trim.push({ lies: 'lid', x: x + 1.25, y: G, z: 9.05, turn: 0.06, tint: [0.7, 0.5, 0.36] });
+     t.trim(x - 0.8, G + 1.3, 6.8, x + 0.8, G + 2.1, 6.86, 'iron', GILT);
+     candles(t, x - 2.0, 7.4, G, 2);
+-    t.box(x - 1.9, G, 11.0, x - 1.75, G + 1.5, 11.15, 'darkWood', null, WOOD); // the spade
++    t.box(x - 1.9, G, 11.0, x - 1.75, G + 1.5, 11.15, 'darkWood', 'hid'); // the spade
++    p.trim.push({ lies: 'spade', x: x - 1.82, y: G, z: 11.02, turn: 0.2, tip: 0.13 });
+   }
+   // ---- The drowned one: the floor has gone in, and a ladder goes down into the dark.
+diff --git a/src/view/view.js b/src/view/view.js
+index 1c00c8d..d369f50 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -251,5 +251,5 @@ export function createView(canvas, opts = {}) {
+   const cars = trainPlans(CARS);
+   const mansion = mansionPlans(GRAND);
+-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind }) }])), ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
++  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind, loose: true }) }])), ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
+   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });

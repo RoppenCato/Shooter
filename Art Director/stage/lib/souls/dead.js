@@ -1,7 +1,7 @@
 // The dead under All Souls: skulls, those who lie in their shrouds, and coffins. Wade, GD says where each lies (src/data/souls.js: a trim piece with "lies"); here is how it looks.
 //   const dead = makeDead({ dress })                      dress(material, uniform): the game's fill light (skyLit)
 //   const them = dead.build(level, plans, { sky })        null where none lie.   them.group   them.update(eye)   them.dispose()
-//   a piece: { lies: 'skull' | 'dead' | 'coffin' | 'heap', x, y, z, turn, tint, loose, lid, size, wide, seed }   turn 0: a skull looks to +z; the head of one who lies there, and of a coffin, is at -z
+//   a piece: { lies: 'skull' | 'dead' | 'coffin' | 'lid' | 'spade' | 'heap', x, y, z, turn, tint, loose, lid, size, wide, seed }   turn 0: a skull looks to +z; the head of one who lies there, and of a coffin, is at -z
 // Each kind is drawn as instances, by squares of ten metres, with a simple shape far off. Nothing here stops a man or a ball: the boxes are his.
 // It belongs to none of Robin's three looks only.   Virgil, AD, 2026-12-29.
 import * as THREE from 'three';
@@ -79,9 +79,9 @@ function bones(m, v, far = false) {
 
 // ---- A coffin of boards, its head to -z, two metres long and as high as a knee. In Wade, GD's box: 0.72 wide, 2.0 long, 0.46 high
 const SIDES = [[0.205, -1.0], [0.355, -0.50], [0.215, 1.0]], HIGH = 0.46;
-function coffin(m, lid = true, far = false) {
+function coffin(m, lid = true, far = false, alone = false) {
   const R = [...SIDES, ...[...SIDES].reverse().map(([x, z]) => [-x, z])], y1 = HIGH - 0.05, n = R.length, seen = (x) => dim(WOOD, 0.84 + 0.3 * some(x * 3, 5)), cut = (k) => R.map(([x, z]) => [x * k - (k < 1 ? 0 : 0), z - sign(z) * (1 - k) * 0.35]);
-  for (let i = 0; i < n; i++) { const a = R[i], b = R[(i + 1) % n], rows = far ? [[0, y1]] : [[0, 0.198], [0.206, y1]]; for (const [k, [lo, hi]] of rows.entries()) { const t = seen(i * 2 + k); m.quad([b[0], lo, b[1]], [a[0], lo, a[1]], [a[0], hi, a[1]], [b[0], hi, b[1]], [dim(t, k ? 0.86 : 0.55), dim(t, k ? 0.86 : 0.55), t, t]); } if (!far) m.quad([b[0], 0.198, b[1]], [a[0], 0.198, a[1]], [a[0], 0.206, a[1]], [b[0], 0.206, b[1]], GAP); }
+  if (!alone) for (let i = 0; i < n; i++) { const a = R[i], b = R[(i + 1) % n], rows = far ? [[0, y1]] : [[0, 0.198], [0.206, y1]]; for (const [k, [lo, hi]] of rows.entries()) { const t = seen(i * 2 + k); m.quad([b[0], lo, b[1]], [a[0], lo, a[1]], [a[0], hi, a[1]], [b[0], hi, b[1]], [dim(t, k ? 0.86 : 0.55), dim(t, k ? 0.86 : 0.55), t, t]); } if (!far) m.quad([b[0], 0.198, b[1]], [a[0], 0.198, a[1]], [a[0], 0.206, a[1]], [b[0], 0.206, b[1]], GAP); }
   if (lid) {
     const L = R.map(([x, z]) => [x + sign(x) * 0.026, z + (abs(z) > 0.9 ? sign(z) * 0.026 : 0)]), I = R.map(([x, z]) => [x - sign(x) * 0.035, z - (abs(z) > 0.9 ? sign(z) * 0.035 : 0)]), t = dim(WOOD, 1.1);
     for (let i = 0; i < n; i++) { const e = (i + 1) % n; m.quad([L[e][0], y1, L[e][1]], [L[i][0], y1, L[i][1]], [L[i][0], y1 + 0.024, L[i][1]], [L[e][0], y1 + 0.024, L[e][1]], dim(t, 0.82)); m.quad([L[e][0], y1 + 0.024, L[e][1]], [L[i][0], y1 + 0.024, L[i][1]], [I[i][0], HIGH, I[i][1]], [I[e][0], HIGH, I[e][1]], dim(t, 1.04)); }
@@ -94,7 +94,7 @@ function coffin(m, lid = true, far = false) {
     for (let i = 1; i < n - 1; i++) m.tri([J[0][0], 0.05, J[0][1]], [J[i + 1][0], 0.05, J[i + 1][1]], [J[i][0], 0.05, J[i][1]], dim(LINEN, 0.4)); void t;
     if (!far) { m.push(0, 0.05, -0.76); m.box(-0.17, 0, -0.10, 0.17, 0.07, 0.10, dim(LINEN, 0.8), 0.6); m.pop(); }
   }
-  if (!far) for (const s of [-1, 1]) for (const z of [-0.25, 0.25, 0.68]) { const x = lerp(SIDES[1][0], SIDES[2][0], (z + 0.5) / 1.5), a = [s * (x + 0.002), 0.30, z - 0.075], b = [s * (x + 0.002), 0.30, z + 0.075], c = [s * (x + 0.032), 0.252, z + 0.06], d = [s * (x + 0.032), 0.252, z - 0.06]; for (const [p, q] of [[a, d], [d, c], [c, b]]) m.rod(p, q, 0.0085, 0.0085, 4, IRON); }
+  if (!far && !alone) for (const s of [-1, 1]) for (const z of [-0.25, 0.25, 0.68]) { const x = lerp(SIDES[1][0], SIDES[2][0], (z + 0.5) / 1.5), a = [s * (x + 0.002), 0.30, z - 0.075], b = [s * (x + 0.002), 0.30, z + 0.075], c = [s * (x + 0.032), 0.252, z + 0.06], d = [s * (x + 0.032), 0.252, z - 0.06]; for (const [p, q] of [[a, d], [d, c], [c, b]]) m.rod(p, q, 0.0085, 0.0085, 4, IRON); }
 }
 
 /** A long bone, lying along x. */
@@ -110,7 +110,10 @@ function heapOf(p) {
   return out;
 }
 
-const DRAW = { limb, mound, skull, bones, shroud, coffin: (m, v, far) => coffin(m, true, far), open: (m, v, far) => coffin(m, false, far) }, KINDS = { limb: 1, mound: 1, skull: 3, bones: 3, shroud: 3, coffin: 1, open: 1 };
+/** The sexton's spade, standing on its blade. */
+function spade(m, v, far) { const n = far ? 3 : 6; m.rod([0, 0.3, 0], [0, 1.14, 0], 0.019, 0.017, n, mix(BONE, WOOD, 0.45)); m.rod([-0.065, 1.15, 0], [0.065, 1.15, 0], 0.017, 0.017, n, mix(BONE, WOOD, 0.45)); m.rod([0, 0.26, 0], [0, 0.44, 0], 0.03, 0.022, n, IRON); m.box(-0.1, 0.03, -0.007, 0.1, 0.3, 0.007, mix(IRON, BONE, 0.2)); m.box(-0.085, 0, -0.005, 0.085, 0.03, 0.005, mix(IRON, BONE, 0.42)); m.box(-0.11, 0.295, -0.014, 0.11, 0.31, 0.014, mix(IRON, BONE, 0.3)); }
+
+const DRAW = { spade, lid: (m, v, far) => coffin(m, true, far, true), limb, mound, skull, bones, shroud, coffin: (m, v, far) => coffin(m, true, far), open: (m, v, far) => coffin(m, false, far) }, KINDS = { spade: 1, lid: 1, limb: 1, mound: 1, skull: 3, bones: 3, shroud: 3, coffin: 1, open: 1 };
 /** One of them alone, for the stage and a count of its triangles. */
 export function deadShape(kind, v = 0, far = false) { const m = new Clay(); DRAW[kind](m, v, far); return m.shape(); }
 
@@ -125,6 +128,8 @@ export function makeDead({ dress = (m) => m, cell = 10, near = 9, reach = 46 } =
       if (p.lies === 'skull') { let v = floor(r(1) * 3), y = p.y; const k = (p.size ?? 1) * (0.93 + 0.14 * r(2)); if (v === 0) y += p.loose ? 0.038 * k : 0; if (!p.loose && v === 0) v = 1 + floor(r(6) * 2); const fallen = p.loose && r(3) < 0.2, rz = fallen ? (r(4) < 0.5 ? -1 : 1) * 1.35 : p.loose ? (r(4) - 0.5) * 0.3 : 0; put(c, 'skull', v, at(fallen ? p.y + 0.082 * k : y, p.loose && !fallen ? (r(5) - 0.6) * 0.3 : 0, p.turn + (p.loose ? (r(7) - 0.5) * 0.5 : 0), rz, k), old(tone), open); }
       else if (p.lies === 'limb') put(c, 'limb', 0, at(p.y, 0, p.turn, p.tip ?? 0, 0.9 + 0.25 * r(2)), old(tone), open);
       else if (p.lies === 'mound') put(c, 'mound', 0, at(p.y, 0, p.turn, 0, 1).multiply(new THREE.Matrix4().makeScale(p.wide, p.high, 1)), tone, open);
+      else if (p.lies === 'lid') put(c, 'lid', 0, at(p.y - HIGH + 0.075, 0, p.turn, 0.02, 1), tone, open);
+      else if (p.lies === 'spade') put(c, 'spade', 0, at(p.y, p.tip ?? 0, p.turn, 0.05, 1), [1, 1, 1], open);
       else if (p.lies === 'dead') { const v = floor(r(1) * 3), M = at(p.y, 0, p.turn, 0, p.size ?? 1); put(c, 'bones', v, M, old([1, 1, 1].map((q) => q * (0.9 + 0.16 * r(8)))), open); put(c, 'shroud', v, M, tone, open); }
       else put(c, p.lid === false ? 'open' : 'coffin', 0, at(p.y, 0, p.turn, 0, p.size ?? 1), tone, open);
     }
