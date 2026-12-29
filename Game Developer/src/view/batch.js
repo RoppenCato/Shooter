@@ -260,7 +260,7 @@ export class Batch {
       g.setAttribute('color', new THREE.Float32BufferAttribute(p.col, 3));
       g.setAttribute('skyVis', new THREE.Float32BufferAttribute(p.sky, 1));
       g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, materials[mat] ?? materials.planks);
+      const m = new THREE.Mesh(g, materials[mat] ?? materials[mat.split('@')[0]] ?? materials.planks);
       m.castShadow = cast;
       m.receiveShadow = receive;
       m.name = `batch:${mat}`;

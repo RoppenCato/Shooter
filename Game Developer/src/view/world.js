@@ -222,20 +222,38 @@ function buildGround(level, lay, mats, probe) {
       sky[i] = x > bx0 - 3 && x < bx1 + 3 && z > bz0 - 3 && z < bz1 + 3 ? probe(x, 0.08, z) : 1;
     }
   }
+  // In squares of 32 steps, so what lies behind him is not drawn (Virgil, AD).
   const index = new Uint32Array((nx - 1) * (nz - 1) * 6);
+  const parts = [];
   let t = 0;
-  for (let iz = 0; iz < nz - 1; iz++) {
-    for (let ix = 0; ix < nx - 1; ix++) {
-      const a = iz * nx + ix;
-      const b = a + 1;
-      const c = a + nx;
-      const d = c + 1;
-      index[t++] = a;
-      index[t++] = c;
-      index[t++] = b;
-      index[t++] = b;
-      index[t++] = c;
-      index[t++] = d;
+  for (let jz = 0; jz < nz - 1; jz += 32) {
+    for (let jx = 0; jx < nx - 1; jx += 32) {
+      const from = t;
+      const ball = new THREE.Box3();
+      for (let iz = jz; iz < Math.min(jz + 32, nz - 1); iz++) {
+        for (let ix = jx; ix < Math.min(jx + 32, nx - 1); ix++) {
+          const a = iz * nx + ix;
+          const c = a + nx;
+          for (const k of [a, c, a + 1, a + 1, c, c + 1]) index[t++] = k;
+          for (const k of [a, c + 1]) ball.expandByPoint(new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]));
+        }
+      }
+      // Flat ground far off does with every second step: all of it is level, so it looks the same.
+      const [w, d] = [Math.min(32, nx - 1 - jx), Math.min(32, nz - 1 - jz)];
+      const few = [];
+      if (ball.max.y - ball.min.y < 0.001 && w % 2 === 0 && d % 2 === 0) {
+        for (let iz = jz; iz < jz + d; iz += 2) {
+          for (let ix = jx; ix < jx + w; ix += 2) {
+            const [l, r, n, f] = [ix === jx, ix === jx + w - 2, iz === jz, iz === jz + d - 2];
+            const at = ([x, z]) => (iz + z) * nx + ix + x;
+            // Along its edges it keeps every step, or single dots open where it meets a square in full.
+            const rim = [[0, 0], l && [0, 1], [0, 2], f && [1, 2], [2, 2], r && [2, 1], [2, 0], n && [1, 0]].filter(Boolean).map(at);
+            if (rim.length === 4) few.push(rim[0], rim[1], rim[3], rim[3], rim[1], rim[2]);
+            else rim.forEach((k, i) => few.push(at([1, 1]), k, rim[(i + 1) % rim.length]));
+          }
+        }
+      }
+      parts.push([from, t - from, ball.getBoundingSphere(new THREE.Sphere()), few]);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -245,10 +263,34 @@ function buildGround(level, lay, mats, probe) {
   g.setAttribute('skyVis', new THREE.BufferAttribute(sky, 1));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.computeVertexNormals();
-  const mesh = new THREE.Mesh(g, mats.ground);
-  mesh.receiveShadow = true;
-  mesh.name = 'ground';
-  return mesh;
+  const whole = new THREE.Group();
+  whole.name = 'ground';
+  const sheet = (list, ball) => {
+    const piece = new THREE.BufferGeometry();
+    for (const [name, a] of Object.entries(g.attributes)) piece.setAttribute(name, a);
+    piece.setIndex(new THREE.BufferAttribute(list, 1));
+    piece.boundingSphere = ball;
+    const mesh = new THREE.Mesh(piece, mats.ground);
+    mesh.receiveShadow = true;
+    mesh.name = 'ground';
+    return mesh;
+  };
+  for (const [from, count, ball, few] of parts) {
+    const near = sheet(index.slice(from, from + count), ball);
+    if (!few.length) {
+      whole.add(near);
+      continue;
+    }
+    const both = new THREE.LOD();
+    both.name = 'ground';
+    both.position.copy(ball.center);
+    for (const [mesh, at] of [[near, 0], [sheet(new Uint32Array(few), ball), ball.radius + 40]]) {
+      mesh.position.copy(ball.center).negate();
+      both.addLevel(mesh, at);
+    }
+    whole.add(both);
+  }
+  return whole;
 }
 
 /** What the bare boards and the bare dark wood look like, for a coat of paint over them (assets/models/land/coats.js). */

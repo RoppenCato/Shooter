@@ -158,6 +158,8 @@ date. A number he has not judged is marked "pending".
     beside a raised limit what it was measured from.
 38. **A stand-in hides what is missing.** Two new levels never fetched the sounds of wading and swimming; the old made noise played in their place, no error, no silence, for a day. Rule: what a place needs is asked by what is in it (water, stone, hay), not
     by a list each level keeps by hand; and a check in the page writes down which sounds really play.
+39. **The first load is the only one the player sees.** Thinned flowerpots were drawn from a picture made before they were in it: gone on a first visit, there again as soon as a level had been loaded twice, which is how the studio looks at things. Rule: a check of
+    what is seen begins on a fresh page, in the level it is about; and old against new, the same place, dot by dot, finds what the eye calls "the same".
 
 ## Harvested
 
@@ -174,3 +176,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-28: lesson 35, from the scoped rifle (the template's mistake 133).
 - 2026-12-28: lesson 36 and the weapons' table, from the round through the levels and weapons (the template's mistakes 134 and 135).
 - 2026-12-29: lesson 38, from the boots on stone (the template's mistake 136).
+- 2026-12-29: lesson 39, from the lighter plaza (the template's mistake 137).

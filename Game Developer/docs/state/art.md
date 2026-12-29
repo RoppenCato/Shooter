@@ -754,8 +754,13 @@ hides was left out: `veil` in the level, `behind` in `view.js`; and fewer plants
 about 230 of them in eight levels, at the same places and sizes; `YARD` says which kinds `world.js` leaves to it. The circus keeps its own hay, wagons and troughs; the train has none. A wagon's load is dealt by where it stands, or said in the
 level's data (`load`: canvas, lumber, sacks, hay, kegs, bows). My boxes of them are in `archive/view/props-yard.js`. Every level looked at. Picture: 258.
 
-**Counted 2026-12-29 with the yard in** (1920 by 1080, High, four ways at a few places each, the worst): Bitter Wells 1 187 000 in the plaza (the yard is 45 000 of it; the wild plants more than a third), Silver Stair 907 000,
-Canyon Queen 820 000, Paper Circus 816 000, Lantern Gulch 756 000, Amber Lake 727 000, Low Water 719 000, All Souls 655 000. Virgil, AD is asked for fewer far plants in Bitter Wells.
+**Counted 2026-12-29 with the yard in** (1920 by 1080, High, four ways at a few places each, the worst): Bitter Wells 980 000 in the plaza (it was 1 187 000 before the next paragraph), Silver Stair 907 000,
+Canyon Queen 820 000, Paper Circus 816 000, Lantern Gulch 756 000, Amber Lake 727 000, Low Water 719 000, All Souls 655 000.
+
+**Lighter** (Virgil, AD, 2026-12-29, commit 128fdc3; `assets/models/land/NOTES-lighter.md`): the ground (a group of squares now, `world.js`) and the rock (`rock@x/z` in the batch, which wears the paint before the `@`) lie in squares, so what is behind him
+is not drawn; pots and flowers have a third of their leaves from 8 m past their group; the hotel shows painted windows upstairs until 9 m. Counted by Wade, GD at the same twelve places before and after: 1 188 000 to 980 000 in the plaza, 1 170 000 to 956 000
+looking south from (-10, -30), nothing over a million there; in front of the hotel, at (0, 10), still 1 005 000. 5 to 60 more draws. Twelve views compared dot by dot: at most one dot in a thousand differs. **One line in `dress.js` is mended here** (the picture
+of the shapes is made after the thinned flowers are in it, or the pots on the porch are gone at a distance on the first load): Virgil, AD is asked to do the same in the studio. Look for it when the next `dress.js` comes.
 
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
