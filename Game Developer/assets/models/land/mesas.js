@@ -8,7 +8,7 @@ const luck = (a, b, s = 0) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 6
 const lerp = (a, b, t) => a + (b - a) * t, hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), smooth = (a, b, v) => { const t = max(0, min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** The hour's colours: the beds in the sun, the same in the shade, the skirt, and the air far off (thin over them, thick at their feet). */
 const HOURS = {
-  day: { sun: ['#e0a07c', '#c67f69', '#efc79c', '#d28e72'], shade: ['#8b6f7e', '#765f74', '#a38a8c', '#806778'], skirt: ['#d6a67e', '#93808a'], air: '#a9b3bb', foot: '#d3c7ac', thin: 0.2, thick: 0.62 },
+  day: { sun: ['#d28f66', '#b6705a', '#e6b98a', '#c17d5e'], shade: ['#7b6272', '#665266', '#957c80', '#70596b'], skirt: ['#cf9c72', '#8a7680'], air: '#9aa6ae', foot: '#cdbf9f', thin: 0.18, thick: 0.6 },
   noon: { sun: ['#eab38c', '#d6937a', '#f4d6b0', '#dfa283'], shade: ['#9c8794', '#89758a', '#b4a0a4', '#927c8c'], skirt: ['#e3bb92', '#a7969f'], air: '#b4c6d6', foot: '#cfd8cc', thin: 0.22, thick: 0.62 },
   dusk: { sun: ['#e08d74', '#c87468', '#f0b088', '#d27f6e'], shade: ['#7d6390', '#6c5785', '#917698', '#745d8a'], skirt: ['#cf8f7c', '#7f6a94'], air: '#a98da6', foot: '#dba794', thin: 0.2, thick: 0.62 },
   night: { sun: ['#4f7d8c', '#436d7f', '#64929c', '#487486'], shade: ['#1f4358', '#1a3b50', '#28506a', '#1d3f55'], skirt: ['#3f6b78', '#1c4154'], air: '#1a5562', foot: '#1b5a64', thin: 0.3, thick: 0.75 },

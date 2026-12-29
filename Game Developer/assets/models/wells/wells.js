@@ -7,6 +7,8 @@
 import * as T from 'three';
 import { Mesh, dim, shapeOf, stone, skull, tuft, line, some, pick, lerp, sin, cos, PI, TAU, abs, min, max, floor, hypot, IRON, OLD, PALE, ROPE } from '../ranch/bits.js';
 import { words } from '../mission/kit.js';
+import { oldBoxes, oldWalls, shadeOf } from './walls.js';
+import { shadeOnly } from '../houses/houses.js';
 
 const DARK = '#8f6d52', GREY = '#c4b297', SAGE = '#93b39c', OCHRE = '#dba848', BLUE = '#86a7ae', CREAM = '#e6d2a8', RUST = ['#c9703f', '#b56239', '#d6884f', '#a35a3e', '#c07a54'];
 /** A rope wound round a post. */
@@ -95,8 +97,9 @@ export function makeWells({ skyLit, paint }) {
     // my leaves on the game's hinges, in the place of its own
     const W = d.width / 2; world.traverse((o) => { if (o.name === `door:${d.id}`) hung.push(o); }); hung.forEach((o, k) => { for (const c of o.children) c.visible = false; const m = new Mesh(); if (k) m.push(W, 0, 0, PI); leaf(m, k, W, d.height); if (k) m.pop(); add(shapeOf(T, m), `leaf${k}`, o); });
     const near = new Mesh(), far = new Mesh(); rubble(level, near, far); camp(far, level); const a = add(shapeOf(T, near), 'gully'), b = add(shapeOf(T, far), 'camp');
+    const old = [], skin = []; /* skin: a ball's mark lies on these, not on the box behind (the game's struck.js) */ for (const [k, L] of Object.entries(oldBoxes(level))) if (L.length) { const o = add(shapeOf(T, oldWalls(new Mesh(), L, k === 'graves')), `wall-${k}`); o.castShadow = false; const h = shadeOnly(add(shapeOf(T, shadeOf(new Mesh(), L)), `shade-${k}`)); h.receiveShadow = false; old.push(o, h); skin.push({ mesh: o }); }
     sand ??= skyLit(new T.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); const c = add(marks(() => 0), 'marks', group, sand);
     // the rock hides all of the gully from the town
-    return { group, update(eye) { const on = eye.z < -50 || eye.y > 8; a.visible = b.visible = c.visible = on; }, dispose() { for (const q of own) q.dispose(); group.clear(); } };
+    return { group, skin, update(eye) { const on = eye.z < -50 || eye.y > 8; a.visible = b.visible = c.visible = on; for (const o of old) o.visible = on; }, dispose() { for (const q of own) q.dispose(); group.clear(); } };
   } };
 }

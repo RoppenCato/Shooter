@@ -19,6 +19,7 @@ import { buildHouse } from './shell.js';
 import { buildLeaves } from './leaves.js';
 import { LAYERS } from './layers.js';
 import { solidOf, sightOf, SHUT } from './behind.js';
+import { APART } from './apart.js';
 import { Mesh, dim } from './mesh.js';
 import { drawPiece, PIECES, BREAKS, BITS } from './furniture.js';
 import { worn } from './wear.js';
@@ -223,7 +224,7 @@ export function makeHouses({ plans, map, light, looks = {}, others = () => [], d
     const covered = (P) => { if (!Number.isFinite(P[0])) return false; for (const T of towns) { if (!T.sight || T.far > 90) continue; const h = T.h; for (let i = 0; i < 27; i += 3) { const dx = P[i] - h.at[0], dz = P[i + 2] - h.at[1]; LOCAL[i] = dx * T.cos - dz * T.sin; LOCAL[i + 1] = P[i + 1] - (h.y ?? 0); LOCAL[i + 2] = dx * T.sin + dz * T.cos; if (i === 0 && !T.sight.hides(LOCAL, 3)) break; if (i === 24 && T.sight.hides(LOCAL)) { by = h.id; return true; } } } return false; };
     const gather = () => { const now = new Set(), take = (m, wide) => { if (!m.isMesh || m.isSkinnedMesh || !m.frustumCulled || !m.geometry?.attributes.position) return; now.add(m); if (still.has(m)) return; if (Object.getOwnPropertyDescriptor(m, 'boundingSphere')?.get) return; canHide(m); const q = { m, wide, P: null, at: null }; still.set(m, q); }; for (const T of towns) { for (const m of Object.values(T.parts)) take(m, 0.05); for (const { m } of T.doorsOf) take(m, 1.2); } for (const o of others()) o?.traverse((m) => take(m, 0.3)); for (const m of still.keys()) if (!now.has(m)) { m.hid = false; still.delete(m); } };
     const same = (a, b) => { for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-5) return false; return true; };
-    const hideStill = (all) => { if (frames % 240 === 0 || frames === 20 || frames === 90) gather(); frames += 1; if (all || !towns.some((T) => T.sight && T.far < 90)) { for (const m of still.keys()) m.hid = false; return; } for (const q of still.values()) { const m = q.m; if (!m.visible) continue; if (!q.P || (m.isInstancedMesh && (q.no !== m.instanceMatrix.version || q.of !== m.count)) || !same(q.at, m.matrixWorld.elements)) boxOf(q); /* a pool of bushes is filled anew as he walks */ m.hid = covered(q.P); m.hidBy = m.hid ? by : ''; } };
+    const hideStill = (all) => { if (frames % 240 === 0 || frames === 20 || frames === 90) gather(); frames += 1; const halves = (APART[level.id] ?? []).filter(({ from: [a, b, c, d], under }) => at.x > a && at.x < c && at.z > b && at.z < d && at.y < under), beyond = (P, m) => halves.some(({ gone: [a, b, c, d], but }) => P[3] > a && P[24] < c && P[5] > b && P[26] < d && !but?.test(m.name)); if (all || (!halves.length && !towns.some((T) => T.sight && T.far < 90))) { for (const m of still.keys()) m.hid = false; return; } for (const q of still.values()) { const m = q.m; if (!m.visible) continue; if (!q.P || (m.isInstancedMesh && (q.no !== m.instanceMatrix.version || q.of !== m.count)) || !same(q.at, m.matrixWorld.elements)) boxOf(q); /* a pool of bushes is filled anew as he walks */ m.hid = beyond(q.P, m) || covered(q.P); m.hidBy = m.hid ? by : ''; } };
     return {
       group, towns, /** true: nothing is left out behind a house (to compare). */ get all() { return whole; }, set all(v) { whole = v; },
       struck(from, dir, far, by = null) {
