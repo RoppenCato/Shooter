@@ -98,3 +98,4 @@ Every piece alone: `node tools/shot.js "stage/kit.html"`; the plants: `stage/lan
 
 `ranch-export.mjs`: the houses of his ranch (the barn) as the game reads them: writes `ranch.json` and `light.bin` into `out\ranch\models\ranch`. After any change to `stage\lib\ranch-plans.js` or `stage\lib\ranch\barn.js`.
 - `python tools/bedrock.py stage/assets/bedrock.webp`: the paint of the rock in beds, drawn from numbers (7 metres a square, no colour of its own to speak of: the beds give it).
+- `node tools/game-shot.js "$(cat tools/twice.js)" --level amber-lake`: floors that lie at one height and would flicker, by the triangles as they are drawn; square metres, which mesh and paint, and where.
