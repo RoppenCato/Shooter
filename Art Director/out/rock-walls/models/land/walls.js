@@ -6,6 +6,7 @@
 //       a piece of wall from a to b, its face towards n, its foot and its top at both ends, the edge of the land over it, does one walk before it; on: [at a, at b], whether rock of another hand runs on there
 //     sky(x, y, z): how much of the sky a place sees
 //     sun: { azimuth } as in look.json; the sides of blocks on a wall that looks away from it catch none of it
+//     stone: { hard, soft, shale }, colours for another kind of rock (then without the desert's dark drips); old: false, no old signs on it; back: how far at most the stone lies behind the line (m); afterwards buildWalls.rims has the crown of every wall, point by point
 //     calm: [from, to], heights between which nothing stands out: where water rises and he swims along the wall, a ledge would look like a way out
 //   fallen(batch, x, y, z, r, sky, squash, turned)   a block that fell from it, r half its width, lying at (x, y, z); caught between two walls, too
 // The paint is assets/models/land/bedrock.webp (tools/bedrock.py in the studio), 7 metres a square; the material's name in the batch is `bedrock`.
@@ -20,7 +21,8 @@ const soft = (x, z, s = 0) => { const i = floor(x), j = floor(z), u = x - i, v =
 
 // The colours of the beds, over the paint's own: cream for the hard ones, rose, clay and mauve for the soft.
 const lin = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c < 0.04 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }), BASE = lin('#c0b0a4'), over = (h) => lin(h).map((v, i) => v / BASE[i]);
-const HARD = ['#dfb88f', '#e8caa2', '#d4a07a', '#cf9474'].map(over), SOFT = ['#c4866a', '#b57766', '#c98e70', '#a96f66', '#cf9a78', '#b27a72', '#bd8266'].map(over), SHALE = ['#87595a', '#7b5560'].map(over);
+let HARD = ['#dfb88f', '#e8caa2', '#d4a07a', '#cf9474'].map(over), SOFT = ['#c4866a', '#b57766', '#c98e70', '#a96f66', '#cf9a78', '#b27a72', '#bd8266'].map(over), SHALE = ['#87595a', '#7b5560'].map(over);
+const DESERT = { HARD, SOFT, SHALE }; // the stone of a level that names none
 const S = 7; // metres a square of the paint
 
 /** The beds from the lowest up: { y0, y1, out: how far it stands out over his head, rough, tint over the rock's own paint, hard }. */
@@ -31,7 +33,8 @@ function bedsOf(lo, hi, seed, high) { // over `high` they grow thicker: seen fro
 }
 const lift = (x, z) => 1.1 * (soft(x * 0.04 + 3, z * 0.04 + 8, 5) - 0.5); // the beds are not quite level
 
-export function buildWalls(batch, { walls, sky, seed = 1, calm = null, sun = null, name = 'bedrock' }) {
+export function buildWalls(batch, { walls, sky, seed = 1, calm = null, sun = null, name = 'bedrock', stone: own_ = null, old = true, back: back_ = 1.9 }) {
+  ({ HARD, SOFT, SHALE } = own_ ? { HARD: own_.hard.map(over), SOFT: own_.soft.map(over), SHALE: own_.shale.map(over) } : DESERT); buildWalls.rims = [];
   if (!walls.length) return 0; let n = 0, du = 0, dv = 0, see = 1, face = null; const square = (x, z) => batch.part(`${name}@${floor(x / 48)}/${floor(z / 48)}`);
   const tri = (a, b, c, ta, tb, tc) => { // each corner: [x, y, z, how much sky]
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...N); if (l < 1e-4) return; n++; if (face && (face[2] || abs(N[1]) < 0.6 * l)) { N[0] = face[0] * 0.97 * l; N[1] = -0.24 * l; N[2] = face[1] * 0.97 * l; } const P = square((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3);
@@ -56,7 +59,7 @@ export function buildWalls(batch, { walls, sky, seed = 1, calm = null, sun = nul
     for (let q = 0; q < turns.length - 1; q++) {
       const A = turns[q], B = turns[q + 1], mid = read((A + B) / 2).w, prev = q ? read(A - 0.01).w : ring ? list[list.length - 1] : null, len = B - A, r = (s, c) => { const p = read(s); return some(floor(p.x * 13 + p.lo), floor(p.z * 13), c); };
       const put = (s, block, more = {}) => cols.push({ ...read(clamp(s, A + 0.002, B - 0.002)), nx: mid.n[0], nz: mid.n[1], ux: mid.u[0], uz: mid.u[1], block, jog: 0, ...more });
-      if (prev) { const p = read(A + 0.002), into_ = prev.n[0] * mid.u[0] + prev.n[1] * mid.u[1] > 0; cols.push({ ...p, nx: prev.n[0] + mid.n[0], nz: prev.n[1] + mid.n[1], ux: 0, uz: 0, block: some(p.x, p.z, 7), jog: 0, turn: into_ ? 'in' : 'out' }); } else put(A, 0.5, { end: list[0].on?.[0] ? -1 : -0.01 });
+      if (prev) { const p = read(A + 0.002), bow = 1 + prev.n[0] * mid.n[0] + prev.n[1] * mid.n[1] /* a wall may turn by any angle, not only square */, into_ = prev.n[0] * mid.u[0] + prev.n[1] * mid.u[1] > 0; cols.push({ ...p, nx: (prev.n[0] + mid.n[0]) / bow, nz: (prev.n[1] + mid.n[1]) / bow, ux: 0, uz: 0, block: some(p.x, p.z, 7), jog: 0, turn: into_ ? 'in' : 'out' }); } else put(A, 0.5, { end: list[0].on?.[0] ? -1 : -0.01 });
       const cuts = []; for (let t = 1.2 + 1.4 * r(A + 0.3, 1); t < len - 1.3;) { cuts.push(t); t += 2.2 + 4.2 * r(A + t, 2) ** 1.3; } const E = [min(0.5, len * 0.3), ...cuts, len - min(0.5, len * 0.3)];
       for (let i = 0; i < E.length - 1; i++) {
         const a = A + E[i], b = A + E[i + 1], v = r(a, 3), g = 0.05 + 0.16 * r(a, 4) ** 2, jog = (k) => (k > 0 && k < E.length - 1 ? 1 + floor(r(A + E[k], 13) * 9999) : 0);
@@ -80,7 +83,7 @@ export function buildWalls(batch, { walls, sky, seed = 1, calm = null, sun = nul
       let o = b.out + bay + b.rough * (own - 0.5) * 1.5 + (r.mid ? 0.10 : 0) - 0.055 * max(0, t - 3) + 0.10 * (some(c.x * 11, c.z * 11, (r.l ?? 0) * 3 + (r.mid ? 1 : 0)) - 0.5); if (r.rim) o -= 0.35;
       const near = clamp(0.16 * (b.out - 0.02) + 0.13 * (own - 0.5) + (r.mid ? 0.02 : 0), -0.15, 0.09), k = step(2.4, 3.3, t); o = min(mix(near, o, k), 0.13 + 0.5 * k); if (open) o -= mix(0.24, 0.62, k) * open; if (t < 0.35) o = max(o, 0.04 - t * 0.5); if (r.foot) o = 0.05;
       if (calm) { const q = step(calm[0] - 0.6, calm[0], y) * (1 - step(calm[1], calm[1] + 0.6, y)); o = mix(o, clamp(o, -0.14, 0.09), q); }
-      o = max(o, -1.9); if (c.end) o = abs(c.end) > 0.5 ? -0.9 : -2.4; const go = c.end ? c.end * 3.4 : c.jog && !r.foot ? (some(c.jog, (r.l ?? 0) * 2 + (r.mid ? 1 : 0), 17) - 0.5) * mix(0.4, 1.05, k) : 0, e = c.turn === 'out' ? o - 0.22 * (0.4 + some(c.x, r.l ?? 0, 19)) : c.turn === 'in' ? o + 0.10 : o;
+      o = max(o, -back_); if (c.end) o = abs(c.end) > 0.5 ? -0.9 : -2.4; const go = c.end ? c.end * 3.4 : c.jog && !r.foot ? (some(c.jog, (r.l ?? 0) * 2 + (r.mid ? 1 : 0), 17) - 0.5) * mix(0.4, 1.05, k) : 0, e = c.turn === 'out' ? o - 0.22 * (0.4 + some(c.x, r.l ?? 0, 19)) : c.turn === 'in' ? o + 0.10 : o;
       const S1 = light(c, t) * (0.72 + 0.28 * clamp(t / max(4, c.hi - c.lo)) ** 0.8) * (open ? 0.5 : 1) * (r.low && beds[r.l - 1]?.hard && !b.hard ? 0.8 : r.low && b.hard ? 0.6 : 1) * (r.foot ? 0.8 : 1);
       const p = [c.x + c.nx * e + c.ux * go, y, c.z + c.nz * e + c.uz * go, S1]; p.t = t; return p;
     };
@@ -90,15 +93,15 @@ export function buildWalls(batch, { walls, sky, seed = 1, calm = null, sun = nul
       const R = rows[i + 1], Q = rows[i]; du = 0.37 * ((R.l ?? 0) % 13); dv = 0.61 * ((R.l ?? 0) % 11); /* every bed its own piece of the paint */ const under = Q.high && R.low, v = under ? (R.b.out > Q.b.out ? 0.69 : 0.8) : 1, r0 = under || Q.foot ? R : Q, A = hue(r0, cols[j], v, a), E = hue(r0, cols[j1], v, e), Fc = hue(R, cols[j1], v, f), G = hue(R, cols[j], v, g), way = some(i + j * 3, j, 3) < 0.5;
       const slit = (c, k) => c.wide && [a, e, f, g][k][1] > c.y0 - 1 && [a, e, f, g][k][1] < c.y1 + 1; const flat = cols[j].turn ? cols[j1] : cols[j]; face = slit(cols[j], 0) || slit(cols[j], 3) || slit(cols[j1], 1) || slit(cols[j1], 2) ? [flat.nx, flat.nz, 1] : away(flat.nx, flat.nz) ? [flat.nx, flat.nz, 0] : null; // a crack's sides take the light of the wall they lie in: the sun's shadows are too coarse to shut them
       if (way) { tri(a, e, f, A, E, Fc); tri(a, f, g, A, Fc, G); } else { tri(a, e, g, A, E, G); tri(e, f, g, E, Fc, G); } face = null;
-      if (!under && !Q.foot && !R.b.hard && (R.mid || R.high) && a.t > 1.6 && g[1] - a[1] > 0.5) drips(way ? [a, f, g] : [e, f, g], g, f, (R.l ?? 0) * 100 + j + seed * 31, R.b.tint);
+      if (!own_ && !under && !Q.foot && !R.b.hard && (R.mid || R.high) && a.t > 1.6 && g[1] - a[1] > 0.5) drips(way ? [a, f, g] : [e, f, g], g, f, (R.l ?? 0) * 100 + j + seed * 31, R.b.tint);
     }
     // over the rim back to the land's own edge
-    const rim = net[rows.length - 1], cap = [1.08, 1.0, 0.9]; for (let j = 0; j < (ring ? M : M - 1); j++) { const j1 = (j + 1) % M, back = (c) => [c.e[0] - c.nx * 0.5, c.e[1] - 0.08, c.e[2] - c.nz * 0.5, 1]; const a = rim[j], b = rim[j1], e = back(cols[j]), f = back(cols[j1]); tri([...a.slice(0, 3), 1], [...b.slice(0, 3), 1], f, cap, cap, cap); tri([...a.slice(0, 3), 1], f, e, cap, cap, cap); }
+    const rim = net[rows.length - 1]; buildWalls.rims.push(rim.map((p, j) => ({ x: p[0], y: p[1], z: p[2], nx: cols[j].nx, nz: cols[j].nz, lo: cols[j].lo, end: !!cols[j].end }))); const cap = [1.08, 1.0, 0.9]; for (let j = 0; j < (ring ? M : M - 1); j++) { const j1 = (j + 1) % M, back = (c) => [c.e[0] - c.nx * 0.5, c.e[1] - 0.08, c.e[2] - c.nz * 0.5, 1]; const a = rim[j], b = rim[j1], e = back(cols[j]), f = back(cols[j1]); tri([...a.slice(0, 3), 1], [...b.slice(0, 3), 1], f, cap, cap, cap); tri([...a.slice(0, 3), 1], f, e, cap, cap, cap); }
     // where one walks before it: plates, small shelves, what has fallen, roots, here and there an old sign
     list.forEach((w, i) => { if (!w.walked || w.hi[0] - w.lo[0] < 3) return; const q = (c) => some(floor(w.a[0] * 13 + w.b[1] * 3), floor(w.a[1] * 13 + w.b[0] * 5), c), t = 0.25 + 0.5 * q(1), X = mix(w.a[0], w.b[0], t), Z = mix(w.a[1], w.b[1], t), y = mix(w.lo[0], w.lo[1], t), Fz = { ax: w.a[0], az: w.a[1], ux: w.u[0], uz: w.u[1], nx: w.n[0], nz: w.n[1], y }; if (q(0) > 0.5) return; const open = sky(X + w.n[0] * 0.5, y + 0.4, Z + w.n[1] * 0.5); see = clamp(open / 0.45, 0.25, 2.2);
       face = away(...w.n) ? [...w.n, 0] : null; /* and not what the wall before it was: plates in the sun stood dark as in the shade */ const flat = abs(w.lo[1] - w.lo[0]) < 0.05, straight = list[i - 1]?.n[0] === w.n[0] && list[i + 1]?.n[0] === w.n[0] && list[i - 1]?.n[1] === w.n[1] && list[i + 1]?.n[1] === w.n[1]; if (!straight) return;
       const kind = q(2), here = beds.find((b) => b.y1 > y + 1.2) ?? beds[0], tone = (here.hard ? SOFT[floor(q(15) * 6.99)] : here.tint).map((v) => v * (q(3) < 0.4 ? 0.74 : 1.10 + 0.16 * q(3)));
-      if (signs.length < 3 && flat && q(20) < 0.12 && !signs.some(([x, z]) => hypot(x - X, z - Z) < 34)) { sign(Fz, X, Z, y + 0.85, signs.length); signs.push([X, Z, ...w.n]); return; }
+      if (old && signs.length < 3 && flat && q(20) < 0.12 && !signs.some(([x, z]) => hypot(x - X, z - Z) < 34)) { sign(Fz, X, Z, y + 0.85, signs.length); signs.push([X, Z, ...w.n]); return; }
       if (kind < 0.42) plate(Fz, X, Z, y + 0.3 + 1.5 * q(4), 0.5 + 0.9 * q(5), 0.35 + 0.75 * q(6), 0.07 + 0.05 * q(7), tone, floor(q(8) * 9999), 0.62); else if (kind < 0.6) plate(Fz, X, Z, y + 0.4 + 1.5 * q(4), 0.9 + 1.4 * q(5), 0.12 + 0.12 * q(6), 0.09 + 0.03 * q(7), tone.map((v) => v * 1.12), floor(q(8) * 9999), 0.62);
       see = open / 0.9; if (q(9) < 0.6) for (let m = 0, K = 1 + floor(q(10) * 4); m < K; m++) { const r = 0.05 + 0.15 * some(q(11) * 999, m, 3) ** 2, off = 0.06 + r * 0.6 + 0.4 * some(q(11) * 999, m, 5) ** 2, u = 1.2 * (some(q(11) * 999, m, 4) - 0.5); stone(X + w.u[0] * u + w.n[0] * off, y + (w.lo[1] - w.lo[0]) / w.len * u, Z + w.u[1] * u + w.n[1] * off, r, floor(q(12) * 9999) + m, SOFT[floor(some(q(11) * 999, m, 6) * 6.99)]); }
       if (q(13) < 0.09) roots(Fz, X, Z, y + 3.3, floor(q(14) * 9999));

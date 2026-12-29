@@ -18,8 +18,8 @@ Renewed 2026-12-29, after the walk through all nine levels and the fourteen weap
 2. (Done 2026-12-29: the rock walls of the Canyon Queen's road and of Low Water.)
 3. (Done 2026-12-29: the back yard of the Canyon Queen.)
 4. (Done 2026-12-29: the locks of the harpoon gun, the coach gun and the sawn-off, the lamps that burnt the stone white,
-   Amber Lake's shore; the road up to the Canyon Queen.) Next small ones: Amber Lake's banks and the Silver Stair could take
-   the rock-wall beds.
+   Amber Lake's shore; the road up to the Canyon Queen; Amber Lake's bluff and the walls of the brewery's hill. The Silver
+   Stair was looked at and needs none.)
 5. Robin's eye on what is in the game since 2026-12-24: the outlaws, the blood and gunfire, the hand and the guns, the
    lamp oil and the harpoon gun.
 
@@ -61,6 +61,7 @@ Renewed 2026-12-29, after the walk through all nine levels and the fourteen weap
 | The Canyon Queen, four looks | `out\concepts-queen\`, `stage\lib\queen\` | four grand hotels, their lobbies, bridges, gardens and three canyons, for level 4 (Robin, 2026-12-26); 4, the old mansion, from Robin's words of 2026-12-27 | **Robin picked 4** (2026-12-27) |
 | Amber Lake, three looks | `out\concepts-lake\`, `stage\lib\lake\`; `tools\lake-shots\` | three lake villages with islands, bridges, a brewery and its copper hall, for level 5 (Robin, 2026-12-27) | **Robin picked 2, the village on stilts** (2026-12-27); built, see the next row |
 | Amber Lake, the level | `out\amber-lake\`, `stage\lib\amber\`; `tools\lake-light.mjs`, `stage\lake-names.html` | the lake that mirrors, the mountains, the village of painted houses on piles, the brewery's tower, birches, willows, firs, reeds, boats, smoke, the turning wheel | delivered to Wade, GD (2026-12-27); at most 792 000 triangles; waits for Robin's judgement; not measured on the weak laptop |
+| Amber Lake, the bluff and the hill's walls | `out\lake-bluff\` (`stage\lib\amber\bluff.js`, `quay.js`, with `stage\lib\land\walls.js`) | beds of cool grey stone round two sides of the village with turf, moss, creepers and ferns; the same stone in the hill's banks; 456 blocks with coping stones over the brewery's yard, 14 logs on the way up; 17 100 + 4 600 triangles | delivered 2026-12-29 | Robin's eye |
 | The town on the cliff, three looks | `out\concepts-cliff\`, `stage\lib\cliff\`; `tools\cliff-shots\` | three towns over a sea of cloud, seen from the cable cart, for the snow level (Robin, 2026-12-27) | **Robin likes 1, the town on stilts** (2026-12-27: "looks the best so far"), and wants a cart that goes into the mountain too | the cloud is far too heavy for the game as it is; the caves' insides are not drawn |
 | All Souls, three looks | `out\concepts-souls\`, `stage\lib\souls\`; `tools\souls-shots\` | three graveyards with their cathedral and three dungeons below, for level 9 (Robin, 2026-12-28) | shown 2026-12-28, **waits for Robin's pick** | after the pick: the place in Wade, GD's layout, six crypts each with a face, the light, Lazarus Pell |
 | Low Water, three looks | `out\concepts-lowwater\`, `stage\lib\lowwater\`; `tools\low-shots\` | three towns under three dams, dry and flooded, for level 8 (Robin, 2026-12-28) | shown 2026-12-28, **waits for Robin's pick** | after the pick: the town in Wade, GD's layout, the flood that moves, the harpoon gun, Enoch Tarr |
