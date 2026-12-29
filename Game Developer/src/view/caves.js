@@ -1,7 +1,7 @@
 // The rock inside a mountain: the walls, roofs and floors of the rooms and runs cut into it (land.caves, src/data/land.js).
 // Robin, 2026-12-27: "have caves going in the mountain and connect to different places". The rules know them as plain boxes
 // of air; here their sides are broken up into rough stone that never leans farther in than a hand or two. Wade, GD's
-// stand-in until Virgil, AD's.
+// stand-in: Virgil, AD's stone (assets/models/alpine/mine.js) is drawn in its place, and only its lids are left of it.
 
 import * as THREE from 'three';
 import { chill, skyLit } from './batch.js';

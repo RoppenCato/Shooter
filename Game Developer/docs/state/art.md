@@ -818,6 +818,11 @@ pavilion a painted ceiling and baskets of flowers. The tool is the one of Silver
 floor beside each. Triangles: 3 000 to 10 000 more in a room, the highest of 18 looks 641 000; a picture takes as long as before. Mine (Wade, GD): the driver's seat of the carriage stops a ball and a boot. The bot cleared the level in 11 games of 11. Picture: 274.
 In Silver Stair one bottle in the assay office stood in a tray of ore; it stands clear of it now.
 
+**The mine of Silver Stair in new stone** (Virgil, AD, 2026-12-29, commit 8dd4fce; `assets/models/alpine/mine.js`, `mine-NOTES.md`): the rock inside the mountain lies in pale, violet and dark blue layers, a vein of silver goes with him from the stair through the hall to the den, snow has fallen in under the shaft. It is worked out from `land.caves`, `mouths`, the doors
+and the lamps, so it follows a cave that moves; the floors are the rules' floors. The meshes are `batch:bedrock:mine:<part>`, so a ball marks them; `mine:shade` is seen by the sun only. My stand-in (`src/view/caves.js`) is not drawn any more. Deep inside, the pines, the clouds and the peaks are not drawn: the stair has 607 000 triangles and had 759 000, its foot 737 000
+and 874 000; elsewhere at most 23 000 more. A picture takes 0.3 to 0.6 ms longer (5.6 against 5.3 in the hall). The ore cart was ridden at full speed, 7 metres a second. **Open, with Virgil, AD:** beside the timbers at the mouth of the cart's tunnel one sees out through a gap for a second (x 38 and 42, z -1 to 2, y 51.6 to 54.3); it was there before, smaller.
+In the same drop Josiah Crane's bill in the rooms says 250 dollars, and the window behind the lodge's bar has no curtain. Picture: 275.
+
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
 

@@ -11,6 +11,7 @@ import { peaks } from './peaks.js';
 import { makeChurch } from './church.js';
 import { makePosts } from './signposts.js';
 import { makeRooms } from './rooms.js';
+import { makeMine } from './mine.js';
 import { noise, fold, some, sm, lerp, clamp, min, max, hypot, abs, floor } from './bits.js';
 
 /** How far a place lies from everything that is walked, or that has to meet the rock exactly (a mouth, the ore cart's way). */
@@ -53,6 +54,8 @@ export function makeAlpine({ renderer, skyLit, sunVector, air, paint, plans = {}
     // the church on the square, and the signposts where he has to choose
     const church = makeChurch({ paint }).build(level), posts = makePosts({ paint, skyLit }).build(S.posts, (x, y, z) => (L.caves ?? []).some(({ rect: r, y: a, top: b }) => x > r[0] && x < r[2] && z > r[1] && z < r[3] && y > a - 1 && y < b)); for (const q of [church, posts]) if (q) { group.add(q.group); own.push(q); }
     const rooms = makeRooms({ paint, plans }).build(level); if (rooms) { group.add(rooms.group); own.push(rooms); count.rooms = rooms.triangles; } // inside the houses (rooms.js)
-    return { group, count, skin: rooms?.parts ?? null, update(eye, here, t, gone, g) { sea.update(eye, t); church?.update(eye, t, g); rooms?.update(eye); }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
+    const mine = makeMine({ paint }).build(level, world); if (mine) { own.push(mine); count.mine = [mine.triangles, Math.round(mine.ms), mine.gates, mine.lamps]; } // inside the mountain (mine.js)
+    const outside = [...group.children.filter((o) => /^alpine:(rock|pines|sea|peaks|far)/.test(o.name) || o === far || o === sea.group)]; let lit = true; // not drawn deep in the mine
+    return { group, count, skin: rooms?.parts ?? null, update(eye, here, t, gone, g) { sea.update(eye, t); church?.update(eye, t, g); rooms?.update(eye); if (mine) { mine.update(eye); const day = mine.day(eye); if (day !== lit) { lit = day; for (const o of outside) o.visible = day; } } }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
   } };
 }
