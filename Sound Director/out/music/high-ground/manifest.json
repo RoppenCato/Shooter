@@ -1,0 +1,16 @@
+{
+  "name": "high-ground",
+  "title": "High Ground",
+  "place": "low-water",
+  "bpm": 124,
+  "bars": 64,
+  "beats": 4,
+  "loop_seconds": 123.871,
+  "sample_rate": 48000,
+  "loop_frames": 5945806,
+  "rendered": "2026-12-29",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "../../songs/game/high-ground.ogg",
+  "key": "song_low_water"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "no-flowers",
+  "title": "No Flowers",
+  "place": "all-souls",
+  "bpm": 88,
+  "bars": 50,
+  "beats": 4,
+  "loop_seconds": 136.3636,
+  "sample_rate": 48000,
+  "loop_frames": 6545455,
+  "rendered": "2026-12-29",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "../../songs/game/no-flowers.ogg",
+  "key": "song_all_souls_hill"
+}

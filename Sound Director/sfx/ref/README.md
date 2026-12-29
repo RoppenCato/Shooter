@@ -496,3 +496,17 @@ The layers, line by line, are in `sfx\wave-18-low-water\build.js`.
 | an outlaw's (`outlaw_step_stone`) | `steps\leather_1` to `6.flac`, `kenney\footstep_concrete_*`, `stone\stone_*`, `mine\bsb_1635.flac`, the spur from `rubberduck\keys_04`, `06`, `05`, `01.ogg` |
 | wet stone (`step_stone_wet`, `outlaw_step_stone_wet`) | the same, `library\step_wetsand_v_2.wav`, `splash_a_2`, `4.wav`, `ore\bsb_1385`, `1387.ogg` (drops) |
 | a landing (`land_stone`) | `steps\tile_2`, `3`, `5` to `8.flac`, `kenney\footstep_concrete_*`, `impactSoft_heavy_001` to `003.ogg`, `stone\stone_*`, `mine\bsb_1635.flac` |
+
+## `glass\ia_*.flac` (2026-12-29, wave 21)
+
+Windows and panes being smashed, twenty-six stretches cut from eight recordings, mono, 48 kHz: `ia_window_1`, `2` ("R28-13 Glass Windows Smashed"), `ia_window_3`, `4` ("R28-11 Glass Windows Break"), `ia_big_1` ("R28-12 Glass Windows Break"), all from "Red Library: Crashes",
+https://archive.org/details/Red_Library_Crashes ; `ia_big_2` ("Large pane of glass breaks"), `ia_hit_1` to `7`, `ia_tick_1` to `7` ("Small & medium glass breaking; many takes"), `ia_tonk_1` to `3`, `ia_pieces_1` to `3` ("Small glass breaks"), from "SSE Library: GLASS",
+https://archive.org/details/SSE_Library_GLASS . Internet Archive (USC cinema school and the Sunset Editorial collection), **CC0**. The whole files are in `work\ia-glass\` on this PC. The other items of the two libraries have doors, crashes of wood, metal and cars.
+
+| Sound (wave 21) | Built from |
+| --- | --- |
+| a window's first ball (`crack_pane`) | `glass\ia_tick_1` to `3` (the tick, and the crack that runs), `ia_tonk_1` to `3` (the sheet struck) |
+| a window blown out (`smash_pane`) | led by `glass\ia_window_1` to `4`, one each; the front `ia_hit_1`, `4`, `3`, `5`; the floor `ia_hit_2`, `7`, `3`, `ia_pieces_1`; the last pieces `ia_tick_4` to `7`; the frame `kenney\impactWood_medium_*` |
+| a big one (`smash_pane_big`) | `glass\ia_big_1` over `ia_window_1`, `ia_big_2` over `ia_window_3`, both slower; the rest as above |
+| the last piece (`pane_last`) | `glass\ia_tick_6`, `5`, `ia_hit_3` |
+| the church's air, since 2026-12-29 (`nave_air`) | `barn\bsb_0539.ogg` at a third of its speed, `water\tree_creak.flac`, `library\creak_b_1.wav` (the beams), `kenney\impactWood_medium_*`, `rubberduck\wood_hit_07.ogg` |

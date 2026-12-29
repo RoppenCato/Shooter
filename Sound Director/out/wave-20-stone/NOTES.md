@@ -5,9 +5,9 @@ Hank, SD, built 2026-12-28 and delivered 2026-12-29, asked by Wade, GD ("footste
 
 ## To listen
 
-`preview.mp3` (1:04), headphones, as loud as in the game: 0:00 the hotel's drive, four steps on earth, then on the paving · **0:07 a crypt: you walk, a man walks behind you to the left, you stop, he goes on for a bit** · 0:21 the lower
-dungeon, wet: you creep, a man comes · 0:31 the cathedral, and you jump off a step. From 0:41 each alone and louder: earth, boards, **stone**, wet stone; an outlaw on earth, on stone, on wet stone; the landing; the
-two rooms. On the phone page: the World tab, at the top. A phone shows the crack and the room, not the weight, and not who is left or right.
+`preview.mp3` (1:08), headphones, as loud as in the game: 0:00 the hotel's drive, four steps on earth, then on the paving · **0:07 a crypt: you walk, a man walks behind you to the left, you stop, he goes on for a bit** · 0:21 the lower
+dungeon, wet: you creep, a man comes · 0:31 the church, which is timber now, and you jump off a step. From 0:41 each alone and louder: earth, boards, **stone**, wet stone; an outlaw on earth, on stone, on wet stone; the landing; the
+three rooms. On the phone page: the World tab, at the top. A phone shows the crack and the room, not the weight, and not who is left or right.
 
 ## The sounds
 
@@ -21,9 +21,10 @@ Gain: the six-shooter's shot is 1.0. `game\wave-20-stone.json` has the gains and
 | `step_stone_wet` | 4 | 0.15 to 0.16 s | 19 KB | 0.141 | in the place of step_stone in the lower dungeon (`where` low), where the floor is wet but not under water |
 | `outlaw_step_stone_wet` | 4 | 0.15 to 0.17 s | 19 KB | 0.148 | in the place of outlaw_step_stone there |
 | `step_vault` | 2 | 0.89 to 0.96 s | 13 KB | 0.064 | what a vault gives back to a step: started with the step, the same moment, the same scale (a crouched one at a quarter), at the ear for his and placed for an outlaw's. The crypts, both dungeons, the cellar, a tunnel in the rock. No step in it |
-| `step_nave` | 2 | 2.12 to 2.22 s | 20 KB | 0.074 | the same in the cathedral, Pell's hall and a hall in the rock: the answer comes late and lasts more than 2 s |
+| `step_nave` | 2 | 2.12 to 2.22 s | 20 KB | 0.074 | the same in a hall in the rock: the answer comes late and lasts more than 2 s. Not in the church any more: that is step_church |
+| `step_church` | 2 | 1.08 to 1.12 s | 13 KB | 0.068 | **new 2026-12-29:** the same in the church of All Souls, which is timber: an answer of 1.1 s, warm. With step_planks or step_stone, whatever the floor is |
 
-**23 files, 124 KB in all**, a folder of its own; nothing in the first load. What was asked for is the first three (11 files, 51 KB); every one is about 5 KB, as `step_dirt`. The other four are my answer to "the wet lower dungeon", and the room.
+**25 files, 137 KB in all**, a folder of its own; nothing in the first load. What was asked for is the first three (11 files, 51 KB); every one is about 5 KB, as `step_dirt`. The other four are my answer to "the wet lower dungeon", and the room.
 
 ## Three questions, answered
 
@@ -35,7 +36,9 @@ Gain: the six-shooter's shot is 1.0. `game\wave-20-stone.json` has the gains and
 | Where he is | With each step |
 | --- | --- |
 | All Souls, `ward(g)` `crypt` and `low`; a tunnel in the rock (`caveAt(g)` 1); the hotel's cellar | `step_vault` |
-| All Souls, `ward(g)` `nave`; a hall in the rock (`caveAt(g)` 2) | `step_nave` |
+| a hall in the rock (`caveAt(g)` 2) | `step_nave` |
+| All Souls, the church (2026-12-29: timber, Robin's pick "The crooked church.") | `step_church`; the step itself is `step_planks` where the floor is boards |
+| All Souls, Pell's hall under the altar | `step_vault` |
 | under the open sky (the drive, the graves) | nothing |
 
 For his own: at the ear, at the step's own scale (1, a crouched one 0.25). **For an outlaw's: at the square root of the step's scale, and a third of its pan.** That is how a vault does it: a man far off is heard by his echo before he is heard by

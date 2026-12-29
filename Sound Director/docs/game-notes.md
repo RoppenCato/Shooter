@@ -143,7 +143,7 @@ file of the drums alone, to take his drum's place in the beat test.
 
 Robin, 2026-12-28: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main menu (main theme)".
 Everything else here is mine. Then: "Use the new songs, and archive the six older ones. Add them to the game" (Robin, 2026-12-28). The set for the game is `out\songs\`,
-where its notes say how each is played; the MP3 and what a song is: `out\music\<song>\`; the gain to start from is 0.26 for all nine.
+where its notes say how each is played; the MP3 and what a song is: `out\music\<song>\`; the gain to start from is 0.26 for all.
 
 | Place | Song | Home | Beats a minute | Length | Leads | OGG |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -156,6 +156,10 @@ where its notes say how each is played; the MP3 and what a song is: `out\music\<
 | Level 6, The Paper Circus | Paper Teeth | C minor, up to D minor | 120 | 2:08 | a clarinet, wooden bars (a xylophone), a trombone | 1921 KB |
 | Level 7, Silver Stair | Cold Iron | F minor, up to G minor | 108 | 2:13 | a horn; hammers on iron answer; a fiddle, a trumpet | 2056 KB |
 | The ranch | Porch Light | E minor and G major, up a step | 104 | 2:09 | a picked guitar, a whistle, a fiddle | 2025 KB |
+| Level 8, All Souls, the hill | No Flowers | G with a flat second, up a half-step | 88 | 2:16 | a lone fiddle, horns, a whistle, a bassoon; a spade and a bell answer | 1853 KB |
+| Level 8, under the ground | Knock Twice | B flat minor, up a half-step | 100 | 2:14 | a bassoon, a whistle, a xylophone; two knocks answer | 1768 KB |
+| Level 8, the church | Evensong | E flat minor, up a half-step | 112 | 2:09 | a church organ, a fiddle, a trumpet; a bell answers | 1737 KB |
+| Level 9, Low Water | High Ground | G sharp minor, up a step | 124 | 2:04 | a trumpet, a fiddle, low brass; kettle drums answer | 1886 KB |
 
 The Noon Train's song keeps to 100, the time of the wheels. In the Paper Circus the organ has the carousel (gone from 20 m) and the song has the rest (from 17 m, whole
 from 29 m).
@@ -753,7 +757,11 @@ on two floors, the cathedral over it. His lantern (F) is the light he can trust.
 Pell's `boss`: enter (when the lid is shut), creak (1.25 s before he is out), step, load, dark. Sounds: `out\wave-19-all-souls\`.
 
 **Low Water** (level 9, built after All Souls; the plan is `docs\plan-two-levels.md`): a dry town under a timber dam; he burns fuses, the dam breaks while he stands on it, and he goes back over the flooded roofs in a scow; Enoch Tarr dives, opens sluices, and has the harpoon gun. Sounds: `out\wave-18-low-water\`.
-**The two songs wait for Robin's pick** (three candidates each); until then neither level has a song from me.
+**Their songs** (Robin, 2026-12-29, in Virgil, AD's chat: "The songs for all souls are all good. Can we use them in differebt places or sometjing? For low water - C"): `song_all_souls_hill` No Flowers, `song_all_souls_under` Knock Twice, `song_all_souls_church` Evensong, `song_low_water` High Ground, with
+`flood_from` for the scow. The places are Wade, GD's; where the organ is heard and where a song is, `out\songs\NOTES.md`. **Their looks** (Robin, the same day): "The crooked church.", black timber, all leaning, a pit in the earth below; "The scaffold.", grey boards, a dam of logs.
+The church's sounds are timber since then (`nave_air`, `organ_loft`, `organ_stop`, `step_church`); what is below waits for Virgil, AD's answer.
+
+**The windows** (Wade, GD, 2026-12-29): the first ball makes a hole with cracks (`crack_pane`), the second throws the glass out (`smash_pane`; over 2 square metres `smash_pane_big`): pieces land after 0.4 to 0.7 s and break again; now and then a last piece 0.2 to 0.7 s later (`pane_last`, started as it lands). Sounds: `out\wave-21-glass\`.
 
 **`wave-19-all-souls` is in the game** (Wade, GD's f1de9ab, 2026-12-28, pushed), played as its notes say: the organ through a low-pass of 700 Hz outside the cathedral; the rest at 0.45 while the breath lasts; `coffin_open` from its own place round the player. He read every sound but `keys_ring` in the game's log
 (the turnkey saw him first). The song's slot is empty until Robin picks: none while the organist plays and for 6 s after he falls, a third as loud while Pell is in a coffin. With the pick go two files: the song at full length, and `organ_loft` with its tune.

@@ -5,5 +5,6 @@
   "step_stone_wet": { "target": -19, "max": 0.25, "even": true, "use": "in the place of step_stone in the lower dungeon (`where` low), where the floor is wet but not under water" },
   "outlaw_step_stone_wet": { "target": -18.5, "max": 0.25, "even": true, "use": "in the place of outlaw_step_stone there" },
   "step_vault": { "target": -24, "max": 1.2, "even": true, "use": "what a vault gives back to a step: started with the step, the same moment, the same scale (a crouched one at a quarter), at the ear for his and placed for an outlaw's. The crypts, both dungeons, the cellar, a tunnel in the rock. No step in it" },
-  "step_nave": { "target": -25, "max": 2.8, "even": true, "use": "the same in the cathedral, Pell's hall and a hall in the rock: the answer comes late and lasts more than 2 s" }
+  "step_nave": { "target": -25, "max": 2.8, "even": true, "use": "the same in a hall in the rock: the answer comes late and lasts more than 2 s. Not in the church any more: that is step_church" },
+  "step_church": { "target": -25, "max": 1.9, "even": true, "use": "the same in the church of All Souls, which is timber: an answer of 1.1 s, warm. With step_planks or step_stone, whatever the floor is" }
 }

@@ -2,7 +2,7 @@
   "name": "step_nave",
   "category": "wave-20-stone",
   "gain": 0.074,
-  "use": "the same in the cathedral, Pell's hall and a hall in the rock: the answer comes late and lasts more than 2 s",
+  "use": "the same in a hall in the rock: the answer comes late and lasts more than 2 s. Not in the church any more: that is step_church",
   "variations": [
     {
       "file": "step_nave_1.wav",

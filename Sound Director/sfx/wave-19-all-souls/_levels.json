@@ -21,13 +21,13 @@
     "target": -25,
     "max": 28.1,
     "loop": true,
-    "use": "the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice"
+    "use": "the church: a high still room of leaning timber, a beam groans every eight seconds or so. Not Pell's hall under it (cata_air there: a creak must be his lid). A loop of 28 s with one side: play it twice"
   },
   "organ_loft": {
     "target": -8,
     "max": 60,
     "loop": true,
-    "use": "the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6"
+    "use": "the organist, until he falls: a loop of whole bars with the church in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6"
   },
   "organ_stop": {
     "target": -1,

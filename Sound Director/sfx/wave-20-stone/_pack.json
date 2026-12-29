@@ -1,5 +1,5 @@
 {
  "about": "what tools\\sfx-small.js does with this set: [rate, quality] for single sounds",
  "single": [32000, "3"],
- "own": { "step_vault": [16000, "3"], "step_nave": [16000, "2"] }
+ "own": { "step_vault": [16000, "3"], "step_nave": [16000, "2"], "step_church": [16000, "2"] }
 }

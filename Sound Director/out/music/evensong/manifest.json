@@ -1,0 +1,16 @@
+{
+  "name": "evensong",
+  "title": "Evensong",
+  "place": "all-souls",
+  "bpm": 112,
+  "bars": 60,
+  "beats": 4,
+  "loop_seconds": 128.5714,
+  "sample_rate": 48000,
+  "loop_frames": 6171429,
+  "rendered": "2026-12-29",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "../../songs/game/evensong.ogg",
+  "key": "song_all_souls_church"
+}

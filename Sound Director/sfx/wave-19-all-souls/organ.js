@@ -1,21 +1,21 @@
 #!/usr/bin/env node
-// The organist up in the loft (Hank, SD, 2026-12-28; mine).   node sfx\wave-19-all-souls\organ.js [song]      the song whose tune he plays (music\ride\all-souls-a, -b or -c.js)
+// The organist up in the loft (Hank, SD, 2026-12-28; mine).   node sfx\wave-19-all-souls\organ.js [song]      the song whose tune he plays (music\ride\<song>.js, its `organ` block; all-souls-church, Evensong)
 // Real pipes: "VSCO 2 Community Edition", Versilian Studios, CC0 1.0 (music\samples\README.md). He plays the level's own song, slowly, so that it is heard from the foot of the hill
-// long before he is seen: `organ_loft`, a loop of whole bars with the cathedral in it. `organ_stop`: he is hit, he goes down over the keys, and the bellows run out of wind.
+// long before he is seen: `organ_loft`, a loop of whole bars with the church in it. `organ_stop`: he is hit, he goes down over the keys, and the bellows run out of wind.
 'use strict';
 const P = require('../_parts.js'), { K, finish, wrap, ride } = P, B = require('../../music/_band.js'), OUT = 'work/sfx/wave-19-all-souls', BAND = require('../../music/samples/band/band.json');
 const pipe = (set, m, ms) => { const f = 440 * Math.pow(2, (m - 69) / 12); let e = BAND[set][0]; for (const o of BAND[set]) if (Math.abs(Math.log2(o.hz / f)) < Math.abs(Math.log2(e.hz / f))) e = o; const k = f / e.hz; return K.fade(K.cut(K.rate(K.load('music/samples/band/' + e.file), k), 0, ms), 35, Math.min(220, ms / 3)); };
-// the cathedral: 4.5 s, its first answer after a tenth of a second; heard from the floor, so the room is nearly as loud as the pipes
-const cathedral = (x, db) => { const ms = 5200, ir = (s, from) => K.shape(K.glide(K.noise(ms, 'white', s), from, 280, 'lp', 0.7), 60, 0, ms * 0.36), wet = K.convolve(x, ir(2101, 3200)), g = K.toDb(K.rms(x)) - K.toDb(K.rms(wet)); return K.mix([[x, 0, 0], [wet, 85, g + db]], x.length / 48 + ms); };
-const name = process.argv[2] || 'all-souls-a', S = require('../../music/ride/' + name + '.js').organ;      // { beat (ms), tune: ['bb3:1 ...'], ch: 'Bbm F', per }
+// the church, of black timber (Robin's pick, 2026-12-29): 2.4 s, warm, its first answer after a twentieth of a second; heard from the floor. Until then it was a cathedral of stone, 4.5 s
+const church = (x, db) => { const ms = 2900, ir = (s, from) => K.shape(K.glide(K.noise(ms, 'white', s), from, 320, 'lp', 0.7), 35, 0, ms * 0.38), wet = K.convolve(x, ir(2101, 2500)), g = K.toDb(K.rms(x)) - K.toDb(K.rms(wet)); return K.mix([[x, 0, 0], [wet, 50, g + db]], x.length / 48 + ms); };
+const name = process.argv[2] || 'all-souls-church', S = require('../../music/ride/' + name + '.js').organ;      // { beat (ms), tune: ['bb3:1 ...'], ch: 'Bbm F', per }
 const beat = S.beat, per = S.per, bars = S.tune.length, L = [], chords = S.ch.split(' ');
 const PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, root = (c) => (PC[c[0]] + (c[1] === '#' ? 1 : c[1] === 'b' ? 11 : 0)) % 12, third = (c) => (/m$/.test(c) ? 3 : 4);
 S.tune.forEach((b, i) => { let u = 0; for (const t of b.trim().split(/\s+/)) { const [n, d] = t.split(':'), len = Number(d); if (n !== 'r') L.push([pipe('organ_full', B.midi(n) + (S.up || 0), len * beat * 0.97 + 120), (i * per + u) * beat, 0]); u += len; } if (Math.abs(u - per) > 1e-6) throw new Error('organ, bar ' + (i + 1) + ': ' + u); });
 let now = S.hands || [58, 53]; chords.forEach((c, i) => { const parts = c.split('/'); parts.forEach((q, h) => { const len = per / parts.length, pcs = [root(q), root(q) + third(q), root(q) + 7].map((x) => x % 12), taken = []; now = now.map((m) => { for (let d = 0; d < 7; d++) for (const x of [m - d, m + d]) if (pcs.includes(((x % 12) + 12) % 12) && !taken.includes(x)) { taken.push(x); return x; } return m; });
   for (const m of now) L.push([pipe('organ_full', m, len * beat + 160), (i * per + h * len) * beat, -7]); L.push([pipe('organ_pedal', 36 + ((root(q) - 0) % 12), len * beat + 160), (i * per + h * len) * beat, -5]); }); });
-const LEN = bars * per * beat, dry = K.lp(K.hp(K.mix(L), 45), 6500), loft = K.norm(wrap(cathedral(dry, -2), LEN), -1);
+const LEN = bars * per * beat, dry = K.lp(K.hp(K.mix(L), 45), 6500), loft = K.norm(wrap(church(dry, -4), LEN), -1);
 require('fs').mkdirSync(OUT, { recursive: true }); K.save(OUT + '/organ_loft_1.wav', loft); console.log(`organ_loft: ${name}'s tune, ${bars} bars, ${(LEN / 1000).toFixed(1)} s, rms ${K.toDb(K.rms(loft)).toFixed(1)}`);
 // He goes down on them: both arms, a fistful of keys (0), and his foot on the pedal; one arm slides off (0.5); then nobody treads the bellows: it sinks and dies (from 1.1 s)
 const c0 = chords[0].split('/')[0], r0 = 48 + root(c0), fist = [r0 + 1, r0 + 2, r0 + 4, r0 + 6, r0 + 7, r0 + 11, r0 + 13], M = fist.map((m, i) => [pipe('organ_full', m, i > 3 ? 620 + 60 * i : 3300), i * 9, -2 - (i % 3)]); M.push([pipe('organ_pedal', 36 + root(c0) + 1, 3300), 20, 0], [K.lp(P.hit('kenney/impactWood_heavy_002.ogg', 260, 0.6, 200), 1400), 0, -8], [P.thud(1, 300, 0.6, 500), 10, -8], [K.lp(P.hit('kenney/impactPlank_medium_002.ogg', 300, 0.55, 220), 1500), 640, -8]);
 const played = K.mix(M, 3300), sink = new Float32Array(K.n(4200)); let p = 0; for (let i = 0; i < sink.length && p < played.length - 2; i++) { const t = i / 48, sag = t < 1100 ? 0 : (t - 1100) / 2100, k = Math.floor(p); sink[i] = (played[k] + (played[k + 1] - played[k]) * (p - k)) * Math.max(0, 1 - sag * 1.05); p += t < 1100 ? 1 : Math.max(0.6, 1 - 0.2 * sag * sag - 0.05 * sag); }
-K.save(OUT + '/organ_stop_1.wav', finish(cathedral(K.lp(sink, 5200), -3), 5200, -40, 900, 45)); console.log('organ_stop done');
+K.save(OUT + '/organ_stop_1.wav', finish(church(K.lp(sink, 5200), -5), 5200, -40, 900, 45)); console.log('organ_stop done');

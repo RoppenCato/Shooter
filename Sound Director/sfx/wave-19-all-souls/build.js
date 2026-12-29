@@ -46,12 +46,15 @@ function deep() {
   const things = room(K.mix(L, LEN), 2225, 3400, 2000, 240, 110, -4, 3600), bed = fold(ride(K.mix([[even(hum, -27), 0, 0], [even(clip(air, LEN + f), -27), 0, 1], [even(water, -27), 0, -3]], LEN + f), [[0, -4], [5000, 0], [10500, -7], [16000, -1], [21500, -8], [26000, -2], [28000, -4], [31000, -1.5]]), LEN, f);
   return K.norm(K.mix([[bed, 0, 0], [K.gain(wrap(things, LEN), -K.toDb(K.peakOf(things).peak) - 13), 0, 0]], LEN), -1);
 }
-// The cathedral: how large it is, is what one hears. Air that hangs, a pane that ticks in its lead, a bench that settles a long way off, and each of them for four seconds in the roof.
+// The church (2026-12-29: Robin picked "The crooked church.": black timber, storey on storey, all of it leaning and held up by whole trunks; until then this was a cathedral of stone). High and still, but it is wood and it stands
+// askew: every eight seconds or so a beam takes the weight from another, a long way up. Wood gives back about half as long as stone, and no hiss. Not for Pell's hall: there a creak must be his lid and nothing else (cata_air there).
+const church = (x, seed, db, extra) => room(x, seed, 2500, 1900, 300, 55, db, extra || 1700);
 function naveAir() {
-  const LEN = 28000, f = 3500, hang = K.wobble(K.noise(LEN + f, 'brown', 1961), 0.22, 0.5, 1962), low = K.norm(K.lp(K.hp(K.peak(hang, 74, 7, 1.4), 60), 340), 0), high = K.lp(K.hp(K.rate(K.cut(load(AIR), 1000, 14800), 0.45), 200), 1200);
-  const L = [[K.hp(hit('glass/bsb_0487.ogg', 60, 0.62, 40), 900), 3100, -17], [K.hp(hit('glass/bsb_0487.ogg', 60, 0.66, 40), 900), 3420, -22], [K.lp(hit('rubberduck/wood_hit_07.ogg', 220, 0.6, 150), 1500), 9800, -6], [K.lp(hit('kenney/impactWood_medium_003.ogg', 160, 0.5, 120), 1300), 17200, -9], [K.lp(hit('kenney/impactWood_medium_001.ogg', 160, 0.56, 120), 1300), 17620, -14], [K.hp(hit('glass/bsb_0487.ogg', 60, 0.6, 40), 900), 23300, -19]];
-  const things = nave(K.mix(L, 24500), 1965, 0, 5000), bed = fold(ride(K.mix([[even(low, -27), 0, 0], [K.peak(even(clip(high, LEN + f), -27), 520, 4, 0.8), 0, 3]], LEN + f), [[0, -2], [7000, 0], [15000, -3], [22000, -0.5], [28000, -2], [31500, -1]]), LEN, f);
-  return K.norm(K.mix([[bed, 0, 0], [K.gain(wrap(things, LEN), -K.toDb(K.peakOf(things).peak) - 13), 0, 0]], LEN), -1);
+  const LEN = 28000, f = 3500, hang = K.wobble(K.noise(LEN + f, 'brown', 1961), 0.22, 0.5, 1962), low = K.norm(K.lp(K.hp(K.peak(hang, 104, 7, 1.4), 70), 380), 0), high = K.lp(K.hp(K.rate(K.cut(load(AIR), 1000, 14800), 0.45), 200), 1200);
+  const groan = (from, len, r) => K.norm(K.lp(K.hp(part('barn/bsb_0539.ogg', from, len, r, len * 0.3, len * 0.45), 110), 1500), 0), strain = (from, len, r) => K.norm(K.lp(K.hp(part('water/tree_creak.flac', from, len, r, len * 0.15, len * 0.4), 150), 1800), 0), hull = (i, len, r) => K.norm(K.lp(part('library/creak_b_' + i + '.wav', 0, len, r, 40, len * 0.4), 1900), 0);
+  const L = [[groan(13440, 1500, 0.34), 2600, -2], [K.lp(hit('kenney/impactWood_medium_003.ogg', 160, 0.5, 120), 1300), 4150, -8], [hull(1, 1500, 0.55), 9700, -6], [K.lp(hit('rubberduck/wood_hit_07.ogg', 220, 0.6, 150), 1500), 10900, -9], [strain(900, 2200, 0.62), 16400, -3], [K.hp(hit('glass/bsb_0487.ogg', 60, 0.62, 40), 900), 21200, -19], [groan(3130, 1100, 0.3), 23400, -6], [K.lp(hit('kenney/impactWood_medium_001.ogg', 160, 0.56, 120), 1300), 24300, -12]];
+  const things = church(K.mix(L, 25500), 1965, 0, 3000), bed = fold(ride(K.mix([[even(low, -27), 0, 0], [K.peak(even(clip(high, LEN + f), -27), 520, 4, 0.8), 0, 3]], LEN + f), [[0, -2], [7000, 0], [15000, -3], [22000, -0.5], [28000, -2], [31500, -1]]), LEN, f);
+  return K.norm(K.mix([[bed, 0, 0], [K.gain(wrap(things, LEN), -K.toDb(K.peakOf(things).peak) - 11), 0, 0]], LEN), -1);
 }
 // A crow that something has woken, somewhere among the yews: one call; two; one and its wings going.
 function crow(v) {

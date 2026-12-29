@@ -60,11 +60,13 @@ function landStone(v) {
 const dull = (x, lpHz, hpHz) => K.lp(K.hp(x, hpHz), lpHz);
 const vault = (v) => finish(K.echo(dull(his(v === 1 ? 2 : 3), 5200, 230), { seed: 2340 + v, returns: [[9, -5, 3600], [16, -7, 3000], [23 + 2 * v, -8, 2600], [37, -11, 2200], [52 + 3 * v, -13, 1900]], tail: { startMs: 14, fallMs: 1400, db: -7, fromHz: 3000, toHz: 520, riseMs: 18 } }), 5000, -46, 200, 200);
 const nave = (v) => finish(K.echo(dull(his(v === 1 ? 1 : 2), 4600, 230), { seed: 2350 + v, returns: [[43, -8, 2600], [71 + 4 * v, -10, 2200], [96, -12, 1900], [131 + 5 * v, -13, 1600]], tail: { startMs: 48, fallMs: 3400, db: -7, fromHz: 2600, toHz: 420, riseMs: 70 } }), 4200, -44, 500, 200);
+// The church of All Souls, since 2026-12-29 (Robin's pick: "The crooked church."): black timber, high and askew. Wood gives back half as long as stone, warmer and without a hard edge: 1.7 s to nothing. With step_planks or with step_stone.
+const church = (v) => finish(K.echo(dull(his(v === 1 ? 1 : 2), 3000, 200), { seed: 2360 + v, returns: [[24, -8, 2100], [41 + 3 * v, -10, 1800], [63, -12, 1500], [88 + 4 * v, -14, 1300]], tail: { startMs: 28, fallMs: 1700, db: -7, fromHz: 2000, toHz: 420, riseMs: 45 } }), 3200, -44, 350, 180);
 
 const SOUNDS = {
   step_stone: { count: 4, make: stepStone }, outlaw_step_stone: { count: 4, make: outlawStone }, land_stone: { count: 3, make: landStone },
   step_stone_wet: { count: 4, make: stepWet }, outlaw_step_stone_wet: { count: 4, make: outlawWet },
-  step_vault: { count: 2, make: vault }, step_nave: { count: 2, make: nave },
+  step_vault: { count: 2, make: vault }, step_nave: { count: 2, make: nave }, step_church: { count: 2, make: church },
 };
 module.exports = { SOUNDS };
 if (require.main === module) P.run(SOUNDS, OUT);

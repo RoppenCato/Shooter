@@ -23,9 +23,9 @@ Gain: the six-shooter's shot is 1.0. `game\wave-19-all-souls.json` has the gains
 | `graves_air` | 1 | 28.00 s | 90 KB | 0.065 | All Souls, out of doors: the hill at night, wind in the yews, boughs that squeak. A loop of 28 s with one side: play it twice |
 | `cata_air` | 1 | 28.00 s | 84 KB | 0.066 | the crypts and the upper dungeon: a draught from deep in that comes and goes, drops. A loop of 28 s with one side: play it twice, in the place of graves_air |
 | `deep_air` | 1 | 28.00 s | 85 KB | 0.111 | the lower dungeon, the old prison: lower, wider, wet; black water, a chain. A loop of 28 s with one side: play it twice, in the place of cata_air |
-| `nave_air` | 1 | 28.00 s | 82 KB | 0.073 | the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice |
-| `organ_loft` | 1 | 40.96 s | 174 KB | 0.376 | the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6 |
-| `organ_stop` | 1 | 3.60 s | 16 KB | 0.913 | the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m |
+| `nave_air` | 1 | 28.00 s | 82 KB | 0.054 | the church: a high still room of leaning timber, a beam groans every eight seconds or so. Not Pell's hall under it (cata_air there: a creak must be his lid). A loop of 28 s with one side: play it twice |
+| `organ_loft` | 1 | 38.40 s | 159 KB | 0.38 | the organist, until he falls: a loop of whole bars with the church in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6 |
+| `organ_stop` | 1 | 3.26 s | 15 KB | 0.872 | the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m |
 | `crow_far` | 3 | 0.90 to 1.46 s | 20 KB | 0.073 | the hill: a crow in the dead trees. One every 20 to 50 s, placed 20 m or more away, reach 25 m |
 | `gate_far` | 3 | 1.07 to 1.53 s | 23 KB | 0.096 | the hill: an iron gate moves in the wind. One every 15 to 35 s, placed at a crypt's gate or the yard's, reach 40 m |
 | `stone_shift` | 3 | 1.25 to 1.49 s | 26 KB | 0.141 | the crypts and the upper dungeon: a stone moves. One every 25 to 50 s, placed 6 to 12 m off where he is not looking, reach 12 m. Not within 5 s of a man who rises: it must stay a stone |
@@ -52,8 +52,19 @@ Gain: the six-shooter's shot is 1.0. `game\wave-19-all-souls.json` has the gains
 | `oil_burn` | 1 | 5.00 s | 26 KB | 0.502 | lamp oil burning on stone or earth. A loop of 5 s, placed, reach 12 m, while it burns; down over the last half second, with oil_out |
 | `oil_out` | 1 | 0.47 s | 5 KB | 0.168 | the oil has burnt out. Placed, reach 10 m |
 
-**55 files, 1023 KB in all**, a folder of its own, fetched when the level opens; nothing in the first load. That is more than the 0.5 MB I aim at and less than Silver Stair (1091) and the train (1120): four
-airs (341 KB) for four kinds of place, and the organ (174 KB). If it must shrink: `deep_air` out (the prison then uses `cata_air`), 85 KB.
+**55 files, 1006 KB in all**, a folder of its own, fetched when the level opens; nothing in the first load. That is more than the 0.5 MB I aim at and less than Silver Stair (1091) and the train (1120): four
+airs (341 KB) for four kinds of place, and the organ (159 KB). If it must shrink: `deep_air` out (the prison then uses `cata_air`), 85 KB.
+
+## The church is timber (2026-12-29)
+
+Robin picked the look (2026-12-29, in Virgil, AD's chat): "The crooked church.": black timber, roof over roof, all of it leaning. Three files changed, same names, new gains; mine until he has heard them:
+
+- **`nave_air`:** no longer a hall of stone. High and still, and every eight seconds or so a beam groans as it takes the weight from another.
+- **`organ_loft`, `organ_stop`:** the same organ in a wooden room: 2.4 s to nothing where it was 4.5, warmer. It plays Evensong's tune.
+- **A boot in the church:** `step_church` (new, in `wave-20-stone`) in the place of `step_nave`.
+- **Pell's hall under the altar wants `cata_air` and `step_vault` now, not the church's.** A creak in there must be his lid and nothing else. (Your `ward(g)` says `nave` for both; the hall is where `p.y < e.floor - 1.5`.)
+
+Not changed: what is below. The founders' lid, the slab, the gates and the chains are stone and iron until Virgil, AD says which of them became wood or earth.
 
 ## Your events
 
@@ -72,8 +83,8 @@ airs (341 KB) for four kinds of place, and the organ (174 KB). If it must shrink
 **Where a creak comes from** can only be heard as well as it is placed. All of it lies between 0.5 and 4 kHz and has many small ticks, which is what an ear needs. With Three.js: `panner.panningModel = 'HRTF'` for this one sound tells front
 from back on headphones; plain left and right does not. And let the song go down to a third while he is gone.
 
-**The organist** plays `organ_loft`: 16 bars, 41 s, the tune of song A (Knock Twice), broad, on a real organ with the cathedral in it. He plays the tune of whichever song Robin picks: `sfx\wave-19-all-souls\organ.js <song>` makes it, same file name.
-**While he plays, no song in the cathedral**: down to nothing as the player comes in at the doors, and it stays down until he falls. Then the stillness for a few seconds, then the song. It is the same key, but not the same speed: the two never at once above a tenth.
+**The organist** plays `organ_loft`: 16 bars, 38 s, on a real organ with the church in it. **Changed on 2026-12-29:** it is the tune of Evensong now, broad and an octave down, since that is the church's song (Robin, 2026-12-29: "The songs for all souls are all good"); it was Knock Twice's. Same file names, new gains: take `organ_loft_1.ogg`, `organ_stop_1.ogg` and the list again.
+**While he plays, no song in the church**, and none wherever he is heard: the places are in a table in `out\songs\NOTES.md`. He falls, 6 s of stillness, then Evensong from its first bar.
 
 Not made, since we have them: the drowned gallery's steps (`step_water`, the lake's), the lever (`lever_throw`), the bars it lifts (`gate_chains`), a bolt (`bolt_draw`), a match for a wall lamp (the lamps'). An owl from the ranch (`barn_owl`) would suit the yews.
 
@@ -94,7 +105,7 @@ Nothing downloaded for this set but the organ's notes (VSCO 2 Community Edition,
 
 ```
 node sfx\wave-19-all-souls\build.js
-node sfx\wave-19-all-souls\organ.js all-souls-a
+node sfx\wave-19-all-souls\organ.js all-souls-church
 copy work\sfx\wave-19-all-souls\*.wav out\wave-19-all-souls\
 node tools\sfx-level.js out\wave-19-all-souls sfx\wave-19-all-souls\_levels.json --weighted --anchor out\wave-1-guns\revolver_shot_1.wav:1.0
 node tools\sfx-ogg.js out\wave-19-all-souls

@@ -147,7 +147,24 @@
         103,
         10
       ],
-      "event": "the same in the cathedral, Pell's hall and a hall in the rock: the answer comes late and lasts more than 2 s",
+      "event": "the same in a hall in the rock: the answer comes late and lasts more than 2 s. Not in the church any more: that is step_church",
+      "rate": 16000
+    },
+    "step_church": {
+      "files": [
+        "step_church_1.ogg",
+        "step_church_2.ogg"
+      ],
+      "gain": 0.068,
+      "seconds": [
+        1.118,
+        1.08
+      ],
+      "peak_ms": [
+        9,
+        10
+      ],
+      "event": "the same in the church of All Souls, which is timber: an answer of 1.1 s, warm. With step_planks or step_stone, whatever the floor is",
       "rate": 16000
     }
   }

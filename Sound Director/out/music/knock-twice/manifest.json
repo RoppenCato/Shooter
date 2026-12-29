@@ -1,0 +1,16 @@
+{
+  "name": "knock-twice",
+  "title": "Knock Twice",
+  "place": "all-souls",
+  "bpm": 100,
+  "bars": 56,
+  "beats": 4,
+  "loop_seconds": 134.4,
+  "sample_rate": 48000,
+  "loop_frames": 6451200,
+  "rendered": "2026-12-29",
+  "seamless": true,
+  "gain": 0.26,
+  "file": "../../songs/game/knock-twice.ogg",
+  "key": "song_all_souls_under"
+}
