@@ -2,11 +2,12 @@
 //   geometry = recut(T, geometry, { near, warp, holes })   his triangles in, fewer and bigger ones out; where `near` says 0 nothing moves; holes: boxes cut out of it
 //   material = snowRock(T, skyLit, shade)             shade: from farShade below, one shadow picture for all that the game's own does not reach
 // The rule of the snow, in words: it lies where a face looks up by more than a third (its normal's y over 0.33); a slow noise along the wall moves that line up and
-// down by a fifth, so on a slope bare rock shows through. On a steep wall (n.y under 0.2) none hangs free: only thin lines on the edge of a course.               Virgil, AD, 2026-12-27.
+// down by a fifth, so on a slope bare rock shows through. Round the town (`town`, within some 70 m to the west and 100 to the other sides: by the place, not by how far he stands from it, or it would creep as he rides up), on a face steeper than a roof, it lies on the ledges of the wall: a firm lower edge, a ragged
+// upper one, the thicker the more the face leans back; so none hangs in blades or drops. On a steep wall (n.y under 0.2) none hangs free: only thin lines on the edge of a course.               Virgil, AD, 2026-12-27.
 import { noise, some, sm, lerp, min, max, floor, hypot, abs } from './bits.js';
 
 /** The colours, as painted: the rock's bands [colour, about how many metres], the snow in light, the snow's hollows, the dark that runs down the wall. */
-export const ROCK = { bands: [['#8a7d7f', 9], ['#75697a', 6], ['#968783', 8], ['#6a6072', 5], ['#80747a', 11], ['#a08f86', 3]], snow: '#eef2fb', hollow: '#d3dcee', dark: '#4d4a5e' };
+export const ROCK = { bands: [['#8a7d7f', 9], ['#75697a', 6], ['#968783', 8], ['#6a6072', 5], ['#80747a', 11], ['#a08f86', 3]], snow: '#eef2fb', hollow: '#d3dcee', dark: '#4d4a5e', town: [22, 45, 5] };
 
 /** What is left of a flat piece (corners [x, y, z, sky]) when the box [x0, y0, z0, x1, y1, z1] is cut out of it: pieces of it, or the piece itself. */
 function outside(poly, B) {
@@ -45,7 +46,7 @@ export function farShade(T, renderer, objects, sun, o = {}) {
 
 function strip(T, list, seed = 5) { const N = 512, SPAN = 420, from = -80, d = new Uint8Array(N * 4), c = new T.Color(); let i = 0, q = seed, last = -1; const r = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; while (i < N) { let p = floor(r() * list.length); if (p === last) p = (p + 1) % list.length; last = p; const [h, t] = list[p], n = max(1, Math.round(((t * (0.6 + 0.8 * r())) / SPAN) * N)); c.set(h); for (let j = 0; j < n && i < N; j++, i++) { d[i * 4] = Math.round(c.r ** (1 / 2.2) * 255); d[i * 4 + 1] = Math.round(c.g ** (1 / 2.2) * 255); d[i * 4 + 2] = Math.round(c.b ** (1 / 2.2) * 255); d[i * 4 + 3] = 255; } } const t = new T.DataTexture(d, 1, N, T.RGBAFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return { t, at: new T.Vector4(from, SPAN, 0, 0) }; }
 const PARS = `
-uniform sampler2D rkBands; uniform vec4 rkAt; uniform vec3 rkSnow, rkHollow, rkDark; uniform sampler2D farMap; uniform mat4 farMat; uniform float farTexel; varying vec3 vRk; varying vec3 vRkN;
+uniform sampler2D rkBands; uniform vec4 rkAt; uniform vec3 rkSnow, rkHollow, rkDark, rkTown; uniform sampler2D farMap; uniform mat4 farMat; uniform float farTexel; varying vec3 vRk; varying vec3 vRkN;
 float rkH( vec2 p ) { p = fract( p * vec2( 123.34, 456.21 ) ); p += dot( p, p + 45.32 ); return fract( p.x * p.y ); }
 float rkN( vec2 p ) { vec2 i = floor( p ), f = fract( p ), u = f * f * ( 3.0 - 2.0 * f ); return mix( mix( rkH( i ), rkH( i + vec2( 1.0, 0.0 ) ), u.x ), mix( rkH( i + vec2( 0.0, 1.0 ) ), rkH( i + vec2( 1.0, 1.0 ) ), u.x ), u.y ); }
 float rkStep( float v, float n ) { float s = v * n, f = fract( s ), w = clamp( fwidth( s ), 0.05, 0.5 ); return ( floor( s ) + smoothstep( 0.5 - w, 0.5 + w, f ) ) / n; }
@@ -66,15 +67,18 @@ float rkWhite;
   c *= 1.0 + ( rkStep( rkN( vec2( along * 3.1, p.y * 5.0 ) ), 3.0 ) - 0.5 ) * 0.16 * fine;
   c *= 1.0 + ( rkStep( rkN( vec2( along * 1.1 + 2.0, p.y * 13.0 ) ), 3.0 ) - 0.5 ) * 0.2 * ( 1.0 - smoothstep( 6.0, 26.0, far ) );
   // the snow, by the rule above
-  float hold = smoothstep( 0.13, 0.31, n.y ), up = n.y + ( mix( rkN( vec2( along * 0.07, p.y * 0.04 ) ), rkN( vec2( along * 0.5, p.y * 0.22 ) ), 1.0 - smoothstep( 90.0, 240.0, far ) ) - 0.5 ) * 0.42 * hold + ( rkN( p.xz * 0.9 ) - 0.5 ) * 0.12 * fine; { float w = clamp( fwidth( up ), 0.003, 0.04 ); rkWhite = smoothstep( 0.33 - w, 0.33 + w, up ); }
+  float at = dot( p.xz, normalize( vec2( 0.8, 0.6 ) ) ), lie = p.y * 0.36 + 1.1 * rkN( vec2( at * 0.09, p.y * 0.03 ) ) + 0.1 * rkN( vec2( at * 0.9, 2.0 ) ), rowN = floor( lie ), h = lie - rowN;
+  float hold = smoothstep( 0.13, 0.31, n.y ), up = n.y + ( mix( rkN( vec2( along * 0.07, p.y * 0.04 ) ), rkN( vec2( along * 0.5, p.y * 0.22 ) ), 1.0 - smoothstep( 90.0, 240.0, far ) ) - 0.5 ) * 0.42 * hold + ( rkN( p.xz * 0.9 ) - 0.5 ) * 0.12 * fine; {
+    float ledge = ( n.y - 0.24 ) / 0.3 + ( rkN( vec2( at * 0.21 + rowN * 5.7, rowN * 2.3 ) ) - 0.5 ) * 0.7 * hold + ( rkN( vec2( at * 1.1, rowN * 3.7 ) ) - 0.5 ) * 0.22 - h;
+    float v = mix( ledge * 0.3, up - 0.33, max( smoothstep( 80.0, 125.0, length( ( p - rkTown ) * vec3( 1.3, 1.0, 1.0 ) ) ), smoothstep( 0.55, 0.62, n.y ) ) ), w = clamp( fwidth( v ), 0.003, 0.04 ); rkWhite = smoothstep( - w, w, v ); }
   // and on a steep wall only a line of it here and there, on the edge of a course
-  { float at = dot( p.xz, normalize( vec2( 0.8, 0.6 ) ) ), lie = p.y * 0.36 + 1.1 * rkN( vec2( at * 0.09, p.y * 0.03 ) ) + 0.1 * rkN( vec2( at * 0.9, 2.0 ) ), rowN = floor( lie ), h = fract( lie ), lies = rkN( vec2( at * 0.33 + rowN * 7.3, rowN * 3.1 ) ) - 0.6, thick = lies * 0.42 * ( 0.45 + rkN( vec2( at * 1.7, rowN ) ) ), w = max( fwidth( lie ), 0.002 ), wall = steep * step( 0.0, lies ) * ( 1.0 - smoothstep( 45.0, 110.0, far ) );
+  { float lies = rkN( vec2( at * 0.33 + rowN * 7.3, rowN * 3.1 ) ) - 0.6, thick = lies * 0.42 * ( 0.45 + rkN( vec2( at * 1.7, rowN ) ) ), w = max( fwidth( lie ), 0.002 ), wall = steep * step( 0.0, lies ) * ( 1.0 - smoothstep( 45.0, 110.0, far ) );
     c *= 1.0 - 0.38 * wall * smoothstep( 1.0 - thick * 1.6 - 0.012 - w, 1.0 - thick * 1.6 - 0.012 + w, h ); rkWhite = max( rkWhite, ( 1.0 - smoothstep( thick - w * 0.5, thick + w * 0.5, h ) ) * wall * smoothstep( 0.0, 0.02, lies ) ); }
   c = mix( c, mix( rkHollow, rkSnow, rkStep( rkN( p.xz * 0.16 + 4.0 ), 2.0 ) ), rkWhite * 0.97 );
   diffuseColor.rgb = c;
 }`;
 export function snowRock(T, skyLit, shade, look = ROCK) {
-  const S = strip(T, look.bands), col = (h) => ({ value: new T.Color(h) }), u = { rkBands: { value: S.t }, rkAt: { value: S.at }, rkSnow: col(look.snow), rkHollow: col(look.hollow), rkDark: col(look.dark), farMap: shade.map, farMat: shade.matrix, farTexel: shade.texel };
+  const S = strip(T, look.bands), col = (h) => ({ value: new T.Color(h) }), u = { rkBands: { value: S.t }, rkAt: { value: S.at }, rkSnow: col(look.snow), rkHollow: col(look.hollow), rkDark: col(look.dark), rkTown: { value: new T.Vector3(...(look.town ?? ROCK.town)) }, farMap: shade.map, farMat: shade.matrix, farTexel: shade.texel };
   const m = skyLit(new T.MeshLambertMaterial({ side: T.DoubleSide })), prev = m.onBeforeCompile, key = m.customProgramCacheKey?.() ?? ''; m.defines = { ...(m.defines ?? {}), NO_SNOW: 1 };
   m.onBeforeCompile = (s, r) => { prev?.call(m, s, r); Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRk; varying vec3 vRkN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vRkN = normalize( mat3( modelMatrix ) * normal );');
