@@ -845,6 +845,9 @@ and the knife are written small: 1.3 MB less together. Nothing else changed: old
 colour. Mine: a kind of its own for the Canyon Queen (`mansion`), since the red ones glowed like embers under the lamps of its tunnels. Four balls and a shotgun's load shot at a wall in seven levels; the Noon Train and the Paper Circus have no such wall. **Open, with Virgil, AD:** the brewhouse in Amber Lake is stone to the rules and drawn as green boards
 on its south side, so it chips like stone there (it had a plaster hole before). Picture: 280.
 
+**Snow on the ledges of Silver Stair** (Virgil, AD, 2026-12-29, commit b2b9a11; `alpine/rock.js`, `NOTES-snow-ledges.md`): round the town the snow lies in layers on the ledges of the steep walls, where it hung in torn white blades. The big peak and the buttress to the west keep their broad sheets. Only the paint of the rock changed: same
+triangles, same draw calls, same time a picture (24 looks beside the old ones). `ROCK.town` in the file is the middle of the town, [22, 45, 5]: **if the town moves, that number moves with it.** Open, small: one smooth pointed sheet of snow by the east end of the middle street (28, 20, looking north-east). Picture: 281.
+
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
 
