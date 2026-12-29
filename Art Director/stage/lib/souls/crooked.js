@@ -1,27 +1,30 @@
 // The hill of All Souls as in Robin's pick of 2026-12-29, "The crooked church.": the church from outside, the graves, the bank with its crypts, the gate, the
 // fence, the dead trees, the lamps and the mist. Where things stand comes from Wade, GD's data; nothing here stops a man or a ball.   Virgil, AD, 2026-12-29.
 //   const hill = crooked({ paint: houses.own, skyLit, lean, props: level.view.props, houses, plans, height });   when the level is built; hill.group goes where the yard is drawn
-//   mine(b), top(b): which boxes of the level's I draw myself, and how high the rest still are drawn
+//   mine(b): which boxes of the level's I draw myself; naveTrim(list): what stays of the cathedral's small pieces
+//   hill.light(lamps): the level's lamps, once they are there: the church's inside is lit by them, and goes dark where one is shot out
+//   hill.show(x, y, z, open, up): where the eye is, whether the great doors stand open, 1: one may look up the long stair; 2: one stands in it, under the hill. Says whether nothing of the yard is to be seen
 //   hill.angel: her shape (one for all), hill.paint what she is painted with; hill.skin: what a ball marks; hill.update(t); hill.dispose()
 import * as T from 'three';
 import { Mesh, some, noise, sin, cos, floor, max, min, hypot, abs, PI, TAU, deadTree } from './kit.js';
 import { churchOutside } from './church.js';
 import { graves, heaps, bank, stair, crypt, gate, fence, lampPost, angel, cottage } from './hill.js';
-import { halos, mist } from './veils.js';
+import { halos, mist, rays } from './veils.js';
+import { BASE, naveBox, naveInside, moonIn, shell as hull, reaches, coffin } from './nave.js';
+import { shadeOnly } from '../houses/houses.js';
 import { smoke } from '../lake/smoke.js';
 import { AIR } from '../../look/air.js';
 import { GRAVES, OPEN, CRYPTS, LAND } from '../../../src/data/souls.js';
 
 /** The walls round the yard, the posts of the gate, the cribs beside the stair, the frames of the crypts' doors: these boxes stay in the rules, and mine stand in their places. */
-export const mine = (b) => b.mat === 'stone' && ((!b.building && b.y1 > 15.9) || (b.building === 'under' && b.z0 > 13.9 && b.y1 > 16));
-/** The stone towers go up only as far as my wooden ones hide them. */
-export const top = (b) => (b.building === 'cathedral' && b.z0 > -14 && abs(b.x0 + b.x1) > 24 && b.y1 > 39 ? (b.x0 > 0 ? 38.9 : min(b.y1, 48.3)) : b.y1);
+export const mine = (b) => naveBox(b) || b.mat === 'stone' && ((!b.building && b.y1 > 15.9) || (b.building === 'under' && b.z0 > 13.9 && b.y1 > 16));
 /** What a small house of his has outside its walls (frames, flower boxes, ice, a painted edge): my boards and my roof stand there. */
-export const stripped = (plan) => { const w = plan.boxes.map((b) => (Array.isArray(b) ? b : [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.mat])).filter((b) => b[6] === 'planks'), x = max(...w.map((b) => b[3])), z = Math.min(3.4, max(...w.map((b) => b[5]))); return plan.trim.filter((t) => (Array.isArray(t) ? !/^(cream|darkWood|cloth|planks)$/.test(t[6]) || (max(-t[0], t[3]) < x + 0.02 && max(-t[2], t[5]) < z + 0.02) : !(t.up && t.mat === 'cream'))).map((t) => (t.gable ? { ...t, snow: 0, over: 0, trim: [0.3, 0.27, 0.25] } : t)); };
+export const stripped = (plan) => { const w = plan.boxes.map((b) => (Array.isArray(b) ? b : [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.mat])).filter((b) => b[6] === 'planks'), x = max(...w.map((b) => b[3])), z = Math.min(3.4, max(...w.map((b) => b[5]))); return plan.trim.filter((t) => (Array.isArray(t) ? !/^(cream|darkWood|cloth|planks)$/.test(t[6]) || (max(-t[0], t[3]) < x + 0.02 && max(-t[2], t[5]) < z + 0.02) : !(t.up && t.mat === 'cream'))).flatMap((t) => (t.gable ? { ...t, snow: 0, over: 0, trim: [0.3, 0.27, 0.25] } : Array.isArray(t) && t[6] === 'glow' ? lampGlow(t) : [t])); };
+/** Light in the green fog: a flame is pale, and a lit pane is darkest at its foot. */
+const lampGlow = (t) => (t[4] - t[1] < 0.9 ? [[...t.slice(0, 7), [2.5, 2.3, 1.05], ...t.slice(8)]] : [[0, 0.3, [0.42, 0.6, 0.36]], [0.3, 0.62, [0.66, 0.88, 0.5]], [0.62, 1, [0.9, 1.12, 0.62]]].map(([a, b, c]) => { const q = [...t]; q[1] = t[1] + (t[4] - t[1]) * a; q[4] = t[1] + (t[4] - t[1]) * b; q[7] = c; return q; }));
 /** The stone frames round the doors in the bank, seen from the yard only. */
 export const under = (t) => !(Array.isArray(t) && t[6] === 'stone' && t[2] > 13.9 && t[1] > 15.9);
-/** What of the cathedral's own small pieces (its plan's `trim`) can only be seen from outside: behind my boards nobody sees it. */
-export const inside = (t) => { if (!Array.isArray(t)) return true; const [x0, , z0, x1, , z1] = t, far = max(abs(x0), abs(x1)); return !(z1 > -5.96 || z0 < -80.95 || far > (z0 > -14 ? 19.49 : z0 > -43 ? 12.92 : z0 > -57.1 ? 20.89 : 8.92)); };
+export { naveTrim } from './nave.js';
 const LIGHT = '#e0dc7c';
 
 /** Sky and lamps on every corner: less sky on what looks down or stands low between things, a lamp's light on what is near it and turned to it. */
@@ -33,7 +36,20 @@ function lit(m, lamps, under) {
     for (const [a, b, e, p, r] of grid.get(key(floor(x / cell) + 2048, floor(z / cell) + 2048)) ?? []) { const dx = a - x, dy = b - y, dz = e - z, d = hypot(dx, dy, dz); if (d < r * 2.2) l += ((p * (max(0, (dx * nx + dy * ny + dz * nz) / (d || 1)) * 0.82 + 0.18)) / (1 + (d / (r * 0.4)) ** 2)) * (1 - d / (r * 2.2)); }
     B[i * 3] = s * 255; B[i * 3 + 1] = min(255, l * 255); B[i * 3 + 2] = 255;
   }
+  return shapeOf(m, B);
+}
+function shapeOf(m, B) {
   const p = m.pack(B), g = new T.BufferGeometry(), a = (name, arr, k, norm) => g.setAttribute(name, new T.BufferAttribute(arr, k, norm)); a('position', p.position, 3); a('normal', p.normal, 4, true); a('uv', p.uv, 2); a('paint', p.paint, 4); a('edge', p.edge, 4); a('still', p.light, 4); g.setIndex(new T.BufferAttribute(p.index, 1)); g.computeBoundingSphere(); return g;
+}
+/** The church from inside: the windows' light on every corner that sees them, and each lamp's by itself, so that it can go out. */
+function litIn(m, panes) {
+  const n = m.verts, B = new Uint8Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const x = m.pos[i * 3], y = m.pos[i * 3 + 1] - BASE, z = m.pos[i * 3 + 2], nx = m.nor[i * 3], ny = m.nor[i * 3 + 1], nz = m.nor[i * 3 + 2]; let s = 0.29 + 0.06 * max(0, ny) + (z < -44 ? 0.05 : 0) - (y > 9 ? 0.05 : 0) - (y > 17 ? 0.05 : 0);
+    for (const [a, b, e, px, , pz, k] of panes) { const dx = a - x, dy = b - y, dz = e - z, q = dx * dx + dy * dy + dz * dz; if (q > 900) continue; const d = Math.sqrt(q) || 1, turn = (dx * nx + dy * ny + dz * nz) / d, out = -(dx * px + dz * pz) / d; if (out < 0.02 || turn < -0.25) continue; s += (k * (max(0, turn) * 0.85 + 0.15) * out * reaches(a, b, e, x, y, z)) / (6 + q); }
+    B[i * 3] = min(255, 255 * s); B[i * 3 + 2] = y > -0.01 && y < 0.2 && abs(ny) < 0.5 ? 150 : 255;
+  }
+  const g = shapeOf(m, B); return g;
 }
 /** Words cut in a board. */
 function name(skyLit, [[x, y, z], w, h, words]) {
@@ -45,7 +61,7 @@ export function crooked({ paint: was, skyLit, lean = false, props = [], houses =
   const paint = was.clone(); paint.defines = was.defines; paint.onBeforeCompile = (q, r) => { was.onBeforeCompile.call(was, q, r); q.uniforms.houseLamp = { value: new T.Color(LIGHT).multiplyScalar(1.25) }; }; paint.customProgramCacheKey = () => `${was.customProgramCacheKey()}-souls`;
   const group = new T.Group(), near = new T.Group(), own = [paint], c = { m: null, lamps: [], halos: [], names: [] }, parts = {}, chimneys = [], E = LAND.edge, F = LAND.face, Z = LAND.gate, G = 16, H = 22; group.name = 'crooked'; near.name = 'crooked:near'; group.add(near);
   const part = (id) => (parts[id] ??= new Mesh());
-  c.m = part('church'); churchOutside(c);
+  c.m = part('church'); c.way = part('way'); churchOutside(c);
   // the graves, in squares, so that what is behind his back is not drawn
   graves(c, GRAVES, (x, z) => part(`graves-${floor((x + 48) / 24)}-${floor((z - 14) / 25)}`)); heaps(part('graves-1-1'), OPEN);
   const front = part('bank'), doors = LAND.caves.filter((q) => q.look === 'door').map((q) => [q.rect[0], q.rect[2], q.y, q.top]); bank(front, doors, E); stair(front, LAND.stairs);
@@ -55,7 +71,7 @@ export function crooked({ paint: was, skyLit, lean = false, props = [], houses =
   for (const [i, [x, z]] of [[-18.6, 95], [18.4, 98], [-19.5, 106], [19.2, 108]].entries()) deadTree(round, x, G - 0.1, z, 11 + 2 * some(i, 6), 0.36, 21 + i * 3, { tint: '#383432', lean: 0.6 * (some(i, 7) - 0.5), most: 170 });
   for (const [i, h] of houses.entries()) { const plan = plans[h.plan]; round.push(h.at[0], h.y ?? 0, h.at[1], ((h.deg ?? 0) * PI) / 180); cottage(round, plan, i); for (const b of plan.boxes) { const [x0, , z0, x1, y1, z1, mat] = Array.isArray(b) ? b : [b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, b.mat]; if (mat === 'stone' && y1 > 5) chimneys.push([...round.at([(x0 + x1) / 2, y1 + 0.1, (z0 + z1) / 2]), 0.75, 0]); } for (const l of plan.lamps) if (l.z > 2.75) { const p = round.at([l.x, l.y, l.z + 0.15]); c.lamps.push([...p, 0.8, 4]); c.halos.push([...p, 1.5]); } round.pop(); }
   for (const q of c.lamps) q[4] ??= 6;
-  const under = [[-4.4, G + 3, Z - 1.5, 4.4, G + 7, Z + 1.5, 0.55], [-3.4, H, -6, 3.4, H + 9, -2.7, 0.6]]; let triangles = 0;
+  const under = [[-4.4, G + 3, Z - 1.5, 4.4, G + 7, Z + 1.5, 0.55], [-3.4, H, -6, 3.4, H + 9, -2.7, 0.6], [-2, H, -7, 2, H + 5.2, -6, 0.16]]; let triangles = 0;
   for (const [id, m] of Object.entries(parts)) { const g = lit(m, c.lamps, under), q = new T.Mesh(g, paint); q.name = `crooked:${id}`; q.castShadow = q.receiveShadow = true; near.add(q); own.push(g); triangles += m.idx.length / 3; }
   // her shape, for all the angels; and the wood beyond the fence, two trees in many places
   const a = new Mesh(); angel(a); const shape = lit(a, [], []); own.push(shape);
@@ -69,5 +85,29 @@ export function crooked({ paint: was, skyLit, lean = false, props = [], houses =
   const rags = []; for (let i = 0; i < (lean ? 40 : 90); i++) { const z = 17 + 64 * some(i, 1), x = (some(i, 2) - 0.5) * 92; rags.push([x, G + 0.8 + 1.0 * some(i, 4), z, 8 + 12 * some(i, 5), 1.5 + 2.1 * some(i, 6), 0.35 + 0.65 * some(i, 7)]); } for (let i = 0; i < (lean ? 8 : 20); i++) rags.push([(some(i, 12) - 0.5) * 90, H + 0.8, -4 + 14 * some(i, 11), 9 + 9 * some(i, 15), 1.6 + 1.6 * some(i, 16), 0.3 + 0.5 * some(i, 17)]);
   const veil = [halos(c.halos, '#e2e08a', 0.5), mist(rags, '#7fa48e', 0.46)]; for (const q of veil) { group.add(q); own.push(q.geometry, q.material.uniforms.map.value, q.material); }
   const puffs = chimneys.length ? smoke(T, chimneys, { air: { value: AIR }, wind: [-0.35, 0.12], lit: '#7d9a88', dark: '#33473e' }) : null; if (puffs) { puffs.mesh.name = 'crooked:smoke'; group.add(puffs.mesh); own.push(...puffs.own); }
-  return { group, near, paint, angel: shape, triangles, lamps: c.lamps, update(t) { veil[1].material.uniforms.t.value = t; puffs?.update(t); }, dispose() { for (const q of own) q?.dispose?.(); } };
+  // ---- the church from inside (nave.js): meshes of its own, that a ball marks as it marks the rest
+  const within = new T.Group(), room = {}, dim = was.clone(); within.name = 'crooked:inside'; dim.defines = was.defines; dim.onBeforeCompile = (q, r) => { was.onBeforeCompile.call(was, q, r); q.uniforms.houseLamp = { value: new T.Color('#e2dea4').multiplyScalar(1.1) }; q.uniforms.houseShare = { value: 0.7 }; q.fragmentShader = q.fragmentShader.replaceAll('if ( pointLight.distance > 17.0 )', 'if ( pointLight.distance < 12.0 ) directLight.color *= 0.22; // the candles, whose light is in the paint already\nif ( pointLight.distance > 17.0 )').replace(/getDirectionalLightInfo\( directionalLight, directLight \);/g, `$&
+  directLight.color *= 7.0; // the moon on the floor: hardly a tenth of it would be seen
+  { // and it is there only where a line to it goes out by the five windows, over the screen; the shadow alone lets the edge of every batten glitter
+    vec3 moonTo = ( vec4( directLight.direction, 0.0 ) * viewMatrix ).xyz, moonAt = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz; float moonGo = min( moonTo.z, -0.001 );
+    vec2 moonOut = moonAt.xy + moonTo.xy * ( ${(-80 - 0.35).toFixed(2)} - moonAt.z ) / moonGo, moonBy = moonAt.xy + moonTo.xy * ( -68.10 - moonAt.z ) / moonGo;
+    if ( abs( moonOut.x ) > 6.05 || moonOut.y < ${(BASE + 5.9).toFixed(2)} || moonOut.y > ${(BASE + 16.6).toFixed(2)} || moonAt.z < -79.9 || ( moonAt.z > -68.10 && abs( moonBy.x ) < 4.15 && moonBy.y < ${(BASE + 6.45).toFixed(2)} ) ) directLight.color *= 0.0;
+  }`); }; dim.customProgramCacheKey = () => `${was.customProgramCacheKey()}-church`; own.push(dim); group.add(within);
+  const d = { panes: [], hung: [], part: (id) => { if (!room[id]) { room[id] = new Mesh(); room[id].push(0, BASE, 0); } return room[id]; } }; naveInside(d); for (const q of d.panes) q[1] -= BASE;
+  for (const [x, z, y, k] of d.hung) { const up = 18 + 9.4 * max(0, 1 - abs(z + 50) / 6); room.crossing.rod([x, y + 1.9 * k, z], [x + 0.05, up, z], 0.028, 0.028, 4, 'cloth', { tint: '#9a8a66' }); }
+  for (const [id, m] of Object.entries(room)) { const g = litIn(m, d.panes), q = new T.Mesh(g, dim); q.name = `crooked:${id}`; q.receiveShadow = true; within.add(q); own.push(g); triangles += m.idx.length / 3; }
+  const box = new Mesh(); box.push(0, BASE - 1, 0); box.push(0, 1, 0); coffin(box, '#7c878c'); box.pop(); for (const s of [-1, 1]) box.rod([s * 0.2, 1.75, 0.1], [0, 2.15, 0], 0.024, 0.024, 4, 'cloth', { tint: '#9a8a66' }); const boxG = litIn(box, []); { const p = boxG.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, p.getY(i) - BASE); boxG.attributes.still.array[i * 4] = 52 + 40 * abs(boxG.attributes.normal.array[i * 4]) / 127; boxG.attributes.still.array[i * 4 + 2] = 255; } boxG.computeBoundingSphere(); } own.push(boxG);
+  const hung = new T.InstancedMesh(boxG, dim, d.hung.length); hung.name = 'crooked:hung'; hung.frustumCulled = false; within.add(hung); own.push(hung); const sway = (t) => { d.hung.forEach(([x, z, y, k, r], i) => hung.setMatrixAt(i, M.compose(V.set(x, BASE + y, z), Q.setFromAxisAngle(UP, r + 0.5 * sin(t * (0.1 + 0.03 * some(i, 1)) + r * 3) + 0.06 * sin(t * 0.7 + r)), S.setScalar(k)))); hung.instanceMatrix.needsUpdate = true; }; sway(0);
+  const WAY = [0.2537, -0.3907, 0.8848], beams = rays(moonIn(WAY), WAY); beams.position.y = BASE; within.add(beams); own.push(beams.geometry, beams.material);
+  const low = []; for (let i = 0; i < (lean ? 14 : 34); i++) { const u = some(i, 41), arm = i % 3 === 0; low.push([arm ? (some(i, 42) - 0.5) * 34 : (some(i, 42) - 0.5) * 13, BASE + 0.5 + 0.9 * some(i, 43), arm ? -50 + 8 * (u - 0.5) : -20 - 56 * u, 5 + 6 * some(i, 44), 1.2 + 1.3 * some(i, 45), 0.35 + 0.6 * some(i, 46)]); } for (const [x, y, z, w, h, k] of [[0, 5, -47, 22, 9, 0.5], [-13, 4, -50, 14, 8, 0.6], [13, 4, -50, 14, 8, 0.6], [0, 5, -57, 16, 9, 0.55], [2, 8, -63, 14, 10, 0.6], [-3, 7, -72, 16, 9, 0.7], [3, 9, -76, 15, 9, 0.7], [-9.6, 3.4, -38, 5, 6, 0.7], [9.6, 3.4, -38, 5, 6, 0.7], [-9.6, 3, -24, 5, 5, 0.6], [9.6, 3, -24, 5, 5, 0.6], [0, 11, -30, 12, 8, 0.4], [0, 12, -16, 12, 9, 0.5]]) low.push([x, BASE + y, z, w, h, k]); const fog = mist(low, '#6f9a82', 0.34, [8, 24, 70, 100]); within.add(fog); own.push(fog.geometry, fog.material.uniforms.map.value, fog.material);
+  { const m = new Mesh(); m.push(0, BASE, 0); hull(m); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(m.pos, 3)); g.setIndex(m.idx); const q = shadeOnly(new T.Mesh(g, new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: T.DoubleSide, side: T.DoubleSide }))); q.castShadow = true; q.name = 'crooked:shade'; within.add(q); own.push(g, q.material);
+    const k = new Mesh(); k.push(0, BASE, 0); hull(k, false); const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(k.pos, 3)); e.setIndex(k.idx); const o = new T.Mesh(e, new T.MeshBasicMaterial({ color: '#060a08', side: T.DoubleSide })); o.name = 'crooked:dark'; within.add(o); own.push(e, o.material); }
+  // each lamp's light on what it reaches, a corner by itself
+  const shares = new Map(), total = new Map(), put = (g) => { const a = g.attributes.still, n = total.get(g); for (let i = 0; i < n.length; i++) a.array[i * 4 + 1] = min(255, n[i]); a.needsUpdate = true; };
+  const light = (lamps) => { const mine = lamps.filter((l) => l.y > BASE && l.z < -5.9 && l.z > -80 && abs(l.x) < 21); for (const q of within.children) { if (!q.geometry.attributes.still || q === hung) continue; const g = q.geometry, p = g.attributes.position.array, N = g.attributes.normal.array, n = p.length / 3, sum = new Float32Array(n); total.set(g, sum); for (const l of mine) { const big = l.y > BASE + 5.4 && abs(l.x) < 1 && l.z < -15, r = big ? 11 : 5.5, k = big ? 2.0 : 0.95, far = r * 2.2, ids = [], much = []; for (let i = 0; i < n; i++) { const dx = l.x - p[i * 3], dy = l.y + 0.1 - p[i * 3 + 1], dz = l.z - p[i * 3 + 2], e = dx * dx + dy * dy + dz * dz; if (e > far * far) continue; const e1 = Math.sqrt(e) || 1, turn = (dx * N[i * 4] + dy * N[i * 4 + 1] + dz * N[i * 4 + 2]) / (127 * e1), w = ((k * (max(0, turn) * 0.85 + 0.12)) / (1 + (e1 / (r * 0.4)) ** 2)) * (1 - e1 / far) * reaches(l.x, l.y - BASE, l.z, p[i * 3], p[i * 3 + 1] - BASE, p[i * 3 + 2]) * 255; if (w < 1) continue; ids.push(i); much.push(w); sum[i] += w; } if (!shares.has(l)) shares.set(l, { out: false, of: [] }); shares.get(l).of.push([g, ids, much]); } put(g); } };
+  const yard = [near, ...group.children.filter((q) => q !== near && q !== within)], way = near.children.find((q) => q.name === 'crooked:way');
+  return { group, near, within, paint, angel: shape, triangles, lamps: c.lamps, light,
+    /** From inside, with the doors shut, one sees nothing of the yard; from the yard nothing of the inside. (The shade in here is `crooked:shade`'s.) */
+    show(x, y, z, open, up) { const deep = up === 2; let here = y > BASE - 1.5 && z < -5.9 && z > -80 && abs(x) < (z > -44 ? 13 : 20) || (y > BASE - 0.5 && x < 0 && x > -18.7 && z > -12.5 && z < -6.7); within.visible = here || open || up > 0; here = deep || (here && !open); for (const q of near.children) if (q !== way) q.visible = !here; for (const q of yard) if (q !== near) q.visible = !here; return here; },
+    update(t) { veil[1].material.uniforms.t.value = t; puffs?.update(t); if (within.visible) { fog.material.uniforms.t.value = t; sway(t); } for (const [l, s] of shares) { if (!!l.out === s.out) continue; s.out = !!l.out; for (const [g, ids, much] of s.of) { const sum = total.get(g); ids.forEach((i, k) => (sum[i] += s.out ? -much[k] : much[k])); put(g); } } }, dispose() { for (const q of own) q?.dispose?.(); } };
 }

@@ -1,0 +1,232 @@
+diff --git a/src/data/skies.js b/src/data/skies.js
+index d9fb3f3..299a81f 100644
+--- a/src/data/skies.js
++++ b/src/data/skies.js
+@@ -59,2 +59,3 @@ const STAND_INS = {
+     lamp: '#e0dc7c', // the light of every lamp in this level: pale, a little green
++    halo: [1.0, 1.0, 0.46], // and the glow round it
+     air: {
+diff --git a/src/view/fx.js b/src/view/fx.js
+index 0e9bef7..c6e6b48 100644
+--- a/src/view/fx.js
++++ b/src/view/fx.js
+@@ -577,3 +577,3 @@ export function makeFx(scene, quality) {
+         if (!l.on) continue;
+-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: l.kind === 'fire' ? new THREE.Color(1.5, 0.6, 0.16) : new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: l.kind === 'fire' ? 0.24 : 0.55 }));
++        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: l.kind === 'fire' ? new THREE.Color(1.5, 0.6, 0.16) : new THREE.Color(...(def.halo ?? [1.5, 0.95, 0.4])), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: l.kind === 'fire' ? 0.24 : 0.55 }));
+         s.position.set(l.x, l.y + (l.kind === 'fire' ? 0.1 : 0), l.z);
+diff --git a/src/view/mountain.js b/src/view/mountain.js
+index e7c6fad..0ee93af 100644
+--- a/src/view/mountain.js
++++ b/src/view/mountain.js
+@@ -976,3 +976,3 @@ export function dress(level, batch, probe, drawTrim, bare) {
+     }
+-    if (!b.rail) continue;
++    if (!b.rail || (level.land.built && b.building === 'cathedral')) continue; // (the church's are Virgil, AD's: nave.js)
+     // A hand rail: a bar on posts with a second bar half way down. Painted white out of doors on a house, polished
+diff --git a/src/view/souls.js b/src/view/souls.js
+index 898f21c..761ec7e 100644
+--- a/src/view/souls.js
++++ b/src/view/souls.js
+@@ -10,3 +10,3 @@ import { Batch, chill, skyLit } from './batch.js';
+ import { cut, landBoxes } from '../data/land.js';
+-import { crooked, mine, top, inside, under as yard, stripped } from '../../assets/models/souls/crooked.js';
++import { crooked, mine, naveTrim, under as yard, stripped } from '../../assets/models/souls/crooked.js';
+ import { SOULS, YARD_HOUSES, GRAVES, CHURCH as C, COFFINS, LID, OPEN, G, U, HILL, NAVE, PELL, WATER, DROWNED, HALL, MOONWELL, L as LOW } from '../data/souls.js';
+@@ -28,4 +28,2 @@ const DARK = [0.4, 0.43, 0.5];
+ const PALE = [0.92, 0.94, 0.98];
+-const IRON = [0.24, 0.25, 0.28];
+-const SLATE = [0.34, 0.37, 0.44];
+ const CABINS = YARD_HOUSES.map((h) => SOULS[h.plan]);
+@@ -83,36 +81,5 @@ function archWall(batch, axis, c, a0, a1, yS, yA, yT, thick, tint, sky, n = 14)
+ 
+-/** A pointed vault along `axis`, from l0 to l1, between a0 and a1, with ribs at the places in `ribs`. */
+-function vault(batch, axis, l0, l1, a0, a1, yS, yA, tint, sky, ribs = [], n = 14) {
+-  const [m, h] = [(a0 + a1) / 2, (a1 - a0) / 2];
+-  const at = (l, u, y, k) => (axis === 'z' ? [u, y, l, k] : [l, y, u, k]);
+-  const cells = Math.max(1, Math.round((l1 - l0) / 2.4));
+-  const y = (u) => yS + (yA - yS) * point(Math.min(1, Math.abs(u - m) / h));
+-  for (let i = 0; i < n; i++) {
+-    const [u0, u1] = [a0 + ((a1 - a0) * i) / n, a0 + ((a1 - a0) * (i + 1)) / n];
+-    for (let j = 0; j < cells; j++) {
+-      const [p, q] = [l0 + ((l1 - l0) * j) / cells, l0 + ((l1 - l0) * (j + 1)) / cells];
+-      const k = 0.82 + 0.3 * luck(i, j, Math.round(l0));
+-      quad(batch, 'stone', at(p, u0, y(u0)), at(p, u1, y(u1)), at(q, u1, y(u1)), at(q, u0, y(u0)), axis === 'z' ? [m - (u0 + u1) / 2, -2, 0] : [0, -2, m - (u0 + u1) / 2], tint.map((v) => v * k), sky);
+-    }
+-    for (const r of ribs) {
+-      const [e0, e1] = [y(u0) - 0.34, y(u1) - 0.34];
+-      quad(batch, 'stone', at(r - 0.2, u0, e0), at(r - 0.2, u1, e1), at(r + 0.2, u1, e1), at(r + 0.2, u0, e0), axis === 'z' ? [m - (u0 + u1) / 2, -2, 0] : [0, -2, m - (u0 + u1) / 2], tint.map((v) => v * 1.25), sky);
+-      for (const s of [-1, 1]) quad(batch, 'stone', at(r + s * 0.2, u0, e0), at(r + s * 0.2, u1, e1), at(r + s * 0.2, u1, y(u1) + 0.05), at(r + s * 0.2, u0, y(u0) + 0.05), axis === 'z' ? [0, 0, s] : [s, 0, 0], tint, sky);
+-    }
+-  }
+-}
+-
+-const UP = new THREE.Vector3(0, 1, 0);
+-const tube = new Map();
+-/** A round piece from one point to another, thinner at its end. */
+-function limb(batch, mat, a, b, r0, r1, o, sides = 5) {
+-  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+-  const len = d.length();
+-  const key = `${(r1 / r0).toFixed(2)},${sides}`;
+-  if (!tube.has(key)) tube.set(key, new THREE.CylinderGeometry(r1 / r0, 1, 1, sides, 1, true));
+-  batch.add(mat, tube.get(key), new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), new THREE.Vector3(r0, len, r0)), o);
+-}
+-
+ const M = new THREE.Matrix4();
+ const Q = new THREE.Quaternion();
++const UP = new THREE.Vector3(0, 1, 0);
+ 
+@@ -224,47 +191,2 @@ function buildRooms(batch, land) {
+ 
+-/** The cathedral: what a box cannot be. */
+-function buildChurch(batch) {
+-  const F = C.floor;
+-  const IN = 0.03; // hardly any of the sky's light in here
+-  // Inside: the arches of the arcade, the vaults, the great arches round the crossing.
+-  const rows = [C.front - 0.9, ...C.pillars, C.cross];
+-  for (const s of [-1, 1]) {
+-    for (let i = 0; i < rows.length - 1; i++) archWall(batch, 'z', s * C.row, rows[i + 1] + (i < rows.length - 2 ? 0.72 : 0.4), rows[i] - (i ? 0.72 : 0), F + (i ? 5.4 : 6.8), F + 8.6, C.aisle, 0.9, STONE, IN);
+-    vault(batch, 'z', C.cross, C.front - 0.9, Math.min(s * 7.45, s * C.x), Math.max(s * 7.45, s * C.x), F + 6.8, C.aisle - 0.1, OLD, IN, C.pillars, 10);
+-    vault(batch, 'x', s < 0 ? -C.arms : C.quire, s < 0 ? -C.quire : C.arms, C.choir, C.cross, F + 12, C.top - 0.1, OLD, IN, [s * 14, s * 19.7]);
+-    archWall(batch, 'z', s * C.quire, C.choir, C.cross, F + 11, C.top - 0.9, C.top, 0.9, STONE, IN, 18);
+-  }
+-  const mid = C.row - 0.45;
+-  vault(batch, 'z', C.cross, C.front - 0.9, -mid, mid, F + 12.4, C.top - 0.1, OLD, IN, [-11, ...C.pillars]);
+-  vault(batch, 'z', C.end, C.choir, -C.quire, C.quire, F + 11, C.top - 0.1, OLD, IN, [-61, -66, -71, -76, -79.7]);
+-  archWall(batch, 'x', C.cross, -mid, mid, F + 11, C.top - 0.9, C.top, 0.9, STONE, IN, 18);
+-  archWall(batch, 'x', C.choir, -C.quire, C.quire, F + 11, C.top - 0.9, C.top, 0.9, STONE, IN, 18);
+-  quad(batch, 'stone', [-C.quire, C.top - 0.05, C.choir], [C.quire, C.top - 0.05, C.choir], [C.quire, C.top - 0.05, C.cross], [-C.quire, C.top - 0.05, C.cross], [0, -1, 0], DARK, IN);
+-  for (const [a, b] of [[-1, -1], [-1, 1]]) limb(batch, 'stone', [a * C.quire, C.top - 0.3, b < 0 ? C.choir : C.cross], [-a * C.quire, C.top - 0.3, b < 0 ? C.cross : C.choir], 0.3, 0.3, { tint: STONE, sky: IN }, 6);
+-  // Slim shafts up the walls of the nave, from pillar to rib.
+-  for (const s of [-1, 1]) for (const z of C.pillars) batch.box('stone', s < 0 ? -mid : mid - 0.2, C.aisle, z - 0.18, s < 0 ? -mid + 0.2 : mid, F + 12.4, z + 0.18, { tint: PALE, sky: IN });
+-
+-  rose(batch, C.front - 0.9, -1, 0.42); // from outside it is Virgil, AD's
+-}
+-
+-/** The rose window: twelve petals round an eye. Somebody has light in there: it is what he sees from the gates. */
+-function rose(batch, z, out, k) {
+-  const { y, r } = C.rose;
+-  const G1 = [[1.5, 0.62, 0.16], [1.2, 0.2, 0.12], [0.34, 0.5, 0.9]];
+-  const e = z + out * 0.05;
+-  const P = (a, q, d = 0) => [Math.sin(a) * q, y + Math.cos(a) * q, e + out * d];
+-  const to = [0, 0, out];
+-  for (let i = 0; i < 12; i++) {
+-    const [a, b] = [(i / 12) * Math.PI * 2 + 0.05, ((i + 1) / 12) * Math.PI * 2 - 0.05];
+-    const m = (a + b) / 2;
+-    quad(batch, 'glow', P(a, 1.05), P(b, 1.05), P(b, 2.2), P(a, 2.2), to, G1[i % 2].map((v) => v * k), 1);
+-    quad(batch, 'glow', P(a + 0.02, 2.32), P(m, 2.32), P(m, r - 0.12), P(a + 0.02, r - 0.12), to, G1[(i + 1) % 2].map((v) => v * k * 0.8), 1);
+-    quad(batch, 'glow', P(m + 0.04, 2.32), P(b - 0.02, 2.32), P(b - 0.02, r - 0.12), P(m + 0.04, r - 0.12), to, G1[2].map((v) => v * k * 0.7), 1);
+-    quad(batch, 'glow', P(a, 0.1), P(b, 0.1), P(b, 0.92), P(a, 0.92), to, G1[0].map((v) => v * k * 1.2), 1);
+-    // The stone round them.
+-    const [c, d] = [(i / 12) * Math.PI * 2, ((i + 1) / 12) * Math.PI * 2];
+-    for (const [q0, q1, dd] of [[r - 0.1, r + 0.5, 0.22], [2.2, 2.32, 0.1], [0.92, 1.05, 0.1]]) quad(batch, 'stone', P(c, q0, dd), P(d, q0, dd), P(d, q1, dd), P(c, q1, dd), to, PALE, 0.7);
+-  }
+-}
+-
+ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, paint, lean) {
+@@ -275,3 +197,3 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+   mats.stone.side = THREE.DoubleSide;
+-  dress(level, batch, probe, (to, plan, ...more) => drawTrim(to, plan === SOULS['souls-cathedral'] ? { ...plan, trim: plan.trim.filter(inside) } : plan === SOULS['souls-under'] ? { ...plan, trim: plan.trim.filter(yard) } : CABINS.includes(plan) ? { ...plan, trim: stripped(plan) } : plan, ...more), bare);
++  dress(level, batch, probe, (to, plan, ...more) => drawTrim(to, plan === SOULS['souls-cathedral'] ? { ...plan, trim: naveTrim(plan.trim) } : plan === SOULS['souls-under'] ? { ...plan, trim: plan.trim.filter(yard) } : CABINS.includes(plan) ? { ...plan, trim: stripped(plan) } : plan, ...more), bare);
+ 
+@@ -348,3 +270,2 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+   buildRooms(batch, land);
+-  buildChurch(batch);
+ 
+@@ -393,2 +314,4 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+   const lidDoor = level.doors.findIndex((d) => d.look === 'lid');
++  const greatDoors = level.doors.findIndex((d) => d.id === 'great-doors');
++  let great = false; // do they stand open?
+   const solo = (build) => {
+@@ -466,42 +389,2 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+   };
+-  // And through the five tall windows behind the altar, down over the choir and into the crossing, in the glass's own colours.
+-  const F = C.floor;
+-  const way = [0.2537, -0.3907, 0.8848]; // the way the moon shines (the sky's azimuth 344, height 23)
+-  const rays = { p: [], c: [] };
+-  const GLASS = [[0.5, 0.72, 0.9], [0.62, 0.6, 0.42], [0.42, 0.66, 0.6], [0.66, 0.44, 0.34]];
+-  const sheet = (a, b, c, d, tint, ks) => {
+-    for (const [q, k] of [[a, ks[0]], [b, ks[1]], [c, ks[2]], [a, ks[0]], [c, ks[2]], [d, ks[3]]]) {
+-      rays.p.push(...q);
+-      rays.c.push(...tint.map((v) => v * k));
+-    }
+-  };
+-  [-5, -2.5, 0, 2.5, 5].forEach((x, w) => {
+-    for (let i = 0; i < 9; i++) {
+-      const y = F + 5.5 + i;
+-      const long = Math.min((y - F - 0.1) / -way[1], 34);
+-      const tint = GLASS[(i + w) % 4];
+-      const N2 = 6;
+-      for (let j = 0; j < N2; j++) {
+-        const at = (t, u) => [x + u + way[0] * long * t, y + way[1] * long * t, C.end + 0.1 + way[2] * long * t];
+-        const k = (t) => 0.085 * (1 - t) ** 1.2 * Math.min(1, 0.35 + t * 3);
+-        for (const [u0, u1, e0, e1] of [[-0.75, 0, 0, 1], [0, 0.75, 1, 0]]) sheet(at(j / N2, u0), at(j / N2, u1), at((j + 1) / N2, u1), at((j + 1) / N2, u0), tint, [k(j / N2) * e0, k(j / N2) * e1, k((j + 1) / N2) * e1, k((j + 1) / N2) * e0]);
+-      }
+-    }
+-    // What of it reaches the crossing's floor.
+-    for (let i = 0; i < 6; i++) for (const s of [0, 1]) {
+-      const spot = (y) => (y - F) / -way[1];
+-      const [t0, t1] = [spot(F + 9.4 + i * 0.75), spot(F + 10.05 + i * 0.75)];
+-      const at = (t, u) => [x + u + way[0] * t, F + 0.025, C.end + way[2] * t];
+-      const tint = GLASS[(i * 3 + s + w) % 4];
+-      if (C.end + way[2] * t0 < C.choir + 0.2) continue;
+-      sheet(at(t0, -0.66 + s * 0.7), at(t0, -0.04 + s * 0.7), at(t1, -0.04 + s * 0.7), at(t1, -0.66 + s * 0.7), tint, [0.2, 0.2, 0.2, 0.2]);
+-    }
+-  });
+-  const rayGeo = new THREE.BufferGeometry();
+-  rayGeo.setAttribute('position', new THREE.Float32BufferAttribute(rays.p, 3));
+-  rayGeo.setAttribute('color', new THREE.Float32BufferAttribute(rays.c, 3));
+-  const rayMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+-  const choirLight = new THREE.Mesh(rayGeo, rayMat);
+-  group.add(choirLight);
+-
+   const moonlight = [beam, pool(mr * 2.3, LOW + 0.012, [0.2, 0.33, 0.46], 0), pool(mr * 1.35, LOW + 0.014, [0.13, 0.2, 0.28], 0.75), pool(mr * 0.92, LOW + high - 0.015, [0.5, 0.78, 1.05], 0.9)];
+@@ -537,2 +420,3 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+   const finish = (meshes, lamps) => {
++    hill.light(lamps);
+     for (const mesh of meshes) {
+@@ -606,4 +490,5 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+     mine,
+-    top,
+-    skin: [...hill.near.children.map((mesh) => ({ mesh })), ...angels.map((_, n) => ({ mesh: angelMesh, n }))], // what a ball marks up there (struck.js)
++    skin: [...[...hill.near.children, ...hill.within.children.filter((o) => o.geometry.attributes.still && !o.isInstancedMesh)].map((mesh) => ({ mesh })), ...angels.map((_, n) => ({ mesh: angelMesh, n }))], // what a ball marks up there (struck.js)
++    /** How far behind the rules' box a ball may find his paint: between two trunks of a pier a good hand, and under the church's roof, which is open to its beams, as far as the ridge. */
++    behind: (x, y, z) => (y > C.top - 0.1 && z < C.front ? 12 : 0.42),
+     /** How far under the ground the eye is, 0 to 1: how much of the sky's light, the mist and the haze is gone. */
+@@ -626,3 +511,5 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+       above.visible = up = seesUp(eye.x, eye.y, eye.z, camera);
+-      choirLight.visible = eye.y > 20 && eye.z < C.front;
++      if (g) great = !!g.doors[greatDoors]?.open;
++      const alone = hill.show(eye.x, eye.y, eye.z, great, eye.y < 21.5 && byStair(eye.x, eye.z) ? (eye.z < level.land.face - 0.5 || eye.y < 15.5 ? 2 : 1) : 0); // in the church with its doors shut one sees nothing of the hill
++      grass.visible = angelMesh.visible = !alone;
+       deep.visible = seesRooms(eye.x, eye.y, eye.z);
+@@ -689,3 +576,2 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+       hill.dispose();
+-      rayMat.dispose();
+       waterMat.dispose();
+diff --git a/src/view/view.js b/src/view/view.js
+index dd3e570..6886104 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -322,3 +322,3 @@ export function createView(canvas, opts = {}) {
+     const over = round?.skin ?? world?.souls?.skin;
+-    const skin = level && over && mat !== 'glass' && mat !== 'horse' ? struck(over, from, to, world?.souls ? 0.3 : 0.12) : null;
++    const skin = level && over && mat !== 'glass' && mat !== 'horse' ? struck(over, from, to, world?.souls ? world.souls.behind(...to) : 0.12) : null;
+     if (skin) return { ...skin, made: stuff(skin.paint, mat) };
+diff --git a/src/view/world.js b/src/view/world.js
+index 78e5ab4..72c81b9 100644
+--- a/src/view/world.js
++++ b/src/view/world.js
+@@ -889,5 +889,4 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+     if (level.queen && mine(b)) continue; // Virgil, AD's bridge
+-    if (souls?.mine(b)) continue; // and his fence, his bank and his gate
+-    const y1 = souls ? souls.top(b) : b.y1; // a tower of stone goes no higher than his wooden one hides it
+-    if (y1 <= b.y0) continue;
++    if (souls?.mine(b)) continue; // and his church, his fence, his bank and his gate
++    if (b.y1 <= b.y0) continue;
+     const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
+@@ -898,3 +897,3 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
+     const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
+-    batch.box(clad ? 'siding' : coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, y1, b.z1, { tint, scale });
++    batch.box(clad ? 'siding' : coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
+   }

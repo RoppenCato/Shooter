@@ -8,7 +8,7 @@ import * as THREE from 'three';
 const { sin, cos, PI, abs, min, max, floor, hypot, sign, round } = Math, TAU = PI * 2;
 const some = (a, b = 0) => { const s = sin(a * 127.1 + b * 311.7 + 7.3) * 43758.5453; return s - floor(s); }, lerp = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const rgb = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, mix = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), dim = (a, k) => a.map((v) => v * k);
-const BONE = rgb('#e2cfa4'), TAN = rgb('#b08a58'), DEEP = rgb('#6f4f35'), HOLE = rgb('#1b1318'), CLOTH = rgb('#cfc3a6'), FOLD = rgb('#7f6f60'), CORD = rgb('#7a5a38'), WOOD = rgb('#7c6553'), GAP = rgb('#23181a'), IRON = rgb('#3d4144'), LINEN = rgb('#b9a98c');
+const BONE = rgb('#e2cfa4'), TAN = rgb('#b08a58'), DEEP = rgb('#6f4f35'), HOLE = rgb('#1b1318'), CLOTH = rgb('#cfc3a6'), FOLD = rgb('#7f6f60'), CORD = rgb('#7a5a38'), WOOD = rgb('#716c60'), GAP = rgb('#23181a'), IRON = rgb('#3d4144'), LINEN = rgb('#b9a98c');
 
 /** A small mesh: corners, one normal to a face or one to a corner, one colour to a corner. */
 class Clay {
