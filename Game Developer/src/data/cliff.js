@@ -117,7 +117,7 @@ const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#a5573c', post
 /** The station at the bottom, in the cloud: a deck, a roof on posts, a lamp. The cart hangs at its north end. */
 const lower = plan('The lower station', [11, 6, 13], { coat: '#6d5a48', post: [0.5, 0.36, 0.28] }, (t) => {
   t.box(-5, -0.3, -6.4, 5, 0.02, 5.5, 'planks');
-  for (const x of [-4.6, 4.6]) for (const z of [-6, 0, 5.2]) t.box(x - 0.14, 0, z - 0.14, x + 0.14, 4.6, z + 0.14, 'darkWood', null, TIMBER);
+  for (const x of [-4.6, 4.6]) for (const z of [-6, 0, 5.2]) t.box(x - 0.14, 0, z - 0.16, x + 0.14, 4.6, z + 0.16, 'darkWood', null, TIMBER);
   t.wall('x', 5.2, -5, 5, 0, 4.6, [arch(0, -2.4, 1.8, 2.5), pane(0, 2.2, 1.4, 1.0, 2.3, -1)], { w: WO });
   t.rail(-5, -6.4, ROPE.west - CART.w - 0.05, -6.32, 0.02);
   t.rail(ROPE.west + CART.w + 0.05, -6.4, ROPE.east - CART.w - 0.05, -6.32, 0.02);

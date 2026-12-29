@@ -45,11 +45,22 @@ const BAKE_P = `precision highp float; varying vec2 vU; float h1( float n ) { re
       vec2 d = p - c; float q = 1.0 - dot( d, d ) / ( r * r ); if ( q <= 0.0 ) continue; float e = sqrt( q ) * r + bz, w = exp( 11.0 * e ); sw += w; n += w * vec3( d / r, sqrt( q ) ); z += w * e; top = max( top, q * r ); }
     if ( sw > 0.0 ) { n = normalize( n ); z /= sw; } gl_FragColor = vec4( n.xy, top * 2.2, z ); }`;
 /** The net: squares round the eye in rings, each ring twice as coarse; [i, j, size of a square], the far ones first. */
+/** The net lies round the eye. Its middle is one piece; the rest lies in WEDGES wedges round it, one after another in the index and then the first ones over again, so the wedges he looks at are always one run of it. */
+const WEDGES = 64, CORE = 7;
 function net(T, half, rings) {
-  const pos = [], idx = [], at = new Map(), dot = (i, j, L) => { const k = `${i},${j},${L}`; let n = at.get(k); if (n === undefined) { at.set(k, (n = pos.length / 3)); pos.push(i, j, 2 ** L); } return n; };
+  const pos = [], core = [], wedge = Array.from({ length: WEDGES }, () => []), at = new Map(), dot = (i, j, L) => { const k = `${i},${j},${L}`; let n = at.get(k); if (n === undefined) { at.set(k, (n = pos.length / 3)); pos.push(i, j, 2 ** L); } return n; };
   for (let L = rings - 1; L >= 0; L--) { const hole = L ? half / 2 - 3 : 0, list = []; for (let i = -half; i < half; i++) for (let j = -half; j < half; j++) if (max(Math.abs(i + 0.5), Math.abs(j + 0.5)) > hole) list.push([i, j, (i + 0.5) ** 2 + (j + 0.5) ** 2]); list.sort((a, b) => b[2] - a[2]);
-    for (const [i, j] of list) { const a = dot(i, j, L), b = dot(i + 1, j, L), c = dot(i + 1, j + 1, L), d = dot(i, j + 1, L); if ((i + j) & 1) idx.push(a, d, b, b, d, c); else idx.push(a, d, c, a, c, b); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+    for (const [i, j, far] of list) { const idx = L === 0 && far < CORE * CORE ? core : wedge[Math.floor((Math.atan2(j + 0.5, i + 0.5) / TAU + 1) * WEDGES) % WEDGES], a = dot(i, j, L), b = dot(i + 1, j, L), c = dot(i + 1, j + 1, L), d = dot(i, j + 1, L); if ((i + j) & 1) idx.push(a, d, b, b, d, c); else idx.push(a, d, c, a, c, b); } }
+  const place = new T.Float32BufferAttribute(pos, 3), make = (idx) => { const g = new T.BufferGeometry(); g.setAttribute('position', place); g.setIndex(idx); return g; }, start = [0], round = []; for (let k = 0; k < WEDGES * 2; k++) { for (const q of wedge[k % WEDGES]) round.push(q); start.push(round.length); }
+  return { core: make(core), round: make(round), start };
+}
+/** Before the net is drawn: only the wedges this camera sees. Looking so far down that its own feet come into the picture, all of them. */
+function look(T, start) {
+  const v = new T.Vector3(), step = TAU / WEDGES; return function (renderer, scene, camera, g) {
+    camera.getWorldDirection(v); const mid = Math.atan2(v.z, v.x), down = Math.asin(Math.max(-1, Math.min(1, v.y))); let side = 0, all = !camera.isPerspectiveCamera || Math.abs(down) + (camera.fov / 360) * Math.PI * 1.02 > Math.PI / 2;
+    if (!all) for (const x of [-1, 1]) for (const y of [-1, 1]) { v.set(x, y, 0.5).unproject(camera).sub(camera.getWorldPosition(new T.Vector3())); let a = Math.atan2(v.z, v.x) - mid; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); side = Math.max(side, a); }
+    const from = Math.floor((mid - side - 0.16) / step), n = Math.ceil((mid + side + 0.16) / step) - from; if (all || n >= WEDGES) { g.setDrawRange(0, start[WEDGES]); return; } const a = ((from % WEDGES) + WEDGES) % WEDGES; g.setDrawRange(start[a], start[a + n] - start[a]);
+  };
 }
 
 const SHAPE = `uniform sampler2D tile, lay; uniform vec4 drift; uniform vec3 map; uniform float base;
@@ -85,7 +96,7 @@ export function cloudSea(T, o) {
   const half16 = new Uint16Array(data.length); for (let i = 0; i < data.length; i++) half16[i] = T.DataUtils.toHalfFloat(data[i]); const lay = new T.DataTexture(half16, N, N, T.RGBAFormat, T.HalfFloatType); lay.minFilter = lay.magFilter = T.LinearFilter; lay.needsUpdate = true;
   const M = o.mist, own = { tile: { value: tile.texture }, lay: { value: lay }, drift: { value: new T.Vector4() }, map: { value: new T.Vector3(...map) }, base: { value: o.y }, mist: c(M.color), deep: { value: new T.Vector4(M.thick, 1 / M.high, M.at, 0) }, uT: { value: 0 } };
   const u = { ...T.UniformsUtils.clone(T.UniformsLib.fog), ...own, lit: c(C.lit), mid: c(C.mid), dark: c(C.dark), low: c(C.deep), hollow: c(C.hollow), rim: c(C.rim), sunD: { value: o.sun }, tune3: { value: new T.Vector4(0, 0, 0, 0) }, tune2: { value: new T.Vector4(0.87, 0.16, 0.15, 0) }, tune: { value: new T.Vector4(0.46, 1.4, 1.2, 3.7) }, airU: { value: o.air } };
-  const sea = new T.Mesh(net(T, half, rings), new T.ShaderMaterial({ uniforms: u, fog: true, transparent: true, defines: o.lean ? { STEPS: 2, FIRST: 0.9, LEAN: 1 } : { STEPS: 7, FIRST: 0.34 }, vertexShader: `varying vec3 vW; varying float vLod, vSoft, vFill; varying vec3 vRing;
+  const N0 = net(T, half, rings), sea = new T.Mesh(N0.round, new T.ShaderMaterial({ uniforms: u, fog: true, transparent: true, defines: o.lean ? { STEPS: 2, FIRST: 0.9, LEAN: 1 } : { STEPS: 7, FIRST: 0.34 }, vertexShader: `varying vec3 vW; varying float vLod, vSoft, vFill; varying vec3 vRing;
     ${SHAPE}
     #include <common>
     #include <fog_pars_vertex>
@@ -118,7 +129,7 @@ export function cloudSea(T, o) {
       c = air( c, vW, d, far );
       a *= deep.w * near( far ); if ( a < 0.02 ) discard; // what is not seen must hide nothing behind it
       gl_FragColor = vec4( c, a );
-    }` })); sea.name = 'alpine:sea'; sea.frustumCulled = false; sea.renderOrder = -8; group.add(sea);
+    }` })); sea.name = 'alpine:sea'; sea.frustumCulled = false; sea.renderOrder = -8; sea.onBeforeRender = look(T, N0.start); group.add(sea); const feet = new T.Mesh(N0.core, sea.material); feet.name = 'alpine:sea'; feet.frustumCulled = false; feet.renderOrder = -8; sea.add(feet);
   // the puffs on it: soft pictures that face the eye, each lit by its own form; no edge, a foot that melts into the skin, and always drawn from the far ones to the near
   const list = [], many = o.lean ? 1.5 : 1; for (let r = 16, ring = 0; r < 1500; ring++) { const R = lerp(8.5, 14, sm(20, 170, r)) + max(0, r - 170) * 0.036, step = R * 1.2 * many, n = Math.round((TAU * r) / step); for (let i = 0; i < n; i++) { const q = ((i + 0.5 * (ring % 2) + 0.7 * (some(i, ring) - 0.5)) / n) * TAU, rr = r + step * 0.6 * (some(ring, i) - 0.5), x = mx + sin(q) * rr, z = mz - cos(q) * rr, a = o.layout(x, z)[1]; if (a < 0.5) continue;
       const k = noise(x * 0.016 + 3, z * 0.016 + 9) * 0.7 + 0.3 * noise(x * 0.045, z * 0.045); if (k < 0.47) continue; const S = R * (0.45 + 2.0 * (k - 0.42) + 0.75 * some(i + 3, ring) ** 3) * sm(0.5, 0.8, a); if (S < R * 0.72) continue; list.push([x, z, S, some(i, ring + 7)]); } r += step * 0.82; }
@@ -156,6 +167,6 @@ export function cloudSea(T, o) {
     void main() { float r = dot( vU, vU ); if ( r > 1.0 ) discard; vec2 q = vU * vec2( 0.16, 0.07 ) + vK.x * vec2( 3.7, 9.1 ); float n = textureLod( tile, q + vec2( uT * 0.0035, 0.0 ), 2.0 ).y * 0.65 + 0.35 * textureLod( tile, q * 2.7 - vec2( uT * 0.005, 0.0 ), 2.0 ).y;
       float a = smoothstep( 0.30, 0.75, n + 0.25 - 0.55 * r ) * ( 1.0 - r ) * ( 1.0 - r ) * vK.y * smoothstep( 2.5, 7.0, vFar ) * smoothstep( 60.0, 25.0, vFar ); gl_FragColor = vec4( mix( mist, vK.z > 0.5 ? vec3( 1.0, 0.97, 0.92 ) : vec3( 0.50, 0.60, 0.83 ), 0.75 ), a ); }` })); if (W.length) {
     const g = drifts.geometry; g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(W.flatMap((q) => q.slice(0, 4))), 4)); g.setAttribute('kind', new T.InstancedBufferAttribute(new Float32Array(W.flatMap((q) => q.slice(4))), 4)); g.instanceCount = W.length; drifts.name = 'alpine:drifts'; drifts.frustumCulled = false; drifts.renderOrder = -8.5; /* before the skin: that writes its depth, and would cut them */ group.add(drifts); }
-  return { group, triangles: sea.geometry.index.count / 3 + list.length * 2, puffs: list.length, update(eye, t) { const k = 1 / TILE, w = 1 / WIDE; own.uT.value = t; own.drift.value.set((0.34 * t * k) % 1, (-0.12 * t * k) % 1, (-0.22 * t * w) % 1, (0.3 * t * w) % 1);
-    own.deep.value.w = sm(M.at + 0.4, M.at + 5, eye.y); sea.visible = puffs.visible = own.deep.value.w > 0.01; if (puffs.visible) sort(eye.x, eye.z); veil.visible = eye.y < M.at + 9 * M.high; drifts.visible = eye.y < M.at + 14; }, dispose() { sea.geometry.dispose(); sea.material.dispose(); pg.dispose(); puffs.material.dispose(); puff.dispose(); veil.geometry.dispose(); veil.material.dispose(); drifts.geometry.dispose(); drifts.material.dispose(); lay.dispose(); tile.dispose(); } };
+  return { group, triangles: N0.start[WEDGES] / 3 + N0.core.index.count / 3 + list.length * 2, puffs: list.length, update(eye, t) { const k = 1 / TILE, w = 1 / WIDE; own.uT.value = t; own.drift.value.set((0.34 * t * k) % 1, (-0.12 * t * k) % 1, (-0.22 * t * w) % 1, (0.3 * t * w) % 1);
+    own.deep.value.w = sm(M.at + 0.4, M.at + 5, eye.y); sea.visible = puffs.visible = own.deep.value.w > 0.01; if (puffs.visible) sort(eye.x, eye.z); veil.visible = eye.y < M.at + 9 * M.high; drifts.visible = eye.y < M.at + 14; }, dispose() { sea.geometry.dispose(); feet.geometry.dispose(); sea.material.dispose(); pg.dispose(); puffs.material.dispose(); puff.dispose(); veil.geometry.dispose(); veil.material.dispose(); drifts.geometry.dispose(); drifts.material.dispose(); lay.dispose(); tile.dispose(); } };
 }

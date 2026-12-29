@@ -515,7 +515,7 @@ const mill = plan('The saw mill', [14, RF + 8, 20], { coat: '#7c6a56', post: [0.
   half('z', x0 + 0.08, z0, -2.4);
   half('z', x0 + 0.08, 2.0, z1);
   mooringZ(t, x0, -0.2, F1);
-  for (const x of [x0 + 0.15, x1 - 0.15]) for (const z of [z0 + 0.15, -4.4, 4.0, z1 - 0.15]) t.box(x - 0.15, F1, z - 0.15, x + 0.15, MILL.top, z + 0.15, 'post');
+  for (const x of [x0 + 0.15, x1 - 0.15]) for (const z of [z0 + 0.15, -4.4, 4.0, z1 - 0.15]) t.box(x - 0.17, F1, z - 0.17, x + 0.17, MILL.top, z + 0.17, 'post');
   for (const [x, z] of [[-3.4, -5.6], [-3.4, 5.4]]) {
     // Logs on the deck: cover that does not break.
     for (let i = 0; i < 3; i++) t.p.trim.push({ along: true, x: x - 0.6 + i * 0.6, y: F1 + 0.3, z0: z - 2.0, z1: z + 2.0, r: 0.3, mat: 'wood', tint: [0.6, 0.46, 0.34] });

@@ -148,8 +148,9 @@ function plan(name, size, paint, build) {
           const cutY = wear.dado ? Math.min(v1, Math.max(v0, y0 + 0.95)) : v0;
           const face = (q0, q1, m, tint) => {
             if (q1 - q0 < 0.02) return;
-            if (axis === 'x') t.trim(u0, q0, f, u1, q1, g, m, tint, 0.5);
-            else t.trim(f, q0, u0, g, q1, u1, m, tint, 0.5);
+            const [e0, e1] = [u0 === a0 ? 0.004 : 0, u1 === a1 ? 0.004 : 0]; // not quite to the wall's own end, which shows outside
+            if (axis === 'x') t.trim(u0 + e0, q0, f, u1 - e1, q1, g, m, tint, 0.5);
+            else t.trim(f, q0, u0 + e0, g, q1, u1 - e1, m, tint, 0.5);
           };
           face(cutY, v1, 'cream', wear.paper);
           if (wear.dado) face(v0, cutY, 'darkWood', wear.dado);
@@ -175,11 +176,12 @@ function plan(name, size, paint, build) {
           else t.trim(c - deep, r0, q0, c + deep, r1, q1, o.frameMat ?? 'darkWood', edge);
         };
         if (h.frame === false) continue;
-        fr(ha - 0.09, h.y0, ha, h.y1 + 0.09);
-        fr(hb, h.y0, hb + 0.09, h.y1 + 0.09);
-        fr(ha, h.y1, hb, h.y1 + 0.09);
+        const lip = 0.012; // into the hole, over the wall's own end: two faces in one place flicker (Virgil, AD)
+        fr(ha - 0.09, h.y0, ha + lip, h.y1 + 0.09);
+        fr(hb - lip, h.y0, hb + 0.09, h.y1 + 0.09);
+        fr(ha, h.y1 - lip, hb, h.y1 + 0.09);
         if (h.glass) {
-          fr(ha - 0.12, h.y0 - 0.07, hb + 0.12, h.y0, half + 0.09);
+          fr(ha - 0.12, h.y0 - 0.07, hb + 0.12, h.y0 + lip, half + 0.09);
           fr(h.at - 0.02, h.y0, h.at + 0.02, h.y1, 0.03);
           fr(ha, (h.y0 + h.y1) / 2 - 0.02, hb, (h.y0 + h.y1) / 2 + 0.02, 0.03);
           // A blind drawn down inside, lit from the room: the window glows at dusk.

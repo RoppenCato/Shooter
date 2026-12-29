@@ -764,8 +764,13 @@ of the shapes after the thinned flowers are in it, or the pots on the porch are 
 
 **The coach, the burnt cabin and the sluice** (Virgil, AD, 2026-12-29, commit 9d5a405; `assets/models/yard/camps.js`, notes in `NOTES-set-pieces.md` there): drawn over my three plans in `src/data/camps.js`, which are `drawn` now, so the game leaves their boxes out
 of the picture; no box, thing or lamp has moved, and the marks of a ball sit on the paint. 3 484, 5 411 and 2 698 triangles, once each. In the same drop: the hay is straw (650 a bale), and on a steep wall in the Silver Stair no patch of snow hangs free
-(`rock.js`; one had come out as a white hand). Seen on a first load in six levels. Counted: the forecourt from the balcony 718 000, the cabin up to 750 000, the sluice 623 000; the Silver Stair's lower street, at (7, 28) looking north and up, 982 000, over
-the budget and not from this drop. Picture: 259.
+(`rock.js`; one had come out as a white hand). Seen on a first load in six levels. Counted: the forecourt from the balcony 718 000, the cabin up to 750 000, the sluice 623 000; the Silver Stair's lower street, at (7, 28) looking north and up, 982 000 (899 000 since the next paragraph).
+On the coach the marks were looked at from the side too; on the dark logs and the sluice they are hard to see. Picture: 259.
+
+**Clean edges** (Virgil, AD, 2026-12-29, commit f6f0ebf; `assets/models/alpine/NOTES-clean-edges.md`): the frame of every door and window of a plan (`grand.js`, `lip`) stands 12 mm into the hole, over the wall's own end; both lay in one place and flickered in stripes. Drawn
+only: no doorway is narrower for a man. Two rows of posts (the lower station, the saw mill) stand 2 cm further out on each side, and those are solid. The sea of cloud (`cloud.js`) is drawn only where the eye looks, 40% of it on average: compared with the whole of it in 108 views from
+three places and through the scope, no hole. The pale line at the height of the eye under All Souls is gone (`air.js`). Counted by Wade, GD, dots that jump when the eye turns 0.03 degrees, before and after: a door in the snow 45 100 to 9 700, All Souls' lodge 6 700 to 400,
+the assay office 12 100 to 4 800; what is left are plain edges between light and dark. Twelve doors seen open in their new frames. His `tools/faces.test.js` finds such places. Picture: 260.
 
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
