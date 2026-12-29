@@ -110,7 +110,7 @@ ball). His hiss on a miss is gone.
 
 **A ball sounds like what is painted there, since 3a2b416** (Wade, GD, 2026-12-29): the picture tells the hit what is drawn where it lands (`made`), and `heard` in his `sound.js` takes that before the rules' own `mat` when it is wood, planks, roof,
 stone or iron. So the brown brick of the Canyon Queen plays `bullet_stone`, the green boards of the brewhouse at Amber Lake `bullet_wood`, the iron plates of the train's cab and the jail's front door `bullet_iron`; the harpoon and the outlaws'
-misses the same way. Lime (`adobe`) and the pane in a door (`glass`) still sound like the wall and the door under them. Mine: lime stays so; the pane takes `crack_pane` (`out\wave-1-things`), which was made for a ball that leaves the glass standing. No new file.
+misses the same way. Lime (`adobe`) and the pane in a door (`glass`) still sound like the wall and the door under them. Mine: lime stays so; the pane takes `crack_pane` (`out\wave-21-glass`), which was made for a ball that leaves the glass standing. No new file.
 
 **The people, the doors and the pickups, in the game since 1768571** (Wade, GD, 2026-12-22; 35 sounds, 96 files play): `outlaw_head`
 with the hurt or the death, started together (his ring is gone); `player_hurt` at the ear, once a step of the game;
@@ -761,10 +761,10 @@ Pell's `boss`: enter (when the lid is shut), creak (1.25 s before he is out), st
 `flood_from` for the scow. The places are Wade, GD's; where the organ is heard and where a song is, `out\songs\NOTES.md`. **Their looks** (Robin, the same day): "The crooked church.", black timber, all leaning, a pit in the earth below; "The scaffold.", grey boards, a dam of logs.
 The church's sounds are timber since then (`nave_air`, `organ_loft`, `organ_stop`, `step_church`); what is below waits for Virgil, AD's answer.
 
-**The windows** (Wade, GD, 2026-12-29): the first ball makes a hole with cracks (`crack_pane`), the second throws the glass out (`smash_pane`; over 2 square metres `smash_pane_big`): pieces land after 0.4 to 0.7 s and break again; now and then a last piece 0.2 to 0.7 s later (`pane_last`, started as it lands). Sounds: `out\wave-21-glass\`.
+**The windows** (Wade, GD, 2026-12-29): the first ball makes a hole with cracks (`crack_pane`), the second throws the glass out (`smash_pane`; over 2 square metres `smash_pane_big`): pieces land after 0.4 to 0.7 s and break again; now and then a last piece 0.2 to 0.7 s later (`pane_last`, started as it lands). Sounds: `out\wave-21-glass\`. In the game since 9076c4a: `smash_pane_big` with a reach of 22 m, and a third crash takes the place of the first.
 
 **`wave-19-all-souls` is in the game** (Wade, GD's f1de9ab, 2026-12-28, pushed), played as its notes say: the organ through a low-pass of 700 Hz outside the cathedral; the rest at 0.45 while the breath lasts; `coffin_open` from its own place round the player. He read every sound but `keys_ring` in the game's log
-(the turnkey saw him first). The song's slot is empty until Robin picks: none while the organist plays and for 6 s after he falls, a third as loud while Pell is in a coffin. With the pick go two files: the song at full length, and `organ_loft` with its tune.
+(the turnkey saw him first). The songs are in since 9076c4a (2026-12-29): none on the road until the gates have shut, none in the church while the organist plays and for 6 s after he falls, a third as loud while Pell is in a coffin; the organ is silent wherever a song plays.
 
 **`wave-18-low-water` is in the game** (Wade, GD's 63a5fe2, 2026-12-28, pushed), played as its notes say: `dam_break` starts 2 s early, so that its burst falls on the moment the dam goes; `flood_air` from 7 s into it; Tarr's bubbles stop 0.3 s before he comes up. He saw every sound start in the game's list; nobody has listened. The song's slot is ready: silent from the fuse until
 the scow moves, half as loud while Tarr is under. The bridge from the mill (the flume's last piece) falls for 2.2 s and lands 36 m from the winch; it borrowed `scow_bump` until `bridge_rope` and `bridge_land` came.

@@ -8,6 +8,9 @@ Wade, GD asked the same day for what those things sound like (`Game Developer\do
 that can be handled"). This is all of it: **21 sounds, 53 files, 419 KB.** Everything here is **mine** until Robin has
 heard it. Nobody in the studio has heard any of it.
 
+**2026-12-29: the windows are gone from here.** `crack_pane` and `smash_pane` are in `out\wave-21-glass\` now, made anew (Robin: "There should also be a satisfying crash and glass flying"), and the five old files in `out\_archive\windows-2026-12-23\`. So this set is
+19 sounds and 48 files; `preview.mp3` and the tables below still have the old ones.
+
 ## What changed in this drop (2026-12-23, later): the glass is real glass, the cart a real wheel
 
 The first cut (in the game since Wade, GD's commit e45db08) had all its glass from one Christmas ball and a cart made

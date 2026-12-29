@@ -19,7 +19,7 @@ Gain: the six-shooter's shot is 1.0. `game\wave-21-glass.json` has the gains, th
 | `smash_pane_big` | 2 | 2.00 to 2.02 s | 38 KB | 0.513 | the same for a window over 2 square metres, a shop's or a hotel's: more glass, lower, the floor at 0.6 s, 2 s in all. Placed, reach 22 m |
 | `pane_last` | 3 | 0.29 to 0.36 s | 18 KB | 0.08 | one last piece out of the frame: it breaks on the floor at 0, so start it as the piece LANDS. Placed at the floor under the window, reach 12 m |
 
-**12 files, 138 KB in all** (the most was 250). `crack_pane` and `smash_pane` are also in `wave-1-things`: the game's list takes the set that comes later in the alphabet, so these win. The five old files can go from there; they are 5 of that set's 53.
+**12 files, 138 KB in all** (the most was 250). **In the game since 2026-12-29** (Wade, GD, 9076c4a), played as written here; its big pieces reach the floor about half a second after the ball, as this does. The five older files of the same names are out of `wave-1-things`, his and mine, and in `out\_archive\windows-2026-12-23\`.
 
 - **The first ball:** a hard tick, the sheet struck, then the crack runs out: small ticks, thick at first, then farther apart, over 0.4 s. If the picture's crack grows, let it grow for 0.3 to 0.4 s.
 - **The second ball:** 0 the burst, the loudest moment · 0.05 to 0.4 s the sheet comes down, 6 to 10 dB under it · **0.45 to 0.6 s it breaks again on the floor** (0.6 in the big one) · single pieces to 1.4 s. If your big pieces land at another time than that, tell me the time and I move it.

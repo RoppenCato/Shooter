@@ -42,41 +42,6 @@
       ],
       "event": "smash with kind glass: a drinking glass; placed"
     },
-    "crack_pane": {
-      "files": [
-        "crack_pane_1.ogg",
-        "crack_pane_2.ogg"
-      ],
-      "gain": 0.324,
-      "seconds": [
-        0.17,
-        0.155
-      ],
-      "peak_ms": [
-        1,
-        22
-      ],
-      "event": "crack: a window's first ball, the glass cracks and stays; placed"
-    },
-    "smash_pane": {
-      "files": [
-        "smash_pane_1.ogg",
-        "smash_pane_2.ogg",
-        "smash_pane_3.ogg"
-      ],
-      "gain": 0.661,
-      "seconds": [
-        0.976,
-        0.935,
-        0.802
-      ],
-      "peak_ms": [
-        3,
-        63,
-        32
-      ],
-      "event": "smash with kind pane: a window breaking and the glass falling; placed"
-    },
     "smash_crate": {
       "files": [
         "smash_crate_1.ogg",

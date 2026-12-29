@@ -2,7 +2,7 @@
 // Windows: their listening file (Hank, SD, 2026-12-29).   node sfx\wave-21-glass\_listen.js   writes work\glass_L.wav, _R.wav
 //   0 one window as it was: two shots · 5 a street, four windows, two shots each at 6 to 12 m · 22 a shop's big window · 27 six in a row, as fast as the six-shooter goes · from 36 each alone. As loud as in the game until then.
 'use strict';
-const T = require('../_stage.js'), { near, env, set, stage, alone } = T, S = set('wave-21-glass'), O = set('wave-1-things'), G = set('wave-1-guns'), D = set('wave-1-world'), st = stage(80);
+const T = require('../_stage.js'), { near, env, set, stage, alone } = T, S = set('wave-21-glass'), O = { G: { crack_pane: { gain: 0.324 }, smash_pane: { gain: 0.661 } }, one: (s, v) => T.K.load(`out/_archive/windows-2026-12-23/${s}_${v}.wav`), g: (s) => O.G[s].gain }, G = set('wave-1-guns'), D = set('wave-1-world'), st = stage(80);
 const shot = (i, t) => st.put(G, 'revolver_shot', 1 + i % 3, t, 1, 0);
 // a ball at a window d metres off: the shot, and the glass d/250 s later
 const hits = (W, name, take, i, t, d, pan, reach) => { shot(i, t); st.put(W, name, take, t + d / 250, 0.25 + 0.75 * near(d, reach || 16), pan); };

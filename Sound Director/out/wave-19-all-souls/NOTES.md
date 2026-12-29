@@ -57,7 +57,7 @@ airs (341 KB) for four kinds of place, and the organ (159 KB). If it must shrink
 
 ## The church is timber (2026-12-29)
 
-Robin picked the look (2026-12-29, in Virgil, AD's chat): "The crooked church.": black timber, roof over roof, all of it leaning. Three files changed, same names, new gains; mine until he has heard them:
+Robin picked the look (2026-12-29, in Virgil, AD's chat): "The crooked church.": black timber, roof over roof, all of it leaning. Three files changed, same names, new gains; mine until he has heard them; in the game the same day (Wade, GD, 9076c4a), Pell's hall too:
 
 - **`nave_air`:** no longer a hall of stone. High and still, and every eight seconds or so a beam groans as it takes the weight from another.
 - **`organ_loft`, `organ_stop`:** the same organ in a wooden room: 2.4 s to nothing where it was 4.5, warmer. It plays Evensong's tune.

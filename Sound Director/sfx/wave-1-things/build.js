@@ -96,14 +96,14 @@ const SOUNDS = {
   } },
   // A window's first ball: the glass cracks and stays. The first tick of a real pane giving, and the small ticks that
   // follow it in the recording. Nothing falls.
-  crack_pane: { count: 2, make(v) {
+  crack_pane: { replaced: true, count: 2, make(v) {   // by sfx\wave-21-glass, 2026-12-29; built only when asked for by name
     const [at, len] = pick([[6.245, 190], [3.88, 170]], v);
     return finish(ev(PANE, at, len, 1, 60), 14000, 500);
   } },
   // A window breaking, most of a second. The first is a mirror bursting, whole (its pieces land with some weight). The
   // other two are a pane's breaks laid on each other, slowed (a window is bigger than the pane recorded), with real
   // pieces falling after: a glass's pieces scattering over a floor, a bottle's settling in a bin. The frame's knock under all.
-  smash_pane: { count: 3, make(v) {
+  smash_pane: { replaced: true, count: 3, make(v) {   // the same
     const frame = take('kenney/impactWood_medium_00' + pick([0, 2, 4], v) + '.ogg', 110, 0.8);
     const scatter = K.norm(K.fade(K.cut(rec('glass/bsb_0148.wav'), 800, 800), 20, 350), 0);
     const land = K.norm(K.fade(K.cut(rec('glass/bsb_0387.wav'), 560, 420), 3, 200), 0);         // the mirror's own pieces landing: the weight under the other two
@@ -222,6 +222,7 @@ const SOUNDS = {
 
 const want = process.argv.slice(2);
 for (const [name, s] of Object.entries(SOUNDS)) {
+  if (s.replaced && !want.includes(name)) continue;
   if (want.length && !want.includes(name)) continue;
   for (let v = 1; v <= s.count; v++) { const x = s.make(v); K.save(`${OUT}/${name}_${v}.wav`, x);
     console.log(`${name}_${v}`.padEnd(20) + (x.length / 48).toFixed(0).padStart(5) + ' ms  loud ' + K.loud(x).toFixed(1) + ' dB  ' + K.envLine(x, 30).slice(0, 60)); }

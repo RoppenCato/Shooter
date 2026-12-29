@@ -67,7 +67,9 @@ The places are Wade, GD's: **the hill** (yard, graves, terrace) No Flowers; **un
 
 ## Low Water: one song, two beginnings
 
-High Ground from bar one as the level starts. It goes out when the dam breaks (`dam_break` wants to stand alone), and comes back with the scow at **46.45 s**: `flood_from` in `songs.json`. After that it goes round whole, as ever.
+High Ground from bar one as the level starts. It goes out at the fuse (Wade, GD's), so that `dam_break` stands alone, and comes back with the scow at **46.45 s**: `flood_from` in `songs.json`. After that it goes round whole, as ever.
+
+All of this is in the game since 2026-12-29 (Wade, GD, 9076c4a), read off by him by name and time; nobody has listened.
 
 ## Measured
 

@@ -11,18 +11,6 @@
     "use": "smash with kind glass: a drinking glass; placed",
     "even": true
   },
-  "crack_pane": {
-    "target": -12,
-    "max": 0.2,
-    "use": "crack: a window's first ball, the glass cracks and stays; placed",
-    "even": true
-  },
-  "smash_pane": {
-    "target": -7,
-    "max": 1,
-    "use": "smash with kind pane: a window breaking and the glass falling; placed",
-    "even": true
-  },
   "smash_crate": {
     "target": -8,
     "max": 0.8,
