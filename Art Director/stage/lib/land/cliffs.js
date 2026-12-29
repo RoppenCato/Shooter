@@ -17,7 +17,7 @@ const lift = (x, z) => 0.9 * (soft(x * 0.045 + 3, z * 0.045 + 8, 5) - 0.5) + 0.0
 
 export function buildCliffs(batch, level) {
   const all = (level.view.props ?? []).filter((p) => p.kind === 'cliff'), B = all.map((p) => { const [w, h, d] = p.size ?? [10, 10, 10]; return { x0: p.x - w / 2, x1: p.x + w / 2, z0: p.z - d / 2, z1: p.z + d / 2, y: p.y ?? 0, h, thin: clamp((min(w, d) - 2.4) / 6, 0.08, 1), seed: p.seed ?? 1 }; });
-  if (!B.length) return 0; const P = batch.part('rock'); let n = 0;
+  if (!B.length) return 0; const square = (x, z) => batch.part(`rock@${floor(x / 48)}/${floor(z / 48)}`); let n = 0; // in squares of 48 metres, so the rock behind him costs nothing
   const within = (x, y, z, m, but) => B.some((b) => b !== but && x > b.x0 + m && x < b.x1 - m && z > b.z0 + m && z < b.z1 - m && y < b.y + b.h - 1.4 && y > b.y - 1);
   const [w0, n0, e0, s0] = level.bounds ?? [-1e9, -1e9, 1e9, 1e9], beyond = (x, z) => x < w0 || x > e0 || z < n0 || z > s0; // what looks out of the level is seen by nobody
   // where he can stand: a flood over a grid of 1 metre from where he starts, stopped by the rock; then a place every five metres looks at each block of wall
@@ -26,7 +26,7 @@ export function buildCliffs(batch, level) {
   const cut = (x, y, z, X, Y, Z, b) => { let t0 = 0, t1 = 1; for (const [o, d, lo, hi] of [[x, X - x, b.x0 + 2, b.x1 - 2], [z, Z - z, b.z0 + 2, b.z1 - 2], [y, Y - y, -9, b.y + b.h - 2.6]]) { if (lo >= hi) return false; if (abs(d) < 1e-6) { if (o < lo || o > hi) return false; continue; } const u = (lo - o) / d, v = (hi - o) / d; t0 = max(t0, min(u, v)); t1 = min(t1, max(u, v)); if (t0 >= t1) return false; } return true; };
   const looked = (x, y, z, nx, nz) => !eyes.length || eyes.some(([X, Z]) => (X - x) * nx + (Z - z) * nz > 0.2 && [[1.65, 2.2], [1.65, 7], [1.65, 12], [11, 8]].some(([e, t]) => !B.some((b) => cut(x, y + t, z, X, e, Z, b))));
   const S = 4.2, tri = (a, b, c, ta, tb, tc) => { // each corner: [x, y, z, how much sky]
-    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...N); if (l < 1e-6) return; n++;
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...N); if (l < 1e-6) return; n++; const P = square((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3);
     const ax = abs(N[0]), ay = abs(N[1]), az = abs(N[2]); for (const [q, t] of [[a, ta], [b, tb], [c, tc]]) { P.pos.push(q[0], q[1], q[2]); P.nor.push(N[0] / l, N[1] / l, N[2] / l); if (ay > ax && ay > az) P.uv.push(q[0] / S, q[2] / S); else if (ax >= az) P.uv.push(q[2] / S, q[1] / S); else P.uv.push(q[0] / S, q[1] / S); P.col.push(t[0], t[1], t[2]); P.sky.push(q[3] ?? 1); }
   };
   const dark = (t, v) => [t[0] * v * 0.92, t[1] * v * 0.96, t[2] * v * 1.06];
