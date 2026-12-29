@@ -10,15 +10,18 @@ order; this file says what exists and how good it is.
 
 ## The first jobs, by value
 
-1. The outlaws: delivered (`out\outlaws\`, 2026-12-24); Robin has the film, his word is open.
-2. Blood and gunfire: in the game (Wade, GD's commit 359cba7); Robin has the film, his word is open.
-   The hand and the guns (`out\six-shooter\`, `out\armoury\`) wait for his eye.
-3. The look file version 2, in the look Robin picked (the big sky, 2026-12-22): the light of all four times of day
-   leaned to it, the night's fill, the finish, the lamp and fire colours.
-4. The ground and wall paint as textures that tile (wave 1): dirt, road, dry grass, planks, dark wood, plank floor,
-   adobe, stone, shingle roof, rock. Bold and flat, as the pick says.
-5. The sky as pieces for the game: the cloud strip and the far-land strip for each time of day, and the lamp and fire
-   colours (Wade, GD's ask).
+Renewed 2026-12-29, after the walk through all nine levels and the fourteen weapons.
+
+1. All Souls and Low Water stand on stand-in art. Three looks of each wait for Robin (`out\concepts-souls\`,
+   `out\concepts-lowwater\`). After his pick: the cathedral, the dungeon and the crypts with Lazarus Pell; the dam, the
+   eight houses and the flood with Enoch Tarr.
+2. The rock walls of the Canyon Queen's road and of Low Water have no layers; they are smooth beside the walls of
+   Lantern Gulch. They are cut in Wade, GD's `mountain.js`.
+3. Indoors some pieces are still his plain stand-ins (`props.js`: table, bar, shelf, piano, chair, bottle, glass).
+4. Small ones: the back yard of the Canyon Queen is bare earth; the wagon that leaves in Low Water has block wheels; the
+   lock of the harpoon gun is one dark piece; a lamp on a boulder burns its top white; the ring round the crosshair.
+5. Robin's eye on what is in the game since 2026-12-24: the outlaws, the blood and gunfire, the hand and the guns, the
+   lamp oil and the harpoon gun.
 
 ## Assets
 
@@ -32,7 +35,8 @@ order; this file says what exists and how good it is.
 | The stage's clouds and far land | `stage\lib\clouds.js` | painted strips for the stills of the stage only; the game has `clouds.webp` | stage only | nothing |
 | Surfaces | `stage\lib\paint.js` | dirt, road, grass, planks, dark wood, floor, adobe, stone, roof, rock, hay, paint; each tiles; three hands | stage only | wave 1: finish in the picked hand, 512 or 1024 px WebP; the roof and the stone are crude, the planks' bleached streaks repeat |
 | The things you can handle | `out\things\` (`stage\lib\things.js`, `thingspaint.js`, `glass.js`) | crate, barrel, chair, cart and wheel, three bottles, drinking glass, eight broken pieces, window glass, marks, shards; one picture for the wood, one for the glass | in the game (Wade, GD's commit e45db08), mine; second cut and the cut marks too (c26032a, 9f116c0) | Robin's eye; the pale wood of a mark glows a little too white in full sun: quieter in `marks.webp` at the next drop; see it moving in the game; the table, bar, shelf and wagon beside them are still stand-ins |
-| The yard: what stands about | `out\yard\` (`stage\lib\yard\yard.js`) | wagon (six loads, five coats), trough, well, water tower, hitching rail, hay, fence, privy, tent, campfire, lamppost, lantern, bedroll; all nine levels | in the game (22277ab) | not looked at in the Noon Train; the rails of the fence are smooth |
+| The yard: what stands about | `out\yard\` (`stage\lib\yard\yard.js`) | wagon (six loads, five coats), trough, well, water tower, hitching rail, hay, fence, privy, tent, campfire, lamppost, lantern, bedroll; all nine levels | in the game (22277ab); the new hay delivered 2026-12-29 (`out\set-pieces\`) | not looked at in the Noon Train; the rails of the fence are smooth |
+| The set pieces | `out\set-pieces\` (`stage\lib\yard\camps.js`) | the coach of the Canyon Queen (3 484 triangles), the burnt cabin (5 411) and the sluice (2 698) of Lantern Gulch, on the boxes of Wade, GD's plans; mine | delivered 2026-12-29 | the ash on the cabin's floor is a flat patch |
 | The town's dressing | `stage\lib\town.js` | houses from Wade, GD's level data with paint, trim, doors, windows, false fronts, signs, porches; barrel, crate, trough, hitching rail, hay, wagon, well, privy, lamp post, water tower, fence, rock | stage only | an early stage stand-in; the game's own is "The small things" below |
 | Plants | `out\land\` (`plants.js`, `land.js`), `stage\lib\land\`; `stage\land.html` | sage, chamisa, grass, yucca, prickly pear, saguaro, barrel cactus, ocotillo, flowers, cottonwood, juniper, rock; move in the wind, shake when struck | in the game 2026-12-24 (ac61b00), mine until Robin has judged them | not measured on a weak laptop; a third fewer triangles in the town since 2026-12-27 (`out\land\NOTES.md`), to be copied in |
 | Boulders | `out\rocks\`, `stage\lib\land\rocks.js` | five forms of broken stone in Wade, GD's boxes, orange, grey and snowed on; 900 to 1 230 triangles near, 90 to 250 far | delivered 2026-12-28 | a lamp standing on one burns its top white |
