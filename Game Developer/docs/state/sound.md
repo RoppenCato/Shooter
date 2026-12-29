@@ -604,7 +604,7 @@ All were seen to start in the running game (`dev.heard`), the burst and the brid
 
 Seven sounds, 124 KB, fetched when a level has stone, a cave or paving. Nobody has listened to them yet.
 
-- **What is stone** (`onStone` in `sound.js`): a thing of stone; the rock floor of a cave or a dungeon (`land.caves`); ground the level calls paved (`air.stone`: rings [x, z, r], squares [x0, z0, x1, z1]; today the hotel's forecourt).
+- **What is stone** (`onStone` in `sound.js`): a thing of stone; the rock floor of a cave or a dungeon (`land.caves`); ground the level calls paved (`air.stone`: rings [x, z, r], squares [x0, z0, x1, z1]; today the Canyon Queen's forecourt, and behind the house the rim walk and the flags in the court).
   Bare rock out of doors is earth. Snow and hay go before stone; under water it is `step_water`.
 - **Wet** (`wetStone`): the lower dungeon under All Souls has `step_stone_wet` and `outlaw_step_stone_wet`.
 - **The room** (`roomOf`): with each step on stone, at the same instant, `step_vault` (a crypt, a dungeon, a cellar, a tunnel) or `step_nave` (the cathedral, Pell's hall, a hall in the rock); under the sky nothing. A landing: 2.2 times. An outlaw's echo
