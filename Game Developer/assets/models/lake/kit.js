@@ -5,7 +5,7 @@ import { stack } from '../houses/sacks.js';
 import { buildHouse } from '../houses/shell.js';
 import { Mesh } from '../houses/mesh.js';
 import { drawPiece, flames } from '../houses/furniture.js';
-import { cut } from '../houses/layers.js';
+import { cut, LAYER } from '../houses/layers.js';
 import { glow, still } from '../queen/build.js';
 import { roof, gableWall, lantern, chimney, beam, window as win, dim, pick, IRON, BRASS, COPPER } from './parts.js';
 import { PI, TAU, sin, cos, abs, min, max, some, lerp, hypot } from './bits.js';
@@ -52,6 +52,18 @@ const wallHas = (p, b, k = 0.2) => p.walls.some((w) => { const X = w.axis === 'x
 /** One step of one of his flights: his own mark on it (`by`) is only set a moment after his file is read, and the first level is built before that. */
 const step = (p, b) => p.flights.some((s) => { const NS = s.dir === 'n' || s.dir === 's', across = NS ? b[0] < s.x0 + 0.02 && b[3] > s.x1 - 0.02 : b[2] < s.z0 + 0.02 && b[5] > s.z1 - 0.02, lo = NS ? b[2] : b[0], hi = NS ? b[5] : b[3], a = NS ? s.z0 : s.x0, c = NS ? s.z1 : s.x1; return across && lo > a - 0.05 && hi < c + 0.05 && hi - lo < 0.55 && b[4] > s.y0 + 0.05 && b[4] < s.y1 + 0.02 && b[6] === s.mat; });
 /** Everything of the plan that is no wall, floor or stair, in a bag: `take` gives what a test says yes to and takes it out. */
+/**
+ * No floor twice at one height, or the two fight dot by dot (Wade, GD, 2026-12-29). What lies level with a room's floor and is not that floor goes two
+ * centimetres down, and what lies level with the land (a bridge's end, a jetty's) one and a half up. Every corner stays, so the stored light fits.
+ */
+function apart(c, rooms) {
+  const floors = rooms.filter((r) => Array.isArray(r.paint?.floor)).map((r) => ({ y: r.y, rect: r.rect, L: LAYER[r.paint.floor[0]].i }));
+  for (const m of Object.values(c)) { const P = m.pos, N = m.nor, down = new Set(), up = new Set();
+    for (let t = 0; t < m.idx.length; t += 3) { const [i, j, k] = [m.idx[t], m.idx[t + 1], m.idx[t + 2]], y = P[i * 3 + 1]; if (N[i * 3 + 1] < 0.99 || abs(P[j * 3 + 1] - y) > 0.001 || abs(P[k * 3 + 1] - y) > 0.001) continue;
+      if (abs(y) < 0.001) { up.add(i).add(j).add(k); continue; } const x = (P[i * 3] + P[j * 3] + P[k * 3]) / 3, z = (P[i * 3 + 2] + P[j * 3 + 2] + P[k * 3 + 2]) / 3;
+      if (floors.some((f) => abs(f.y - y) < 0.001 && m.layer[i] !== f.L && x > f.rect[0] && x < f.rect[2] && z > f.rect[1] && z < f.rect[3])) down.add(i).add(j).add(k); }
+    for (const i of down) P[i * 3 + 1] -= 0.02; for (const i of up) P[i * 3 + 1] += 0.015; }
+}
 function bagOf(p) {
   const near = (q, l) => abs((q[0] + q[3]) / 2 - l.x) < 0.14 && abs((q[2] + q[5]) / 2 - l.z) < 0.14 && abs((q[1] + q[4]) / 2 - l.y) < 0.3, list = [...p.boxes.filter((b) => !b.by && !step(p, b) && !['rail', 'air', 'hid', 'see', 'bars'].includes(b[7])), ...p.trim.filter((q) => (Array.isArray(q) ? !(wallHas(p, q) && q[6] !== 'glow') && !(p.hangs ?? []).some((l) => near(q, l)) && !/cream/.test(q[6]) : !(q.up && q.r < 0.012)))], C = (q) => (Array.isArray(q) ? { x: (q[0] + q[3]) / 2, y: (q[1] + q[4]) / 2, z: (q[2] + q[5]) / 2, w: q[3] - q[0], h: q[4] - q[1], d: q[5] - q[2], x0: q[0], y0: q[1], z0: q[2], x1: q[3], y1: q[4], z1: q[5], mat: q[6], box: true } : q.hip ? { hip: true, x: (q.hip[0] + q.hip[2]) / 2, y: q.y0, z: (q.hip[1] + q.hip[3]) / 2, w: q.hip[2] - q.hip[0], d: q.hip[3] - q.hip[1], h: q.y1 - q.y0, in: q.in, mat: q.mat } : q.up ? { up: true, x: q.x, y: (q.y0 + q.y1) / 2, y0: q.y0, y1: q.y1, h: q.y1 - q.y0, z: q.z, r: q.r, r1: q.r1 ?? q.r, mat: q.mat } : q.along ? { along: true, x: q.x, y: q.y, z: (q.z0 + q.z1) / 2, z0: q.z0, z1: q.z1, d: q.z1 - q.z0, r: q.r, mat: q.mat } : { across: true, x: (q.x0 + q.x1) / 2, x0: q.x0, x1: q.x1, y: q.y, z: q.z, w: q.x1 - q.x0, r: q.r, mat: q.mat });
   let bag = list.map((q) => ({ q, ...C(q) })); return { take(f) { const got = bag.filter(f); bag = bag.filter((e) => !got.includes(e)); return got; }, get left() { return bag; } };
@@ -98,6 +110,7 @@ export function convert(id, p, o = {}) {
     o.dress?.({ m, bag, plan: p, me, room, at, far, rooms, walls, side, c });
     for (const l of open) if (!me.outer.some((q) => q.done && q[0] === l.x && q[1] === l.y && q[2] === l.z)) lantern(m, l.x, l.y - 0.08, l.z, 1.15, { power: 190 });
     for (const q of bag.left) plain(q.box || q.up || q.along || q.across ? at(q.x, q.y, q.z) : m, q.q);
+    apart(c, rooms);
     for (const k of Object.keys(c)) if (!c[k].idx.length) delete c[k]; return c;
   };
   me.lit = { out: (m) => still(m, me.shelters, me.outer) }; return me;
