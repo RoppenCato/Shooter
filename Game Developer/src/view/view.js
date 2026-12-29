@@ -250,7 +250,7 @@ export function createView(canvas, opts = {}) {
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
   const mansion = mansionPlans(GRAND);
-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind }) }])), ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind, loose: true }) }])), ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.

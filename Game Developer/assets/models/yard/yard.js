@@ -6,6 +6,7 @@
 import * as T from 'three';
 import { Mesh, dim, glow, shapeOf, some, pick, lerp, stone, tuft, IRON, ROPE, PI, TAU, sin, cos, abs, min, max, floor, hypot } from '../ranch/bits.js';
 import { setPieces } from './camps.js';
+import { stores } from './stores.js';
 
 const GREY = '#9c8a74', WARM = '#b08a60', PEEL = '#c9a878', CLAY = '#7a5f4c', CANVAS = '#dccca6', STRAW = '#d2b46a', BRASS = '#c79a48';
 const board = (m, x0, y0, z0, x1, y1, z1, t, k = 0, o = {}) => m.box(x0, y0, z0, x1, y1, z1, 'wood', { tint: dim(t, 0.86 + 0.26 * some(k, x0 * 7 + z0 * 13 + y0 * 3)), ...o });
@@ -180,9 +181,12 @@ function post(m, s) {
 function lamp(m, s) { const I = '#4b4f50'; m.lathe(0, 0, 0, [[0.1, 0], [0.105, 0.035], [0.05, 0.045]], 8, 'metal', { tint: BRASS }); for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + PI / 4; m.rod([cos(a) * 0.095, 0.03, sin(a) * 0.095], [cos(a) * 0.095, 0.31, sin(a) * 0.095], 0.007, 0.007, 3, 'metal', { tint: I }); } m.lathe(0, 0.3, 0, [[0.11, 0], [0.09, 0.03], [0.05, 0.05], [0.055, 0.09], [0, 0.11]], 8, 'metal', { tint: I }); m.push(0, 0.3, 0, some(s, 1) * 3, 0.5 + 0.4 * some(s, 2)); bail(m, 0, 0, 0, 0.115, 0.17); m.pop(); }
 function roll(m, s) { const [a, b] = pick([['#5e8a8a', '#dcc592'], ['#b58a48', '#6a5a50'], ['#6f7f9a', '#d2b684'], ['#8a9068', '#dbc79c']], s, 3); m.cushion(-0.4, 0, -0.62, 0.4, 0.055, 0.92, 0.02, 'cloth', { tint: '#9d8a6e' }); m.push(0, 0.05, 0, 0.03); over(m, -0.36, -0.55, 0.36, 0.86, 4, 7, (u, v) => 0.03 + 0.035 * some(floor(u * 4) + s, floor(v * 7)), (i, j) => (j === 1 || j === 2 || j === 5 ? b : a)); for (const q of [-1, 1]) m.quad(...(q > 0 ? [[0.36, 0, 0.86], [0.36, 0, -0.55], [0.36, 0.05, -0.55], [0.36, 0.05, 0.86]] : [[-0.36, 0, -0.55], [-0.36, 0, 0.86], [-0.36, 0.05, 0.86], [-0.36, 0.05, -0.55]]), 'cloth', { tint: a }); m.pop(); m.push(0, 0.12, -0.78, 0, 0, PI / 2); m.lathe(0, -0.38, 0, [[0.03, 0], [0.12, 0.005], [0.125, 0.38], [0.12, 0.755], [0.03, 0.76]], 9, 'cloth', { tint: '#c9b48c' }); for (const y of [-0.2, 0.18]) m.lathe(0, y, 0, [[0.13, 0], [0.13, 0.035]], 9, 'cloth', { tint: '#6b4a38' }); m.pop(); }
 
-const DRAW = { wagon: (m, s, p) => wagon(m, s, p.load ?? pick(LOADS, s * 1.7 + 10, 5)), trough: (m, s) => trough(m, s), well: (m, s) => well(m, s), watertower: (m, s) => tower(m, s), hitch: (m, s) => hitch(m, s), hay: (m, s) => hay(m, s), fence: (m, s, p) => fence(m, s, p.size), privy: (m, s) => privy(m, s), tent: (m, s, p, lit) => tent(m, s, lit && some(s, 14) < 0.75), campfire: (m, s) => fire(m, s), lamppost: (m, s) => post(m, s), lantern: (m, s) => lamp(m, s), bedroll: (m, s) => roll(m, s) };
+const STORES = stores({ wheel, board, rope, pail, keg, over });
+const DRAW = { piano: (m, s) => STORES.piano(m, s), wagon: (m, s, p) => wagon(m, s, p.load ?? pick(LOADS, s * 1.7 + 10, 5)), trough: (m, s) => trough(m, s), well: (m, s) => well(m, s), watertower: (m, s) => tower(m, s), hitch: (m, s) => hitch(m, s), hay: (m, s) => hay(m, s), fence: (m, s, p) => fence(m, s, p.size), privy: (m, s) => privy(m, s), tent: (m, s, p, lit) => tent(m, s, lit && some(s, 14) < 0.75), campfire: (m, s) => fire(m, s), lamppost: (m, s) => post(m, s), lantern: (m, s) => lamp(m, s), bedroll: (m, s) => roll(m, s) };
 /** The set pieces that stand once, by the names of Wade, GD's plans (src/data/camps.js, `drawn`). */
-const PIECES = setPieces({ wheel, board, rope, pail, sack, box });
+const PIECES = { ...setPieces({ wheel, board, rope, pail, sack, box }), ...STORES.plans };
+/** Those that stand under a roof: every lamp of their room lights them. */
+const INSIDE = new Set(['hop-loft', 'cask-lanes']);
 /** The kinds that are drawn here. */
 export const YARD = new Set(Object.keys(DRAW));
 /** What the circus brings itself (assets/models/circus). */
@@ -201,12 +205,12 @@ export function makeYard({ skyLit, paint, cell = 40 } = {}) {
     for (const [k, list] of cells) {
       const m = new Mesh(), roofs = [], lamps = []; let near = 0;
       for (const p of list) {
-        if (p.one) { m.push(p.x, p.y, p.z, (p.rot * PI) / 180); PIECES[p.kind](m); m.pop(); const open = sky(p.x, p.y + 4.4, p.z); if (open < 0.97) roofs.push([p.x - 7, p.z - 7, p.x + 7, p.z + 7, p.y - 0.2, p.y + 9, open]); if (p.kind === 'coach') roofs.push([p.x - 1, p.z - 2, p.x + 1, p.z + 1.8, p.y - 0.1, p.y + 0.84, 0.42 * open]); continue; }
+        if (p.one) { m.push(p.x, p.y, p.z, (p.rot * PI) / 180); PIECES[p.kind](m, floor(some(p.x * 1.31, p.z * 0.77) * 997)); m.pop(); const open = INSIDE.has(p.kind) ? max(0.3, sky(p.x, p.y + 1, p.z)) : sky(p.x, p.y + 4.4, p.z); if (open < 0.97) roofs.push([p.x - 7, p.z - 7, p.x + 7, p.z + 7, p.y - 0.2, p.y + 9, open]); if (p.kind === 'coach') roofs.push([p.x - 1, p.z - 2, p.x + 1, p.z + 1.8, p.y - 0.1, p.y + 0.84, 0.42 * open]); continue; }
         const s = floor(some(p.x * 1.31, p.z * 0.77) * 997), r = p.shape?.length ? max(...p.shape.map((q) => max(q.w, q.d))) * 0.75 : p.size ? max(p.size[0], p.size[2]) / 2 + 0.4 : 1.2, high = p.shape?.length ? max(...p.shape.map((q) => (q.y ?? 0) + q.h)) : 0.6, y = p.y ?? 0, open = sky(p.x, y + min(high, 2.4) + 0.15, p.z);
         m.push(p.x, y, p.z, p.size ? 0 : ((p.rot ?? 0) * PI) / 180); DRAW[p.kind](m, s, p, dark); m.pop(); if (open < 0.97) roofs.push([p.x - r, p.z - r, p.x + r, p.z + r, y - 0.2, y + 9, open]);
         if (p.kind === 'wagon') roofs.push([p.x - 1.25, p.z - 1.25, p.x + 1.25, p.z + 1.25, y - 0.1, y + 0.84, 0.42 * open]); if (p.kind === 'tent' && !dark) roofs.push([p.x - 0.95, p.z - 0.95, p.x + 0.95, p.z + 0.95, y - 0.1, y + 0.7, 0.55 * open]); if (p.kind === 'watertower') roofs.push([p.x - 1.7, p.z - 1.7, p.x + 1.7, p.z + 1.7, y + 3, y + 5.24, 0.5 * open]); near = max(near, r);
       }
-      const [cx, cz] = [list[0].x, list[0].z]; for (const l of lights) if (hypot(l.x - cx, l.z - cz) < cell + 10) lamps.push([l.x, l.y + (l.kind === 'fire' ? 0.3 : 0), l.z, l.kind === 'fire' ? 0.5 : 0.34, 6]);
+      const [cx, cz] = [list[0].x, list[0].z], fy = list[0].y ?? 0, hall = list[0].one && INSIDE.has(list[0].kind); if (hall) lamps.push([cx, fy + 2.4, cz, 0.3, 60]); for (const l of hall ? level.view.lights : lights) if (hypot(l.x - cx, l.z - cz) < (hall ? 14 : cell + 10) && (!hall || (l.y > fy - 0.5 && l.y < fy + 3.8))) lamps.push([l.x, l.y + (l.kind === 'fire' ? 0.3 : 0), l.z, l.kind === 'fire' ? 0.5 : 0.34, 6]);
       const g = shapeOf(T, m, lamps, roofs), o = new T.Mesh(g, paint); o.name = `yard:${k}`; o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; own.push(g); group.add(o); triangles += g.index.count / 3;
     }
     return { group, triangles, dispose() { for (const g of own) g.dispose(); group.clear(); } };

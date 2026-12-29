@@ -273,10 +273,12 @@ const under = plan('The crypts and the dungeon', [1, 1, 1], { coat: null }, (t) 
     const x = CRYPTS.empty;
     crypt(x, 5.4, 6.4, 3);
     coffin(t, x, 9.2, G, 'z', { lid: false, tint: [0.7, 0.5, 0.36] });
-    t.box(x + 1.0, G, 8.0, x + 1.5, G + 0.12, 10.1, 'darkWood', null, [0.7, 0.5, 0.36]); // its lid beside it
+    t.box(x + 1.0, G, 8.0, x + 1.5, G + 0.12, 10.1, 'darkWood', 'hid'); // its lid beside it
+    p.trim.push({ lies: 'lid', x: x + 1.25, y: G, z: 9.05, turn: 0.06, tint: [0.7, 0.5, 0.36] });
     t.trim(x - 0.8, G + 1.3, 6.8, x + 0.8, G + 2.1, 6.86, 'iron', GILT);
     candles(t, x - 2.0, 7.4, G, 2);
-    t.box(x - 1.9, G, 11.0, x - 1.75, G + 1.5, 11.15, 'darkWood', null, WOOD); // the spade
+    t.box(x - 1.9, G, 11.0, x - 1.75, G + 1.5, 11.15, 'darkWood', 'hid'); // the spade
+    p.trim.push({ lies: 'spade', x: x - 1.82, y: G, z: 11.02, turn: 0.2, tip: 0.13 });
   }
   // ---- The drowned one: the floor has gone in, and a ladder goes down into the dark.
   {
