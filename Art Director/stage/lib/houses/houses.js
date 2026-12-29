@@ -27,7 +27,7 @@ import { SIZES } from './sizes.js';
 function lid(w, d) { const m = new Mesh(), n = Math.max(3, Math.round(d / 0.2)); for (let i = 0; i < n; i++) m.box(0.01, -0.05, -d / 2 + 0.01 + ((d - 0.02) * i) / n, w - 0.01, 0, -d / 2 + 0.01 + ((d - 0.02) * (i + 1)) / n, 'wood', { tint: dim('#a98a62', [1, 0.93, 1.05, 0.97][i % 4]), grain: 'x' }); for (const x of [0.12, w - 0.2]) { m.box(x, -0.085, -d / 2 + 0.04, x + 0.09, -0.05, d / 2 - 0.04, 'wood', { tint: '#7d6245' }); } for (const z of [-d / 4, d / 4]) m.box(0, 0, z - 0.025, w * 0.55, 0.008, z + 0.025, 'metal', { tint: '#45444a' }); m.box(w - 0.2, 0, -0.07, w - 0.08, 0.012, 0.07, 'metal', { tint: '#45444a' }); return m; }
 
 /** How far off the rooms are drawn, and how many storeys over and under the eye. Metres. */
-export const REACH = { rooms: 24, above: 9, core: 40, storey: 5.2 }; // above: the floor over his head, looked at from outside
+export const REACH = { rooms: 24, above: 16, core: 40, storey: 5.2 }; // above: the first floor up, looked at from the street: nearer than that its rooms, farther off its painted windows (the floors over it: painted from the street always)
 const DAY = 0.62, LAMP = '#ffc98c', SIZE = 512, ACROSS = 4;
 
 const VERT_PARS = `attribute vec4 paint; attribute vec4 edge; attribute vec4 still;

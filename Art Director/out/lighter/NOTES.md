@@ -12,7 +12,8 @@ drawn behind his back, or twice.
   at the seams (300 views looked through for holes: none).
 - A bush near him stood there twice: once in full, once as its far shape inside it. The far one is left out.
 - The hotel's third floor showed its furniture through the windows from the street. From down there it now shows its
-  painted windows, as the fourth already did. Its rooms come back at 9 m or when he is up there.
+  painted windows, as the fourth already did. Its rooms come back when he is up there. The second floor
+  does the same beyond 9 m; from the drop `set-pieces` on, beyond 16 m, so its windows change farther off and smaller.
 - Pots, flower boxes, vines and hollyhocks more than 8 m from their group's edge have a third of their leaves, bigger ones.
 - Firewood: only the outer logs have sides (918 triangles was, about 500 is).
 - Small things throw a shadow to 14 m from their group's edge (was 34), and are seen to 50 (was 62). Bushes: the shadow
@@ -42,6 +43,9 @@ count once. The price is some 20 to 55 more draws.
 **Tested.** All 567 tests passed, and the build went through. The seams of the ground were mended after that; the four
 tests on levels and dressing and the build were run again. Looked at in Bitter Wells, the Silver Stair, the Canyon Queen,
 Lantern Gulch and Amber Lake. Every pot in Bitter Wells breaks near and far.
+
+**Mended by Wade, GD when it went in (b1200c7).** On a first load the pots were gone from about 15 m off: the thinned ones
+were put in the book after its picture was made. One line of `dress.js` moved; the file here has it.
 
 **Not tested.** The frame rate on a weak laptop. Walking fast past the 8 m where flowers change: looked at in stills only.
 

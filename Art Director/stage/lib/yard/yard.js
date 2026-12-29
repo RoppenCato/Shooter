@@ -5,6 +5,7 @@
 //   YARD: the kinds it draws (the game leaves those out of its own picture)            Virgil, AD, 2026-12-29.
 import * as T from 'three';
 import { Mesh, dim, glow, shapeOf, some, pick, lerp, stone, tuft, IRON, ROPE, PI, TAU, sin, cos, abs, min, max, floor, hypot } from '../ranch/bits.js';
+import { setPieces } from './camps.js';
 
 const GREY = '#9c8a74', WARM = '#b08a60', PEEL = '#c9a878', CLAY = '#7a5f4c', CANVAS = '#dccca6', STRAW = '#d2b46a', BRASS = '#c79a48';
 const board = (m, x0, y0, z0, x1, y1, z1, t, k = 0, o = {}) => m.box(x0, y0, z0, x1, y1, z1, 'wood', { tint: dim(t, 0.86 + 0.26 * some(k, x0 * 7 + z0 * 13 + y0 * 3)), ...o });
@@ -110,13 +111,23 @@ function hitch(m, s) {
   for (const x of [-0.42, 0.44]) { const P = (i) => [x + 0.055 * cos((i / 7) * TAU), 0.8 + 0.055 * sin((i / 7) * TAU), 0.05]; for (let i = 0; i < 7; i++) m.rod(P(i), P(i + 1), 0.008, 0.008, 3, 'metal', { tint: '#7a7370' }); }
   const x = -0.7 + 1.4 * some(s, 9); for (let i = 0; i < 3; i++) m.lathe(0, 0, 0, [], 3); m.push(x, Y(0.5), 0.03, 0, 0, PI / 2); m.lathe(0, -0.04, 0, [[0.064, 0], [0.07, 0.02], [0.062, 0.04], [0.07, 0.06], [0.064, 0.08]], 7, 'cloth', { tint: ROPE }); m.pop(); rope(m, [[x, Y(0.5) - 0.05, 0.07], [x + 0.05, 0.62, 0.09], [x + 0.17, 0.5, 0.09], [x + 0.24, 0.66, 0.08], [x + 0.22, Y(0.5) - 0.03, 0.06]], 0.013); rope(m, [[x - 0.03, Y(0.5) - 0.05, 0.06], [x - 0.05, 0.42, 0.09]], 0.013);
 }
+/** A bale, 1.28 by 0.8 by 0.8: swollen between its two strings, rough all over, stalks lying every way on it and standing out at every edge. */
 function hay(m, s) {
-  m.push(0, 0, 0, 0.05 * (some(s, 1) - 0.5)); const n = 8, X = [-0.64]; for (let i = 0; i < n; i++) X.push(-0.64 + (1.28 * (i + 1)) / n + (i < n - 1 ? 0.05 * (some(s, i + 40) - 0.5) : 0));
-  for (let i = 0; i < n; i++) { const t = dim(pick(['#cdb26c', '#c2a45e', '#d8c07c', '#bda064'], i, s), 0.96 + 0.1 * some(i, s + 1)), e = 0.025 * some(i, s + 2), g = 0.025 * some(i, s + 3), top = 0.79 - 0.035 * some(i, s + 4), x0 = X[i] + (i ? 0 : 0.01), x1 = X[i + 1] + 0.004, r = 0.05, F = [[-0.4 + e, 0], [-0.4 + e, top - r], [-0.4 + e + r, top], [0.4 - g - r, top], [0.4 - g, top - r], [0.4 - g, 0]]; for (let k = 0; k < 5; k++) { const [z0, y0] = F[k], [z1, y1] = F[k + 1]; m.quad([x0, y0, z0], [x0, y1, z1], [x1, y1, z1], [x1, y0, z0], 'cloth', { tint: dim(t, k === 2 ? 1.1 : k === 0 || k === 4 ? 1 : 1.05) }); } for (const q of [-1, 1]) { const x = q < 0 ? x0 : x1; for (let k = 1; k < 5; k++) m.tri(...(q > 0 ? [[x, F[0][1], F[0][0]], [x, F[k + 1][1], F[k + 1][0]], [x, F[k][1], F[k][0]]] : [[x, F[0][1], F[0][0]], [x, F[k][1], F[k][0]], [x, F[k + 1][1], F[k + 1][0]]]), 'cloth', { tint: dim(t, 0.82) }); } }
-  for (const x of [-0.33, 0.03, 0.37]) for (const [a, b] of [[[x, 0, 0.405], [x, 0.75, 0.405]], [[x, 0.75, 0.405], [x, 0.795, 0.35]], [[x, 0.795, 0.35], [x, 0.795, -0.35]], [[x, 0.795, -0.35], [x, 0.75, -0.405]], [[x, 0.75, -0.405], [x, 0, -0.405]]]) m.rod(a, b, 0.011, 0.011, 3, 'cloth', { tint: '#80603e' });
-  const wisp = (p, d, w, t) => { const q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]]; m.tri(p, [p[0] + w, p[1], p[2]], q, 'cloth', { tint: t }); m.tri([p[0] + w, p[1], p[2]], p, q, 'cloth', { tint: dim(t, 0.86) }); };
-  for (let i = 0; i < 30; i++) { const q = i % 2 ? 1 : -1, up = i % 3 === 0, x = (some(i, s) * 2 - 1) * 0.6, l = 0.08 + 0.14 * some(i, 7); wisp([x, up ? 0.76 : 0.05 + 0.68 * some(i, s + 5), q * (up ? 0.34 * some(i, 3) : 0.38)], [(some(i, 8) - 0.5) * l * 1.8, up ? l * 0.55 : (some(i, 9) - 0.65) * l, q * l * 0.6], 0.02, dim('#e0c883', 0.86 + 0.3 * some(i, 11))); }
-  for (let i = 0; i < 12; i++) { const a = some(i, s + 20) * TAU, r = 0.6 + 0.35 * some(i, 21), b = some(i, 22) * TAU, l = 0.2; wisp([cos(a) * r * 1.15, 0.012, sin(a) * r * 0.85], [cos(b) * l, 0.01, sin(b) * l], 0.022, dim('#d8c07c', 0.9 + 0.2 * some(i, 5))); } m.pop();
+  m.push(0, 0, 0, 0.09 * (some(s, 1) - 0.5)); const r = (a, b) => some(a * 1.7 + 3, b + s * 0.37), n = 9, TONE = ['#cfa668', '#c3995b', '#d8b174', '#caa062'], X = (i) => -0.64 + (1.28 * i) / n;
+  const F = [[-0.4, 0], [-0.41, 0.27], [-0.415, 0.53], [-0.395, 0.72], [-0.32, 0.79], [-0.11, 0.8], [0.12, 0.8], [0.32, 0.79], [0.395, 0.72], [0.415, 0.53], [0.41, 0.27], [0.4, 0]], last = F.length - 1;
+  const swell = (x) => { const k = min(abs(x + 0.29), abs(x - 0.29)); return (k < 0.075 ? -0.035 : 0.012) - (abs(x) > 0.6 ? 0.03 : 0); };
+  const P = (i, k) => { const x = X(i), q = swell(x), [z, y] = F[k], w = 0.034; return [x + (i === 0 || i === n ? 0.04 * (r(k, 7) - 0.5) : 0.03 * (r(i, k) - 0.5)), y ? y + q + w * (r(i, k + 20) - 0.5) : 0, z * (1 + q / 0.4) + w * (r(i, k + 40) - 0.5)]; };
+  for (let i = 0; i < n; i++) for (let k = 0; k < last; k++) m.quad(P(i, k), P(i, k + 1), P(i + 1, k + 1), P(i + 1, k), 'cloth', { tint: dim(k > 3 && k < 7 ? ['#e2b074', '#d6a468', '#e8ba7e', '#dcaa6e'][floor(r(i, k + 60) * 4)] : TONE[floor(r(i, k + 60) * 4)], (k > 2 && k < 8 ? 1.04 : 0.9 + 0.03 * k % 0.09) + 0.07 * (r(i, k + 80) - 0.5)) });
+  for (const q of [0, n]) { const mid = [q ? 0.67 : -0.67, 0.4, 0.02]; for (let k = 0; k <= last; k++) { const a = P(q, k), b = P(q, (k + 1) % (last + 1)); m.tri(...(q ? [mid, a, b] : [mid, b, a]), 'cloth', { tint: dim(TONE[floor(r(k, q + 90) * 4)], 0.86 + 0.1 * r(k, q + 91)) }); } }
+  // the two strings, sunk in
+  for (const x of [-0.29, 0.29]) for (const [a, b] of [[[x, 0, 0.385], [x, 0.7, 0.385]], [[x, 0.7, 0.385], [x, 0.775, 0.31]], [[x, 0.775, 0.31], [x, 0.785, -0.31]], [[x, 0.775, -0.31], [x, 0.7, -0.385]], [[x, 0.7, -0.385], [x, 0, -0.385]]]) m.rod(a, b, 0.012, 0.012, 3, 'cloth', { tint: '#6f5334' });
+  // stalks lying on it: a place, the way out of the face, and a turn within the face
+  const HUE = ['#7d5833', '#94693c', '#efd3a0', '#f8e4b8', '#e4c08a'], stalk = (p, out, u, v, a, l, w, lift, t) => { const d = u.map((q, i) => q * cos(a) + v[i] * sin(a)), e = u.map((q, i) => v[i] * cos(a) - q * sin(a)), at = (f, g, h) => p.map((q, i) => q + d[i] * f + e[i] * g + out[i] * h); m.tri(at(-l / 2, w, 0), at(l / 2, 0, lift), at(-l / 2, -w, 0), 'cloth', { tint: t }); };
+  for (let i = 0; i < 232; i++) { const f = i % 8, a = (r(i, 1) - 0.5) * 2.2 + (r(i, 2) < 0.18 ? 1.2 : 0), l = 0.13 + 0.2 * r(i, 3), w = 0.008 + 0.007 * r(i, 4), t = dim(HUE[floor(r(i, 5) * 5)], 0.94 + 0.12 * r(i, 6)), g = 0.012 + 0.03 * r(i, 7), x = (r(i, 8) - 0.5) * 1.16, y = 0.07 + 0.62 * r(i, 9), z = (r(i, 10) - 0.5) * 0.6, q = swell(x) + 0.02; if (f < 2) stalk([x, y, 0.41 + q], [0, 0, 1], [1, 0, 0], [0, -1, 0], a, l, w, g, t); else if (f < 4) stalk([x, y, -0.41 - q], [0, 0, -1], [1, 0, 0], [0, 1, 0], a, l, w, g, t); else if (f < 6) stalk([x, 0.805 + q, z], [0, 1, 0], [1, 0, 0], [0, 0, 1], a * 1.6, l, w, g, t); else { const e = f === 6 ? 1 : -1; stalk([e * 0.668, y, z * 1.1], [e, 0, 0], [0, 0, 1], [0, e, 0], a * 1.4, l * 0.8, w, g, t); } }
+  // loose ends at every edge, and what has fallen round it
+  const wisp = (p, d, w, t) => { const q = [p[0] + d[0], p[1] + d[1], p[2] + d[2]], c = abs(d[0]) > abs(d[2]) ? [p[0], p[1], p[2] + w] : [p[0] + w, p[1], p[2]]; m.tri(p, c, q, 'cloth', { tint: t }); m.tri(c, p, q, 'cloth', { tint: dim(t, 0.86) }); };
+  for (let i = 0; i < 52; i++) { const q = i % 2 ? 1 : -1, l = 0.07 + 0.13 * r(i, 30) ** 2, t = dim(HUE[1 + floor(r(i, 31) * 4)], 0.95 + 0.15 * r(i, 32)), x = (r(i, 33) - 0.5) * 1.24, z = (r(i, 34) - 0.5) * 0.74; if (i % 5 < 2) wisp([x, 0.75, q * 0.36], [(r(i, 35) - 0.5) * l * 2, l * (0.2 + 0.8 * r(i, 36)), q * l * (0.4 + r(i, 37))], 0.02, t); else if (i % 5 === 2) wisp([q * 0.61, 0.74, z], [q * l * (0.5 + r(i, 35)), l * (0.1 + 0.8 * r(i, 36)), (r(i, 37) - 0.5) * l * 2], 0.02, t); else if (i % 5 === 3) wisp([q * 0.63, 0.1 + 0.6 * r(i, 38), (i % 4 < 2 ? 1 : -1) * 0.37], [q * l * 0.9, (r(i, 35) - 0.6) * l * 1.4, (r(i, 36) - 0.5) * l * 2], 0.02, t); else wisp([x, 0.05, q * 0.39], [(r(i, 35) - 0.5) * l * 2, -0.035, q * l * 1.2], 0.018, t); }
+  for (let i = 0; i < 16; i++) { const a = r(i, 50) * TAU, q = 0.62 + 0.4 * r(i, 51), b = r(i, 52) * TAU, l = 0.14 + 0.12 * r(i, 53); wisp([cos(a) * q * 1.2, 0.012, sin(a) * q * 0.85], [cos(b) * l, 0.012, sin(b) * l], 0.018, dim(HUE[1 + (i % 4)], 0.95)); } m.pop();
 }
 function fence(m, s, size) {
   const [w, h, d] = size ?? [3, 1.1, 0.12], along = w >= d, L = along ? w : d, n = max(2, Math.round(L / 2.2) + 1); if (!along) m.push(0, 0, 0, -PI / 2);
@@ -170,23 +181,27 @@ function lamp(m, s) { const I = '#4b4f50'; m.lathe(0, 0, 0, [[0.1, 0], [0.105, 0
 function roll(m, s) { const [a, b] = pick([['#5e8a8a', '#dcc592'], ['#b58a48', '#6a5a50'], ['#6f7f9a', '#d2b684'], ['#8a9068', '#dbc79c']], s, 3); m.cushion(-0.4, 0, -0.62, 0.4, 0.055, 0.92, 0.02, 'cloth', { tint: '#9d8a6e' }); m.push(0, 0.05, 0, 0.03); over(m, -0.36, -0.55, 0.36, 0.86, 4, 7, (u, v) => 0.03 + 0.035 * some(floor(u * 4) + s, floor(v * 7)), (i, j) => (j === 1 || j === 2 || j === 5 ? b : a)); for (const q of [-1, 1]) m.quad(...(q > 0 ? [[0.36, 0, 0.86], [0.36, 0, -0.55], [0.36, 0.05, -0.55], [0.36, 0.05, 0.86]] : [[-0.36, 0, -0.55], [-0.36, 0, 0.86], [-0.36, 0.05, 0.86], [-0.36, 0.05, -0.55]]), 'cloth', { tint: a }); m.pop(); m.push(0, 0.12, -0.78, 0, 0, PI / 2); m.lathe(0, -0.38, 0, [[0.03, 0], [0.12, 0.005], [0.125, 0.38], [0.12, 0.755], [0.03, 0.76]], 9, 'cloth', { tint: '#c9b48c' }); for (const y of [-0.2, 0.18]) m.lathe(0, y, 0, [[0.13, 0], [0.13, 0.035]], 9, 'cloth', { tint: '#6b4a38' }); m.pop(); }
 
 const DRAW = { wagon: (m, s, p) => wagon(m, s, p.load ?? pick(LOADS, s * 1.7 + 10, 5)), trough: (m, s) => trough(m, s), well: (m, s) => well(m, s), watertower: (m, s) => tower(m, s), hitch: (m, s) => hitch(m, s), hay: (m, s) => hay(m, s), fence: (m, s, p) => fence(m, s, p.size), privy: (m, s) => privy(m, s), tent: (m, s, p, lit) => tent(m, s, lit && some(s, 14) < 0.75), campfire: (m, s) => fire(m, s), lamppost: (m, s) => post(m, s), lantern: (m, s) => lamp(m, s), bedroll: (m, s) => roll(m, s) };
+/** The set pieces that stand once, by the names of Wade, GD's plans (src/data/camps.js, `drawn`). */
+const PIECES = setPieces({ wheel, board, rope, pail, sack, box });
 /** The kinds that are drawn here. */
 export const YARD = new Set(Object.keys(DRAW));
 /** What the circus brings itself (assets/models/circus). */
 const SHOW = new Set(['hay', 'wagon', 'trough']);
 /** One of them alone, for the stage and for a count of its triangles. */
-export function yardPiece(kind, s = 1, o = {}) { const m = new Mesh(); DRAW[kind](m, s, o, o.lit); return m; }
+export function yardPiece(kind, s = 1, o = {}) { const m = new Mesh(); (PIECES[kind] ?? DRAW[kind])(m, s, o, o.lit); return m; }
 
 export function makeYard({ skyLit, paint, cell = 40 } = {}) {
   void skyLit;
   function build(level, { sky = () => 1, dark = false } = {}) {
-    const mine = (level.view.props ?? []).filter((p) => YARD.has(p.kind) && !(level.circus && SHOW.has(p.kind))); if (!mine.length) return null;
+    const mine = (level.view.props ?? []).filter((p) => YARD.has(p.kind) && !(level.circus && SHOW.has(p.kind))), ones = (level.view.houses ?? []).filter((h) => PIECES[h.plan]); if (!mine.length && !ones.length) return null;
     const group = new T.Group(), own = [], cells = new Map(); group.name = 'yard'; let triangles = 0;
     for (const p of mine) { const k = `${floor(p.x / cell)},${floor(p.z / cell)},${floor((p.y ?? 0) / 9)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
-    const lights = (level.view.lights ?? []).filter((l) => !l.inside && (dark || l.kind === 'fire'));
+    for (const h of ones) cells.set(h.plan + h.id, [{ kind: h.plan, x: h.at[0], y: h.y ?? 0, z: h.at[1], rot: h.deg ?? 0, one: h.id }]);
+    const lights = (level.view.lights ?? []).filter((l) => (l.inside ? ones.some((h) => h.id === l.inside) : dark || l.kind === 'fire'));
     for (const [k, list] of cells) {
       const m = new Mesh(), roofs = [], lamps = []; let near = 0;
       for (const p of list) {
+        if (p.one) { m.push(p.x, p.y, p.z, (p.rot * PI) / 180); PIECES[p.kind](m); m.pop(); const open = sky(p.x, p.y + 4.4, p.z); if (open < 0.97) roofs.push([p.x - 7, p.z - 7, p.x + 7, p.z + 7, p.y - 0.2, p.y + 9, open]); if (p.kind === 'coach') roofs.push([p.x - 1, p.z - 2, p.x + 1, p.z + 1.8, p.y - 0.1, p.y + 0.84, 0.42 * open]); continue; }
         const s = floor(some(p.x * 1.31, p.z * 0.77) * 997), r = p.shape?.length ? max(...p.shape.map((q) => max(q.w, q.d))) * 0.75 : p.size ? max(p.size[0], p.size[2]) / 2 + 0.4 : 1.2, high = p.shape?.length ? max(...p.shape.map((q) => (q.y ?? 0) + q.h)) : 0.6, y = p.y ?? 0, open = sky(p.x, y + min(high, 2.4) + 0.15, p.z);
         m.push(p.x, y, p.z, p.size ? 0 : ((p.rot ?? 0) * PI) / 180); DRAW[p.kind](m, s, p, dark); m.pop(); if (open < 0.97) roofs.push([p.x - r, p.z - r, p.x + r, p.z + r, y - 0.2, y + 9, open]);
         if (p.kind === 'wagon') roofs.push([p.x - 1.25, p.z - 1.25, p.x + 1.25, p.z + 1.25, y - 0.1, y + 0.84, 0.42 * open]); if (p.kind === 'tent' && !dark) roofs.push([p.x - 0.95, p.z - 0.95, p.x + 0.95, p.z + 0.95, y - 0.1, y + 0.7, 0.55 * open]); if (p.kind === 'watertower') roofs.push([p.x - 1.7, p.z - 1.7, p.x + 1.7, p.z + 1.7, y + 3, y + 5.24, 0.5 * open]); near = max(near, r);
