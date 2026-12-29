@@ -355,3 +355,4 @@ const caskLanes = plan('Casks in the cellar', [12, 2, 3], paint, (t) => {
 /** Every one of them: `rough`, its rails are bare timber and no painted ones (src/view/mountain.js). */
 export const CAMPS = { 'watch-walk': watchWalk, 'burnt-cabin': burntCabin, sluice, 'hay-stooks': hayStooks, beehives, coach, leaving, 'hop-loft': hopLoft, 'cask-lanes': caskLanes };
 for (const p of Object.values(CAMPS)) p.rough = true;
+for (const p of [burntCabin, sluice, coach]) p.drawn = true; // Virgil, AD draws these (assets/models/yard/camps.js); the boxes stay

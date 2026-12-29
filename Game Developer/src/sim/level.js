@@ -321,7 +321,7 @@ export function readLevel(data, plans = PLANS) {
     for (const q of plan.lamps ?? []) {
       if (![q.x, q.y, q.z].every(Number.isFinite)) continue;
       const [px, pz] = f.pt(q.x, q.z);
-      lights.push({ x: px, y: q.y + up, z: pz, kind: q.kind === 'fire' ? 'fire' : 'lamp', inside: hid, drawn, ...(q.own ? { own: true } : {}) });
+      lights.push({ x: px, y: q.y + up, z: pz, kind: q.kind === 'fire' ? 'fire' : 'lamp', inside: hid, drawn: drawn && !plan.rough, ...(q.own ? { own: true } : {}) });
     }
     for (const [k, t] of (plan.things ?? []).entries()) {
       const T = THINGS[t.kind];

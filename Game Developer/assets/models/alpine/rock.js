@@ -2,7 +2,7 @@
 //   geometry = recut(T, geometry, { near, warp, holes })   his triangles in, fewer and bigger ones out; where `near` says 0 nothing moves; holes: boxes cut out of it
 //   material = snowRock(T, skyLit, shade)             shade: from farShade below, one shadow picture for all that the game's own does not reach
 // The rule of the snow, in words: it lies where a face looks up by more than a third (its normal's y over 0.33); a slow noise along the wall moves that line up and
-// down by a fifth, so on a steep wall it still lies in patches and on a slope bare rock shows through.               Virgil, AD, 2026-12-27.
+// down by a fifth, so on a slope bare rock shows through. On a steep wall (n.y under 0.2) none hangs free: only thin lines on the edge of a course.               Virgil, AD, 2026-12-27.
 import { noise, some, sm, lerp, min, max, floor, hypot, abs } from './bits.js';
 
 /** The colours, as painted: the rock's bands [colour, about how many metres], the snow in light, the snow's hollows, the dark that runs down the wall. */
@@ -66,7 +66,10 @@ float rkWhite;
   c *= 1.0 + ( rkStep( rkN( vec2( along * 3.1, p.y * 5.0 ) ), 3.0 ) - 0.5 ) * 0.16 * fine;
   c *= 1.0 + ( rkStep( rkN( vec2( along * 1.1 + 2.0, p.y * 13.0 ) ), 3.0 ) - 0.5 ) * 0.2 * ( 1.0 - smoothstep( 6.0, 26.0, far ) );
   // the snow, by the rule above
-  float up = n.y + ( mix( rkN( vec2( along * 0.07, p.y * 0.04 ) ), rkN( vec2( along * 0.5, p.y * 0.22 ) ), 1.0 - smoothstep( 90.0, 240.0, far ) ) - 0.5 ) * 0.42 + ( rkN( p.xz * 0.9 ) - 0.5 ) * 0.12 * fine; { float w = clamp( fwidth( up ), 0.003, 0.04 ); rkWhite = smoothstep( 0.33 - w, 0.33 + w, up ); }
+  float hold = smoothstep( 0.13, 0.31, n.y ), up = n.y + ( mix( rkN( vec2( along * 0.07, p.y * 0.04 ) ), rkN( vec2( along * 0.5, p.y * 0.22 ) ), 1.0 - smoothstep( 90.0, 240.0, far ) ) - 0.5 ) * 0.42 * hold + ( rkN( p.xz * 0.9 ) - 0.5 ) * 0.12 * fine; { float w = clamp( fwidth( up ), 0.003, 0.04 ); rkWhite = smoothstep( 0.33 - w, 0.33 + w, up ); }
+  // and on a steep wall only a line of it here and there, on the edge of a course
+  { float at = dot( p.xz, normalize( vec2( 0.8, 0.6 ) ) ), lie = p.y * 0.36 + 1.1 * rkN( vec2( at * 0.09, p.y * 0.03 ) ) + 0.1 * rkN( vec2( at * 0.9, 2.0 ) ), rowN = floor( lie ), h = fract( lie ), lies = rkN( vec2( at * 0.33 + rowN * 7.3, rowN * 3.1 ) ) - 0.6, thick = lies * 0.42 * ( 0.45 + rkN( vec2( at * 1.7, rowN ) ) ), w = max( fwidth( lie ), 0.002 ), wall = steep * step( 0.0, lies ) * ( 1.0 - smoothstep( 45.0, 110.0, far ) );
+    c *= 1.0 - 0.38 * wall * smoothstep( 1.0 - thick * 1.6 - 0.012 - w, 1.0 - thick * 1.6 - 0.012 + w, h ); rkWhite = max( rkWhite, ( 1.0 - smoothstep( thick - w * 0.5, thick + w * 0.5, h ) ) * wall * smoothstep( 0.0, 0.02, lies ) ); }
   c = mix( c, mix( rkHollow, rkSnow, rkStep( rkN( p.xz * 0.16 + 4.0 ), 2.0 ) ), rkWhite * 0.97 );
   diffuseColor.rgb = c;
 }`;

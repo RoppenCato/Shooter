@@ -758,9 +758,14 @@ level's data (`load`: canvas, lumber, sacks, hay, kegs, bows). My boxes of them 
 Canyon Queen 820 000, Paper Circus 816 000, Lantern Gulch 756 000, Amber Lake 727 000, Low Water 719 000, All Souls 655 000.
 
 **Lighter** (Virgil, AD, 2026-12-29, commit 128fdc3; `assets/models/land/NOTES-lighter.md`): the ground (a group of squares now, `world.js`) and the rock (`rock@x/z` in the batch, which wears the paint before the `@`) lie in squares, so what is behind him
-is not drawn; pots and flowers have a third of their leaves from 8 m past their group; the hotel shows painted windows upstairs until 9 m. Counted by Wade, GD at the same twelve places before and after: 1 188 000 to 980 000 in the plaza, 1 170 000 to 956 000
-looking south from (-10, -30), nothing over a million there; in front of the hotel, at (0, 10), still 1 005 000. 5 to 60 more draws. Twelve views compared dot by dot: at most one dot in a thousand differs. **One line in `dress.js` is mended here** (the picture
-of the shapes is made after the thinned flowers are in it, or the pots on the porch are gone at a distance on the first load): Virgil, AD is asked to do the same in the studio. Look for it when the next `dress.js` comes.
+is not drawn; pots and flowers have a third of their leaves from 8 m past their group; the first floor up shows painted windows until 16 m (`REACH.above`), the floors over it always, seen from the street. Counted by Wade, GD at the same twelve places before and after: 1 188 000 to 980 000 in the plaza, 1 170 000 to 956 000
+looking south from (-10, -30), and with those windows at 16 m the heaviest is 1 026 000 in front of the hotel, at (0, 7). 5 to 60 more draws. Twelve views compared dot by dot: at most one dot in a thousand differs. `dress.js` makes the picture
+of the shapes after the thinned flowers are in it, or the pots on the porch are gone at a distance on a first load (mended by Wade, GD, in the studio's file too).
+
+**The coach, the burnt cabin and the sluice** (Virgil, AD, 2026-12-29, commit 9d5a405; `assets/models/yard/camps.js`, notes in `NOTES-set-pieces.md` there): drawn over my three plans in `src/data/camps.js`, which are `drawn` now, so the game leaves their boxes out
+of the picture; no box, thing or lamp has moved, and the marks of a ball sit on the paint. 3 484, 5 411 and 2 698 triangles, once each. In the same drop: the hay is straw (650 a bale), and on a steep wall in the Silver Stair no patch of snow hangs free
+(`rock.js`; one had come out as a white hand). Seen on a first load in six levels. Counted: the forecourt from the balcony 718 000, the cabin up to 750 000, the sluice 623 000; the Silver Stair's lower street, at (7, 28) looking north and up, 982 000, over
+the budget and not from this drop. Picture: 259.
 
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
