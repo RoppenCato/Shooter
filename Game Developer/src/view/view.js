@@ -609,6 +609,7 @@ export function createView(canvas, opts = {}) {
     things.reset();
     fx.setLight(def, world.lamps, probe, level.haze ?? 1);
     fx.setTrain(world.train);
+    fx.setRock(level.snow ? 'snow' : level.sky);
     fx.setStacks(level.view.stacks);
     thrown.clear();
     thrown.setAir(def.haze.color, def.haze.density * (level.haze ?? 1), probe);

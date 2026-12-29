@@ -16,6 +16,27 @@ Robin has judged it.
   boards, and its canvas splintered like wood. The rule for it is point 6 below; seen in the running game, laid there by
   hand. The game's own code does not do it yet.
 
+## A ball in rock (2026-12-29)
+
+`rock-marks.jpg`: before and after, the running game, the same places. For Robin's "Go through the levels one by one and
+see what improvements you can make" (2026-12-28, in Wade, GD's chat).
+
+A ball in rock left the mark of a plastered wall: a yellow star with a black hole. On the violet mountain it looked like
+splintered wood. Rock takes no hole. A flake springs off, and the fresh stone under it is paler than the face round it.
+
+- **`marks.webp`** has a third row: two marks for rock (squares 8 and 9), painted in greys. The game gives them the colour
+  of the rock. The picture is now 512 by 384; the first two rows are as they were. 18 KB, was 15.
+- **`things.json`**: `marks.rows` 3, `marks.squares.rock` [8, 9], `marks.metres.rock` 0.3. Nothing else in it changed.
+- **`game.patch`** (`src/view/fx.js`, `src/view/view.js`): rock and cut stone take the new mark, its shaded lip upwards. Four
+  kinds of rock by the level: red, the snow mountain's violet, Amber Lake's slate, the grey of All Souls; `ROCKS` in `fx.js`
+  holds the colours. The dust and crumbs that fly off have the same colour (they were orange in the snow). In the snow level
+  the furrow in the ground is cooler too. No new mesh, no new draw call.
+- **All three go in together**: the picture has three rows, and `rows` in `things.json` says so.
+
+Looked at in the running game: Silver Stair outside and in the mine, Amber Lake in shade and in moonlight, Bitter Wells in
+shade and in sun, Lantern Gulch, the mine there, the Canyon Queen, Low Water, All Souls. 567 tests and the
+build pass in my copy. Not tested: the shotgun's many marks at once, and a weak laptop.
+
 ## The idea
 
 - **What you can handle is paler than what you cannot.** New pine in a dark nailed frame, oak with black hoops, cream
@@ -35,8 +56,8 @@ The marks lie on the wood now. Near an edge the 26 cm wood mark still stuck out 
 - **The cart's bar and its arms** (own x beyond 1.0 either way) are 6 cm thick: the small iron mark, as on the wheels.
 - **The barrel's rim on top** (more than 0.24 m from the middle): the small iron mark.
 
-The cut was seen in the running game on a crate, a barrel and the cart, laid there by hand. The small mark on the bar and the
-rim was not tried. A crate thrown so that it lies on its side was shot in the game: the mark follows its boards.
+All three are in the game since his commit 9f116c0, seen in his picture. The cart's legs take the small mark too (his call, good).
+Not tried: the foot of a barrel, the cart's legs and arms, a cut mark on a crate lying on its side. A crate thrown so that it lies on its side was shot in the game: the mark follows its boards.
 
 ## The files
 
@@ -46,7 +67,7 @@ rim was not tried. A crate thrown so that it lies on its side was shot in the ga
 | `things.json` | every number below, for the game to read |
 | `glass.js` | how glass takes the light: a few lines to add to the game's own material |
 | `panes.webp` | window glass, 768 by 256: whole, cracked, teeth |
-| `marks.webp` | marks of a ball, 512 by 256, eight squares: wood 0 1, wall 2 3, dirt 4 5, iron 6 7 |
+| `marks.webp` | marks of a ball, 512 by 384, ten squares of twelve: wood 0 1, wall 2 3, dirt 4 5, iron 6 7, rock 8 9 (grey, tinted by the game) |
 | `shards.webp` | what flies, 256 by 64, white for the game to tint: shard, long shard, splinter, crumb |
 
 | Shape | Triangles | Budget | Box in metres |
@@ -78,7 +99,7 @@ Every shape carries `position`, `normal`, `uv` and `color`; `skyVis` is the game
 5. **Window glass** goes where yours is: same three squares, same order. The crack sits up and to the right, clear of the
    window's cross; turning a pane round by its seed puts it on the other side.
 6. **Marks: one dab instead of two**, in white times the day's light: the hole and what is round it are in one picture, so 640
-   dabs are 640 marks. A square is 0.26 m on wood and walls, 0.3 in dirt, 0.11 on iron, times 0.85 to 1.2. In dirt,
+   dabs are 640 marks. A square is 0.26 m on wood and walls, 0.3 in dirt and rock, 0.11 on iron, times 0.85 to 1.2. In dirt,
    up in the picture is the way the ball flew. **On a crate, a barrel, a chair or a cart:** send the ball's line once against the
    shape itself (it has 184 to 388 triangles) and put the mark where it meets it, flat on that triangle. If it meets nothing
    (between a chair's legs, over the cart's bar), no mark. The grain is `marks.grain`, in the shape's own axes, so it turns with
@@ -115,6 +136,7 @@ All of it is drawn and built in this studio, in code (`stage\lib\things.js`, `st
 
 ```
 node tools/shot.js "stage/things.html?mode=export"      the files of this folder
+node tools/shot.js "stage/marks-out.html"                the marks alone, and a sheet of the rock marks on three rocks
 node tools/shot.js "stage/things.html?view=street"      the stage's pictures (street, row, bar, marks, dirt, pieces)
 node tools/game-shot.js "await g.things(); await g.shot('bar', [-17.75, 3.6, 78, -10])" --size 1920x1080      in the game
 ```

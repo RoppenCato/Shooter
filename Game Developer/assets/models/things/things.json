@@ -275,7 +275,7 @@
   "marks": {
     "file": "marks.webp",
     "columns": 4,
-    "rows": 2,
+    "rows": 3,
     "squares": {
       "wood": [
         0,
@@ -292,13 +292,18 @@
       "iron": [
         6,
         7
+      ],
+      "rock": [
+        8,
+        9
       ]
     },
     "metres": {
       "wood": 0.26,
       "wall": 0.26,
       "ground": 0.3,
-      "iron": 0.11
+      "iron": 0.11,
+      "rock": 0.3
     },
     "varies": [
       0.85,

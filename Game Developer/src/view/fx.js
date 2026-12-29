@@ -230,6 +230,18 @@ const NO_GRAIN = new Set(['roof', 'plant']);
 const SHARD = new THREE.Color('#cfe4e2');
 const WHITE = new THREE.Color(1, 1, 1);
 const MARKS = KIT.marks;
+/**
+ * Rock by the level (its sky's name, or `snow`; the rest is red): the dust and crumbs that fly off it, and the colour
+ * of a fresh break in it (over 1 where the rock itself is dark). `dirt`: what the furrow in the ground is tinted with. (Virgil, AD)
+ */
+const ROCKS = {
+  red: { dust: new THREE.Color('#c07a56'), mark: new THREE.Color('#ffb48c').multiplyScalar(1.35), dirt: WHITE },
+  snow: { dust: new THREE.Color('#a79fb4'), mark: new THREE.Color('#d9d0ea'), dirt: new THREE.Color('#b9c0f4') },
+  lake: { dust: new THREE.Color('#8f90a0'), mark: new THREE.Color('#ebdfd0').multiplyScalar(2), dirt: WHITE },
+  mansion: { dust: new THREE.Color('#a8745c'), mark: new THREE.Color('#b98f86'), dirt: WHITE }, // under the lamps of the tunnels the red of the others glowed like embers (Wade, GD)
+  souls: { dust: new THREE.Color('#918b7a'), mark: new THREE.Color('#c9c3ac'), dirt: WHITE },
+};
+const CUT_STONE = new THREE.Color('#e8c393'); // a break in the stone of a wall
 
 export function makeFx(scene, quality) {
   const soft = dabTexture(0);
@@ -345,7 +357,8 @@ export function makeFx(scene, quality) {
     dHead = (dHead + 1) % D;
     for (const name of ['position', 'normal', 'uv', 'color', 'skyVis']) dGeo.attributes[name].needsUpdate = true;
   };
-  /** The mark of a ball on wood, a wall, the ground or iron. `fly`: the way the ball flew. */
+  let rock = ROCKS.red; // this level's (setRock)
+  /** The mark of a ball on wood, a wall, rock, the ground or iron. `fly`: the way the ball flew. */
   const mark = (kind, mat, p, nrm, owner, fly, small = false) => {
     if (small) { // on what is round, narrow or cloth: a hole, and nothing that sticks out past it
       const half = (MARKS.metres.iron / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
@@ -363,7 +376,8 @@ export function makeFx(scene, quality) {
       const across = mat === 'planks';
       turn = (across !== flat ? Math.PI / 2 : 0) + (rnd() < 0.5 ? Math.PI : 0) + r2(-0.05, 0.05);
     } else if (kind === 'ground' && fly) along = fly; // in the dirt, up is the way the ball flew
-    dab(p, nrm, size, WHITE, 1, owner, 0.012, 1, turn, square, along);
+    else if (kind === 'rock' && !flat) turn = r2(-0.45, 0.45); // its upper lip is in the shade
+    dab(p, nrm, size, kind === 'rock' ? (mat === 'rock' ? rock.mark : CUT_STONE) : kind === 'ground' ? rock.dirt : WHITE, 1, owner, 0.012, 1, turn, square, along);
   };
   /** The marks on a thing go with it. */
   const forget = (id) => {
@@ -480,7 +494,7 @@ export function makeFx(scene, quality) {
         // Splintered wood, pale and long with the grain, round a dark hole.
         if (stays) mark('wood', h.mat, p, nrm, h.on, fly, small);
       } else {
-        const c = MAT_DUST[h.mat] ?? MAT_DUST.stone;
+        const c = h.mat === 'rock' ? rock.dust : MAT_DUST[h.mat] ?? MAT_DUST.stone;
         dust(p, nrm, c, 4, 1.6, 0.45);
         chips(p, nrm, c, 3);
         const hardStuff = h.mat === 'stone' || h.mat === 'iron' || h.mat === 'rock';
@@ -489,7 +503,7 @@ export function makeFx(scene, quality) {
         }
         // Iron struck bright; a bite out of a wall, the pale stuff under its face round the dark of the hole.
         if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly, small);
-        else if (stays && h.mat !== 'glass') mark('wall', h.mat, p, nrm, h.on, fly, small);
+        else if (stays && h.mat !== 'glass') mark(h.mat === 'rock' || h.mat === 'stone' ? 'rock' : 'wall', h.mat, p, nrm, h.on, fly, small);
       }
     }
     // A hit on a man is Virgil, AD's thrown paint (view.js).
@@ -592,6 +606,10 @@ export function makeFx(scene, quality) {
     /** A train's level (world.train), or null: the land beside it keeps no dust and no mark. */
     setTrain(info) {
       train = info ?? null;
+    },
+    /** What the rock of this level is: a name in ROCKS, or red. */
+    setRock(name) {
+      rock = ROCKS[name] ?? ROCKS.red;
     },
     /** A level's chimneys and vents: [{ at: [x, y, z], kind: 'smoke' | 'steam', size, pale }] (the level's "stacks"). */
     setStacks(list) {
