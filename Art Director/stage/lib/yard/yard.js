@@ -197,7 +197,7 @@ export function yardPiece(kind, s = 1, o = {}) { const m = new Mesh(); (PIECES[k
 export function makeYard({ skyLit, paint, cell = 40 } = {}) {
   void skyLit;
   function build(level, { sky = () => 1, dark = false } = {}) {
-    const mine = (level.view.props ?? []).filter((p) => YARD.has(p.kind) && !(level.circus && SHOW.has(p.kind))), ones = (level.view.houses ?? []).filter((h) => PIECES[h.plan]); if (!mine.length && !ones.length) return null;
+    const mine = (level.view.props ?? []).filter((p) => YARD.has(p.kind) && !(level.circus && SHOW.has(p.kind)) && !(level.land?.built && p.kind === 'lamppost')), ones = (level.view.houses ?? []).filter((h) => PIECES[h.plan]); if (!mine.length && !ones.length) return null;
     const group = new T.Group(), own = [], cells = new Map(); group.name = 'yard'; let triangles = 0;
     for (const p of mine) { const k = `${floor(p.x / cell)},${floor(p.z / cell)},${floor((p.y ?? 0) / 9)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
     for (const h of ones) cells.set(h.plan + h.id, [{ kind: h.plan, x: h.at[0], y: h.y ?? 0, z: h.at[1], rot: h.deg ?? 0, one: h.id }]);

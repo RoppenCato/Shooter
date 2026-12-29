@@ -1,0 +1,19 @@
+// Two soft things of the hill of All Souls: the ring of light in the fog round every lamp, and the rags of mist between the graves. One draw each.   Virgil, AD, 2026-12-29.
+import * as T from 'three';
+import { some, lerp, max, min, sin, floor, PI } from '../alpine/bits.js';
+const card = (list) => { const b = new T.PlaneGeometry(1, 1), g = new T.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('position', b.attributes.position); g.setAttribute('uv', b.attributes.uv); g.instanceCount = list.length; return g; };
+/** list: [x, y, z, how wide]. */
+export function halos(list, color, k = 0.55) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); for (const [at, a] of [[0, 0.85], [0.12, 0.42], [0.4, 0.12], [1, 0]]) r.addColorStop(at, `rgba(255,255,255,${a})`); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const map = new T.CanvasTexture(c), geo = card(list); geo.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(list.flat()), 4));
+  const q = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { map: { value: map }, c: { value: new T.Color(color).multiplyScalar(k) } }, vertexShader: 'attribute vec4 at; varying vec2 v; varying float f; void main() { v = uv; vec4 p = modelViewMatrix * vec4( at.xyz, 1.0 ); f = exp( - 0.010 * length( p.xyz ) ); p.xyz += normalize( - p.xyz ) * min( 0.35, 0.3 * at.w ); p.xy += position.xy * at.w; gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform sampler2D map; uniform vec3 c; varying vec2 v; varying float f; void main() { gl_FragColor = vec4( c * texture2D( map, v ).a * f, 1.0 ); }' }));
+  q.frustumCulled = false; q.renderOrder = 6; q.name = 'crooked:halos'; return q;
+}
+/** list: [x, y, z, wide, high, how much]. They face the eye and are thin at every edge. Only far off: a man at thirty metres stands dark before them, not behind them. */
+export function mist(list, color, much) {
+  const S = 128, c = document.createElement('canvas'); c.width = S * 2; c.height = S; const g = c.getContext('2d'), im = g.createImageData(S * 2, S), nz = (x, y) => { const i = floor(x), j = floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return lerp(lerp(some(i, j), some(i + 1, j), s), lerp(some(i, j + 1), some(i + 1, j + 1), s), t); };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S * 2; x++) { const u = x / S / 2, v = y / S, e = sin(PI * u) ** 1.3 * sin(PI * v) ** 1.6, n = 0.5 * nz(u * 7, v * 5) + 0.3 * nz(u * 15 + 9, v * 11) + 0.2 * nz(u * 31, v * 23 + 4); im.data.set([255, 255, 255, 255 * max(0, min(1, e * (n * 2.3 - 0.55)))], (y * S * 2 + x) * 4); } g.putImageData(im, 0, 0);
+  const map = new T.CanvasTexture(c), geo = card(list); geo.setAttribute('at', new T.InstancedBufferAttribute(new Float32Array(list.flatMap((q) => q.slice(0, 3))), 3)); geo.setAttribute('how', new T.InstancedBufferAttribute(new Float32Array(list.flatMap((q) => q.slice(3))), 3));
+  const q = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: map }, c: { value: new T.Color(color) }, much: { value: much }, t: { value: 0 } }, vertexShader: 'attribute vec3 at, how; uniform float t; varying vec2 v; varying float k; void main() { v = uv; k = how.z; vec3 a = at; a.x += 1.6 * sin( t * 0.05 + at.z * 3.1 ); a.y += 0.12 * sin( t * 0.21 + at.x ); vec4 p = modelViewMatrix * vec4( a, 1.0 ); float d = length( p.xyz ); k *= smoothstep( 14.0, 44.0, d ) * smoothstep( 110.0, 60.0, d ); p.xy += position.xy * how.xy; gl_Position = projectionMatrix * p; }', fragmentShader: 'uniform sampler2D map; uniform vec3 c; uniform float much; varying vec2 v; varying float k; void main() { gl_FragColor = vec4( c, texture2D( map, v ).a * k * much ); }' }));
+  q.frustumCulled = false; q.renderOrder = 4; q.name = 'crooked:mist'; return q;
+}
