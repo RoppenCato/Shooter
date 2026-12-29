@@ -1733,7 +1733,7 @@ const gatehouse = plan('The gatehouse', [7, 4.6, 6], { coat: null }, (t) => {
   t.thing('crate', 0.3, -2.1, FL);
   bed(t, -1.2, -2.0, FL, 'w', 0.9);
   t.box(2.5, FL, 0.9, 3.1, FL + 0.9, 2.4, 'iron', null, SOOT);
-  t.lamp(2.2, 1.6, FL + 0.5, 'fire');
+  t.lamp(2.35, 1.6, FL + 0.5, 'lamp', true); // the glow of its firebox (a camp's fire stood on the floor beside it)
   lantern(t, 0, 0.3, top - 0.5, 0.3);
   lantern(t, -3.62, -0.55, FL + 2.2);
   t.room('guard room', -3.5, -3, 3.5, 3, FL);
@@ -1773,6 +1773,7 @@ const stable = plan('The stable', [12, 7.4, 16], { coat: '#7a5a40' }, (t) => {
   // The carriage, the tack, the feed.
   t.box(1.2, FL + 0.7, -5.6, 3.6, FL + 1.0, -1.6, 'darkWood');
   t.box(1.3, FL + 1.0, -5.5, 3.5, FL + 2.3, -3.2, 'darkWood', null, [0.5, 0.56, 0.5]);
+  t.box(1.55, FL + 1.0, -3.2, 3.25, FL + 1.64, -2.75, 'darkWood', 'hid'); // the driver's seat, as Virgil, AD draws it
   for (const x of [1.15, 3.65]) for (const z of [-4.9, -2.3]) p.trim.push({ across: true, x0: x - 0.05, x1: x + 0.05, y: FL + 0.62, z, r: 0.62, mat: 'darkWood', tint: [0.7, 0.6, 0.5], sky: 0.4 });
   t.box(2.3, FL + 0.55, -1.6, 2.5, FL + 0.7, 1.0, 'darkWood');
   for (const z of [-7.2, -6.5]) t.thing('barrel', 4.9, z, FL);
@@ -1818,7 +1819,7 @@ const baths = plan('The bath house', [10, 5, 12], { coat: '#b9c0b0' }, (t) => {
   t.thing('bench', 3.6, 0.2, FL);
   t.thing('bench', -3.6, 5.2, FL);
   t.box(1.0, FL, -5.5, 2.2, FL + 1.2, -4.6, 'iron', null, SOOT);
-  t.lamp(1.6, -4.0, FL + 0.5, 'fire');
+  t.lamp(1.6, -4.4, FL + 0.5, 'lamp', true); // the glow of its firebox
   p.trim.push({ up: true, x: 1.6, y0: FL + 1.2, y1: top + 1.2, z: -5.1, r: 0.14, r1: 0.14, mat: 'iron', tint: SOOT, sky: 0.5 });
   t.thing('screen', 3.0, -3.1, FL);
   t.thing('crate', 0.7, -1.3, FL);

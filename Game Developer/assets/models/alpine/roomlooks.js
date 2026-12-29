@@ -5,18 +5,18 @@ import { flames } from '../houses/furniture.js';
 import { cut } from '../houses/layers.js';
 
 const CREAM = '#e4d8bb', OAK = '#87705a', WALNUT = '#64503f', BEAM = '#6d5c4d', IRON = '#3a3d42', BRASS = '#d0a552', LINEN = '#efe6d0';
-const box = (p, f) => p.boxes.find((b) => b.by !== 'wall' && f(b[3] - b[0], b[4] - b[1], b[5] - b[2], b));
+export const box = (p, f) => p.boxes.find((b) => b.by !== 'wall' && f(b[3] - b[0], b[4] - b[1], b[5] - b[2], b));
 const N = 'metal', D = 'wood';
 
 // ---- the trades
 /** A front of panels round a long box of his (a counter, a bar, an altar), and a top that stands out over it. */
-function counter(m, W, b, tint, top, o = {}) {
+export function counter(m, W, b, tint, top, o = {}) {
   const [x0, y0, z0, x1, y1, z1] = b, e = 0.012, h = y1 - y0; m.box(x0 - e, y0, z0 - e, x1 + e, y1, z1 + e, 'panel', W(tint, { faces: 'nsew', split: 1.2 })); m.box(x0 - 0.03, y0, z0 - 0.03, x1 + 0.03, y0 + 0.12, z1 + 0.03, D, W(dim(tint, 0.72))); m.box(x0 - 0.03, y1 - 0.06, z0 - 0.03, x1 + 0.03, y1, z1 + 0.03, D, W(dim(tint, 0.86)));
   if (top) { const u = o.up ?? 0.062; m.box(x0 - 0.09, y1, z0 - 0.09, x1 + 0.09, y1 + u, z1 + 0.09, D, W(top)); } if (o.rail) { const x = o.rail < 0 ? x0 - 0.14 : x1 + 0.14; m.rod([x, y0 + 0.2, z0], [x, y0 + 0.2, z1], 0.026, 0.026, 6, N, W(BRASS)); for (let i = 0; i < 4; i++) { const z = lerp(z0 + 0.1, z1 - 0.1, i / 3); m.rod([x, y0 + 0.2, z], [o.rail < 0 ? x0 : x1, y0 + 0.2, z], 0.014, 0.014, 4, N, W(BRASS)); } } return h;
 }
 /** A shopkeeper's scales: a beam, two pans on chains. */
 function scales(m, W, x, y, z, k = 1, turn = 0) { m.push(x, y, z, turn, 0, 0, k); m.box(-0.17, 0, -0.1, 0.17, 0.045, 0.1, D, W(WALNUT)); m.lathe(0, 0.045, 0, [[0.05, 0], [0.018, 0.04], [0.014, 0.4], [0.03, 0.43], [0, 0.47]], 8, N, W(BRASS)); m.rod([-0.25, 0.4, 0.0], [0.25, 0.42, 0], 0.011, 0.011, 5, N, W(BRASS)); for (const s of [-1, 1]) { const h = 0.41 + s * 0.01; for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; m.rod([s * 0.25, h, 0], [s * 0.25 + cos(a) * 0.085, h - 0.24, sin(a) * 0.085], 0.004, 0.004, 3, N, W(BRASS)); } m.lathe(s * 0.25, h - 0.265, 0, [[0.03, 0], [0.095, 0.03]], 10, N, W(BRASS)); m.disc(s * 0.25, h - 0.255, 0, 0.08, 10, N, { tint: dim(BRASS, 0.8) }); } m.pop(); }
-const jar = (m, W, x, y, z, t, r = 0.065, h = 0.2) => { m.lathe(x, y, z, [[r, 0], [r, h * 0.72], [r * 0.72, h * 0.86]], 8, N, W(t)); m.lathe(x, y + h * 0.84, z, [[r * 0.82, 0], [r * 0.82, h * 0.14], [r * 0.2, h * 0.2]], 8, N, W(BRASS, { cap: true })); };
+export const jar = (m, W, x, y, z, t, r = 0.065, h = 0.2) => { m.lathe(x, y, z, [[r, 0], [r, h * 0.72], [r * 0.72, h * 0.86]], 8, N, W(t)); m.lathe(x, y + h * 0.84, z, [[r * 0.82, 0], [r * 0.82, h * 0.14], [r * 0.2, h * 0.2]], 8, N, W(BRASS, { cap: true })); };
 const loaf = (m, W, x, y, z, t, a = 0, l = 0.2) => { m.push(x, y, z, a); m.cushion(-l, 0, -0.085, l, 0.13, 0.085, 0.05, 'plaster', W(t)); for (const q of [-0.5, 0, 0.5]) m.box(q * l - 0.012, 0.126, -0.055, q * l + 0.012, 0.135, 0.055, 'plaster', W('#f0d8a4', { faces: 'u' })); m.pop(); };
 
 /** The store: tins from end to end behind the counter, cloth by the bolt, jars of sweets, scales; pails, boots and coils under the beams. */

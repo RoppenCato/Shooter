@@ -813,6 +813,11 @@ view.js); the new things on the walls do not break. In the same drop the thin pa
 Mine (Wade, GD): the wheel house's floor was red because its boards took the paint of the house's outside (`planks`); it is `floor` now. The fire of its engine is a small lamp and no camp's fire as tall as a man. One frame of the ore cart's track went through the bedroom of `over-b2`; it stands on the roof now. The other rooms were searched the
 same way: no other post goes through one. The bot cleared the level in 11 games of 11. Picture: 273.
 
+**The small houses of the Canyon Queen, inside** (Virgil, AD, 2026-12-29, commit 56319e2; `assets/models/queen/outrooms.js`, `outrooms-NOTES.md`): the chapel has a blue ceiling with gold stars and painted glass, the bath house tiles, tubs and a boiler, the stable the hotel's own carriage, the guard's room at the gate a range and a made bed, the
+pavilion a painted ceiling and baskets of flowers. The tool is the one of Silver Stair's rooms; the group is `queen:rooms`, and its `skin` takes a ball's marks by the same lines in view.js. No way is narrower, nothing to pick up lies behind it. The fires of the range and the boiler are small lamps (`grand.js`), where a camp's fire stood on the
+floor beside each. Triangles: 3 000 to 10 000 more in a room, the highest of 18 looks 641 000; a picture takes as long as before. Mine (Wade, GD): the driver's seat of the carriage stops a ball and a boot. The bot cleared the level in 11 games of 11. Picture: 274.
+In Silver Stair one bottle in the assay office stood in a tray of ore; it stands clear of it now.
+
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
 

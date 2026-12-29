@@ -412,7 +412,7 @@ export const CLIFF = {
   'cliff-long': cabin('The assay office', { w: 10.2, d: 6.4, coat: '#7f9a92', ridge: 'x', door: 0.6, back: 3.35, pitch: 0.85, inside: (t, r) => {
     t.box(-4.0, r.floor, -0.5, -0.9, r.floor + 1.0, 0.1, 'darkWood');
     t.trim(-4.06, r.floor + 1.0, -0.56, -0.84, r.floor + 1.05, 0.16, 'planks', PALE);
-    t.thing('bottle', -2.0, -0.2, r.floor + 1.05);
+    t.thing('bottle', -1.08, -0.32, r.floor + 1.05); // clear of Virgil, AD's trays of ore
     hearth(t, -4.1, r.z0 + 1.0, r);
     t.thing('crate', -2.4, -2.4, r.floor);
     t.thing('barrel', 4.3, 2.2, r.floor);
