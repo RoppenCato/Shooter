@@ -26,6 +26,12 @@ const BULLET_WOOD = new Set(['wood', 'darkWood', 'planks', 'floor', 'roof', 'pos
 const BULLET_STONE = new Set(['rock', 'stone']);
 // The unseen wall round a level ('edge') is struck in silence.
 const bulletInto = (mat) => (mat === 'edge' ? null : mat === 'water' ? 'ball_water' : BULLET_WOOD.has(mat) ? 'bullet_wood' : BULLET_STONE.has(mat) ? 'bullet_stone' : mat === 'iron' ? 'bullet_iron' : mat === 'cloth' || mat === 'horse' ? 'bullet_cloth' : 'bullet_ground');
+/**
+ * What a ball meets, for the ear: what Virgil, AD painted there, where the rules know the wall as something else (`made`, from the
+ * picture: fx.js). So brick over boards rings like stone. Plaster, and the pane in a door, sound like the wall and the door behind them. (Wade, GD)
+ */
+const HEARD = new Set(['wood', 'planks', 'roof', 'stone', 'iron']);
+const heard = (h) => (HEARD.has(h.made) ? h.made : h.mat);
 // What a thing is made of, for the ear, where its stuff in the rules says something else (Hank, SD's wave-6-things).
 const STUFFED = new Set(['seat', 'sofa', 'armchair', 'stack']); // cloth over a frame, and a heap of bags
 /** The iron of the harpoon gun: it stands in wood, and rings off stone. */
@@ -746,7 +752,7 @@ export function makeSound(opts = {}) {
         continue;
       }
       if (h.on && batch.worn.has(h.on)) continue; // a thing that stands has its own hit (`worn`)
-      const name = ev.weapon === 'harpoon' ? ironInto(h.mat) : bulletInto(h.mat);
+      const name = (ev.weapon === 'harpoon' ? ironInto : bulletInto)(heard(h));
       if (!name || done[name]) continue;
       done[name] = true;
       const w = place(g, h.point[0], h.point[2], 14);
@@ -2319,7 +2325,7 @@ export function makeSound(opts = {}) {
         }
       }
       // And into whatever it struck, heard from there.
-      const into = ev.mat && !(ev.on && batch.worn.has(ev.on)) ? (his === 'harpoon' ? ironInto : bulletInto)(ev.mat) : null;
+      const into = ev.mat && !(ev.on && batch.worn.has(ev.on)) ? (his === 'harpoon' ? ironInto : bulletInto)(heard(ev)) : null;
       if (into) {
         const at = place(g, ev.to[0], ev.to[2], 14);
         sample(into, { at: hitDelay(len), gain: 0.25 + 0.75 * at.k, pan: at.pan });

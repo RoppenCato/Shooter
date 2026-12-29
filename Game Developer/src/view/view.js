@@ -89,7 +89,7 @@ import { installAir, setAir, blowAir, shadeAt } from '../../assets/look/air.js';
 import { makeBeams } from '../../assets/look/beams.js';
 import { makeFires } from '../../assets/look/fire.js';
 import { raycast } from '../sim/collide.js';
-import { struck, partsOf } from './struck.js';
+import { struck, partsOf, madeOf } from './struck.js';
 
 /** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
 export const QUALITY = {
@@ -297,13 +297,22 @@ export function createView(canvas, opts = {}) {
   const dress = makeDress({ stepped, skyLit });
   // Virgil, AD's painted signs (assets/models/signs).
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
-  fx.setStrike(loose.strike);
+  fx.setStrike((id, from, to, mat) => {
+    if (mat !== 'door') return loose.strike(id, from, to);
+    // A door with iron plates on it rings (a ball only meets a shut one, which hangs where its shape has it).
+    const hung = [town?.group, path?.group]; // the houses' own, the gates that rise, and the leaves of the other gates
+    world?.group.traverse((o) => { if (o.name === `door:${id}`) hung.push(o); });
+    const leaf = struck(partsOf(hung), from, to);
+    const made = leaf && madeOf(leaf.paint, mat);
+    return made ? { ...leaf, made, plain: true } : undefined;
+  });
   // A mark on what Virgil, AD draws in place of a box lies on what he drew. Undefined: on the box, as before. Null: the ball went into a gap.
   let beds = { of: null, parts: [] }; // the walls of rock that stand in beds (assets/models/land/walls.js), for this level
+  let lime = { of: null, parts: [] }; // the pale sheets and boards the game itself lays over its walls
   fx.setDrawn((from, to, mat) => {
     // The paper, the panels, the stove and the beds he lays over the rooms of a house (assets/models/alpine/rooms.js).
     const skin = level && round?.skin && mat !== 'glass' && mat !== 'horse' ? struck(round.skin, from, to, 0.12) : null;
-    if (skin) return skin;
+    if (skin) return { ...skin, made: madeOf(skin.paint, mat) };
     if (level && mat === 'rock') {
       if (beds.of !== world) {
         beds = { of: world, parts: [] };
@@ -324,9 +333,21 @@ export function createView(canvas, opts = {}) {
     const [dx, dy, dz] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     const len = Math.hypot(dx, dy, dz) || 1;
     const box = raycast(level.world, from[0], from[1], from[2], dx / len, dy / len, dz / len, len + 0.05, true)?.box;
+    if (box && box.draw !== false && mat === 'stone') {
+      // Stone the game draws, with a thin sheet of lime or a painted board on it: a ball breaks what it sees. (Wade, GD)
+      if (lime.of !== world) {
+        lime = { of: world, parts: [] };
+        world?.group.traverse((o) => { if (o.isMesh && o.name === 'batch:cream') lime.parts.push({ mesh: o }); });
+      }
+      const over = struck(lime.parts, from, to, 0.02);
+      if (over) return { ...over, made: over.deep > -0.03 ? 'adobe' : 'wood' };
+    }
     if (!box || box.draw !== false) return undefined; // the game draws that one, and just as it is
-    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round)/.test(o.name)) : [])]), from, to);
-    if (met) return Math.abs(met.deep) < 0.03 && met.wide ? undefined : met; // flat on its box, and room for the big mark: as before
+    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round|rooms|court)/.test(o.name)) : [])]), from, to);
+    if (met) {
+      const made = madeOf(met.paint, mat);
+      return Math.abs(met.deep) < 0.03 && met.wide && !made ? undefined : { ...met, made }; // flat on its box, and room for the big mark: as before
+    }
     const plan = PLANS[level.view.houses?.find((h) => h.id === box.building)?.plan];
     return mat === 'cloth' || YARD.has(box.prop) || (plan?.rough && plan.drawn) ? null : undefined;
   });
@@ -991,6 +1012,7 @@ export function createView(canvas, opts = {}) {
           cam.open = Math.min(4.5, cam.open + ev.kick * RECOIL.open);
           cam.flash = 0;
           shots.push({ ev, mouth: vm.mouth() });
+          fx.asks(ev);
           felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
           smallBy = 'shot';
           world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);

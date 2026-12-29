@@ -433,6 +433,22 @@ export function makeFx(scene, quality) {
     }
   };
 
+  const asked = new WeakMap();
+  /**
+   * What of all that is drawn a ball met, asked once for each: `shaped`, a thing that goes; `met`, what stands. Null: it went into a
+   * gap. Where that is painted as another stuff than the rules', the hit says so (`made`), for the ear (src/audio/sound.js, heard).
+   */
+  function ask(h, from) {
+    let a = asked.get(h);
+    if (!a) {
+      const asks = from && !h.broke;
+      const shaped = h.on && strike && asks ? strike(h.on, from, h.point, h.mat) : undefined;
+      const met = shaped?.plain ? shaped : !h.on && drawn && asks ? drawn(from, h.point, h.mat) : undefined;
+      if (met?.made) h.made = met.made;
+      asked.set(h, (a = { shaped, met }));
+    }
+    return a;
+  }
   /**
    * Where a shot lands: what flies off, and the mark that stays (none on a thing the shot broke). `fly`: its way.
    * `from`: where the ball came from, so a hit on a crate, a barrel or a cart is laid on the thing itself.
@@ -443,11 +459,10 @@ export function makeFx(scene, quality) {
       let nrm = h.normal;
       let p = h.point;
       const stays = !h.broke;
-      const shaped = h.on && strike && from && stays ? strike(h.on, from, h.point) : undefined;
-      if (shaped === null) return; // the ball went between its parts: nothing to see
-      const met = shaped?.plain ? shaped : !h.on && drawn && from && stays ? drawn(from, h.point, h.mat) : undefined;
-      if (met === null) return;
+      const { shaped, met } = ask(h, from);
+      if (shaped === null || met === null) return; // the ball went between its parts: nothing to see
       const small = !!met && (!met.wide || h.mat === 'cloth');
+      const mat = met?.made ?? h.mat; // what is drawn there, where that is another stuff than the rules' (struck.js, madeOf)
       if (met) {
         p = met.point;
         nrm = met.normal;
@@ -488,22 +503,26 @@ export function makeFx(scene, quality) {
         chips(p, nrm, DUST, 3);
         // A scoop out of the dirt, thrown on the way the ball went.
         if (stays) mark('ground', h.mat, p, nrm, h.on, fly);
-      } else if (WOODEN.has(h.mat)) {
+      } else if (WOODEN.has(mat)) {
         dust(p, nrm, SPLINTER, 2, 1.0, 0.3);
         chips(p, nrm, SPLINTER, 5, SPLINTER_CELL);
         // Splintered wood, pale and long with the grain, round a dark hole.
-        if (stays) mark('wood', h.mat, p, nrm, h.on, fly, small);
+        if (stays) mark('wood', mat, p, nrm, h.on, fly, small);
+      } else if (mat === 'glass' && met) {
+        // The pane in a door: a small hole, and a few shards out of it. The door's boards behind the rules hold.
+        shards(p[0], p[1], p[2], [0.08, 0.08, 0.08], SHARD, 6, 1.4, 0.7);
+        if (stays) mark('iron', mat, p, nrm, h.on, fly, small);
       } else {
-        const c = h.mat === 'rock' ? rock.dust : MAT_DUST[h.mat] ?? MAT_DUST.stone;
+        const c = mat === 'rock' ? rock.dust : MAT_DUST[mat] ?? MAT_DUST.stone;
         dust(p, nrm, c, 4, 1.6, 0.45);
         chips(p, nrm, c, 3);
-        const hardStuff = h.mat === 'stone' || h.mat === 'iron' || h.mat === 'rock';
+        const hardStuff = mat === 'stone' || mat === 'iron' || mat === 'rock';
         if (hardStuff) {
           for (let i = 0; i < 4; i++) glow.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 5) + r2(-2, 2), nrm[1] * r2(1, 5) + r2(0, 3), nrm[2] * r2(1, 5) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2, 0.8, 1, 0.5, 6);
         }
         // Iron struck bright; a bite out of a wall, the pale stuff under its face round the dark of the hole.
-        if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly, small);
-        else if (stays && h.mat !== 'glass') mark(h.mat === 'rock' || h.mat === 'stone' ? 'rock' : 'wall', h.mat, p, nrm, h.on, fly, small);
+        if (stays && mat === 'iron') mark('iron', mat, p, nrm, h.on, fly, small);
+        else if (stays && mat !== 'glass') mark(mat === 'rock' || mat === 'stone' ? 'rock' : 'wall', mat, p, nrm, h.on, fly, small);
       }
     }
     // A hit on a man is Virgil, AD's thrown paint (view.js).
@@ -582,6 +601,10 @@ export function makeFx(scene, quality) {
     shot(ev) {
       for (const h of ev.hits) impact(h, ev.dir, ev.origin);
     },
+    /** The same shot the moment it falls, before its sound: the mark waits for the muzzle to be drawn, the ear does not (view.js). */
+    asks(ev) {
+      for (const h of ev.hits) if (h.kind === 'world' && h.mat !== 'edge') ask(h, ev.origin);
+    },
     /** An outlaw's shot, where it landed. His fire, smoke and streak are thrown paint (view.js). */
     enemyShot(ev) {
       const dx = ev.to[0] - ev.from[0];
@@ -589,8 +612,11 @@ export function makeFx(scene, quality) {
       const dz = ev.to[2] - ev.from[2];
       const l = Math.hypot(dx, dy, dz) || 1;
       // His miss marks the place as the player's shots do.
-      if (!ev.hit && ev.mat && ev.normal) impact({ kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on }, [dx / l, dy / l, dz / l], ev.from);
-      else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
+      if (!ev.hit && ev.mat && ev.normal) {
+        const h = { kind: 'world', point: ev.to, normal: ev.normal, mat: ev.mat, on: ev.on };
+        impact(h, [dx / l, dy / l, dz / l], ev.from);
+        if (h.made) ev.made = h.made;
+      } else if (!ev.hit && l < 139) dust(ev.to, [-dx / l, 0.4, -dz / l], DUST, 3, 1.2, 0.4);
     },
     /** He went into deep water from a jump or a fall: the water thrown up round him. */
     splash(ev) {

@@ -166,6 +166,8 @@ date. A number he has not judged is marked "pending".
     Rule: before believing a comparison, ask the page itself which version it runs; or put both versions in one page and switch between them.
 42. **A wall must be as high as it looks.** The bluff round Amber Lake was drawn four metres high and was two in the rules: with one crate one stood inside the hill, and a shot at its upper half left nothing. Nobody saw it, because the picture looked shut.
     Rule: wherever the picture is higher than the rules, shoot at the top of it and climb it with a crate (`work/low.js` finds every rock that low within reach); and a check that finds nothing is run once on the version that had the fault.
+43. **The ear is quicker than the eye.** The picture found out that a wall was brick, and the sound was to use it. For an outlaw's shot it did; for the player's own it still said wood, because his mark waits until the gun is drawn, and by then the sound has played.
+    Rule: what two parts of the game both need is found out once, when the thing happens, and kept; and a sound is checked by the name of the file it started, for the player's shot and for an outlaw's.
 
 ## Harvested
 
@@ -186,3 +188,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-29: lesson 40, from what stands behind a house (the template's mistake 138).
 - 2026-12-29: lesson 41, from Amber Lake's shore (the template's mistake 139).
 - 2026-12-29: lesson 42, from Amber Lake's bluff (the template's mistake 140).
+- 2026-12-29: lesson 43, from the marks on brick (the template's mistake 141).

@@ -69,7 +69,7 @@ float rkWhite;
   // the snow, by the rule above
   float at = dot( p.xz, normalize( vec2( 0.8, 0.6 ) ) ), lie = p.y * 0.36 + 1.1 * rkN( vec2( at * 0.09, p.y * 0.03 ) ) + 0.1 * rkN( vec2( at * 0.9, 2.0 ) ), rowN = floor( lie ), h = lie - rowN;
   float hold = smoothstep( 0.13, 0.31, n.y ), up = n.y + ( mix( rkN( vec2( along * 0.07, p.y * 0.04 ) ), rkN( vec2( along * 0.5, p.y * 0.22 ) ), 1.0 - smoothstep( 90.0, 240.0, far ) ) - 0.5 ) * 0.42 * hold + ( rkN( p.xz * 0.9 ) - 0.5 ) * 0.12 * fine; {
-    float ledge = ( n.y - 0.24 ) / 0.3 + ( rkN( vec2( at * 0.21 + rowN * 5.7, rowN * 2.3 ) ) - 0.5 ) * 0.7 * hold + ( rkN( vec2( at * 1.1, rowN * 3.7 ) ) - 0.5 ) * 0.22 - h;
+    float ledge = min( ( n.y - 0.24 ) / 0.3 + ( rkN( vec2( at * 0.21 + rowN * 5.7, rowN * 2.3 ) ) - 0.5 ) * 0.7 * hold, 0.36 + 0.4 * rkN( vec2( at * 0.55 + rowN * 3.1, rowN * 1.7 ) ) ) + ( rkN( vec2( at * 1.1, rowN * 3.7 ) ) - 0.5 ) * 0.22 - h;
     float v = mix( ledge * 0.3, up - 0.33, max( smoothstep( 80.0, 125.0, length( ( p - rkTown ) * vec3( 1.3, 1.0, 1.0 ) ) ), smoothstep( 0.55, 0.62, n.y ) ) ), w = clamp( fwidth( v ), 0.003, 0.04 ); rkWhite = smoothstep( - w, w, v ); }
   // and on a steep wall only a line of it here and there, on the edge of a course
   { float lies = rkN( vec2( at * 0.33 + rowN * 7.3, rowN * 3.1 ) ) - 0.6, thick = lies * 0.42 * ( 0.45 + rkN( vec2( at * 1.7, rowN ) ) ), w = max( fwidth( lie ), 0.002 ), wall = steep * step( 0.0, lies ) * ( 1.0 - smoothstep( 45.0, 110.0, far ) );

@@ -60,7 +60,7 @@ the ear gets the boom and then the hit: the distance at 250 m a second, never mo
 
 | Sound | Plays on | How |
 | --- | --- | --- |
-| `bullet_wood` | `shot`, a ball into wood, planks, floor, roof, post or a door | one sound a shot, however many balls |
+| `bullet_wood` | `shot`, a ball into wood, planks, floor, roof, post or a door | one sound a shot, however many balls. Of this and the next two, what is painted there decides (`made`, 2026-12-29, mine): brick over boards is stone, boards over stone are wood, plates on a door are iron |
 | `bullet_stone` | `shot`, a ball into rock or stone | the same |
 | `bullet_cloth` | `shot`, a ball into cloth | the same; quiet on purpose |
 | `bullet_ground` | `shot`, a ball into anything else (the least wrong for hay and plants) | the same |

@@ -28,6 +28,10 @@ town, [22, 45, 5]; if the town moves, that number moves with it.
 567 tests and the build pass in my copy. Looked at in the running game beside the old paint: the square and the church, the
 cliff behind the wheel house, from the cart low and high, from under the town and from above it, and the peak.
 
-Not tested: a laptop without a graphics card. The paint reads two small noises more for each point of the rock.
+Not tested: a laptop without a graphics card. The paint reads three small noises more for each point of the rock.
 
 All of it is made in this studio (`stage\lib\alpine\rock.js`). Nothing from outside.
+
+**Mended the same day** (Wade, GD saw it from the middle street, 28, 20, looking up between the stairs and the rock pillar): one smooth
+pointed sheet of snow stood on a face that is a little less steep. Now snow fills at most some three quarters of a course of rock there,
+so the sheet is two ledges with bare rock between. `sheet.jpg`: left before, right now. Only `rock.js` changed, one line of the shader. 567 tests and the build pass.
