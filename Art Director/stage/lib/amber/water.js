@@ -45,9 +45,11 @@ export function water(T, o) {
       col = mix( col, mix( under, vec3( 0.23, 0.20, 0.15 ), smoothstep( - 0.9, 0.1, edge ) ) * ( 0.62 + 0.10 * step( 0.55, n2( vW.xz * 2.3 ) ) ), smoothstep( - 1.7, 0.1, edge + 0.4 * ( a - 0.5 ) ) * 0.62 * ( 1.0 - 0.55 * fres ) * open );
       vec2 px = vec2( 0.45 ) / ( box.zw - box.xy ), at = ( vW.xz - box.xy ) / ( box.zw - box.xy ); float even = edge > - 8.0 ? ( 0.25 * ( texture2D( near, at + px ).r + texture2D( near, at - px ).r + texture2D( near, at + vec2( px.x, - px.y ) ).r + texture2D( near, at + vec2( - px.x, px.y ) ).r ) - 0.502 ) * 21.25 : edge; // the net's steps smoothed, or a line swells where they lie
       float lap = even + wob, thick = ( 0.03 + 0.07 * n2( vW.xz * 0.55 + 7.0 + time * 0.05 ) ) * mix( 0.32, 1.0, smoothstep( 3.0, 22.0, far ) ); // near him it is a thread, not a painted band
-      float line = 1.0 - smoothstep( thick, thick + soft, abs( lap + 0.24 ) );
-      line += 0.75 * ( 1.0 - smoothstep( thick * 0.6, thick * 0.6 + soft, abs( lap + 0.80 ) ) ) * smoothstep( 0.42, 0.50, n2( vW.xz * 0.33 + time * 0.03 ) );
-      line += 0.5 * ( 1.0 - smoothstep( thick * 0.45, thick * 0.45 + soft, abs( lap + 1.55 ) ) ) * smoothstep( 0.52, 0.60, n2( vW.xz * 0.27 + 3.0 - time * 0.03 ) );
+      // strokes, each a step or two long, thick in the middle and gone at its ends: along a straight quay whole lines were two scratches drawn with a ruler
+      float bend = ( n2( vW.xz * 1.3 + 5.0 ) - 0.5 ) * 0.34, s1 = smoothstep( 0.2, 0.55, n2( vW.xz * 0.7 + 11.0 + time * 0.03 ) ), s2 = smoothstep( 0.52, 0.78, n2( vW.xz * 0.85 + time * 0.04 ) ), s3 = smoothstep( 0.6, 0.84, n2( vW.xz * 0.75 + 3.0 - time * 0.04 ) );
+      float line = 1.0 - smoothstep( 0.0, soft, abs( lap + 0.24 ) - mix( - soft, thick, s1 ) );
+      line += 0.75 * ( 1.0 - smoothstep( 0.0, soft, abs( lap + bend + 0.80 ) - mix( - soft, thick * 0.8, s2 ) ) );
+      line += 0.5 * ( 1.0 - smoothstep( 0.0, soft, abs( lap - bend + 1.55 ) - mix( - soft, thick * 0.6, s3 ) ) );
       col = mix( col, foam, clamp( line, 0.0, 1.0 ) * mix( 0.22, 0.5, smoothstep( 3.0, 22.0, far ) ) * open );
       gl_FragColor = vec4( col, 1.0 );
       #include <fog_fragment>
