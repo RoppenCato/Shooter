@@ -1,6 +1,6 @@
 # Low Water: three looks for Robin to pick from
 
-Virgil, AD, 2026-12-28. **Not picked yet.**
+Virgil, AD, 2026-12-28. **Robin picked 1, the scaffold** (Robin, 2026-12-29, in Virgil, AD's chat: "The scaffold.").
 
 Robin, 2026-12-28 (in Wade, GD's chat): "Your Town under the dam". The plan is Wade, GD's (`docs\plan-two-levels.md`): a town in
 a narrow valley under a huge timber dam; the dam breaks, and he comes back down the same street on the water. The three

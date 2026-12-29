@@ -1,6 +1,6 @@
 # All Souls: three looks for Robin to pick from
 
-Virgil, AD, 2026-12-28. **Not picked yet.**
+Virgil, AD, 2026-12-28. **Robin picked 3, the crooked church** (Robin, 2026-12-29, in Virgil, AD's chat: "The crooked church.").
 
 Robin, 2026-12-28 (in Wade, GD's chat): "A massive cemetary with catacombs. A massive cathedral and some smaller houses. Very
 dark and creepy." And later: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon."
