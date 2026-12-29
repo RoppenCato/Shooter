@@ -16,7 +16,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { gunPicture, pictureUV, steelUV } from './gunpicture.js';
+import { gunPicture, pictureUV, steelUV, rollUV } from './gunpicture.js';
 import { stepPaint } from './steppaint.js';
 
 const MM = 0.001;
@@ -129,6 +129,14 @@ function finish(geo) {
 /** Lays a part on the gun's picture (gunpicture.js). A steel part's wear, held in its colours, picks its spot on the strip of plain steel. */
 function onPicture(g) {
   const part = g.userData.part, uv = g.attributes.uv, col = g.attributes.color, pos = g.attributes.position, nor = g.attributes.normal, n = pos.count, folds = part === 'frame' || part === 'brass';
+  if (part === 'roll') { // the cylinder: its sides wear the drawing unrolled, its two ends plain steel
+    for (let i = 0; i < n; i += 3) {
+      const end = Math.abs(nor.getZ(i)) + Math.abs(nor.getZ(i + 1)) + Math.abs(nor.getZ(i + 2)) > 2.4, A = [0, 1, 2].map((k) => Math.atan2(pos.getY(i + k), pos.getX(i + k)));
+      for (let k = 1; k < 3; k++) { while (A[k] - A[0] > Math.PI) A[k] -= Math.PI * 2; while (A[k] - A[0] < -Math.PI) A[k] += Math.PI * 2; } const turn = (A[0] + A[1] + A[2]) / 3 < 0 ? Math.PI * 2 : 0;
+      for (let k = 0; k < 3; k++) { const c = col.getX(i + k); uv.setXY(i + k, ...(end ? steelUV(c >= 1 ? (c - 1) / (WEAR[0] - 1) : c - 1) : rollUV(A[k] + turn, pos.getZ(i + k) + 20.5))); col.setXYZ(i + k, 1, 1, 1); }
+    }
+    return g;
+  }
   for (let i = 0; i < n; i++) {
     const c = col.getX(i), w = c >= 1 ? (c - 1) / (WEAR[0] - 1) : c - 1;
     if (part && part !== 'steel' && !(part === 'frame' && w > 0.3) && !(part === 'barrel' && Math.abs(w) > 0.3)) {
@@ -366,7 +374,7 @@ function fluted() {
     return i === end - 1 ? 0.25 : 0;
   };
   const body = loft(rings, { skip: (j) => j % ROW === FL.length - 1 || j % ROW === ROW - 1, wear, startFlat: true, endFlat: true });
-  const parts = [body];
+  const parts = [wears('roll', body)];
   for (let k = 0; k < 6; k++) {
     // the mouth of each chamber, dark, on the front face
     const a = (30 + k * 60) * DEG;

@@ -4,6 +4,6 @@
 export const APART = {
   'bitter-wells': [
     { from: [-70, -230, 70, -128], under: 10, gone: [-300, -62, 300, 300] }, // from the mission: the town
-    { from: [-70, -60, 70, 80], under: 60, gone: [-60, -230, 60, -128], but: /^(batch:rock|ground|yard:|assay:)/ }, // from the town: the mission, but its rock and one roof look over the cliffs
+    // from the town all is drawn: from the balcony house one sees the church's front between the rocks, and on the street the line saved nothing (Wade, GD, 2026-12-29)
   ],
 };

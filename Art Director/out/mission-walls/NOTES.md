@@ -10,8 +10,8 @@ to the art and layouts." How it looks is **mine**. `before-after.jpg`.
   tiles, a few missing), broken ends with bricks lying at them. The piers are painted like the church, with a small wooden niche, two
   candles and dry flowers. One has lost its stone ball: it lies in the sand beside it.
 - **The far mesas** are a little warmer and less violet by day.
-- **Lighter views.** The town and the mission of Bitter Wells never see each other (the rock is between them), yet each was drawn from the
-  other. Now not. And from inside a house a piece of the house outside is only drawn when a line from the eye really gets to a window past the
+- **Lighter views.** The town and the mission of Bitter Wells had the rock between them, yet the town was drawn from the
+  mission. Now not. (The other way round it stays: from the roof of the balcony house one sees the church. Wade, GD found it.) And from inside a house a piece of the house outside is only drawn when a line from the eye really gets to a window past the
   inner walls and floors.
 
 ## The numbers
@@ -19,7 +19,7 @@ to the art and layouts." How it looks is **mine**. `before-after.jpg`.
 | Thousand triangles, Bitter Wells | before | now |
 | --- | --- | --- |
 | at the mission, looking to the town, 330 places, mean | 922 | 699 |
-| in the town, looking to the mission, 330 places, mean | 760 | 697 |
+| in the town | as before | as before |
 | indoors, 220 places, mean | 620 | 596 |
 | the graveyard, looking to the town | 962 | 735 |
 

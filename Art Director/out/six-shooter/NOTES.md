@@ -25,6 +25,28 @@ it said, its marks and what became of each point: `REVIEW.md`.
 | `reload-ends.mp4` | the two ways the reload can end, one above the other. Not in git |
 | `six-shooter.mp4`, `before-after.mp4` | the film: the gunfight at full speed (60 frames a second), then the reload and the fanning four times slower; and the same with the first cut above it. Not in git (films are heavy); made again as below |
 
+## The swallows (2026-12-29)
+
+Robin (in Wade, GD's chat, 2026-12-28): "Then go through the different weapons and see what you can improve there." The six-shooter is on the
+screen most of all and was the plainest of the fourteen. Now a swallow in gold flies on each land of its cylinder, a vine runs out along the
+barrel and over the frame, and there are rings at the muzzle and the cylinder. The gold is rubbed away in places. The pair wears the same.
+How it looks is **mine**; `swallows.jpg`.
+
+**In the same drop** (whole files, copy each folder's `.glb` and `.json` over the old ones, no code to change):
+
+| File | What | Bytes before | now |
+| --- | --- | --- | --- |
+| `six-shooter\six-shooter.glb` | the swallows; written small | 1 249 228 | 664 032 |
+| `pair\pair.glb` | the swallows | 705 124 | 732 444 |
+| `oil\oil.glb` | the rag is darker: in the sun it glowed as if it were lit | 402 404 | 401 228 |
+| `derringer\derringer.glb` | the pearl of the grip is darker: it glowed too | 446 356 | 445 028 |
+| `rifle\rifle.glb`, `longrifle\longrifle.glb`, `knife\knife.glb` | nothing to see; only written small | 1 896 720 | 1 181 216 |
+
+Together 1.3 MB less. The shapes, the clips and their lengths, the names and the places are the same; only the steps of light of the white cuff
+of the six-shooter, the pair and the lady's pistol follow the other guns now (it does not glow in the sun).
+Looked at in the running game: in the sun, at night, in a cellar by lamplight, and through a whole reload. 567 tests and the build pass in my copy with
+these files in it. Not tested: the knife's throw and every clip of the rifles again (only the way the numbers are written changed: no point moved).
+
 ## What is new since the first cut
 
 - **The hand is one skin** over its bones, sculpted and painted: a web between thumb and finger, knuckles, nails,

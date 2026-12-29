@@ -24,7 +24,7 @@ function sheet() {
     for (const [z, y] of [[13, -17.5], [-17, -1]]) { g.fillStyle = 'rgba(22,26,34,0.65)'; g.beginPath(); g.arc(z, y, 3, 0, 7); g.fill(); g.fillStyle = '#c4cbc8'; g.beginPath(); g.arc(z, y, 2.3, 0, 7); g.fill(); g.strokeStyle = '#2a2f38'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(z - 1.6, y - 1.2); g.lineTo(z + 1.6, y + 1.2); g.stroke(); }
   });
   S.region('pearl', [-62, -6], [-74, -2], [430, 410, 390, 500], (g, r, b) => { // clouds of pale colour that lie in each other
-    g.fillStyle = '#d3cdc0'; g.fillRect(b.z0, b.y0, b.w, b.h); const C = ['#e6e0d0', '#c3cbc6', '#dcc6bd', '#cdd6cc', '#ece8da', '#c8bfcb'];
+    g.fillStyle = '#aaa498'; /* no lighter: in the sun it glows */ g.fillRect(b.z0, b.y0, b.w, b.h); const C = ['#b8b2a3', '#9aa39e', '#b39d94', '#a3ada2', '#bfbaac', '#9f95a3'];
     for (let i = 0; i < 90; i++) { g.fillStyle = C[Math.floor(r() * C.length)]; g.globalAlpha = 0.62; const z = r.range(b.z0, b.z1), y = r.range(b.y0, b.y1); g.save(); g.translate(z, y); g.rotate(0.95 + r.range(-0.4, 0.4)); PAINT.blob(g, 0, 0, r.range(1.6, 5.5), 0.6, 10, 2.4); g.restore(); } g.globalAlpha = 1;
     g.fillStyle = 'rgba(70,60,50,0.6)'; g.beginPath(); g.arc(-38, -39, 3.2, 0, 7); g.fill(); g.fillStyle = '#c9ae72'; g.beginPath(); g.arc(-38, -39, 2.5, 0, 7); g.fill();
   });
