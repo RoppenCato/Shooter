@@ -41,7 +41,8 @@ export function buildWalls(batch, { walls, sky, seed = 1, calm = null, sun = nul
   // the pieces in their order, so that the wall runs on: along u, with n to its right hand
   const at = (p) => `${p[0].toFixed(2)}/${p[1].toFixed(2)}`, D = walls.map((w) => { const u = [w.n[1], -w.n[0]], along = (w.b[0] - w.a[0]) * u[0] + (w.b[1] - w.a[1]) * u[1] > 0; return along ? { ...w, u } : { ...w, u, a: w.b, b: w.a, lo: [w.lo[1], w.lo[0]], hi: [w.hi[1], w.hi[0]], edge: [w.edge[1], w.edge[0]], on: [w.on?.[1], w.on?.[0]] }; });
   const from = new Map(), into = new Map(); for (const w of D) { (from.get(at(w.a)) ?? from.set(at(w.a), []).get(at(w.a))).push(w); (into.get(at(w.b)) ?? into.set(at(w.b), []).get(at(w.b))).push(w); }
-  const next = (w) => { const L = (from.get(at(w.b)) ?? []).filter((q) => abs(q.lo[0] - w.lo[1]) < 2.2 || w.walked === q.walked); return L.length === 1 && into.get(at(w.b)).length === 1 ? L[0] : null; };
+  const fits = (w, q) => abs(q.lo[0] - w.lo[1]) < 2.2 || w.walked === q.walked; // where three meet (one goes on a storey higher), the two that stand on one ground belong together (Wade, GD)
+  const next = (w) => { const L = (from.get(at(w.b)) ?? []).filter((q) => fits(w, q)); return L.length === 1 && into.get(at(w.b)).filter((q) => fits(q, L[0])).length === 1 ? L[0] : null; };
   const has = new Set(D.map(next).filter(Boolean)), left = new Set(D), chains = []; const run = (w) => { const C = []; while (w && left.has(w)) { left.delete(w); C.push(w); w = next(w); } chains.push({ list: C, ring: w === C[0] && C.length > 3 }); };
   for (const w of D) if (!has.has(w)) run(w); for (const w of D) if (left.has(w)) run(w);
   const lowest = min(...D.flatMap((w) => w.lo)), highest = max(...D.flatMap((w) => w.hi)), ground = max(...D.map((w) => (w.walked ? min(...w.lo) : -99))), beds = bedsOf(lowest, highest, seed, ground + 4), low0 = beds[0].y0, signs = []; buildWalls.beds = beds; buildWalls.signs = signs;
