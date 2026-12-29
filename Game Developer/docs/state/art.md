@@ -780,9 +780,15 @@ changes on three walks). The rules' data of the level are the same to the letter
 Queen's cellar; round sacks in every level; the lid and the spade in All Souls' crypt at x 25 (Wade, GD, has set the spade against the wall). `lake/light.bin` holds the lake's lamplight, a number a corner: a new shape in those houses needs it worked out again. It comes 2 to 5 s after
 a level opens on a fresh page; until then the brewery is dark, so wait before judging it. In front of the hotel 984 000 to 1 026 000, as before; the hop loft 32 000 more. Picture: 263.
 
-**Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
-budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
-him the same day to look for the rest.
+**What stands behind a house is not drawn** (Virgil, AD, 2026-12-29, commit dc69841; `assets/models/houses/behind.js`, `houses.js`, `houses/NOTES-behind.md`): a house whose four walls are closed hides what lies wholly behind it, and from inside only what shows
+through a window, an open door or a hatch is drawn. Its shadow stays. `shadowPass` gets the camera, `makeHouses` the list `others`: **a new group that may stand behind a house goes into that list** (`src/view/view.js`). In every door leaf a thin dark board.
+`dev.view.town.all = true` leaves nothing out, to compare. Checked by Wade, GD: 744 views in eight levels with every door open and 89 with them shut, nothing missing; and in seven levels nobody with a clear shot fired from outside the picture (76 shots).
+A man behind the painted windows of a far floor, or seen through a whole house in at one window and out at another, is not drawn; he was not to be seen before either. Picture: 265.
+
+**The 900 000:** in front of the hotel in Bitter Wells 798 000 to 857 000 (was 958 000 to 996 000 the same day), the hotel's third floor 648 000 (1 084 000). Still over it: the third floor's north windows (-5.2, -19) 1 040 000, the paper circus at (24.8, -164.4)
+looking south 1 014 000, the Canyon Queen at (-0.6, -53.3) looking south 907 000 (the last two counted by Virgil, AD).
+
+**Open, with Virgil, AD:** in Amber Lake's brewhouse, malthouse, engine house and cooperage the ground floor is drawn twice at the same height (seven rooms): stripes in the lamplight. The plan's thin stone floor (`src/data/lake.js`) and the room's own floor (`assets/models/lake/kit.js`).
 
 In `docs/art-demands.md`: `.glb` in metres, y up, front +z, origin on the ground; figure under 9000 triangles near
 and about 2000 past 25 m, prop under 1500, gun in hand under 12 000, building piece under 2000; tiling textures 512 or 1024 WebP under 300 KB.

@@ -201,7 +201,7 @@ export function createView(canvas, opts = {}) {
   sun.shadow.normalBias = 0.05;
   const hemi = new THREE.HemisphereLight('#ffffff', '#888888', 1);
   scene.add(sun, sun.target, hemi);
-  shadowPass(scene, sun); // what is there for its shadow alone is left out of the picture itself (one drawing a house)
+  shadowPass(scene, sun, camera); // what is there for its shadow alone, or stands behind a house, is left out of the picture itself
   const lantern = { k: 0, walk: 0 }; // how brightly it burns, and his steps
   let below = 0; // how far under the ground the eye is (0 to 1)
   let aisle = 0; // and whether it is in the cathedral
@@ -254,7 +254,7 @@ export function createView(canvas, opts = {}) {
   // Each light is read when the first plan it is for is built: not in the first load.
   const cars = trainPlans(CARS);
   const mansion = mansionPlans(GRAND);
-  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind, loose: true }) }])), ...LOOKS, ...QUEEN_LOOKS }, dress: skyLit, anisotropy: 8 });
+  const houses = makeHouses({ plans: { ...HOUSES, ...cars, ...mansion, ...ranchPlans(HOME), ...townPlans(TOWN), ...missionPlans(MISSION), ...minePlans(MINE) }, map: housePaint, light: [[Object.keys(HOUSES), houseLight], [Object.keys(cars), trainLight], [Object.keys(mansion), queenLight], [Object.keys(HOME), ranchLight], [Object.keys(TOWN), townLight], [Object.keys(MISSION), missionLight], [Object.keys(MINE), mineLight]], looks: { ...Object.fromEntries(BIG.map((kind) => [kind, { draw: (m) => drawPiece(m, { kind, loose: true }) }])), ...LOOKS, ...QUEEN_LOOKS }, others: () => [world?.group, small?.group, yards?.group, boards?.group, round?.group, path?.group, dead?.group, lowTown?.group], dress: skyLit, anisotropy: 8 });
   // Virgil, AD's land round the Canyon Queen (assets/models/queen).
   const queen = makeQueen({ renderer, skyLit, paint: houses.own, plans: GRAND, sunVector });
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
@@ -777,6 +777,8 @@ export function createView(canvas, opts = {}) {
     renderer,
     scene,
     camera,
+    /** For the tests in the browser pane: the houses. `town.all = true` leaves nothing out behind them (Virgil, AD's switch, to compare). */
+    get town() { return town; },
     quality,
     setLevel,
     /** The bills on the board at his ranch: [{ name, worth, place, picture, paid, tall }]. */
