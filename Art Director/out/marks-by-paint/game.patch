@@ -1,0 +1,155 @@
+diff --git a/src/view/fx.js b/src/view/fx.js
+index 5f2d842..732485c 100644
+--- a/src/view/fx.js
++++ b/src/view/fx.js
+@@ -445,3 +445,3 @@ export function makeFx(scene, quality) {
+       const stays = !h.broke;
+-      const shaped = h.on && strike && from && stays ? strike(h.on, from, h.point) : undefined;
++      const shaped = h.on && strike && from && stays ? strike(h.on, from, h.point, h.mat) : undefined;
+       if (shaped === null) return; // the ball went between its parts: nothing to see
+@@ -450,2 +450,3 @@ export function makeFx(scene, quality) {
+       const small = !!met && (!met.wide || h.mat === 'cloth');
++      const mat = met?.made ?? h.mat; // what is drawn there, where that is another stuff than the rules' (struck.js, madeOf)
+       if (met) {
+@@ -490,3 +491,3 @@ export function makeFx(scene, quality) {
+         if (stays) mark('ground', h.mat, p, nrm, h.on, fly);
+-      } else if (WOODEN.has(h.mat)) {
++      } else if (WOODEN.has(mat)) {
+         dust(p, nrm, SPLINTER, 2, 1.0, 0.3);
+@@ -494,8 +495,12 @@ export function makeFx(scene, quality) {
+         // Splintered wood, pale and long with the grain, round a dark hole.
+-        if (stays) mark('wood', h.mat, p, nrm, h.on, fly, small);
++        if (stays) mark('wood', mat, p, nrm, h.on, fly, small);
++      } else if (mat === 'glass' && met) {
++        // The pane in a door: a small hole, and a few shards out of it. The door's boards behind the rules hold.
++        shards(p[0], p[1], p[2], [0.08, 0.08, 0.08], SHARD, 6, 1.4, 0.7);
++        if (stays) mark('iron', mat, p, nrm, h.on, fly, small);
+       } else {
+-        const c = h.mat === 'rock' ? rock.dust : MAT_DUST[h.mat] ?? MAT_DUST.stone;
++        const c = mat === 'rock' ? rock.dust : MAT_DUST[mat] ?? MAT_DUST.stone;
+         dust(p, nrm, c, 4, 1.6, 0.45);
+         chips(p, nrm, c, 3);
+-        const hardStuff = h.mat === 'stone' || h.mat === 'iron' || h.mat === 'rock';
++        const hardStuff = mat === 'stone' || mat === 'iron' || mat === 'rock';
+         if (hardStuff) {
+@@ -504,4 +509,4 @@ export function makeFx(scene, quality) {
+         // Iron struck bright; a bite out of a wall, the pale stuff under its face round the dark of the hole.
+-        if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly, small);
+-        else if (stays && h.mat !== 'glass') mark(h.mat === 'rock' || h.mat === 'stone' ? 'rock' : 'wall', h.mat, p, nrm, h.on, fly, small);
++        if (stays && mat === 'iron') mark('iron', mat, p, nrm, h.on, fly, small);
++        else if (stays && mat !== 'glass') mark(mat === 'rock' || mat === 'stone' ? 'rock' : 'wall', mat, p, nrm, h.on, fly, small);
+       }
+diff --git a/src/view/struck.js b/src/view/struck.js
+index be8b03a..a9cf3ff 100644
+--- a/src/view/struck.js
++++ b/src/view/struck.js
+@@ -5,2 +5,18 @@
+ import * as THREE from 'three';
++import { LAYERS } from '../../assets/models/houses/layers.js';
++
++// What Virgil, AD's houses are painted as, for a ball: every corner of them carries the tint and the number of its paint. The rules' walls know one
++// stuff through and through; he lays painted boards over stone, brick over boards, plaster over brick. (Virgil, AD, 2026-12-29)
++const AS = { siding: 'planks', shingle: 'roof', brick: 'stone', stone: 'stone', flags: 'stone', tiles: 'stone', plaster: 'adobe', adobe: 'adobe', metal: 'iron', tin: 'iron' };
++for (const name of ['wood', 'bead', 'panel', 'boards', 'oak', 'plank']) AS[name] = 'wood';
++const WOODS = new Set(['planks', 'floor', 'roof', 'post', 'door', 'wood', 'darkWood']);
++const kin = (mat) => (WOODS.has(mat) ? 'wood' : mat);
++const WALLS = new Set(['wood', 'stone', 'adobe']);
++/** The stuff a ball meets there, where it is another than the rules' `mat`; else undefined. Plaster and paper on boards still splinter. */
++export function madeOf(paint, mat) {
++  const as = paint && AS[LAYERS[paint[3]]?.name];
++  if ((as === 'iron' || as === 'adobe') && mat === 'door' && paint[1] - paint[0] > 12) return 'glass'; // the pane in a door is tinted green; iron is grey, brass is brown
++  if (!as || !WALLS.has(kin(mat)) || kin(as) === kin(mat) || (as === 'adobe' && kin(mat) === 'wood')) return undefined;
++  return as;
++}
+ 
+@@ -28,6 +44,8 @@ export function soup(geometry) {
+  * Where a line first meets a shape's triangles: from (ox, oy, oz) along (dx, dy, dz), no nearer than `near` and
+- * no farther than `far`. Writes the triangle's own normal into `out` and returns the distance, or -1.
++ * no farther than `far`. Writes the triangle's own normal into `out` and returns the distance, or -1. `front`: only what
++ * turns its face to the line, for paint that has no back.
+  */
+-export function meet(tri, ox, oy, oz, dx, dy, dz, near, far, out) {
++export function meet(tri, ox, oy, oz, dx, dy, dz, near, far, out, front = false) {
+   let best = -1;
++  meet.at = -1;
+   for (let i = 0; i < tri.length; i += 9) {
+@@ -43,3 +61,3 @@ export function meet(tri, ox, oy, oz, dx, dy, dz, near, far, out) {
+     const det = e1x * px + e1y * py + e1z * pz;
+-    if (det > -1e-9 && det < 1e-9) continue;
++    if (det < 1e-9 && (front || det > -1e-9)) continue;
+     const inv = 1 / det;
+@@ -58,2 +76,3 @@ export function meet(tri, ox, oy, oz, dx, dy, dz, near, far, out) {
+     best = t;
++    meet.at = i / 9; // which triangle
+     out.set(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x);
+@@ -78,2 +97,3 @@ function near(tri, x, y, z, r) {
+   const out = [];
++  out.of = []; // their numbers in the shape
+   for (let i = 0; i < tri.length; i += 9) {
+@@ -83,2 +103,3 @@ function near(tri, x, y, z, r) {
+     for (let k = 0; k < 9; k++) out.push(tri[i + k]);
++    out.of.push(i / 9);
+   }
+@@ -95,3 +116,4 @@ const shown = (o) => {
+  * Looks from a hand before the box to `behind` metres into it. Gives null where the ball met nothing of them, or
+- * { point, normal, wide, deep }: `wide`, there is flat ground round it for a big mark; `deep`, how far behind the box it lies.
++ * { point, normal, wide, deep, paint }: `wide`, there is flat ground round it for a big mark; `deep`, how far behind the box it lies;
++ * `paint`: the tint and the number of what Virgil, AD painted there (madeOf), if it is his.
+  */
+@@ -119,4 +141,9 @@ export function struck(parts, from, to, behind = 0.7) {
+     if (!some.length) continue;
+-    const t = meet(some, RO.x, RO.y, RO.z, RD.x, RD.y, RD.z, Math.max(0, len - BEFORE) / size, (len + behind) / size, RN);
++    // The back of a wall that is not drawn from behind takes no mark: the brick outside, through the paper of a room.
++    const front = M.determinant() > 0 && [mesh.material].flat().every((m) => m.side === THREE.FrontSide);
++    const t = meet(some, RO.x, RO.y, RO.z, RD.x, RD.y, RD.z, Math.max(0, len - BEFORE) / size, (len + behind) / size, RN, front);
+     if (t < 0 || (best && t * size >= best.t)) continue;
++    const first = some.of[meet.at] * 3;
++    const corner = (g.index ? g.index.getX(first) : first) * 4;
++    const paint = g.attributes.paint?.array.slice(corner, corner + 4);
+     RN.normalize();
+@@ -133,6 +160,6 @@ export function struck(parts, from, to, behind = 0.7) {
+     const normal = back.transformDirection(M).toArray();
+-    best = { t: t * size, normal, wide };
++    best = { t: t * size, normal, wide, paint };
+   }
+   if (!best) return null;
+-  return { point: [from[0] + (dx / len) * best.t, from[1] + (dy / len) * best.t, from[2] + (dz / len) * best.t], normal: best.normal, wide: best.wide, deep: best.t - len };
++  return { point: [from[0] + (dx / len) * best.t, from[1] + (dy / len) * best.t, from[2] + (dz / len) * best.t], normal: best.normal, wide: best.wide, deep: best.t - len, paint: best.paint };
+ }
+diff --git a/src/view/view.js b/src/view/view.js
+index 094198f..79b71f0 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -91,3 +91,3 @@ import { makeFires } from '../../assets/look/fire.js';
+ import { raycast } from '../sim/collide.js';
+-import { struck, partsOf } from './struck.js';
++import { struck, partsOf, madeOf } from './struck.js';
+ 
+@@ -299,3 +299,11 @@ export function createView(canvas, opts = {}) {
+   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
+-  fx.setStrike(loose.strike);
++  fx.setStrike((id, from, to, mat) => {
++    if (mat !== 'door') return loose.strike(id, from, to);
++    // A door with iron plates on it rings (a ball only meets a shut one, which hangs where its shape has it).
++    const hung = [town?.group, path?.group]; // the houses' own, the gates that rise, and the leaves of the other gates
++    world?.group.traverse((o) => { if (o.name === `door:${id}`) hung.push(o); });
++    const leaf = struck(partsOf(hung), from, to);
++    const made = leaf && madeOf(leaf.paint, mat);
++    return made ? { ...leaf, made, plain: true } : undefined;
++  });
+   // A mark on what Virgil, AD draws in place of a box lies on what he drew. Undefined: on the box, as before. Null: the ball went into a gap.
+@@ -305,3 +313,3 @@ export function createView(canvas, opts = {}) {
+     const skin = level && round?.skin && mat !== 'glass' && mat !== 'horse' ? struck(round.skin, from, to, 0.12) : null;
+-    if (skin) return skin;
++    if (skin) return { ...skin, made: madeOf(skin.paint, mat) };
+     if (level && mat === 'rock') {
+@@ -327,4 +335,7 @@ export function createView(canvas, opts = {}) {
+     if (!box || box.draw !== false) return undefined; // the game draws that one, and just as it is
+-    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round)/.test(o.name)) : [])]), from, to);
+-    if (met) return Math.abs(met.deep) < 0.03 && met.wide ? undefined : met; // flat on its box, and room for the big mark: as before
++    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round|rooms|court)/.test(o.name)) : [])]), from, to);
++    if (met) {
++      const made = madeOf(met.paint, mat);
++      return Math.abs(met.deep) < 0.03 && met.wide && !made ? undefined : { ...met, made }; // flat on its box, and room for the big mark: as before
++    }
+     const plan = PLANS[level.view.houses?.find((h) => h.id === box.building)?.plan];
