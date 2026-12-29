@@ -41,36 +41,6 @@
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -13 dB relative to it"
     },
-    "crack_pane": {
-      "files": [
-        "crack_pane_1.wav",
-        "crack_pane_2.wav"
-      ],
-      "seconds": [
-        0.17,
-        0.155
-      ],
-      "loud_db": -12.9,
-      "target_db": -12,
-      "use": "crack: a window's first ball, the glass cracks and stays; placed",
-      "gain": 0.324
-    },
-    "smash_pane": {
-      "files": [
-        "smash_pane_1.wav",
-        "smash_pane_2.wav",
-        "smash_pane_3.wav"
-      ],
-      "seconds": [
-        0.976,
-        0.935,
-        0.802
-      ],
-      "loud_db": -14.1,
-      "target_db": -7,
-      "use": "smash with kind pane: a window breaking and the glass falling; placed",
-      "gain": 0.661
-    },
     "smash_crate": {
       "files": [
         "smash_crate_1.wav",

@@ -286,8 +286,13 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   catacombs. A massive cathedral and some smaller houses. Very dark and creepy. Make a plan for these and then create them". The plan:
   `Game Developer\docs\plan-two-levels.md`; the names (Low Water, All Souls) and all that is not in his words are Wade, GD's (mine).
 - 2026-12-28, of the second: "Focus on the cemetary level should be dark and scary. Good crypts and big dungeon." It is built first: All Souls, the
-  eighth level, stands since the same day with stand-in art. For Robin to pick: one of Virgil, AD's three looks and one of Hank, SD's three songs.
-- 2026-12-28, the first of them: Low Water, the ninth level, stands too, with stand-in art. For Robin to pick here as well: one of Virgil, AD's three looks and one of Hank, SD's three songs.
+  eighth level, stands since the same day with stand-in art.
+- 2026-12-28, the first of them: Low Water, the ninth level, stands too, with stand-in art.
+- 2026-12-29, Robin's picks for the two, in Virgil, AD's chat: "The crooked church. / The scaffold. / The songs for all souls are all good. Can we use them in differebt places or sometjing? / For low
+  water - C". So All Souls is black timber that leans, green fog, and below it cages, coffins and black water; Low Water stands on scaffolds. High Ground is Low Water's song. All Souls has three: No Flowers
+  among the graves, Knock Twice under the ground, Evensong in the church once the organist is down (which song where is Wade, GD's: mine).
+- 2026-12-29, of every window in the game: "Also, update the windows so they look better. One shot should make a crack and hole. Second shot should blow it out with just some pieces left", and "There
+  should also be a satisfying crash and glass flying". Built the same day; Robin has not judged it yet.
 - 2026-12-28: "I want there to be a rifle with a scope, like a sniper". It was there since 2026-12-24 as the "Buffalo rifle", but its glass was blind since the 27th (Wade, GD's fault) and its name
   said nothing of a scope. It is mended and called Scoped rifle; it lies upstairs in the inn at Amber Lake, and the levels' cards say which weapons are still to be found (mine).
 - 2026-12-28: "Go through the levels one by one and see what improvements you can make to the art and layouts. Then go through the different weapons and see what you can improve there." Done once by

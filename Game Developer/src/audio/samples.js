@@ -18,8 +18,8 @@ for (const [path, list] of Object.entries(lists)) {
       set: folder.split('/').slice(-3, -2)[0],
       gain: s.gain,
       loop: !!s.loop,
-      // A song (src/audio/music.js): the length of a beat and of the whole in seconds, and its key for the stars.
-      ...(s.place ? { place: s.place, title: s.title, beat: s.beat, length: s.frames / 48000, stars: s.star_rate ?? null } : {}),
+      // A song (src/audio/music.js): the length of a beat and of the whole in seconds, its key for the stars, and `again`: the second it comes back at after the flood.
+      ...(s.place ? { place: s.place, title: s.title, beat: s.beat, length: s.frames / 48000, stars: s.star_rate ?? null, again: s.flood_from ?? null } : {}),
       files: s.files.map((file, i) => ({ url: urls[folder + file], peak: (s.peak_ms?.[i] ?? 0) / 1000 })),
     };
   }

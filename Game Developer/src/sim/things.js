@@ -62,6 +62,7 @@ export function makeThings(level) {
       holds: s.holds ?? null, // what is inside a crate
       star: s.star ?? null, // the gold star in it (src/sim/stars.js)
       cracked: !!s.mirror, // a window's glass cracks at the first ball and falls at the second; a mirror falls at once
+      hit: null, // where the first ball went through a window: [x, y, z]
       alongX: !!s.alongX,
       axis: s.axis ?? null, // a cart rolls along x or along z
       v: 0,
@@ -150,7 +151,7 @@ function overlaps(t, x0, y0, z0, x1, y1, z1) {
 }
 
 /** api: { drop(kind, x, y, z), hurtEnemy(enemy, damage) } is the game's. Returns true: the thing broke. */
-export function breakThing(g, t, events, api, by) {
+export function breakThing(g, t, events, api, by, at = null, way = null) {
   if (!t.alive) return false;
   // Did it stand still on something that does not move? Then what is left of it can stay where it stood.
   const stood = !t.held && (t.shelved || (t.onGround && Math.abs(t.vx) + Math.abs(t.vy) + Math.abs(t.vz) < 0.5)) && !(t.ground && t.ground.thing);
@@ -178,7 +179,7 @@ export function breakThing(g, t, events, api, by) {
   }
   release(g, S);
   wake(g, S.x, S.z, Math.max(1.7, S.w / 2 + 0.5, S.d / 2 + 0.5));
-  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: S.x, y: S.y, z: S.z, w: S.w, h: S.h, d: S.d, alongX: t.alongX, by, stood, ...(t.fixed ? { house: t.house, no: t.no } : {}) });
+  events.push({ type: 'smash', id: t.id, kind: t.kind, mat: t.mat, x: S.x, y: S.y, z: S.z, w: S.w, h: S.h, d: S.d, alongX: t.alongX, by, stood, ...(t.kind === 'pane' ? { hit: at, way } : {}), ...(t.fixed ? { house: t.house, no: t.no } : {}) });
   if (t.holds || t.star) {
     // What was in it lies on whatever was under it.
     const under = raycast(g.world, t.x, t.y + 0.05, t.z, 0, -1, 0, 12);
@@ -190,20 +191,25 @@ export function breakThing(g, t, events, api, by) {
   return true;
 }
 
-/** A ball, or a blow: `by` is who did it (shot, outlaw, throw, fall). Returns true when the thing broke. */
-export function damageThing(g, t, amount, events, api, by, at = null) {
+/**
+ * A ball, or a blow: `by` is who did it (shot, outlaw, throw, fall), `at` where it struck, `way` a unit along which it
+ * went. Returns true when the thing broke.
+ */
+export function damageThing(g, t, amount, events, api, by, at = null, way = null) {
   if (!t.alive) return false;
   if (t.fixed && t.whole !== t.i) t = g.things[t.whole];
   const T = THINGS[t.kind];
   if (!T.health) return false;
   if (t.kind === 'pane') {
-    if (!t.cracked) {
+    // One ball, a hole and cracks round it; the next, or a blast close by, and it is out (Robin, 2026-12-29).
+    if (!t.cracked && !(!at && amount >= H.blowsOut)) {
       t.cracked = true;
-      events.push({ type: 'crack', id: t.id, kind: t.kind, x: at ? at[0] : t.x, y: at ? at[1] : t.y + t.h / 2, z: at ? at[2] : t.z, by });
+      t.hit = at;
+      events.push({ type: 'crack', id: t.id, kind: t.kind, x: at ? at[0] : t.x, y: at ? at[1] : t.y + t.h / 2, z: at ? at[2] : t.z, by, way });
       noise(g, t.x, t.z, T.noise * 0.5);
       return false;
     }
-    return breakThing(g, t, events, api, by);
+    return breakThing(g, t, events, api, by, at, way);
   }
   t.health -= amount;
   if (t.health <= 0) return breakThing(g, t, events, api, by);
@@ -235,7 +241,7 @@ export function shootSoft(g, ox, oy, oz, dx, dy, dz, maxT, damage, events, api, 
   }
   if (!list) return;
   list.sort((a, b) => a[0] - b[0]);
-  for (const [tt, t] of list) damageThing(g, t, damage, events, api, by, [ox + dx * tt, oy + dy * tt, oz + dz * tt]);
+  for (const [tt, t] of list) damageThing(g, t, damage, events, api, by, [ox + dx * tt, oy + dy * tt, oz + dz * tt], [dx, dy, dz]);
 }
 
 /** The thing E would pick up: the one the player looks at, within reach, with nothing in between. */
@@ -423,7 +429,7 @@ function fly(g, t, dt, events, api) {
     const ax = Math.abs(t.vx * dt) + 0.02;
     const ay = Math.abs(t.vy * dt) + 0.02;
     const az = Math.abs(t.vz * dt) + 0.02;
-    for (const o of g.things) if (o.alive && o !== t && !o.held && (o.kind === 'pane' || THINGS[o.kind].brittle) && overlaps(o, t.x0 - ax, t.y0 - ay, t.z0 - az, t.x1 + ax, t.y1 + ay, t.z1 + az)) breakThing(g, o, events, api, 'throw');
+    for (const o of g.things) if (o.alive && o !== t && !o.held && (o.kind === 'pane' || THINGS[o.kind].brittle) && overlaps(o, t.x0 - ax, t.y0 - ay, t.z0 - az, t.x1 + ax, t.y1 + ay, t.z1 + az)) breakThing(g, o, events, api, 'throw', [t.x, t.y + t.h / 2, t.z], [t.vx / speed, t.vy / speed, t.vz / speed]);
   }
   const was = t.solid;
   t.solid = false;

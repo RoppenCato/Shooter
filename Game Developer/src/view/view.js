@@ -289,6 +289,7 @@ export function createView(canvas, opts = {}) {
   let flood = null; // the dam and its water, in a level that has them (src/view/flood.js)
   let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
+  loose.on = (what, at, strength) => onSmall?.(what, at, strength);
   // Virgil, AD's horses (assets/models/horses).
   const horses = makeHorses({ file: horseFile });
   // Virgil, AD's plants (assets/models/land), all drawn by code.

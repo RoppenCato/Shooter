@@ -36,7 +36,7 @@ export default {
   bounds: BOUNDS,
   spawn: { at: [0, 115], y: 10, yaw: 0 },
   front: { at: [-3.4, 74], y: G + 1.7, yaw: 2, pitch: 6 },
-  song: null, // none until Robin has picked one of Hank, SD's three
+  song: 'song_low_water', // High Ground (Robin, 2026-12-29: "For low water - C")
   goal: { type: 'boss', enemy: 'tarr', said: 'A man of the river. He goes under water and comes up on another roof. Watch for his bubbles, and hit him while his gun is wet.' },
   water: { y: BROOK },
   flood: {

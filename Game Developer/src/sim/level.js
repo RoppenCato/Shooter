@@ -1113,6 +1113,7 @@ export function readLevel(data, plans = PLANS) {
     ear: data.ear ?? null, // for the ear alone: where the works of a place are heard from
     yard: data.yard ?? null, // for the ear alone: his ranch, and where the hens are heard
     song: typeof data.song === 'string' ? data.song : null, // its own song, by its name in Hank, SD's list
+    songs: data.songs ?? null, // or one for each of its places, by the names the ear has for them (src/audio/sound.js, `ward`)
     sounds: Array.isArray(data.sounds) ? data.sounds : null, // the sets of sound this level alone needs, fetched when it starts
     circus: data.circus === true, // Virgil, AD draws all of it (assets/models/circus/circus.js)
     queen: data.queen === true, // Virgil, AD draws the land, the bridge and the hotel (assets/models/queen/queen.js)

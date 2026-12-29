@@ -228,6 +228,7 @@ const WOODEN = new Set(['planks', 'floor', 'roof', 'post', 'door', 'wood', 'dark
 /** Wood whose boards have no one way (shingles, a cactus): a mark on it may lie at any turn. */
 const NO_GRAIN = new Set(['roof', 'plant']);
 const SHARD = new THREE.Color('#cfe4e2');
+const GLASS_DUST = new THREE.Color('#dfeceb');
 const WHITE = new THREE.Color(1, 1, 1);
 const MARKS = KIT.marks;
 /**
@@ -655,8 +656,16 @@ export function makeFx(scene, quality) {
       forget(ev.id);
       const mid = [ev.x, ev.y + ev.h / 2, ev.z];
       if (ev.mat === 'glass') {
-        // A window's sheet drops: its shards fall more than they fly, most of them away from the shooter.
-        if (ev.kind === 'pane') shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], SHARD, 34, 0.7, 1.25, fly, 1.5, 0.45);
+        // The sheet itself flies in its own pieces (src/view/panes.js). This is the small stuff: crumbs and sparks from
+        // where the ball went through, both ways, and a breath of glass dust.
+        if (ev.kind === 'pane') {
+          const at = ev.hit ?? mid;
+          const way = ev.way ?? fly;
+          shards(at[0], at[1] - 0.12, at[2], [0.25, 0.25, 0.25], SHARD, 20, 2.2, 0.55, way, 3.2, 0.9);
+          shards(at[0], at[1] - 0.12, at[2], [0.25, 0.25, 0.25], SHARD, 10, 1.6, 0.5, way ? [-way[0], way[1], -way[2]] : null, 1.6, 0.9);
+          shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], SHARD, 14, 0.9, 0.6, way, 1.2, 0.45);
+          dust(at, way ?? [0, 0.4, 0], GLASS_DUST, 5, 1.3, 0.35);
+        }
         else {
           shard.setRGB(tint ? tint[0] : SHARD.r, tint ? tint[1] : SHARD.g, tint ? tint[2] : SHARD.b).lerp(SHARD, 0.35);
           shards(ev.x, ev.y, ev.z, [ev.w, ev.h, ev.d], shard, ev.kind === 'bottle' ? 14 : 8, 2.2, 0.8, fly, 1.6);
@@ -678,7 +687,10 @@ export function makeFx(scene, quality) {
     },
     /** A window took its first ball: it cracks and stays, and a few shards leave it. */
     crack(ev) {
-      shards(ev.x, ev.y, ev.z, [0.08, 0.08, 0.08], SHARD, 6, 1.4, 0.7);
+      const way = ev.way ?? null;
+      shards(ev.x, ev.y - 0.03, ev.z, [0.06, 0.06, 0.06], SHARD, 9, 1.3, 0.55, way, 2.6);
+      shards(ev.x, ev.y - 0.03, ev.z, [0.06, 0.06, 0.06], SHARD, 5, 1.1, 0.5, way ? [-way[0], way[1], -way[2]] : null, 1.4);
+      dust([ev.x, ev.y, ev.z], way ?? [0, 0.4, 0], GLASS_DUST, 2, 1.1, 0.16);
     },
     /**
      * The knife, cut or thrown: `h` has kind, point, normal and mat as a ball's hit has. In the world a nick: a

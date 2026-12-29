@@ -1,0 +1,81 @@
+{
+  "about": "The wave-21-glass sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-29T15:24:47.411Z",
+  "sounds": {
+    "crack_pane": {
+      "files": [
+        "crack_pane_1.wav",
+        "crack_pane_2.wav",
+        "crack_pane_3.wav"
+      ],
+      "seconds": [
+        0.412,
+        0.357,
+        0.429
+      ],
+      "loud_db": -7.4,
+      "target_db": -9,
+      "use": "`crack`: a window's first ball: the tick (0), and the crack running out through the sheet for 0.4 s. In the place of the crack_pane in wave-1-things. Placed, reach 16 m",
+      "gain": 0.243,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -9 dB relative to it"
+    },
+    "smash_pane": {
+      "files": [
+        "smash_pane_1.wav",
+        "smash_pane_2.wav",
+        "smash_pane_3.wav",
+        "smash_pane_4.wav"
+      ],
+      "seconds": [
+        1.259,
+        1.245,
+        1.47,
+        1.451
+      ],
+      "loud_db": -8.9,
+      "target_db": -4.5,
+      "use": "`smash` with kind pane, the second ball: the burst (0), the sheet comes down (0.05 to 0.4 s), it breaks on the floor (0.45 to 0.7 s), pieces to about 1.4 s. In the place of the smash_pane in wave-1-things. Placed, reach 16 m, never the same take twice running",
+      "gain": 0.485,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -4.5 dB relative to it"
+    },
+    "smash_pane_big": {
+      "files": [
+        "smash_pane_big_1.wav",
+        "smash_pane_big_2.wav"
+      ],
+      "seconds": [
+        2.025,
+        1.999
+      ],
+      "loud_db": -8.4,
+      "target_db": -3.5,
+      "use": "the same for a window over 2 square metres, a shop's or a hotel's: more glass, lower, the floor at 0.6 s, 2 s in all. Placed, reach 22 m",
+      "gain": 0.513,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -3.5 dB relative to it"
+    },
+    "pane_last": {
+      "files": [
+        "pane_last_1.wav",
+        "pane_last_2.wav",
+        "pane_last_3.wav"
+      ],
+      "seconds": [
+        0.356,
+        0.289,
+        0.317
+      ],
+      "loud_db": -5.8,
+      "target_db": -17,
+      "use": "one last piece out of the frame: it breaks on the floor at 0, so start it as the piece LANDS. Placed at the floor under the window, reach 12 m",
+      "gain": 0.08,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -17 dB relative to it"
+    }
+  }
+}

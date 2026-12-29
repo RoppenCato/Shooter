@@ -106,10 +106,15 @@ Not measured on a weak laptop.
   the glass) is drawn many times in one draw, each copy with its own turn, colour of glass and share of the sky's
   light (`docs/state/art.md` has the whole of it). Between two steps of the rules a thing is drawn where it is on
   the way; a carried thing is drawn where the player holds it at this very frame, square to him; a thrown one
-  tumbles and lies as it lands. The windows' glass is one flat sheet each with three pictures: whole, cracked, and
-  the teeth left in the frame. A broken thing leaves his pieces, which fly, fall, lie nine seconds and go; a
+  tumbles and lies as it lands. The windows' glass: see the next point. A broken thing leaves his pieces, which fly, fall, lie nine seconds and go; a
   bottle's foot stays. The file is fetched when the page starts; until it is in, the stand-in shapes are drawn.
   318 to 363 draws on the street of level 1 (the budget is 1000).
+- **The windows** (`panes.js`, `shatter.js`, Wade, GD, 2026-12-29; Robin: "One shot should make a crack and hole. Second shot should blow it out with just some pieces left"): a whole window is one flat
+  sheet, all of them in one draw. **The first ball** cuts that window up where it struck (`shatter()`, pure arithmetic, no two alike: about 54 pieces and ten teeth in 0.08 ms): an open hole, and cracks from it to the
+  frame, drawn as Virgil, AD's line, a pale stroke with a slate one beside it. **The second** lets the same pieces go: most the way the ball flew, a quarter back at the shooter; they fall, break once more on the
+  floor and lie there; some let go of the frame up to 0.75 s later (`paneLast` is heard as each lands), and the teeth stay. The glass of 36 windows lies at once, then the oldest goes.
+  **A sheet close behind the glass** (a lit window's glow, oiled paper, a barn's painted panes; `sheetBehind`) is found at the first ball, by what is drawn there: it gets the hole and the cracks too, and goes with the glass,
+  so one sees into the room. Set back by `mend()` and `clear()`. The windows' own bars stay. Cost: 0.5 ms for one window, 27 ms for forty in the same instant, about one more millisecond a frame while they fly.
 - **The marks** (`fx.js`): every ball into the world leaves one, the player's and the outlaws', from Virgil, AD's
   picture of eight: splintered wood round a hole, a bite out of a wall, a scoop in the dirt, iron struck bright.
   **A mark lies on what is drawn, not on the rules' box** (`struck.js`, Wade, GD, 2026-12-29): for every loose thing, and for what Virgil, AD draws in place of a box (his houses, the yard, the dead). The ball's line is followed from

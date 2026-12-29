@@ -127,8 +127,8 @@ by ear, and says so: if one of the three bottles sounds like a clank, Robin name
 
 | The game's event | Sound (files) | How it is played |
 | --- | --- | --- |
-| `smash` of a bottle, a glass, a pane, a crate, a barrel, a chair | `smash_bottle` (3), `smash_glass` (3), `smash_pane` (3), `smash_crate` (3), `smash_barrel` (3), `smash_chair` (3) | placed where it happens (a reach of 16 m); after a shot, a moment later, as the hits are; the pieces landing are in the file |
-| `crack` | `crack_pane` (2) | the same |
+| `smash` of a bottle, a glass, a crate, a barrel, a chair | `smash_bottle` (3), `smash_glass` (3), `smash_crate` (3), `smash_barrel` (3), `smash_chair` (3) | placed where it happens (a reach of 16 m); after a shot, a moment later, as the hits are; the pieces landing are in the file |
+| `crack`, and `smash` of a window | "The windows", below | |
 | `lift` | `lift_bottle` (2) for a bottle or a glass, `lift_wood` (3) for the rest | at the ear; two of the three for wood have the man's grunt (if Robin finds it too much: play only the third) |
 | `putDown` | `putdown_bottle` (2), `putdown_wood` (3) | at the ear; its loudest moment 0.06 s after the key |
 | `throw` | `throw` (3) | at the ear: the effort, then the air |
@@ -578,11 +578,12 @@ A test holds every level to fetching what its gates and levers sound like (`test
 
 1.3 MB, fetched by its own level alone. A level says where it all lies (`ear.graves`), read by `graves()` in `src/audio/sound.js`.
 
-- **Four airs**, one at a time by where he stands: `graves_air`, `cata_air`, `deep_air`, `nave_air`. On the hill now and then `crow_far` and `gate_far`, below `stone_shift` and `chain_far`.
-- **The organ** (`organ_loft`) plays till the organist falls: whole in the nave, through the stone on the hill and dull. Then `organ_stop`, and the great bell. The turnkey is heard by his keys (`keys_ring`) before he is seen.
+- **Four airs**, one at a time by where he stands (`ward()`): `graves_air` on the hill, `cata_air` in the crypts and in Pell's hall (a creak there must be a lid), `deep_air` below, `nave_air` in the church. On the hill now and then `crow_far` and `gate_far`, below `stone_shift` and `chain_far`.
+- **The organ** (`organ_loft`: Evensong's tune since 2026-12-29) plays till the organist falls, and never where a song does: thin and far off on the road until the gates have shut, from the great stair up to the terrace through the wall and dull, on the long stair, whole in the church. Then `organ_stop`, and the great bell. The turnkey is heard by his keys (`keys_ring`) before he is seen.
 - **The frights** by their own names (`fright_*`); `grave_rise` for a man who gets up, `lantern_on` and `_off`, `lid_drag`, `oil_throw`, `_break`, `_burn`, `_out`.
 - **Lazarus Pell**: `coffin_slam`, then `coffin_open` **from its own place all round him** (the one sound in the game that tells behind from before: headphones), `pell_step`, `pell_dark`.
-- **No song** (`song: null`) until Robin has picked. The slot is ready: silent while the organ plays, low while Pell is in his coffins.
+- **Three songs**, by the same places: "The songs", below.
+- Taken again 2026-12-29 from his commit 777094c: `nave_air`, `organ_loft`, `organ_stop` in a room of timber, for Robin's crooked church.
 
 All but `keys_ring` were seen to start in the running game (`dev.heard`); nobody has listened to them.
 
@@ -596,7 +597,7 @@ Fetched by its own level alone. The level says where the dam, its cracks, the be
 - **The bridge from the mill** (from his commit a88df4e): `bridge_rope` at the winch as he turns it, `bridge_land` from the church's edge 2.2 s later, when the picture has it down. If the fall in `src/view/flood.js` gets another length, tell Hank, SD.
 - **The harpoon gun**: `harpoon_shot` over the water and `harpoon_under` in it, `harpoon_wood` or a stone's sound where it sticks, `harpoon_man`, `harpoon_load`.
 - **Enoch Tarr**: `tarr_dive`, `tarr_bubbles` from where he swims, `tarr_up`; he whistles (`boss_whistle`) and `sluice_open` answers from the dam.
-- **No song** (`song: null`) until Robin has picked. The slot is ready: silent from the fuse until the scow moves, half as loud while Tarr is under.
+- **Its song**, High Ground: "The songs", below.
 
 All were seen to start in the running game (`dev.heard`), the burst and the bridge at the right moment; nobody has listened to them.
 
@@ -607,13 +608,21 @@ Seven sounds, 124 KB, fetched when a level has stone, a cave or paving. Nobody h
 - **What is stone** (`onStone` in `sound.js`): a thing of stone; the rock floor of a cave or a dungeon (`land.caves`); ground the level calls paved (`air.stone`: rings [x, z, r], squares [x0, z0, x1, z1]; today the Canyon Queen's forecourt, and behind the house the rim walk and the flags in the court).
   Bare rock out of doors is earth. Snow and hay go before stone; under water it is `step_water`.
 - **Wet** (`wetStone`): the lower dungeon under All Souls has `step_stone_wet` and `outlaw_step_stone_wet`.
-- **The room** (`roomOf`): with each step on stone, at the same instant, `step_vault` (a crypt, a dungeon, a cellar, a tunnel) or `step_nave` (the cathedral, Pell's hall, a hall in the rock); under the sky nothing. A landing: 2.2 times. An outlaw's echo
+- **The room** (`roomOf`): with each step on stone, at the same instant, `step_vault` (a crypt, a dungeon, a cellar, a tunnel) `step_nave` (a hall in the rock) or `step_church` (the church of All Souls, which is timber, with a step on boards too; since 2026-12-29); under the sky nothing. A landing: 2.2 times. An outlaw's echo
   at the square root of his step and a third of its pan, the nearest two, and only when he stands in the same kind of room.
 - **Between floors** (mine): in a level with `muffle` a metre of height counts for as many in the outlaws' steps too, so a man in the dungeon below is not heard as if he stood beside.
 - **Water** (mine, 2026-12-29): every level with `water` fetches the lake's steps, strokes, splash and ball. All Souls and Low Water had not, and played the stand-ins.
 - Hank, SD's idea, not made: once in a long while one step more behind him when he stops. In `docs/idea-bank.md`.
 
-## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8)
+## The windows (`assets/sound/wave-21-glass/`, Hank, SD, copied whole 2026-12-29 from his commit d66c2db, without the MP3)
+
+Robin, 2026-12-29: "There should also be a satisfying crash and glass flying". Twelve files, 138 KB, in the first load; the five old ones are gone from `wave-1-things`. Real windows being smashed (Internet Archive, CC0). Nobody has listened to them in the game.
+
+- `crack_pane` (3): the first ball, the crack runs on for 0.4 s. `smash_pane` (4): the burst, the sheet comes down, at half a second it breaks on the floor, as the pieces in the picture do. `smash_pane_big` (2) for a window over 2 m2 (most of the hotel's), heard to 22 m.
+- `pane_last` (3): one of the last pieces, as it lands (`view.onSmall('paneLast')`).
+- Two crashes lie over each other; a third takes the place of the first.
+
+## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8; the last four 2026-12-29, 777094c)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main
 menu (main theme)", and then: "Use the new songs, and archive the six older ones. Add them to the game". Nine loops of whole bars, 2:04 to
@@ -630,16 +639,24 @@ menu (main theme)", and then: "Use the new songs, and archive the six older ones
 | The Paper Circus | Paper Teeth | `song_paper_circus` |
 | Silver Stair | Cold Iron | `song_silver_stair` |
 | his ranch | Porch Light | `song_ranch` |
+| All Souls, the yard, the graves, the terrace | No Flowers | `song_all_souls_hill` |
+| All Souls, under the ground, Pell's hall too | Knock Twice | `song_all_souls_under` |
+| All Souls, the church | Evensong | `song_all_souls_church` |
+| Low Water | High Ground | `song_low_water` |
 
 How they are played, Hank, SD's word but where it says mine:
 
 - **Only the song of the place is fetched**, as he sets out for it, after the first load (or ten seconds). One song is kept unpacked (about
-  50 MB), two for the second in which one goes and the next is unpacked. It begins as the level begins: 0.2 to 0.7 s into it here.
+  50 MB; in All Souls two), two for the second in which one goes and the next is unpacked. It begins as the level begins: 0.2 to 0.7 s into it here.
 - **The title's** begins with the first click or key anywhere, as the browser demands: 0.4 s after it here.
 - At the ear, past the place's own loudness (`around`). Gain 0.26 against the shot's 1.0, all nine: about 15 dB under the six-shooter.
 - To another place: down in 0.8 s, then the new one from its start. **A pause** 0.4 of it, down and up in 0.3 s (mine); the board and the rack at the
   ranch are no pause (mine). **He dies**: a third, in 0.3 s, and up in 1 s as he stands again; it does not begin again, nor when he starts the
   level again from the pause (mine). **The level won**: gone in 0.7 s, before `cleared` at 0.75 s, and nothing under the numbers.
+- **Songs by place** (All Souls; Robin, 2026-12-29: "Can we use them in differebt places or sometjing?"): the level says `songs: { <place>: <song> }` by the names of `ward()`, and `songHere()` in `sound.js` picks. He must be 3 s in a new
+  place; then the old one goes down in 0.8 s and the next begins; one he comes back to goes on at the bar where he left it (mine). Two are kept unpacked at most. None on the road till the gates have shut; none in the church
+  while the organist plays and for 6 s after his fall, then Evensong from bar one; fading out on the way up to where the organ is heard; a third while Pell lies in a coffin; half for a breath behind him.
+- **Low Water**: gone from the fuse, so that the dam breaks alone; back as the scow moves, from its 47th second (`flood_from` in the list); half as loud while Tarr is under.
 - **The stars and the hidden place** ring in the song's key (`star_rate`: they are played faster or slower by the song's place). A last star that ends
   the level takes `cleared` along at its own rate, so the two stay one piece (mine).
 - **The Paper Circus**: the carousel's organ plays another tune in another key, so the two are never heard together (Hank, SD's numbers, 2026-12-28).

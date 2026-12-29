@@ -237,6 +237,19 @@ export function makeSound(opts = {}) {
     return src;
   }
 
+  // Two windows may come down over each other; a third takes the place of the first (Hank, SD, 2026-12-29).
+  let falling = [];
+  function crashes(src) {
+    const now = ctx.currentTime;
+    falling = falling.filter((s) => s.from + s.buffer.duration > now);
+    if (falling.length > 1) {
+      const first = falling.shift();
+      first.g.gain.setTargetAtTime(0, now, 0.04);
+      first.stop(now + 0.25);
+    }
+    falling.push(src);
+  }
+
   // A sound that goes with something that moves: a laugh with the man who laughs, a fuse with the stick that flies.
   // `at(g)` gives [x, y, z] and how loud, or null when it is over. Heard fainter with distance; walls change nothing.
   const carried = [];
@@ -811,6 +824,8 @@ export function makeSound(opts = {}) {
     // his left, higher and thinner. Hank, SD's axe_ice and spike_ice, both at the gain he gave for a grip.
     iceAxe: { file: 'axe_ice', gain: () => 0.7, end: 14, standIn: (at, loud, pan) => click(at, 0.2 * loud, 3200, pan) },
     iceSpike: { file: 'spike_ice', gain: () => 0.7, end: 14, standIn: (at, loud, pan) => click(at, 0.14 * loud, 4200, pan) },
+    // The last piece out of a window's frame, as it breaks on the floor (Hank, SD's wave-21-glass).
+    paneLast: { file: 'pane_last', gain: () => 1, end: 16, standIn: (at, loud, pan) => click(at, 0.1 * loud, 4600, pan) },
     pot: {
       file: 'smash_pot', breaks: true, gain: (k) => Math.max(0.6, Math.min(1.2, k)),
       standIn: (at, loud, pan) => {
@@ -1499,11 +1514,13 @@ export function makeSound(opts = {}) {
     wind?.g.gain.setTargetAtTime((SAMPLES[`street_${air}`]?.gain ?? 0.035) * (1 - k), now, 0.25);
   }
 
-  // ---- A graveyard, its crypts, the dungeon under it and the cathedral (Hank, SD's wave-19, 2026-12-28; how each plays:
-  // its NOTES.md): an air of its own for each of the four, an organist until he falls, and now and then a small thing far off.
+  // ---- A graveyard, its crypts, the dungeon under it and the church (Hank, SD's wave-19, 2026-12-28; how each plays:
+  // its NOTES.md): an air of its own for each, an organist until he falls, and now and then a small thing far off.
   // The level's `ear.graves`: { face (the hill's face, z), church [w, n, e, s], floor (the church's, m), vault (z: behind it lies the
-  // hall under the altar), low (m: under it the lower dungeon), organ [x, y, z], organist, turnkey (two men's ids), gates: [[x, y, z]] }.
-  const AIRS = { hill: 'graves_air', crypt: 'cata_air', low: 'deep_air', nave: 'nave_air' };
+  // hall under the altar), low (m: under it the lower dungeon), shuts (the gate
+  // that falls shut behind him), stair [z, y] (the foot of the one up to the terrace), organ [x, y, z], organist, turnkey (two men's ids), gates: [[x, y, z]] }.
+  // The hall under the altar has the crypts' air: a creak there must be a lid (Hank, SD, 2026-12-29).
+  const AIRS = { hill: 'graves_air', crypt: 'cata_air', low: 'deep_air', hall: 'cata_air', nave: 'nave_air' };
   let dead = null;
   function deadStop() {
     if (!dead) return;
@@ -1519,41 +1536,51 @@ export function makeSound(opts = {}) {
       }
     }, 1200);
   }
-  /** Which of the four he is in. */
+  /** Which of its places he is in. */
   const ward = (g, p = g.player) => {
     const e = g.level.ear.graves;
     if (p.y < e.low) return 'low';
     if (p.y > e.floor - 1.5 && inRect(e.church, p.x, p.z)) return 'nave';
-    if (p.z < e.vault && p.y < e.floor - 1.5) return 'nave';
+    if (p.z < e.vault && p.y < e.floor - 1.5) return 'hall';
     return p.y < e.floor - 10 || (p.z < e.face && caveAt(g, p)) ? 'crypt' : 'hill';
   };
-  /** How loud the organist is where he stands (of his file's gain), and how thin: 0 to 1. */
+  const gateShut = (g) => !g.doors.find((d) => d.id === g.level.ear.graves.shuts)?.open;
+  const playing = (g) => !!g.enemies.find((o) => o.id === g.level.ear.graves.organist)?.alive;
+  const longStair = (p) => Math.abs(p.x) < 4 && p.z < 20 && p.z > -18 && p.y > 5; // from the lower dungeon up into the church
+  /** How far he is up from height `lo` to height `hi` (m) on the great stair to the terrace: 0 to 1. */
+  const upHill = (e, p, lo, hi) => (p.z < e.stair[0] ? Math.max(0, Math.min(1, (p.y - e.stair[1] - lo) / (hi - lo))) : 0);
+  /**
+   * How loud the organist is where he stands (of his file's gain), and how thin: 0 to 1. Never where a song plays: the two are in
+   * different keys (Hank, SD, 2026-12-29: the table in the songs' NOTES.md).
+   */
   function organAt(g, where) {
     const e = g.level.ear.graves;
     const p = g.player;
     const w = placed(g, e.organ, 30);
-    if (where === 'nave') return p.y < e.floor - 1.5 ? { k: 0.2, pan: w.pan, thin: 1 } : { k: Math.max(0.25, w.k), pan: w.pan, thin: 0 };
-    if (where === 'hill') return { k: 0.12 + 0.18 * Math.max(0, 1 - Math.max(0, w.d2 - 14) / 60), pan: w.pan, thin: 1 };
+    if (where === 'nave') return { k: Math.max(0.25, w.k), pan: w.pan, thin: 0 };
+    if (where === 'hill') return { k: gateShut(g) ? upHill(e, p, 3.5, 5.5) * (0.12 + 0.18 * Math.max(0, 1 - Math.max(0, w.d2 - 14) / 60)) : 0.3, pan: w.pan, thin: 1 };
     // Under the ground only the long stair up lets it down to him.
     const up = Math.max(0, Math.min(1, (p.y - 6) / 14));
-    return Math.abs(p.x) < 4 && p.z < 20 && p.z > -18 && p.y > 5 ? { k: 0.2 + 0.4 * up, pan: 0, thin: 1 - up } : { k: 0, pan: 0, thin: 1 };
+    return where === 'crypt' && longStair(p) && dead.up !== null && ctx.currentTime - dead.up > 1 ? { k: 0.2 + 0.4 * up, pan: 0, thin: 1 - up } : { k: 0, pan: 0, thin: 1 };
   }
   function graves(g, now) {
     const e = g.level.ear.graves;
     const p = g.player;
-    if (!dead) dead = { airs: {}, organ: null, low: null, fell: null, thing: now + 9, far: now + 14, keys: 0, rose: -9, breath: -9, back: 0, was: null };
+    if (!dead) dead = { airs: {}, organ: null, low: null, fell: null, thing: now + 9, far: now + 14, keys: 0, rose: -9, breath: -9, up: null, played: false };
     const when = now + 0.03;
     const where = ward(g);
     dead.where = where;
-    for (const [n, file] of Object.entries(AIRS)) {
-      if (!dead.airs[n] && n === where) dead.airs[n] = airLoop(file, when, true);
-      dead.airs[n]?.gn.gain.setTargetAtTime(n === where ? SAMPLES[file].gain : 0, now, 0.7);
+    for (const file of new Set(Object.values(AIRS))) {
+      const on = AIRS[where] === file;
+      if (!dead.airs[file] && on) dead.airs[file] = airLoop(file, when, true);
+      dead.airs[file]?.gn.gain.setTargetAtTime(on ? SAMPLES[file].gain : 0, now, 0.7);
     }
+    dead.up = where === 'crypt' && longStair(p) ? dead.up ?? now : null;
     // The breath behind him: all else half as loud while it lasts.
     around.gain.setTargetAtTime((opts.place ?? 1) * (now - dead.breath < 2.6 ? 0.45 : 1), now, 0.12);
     // The organist.
-    const man = g.enemies.find((o) => o.id === e.organist);
-    const plays = !!man?.alive;
+    const plays = playing(g);
+    dead.played ||= plays;
     if (plays && !dead.organ && bank.organ_loft?.[0]) {
       dead.organ = airLoop('organ_loft', when, false);
       // Through the walls only its low half comes: a filter before the place's own knob.
@@ -1569,15 +1596,11 @@ export function makeSound(opts = {}) {
       dead.organ.pan.pan.setTargetAtTime(o.pan * 0.8, now, 0.1);
       dead.low.frequency.setTargetAtTime(o.thin > 0.5 ? 700 : 9000, now, 0.5);
     }
-    if (man && !plays && dead.fell === null) {
+    if (dead.played && !plays && dead.fell === null) {
       dead.fell = now;
       const w = placed(g, e.organ, 40);
       if (where === 'nave' && p.y > e.floor - 2) sample('organ_stop', { gain: Math.max(0.4, w.k), pan: w.pan });
     }
-    // The song: none while he plays in there, nor for a moment after; low while the undertaker is gone (one must hear the lid).
-    const pell = g.enemies.find((q) => q.fight?.kind === 'coffins');
-    const want = plays ? Math.min(1, Math.max(0, (o.k - 0.12) / 0.13)) : dead.fell !== null && now - dead.fell < 6 ? 1 : pell?.alive && pell.hid ? 0.67 : now - dead.breath < 2.6 ? 0.5 : 0;
-    dead.back = want;
     // The turnkey's ring of keys: he is heard before he is seen.
     const keys = g.enemies.find((q) => q.id === e.turnkey);
     if (keys?.alive && keys.state !== 'combat' && Math.hypot(keys.x - keys.px, keys.z - keys.pz) > 0.002 && now > dead.keys) {
@@ -1613,6 +1636,34 @@ export function makeSound(opts = {}) {
       dead.far = now + 15 + Math.random() * 20;
       far('gate_far', e.gates[Math.floor(Math.random() * e.gates.length)], 40);
     }
+  }
+  /**
+   * Which of the level's songs goes with where he is (`songs`, by the names of `ward`), and how much of it steps back. None on the road till the
+   * gates have shut behind him; none in the church while the organist plays, nor for six seconds after he fell; gone on the stairs up to where
+   * he is heard; low while the undertaker lies in a coffin, for one must hear the lid (Hank, SD, 2026-12-29).
+   */
+  function songHere(g) {
+    const S = g.level.songs;
+    const e = g.level.ear.graves;
+    const p = g.player;
+    const now = ctx.currentTime;
+    const where = ward(g);
+    const plays = playing(g);
+    const all = [...new Set(Object.values(S))];
+    if ((where === 'hill' && !gateShut(g)) || (where === 'nave' && (plays || (dead?.fell && now - dead.fell < 6)))) return { name: null, soon: S[where], all, back: 0 };
+    const pell = g.enemies.find((q) => q.fight?.kind === 'coffins');
+    const back = plays && where === 'hill' ? upHill(e, p, 1, 3.5) : plays && where === 'crypt' && longStair(p) ? 1 : pell?.alive && pell.hid ? 0.67 : dead && now - dead.breath < 2.6 ? 0.5 : 0;
+    return { name: S[where], soon: null, all, back };
+  }
+  // He must have been three seconds in a new place before its song takes the other's place (Hank, SD).
+  const STAYS = 3;
+  let chosen = { on: null, next: null, since: 0 };
+  function settled(name) {
+    const now = ctx.currentTime;
+    if (!name || !chosen.on || name === chosen.on) chosen = { on: name, next: null, since: 0 };
+    else if (chosen.next !== name) chosen = { on: chosen.on, next: name, since: now };
+    else if (now - chosen.since >= STAYS) chosen = { on: name, next: null, since: 0 };
+    return chosen.on;
   }
   /** A sound whose place must be told by the ear alone, front from back too: one of the undertaker's lids. */
   function around3(g, name, at, gain) {
@@ -1665,7 +1716,7 @@ export function makeSound(opts = {}) {
     const D = g.level.ear.dam;
     const p = g.player;
     const f = g.flood;
-    if (!vale) vale = { air: {}, gone: [], look: 0, roof: false, crack: now + 5, thunder: now + 25 + Math.random() * 30, bell: now + 8, pole: 0, broke: f.stage ? -99 : null, scow: 0, back: 0 };
+    if (!vale) vale = { air: {}, gone: [], look: 0, roof: false, crack: now + 5, thunder: now + 25 + Math.random() * 30, bell: now + 8, pole: 0, broke: f.stage ? -99 : null, scow: 0, back: 0, lost: false };
     const v = vale;
     const dry = f.stage === 0;
     if (now >= v.look) {
@@ -1721,7 +1772,8 @@ export function makeSound(opts = {}) {
     bed('tarr_bubbles', him && !near ? Math.max(0.25, b.k) : 0, { pan: b?.pan ?? 0, slow: him ? 0.06 : 0.03 });
     // No song from the fuse on; it comes back with the scow. Lower while he is under, so that the bubbles are heard.
     const lost = f.fuse !== null || (!dry && f.stage === 1 && boat && boat.k === 0 && !boat.moving && !g.pulls.find((o) => o.id === g.level.flood.then)?.done);
-    v.back = lost ? 1 : him ? 0.5 : 0;
+    v.lost = !!lost;
+    v.back = him ? 0.5 : 0;
   }
 
   // ---- A town on a cliff in the snow (Hank, SD's wave-11-snow, 2026-12-27): the thick of the cloud below, the wind over it,
@@ -1759,12 +1811,12 @@ export function makeSound(opts = {}) {
   };
   /**
    * What the place he (or a man `p`: x, y, z) stands in gives back to a step on stone (Hank, SD's wave-20-stone): a vault's short answer
-   * in a crypt, a dungeon, a cellar or a tunnel, a nave's long one in a cathedral or a hall in the rock, nothing under the sky.
+   * in a crypt, a dungeon, a cellar or a tunnel, a long one in a hall in the rock, a warm one in a church of timber, nothing under the sky.
    */
   const roomOf = (g, p = g.player) => {
     if (g.level.ear?.graves) {
       const at = ward(g, p);
-      return at === 'hill' ? null : at === 'nave' ? 'step_nave' : 'step_vault';
+      return at === 'hill' ? null : at === 'nave' ? 'step_church' : 'step_vault';
     }
     const cave = caveAt(g, p);
     if (cave) return cave === 2 ? 'step_nave' : 'step_vault';
@@ -2159,9 +2211,15 @@ export function makeSound(opts = {}) {
     // made in code (Wade, GD), heard only while his file is not in.
     smash: (g, ev) => {
       if (ev.cask) return; // a full barrel thrown: its "blast" is heard (Hank, SD's boss_cask)
-      const w = place(g, ev.x, ev.z, 16);
+      // A shop's window, or a hotel's: more glass, lower, and heard farther (Hank, SD's wave-21-glass).
+      const big = ev.kind === 'pane' && Math.max(ev.w, ev.d) * ev.h > 2;
+      const w = place(g, ev.x, ev.z, big ? 22 : 16);
       const at = ev.by === 'shot' ? late(w.d) : 0;
       const k = 0.25 + 0.75 * w.k;
+      if (ev.kind === 'pane') {
+        const src = (big && sample('smash_pane_big', { at, gain: k, pan: w.pan })) || sample('smash_pane', { at, gain: k, pan: w.pan });
+        if (src) return crashes(src);
+      }
       // A bottle, a glass, a pane, a crate, a barrel, a chair: each its own (the pieces landing are in the file).
       if (ev.kind === 'billiard') balls(g, [ev.x, ev.y, ev.z], at + 0.05);
       if (sample(`smash_${ev.kind}`, { at, gain: k, pan: w.pan })) return;
@@ -2586,7 +2644,10 @@ export function makeSound(opts = {}) {
         if (room) sample(room, { gain: k });
         return;
       }
-      if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) return;
+      if (sample(wood ? 'step_planks' : 'step_dirt', { gain: k })) {
+        if (wood && roomOf(g) === 'step_church') sample('step_church', { gain: k });
+        return;
+      }
       noise({ dur: 0.07, gain: 0.16 * k, from: wood ? 900 : 520, to: 200 });
       if (wood) tone({ dur: 0.07, gain: 0.14 * k, from: 150, to: 80 });
     },
@@ -2989,9 +3050,14 @@ export function makeSound(opts = {}) {
       const organ = g?.level.ear?.carousel;
       const d = organ ? Math.hypot(organ[0] - g.player.x, organ[2] - g.player.z) : Infinity;
       const train = g?.level.train;
+      // A song for each of its places; or one that is gone while the flood comes, and comes back in the middle.
+      const S = g?.level.songs ? songHere(g) : g?.flood ? { name: vale && !vale.lost ? name : null, soon: name, all: [name], back: vale?.back ?? 0, at: g.flood.stage ? SAMPLES[name]?.again : null } : { name, back: 0.5 * inHill(g) };
+      if (!g?.level.songs) chosen = { on: null, next: null, since: 0 };
+      const own = g?.level.songs ? settled(S.name) : S.name;
+      if (own !== S.name) S.soon = S.name; // where he is now is fetched while he makes up his mind
       // Still so when the level is won and the song has gone: the organ must not come up under the end's strings.
-      sung = !drum.level && !!SAMPLES[name] && (opts.music ?? 1) > 0;
-      music.tick(drum.level ? null : name, how, { d, back: dead ? dead.back : vale ? vale.back : 0.5 * inHill(g), wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
+      sung = !drum.level && !!SAMPLES[own] && (opts.music ?? 1) > 0;
+      music.tick(drum.level ? null : own, how, { ...S, d, wheels: train && rail ? { every: train.rail / train.speed, zero: rail.seen - rail.pos } : null });
     },
     /** Seconds the train's wheels are ahead of the game's own clock, so the picture knocks when they do. */
     joint: () => (rail && wheels !== null && drum.zero !== null ? drum.zero - wheels : 0),

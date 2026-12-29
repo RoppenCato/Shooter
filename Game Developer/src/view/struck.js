@@ -115,7 +115,7 @@ function runsOf(tri) {
 }
 
 /** Those of a shape's triangles that come within `r` of a place. */
-function near(tri, x, y, z, r) {
+export function near(tri, x, y, z, r) {
   const out = [];
   out.of = []; // their numbers in the shape
   const b = runsOf(tri);

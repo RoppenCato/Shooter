@@ -3,7 +3,8 @@ import { yard, game, keys, run } from './helpers.js';
 import { readLevel, PLANS } from '../src/sim/level.js';
 import { stepGame } from '../src/sim/game.js';
 import { LEVELS } from '../src/data/levels/index.js';
-import { THINGS, PICKUP_REACH, LEFT_BY_DEAD } from '../src/data/things.js';
+import { THINGS, HANDLE, PICKUP_REACH, LEFT_BY_DEAD } from '../src/data/things.js';
+import { damageThing } from '../src/sim/things.js';
 
 // The place can be handled (Robin, 2026-12-23): glass and things break, things are carried, stacked and thrown, a
 // cart rolls, rounds are picked up by walking. Each rule here in the test yard, where no real level can change it.
@@ -27,15 +28,29 @@ describe('glass', () => {
     const first = run(g, 0.1, (i) => keys({ ...look, fire: i === 0, firePressed: i === 0 }));
     expect(first.some((e) => e.type === 'crack' && e.id === pane.id)).toBe(true);
     expect(pane.alive).toBe(true);
+    // Its hole is where he aimed, on the sheet (Robin, 2026-12-29: "One shot should make a crack and hole").
+    expect(Math.hypot(pane.hit[0] - pane.x, pane.hit[1] - 1.6)).toBeLessThan(0.12);
+    expect(Math.abs(pane.hit[2] - pane.z)).toBeLessThan(0.05);
     // The ball did not stop at the glass: it struck the far wall inside the house.
     const hit = first.find((e) => e.type === 'shot').hits[0];
     expect(hit.kind).toBe('world');
     expect(hit.point[2]).toBeLessThan(18);
     run(g, 0.6, keys(look));
     const second = run(g, 0.1, (i) => keys({ ...look, fire: i === 0, firePressed: i === 0 }));
-    expect(second.some((e) => e.type === 'smash' && e.kind === 'pane')).toBe(true);
+    const out = second.find((e) => e.type === 'smash' && e.kind === 'pane');
+    expect(out.way[2]).toBeLessThan(-0.9); // the way the ball flew: the glass goes with it
+    expect(out.hit).toHaveLength(3);
     expect(pane.alive).toBe(false);
     expect(pane.solid).toBe(false);
+  });
+
+  it('a blast close by takes a window out at once, a weak one cracks it', () => {
+    for (const [hard, out] of [[HANDLE.blowsOut, true], [HANDLE.blowsOut - 1, false]]) {
+      const g = game(yard({ buildings: [HUT] }), { seed: 3 });
+      const pane = of(g, 'pane')[0];
+      damageThing(g, pane, hard, [], { drop() {} }, 'blast', null, [0, 0, -1]);
+      expect([pane.alive, pane.cracked]).toEqual(out ? [false, false] : [true, true]);
+    }
   });
 
   it('a man cannot walk through a window until its glass is gone, and an outlaw sees through it', () => {

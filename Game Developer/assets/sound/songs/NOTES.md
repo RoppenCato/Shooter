@@ -1,7 +1,7 @@
-# The songs: one for each level, the ranch and the main menu
+# The songs: one for each level, three for All Souls, the ranch and the main menu
 
-Hank, SD, 2026-12-28. Robin, 2026-12-28, in my chat: "Use the new songs, and archive the six older ones. Add them to the game". A set like every other: `game\songs.json` and nine OGG files, stereo, 48 kHz,
-18.7 MB in all, one song at most 2.2 MB. Copy the folder to `assets\sound\songs\` and the loader finds it. What each song is, with an MP3: `out\music\<song>\`.
+Hank, SD, 2026-12-28; the four for All Souls and Low Water 2026-12-29. Robin, 2026-12-28, in my chat: "Use the new songs, and archive the six older ones. Add them to the game". A set like every other: `game\songs.json` and thirteen OGG files, stereo, 48 kHz,
+26.1 MB in all, one song at most 2.2 MB. Copy the folder to `assets\sound\songs\` and the loader finds it. What each song is, with an MP3: `out\music\<song>\`.
 
 | Place | Key in the game | Song | File | Length | A beat |
 | --- | --- | --- | --- | --- | --- |
@@ -14,13 +14,19 @@ Hank, SD, 2026-12-28. Robin, 2026-12-28, in my chat: "Use the new songs, and arc
 | paper-circus | `song_paper_circus` | Paper Teeth | `paper-teeth.ogg` | 2:08 | 0.5000 s |
 | silver-stair | `song_silver_stair` | Cold Iron | `cold-iron.ogg` | 2:13 | 0.5556 s |
 | ranch | `song_ranch` | Porch Light | `porch-light.ogg` | 2:09 | 0.5769 s |
+| all-souls, the hill | `song_all_souls_hill` | No Flowers | `no-flowers.ogg` | 2:16 | 0.6818 s |
+| all-souls, under the ground | `song_all_souls_under` | Knock Twice | `knock-twice.ogg` | 2:14 | 0.6000 s |
+| all-souls, the church | `song_all_souls_church` | Evensong | `evensong.ogg` | 2:09 | 0.5357 s |
+| low-water | `song_low_water` | High Ground | `high-ground.ogg` | 2:04 | 0.4839 s |
+
+Robin, 2026-12-29, of the one-minute songs, in Virgil, AD's chat: "The songs for all souls are all good. Can we use them in differebt places or sometjing? For low water - C".
 
 ## How the game plays them (mine, until Robin has heard it)
 
-- **Fetch only the song of the place**, never all nine: `songs/song_bitter_wells` in the level's `sounds`, as the bosses' sounds are. The title's comes after the
+- **Fetch only the song of the place**, never all of them: `songs/song_bitter_wells` in the level's `sounds`, as the bosses' sounds are. The title's comes after the
   first load is done. **Unpacked, a song is about 50 MB in memory**: let go of the last place's when the next one is in.
 - **Loop the whole file**, end to start (`src.loop = true`): it is cut to the sample. Never stretched or bent.
-- **At the ear**, not placed, past the place's room (`around`). Gain 0.26 against the shot's 1.0, the same for all nine: about 15 dB under the six-shooter.
+- **At the ear**, not placed, past the place's room (`around`). Gain 0.26 against the shot's 1.0, the same for all: about 15 dB under the six-shooter.
 - **A level's song starts at bar one as the level starts.** Silver Stair's opening is written for the cart coming out of the cloud. The menu's starts at the first click or key,
   as the browser demands. From one place to the next: down in 0.8 s, then the new one from its start.
 - **A level finished:** down to nothing in 0.7 s, so that `cleared` (0.75 s after the event) stands alone. It is in D and most songs are not. No song under the numbers.
@@ -37,8 +43,34 @@ Hank, SD, 2026-12-28. Robin, 2026-12-28, in my chat: "Use the new songs, and arc
   `cleared` goes at the last star's rate when that star ends the level, and in D when the wanted man falls last (Wade, GD's).
 - **"Guns on the beat"** counts 100 a minute, and only the Noon Train's song does. With the test on no song plays (Wade, GD's).
 
+## All Souls: three songs, three places
+
+The places are Wade, GD's: **the hill** (yard, graves, terrace) No Flowers; **under the ground** (six crypts, both dungeons, Pell's hall) Knock Twice; **the church** Evensong. The rest here is mine.
+
+- **From one to the next:** he must have been 3 s in the new place; then the old goes down in 0.8 s and the next begins. A song he comes back to goes on at the bar where he left it (Wade, GD's). Only the song of the place he is in, or walks towards, is
+  fetched: 1.7 to 1.9 MB each, 5.2 MB for the three.
+- **The organ and a song never sound together.** They are in different keys. Where `organ_loft` is heard, the song is at nothing; where the song plays, the organ is:
+
+| Where, while the organist lives | The organ | The song |
+| --- | --- | --- |
+| the road, until the gates have shut behind him | far off and thin, about 0.3 | none |
+| the yard, the graves | none | No Flowers, from the moment the gates have shut |
+| the great stair up to the terrace (z under 26) | in between y 19.5 and 21.5 | gone between y 17 and 19.5 |
+| the terrace, the doors | as its notes say, more the nearer the doors | none |
+| crypts, dungeons, Pell's hall | none | Knock Twice |
+| the long stair up into the church | in, as soon as the song is out | to nothing as he sets foot on it |
+| the church | whole | none |
+
+- **He falls** (`organ_stop`): stillness for **6 s**, then Evensong from bar one. After that there is no organ out of doors, and No Flowers plays on the terrace too.
+- **The undertaker's hall:** Knock Twice goes down to a third while Pell is in a coffin, so that the creak tells where he is.
+- **The breath** (`fright_breath`): the song goes down with everything else, 6 dB, while it lasts.
+
+## Low Water: one song, two beginnings
+
+High Ground from bar one as the level starts. It goes out when the dam breaks (`dam_break` wants to stand alone), and comes back with the scow at **46.45 s**: `flood_from` in `songs.json`. After that it goes round whole, as ever.
+
 ## Measured
 
--18.1 LUFS or within 0.1 of it, true peak under -1.5 dBFS, whole bars to the sample. **Nobody has heard them in the game, under the guns.**
+-18.1 LUFS or within 0.1 of it, peak under -1.5 dBFS, whole bars to the sample. **Nobody has heard them in the game, under the guns.**
 
 Real players, one note at a time (VSCO 2 Community Edition, CC0); the guitars and the whistle made in code; six shouts by HaelDB (CC0). Written by Hank, SD.

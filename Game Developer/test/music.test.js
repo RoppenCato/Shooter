@@ -36,7 +36,7 @@ function card() {
   const node = (more = {}) => ({ connect: (o) => o, ...more });
   ctx.createGain = () => node({ gain: knob() });
   ctx.createBufferSource = () => {
-    const src = node({ start: (t) => ((src.at = t), ctx.started.push(src)), stop: (t) => (src.end = t) });
+    const src = node({ start: (t, offset = 0) => ((src.at = t), (src.offset = offset), ctx.started.push(src)), stop: (t) => (src.end = t) });
     return src;
   };
   return ctx;
@@ -45,11 +45,13 @@ function card() {
 describe('the songs', () => {
   const songs = Object.entries(SAMPLES).filter(([, s]) => s.place);
 
-  it('every level, the ranch and the title has its own, and its file is there', () => {
-    // A level whose song Robin has not picked yet has none (`song: null`).
-    const named = [...LEVELS, RANCH].map((data) => readLevel(data).level.song).filter(Boolean);
-    expect([...named, 'song_title'].sort()).toEqual(songs.map(([name]) => name).sort());
-    for (const data of LEVELS) if (data.song !== null) expect(SAMPLES[data.song].place).toBe(data.id);
+  it('every level, the ranch and the title has its own, or one for each of its places, and its file is there', () => {
+    const of = (data) => {
+      const { level } = readLevel(data);
+      return level.songs ? [...new Set(Object.values(level.songs))] : [level.song];
+    };
+    expect([...[...LEVELS, RANCH].flatMap(of), 'song_title'].sort()).toEqual(songs.map(([name]) => name).sort());
+    for (const data of LEVELS) for (const name of of(data)) expect(SAMPLES[name].place, name).toBe(data.id);
     for (const [name, s] of songs) {
       expect(s.loop, name).toBe(true);
       expect(existsSync(`.${s.files[0].url}`), name).toBe(true);
@@ -166,6 +168,50 @@ describe('the songs', () => {
       await settle();
       run(0.5, a, 'pause');
       expect(music.now().gain).toBeCloseTo(0.26, 3);
+    });
+
+    it('in a level with songs for its places, one he comes back to goes on at the bar where he left it; two are kept, and one can be had ready', async () => {
+      const all = ['song_all_souls_hill', 'song_all_souls_under', 'song_all_souls_church'];
+      const [hill, under, church] = all;
+      music.tick(null, 'play', { all, soon: hill });
+      await settle();
+      expect(asked).toEqual([SAMPLES[hill].files[0].url]);
+      run(10, hill, 'play', { all, soon: under });
+      await settle();
+      expect(ctx.started).toHaveLength(1);
+      run(10, under, 'play', { all });
+      expect(ctx.started).toHaveLength(2);
+      expect(asked).toHaveLength(2);
+      const t = ctx.currentTime;
+      run(3, hill, 'play', { all });
+      const again = ctx.started[2];
+      const bar = SAMPLES[hill].beat * 4;
+      expect(again.offset / bar).toBeCloseTo(Math.round(again.offset / bar), 5);
+      expect(again.offset).toBeGreaterThan(10 - bar - 0.2);
+      expect(again.offset).toBeLessThan(10);
+      expect(again.at).toBeGreaterThan(t + 0.8);
+      expect(asked).toHaveLength(2);
+      music.tick(church, 'play', { all });
+      await settle();
+      run(1.5, church, 'play', { all });
+      expect(asked).toHaveLength(3);
+      expect(music.now()).toMatchObject({ name: church });
+      // Begun again: from the start, wherever he was.
+      music.tick(null, 'wait');
+      run(2, null, 'wait');
+      music.tick(hill, 'play', { all });
+      await settle();
+      run(1, hill, 'play', { all });
+      expect(ctx.started.at(-1).offset).toBe(0);
+    });
+
+    it('a song can be told where to begin, and steps back without a sound at its start', async () => {
+      const low = 'song_low_water';
+      music.tick(null, 'play', { all: [low], soon: low });
+      await settle();
+      run(0.2, low, 'play', { all: [low], at: SAMPLES[low].again, back: 1 });
+      expect(ctx.started[0].offset).toBeCloseTo(46.4516, 3);
+      expect(music.now().gain).toBe(0);
     });
 
     it('on the train it begins on a joint of the rail, and the wheels then keep to it', async () => {

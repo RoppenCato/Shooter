@@ -3,7 +3,7 @@
   "sample_rate": 48000,
   "channels": 1,
   "peak_dbfs": -1,
-  "made": "2026-12-28T17:15:57.248Z",
+  "made": "2026-12-29T15:28:39.894Z",
   "sounds": {
     "graves_air": {
       "files": [
@@ -57,11 +57,11 @@
       "seconds": [
         28
       ],
-      "loud_db": -13,
+      "loud_db": -10.4,
       "target_db": -25,
-      "use": "the cathedral, and Pell's hall under it: a very large still room. A loop of 28 s with one side: play it twice",
+      "use": "the church: a high still room of leaning timber, a beam groans every eight seconds or so. Not Pell's hall under it (cata_air there: a creak must be his lid). A loop of 28 s with one side: play it twice",
       "loop": true,
-      "gain": 0.073,
+      "gain": 0.054,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -25 dB relative to it"
     },
@@ -70,13 +70,13 @@
         "organ_loft_1.wav"
       ],
       "seconds": [
-        40.96
+        38.4
       ],
-      "loud_db": -10.2,
+      "loud_db": -10.3,
       "target_db": -8,
-      "use": "the organist, until he falls: a loop of whole bars with the cathedral in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6",
+      "use": "the organist, until he falls: a loop of whole bars with the church in it. Placed in the loft: reach 30 m in the nave (never under 0.25); out of doors on the hill the same loop through a low-pass at 700 Hz, at 0.12 to 0.3, nearer the doors the more; in the long stair up at 0.2 to 0.6",
       "loop": true,
-      "gain": 0.376,
+      "gain": 0.38,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -8 dB relative to it"
     },
@@ -85,12 +85,12 @@
         "organ_stop_1.wav"
       ],
       "seconds": [
-        3.599
+        3.262
       ],
-      "loud_db": -10.9,
+      "loud_db": -10.5,
       "target_db": -1,
       "use": "the organist is down: he falls over the keys (0), and from 1.1 s the bellows run out of wind. In the place of organ_loft at that instant, where the organ is, reach 40 m",
-      "gain": 0.913,
+      "gain": 0.872,
       "loudness": "weighted",
       "anchor": "revolver_shot_1.wav at gain 1; target -1 dB relative to it"
     },

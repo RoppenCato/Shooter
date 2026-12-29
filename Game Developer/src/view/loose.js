@@ -17,6 +17,7 @@ import panesFile from '../../assets/models/things/panes.webp?url';
 import { glassy } from '../../assets/models/things/glass.js';
 import { worn } from '../../assets/models/houses/wear.js';
 import { soup, meet, struck } from './struck.js';
+import { makePanes } from './panes.js';
 
 // The furniture and the small things of a room (2026-12-24): plain boxes of their own size until Virgil, AD's
 // pictures of them land; they keep the turn the plan gives them.
@@ -108,119 +109,29 @@ function loadKit(done) {
   );
 }
 
-/** Clean glass, cracked glass, and what is left in the frame: three squares side by side. */
+/** Clean glass, until his picture is in: the first of three squares side by side. */
 function glassTexture() {
   const n = 256;
   const c = document.createElement('canvas');
   c.width = n * 3;
   c.height = n;
   const x = c.getContext('2d');
-  let seed = 7;
-  const r = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const sheet = (ox) => {
-    x.fillStyle = 'rgba(176, 206, 208, 0.13)';
-    x.fillRect(ox, 0, n, n);
-    // The shine of the sky across it, and the dust in its corners.
-    const g = x.createLinearGradient(ox, n, ox + n, 0);
-    g.addColorStop(0.2, 'rgba(255,255,255,0)');
-    g.addColorStop(0.34, 'rgba(255,255,255,0.2)');
-    g.addColorStop(0.42, 'rgba(255,255,255,0.03)');
-    g.addColorStop(0.5, 'rgba(255,255,255,0.13)');
-    g.addColorStop(0.58, 'rgba(255,255,255,0)');
-    x.fillStyle = g;
-    x.fillRect(ox, 0, n, n);
-    const e = x.createRadialGradient(ox + n / 2, n / 2, n * 0.3, ox + n / 2, n / 2, n * 0.74);
-    e.addColorStop(0, 'rgba(120,100,70,0)');
-    e.addColorStop(1, 'rgba(120,100,70,0.3)');
-    x.fillStyle = e;
-    x.fillRect(ox, 0, n, n);
-  };
-  sheet(0);
-  sheet(n);
-  // The crack: a hole, lines out from it, and rings between the lines.
-  const cx = n + n * 0.46;
-  const cy = n * 0.52;
-  const rays = 11;
-  const ends = [];
-  x.lineCap = 'round';
-  for (let i = 0; i < rays; i++) {
-    const a = (i / rays) * Math.PI * 2 + r() * 0.4;
-    const pts = [[cx, cy]];
-    let d = 0;
-    while (d < n) {
-      d += 14 + r() * 26;
-      const b = a + (r() - 0.5) * 0.16;
-      pts.push([cx + Math.cos(b) * d, cy + Math.sin(b) * d]);
-    }
-    ends.push(pts);
-    x.save();
-    x.beginPath();
-    x.rect(n, 0, n, n);
-    x.clip();
-    x.strokeStyle = 'rgba(255,255,255,0.85)';
-    x.lineWidth = 1.6;
-    x.beginPath();
-    pts.forEach((p, k) => (k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
-    x.stroke();
-    x.restore();
-  }
-  x.save();
-  x.beginPath();
-  x.rect(n, 0, n, n);
-  x.clip();
-  x.strokeStyle = 'rgba(255,255,255,0.6)';
-  x.lineWidth = 1.1;
-  for (const k of [1, 2, 3]) {
-    for (let i = 0; i < rays; i++) {
-      if (r() < 0.3) continue;
-      const a = ends[i][k];
-      const b = ends[(i + 1) % rays][k];
-      if (!a || !b) continue;
-      x.beginPath();
-      x.moveTo(a[0], a[1]);
-      x.lineTo(b[0], b[1]);
-      x.stroke();
-    }
-  }
-  x.fillStyle = 'rgba(255,255,255,0.28)';
-  x.beginPath();
-  x.arc(cx, cy, 22, 0, Math.PI * 2);
-  x.fill();
-  x.fillStyle = 'rgba(8,6,5,0.9)';
-  x.beginPath();
-  x.arc(cx, cy, 6, 0, Math.PI * 2);
-  x.fill();
-  x.restore();
-  // Broken: teeth of glass left round the frame.
-  const ox = n * 2;
-  const tooth = (ax, ay, bx, by, tx, ty) => {
-    x.fillStyle = 'rgba(186, 214, 216, 0.4)';
-    x.strokeStyle = 'rgba(255,255,255,0.75)';
-    x.lineWidth = 1.4;
-    x.beginPath();
-    x.moveTo(ox + ax, ay);
-    x.lineTo(ox + tx, ty);
-    x.lineTo(ox + bx, by);
-    x.closePath();
-    x.fill();
-    x.stroke();
-  };
-  for (let u = 0; u < n; ) {
-    const wd = 18 + r() * 44;
-    const deep = 10 + r() * 52;
-    const at = u + wd * (0.2 + r() * 0.6);
-    tooth(u, 0, Math.min(n, u + wd), 0, at, deep);
-    const deep2 = 14 + r() * 60;
-    tooth(u, n, Math.min(n, u + wd), n, at, n - deep2);
-    const deep3 = 8 + r() * 40;
-    tooth(0, u, 0, Math.min(n, u + wd), deep3, at);
-    const deep4 = 8 + r() * 40;
-    tooth(n, u, n, Math.min(n, u + wd), n - deep4, at);
-    u += wd;
-  }
+  x.fillStyle = 'rgba(176, 206, 208, 0.13)';
+  x.fillRect(0, 0, n, n);
+  // The shine of the sky across it, and the dust in its corners.
+  const g = x.createLinearGradient(0, n, n, 0);
+  g.addColorStop(0.2, 'rgba(255,255,255,0)');
+  g.addColorStop(0.34, 'rgba(255,255,255,0.2)');
+  g.addColorStop(0.42, 'rgba(255,255,255,0.03)');
+  g.addColorStop(0.5, 'rgba(255,255,255,0.13)');
+  g.addColorStop(0.58, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, n, n);
+  const e = x.createRadialGradient(n / 2, n / 2, n * 0.3, n / 2, n / 2, n * 0.74);
+  e.addColorStop(0, 'rgba(120,100,70,0)');
+  e.addColorStop(1, 'rgba(120,100,70,0.3)');
+  x.fillStyle = e;
+  x.fillRect(0, 0, n, n);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.generateMipmaps = false;
@@ -235,23 +146,37 @@ export function makeLoose(scene, furniture = null) {
   const standIn = glassTexture();
   const glassMat = new THREE.MeshBasicMaterial({ map: standIn, transparent: true, depthWrite: false, side: THREE.DoubleSide });
   glassMat.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float paneCell;')
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv.x = ( vMapUv.x + paneCell ) / 3.0;\n#endif');
+    shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n  vMapUv.x /= 3.0;\n#endif');
   };
   glassMat.customProgramCacheKey = () => 'pane';
-  // His window glass: the same three squares in the same order (whole, cracked, the teeth left in the frame).
+  // His window glass: three squares, of which the first is used, the whole sheet.
   new THREE.TextureLoader().load(panesFile, (tex) => {
     tex.colorSpace = THREE.SRGBColorSpace;
     glassMat.map = tex;
     glassMat.needsUpdate = true;
+    broken.repaint();
   });
+
+  // What a ball or a blast makes of them (src/view/panes.js).
+  let tell = null; // told of a moment that is heard: (what, [x, y, z], how hard)
+  const broken = makePanes(scene, glassMat, {
+    floorAt: (x, y, z) => {
+      // Past the furniture: a pile of trunks is one tall box in the rules and a stair to the eye, and glass would hang over it.
+      const hit = last ? raycast(last.level.world, x, y, z, 0, -1, 0, 14, true) : null;
+      if (!hit || hit.box?.mat === 'water') return null;
+      // On a train what falls beside the car is left behind.
+      return last.level.train && (hit.box?.mat === 'ground' || !hit.box) ? null : y - hit.t;
+    },
+    freeTo: (from, way, far) => raycast(last.level.world, ...from, ...way, far, true)?.t ?? far,
+    landed: (at) => tell?.('paneLast', at, 1), // one of the last pieces, that held on for a moment
+  });
+  scene.add(broken.group);
 
   let kit = null;
   let last = null; // what the level gave: its things, its paints, the sky's probe
   let sets = []; // one per shape: { name, list (things' numbers), meshes, sky, half, wheels }
   let where = []; // for each thing: { set, n } or null
-  let panes = null;
+  let panes = null; // the whole sheets; what is cracked or out is in `broken`
   let pieces = null;
   let feet = null; // what is left standing of a bottle
   let probe = null;
@@ -316,9 +241,14 @@ export function makeLoose(scene, furniture = null) {
     sets = [];
     where = [];
     panes = null;
+    broken.clear();
     pieces = null;
     feet = null;
   }
+
+  /** A window's sheet, where it stands. */
+  const flipped = (t) => luck(t.seed, 4) < 0.5;
+  const sheetAt = (t) => M.compose(P.set(t.x, t.y + t.h / 2, t.z), Q.setFromAxisAngle(UP, (t.alongX ? 0 : QUARTER) + (flipped(t) ? Math.PI : 0)), S.set(t.alongX ? t.w : t.d, t.h, 1));
 
   /** Which shape a thing is drawn with: a look of its own if its plan gives it one (a laid table), else its kind's. */
   const shapeOf = (t) => (t.look && furniture?.shape(t.look) ? t.look : kit && t.kind === 'bottle' ? KIT.bottles.shapes[Math.floor(luck(t.seed, 3) * KIT.bottles.shapes.length)] : t.kind);
@@ -421,30 +351,24 @@ export function makeLoose(scene, furniture = null) {
       sets.push(set);
     }
 
-    // The glass in the windows: one flat sheet each. Every second one is turned round, so the crack is not always
-    // on the same side.
+    // The glass in the windows: one flat sheet each, for as long as it is whole. Every second one is turned round.
     const list = [];
     things.forEach((t, i) => {
       if (t.kind === 'pane' && !t.mirror) list.push(i); // the mirrors are the circus' own picture
     });
     if (list.length) {
       const g = new THREE.PlaneGeometry(1, 1);
-      const cell = new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1);
-      cell.setUsage(THREE.DynamicDrawUsage);
-      g.setAttribute('paneCell', cell);
       const mesh = new THREE.InstancedMesh(g, glassMat, list.length);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.frustumCulled = false;
       mesh.renderOrder = 3;
       mesh.name = 'things:panes';
       list.forEach((i, n) => {
-        const t = things[i];
-        Q.setFromAxisAngle(UP, (t.alongX ? 0 : QUARTER) + (luck(t.seed, 4) < 0.5 ? Math.PI : 0));
-        M.compose(P.set(t.x, t.y + t.h / 2, t.z), Q, S.set(t.alongX ? t.w : t.d, t.h, 1));
-        mesh.setMatrixAt(n, M);
-        if (st) st[i].cell = -1;
+        mesh.setMatrixAt(n, sheetAt(things[i]));
+        if (st) st[i].glass = 'whole';
       });
       group.add(mesh);
-      panes = { mesh, list, cell };
+      panes = { mesh, list };
     }
 
     // What a broken thing leaves: his pieces, each kind in a pool of its own; else the stand-in's planks.
@@ -619,9 +543,14 @@ export function makeLoose(scene, furniture = null) {
           : t.kind === 'bottle' ? (t.shelved ? rad(t.rot) + (luck(t.seed, 5) - 0.5) * 0.66 : luck(t.seed, 5) * TAU) // in a shelf its label shows, a little turned
           : t.kind === 'glass' ? luck(t.seed, 6) * TAU
           : 0;
-        return { x: NaN, y: 0, z: 0, x0: t.x, z0: t.z, roll: 0, spin: 0, ax: 1, az: 0, yaw, yaw0: yaw, base: new THREE.Quaternion(), moving: false, shown: true, cell: -1 };
+        return { x: NaN, y: 0, z: 0, x0: t.x, z0: t.z, roll: 0, spin: 0, ax: 1, az: 0, yaw, yaw0: yaw, base: new THREE.Quaternion(), moving: false, shown: true, glass: 'whole', late: 0 };
       });
       build();
+    },
+
+    /** Told of a moment that is heard: (what, [x, y, z], how hard). */
+    set on(fn) {
+      tell = fn;
     },
 
     /** The same level from the start: everything stands whole again. */
@@ -796,6 +725,11 @@ export function makeLoose(scene, furniture = null) {
     smash(ev, rnd, dir) {
       if (!pieces) return;
       const i = Number(String(ev.id).slice(1));
+      if (ev.kind === 'pane') {
+        const t = last.level.things[i];
+        if (!t.mirror) broken.blow(i, t, flipped(t), { at: ev.hit, dir: ev.way ?? dir, push: ev.hit ? 1 : 1.7 });
+        return;
+      }
       const sky = probe ? probe(ev.x, ev.y + ev.h + 0.2, ev.z) : 1;
       if (!kit) {
         // The stand-in: plain planks.
@@ -959,25 +893,29 @@ export function makeLoose(scene, furniture = null) {
       }
 
       if (panes) {
-        let changed = false;
         panes.list.forEach((i, n) => {
           const t = things[i];
-          const cell = !t.alive ? 2 : t.cracked ? 1 : 0;
+          const s = st[i];
           // A window that has gone under: no glass is seen through the water.
           const deep = !!g.flood?.stage && t.y + t.h < g.water.y + 0.1;
-          if (deep !== !!st[i].deep) {
-            st[i].deep = deep;
-            panes.mesh.getMatrixAt(n, M);
-            M.elements[13] += deep ? -90 : 90;
-            panes.mesh.setMatrixAt(n, M);
-            panes.mesh.instanceMatrix.needsUpdate = true;
+          const glass = !t.alive ? 'out' : t.cracked ? 'cracked' : 'whole';
+          if (s.glass === glass && s.deep === deep) return;
+          if (glass === 'out' && !broken.gone(i)) {
+            // It is gone and nobody has said how (a flood, a game taken up again): then without a crash.
+            s.late += 1;
+            if (s.late < 4) return;
+            broken.blow(i, t, flipped(t), { at: t.hit, quiet: true });
           }
-          if (st[i].cell === cell) return;
-          st[i].cell = cell;
-          panes.cell.setX(n, cell);
-          changed = true;
+          if (glass === 'cracked') broken.crack(i, t, flipped(t));
+          if (glass === 'whole') broken.mend(i);
+          s.late = 0;
+          s.glass = glass;
+          s.deep = deep;
+          broken.show(i, !deep);
+          panes.mesh.setMatrixAt(n, glass === 'whole' && !deep ? sheetAt(t) : HIDE);
+          panes.mesh.instanceMatrix.needsUpdate = true;
         });
-        if (changed) panes.cell.needsUpdate = true;
+        broken.step(dt);
       }
 
       if (pieces && pieces.drawn !== pieces.live > 0) {

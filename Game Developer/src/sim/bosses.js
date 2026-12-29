@@ -844,7 +844,7 @@ export function burst(g, o, events, api, by = 'outlaw') {
   for (const t of g.things) {
     if (!t.alive || t.held) continue;
     const d = Math.hypot(t.x - o.x, t.y + t.h / 2 - o.y, t.z - o.z);
-    if (d < K.r) damageThing(g, t, K.things * (1 - (d / K.r) * 0.7), events, api, by);
+    if (d < K.r) damageThing(g, t, K.things * (1 - (d / K.r) * 0.7), events, api, by, null, d > 0.05 ? [(t.x - o.x) / d, (t.y + t.h / 2 - o.y) / d, (t.z - o.z) / d] : null);
   }
   // Rock that has come down over a way (a level's gate with `fall`) is blown out of it.
   for (const d of g.doors) {

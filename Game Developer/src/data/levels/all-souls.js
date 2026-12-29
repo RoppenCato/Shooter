@@ -46,11 +46,13 @@ export default {
   muffle: 5,
   sounds: ['wave-15-mine/lever_throw', 'wave-16-ways/bolt_draw', 'wave-13-wells/gate_open', 'wave-13-wells/gate_close', 'wave-16-ways/gate_chains', 'wave-19-all-souls'],
   // Where the four airs lie, and who is heard before he is seen (src/audio/sound.js, `graves`).
-  ear: { graves: { face: 14, church: [-CHURCH.arms, CHURCH.end, CHURCH.arms, CHURCH.front], floor: F, vault: -70, low: 6, organ: [0, F + 8, -8], organist: 'organist', turnkey: 'turnkey', gates: [[-38, G + 1.5, 14], [25, G + 1.5, 14], [38, G + 1.5, 14], [0, G + 1.5, GATE]] } },
+  ear: { graves: { face: 14, church: [-CHURCH.arms, CHURCH.end, CHURCH.arms, CHURCH.front], floor: F, vault: -70, low: 6, shuts: 'front-gate', stair: [26, G], organ: [0, F + 8, -8], organist: 'organist', turnkey: 'turnkey', gates: [[-38, G + 1.5, 14], [25, G + 1.5, 14], [38, G + 1.5, 14], [0, G + 1.5, GATE]] } },
   bounds: [-EDGE, -110, EDGE, 112],
   spawn: { at: [0, 104], y: G, yaw: 0 },
   front: { at: [-3, 80], y: G + 1.7, yaw: 2, pitch: 14 },
-  song: null, // none until Robin has picked one of Hank, SD's three: the four airs, the organist and the dark carry it alone (mine)
+  // Robin, 2026-12-29: "The songs for all souls are all good. Can we use them in differebt places or sometjing?" Which where is mine: No Flowers
+  // among the graves, Knock Twice under the ground, Evensong in the church once the organist is down (src/audio/sound.js, `songHere`).
+  songs: { hill: 'song_all_souls_hill', crypt: 'song_all_souls_under', low: 'song_all_souls_under', hall: 'song_all_souls_under', nave: 'song_all_souls_church' },
   goal: { type: 'boss', enemy: 'pell', said: 'He goes into one coffin and comes out of another. Listen for the lid, and look for the light under it.' },
   water: { y: WATER },
   parts: [

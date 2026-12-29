@@ -90,6 +90,7 @@ export const HANDLE = {
   after: 0.3, // the gun rests this long after his hands are free again
   slide: 14, // how fast a thing on the ground loses its speed, m/s²
   breakSpeed: 3, // a brittle thing that lands or strikes faster than this breaks
+  blowsOut: 60, // a blast this hard takes a window out at once, any weaker one cracks it as a ball does (mine)
   hurtSpeed: 3.5, // a thing slower than this hurts nobody
   cartSpeed: 2.6, // how fast a cart is pushed
   cartPush: 6, // how fast it gets there, m/s²

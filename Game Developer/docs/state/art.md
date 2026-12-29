@@ -231,7 +231,7 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
 | `things.glb` (262 KB) | 17 shapes by name, two paints (`things`, `glass`) with their pictures inside | `src/view/loose.js` loads it once; each shape is drawn many times in one draw |
 | `things.json` | the sizes, the cart's wheels, the bottles' colours, what breaks into what, the marks' squares | read by `loose.js` and `fx.js` |
 | `glass.js` | his few shader lines: how a bottle takes the light, solid, no sorting | laid last on the glass paint, after the game's steps and roof shade |
-| `panes.webp` | window glass: whole, cracked, the teeth left in the frame | the windows' sheets; every second one turned round by its seed |
+| `panes.webp` | window glass: whole, cracked, the teeth left in the frame | the first third, whole: the windows' sheets and every piece of a broken one (`src/view/panes.js`); every second one turned round by its seed. The other two thirds are not used since 2026-12-29 |
 | `marks.webp` | eight marks of a ball: wood, wall, dirt, iron, two of each | `fx.js`: one dab a mark |
 | `shards.webp` | four white flecks: shard, long shard, splinter, crumb | `fx.js`: what flies, coloured by the game, turning |
 
@@ -249,8 +249,7 @@ of it is **his choice** until Robin has seen it. Picture from the game: `docs/sh
   leaves its jagged foot standing where it stood** for the rest of the level, and a bottle's neck flies; one
   that broke in flight or on a cart leaves no foot (the rules' `smash` says `stood`).
 - **When glass goes** (his proposals, built): a bottle throws 14 shards and 8 drops in its own colour the way the
-  ball went, with one glint as big as a hand for 0.06 s; a window's first ball cracks it with six shards, the
-  second drops the sheet in 34 shards that fall more than they fly, most of them away from the shooter.
+  ball went, with one glint as big as a hand for 0.06 s. A window: `docs/state/client.md`, "The windows".
 - **The marks**: one dab a mark, so the newest 640 marks stay. They are lit as the wall they are on (the sun, the
   shade under a roof, the lamps, the shadows), not by one colour for the whole level. A square is 0.26 m on wood
   and walls, 0.3 m in dirt, 0.11 m on iron, times 0.85 to 1.2. On wood the mark lies along the grain (across on

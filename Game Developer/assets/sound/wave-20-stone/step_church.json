@@ -1,0 +1,18 @@
+{
+  "name": "step_church",
+  "category": "wave-20-stone",
+  "gain": 0.068,
+  "use": "the same in the church of All Souls, which is timber: an answer of 1.1 s, warm. With step_planks or step_stone, whatever the floor is",
+  "variations": [
+    {
+      "file": "step_church_1.wav",
+      "seconds": 1.118,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "step_church_2.wav",
+      "seconds": 1.08,
+      "peak_dbfs": -1
+    }
+  ]
+}
