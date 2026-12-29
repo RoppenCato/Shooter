@@ -160,7 +160,7 @@ const under = (x, z) => {
 };
 const bents = [11.4, 13.7, 19, 22, 27.5, 31, 34.5, 38, 41.5, 45, 48.4, 51.7, 54.8, 58.2, 61.2, 64.7, 68.2, 126.4, 128.8, 132.8, 135.8, 138.8].map((k) => {
   const p = onTrack(k);
-  const foot = under(p.x, p.z);
+  const foot = k === 27.5 ? 46.6 : under(p.x, p.z); // that one stands on the roof of over-b2; it went through its bedroom
   return { ...p, y: p.y - RAIL - 0.33, foot, spread: foot < 0 ? 3 : 0.5 };
 });
 

@@ -95,10 +95,17 @@ if ( still.w > 150.0 && still.w < 250.0 ) { float up = fract( still.w * 0.5 ) ; 
   return material;
 }
 
+/** Side by side in one sheet, the pictures run a few pixels into each other: on a wall that is a thin pale line at every repeat. The last clean line is laid over them, where nothing is painted on the edge itself. */
+const MEND = { paperA: [1, 0], paperB: [1, 1], paperC: [1, 1], plaster: [1, 1], cloth: [1, 1], metal: [1, 1], adobe: [1, 1], clay: [1, 1] }; // [the foot and the top, the sides]
+function mend(d, S, [rows, sides]) {
+  const n = S / 128, row = S * 4; if (rows) for (let i = 0; i < n; i++) { d.copyWithin(i * row, n * row, (n + 1) * row); d.copyWithin((S - 1 - i) * row, (S - 1 - n) * row, (S - n) * row); }
+  if (sides) for (let y = 0; y < S; y++) for (let i = 0; i < n; i++) { const o = y * row; d.copyWithin(o + i * 4, o + n * 4, o + n * 4 + 4); d.copyWithin(o + (S - 1 - i) * 4, o + (S - 1 - n) * 4, o + (S - n) * 4); }
+}
 async function readPaint(url, tex, half) {
   const img = await createImageBitmap(await (await fetch(url)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), S = half ? SIZE / 2 : SIZE, c = document.createElement('canvas'); c.width = S * ACROSS; c.height = S * Math.ceil(LAYERS.length / ACROSS);
   const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); img.close?.();
   const data = new Uint8Array(S * S * 4 * LAYERS.length), row = S * 4; LAYERS.forEach((_, i) => { const d = g.getImageData((i % ACROSS) * S, Math.floor(i / ACROSS) * S, S, S).data; for (let y = 0; y < S; y++) data.set(d.subarray(y * row, (y + 1) * row), (i * S + S - 1 - y) * row); }); // the foot of a picture is row 0
+  LAYERS.forEach((l, i) => MEND[l.name] && mend(data.subarray(i * S * row, (i + 1) * S * row), S, MEND[l.name]));
   tex.image = { data, width: S, height: S, depth: LAYERS.length }; tex.dispose(); tex.needsUpdate = true;
 }
 async function readLight(url) {

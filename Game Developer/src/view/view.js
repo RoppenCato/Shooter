@@ -265,7 +265,7 @@ export function createView(canvas, opts = {}) {
   // Virgil, AD's lake (assets/models/lake): fetched when its level opens.
   const lake = makeLake({ skyLit, houses, air: AIR, scene, plans: LAKE });
   // Virgil, AD's mountain in the snow, its pines, the sea of cloud and the far peaks (assets/models/alpine).
-  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint: houses.own, lean: !!quality.lean });
+  const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint: houses.own, plans: PLANS, lean: !!quality.lean });
   // Virgil, AD's board, gate and yard at his ranch (assets/models/ranch).
   const ranch = makeRanch({ skyLit, paint: houses.own, indoors: houses.material, shapes: things.shapes });
   // Virgil, AD's train under way: the wheels, the track, the land that runs past, the smoke (assets/models/train).
@@ -301,6 +301,9 @@ export function createView(canvas, opts = {}) {
   // A mark on what Virgil, AD draws in place of a box lies on what he drew. Undefined: on the box, as before. Null: the ball went into a gap.
   let beds = { of: null, parts: [] }; // the walls of rock that stand in beds (assets/models/land/walls.js), for this level
   fx.setDrawn((from, to, mat) => {
+    // The paper, the panels, the stove and the beds he lays over the rooms of a house (assets/models/alpine/rooms.js).
+    const skin = level && round?.skin && mat !== 'glass' && mat !== 'horse' ? struck(round.skin, from, to, 0.12) : null;
+    if (skin) return skin;
     if (level && mat === 'rock') {
       if (beds.of !== world) {
         beds = { of: world, parts: [] };

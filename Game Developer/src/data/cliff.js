@@ -75,7 +75,7 @@ const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#a5573c', post
   const [z0, z1] = [TOP.back, TOP.front];
   const top = 5.4;
   // The deck runs out over the edge; two docks at its end, a rail where no cart stands.
-  t.box(x0, -0.35, z0, x1, 0, TOP.deck, 'planks');
+  t.box(x0, -0.35, z0, x1, 0, TOP.deck, 'floor'); // ('planks' would get the red paint of the house's outside)
   const h = WO / 2;
   t.wall('x', z0 + h, x0, x1, 0, top, [arch(0, 0, 3.4, 3.2), pane(0, -4.1, 1.3, 1.1, 2.5, 1), pane(0, 4.1, 1.3, 1.1, 2.5, 1)], { w: WO, b: BARE });
   t.wall('z', x0 + h, z0 + WO, TOP.deck, 0, top, [door(0, -5.6, { id: 'west', w: 1.2 }), pane(0, -2.6, 1.5, 1.0, 2.4), pane(0, 0.6, 1.5, 1.0, 2.4)], { w: WO, b: BARE });
@@ -96,7 +96,7 @@ const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#a5573c', post
   t.pole(1.9, 0, top + 1.8, TOP.wheel - 0.6, 0.22, 'iron', SOOT);
   t.box(1.45, 0, TOP.wheel - 1.1, 2.4, 1.5, TOP.wheel, 'iron', null, SOOT);
   t.trim(1.6, 0.4, TOP.wheel, 2.2, 0.8, TOP.wheel + 0.02, 'glow', WARM, 1);
-  t.lamp(1.9, TOP.wheel + 0.4, 0.8, 'fire');
+  t.lamp(1.9, TOP.wheel + 0.5, 0.8, 'lamp', true); // the glow of its firebox (a camp's fire here stood as tall as a man)
   for (const [x, z] of [[-4.9, -6.9], [-3.8, -7.0], [4.7, 0.9]]) t.thing('crate', x, z, 0);
   t.thing('crate', -4.9, -6.9, 0.9);
   t.thing('barrel', 4.8, -7.0, 0);

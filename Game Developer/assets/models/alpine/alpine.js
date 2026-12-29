@@ -1,6 +1,6 @@
 // The town in the snow as in picture 1 (Robin, 2026-12-27: "It should be more like this look"): the mountain, the pines, the sea of cloud, the peaks. What is
 // walked, and every house, is Wade, GD's; nothing here stops a man or a ball.                                         Virgil, AD, 2026-12-27.
-//   const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, lean });       once. lean: a weak computer: half the pines, plain heaps of cloud
+//   const alpine = makeAlpine({ renderer, skyLit, sunVector, air: AIR, paint, plans, lean });       once. plans: the houses' plans, for their rooms (rooms.js). lean: a weak computer: half the pines, plain heaps of cloud
 //   round = alpine.build(level, world.group, def); scene.add(round.group);            each time a level with `snow` is built, after its world
 //   round.update(eye, here, t); round.dispose();
 import * as T from 'three';
@@ -10,6 +10,7 @@ import { cloudSea } from './cloud.js';
 import { peaks } from './peaks.js';
 import { makeChurch } from './church.js';
 import { makePosts } from './signposts.js';
+import { makeRooms } from './rooms.js';
 import { noise, fold, some, sm, lerp, clamp, min, max, hypot, abs, floor } from './bits.js';
 
 /** How far a place lies from everything that is walked, or that has to meet the rock exactly (a mouth, the ore cart's way). */
@@ -29,7 +30,7 @@ function outline(level) {
   };
 }
 
-export function makeAlpine({ renderer, skyLit, sunVector, air, paint, lean = false }) {
+export function makeAlpine({ renderer, skyLit, sunVector, air, paint, plans = {}, lean = false }) {
   return { build(level, world, def) {
     const group = new T.Group(), own = [], old = {}, hid = [], count = {}, S = level.snow; group.name = 'alpine'; world.traverse((o) => { if (/^(land-rock|cloud-sea)$/.test(o.name)) old[o.name] = o; });
     const near = nearOf(level), sun = sunVector(def.sun.azimuth, def.sun.height), [x0, z0, x1, z1] = level.bounds, mid = [(x0 + x1) / 2, 30], hide = (o) => { if (o) { o.visible = false; hid.push(o); } }, rock = old['land-rock'], top = new Map(), T4 = (x, z) => `${floor(x / 4)},${floor(z / 4)}`, T32 = (x, z) => `${floor(x / 32)},${floor(z / 32)}`;
@@ -51,6 +52,7 @@ export function makeAlpine({ renderer, skyLit, sunVector, air, paint, lean = fal
     const far = peaks(T, skyLit, { mid }); group.add(far); own.push(far.geometry, far.material); count.peaks = far.geometry.attributes.position.count / 3;
     // the church on the square, and the signposts where he has to choose
     const church = makeChurch({ paint }).build(level), posts = makePosts({ paint, skyLit }).build(S.posts, (x, y, z) => (L.caves ?? []).some(({ rect: r, y: a, top: b }) => x > r[0] && x < r[2] && z > r[1] && z < r[3] && y > a - 1 && y < b)); for (const q of [church, posts]) if (q) { group.add(q.group); own.push(q); }
-    return { group, count, update(eye, here, t, gone, g) { sea.update(eye, t); church?.update(eye, t, g); }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
+    const rooms = makeRooms({ paint, plans }).build(level); if (rooms) { group.add(rooms.group); own.push(rooms); count.rooms = rooms.triangles; } // inside the houses (rooms.js)
+    return { group, count, skin: rooms?.parts ?? null, update(eye, here, t, gone, g) { sea.update(eye, t); church?.update(eye, t, g); rooms?.update(eye); }, dispose() { for (const q of hid) q.visible = true; for (const q of own) q?.dispose?.(); group.clear(); group.removeFromParent(); } };
   } };
 }
