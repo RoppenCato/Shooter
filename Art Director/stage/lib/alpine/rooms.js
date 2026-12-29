@@ -31,7 +31,7 @@ function stretches(p) {
 function inner(p, r) { const R = [...r.rect]; let top = 99; for (const w of p.walls) { if (w.y0 > r.y + 0.4 || w.y1 < r.y + 1.8) continue; const X = w.axis === 'x', i = X ? [1, 3] : [0, 2], o = X ? [0, 2] : [1, 3]; if (w.a1 < r.rect[o[0]] + 0.3 || w.a0 > r.rect[o[1]] - 0.3) continue; for (const [k, s] of [[i[0], 1], [i[1], -1]]) if (abs(w.c - r.rect[k]) < 0.32) { R[k] = s > 0 ? max(R[k], w.c + w.w / 2) : min(R[k], w.c - w.w / 2); top = min(top, w.y1); } } return { rect: R, y: r.y, top: top > 90 ? r.y + 2.7 : top, name: r.name }; }
 
 /** Stands the mesh against a wall: x along it, y up, z out of it, 0 at his paint. fn gets at(u): x for a place u along the wall. */
-function on(m, f, fn) { m.push(f.X ? 0 : f.q, 0, f.X ? f.q : 0, f.X ? (f.s > 0 ? 0 : PI) : f.s > 0 ? PI / 2 : -PI / 2); fn((u) => (f.X ? f.s * u : -f.s * u)); m.pop(); }
+export function on(m, f, fn) { m.push(f.X ? 0 : f.q, 0, f.X ? f.q : 0, f.X ? (f.s > 0 ? 0 : PI) : f.s > 0 ? PI / 2 : -PI / 2); fn((u) => (f.X ? f.s * u : -f.s * u)); m.pop(); }
 
 // ---- the walls
 function paper(m, f, r, K) {
@@ -54,6 +54,7 @@ function opening(m, w, s, h, r, K) {
     m.box(a - 0.12, y1 - lip, 0, b + 0.12, y1 + 0.12, z + 0.012, 'wood', W(c, { faces: 'sewud' })); m.box(a - 0.16, y1 + 0.12, 0, b + 0.16, y1 + 0.155, 0.08, 'wood', W(c, { faces: 'sewud' }));
     // the cheeks, as deep as the glass
     const S = { tint: dim(c, 0.86) }; m.quad([a + lip, y0, z], [a + lip, y0, back], [a + lip, y1 - lip, back], [a + lip, y1 - lip, z], 'wood', { ...S, turn: true }); m.quad([b - lip, y0, back], [b - lip, y0, z], [b - lip, y1 - lip, z], [b - lip, y1 - lip, back], 'wood', { ...S, turn: true }); m.quad([a, y1 - lip, back], [b, y1 - lip, back], [b, y1 - lip, z], [a, y1 - lip, z], 'wood', { tint: dim(c, 0.7) });
+    if (K.hood && win) { const c0 = (a + b) / 2, yh = y1 + 0.12, h1 = h.w * 0.55 + 0.1; m.tri([a - 0.1, yh, 0.012], [b + 0.1, yh, 0.012], [c0, yh + h1, 0.012], 'wood', { tint: dim(c, 1.15) }); for (const s1 of [-1, 1]) m.rod([c0 + s1 * (h.w / 2 + 0.15), yh + 0.02, 0.03], [c0, yh + h1 + 0.03, 0.03], 0.05, 0.05, 4, 'wood', W(c)); m.lathe(c0, yh + h1 * 0.22, 0.02, [[0.0, 0], [0.07, 0.07], [0.0, 0.14]], 6, 'metal', W(BRASS)); } // a pointed head over it
     if (!win) return;
     m.box(a - 0.15, y0 - 0.078, 0, b + 0.15, y0 + 0.018, 0.115, 'wood', W(c, { faces: 'sewud' })); m.box(a - 0.1, y0 - 0.17, 0, b + 0.1, y0 - 0.078, 0.028, 'wood', W(c, { faces: 'sewd' }));
     if (h.lit === s) (K.pane === 'leaded' ? leaded : blind)(m, a + lip, b - lip, y0 + 0.018, y1 - lip, -(w.w / 2 + SKIN) + 0.1, h.at);
@@ -75,7 +76,7 @@ function blind(m, a, b, y0, y1, z) {
 }
 /** Painted glass in lead: small panes, no two neighbours alike, a round one in the middle. */
 const PANES = ['#ffbd58', '#4fa79c', '#f0a03e', '#86b45e', '#ffd37c', '#5f93b4', '#e68b3a'];
-function leaded(m, a, b, y0, y1, z, seed) {
+export function leaded(m, a, b, y0, y1, z, seed) {
   const nx = 3, ny = max(3, Math.round((y1 - y0) / 0.3)), X = (i) => lerp(a, b, i / nx), Y = (j) => lerp(y0, y1, j / ny), cx = (a + b) / 2, cy = lerp(y0, y1, 0.66), R = min(0.24, (b - a) * 0.36);
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) glow(m, 82 + 40 * some(i + seed, j), () => m.quad([X(i), Y(j), z], [X(i + 1), Y(j), z], [X(i + 1), Y(j + 1), z], [X(i), Y(j + 1), z], 'plaster', { tint: i === 1 ? PANES[(j * 2) % 5 === 0 ? 4 : 0] : PANES[(i * 3 + j * 2 + floor(seed * 2)) % 7 < 0 ? 0 : abs(i * 3 + j * 2 + floor(seed * 2)) % 7] }));
   for (let i = 0; i <= nx; i++) m.rod([X(i), y0, z + 0.004], [X(i), y1, z + 0.004], 0.011, 0.011, 4, 'metal', W(LEAD)); for (let j = 0; j <= ny; j++) m.rod([a, Y(j), z + 0.004], [b, Y(j), z + 0.004], 0.011, 0.011, 4, 'metal', W(LEAD));
@@ -84,7 +85,8 @@ function leaded(m, a, b, y0, y1, z, seed) {
 
 /** Beams under the ceiling, across the short way, clear of the stove's pipe. */
 function beams(m, r, K, pipes) { const [x0, z0, x1, z1] = r.rect, along = x1 - x0 > z1 - z0, L = along ? x1 - x0 : z1 - z0, n = max(2, Math.round(L / (K.gap ?? 1.35))), t = K.beam, h = K.deep ?? 0.15; for (let i = 0; i < n; i++) { let u = (along ? x0 : z0) + ((i + 0.5) * L) / n; for (const q of pipes) { const c = along ? q.x : q.z; if (abs(u - c) < 0.2) u = c + (u < c ? -0.22 : 0.22); } const y0 = r.top - h, y1 = r.top; along ? m.box(u - 0.075, y0, z0, u + 0.075, y1, z1, 'wood', W(t, { faces: 'ewd', split: 0.9 })) : m.box(x0, y0, u - 0.075, x1, y1, u + 0.075, 'wood', W(t, { faces: 'nsd', split: 0.9 })); } }
-function ceiling(m, r, [L, tint]) { const [x0, z0, x1, z1] = r.rect, y = r.top - 0.012; m.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], L, { tint, split: 1.0, uv: [x0, z0] }); }
+/** hole: [x0, z0, x1, z1], where something goes up through it. */
+function ceiling(m, r, [L, tint], hole) { const [X0, Z0, X1, Z1] = r.rect, y = r.top - 0.012, H = hole, list = H ? [[X0, Z0, X1, H[1]], [X0, H[3], X1, Z1], [X0, H[1], H[0], H[3]], [H[2], H[1], X1, H[3]]] : [r.rect]; for (const [x0, z0, x1, z1] of list) if (x1 - x0 > 0.02 && z1 - z0 > 0.02) m.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], L, { tint, split: 1.0, uv: [x0, z0] }); }
 
 // ---- what stands in them
 /** A cook stove, drawn round his iron box (0.72 wide, 0.86 high, 0.6 deep); its front to +z, the pipe in its middle up to `top`. */
@@ -127,7 +129,7 @@ function lamp(m, up, tint = '#5f8088') {
 function porchLamp(m, back) { const I = W('#2f3438'), n = 6; glow(m, 140, () => m.lathe(0, 0, 0, [[0.12, -0.14], [0.142, 0.02], [0.125, 0.14]], n, 'plaster', { tint: '#ffc25e', smooth: false })); m.lathe(0, -0.21, 0, [[0.03, 0], [0.15, 0.04], [0.155, 0.075]], n, 'metal', I); m.lathe(0, 0.13, 0, [[0.19, 0], [0.17, 0.03], [0.05, 0.14], [0.02, 0.2]], n, 'metal', I); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + PI / 6; m.rod([cos(a) * 0.145, -0.15, sin(a) * 0.145], [cos(a) * 0.15, 0.14, sin(a) * 0.15], 0.009, 0.009, 3, 'metal', I); } m.rod([0, 0.32, 0], [0, 0.4, 0], 0.012, 0.012, 4, 'metal', I); m.rod([0, 0.4, 0.02], [0, 0.4, -back], 0.016, 0.016, 5, 'metal', I); m.rod([0, 0.36, -0.03], [0, 0.12, -back], 0.012, 0.012, 4, 'metal', I); }
 
 // ---- what hangs on their walls (its foot at 0, its back at z 0)
-const HANG = {
+export const HANG = {
   /** Two snowshoes, crossed. */
   snowshoes: { w: 0.95, y: 1.3, h: 1.0, d: 0.06, draw(m, v) { for (const s of [-1, 1]) { m.push(0, 0.46, 0.022 + (s > 0 ? 0.03 : 0), 0, 0, s * 0.42); const E = [[0, -0.52], [0.045, -0.3], [0.13, -0.05], [0.16, 0.18], [0.12, 0.36], [0, 0.46]], P = [...E, ...E.slice(1, -1).reverse().map(([x, y]) => [-x, y])]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; m.rod([a[0], a[1], 0], [b[0], b[1], 0], 0.019, 0.019, 5, 'wood', W('#a98f68')); } for (const [y, w] of [[-0.1, 0.11], [0.2, 0.155]]) m.box(-w, y - 0.018, -0.008, w, y + 0.018, 0.012, 'wood', W('#8a7050')); const net = (a, b) => m.rod([a[0], a[1], 0], [b[0], b[1], 0], 0.006, 0.006, 3, 'cloth', W('#e6d3a4')), half = (y) => (y < 0.18 ? lerp(0.05, 0.155, (y + 0.3) / 0.48) : lerp(0.155, 0.04, (y - 0.18) / 0.27)); for (let y = -0.27; y < 0.36; y += 0.09) { net([-half(y), y], [half(y + 0.09), y + 0.09]); net([half(y), y], [-half(y + 0.09), y + 0.09]); } m.pop(); } } },
   /** A pick, a shovel and a coil of rope: a miner's. */
@@ -161,9 +163,10 @@ function free(p, r, faces, tall) {
   return out.sort((a, b) => b.b - b.a - (a.b - a.a));
 }
 /** Hangs the pieces of a list one after the other on the free stretches: each where it fits, with air round it. */
-function dressWalls(m, r, spans, list, seed) {
-  const S = spans.map((q) => ({ ...q, at: q.a, n: 0 })), put = []; list.forEach((name, i) => { const [k, v] = Array.isArray(name) ? name : [name, i + seed], H = HANG[k]; const q = S.filter((e) => e.b - e.at >= H.w + (e.n ? 0.22 : 0.04)).sort((a, b) => a.n - b.n || b.b - b.at - (a.b - a.at))[0]; if (!q) return; const left = q.at + (q.n ? 0.22 : 0); put.push({ q, k, v, u: left, w: H.w }); q.at = left + H.w; q.n += 1; });
-  for (const q of new Set(put.map((e) => e.q))) { const L = put.filter((e) => e.q === q), spare = max(0, q.b - q.at), g = spare / (L.length + 1); L.forEach((e, i) => { const H = HANG[e.k], c = e.u + H.w / 2 + g * (i + 1); on(m, q.f, (at) => { m.push(at(c), r.y + H.y, LIFT + 0.002); H.draw(m, e.v); m.pop(); }); }); }
+function dressWalls(m, r, spans, list, seed, own = {}) {
+  const kind = (k) => own[k] ?? HANG[k];
+  const S = spans.map((q) => ({ ...q, at: q.a, n: 0 })), put = []; list.forEach((name, i) => { const [k, v] = Array.isArray(name) ? name : [name, i + seed], H = kind(k); const q = S.filter((e) => e.b - e.at >= H.w + (e.n ? 0.22 : 0.04)).sort((a, b) => a.n - b.n || b.b - b.at - (a.b - a.at))[0]; if (!q) return; const left = q.at + (q.n ? 0.22 : 0); put.push({ q, k, v, u: left, w: H.w }); q.at = left + H.w; q.n += 1; });
+  for (const q of new Set(put.map((e) => e.q))) { const L = put.filter((e) => e.q === q), spare = max(0, q.b - q.at), g = spare / (L.length + 1); L.forEach((e, i) => { const H = kind(e.k), c = e.u + H.w / 2 + g * (i + 1); on(m, q.f, (at) => { m.push(at(c), r.y + H.y, LIFT + 0.002); H.draw(m, e.v); m.pop(); }); }); }
 }
 
 /** Light laid by rule: the lamps, a little sky, and the corners of the room darker, in steps as everywhere (the material does that). */
@@ -175,24 +178,24 @@ function lit(T3, m, lamps, rooms) {
 
 /** One house's rooms as two meshes: the walls with what is built in, and what hangs and stands. */
 export function dress(p, K0, seed = 0) {
-  const walls = new Mesh(), more = new Mesh(); walls.k = seed * 13; more.k = seed * 29; const rooms = [...p.rooms, ...(K0.extra ?? [])].map((r) => ({ ...inner(p, r), K: K0.rooms?.[r.name] ?? K0 })).filter((r) => r.K && r.K.wall), roomAt = (x, y, z) => { let b = null; for (const r of rooms) if (x > r.rect[0] - 0.02 && x < r.rect[2] + 0.02 && z > r.rect[1] - 0.02 && z < r.rect[3] + 0.02 && y > r.y - 0.1 && y < r.top + 0.05 && (!b || r.y > b.y || (r.y === b.y && r.rect[2] - r.rect[0] < b.rect[2] - b.rect[0]))) b = r; return b; };
+  const walls = new Mesh(), more = new Mesh(); walls.k = seed * 13; more.k = seed * 29; const rooms = [...(K0.as ?? p.rooms), ...(K0.extra ?? [])].map((r) => ({ ...inner(p, r), K: K0.rooms?.[r.name] ?? K0 })).filter((r) => r.K && r.K.wall), roomAt = (x, y, z) => { let b = null; for (const r of rooms) if (x > r.rect[0] - 0.02 && x < r.rect[2] + 0.02 && z > r.rect[1] - 0.02 && z < r.rect[3] + 0.02 && y > r.y - 0.1 && y < r.top + 0.05 && (!b || r.y > b.y || (r.y === b.y && r.rect[2] - r.rect[0] < b.rect[2] - b.rect[0]))) b = r; return b; };
   const faces = stretches(p); for (const f of faces) { const u = (f.u0 + f.u1) / 2, q = f.q + f.s * 0.15; f.r = f.X ? roomAt(u, f.v0 + 0.1, q) : roomAt(q, f.v0 + 0.1, u); } const stoves = p.boxes.filter((b) => b[6] === 'iron' && abs(b[3] - b[0] - 0.72) < 0.02 && abs(b[4] - b[1] - 0.86) < 0.02).map((b) => ({ x: (b[0] + b[3]) / 2, z: (b[2] + b[5]) / 2, y: b[1] }));
   faces.forEach((f, i) => { if (!f.r) return; paper(walls, f, f.r, f.r.K); if (f.r.K.patch) patches(walls, f, seed * 7 + i); });
   for (const w of p.walls) for (const h of w.holes) for (const s of [-1, 1]) { const q = w.c + s * (w.w / 2 + 0.2), r = w.axis === 'x' ? roomAt(h.at, h.y0 + 0.1, q) : roomAt(q, h.y0 + 0.1, h.at); if (r) opening(walls, w, s, h, r, r.K); }
-  for (const r of rooms) { const pipes = stoves.filter((q) => abs(q.y - r.y) < 0.1); if (r.K.ceiling) ceiling(walls, r, r.K.ceiling); if (r.K.beam) beams(walls, r, r.K, pipes); }
+  for (const r of rooms) { const pipes = stoves.filter((q) => abs(q.y - r.y) < 0.1); if (r.K.ceiling) ceiling(walls, r, r.K.ceiling, r.K.hole); if (r.K.beam) beams(walls, r, r.K, pipes); }
   stoves.forEach((q, i) => { const r = roomAt(q.x, q.y + 0.1, q.z); more.push(q.x, q.y, q.z); stove(more, (r?.top ?? q.y + 2.6) - q.y, seed + i); more.pop(); });
   p.beds.forEach((b, i) => { const r = roomAt(b.x, b.y + 0.1, b.z); if (!r) return; more.push(b.x, b.y, b.z, { n: 0, s: PI, w: PI / 2, e: -PI / 2 }[b.head]); bed(more, b.wide, seed + i, r.K); more.pop(); });
   const out = new Mesh(); for (const l of p.hangs) { const r = roomAt(l.x, l.y, l.z); if (r) { more.push(l.x, l.y, l.z); lamp(more, r.top - l.y, r.K.shade); more.pop(); } else { let best = null; for (const w of p.walls) { const X = w.axis === 'x', u = X ? l.x : l.z, d = (X ? l.z : l.x) - w.c; if (u < w.a0 || u > w.a1 || l.y < w.y0 || l.y > w.y1) continue; const g = abs(d) - w.w / 2; if (g > 0 && g < 0.6 && (!best || g < best.g)) best = { g, turn: X ? (d > 0 ? 0 : PI) : d > 0 ? PI / 2 : -PI / 2 }; } if (best) { out.push(l.x, l.y, l.z, best.turn); porchLamp(out, best.g); out.pop(); } } }
   const tall = [...stoves.map((q) => [q.x - 0.45, q.z - 0.4, q.x + 0.45, q.z + 0.4]), ...p.boxes.filter((b) => b.by !== 'wall' && b.by !== 'slab' && rooms.some((r) => b[1] < r.y + 1.3 && b[4] > r.y + 1.3 && b[4] - b[1] > 0.5 && b[0] < r.rect[2] && b[3] > r.rect[0] && b[2] < r.rect[3] && b[5] > r.rect[1])).map((b) => [b[0], b[2], b[3], b[5]]), ...(K0.keep ?? [])];
-  for (const r of rooms) { const F = faces.filter((f) => f.r === r); if (r.K.hang) dressWalls(more, r, free(p, r, F, tall), r.K.hang, seed); }
+  for (const r of rooms) { const F = faces.filter((f) => f.r === r); if (r.K.hang) dressWalls(more, r, free(p, r, F, tall), r.K.hang, seed, r.K.own); }
   K0.more?.({ m: more, walls, p, rooms, faces, on, pic, W, seed });
   const lamps = p.lamps.map((l) => (l.kind === 'fire' ? [l.x, l.y + 0.3, l.z, 0.55, 4.5] : [l.x, l.y - 0.1, l.z, 0.85, 6.5]));
   return { walls, more, out, lamps, rooms };
 }
 
-export function makeRooms({ paint, plans, looks = LOOKS }) {
+export function makeRooms({ paint, plans, looks = LOOKS, name: called = 'alpine:rooms' }) {
   return { build(level) {
-    const list = (level.view.houses ?? []).filter((h) => looks[h.plan] && plans[h.plan]); if (!list.length) return null; const group = new T.Group(), sets = [], parts = []; group.name = 'alpine:rooms'; let triangles = 0;
+    const list = (level.view.houses ?? []).filter((h) => looks[h.plan] && plans[h.plan]); if (!list.length) return null; const group = new T.Group(), sets = [], parts = []; group.name = called; let triangles = 0;
     for (const [i, h] of list.entries()) {
       const p = plans[h.plan], K = looks[h.plan], root = new T.Group(), d = dress(p, Array.isArray(K) ? K[list.slice(0, i).filter((q) => q.plan === h.plan).length % K.length] : K, i + 1), set = { root, ways: [], own: [] }; root.position.set(h.at[0], h.y ?? 0, h.at[1]); root.rotation.y = ((h.deg ?? 0) * PI) / 180; root.updateMatrixWorld(true); group.add(root);
       for (const [name, far] of [['walls', SEE.walls], ['more', SEE.more], ['out', 40]]) { const m = d[name]; if (!m.idx.length) continue; const g = lit(T, m, name === 'out' ? [] : d.lamps, name === 'out' ? [] : d.rooms), o = new T.Mesh(g, paint); o.name = `rooms:${h.id}:${name}`; o.receiveShadow = true; o.visible = false; root.add(o); set.ways.push([o, far]); set.own.push(g); parts.push({ mesh: o }); triangles += g.index.count / 3; }
