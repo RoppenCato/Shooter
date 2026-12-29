@@ -5,7 +5,7 @@ be found, and Lazarus Pell and Enoch Tarr engraved for the bills. How it all loo
 `harpoon.jpg`; `harpoon.mp4` (19 seconds, filmed in the game, with Hank, SD's sounds laid on it by me; not in git).
 
 A short bronze barrel as wide as a broomstick, brown and a little green from the river, with a band of waves and a pike cut into it. An iron
-lock with one big hammer, a dark stock, and at its side a drum with the line on it. The iron stands out of the mouth.
+lock with one big hammer (since 2026-12-29 with a bronze plate on both sides, a heron on it, and a bronze guard: 8 739 triangles, 548 KB), a dark stock, and at its side a drum with the line on it. The iron stands out of the mouth.
 
 - **One barrel, loaded from the front** (your list said two hinged barrels). The game loads one iron at a time, and an iron pushed down the
   barrel is one clear move: the hand goes to the belt, the iron comes up, in, and home with a push; the thumb cocks the hammer.

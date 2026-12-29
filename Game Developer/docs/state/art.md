@@ -23,6 +23,9 @@ blue; a room is a warm dim. `above` 0.6 and `below` 0.7 are his, in `look.json` 
 day. The men, the doors and the gun in the hand follow the same rule. A room is as bright as a porch, because both
 see no sky; a number more in the rule if a room ever matters.
 
+**A lamp's light stops climbing close to the flame** (Virgil, AD, 2026-12-29, commit 0479a04; five lines in `src/view/view.js` after `installTone`, `assets/look/NOTES-lamps.md`): three.js's law burnt the stone or the crate beside a lamp white. Now it keeps its colour. From a metre out the light is as it was. One law for all lamps and fires;
+the gun's own flash and the lantern on the belt (decay under 1.7) keep the old one. Looked at old beside new in Lantern Gulch, Bitter Wells, the Silver Stair and All Souls (as dark as before). A frame takes the same time (5 ms at 1920 by 1080 on Robin's PC, old and new). Pictures: 269, 270.
+
 **The last step** (1.2, his `tone.js`, set once in `src/view/view.js` with `installTone`). three.js's "Neutral"
 tone mapping takes the same small amount off red, green and blue at its dark end, so every dark colour was pushed as
 far as it could go: mustard boards under a roof, pure blue boards before the rule above, orange houses at night. His
@@ -794,6 +797,9 @@ the balcony 893 000; Low Water's start 756 000. Picture: 266.
 **The terrace behind the Canyon Queen** (Virgil, AD, 2026-12-29, commit 732b309; `assets/models/queen/terrace.js`, `beds.js`, `terrace-NOTES.md`): where bare earth was, a garden nobody keeps any more: a rim walk of flagstones, a kitchen garden with a scarecrow, a cactus garden with a sundial, an archery lawn,
 gravel drives, grass in the court. Drawn from code, no picture; cut in pieces, so what is behind his back is not drawn. Eleven boxes stop a man (`terrace` in `src/data/levels/canyon-queen.js`, drawn by Virgil, AD, so `hid`); the two straw butts (1.24 x 1.55 m) are the only real cover (Wade, GD, mine). Men find their
 way round all of them. A boot rings on the walk and on the flags in the court (`air.stone`), and a ball marks the things as they are drawn (`queen:terrace…`, `queen:round` in view.js). Triangles: the balcony's room 883 000, the yard 456 000 to 645 000. Picture: 268.
+
+**Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
+Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
 
 **The 900 000:** in front of the hotel in Bitter Wells 798 000 to 857 000 (984 000 to 1 026 000 before the drop), the hotel's third floor (10.2, -12.3) 648 000 (1 084 000 with the switch on). Still over it: the third floor's north windows (-5.2, -19) 1 040 000, the paper circus at (24.8, -164.4)
 looking south 1 014 000, the Canyon Queen at (-0.6, -53.3) looking south 907 000 (the last two counted by Virgil, AD).

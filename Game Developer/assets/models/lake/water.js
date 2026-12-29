@@ -40,8 +40,15 @@ export function water(T, o) {
       float look = 1.0 - max( d.y, 0.0 ), fres = mix( 0.2, 0.93, pow( look, 3.2 ) );
       vec3 body = mix( deep, shoal, smoothstep( - 4.2, - 0.3, edge ) * ( 0.75 + 0.25 * step( 0.5, a ) ) );
       vec3 col = mix( body, sky, fres * ( band < - 0.5 ? 0.84 : 1.0 ) );
-      // where it meets the land: a firm pale line that wanders, and a second, thinner, further out
-      float lap = edge + 0.3 * sin( time * 0.8 + n2( vW.xz * 0.4 ) * 6.0 ) + ( n2( vW.xz * 1.3 ) - 0.5 ) * 0.6; float line = smoothstep( - 0.62, - 0.5, lap ) + 0.45 * smoothstep( - 1.65, - 1.55, lap ) * ( 1.0 - smoothstep( - 1.4, - 1.3, lap ) ); col = mix( col, foam, clamp( line, 0.0, 1.0 ) * 0.55 * ( 1.0 - smoothstep( 60.0, 200.0, far ) ) );
+      // where it meets the land: shallows one sees into, then thin lines of light that wander along the shore, swell and break off (a solid pale band looked like ice)
+      float open = 1.0 - smoothstep( 60.0, 200.0, far ), wob = 0.14 * sin( time * 0.7 + n2( vW.xz * 0.25 ) * 6.0 ) + ( n2( vW.xz * 0.5 ) - 0.5 ) * 0.42, soft = 0.03 + far * 0.004;
+      col = mix( col, mix( under, vec3( 0.23, 0.20, 0.15 ), smoothstep( - 0.9, 0.1, edge ) ) * ( 0.62 + 0.10 * step( 0.55, n2( vW.xz * 2.3 ) ) ), smoothstep( - 1.7, 0.1, edge + 0.4 * ( a - 0.5 ) ) * 0.62 * ( 1.0 - 0.55 * fres ) * open );
+      vec2 px = vec2( 0.45 ) / ( box.zw - box.xy ), at = ( vW.xz - box.xy ) / ( box.zw - box.xy ); float even = edge > - 8.0 ? ( 0.25 * ( texture2D( near, at + px ).r + texture2D( near, at - px ).r + texture2D( near, at + vec2( px.x, - px.y ) ).r + texture2D( near, at + vec2( - px.x, px.y ) ).r ) - 0.502 ) * 21.25 : edge; // the net's steps smoothed, or a line swells where they lie
+      float lap = even + wob, thick = 0.03 + 0.07 * n2( vW.xz * 0.55 + 7.0 + time * 0.05 );
+      float line = 1.0 - smoothstep( thick, thick + soft, abs( lap + 0.24 ) );
+      line += 0.75 * ( 1.0 - smoothstep( thick * 0.6, thick * 0.6 + soft, abs( lap + 0.80 ) ) ) * smoothstep( 0.42, 0.50, n2( vW.xz * 0.33 + time * 0.03 ) );
+      line += 0.5 * ( 1.0 - smoothstep( thick * 0.45, thick * 0.45 + soft, abs( lap + 1.55 ) ) ) * smoothstep( 0.52, 0.60, n2( vW.xz * 0.27 + 3.0 - time * 0.03 ) );
+      col = mix( col, foam, clamp( line, 0.0, 1.0 ) * 0.5 * open );
       gl_FragColor = vec4( col, 1.0 );
       #include <fog_fragment>
     }` });

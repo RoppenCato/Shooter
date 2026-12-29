@@ -162,6 +162,8 @@ date. A number he has not judged is marked "pending".
     what is seen begins on a fresh page, in the level it is about; and old against new, the same place, dot by dot, finds what the eye calls "the same".
 40. **A switch to compare shows only what it switches.** Art was left out behind the houses, with a switch that puts it back; 843 pictures with and without were the same. Two changes of the same drop did not hang on the switch (the hotel's upper halls, the inner doors), and there a stair
     window showed the sky. Rule: list everything a change leaves out, and check that the switch puts each of it back; what it does not is put back by hand. And a test that finds nothing is first shown something it must find.
+41. **An old page does not stay old.** To compare, one page was opened before the new files went in. What the game loads only when a level opens (the lake's water) came in new there too, so new was compared with new, and "no difference" was a wrong answer.
+    Rule: before believing a comparison, ask the page itself which version it runs; or put both versions in one page and switch between them.
 
 ## Harvested
 
@@ -180,3 +182,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-29: lesson 38, from the boots on stone (the template's mistake 136).
 - 2026-12-29: lesson 39, from the lighter plaza (the template's mistake 137).
 - 2026-12-29: lesson 40, from what stands behind a house (the template's mistake 138).
+- 2026-12-29: lesson 41, from Amber Lake's shore (the template's mistake 139).

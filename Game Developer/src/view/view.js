@@ -181,6 +181,11 @@ export function createView(canvas, opts = {}) {
   // colour they had. It changes three.js's shader text, so it is set here, before anything is drawn.
   // It is handed the three things it uses, not the whole of three.js: the whole would add 190 kB to the build.
   installTone({ ShaderChunk: THREE.ShaderChunk, NeutralToneMapping: THREE.NeutralToneMapping, CustomToneMapping: THREE.CustomToneMapping }, renderer, TONE);
+  // A lamp's light stops climbing close to the flame, or it burns the stone and the crate beside it white. From a metre out it is as
+  // it was (3 in a hundred less there, nothing at two). The gun's own flash and the lantern on his belt (decay under 1.7) keep the
+  // old law.   Virgil, AD, 2026-12-29
+  const law = '1.0 / max( pow( lightDistance, decayExponent ), 0.01 )', pars = THREE.ShaderChunk.lights_pars_begin;
+  if (pars.includes(law)) THREE.ShaderChunk.lights_pars_begin = pars.replace(law, '1.0 / max( sqrt( sqrt( pow( lightDistance, 4.0 * decayExponent ) + ( decayExponent > 1.7 ? 0.13 : 0.0 ) ) ), 0.01 )');
   // Virgil, AD's air (assets/look/air.js): haze that glows towards the sun, mist, the shade of clouds. The same rule.
   installAir({ lean: !!quality.lean });
   // The steps of the light, when the look file carries them (look 2, "the big sky").
