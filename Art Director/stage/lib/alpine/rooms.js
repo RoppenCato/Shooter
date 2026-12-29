@@ -58,7 +58,7 @@ function opening(m, w, s, h, r, K) {
     if (!win) return;
     m.box(a - 0.15, y0 - 0.078, 0, b + 0.15, y0 + 0.018, 0.115, 'wood', W(c, { faces: 'sewud' })); m.box(a - 0.1, y0 - 0.17, 0, b + 0.1, y0 - 0.078, 0.028, 'wood', W(c, { faces: 'sewd' }));
     if (h.lit === s) (K.pane === 'leaded' ? leaded : blind)(m, a + lip, b - lip, y0 + 0.018, y1 - lip, -(w.w / 2 + SKIN) + 0.1, h.at);
-    else if (K.curtain) curtains(m, a, b, y0, y1, K, h.at + w.c);
+    else if (K.curtain && !K.bare?.(w, h)) curtains(m, a, b, y0, y1, K, h.at + w.c);
   });
 }
 /** Two halves of cloth on a brass rod, drawn to the sides and tied. */
