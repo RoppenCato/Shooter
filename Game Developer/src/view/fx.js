@@ -249,6 +249,7 @@ export function makeFx(scene, quality) {
   const shard = new THREE.Color();
   let probe = null; // how much sky a spot sees, for the light on a mark under a roof
   let strike = null; // where a ball's line meets a thing's own shape (loose.js), not the rules' box
+  let drawn = null; // and where it meets what is drawn in place of a box that never moves (view.js)
   let seed = 1;
   const rnd = () => {
     // The view's own cheap luck: it decides nothing in the game.
@@ -345,7 +346,12 @@ export function makeFx(scene, quality) {
     for (const name of ['position', 'normal', 'uv', 'color', 'skyVis']) dGeo.attributes[name].needsUpdate = true;
   };
   /** The mark of a ball on wood, a wall, the ground or iron. `fly`: the way the ball flew. */
-  const mark = (kind, mat, p, nrm, owner, fly) => {
+  const mark = (kind, mat, p, nrm, owner, fly, small = false) => {
+    if (small) { // on what is round, narrow or cloth: a hole, and nothing that sticks out past it
+      const half = (MARKS.metres.iron / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
+      dab(p, nrm, half, WHITE, 1, owner, 0.006, 1, r2(0, Math.PI * 2), MARKS.squares.iron[rnd() < 0.5 ? 0 : 1]);
+      return;
+    }
     const size = (MARKS.metres[kind] / 2) * r2(MARKS.varies[0], MARKS.varies[1]);
     const square = MARKS.squares[kind][rnd() < 0.5 ? 0 : 1];
     const flat = Math.abs(nrm[1]) > 0.9;
@@ -424,7 +430,13 @@ export function makeFx(scene, quality) {
       const stays = !h.broke;
       const shaped = h.on && strike && from && stays ? strike(h.on, from, h.point) : undefined;
       if (shaped === null) return; // the ball went between its parts: nothing to see
-      if (shaped) {
+      const met = shaped?.plain ? shaped : !h.on && drawn && from && stays ? drawn(from, h.point, h.mat) : undefined;
+      if (met === null) return;
+      const small = !!met && (!met.wide || h.mat === 'cloth');
+      if (met) {
+        p = met.point;
+        nrm = met.normal;
+      } else if (shaped) {
         p = shaped.point;
         nrm = shaped.normal;
         if (shaped.cloth) dust(p, nrm, MAT_DUST.cloth, 2, 0.8, 0.25);
@@ -465,7 +477,7 @@ export function makeFx(scene, quality) {
         dust(p, nrm, SPLINTER, 2, 1.0, 0.3);
         chips(p, nrm, SPLINTER, 5, SPLINTER_CELL);
         // Splintered wood, pale and long with the grain, round a dark hole.
-        if (stays) mark('wood', h.mat, p, nrm, h.on, fly);
+        if (stays) mark('wood', h.mat, p, nrm, h.on, fly, small);
       } else {
         const c = MAT_DUST[h.mat] ?? MAT_DUST.stone;
         dust(p, nrm, c, 4, 1.6, 0.45);
@@ -475,8 +487,8 @@ export function makeFx(scene, quality) {
           for (let i = 0; i < 4; i++) glow.spawn(p[0], p[1], p[2], nrm[0] * r2(1, 5) + r2(-2, 2), nrm[1] * r2(1, 5) + r2(0, 3), nrm[2] * r2(1, 5) + r2(-2, 2), r2(0.08, 0.2), 0.035, 0.01, 3, 2, 0.8, 1, 0.5, 6);
         }
         // Iron struck bright; a bite out of a wall, the pale stuff under its face round the dark of the hole.
-        if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly);
-        else if (stays && h.mat !== 'glass') mark('wall', h.mat, p, nrm, h.on, fly);
+        if (stays && h.mat === 'iron') mark('iron', h.mat, p, nrm, h.on, fly, small);
+        else if (stays && h.mat !== 'glass') mark('wall', h.mat, p, nrm, h.on, fly, small);
       }
     }
     // A hit on a man is Virgil, AD's thrown paint (view.js).
@@ -588,6 +600,10 @@ export function makeFx(scene, quality) {
     /** Gives the marks a way to find a thing's own shape: `fn(id, from, to)` (loose.js `strike`). */
     setStrike(fn) {
       strike = fn;
+    },
+    /** The same for what stands fast: `fn(from, to, mat)` gives { point, normal, wide }, null for no mark, undefined for the box. */
+    setDrawn(fn) {
+      drawn = fn;
     },
     /** A thing broke. `tint`: the colour of a bottle's glass. `fly`: the way the ball went, if a ball did it. */
     smash(ev, tint, fly = null) {

@@ -774,7 +774,11 @@ the assay office 12 100 to 4 800; what is left are plain edges between light and
 
 **The dead under All Souls** (Virgil, AD, 2026-12-29, commit 089b8a5; `assets/models/souls/dead.js`, `NOTES-dead.md`): skulls, those who lie in their shrouds, coffins and two heaps, in place of my blocks. They belong to none of the three looks Robin has still to
 pick from. The plan says where: `t.p.trim.push({ lies: 'skull' | 'dead' | 'coffin' | 'heap', x, y, z, turn, tint, .. })`, in any level. Drawn within 46 m; within about 15 m in the near form, and the change from the one to the other moves at most 9 dots of 518 000 (82
-changes on three walks). The rules' data of the level are the same to the letter, so nothing that stops a man or a ball has moved. Pictures: 261, 262. Still a plain plank: the lid beside the empty coffin at x 25.
+changes on three walks). The rules' data of the level are the same to the letter, so nothing that stops a man or a ball has moved. Pictures: 261, 262.
+
+**What is packed and stored** (Virgil, AD, 2026-12-29, commit 64e06ad; `assets/models/yard/stores.js`, `houses/sacks.js`, `yard/NOTES-stores.md`): the two packed wagons and the piano on the road of Low Water; the hay stooks, hives and hop loft of Amber Lake; the casks in the Canyon
+Queen's cellar; round sacks in every level; the lid and the spade in All Souls' crypt at x 25 (Wade, GD, has set the spade against the wall). `lake/light.bin` holds the lake's lamplight, a number a corner: a new shape in those houses needs it worked out again. It comes 2 to 5 s after
+a level opens on a fresh page; until then the brewery is dark, so wait before judging it. In front of the hotel 984 000 to 1 026 000, as before; the hop loft 32 000 more. Picture: 263.
 
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of

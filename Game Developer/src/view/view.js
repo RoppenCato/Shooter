@@ -76,7 +76,7 @@ import signSheet from '../../assets/models/signs/signs.webp?url';
 import SIGNS from '../../assets/models/signs/signs.json';
 import SIGN_PLACES from '../../assets/models/signs/places.js';
 import { makeLow } from '../../assets/models/low/low.js';
-import { makeYard } from '../../assets/models/yard/yard.js';
+import { makeYard, YARD } from '../../assets/models/yard/yard.js';
 import { makeDead } from '../../assets/models/souls/dead.js';
 import lowSheet from '../../assets/models/low/low.webp?url';
 import LOW from '../../assets/models/low/low.json';
@@ -89,6 +89,7 @@ import { installAir, setAir, blowAir, shadeAt } from '../../assets/look/air.js';
 import { makeBeams } from '../../assets/look/beams.js';
 import { makeFires } from '../../assets/look/fire.js';
 import { raycast } from '../sim/collide.js';
+import { struck, partsOf } from './struck.js';
 
 /** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
 export const QUALITY = {
@@ -166,6 +167,9 @@ function sstep(a, b, x) {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 }
+
+/** What a ball strikes that has no shape of its own to look for: the land, the water, glass, a horse. */
+const UNSHAPED = new Set(['ground', 'rock', 'snow', 'water', 'glass', 'horse', 'edge']);
 
 export function createView(canvas, opts = {}) {
   const quality = QUALITY[opts.quality] ?? QUALITY.high;
@@ -289,6 +293,18 @@ export function createView(canvas, opts = {}) {
   // Virgil, AD's painted signs (assets/models/signs).
   const signs = makeSigns({ file: signSheet, data: SIGNS, plans: HOUSES, dress: skyLit });
   fx.setStrike(loose.strike);
+  // A mark on what Virgil, AD draws in place of a box lies on what he drew. Undefined: on the box, as before. Null: the ball went into a gap.
+  fx.setDrawn((from, to, mat) => {
+    if (!level || UNSHAPED.has(mat)) return undefined;
+    const [dx, dy, dz] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const box = raycast(level.world, from[0], from[1], from[2], dx / len, dy / len, dz / len, len + 0.05, true)?.box;
+    if (!box || box.draw !== false) return undefined; // the game draws that one, and just as it is
+    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group]), from, to);
+    if (met) return Math.abs(met.deep) < 0.03 && met.wide ? undefined : met; // flat on its box, and room for the big mark: as before
+    const plan = PLANS[level.view.houses?.find((h) => h.id === box.building)?.plan];
+    return mat === 'cloth' || YARD.has(box.prop) || (plan?.rough && plan.drawn) ? null : undefined;
+  });
   const knives = makeKnives(scene, glowTex);
   const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle());
   const rope = makeRope(scene);

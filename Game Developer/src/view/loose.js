@@ -16,6 +16,7 @@ import kitFile from '../../assets/models/things/things.glb?url';
 import panesFile from '../../assets/models/things/panes.webp?url';
 import { glassy } from '../../assets/models/things/glass.js';
 import { worn } from '../../assets/models/houses/wear.js';
+import { soup, meet, struck } from './struck.js';
 
 // The furniture and the small things of a room (2026-12-24): plain boxes of their own size until Virgil, AD's
 // pictures of them land; they keep the turn the plan gives them.
@@ -68,62 +69,6 @@ const XYZ = ['x', 'y', 'z'];
 const RIM = 0.24;
 const OUTSIDE = 0.02;
 
-/** A shape as plain triangles, nine numbers each, made once: what a ball's line is sent against. */
-const soups = new WeakMap();
-function soup(geometry) {
-  let s = soups.get(geometry);
-  if (!s) {
-    const p = geometry.attributes.position;
-    const ix = geometry.index;
-    const n = ix ? ix.count : p.count;
-    s = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) {
-      const v = ix ? ix.getX(k) : k;
-      s[k * 3] = p.getX(v);
-      s[k * 3 + 1] = p.getY(v);
-      s[k * 3 + 2] = p.getZ(v);
-    }
-    soups.set(geometry, s);
-  }
-  return s;
-}
-
-/**
- * Where a line first meets a shape's triangles: from (ox, oy, oz) along (dx, dy, dz), no nearer than `near` and
- * no farther than `far`. Writes the triangle's own normal into `out` and returns the distance, or -1.
- */
-function meet(tri, ox, oy, oz, dx, dy, dz, near, far, out) {
-  let best = -1;
-  for (let i = 0; i < tri.length; i += 9) {
-    const e1x = tri[i + 3] - tri[i];
-    const e1y = tri[i + 4] - tri[i + 1];
-    const e1z = tri[i + 5] - tri[i + 2];
-    const e2x = tri[i + 6] - tri[i];
-    const e2y = tri[i + 7] - tri[i + 1];
-    const e2z = tri[i + 8] - tri[i + 2];
-    const px = dy * e2z - dz * e2y;
-    const py = dz * e2x - dx * e2z;
-    const pz = dx * e2y - dy * e2x;
-    const det = e1x * px + e1y * py + e1z * pz;
-    if (det > -1e-9 && det < 1e-9) continue;
-    const inv = 1 / det;
-    const tx = ox - tri[i];
-    const ty = oy - tri[i + 1];
-    const tz = oz - tri[i + 2];
-    const u = (tx * px + ty * py + tz * pz) * inv;
-    if (u < 0 || u > 1) continue;
-    const qx = ty * e1z - tz * e1y;
-    const qy = tz * e1x - tx * e1z;
-    const qz = tx * e1y - ty * e1x;
-    const v = (dx * qx + dy * qy + dz * qz) * inv;
-    if (v < 0 || u + v > 1) continue;
-    const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
-    if (t < near || t > far || (best >= 0 && t >= best)) continue;
-    best = t;
-    out.set(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x);
-  }
-  return best;
-}
 const H3 = [0, 0, 0];
 const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 
@@ -718,7 +663,11 @@ export function makeLoose(scene, furniture = null) {
       const s = st[i];
       if (!w || !s || !s.shown || Number.isNaN(s.x)) return undefined;
       const kind = w.set.kind;
-      if (kind !== 'crate' && kind !== 'barrel' && kind !== 'cart' && kind !== 'chair') return undefined;
+      // The rest of the furniture and the sacks: only where on their shape; the mark goes by what they are made of.
+      if (kind !== 'crate' && kind !== 'barrel' && kind !== 'cart' && kind !== 'chair') {
+        const met = struck(w.set.meshes.map((mesh) => ({ mesh, n: w.n })), from, to, 1.2);
+        return met && { ...met, plain: true };
+      }
       const dx = to[0] - from[0];
       const dy = to[1] - from[1];
       const dz = to[2] - from[2];
