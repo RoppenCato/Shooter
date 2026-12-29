@@ -106,8 +106,8 @@ first cut is `13`). `src/view/sixgun.js` loads the file once and hands it to the
 - **Not done**: the fire and smoke from his three named places (`muzzle`, `gap`, `gate-mouth`): only my flash at
   the muzzle. That comes with the effects, after Robin's pick. The cylinder does not show how many rounds are in.
 - **Not measured**: the frame rate on Robin's PC. The model adds 6 things to draw and 11 988 triangles; the page's
-  code grew by 90 KB (the loader for `.glb` files and the clip player). The model file is 1.25 MB of the first
-  load (it was 0.63).
+  code grew by 90 KB (the loader for `.glb` files and the clip player). The model file is 0.66 MB of the first
+  load since 2026-12-29 (1.25 before, written small now).
 - **Seen in the game, 2026-12-23** (the browser pane, 1280 by 720, sound off): the hold, a careful shot, fanning,
   the empty click, a reload after four shots (four empties) and to the full, in the sun, under a porch, in a room
   and at night; no errors. Stills only: nobody has judged it moving.
@@ -837,6 +837,9 @@ boxes in the level (`mat: 'adobe', how: 'hid'`, on the ground, under 3 m; over 2
 **What is left out** (`assets/models/houses/apart.js`): from the mission the town is not drawn, since the rock stands between them (190 places compared with and without: 887 000 triangles become 646 000; only a crack of some ten dots differs). The other way round, from the town, I took the line out (mine): from the roof of the balcony house one sees
 the church's front between the rocks, and on the street it saved nothing. Who opens a new way to see from the mission to the town must take the other line out too. From inside a house, a piece outside is drawn only if a line from the eye gets past the inner walls to a window (`behind.js`; 960 pictures from inside houses in Bitter Wells, Low Water and
 Lantern Gulch: none differs). On Robin's PC a picture takes as long as before; it is meant for weaker ones. Picture: 278.
+
+**Gold on the six-shooter** (Virgil, AD, 2026-12-29, commit a3999af; `six-shooter/NOTES.md`): a swallow in gold on each land of the cylinder, a vine along the barrel, rings at the muzzle; the two six-shooters wear the same. The rag of the lamp oil, the grip of the lady's pistol and the white cuffs no longer glow in the sun. The six-shooter, both rifles
+and the knife are written small: 1.3 MB less together. Nothing else changed: old and new laid on each other in every clip of all seven, no point lies more than 0.23 mm from where it lay (the length of every clip, the names and the triangles are the same). Fired, fanned, aimed, loaded and thrown in the game. Picture: 279.
 
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
