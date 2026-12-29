@@ -36,7 +36,7 @@ const PARS = `
 		vec3 c = mix( haze, airU[ 1 ].rgb, s * airU[ 1 ].w );
 		if ( airU[ 3 ].w > 0.0 ) {
 			float k = airU[ 4 ].x, y0 = cameraPosition.y - airU[ 4 ].y, dy = way.y, e = exp( - k * max( y0, 0.0 ) );
-			float m = abs( dy ) > 0.02 ? ( e - exp( - k * max( y0 + dy, 0.0 ) ) ) / ( k * dy ) : e;
+			float m = abs( dy ) > 0.02 ? ( e - exp( - k * max( y0 + dy, 0.0 ) ) ) / ( k * dy ) : y0 > 0.0 ? e : 0.0; // under it there is none, also straight ahead: or a line stands at the height of the eye
 			if ( airU[ 5 ].z > 0.5 ) m = abs( dy ) > 0.05 ? ( min( y0 + dy, 0.0 ) - min( y0, 0.0 ) ) / dy + ( e - exp( - k * max( y0 + dy, 0.0 ) ) ) / ( k * dy ) : e; // deep: under its height it is as thick all the way down
 			m = 1.0 - exp( - airU[ 3 ].w * ( far - airU[ 5 ].z * min( far, 2.5 ) ) * max( m, 0.0 ) ); // deep: what he can touch stays clear
 			if ( airU[ 5 ].z > 0.5 ) m = 1.0 - ( 1.0 - m ) * ( 1.0 - smoothstep( -1.5, 2.5, - y0 - dy ) * smoothstep( 0.5, 4.5, y0 ) * smoothstep( 3.0, 8.0, far ) * smoothstep( 42.0, 18.0, far ) ); // and seen from over it, what stands in it near him is gone a few metres down

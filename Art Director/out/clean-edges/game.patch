@@ -1,0 +1,51 @@
+diff --git a/src/data/cliff.js b/src/data/cliff.js
+index 5826d0f..2572fb7 100644
+--- a/src/data/cliff.js
++++ b/src/data/cliff.js
+@@ -118,5 +118,5 @@ const wheelhouse = plan('The wheel house', [13, 10, 15], { coat: '#a5573c', post
+ const lower = plan('The lower station', [11, 6, 13], { coat: '#6d5a48', post: [0.5, 0.36, 0.28] }, (t) => {
+   t.box(-5, -0.3, -6.4, 5, 0.02, 5.5, 'planks');
+-  for (const x of [-4.6, 4.6]) for (const z of [-6, 0, 5.2]) t.box(x - 0.14, 0, z - 0.14, x + 0.14, 4.6, z + 0.14, 'darkWood', null, TIMBER);
++  for (const x of [-4.6, 4.6]) for (const z of [-6, 0, 5.2]) t.box(x - 0.14, 0, z - 0.16, x + 0.14, 4.6, z + 0.16, 'darkWood', null, TIMBER);
+   t.wall('x', 5.2, -5, 5, 0, 4.6, [arch(0, -2.4, 1.8, 2.5), pane(0, 2.2, 1.4, 1.0, 2.3, -1)], { w: WO });
+   t.rail(-5, -6.4, ROPE.west - CART.w - 0.05, -6.32, 0.02);
+diff --git a/src/data/grand.js b/src/data/grand.js
+index 466fb0a..802a078 100644
+--- a/src/data/grand.js
++++ b/src/data/grand.js
+@@ -149,6 +149,7 @@ function plan(name, size, paint, build) {
+           const face = (q0, q1, m, tint) => {
+             if (q1 - q0 < 0.02) return;
+-            if (axis === 'x') t.trim(u0, q0, f, u1, q1, g, m, tint, 0.5);
+-            else t.trim(f, q0, u0, g, q1, u1, m, tint, 0.5);
++            const [e0, e1] = [u0 === a0 ? 0.004 : 0, u1 === a1 ? 0.004 : 0]; // not quite to the wall's own end, which shows outside
++            if (axis === 'x') t.trim(u0 + e0, q0, f, u1 - e1, q1, g, m, tint, 0.5);
++            else t.trim(f, q0, u0 + e0, g, q1, u1 - e1, m, tint, 0.5);
+           };
+           face(cutY, v1, 'cream', wear.paper);
+@@ -176,9 +177,10 @@ function plan(name, size, paint, build) {
+         };
+         if (h.frame === false) continue;
+-        fr(ha - 0.09, h.y0, ha, h.y1 + 0.09);
+-        fr(hb, h.y0, hb + 0.09, h.y1 + 0.09);
+-        fr(ha, h.y1, hb, h.y1 + 0.09);
++        const lip = 0.012; // into the hole, over the wall's own end: two faces in one place flicker (Virgil, AD)
++        fr(ha - 0.09, h.y0, ha + lip, h.y1 + 0.09);
++        fr(hb - lip, h.y0, hb + 0.09, h.y1 + 0.09);
++        fr(ha, h.y1 - lip, hb, h.y1 + 0.09);
+         if (h.glass) {
+-          fr(ha - 0.12, h.y0 - 0.07, hb + 0.12, h.y0, half + 0.09);
++          fr(ha - 0.12, h.y0 - 0.07, hb + 0.12, h.y0 + lip, half + 0.09);
+           fr(h.at - 0.02, h.y0, h.at + 0.02, h.y1, 0.03);
+           fr(ha, (h.y0 + h.y1) / 2 - 0.02, hb, (h.y0 + h.y1) / 2 + 0.02, 0.03);
+diff --git a/src/data/lowwater.js b/src/data/lowwater.js
+index 470aec4..c0b5533 100644
+--- a/src/data/lowwater.js
++++ b/src/data/lowwater.js
+@@ -516,5 +516,5 @@ const mill = plan('The saw mill', [14, RF + 8, 20], { coat: '#7c6a56', post: [0.
+   half('z', x0 + 0.08, 2.0, z1);
+   mooringZ(t, x0, -0.2, F1);
+-  for (const x of [x0 + 0.15, x1 - 0.15]) for (const z of [z0 + 0.15, -4.4, 4.0, z1 - 0.15]) t.box(x - 0.15, F1, z - 0.15, x + 0.15, MILL.top, z + 0.15, 'post');
++  for (const x of [x0 + 0.15, x1 - 0.15]) for (const z of [z0 + 0.15, -4.4, 4.0, z1 - 0.15]) t.box(x - 0.17, F1, z - 0.17, x + 0.17, MILL.top, z + 0.17, 'post');
+   for (const [x, z] of [[-3.4, -5.6], [-3.4, 5.4]]) {
+     // Logs on the deck: cover that does not break.
