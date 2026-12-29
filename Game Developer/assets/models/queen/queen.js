@@ -13,6 +13,7 @@ import { extra } from './lobby4.js';
 import { garden, pines } from './trees.js';
 import { makeCourt } from './court.js';
 import { makeTerrace } from './terrace.js';
+import { makeRoad } from './road.js';
 import { shadeOnly } from '../houses/houses.js';
 
 /** Is this box of the level drawn by me (the bridge; the fountain's stone, court.js)? The hotel's own are its plan's. */
@@ -45,6 +46,7 @@ export function makeQueen({ renderer, skyLit, paint, plans, sunVector }) {
     const green = garden(T, skyLit, m, 'mansion', spots), leaves = green ? split(green, 12) : []; if (green) own.push(green.geometry, green.material); for (const q of leaves) { own.push(q.geometry); group.add(q); }
     const court = makeCourt({ skyLit, paint, ground: old.land?.material, m, lamps: level.view.props.filter((p) => p.kind === 'lamppost' && p.z < -4 && p.z > -28).map((p) => [p.x, 22.9, p.z, 0.8, 5]) }); group.add(court.group);
     const terrace = makeTerrace({ skyLit, paint, ground: old.land?.material, m: yard, lamps: level.view.props.filter((p) => p.kind === 'lamppost' && p.z < -45 && p.z > -90).map((p) => [p.x, 22.9, p.z, 0.8, 5]) }); group.add(...terrace.groups);
+    const road = level.land?.ramps?.length ? makeRoad({ skyLit, paint, ground: old.land?.material, land: level.land, lamps: level.view.props.filter((p) => (p.kind === 'lamppost' || p.kind === 'lantern') && p.z > 17).map((p) => [p.x, p.y + (p.kind === 'lantern' ? 0.3 : 2.9), p.z, 0.8, 5]) }) : null; if (road) group.add(road.group); // the way up, from the turnout to the bridge
     // the round and the thin things: the front of the house and the terrace behind it are two pieces, so the one behind his back is not drawn
     const rounds = [[m, BRIDGE_LAMPS.map(([x, y, z, p, r]) => [x, y, z, p * 0.9, r])], [yard, terrace.lamps]].flatMap(([f, lamps]) => {
       const k = f.pack(still(f, [], lamps)), G = new T.BufferGeometry(), a = (n, arr, c, norm) => G.setAttribute(n, new T.BufferAttribute(arr, c, norm)); a('position', k.position, 3); a('normal', k.normal, 4, true); a('uv', k.uv, 2); a('paint', k.paint, 4); a('edge', k.edge, 4); a('still', k.light, 4); G.setIndex(new T.BufferAttribute(k.index, 1)); G.computeBoundingSphere();
@@ -58,10 +60,10 @@ export function makeQueen({ renderer, skyLit, paint, plans, sunVector }) {
       /** eye: where he looks from; here: the room he is in (houses' own word for it), or null out of doors. */
       update(eye, here = null) {
         const inn = here?.house === 'hotel', under = inn && here.floor === 0; for (const q of leaves) { const b = q.geometry.boundingSphere; q.castShadow = !inn && Math.hypot(b.center.x - eye.x, b.center.z - eye.z) < b.radius + 22; } for (const q of rocks) q.castShadow = !inn; for (const q of rounds) q.castShadow = !inn;
-        court.update(performance.now() / 1000); for (const q of outdoors) q.visible = !under; for (const q of shades) q.castShadow = q.userData.queenShade && !inn;
+        court.update(performance.now() / 1000); for (const q of outdoors) q.visible = !under; road?.update(eye); for (const q of shades) q.castShadow = q.userData.queenShade && !inn;
         hall.visible = !!h && Math.abs(eye.x - h.at[0]) < 9.2 && Math.abs(eye.z - h.at[1]) < 14 && eye.y > (h.y ?? 0);
       },
-      dispose() { court.dispose(); terrace.dispose(); for (const q of own) q?.dispose?.(); shade.map.value.dispose(); group.clear(); } };
+      dispose() { court.dispose(); terrace.dispose(); road?.dispose(); for (const q of own) q?.dispose?.(); shade.map.value.dispose(); group.clear(); } };
   }
   return { build };
 }

@@ -297,7 +297,7 @@ export default {
     { kind: 'crate', at: [-20.5, 71.4], y: on(-20.5, 71.4) + 0.05 },
     { kind: 'crate', at: [-19.5, 71.5], y: on(-19.5, 71.5) + 0.05 },
     { kind: 'barrel', at: [-9.4, 74.7], y: on(-9.4, 74.7) + 0.05 },
-    { kind: 'lantern', at: [-2.0, 75.0], y: 15.02 },
+    { kind: 'lantern', at: [-2.0, 74.2], y: 15.02 }, // a good metre from the rock, or it burns a white disc on it
     { kind: 'lantern', at: [2.1, 48], y: on(2.1, 48) + 1.9 },
     { kind: 'lantern', at: [-2.1, 33], y: on(-2.1, 33) + 1.9 },
     // The ledge and the bridge's two ends.
@@ -343,7 +343,7 @@ export default {
     { kind: 'bedroll', at: [-30.4, 105.6] },
     { kind: 'tent', at: [-35.6, 67.4] },
     { kind: 'campfire', at: [-38.0, 68.9] },
-    { kind: 'bedroll', at: [-38.8, 66.8] },
+    { kind: 'bedroll', at: [-38.8, 67.5] }, // its pillow clear of the sand at the wall (Virgil, AD's road)
     { kind: 'crate', at: [-34.3, 69.7] },
     { kind: 'barrel', at: [-34.2, 66.2] },
     { kind: 'crate', at: [-20.2, 78.2] },
@@ -354,7 +354,7 @@ export default {
     { kind: 'barrel', at: [5.7, 45.0] },
     { kind: 'cactus', at: [-5.6, 31.0] },
     { kind: 'crate', at: [-5.5, 34.9] },
-    { kind: 'lantern', at: [-3.3, 35.4], y: 19.02 },
+    { kind: 'lantern', at: [-3.0, 34.8], y: 19.02 },
     // The mesa: trees along the drive and round the houses, cactus and rock at the rim, a water tower, a corral,
     // benches by the fountain, what a hotel leaves standing about.
     { kind: 'tree', at: [-7.6, -8.6] },
