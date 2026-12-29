@@ -80,6 +80,7 @@ const land = {
   ],
   holes: [hotelGround, coalYard, ...houses.slice(1).map(footprint)],
   // For the picture alone (src/view/mountain.js).
+  layers: {}, // the walls of rock stand in beds
   deep: -70, // the canyon's floor far down
   mouths: [{ rect: [-0.9, -84.7, 0.9, -83.9], y0: FLOOR, y1: ROOF }], // where a tunnel opens in the cliff
   bridges: [{ rect: [-3, -4, 3, 18], y: TOP }],

@@ -17,6 +17,7 @@ import { LAKE } from '../data/lake.js';
 import { CLIFF } from '../data/cliff.js';
 import { SKIES } from '../data/skies.js';
 import { mine } from '../../assets/models/queen/queen.js';
+import { buildWalls, fallen, FAR, pieces } from '../../assets/models/land/walls.js';
 import { chill, skyLit, rgb } from './batch.js';
 import { buildCaves } from './caves.js';
 import { SOULS } from '../data/souls.js';
@@ -500,7 +501,7 @@ class Part {
 }
 
 /** The land itself: two meshes, the ground that is walked and seen from above, and the rock. */
-function buildLand(level, shape, mats, probe, time) {
+function buildLand(level, shape, mats, probe, time, batch) {
   const { land, deep, lake } = shape;
   const [bx0, bz0, bx1, bz1] = level.bounds;
   const PAD = 9;
@@ -726,6 +727,7 @@ function buildLand(level, shape, mats, probe, time) {
         const vz = pts[d][2] - pts[a][2];
         const ny = (uz * vx - ux * vz) / (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) || 1);
         const highest = Math.max(pts[a][1], pts[b][1], pts[d][1]);
+        if (level.queen && highest < deep - 1) continue; // under the floor of the canyon that Virgil, AD draws (assets/models/queen/queen.js)
         if (lake ? !info.peak || ny > 0.8 : ny > 0.86 && (soiled || highest < deep + 14)) ground.tri(asGround(pts[a], a), asGround(pts[b], b), asGround(pts[d], d));
         else rock.tri(asRock(pts[a], a, ny < 0.6), asRock(pts[b], b, ny < 0.6), asRock(pts[d], d, ny < 0.6));
       }
@@ -762,7 +764,16 @@ function buildLand(level, shape, mats, probe, time) {
       }
     }
   };
+  // `land.layers`: the walls of the level itself are Virgil, AD's, in beds of hard and soft stone (assets/models/land/walls.js).
+  const inside = (w) => { const x = (xs[w.g0[0]] + xs[w.g1[0]]) / 2, z = (zs[w.g0[1]] + zs[w.g1[1]]) / 2; return x > bx0 + 0.1 && x < bx1 - 0.1 && z > bz0 + 0.1 && z < bz1 - 0.1; };
+  const theirs = land.layers ? walls.filter((w) => w.soft && !w.gap && w.hi0 + w.hi1 - w.lo0 - w.lo1 > 3.2 && inside(w)) : [];
+  if (theirs.length) {
+    const at = (g) => [xs[g[0]], zs[g[1]]], mine = new Set(theirs);
+    buildWalls(batch, { calm: land.layers.calm, sun: (SKIES[level.sky] ?? SKIES.golden).sun, seed: hash(`beds:${level.id}`) % 9973, sky: (x, y, z) => (y > 0 ? probe(x, y, z) : depthSky(y)), walls: theirs.map((w) => ({ a: at(w.g0), b: at(w.g1), n: w.n, lo: [w.lo0, w.lo1], hi: [w.hi0, w.hi1], edge: [moved(w.g0[0], w.g0[1], w.hi0, false), moved(w.g1[0], w.g1[1], w.hi1, false)], walked: w.path, on: [w.g0, w.g1].map((g) => walls.some((v) => !mine.has(v) && v.n[0] === w.n[0] && v.n[1] === w.n[1] && [v.g0, v.g1].some((q) => q[0] === g[0] && q[1] === g[1]))) })) });
+    for (const w of theirs) w.theirs = true;
+  }
   for (const w of walls) {
+    if (w.theirs) continue;
     if (!w.gap) hang(w, w.lo0, w.hi0, w.lo1, w.hi1);
     else {
       // A tunnel opens in this wall: rock under it and rock over it.
@@ -775,7 +786,9 @@ function buildLand(level, shape, mats, probe, time) {
   // blocks in the heaps at the canyon's foot, and the stones the level names (one wedged in a cleft, say).
   // Seen, not felt: those by a path are small or sit back in the wall.
   const rng = makeRng(hash(`rocks:${level.id}`));
-  const boulder = (x, y, z, r, sky, squash = 0.72) => {
+  const boulder = (x, y, z, r, sky, squash = 0.72, wedged = false) => {
+    if (level.queen && y + r < deep) return; // under that floor too
+    if (land.layers && x > bx0 - 30 && x < bx1 + 30 && z > bz0 - 30 && z < bz1 + 30 && y > -20) return void fallen(batch, x, y, z, r, sky, squash, wedged ? 0.5 : 0);
     const P = LUMP.attributes.position;
     const seed = x * 0.37 + z * 0.61;
     const k0 = 0.86 + 0.14 * next(rng);
@@ -796,7 +809,8 @@ function buildLand(level, shape, mats, probe, time) {
     if (!inLevel(mx, mz)) continue;
     const r = next(rng) < 0.7 ? range(rng, 0.3, 0.7) : range(rng, 0.8, 1.5);
     const lo = Math.min(w.lo0, w.lo1);
-    boulder(mx - w.n[0] * r * 0.5, lo + r * 0.12, mz - w.n[1] * r * 0.5, r, probe(mx + w.n[0] * 0.5, lo + 0.5, mz + w.n[1] * 0.5));
+    const into = w.theirs ? 0.85 : 0.5; // a block that fell from a wall in beds stands well in it: he walks past, not through
+    boulder(mx - w.n[0] * r * into, lo + r * 0.12, mz - w.n[1] * r * into, r, probe(mx + w.n[0] * 0.5, lo + 0.5, mz + w.n[1] * 0.5));
   }
   for (let tries = 0, made = 0; tries < 2600 && made < 300; tries++) {
     const x = range(rng, bx0 - 70, bx1 + 70);
@@ -808,7 +822,8 @@ function buildLand(level, shape, mats, probe, time) {
       const r = range(rng, 0.6, 2.3);
       const h = shape.heightOf(k, x, z);
       // None on a side too steep to lie on: it hung there (a town under a dam, 2026-12-28).
-      if (lake && [[1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]].some(([a, b]) => { const q = shape.kind(x + a, z + b); return !q.rock || Math.abs(shape.heightOf(q, x + a, z + b) - h) > 1.5; })) continue;
+      const clear = land.layers ? 5 : lake ? 1.6 : 0; // a high wall leans back so far that a rock near its rim hung before it
+      if (clear && [[clear, 0], [-clear, 0], [0, clear], [0, -clear]].some(([a, b]) => { const q = shape.kind(x + a, z + b); return !q.rock || Math.abs(shape.heightOf(q, x + a, z + b) - h) > 1.5; })) continue;
       boulder(x, shape.heightOf(k, x, z) + r * 0.15, z, r, 1);
       made += 1;
     } else if (k.open) {
@@ -825,7 +840,7 @@ function buildLand(level, shape, mats, probe, time) {
       }
     }
   }
-  for (const s of land.stones ?? []) boulder(s.at[0], s.at[1], s.at[2], s.r, s.sky ?? 1, s.squash ?? 0.75);
+  for (const s of land.stones ?? []) boulder(s.at[0], s.at[1], s.at[2], s.r, s.sky ?? 1, s.squash ?? 0.75, true);
 
   // The river that cut it all: water lying in the canyon's floor wherever the floor is low.
   const river = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), lake ? waterMaterial(SKIES[level.sky] ?? SKIES.golden, time) : new THREE.MeshLambertMaterial({ color: '#5d8f96', emissive: '#3b4a52', emissiveIntensity: 0.55 }));
@@ -834,7 +849,8 @@ function buildLand(level, shape, mats, probe, time) {
   river.name = lake ? 'land-lake' : 'land-river';
   if (lake) river.renderOrder = 2;
   const strata = strataTexture(level.id, !!lake, !!level.snow);
-  const cliff = level.snow ? chill(cliffMaterial(mats.rock.map, strata)) : cliffMaterial(mats.rock.map, strata);
+  const cliff = level.snow ? chill(cliffMaterial(mats.rock.map, strata)) : cliffMaterial(shape.land.layers ? mats.bedrock.map : mats.rock.map, strata);
+  if (shape.land.layers) cliff.color.setRGB(...FAR);
   const top = ground.mesh(level.snow ? trodden(mats.ground) : mats.ground, 'land');
   top.receiveShadow = true;
   const side = rock.mesh(cliff, 'land-rock');
@@ -842,7 +858,7 @@ function buildLand(level, shape, mats, probe, time) {
   side.castShadow = true;
   if (level.snow) river.visible = false; // the cloud lies over it
   return {
-    meshes: [top, side, river, ...(land.caves?.length ? [buildCaves(land, mats.rock.map)] : [])],
+    meshes: [...(shape.land.layers && !level.queen ? [...pieces(THREE, top, 24), ...pieces(THREE, side, 12)] : [top, side]), river, ...(land.caves?.length ? [buildCaves(land, mats.rock.map)] : [])],
     dispose() {
       strata.tex.dispose();
       cliff.dispose();
@@ -1015,7 +1031,7 @@ export function buildMountain(level, mats, batch, probe, drawTrim, bare, lay, ti
   const group = new THREE.Group();
   group.name = 'mountain';
   const shape = landShape(level);
-  const made = buildLand(level, shape, mats, probe, time);
+  const made = buildLand(level, shape, mats, probe, time, batch);
   for (const m of made.meshes) group.add(m);
   dress(level, batch, probe, drawTrim, bare);
   const [bx0, bz0, bx1, bz1] = level.bounds;

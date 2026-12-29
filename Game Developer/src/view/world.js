@@ -68,6 +68,7 @@ export function groundHeight(bounds, x, z) {
 }
 
 import sidingFile from '../../assets/models/alpine/siding.webp?url';
+import bedrockFile from '../../assets/models/land/bedrock.webp?url';
 import windowFile from '../../assets/models/alpine/windows.webp?url';
 const picture = (file, wrap) => {
   const t = new THREE.TextureLoader().load(file);
@@ -103,6 +104,7 @@ function makeMaterials(paint) {
     glow: new THREE.MeshBasicMaterial({ vertexColors: true }),
     // Virgil, AD's: lapped boards, pale, to be tinted (1.6 m a square), and the painted windows, lit and dark, all in one.
     siding: lam(picture(sidingFile, true)),
+    bedrock: lam(picture(bedrockFile, true)), // rock that stands in beds (7 m a square)
     window: new THREE.MeshBasicMaterial({ map: picture(windowFile), vertexColors: true }),
   };
 }

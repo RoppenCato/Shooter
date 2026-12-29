@@ -757,6 +757,7 @@ export const TOWN_BOXES = [...crest, ...climbs, ...palisade, ...flume, ...over, 
 
 /** The land: the valley's floor with the brook in it, the road that comes down from the south, rock on both sides. */
 export const LAND = {
+  layers: { calm: [4.4, 8.9] }, // its walls of rock stand in beds (src/view/mountain.js), flat where the water comes to: a swimmer finds no ledge there
   flats: [
     { rect: [-38, -52.4, 18.8, 84], y: G }, { rect: [18.8, -52.4, 21.8, 96], y: 0.4 }, { rect: [21.8, -52.4, 38, 84], y: G },
     { rect: [-38, -72, 38, -52.4], y: 0.4 }, // the bed of the lake, and what the dam stands on

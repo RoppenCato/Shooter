@@ -15,6 +15,42 @@ const LAYERS = [
 const LOW = [[0.62, -0.02, [0.86, 0.80, 0.78]], [1.02, 0.09, [1.20, 1.13, 1.02]], [1.78, -0.09, [0.98, 0.92, 0.86]], [2.45, 0.05, [1.08, 1.02, 0.95]]]; // the thin beds in the part he stands before: [top, how far out, tint]
 const lift = (x, z) => 0.9 * (soft(x * 0.045 + 3, z * 0.045 + 8, 5) - 0.5) + 0.012 * x; // the beds are not level: they dip a little to the west
 
+/** What the rock's wall is strewn with: dark drips, plates, old signs, fallen stones, roots. `tri` lays one triangle. (walls.js uses it too.) */
+export function rockHand(tri) {
+  const dark = (t, v) => [t[0] * v * 0.92, t[1] * v * 0.96, t[2] * v * 1.06];
+  /** Dark drips on a flat three-cornered piece of wall: from its upper edge (p, q) down, thinning out. */
+  function drips(T, p, q, seed, tint) {
+    const M = floor(some(seed, 1, 51) * 2.3); if (!M) return; const [a, b, c] = T, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...N) || 1, w = hypot(q[0] - p[0], q[2] - p[2]); if (w < 0.7) return;
+    const low = T.find((k) => k !== p && k !== q), put = (s, d) => { const x = mix(p[0], q[0], s), y = mix(p[1], q[1], s), z = mix(p[2], q[2], s), low_ = low === undefined ? [x, y, z] : low, e = d; return [mix(x, low_[0], e) + N[0] / l * 0.03, mix(y, low_[1], e) + N[1] / l * 0.03, mix(z, low_[2], e) + N[2] / l * 0.03, 0.9]; };
+    const near = low[0] === p[0] && low[2] === p[2] ? 0 : hypot(low[0] - p[0], low[2] - p[2]) < hypot(low[0] - q[0], low[2] - q[2]) ? 0 : 1; // it hangs straight only on the side where the low corner is
+    for (let m = 0; m < M; m++) { const s = near ? 1 - 0.5 * some(seed, m, 52) : 0.5 * some(seed, m, 52), g = (0.05 + 0.12 * some(seed, m, 53)) / w, s0 = clamp(s - g, 0.01, 0.99), s1 = clamp(s + g, 0.01, 0.99), d = (0.35 + 0.5 * some(seed, m, 54)) * (1 - abs(s - near) * 0.9), t = dark(tint, 0.44 + 0.22 * some(seed, m, 55)); tri(put(s0, 0.004), put(mix(s, near, 0.15), d), put(s1, 0.004), t, t, t); }
+  }
+  /** A plate of stone on the wall: a crooked outline, a flat front, its edges sloping back into the wall. */
+  function plate(F, X, Z, y, w, h, out, tint, seed, dark_ = 0.42) {
+    const K = h < 0.3 ? 6 : 7, P = [], C = [0, 0]; for (let i = 0; i < K; i++) { const a = (i / K) * 2 * PI + 0.5 * some(seed, i, 61), r = 0.82 + 0.3 * some(seed, i, 62); let u = cos(a) * r, v = sin(a) * r; u = Math.sign(u) * abs(u) ** 0.6; v = Math.sign(v) * abs(v) ** 0.6; P.push([u * w / 2, max(0.02 - y + (F.y ?? -9), v * h / 2 + h / 2)]); }
+    const at = (u, v, o, k = 0.32) => [X + F.ux * u + F.nx * o, y + v, Z + F.uz * u + F.nz * o, k], tilt = 0.05 * (some(seed, 7, 63) - 0.5), front = P.map(([u, v]) => at(u, v, min(0.17, out + tilt * (u / w) + 0.03 * (some(seed, v * 99, 64) - 0.5)))), back = P.map(([u, v]) => at(u * 1.12, h / 2 + (v - h / 2) * 1.16, -0.22, 0.25)), mid = at(0, h / 2, min(0.17, out + 0.01));
+    for (let i = 0; i < K; i++) { const j = (i + 1) % K, up = P[i][1] + P[j][1] > h * 1.1, side = up ? [tint[0] * 1.2, tint[1] * 0.98, tint[2] * 0.72] : tint.map((v) => v * dark_); tri(front[i], front[j], mid, tint, tint, tint); tri(back[i], back[j], front[j], side, side, side); tri(back[i], front[j], front[i], side, side, side); }
+  }
+  /** An old sign, pecked into a dark plate by the people who were here first: a turning line, a sheep, a sun over steps, a file of men. All drawn here, after no real one. */
+  function sign(F, X, Z, y, n) {
+    const w = 1.55, h = 1.15; plate(F, X, Z, y, w, h, 0.11, [0.62, 0.55, 0.55], 4242 + n); const pale = [1.75, 1.62, 1.42], at = (u, v) => [X + F.ux * u + F.nx * 0.165, y + h / 2 + v, Z + F.uz * u + F.nz * 0.165, 0.4];
+    const line = (Q, wide = 0.034) => { for (let i = 0; i < Q.length - 1; i++) { const [a, b] = [Q[i], Q[i + 1]], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, m = wide * (0.42 + 0.22 * some(n, i, 91)), px = -(b[1] - a[1]) / l * m, py = (b[0] - a[0]) / l * m, ex = (b[0] - a[0]) / l * 0.008, ey = (b[1] - a[1]) / l * 0.008, A = at(a[0] - px - ex, a[1] - py - ey), B1 = at(b[0] - px + ex, b[1] - py + ey), C = at(b[0] + px + ex, b[1] + py + ey), D = at(a[0] + px - ex, a[1] + py - ey); tri(A, B1, C, pale, pale, pale); tri(A, C, D, pale, pale, pale); } };
+    const ring = (x, v, r, k = 9) => line(Array.from({ length: k + 1 }, (_, i) => [x + cos(i / k * 2 * PI) * r, v + sin(i / k * 2 * PI) * r]));
+    if (n % 3 === 0) { line(Array.from({ length: 27 }, (_, i) => [-0.36 + cos(i * 0.62) * (0.03 + i * 0.0098), 0.06 + sin(i * 0.62) * (0.03 + i * 0.0098)])); for (let m = 0; m < 3; m++) { const x = 0.16 + m * 0.20, v = 0.02 - m * 0.05; ring(x, v + 0.17, 0.035, 6); line([[x, v + 0.13], [x, v - 0.06], [x - 0.05, v - 0.20]]); line([[x, v - 0.06], [x + 0.05, v - 0.20]]); line([[x - 0.08, v + 0.02], [x, v + 0.09], [x + 0.08, v + 0.02]], 0.026); } }
+    else if (n % 3 === 1) { for (const [x, v, k] of [[-0.28, -0.06, 1], [0.30, 0.12, 0.72]]) { const S1 = (q) => line(q.map(([a, b]) => [x + a * k, v + b * k]), 0.036 * (0.6 + 0.4 * k)); S1([[-0.20, 0.06], [-0.08, 0.10], [0.12, 0.09], [0.20, 0.13], [0.27, 0.10]]); S1([[-0.20, 0.06], [-0.10, -0.03], [0.10, -0.03], [0.14, 0.09]]); for (const a of [-0.15, -0.09, 0.05, 0.11]) S1([[a, -0.02], [a + 0.01, -0.20]]); S1([[0.20, 0.13], [0.14, 0.27], [0.03, 0.27], [0.01, 0.19]]); } line([[0.05, -0.30], [0.55, -0.28]], 0.024); }
+    else { ring(-0.05, 0.14, 0.13, 10); for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI; line([[-0.05 + cos(a) * 0.18, 0.14 + sin(a) * 0.18], [-0.05 + cos(a) * 0.26, 0.14 + sin(a) * 0.26]], 0.028); } line([[-0.55, -0.34], [-0.40, -0.34], [-0.40, -0.25], [-0.25, -0.25], [-0.25, -0.17], [0.10, -0.17], [0.10, -0.25], [0.25, -0.25], [0.25, -0.34], [0.45, -0.34]]); }
+  }
+  function stone(x, y, z, r, seed, tint = LAYERS[1][3]) {
+    const K = 5, h = r * (0.7 + 0.7 * some(seed, 1, 71)), t = tint.map((v) => v * (0.7 + 0.45 * some(seed, 2, 71))), top = t.map((v) => v * 1.12), P = (i, k, yy) => { const a = (i / K) * 2 * PI + seed, q = r * k * (0.75 + 0.5 * some(seed, i % K, 72)); return [x + cos(a) * q, y + yy, z - sin(a) * q, 0.9]; }, c = [x, y + h * 1.06, z, 0.9];
+    for (let i = 0; i < K; i++) { tri(P(i, 1, -0.02), P(i + 1, 1, -0.02), P(i + 1, 0.72, h * 0.9), t, t, t); tri(P(i, 1, -0.02), P(i + 1, 0.72, h * 0.9), P(i, 0.72, h * 0.9), t, t, t); tri(P(i, 0.72, h * 0.9), P(i + 1, 0.72, h * 0.9), c, top, top, top); }
+  }
+  /** Dry roots that hang over the ledge. */
+  function roots(F, X, Z, y, seed) {
+    for (let m = 0, M = 3 + floor(some(seed, 1, 81) * 4); m < M; m++) { let u = (some(seed, m, 82) - 0.5) * 0.9, o = 0.34 + 0.14 * some(seed, m, 83), v = 0.12; const L = 0.7 + 1.3 * some(seed, m, 84), S0 = 5, t = [0.62, 0.50, 0.42]; for (let i = 0; i < S0; i++) { const w = 0.030 * (1 - i / S0) + 0.006, u1 = u + (some(seed, m * 9 + i, 85) - 0.5) * 0.30, v1 = v - L / S0, o1 = i === 0 ? o + 0.10 : max(0.14, o - 0.07), w1 = 0.030 * (1 - (i + 1) / S0) + 0.004, at = (uu, vv, oo) => [X + F.ux * uu + F.nx * oo, y + vv, Z + F.uz * uu + F.nz * oo, 1]; tri(at(u - w, v, o), at(u1 - w1, v1, o1), at(u1 + w1, v1, o1), t, t, t); tri(at(u - w, v, o), at(u1 + w1, v1, o1), at(u + w, v, o), t, t, t); u = u1; v = v1; o = o1; } }
+  }
+  return { drips, plate, sign, stone, roots };
+}
+
 export function buildCliffs(batch, level) {
   const all = (level.view.props ?? []).filter((p) => p.kind === 'cliff'), B = all.map((p) => { const [w, h, d] = p.size ?? [10, 10, 10]; return { x0: p.x - w / 2, x1: p.x + w / 2, z0: p.z - d / 2, z1: p.z + d / 2, y: p.y ?? 0, h, thin: clamp((min(w, d) - 2.4) / 6, 0.08, 1), seed: p.seed ?? 1 }; });
   if (!B.length) return 0; const square = (x, z) => batch.part(`rock@${floor(x / 48)}/${floor(z / 48)}`); let n = 0; // in squares of 48 metres, so the rock behind him costs nothing
@@ -29,37 +65,7 @@ export function buildCliffs(batch, level) {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...N); if (l < 1e-6) return; n++; const P = square((a[0] + b[0] + c[0]) / 3, (a[2] + b[2] + c[2]) / 3);
     const ax = abs(N[0]), ay = abs(N[1]), az = abs(N[2]); for (const [q, t] of [[a, ta], [b, tb], [c, tc]]) { P.pos.push(q[0], q[1], q[2]); P.nor.push(N[0] / l, N[1] / l, N[2] / l); if (ay > ax && ay > az) P.uv.push(q[0] / S, q[2] / S); else if (ax >= az) P.uv.push(q[2] / S, q[1] / S); else P.uv.push(q[0] / S, q[1] / S); P.col.push(t[0], t[1], t[2]); P.sky.push(q[3] ?? 1); }
   };
-  const dark = (t, v) => [t[0] * v * 0.92, t[1] * v * 0.96, t[2] * v * 1.06];
-  /** Dark drips on a flat three-cornered piece of wall: from its upper edge (p, q) down, thinning out. */
-  function drips(T, p, q, seed, tint) {
-    const M = floor(some(seed, 1, 51) * 2.3); if (!M) return; const [a, b, c] = T, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = hypot(...N) || 1, w = hypot(q[0] - p[0], q[2] - p[2]); if (w < 0.7) return;
-    const low = T.find((k) => k !== p && k !== q), put = (s, d) => { const x = mix(p[0], q[0], s), y = mix(p[1], q[1], s), z = mix(p[2], q[2], s), low_ = low === undefined ? [x, y, z] : low, e = d; return [mix(x, low_[0], e) + N[0] / l * 0.03, mix(y, low_[1], e) + N[1] / l * 0.03, mix(z, low_[2], e) + N[2] / l * 0.03, 0.9]; };
-    const near = low[0] === p[0] && low[2] === p[2] ? 0 : hypot(low[0] - p[0], low[2] - p[2]) < hypot(low[0] - q[0], low[2] - q[2]) ? 0 : 1; // it hangs straight only on the side where the low corner is
-    for (let m = 0; m < M; m++) { const s = near ? 1 - 0.5 * some(seed, m, 52) : 0.5 * some(seed, m, 52), g = (0.05 + 0.12 * some(seed, m, 53)) / w, s0 = clamp(s - g, 0.01, 0.99), s1 = clamp(s + g, 0.01, 0.99), d = (0.35 + 0.5 * some(seed, m, 54)) * (1 - abs(s - near) * 0.9), t = dark(tint, 0.44 + 0.22 * some(seed, m, 55)); tri(put(s0, 0.004), put(mix(s, near, 0.15), d), put(s1, 0.004), t, t, t); }
-  }
-  /** A plate of stone on the wall: a crooked outline, a flat front, its edges sloping back into the wall. */
-  function plate(F, X, Z, y, w, h, out, tint, seed) {
-    const K = h < 0.3 ? 6 : 7, P = [], C = [0, 0]; for (let i = 0; i < K; i++) { const a = (i / K) * 2 * PI + 0.5 * some(seed, i, 61), r = 0.82 + 0.3 * some(seed, i, 62); let u = cos(a) * r, v = sin(a) * r; u = Math.sign(u) * abs(u) ** 0.6; v = Math.sign(v) * abs(v) ** 0.6; P.push([u * w / 2, max(0.02 - y + (F.y ?? -9), v * h / 2 + h / 2)]); }
-    const at = (u, v, o, k = 0.32) => [X + F.ux * u + F.nx * o, y + v, Z + F.uz * u + F.nz * o, k], tilt = 0.05 * (some(seed, 7, 63) - 0.5), front = P.map(([u, v]) => at(u, v, min(0.17, out + tilt * (u / w) + 0.03 * (some(seed, v * 99, 64) - 0.5)))), back = P.map(([u, v]) => at(u * 1.12, h / 2 + (v - h / 2) * 1.16, -0.22, 0.25)), mid = at(0, h / 2, min(0.17, out + 0.01));
-    for (let i = 0; i < K; i++) { const j = (i + 1) % K, up = P[i][1] + P[j][1] > h * 1.1, side = up ? [tint[0] * 1.2, tint[1] * 0.98, tint[2] * 0.72] : tint.map((v) => v * 0.42); tri(front[i], front[j], mid, tint, tint, tint); tri(back[i], back[j], front[j], side, side, side); tri(back[i], front[j], front[i], side, side, side); }
-  }
-  /** An old sign, pecked into a dark plate by the people who were here first: a turning line, a sheep, a sun over steps, a file of men. All drawn here, after no real one. */
-  function sign(F, X, Z, y, n) {
-    const w = 1.55, h = 1.15; plate(F, X, Z, y, w, h, 0.11, [0.62, 0.55, 0.55], 4242 + n); const pale = [1.75, 1.62, 1.42], at = (u, v) => [X + F.ux * u + F.nx * 0.165, y + h / 2 + v, Z + F.uz * u + F.nz * 0.165, 0.4];
-    const line = (Q, wide = 0.034) => { for (let i = 0; i < Q.length - 1; i++) { const [a, b] = [Q[i], Q[i + 1]], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, m = wide * (0.42 + 0.22 * some(n, i, 91)), px = -(b[1] - a[1]) / l * m, py = (b[0] - a[0]) / l * m, ex = (b[0] - a[0]) / l * 0.008, ey = (b[1] - a[1]) / l * 0.008, A = at(a[0] - px - ex, a[1] - py - ey), B1 = at(b[0] - px + ex, b[1] - py + ey), C = at(b[0] + px + ex, b[1] + py + ey), D = at(a[0] + px - ex, a[1] + py - ey); tri(A, B1, C, pale, pale, pale); tri(A, C, D, pale, pale, pale); } };
-    const ring = (x, v, r, k = 9) => line(Array.from({ length: k + 1 }, (_, i) => [x + cos(i / k * 2 * PI) * r, v + sin(i / k * 2 * PI) * r]));
-    if (n % 3 === 0) { line(Array.from({ length: 27 }, (_, i) => [-0.36 + cos(i * 0.62) * (0.03 + i * 0.0098), 0.06 + sin(i * 0.62) * (0.03 + i * 0.0098)])); for (let m = 0; m < 3; m++) { const x = 0.16 + m * 0.20, v = 0.02 - m * 0.05; ring(x, v + 0.17, 0.035, 6); line([[x, v + 0.13], [x, v - 0.06], [x - 0.05, v - 0.20]]); line([[x, v - 0.06], [x + 0.05, v - 0.20]]); line([[x - 0.08, v + 0.02], [x, v + 0.09], [x + 0.08, v + 0.02]], 0.026); } }
-    else if (n % 3 === 1) { for (const [x, v, k] of [[-0.28, -0.06, 1], [0.30, 0.12, 0.72]]) { const S1 = (q) => line(q.map(([a, b]) => [x + a * k, v + b * k]), 0.036 * (0.6 + 0.4 * k)); S1([[-0.20, 0.06], [-0.08, 0.10], [0.12, 0.09], [0.20, 0.13], [0.27, 0.10]]); S1([[-0.20, 0.06], [-0.10, -0.03], [0.10, -0.03], [0.14, 0.09]]); for (const a of [-0.15, -0.09, 0.05, 0.11]) S1([[a, -0.02], [a + 0.01, -0.20]]); S1([[0.20, 0.13], [0.14, 0.27], [0.03, 0.27], [0.01, 0.19]]); } line([[0.05, -0.30], [0.55, -0.28]], 0.024); }
-    else { ring(-0.05, 0.14, 0.13, 10); for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI; line([[-0.05 + cos(a) * 0.18, 0.14 + sin(a) * 0.18], [-0.05 + cos(a) * 0.26, 0.14 + sin(a) * 0.26]], 0.028); } line([[-0.55, -0.34], [-0.40, -0.34], [-0.40, -0.25], [-0.25, -0.25], [-0.25, -0.17], [0.10, -0.17], [0.10, -0.25], [0.25, -0.25], [0.25, -0.34], [0.45, -0.34]]); }
-  }
-  function stone(x, y, z, r, seed) {
-    const K = 5, h = r * (0.7 + 0.7 * some(seed, 1, 71)), t = LAYERS[1][3].map((v) => v * (0.7 + 0.45 * some(seed, 2, 71))), top = t.map((v) => v * 1.12), P = (i, k, yy) => { const a = (i / K) * 2 * PI + seed, q = r * k * (0.75 + 0.5 * some(seed, i % K, 72)); return [x + cos(a) * q, y + yy, z - sin(a) * q, 0.9]; }, c = [x, y + h * 1.06, z, 0.9];
-    for (let i = 0; i < K; i++) { tri(P(i, 1, -0.02), P(i + 1, 1, -0.02), P(i + 1, 0.72, h * 0.9), t, t, t); tri(P(i, 1, -0.02), P(i + 1, 0.72, h * 0.9), P(i, 0.72, h * 0.9), t, t, t); tri(P(i, 0.72, h * 0.9), P(i + 1, 0.72, h * 0.9), c, top, top, top); }
-  }
-  /** Dry roots that hang over the ledge. */
-  function roots(F, X, Z, y, seed) {
-    for (let m = 0, M = 3 + floor(some(seed, 1, 81) * 4); m < M; m++) { let u = (some(seed, m, 82) - 0.5) * 0.9, o = 0.34 + 0.14 * some(seed, m, 83), v = 0.12; const L = 0.7 + 1.3 * some(seed, m, 84), S0 = 5, t = [0.62, 0.50, 0.42]; for (let i = 0; i < S0; i++) { const w = 0.030 * (1 - i / S0) + 0.006, u1 = u + (some(seed, m * 9 + i, 85) - 0.5) * 0.30, v1 = v - L / S0, o1 = i === 0 ? o + 0.10 : max(0.14, o - 0.07), w1 = 0.030 * (1 - (i + 1) / S0) + 0.004, at = (uu, vv, oo) => [X + F.ux * uu + F.nx * oo, y + vv, Z + F.uz * uu + F.nz * oo, 1]; tri(at(u - w, v, o), at(u1 - w1, v1, o1), at(u1 + w1, v1, o1), t, t, t); tri(at(u - w, v, o), at(u1 + w1, v1, o1), at(u + w, v, o), t, t, t); u = u1; v = v1; o = o1; } }
-  }
+  const { drips, plate, sign, stone, roots } = rockHand(tri);
   const signs = []; buildCliffs.signs = signs; // (where they are, for whoever looks for them)
   for (const b of B) {
     const W = b.x1 - b.x0, D = b.z1 - b.z0, top = b.h, k = b.thin;
