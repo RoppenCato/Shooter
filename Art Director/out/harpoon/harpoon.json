@@ -1,7 +1,7 @@
 {
   "materials": {
     "steel": {
-      "triangles": 898,
+      "triangles": 764,
       "colour": "#ffffff",
       "picture": "the gun"
     },
@@ -11,7 +11,7 @@
       "picture": "the gun"
     },
     "brass": {
-      "triangles": 1068,
+      "triangles": 1354,
       "colour": "#ffffff",
       "picture": "the gun"
     },
@@ -31,8 +31,8 @@
       "picture": "the hand: not in this file, take the map of `skin` in six-shooter.glb"
     }
   },
-  "triangles": 8587,
-  "points": 7105,
+  "triangles": 8739,
+  "points": 7305,
   "light": {
     "cuff": [
       0.058,
@@ -540,5 +540,5 @@
     "L_tc",
     "iron"
   ],
-  "bytes": 833628
+  "bytes": 866544
 }

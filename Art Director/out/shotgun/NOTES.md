@@ -3,8 +3,8 @@
 Virgil, AD, 2026-12-24. Robin asked for a "shotgun" (2026-12-24); that it is a coach gun with outside hammers is mine. What
 is the same for all the new guns: `out\armoury\NOTES.md`.
 
-Two long barrels of twisted steel with the pattern showing, blue and straw-coloured locks with a vine cut in, two tall
-hammers. **You can count your shots on it:** a fired hammer stays down until you reload.
+Two long barrels of twisted steel with the pattern showing, blue and straw-coloured locks, two tall
+hammers. Since 2026-12-29 a coyote runs after a hare on the lock plates, bright steel on a dark ground (the thin vine before it was only scratches from where he looks); paint only, the same shape, clips and hold. **You can count your shots on it:** a fired hammer stays down until you reload.
 
 | File | What |
 | --- | --- |

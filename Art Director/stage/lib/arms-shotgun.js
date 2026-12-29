@@ -1,5 +1,5 @@
-// The two shotguns, from one bench. The coach gun: a double barrel of browned twisted steel, back-action locks with an
-// engraver's vine, two rabbit-ear hammers, dark walnut cut with checks and set with brass tacks. The sawn-off: the same gun
+// The two shotguns, from one bench. The coach gun: a double barrel of browned twisted steel, back-action locks with a
+// coyote after a hare (the sawn-off: a scorpion), two rabbit-ear hammers, dark walnut cut with checks and set with brass tacks. The sawn-off: the same gun
 // after a hacksaw, its stock cut to a grip and wound with leather, held in one hand.
 // The game knows them as `shotgun` and `sawnoff`.   Virgil, AD, 2026-12-24.
 import * as THREE from 'three';
@@ -10,6 +10,32 @@ const { Sheet, PAINT, WOODS, HIDE, bench, limb, side, extrude, turned, block, we
 const HINGE = [0, -27, 40], HAM = (sx) => [sx * 22.6, -10, -36], TRIG = [[0, -31, -56], [0, -31, -74]], TOP = [0, 15, -26];
 const STEEL_BLACK = '#1b2028', dark = (g) => wearing(g, () => -0.92), worn = (g, w) => wearing(g, () => w);
 const line = (z) => (z > -84 ? -19 : -19 - (-84 - z) * 0.27);
+
+const drawn = (g) => ({
+  /** A shape of curves: a point, then a bend and a point, and so on round. */
+  shape(...p) { g.beginPath(); g.moveTo(...p[0]); for (let i = 1; i < p.length; i += 2) g.quadraticCurveTo(...p[i], ...p[(i + 1) % p.length]); g.fill(); },
+  line(w, ...p) { g.lineWidth = w; g.beginPath(); p.forEach(([z, y], i) => (i ? g.lineTo(z, y) : g.moveTo(z, y))); g.stroke(); },
+});
+/** A coyote stretched in the run, and the hare ahead of him. */
+function chase(g, lit, dark) {
+  const { shape, line } = drawn(g); g.fillStyle = g.strokeStyle = lit; g.lineCap = g.lineJoin = 'round'; g.save(); g.translate(-62, -14.6); g.scale(0.9, 0.96); g.translate(64.4, 14);
+  shape([-78, -11.4], [-74, -7.6], [-66, -8.8], [-59, -9.4], [-54.6, -5.8], [-54.8, -2.8], [-53, -1], [-51.8, -3], [-50.4, -4], [-47, -5.6], [-42.6, -8], [-44, -9.8], [-49, -9.8], [-52, -12], [-54.6, -17], [-60, -17.4], [-67, -15.2], [-73, -18.4], [-78, -11.4]); // body, neck and head
+  shape([-76, -9.4], [-83, -5.4], [-92, -8.6], [-85, -11], [-76, -12.4]); // the tail, straight behind
+  line(2.3, [-56.6, -13.4], [-50, -16.6], [-44, -20.6]); line(2, [-58.4, -14], [-53.6, -19.4], [-49, -23.4]); line(2.6, [-75, -13], [-79.4, -17.4], [-78, -21.4], [-85, -23.6]); line(2.2, [-72.6, -14], [-73, -19.6], [-77.4, -25]);
+  g.strokeStyle = dark; line(0.8, [-72, -11], [-64, -11.4], [-58, -10.6]); g.fillStyle = dark; g.beginPath(); g.arc(-49.4, -6.4, 0.75, 0, 7); g.fill();
+  g.restore(); g.fillStyle = g.strokeStyle = lit; g.lineCap = g.lineJoin = 'round'; shape([-24, -15.6], [-21, -9.8], [-14.6, -11.6], [-12, -10.4], [-9, -11.6], [-6.6, -14], [-9.4, -15.4], [-13, -17.6], [-19, -18], [-24, -19], [-24, -15.6]); line(1.8, [-12, -10.8], [-17.6, -5.4]); line(1.6, [-11, -10.8], [-14.6, -4.2]); line(1.8, [-22.4, -16.8], [-27, -21], [-24, -23]); line(1.6, [-13, -16], [-8.6, -20.6]);
+  line(1.3, [-88, -27], [-60, -27.4], [-30, -27], [-2, -24.8]); g.lineWidth = 1.2; for (const z of [-64, -38, -31]) { line(1.2, [z, -27], [z - 2.4, -23]); line(1.2, [z, -27], [z + 0.6, -22]); line(1.2, [z, -27], [z + 3, -23.6]); }
+}
+/** A scorpion with his sting up, and the sun he sits in. */
+function scorpion(g, lit, dark) {
+  const { shape, line } = drawn(g); g.fillStyle = g.strokeStyle = lit; g.lineCap = g.lineJoin = 'round'; g.save(); g.translate(-60, -15.6); g.scale(0.86, 0.86); g.translate(62, 14.6);
+  shape([-72, -17], [-68, -11.6], [-60, -12.4], [-53, -13], [-52, -17], [-54, -21.4], [-61, -21.6], [-69, -21.6], [-72, -17]);
+  const T = [[-73, -17.4], [-78.4, -15.6], [-81.2, -11.4], [-80, -6.8], [-75.6, -3.8], [-70.4, -3.6]]; T.forEach(([z, y], i) => { g.beginPath(); g.arc(z, y, 3 - i * 0.18, 0, 7); g.fill(); }); shape([-71, -1], [-65, -1.4], [-63, -7.4], [-66.6, -5.6], [-71, -5.6]); // the tail over his back, and the sting
+  for (const [a, b, c] of [[-66, -70, -73], [-62, -64.6, -66], [-58, -57.4, -57], [-55, -51, -49]]) line(1.5, [a, -20], [b, -24.4], [c, -28.4]);
+  line(2, [-54, -14.6], [-49, -10], [-46, -10.6]); line(2, [-54, -18.6], [-49, -21.6], [-46, -20.6]); shape([-47.4, -12.6], [-45, -5.6], [-38.4, -7], [-42, -9.4], [-41, -10.6], [-38, -13], [-41, -14.6], [-45, -14], [-47.4, -12.6]); shape([-47, -21.6], [-45, -16.6], [-39, -17.4], [-42, -19.8], [-41, -21], [-38.4, -23.4], [-41.6, -24.6], [-45, -24], [-47, -21.6]);
+  g.strokeStyle = dark; for (const z of [-67.4, -63.8, -60.2]) line(0.8, [z, -12.8], [z + 0.9, -17], [z, -20.8]); g.fillStyle = dark; g.beginPath(); g.arc(-54.6, -15.8, 0.8, 0, 7); g.arc(-54.6, -18.2, 0.8, 0, 7); g.fill();
+  g.restore(); g.fillStyle = g.strokeStyle = lit; g.lineCap = 'round'; g.beginPath(); g.arc(-14, -13.4, 4.6, 0, 7); g.fill(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + 0.2; line(1.5, [-14 + Math.cos(a) * 6.6, -13.4 + Math.sin(a) * 6.6], [-14 + Math.cos(a) * 9.6, -13.4 + Math.sin(a) * 9.6]); }
+}
 
 function paint(cut) {
   const S = new Sheet(cut ? 1881 : 1878, { hull: '#8f7746', hullDark: '#6f5a35' });
@@ -37,7 +63,8 @@ function paint(cut) {
   S.region('lock', [-112, 48], [-44, 20], [0, cut ? 420 : 479, 700, 280], (g, R, b) => {
     PAINT.cased(g, R, b, { size: 38, colors: ['#4b5a62', '#5a6a70', '#75695a', '#5d555a'], step: 0.6 });
     const ink = '#22262d'; g.strokeStyle = ink; g.lineWidth = 0.7; g.beginPath(); g.moveTo(0, 4); g.lineTo(-52, 5); g.quadraticCurveTo(-86, -2, -106, -19); g.quadraticCurveTo(-84, -34, -44, -33); g.lineTo(0, -30); g.closePath(); g.stroke();
-    PAINT.scroll(g, -73, -15.5, 10, 1, ink, 0.75); PAINT.scroll(g, -51, -16, 10, -1, ink, 0.75); PAINT.scroll(g, -12, -17, 9, 1, ink, 0.7);
+    // a dark field cut into the plate, and on it, bright: on the coach gun a coyote after a hare, on the sawn-off a scorpion (dark lines on grey were only scratches)
+    g.save(); g.beginPath(); g.moveTo(-3, 0.6); g.lineTo(-52, 1.4); g.quadraticCurveTo(-78, -3, -89.6, -18); g.quadraticCurveTo(-78, -29.6, -46, -29.4); g.lineTo(-3, -26.6); g.closePath(); g.fillStyle = '#2c3137'; g.fill(); g.strokeStyle = '#a7b2b3'; g.lineWidth = 0.9; g.stroke(); g.clip(); (cut ? scorpion : chase)(g, '#bcc6c5', '#2c3137'); g.restore();
     g.fillStyle = 'rgba(200,212,212,0.4)'; g.fillRect(-60, 7, 60, 1.6); g.fillRect(4, -14.5, 40, 1.4);
     for (const [z, y, r] of [[-36, -10, 4.4], [-94, -18, 2.6], [12, -26, 2.8], [40, -27, 4.6]]) { g.fillStyle = 'rgba(16,18,24,0.6)'; g.beginPath(); g.arc(z, y, r + 0.9, 0, 7); g.fill(); g.fillStyle = '#76848b'; g.beginPath(); g.arc(z, y, r, 0, 7); g.fill(); g.strokeStyle = '#20242c'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(z - r * 0.7, y - r * 0.6); g.lineTo(z + r * 0.7, y + r * 0.6); g.stroke(); }
   });
