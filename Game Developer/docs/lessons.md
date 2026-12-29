@@ -2,7 +2,7 @@
 
 Numbered, one paragraph each, with the why: what worked, what went wrong and the rule it left. Robin's decisions
 "(Robin, date)", ours "mine". Anything here that would serve any game goes back into the template
-(`C:\dev\2D game template\lessons\common-mistakes.md`) with a line in its `CHANGELOG.md`: at every chapter's close,
+(`C:\dev\2D game template\lessons\`, the page of its subject; its `README.md` says how) with a line in its `CHANGELOG.md`: at every chapter's close,
 the skill `harvest` does it (Robin, 2026-11-04). The rounds of Robin's play are in `playtests.md`.
 
 ## The felt numbers (the next game of this kind starts from these)
@@ -169,6 +169,8 @@ date. A number he has not judged is marked "pending".
 43. **The ear is quicker than the eye.** The picture found out that a wall was brick, and the sound was to use it. For an outlaw's shot it did; for the player's own it still said wood, because his mark waits until the gun is drawn, and by then the sound has played.
 
 44. **Test a new thing on every kind of the thing, not on the first one.** The windows broke well in the first town, where the glass is clear. In five levels a lit window has a glowing sheet behind it, and there two balls changed nothing one could see. A list of what is drawn close to each of the game's windows found them all in a minute; walking round would not have.
+
+45. **A patch that says nothing may have done nothing.** `git apply` run from this folder passes over every path that is not named from the repo's root, and still answers that all is well. From the root, with `--directory="Game Developer"`, it works; then look at `git diff --stat` before going on.
     Rule: what two parts of the game both need is found out once, when the thing happens, and kept; and a sound is checked by the name of the file it started, for the player's shot and for an outlaw's.
 
 ## Harvested
@@ -192,3 +194,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-29: lesson 42, from Amber Lake's bluff (the template's mistake 140).
 - 2026-12-29: lesson 43, from the marks on brick (the template's mistake 141).
 - 2026-12-29: lesson 44, from the lit windows (the template's mistake 142).
+- 2026-12-29: lesson 45, from taking in the crooked church (only ours).

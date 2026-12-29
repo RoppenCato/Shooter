@@ -498,7 +498,7 @@ export function makeFx(scene, quality) {
         chips(p, nrm, MAT_DUST.snow, 5, SPLINTER_CELL);
         return;
       }
-      if (h.mat === 'ground') {
+      if (mat === 'ground') {
         dust(p, nrm, DUST, 4, 1.4, 0.5);
         if (train) return; // no mark stays on land that runs past
         chips(p, nrm, DUST, 3);
@@ -602,6 +602,8 @@ export function makeFx(scene, quality) {
     shot(ev) {
       for (const h of ev.hits) impact(h, ev.dir, ev.origin);
     },
+    /** One hit that is no hit of the rules': what a ball goes through and marks on its way. */
+    struck: impact,
     /** The same shot the moment it falls, before its sound: the mark waits for the muzzle to be drawn, the ear does not (view.js). */
     asks(ev) {
       for (const h of ev.hits) if (h.kind === 'world' && h.mat !== 'edge') ask(h, ev.origin);

@@ -1,14 +1,15 @@
 // The picture of the graveyard, of everything built under it and of the cathedral over it. Robin, 2026-12-28: "Very dark and creepy",
 // "should be dark and scary. Good crypts and big dungeon." The rules know plain boxes (src/data/souls.js); here the rooms get walls of
-// cut stone with ribs and sloping vaults, the graves their stones, the cathedral its arches, roofs and spires. Wade, GD's stand-in
-// until Virgil, AD's.
+// cut stone with ribs and sloping vaults, the cathedral its arches: Wade, GD's stand-in until Virgil, AD's. What stands on the hill, the
+// church from outside, the graves, the gate, the fence and the bank, is his already (assets/models/souls/crooked.js, 2026-12-29).
 //
 // buildSouls(...) gives back what buildMountain does ({ group, shape, site, dispose }) and an update(g, dt, t, camera).
 
 import * as THREE from 'three';
 import { Batch, chill, skyLit } from './batch.js';
 import { cut, landBoxes } from '../data/land.js';
-import { GRAVES, CHURCH as C, COFFINS, LID, OPEN, G, U, HILL, NAVE, PELL, WATER, DROWNED, HALL, MOONWELL, L as LOW } from '../data/souls.js';
+import { crooked, mine, top, inside, under as yard, stripped } from '../../assets/models/souls/crooked.js';
+import { SOULS, YARD_HOUSES, GRAVES, CHURCH as C, COFFINS, LID, OPEN, G, U, HILL, NAVE, PELL, WATER, DROWNED, HALL, MOONWELL, L as LOW } from '../data/souls.js';
 
 const fract = (v) => v - Math.floor(v);
 const luck = (x, y = 0, z = 0) => fract(Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453);
@@ -27,7 +28,7 @@ const DARK = [0.4, 0.43, 0.5];
 const PALE = [0.92, 0.94, 0.98];
 const IRON = [0.24, 0.25, 0.28];
 const SLATE = [0.34, 0.37, 0.44];
-const BARK = [0.4, 0.38, 0.38];
+const CABINS = YARD_HOUSES.map((h) => SOULS[h.plan]);
 const EBONY = [0.34, 0.27, 0.24];
 
 /** A square of any shape, turned to look the way `to` says, straight into a batch's list of a material. */
@@ -112,159 +113,8 @@ function limb(batch, mat, a, b, r0, r1, o, sides = 5) {
   batch.add(mat, tube.get(key), new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), new THREE.Vector3(r0, len, r0)), o);
 }
 
-/** A dead tree: every branch forks and thins, and leans the way the wind has blown for a hundred years. */
-function tree(batch, x, y, z, high, seed, deep = 4) {
-  let n = seed * 17;
-  const next = () => luck(n++, seed);
-  const grow = (p, way, len, r, k) => {
-    // A branch is two pieces with a bend in it.
-    const mid = [p[0] + way[0] * len * 0.5, p[1] + way[1] * len * 0.5, p[2] + way[2] * len * 0.5];
-    const w2 = [way[0] + (next() - 0.5) * 0.7 + 0.08, way[1] + (next() - 0.4) * 0.4, way[2] + (next() - 0.5) * 0.7];
-    const l = Math.hypot(...w2);
-    const end = [mid[0] + (w2[0] / l) * len * 0.5, mid[1] + (w2[1] / l) * len * 0.5, mid[2] + (w2[2] / l) * len * 0.5];
-    const o = { tint: BARK, sky: 0.8 };
-    limb(batch, 'bark', p, mid, r, r * 0.82, o, k > 2 ? 7 : 4);
-    limb(batch, 'bark', mid, end, r * 0.82, r * 0.6, o, k > 2 ? 7 : 4);
-    if (!k) return;
-    const forks = k === deep ? 4 : 2 + (next() > 0.5 ? 1 : 0);
-    for (let i = 0; i < forks; i++) {
-      const a = (i / forks) * Math.PI * 2 + next() * 1.6;
-      const out = 0.55 + next() * 0.6;
-      const w = [w2[0] / l + Math.cos(a) * out, w2[1] / l * 0.8 + 0.1 + (next() - 0.5) * 0.5, w2[2] / l + Math.sin(a) * out];
-      const q = Math.hypot(...w);
-      grow(end, w.map((v) => v / q), len * (0.62 + next() * 0.2), r * 0.52, k - 1);
-    }
-  };
-  grow([x, y - 0.2, z], [0.06, 1, 0.04], high * 0.36, high * 0.034, deep);
-  for (let i = 0; i < 5; i++) limb(batch, 'bark', [x, y + 0.5, z], [x + Math.cos(i * 1.3) * high * 0.09, y - 0.1, z + Math.sin(i * 1.3) * high * 0.09], high * 0.026, high * 0.01, { tint: BARK, sky: 0.7 }, 5);
-}
-
 const M = new THREE.Matrix4();
 const Q = new THREE.Quaternion();
-const EU = new THREE.Euler();
-/** A thing in its own metres, set down at a place, turned and leaning. */
-function placed(batch, x, y, z, rot = 0, lean = 0, tip = 0) {
-  const all = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), Q.setFromEuler(EU.set(tip, (rot * Math.PI) / 180, lean)), new THREE.Vector3(1, 1, 1));
-  return (mat, geometry, at, o = {}, turn = null) => batch.add(mat, geometry, M.multiplyMatrices(all, new THREE.Matrix4().compose(new THREE.Vector3(...at), turn ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn)) : new THREE.Quaternion(), new THREE.Vector3(1, 1, 1))), { flat: true, ...o });
-}
-const boxes = new Map();
-const cube = (w, h, d) => {
-  const key = `${w.toFixed(2)},${h.toFixed(2)},${d.toFixed(2)}`;
-  if (!boxes.has(key)) boxes.set(key, new THREE.BoxGeometry(w, h, d));
-  return boxes.get(key);
-};
-/** A headstone: straight sides and a round or a pointed head. */
-function headstone(w, h, d, pointed) {
-  const s = new THREE.Shape();
-  s.moveTo(-w / 2, -0.15);
-  s.lineTo(w / 2, -0.15);
-  if (pointed) {
-    s.lineTo(w / 2, h - w * 0.62);
-    s.quadraticCurveTo(w * 0.44, h - w * 0.2, 0, h);
-    s.quadraticCurveTo(-w * 0.44, h - w * 0.2, -w / 2, h - w * 0.62);
-  } else {
-    s.lineTo(w / 2, h - w * 0.5);
-    s.absarc(0, h - w * 0.5, w / 2, 0, Math.PI, false);
-  }
-  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 5 });
-  g.translate(0, 0, -d / 2);
-  return g;
-}
-
-/** Every stone of the yard. */
-function buildGraves(batch) {
-  const stones = [headstone(0.72, 1, 0.16, false), headstone(0.72, 1, 0.16, true), headstone(0.6, 1, 0.14, false)];
-  const shaft = new THREE.CylinderGeometry(0.13, 0.27, 1, 4, 1);
-  const tip = new THREE.ConeGeometry(0.19, 0.3, 4);
-  for (const g of GRAVES) {
-    const k = 0.72 + 0.4 * luck(g.n, 5);
-    const moss = luck(g.n, 9) * 0.16;
-    const tint = [0.78 * k - moss * 0.4, 0.82 * k, 0.86 * k - moss];
-    const o = { tint, sky: 0.8 };
-    const put = placed(batch, g.x, g.y, g.z, g.rot, g.lean, (luck(g.n, 2) - 0.5) * 0.24);
-    if (g.kind === 'stone') {
-      batch.add('stone', stones[g.n % 3], new THREE.Matrix4().compose(new THREE.Vector3(g.x, g.y, g.z), Q.setFromEuler(EU.set((luck(g.n, 2) - 0.5) * 0.24, (g.rot * Math.PI) / 180, g.lean)), new THREE.Vector3(1, g.h, 1)), o);
-      for (let i = 0; i < 3; i++) put('stone', cube(0.36 - i * 0.06, 0.035, 0.01), [0, g.h * 0.62 - i * 0.11, 0.085], { tint: tint.map((v) => v * 0.45), sky: 0.6 });
-      put('ground', cube(0.8, 0.16, 1.7), [0, 0.0, 1.0], { tint: [0.2, 0.18, 0.15], sky: 0.8 }); // the mound
-    } else if (g.kind === 'cross') {
-      put('stone', cube(0.6, 0.2, 0.42), [0, 0.1, 0], o);
-      put('stone', cube(0.17, g.h, 0.15), [0, g.h / 2, 0], o);
-      put('stone', cube(0.66, 0.16, 0.15), [0, g.h * 0.72, 0], o);
-    } else if (g.kind === 'board') {
-      put('darkWood', cube(0.1, g.h, 0.06), [0, g.h / 2, 0], { tint: [0.8, 0.74, 0.7], sky: 0.8 });
-      put('darkWood', cube(0.5, 0.1, 0.05), [0, g.h * 0.74, 0.04], { tint: [0.8, 0.74, 0.7], sky: 0.8 }, [0, 0, g.lean * 1.5]);
-      put('ground', cube(0.7, 0.24, 1.6), [0, 0.02, 0.95], { tint: [0.22, 0.17, 0.13], sky: 0.8 });
-    } else if (g.kind === 'chest') {
-      put('stone', cube(1.05, 0.14, 2.0), [0, 0.07, 0], { ...o, tint: tint.map((v) => v * 0.8) });
-      put('stone', cube(0.85, 0.68, 1.8), [0, 0.46, 0], o);
-      put('stone', cube(1.02, 0.13, 1.98), [0, 0.87, 0], { ...o, tint: tint.map((v) => v * 1.15) }, [0, (luck(g.n, 4) - 0.7) * 0.14, 0]);
-    } else if (g.kind === 'obelisk') {
-      put('stone', cube(0.9, 0.3, 0.9), [0, 0.15, 0], o);
-      put('stone', cube(0.66, 0.5, 0.66), [0, 0.55, 0], o);
-      batch.add('stone', shaft, new THREE.Matrix4().compose(new THREE.Vector3(g.x, g.y + 0.8 + (g.h - 1.1) / 2, g.z), new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 4), new THREE.Vector3(1.2, g.h - 1.1, 1.2)), { ...o, flat: true });
-      batch.add('stone', tip, new THREE.Matrix4().compose(new THREE.Vector3(g.x, g.y + g.h - 0.18, g.z), new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 4), new THREE.Vector3(0.84, 0.9, 0.84)), { ...o, flat: true });
-    } else if (g.kind === 'broken') {
-      put('stone', cube(0.7, 0.62, 0.17), [0, 0.18, 0], o, [0, 0, 0.12]);
-      put('stone', cube(0.7, 0.13, 0.6), [0.1, 0.08, 0.72], o, [0.08, 0.5, 0.04]);
-    } else if (g.kind === 'new') {
-      batch.add('stone', stones[0], new THREE.Matrix4().compose(new THREE.Vector3(g.x, g.y, g.z), Q.identity(), new THREE.Vector3(1.1, g.h, 1)), { tint: [1.15, 1.15, 1.12], sky: 0.9 });
-    } else if (g.kind === 'tree') tree(batch, g.x, g.y, g.z, g.h, g.n);
-    else if (g.kind === 'house') mausoleum(batch, g);
-  }
-  // The earth out of the open graves, with a spade in one of them.
-  for (const q of OPEN) {
-    const z = (q[1] + q[3]) / 2;
-    const heap = new THREE.SphereGeometry(1, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2);
-    batch.add('ground', heap, new THREE.Matrix4().compose(new THREE.Vector3(q[2] + 1.2, G - 0.05, z), new THREE.Quaternion(), new THREE.Vector3(0.95, 0.8, 1.25)), { tint: [0.26, 0.2, 0.15], sky: 0.9 });
-    limb(batch, 'darkWood', [q[2] + 0.9, G + 0.6, z + 0.5], [q[2] + 0.7, G + 1.7, z + 0.7], 0.025, 0.022, { tint: [0.8, 0.7, 0.6], sky: 0.9 });
-  }
-}
-
-/** A tomb as big as a shed: steps, a door that is never opened, a gable with a cross. */
-function mausoleum(batch, g) {
-  const deg = { s: 0, e: 90, n: 180, w: 270 }[g.face];
-  const [w, d] = deg % 180 ? [g.d, g.w] : [g.w, g.d];
-  const k = 0.66 + 0.26 * luck(g.n, 5);
-  const o = { tint: [0.84 * k, 0.88 * k, 0.94 * k], sky: 0.75 };
-  const put = placed(batch, g.x, g.y, g.z, deg);
-  put('stone', cube(w + 0.3, 0.3, d + 0.3), [0, 0.15, 0], o);
-  put('stone', cube(w - 0.3, 2.5, d - 0.4), [0, 1.55, -0.05], o);
-  for (const s of [-1, 1]) {
-    for (const z of [-1, 1]) put('stone', cube(0.42, 2.5, 0.42), [s * (w / 2 - 0.2), 1.55, z * (d / 2 - 0.2)], { ...o, tint: o.tint.map((v) => v * 1.15) });
-    put('stone', cube(0.05, 1.1, 0.4), [s * (w / 2 - 0.14), 1.8, 0], { tint: [0.05, 0.06, 0.07], sky: 0.2 });
-  }
-  put('stone', cube(w + 0.36, 0.26, d + 0.36), [0, 2.9, 0], { ...o, tint: o.tint.map((v) => v * 1.12) });
-  put('iron', cube(1.05, 1.95, 0.08), [0, 1.27, d / 2 - 0.2], { tint: [0.2, 0.24, 0.24], sky: 0.4 });
-  for (const s of [-1, 1]) put('stone', cube(0.2, 2.1, 0.2), [s * 0.65, 1.35, d / 2 - 0.16], o);
-  put('stone', cube(1.6, 0.22, 0.26), [0, 2.42, d / 2 - 0.14], o);
-  // The roof: two slopes and a gable at each end.
-  const s = new THREE.Shape([new THREE.Vector2(-w / 2 - 0.1, 0), new THREE.Vector2(w / 2 + 0.1, 0), new THREE.Vector2(0, w * 0.42)]);
-  const roof = new THREE.ExtrudeGeometry(s, { depth: d + 0.2, bevelEnabled: false });
-  roof.translate(0, 0, -(d + 0.2) / 2);
-  put('stone', roof, [0, 3.03, 0], { ...o, tint: o.tint.map((v) => v * 0.85) });
-  put('stone', cube(0.13, 0.9, 0.13), [0, 3.0 + w * 0.42 + 0.4, d / 2 - 0.1], o);
-  put('stone', cube(0.5, 0.13, 0.13), [0, 3.0 + w * 0.42 + 0.5, d / 2 - 0.1], o);
-}
-
-/** An angel on her plinth, 2.7 m, looking towards +z: one shape for all of them. */
-function angelShape(mats) {
-  const b = new Batch(() => 0.8);
-  const o = { tint: [0.8, 0.85, 0.92], sky: 0.8 };
-  const put = placed(b, 0, 0, 0);
-  put('stone', cube(0.95, 0.3, 0.95), [0, 0.15, 0], o);
-  put('stone', cube(0.72, 0.55, 0.72), [0, 0.56, 0], o);
-  const round = (r0, r1, h, y, z = 0, sides = 9) => b.add('stone', new THREE.CylinderGeometry(r1, r0, h, sides), M.makeTranslation(0, y, z), o);
-  round(0.36, 0.2, 1.0, 1.32);
-  round(0.21, 0.24, 0.42, 1.98);
-  b.add('stone', new THREE.SphereGeometry(0.135, 9, 7), M.makeTranslation(0, 2.36, 0.07), o);
-  for (const s of [-1, 1]) {
-    // Her hands before her face, and her wings.
-    limb(b, 'stone', [s * 0.23, 2.12, 0], [s * 0.2, 1.88, 0.24], 0.065, 0.055, o, 6);
-    limb(b, 'stone', [s * 0.2, 1.88, 0.24], [s * 0.05, 2.32, 0.23], 0.055, 0.045, o, 6);
-    for (let i = 0; i < 5; i++) put('stone', cube(0.17, 1.35 - i * 0.17, 0.05), [s * (0.17 + i * 0.125), 2.02 - i * 0.02, -0.24 - i * 0.03], { ...o, tint: o.tint.map((v) => v * (1 - i * 0.05)) }, [0.12, 0, -s * (0.1 + i * 0.09)]);
-  }
-  return b.build(mats)[0].geometry;
-}
 
 /** The rooms under the ground: every face of their air that has stone behind it, laid in courses. */
 function buildRooms(batch, land) {
@@ -376,7 +226,6 @@ function buildRooms(batch, land) {
 function buildChurch(batch) {
   const F = C.floor;
   const IN = 0.03; // hardly any of the sky's light in here
-  const slate = { tint: SLATE, sky: 0.9 };
   // Inside: the arches of the arcade, the vaults, the great arches round the crossing.
   const rows = [C.front - 0.9, ...C.pillars, C.cross];
   for (const s of [-1, 1]) {
@@ -395,88 +244,7 @@ function buildChurch(batch) {
   // Slim shafts up the walls of the nave, from pillar to rib.
   for (const s of [-1, 1]) for (const z of C.pillars) batch.box('stone', s < 0 ? -mid : mid - 0.2, C.aisle, z - 0.18, s < 0 ? -mid + 0.2 : mid, F + 12.4, z + 0.18, { tint: PALE, sky: IN });
 
-  // Outside. The roofs: steep, and black against the sky.
-  const slope = (a, b, c, d, to) => quad(batch, 'roof', a, b, c, d, to, SLATE, 0.9, 1.6);
-  const gable = (x, z, h, y, rise, s) => quad(batch, 'stone', [x - h, y, z], [x + h, y, z], [x, y + rise, z], [x, y + rise, z], [0, 0, s], STONE, 0.8);
-  const R = C.ridge;
-  for (const s of [-1, 1]) {
-    slope([s * 8.2, C.top - 0.3, C.cross], [s * 8.2, C.top - 0.3, C.front + 0.2], [0, R, C.front + 0.2], [0, R, C.cross], [s, 1, 0]);
-    slope([s * 9.4, C.top - 0.3, C.end - 1], [s * 9.4, C.top - 0.3, C.choir], [0, R, C.choir], [0, R, C.end + 5], [s, 1, 0]);
-    for (const q of [-1, 1]) slope([s * 21.2, C.top - 0.3, -50 + q * 7.2], [0, C.top - 0.3, -50 + q * 7.2], [0, R, -50], [s * 21.2, R, -50], [0, 1, q]);
-    slope([s * 7.4, C.aisle + 3.2, C.cross], [s * 7.4, C.aisle + 3.2, C.front - 0.9], [s * 13.3, C.aisle + 0.4, C.front - 0.9], [s * 13.3, C.aisle + 0.4, C.cross], [s, 1, 0]);
-    // The ends of the arms.
-    quad(batch, 'stone', [s * 20.9, C.top - 0.3, -57], [s * 20.9, C.top - 0.3, -43], [s * 20.9, R, -50], [s * 20.9, R, -50], [s, 0, 0], STONE, 0.8);
-  }
-  slope([-9.4, C.top - 0.3, C.end - 1], [9.4, C.top - 0.3, C.end - 1], [0, R, C.end + 5], [0, R, C.end + 5], [0, 1, -1]);
-  gable(0, C.front, 8.2, C.top - 0.3, R - C.top + 0.3, 1);
-  // A slim spire over the crossing.
-  batch.add('roof', new THREE.ConeGeometry(2.0, 15, 8), M.makeTranslation(0, R + 6.4, -50), { ...slate, flat: true });
-  // Buttresses, and the arms they hold the nave with.
-  for (const s of [-1, 1]) for (const z of [...C.pillars, -11]) {
-    if (z === -11) continue;
-    const o = { tint: STONE, sky: 0.7 };
-    batch.box('stone', Math.min(s * 12.9, s * 15), HILL, z - 0.6, Math.max(s * 12.9, s * 15), F + 6, z + 0.6, o);
-    batch.box('stone', Math.min(s * 13.3, s * 14.6), F + 6, z - 0.5, Math.max(s * 13.3, s * 14.6), F + 13, z + 0.5, o);
-    batch.add('roof', new THREE.ConeGeometry(0.85, 3.4, 4), M.makeTranslation(s * 13.95, F + 14.7, z), { ...slate, flat: true });
-    for (let i = 0; i < 6; i++) {
-      const [t0, t1] = [i / 6, (i + 1) / 6];
-      const y = (t) => F + 10.4 + 4.4 * Math.sin((t * Math.PI) / 2);
-      const x = (t) => s * (13.4 - 5.95 * t);
-      quad(batch, 'stone', [x(t0), y(t0), z - 0.3], [x(t1), y(t1), z - 0.3], [x(t1), y(t1), z + 0.3], [x(t0), y(t0), z + 0.3], [0, -1, 0], STONE, 0.6);
-      for (const q of [-1, 1]) quad(batch, 'stone', [x(t0), y(t0), z + q * 0.3], [x(t1), y(t1), z + q * 0.3], [x(t1), F + 12 + t1 * 3.6, z + q * 0.3], [x(t0), F + 12 + t0 * 3.6, z + q * 0.3], [0, 0, q], STONE, 0.7);
-      quad(batch, 'stone', [x(t0), F + 12 + t0 * 3.6, z - 0.3], [x(t1), F + 12 + t1 * 3.6, z - 0.3], [x(t1), F + 12 + t1 * 3.6, z + 0.3], [x(t0), F + 12 + t0 * 3.6, z + 0.3], [0, 1, 0], PALE, 0.9);
-    }
-  }
-  // The towers: strips up their corners, bands round them, open belfries, spires.
-  const T = C.tower;
-  const cz = (T.z0 + T.z1) / 2;
-  for (const s of [-1, 1]) {
-    const cx = (s * (T.x0 + T.x1)) / 2;
-    const [hx, hz] = [(T.x1 - T.x0) / 2 + 0.9, (T.z1 - T.z0) / 2 + 0.9];
-    const o = { tint: STONE, sky: 0.8 };
-    for (const a of [-1, 1]) for (const b of [-1, 1]) {
-      const [x, z] = [cx + a * hx, cz + b * hz];
-      batch.box('stone', x - 0.75, HILL, z - 0.75, x + 0.75, F + 16, z + 0.75, o);
-      batch.box('stone', x - 0.55, F + 16, z - 0.55, x + 0.55, T.top + 1.6, z + 0.55, o);
-      batch.add('roof', new THREE.ConeGeometry(0.95, 5.2, 4), new THREE.Matrix4().makeRotationY(Math.PI / 4).setPosition(x, T.top + 4.2, z), { ...slate, flat: true });
-    }
-    for (const y of [F + 9, F + 16.4, F + 24, T.top]) batch.box('stone', cx - hx - 0.25, y, cz - hz - 0.25, cx + hx + 0.25, y + 0.5, cz + hz + 0.25, { tint: PALE, sky: 0.8 });
-    batch.add('roof', new THREE.ConeGeometry(4.3, T.spire - T.top, 8), new THREE.Matrix4().makeRotationY(Math.PI / 8).setPosition(cx, (T.spire + T.top) / 2 + 0.4, cz), { ...slate, flat: true });
-    batch.box('iron', cx - 0.06, T.spire, cz - 0.06, cx + 0.06, T.spire + 2.4, cz + 0.06, { tint: IRON, sky: 1 });
-    batch.box('iron', cx - 0.6, T.spire + 1.4, cz - 0.06, cx + 0.6, T.spire + 1.54, cz + 0.06, { tint: IRON, sky: 1 });
-    // The bell's openings: black, with slats; and slits below.
-    for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) for (const u of [-1.35, 1.35]) {
-      const at = (d, a, y) => [cx + nx * (hx + d) + nz * (u + a), y, cz + nz * (hz + d) + nx * (u + a)];
-      const face = (y0, y1, w, tint) => quad(batch, 'stone', at(0.04, -w, y0), at(0.04, w, y0), at(0.04, w, y1), at(0.04, -w, y1), [nx, 0, nz], tint, 0.3);
-      const INK = [0.035, 0.045, 0.05];
-      face(T.top - 8.4, T.top - 2.2, 0.85, INK);
-      quad(batch, 'stone', at(0.04, -0.85, T.top - 2.2), at(0.04, 0.85, T.top - 2.2), at(0.04, 0, T.top - 0.7), at(0.04, 0, T.top - 0.7), [nx, 0, nz], INK, 0.3);
-      for (let i = 0; i < 6; i++) quad(batch, 'stone', at(0.05, -0.85, T.top - 8 + i), at(0.05, 0.85, T.top - 8 + i), at(0.3, 0.85, T.top - 8.4 + i), at(0.3, -0.85, T.top - 8.4 + i), [nx, 1, nz], DARK, 0.6);
-      face(F + 11, F + 14.6, 0.32, INK);
-      face(F + 18, F + 22.4, 0.32, INK);
-    }
-  }
-  // The front: the doorway in four steps, the rose over it, a row of kings, the gable's cross.
-  for (let i = 0; i < 4; i++) {
-    const [w, z] = [1.75 + i * 0.4, C.front + i * 0.28];
-    for (const s of [-1, 1]) batch.box('stone', Math.min(s * w, s * (w + 0.42)), HILL, z, Math.max(s * w, s * (w + 0.42)), F + 4.4, z + 0.3, { tint: [PALE, STONE][i % 2], sky: 0.6 });
-    archWall(batch, 'x', z + 0.15, -w, w, F + 4.4, F + 6.6 + i * 0.45, F + 6.9 + i * 0.45, 0.3, [PALE, STONE][i % 2], 0.6, 16);
-  }
-  const s3 = C.front + 1.12;
-  quad(batch, 'stone', [-3.6, F + 8.2, s3], [3.6, F + 8.2, s3], [0, F + 12, s3 - 0.6], [0, F + 12, s3 - 0.6], [0, 0, 1], STONE, 0.7);
-  rose(batch, C.front, 1, 1);
-  rose(batch, C.front - 0.9, -1, 0.42);
-  batch.box('stone', -8.2, F + 9.2, C.front, 8.2, F + 9.6, C.front + 0.35, { tint: PALE, sky: 0.7 });
-  batch.box('stone', -8.2, C.top + 0.3, C.front, 8.2, C.top + 0.7, C.front + 0.35, { tint: PALE, sky: 0.7 });
-  for (let i = 0; i < 11; i++) {
-    const x = -7.5 + i * 1.5;
-    if (Math.abs(x) < 3.9) continue;
-    batch.box('stone', x - 0.42, F + 10.4, C.front - 0.02, x + 0.42, F + 13.4, C.front + 0.03, { tint: DARK, sky: 0.4 });
-    batch.add('stone', new THREE.CylinderGeometry(0.17, 0.3, 1.9, 7), M.makeTranslation(x, F + 11.4, C.front + 0.2), { tint: PALE, sky: 0.7 });
-    batch.add('stone', new THREE.SphereGeometry(0.17, 7, 5), M.makeTranslation(x, F + 12.5, C.front + 0.2), { tint: PALE, sky: 0.7 });
-  }
-  batch.box('stone', -0.16, R - 0.4, C.front, 0.16, R + 2.6, C.front + 0.3, { tint: PALE, sky: 1 });
-  batch.box('stone', -0.85, R + 1.3, C.front, 0.85, R + 1.6, C.front + 0.3, { tint: PALE, sky: 1 });
+  rose(batch, C.front - 0.9, -1, 0.42); // from outside it is Virgil, AD's
 }
 
 /** The rose window: twelve petals round an eye. Somebody has light in there: it is what he sees from the gates. */
@@ -499,13 +267,13 @@ function rose(batch, z, out, k) {
   }
 }
 
-export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
+export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, paint, lean) {
   const land = level.land;
   const group = new THREE.Group();
   group.name = 'souls';
   for (const m of [mats.ground, mats.rock, mats.stone]) chill(m);
   mats.stone.side = THREE.DoubleSide;
-  dress(level, batch, probe, drawTrim, bare);
+  dress(level, batch, probe, (to, plan, ...more) => drawTrim(to, plan === SOULS['souls-cathedral'] ? { ...plan, trim: plan.trim.filter(inside) } : plan === SOULS['souls-under'] ? { ...plan, trim: plan.trim.filter(yard) } : CABINS.includes(plan) ? { ...plan, trim: stripped(plan) } : plan, ...more), bare);
 
   // ---- The ground: dead grass, trodden earth, the pale gravel of the paths.
   const ways = [[0, 14, 0, 110, 2.6], [-32, 52.6, 32, 52.6, 1.5], [-30.6, 20, -30.6, 66, 1.2], [30.6, 20, 30.6, 66, 1.2], [-44, 17.6, 44, 17.6, 2.6], [0, 76.5, 9, 76.5, 1.2]];
@@ -577,97 +345,27 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
     }
   }
 
-  // ---- The face of the hill, in great blocks, with the crypts' doors left open in it.
-  {
-    const doors = land.caves.filter((c) => c.look === 'door').map((c) => [c.rect[0], c.y, c.rect[2], c.top]);
-    const z = land.face;
-    for (const r of cut([-land.edge, G, land.edge, HILL], [...doors, [-4, G, 4, HILL]])) {
-      const [nx, ny] = [Math.max(1, Math.round((r[2] - r[0]) / 1.5)), Math.max(1, Math.round((r[3] - r[1]) / 0.75))];
-      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
-        const [x0, x1, y0, y1] = [r[0] + ((r[2] - r[0]) * i) / nx, r[0] + ((r[2] - r[0]) * (i + 1)) / nx, r[1] + ((r[3] - r[1]) * j) / ny, r[1] + ((r[3] - r[1]) * (j + 1)) / ny];
-        const k = 0.66 + 0.4 * luck(x0 * 2.7, y0 * 3.3);
-        const wet = (y) => 0.55 + 0.45 * smooth(G, G + 1.6, y);
-        quad(batch, 'stone', [x0, y0, z, wet(y0)], [x1, y0, z, wet(y0)], [x1, y1, z, wet(y1)], [x0, y1, z, wet(y1)], [0, 0, 1], [STONE[0] * k, STONE[1] * k, STONE[2] * k], 0.6);
-      }
-    }
-    for (let x = -46; x < 47; x += 6.2) if (Math.abs(x) > 5 && !doors.some((d) => x > d[0] - 1.6 && x < d[2] + 1.6)) batch.box('stone', x - 0.45, G, z, x + 0.45, HILL - 0.4, z + 0.55, { tint: OLD, sky: 0.6 });
-    // The grand stair's steps, over the smooth ramp the rules walk on.
-    const [x0, z0, x1, z1] = land.stairs;
-    const n = 32;
-    for (let i = 0; i < n; i++) {
-      const [a, b] = [z1 - ((z1 - z0) * (i + 1)) / n, z1 - ((z1 - z0) * i) / n];
-      const y = G + ((HILL - G) * (i + 0.5)) / n;
-      batch.box('stone', x0, y - 0.3, a, x1, y, b + 0.03, { tint: STONE.map((v) => v * (0.72 + 0.4 * luck(i, 8))), sky: 0.8 });
-    }
-  }
-
-  buildGraves(batch);
   buildRooms(batch, land);
   buildChurch(batch);
 
-  // ---- Iron: on the walls round the yard, and before the terrace. The rules have a wall of air there.
-  for (const b of level.world.boxes) {
-    if (b.mat !== 'iron' || !b.see || b.building || b.bars) continue;
-    const alongX = b.x1 - b.x0 > b.z1 - b.z0;
-    const [a0, a1] = alongX ? [b.x0, b.x1] : [b.z0, b.z1];
-    const c = alongX ? (b.z0 + b.z1) / 2 : (b.x0 + b.x1) / 2;
-    const o = { tint: IRON, sky: 0.9 };
-    const put = (u0, y0, u1, y1, t) => (alongX ? batch.box('iron', u0, y0, c - t, u1, y1, c + t, o) : batch.box('iron', c - t, y0, u0, c + t, y1, u1, o));
-    const n = Math.round((a1 - a0) / 0.34);
-    for (let i = 0; i <= n; i++) {
-      const u = a0 + ((a1 - a0) * i) / n;
-      put(u - 0.016, b.y0, u + 0.016, b.y0 + 1.75 + (i % 2) * 0.18, 0.016);
-    }
-    for (const y of [0.12, 1.5]) put(a0, b.y0 + y, a1, b.y0 + y + 0.05, 0.022);
-    for (let u = a0; u <= a1 + 0.1; u += 6.4) {
-      if (alongX) batch.box('stone', u - 0.32, b.y0 - 1.1, c - 0.36, u + 0.32, b.y0 + 2.1, c + 0.36, { tint: OLD, sky: 0.8 });
-      else batch.box('stone', c - 0.36, b.y0 - 1.1, u - 0.32, c + 0.36, b.y0 + 2.1, u + 0.32, { tint: OLD, sky: 0.8 });
-    }
-  }
-  // The gate's two posts: a ball on each, and the name over the way in.
-  for (const s of [-1, 1]) {
-    batch.box('stone', s * 2.5 - 0.65, G + 4.4, land.gate - 0.75, s * 2.5 + 0.65, G + 4.7, land.gate + 0.75, { tint: PALE, sky: 0.9 });
-    batch.add('stone', new THREE.SphereGeometry(0.42, 10, 8), M.makeTranslation(s * 2.5, G + 5.1, land.gate), { tint: PALE, sky: 0.9 });
-  }
-  for (let i = 0; i < 16; i++) {
-    const at = (t) => [-2 + t * 4, G + 4.5 + Math.sin(t * Math.PI) * 0.9, land.gate];
-    for (const up of [0, 0.75]) limb(batch, 'iron', at(i / 16).map((v, k) => v + (k === 1 ? up : 0)), at((i + 1) / 16).map((v, k) => v + (k === 1 ? up : 0)), 0.03, 0.03, { tint: IRON, sky: 0.9 }, 5);
-    limb(batch, 'iron', at(i / 16), at(i / 16).map((v, k) => v + (k === 1 ? 0.75 : 0)), 0.014, 0.014, { tint: IRON, sky: 0.9 }, 4);
-  }
-
   // ---- What moves or stands many times over.
   const angels = GRAVES.filter((g) => g.kind === 'angel').map((g) => ({ ...g, yaw: g.x > 0 ? -Math.PI / 2 : Math.PI / 2, t: 0 }));
-  const angelMesh = new THREE.InstancedMesh(angelShape(mats), mats.stone, angels.length);
+  const hill = crooked({ paint, skyLit, lean, props: level.view.props, houses: level.view.houses.filter((h) => CABINS.includes(SOULS[h.plan])), plans: SOULS, height: outer }); // the church from outside and all that stands round it
+  group.add(hill.group);
+  const angelMesh = new THREE.InstancedMesh(hill.angel, hill.paint, angels.length);
+  angelMesh.name = 'crooked:angels';
   angelMesh.castShadow = angelMesh.receiveShadow = true;
   angelMesh.frustumCulled = false;
   const setAngel = (a, i) => angelMesh.setMatrixAt(i, M.compose(E1.set(a.x, a.y, a.z), Q.setFromAxisAngle(UP, a.yaw), E2.set(1, 1, 1)));
   angels.forEach(setAngel);
   group.add(angelMesh);
 
-  // Trees beyond the wall, black on the sky.
-  const far = new Batch(() => 0.8);
-  tree(far, 0, 0, 0, 10, 3, 3);
-  const farTrees = far.build(mats)[0].geometry;
-  const spots = [];
-  for (let i = 0; i < 150; i++) {
-    const [x, z] = [(luck(i, 1) - 0.5) * 230, -150 + luck(i, 2) * 320];
-    const out = Math.max(Math.abs(x) - land.edge, z - land.gate, -112 - z);
-    if (out < 4 || out > 62 || (Math.abs(x) < 19 && z > 0)) continue;
-    spots.push([x, outer(x, z), z, 0.8 + luck(i, 3) * 0.8, luck(i, 4) * 6.28]);
-  }
-  for (const [x, z] of [[-18.6, 95], [18.4, 98], [-19.5, 106], [19.2, 108]]) spots.push([x, G, z, 1.1, x]);
-  const wood = new THREE.InstancedMesh(farTrees, mats.bark, spots.length);
-  spots.forEach(([x, y, z, s, a], i) => wood.setMatrixAt(i, M.compose(E1.set(x, y, z), Q.setFromAxisAngle(UP, a), E2.set(s, s, s))));
-  wood.castShadow = true;
-  wood.frustumCulled = false;
-  group.add(wood);
-
   // Dead grass, in tufts, between the stones.
   const blade = new Batch(() => 0.9);
   for (let i = 0; i < 6; i++) {
     const a = i * 1.05;
     const [dx, dz] = [Math.cos(a), Math.sin(a)];
-    const tint = [0.3 + 0.1 * luck(i), 0.32, 0.2];
+    const tint = [0.17 + 0.07 * luck(i), 0.25, 0.14];
     quad(blade, 'plant', [dx * 0.05 - dz * 0.02, 0, dz * 0.05 + dx * 0.02], [dx * 0.05 + dz * 0.02, 0, dz * 0.05 - dx * 0.02], [dx * (0.16 + 0.05 * i % 0.1), 0.34 + luck(i, 2) * 0.22, dz * 0.18], [dx * (0.16 + 0.05 * i % 0.1), 0.34 + luck(i, 2) * 0.22, dz * 0.18], [0, 1, 0], tint, 0.9);
   }
   const tufts = [];
@@ -905,6 +603,9 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
     shape: { height },
     site: { grow: () => null }, // no sage here: his own dead grass stands in its place
     finish,
+    mine,
+    top,
+    skin: [...hill.near.children.map((mesh) => ({ mesh })), ...angels.map((_, n) => ({ mesh: angelMesh, n }))], // what a ball marks up there (struck.js)
     /** How far under the ground the eye is, 0 to 1: how much of the sky's light, the mist and the haze is gone. */
     depth(x, y, z) {
       if (z < -56 && Math.abs(x) < 12 && y > 14 && y < 19.5) return 1; // Pell's vault
@@ -921,6 +622,7 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
       eye.x = camera.position.x;
       eye.y = camera.position.y;
       eye.z = camera.position.z;
+      hill.update(t);
       above.visible = up = seesUp(eye.x, eye.y, eye.z, camera);
       choirLight.visible = eye.y > 20 && eye.z < C.front;
       deep.visible = seesRooms(eye.x, eye.y, eye.z);
@@ -984,6 +686,7 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
       });
     },
     dispose() {
+      hill.dispose();
       rayMat.dispose();
       waterMat.dispose();
       for (const m of moonlight) m.material.dispose();

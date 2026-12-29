@@ -326,9 +326,9 @@ mine; what lives in it is his (`openShow` in `assets/models/circus/show.js`; `do
 - **The land behind** rises by `land.climb` (how steep, from west to east) and lies lower under what passes over it (`land.clear`, the ore cart's track).
 - 900 flakes fall round the eye, not under a roof. A bank of snow, the slide, the falls and the day in the pit are drawn there too.
 
-## A graveyard, a dungeon and a cathedral (`src/view/souls.js`, `frights.js`, Wade, GD, 2026-12-28; stand-ins until Virgil, AD's)
+## A graveyard, a dungeon and a cathedral (`src/view/souls.js`, `frights.js`, Wade, GD, 2026-12-28; the hill out of doors is Virgil, AD's since 2026-12-29, the rest stand-ins until his)
 
-- **What it is built of** is `src/data/souls.js`: rooms cut out of rock (`air`), pieces, lamps. The picture adds graves (instances), trees, grass, the angels, the windows of coloured glass, the shaft of moonlight, the black water.
+- **What it is built of** is `src/data/souls.js`: rooms cut out of rock (`air`), pieces, lamps. The picture adds grass, the windows of coloured glass inside, the shaft of moonlight, the black water. The church from outside, the graves, trees, angels, gate, fence and the face of the hill come from `assets/models/souls/crooked.js`; its `mine(b)` and `top(b)` say which boxes are not drawn.
 - **Drawn in three groups**: `above` (the hill), `deep` (the dungeon), `shaft` (the long stair). Which are drawn hangs on where the eye is (`seesUp`, `seesRooms`, `seesShaft`), and lamps of the other storey give no light
   there (`lit`). Before the shaft was its own, the nave drew the dungeon under its floor: 896 000 triangles, now 650 000. The worst view is 845 000 (before the open lid). 230 000 to 390 000 in the dungeon.
   From the rooms at the foot of the two stairs the hill is drawn only while the stair is in the picture and the eye can look in under its roof (2026-12-29, `upLid`, `upStair`): the first hall 501 000 to 243 000, the passages 275 000 less.

@@ -48,24 +48,26 @@ const STAND_INS = {
   //   everything he walks up to is black against the sky; a mist lies among the stones. What is under the ground has `under`.
   souls: {
     name: 'After dark',
-    sun: { azimuth: 344, height: 23, color: '#a8c8e6', power: 1.9 },
-    sky: { top: '#050d16', mid: '#0b1c2a', low: '#18323f', horizon: '#2a4a52', glow: '#5a7f86', ground: '#0a1416' },
-    clouds: { cover: 0.55, much: 0.9, lit: '#4c6470', shade: '#0a1620', rim: '#a9c4cc' },
-    fill: { sky: '#3c6484', ground: '#24343e', power: 0.62, roof: { above: 0.4, below: 0.5 } },
-    haze: { color: '#101f28', density: 0.0072 },
+    sun: { azimuth: 344, height: 23, color: '#d0e8bc', power: 1.6 },
+    sky: { top: '#0a1613', mid: '#2a463c', low: '#5f8470', horizon: '#86a68c', glow: '#5a7058', ground: '#0e1814' },
+    clouds: { cover: 0.7, much: 0.65, lit: '#6f8c7c', shade: '#1f342f', rim: '#c4d6b4' },
+    fill: { sky: '#6fa08c', ground: '#4a6456', power: 1.05, roof: { above: 0.5, below: 0.5 } },
+    haze: { color: '#1c2f28', density: 0.0062 },
     exposure: 1,
-    stars: 0.5,
+    stars: 0,
     moon: { azimuth: 344, height: 23 },
+    lamp: '#e0dc7c', // the light of every lamp in this level: pale, a little green
     air: {
-      glow: { color: '#4f7782', bright: 0.8, tight: 5, much: 0.7, thick: 0.6 },
-      shade: { dark: 0.5, size: 90, cover: 0.55, soft: 0.25, wind: [1.6, 0.6] },
-      mist: { color: '#3b5560', thick: 0.055, high: 1.1, at: 16 },
-      skim: 0.7,
-      veil: { color: '#9fc0c8', much: 0.12 },
-      eye: { much: 0.5 },
+      glow: { color: '#a4bc98', bright: 0.95, tight: 4, much: 0.15, thick: 0 },
+      shade: { dark: 0 },
+      mist: { color: '#4f6e5e', thick: 0.024, high: 1.5, at: 16.9 },
+      skim: 0.5,
+      beams: { color: '#c4dcb0', much: 0.6 },
+      veil: { color: '#c4dcb0', much: 0.1 },
+      eye: { much: 0.4 },
     },
-    under: { haze: '#04070a', density: 0.021, fill: 0.34, nave: 4.4 }, // in the crypts and the dungeon: no mist, and all of it goes black with the distance. nave: how much more of the night one sees in the cathedral
-    finish: { deep: 0.2, rich: 1.05, vignette: 0.5 },
+    under: { haze: '#060a08', density: 0.021, fill: 0.34, nave: 4.4 }, // in the crypts and the dungeon: no mist, and all of it goes black with the distance. nave: how much more of the night one sees in the cathedral
+    finish: { deep: 0.25, rich: 1.06, vignette: 0.44 },
   },
   //   lowwater: the town under the dam (Robin, 2026-12-28), after the second of Virgil, AD's three looks: the sun low behind him and
   //   still in the valley, a black storm standing over the dam. When the dam has gone the storm is there (`after`, src/view/flood.js).

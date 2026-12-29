@@ -88,7 +88,7 @@ import { installTone } from '../../assets/look/tone.js';
 import { installAir, setAir, blowAir, shadeAt } from '../../assets/look/air.js';
 import { makeBeams } from '../../assets/look/beams.js';
 import { makeFires } from '../../assets/look/fire.js';
-import { raycast } from '../sim/collide.js';
+import { raycast, rayBox } from '../sim/collide.js';
 import { struck, partsOf, madeOf } from './struck.js';
 
 /** How much the picture costs. The numbers are Wade, GD's ("mine") until measured on Robin's weakest computer. */
@@ -310,10 +310,18 @@ export function createView(canvas, opts = {}) {
   // A mark on what Virgil, AD draws in place of a box lies on what he drew. Undefined: on the box, as before. Null: the ball went into a gap.
   let beds = { of: null, parts: [] }; // the walls of rock that stand in beds (assets/models/land/walls.js), for this level
   let lime = { of: null, parts: [] }; // the pale sheets and boards the game itself lays over its walls
+  // On the hill of the crooked church the rules know earth and iron where he has set trunks and boards: there the paint alone says what a ball meets.
+  const stuff = (paint, mat) => {
+    if (!paint || !world?.souls || (mat !== 'ground' && mat !== 'iron')) return madeOf(paint, mat);
+    const as = madeOf(paint, 'stone') ?? 'stone';
+    return as === mat || as === 'adobe' ? undefined : as; // the mounds are earth
+  };
   fx.setDrawn((from, to, mat) => {
     // The paper, the panels, the stove and the beds he lays over the rooms of a house (assets/models/alpine/rooms.js).
-    const skin = level && round?.skin && mat !== 'glass' && mat !== 'horse' ? struck(round.skin, from, to, 0.12) : null;
-    if (skin) return { ...skin, made: madeOf(skin.paint, mat) };
+    // And the boards he hangs before the stone of the crooked church (assets/models/souls/crooked.js).
+    const over = round?.skin ?? world?.souls?.skin;
+    const skin = level && over && mat !== 'glass' && mat !== 'horse' ? struck(over, from, to, world?.souls ? 0.3 : 0.12) : null;
+    if (skin) return { ...skin, made: stuff(skin.paint, mat) };
     if (level && mat === 'rock') {
       if (beds.of !== world) {
         beds = { of: world, parts: [] };
@@ -344,14 +352,29 @@ export function createView(canvas, opts = {}) {
       if (over) return { ...over, made: over.deep > -0.03 ? 'adobe' : 'wood' };
     }
     if (!box || box.draw !== false) return undefined; // the game draws that one, and just as it is
-    const met = struck(partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round|rooms|court)/.test(o.name)) : [])]), from, to);
+    const met = struck([...(world?.souls?.skin ?? []), ...partsOf([yards?.group, dead?.group, town?.group, lowTown?.group, ...(level.queen ? (round?.group.children ?? []).filter((o) => /^queen:(terrace|round|rooms|court)/.test(o.name)) : [])])], from, to);
     if (met) {
-      const made = madeOf(met.paint, mat);
+      const made = stuff(met.paint, mat);
       return Math.abs(met.deep) < 0.03 && met.wide && !made ? undefined : { ...met, made }; // flat on its box, and room for the big mark: as before
     }
     const plan = PLANS[level.view.houses?.find((h) => h.id === box.building)?.plan];
     return mat === 'cloth' || YARD.has(box.prop) || (plan?.rough && plan.drawn) ? null : undefined;
   });
+  // The crooked fence: a ball goes through it, for the rules let it, and the pale it goes through keeps the hole. Between two pales: nothing. (Wade, GD)
+  let pales = { of: null, boxes: [], parts: [] };
+  const met = { axis: 0 };
+  const throughFence = (from, way, far) => {
+    if (!world?.souls?.skin) return;
+    if (pales.of !== world) pales = { of: world, boxes: level.world.boxes.filter((b) => b.see && b.mat === 'iron' && !b.building && !b.bars), parts: world.souls.skin.filter((s) => s.mesh.name === 'crooked:fence') };
+    for (const b of pales.boxes) {
+      const t = rayBox(b, ...from, ...way, far, met);
+      if (t < 0 || met.axis < 0) continue;
+      const across = Math.abs(way[met.axis]) * 2; // the pales stand in the middle of their box
+      const mid = t + (met.axis === 1 ? 0 : (met.axis ? b.z1 - b.z0 : b.x1 - b.x0) / Math.max(0.2, across));
+      const at = from.map((v, i) => v + way[i] * mid);
+      if (mid < far && struck(pales.parts, from, at, 0.3)) fx.struck({ kind: 'world', mat: 'iron', point: at, normal: way.map((v) => -v) }, way, from);
+    }
+  };
   const knives = makeKnives(scene, glowTex);
   const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle());
   const rope = makeRope(scene);
@@ -525,7 +548,7 @@ export function createView(canvas, opts = {}) {
     scene.fog = new THREE.FogExp2(def.haze.color, def.haze.density * (level.haze ?? 1));
     under = false;
     snowOn.value = level.snow ? 1 : 0;
-    for (const light of pool) light.color.set(level.snow ? '#ffd690' : '#ffb060'); // a fire on blue snow goes pink: here it is yellower
+    for (const light of pool) light.color.set(def.lamp ?? (level.snow ? '#ffd690' : '#ffb060')); // a fire on blue snow goes pink: here it is yellower
     renderer.toneMappingExposure = def.exposure * own.bright;
     for (const light of pool) light.decay = 1.8;
     if (level.lantern) pool[pool.length - 1].color.set('#ffbe78');
@@ -548,7 +571,7 @@ export function createView(canvas, opts = {}) {
     if (level.lake) level.view.props = props.filter((p) => p.kind !== 'tree'); // Virgil, AD's birches, willows and firs stand in their places
     const home = level.goal.type === 'home';
     if (home) level.view.props = props.filter((p) => !ranch.mine(p));
-    world = buildWorld(level, paint, quality, dark, signs.has, land);
+    world = buildWorld(level, paint, quality, dark, signs.has, land, houses.own);
     level.view.props = props;
     scene.add(world.group);
     town = houses.build(level.circus ? { ...level, view: { ...level.view, houses: [] } } : level); // the circus draws its houses itself
@@ -967,6 +990,7 @@ export function createView(canvas, opts = {}) {
         paper?.struck(from, way, l);
         burst(town?.struck(from, way, l, smallBy), way);
         lanterns(from, way, l);
+        throughFence(from, way, l);
       };
       // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
       // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
@@ -1029,6 +1053,7 @@ export function createView(canvas, opts = {}) {
             small?.struck(ev.origin, ev.dir, 200);
             paper?.struck(ev.origin, ev.dir, 200);
             lanterns(ev.origin, ev.dir, 200);
+            throughFence(ev.origin, ev.dir, 200);
           }
           smallBy = null;
           for (const b of [boards, lowTown]) b?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
