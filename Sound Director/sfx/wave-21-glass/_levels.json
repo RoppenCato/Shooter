@@ -1,0 +1,6 @@
+{
+  "crack_pane": { "target": -9, "max": 0.5, "even": true, "use": "`crack`: a window's first ball: the tick (0), and the crack running out through the sheet for 0.4 s. In the place of the crack_pane in wave-1-things. Placed, reach 16 m" },
+  "smash_pane": { "target": -4.5, "max": 1.6, "even": true, "use": "`smash` with kind pane, the second ball: the burst (0), the sheet comes down (0.05 to 0.4 s), it breaks on the floor (0.45 to 0.7 s), pieces to about 1.4 s. In the place of the smash_pane in wave-1-things. Placed, reach 16 m, never the same take twice running" },
+  "smash_pane_big": { "target": -3.5, "max": 2.3, "even": true, "use": "the same for a window over 2 square metres, a shop's or a hotel's: more glass, lower, the floor at 0.6 s, 2 s in all. Placed, reach 22 m" },
+  "pane_last": { "target": -17, "max": 0.5, "even": true, "use": "one last piece out of the frame: it breaks on the floor at 0, so start it as the piece LANDS. Placed at the floor under the window, reach 12 m" }
+}

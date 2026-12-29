@@ -1,0 +1,23 @@
+{
+  "name": "crack_pane",
+  "category": "wave-21-glass",
+  "gain": 0.243,
+  "use": "`crack`: a window's first ball: the tick (0), and the crack running out through the sheet for 0.4 s. In the place of the crack_pane in wave-1-things. Placed, reach 16 m",
+  "variations": [
+    {
+      "file": "crack_pane_1.wav",
+      "seconds": 0.412,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "crack_pane_2.wav",
+      "seconds": 0.357,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "crack_pane_3.wav",
+      "seconds": 0.429,
+      "peak_dbfs": -1
+    }
+  ]
+}

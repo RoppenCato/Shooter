@@ -1,0 +1,88 @@
+{
+  "about": "The wave-21-glass sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The files are stored at the \"rate\" named with each, not at 48 kHz (they hold nothing above half of it).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "crack_pane": {
+      "files": [
+        "crack_pane_1.ogg",
+        "crack_pane_2.ogg",
+        "crack_pane_3.ogg"
+      ],
+      "gain": 0.243,
+      "seconds": [
+        0.412,
+        0.357,
+        0.429
+      ],
+      "peak_ms": [
+        9,
+        9,
+        19
+      ],
+      "event": "`crack`: a window's first ball: the tick (0), and the crack running out through the sheet for 0.4 s. In the place of the crack_pane in wave-1-things. Placed, reach 16 m",
+      "rate": 48000
+    },
+    "smash_pane": {
+      "files": [
+        "smash_pane_1.ogg",
+        "smash_pane_2.ogg",
+        "smash_pane_3.ogg",
+        "smash_pane_4.ogg"
+      ],
+      "gain": 0.485,
+      "seconds": [
+        1.259,
+        1.245,
+        1.47,
+        1.451
+      ],
+      "peak_ms": [
+        14,
+        15,
+        7,
+        15
+      ],
+      "event": "`smash` with kind pane, the second ball: the burst (0), the sheet comes down (0.05 to 0.4 s), it breaks on the floor (0.45 to 0.7 s), pieces to about 1.4 s. In the place of the smash_pane in wave-1-things. Placed, reach 16 m, never the same take twice running",
+      "rate": 48000
+    },
+    "smash_pane_big": {
+      "files": [
+        "smash_pane_big_1.ogg",
+        "smash_pane_big_2.ogg"
+      ],
+      "gain": 0.513,
+      "seconds": [
+        2.025,
+        1.999
+      ],
+      "peak_ms": [
+        17,
+        9
+      ],
+      "event": "the same for a window over 2 square metres, a shop's or a hotel's: more glass, lower, the floor at 0.6 s, 2 s in all. Placed, reach 22 m",
+      "rate": 48000
+    },
+    "pane_last": {
+      "files": [
+        "pane_last_1.ogg",
+        "pane_last_2.ogg",
+        "pane_last_3.ogg"
+      ],
+      "gain": 0.08,
+      "seconds": [
+        0.356,
+        0.289,
+        0.317
+      ],
+      "peak_ms": [
+        21,
+        7,
+        9
+      ],
+      "event": "one last piece out of the frame: it breaks on the floor at 0, so start it as the piece LANDS. Placed at the floor under the window, reach 12 m",
+      "rate": 48000
+    }
+  }
+}

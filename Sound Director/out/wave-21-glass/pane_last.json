@@ -1,0 +1,23 @@
+{
+  "name": "pane_last",
+  "category": "wave-21-glass",
+  "gain": 0.08,
+  "use": "one last piece out of the frame: it breaks on the floor at 0, so start it as the piece LANDS. Placed at the floor under the window, reach 12 m",
+  "variations": [
+    {
+      "file": "pane_last_1.wav",
+      "seconds": 0.356,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pane_last_2.wav",
+      "seconds": 0.289,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "pane_last_3.wav",
+      "seconds": 0.317,
+      "peak_dbfs": -1
+    }
+  ]
+}

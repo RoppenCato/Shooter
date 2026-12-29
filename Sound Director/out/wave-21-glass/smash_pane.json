@@ -1,0 +1,28 @@
+{
+  "name": "smash_pane",
+  "category": "wave-21-glass",
+  "gain": 0.485,
+  "use": "`smash` with kind pane, the second ball: the burst (0), the sheet comes down (0.05 to 0.4 s), it breaks on the floor (0.45 to 0.7 s), pieces to about 1.4 s. In the place of the smash_pane in wave-1-things. Placed, reach 16 m, never the same take twice running",
+  "variations": [
+    {
+      "file": "smash_pane_1.wav",
+      "seconds": 1.259,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pane_2.wav",
+      "seconds": 1.245,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pane_3.wav",
+      "seconds": 1.47,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "smash_pane_4.wav",
+      "seconds": 1.451,
+      "peak_dbfs": -1
+    }
+  ]
+}
