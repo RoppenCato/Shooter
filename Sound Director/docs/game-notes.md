@@ -108,6 +108,10 @@ rules: `enemyShot` carries `mat`, what the miss struck, and the miss plays its `
 the ball's whole way, at the same gains as the player's own hits (mine, 2026-12-22: keep them the same; a ball is a
 ball). His hiss on a miss is gone.
 
+**A ball sounds like what is painted there, since 3a2b416** (Wade, GD, 2026-12-29): the picture tells the hit what is drawn where it lands (`made`), and `heard` in his `sound.js` takes that before the rules' own `mat` when it is wood, planks, roof,
+stone or iron. So the brown brick of the Canyon Queen plays `bullet_stone`, the green boards of the brewhouse at Amber Lake `bullet_wood`, the iron plates of the train's cab and the jail's front door `bullet_iron`; the harpoon and the outlaws'
+misses the same way. Lime (`adobe`) and the pane in a door (`glass`) still sound like the wall and the door under them. Mine: lime stays so; the pane takes `crack_pane` (`out\wave-1-things`), which was made for a ball that leaves the glass standing. No new file.
+
 **The people, the doors and the pickups, in the game since 1768571** (Wade, GD, 2026-12-22; 35 sounds, 96 files play): `outlaw_head`
 with the hurt or the death, started together (his ring is gone); `player_hurt` at the ear, once a step of the game;
 `player_died` instead of it on the shot that kills; `outlaw_spotted` and `outlaw_alert` placed at the man (0.4 +
