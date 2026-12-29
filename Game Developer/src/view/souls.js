@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { Batch, chill, skyLit } from './batch.js';
 import { cut, landBoxes } from '../data/land.js';
-import { GRAVES, CHURCH as C, COFFINS, LID, OPEN, G, HILL, PELL, WATER, DROWNED, HALL, MOONWELL, L as LOW } from '../data/souls.js';
+import { GRAVES, CHURCH as C, COFFINS, LID, OPEN, G, U, HILL, NAVE, PELL, WATER, DROWNED, HALL, MOONWELL, L as LOW } from '../data/souls.js';
 
 const fract = (v) => v - Math.floor(v);
 const luck = (x, y = 0, z = 0) => fract(Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453);
@@ -878,7 +878,21 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
   };
   const byLid = (x, z) => x > -18 && x < -6.5 && z > -10 && z < 13.5; // the stair under the founders' lid
   const byStair = (x, z) => Math.abs(x) < 7 && z > -22 && z < 21; // the long stair up into the nave
-  const seesUp = (x, y, z) => y > 13 || byLid(x, z) || byStair(x, z);
+  // From the rooms at the foot of the two stairs one sees up only where the eye looks in under the stair's roof: a wedge that grows with
+  // the distance, and only while the stair is in the picture. Until 2026-12-29 the first hall, and the passage beside the long stair, always
+  // drew the yard over them: 270 000 triangles nobody saw.
+  const upLid = (x, y, z) => y > U && z > -12.6 && z < LID[3] + 0.5 && Math.abs(x - (LID[0] + LID[2]) / 2) < 1.1 + Math.max(0, -3.2 - z) / 3;
+  const upStair = (x, z) => z > 0 && z < 24.3 && Math.abs(x) < 2.3 + (Math.max(0, z - 8) * 4) / 7;
+  const STAIRS = [new THREE.Box3(new THREE.Vector3(LID[0] - 0.5, U, -3.7), new THREE.Vector3(LID[2] + 0.5, G + 2, LID[3] + 0.5)), new THREE.Box3(new THREE.Vector3(-2.5, LOW, -16.5), new THREE.Vector3(2.5, NAVE + 2, 18.5))];
+  const sight = new THREE.Frustum();
+  const sees = new THREE.Matrix4();
+  let up = true; // does the eye see up out of the ground? Asked once a frame
+  const seesUp = (x, y, z, camera) => {
+    if (y > 13) return true;
+    const stair = upLid(x, y, z) ? STAIRS[0] : upStair(x, z) ? STAIRS[1] : null;
+    if (!stair) return false;
+    return stair.containsPoint(camera.position) || sight.setFromProjectionMatrix(sees.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsBox(stair);
+  };
   const seesRooms = (x, y, z) => y < LOWEST || (y < 19 && (byLid(x, z) || byStair(x, z)));
   const seesShaft = (x, y, z) => y > 19 && Math.abs(x) < 12.5 && z > -40 && z < -4;
   const seesDeep = (x, y, z) => seesRooms(x, y, z) || seesShaft(x, y, z);
@@ -900,14 +914,14 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress) {
     /** Is the eye in the cathedral, 0 to 1? The night comes in by a hundred windows: one sees how high it is. */
     nave: (x, y, z) => (y > 21 && z > C.end && z < C.front && Math.abs(x) < (z > C.cross ? 13 : z > C.choir ? C.arms : C.quire + 0.9) ? smooth(0, 3, C.front - z) : 0),
     /** Can what stands at that height be seen from where the eye is? */
-    seen: (y) => (y < LOWEST ? seesDeep(eye.x, eye.y, eye.z) : seesUp(eye.x, eye.y, eye.z)),
+    seen: (y) => (y < LOWEST ? seesDeep(eye.x, eye.y, eye.z) : up),
     /** Does that lamp light anything the eye sees? Its light would go through floors. */
     lit: (l) => Math.abs(l.y - eye.y) < (eye.y > 21 ? 13 : 7.5) && (l.y < LOWEST) === (eye.y < LOWEST),
     update(g, dt, t, camera) {
       eye.x = camera.position.x;
       eye.y = camera.position.y;
       eye.z = camera.position.z;
-      above.visible = seesUp(eye.x, eye.y, eye.z);
+      above.visible = up = seesUp(eye.x, eye.y, eye.z, camera);
       choirLight.visible = eye.y > 20 && eye.z < C.front;
       deep.visible = seesRooms(eye.x, eye.y, eye.z);
       shaft.visible = seesDeep(eye.x, eye.y, eye.z);

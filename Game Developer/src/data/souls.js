@@ -76,33 +76,22 @@ function candles(t, x, z, y, n = 3, lit = true) {
   }
   if (lit) t.lamp(x, z, y + 0.4, 'lamp', true);
 }
-function skull(t, x, y, z, turn = 0) {
-  const [s, c] = [Math.sin(turn), Math.cos(turn)];
-  t.p.trim.push({ up: true, x, y0: y + 0.05, y1: y + 0.2, z, r: 0.095, r1: 0.06, mat: 'cream', tint: BONE, sides: 7 });
-  t.trim(x + s * 0.05 - 0.05, y, z + c * 0.05 - 0.05, x + s * 0.05 + 0.05, y + 0.07, z + c * 0.05 + 0.05, 'cream', BONE);
-  for (const e of [-1, 1]) t.trim(x + s * 0.085 + c * e * 0.036 - 0.02, y + 0.085, z + c * 0.085 - s * e * 0.036 - 0.02, x + s * 0.085 + c * e * 0.036 + 0.02, y + 0.13, z + c * 0.085 - s * e * 0.036 + 0.02, 'cream', INK);
+// The dead lie where the plan says; Virgil, AD, draws them (assets/models/souls/dead.js). `turn` 0: a skull looks to +z, and the head of one who lies there is at -z.
+/** A skull. `loose`: it lies as it fell, and not in a row set by a hand. */
+function skull(t, x, y, z, turn = 0, loose = false) {
+  t.p.trim.push({ lies: 'skull', x, y, z, turn, loose });
 }
+const LIES = { n: 0, w: Math.PI / 2, s: Math.PI, e: -Math.PI / 2 };
 /** One who lies there for good: bones under a rag, the head to `head` (n, s, w, e). */
-function dead(t, x, z, y, head, rag = SHROUD) {
-  const alongZ = head === 'n' || head === 's';
-  const s = head === 'n' || head === 'w' ? -1 : 1;
-  const put = (a0, c0, a1, c1, y0, y1, mat, tint) => (alongZ ? t.trim(x + c0, y + y0, z + s * a0, x + c1, y + y1, z + s * a1, mat, tint) : t.trim(x + s * a0, y + y0, z + c0, x + s * a1, y + y1, z + c1, mat, tint));
-  put(-0.72, -0.2, 0.42, 0.2, 0, 0.11, 'cloth', rag);
-  for (let i = 0; i < 4; i++) put(0.02 + i * 0.1, -0.16, 0.06 + i * 0.1, 0.16, 0.1, 0.17, 'cream', BONE);
-  for (const c of [-0.1, 0.1]) put(-0.95, c - 0.028, -0.6, c + 0.028, 0.02, 0.08, 'cream', BONE);
-  skull(t, alongZ ? x : x + s * 0.62, y + 0.02, alongZ ? z + s * 0.62 : z, alongZ ? (s > 0 ? Math.PI : 0) : (s > 0 ? -Math.PI / 2 : Math.PI / 2));
+function dead(t, x, z, y, head, rag = SHROUD, size = 1) {
+  t.p.trim.push({ lies: 'dead', x, y, z, turn: LIES[head], tint: rag, size });
 }
-/** A box a man is buried in, lying: `lid` false leaves it open. The rules feel a plain box. */
-function coffin(t, x, z, y, axis = 'z', { lid = true, tint = EBONY, high = 0.46 } = {}) {
-  const put = (a0, w, a1, y0, y1, k = 1) => (axis === 'z' ? t.trim(x - w, y + y0, z + a0, x + w, y + y1, z + a1, 'darkWood', tint.map((v) => v * k)) : t.trim(x + a0, y + y0, z - w, x + a1, y + y1, z + w, 'darkWood', tint.map((v) => v * k)));
+/** A box a man is buried in, lying: `lid` false leaves it open, `who`: and somebody is in it. The rules feel a plain box. */
+function coffin(t, x, z, y, axis = 'z', { lid = true, tint = EBONY, high = 0.46, who = false } = {}) {
   if (axis === 'z') t.box(x - 0.36, y, z - 1.0, x + 0.36, y + high, z + 1.0, 'darkWood', 'hid');
   else t.box(x - 1.0, y, z - 0.36, x + 1.0, y + high, z + 0.36, 'darkWood', 'hid');
-  put(-1.0, 0.24, -0.62, 0, high - 0.05); // the head, the shoulders, the feet
-  put(-0.62, 0.36, 0.1, 0, high - 0.05, 1.06);
-  put(0.1, 0.29, 0.62, 0, high - 0.05);
-  put(0.62, 0.21, 1.0, 0, high - 0.05, 0.94);
-  if (lid) for (const [a0, w, a1] of [[-1.03, 0.27, -0.6], [-0.65, 0.39, 0.12], [0.08, 0.32, 0.64], [0.6, 0.24, 1.03]]) put(a0, w, a1, high - 0.05, high, 1.3);
-  else put(-0.58, 0.3, 0.08, high - 0.049, high - 0.03, 0.3);
+  t.p.trim.push({ lies: 'coffin', x, y, z, turn: axis === 'z' ? LIES.n : LIES.w, tint, lid });
+  if (who) dead(t, axis === 'z' ? x : x + 0.02, axis === 'z' ? z + 0.02 : z, y + 0.06, axis === 'z' ? 'n' : 'w', SHROUD, 0.88);
 }
 /** A tomb of stone, as high as his chest: cover that does not break. */
 function tomb(t, x, z, y, axis = 'z', tint = STONE, high = 0.95) {
@@ -133,21 +122,21 @@ function shelves(t, axis, face, out, a0, a1, y, seed, tint = OLD) {
     const at = (u, d) => (axis === 'x' ? [m + u, face + out * d] : [face + out * d, m + u]);
     if (luck < 4) {
       const [x, z] = at(0, 0.3);
-      dead(t, x, z, y + h, axis === 'x' ? (luck % 2 ? 'w' : 'e') : luck % 2 ? 'n' : 's', luck === 3 ? [0.5, 0.46, 0.4] : SHROUD);
+      dead(t, x, z, y + h, axis === 'x' ? (luck % 2 ? 'w' : 'e') : luck % 2 ? 'n' : 's', luck === 3 ? [0.5, 0.46, 0.4] : SHROUD, 0.93);
     } else if (luck < 7) {
       for (let j = 0; j < luck; j++) {
         const [x, z] = at(-0.6 + j * 0.24, 0.34 + (j % 2) * 0.08);
-        skull(t, x, y + h, z, (axis === 'x' ? (out > 0 ? 0 : Math.PI) : out > 0 ? Math.PI / 2 : -Math.PI / 2) + ((j * 3 + i) % 5 - 2) * 0.16);
+        skull(t, x, y + h, z, (axis === 'x' ? (out > 0 ? 0 : Math.PI) : out > 0 ? Math.PI / 2 : -Math.PI / 2) + ((j * 3 + i) % 5 - 2) * 0.16, true);
       }
-    } else if (luck === 7) put(m - 0.7, h, m + 0.7, h + 0.34, 0.1, 0.5, 'darkWood', EBONY);
+    } else if (luck === 7) {
+      const [x, z] = at(0, 0.3);
+      t.p.trim.push({ lies: 'coffin', x, y: y + h, z, turn: axis === 'x' ? LIES.w : LIES.n, tint: EBONY, size: 0.72 }); // a small one
+    }
   }
 }
-/** A heap of skulls against a wall. */
-function heap(t, x, z, y, wide, seed) {
-  for (let r = 0; r < 4; r++) for (let i = 0; i < wide * 4 - r * 2; i++) {
-    const u = (i - (wide * 4 - r * 2 - 1) / 2) * 0.24;
-    skull(t, x + u + ((i * 5 + r + seed) % 3) * 0.03, y + r * 0.17, z + ((i * 3 + seed) % 4) * 0.06, ((i * 7 + r * 3 + seed) % 7 - 3) * 0.2);
-  }
+/** A heap of skulls against a wall, `look`: the way it faces (n or s). */
+function heap(t, x, z, y, wide, seed, look = 's') {
+  t.p.trim.push({ lies: 'heap', x, y, z: look === 's' ? z : z + 0.08, turn: look === 's' ? 0 : Math.PI, wide, seed });
   t.box(x - wide / 2, y, z - 0.16, x + wide / 2, y + 0.75, z + 0.34, 'cream', 'hid');
 }
 /** A pillar of the dungeon: square, on a foot, with a head that spreads to the vault. */
@@ -307,8 +296,8 @@ const under = plan('The crypts and the dungeon', [1, 1, 1], { coat: null }, (t) 
   brazier(t, -8.2, -11.4, U);
   coffin(t, -15.6, -5.6, U, 'z');
   coffin(t, -15.6, -5.6, U + 0.46, 'z', { tint: WOOD });
-  coffin(t, -14.2, -11.2, U, 'x', { lid: false });
-  heap(t, -9.4, -4.0, U, 2.2, 1);
+  coffin(t, -14.2, -11.2, U, 'x', { lid: false, who: true });
+  heap(t, -9.4, -4.0, U, 2.2, 1, 'n');
   // West: the gallery of the monks, the dead three deep in both walls.
   air(-42, -10.8, -17, -6.2, U, 3.1);
   shelves(t, 'x', -10.8, 1, -34.4, -17.6, U, 1);
@@ -347,7 +336,7 @@ const under = plan('The crypts and the dungeon', [1, 1, 1], { coat: null }, (t) 
   shelves(t, 'x', -54.0, 1, -21.4, -8.6, U, 8);
   air(-8, -59, 8, -46, U, 3.8, 'hall');
   for (const [x, z, a, n] of [[-6.6, -57.6, 'z', 3], [-5.0, -57.6, 'z', 2], [6.4, -48.6, 'z', 3], [2.6, -57.9, 'x', 2]]) for (let i = 0; i < n; i++) coffin(t, x, z, U + i * 0.46, a, { tint: i % 2 ? WOOD : EBONY });
-  coffin(t, 2.0, -52.6, U, 'x', { lid: false, tint: WOOD });
+  coffin(t, 2.0, -52.6, U, 'x', { lid: false, who: true, tint: WOOD });
   t.thing('worktable', -2.4, -53.0, U);
   t.thing('lamp', -2.9, -53.1, U + 0.88);
   t.thing('stool', -2.2, -51.9, U);
@@ -459,7 +448,7 @@ const under = plan('The crypts and the dungeon', [1, 1, 1], { coat: null }, (t) 
     t.pole(x, L + y, L + y + 0.08, z, 0.55, 'iron', IRON);
     t.pole(x, L + y + 1.9, L + y + 2.05, z, 0.55, 'iron', IRON, 0.12);
     for (let i = 0; i < 9; i++) t.trim(x + Math.cos(i * 0.698) * 0.52 - 0.015, L + y, z + Math.sin(i * 0.698) * 0.52 - 0.015, x + Math.cos(i * 0.698) * 0.52 + 0.015, L + y + 1.95, z + Math.sin(i * 0.698) * 0.52 + 0.015, 'iron', IRON);
-    skull(t, x + 0.1, L + y + 0.5, z, 1);
+    skull(t, x + 0.1, L + y + 0.5, z, 1, true);
     t.trim(x - 0.18, L + y + 0.08, z - 0.16, x + 0.16, L + y + 0.5, z + 0.14, 'cloth', [0.44, 0.42, 0.38]);
   }
   brazier(t, -1.0, -24.0, L);

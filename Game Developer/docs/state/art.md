@@ -772,6 +772,10 @@ only: no doorway is narrower for a man. Two rows of posts (the lower station, th
 three places and through the scope, no hole. The pale line at the height of the eye under All Souls is gone (`air.js`). Counted by Wade, GD, dots that jump when the eye turns 0.03 degrees, before and after: a door in the snow 45 100 to 9 700, All Souls' lodge 6 700 to 400,
 the assay office 12 100 to 4 800; what is left are plain edges between light and dark. Twelve doors seen open in their new frames. His `tools/faces.test.js` finds such places. Picture: 260.
 
+**The dead under All Souls** (Virgil, AD, 2026-12-29, commit 089b8a5; `assets/models/souls/dead.js`, `NOTES-dead.md`): skulls, those who lie in their shrouds, coffins and two heaps, in place of my blocks. They belong to none of the three looks Robin has still to
+pick from. The plan says where: `t.p.trim.push({ lies: 'skull' | 'dead' | 'coffin' | 'heap', x, y, z, turn, tint, .. })`, in any level. Drawn within 46 m; within about 15 m in the near form, and the change from the one to the other moves at most 9 dots of 518 000 (82
+changes on three walks). The rules' data of the level are the same to the letter, so nothing that stops a man or a ball has moved. Pictures: 261, 262. Still a plain plank: the lid beside the empty coffin at x 25.
+
 **Over budget today:** Bitter Wells draws 0.98 to 1.23 million triangles in the views of 2026-12-27 (the
 budget is 900 000; Virgil, AD counted 1.01 to 1.2 with his drops in, and 1.12 to 1.32 before them). Asked of
 him the same day to look for the rest.

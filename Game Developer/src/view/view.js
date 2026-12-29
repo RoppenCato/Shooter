@@ -77,6 +77,7 @@ import SIGNS from '../../assets/models/signs/signs.json';
 import SIGN_PLACES from '../../assets/models/signs/places.js';
 import { makeLow } from '../../assets/models/low/low.js';
 import { makeYard } from '../../assets/models/yard/yard.js';
+import { makeDead } from '../../assets/models/souls/dead.js';
 import lowSheet from '../../assets/models/low/low.webp?url';
 import LOW from '../../assets/models/low/low.json';
 import { LOWWATER } from '../data/lowwater.js';
@@ -274,6 +275,8 @@ export function createView(canvas, opts = {}) {
   let lowTown = null;
   const yard = makeYard({ skyLit, paint: houses.own }); // wagons, wells, tents and what else stands about, in every level (Virgil, AD)
   let yards = null;
+  const lying = makeDead({ dress: skyLit }); // the skulls, the dead and the coffins (Virgil, AD)
+  let dead = null;
   let flood = null; // the dam and its water, in a level that has them (src/view/flood.js)
   let rack = []; // what hangs on the wall in his house
   const loose = makeLoose(scene, houses.furniture);
@@ -438,6 +441,7 @@ export function createView(canvas, opts = {}) {
       if (boards) boards.dispose();
       if (lowTown) { lowTown.dispose(); lowTown = null; }
       if (yards) { scene.remove(yards.group); yards.dispose(); yards = null; }
+      if (dead) { scene.remove(dead.group); dead.dispose(); dead = null; }
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
       if (grand) { scene.remove(grand.group); grand.dispose?.(); grand = null; }
       if (paper) { scene.remove(paper.group); paper.dispose(); paper = null; }
@@ -526,6 +530,8 @@ export function createView(canvas, opts = {}) {
     scene.add(boards.group);
     yards = yard.build(level, { sky: probe, dark }); // null where nothing of it stands
     if (yards) scene.add(yards.group);
+    dead = lying.build(level, PLANS, { sky: probe }); // null where nobody lies
+    if (dead) scene.add(dead.group);
     lowTown = low.build(level, { sky: probe }); // null in every level without its houses
     if (lowTown) {
       lowTown.on = boards.on;
@@ -1123,6 +1129,7 @@ export function createView(canvas, opts = {}) {
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
       lowTown?.update(g, dt, t, camera.position);
+      dead?.update(camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
       grand?.update?.(g, alpha, dt, t, camera.position);
       small.update(dt, t, camera.position, g ? { x: p.px + (p.x - p.px) * alpha, y: p.py + (p.y - p.py) * alpha, z: p.pz + (p.z - p.pz) * alpha } : undefined);
