@@ -5,6 +5,7 @@
 import { mine } from '../../assets/models/queen/queen.js';
 import { coatOf } from '../../assets/models/land/coats.js';
 import { buildCliffs } from '../../assets/models/land/cliffs.js';
+import { carveMesas } from '../../assets/models/land/mesas.js';
 import { faceDepths } from '../../assets/models/souls/depths.js';
 import depthWall from '../../assets/models/souls/wall.webp?url';
 import depthFloor from '../../assets/models/souls/floor.webp?url';
@@ -20,7 +21,7 @@ import { YARD } from '../../assets/models/yard/yard.js';
 import { signTexture, grassTexture } from './paint.js';
 import { blockedAt, raycast } from '../sim/collide.js';
 import { makeRng, next, range, hash } from '../sim/rand.js';
-import { PALETTE } from '../data/skies.js';
+import { PALETTE, SKIES } from '../data/skies.js';
 import { digOut } from './diggings.js';
 import { buildTrain, carCoat, drawTrim } from './train.js';
 import { buildSouls } from './souls.js';
@@ -853,7 +854,7 @@ function buildMesas(level, place = null) {
   g.computeVertexNormals();
   const mesh = new THREE.Mesh(g, stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })));
   mesh.name = 'mesas';
-  return mesh;
+  return carveMesas(mesh, SKIES[level.sky]); // their shape and paint are Virgil, AD's
 }
 
 /** A house's own metres to the world's, as src/sim/level.js turns it. */
