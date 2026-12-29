@@ -425,6 +425,7 @@ export function makeFx(scene, quality) {
    */
   function impact(h, fly = null, from = null) {
     if (h.kind === 'world') {
+      if (h.mat === 'edge') return; // the unseen wall round a level: no hole in the sky
       let nrm = h.normal;
       let p = h.point;
       const stays = !h.broke;

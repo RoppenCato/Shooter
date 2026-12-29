@@ -91,6 +91,6 @@ export function makeRoad({ skyLit, paint, ground, land, lamps = [] }) {
   const part = (x, z) => (z > 81 ? 0 : x < -30 && z > 60 ? 1 : x < -4 && z > 62 ? 2 : z > 70.4 ? 3 : z > 47 ? 4 : z > 24 ? 5 : 6);
   b.lay(part); for (const o of b.group.children) { const c = o.geometry.boundingBox?.getCenter(o.position.clone()) ?? o.geometry.boundingSphere.center; o.userData.part = o.name.endsWith('green') ? null : names[part(c.x, c.z)]; }
   return { group: b.group,
-    update(eye) { b.group.visible = eye.z > -34 && eye.z < 125; for (const o of b.group.children) o.visible = !o.userData.part || PARTS[o.userData.part](eye); },
+    update(eye) { b.group.visible = eye.z > -34 && eye.z < 125 && !(eye.z < 17 && eye.y < 19); /* nor from the tunnels under the forecourt */ for (const o of b.group.children) o.visible = !o.userData.part || PARTS[o.userData.part](eye); },
     dispose: b.dispose };
 }

@@ -5,7 +5,7 @@ import { PI, TAU, sin, cos, abs, min, max, hypot, some, lerp, acos } from './bit
 
 const BIRCH = ['#a07c3e', '#dcb050', '#ffe08c'], WILLOW = ['#3f5c4c', '#74905a', '#b9c67e'], FIR = ['#1d403f', '#2c5a50', '#4a7d66'], BARK = '#ddd8d0', MARK = '#4c4a52', OLD = '#5d5350';
 /** Triangles with a colour at each corner, as the game's fill light wants them. */
-class Leaf {
+export class Leaf {
   constructor(T) { this.T = T; this.p = []; this.n = []; this.c = []; this.s = []; this.k = {}; }
   col(h) { return (this.k[h] ??= new this.T.Color(h)); }
   tri(a, b, c, d, k, sky = 0.8) { for (const q of [a, b, c]) { this.p.push(...q); this.n.push(...d); this.c.push(k.r, k.g, k.b); this.s.push(sky); } }
@@ -50,7 +50,7 @@ function reeds(T) {
 }
 
 /** A tuft of bank grass, broad flat blades. */
-function tuft(T) { const l = new Leaf(T); for (let i = 0; i < 9; i++) { const a = some(i, 13) * TAU, r = 0.36 * some(i, 14), h = 0.15 + 0.24 * some(i, 15), b = some(i, 16) * TAU, k = 0.06 + 0.2 * some(i, 17), w = 0.026 + 0.016 * some(i, 18), x = cos(a) * r, z = sin(a) * r, s = [-sin(b) * w, cos(b) * w], M = [x + cos(b) * k * 0.35, h * 0.6, z + sin(b) * k * 0.35], E = [x + cos(b) * k, h, z + sin(b) * k], c = l.col(['#3b6c5e', '#508468', '#77a173'][i % 3]), d = [cos(b) * 0.3, 0.95, sin(b) * 0.3], A = [x - s[0], -0.06, z - s[1]], B = [x + s[0], -0.06, z + s[1]], C1 = [M[0] + s[0] * 0.8, M[1], M[2] + s[1] * 0.8], D1 = [M[0] - s[0] * 0.8, M[1], M[2] - s[1] * 0.8]; l.tri(A, B, C1, d, c, 0.7); l.tri(A, C1, D1, d, c, 0.8); l.tri(D1, C1, E, d, c, 1); } return l.done(); }
+export function tuft(T) { const l = new Leaf(T); for (let i = 0; i < 9; i++) { const a = some(i, 13) * TAU, r = 0.36 * some(i, 14), h = 0.15 + 0.24 * some(i, 15), b = some(i, 16) * TAU, k = 0.06 + 0.2 * some(i, 17), w = 0.026 + 0.016 * some(i, 18), x = cos(a) * r, z = sin(a) * r, s = [-sin(b) * w, cos(b) * w], M = [x + cos(b) * k * 0.35, h * 0.6, z + sin(b) * k * 0.35], E = [x + cos(b) * k, h, z + sin(b) * k], c = l.col(['#3b6c5e', '#508468', '#77a173'][i % 3]), d = [cos(b) * 0.3, 0.95, sin(b) * 0.3], A = [x - s[0], -0.06, z - s[1]], B = [x + s[0], -0.06, z + s[1]], C1 = [M[0] + s[0] * 0.8, M[1], M[2] + s[1] * 0.8], D1 = [M[0] - s[0] * 0.8, M[1], M[2] - s[1] * 0.8]; l.tri(A, B, C1, d, c, 0.7); l.tri(A, C1, D1, d, c, 0.8); l.tri(D1, C1, E, d, c, 1); } return l.done(); }
 
 /** Which kind stands at a place: willows by the water, firs behind the houses and on the hill, birches everywhere else. */
 export function kindOf(x, z, y, C, wet) { const by = [0, 1, 2, 3, 4, 5, 6, 7].some((i) => wet(x + sin((i * PI) / 4) * 6, z + cos((i * PI) / 4) * 6)); const back = min(x - C.box[0], C.box[2] - x, z - C.box[1], C.box[3] - z) < 13; return by && some(x, z) > 0.45 ? 'willow' : (back && !by) || (y > 5.5 && some(z, x) > 0.4) || (!by && some(z, x) > 0.84) ? 'fir' : 'birch'; }

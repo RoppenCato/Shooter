@@ -206,6 +206,18 @@ const rail = (r, y) => {
   built.push(slab(r, y, y + 1.0, 'wood', { how: 'rail' }));
   built.push(slab(r, y + 1.0, y + 1.7, 'wood', { how: 'air' }));
 };
+// The bluff goes on over its pieces: as high as Virgil, AD draws it (assets/models/lake/bluff.js; the lowest of the edge over each
+// piece, measured in the page: west from the north, then south from the west) it is rock that stops a ball and takes a mark, and over
+// that nothing but a stop for a man. Before, one crate at the lowest piece (2 m) and he stood inside the hill (Wade, GD, mine).
+const CROWN = [
+  13.9, 14.7, 13.3, 12.7, 12.9, 11.3, 11.3, 10.7, 10.7, 11.9, 11.3, 11.5, 12.1, 10.9, 10.7, 11.7, 11.7, 11.9, 13.3, 10.5, 9.5, 10.3, 8.7, 8.1, 10.1, 12.9, 11,
+  10.3, 10.1, 10.1, 11.3, 13.3, 11.3, 10.7, 10.9, 11.3, 9.7, 9.3, 10.9, 12.1, 12.1, 13.3, 12.3, 9.3, 9.1, 9.1, 10.3, 12.1, 12.7, 10.1, 9.9, 9.9, 0,
+];
+for (const [i, k] of land.rock.entries()) {
+  const crown = Math.max(k.top, CROWN[i] ?? 0);
+  if (crown > k.top) built.push(slab(k.rect, k.top, crown, 'rock', { how: 'hid' }));
+  built.push(slab(k.rect, crown, 18, 'edge', { how: 'air' }));
+}
 rail([36, -12.1, 42, -12], HILL);
 rail([46, -12.1, BREW[0] - BX, -12], HILL);
 rail([BREW[0] + BX, -12.1, 78, -12], HILL);

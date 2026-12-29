@@ -164,6 +164,8 @@ date. A number he has not judged is marked "pending".
     window showed the sky. Rule: list everything a change leaves out, and check that the switch puts each of it back; what it does not is put back by hand. And a test that finds nothing is first shown something it must find.
 41. **An old page does not stay old.** To compare, one page was opened before the new files went in. What the game loads only when a level opens (the lake's water) came in new there too, so new was compared with new, and "no difference" was a wrong answer.
     Rule: before believing a comparison, ask the page itself which version it runs; or put both versions in one page and switch between them.
+42. **A wall must be as high as it looks.** The bluff round Amber Lake was drawn four metres high and was two in the rules: with one crate one stood inside the hill, and a shot at its upper half left nothing. Nobody saw it, because the picture looked shut.
+    Rule: wherever the picture is higher than the rules, shoot at the top of it and climb it with a crate (`work/low.js` finds every rock that low within reach); and a check that finds nothing is run once on the version that had the fault.
 
 ## Harvested
 
@@ -183,3 +185,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-29: lesson 39, from the lighter plaza (the template's mistake 137).
 - 2026-12-29: lesson 40, from what stands behind a house (the template's mistake 138).
 - 2026-12-29: lesson 41, from Amber Lake's shore (the template's mistake 139).
+- 2026-12-29: lesson 42, from Amber Lake's bluff (the template's mistake 140).

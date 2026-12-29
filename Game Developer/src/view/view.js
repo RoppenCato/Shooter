@@ -306,7 +306,16 @@ export function createView(canvas, opts = {}) {
         beds = { of: world, parts: [] };
         world?.group.traverse((o) => { if (o.isMesh && o.name.startsWith('batch:bedrock')) beds.parts.push({ mesh: o }); });
       }
-      return (beds.parts.length && struck(beds.parts, from, to, 0.35)) || undefined;
+      if (!beds.parts.length) return undefined;
+      const stone = struck(beds.parts, from, to, 0.35);
+      if (stone) return stone;
+      // The upper part of a bluff leans back from the plain wall the rules have (`CROWN` in a level's data): the mark goes on to the stone
+      // he sees behind it, and over the edge, where there is only sky, there is none.
+      const l = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
+      const [ux, uy, uz] = [(to[0] - from[0]) / l, (to[1] - from[1]) / l, (to[2] - from[2]) / l];
+      const wall = raycast(level.world, to[0] - ux * 0.05, to[1] - uy * 0.05, to[2] - uz * 0.05, ux, uy, uz, 0.1, true)?.box;
+      if (wall?.draw !== false || wall.prop || wall.building) return undefined;
+      return struck(beds.parts, from, to, 4) ?? (wall.land ? undefined : null);
     }
     if (!level || UNSHAPED.has(mat)) return undefined;
     const [dx, dy, dz] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
