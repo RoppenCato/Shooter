@@ -64,7 +64,10 @@ function showFrom(plan, rooms) {
   doors(plan).forEach((o, i) => { if (/^(glazed|grand)$/.test(o.leaf)) glass.add(i); }); const books = plan.doors.findIndex((o) => o.id === 'bookcase'), chute = plan.hatches.findIndex((q) => q.id === 'coal'), front = plan.doors.map((o, i) => [o, i]).filter(([o]) => Math.abs(o.x) < 2 && o.z > 12).map(([, i]) => i);
   for (const w of plan.walls) for (const h of w.holes) { if (h.glass || w.y0 > 12) continue; const y = h.y0 + 0.4, p = (s) => (w.axis === 'x' ? at(h.at, y, w.c + s * 0.35) : at(w.c + s * 0.35, y, h.at)), q = w.axis === 'x' ? [h.at, w.c] : [w.c, h.at], d = h.door ? plan.doors.findIndex((o) => Math.abs(o.x - q[0]) < 0.05 && Math.abs(o.z - q[1]) < 0.05 && Math.abs(o.y - h.y0) < 0.05) : -1; add(name(p(-1)), name(p(1)), h.door ? (d < 0 ? null : d) : null, undefined, [...q, h.y0]); }
   plan.hatches.forEach((q, i) => add(name(at(q.x, q.y - 1, q.z)), name(at(q.x, q.y + 1, q.z)), null, i, [q.x, q.z, q.y]));
+  const hidden = plan.doors.filter((o) => o.kind === 'secret' && o.y < -1).map((o) => (Math.abs(o.z) > 12 ? { at: o.x, end: o.z, k: 'z' } : { at: o.z, end: o.x, k: 'x' })); // the cellar's hidden doors, each at the end of a tunnel
   return (x, y, z, d, here, open, lid) => {
+    // under the garden, in a tunnel: of the house only the cellar, and that only in line with one of its doors
+    if (!here && y < -0.6 && z > -42.5 && z < 39 && Math.abs(x) < 50) return new Set(hidden.some((o) => { const [u, v] = o.k === 'z' ? [x, z] : [z, x]; return Math.abs(u - o.at) < 1.6 && v * o.end > 0 && Math.abs(v) > Math.abs(o.end) - 1.2; }) ? ['f0', 'f0v', 'f0e'] : []);
     const S = new Set(['out', 'back', 'far1', 'far2', 'far3', 'far4', 'far5', 'far6', 'far7']); if (z > 12.9 && y < 8) S.delete('back'); if (d > 9) { if (d < 45 && z > 12 && front.some((i) => open(i))) S.add('hall'); return S; }
     if (!here) { S.add('core'); if (y > 12.3) { S.add('hall'); S.add('tow'); S.delete('far6'); return S; }
       // behind the house: the wings to left and right; of the great house only what its back windows show from below
