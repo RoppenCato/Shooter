@@ -160,6 +160,8 @@ date. A number he has not judged is marked "pending".
     by a list each level keeps by hand; and a check in the page writes down which sounds really play.
 39. **The first load is the only one the player sees.** Thinned flowerpots were drawn from a picture made before they were in it: gone on a first visit, there again as soon as a level had been loaded twice, which is how the studio looks at things. Rule: a check of
     what is seen begins on a fresh page, in the level it is about; and old against new, the same place, dot by dot, finds what the eye calls "the same".
+40. **A switch to compare shows only what it switches.** Art was left out behind the houses, with a switch that puts it back; 843 pictures with and without were the same. Two changes of the same drop did not hang on the switch (the hotel's upper halls, the inner doors), and there a stair
+    window showed the sky. Rule: list everything a change leaves out, and check that the switch puts each of it back; what it does not is put back by hand. And a test that finds nothing is first shown something it must find.
 
 ## Harvested
 
@@ -177,3 +179,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-28: lesson 36 and the weapons' table, from the round through the levels and weapons (the template's mistakes 134 and 135).
 - 2026-12-29: lesson 38, from the boots on stone (the template's mistake 136).
 - 2026-12-29: lesson 39, from the lighter plaza (the template's mistake 137).
+- 2026-12-29: lesson 40, from what stands behind a house (the template's mistake 138).

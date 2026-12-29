@@ -782,10 +782,11 @@ a level opens on a fresh page; until then the brewery is dark, so wait before ju
 
 **What stands behind a house is not drawn** (Virgil, AD, 2026-12-29, commit dc69841; `assets/models/houses/behind.js`, `houses.js`, `houses/NOTES-behind.md`): a house whose four walls are closed hides what lies wholly behind it, and from inside only what shows
 through a window, an open door or a hatch is drawn. Its shadow stays. `shadowPass` gets the camera, `makeHouses` the list `others`: **a new group that may stand behind a house goes into that list** (`src/view/view.js`). In every door leaf a thin dark board.
-`dev.view.town.all = true` leaves nothing out, to compare. Checked by Wade, GD: 744 views in eight levels with every door open and 89 with them shut, nothing missing; and in seven levels nobody with a clear shot fired from outside the picture (76 shots).
+`dev.view.town.all = true` leaves nothing out, to compare. Checked by Wade, GD: 754 views in eight levels with every door open and 89 in Bitter Wells with them shut: what differed was moving (the train) or a shadow drawn anew, nothing was missing; and in seven levels nobody with a clear shot fired from outside the picture (76 shots).
+The switch does not cover the hotel's upper halls and inner doors, left out from the street: put back by hand, 32 of 282 views round the hotel differ, by 1 071 dots of 518 400 at the most. In two narrow stair windows at the back one sees the sky where the hall was (open, with Virgil, AD).
 A man behind the painted windows of a far floor, or seen through a whole house in at one window and out at another, is not drawn; he was not to be seen before either. Picture: 265.
 
-**The 900 000:** in front of the hotel in Bitter Wells 798 000 to 857 000 (was 958 000 to 996 000 the same day), the hotel's third floor 648 000 (1 084 000). Still over it: the third floor's north windows (-5.2, -19) 1 040 000, the paper circus at (24.8, -164.4)
+**The 900 000:** in front of the hotel in Bitter Wells 798 000 to 857 000 (984 000 to 1 026 000 before the drop), the hotel's third floor (10.2, -12.3) 648 000 (1 084 000 with the switch on). Still over it: the third floor's north windows (-5.2, -19) 1 040 000, the paper circus at (24.8, -164.4)
 looking south 1 014 000, the Canyon Queen at (-0.6, -53.3) looking south 907 000 (the last two counted by Virgil, AD).
 
 **Open, with Virgil, AD:** in Amber Lake's brewhouse, malthouse, engine house and cooperage the ground floor is drawn twice at the same height (seven rooms): stripes in the lamplight. The plan's thin stone floor (`src/data/lake.js`) and the room's own floor (`assets/models/lake/kit.js`).
