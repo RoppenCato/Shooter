@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { buildHand, poseHand, mixPose, aimArm, handMaterials } from './hands.js';
 import { elbowFor, shoulderOf } from './armbend.js';
-import { MM, DEG, V, K, EASE, clamp, mix, add3, turnQ, poseClip } from './arms-kit.js';
+import { MM, DEG, V, K, EASE, clamp, mix, add3, turnQ, poseClip, pinchFrame } from './arms-kit.js';
 import { GRIP, HOLD, THUMB, REACH, PINCH, LEFT, SPARES, gripFrame } from './sixgun.js';
 
 export { LEFT, PINCH, REACH };
@@ -106,6 +106,10 @@ function place(rig, side, spec, s) {
     return { p, q: q.multiply(h.hold), pose, on: 1 };
   }
   if (spec.eye) return { p: V(...spec.eye), q: turnQ(...spec.q), pose: spec.pose, on: 0 };
+  if (spec.pinch) { // holding a round in line with a part that moves (the lower barrel of the nine-shooter): the part `on`, the pinch in its own mm; off: further along, in the same
+    const node = rig.halves[spec.of][spec.on], [q0, w0] = pinchFrame(side, spec.pinch), p = V(), q = new THREE.Quaternion(); node.updateWorldMatrix(true, false); node.matrixWorld.clone().multiply(new THREE.Matrix4().compose(w0.add(V(...(spec.off ?? [0, 0, 0]))).multiplyScalar(MM), q0, V(1, 1, 1))).decompose(p, q, V());
+    return { p, q, pose: spec.pose, on: 0 };
+  }
   // at the gate of a gun: the round between thumb and finger stands behind the channel, in line with it, and the hand is turned round it
   const h = rig.halves[spec.of], m = side === 'L' ? 1 : -1, wayS = own(side, WAY), headS = own(side, HEAD), gunQ = h.gun.getWorldQuaternion(new THREE.Quaternion()), bore = V(0, 0, 1).applyQuaternion(gunQ), IN = goIn(h.spec), L = h.spec.long;
   const seat = h.marks.mouth.getWorldPosition(V()), q = new THREE.Quaternion().setFromUnitVectors(wayS, bore), palm = V(0, -1, 0).applyQuaternion(q).projectOnPlane(bore).normalize(), eye = rig.eye.clone().sub(seat).projectOnPlane(bore).normalize();

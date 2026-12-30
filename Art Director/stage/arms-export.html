@@ -77,7 +77,7 @@ const data = { materials: {}, triangles: 0, points: 0, light: {}, paint: {} };
 const plain = (steps) => { const t = stepRamp(steps, 0.012, 64).image.data; return Array.from({ length: 64 }, (_, i) => { const [r, g, b] = [0, 1, 2].map((k) => (t[i * 4 + k] / 255) ** 2); return Math.round((0.35 * r + 0.5 * g + 0.15 * b) * 1000) / 1000; }); };
 const pictures = new Map();
 /** A picture as the file carries it: no bigger than it must be, colour only. */
-function picture(tex) { if (!pictures.has(tex)) { const t = tex.clone(); t.userData = { mimeType: 'image/jpeg' }; pictures.set(tex, t); } return pictures.get(tex); }
+function picture(tex) { if (!pictures.has(tex)) { const t = tex.clone(); t.userData = { mimeType: (def.made ?? '') >= '2026-12-30' ? 'image/webp' : 'image/jpeg' }; pictures.set(tex, t); } return pictures.get(tex); }
 for (const [name, list] of groups) {
   const geo = mergeVertices(mergeGeometries(list, false), 1e-5), from = paints[name], isSoft = name === 'skin';
   geo.computeBoundingSphere(); if (!isSoft) { geo.computeBoundingBox(); box.union(geo.boundingBox); }
@@ -105,7 +105,7 @@ function thin(t, v, eps) {
   }
   return keep;
 }
-const clips = [];
+const clips = [], EPS = (def.made ?? '') >= '2026-12-30' ? 4 : 1; // the nine of 2026-12-30: a file half as big, keys within 0.08 mm and a twentieth of a degree
 data.clips = {};
 for (const name of Object.keys(CLIPS)) {
   const c = CLIPS[name], fps = c.loop ? 60 : 120, n = Math.max(2, Math.round(c.len * fps)), times = Array.from({ length: n + 1 }, (_, i) => (i * c.len) / n);
@@ -125,7 +125,7 @@ for (const name of Object.keys(CLIPS)) {
     for (const [key, Track, eps, bind] of [['p', THREE.VectorKeyframeTrack, 1e-6, rest[k].p], ['q', THREE.QuaternionKeyframeTrack, 1e-6, rest[k].q], ['s', THREE.VectorKeyframeTrack, 1e-6, rest[k].s]]) {
       const still = r[key].every((v) => same(v, r[key][0], eps));
       if (still && (same(r[key][0], bind, eps) || same(r[key][0].map((v) => -v), bind, eps))) continue; // it never leaves where the file rests: no need to say so
-      const prop = key === 'p' ? 'position' : key === 'q' ? 'quaternion' : 'scale', kept = still ? null : thin(times, r[key], key === 'p' ? 2e-5 : key === 'q' ? 1e-4 : 1e-3);
+      const prop = key === 'p' ? 'position' : key === 'q' ? 'quaternion' : 'scale', kept = still ? null : thin(times, r[key], key === 'p' ? 2e-5 * EPS : key === 'q' ? 1e-4 * EPS : 1e-3);
       const tt = still ? [0, c.len] : kept.map((i) => times[i]), vv = still ? [r[key][0], r[key][0]] : kept.map((i) => r[key][i]);
       tracks.push(new Track(`${nd.uuid}.${prop}`, tt, vv.flat()));
     }

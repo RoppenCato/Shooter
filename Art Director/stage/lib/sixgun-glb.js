@@ -15,8 +15,8 @@ export async function buildGun(o = {}) {
     actions[c.name] = a;
   }
   // the hand's picture is only in the six-shooter's file (2026-12-24); the other guns borrow it
-  let hand = null; root.traverse((n) => { if (n.isSkinnedMesh && n.material.name === 'skin' && !n.material.map) hand = n.material; });
-  if (hand) (await new GLTFLoader().loadAsync('/out/six-shooter/six-shooter.glb')).scene.traverse((n) => { if (n.isSkinnedMesh && n.material.name === 'skin') hand.map = n.material.map; });
+  let hand = null, bare = null; root.traverse((n) => { if (n.isSkinnedMesh && n.material.name === 'skin' && !n.material.map) { hand = n.material; if (n.geometry.attributes.position.count === 3) bare = n; } }); // bare: from 2026-12-30 the hands' points are only there too
+  if (hand) (await new GLTFLoader().loadAsync('/out/six-shooter/six-shooter.glb')).scene.traverse((n) => { if (n.isSkinnedMesh && n.material.name === 'skin') { hand.map = n.material.map; if (bare) bare.geometry = n.geometry; } });
   root.traverse((n) => {
     if (!n.isSkinnedMesh) return;
     n.frustumCulled = false;
