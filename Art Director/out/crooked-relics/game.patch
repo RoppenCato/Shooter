@@ -1,0 +1,22 @@
+diff --git a/src/view/souls.js b/src/view/souls.js
+index 761ec7e..373c05a 100644
+--- a/src/view/souls.js
++++ b/src/view/souls.js
+@@ -491,2 +491,4 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+     skin: [...[...hill.near.children, ...hill.within.children.filter((o) => o.geometry.attributes.still && !o.isInstancedMesh)].map((mesh) => ({ mesh })), ...angels.map((_, n) => ({ mesh: angelMesh, n }))], // what a ball marks up there (struck.js)
++    /** A ball that flies through the church: the candles it touches go out, the others near it duck. */
++    shot: (from, to) => hill.shot(from, to),
+     /** How far behind the rules' box a ball may find his paint: between two trunks of a pier a good hand, and under the church's roof, which is open to its beams, as far as the ridge. */
+@@ -509,3 +511,3 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
+       eye.z = camera.position.z;
+-      hill.update(t);
++      hill.update(t, eye, g);
+       above.visible = up = seesUp(eye.x, eye.y, eye.z, camera);
+diff --git a/src/view/view.js b/src/view/view.js
+index 6886104..dc2c05d 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -321,2 +321,3 @@ export function createView(canvas, opts = {}) {
+     // And the boards he hangs before the stone of the crooked church (assets/models/souls/crooked.js).
++    world?.souls?.shot(from, to);
+     const over = round?.skin ?? world?.souls?.skin;
