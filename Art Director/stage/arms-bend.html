@@ -12,7 +12,8 @@ import { log, done, query } from './lib/boot.js';
 import { ARMS } from './lib/arms.js';
 import * as KIT from './lib/arms-kit.js';
 import * as SIX from './lib/sixgun.js';
-import { bendOf, elbowFor, shoulderOf } from './lib/armbend.js';
+import { bendOf, elbowFor as elbowIn, shoulderOf, frameOf } from './lib/armbend.js';
+let frame = null; const elbowFor = (h, s) => elbowIn(h, s, { frame }); // a thing turned about as it is held has its own down
 
 const q = query(), V = (...a) => new THREE.Vector3(...a), ids = (q.gun || 'sixgun,rifle,shotgun,sawnoff,longrifle,knife').split(',');
 const f0 = (x) => String(Math.round(x)).padStart(4);
@@ -21,7 +22,7 @@ for (const id of ids) {
   const at = rest.at ?? rest, eye = V(at[0], -at[1], at[2]);
   for (const side of (q.hand || 'L').split(',')) {
     const h = rig[side]; if (!h) continue;
-    const m = side === 'L' ? 1 : -1, shoulder = shoulderOf(rest, Number(q.lead ?? (six ? 0 : ARMS[id].lead ?? 0.1)), side);
+    const m = side === 'L' ? 1 : -1, shoulder = shoulderOf(rest, Number(q.lead ?? (six ? 0 : rest.whole && side === 'R' ? ARMS[id].leadR ?? 0 : ARMS[id].lead ?? 0.1)), side); frame = frameOf(rest);
     if (q.search) { // the sawn-off held another way while it is loaded, and the hand turned another way about the shell: what a real arm can reach
       const { SHORT } = await import('./lib/arms-shotgun.js'), out = [];
       for (let p = 0; p <= 50; p += 10) for (let r = -40; r <= 60; r += 20) for (let y = -20; y <= 40; y += 20) { Object.assign(SHORT, { pitch: p, roll: r, yaw: y });

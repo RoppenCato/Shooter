@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>How the hands turn about a shaft through a clip</title>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+<script type="module">
+// node tools/shot.js "stage/turns.html?gun=hayfork"     the turn of each hand in degrees, clip by clip; hold: what each turn costs in the hold   Virgil, AD, 2026-12-30.
+import { log, done, query } from './lib/boot.js';
+import * as KIT from './lib/arms-kit.js';
+const q = query(), def = (await import('./lib/arms.js')).ARMS[q.gun], root = KIT.makeRig(def), rig = root.userData.rig;
+log('hold', JSON.stringify(Object.fromEntries(Object.entries(rig.holdTurn).map(([k, v]) => [k, ((v * 10 + 540) % 360) - 180]))));
+for (const n of Object.keys(def.clips)) { KIT.poseClip(root, n, 0); for (const s of def.turns) log(n, s, rig.turnsOf[n][s].filter((_, i) => i % 3 === 0).map((v) => v.toFixed(0)).join(' ')); }
+const w = rig.weighed; for (const n of Object.keys(def.clips)) for (const s of def.turns) if (w[n][s].length) { const r = w[n][s][0]; log(n, s, 'at 0, each turn from 0 by 30:', r.filter((_, i) => i % 3 === 0).map((v) => v.toFixed(1)).join(' ')); }
+await done();
+</script>

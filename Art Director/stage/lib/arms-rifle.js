@@ -63,11 +63,11 @@ function paint() {
   return S;
 }
 const STEEL_BLACK = '#1b2028', h = (x) => { const n = Math.sin(x * 12.9898) * 43758.5453; return n - Math.floor(n); };
-const octagon = (r) => Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) / 8) * Math.PI * 2, k = r / Math.cos(Math.PI / 8); return [Math.cos(a) * k, Math.sin(a) * k]; });
+export const octagon = (r) => Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) / 8) * Math.PI * 2, k = r / Math.cos(Math.PI / 8); return [Math.cos(a) * k, Math.sin(a) * k]; });
 
 /** A cartridge about its own head, the nose towards +z. */
 export function round(o = {}) {
-  const r = o.r ?? 5.7, L = o.len ?? 33, n = o.sides ?? 12, parts = [wears('#primer', turned([[[2.4, -0.05], [0, -0.05]]], 8)), wears('#rim', turned([[[r + 0.9, 0], [2.4, 0]]].map((x) => x), n)), wears('#case', turned([[[r + 0.9, 0], [r + 0.9, 1.5], [r, 1.8]], [[r, 1.8], [r * (o.neck ?? 0.98), L]]], n))];
+  const r = o.r ?? 5.7, L = o.len ?? 33, n = o.sides ?? 12, parts = [wears('#primer', turned([[[0, -0.05], [2.4, -0.05]]], 8)), wears('#rim', turned([[[2.4, 0], [r + 0.9, 0]]], n)), wears('#case', turned([[[r + 0.9, 0], [r + 0.9, 1.5], [r, 1.8]], [[r, 1.8], [r * (o.neck ?? 0.98), L]]], n))];
   if (o.empty) parts.push(wears('#dark', turned([[[r * 0.96, L], [0, L - 5]]], n))); else parts.push(wears(o.paper ? '#paperDark' : '#lead', turned([o.paper ? [[r * 0.98, L], [0, L + 0.2]] : [[r * 0.94, L], [r * 0.9, L + 4], [r * 0.62, L + 7.5], [0, L + 9.5]]], n)));
   return parts;
 }
@@ -113,23 +113,23 @@ function build() {
 import * as THREE from 'three';
 import { paint as wearing } from './gun.js';
 const paintDark = (g) => wearing(g, () => -0.9);
-const oval = (z, y, a, b, n = 18) => Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return [z + a * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.7, y + b * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.7]; });
-function THREE_Torus(r, t) { const g = new THREE.TorusGeometry(r, t, 6, 16); g.rotateY(Math.PI / 2); return wearing(g, () => 0.45); }
+export const oval = (z, y, a, b, n = 18) => Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return [z + a * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** 0.7, y + b * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 0.7]; });
+export function THREE_Torus(r, t) { const g = new THREE.TorusGeometry(r, t, 6, 16); g.rotateY(Math.PI / 2); return wearing(g, () => 0.45); }
 /** The ridges on the hammer's spur, where the thumb lies. */
-function teeth() { const out = []; for (let i = 0; i < 5; i++) { const g = block([-4, -0.4, -0.7], [4, 0.9, 0.7]); g.rotateX(-0.75); g.translate(0, 21.2 + i * 1.75, -154.6 - i * 2.35); out.push(wearing(g, () => 0.7)); } return out; }
+export function teeth() { const out = []; for (let i = 0; i < 5; i++) { const g = block([-4, -0.4, -0.7], [4, 0.9, 0.7]); g.rotateX(-0.75); g.translate(0, 21.2 + i * 1.75, -154.6 - i * 2.35); out.push(wearing(g, () => 0.7)); } return out; }
 
 
 // ---------------------------------------------------------------------------------------------------------- the clips
 const { mix, TIP, inFingers } = K0, { hold, push, open } = TIP;
-const LOAD = { gp: [0.012, 0.052, -0.012], yaw: 9, pitch: 15, roll: 74 }; // the loading pose: its right side turned up to the eye, the muzzle a little up
-const toLoad = (s, w) => { s.gp = mix([0, 0, 0], LOAD.gp, w); s.yaw = LOAD.yaw * w; s.pitch = LOAD.pitch * w; s.roll = LOAD.roll * w; s.part.hammer = 1; };
-const clear = { f: [[14, 34, 16, 4], [30, 60, 34, 1], [36, 62, 34, -3], [40, 60, 30, -6]], t: [-4, 16, -30, 8, 14] }; // the hand opening off the wood
-const BELT = { eye: [-0.10, -0.24, -0.16], q: [18, 12, -40], pose: hold }; // where rounds come from: under the picture, at the right hip
+export const LOAD = { gp: [0.012, 0.052, -0.012], yaw: 9, pitch: 15, roll: 74 }; // the loading pose: its right side turned up to the eye, the muzzle a little up
+export const toLoad = (s, w) => { s.gp = mix([0, 0, 0], LOAD.gp, w); s.yaw = LOAD.yaw * w; s.pitch = LOAD.pitch * w; s.roll = LOAD.roll * w; s.part.hammer = 1; };
+export const clear = { f: [[14, 34, 16, 4], [30, 60, 34, 1], [36, 62, 34, -3], [40, 60, 30, -6]], t: [-4, 16, -30, 8, 14] }; // the hand opening off the wood
+export const BELT = { eye: [-0.10, -0.24, -0.16], q: [18, 12, -40], pose: hold }; // where rounds come from: under the picture, at the right hip
 const GO = 22; // mm the hand drives a round in; the thumb does the rest
 const at = (go, x) => ({ g: 'gate', off: [go * -0.28, 0, go * -0.96], ...x });
 
 /** The lever thrown and slammed home. a: it begins, b: it is down, c: it starts back, d: it is home. */
-function throwLever(s, t, a, b, c, d, spin = 1) {
+export function throwLever(s, t, a, b, c, d, spin = 1) {
   const v = K(t, [[a, 0], [b, 1, 'smooth'], [c, 1.03, 'smooth'], [d, 0, 'in2']]), hand = K(t, [[a - 0.02, 0], [a + 0.03, 1, 'smooth'], [d - 0.03, 1], [d + 0.03, 0, 'smooth']]);
   s.part.lever = v; s.part.bolt = K(t, [[a + 0.02, 0], [b, 1, 'smooth'], [c, 1], [d - 0.012, 0, 'in2']]); s.part.carrier = K(t, [[b - 0.03, 0], [b + 0.006, 1, 'snap'], [c + 0.04, 1], [d - 0.01, 0, 'smooth']]);
   s.R = [[a - 0.02, 'wrist'], [a, { g: 'lever', to: [clear, 0.18 * hand] }], [d, { g: 'lever', to: [clear, 0.18 * hand] }], [d + 0.03, 'wrist']];

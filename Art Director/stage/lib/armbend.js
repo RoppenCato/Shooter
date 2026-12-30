@@ -33,14 +33,17 @@ function bend(f, elbow, shoulder) {
 export const bendOf = (hand, elbow, shoulder) => bend(frame(hand), elbow, shoulder);
 
 /** The left shoulder in a gun's own space: beside the eye and under it, `lead` metres forward (a long gun turns the body). */
-export const shoulderOf = (rest, lead = 0, side = 'L') => V(rest.at[0], -rest.at[1], rest.at[2]).add(V(side === 'L' ? 0.18 : -0.18, -0.24, side === 'L' ? lead : -lead));
+/** rest.whole: the thing is turned about as it is held (arms-swing.js), so the shoulders are found in the picture and brought into its space. */
+export const shoulderOf = (rest, lead = 0, side = 'L') => rest.whole ? V(side === 'L' ? -0.18 : 0.18, -0.24, side === 'L' ? -lead : lead).sub(V(...rest.at)).applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...rest.turn)).multiply(new THREE.Quaternion(0, 1, 0, 0)).invert()) : V(rest.at[0], -rest.at[1], rest.at[2]).add(V(side === 'L' ? 0.18 : -0.18, -0.24, side === 'L' ? lead : -lead));
 
+/** Which way is down and out for a thing that is turned about as it is held (rest.whole): for elbowFor's o.frame. */
+export const frameOf = (rest, root) => { const own = rest.whole ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...rest.turn)).multiply(new THREE.Quaternion(0, 1, 0, 0)).invert().multiply(new THREE.Quaternion(0, 1, 0, 0)) : new THREE.Quaternion(); return root ? own.premultiply(root.getWorldQuaternion(new THREE.Quaternion())) : own; }; // root: the thing itself, wherever it stands
 /** The elbow: never lifted above the shoulder's side or tucked over the ribs (its swing stays about -45 to 60). o.down: how much it wants to hang (0.35); o.out: how far out from the body it hangs, degrees. */
 export function elbowFor(hand, shoulder, o = {}) {
   const f = frame(hand), S = shoulder.clone(), D = f.at.clone().sub(S), reach = (ARM.upper + ARM.fore) * 0.965;
   let give = 0; if (D.length() > reach) { give = D.length() - reach; S.addScaledVector(D.clone().normalize(), give); D.copy(f.at).sub(S); } // the shoulder comes along
   const L = D.length(), w = D.clone().normalize(), a = (ARM.upper ** 2 - ARM.fore ** 2 + L * L) / (2 * L), r = Math.sqrt(Math.max(1e-6, ARM.upper ** 2 - a * a)), mid = S.clone().addScaledVector(w, a);
-  const out = (o.out ?? 25) * DEG, m = f.side === 'L' ? 1 : -1, hang = V(Math.sin(out) * m, -Math.cos(out), 0); hang.addScaledVector(w, -hang.dot(w)).normalize(); const across = V().crossVectors(w, hang).multiplyScalar(m); // + is outwards
+  const out = (o.out ?? 25) * DEG, m = f.side === 'L' ? 1 : -1, hang = V(Math.sin(out) * m, -Math.cos(out), 0); if (o.frame) hang.applyQuaternion(o.frame); hang.addScaledVector(w, -hang.dot(w)).normalize(); const across = V().crossVectors(w, hang).multiplyScalar(m); // + is outwards
   let c = 0, s = 0; // every swing is weighed, so that the elbow moves smoothly when the hand does
   for (let i = -30; i < 30; i++) {
     const q = i * 6 * DEG, e = mid.clone().addScaledVector(hang, r * Math.cos(q)).addScaledVector(across, r * Math.sin(q)), b = bend(f, e, S);

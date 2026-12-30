@@ -17,7 +17,8 @@ import { WEAR, LIGHT as METAL, loft, squircle, isLow } from './gun.js';
 import { STEEL } from './gunpicture.js';
 import { stepPaint } from './steppaint.js';
 import { buildHand, poseHand, mixPose, aimArm, handMaterials } from './hands.js';
-import { elbowFor, shoulderOf } from './armbend.js';
+import { elbowFor, shoulderOf, frameOf } from './armbend.js';
+import { findTurns, turnAbout, turnAt } from './armtwist.js';
 import { rng } from './boot.js';
 
 export const MM = 0.001, DEG = Math.PI / 180, TAU = Math.PI * 2;
@@ -221,7 +222,7 @@ export function handQ(fingers, back, roll = 0) {
 }
 export const KNUCKLES = { R: V(-1, 0, 98), L: V(1, 0, 98) }; // the middle of the row of knuckles, from the wrist
 /** A grip as the rig uses it: the numbers of the gun's file with what the solver found laid over them. */
-export function gripOf(def, name) { const own = def.grips[name], g = { ...(own.like ? def.grips[own.like] : {}), ...own }, s = GRIPS[`${def.solved ?? def.id}.${own.like ?? name}`]; return { on: 'gun', ...g, ...(s && !own.fixed ? { k: s.k, pose: s.pose } : {}) }; }
+export function gripOf(def, name) { const own = def.grips[name], g = { ...(own.like ? def.grips[own.like] : {}), ...own }, s = GRIPS[`${g.solved ?? def.solved ?? def.id}.${own.like ?? name}`]; return { on: 'gun', ...g, ...(s && !own.fixed ? { k: s.k, pose: s.pose } : {}) }; }
 
 export function makeRig(def, o = {}) {
   if (def.make) return def.make(def, o); // a gun with a rig of its own (arms-six.js: one gun in each hand)
@@ -296,6 +297,7 @@ function apply(rig, s) {
       a = { p: x.p.lerp(y.p, w), q: x.q.slerp(y.q, w), pose: mixPose(x.pose, y.pose, clamp(w)) };
       if (arc) a.p.add(V(...arc).multiplyScalar(Math.sin(Math.PI * clamp(w))));
     }
+    if (def.turns?.includes(side) && rig.turnsOf?.[s.clip]) turnAbout(rig, a, turnAt(rig, side, s.clip, s.t)); // a hand that turns about the shaft (armtwist.js)
     h.position.copy(a.p); h.quaternion.copy(a.q); poseHand(h, a.pose);
   }
   root.updateWorldMatrix(true, true);
@@ -309,15 +311,16 @@ function apply(rig, s) {
     p.node.quaternion.copy(gq).multiply(Q.setFromAxisAngle(V(...(f.axis ?? [1, 0.2, 0.3])).normalize(), f.t * (f.spin ?? 18))); p.node.scale.setScalar(1);
   }
   root.updateWorldMatrix(true, true);
-  aimArm(hands.R, root.localToWorld(V(...def.elbow.R).add(V(...s.elbR))));
-  if (hands.L) aimArm(hands.L, elbowFor(hands.L, root.localToWorld(shoulderOf(def.rest, def.lead ?? 0.1).add(V(...s.elbL))))); // the left arm hangs from its shoulder (armbend.js)
+  aimArm(hands.R, def.rest.whole ? elbowFor(hands.R, root.localToWorld(shoulderOf(def.rest, def.leadR ?? 0, 'R').add(V(...s.elbR))), { frame: frameOf(def.rest, root) }) : root.localToWorld(V(...def.elbow.R).add(V(...s.elbR))));
+  if (hands.L) aimArm(hands.L, elbowFor(hands.L, root.localToWorld(shoulderOf(def.rest, def.lead ?? 0.1).add(V(...s.elbL))), { frame: frameOf(def.rest, root) })); // the left arm hangs from its shoulder (armbend.js)
   root.updateWorldMatrix(true, true);
 }
 
 /** Sets the whole rig to a clip at a time (seconds). A looping clip wraps; the others hold their last pose. */
 export function poseClip(root, name, t) {
-  const rig = root.userData.rig, c = rig.def.clips[name] ?? rig.def.clips.idle, tt = c.loop ? ((t % c.len) + c.len) % c.len : clamp(t, 0, c.len), s = (rig.base ?? base)(); s.t = tt;
+  const rig = root.userData.rig, c = rig.def.clips[name] ?? rig.def.clips.idle, tt = c.loop ? ((t % c.len) + c.len) % c.len : clamp(t, 0, c.len), s = (rig.base ?? base)(); s.t = tt; s.clip = rig.def.clips[name] ? name : 'idle'; rig.lastS = s;
   c.fn(s, tt);
+  if (rig.def.turns && rig.turnsOf?.[s.clip] === undefined) { findTurns(rig, s.clip, (n, at) => poseClip(root, n, at)); return poseClip(root, name, t); }
   const up = root.parent; root.parent = null; (rig.apply ?? apply)(rig, s); root.parent = up; root.updateWorldMatrix(true, true);
   return root;
 }
