@@ -1,6 +1,6 @@
 // The show in the great tent (src/sim/show.js, src/data/show.js, src/data/bigshow.js). Robin, 2026-12-28: "The circus
 // level needs to be bigger and also have those massive tents with audience seats etc and swings comjng down feom the roof,
-// flaming rings etc." The rules are Wade, GD's. The Grand Tent stands at [0, -124]; its rope is on the band's balcony.
+// flaming rings etc." The rules are Wade, GD's. The Grand Tent stands at [0, -124]; its rope hangs beside the curtain.
 import { readFileSync } from 'node:fs';
 import { describe, test, expect } from 'vitest';
 import data from '../src/data/levels/paper-circus.js';
@@ -30,10 +30,11 @@ function run(g, seconds, hands = () => ({})) {
   for (let i = 0; i < seconds * 60; i++) events.push(...(stepGame(g, { ...keys(), yaw: g.player.yaw, pitch: g.player.pitch, ...hands(g, i) }) ?? []));
   return events;
 }
+const toward = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); return [(b[0] - a[0]) / d, (b[1] - a[1]) / d, (b[2] - a[2]) / d, d]; };
 const has = (events, type, what) => events.filter((e) => e.type === type && (what === undefined || e.what === what)).length;
 function begun() {
   const g = alone();
-  place(g, 0, BIG.band, Z + 25.4);
+  place(g, BIG.rope[0], 0.03, Z - 16.9);
   g.player.yaw = 0;
   g.player.pitch = 0;
   const events = run(g, 1, (q, i) => ({ yaw: 0, pitch: 0, use: i === 10 }));
@@ -71,6 +72,50 @@ describe('the show in the great tent', () => {
     expect(has(events, 'hoop')).toBe(3);
     expect(g.show.fires.every((f) => f.lit)).toBe(true);
     expect(g.show.swings.every((s) => s.up === 0)).toBe(true);
+  });
+
+  // Robin, 2026-12-30: "I went on the side and jumped in and then i got softlocked (cant get out)", "It was also odd that i could
+  // attaack the clown boss from the side before jumping in."
+  test('from no seat, balcony or platform can Quill be seen or struck before the curtain goes up', () => {
+    const g = createGame(level, { seed: 1, difficulty: 'normal' });
+    const q = g.enemies.find((e) => e.id === 'quill');
+    const { nav } = g;
+    let n = 0;
+    for (let j = 0; j < nav.n; j++) {
+      const [x, y, z] = [nav.px[j], nav.y[j], nav.pz[j]];
+      if (Math.abs(x) > 43 || z < Z - 31.5 || z > Z + 31.5 || (Math.abs(x) < 16.4 && z < Z - 18.4 && y < BIG.house)) continue;
+      n += 1;
+      for (const high of [0.5, 1.2, 1.7]) expect(raycast(g.world, x, y + 1.65, z, ...toward([x, y + 1.65, z], [q.x, q.y + high, q.z])), `from ${x}, ${y}, ${z}`).not.toBe(null);
+    }
+    expect(n).toBeGreaterThan(5000);
+  });
+
+  test('he cannot jump in over the side walls from the seats', () => {
+    for (const s of [-1, 1]) for (const dz of [-26.6, -24, -21, -18.9]) {
+      const g = alone();
+      place(g, s * 17.4, 3.85, Z + dz);
+      run(g, 4, (q, i) => ({ yaw: (s * Math.PI) / 2, fwd: 1, sprint: true, jump: i % 35 === 5 }));
+      expect(Math.abs(g.player.x)).toBeGreaterThan(16.4);
+      expect(g.show.on).toBe(false);
+    }
+  });
+
+  test('should anybody get in there all the same, or strike Quill, the show begins and the ways out stand open', () => {
+    const one = alone();
+    place(one, 12, BIG.stage, Z - 22);
+    const events = run(one, 0.2);
+    const two = alone();
+    two.enemies[0].health -= 5;
+    events.push(...run(two, 0.2));
+    expect(has(events, 'show')).toBe(2);
+    for (const g of [one, two]) {
+      expect(g.pulls.find((q) => q.id === 'show-rope').done).toBe(true);
+      for (const id of ['grand-curtain', 'grand-back']) expect(g.doors.find((d) => d.id === id)).toMatchObject({ open: true, locked: null });
+    }
+    const roof = alone();
+    place(roof, 12, BIG.house + 0.1, Z - 22);
+    run(roof, 0.2);
+    expect(roof.show.on).toBe(false);
   });
 
   test('let go in good time and he flies through the burning ring, takes the star, catches the far swing and gets off unhurt', () => {

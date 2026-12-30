@@ -2,7 +2,9 @@
 // rest of the rules; the numbers are in src/data/show.js. Everything here is Wade, GD's way ("mine") of Robin's wish
 // of 2026-12-28 ("swings comjng down feom the roof, flaming rings etc").
 //
-// A level says "show": { pull: the id of the rope (level.pulls), opens: [doors that spring open when it is pulled] }.
+// A level says "show": { pull: the id of the rope (level.pulls), opens: [doors that spring open when it is pulled], behind: [x0, z0, x1,
+// z1, how high], the stage and what is round it }. Whoever is behind the curtain before it goes up, by whatever way, or has struck the wanted man
+// there, has begun the show with that: nobody can be shut in, and the wanted man never fights before his time (Robin, 2026-12-30).
 // The swings and rings are the plans' own (p.show), in the house's metres:
 //   swings: { id, x, z, along: 'x' | 'z', top (where its ropes hang from), rope (their length), wide (degrees it is held
 //             back at either end), lit: true (it hangs there from the start) }
@@ -187,10 +189,24 @@ function nearHoop(d, p) {
   return least;
 }
 
+/** Is he behind the curtain already, or is the man who waits there hurt? */
+function tooSoon(g) {
+  const b = g.level.show.behind;
+  if (!b) return false;
+  const p = g.player;
+  if (p.x > b[0] && p.x < b[2] && p.z > b[1] && p.z < b[3] && p.y < b[4]) return true;
+  const chief = g.enemies.find((e) => e.id === g.level.goal.enemy);
+  return !!chief && chief.health < chief.max;
+}
+
 export function stepShow(g, dt, events, api) {
   const show = g.show;
   const p = g.player;
   const L = g.level.show;
+  if (!show.on && tooSoon(g)) {
+    g.pulls.find((q) => q.id === L.pull).done = true;
+    startShow(g, events);
+  }
   if (show.on) show.t += dt;
   show.fires.forEach((f, i) => {
     const d = L.fires[i];

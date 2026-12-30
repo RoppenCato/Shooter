@@ -532,7 +532,7 @@ After Hank, SD read the wiring (2026-12-28): the rules tell 0.56 s ahead that he
 "ooh" 0.24 s after; a new swing begins with file 1; the first ring catches 0.65 s after the rope, on the catch in `show_rope`, and the three `ring_light` go in order, climbing.
 
 **The acts (`assets/sound/wave-14-acts/`, copied whole the same day, his commit c63dac3; 95 KB, with this level).** The curtain has `curtain_up` in place of a
-door's sound, at its full gain (made as heard from the band's balcony). Each of the three white horses has her own `mare_canter`,
+door's sound, at its full gain (made as heard from the band's balcony; since 2026-12-30 its rope hangs beside it and he stands three metres off: Hank, SD is told). Each of the three white horses has her own `mare_canter`,
 placed at her, reach 7 m, nothing from 25 m on or outside the tent, begun where her stride is: the picture and the ear read the
 same numbers (`ACTS` in `src/data/show.js`; a test holds them to Virgil, AD's builder), by the picture's clock, which `sound.clock` is
 given. A loop more than 0.1 s off is begun again while she is far away. `lion_growl`: one for both lions every 9 to 18 s, from the

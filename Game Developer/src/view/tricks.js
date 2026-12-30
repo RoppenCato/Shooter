@@ -87,9 +87,10 @@ export function makeSpark() {
 }
 
 /** Dynamite: the stick in his right hand, a cigar in his left. */
-export function makeDynamite(root, clips) {
-  const A = ARMS.dynamite;
-  const P = WEAPONS.dynamite.primary;
+export function makeDynamite(root, clips, id = 'dynamite') {
+  const A = ARMS[id];
+  const P = WEAPONS[id].primary;
+  const burns = P.fuse ?? P.at; // seconds from the cigar until it goes off, or goes
   const loops = (name) => !!A.clips[name]?.loops;
   const { mixer, acts } = makeActs(root, clips, loops);
   const L = makeLayer(acts, loops);
@@ -98,7 +99,7 @@ export function makeDynamite(root, clips) {
   root.add(spark); // it turns to the eye, so it does not hang on the mark itself
   const q = new THREE.Quaternion();
   let t = 0;
-  const hold = (g) => (g.weapons.mag.dynamite > 0 ? 'idle' : 'empty');
+  const hold = (g) => (g.weapons.mag[id] > 0 ? 'idle' : 'empty');
 
   return {
     draw() {
@@ -117,15 +118,17 @@ export function makeDynamite(root, clips) {
     update(g, dt) {
       const w = g.weapons;
       L.count(dt);
-      const lit = w.lit !== null && w.current === 'dynamite';
+      const lit = w.lit !== null && w.current === id;
       if (L.back <= 0) {
         // Lit, it burns until the fuse is gone, as long as the rules' own; a stick gone from the hand, the next comes up.
-        if (L.now === 'light' && lit) L.play('burn', { speed: A.clips.burn.seconds / Math.max(0.1, P.fuse - w.lit), rest: Infinity });
-        else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag.dynamite > 0 ? 'draw' : 'empty');
+        // (The rocket is not held burning: it is pointed at somebody, and goes.)
+        if (L.now === 'light' && lit) {
+          if (A.clips.burn) L.play('burn', { speed: A.clips.burn.seconds / Math.max(0.1, P.fuse - w.lit), rest: Infinity });
+        } else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag[id] > 0 ? 'draw' : 'empty');
         else if (!loops(L.now)) L.play(hold(g), { fade: FADE });
       }
       // It went off in his hand.
-      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag.dynamite > 0 ? 'draw' : 'empty');
+      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag[id] > 0 ? 'draw' : 'empty');
       else if (loops(L.now) && L.now !== hold(g)) L.play(L.now === 'empty' ? 'draw' : 'empty', { fade: FADE });
       mixer.update(L.fresh ? 0 : dt);
       L.fresh = false;
@@ -138,7 +141,7 @@ export function makeDynamite(root, clips) {
       const n = Math.floor(t * 24);
       spark.children.forEach((m, i) => {
         m.rotation.z = n * 2.4 + i;
-        m.scale.setScalar((0.75 + 0.5 * Math.abs(Math.sin(n * 12.9 + i * 4.1))) * (1 + 0.5 * clamp(w.lit / P.fuse, 0, 1)));
+        m.scale.setScalar((0.75 + 0.5 * Math.abs(Math.sin(n * 12.9 + i * 4.1))) * (1 + 0.5 * clamp(w.lit / burns, 0, 1)));
       });
     },
   };

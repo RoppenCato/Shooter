@@ -176,6 +176,8 @@ date. A number he has not judged is marked "pending".
     Rule: when a thing is given to E, it gets a shape the same hour; and all that E answers to now shines.
 47. **A held button is held in the test too.** `dev.press('alt')` is one step long; the sights came up for nobody, and I was about to mend a gun that was right. Held is `dev.held.alt = true`.
 
+48. **A walking test player never finds what a jump finds.** The bot cleared the circus time and again; Robin climbed the seats, jumped over a wall and sat behind the curtain with every door shut (2026-12-30). Now `tools/stuck.mjs` takes every place, every jump, drop and ladder, with the doors that are locked in that part, and asks for a way back. And the thing that opens a door stands beside the door.
+
 ## Harvested
 
 - 2026-12-22: the setup's lessons for a 3D first-person game (see the template's `CHANGELOG.md`).
@@ -199,3 +201,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-29: lesson 44, from the lit windows (the template's mistake 142).
 - 2026-12-29: lesson 45, from taking in the crooked church (only ours).
 - 2026-12-30: lesson 46, and two from the weapons and the start of a level (the template's `world-and-levels.md`, `screen-and-input.md`, `fighting-and-balance.md`).
+- 2026-12-30: lesson 48, from the great tent's curtain (the template's `world-and-levels.md`).

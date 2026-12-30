@@ -13,6 +13,7 @@ we work is `..\CLAUDE.md` and `CLAUDE.md` here.
 | `npm run bot` | the bot plays from the command line: `npm run bot -- bitter-wells easy 3` |
 | `npm run bot:many` | the bot on many seeds at once, for tuning: `npm run bot:many -- amber-lake hard 16`, or `-- all all` |
 | `npm run roam` | a player who wanders where luck takes him, looking for holes and traps: `npm run roam -- canyon-queen 320` |
+| `npm run stuck` | the places one can jump into and not get out of: `npm run stuck -- paper-circus` |
 | `npm run build` | the page built into `dist\` |
 | `npm run preview` | the built page at `http://localhost:4180` |
 
@@ -42,6 +43,7 @@ test\                 the tests (docs\tests.md)
 tools\bot.mjs         the bot from the command line (npm run bot)
 tools\bot-many.mjs    the bot on one level and many seeds at once, for tuning (npm run bot:many)
 tools\roam.mjs        a wandering player who looks for holes, traps and errors (npm run roam)
+tools\stuck.mjs       every place one can jump into, and whether there is a way back (npm run stuck)
 tools\bot-worker.mjs  plays the games of the bot's test, several at once
 tools\paper.html      every papercut figure on one sheet, moving: http://localhost:5180/tools/paper.html
                       (?kind=lion,bear shows only those, ?back=1 their backs)

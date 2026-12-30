@@ -1,7 +1,7 @@
-// The nine weapons of 2026-12-30 as Wade, GD's stand-ins, each only until Virgil, AD's model is in: the four guns are the painted
+// The nine weapons of 2026-12-30 as Wade, GD's stand-ins, there only until Virgil, AD's file is loaded (his nine are in since the same day): the four guns are the painted
 // shapes of the heavy revolver and the repeater (assets/models/found) in another tint and with a part of their own; the broom, the
-// hayfork, the hook, the anchor and the rocket are made here. One shape serves for what lies on the ground, for the rack at the ranch,
-// for the card pictures and, on a borrowed pair of hands (src/view/borrowed.js), for the weapon he holds.
+// hayfork, the hook, the anchor and the rocket are made here. One shape serves for what lies on the ground, for the rack at the ranch
+// and for the card pictures.
 //
 // A gun looks along +z with y up and its own middle at the origin, as his shapes do. What is swung stands along +y, the hand at the
 // origin and what strikes at the top.

@@ -92,6 +92,9 @@ built so, and the others follow when Robin says the length is right.
 - **A gate** (`gates: [{ id, at, width, height, along, locked }]`) is a door outside, between two posts. **A house's locks**: `locks:
   { door1: 'brass' }` on the house; one turn of a key opens all its doors that have the same lock. **When a gate moves** (2026-12-28, `begins` in
   `sim/doors.js`): 0.5 s after a key, `after` seconds after a lever or bolt; until then it stands in the way. The `door` event carries it as `wait`; the sound and the picture follow it.
+- **A bolt** (`bolt: 'n'` on a gate that is locked: the side it is on, n, s, e or w; 2026-12-30, mine): from that side it needs no key, E says "Draw the bolt". For who came in by
+  another way, over a roof or a fence: he is ahead of his time and not shut in. On the cab of the noon train and the show gate of the circus.
+- **A ladder of the level's own** (`ladders`, the form of `ice`): four in the town in the snow, from balconies under a gable that have no door.
 - **Pulls that do something** (`pulls`, `sim/lifts.js`; 2026-12-28): a lever `opens: [door ids]`; `needs: <another pull>` with what it says
   until then (`without`); `stick: [x, y, z]` lights a charge that lies there and burns 6 s. A part can ask for one (`done: { pull }`). A door only a lever opens needs no key.
 - **Rock that has come down** (a gate with `fall: true`; `charge`: the box of dynamite drawn before it): no key opens it, any blast of the player's or an outlaw's
@@ -548,6 +551,10 @@ numbers in `src/data/player.js`). The level says so on its card.
 `src/sim/show.js`, the numbers in `src/data/show.js`, the tent's plan in `src/data/bigshow.js`; the level says `show: { with, opens, signs }` and a house's
 plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js`.
 
+- **The rope hangs beside the curtain** since 2026-12-30, on its right as one looks at the stage, under a lit board "PULL" (Robin: "I couldnt figure out how to open the curtains. I went on
+  the side and jumped in and then i got softlocked"; until then it hung on the band's balcony, 60 m away). The stage has walls and a roof to 8.4 m (`BIG.house`): nobody climbs in over the
+  side, and nobody has a shot at Quill, before the curtain is up. **Whoever gets behind it all the same** (`show.behind`: the room as five numbers) or hurts the wanted man **begins the show**
+  (`tooSoon` in `sim/show.js`), and its doors open; so does a game that was kept while he sat there.
 - **It begins with a rope** (a pull, `show.with`). The rings catch fire one after another, the doors in `show.opens` open for good (the stage's curtain and the
   back door), the swings come down from the roof in 3.4 s, the house lamps dim and the audience cheers. Until then nobody gets to the stage.
 - **A swing**: E within 2.3 m of its bar, or fly past it within 1.25 m and he takes it by himself. It swings by its own weight; he looks round and cannot shoot.
@@ -645,7 +652,7 @@ plan holds the swings and the rings (`plan.show`). Checked by `test/show.test.js
   **Since 2026-12-28 twice as deep, with the Grand Tent** (Robin: "needs to be bigger and also have those massive tents with audience seats"; the rest mine),
   in five parts: the stage manager **Cornelius Flood** in the big top has the gate key · the show gate behind it · a street of lamps with stalls and
   cages, and the yard before the tent · **the Grand Tent**, 88 by 64 m and 32 m high: three rings, seats in steps on all sides with more than 500 people of card, two great
-  poles and two towers with platforms at 13.5 m, a band's balcony over the way in · the rope there begins the show · Ambrose Quill on the stage behind the
+  poles and two towers with platforms at 13.5 m, a band's balcony over the way in · the rope beside the curtain begins the show · Ambrose Quill on the stage behind the
   curtain, who flees as before to the crooked house, far to the south; the way back stands open. The star over the poles hangs in the burning ring. More
   hidden places: under the audience, the top of the west tower. 63 outlaws, 2 539 boxes, 41 doors, 72 pickups, par 18 minutes. The small big top has an audience too.
 

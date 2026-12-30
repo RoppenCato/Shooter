@@ -69,6 +69,20 @@ head (as the game's own count has it), or when half of them did.
 Seconds after the shot, the hold counted in: star and burst 0.00; the world moves again 0.07; the first paint lands
 0.42, most of it between 0.75 and 0.95, the last 1.08.
 
+## With the blood out of the wound (2026-12-30)
+
+Wade, GD's `src\view\bleed.js` goes on where this ends: the jet out of the man, the fountain out of a head. His version of `thrownpaint.js` is
+taken in here (`card`, `mark`, `floorAt` and `light` handed out; `men` told). What I would change, tried in the game, is `blood.patch`
+(against `8273434`: 3 files, 14 lines), with `blood.jpg` before and after:
+
+- **The splat behind a head goes in 0.24 seconds**, not 0.5. It hung in the air where the head no longer was, and the fountain is what to look at.
+- **One stroke in six is a whole brush of paint**, twice as long and as broad again; a fifth fewer strokes in all. The jet reads as one jet, where
+  it broke up into needles of one size.
+- **All the paint of one hit leaves to one side.** `struck()` tells the side (`men.side`) and the wound goes on to that side. Before, the first
+  strokes could fly right while he bled to the left.
+
+The rest is right as it is: the beats, the height, that it follows him down, the marks where it lands.
+
 ## Tested and not tested
 
 - Tried in the running game from outside (`tools\game-page.js`, `thrownPaint()`), with the game's own light, glow and

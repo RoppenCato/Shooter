@@ -16,10 +16,11 @@ const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask', oil: 'oil
 const STICK = 1.5; // his own stick in the world is this much bigger than in his hand: a hand's length is lost on the ground (mine)
 const THROWN = 0.05; // and until one he throws is: before that it would fill the picture
 const BOTTLE = 1.6; // and his bottle of oil
+const ROCKET = 1.4; // and his rocket
 const LAID = 0.15; // seconds until a stick he lays down is out of his hand (Virgil, AD's clip `lay`: on the ground at 0.16)
 
-/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; bottle(): his bottle of oil, the same; hand(): where that hand is in the world. */
-export function makeBossView(scene, fx, figures, stick = () => null, hand = null, bottle = () => null) {
+/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; bottle(): his bottle of oil, rocket(): his rocket, the same; hand(): where that hand is in the world. */
+export function makeBossView(scene, fx, figures, stick = () => null, hand = null, bottle = () => null, rocket = () => null) {
   const group = new THREE.Group();
   group.name = 'boss fights';
   scene.add(group);
@@ -27,8 +28,8 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
   const lam = (glow) => stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: glow }));
   const M = { dynamite: lam('#4a1408'), cask: lam('#000000') };
   // A handful of each, made once: nothing is built in the middle of a fight.
-  const pool = { dynamite: [], cask: [], stick: [], oil: [], rocket: [] };
-  // The fireworks: along the way they fly, or upright in the ground (Wade, GD's shape until Virgil, AD's is in).
+  const pool = { dynamite: [], cask: [], stick: [], oil: [], rocket: [], sky: [] };
+  // The fireworks: along the way they fly, or upright in the ground (Wade, GD's shape until Virgil, AD's is in: `sky`).
   const arsenal = makeArsenal({ mat: (color) => stepLit(new THREE.MeshLambertMaterial({ color, flatShading: true, emissive: '#1c0d04' })), his: {}, paint: null });
   const oneRocket = arsenal.make('rocket');
   for (let i = 0; i < 6; i++) {
@@ -37,7 +38,22 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
     pool.rocket.push(m);
     group.add(m);
   }
-  const TAIL = new THREE.Vector3(0, 0.05, 0.01); // where it burns
+  let TAIL = new THREE.Vector3(0, 0.05, 0.01); // where it burns
+  /** The rockets are his model too, once it is in. */
+  function rockets() {
+    const model = pool.sky.length ? null : rocket();
+    if (model) {
+      TAIL = new THREE.Vector3(0.019, 0.076, 0.016);
+      for (let i = 0; i < 6; i++) {
+        const m = model.clone();
+        m.scale.setScalar(ROCKET);
+        m.visible = false;
+        pool.sky.push(m);
+        group.add(m);
+      }
+    }
+    return pool.sky.length > 0;
+  }
   for (let i = 0; i < 6; i++) {
     const m = bottleOfOil((o) => stepLit(new THREE.MeshLambertMaterial({ color: o.color, flatShading: true, emissive: '#1c0d04' })));
     m.scale.setScalar(1.35);
@@ -103,7 +119,7 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
     /** Everything in the air, and in the hands of the men who are about to throw. */
     sync(g, alpha, dt, t) {
       if (!g.flying.length) since.clear();
-      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0, rocket: 0 };
+      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0, rocket: 0, sky: 0 };
       alight.length = 0;
       if (g.flying.some((o) => o.kind === 'oil')) bottles();
       const show = (kind, x, y, z) => {
@@ -128,13 +144,13 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
           if (age < (o.laid ? LAID : THROWN)) continue;
         }
         if (o.kind === 'oil' && his && age < (o.laid ? 0.2 : 0.06)) continue; // by its own clock: until then it is still in his hand (`throw`, `lay`)
-        const shape = o.kind === 'stick' && sticks() ? 'stick' : SHAPE[o.kind];
+        const shape = o.kind === 'stick' && sticks() ? 'stick' : o.kind === 'rocket' && rockets() ? 'sky' : SHAPE[o.kind];
         const m = show(shape, o.px + (o.x - o.px) * alpha, o.py + (o.y - o.py) * alpha, o.pz + (o.z - o.pz) * alpha);
         if (!m) continue;
         if (o.kind === 'rocket') {
           if (o.lies) {
             // It stands in the ground a little askew, the nearer it is to going the harder it burns.
-            m.position.y += 0.05;
+            m.position.y += shape === 'sky' ? -0.05 : 0.05;
             m.rotation.set(0.05, o.x * 3, 0.07);
             spark(m, 0.8 + Math.min(1.6, o.t), TAIL);
           } else {

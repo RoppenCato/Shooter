@@ -212,6 +212,7 @@ function makeHands(root, clips) {
  * other guns carries none and borrows it. So the six-shooter is painted first.
  */
 let handPicture = null;
+let handShape = null; // and so is the hand itself: his weapons of 2026-12-30 carry three points in its place and wear this one
 export function dress(model, paint = PAINT, light = LIGHT) {
   const ramps = {};
   const paints = {};
@@ -220,7 +221,11 @@ export function dress(model, paint = PAINT, light = LIGHT) {
     // A skinned thing's own box is its rest pose's; the hands move far from it, and they are always in view.
     o.frustumCulled = false;
     const m = o.material;
-    if (m.name === 'skin' && m.map) handPicture ??= m.map;
+    if (m.name === 'skin' && m.map) {
+      handPicture ??= m.map;
+      handShape ??= o.geometry;
+    }
+    if (m.name === 'skin' && o.geometry.attributes.position.count === 3) o.geometry = handShape;
     const map = m.map ?? (m.name === 'skin' ? handPicture : null);
     const P = paint[m.name];
     if (P) {

@@ -51,6 +51,7 @@ earlier games made, so the pane and Robin's device are part of the check.
 | `test/music.test.js` | `npm test` | every level, the ranch and the title has a song, whole bars long, and the train's at the speed of its wheels; played on a sound card of paper: only the place's own is fetched, one goes before the next begins, in a level with several one he comes back to goes on where he left it, lower in a pause and a death, gone as the level is won, the slider |
 | the way through a level | `node tools/walk.mjs [level]` | walks the way of every part and names the stretches with nothing near: neither a man nor a thing |
 | what stands where | `node tools/spot.mjs level,x0,z0,x1,z1,y` | a map in letters of a piece of a level, at a height: to find room for a thing |
+| where one is shut in | `npm run stuck [-- <level>]` | every place he can come to by foot, jump, drop or ladder in every part of a level, with the doors still locked then: those with no way back, and how early the wanted man can be walked up to or shot. A minute for all nine. After every change to a level's walls, locks or roofs |
 | the guns side by side | `node tools/guns.mjs [health]` | how long each weapon takes to fell a man at 2, 6, 12, 25 and 50 m, and with how many shots |
 | one boss alone | `node tools/fight.mjs [who\|all] [difficulty] [seeds] [--tell] [--men]` | how long a fight lasts, what it costs, what he did in it |
 | `test/doors.test.js` | `npm test` | a man walks through every door of every level, both ways (222 doors) |

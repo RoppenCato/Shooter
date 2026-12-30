@@ -17,7 +17,7 @@ import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from '.
 import { throwOil, layOil } from './oil.js';
 import { shootRocket, standRocket } from './rockets.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
-import { begins, KEY_TURNS, springOpen, stepDoors } from './doors.js';
+import { begins, boltSide, KEY_TURNS, springOpen, stepDoors } from './doors.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit, castOff } from './lifts.js';
 import { makeShow, stepShow, startShow, swingSeen, takeSwing, hangOn } from './show.js';
 import { makeSlides, makeTraps, stepSlides, stepTraps, shootTraps, letGo } from './snow.js';
@@ -606,8 +606,9 @@ function findUse(g) {
     return { kind: 'drift', door: best, id: best.id, text: ready ? 'Dig through the snow' : 'Take the ice axe and dig', key: ready ? 'fire' : 'use', can: true };
   }
   if (best.locked) {
-    can = !!g.keys[best.locked];
-    text = can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? (best.fall === 'snow' ? 'Deep snow. An ice axe digs through it' : best.fall ? 'The rock has come down here. It takes dynamite' : `Locked. It needs the ${best.locked} key`);
+    const bolt = !g.keys[best.locked] && boltSide(best, p);
+    can = bolt || !!g.keys[best.locked];
+    text = bolt ? 'Draw the bolt' : can ? `Unlock the ${name} with the ${best.locked} key` : hintOf(g, best) ?? (best.fall === 'snow' ? 'Deep snow. An ice axe digs through it' : best.fall ? 'The rock has come down here. It takes dynamite' : `Locked. It needs the ${best.locked} key`);
   }
   return { kind: 'door', door: best, id: best.id, text, can };
 }
@@ -640,7 +641,7 @@ function pull(g, q, events) {
 function useDoor(g, d, events) {
   let wait = 0;
   if (d.locked) {
-    if (!g.keys[d.locked]) {
+    if (!g.keys[d.locked] && !boltSide(d, g.player)) {
       const text = hintOf(g, d);
       events.push({ type: 'locked', id: d.id, key: d.locked, kind: d.kind, ...(text ? { text } : {}) });
       return;

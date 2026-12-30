@@ -265,7 +265,7 @@ export function makeViewmodel() {
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
   const kit = { box, tube, hand, buildRevolver };
   Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), oil: buildOil(M, kit), harpoon: buildHarpoon(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
-  // The nine of 2026-12-30 (src/view/borrowed.js): until the file they borrow is in.
+  // The nine of 2026-12-30: until their files are in.
   for (const id of ['quick', 'marshal', 'nine']) guns[id] = buildHeavy(M, kit);
   guns.thirty = buildRifle(M);
   for (const id of ['broom', 'hayfork', 'hook', 'anchor', 'rocket']) guns[id] = buildAxe(M, kit);
@@ -767,6 +767,8 @@ export function makeViewmodel() {
     stick: () => guns.dynamite.loose ?? null,
     /** And his bottle of lamp oil. */
     bottle: () => guns.oil.loose ?? null,
+    /** And his rocket. */
+    rocket: () => guns.rocket.loose ?? null,
     /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
     zoom(g) {
       const W = WEAPONS[g.weapons.current];

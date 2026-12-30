@@ -9,10 +9,9 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ARMS, BORROWED, breakMoments } from '../data/arms.js';
+import { ARMS, breakMoments } from '../data/arms.js';
 import { landsOn } from '../sim/weapons.js';
 import { WEAPONS } from '../data/weapons.js';
-import { makeClub, recut, refit } from './borrowed.js';
 import { makeActs, makeLayer, takeOut } from './clips.js';
 import { dress } from './sixgun.js';
 import { makeAxe, makeDynamite, makeLasso, makeOil, makePair, ROPE_HOME } from './tricks.js';
@@ -29,16 +28,25 @@ import lassoFile from '../../assets/models/lasso/lasso.glb?url';
 import axeFile from '../../assets/models/axe/axe.glb?url';
 import oilFile from '../../assets/models/oil/oil.glb?url';
 import harpoonFile from '../../assets/models/harpoon/harpoon.glb?url';
+import quickFile from '../../assets/models/quick/quick.glb?url';
+import marshalFile from '../../assets/models/marshal/marshal.glb?url';
+import nineFile from '../../assets/models/nine/nine.glb?url';
+import thirtyFile from '../../assets/models/thirty/thirty.glb?url';
+import broomFile from '../../assets/models/broom/broom.glb?url';
+import hayforkFile from '../../assets/models/hayfork/hayfork.glb?url';
+import hookFile from '../../assets/models/hook/hook.glb?url';
+import anchorFile from '../../assets/models/anchor/anchor.glb?url';
+import rocketFile from '../../assets/models/rocket/rocket.glb?url';
 import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
 
 const FILES = {
   rifle: rifleFile, shotgun: shotgunFile, sawnoff: sawnoffFile, longrifle: longrifleFile, knife: knifeFile,
   heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
-  harpoon: harpoonFile,
+  harpoon: harpoonFile, quick: quickFile, marshal: marshalFile, nine: nineFile, thirty: thirtyFile,
+  broom: broomFile, hayfork: hayforkFile, hook: hookFile, anchor: anchorFile, rocket: rocketFile,
 };
-for (const [id, from] of Object.entries(BORROWED)) FILES[id] ??= FILES[from]; // until a model of its own is in
-const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
-const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
+const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil, rocket: (root, clips) => makeDynamite(root, clips, 'rocket') };
+const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'], rocket: ['stick', 'burning', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
 const FADE = 0.1; // back into the hold
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -110,7 +118,7 @@ function makeHands(id, root, clips, group) {
           // The right barrel first, then the left; or both at once. A quick second barrel cuts into the first.
           const before = w.mag[id] + (ev.shells ?? 1);
           play(ev.shells === 2 ? 'alt' : before >= 2 || !acts.fireB ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
-        } else play('fire');
+        } else play(ev.alt && acts.alt ? 'alt' : 'fire'); // (the nine-shooter's lower barrel)
       } else if (ev.type === 'dry') play('dry');
       else if (ev.type === 'swing') {
         // The knife: a slash and a backhand in turn, or the throw. After a throw the next knife is drawn.
@@ -272,8 +280,7 @@ function weaponOf(id, gltf) {
   const A = ARMS[id];
   const model = gltf.scene;
   dress(model, A.paint ?? {}, A.light ?? {});
-  const clips = BORROWED[id] ? recut(id, gltf.animations) : gltf.animations;
-  const mouth = BORROWED[id] ? refit(id, model) : null;
+  const clips = gltf.animations;
   const loose = LOOSE[id] ? takeOut(model, LOOSE[id][0], LOOSE[id].slice(1)) : null; // the stick, the bottle, for the air and the ground
   // The model points at +z and the eye looks along -z.
   model.rotation.y = Math.PI;
@@ -282,7 +289,7 @@ function weaponOf(id, gltf) {
   group.add(model);
   const part = (name) => model.getObjectByName(name);
   // Where the fire leaves; of the dynamite, the oil and the lasso, where the fuse and the rag burn and the rope begins.
-  const muzzle = mouth ?? part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
+  const muzzle = part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
   return {
     group,
     muzzle,
@@ -292,7 +299,7 @@ function weaponOf(id, gltf) {
     barrel: barrelOf(id, part, muzzle),
     reloadPos: [0, 0, 0],
     reloadRot: [0, 0, 0],
-    hands: (HANDS[id] ?? ((root, acts) => (BORROWED[id] === 'axe' ? makeClub : makeHands)(id, root, acts, group)))(model, clips),
+    hands: (HANDS[id] ?? ((root, acts) => makeHands(id, root, acts, group)))(model, clips),
     loose,
   };
 }

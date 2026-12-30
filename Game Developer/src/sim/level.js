@@ -368,6 +368,7 @@ export function readLevel(data, plans = PLANS) {
   // (`fall: 'snow'`: a drift, which a slide takes along too);
   // `deep`: how thick it is; `look`: a picture of its own (`lid`: the stone over a tomb; `iron`: a gate of iron bars);
   // `after`: seconds from the lever (or bolt) that opens it until it moves; `sound`: a sound of its own for opening;
+  // `bolt`: the side (n, s, e, w) from which it opens with no key: whoever has come in by another way is not shut in there.
   // `charge`: a box of dynamite is laid against it, that many metres before its middle (south or east of it).
   for (const [n, raw] of (data.gates ?? []).entries()) {
     const at = twoNumbers(raw.at);
@@ -381,7 +382,7 @@ export function readLevel(data, plans = PLANS) {
     const y = num(raw.y, base(at[0], at[1]));
     const alongX = raw.along === 'x';
     const thick = raw.fall ? 0.6 : raw.deep > 0 ? raw.deep / 2 : 0.06;
-    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.deep > 0 ? { deep: raw.deep } : {}), ...(raw.high ? { high: true } : {}), ...(raw.after > 0 ? { after: raw.after } : {}), ...(typeof raw.sound === 'string' ? { sound: raw.sound } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), ...(typeof raw.look === 'string' ? { look: raw.look } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
+    doors.push({ id: gid, building: null, kind: 'gate', ...(raw.stays ? { stays: true } : {}), ...(raw.deep > 0 ? { deep: raw.deep } : {}), ...(raw.high ? { high: true } : {}), ...(raw.after > 0 ? { after: raw.after } : {}), ...(typeof raw.sound === 'string' ? { sound: raw.sound } : {}), ...(raw.fall ? { fall: raw.fall, stays: true, charge: num(raw.charge, 0) } : {}), ...(typeof raw.hint === 'string' ? { hint: raw.hint } : {}), ...(typeof raw.look === 'string' ? { look: raw.look } : {}), ...(SIDES.includes(raw.bolt) ? { bolt: raw.bolt } : {}), side: alongX ? 's' : 'e', alongX, locked: raw.fall ? 'blast' : raw.locked ?? null, open: !!raw.open, width: raw.width, height: h, y0: y, y1: y + h, solid: !raw.open, mat: raw.fall ? (raw.fall === 'snow' ? 'snow' : 'rock') : 'door', cx: at[0], cz: at[1], x0: at[0] - (alongX ? w : thick), x1: at[0] + (alongX ? w : thick), z0: at[1] - (alongX ? thick : w), z1: at[1] + (alongX ? thick : w) });
   }
   // An outlaw may stand at a house's post ("post": "<house id>/<post name>"); an outlaw, a thing or a pickup may
   // give its place in a house's own metres ("in": the house's id).
@@ -627,18 +628,21 @@ export function readLevel(data, plans = PLANS) {
     });
   }
 
-  // Ice he can climb with the ice axe: a ladder for that hand alone. { at: [x, z], y0, y1, face (the way he looks), wide }.
-  for (const [n, q] of (data.ice ?? []).entries()) {
+  // Ice he can climb with the ice axe: a ladder for that hand alone. { at: [x, z], y0, y1, face (the way he looks), wide }. And a ladder
+  // of the level's own that no house's plan has (`ladders`), in the same form.
+  for (const [k, q] of [...(data.ice ?? []), ...(data.ladders ?? [])].entries()) {
+    const ice = k < (data.ice ?? []).length;
+    const n = ice ? k : k - (data.ice ?? []).length;
     const at = twoNumbers(q.at);
     if (!at || !SIDES.includes(q.face) || !(q.y1 > q.y0)) {
-      say(`Ice number ${n + 1} needs "at": [x, z], "y0", "y1" (the floor one steps off onto) and "face": n, s, w or e.`);
+      say(`${ice ? 'Ice' : 'Ladder'} number ${n + 1} needs "at": [x, z], "y0", "y1" (the floor one steps off onto) and "face": n, s, w or e.`);
       continue;
     }
     const yaw = (YAW[q.face] * Math.PI) / 180;
     const nx = Math.round(-Math.sin(yaw));
     const nz = Math.round(-Math.cos(yaw));
-    const half = num(q.wide, 2) / 2;
-    const lad = { id: `ice${n + 1}`, ice: true, x: at[0], z: at[1], y0: q.y0, y1: q.y1, nx, nz, w: half * 2, drawn: true };
+    const half = num(q.wide, ice ? 2 : 0.6) / 2;
+    const lad = { id: `${ice ? 'ice' : 'ladder'}${n + 1}`, ice, x: at[0], z: at[1], y0: q.y0, y1: q.y1, nx, nz, w: half * 2, drawn: ice };
     if (nx) Object.assign(lad, { x0: Math.min(at[0] - nx * 0.4, at[0] + nx * 0.12), x1: Math.max(at[0] - nx * 0.4, at[0] + nx * 0.12), z0: at[1] - half, z1: at[1] + half });
     else Object.assign(lad, { x0: at[0] - half, x1: at[0] + half, z0: Math.min(at[1] - nz * 0.4, at[1] + nz * 0.12), z1: Math.max(at[1] - nz * 0.4, at[1] + nz * 0.12) });
     ladders.push(lad);
@@ -759,7 +763,7 @@ export function readLevel(data, plans = PLANS) {
   // plans of its houses have (src/sim/show.js has the form).
   let show = null;
   if (data.show) {
-    show = { pull: data.show.pull ?? null, opens: data.show.opens ?? [], signs: data.show.signs ?? [], swings: [], fires: [] };
+    show = { pull: data.show.pull ?? null, opens: data.show.opens ?? [], signs: data.show.signs ?? [], behind: Array.isArray(data.show.behind) && data.show.behind.length === 5 && data.show.behind.every(Number.isFinite) ? data.show.behind : null, swings: [], fires: [] };
     if (!pulls.some((q) => q.id === show.pull)) say(`The show is begun by the rope "${show.pull}", which the level does not have.`);
     for (const id of show.opens) if (!doors.some((d) => d.id === id)) say(`The show opens the door "${id}", which the level does not have.`);
     for (const [n, raw] of (data.houses ?? []).entries()) {

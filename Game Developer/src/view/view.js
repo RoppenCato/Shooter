@@ -380,7 +380,7 @@ export function createView(canvas, opts = {}) {
     }
   };
   const knives = makeKnives(scene, glowTex);
-  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle());
+  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle(), () => vm.rocket());
   const rope = makeRope(scene);
   const irons = makeIrons(scene);
   const blastAt = new THREE.Vector3();
@@ -1008,7 +1008,7 @@ export function createView(canvas, opts = {}) {
       // the impact"). On the beat the game does not hold, so a man killed so begins his fall that much later.
       const felt = (feel, hits, way) => {
         if (!feel) return;
-        for (const [id, m] of feel.men) bleed.open({ id, kind: m.kind, point: m.point, dir: way, hard: 1 + (m.n - 1) * 0.1 });
+        for (const [id, m] of feel.men) bleed.open({ id, kind: m.kind, point: m.point, dir: way, hard: 1 + (m.n - 1) * 0.1 , to: m.side });
         hold = Math.max(hold, feel.hold);
         if (feel.punch >= cam.punch) {
           cam.punch = feel.punch;

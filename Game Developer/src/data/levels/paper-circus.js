@@ -15,9 +15,10 @@
 // swings comjng down feom the roof, flaming rings etc. Right now it looks more like the backstage of a circus." So the fence
 // behind the old big top has a gate in it now, and beyond the gate a street of lamps runs up to the Grand Tent
 // (src/data/bigshow.js, src/view/bigshow.js): three rings, a full house of paper people, and Quill behind the curtain.
-// The way through it: the stage manager in the small tent has the key to the show gate; on the Grand Tent's band balcony
-// hangs the rope that begins the show; the curtain goes up; and when it goes badly for Quill he runs all the way back to
-// the crooked house on the plaza, which is shut until then.
+// The way through it: the stage manager in the small tent has the key to the show gate; in the Grand Tent the rope that
+// begins the show hangs beside the curtain (until 2026-12-30 it hung on the band's balcony, at the other end, and Robin "couldnt
+// figure out how to open the curtains"); the curtain goes up; and when it goes badly for Quill he runs all the way back to the
+// crooked house on the plaza, which is shut until then.
 
 import { TOP } from '../circus.js';
 import { BIG as G } from '../bigshow.js';
@@ -213,27 +214,30 @@ export default {
     { id: 'yard-peacock', plan: 'circus-cage-peacock', at: [44.4, -160.6], front: 'w' },
   ],
   gates: [
-    { id: 'show-gate', at: [0, -60], width: 6.4, height: 4.2, along: 'x', locked: 'gate', stays: true, hint: 'The show gate is locked. The stage manager has the key, in the tent behind you.' },
+    { id: 'show-gate', at: [0, -60], width: 6.4, height: 4.2, along: 'x', locked: 'gate', bolt: 'n', stays: true, hint: 'The show gate is locked. The stage manager has the key, in the tent behind you.' },
     { id: 'crooked-front', at: [28, -1.1], y: 0.62, width: 2.6, height: 2.7, along: 'x', locked: 'crooked', stays: true, hint: 'Closed tonight. Something is laughing in there.' },
     { id: 'crooked-side', at: [32.3, -1.2], y: 0.0, width: 2.4, height: 2.9, along: 'x', locked: 'crooked', stays: true, hint: 'Closed tonight. Something is laughing in there.' },
     { id: 'crooked-back', at: [33.4, -17.98], y: 1.24, width: 1.42, height: 2.7, along: 'x', locked: 'crooked', stays: true, hint: 'Nailed shut from within.' },
   ],
-  pulls: [{ id: 'show-rope', in: 'grand', at: [0, 24.5], y: G.band + 1.35, text: 'Begin the show', sound: 'rope' }],
+  pulls: [{ id: 'show-rope', in: 'grand', at: [G.rope[0], G.rope[1]], y: G.rope[2], text: 'Raise the curtain', sound: 'rope', look: 'rope' }],
   show: {
     pull: 'show-rope',
     opens: ['grand-curtain', 'grand-back'],
+    behind: [GRAND[0] - 16.2, GRAND[1] - 30.9, GRAND[0] + 16.2, GRAND[1] - 18.6, G.house], // whoever is in here before that has begun it himself
     // For the picture alone: painted boards. { text, at: [x, z], y (their middle), size: [wide, high], turn (0 looks south) }.
     signs: [
       { text: 'TO THE GRAND TENT', at: [0, -59.86], y: 5.22, size: [6.2, 1.2] },
       { text: 'THE GREAT QUILL', at: [0, -90.6], y: 8.76, size: [11.4, 2.0] },
       { text: 'THE PAPER CIRCUS', at: [0, -141.7], y: 8.0, size: [13, 1.1] },
+      { text: 'PULL', at: [G.rope[0], GRAND[1] - 18.03], y: 6.42, size: [3.0, 1.1] },
+      { text: 'TO RAISE THE CURTAIN', at: [G.rope[0], GRAND[1] - 18.03], y: 5.5, size: [3.0, 0.5] },
     ],
   },
   parts: [
     { said: 'Find the stage manager in the big top. He has the key to the show gate.', done: { key: 'gate' } },
     { said: 'Unlock the show gate, behind the tent.', done: { open: 'show-gate' } },
     { said: 'The Grand Tent, at the end of the street of lamps. Go in.', done: { at: [-42, -153, 42, -93] } },
-    { said: 'Quill waits behind the curtain. Climb the seats to the band’s balcony, over the way in, and pull the rope.', done: { pull: 'show-rope' } },
+    { said: 'Quill waits behind the curtain. Pull the rope to the right of it.', done: { pull: 'show-rope' } },
   ],
   paper: {
     figures,

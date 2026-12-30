@@ -60,3 +60,33 @@ describe('what is locked', () => {
     expect(seen).toEqual([false, false, true]);
   }, 60000);
 });
+
+/** Robin, 2026-12-30: "I went on the side and jumped in and then i got softlocked (cant get out)." All of it: tools/stuck.mjs. */
+describe('who has climbed in is not shut in', () => {
+  const at = (id, x, y, z) => {
+    const g = createGame(readLevel(LEVELS.find((l) => l.id === id)).level, { seed: 1 });
+    g.enemies = [];
+    Object.assign(g.player, { x, y, z, px: x, py: y, pz: z, vx: 0, vy: 0, vz: 0, onGround: true });
+    return g;
+  };
+  const run = (g, n, o = {}) => { for (let i = 0; i < n; i++) stepGame(g, { ...keys(), ...o }); };
+  test.each([
+    ['noon-train', 'cab-gate', [0, 1.2, -107.9], [0, 1.2, -105.9]],
+    ['paper-circus', 'show-gate', [0.5, 0.03, -61.2], [0.5, 0.03, -58.8]],
+  ])('%s: %s has a bolt on its inside, and still wants its key from outside', (id, gate, inside, outside) => {
+    for (const [place, yaw, opens] of [[inside, Math.PI, true], [outside, 0, false]]) {
+      const g = at(id, ...place);
+      run(g, 5, { yaw });
+      expect(g.prompt.text === 'Draw the bolt').toBe(opens);
+      expect(g.prompt.can).toBe(opens);
+      run(g, 1, { yaw, use: true });
+      run(g, 90, { yaw });
+      expect(g.doors.find((d) => d.id === gate).open).toBe(opens);
+    }
+  });
+  test.each([[22.78, 35.05, 40.45], [28.2, 52.59, 9.88], [19.4, 43.79, 17.98], [-24.62, 52.79, 9.98]])('silver-stair: a ladder goes back up from the balcony at %d, %d, %d', (x, y, z) => {
+    const g = at('silver-stair', x, y, z);
+    run(g, 100, { fwd: 1 });
+    expect(g.player.y).toBeGreaterThan(y + 2.3);
+  });
+});

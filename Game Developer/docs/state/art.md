@@ -866,6 +866,12 @@ Asked of him next: more in it, "living candles, religious figures, velvet, bench
 **The crooked church, richer** (`assets/models/souls/relics.js`, `flames.js`, `saints.js`, `saints.bin`, `retablo.webp`; Virgil, AD, 2026-12-30, from their commit 97cdc5b, `NOTES-relics.md`): 358 candles that live, duck and can be shot out, velvet, carved
 saints and angels, four shrines in the aisles, a painted altarpiece. 560 KB, fetched only with that level; a view inside is 250 000 to 390 000 triangles in 270 to 440 draws (measured here). No box moved.
 
+**Nine weapons of his own** (Virgil, AD, 2026-12-30, commit 14bf1ba; how they look is his choice till Robin has judged): the quick revolver, nickel with a hare round its cylinder, breaks open and throws all seven cases; the long revolver,
+blue-black with stars; the nine-shooter, brass with nine crows, whose lower barrel tips down for its shell; the thirty-shot with a rattlesnake; broom, hayfork, hook, anchor and rocket. `assets/models/<id>/` each with his `NOTES.md`, all together
+`assets/models/NOTES-nine-weapons.md`. The hands are lent by the six-shooter (124 KB saved a weapon). 2.17 MB for the nine; four are over the 250 KB (405, 329, 298, 291): taken so, mine, since the first load does not wait for them. New
+lying shapes for all in `found.glb`, all 23 cards new (`assets/menu/weapons/NOTES.md`). The blood's wound is clearer with the first (`assets/effects/NOTES.md`): the great burst is smaller where the spurts are. His offer: the older twelve can lend
+the hands too, 1.5 MB less. Seen by me: each held, first and second attack, loaded and aimed, in Bitter Wells. Not seen: a whole level with each, the weak laptop. Pictures 294 and 295.
+
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
 

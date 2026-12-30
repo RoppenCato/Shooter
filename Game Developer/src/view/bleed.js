@@ -11,10 +11,10 @@ import { MUCH } from '../../assets/effects/thrownpaint.js';
 // The fountain beats as Hank, SD's sound of it does: every 0.35 seconds, each weaker.
 /** `time`: seconds it spurts; `beats`: how many times it swells in them; `rate`: strokes a second at its height; `speed`: how hard; `wide`: a stroke's length in metres. */
 const SPURT = {
-  hit: { time: 0.8, beats: 3, rate: 135, speed: 3.9, spread: 0.075, wide: 0.27, marks: 5 },
-  kill: { time: 1.7, beats: 5, rate: 150, speed: 4.6, spread: 0.085, wide: 0.32, marks: 11 },
-  headHit: { time: 0.8, beats: 3, rate: 150, speed: 4.8, spread: 0.13, wide: 0.34, marks: 7 },
-  head: { time: 1.75, beats: 5, rate: 230, speed: 6.4, spread: 0.09, wide: 0.42, marks: 18 },
+  hit: { time: 0.8, beats: 3, rate: 110, speed: 3.9, spread: 0.075, wide: 0.27, marks: 5 },
+  kill: { time: 1.7, beats: 5, rate: 122, speed: 4.6, spread: 0.085, wide: 0.32, marks: 11 },
+  headHit: { time: 0.8, beats: 3, rate: 122, speed: 4.8, spread: 0.13, wide: 0.34, marks: 7 },
+  head: { time: 1.75, beats: 5, rate: 185, speed: 6.4, spread: 0.09, wide: 0.42, marks: 18 },
 };
 // The burst at the hit stood in the air beside him; most of the paint now comes out of him instead (mine).
 Object.assign(MUCH.hit, { burst: 0.42, strokes: 2, drops: 8, mist: 1 });
@@ -83,7 +83,7 @@ export function makeBleed(paint, bones, light, floor) {
 
   return {
     /** One man struck. kind: 'hit', 'kill', 'headHit' or 'head', as his thrown paint counts them. `hard`: more than 1 for several balls at once. */
-    open({ id, kind, point, dir, hard = 1 }) {
+    open({ id, kind, point, dir, hard = 1, to = 0 }) {
       const head = kind === 'head' || kind === 'headHit';
       const where = place(id, point, dir, head);
       if (!where) return;
@@ -91,7 +91,7 @@ export function makeBleed(paint, bones, light, floor) {
       // Across the eye of who shot, to the side the wound lies on: a jet straight at him would be seen as a dot.
       const side = new THREE.Vector3(-dir[2], 0, dir[0]).normalize();
       const s = where.skin;
-      const w = { ...where, id, kind, S, t: 0, owed: 0, marks: Math.round(S.marks * Math.min(1.6, hard)), lean: rnd() < 0.5 ? -1 : 1, side, floor: floor(s.x, s.y, s.z)?.point.y ?? s.y - 1.2, hard: Math.min(1.5, hard), tint: null };
+      const w = { ...where, id, kind, S, t: 0, owed: 0, marks: Math.round(S.marks * Math.min(1.6, hard)), lean: to || (rnd() < 0.5 ? -1 : 1), side, floor: floor(s.x, s.y, s.z)?.point.y ?? s.y - 1.2, hard: Math.min(1.5, hard), tint: null };
       const l = Math.max(...light(s.x, s.y, s.z));
       const k = Math.max(0.72, Math.min(1.15, l));
       w.tint = [k, k * 0.98, k * 0.95];
@@ -136,13 +136,14 @@ export function makeBleed(paint, bones, light, floor) {
           w.owed -= 1;
           const v = new THREE.Vector3(r2(-1, 1), r2(-1, 1), r2(-1, 1)).normalize().multiplyScalar(S.spread * r2(0.3, 1)).add(D).normalize().multiplyScalar(S.speed * (0.45 + 0.55 * press) * r2(0.82, 1.12));
           const thick = rnd();
-          const long = S.wide * r2(0.7, 1.15);
+          const full = thick < 0.17; // one in six is a whole brush of it: they carry the jet, and the thin ones are its edge (Virgil, AD)
+          const long = S.wide * r2(0.7, 1.15) * (full ? 2.1 : 1);
           const drop = thick > 0.62;
           // Born somewhere along this frame's bit of its way, so the jet is a string and not a row of beads.
           const p = P.clone().addScaledVector(v, r2(0, dt));
           paint.card(drop
             ? { cell: 'drop', p, v, g: 11, drag: 0.35, fly: true, w: long * 0.32, h: long * 0.12, life: 1.6, cut: () => 0.5, tint: w.tint.map((c) => c * r2(0.86, 1.1)), layer: 7, floor: w.floor, land: lands(w) }
-            : { cell: 'stroke', p, v, g: 11, drag: 0.35, fly: true, w: long, h: long * r2(0.13, 0.2), life: 1.5, grow: (k) => Math.min(1.1, 0.4 + k * 9), cut: (k) => (k < 0.4 ? 0.5 : 0.5 + 0.45 * ((k - 0.4) / 0.6) ** 1.25), tint: w.tint.map((c) => c * r2(0.9, 1.1)), layer: 6.5, floor: w.floor, land: lands(w) });
+            : { cell: 'stroke', p, v, g: 11, drag: 0.35, fly: true, w: long, h: long * (full ? r2(0.2, 0.27) : r2(0.13, 0.2)), life: 1.5, grow: (k) => Math.min(1.1, 0.4 + k * 9), cut: (k) => (k < 0.4 ? 0.5 : 0.5 + 0.45 * ((k - 0.4) / 0.6) ** 1.25), tint: w.tint.map((c) => c * r2(0.9, 1.1)), layer: 6.5, floor: w.floor, land: lands(w) });
         }
         if (head && rnd() < dt * 7 * press) {
           const m = r2(0.35, 0.6);

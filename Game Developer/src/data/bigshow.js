@@ -22,6 +22,8 @@ export const BIG = {
   rings: [[0, 9], [-21.7, 5.5], [21.7, 5.5]], // where each ring stands, and how wide it is from its middle
   curtain: 9, // how wide the curtain is
   band: 3.8, // the band's balcony, over the way in
+  house: 8.4, // how high the walls and the roof round the stage are
+  rope: [7.2, -17.98, 2.55], // the rope that raises the curtain: beside it, to the right of one who comes in, and how high one takes hold of it
 };
 const { pole: K, perch: P, tower: W, net: N, stage: S, row: ROW, rise: RISE } = BIG;
 
@@ -120,7 +122,7 @@ const grand = plan('The Grand Tent', [88, 32, 64], { coat: null }, (t) => {
     for (const [e, f] of [[-13, -2.4], [2.4, 13]]) stand(t, s < 0 ? 'w' : 'e', e, f, 31, 9, [(e + f) / 2]);
   }
 
-  // The band's balcony over the way in: one walks onto it from the last row. The rope that begins the show hangs there.
+  // The band's balcony over the way in: one walks onto it from the last row. (Until 2026-12-30 the rope that begins the show hung there.)
   const B = BIG.band;
   t.box(-3.5, B - 0.2, 23.9, 3.5, B, 28.1, 'floor');
   t.rail(-3.5, 23.9, 3.5, 23.95, B, 0.95);
@@ -134,19 +136,21 @@ const grand = plan('The Grand Tent', [88, 32, 64], { coat: null }, (t) => {
   fig(t, 'fiddler', 2.3, 25.4, B, 0, { size: 1.0 });
 
   // The stage: its floor, the wall before it with the curtain in it, the painted sky behind, and what is backstage. All of
-  // it is shut until the show begins.
+  // it is shut until the show begins: walls up to the canvas and a roof of boards. They were 4.6 m, lower than a man who stands
+  // on the last row of seats beside them (Robin, 2026-12-30: "I went on the side and jumped in and then i got softlocked").
   t.box(-13, -0.3, -28.5, 13, S, -17.4, 'floor');
   t.flight('n', -2.6, -17.4, 2.6, -15.6, 0, S);
   const H = BIG.curtain / 2;
   for (const s of [-1, 1]) {
     t.box(s * 16.4, 0, -18.52, s * H, 8.6, -18.28, 'cream', null, WINE);
-    t.box(s * 16.3, 0, -31.0, s * 16.42, 4.6, -18.28, 'planks');
+    t.box(s * 16.3, 0, -31.0, s * 16.42, BIG.house, -18.28, 'planks');
     t.flight(s < 0 ? 'e' : 'w', s * 14.8, -27.4, s * 13, -25.6, 0, S);
   }
   t.box(-H, S + 4.8, -18.52, H, 8.6, -18.28, 'cream', null, WINE);
-  t.p.doors.push({ id: 'curtain', x: 0, y: S, z: -18.4, w: BIG.curtain, h: 4.8, along: 'x', locked: 'show', stays: true, hint: 'The curtain is down. The rope that raises it hangs on the band’s balcony, over the way in.' });
+  t.p.doors.push({ id: 'curtain', x: 0, y: S, z: -18.4, w: BIG.curtain, h: 4.8, along: 'x', locked: 'show', stays: true, hint: 'The curtain is down. Pull the rope to the right of it.' });
+  t.box(-16.42, BIG.house, -31.07, 16.42, BIG.house + 0.1, -18.28, 'planks');
   t.box(-10.4, S, -28.5, 10.4, S + 6.6, -28.38, 'cream', null, NAVY);
-  t.wall('x', -31.0, -16.4, 16.4, 0, 4.6, [{ at: 0, w: 1.6, y0: 0, y1: 2.5, door: { id: 'back', locked: 'show', stays: true, hint: 'The stage door is bolted from within. It opens when the show begins.' } }], { w: 0.14 });
+  t.wall('x', -31.0, -16.4, 16.4, 0, BIG.house, [{ at: 0, w: 1.6, y0: 0, y1: 2.5, door: { id: 'back', locked: 'show', stays: true, hint: 'The stage door is bolted from within. It opens when the show begins.' } }], { w: 0.14 });
   card(t, 'card-quill', -7.6, -26.9, S, 180, { run: { x: 15.2, z: 0, every: 13 } });
   card(t, 'card-quill', 7.6, -25.4, S, 180, { run: { x: -15.2, z: 0, every: 15, phase: 0.3 } });
   fig(t, 'sun', 0, -28.2, S + 3.9, 180, { size: 1.5 });

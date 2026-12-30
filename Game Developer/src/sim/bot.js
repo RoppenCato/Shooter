@@ -475,8 +475,9 @@ function swim(g, bot, input, dt) {
     const rows = Math.ceil(bz1 - bz0);
     const nav = g.nav;
     const main = nav.piece[(g.mainPlace ??= nearestOpen(nav, g.level.foot.x, g.level.foot.y, g.level.foot.z))];
-    // An edge a little over the water he pulls himself up on (src/sim/player.js).
-    const high = (y) => Math.max(y + 0.42, y <= floatY + 0.01 ? world.water.y + P.swimOut : -Infinity);
+    // An edge a little over the water he pulls himself up on (src/sim/player.js). Where he can stand on the bottom he jumps and heaves
+    // himself up as on land (the black water of the crypt: one test game in thirteen stood in it for good, 2026-12-30).
+    const high = (y) => (y <= floatY + 0.01 ? Math.max(y + 0.42, world.water.y + P.swimOut) : y + 0.9 + P.overReach); // (his jump is a metre)
     // Over a drowned town: not to the nearest balcony but to one from which there is a way to where he is going.
     const shores = g.flood?.stage > 0 ? landsOf(g) : null;
     // Where in its square he passes: another place in it when the first finds no way (between two piles). And an
@@ -553,7 +554,7 @@ function swim(g, bot, input, dt) {
         way.pop();
         way.push([ladder.hx, ladder.hz], [ladder.l.x + ladder.l.nx * 0.2, ladder.l.z + ladder.l.nz * 0.2]);
       }
-      bot.swim = { way, i: 0, ladder: ladder ? ladder.l : null, again: g.t + 1.5, t: 0, x: p.x, z: p.z };
+      bot.swim = { way, up: out >= 0 && from[out] >= 0 && feet[out] > feet[from[out]] + 0.42 && feet[from[out]] > floatY + 0.01, i: 0, ladder: ladder ? ladder.l : null, again: g.t + 1.5, t: 0, x: p.x, z: p.z };
       if (way.length) break;
     }
   }
@@ -572,6 +573,7 @@ function swim(g, bot, input, dt) {
   }
   bot.yaw = turnToward(bot.yaw, Math.atan2(-(wp[0] - p.x), -(wp[1] - p.z)), 10 * dt);
   input.fwd = 1;
+  if (s.up && s.i >= s.way.length - 1 && p.onGround) input.jump = true; // onto the stone at the end
 }
 
 /** Where to walk when nobody is in sight. */

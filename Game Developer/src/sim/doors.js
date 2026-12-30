@@ -13,6 +13,12 @@ export function springOpen(g, id, by, events) {
   return d;
 }
 
+/** He stands on the side its bolt is on (a gate's `bolt`: n, s, e or w): from there it needs no key, and nobody is ever shut in by it. */
+export function boltSide(d, p) {
+  if (!d.locked || !d.bolt) return false;
+  return d.bolt === 'n' ? p.z < d.cz : d.bolt === 's' ? p.z > d.cz : d.bolt === 'e' ? p.x > d.cx : p.x < d.cx;
+}
+
 /** Seconds from the key in the lock to the bolt being drawn, as Hank, SD's door_unlocked is heard. */
 export const KEY_TURNS = 0.5;
 

@@ -111,14 +111,17 @@ function grandTent(plan, t) {
     const L = hypot(x1 - x0, z1 - z0);
     within(m, [(x0 + x1) / 2, 0, (z0 + z1) / 2, Math.atan2(-(z1 - z0), x1 - x0)], () => face(m, -L / 2, L / 2, bands.map(([a, b, ...o]) => [y0 + (y1 - y0) * a, y0 + (y1 - y0) * b, ...o]), holes, { split: 1.6 }));
   };
+  // On the side of the seats the walls are dressed as the front is, up to the canvas.
   const boards = [[0, 1, 'boards', T.brown]];
+  const up_ = BIG.house;
+  const side = [[0, 1.6 / up_, 'panel', T.wine], [1.6 / up_, 1.8 / up_, 'gilt', '#ffffff'], [1.8 / up_, 1, 'damask', '#ffffff']];
   for (const s of [-1, 1]) {
-    wall(s * 16.3, s > 0 ? -31 : -18.4, s * 16.3, s > 0 ? -18.4 : -31, 0, 4.6, boards);
-    wall(s * 16.43, s > 0 ? -18.4 : -31, s * 16.43, s > 0 ? -31 : -18.4, 0, 4.6, boards);
-    m.box(s * 16.28, 4.55, -31, s * 16.45, 4.7, -18.3, 'wood', { tint: T.gold });
+    wall(s * 16.3, s > 0 ? -31 : -18.4, s * 16.3, s > 0 ? -18.4 : -31, 0, up_, boards);
+    wall(s * 16.43, s > 0 ? -18.4 : -31, s * 16.43, s > 0 ? -31 : -18.4, 0, up_, side);
+    m.box(s * 16.28, up_ - 0.12, -31, s * 16.5, up_ + 0.14, -18.3, 'wood', { tint: T.gold });
   }
-  within(m, [0, 0, -30.92], () => face(m, -16.4, 16.4, [[0, 4.6, 'boards', T.brown]], [[-0.8, 0, 0.8, 2.5]], { split: 1.6 }));
-  within(m, [0, 0, -31.08, PI], () => face(m, -16.4, 16.4, [[0, 0.9, 'harlequin', '#ffffff'], [0.9, 4.6, 'boards', '#b8a08c']], [[-0.8, 0, 0.8, 2.5]], { split: 1.6 }));
+  within(m, [0, 0, -30.92], () => face(m, -16.4, 16.4, [[0, up_, 'boards', T.brown]], [[-0.8, 0, 0.8, 2.5]], { split: 1.6 }));
+  within(m, [0, 0, -31.08, PI], () => face(m, -16.4, 16.4, [[0, 0.9, 'harlequin', '#ffffff'], [0.9, up_, 'boards', '#b8a08c']], [[-0.8, 0, 0.8, 2.5]], { split: 1.6 }));
   // The stage: planks, a front of lozenges, the frame of damask and gilt round the curtain, the painted sky.
   m.quad([-13, S, -17.4], [13, S, -17.4], [13, S, -28.5], [-13, S, -28.5], 'plank', { split: 1.1 });
   within(m, [0, 0, -17.38], () => face(m, -13, 13, [[0, S - 0.1, 'harlequin', '#ffffff'], [S - 0.1, S, 'wood', T.gold]], [[-2.6, 0, 2.6, S]], { split: 1 }));
@@ -132,9 +135,21 @@ function grandTent(plan, t) {
     m.box(s * (C + 0.7), S, -18.3, s * (C + 0.82), S + 5.6, -18.05, 'wood', { tint: T.wine });
     candy(m, s * 16.1, 0, -18.1, 8.8, 0.24, [T.wine, T.cream]);
     candy(m, s * 9.4, S, -18.05, 7.6, 0.17, [T.teal, T.cream]);
-    plaque(m, s * 7.2, S + 2.9, -18.2, 1.0, s > 0 ? 'faces' : 'swirl', { rim: 0.16, deep: 0.12 });
+    if (s < 0) plaque(m, s * 7.2, S + 2.9, -18.2, 1.0, 'swirl', { rim: 0.16, deep: 0.12 });
     P.row(Array.from({ length: 9 }, (_, i) => [s * (C + 0.31), S + 0.4 + i * 0.6, -17.94]), 0.42, { r: 0.075, c: [GLOW.gold, GLOW.warm] });
     P.row([[s * 0.6, 8.75, -18.1], [s * 16.2, 8.75, -18.1]], 0.55, { r: 0.08 });
+  }
+  // The rope that raises it (Robin, 2026-12-30: "I couldnt figure out how to open the curtains"): beside it, under a lit board that
+  // says what it does. The rope itself moves (below).
+  {
+    const [x, z] = BIG.rope;
+    m.box(x - 1.75, 5.1, -18.28, x + 1.75, 7.12, -18.06, 'gilt', { split: 0.8 });
+    for (const q of [-1, 1]) P.row([[x + q * 1.62, 5.22, -18.0], [x + q * 1.62, 7.0, -18.0]], 0.3, { r: 0.075, c: [GLOW.gold, GLOW.warm] });
+    for (const y of [5.14, 7.08]) P.row([[x - 1.6, y, -18.0], [x + 1.6, y, -18.0]], 0.3, { r: 0.075, c: [GLOW.gold, GLOW.warm] });
+    m.box(x - 0.07, 4.92, -18.28, x + 0.07, 5.08, z + 0.05, 'metal', { tint: T.gold });
+    m.lathe(x, 4.8, z, [[0.05, 0], [0.12, 0.05], [0.12, 0.12], [0.05, 0.17]], 12, 'metal', { tint: T.gilt });
+    for (const q of [-1, 1]) candy(m, x + q * 1.0, S, -18.12, 5.1 - S, 0.09, [T.gold, T.wine]);
+    for (const q of [-1, 1]) P.row([[x + q * 1.0, 1.7, -17.98], [x + q * 1.0, 4.9, -17.98]], 0.42, { r: 0.065, c: [GLOW.gold, GLOW.rose] });
   }
   m.box(-C - 0.62, S + 4.8, -18.62, C + 0.62, S + 5.6, -17.96, 'gilt', { split: 0.8 });
   m.box(-16.5, 8.5, -18.7, 16.5, 8.72, -18.0, 'wood', { tint: T.gold, split: 2 });
@@ -184,7 +199,7 @@ function grandTent(plan, t) {
     m.lathe(x, h - 0.1, z, [[q + 0.02, 0], [q + 0.02, 0.1], [0.0001, 0.1]], 18, 'wood', { tint: T.gold });
   }
 
-  // The band's balcony is dressed, and its rope hangs from a frame of its own.
+  // The band's balcony is dressed: an arch of lanterns over the players.
   hem(m, -3.5, 3.5, B + 0.02, 23.86, { c: [T.wine, T.gold], h: 0.7, wide: 0.5 });
   within(m, [0, 0, 28.14], () => hem(m, -3.5, 3.5, B + 0.02, 0, { c: [T.wine, T.gold], h: 0.6, wide: 0.5 }));
   P.row([[-3.5, B + 1.0, 23.88], [3.5, B + 1.0, 23.88]], 0.35, { r: 0.065, c: [GLOW.gold, GLOW.teal] });
@@ -237,6 +252,7 @@ function grandTent(plan, t) {
     L(s * 8.5, S + 0.6, -16.6, { c: GLOW.gold, power: 1.9, reach: 3.6 });
   }
   L(0, S + 5.4, -24.5, { c: GLOW.rose, power: 2.2, reach: 4.6 });
+  L(BIG.rope[0], 4.0, -16.7, { c: GLOW.gold, power: 2.8, reach: 3.6 }); // on the rope
   // The limelight, when it is on: on the rings and on the curtain.
   L(0, 6.4, 0, { c: GLOW.white, power: 5.6, reach: 6.2, on: 'after' });
   L(-21.7, 5.6, 0, { c: GLOW.gold, power: 3.6, reach: 4.6, on: 'after' });
@@ -555,6 +571,23 @@ export function buildBigShow(level, real, { plans, low = false, show: acts }) {
   curtain.position.set(...top);
   curtain.name = 'bigshow:curtain';
   group.add(curtain);
+  // The rope beside it: cream and wine, with a tassel as big as a head at a man's hand. It gives when it is pulled, and springs back.
+  const cable = new Mesh();
+  {
+    const long = 4.86 - BIG.rope[2] - 0.25;
+    for (let i = 0; i < 16; i++) cable.rod([0, (-long * i) / 16, 0], [0, (-long * (i + 1)) / 16, 0], 0.042, 0.042, 8, 'cloth', { tint: i % 2 ? T.wine : T.cream });
+    cable.lathe(0, -long - 0.12, 0, [[0.05, 0], [0.12, 0.05], [0.12, 0.1], [0.05, 0.16]], 12, 'metal', { tint: T.gilt });
+    cable.lathe(0, -long - 0.56, 0, [[0.0001, 0], [0.17, 0.0], [0.16, 0.18], [0.11, 0.34], [0.07, 0.46]], 14, 'cloth', { tint: T.rose });
+  }
+  const hook = [hx + BIG.rope[0], 4.86, hz + BIG.rope[1]];
+  const cableLit = still({ verts: cable.verts, pos: cable.pos.map((v, i) => v + hook[i % 3]), nor: cable.nor }, 'in', 60, lists.in);
+  const cableG = shape(cable, { lamp: cableLit.sets[0], air: cableLit.air });
+  cableG.setAttribute('still2', new THREE.BufferAttribute(cableLit.sets[1], 3));
+  own.push(cableG);
+  const pullRope = new THREE.Mesh(cableG, turns);
+  pullRope.position.set(...hook);
+  pullRope.name = 'bigshow:rope';
+  group.add(pullRope);
   const boards = [];
   const board = (text, x, y, z, w_, h_, turn = 0) => { const o = sign(text, w_, h_); o.position.set(x, y, z); o.rotation.y = turn; o.name = 'bigshow:sign'; group.add(o); own.push(o.geometry, o.material, o.material.map); boards.push(o); return o; };
   for (const s of level.show.signs ?? []) board(s.text, s.at[0], s.y, s.at[1], s.size[0], s.size[1], ((s.turn ?? 0) * PI) / 180);
@@ -651,6 +684,9 @@ export function buildBigShow(level, real, { plans, low = false, show: acts }) {
       raised += max(-dt, min(dt, (open ? 1 : 0) - raised)) * (open ? 0.5 : 4);
       raised = min(1, max(0, raised));
       curtain.scale.y = 1 - 0.9 * ease(raised);
+      const tug = on ? show.t : 99;
+      pullRope.scale.y = tug < 2.5 ? 1 + 0.22 * Math.exp(-2.2 * tug) * abs(sin(tug * 4.2)) : 1;
+      pullRope.rotation.z = tug < 6 ? 0.09 * Math.exp(-0.7 * tug) * sin(tug * 3.1) : 0;
       const deep = hypot((eye.x - hx) / BIG.r[0], (eye.z - hz) / BIG.r[1]);
       for (const q of inside) q.o.visible = hypot(eye.x - q.at[0], eye.z - q.at[1]) < q.far;
       const seen = eye.z < hz + BIG.r[1] + 20; // from the street of lamps nobody sees in

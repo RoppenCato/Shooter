@@ -2883,7 +2883,7 @@ export function makeSound(opts = {}) {
       tone({ dur: 0.16, gain: 0.08, from: 420, to: 470, type: 'triangle', pan: w.pan });
     },
     door: (g, ev) => {
-      // The great curtain (wave-14-acts): made as heard from the band's balcony, where he always stands when it goes up.
+      // The great curtain (wave-14-acts): made as heard from the band's balcony; since 2026-12-30 the rope hangs beside it, and he stands three metres off.
       if (ev.open && g.level.show && /-curtain$/.test(ev.id)) {
         const d = g.doors?.find((o) => o.id === ev.id);
         if (sample('curtain_up', { pan: d ? place(g, d.cx, d.cz, 30).pan * 0.4 : 0 })) return;

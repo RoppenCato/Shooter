@@ -356,6 +356,13 @@ export default {
     { said: 'The slide has cleared the rails. Ride the ore cart down to Marten’s den.', done: [{ pull: 'ride' }, { open: 'den-hall' }, { open: 'den-street' }, { open: 'den-inn' }] },
     { said: 'Open the gate to Marten’s den.', done: [{ open: 'den-hall' }, { open: 'den-street' }, { open: 'den-inn' }] },
   ],
+  // Off a roof one comes down on the balcony under its gable, and to these four there is no door: the way up again (tools/stuck.mjs).
+  ladders: [
+    { at: [22.78, 40.16], y0: 35.04, y1: 37.64, face: 'n' },
+    { at: [28.25, 9.56], y0: 52.58, y1: 55.09, face: 'n' },
+    { at: [19.4, 17.66], y0: 43.78, y1: 46.34, face: 'n' },
+    { at: [-24.62, 9.66], y0: 52.78, y1: 55.24, face: 'n' },
+  ],
   gates: [
     { id: 'mine-gate', at: [15, -24.4], y: T, width: 3.2, height: 2.9, along: 'x', locked: 'brass', after: 0.34, hint: 'Locked. Owen Creed has the key, in the bunkhouse on the square' },
     // The first drift lies right before it, a few steps from where the ice axe hangs: here he learns what the axe is for.

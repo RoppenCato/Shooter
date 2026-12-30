@@ -7,8 +7,59 @@ import { makeArsenal } from '../src/view/arsenal.js';
 import { WEAPON_ORDER } from '../src/data/weapons.js';
 
 const [W, H] = [320, 120];
+/** The weapons drawn from the full model in the hand, its hands left out; the rest from the shape that lies in the world. */
+const HELD = import.meta.glob('../assets/models/{six-shooter,quick,marshal,nine,heavy,derringer,rifle,thirty,longrifle,shotgun,sawnoff,harpoon,knife,axe,broom,hayfork,hook,anchor,rocket}/*.glb', { query: '?url', import: 'default', eager: true });
+const SAME = { revolver: 'six-shooter' };
+const HIDDEN = /^(case|round|shell|burning|spark|flash|smoke|loose)/;
+
+/** The weapon alone out of its file, in the gun's own space: what hangs on the node `gun`, as it is held. */
+async function held(id) {
+  const name = SAME[id] ?? id;
+  const url = HELD[`../assets/models/${name}/${name}.glb`];
+  if (!url) return null;
+  const { scene } = await new GLTFLoader().loadAsync(url);
+  scene.updateMatrixWorld(true);
+  const gun = scene.getObjectByName('gun');
+  const home = gun.matrixWorld.clone().invert();
+  const mine = (b) => {
+    for (let o = b; o; o = o.parent) {
+      if (HIDDEN.test(o.name)) return false;
+      if (o === gun) return true;
+    }
+    return false;
+  };
+  const group = new THREE.Group();
+  scene.traverse((o) => {
+    if (!o.isSkinnedMesh || /skin-(skin|cuff|sleeve)/.test(o.name)) return;
+    const g = o.geometry;
+    const P = g.attributes.position;
+    const to = o.skeleton.bones.map((b, i) => (mine(b) ? home.clone().multiply(b.matrixWorld).multiply(o.skeleton.boneInverses[i]) : null));
+    const v = new THREE.Vector3();
+    const [pos, nor, uv, col] = [[], [], [], []];
+    const at = (i) => g.attributes.skinIndex.getX(i);
+    for (let t = 0; t < g.index.count; t += 3) {
+      if (!to[at(g.index.getX(t))]) continue;
+      for (let k = 0; k < 3; k++) {
+        const i = g.index.getX(t + k);
+        const m = to[at(i)] ?? to[at(g.index.getX(t))];
+        pos.push(...v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).applyMatrix4(m).toArray());
+        nor.push(...v.fromBufferAttribute(g.attributes.normal, i).transformDirection(m).toArray());
+        uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i));
+        if (g.attributes.color) col.push(g.attributes.color.getX(i), g.attributes.color.getY(i), g.attributes.color.getZ(i));
+      }
+    }
+    if (!pos.length) return;
+    const n = new THREE.BufferGeometry();
+    n.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    n.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    n.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    if (col.length) n.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    group.add(new THREE.Mesh(n, new THREE.MeshLambertMaterial({ map: o.material.map, color: o.material.color, vertexColors: col.length > 0 })));
+  });
+  return group;
+}
 /** How each is turned before it is looked at from the side (x, y, z), when it does not lie as a gun does. */
-const POSE = { axe: [0, 0, 0], broom: [0, 0, 1.25], hayfork: [0, 0, 1.0], anchor: [0, 0, 1.15], lasso: [0, 0.9, 0], dynamite: [0, 0.7, 0], oil: [0, 0.6, 0], pair: [0, 0, 0] };
+const POSE = { axe: [0, 0, 3.14], broom: [0, 0, 0.5], hayfork: [0, 0, 1.0], hook: [0, 0, 1.3], anchor: [0, 0, 1.15], rocket: [0, 1.57, 0, 1.5], lasso: [0, 0.9, 0], dynamite: [0, 0.7, 0], oil: [0, 0.6, 0], pair: [0, 0, 0] };
 const TILT = { knife: -0.12, hook: 0, broom: -0.08, hayfork: -0.08, axe: -0.08, anchor: 0, rocket: -0.1 };
 
 export async function draw() {
@@ -32,7 +83,8 @@ export async function draw() {
     sun.position.set(-2.5, 3, -0.6);
     scene.add(sun, new THREE.HemisphereLight('#fff6e6', '#a98a68', 2.1));
     const geometry = his[`weapon-${id}`] ?? his[id];
-    const shape = arsenal.has(id) ? arsenal.lay(id) : new THREE.Mesh(id === 'revolver' && !geometry ? his['weapon-heavy'] : geometry, paint);
+    const full = await held(id);
+    const shape = full ? full : geometry ? new THREE.Mesh(geometry, paint) : arsenal.has(id) ? arsenal.lay(id) : new THREE.Mesh(his['weapon-heavy'], paint);
     const [px, py, pz, lie = 0] = POSE[id] ?? [0, 0, 0];
     shape.rotation.set(px, py, pz);
     const down = new THREE.Group(); // what stands is laid down

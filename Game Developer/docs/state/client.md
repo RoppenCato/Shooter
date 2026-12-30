@@ -194,9 +194,8 @@ of the picture with an arrow when it is behind him; pale while somebody shoots, 
 spread. **Round it a ring** (mine, 2026-12-28): with a rope in his hand its left half is gold when Mouse 1 would catch something, its right half when Mouse 2 would hold; with a lit stick it is cream and runs down with the fuse, red at the end. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
 stand left of the middle for four seconds, and the gold mark waits for them. The keys in every line are the ones he has set.
 
-**The nine weapons of 2026-12-30** are stand-ins of mine until Virgil, AD's come: `src/view/arsenal.js` makes each once, for the hand, the ground, the rack and the card; `src/view/borrowed.js` puts them into the hands
-of a weapon that is there (the pistols into the heavy revolver's, the thirty-shot into the repeater's, what is swung into the ice axe's) with their clips cut to the new times (`BORROWED` in `src/data/arms.js`).
-His own model: its file into `FILES` in `src/view/arms.js`, its numbers into `src/data/arms.js`, and the `borrow` line goes.
+**The nine weapons of 2026-12-30** are Virgil, AD's own models since the same day (`docs/state/art.md`): a file each in `FILES` in `src/view/arms.js`, its numbers in `src/data/arms.js`. Their files carry no hands: `dress()` in
+`src/view/sixgun.js` hangs the six-shooter's on them, so that one is read first. My plain shapes (`src/view/arsenal.js`) are only what lies about before `found.glb` is here; the borrowed hands are in `archive/view/borrowed.js`.
 
 **The blood out of the wound** (`src/view/bleed.js`; Robin, 2026-12-30: "The blood should shoot out from the body where it was hit. If it was a headshot it should be more like a "fountain shot" from the head"): Virgil, AD's thrown paint is
 the moment of the hit, smaller than before; after it the blood spurts in beats out of the place the ball went in, on the man's own bone, so it goes with him as he staggers and falls: 0.8 s from one who lives, 1.7 from one who dies;
