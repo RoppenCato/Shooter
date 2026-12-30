@@ -779,3 +779,6 @@ the scow moves, half as loud while Tarr is under. The bridge from the mill (the 
 clubs, `swing` at the press and `slash` when it lands: `broom` 0.16 s (legs 0.22), `hayfork` 0.16 (charge 0.24), `hook` 0.10 (drag 0.18), `anchor` 0.38 (into the ground 0.55); `rocket`: `lit`, 0.34 s later `thrown`, bursts at the latest after 1.15 s; stood in the ground (`stickLaid`) it goes up after 2 s (`thrown` with `up`). Wired the same day (Wade, GD): the seven rounds of `quick` land at 0.544 of its reload, the picture's moment. Sounds: `out\wave-23-weapons\`.
 
 **The blood**: a wound spurts, a headshot is a fountain for about 1.5 s. Sounds: `out\wave-24-blood\`.
+
+**All three are in the game** (Wade, GD's c24424a, 2026-12-30, pushed, from our 2b2eeb6). Who speaks is his, in `src\audio\voices.js`, counted as the bot plays: one in 11 s asks where he went (`seek`; before that two lines in three were); `see`, `hit`, `load` and `down` wait 0.4 s after a small line and 1.4 s after one of their own, not 3; nobody past 26 m takes a turn. That gives 5.6 to 10 lines a minute.
+**For a next set of voices**: `seek` and `see` are heard most by far (18 and 12 of 44 in Bitter Wells), so more lines there are worth more than anywhere else. No request yet; Robin hears these first.
