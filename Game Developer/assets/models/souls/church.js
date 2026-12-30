@@ -2,6 +2,7 @@
 // It stands on Wade, GD's walls (src/data/souls.js, CHURCH): x east, z south, y 0 is the hill's top (22). Its front is at z -6, its doors are his.
 // All of it is over a man's head, or outside the railing where nobody walks: nothing here stops a man or a ball.   Virgil, AD, 2026-12-29.
 import { dim, each, lancet, rose, cross, lantern, glow, beam, arch, hip, crow, some, noise, lerp, max, min, abs, floor, cos, sin, PI } from './kit.js';
+import { MOONLIT } from './nave.js';
 export const WOOD = '#8d827a', WOOD2 = '#766c66', ROOF = '#9a959c', TIMBER = '#a39282', GLASS = ['#7f9a5c', '#d4dc9a'];
 const round = Math.round;
 
@@ -48,6 +49,8 @@ export function churchOutside(c) {
   // the two edges of the great roof, crossed over the ridge; the beam a rope once hung from
   for (const s of [-1, 1]) m.rod([s * (E + 0.1), EY - 0.25, 0.95], [s * -1.0, RY + 1.5, 0.95], 0.3, 0.22, 5, 'wood', { tint: TIMBER }); m.rod([0, RY - 1.6, -1], [0.1, RY - 1.75, 3.1], 0.19, 0.15, 5, 'wood', { tint: TIMBER }); m.rod([0.1, RY - 1.8, 2.85], [0.14, RY - 7.4, 2.9], 0.03, 0.03, 3, 'wood', { tint: '#8a7a60' });
   // the hood over the doors: it hangs on knees from the wall, over a man's head
+  // the way in: boards along the thickness of the wall, as far as the doors and behind them
+  { const m = c.way; m.push(0, 22, -5.95); for (const s of [-1, 1]) { const x = s * 1.7, A = [x, 0.36, 0.04], B = [x, 0.36, -0.98], C = [x, 5.05, -0.98], D = [x, 5.05, 0.04]; m.quad(...(s > 0 ? [B, A, D, C] : [A, B, C, D]), 'boards', { tint: WOOD, turn: true, split: 1.2 }); } m.quad([-1.72, 5.0, -0.98], [1.72, 5.0, -0.98], [1.72, 5.0, 0.04], [-1.72, 5.0, 0.04], 'boards', { tint: WOOD2 }); m.box(-1.72, 0, -0.98, 1.72, 0.404, 0.06, 'plank', { tint: '#80786e', grain: 'x', faces: 'su' }); m.pop(); }
   for (const s of [-1, 1]) { m.rod([s * 2.5, 3.0, 0], [s * 2.75, 5.8, 2.9], 0.17, 0.15, 5, 'wood', { tint: TIMBER }); m.rod([s * 2.75, 5.85, -0.2], [s * 2.75, 5.85, 3.3], 0.18, 0.16, 5, 'wood', { tint: TIMBER }); m.box(s * 1.72 - (s > 0 ? 0 : 0.42), 0, 0, s * 1.72 + (s > 0 ? 0.42 : 0), 5.0, 0.1, 'wood', { tint: TIMBER, grain: 'y' }); const A = [s * 3.5, 5.3, 3.4], T = [0, 11.2, 3.4], D = [s * 3.5, 5.3, -0.1], U = [0, 11.2, -0.1]; if (s > 0) slope(m, A, D, U, T, { sag: 0.12, step: 2 }); else slope(m, D, A, T, U, { sag: 0.12, step: 2 }); m.rod([A[0] * 1.03, A[1] - 0.2, 3.42], [s * -0.55, T[1] + 0.85, 3.42], 0.18, 0.13, 5, 'wood', { tint: TIMBER }); }
   m.box(-2.2, 4.72, 0, 2.2, 5.1, 0.34, 'wood', { tint: TIMBER, grain: 'x' }); beam(m, -2.9, 6.1, 2.9, 6.1, 0.3, 0.26, TIMBER, 'wood', 3.1); beam(m, 0, 6.2, 0, 10.8, 0.2, 0.2, TIMBER, 'wood', 3.1); for (const s of [-1, 1]) beam(m, s * 2.7, 6.2, s * 0.1, 8.7, 0.17, 0.18, TIMBER, 'wood', 3.1);
   m.rod([0, 5.9, 2.2], [0, 5.35, 2.2], 0.015, 0.015, 3, 'metal', { tint: '#33383f' }); lantern(m, 0, 4.72, 2.2, 1.9, { power: 220, tint: '#e6e6a0' }); c.halos.push([...m.at([0, 4.85, 2.25]), 3.6]); c.lamps.push([...m.at([0, 4.7, 2.3]), 1.3, 6.5]);
@@ -75,7 +78,7 @@ export function churchOutside(c) {
     m.push(s * 15, 0, -57.03, PI); clad(m, -6.1, 6.1, 0, 17.3, WOOD, { gap: 1.6 }); m.pop();
     m.push(s * 9.02, 0, -69, (s * PI) / 2); clad(m, -12, 12, 0, 17.8, WOOD, { gap: 1.6 }); for (const z of [-5, 3, 7]) pane(m, z, 6.4, 1.2, 7.4, 85); m.pop();
   }
-  m.push(0, 0, -81.0, PI); clad(m, -9, 9, 0, 17.8, WOOD, { gap: 1.8 }); m.pop(); m.push(0, 25.6, -50, 0.2, 0.02, -0.05); tier(m, 3.6, 3.6, 0, 6, 0, { wins: () => [[0, 3.2, 0.7, 1.7, 110]] }); m.push(0, 5.9, 0); helm(m, 1.95, 12, [-0.9, 0.2], {}); m.pop(); m.pop();
+  m.push(0, 0, -81.0, PI); clad(m, -9, 9, 0, 17.8, WOOD, { gap: 1.8 }); for (const [x, y, w, h] of MOONLIT) pane(m, -x, y, w, h, 80); m.pop(); m.push(0, 25.6, -50, 0.2, 0.02, -0.05); tier(m, 3.6, 3.6, 0, 6, 0, { wins: () => [[0, 3.2, 0.7, 1.7, 110]] }); m.push(0, 5.9, 0); helm(m, 1.95, 12, [-0.9, 0.2], {}); m.pop(); m.pop();
 
   // ---- the west tower, thin and tall, with the bell; and the east one, which has sunk
   const tower = (s, h1, h2, lean, h3, bend, turn) => {

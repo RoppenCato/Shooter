@@ -297,6 +297,16 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
   said nothing of a scope. It is mended and called Scoped rifle; it lies upstairs in the inn at Amber Lake, and the levels' cards say which weapons are still to be found (mine).
 - 2026-12-28: "Go through the levels one by one and see what improvements you can make to the art and layouts. Then go through the different weapons and see what you can improve there." Done once by
   Wade, GD (set pieces in the thin places, the weapons' numbers, the ring round the crosshair: all mine); Virgil, AD goes through the art.
+- 2026-12-30, after playing All Souls and Low Water ("which was great"). Weapons: "I think we skip the loadout idea. Instead, when you pick a level, you should pick which weapons you want to bring ... a big bar at the
+  bottom with numbers 1-9 where you can add weapons, and then you would have the weapons as cards above with descriptions on what they do/are. Then you drag the cards down to the bar ... It would remember what you
+  used last time. Also it should have the normal pistol as base on 2, and knife on 1 ... sorted after type of weapon in columns". "When you choose a level it should just start, it shouldnt go to a menu."
+- 2026-12-30: "We need more pistols and guns that handle a little different but similiar. Right now i end up just using the normal pistol as it feels most efficient": "different types of pistol that has more/less rounds but
+  do more/less damage", a "Rifle with more rounds ... 30 rounds for example", "Different melee weapon, knife, broom, haythingie, hook, anchor", "I like the molotov cocktail you made. Cool with some unusual weapons."
+  Which ones exactly, their numbers and where they lie: Wade, GD's (mine).
+- 2026-12-30: "You should see the different weapon "cards" in the bottom when playing like a toolbar, so you know what you an use. Also an indication of ammo."
+- 2026-12-30: "The church needs more details on the inside, like living candles, religious figures, velvet, benches etc."
+- 2026-12-30: "The blood effects needs improving. The blood should shoot out from the body where it was hit. If it was a headshot it should be more like a "fountain shot" from the head."
+- 2026-12-30: the outlaws speak: "Create some speech lines for the enemies to say. Like "I've been shot", "He's around here somehere", "I see you" and so on", by the computer's own voice (question 11). Which lines: mine.
 
 ## Open questions
 
@@ -314,7 +324,7 @@ their section with the date.
 8. How the player is guided: a line of text for the goal as now, or more, or less (Wade, GD).
 9. Every level its own time of day, as now, or one day that passes through the game (Wade, GD).
 10. Answered: nine songs by Hank, SD (Robin, 2026-12-28).
-11. People and words: do the outlaws shout, is there a story between the levels (Wade, GD).
+11. Answered for the outlaws: they speak, short lines (Robin, 2026-12-30). Open: is there a story between the levels (Wade, GD).
 12. What Wade, GD may do alone in a long session (Wade, GD).
 13. The prisoners behind the bars: can they be shot, and does it cost or gain anything (Virgil, AD and Wade, GD,
     2026-12-24). Until he says: they can be shot, nothing gained, nothing lost.

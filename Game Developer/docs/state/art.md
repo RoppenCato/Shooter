@@ -853,6 +853,15 @@ the cab and the jail's door dent, and the panes in doors are clear glass (they l
 **The crooked church on its hill** (Virgil, AD, 2026-12-29, commit dfdb6fc, after Robin's "The crooked church."; `assets/models/souls/{kit,church,hill,crooked,veils}.js`, `NOTES-crooked-church.md`): All Souls out of doors. A church of black timber where the stone one stood, the hill's face a wall of trunks with six crypt doors, each with its own sign, a stair of planks, graves, gate, fence and lantern houses, the four small houses in crooked coats; green fog and a pale moon (`souls` in `skies.js`; `lamp` there is new, the colour of every lamp of a level). **No box moved** (compared). Inside the church, in the crypts and in the dungeon all is as it was, with a greener light: his next drops. A man in the lane stands dark before the mist: plain at 12 and 20 metres, a faint shape from 28. 574 000 to 683 000 triangles in nine views, as before; 83 KB of code, no picture. What it took the place of is in `archive/view/souls-stone-hill.js`.
   Mine: **the pales of the fence keep a hole.** The rules let a ball through the fence, as through the iron one, so nothing marked it; now the pale it goes through is marked and the ball flies on (`throughFence` in `view.js`, `struck` in `fx.js`). Seen: grey stone still shows beside the church's front door, between his frame and the door; told to him. Picture: 285.
 
+**The crooked church inside** (Virgil, AD, 2026-12-29, commit 6440c5c, taken in 2026-12-30; `assets/models/souls/nave.js` is new, `church.js`,
+`crooked.js`, `dead.js`, `veils.js` over the old ones, `NOTES-crooked-nave.md`): nave, aisles, organ loft, crossing, choir and tower in timber where
+the stone cathedral stood. The moon falls in through the five windows behind the altar as real light. No box moved, none new: he draws instead of
+every box of the building `cathedral` but its iron. The group is `crooked:inside` (`crooked:nave`, `loft`, `crossing`, `choir`, `tower` take
+marks; `hung`, `rays`, `mist`, `dark`, `shade` never do); how far behind a box a ball may look for his paint comes from `world.souls.behind(x, y, z)`.
+With it went the arch of the old church that stood across the way in the organ loft (Robin, 2026-12-30: "This wall is buggy, theres texture here so
+you cant see the path"). `work/across.js` then walked every way of all nine levels and found nothing else drawn across a doorway. Picture 286.
+Asked of him next: more in it, "living candles, religious figures, velvet, benches etc" (Robin, 2026-12-30).
+
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.
 

@@ -887,16 +887,15 @@ export function buildWorld(level, paint, quality, dark, painted = () => false, l
   for (const b of level.world.boxes) {
     if (!b.draw || b.tide) continue; // (what is there only for a while: src/view/flood.js)
     if (level.queen && mine(b)) continue; // Virgil, AD's bridge
-    if (souls?.mine(b)) continue; // and his fence, his bank and his gate
-    const y1 = souls ? souls.top(b) : b.y1; // a tower of stone goes no higher than his wooden one hides it
-    if (y1 <= b.y0) continue;
+    if (souls?.mine(b)) continue; // and his church, his fence, his bank and his gate
+    if (b.y1 <= b.y0) continue;
     const k = b.even ? 1 : 0.9 + 0.2 * h2(b.i * 7, 13); // a plan that is "even" has every board alike
     const coats = b.building ? (train ? carCoat(level, b.building, BARE) : mountain ? landCoat(level, b.building, BARE) : coatOf(level.id, b.building, BARE)) : null;
     const coat = coats && (b.mat === 'planks' ? coats.wall : b.mat === 'post' ? coats.trim : null);
     const clad = level.snow && coat && b.mat === 'planks'; // painted siding
     const scale = clad || b.mat === 'roof' ? 1.6 : b.mat === 'adobe' ? 3 : 2;
     const tint = b.tint ? b.tint.map((v) => v * k) : coat ? coat.map((v) => v * k) : [k, k, k];
-    batch.box(clad ? 'siding' : coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, y1, b.z1, { tint, scale });
+    batch.box(clad ? 'siding' : coat && b.mat === 'post' ? 'cream' : mats[b.mat] ? b.mat : 'planks', b.x0, b.y0, b.z0, b.x1, b.y1, b.z1, { tint, scale });
   }
   // On level ground nobody else draws what a plan has for the eye alone (the land and the trains do it themselves).
   if (!train && !mountain) {

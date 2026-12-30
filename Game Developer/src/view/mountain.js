@@ -974,7 +974,7 @@ export function dress(level, batch, probe, drawTrim, bare) {
       }
       continue;
     }
-    if (!b.rail) continue;
+    if (!b.rail || (level.land.built && b.building === 'cathedral')) continue; // (the church's are Virgil, AD's: nave.js)
     // A hand rail: a bar on posts with a second bar half way down. Painted white out of doors on a house, polished
     // wood within, bare timber on the mountain.
     const sky = probe(cx, b.y1 + 0.1, cz);

@@ -320,7 +320,7 @@ export function createView(canvas, opts = {}) {
     // The paper, the panels, the stove and the beds he lays over the rooms of a house (assets/models/alpine/rooms.js).
     // And the boards he hangs before the stone of the crooked church (assets/models/souls/crooked.js).
     const over = round?.skin ?? world?.souls?.skin;
-    const skin = level && over && mat !== 'glass' && mat !== 'horse' ? struck(over, from, to, world?.souls ? 0.3 : 0.12) : null;
+    const skin = level && over && mat !== 'glass' && mat !== 'horse' ? struck(over, from, to, world?.souls ? world.souls.behind(...to) : 0.12) : null;
     if (skin) return { ...skin, made: stuff(skin.paint, mat) };
     if (level && mat === 'rock') {
       if (beds.of !== world) {

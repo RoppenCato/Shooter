@@ -575,7 +575,7 @@ export function makeFx(scene, quality) {
       fires = [];
       for (const l of lamps) {
         if (!l.on) continue;
-        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: l.kind === 'fire' ? new THREE.Color(1.5, 0.6, 0.16) : new THREE.Color(1.5, 0.95, 0.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: l.kind === 'fire' ? 0.24 : 0.55 }));
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: l.kind === 'fire' ? new THREE.Color(1.5, 0.6, 0.16) : new THREE.Color(...(def.halo ?? [1.5, 0.95, 0.4])), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: l.kind === 'fire' ? 0.24 : 0.55 }));
         s.position.set(l.x, l.y + (l.kind === 'fire' ? 0.1 : 0), l.z);
         s.scale.setScalar(l.kind === 'fire' ? 3.4 : l.small ? 0.62 : 1.15);
         if (l.small) s.material.opacity = 0.4;

@@ -57,6 +57,7 @@ const STAND_INS = {
     stars: 0,
     moon: { azimuth: 344, height: 23 },
     lamp: '#e0dc7c', // the light of every lamp in this level: pale, a little green
+    halo: [1.0, 1.0, 0.46], // and the glow round it
     air: {
       glow: { color: '#a4bc98', bright: 0.95, tight: 4, much: 0.15, thick: 0 },
       shade: { dark: 0 },
