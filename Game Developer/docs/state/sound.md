@@ -622,6 +622,19 @@ Robin, 2026-12-29: "There should also be a satisfying crash and glass flying". T
 - `pane_last` (3): one of the last pieces, as it lands (`view.onSmall('paneLast')`).
 - Two crashes lie over each other; a third takes the place of the first.
 
+## What the outlaws say, nine weapons more, and the blood (`assets/sound/wave-22-voices/`, `wave-23-weapons/`, `wave-24-blood/`, Hank, SD, copied 2026-12-30 from his commit 2b2eeb6: `game\` and NOTES.md)
+
+Robin, 2026-12-30: "Create some speech lines for the enemies to say. Like "I've been shot", "He's around here somehere", "I see you" and so on". 128 lines by four men (1.2 MB, a free speech model, Apache 2.0); the lines
+are in the notes. Robin has not heard them yet.
+
+- **Who speaks and when** (`src/audio/voices.js`, `test/voices.test.js`; mine, the pauses after Hank, SD's advice): a man keeps his voice; one at a time; three seconds of quiet after a line, but who sees him, is shot, loads or loses a friend waits only
+  0.4 to 1.4; nobody past 26 m; a warning of a blast breaks in on anybody; he who dies stops in the middle of the word. Only one in 11 seconds asks where he went: before that rule two lines in three were that one.
+  `node work/talk.mjs <level> <seed>` counts them as the bot plays: 5.6 to 10 a minute, "see" and "seek" most. When nobody may speak, the old shout or "huh" is heard.
+- **When they are fetched**: voices and blood with the first level, not with the first load and not at the ranch; a weapon's sounds once he owns it or it lies in the level.
+- **The weapons**: `GUN`, `WITH`, `CLUB`, `TUBE`, `BY_ROUND` in `sound.js`. The thirty-shot's lever is one file after each shot; the quick revolver loads in one move; what burns in the fireworks stops when it bursts.
+- **The blood**: `blood_spurt` and `blood_patter` within 12 m, `blood_fountain` for a head, its beats 0.35 s apart as in the picture; none for the broom.
+- **Checked by name** (2026-12-30, `dev.heard`): every weapon's draw, shot, loading and second way, the hits on a man with hook, broom and hayfork, the fountain, the voices. Not checked live: the blows on wood and stone.
+
 ## The songs (`assets/sound/songs/`, Hank, SD, copied whole 2026-12-28 from his `out\songs`, his commit cfc43e8; the last four 2026-12-29, 777094c)
 
 Robin, 2026-12-28, in Hank, SD's chat: "Yeah this is the kind of music I want. Make fitting songs for all the levels, the ranch and the main

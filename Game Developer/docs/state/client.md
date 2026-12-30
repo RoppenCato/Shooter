@@ -363,6 +363,7 @@ mine; what lives in it is his (`openShow` in `assets/models/circus/show.js`; `do
 
 ## Not checked
 
+- **The graphics lost while a level loads** (seen once, 2026-12-30, in a hidden test tab while the tests used the whole computer): the browser gives them back, but the sky stays black until the page is loaded again. The game does nothing about it yet.
 Low Water (2026-12-28): looked at in the pane at 1920 × 1080 dry and flooded, in five of the houses, on the dam, in the scow, under water, the wave, the bridge, Tarr's leap and his bubbles; High and Low. Not played with a mouse, not heard by an ear,
 the frame rate not measured on Robin's computer.
 

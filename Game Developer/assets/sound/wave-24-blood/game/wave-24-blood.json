@@ -1,0 +1,68 @@
+{
+  "about": "The wave-24-blood sounds for the game: OGG Vorbis, 48 kHz, mono, every file's peak at -1 dBFS. Play one of a sound's files at random, multiplied by its \"gain\" (the six-shooter's shot is 1.0, the measure for every set). \"event\" is the game's event that plays it; \"peak_ms\" is where each file's loudest moment is. The files are stored at the \"rate\" named with each, not at 48 kHz (they hold nothing above half of it).",
+  "format": "ogg vorbis q4",
+  "sample_rate": 48000,
+  "channels": 1,
+  "sounds": {
+    "blood_spurt": {
+      "files": [
+        "blood_spurt_1.ogg",
+        "blood_spurt_2.ogg",
+        "blood_spurt_3.ogg"
+      ],
+      "gain": 0.263,
+      "seconds": [
+        0.241,
+        0.23,
+        0.253
+      ],
+      "peak_ms": [
+        19,
+        30,
+        20
+      ],
+      "event": "a ball into a body: the blood shoots out. With the hit (outlaw_hit, outlaw_hurt), at him, reach 6 m: near things only",
+      "rate": 32000
+    },
+    "blood_fountain": {
+      "files": [
+        "blood_fountain_1.ogg",
+        "blood_fountain_2.ogg",
+        "blood_fountain_3.ogg"
+      ],
+      "gain": 0.299,
+      "seconds": [
+        1.519,
+        1.455,
+        1.508
+      ],
+      "peak_ms": [
+        73,
+        20,
+        56
+      ],
+      "event": "a ball to the head, if the fountain is drawn: started 0.12 s after outlaw_head_burst, at his head, reach 9 m. It has its own drops, so outlaw_head_rain then goes at half its gain or not at all",
+      "rate": 32000
+    },
+    "blood_patter": {
+      "files": [
+        "blood_patter_1.ogg",
+        "blood_patter_2.ogg",
+        "blood_patter_3.ogg"
+      ],
+      "gain": 0.157,
+      "seconds": [
+        0.493,
+        0.286,
+        0.385
+      ],
+      "peak_ms": [
+        52,
+        61,
+        37
+      ],
+      "event": "the drops of a body's spurt on the floor, 0.35 s after it. At him, reach 5 m. One man at a time",
+      "rate": 48000
+    }
+  }
+}

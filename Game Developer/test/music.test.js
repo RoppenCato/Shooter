@@ -46,9 +46,13 @@ describe('the songs', () => {
   const songs = Object.entries(SAMPLES).filter(([, s]) => s.place);
 
   it('every level, the ranch and the title has its own, or one for each of its places, and its file is there', () => {
+    const read = new Map(); // each level is read once: it takes seconds, and twice ran out of time on a busy computer
     const of = (data) => {
-      const { level } = readLevel(data);
-      return level.songs ? [...new Set(Object.values(level.songs))] : [level.song];
+      if (!read.has(data)) {
+        const { level } = readLevel(data);
+        read.set(data, level.songs ? [...new Set(Object.values(level.songs))] : [level.song]);
+      }
+      return read.get(data);
     };
     expect([...[...LEVELS, RANCH].flatMap(of), 'song_title'].sort()).toEqual(songs.map(([name]) => name).sort());
     for (const data of LEVELS) for (const name of of(data)) expect(SAMPLES[name].place, name).toBe(data.id);

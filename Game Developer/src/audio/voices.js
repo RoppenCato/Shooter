@@ -9,20 +9,23 @@ import { clearLine } from '../sim/collide.js';
 
 const VOICES = ['a', 'b', 'c', 'd'];
 const REST = 3; // seconds of quiet after a line
+const SOON = [0.4, 1.4]; // but what happens in a fight (rank 2) waits only so long: after a line of little weight, and after one of its own
 const AGAIN = 8; // seconds before the same man speaks again
-const REACH = 34; // metres past which nobody's words are said at all
+const AGAIN_FIGHT = 4; // and in a fight
+const REACH = 26; // metres past which nobody's words are said at all: farther off they are not heard, and only take another man's turn
+const SEEK = 11; // seconds between two men who ask where he went (without it two lines in three were that one: node work/talk.mjs)
 const IDLE = [18, 36]; // seconds between two things said by men who stand about
 const NEAR = 1.5; // a ball that passed this close to a man just missed him
 const LOST = 2.6; // seconds he has not seen the player when he begins to ask where he went
 /** For each thing said: how long after what it is about (seconds), how often it is said at all, and whether it is worth breaking in for. */
 const KINDS = {
-  see: { at: 0.25, chance: 0.85, rank: 2 },
+  see: { at: 0.25, chance: 1, rank: 2 },
   hear: { at: 0.1, chance: 0.9, rank: 1 },
   seek: { at: 0, chance: 0.8, rank: 1 },
-  hit: { at: 0.32, chance: 0.6, rank: 2 },
-  down: { at: 0.6, chance: 0.6, rank: 2 },
+  hit: { at: 0.32, chance: 0.8, rank: 2 },
+  down: { at: 0.6, chance: 0.75, rank: 2 },
   load: { at: 0.15, chance: 0.75, rank: 2 },
-  near: { at: 0.5, chance: 0.22, rank: 1 },
+  near: { at: 0.5, chance: 0.35, rank: 1 },
   boom: { at: 0.12, chance: 0.95, rank: 3 },
   won: { at: 0.5, chance: 0.35, rank: 1 },
   idle: { at: 0, chance: 1, rank: 0 },
@@ -37,6 +40,9 @@ const BOOM = { stick: [0, 1], fire: [2], over: [3] };
 export function makeVoices({ say, count, random = Math.random }) {
   let now = null; // { e, line, until, rank }
   let quiet = 0; // the game's time before which nobody begins
+  let over = -99; // when the last line ended
+  let weight = 0; // and its rank
+  let sought = -99; // when somebody last asked where he went
   let idleAt = null;
   let look = 0;
   const men = new Map(); // id → { last: when he spoke last, lost: he has asked already where the player went, was }
@@ -57,7 +63,10 @@ export function makeVoices({ say, count, random = Math.random }) {
     const m = him(e);
     if (now && g.t < now.until) {
       if (K.rank < 3 || now.rank >= 3) return false;
-    } else if (K.rank < 3 && (g.t < quiet || g.t - m.last < AGAIN)) return false;
+    } else if (K.rank === 2) {
+      if (g.t < Math.min(quiet, over + SOON[weight < 2 ? 0 : 1]) || g.t - m.last < AGAIN_FIGHT) return false;
+    } else if (K.rank < 2 && (g.t < quiet || g.t - m.last < AGAIN)) return false;
+    if (kind === 'seek' && g.t - sought < SEEK) return false;
     if (random() > K.chance) return false;
     const name = `voice_${voice(e)}_${kind}`;
     const n = count(name);
@@ -71,7 +80,10 @@ export function makeVoices({ say, count, random = Math.random }) {
     last[kind] = index;
     m.last = g.t;
     now = { e, line, until: g.t + at + line.length, rank: K.rank };
-    quiet = now.until + REST;
+    over = now.until;
+    weight = K.rank;
+    quiet = over + REST;
+    if (kind === 'seek') sought = g.t;
     return true;
   }
   /** The nearest of them to a place, within `far` metres, that `fit` takes. */
@@ -96,6 +108,7 @@ export function makeVoices({ say, count, random = Math.random }) {
       if (now?.e.id === ev.id) {
         now.line.stop();
         now = null;
+        over = g.t;
         quiet = Math.min(quiet, g.t + 0.5);
       }
       const dead = g.enemies.find((e) => e.id === ev.id);
@@ -168,6 +181,8 @@ export function makeVoices({ say, count, random = Math.random }) {
       now?.line.stop();
       now = null;
       quiet = 0;
+      over = sought = -99;
+      weight = 0;
       idleAt = null;
       look = 0;
       men.clear();

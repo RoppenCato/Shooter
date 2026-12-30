@@ -67,6 +67,19 @@ describe('what the outlaws say', () => {
     expect(said[1].name).toMatch(/_boom$/);
     expect([0, 1]).toContain(said[1].index);
   });
+  it('they do not all ask where he went, and who is shot need not wait for the quiet after such a line', () => {
+    const { g, voices, said } = stage(3);
+    for (const e of g.enemies) Object.assign(e, { hasLos: false, lostT: 4 });
+    for (; g.t < 9; g.t += 0.1) voices.update(g);
+    expect(said.map((l) => l.name)).toEqual(['voice_a_seek']);
+    for (; g.t < 40; g.t += 0.1) voices.update(g);
+    expect(said.length).toBe(3);
+    const last = said[2];
+    g.t = last.from + last.at + last.length + 0.6;
+    g.enemies[0].x = 1;
+    voices.onEvents(g, [{ type: 'enemyHurt', id: 'm0' }]);
+    expect(said[3]?.name).toBe('voice_a_hit');
+  });
   it('he asks once where the player went, and speaks to himself only while nobody fights', () => {
     const { g, voices, said } = stage(1);
     const [e] = g.enemies;
