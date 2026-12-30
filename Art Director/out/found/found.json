@@ -10,7 +10,7 @@
   },
   "models": {
     "weapon-rifle": {
-      "triangles": 1240,
+      "triangles": 1276,
       "size": [
         0.04,
         0.166,
@@ -199,6 +199,126 @@
       "show": {
         "tilt": -0.35,
         "scale": 1.05
+      }
+    },
+    "weapon-quick": {
+      "triangles": 1697,
+      "size": [
+        0.037,
+        0.109,
+        0.184
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.75
+      }
+    },
+    "weapon-marshal": {
+      "triangles": 1919,
+      "size": [
+        0.048,
+        0.14,
+        0.428
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.45
+      }
+    },
+    "weapon-nine": {
+      "triangles": 2176,
+      "size": [
+        0.06,
+        0.141,
+        0.258
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1.7
+      }
+    },
+    "weapon-thirty": {
+      "triangles": 1153,
+      "size": [
+        0.045,
+        0.164,
+        1.08
+      ],
+      "show": {
+        "tilt": -0.35,
+        "scale": 1
+      }
+    },
+    "weapon-broom": {
+      "triangles": 1658,
+      "size": [
+        0.126,
+        0.09,
+        1.096
+      ],
+      "show": {
+        "tilt": -0.6,
+        "scale": 0.95
+      }
+    },
+    "weapon-hayfork": {
+      "triangles": 732,
+      "size": [
+        0.273,
+        0.071,
+        1.36
+      ],
+      "show": {
+        "tilt": -0.6,
+        "scale": 0.85
+      }
+    },
+    "weapon-hook": {
+      "triangles": 348,
+      "size": [
+        0.127,
+        0.112,
+        0.241
+      ],
+      "show": {
+        "tilt": -0.7,
+        "scale": 2
+      }
+    },
+    "weapon-anchor": {
+      "triangles": 1390,
+      "size": [
+        0.39,
+        0.392,
+        0.832
+      ],
+      "show": {
+        "tilt": -1.1,
+        "scale": 0.95
+      }
+    },
+    "weapon-rocket": {
+      "triangles": 1826,
+      "size": [
+        0.266,
+        0.493,
+        0.152
+      ],
+      "show": {
+        "tilt": -0.25,
+        "scale": 1.1
+      }
+    },
+    "ammo-rocket": {
+      "triangles": 1252,
+      "size": [
+        0.181,
+        0.498,
+        0.125
+      ],
+      "show": {
+        "tilt": -0.25,
+        "scale": 0.95
       }
     },
     "ammo-harpoon": {

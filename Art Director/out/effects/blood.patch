@@ -1,0 +1,65 @@
+diff --git a/assets/effects/thrownpaint.js b/assets/effects/thrownpaint.js
+index 27bee10..e389149 100644
+--- a/assets/effects/thrownpaint.js
++++ b/assets/effects/thrownpaint.js
+@@ -186,4 +186,4 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
+       card({ cell: 'star', p: p.clone().addScaledVector(d, -0.22), w: 1.5 * far, h: 1.5 * far, roll: r2(-0.4, 0.4), life: 0.085, grow: pop(0.3, 1.1, 0.7), alpha: (u) => (u < 0.5 ? 1 : 2 - 2 * u), add: 1, tint: [2.6, 2.4, 2], layer: 12, keep: true });
+-      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.3).add(V(0, 0.06, 0)), v: V(0, 0.5, 0), g: 2.2, w: S * side, h: S, roll: r2(-0.25, 0.25), life: 0.4, grow: pop(0.1, 1.06, 1.24), cut: thin(0.34), tint: lift(1.12), layer: 2, keep: true });
+-      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.34).addScaledVector(across, 0.18), v: V(0, 0.8, 0), g: 3, w: S * 0.72 * -side, h: S * 0.72, roll: turn(), life: 0.5, delay: 0.035, grow: pop(0.2, 1.2, 1.5), cut: thin(0.18), tint: lift(0.92), layer: 1.5, keep: true });
++      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.3).add(V(0, 0.06, 0)), v: V(0, 0.5, 0), g: 2.2, w: S * side, h: S, roll: r2(-0.25, 0.25), life: 0.24, grow: pop(0.1, 1.06, 1.24), cut: thin(0.34), tint: lift(1.12), layer: 2, keep: true });
++      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.34).addScaledVector(across, 0.18), v: V(0, 0.8, 0), g: 3, w: S * 0.72 * -side, h: S * 0.72, roll: turn(), life: 0.28, delay: 0.035, grow: pop(0.2, 1.2, 1.5), cut: thin(0.18), tint: lift(0.92), layer: 1.5, keep: true });
+       card({ cell: 'ring', p: p.clone().addScaledVector(d, 0.25), w: 3.5 * far, h: 3.5 * far, roll: turn(), spin: 1.4, life: 0.24, delay: 0.012, grow: (u) => 0.2 + 0.86 * (1 - (1 - u) ** 3), cut: thin(0.3), tint: [1.25, 1.2, 1.1], layer: 1, keep: true });
+@@ -207,2 +207,3 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
+     else if (head) { const f = floorAt(p.clone().addScaledVector(flat, 1.5)); if (f) mark('splat', f.point, f.normal, 1.7, 1.7, { along: flat, delay: 0.3, dur: 0.18, grow: (u) => [0.4 + 0.6 * u ** 0.5, 0.6 + 0.4 * u] }); }
++    return side; // which side of him the paint was thrown to: the wound goes on bleeding to that side
+   }
+@@ -215,3 +216,3 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
+     for (const m of men.values()) if (m.heads && (m.sure || m.heads * 2 >= m.n)) { m.kind = m.kind === 'kill' ? 'head' : 'headHit'; m.point = m.head; }
+-    for (const m of men.values()) { blood(m.kind, m.point, dir, eye, 1 + (m.n - 1) * 0.12); if (!top || RANK[m.kind] > RANK[top]) top = m.kind; }
++    for (const m of men.values()) { m.side = blood(m.kind, m.point, dir, eye, 1 + (m.n - 1) * 0.12); if (!top || RANK[m.kind] > RANK[top]) top = m.kind; }
+     return top ? { kind: top, men, ...FEEL[top] } : null; // men: who was struck, how and where (Wade, GD, 2026-12-30)
+diff --git a/src/view/bleed.js b/src/view/bleed.js
+index 54ef5a1..7d50681 100644
+--- a/src/view/bleed.js
++++ b/src/view/bleed.js
+@@ -13,6 +13,6 @@ import { MUCH } from '../../assets/effects/thrownpaint.js';
+ const SPURT = {
+-  hit: { time: 0.8, beats: 3, rate: 135, speed: 3.9, spread: 0.075, wide: 0.27, marks: 5 },
+-  kill: { time: 1.7, beats: 5, rate: 150, speed: 4.6, spread: 0.085, wide: 0.32, marks: 11 },
+-  headHit: { time: 0.8, beats: 3, rate: 150, speed: 4.8, spread: 0.13, wide: 0.34, marks: 7 },
+-  head: { time: 1.75, beats: 5, rate: 230, speed: 6.4, spread: 0.09, wide: 0.42, marks: 18 },
++  hit: { time: 0.8, beats: 3, rate: 110, speed: 3.9, spread: 0.075, wide: 0.27, marks: 5 },
++  kill: { time: 1.7, beats: 5, rate: 122, speed: 4.6, spread: 0.085, wide: 0.32, marks: 11 },
++  headHit: { time: 0.8, beats: 3, rate: 122, speed: 4.8, spread: 0.13, wide: 0.34, marks: 7 },
++  head: { time: 1.75, beats: 5, rate: 185, speed: 6.4, spread: 0.09, wide: 0.42, marks: 18 },
+ };
+@@ -85,3 +85,3 @@ export function makeBleed(paint, bones, light, floor) {
+     /** One man struck. kind: 'hit', 'kill', 'headHit' or 'head', as his thrown paint counts them. `hard`: more than 1 for several balls at once. */
+-    open({ id, kind, point, dir, hard = 1 }) {
++    open({ id, kind, point, dir, hard = 1, to = 0 }) {
+       const head = kind === 'head' || kind === 'headHit';
+@@ -93,3 +93,3 @@ export function makeBleed(paint, bones, light, floor) {
+       const s = where.skin;
+-      const w = { ...where, id, kind, S, t: 0, owed: 0, marks: Math.round(S.marks * Math.min(1.6, hard)), lean: rnd() < 0.5 ? -1 : 1, side, floor: floor(s.x, s.y, s.z)?.point.y ?? s.y - 1.2, hard: Math.min(1.5, hard), tint: null };
++      const w = { ...where, id, kind, S, t: 0, owed: 0, marks: Math.round(S.marks * Math.min(1.6, hard)), lean: to || (rnd() < 0.5 ? -1 : 1), side, floor: floor(s.x, s.y, s.z)?.point.y ?? s.y - 1.2, hard: Math.min(1.5, hard), tint: null };
+       const l = Math.max(...light(s.x, s.y, s.z));
+@@ -138,3 +138,4 @@ export function makeBleed(paint, bones, light, floor) {
+           const thick = rnd();
+-          const long = S.wide * r2(0.7, 1.15);
++          const full = thick < 0.17; // one in six is a whole brush of it: they carry the jet, and the thin ones are its edge (Virgil, AD)
++          const long = S.wide * r2(0.7, 1.15) * (full ? 2.1 : 1);
+           const drop = thick > 0.62;
+@@ -144,3 +145,3 @@ export function makeBleed(paint, bones, light, floor) {
+             ? { cell: 'drop', p, v, g: 11, drag: 0.35, fly: true, w: long * 0.32, h: long * 0.12, life: 1.6, cut: () => 0.5, tint: w.tint.map((c) => c * r2(0.86, 1.1)), layer: 7, floor: w.floor, land: lands(w) }
+-            : { cell: 'stroke', p, v, g: 11, drag: 0.35, fly: true, w: long, h: long * r2(0.13, 0.2), life: 1.5, grow: (k) => Math.min(1.1, 0.4 + k * 9), cut: (k) => (k < 0.4 ? 0.5 : 0.5 + 0.45 * ((k - 0.4) / 0.6) ** 1.25), tint: w.tint.map((c) => c * r2(0.9, 1.1)), layer: 6.5, floor: w.floor, land: lands(w) });
++            : { cell: 'stroke', p, v, g: 11, drag: 0.35, fly: true, w: long, h: long * (full ? r2(0.2, 0.27) : r2(0.13, 0.2)), life: 1.5, grow: (k) => Math.min(1.1, 0.4 + k * 9), cut: (k) => (k < 0.4 ? 0.5 : 0.5 + 0.45 * ((k - 0.4) / 0.6) ** 1.25), tint: w.tint.map((c) => c * r2(0.9, 1.1)), layer: 6.5, floor: w.floor, land: lands(w) });
+         }
+diff --git a/src/view/view.js b/src/view/view.js
+index 557533b..5c7fed6 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -1010,3 +1010,3 @@ export function createView(canvas, opts = {}) {
+         if (!feel) return;
+-        for (const [id, m] of feel.men) bleed.open({ id, kind: m.kind, point: m.point, dir: way, hard: 1 + (m.n - 1) * 0.1 });
++        for (const [id, m] of feel.men) bleed.open({ id, kind: m.kind, point: m.point, dir: way, hard: 1 + (m.n - 1) * 0.1 , to: m.side });
+         hold = Math.max(hold, feel.hold);

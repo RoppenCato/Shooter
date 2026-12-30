@@ -129,7 +129,7 @@ export const RAW = { base: '#a0906e', dark: '#6e5f47', light: '#b3a381', worn: '
 // ------------------------------------------------------------------------------------------------------- the shapes
 
 export { mixPose };
-export { side, extrude, turned, loft, tube, spline, arc, inset, along, paint, squircle } from './gun.js';
+export { side, extrude, turned, loft, tube, spline, arc, inset, along, paint, squircle, isLow } from './gun.js';
 
 /** A long body along a line in the middle of the gun. stations: [z, y, half its height, half its width, squareness, x]. */
 export function limb(st, o = {}) {

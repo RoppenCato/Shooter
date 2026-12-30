@@ -37,7 +37,8 @@ export const onShaft = (zR, zL, half = 12) => ({
 export const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const [x, y, z] = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, x, y, z); } g.computeVertexNormals(); return g; };
 /** A rod through points, thick as r(t) or a row of numbers, with `n` sides: a tine, a hook, a rope. */
 export function rod(pts, r, n = 6, steps = 12, wear = 0) {
-  const c = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), at = typeof r === 'function' ? r : (u) => { const k = u * (r.length - 1), i = Math.min(r.length - 2, Math.floor(k)); return r[i] + (r[i + 1] - r[i]) * (k - i); };
+  const c = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), at = typeof r === 'function' ? r : typeof r === 'number' ? () => r : (u) => { const k = u * (r.length - 1), i = Math.min(r.length - 2, Math.floor(k)); return r[i] + (r[i + 1] - r[i]) * (k - i); };
+  if (K0.isLow()) { n = Math.max(3, Math.ceil(n / 2)); steps = Math.max(2, Math.ceil(steps / 2)); } // what lies on the ground
   const N = steps, F = c.computeFrenetFrames(N), rings = Array.from({ length: N + 1 }, (_, i) => { const u = i / N, p = c.getPointAt(u), w = Math.max(0.05, at(u)); return Array.from({ length: n }, (_, j) => { const a = (j / n) * TAU; return p.clone().addScaledVector(F.normals[i], Math.cos(a) * w).addScaledVector(F.binormals[i], Math.sin(a) * w); }); });
   return K0.loft(rings, { startFlat: true, endFlat: true, wear: () => wear });
 }

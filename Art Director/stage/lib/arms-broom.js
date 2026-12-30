@@ -24,7 +24,7 @@ function build() {
   // the bundle: a dark heart so nothing shows through, and round it twigs, each with its own lean, worn short on the left side
   const rings = [[HEAD - 46, 18, 17], [HEAD - 10, 29, 25], [HEAD + 40, 29, 25], [HEAD + 110, 40, 32], [HEAD + 210, 56, 42], [HEAD + 262, 44, 32]].map(([z, w, h]) => Array.from({ length: 12 }, (_, j) => { const [p, q] = squircle((j / 12) * TAU, 2); return V(p * w, q * h, z + 8 * Math.sin(j * 2.3)); }));
   B.add('twigs', 'walnut', wears('#twigDark', loft(rings, { startFlat: true, endFlat: true })));
-  const byKind = {}; for (let i = 0; i < 74; i++) {
+  const byKind = {}; for (let i = 0; i < 74; i += K0.isLow() ? 1.7 : 1) {
     const a = (i / 74) * TAU * 5 + R() * 0.5, out = 0.62 + 0.38 * Math.sqrt(R()), c = Math.cos(a), s = Math.sin(a), long = (232 + 96 * R() - 38 * Math.max(0, c)) * (0.86 + 0.14 * out), w = 0.72 + 0.6 * R(), flare = 1 + 1.25 * out + 0.4 * (R() - 0.5), side = (R() - 0.5) * 26;
     const pts = [[c * 17, s * 15, HEAD - 58 - R() * 16], [c * 29, s * 25, HEAD - 6], [c * 30.5 * (0.9 + out * 0.12), s * 26.5, HEAD + 34], [c * 24 * flare + side * 0.4, s * 18 * flare, HEAD + 40 + long * 0.55], [c * 25 * flare + side, s * 19 * flare + (R() - 0.6) * 12, HEAD + 40 + long]];
     const kind = ['twig', 'twig', 'twigPale', 'twigDark'][Math.floor(R() * 4)]; (byKind[kind] ??= []).push(rod(pts, [2.6 * w, 3.2 * w, 3.2 * w, 2.5 * w, 0.7], 3, 5));

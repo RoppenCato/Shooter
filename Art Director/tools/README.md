@@ -34,13 +34,15 @@ says what it does and its command; this is the short list.
 | `stage\grip.html` | closes the fingers on the grip and finds the thumb's places on the hammer, by measuring: `solve=1`, `show=rest\|over\|reach\|half\|pulled` | `work\hand\` |
 | `stage\pinch.html` | finds how a cartridge is held between thumb and finger and pushed home | `work\hand\` |
 | `stage\fx.html` | a gunfight frame by frame with the blood and the gunfire: `take=`, `at=`, `film=1`, `slow=`, `from=`, `to=`, `rig=1` (the hands with their clips) | `work\fx\` |
-| `stage\arms.html` | one of the new guns (`gun=rifle\|shotgun\|sawnoff\|longrifle\|knife\|heavy\|pair\|derringer\|dynamite\|lasso\|axe\|oil\|harpoon`): held, a clip as moments (`clip=`, several with commas, `n=`, `at=`), `alone=1`, `aimed=1` (right button), `glb=1` (the finished file, measured against the rig) | `work\arms\` |
+| `stage\arms.html` | one of the new guns (`gun=rifle\|shotgun\|sawnoff\|longrifle\|knife\|heavy\|pair\|derringer\|dynamite\|lasso\|axe\|oil\|harpoon\|quick\|marshal\|nine\|thirty\|broom\|hayfork\|hook\|anchor\|rocket`): held, a clip as moments (`clip=`, several with commas, `n=`, `at=`), `alone=1`, `aimed=1` (right button), `glb=1` (the finished file, measured against the rig) | `work\arms\` |
 | `tools\glb-small.mjs` | makes a `.glb` about 40 % smaller with nothing seen (directions, picture places, weights and turns in small whole numbers): `node tools/glb-small.mjs in.glb [out.glb]`. Run it after `arms-export.html` and `export.html`, for every gun, and write the new size into the `.json` |
 | `stage\arms-bend.html` | how hard each wrist is bent in every clip (`hand=L\|R`, `gun=`, `clip=`; `spins=1&at=` tries a hand turned round what it holds) | the terminal |
 | `stage\pinch-point.html` | finds how a round is held to point on past the fingers | `work\hand\` |
 | `stage\arms-before-after.html` | the hold and reload of any gun file, frame by frame; `python tools\before-after.py <old folder> <film> [guns]` runs it for old and new and cuts the film | `work\fx\ba-*\` |
 | `stage\arms-grip.html` | closes the fingers on a new gun by measuring | `stage\assets\grips.json` |
 | `stage\arms-export.html` | writes a new gun's `.glb` and `.json` (the knife's flying one too) | `out\<gun>\` |
+| `tools\arms-out.sh` | a weapon written out small, its hands lent from the six-shooter: `bash tools/arms-out.sh quick marshal` (three at a time at most) | `out\<gun>\` |
+| `stage\turns.html` | how far each hand is turned round what it holds, clip by clip (`gun=`): for things that are swung | the terminal |
 | `stage\arms-film.html` | a short fight with one gun: `at=` moments, `film=1` every frame and the list of sounds; then `python tools\arms-film.py` (the films with Hank, SD's sounds) and `python tools\arms-sheet.py` (the still sheets) | `work\fx\` |
 | `stage\outlaw.html` | the three outlaws to pick from: `man=1..3` (0: the man of boxes), `view=face\|round\|head`; `tools\outlaw-sheet.py` puts them on one sheet | `work\outlaw\` |
 | `stage\export.html` | writes the six-shooter's `.glb` and `.json`; `out=` for a trial elsewhere | `out\six-shooter\` |

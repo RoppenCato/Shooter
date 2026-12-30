@@ -184,8 +184,8 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
     if (head) {
       // the very frame: a white star where the ball struck, a burst of paint behind him, a ring swept round it
       card({ cell: 'star', p: p.clone().addScaledVector(d, -0.22), w: 1.5 * far, h: 1.5 * far, roll: r2(-0.4, 0.4), life: 0.085, grow: pop(0.3, 1.1, 0.7), alpha: (u) => (u < 0.5 ? 1 : 2 - 2 * u), add: 1, tint: [2.6, 2.4, 2], layer: 12, keep: true });
-      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.3).add(V(0, 0.06, 0)), v: V(0, 0.5, 0), g: 2.2, w: S * side, h: S, roll: r2(-0.25, 0.25), life: 0.4, grow: pop(0.1, 1.06, 1.24), cut: thin(0.34), tint: lift(1.12), layer: 2, keep: true });
-      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.34).addScaledVector(across, 0.18), v: V(0, 0.8, 0), g: 3, w: S * 0.72 * -side, h: S * 0.72, roll: turn(), life: 0.5, delay: 0.035, grow: pop(0.2, 1.2, 1.5), cut: thin(0.18), tint: lift(0.92), layer: 1.5, keep: true });
+      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.3).add(V(0, 0.06, 0)), v: V(0, 0.5, 0), g: 2.2, w: S * side, h: S, roll: r2(-0.25, 0.25), life: 0.24, grow: pop(0.1, 1.06, 1.24), cut: thin(0.34), tint: lift(1.12), layer: 2, keep: true });
+      card({ cell: 'burst', p: p.clone().addScaledVector(d, 0.34).addScaledVector(across, 0.18), v: V(0, 0.8, 0), g: 3, w: S * 0.72 * -side, h: S * 0.72, roll: turn(), life: 0.28, delay: 0.035, grow: pop(0.2, 1.2, 1.5), cut: thin(0.18), tint: lift(0.92), layer: 1.5, keep: true });
       card({ cell: 'ring', p: p.clone().addScaledVector(d, 0.25), w: 3.5 * far, h: 3.5 * far, roll: turn(), spin: 1.4, life: 0.24, delay: 0.012, grow: (u) => 0.2 + 0.86 * (1 - (1 - u) ** 3), cut: thin(0.3), tint: [1.25, 1.2, 1.1], layer: 1, keep: true });
     } else {
       card({ cell: 'star', p: p.clone().addScaledVector(d, -0.18), w: 0.5 * far, h: 0.5 * far, roll: turn(), life: 0.05, alpha: () => 0.9, add: 1, tint: [1.6, 1.3, 1], layer: 12 });
@@ -205,6 +205,7 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
     if (wall && Math.abs(vec(wall.normal).y) < 0.5) { const at = vec(wall.point), gone = at.distanceTo(p), h = K.wall * Math.sqrt(much) * (1 - 0.35 * (gone / 6)); mark('wall', at, vec(wall.normal), h * 0.62, h, { along: UP, up: true, delay: 0.02 + gone / 16, dur: head ? 2.6 : 1.8, grow: (u) => [0.55 + 0.45 * clamp(u * 26), 0.34 + 0.66 * (1 - (1 - clamp(u)) ** 2.2)] });
       for (let i = 0; i < (head ? 5 : 2); i++) { const q = at.clone().addScaledVector(across, r2(-0.9, 0.9) * h * 0.6).add(V(0, r2(-0.4, 0.5) * h, 0)), w2 = ray(q.clone().addScaledVector(vec(wall.normal), 0.4).toArray(), vec(wall.normal).negate().toArray(), 0.6); if (w2) { const z = h * r2(0.14, 0.34); mark('blot', vec(w2.point), vec(w2.normal), z, z, { delay: 0.03 + gone / 14 + i * 0.012, dur: 0.1, grow: (u) => [0.5 + 0.5 * u, 0.5 + 0.5 * u] }); } } }
     else if (head) { const f = floorAt(p.clone().addScaledVector(flat, 1.5)); if (f) mark('splat', f.point, f.normal, 1.7, 1.7, { along: flat, delay: 0.3, dur: 0.18, grow: (u) => [0.4 + 0.6 * u ** 0.5, 0.6 + 0.4 * u] }); }
+    return side; // which side of him the paint was thrown to: the wound goes on bleeding to that side
   }
 
   const RANK = { hit: 0, kill: 1, headHit: 2, head: 3 };
@@ -213,8 +214,8 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
     for (const h of hits) { if (h.kind !== 'enemy' && h.kind !== 'head') continue; const m = men.get(h.enemy) ?? { n: 0, heads: 0, kind: 'hit', point: h.point }; m.n++; if (h.kind === 'head') { m.heads++; m.head = h.point; m.sure ||= h.killed; } if (h.killed) m.kind = 'kill'; men.set(h.enemy, m); }
     // one stray ball of a scattergun in the hat is no headshot: it is when half of them struck there, or when that ball killed him
     for (const m of men.values()) if (m.heads && (m.sure || m.heads * 2 >= m.n)) { m.kind = m.kind === 'kill' ? 'head' : 'headHit'; m.point = m.head; }
-    for (const m of men.values()) { blood(m.kind, m.point, dir, eye, 1 + (m.n - 1) * 0.12); if (!top || RANK[m.kind] > RANK[top]) top = m.kind; }
-    return top ? { kind: top, ...FEEL[top] } : null;
+    for (const m of men.values()) { m.side = blood(m.kind, m.point, dir, eye, 1 + (m.n - 1) * 0.12); if (!top || RANK[m.kind] > RANK[top]) top = m.kind; }
+    return top ? { kind: top, men, ...FEEL[top] } : null; // men: who was struck, how and where (Wade, GD, 2026-12-30)
   }
 
   function dust(point, n = 5, size = 0.45) { const p = vec(point), l = light(p.x, p.y + 0.3, p.z); for (let i = 0; i < n; i++) { const w = size * r2(0.8, 1.2); card({ cell: 'smoke', p: p.clone().add(V(r2(-0.45, 0.45), 0.08, r2(-0.45, 0.45))), v: V(r2(-1.2, 1.2), r2(0.2, 0.9), r2(-1.2, 1.2)), drag: 3, w, h: w, roll: turn(), life: r2(1, 1.7), grow: swell(0.5, 2.3), alpha: (u) => 0.5 * clamp(u * 12) * (1 - u) ** 1.3, tint: [l[0] * 0.86, l[1] * 0.68, l[2] * 0.44], layer: 4 }); } }
@@ -243,6 +244,7 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
   }
   return {
     shot, struck, blood, fell, dust, update,
+    card, mark, floorAt, light, // for the blood that goes on out of the wound (Wade, GD, 2026-12-30: src/view/bleed.js)
     /** The level's haze, for the paint in the air, and how much sky a spot sees, for the marks. */
     setAir(colour, density, sky = null) { uniforms.uFog.value.set(colour); uniforms.uDensity.value = density; probe = sky; },
     clear() { cards = []; growing = []; mPos.fill(0); mGeo.attributes.position.needsUpdate = true; geo.instanceCount = 0; mesh.visible = false; },

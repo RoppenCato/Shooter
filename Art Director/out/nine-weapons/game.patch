@@ -1,0 +1,316 @@
+diff --git a/src/data/arms.js b/src/data/arms.js
+index 8b7e282..764802d 100644
+--- a/src/data/arms.js
++++ b/src/data/arms.js
+@@ -1,2 +1,2 @@
+-// Virgil, AD's numbers for his weapons of 2026-12-24, 2026-12-27 and 2026-12-28 (assets/models/<gun>/<gun>.json): how long each clip is and
++// Virgil, AD's numbers for his weapons of 2026-12-24, 2026-12-27, 2026-12-28 and 2026-12-30 (assets/models/<gun>/<gun>.json): how long each clip is and
+ // the moments inside it (the lever down, a shell in, the gun shut, the hammers back), where the gun is held, and
+@@ -18,35 +18,13 @@ import oil from '../../assets/models/oil/oil.json';
+ import harpoon from '../../assets/models/harpoon/harpoon.json';
++import quick from '../../assets/models/quick/quick.json';
++import marshal from '../../assets/models/marshal/marshal.json';
++import nine from '../../assets/models/nine/nine.json';
++import thirty from '../../assets/models/thirty/thirty.json';
++import broom from '../../assets/models/broom/broom.json';
++import hayfork from '../../assets/models/hayfork/hayfork.json';
++import hook from '../../assets/models/hook/hook.json';
++import anchor from '../../assets/models/anchor/anchor.json';
++import rocket from '../../assets/models/rocket/rocket.json';
+ 
+-export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil, harpoon };
+-
+-/** The nine of 2026-12-30 wait for models of their own: whose hands each one borrows until then (src/view/borrowed.js; mine). */
+-export const BORROWED = { quick: 'heavy', marshal: 'heavy', nine: 'heavy', thirty: 'rifle', broom: 'axe', hayfork: 'axe', hook: 'axe', anchor: 'axe', rocket: 'axe' };
+-
+-/** `cut`: { clip: how many times its length it is played in }; `hold`: held otherwise. The moments inside a clip follow it. */
+-function borrow(id, { cut = {}, hold = null, joined = null } = {}) {
+-  const A = ARMS[BORROWED[id]];
+-  const B = { ...A, clips: { ...A.clips }, moments: { ...A.moments }, hold: hold ?? A.hold };
+-  for (const [name, k] of Object.entries(cut)) {
+-    B.clips[name] = { ...A.clips[name], seconds: A.clips[name].seconds * k };
+-    B.moments[name] = Object.fromEntries(Object.entries(A.moments[name] ?? {}).map(([m, t]) => [m, t * k]));
+-  }
+-  if (joined) {
+-    // A reload in one move out of three clips: the gate, the rounds in, and home.
+-    const [a, b, c] = joined.map((n) => A.clips[n].seconds);
+-    B.joined = joined;
+-    B.clips.reload = { seconds: a + b + c, loops: false };
+-    B.moments.reload = { open: A.moments.reloadStart.gate, in: a + A.moments.reloadLast.seat, shut: a + b + A.moments.reloadEnd.shut, cocked: a + b + A.moments.reloadEnd.cocked };
+-  }
+-  ARMS[id] = B;
+-}
+-const EYE = { at: [0, -0.09, -0.36], turn: [0.012, 0, 0] }; // a revolver at the eye
+-borrow('quick', { cut: { fire: 0.4, dry: 0.6, draw: 0.7 }, hold: { ...heavy.hold, aim: EYE }, joined: ['reloadStart', 'reloadLast', 'reloadEnd'] });
+-borrow('marshal', { cut: { fire: 0.8 }, hold: { ...heavy.hold, aim: EYE } });
+-borrow('nine', { cut: { fire: 0.5 } });
+-borrow('thirty', { cut: { fire: 0.5 } });
+-borrow('broom', { hold: { at: [0.2, -0.22, -0.46], turn: [0.62, 0.3, 0.2] } });
+-borrow('hayfork', { hold: { at: [0.2, -0.2, -0.4], turn: [0.16, 0.16, 0] } });
+-borrow('hook', {});
+-borrow('anchor', { hold: { at: [0.24, -0.23, -0.5], turn: [0.72, 0.22, 0] } });
+-borrow('rocket', { hold: { at: [0.2, -0.24, -0.46], turn: [1.05, 0.1, 0.25] } });
++export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil, harpoon, quick, marshal, nine, thirty, broom, hayfork, hook, anchor, rocket };
+ 
+diff --git a/src/view/arms.js b/src/view/arms.js
+index 334a551..24e8060 100644
+--- a/src/view/arms.js
++++ b/src/view/arms.js
+@@ -11,6 +11,5 @@ import * as THREE from 'three';
+ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+-import { ARMS, BORROWED, breakMoments } from '../data/arms.js';
++import { ARMS, breakMoments } from '../data/arms.js';
+ import { landsOn } from '../sim/weapons.js';
+ import { WEAPONS } from '../data/weapons.js';
+-import { makeClub, recut, refit } from './borrowed.js';
+ import { makeActs, makeLayer, takeOut } from './clips.js';
+@@ -31,2 +30,11 @@ import oilFile from '../../assets/models/oil/oil.glb?url';
+ import harpoonFile from '../../assets/models/harpoon/harpoon.glb?url';
++import quickFile from '../../assets/models/quick/quick.glb?url';
++import marshalFile from '../../assets/models/marshal/marshal.glb?url';
++import nineFile from '../../assets/models/nine/nine.glb?url';
++import thirtyFile from '../../assets/models/thirty/thirty.glb?url';
++import broomFile from '../../assets/models/broom/broom.glb?url';
++import hayforkFile from '../../assets/models/hayfork/hayfork.glb?url';
++import hookFile from '../../assets/models/hook/hook.glb?url';
++import anchorFile from '../../assets/models/anchor/anchor.glb?url';
++import rocketFile from '../../assets/models/rocket/rocket.glb?url';
+ import thrownFile from '../../assets/models/knife/knife-thrown.glb?url';
+@@ -36,7 +44,7 @@ const FILES = {
+   heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
+-  harpoon: harpoonFile,
++  harpoon: harpoonFile, quick: quickFile, marshal: marshalFile, nine: nineFile, thirty: thirtyFile,
++  broom: broomFile, hayfork: hayforkFile, hook: hookFile, anchor: anchorFile, rocket: rocketFile,
+ };
+-for (const [id, from] of Object.entries(BORROWED)) FILES[id] ??= FILES[from]; // until a model of its own is in
+-const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
+-const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
++const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil, rocket: (root, clips) => makeDynamite(root, clips, 'rocket') };
++const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'], rocket: ['stick', 'burning', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
+ const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
+@@ -112,3 +120,3 @@ function makeHands(id, root, clips, group) {
+           play(ev.shells === 2 ? 'alt' : before >= 2 || !acts.fireB ? 'fire' : 'fireB', { fade: L.now === 'fire' ? 0.03 : 0 });
+-        } else play('fire');
++        } else play(ev.alt && acts.alt ? 'alt' : 'fire'); // (the nine-shooter's lower barrel)
+       } else if (ev.type === 'dry') play('dry');
+@@ -274,4 +282,3 @@ function weaponOf(id, gltf) {
+   dress(model, A.paint ?? {}, A.light ?? {});
+-  const clips = BORROWED[id] ? recut(id, gltf.animations) : gltf.animations;
+-  const mouth = BORROWED[id] ? refit(id, model) : null;
++  const clips = gltf.animations;
+   const loose = LOOSE[id] ? takeOut(model, LOOSE[id][0], LOOSE[id].slice(1)) : null; // the stick, the bottle, for the air and the ground
+@@ -284,3 +291,3 @@ function weaponOf(id, gltf) {
+   // Where the fire leaves; of the dynamite, the oil and the lasso, where the fuse and the rag burn and the rope begins.
+-  const muzzle = mouth ?? part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
++  const muzzle = part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
+   return {
+@@ -294,3 +301,3 @@ function weaponOf(id, gltf) {
+     reloadRot: [0, 0, 0],
+-    hands: (HANDS[id] ?? ((root, acts) => (BORROWED[id] === 'axe' ? makeClub : makeHands)(id, root, acts, group)))(model, clips),
++    hands: (HANDS[id] ?? ((root, acts) => makeHands(id, root, acts, group)))(model, clips),
+     loose,
+diff --git a/src/view/bosses.js b/src/view/bosses.js
+index e2c2c2f..fc8a809 100644
+--- a/src/view/bosses.js
++++ b/src/view/bosses.js
+@@ -18,6 +18,7 @@ const THROWN = 0.05; // and until one he throws is: before that it would fill th
+ const BOTTLE = 1.6; // and his bottle of oil
++const ROCKET = 1.4; // and his rocket
+ const LAID = 0.15; // seconds until a stick he lays down is out of his hand (Virgil, AD's clip `lay`: on the ground at 0.16)
+ 
+-/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; bottle(): his bottle of oil, the same; hand(): where that hand is in the world. */
+-export function makeBossView(scene, fx, figures, stick = () => null, hand = null, bottle = () => null) {
++/** stick(): Virgil, AD's stick of dynamite as the player holds it (src/view/viewmodel.js), or null while its file is not in; bottle(): his bottle of oil, rocket(): his rocket, the same; hand(): where that hand is in the world. */
++export function makeBossView(scene, fx, figures, stick = () => null, hand = null, bottle = () => null, rocket = () => null) {
+   const group = new THREE.Group();
+@@ -29,4 +30,4 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+   // A handful of each, made once: nothing is built in the middle of a fight.
+-  const pool = { dynamite: [], cask: [], stick: [], oil: [], rocket: [] };
+-  // The fireworks: along the way they fly, or upright in the ground (Wade, GD's shape until Virgil, AD's is in).
++  const pool = { dynamite: [], cask: [], stick: [], oil: [], rocket: [], sky: [] };
++  // The fireworks: along the way they fly, or upright in the ground (Wade, GD's shape until Virgil, AD's is in: `sky`).
+   const arsenal = makeArsenal({ mat: (color) => stepLit(new THREE.MeshLambertMaterial({ color, flatShading: true, emissive: '#1c0d04' })), his: {}, paint: null });
+@@ -39,3 +40,18 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+   }
+-  const TAIL = new THREE.Vector3(0, 0.05, 0.01); // where it burns
++  let TAIL = new THREE.Vector3(0, 0.05, 0.01); // where it burns
++  /** The rockets are his model too, once it is in. */
++  function rockets() {
++    const model = pool.sky.length ? null : rocket();
++    if (model) {
++      TAIL = new THREE.Vector3(0.019, 0.076, 0.016);
++      for (let i = 0; i < 6; i++) {
++        const m = model.clone();
++        m.scale.setScalar(ROCKET);
++        m.visible = false;
++        pool.sky.push(m);
++        group.add(m);
++      }
++    }
++    return pool.sky.length > 0;
++  }
+   for (let i = 0; i < 6; i++) {
+@@ -105,3 +121,3 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+       if (!g.flying.length) since.clear();
+-      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0, rocket: 0 };
++      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0, rocket: 0, sky: 0 };
+       alight.length = 0;
+@@ -130,3 +146,3 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+         if (o.kind === 'oil' && his && age < (o.laid ? 0.2 : 0.06)) continue; // by its own clock: until then it is still in his hand (`throw`, `lay`)
+-        const shape = o.kind === 'stick' && sticks() ? 'stick' : SHAPE[o.kind];
++        const shape = o.kind === 'stick' && sticks() ? 'stick' : o.kind === 'rocket' && rockets() ? 'sky' : SHAPE[o.kind];
+         const m = show(shape, o.px + (o.x - o.px) * alpha, o.py + (o.y - o.py) * alpha, o.pz + (o.z - o.pz) * alpha);
+@@ -136,3 +152,3 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
+             // It stands in the ground a little askew, the nearer it is to going the harder it burns.
+-            m.position.y += 0.05;
++            m.position.y += shape === 'sky' ? -0.05 : 0.05;
+             m.rotation.set(0.05, o.x * 3, 0.07);
+diff --git a/src/view/sixgun.js b/src/view/sixgun.js
+index 526d3fb..401dfb0 100644
+--- a/src/view/sixgun.js
++++ b/src/view/sixgun.js
+@@ -214,2 +214,3 @@ function makeHands(root, clips) {
+ let handPicture = null;
++let handShape = null; // and so is the hand itself: his weapons of 2026-12-30 carry three points in its place and wear this one
+ export function dress(model, paint = PAINT, light = LIGHT) {
+@@ -222,3 +223,7 @@ export function dress(model, paint = PAINT, light = LIGHT) {
+     const m = o.material;
+-    if (m.name === 'skin' && m.map) handPicture ??= m.map;
++    if (m.name === 'skin' && m.map) {
++      handPicture ??= m.map;
++      handShape ??= o.geometry;
++    }
++    if (m.name === 'skin' && o.geometry.attributes.position.count === 3) o.geometry = handShape;
+     const map = m.map ?? (m.name === 'skin' ? handPicture : null);
+diff --git a/src/view/tricks.js b/src/view/tricks.js
+index 99673ff..6640778 100644
+--- a/src/view/tricks.js
++++ b/src/view/tricks.js
+@@ -89,5 +89,6 @@ export function makeSpark() {
+ /** Dynamite: the stick in his right hand, a cigar in his left. */
+-export function makeDynamite(root, clips) {
+-  const A = ARMS.dynamite;
+-  const P = WEAPONS.dynamite.primary;
++export function makeDynamite(root, clips, id = 'dynamite') {
++  const A = ARMS[id];
++  const P = WEAPONS[id].primary;
++  const burns = P.fuse ?? P.at; // seconds from the cigar until it goes off, or goes
+   const loops = (name) => !!A.clips[name]?.loops;
+@@ -100,3 +101,3 @@ export function makeDynamite(root, clips) {
+   let t = 0;
+-  const hold = (g) => (g.weapons.mag.dynamite > 0 ? 'idle' : 'empty');
++  const hold = (g) => (g.weapons.mag[id] > 0 ? 'idle' : 'empty');
+ 
+@@ -119,7 +120,9 @@ export function makeDynamite(root, clips) {
+       L.count(dt);
+-      const lit = w.lit !== null && w.current === 'dynamite';
++      const lit = w.lit !== null && w.current === id;
+       if (L.back <= 0) {
+         // Lit, it burns until the fuse is gone, as long as the rules' own; a stick gone from the hand, the next comes up.
+-        if (L.now === 'light' && lit) L.play('burn', { speed: A.clips.burn.seconds / Math.max(0.1, P.fuse - w.lit), rest: Infinity });
+-        else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag.dynamite > 0 ? 'draw' : 'empty');
++        // (The rocket is not held burning: it is pointed at somebody, and goes.)
++        if (L.now === 'light' && lit) {
++          if (A.clips.burn) L.play('burn', { speed: A.clips.burn.seconds / Math.max(0.1, P.fuse - w.lit), rest: Infinity });
++        } else if (L.now === 'throw' || L.now === 'lay') L.play(w.mag[id] > 0 ? 'draw' : 'empty');
+         else if (!loops(L.now)) L.play(hold(g), { fade: FADE });
+@@ -127,3 +130,3 @@ export function makeDynamite(root, clips) {
+       // It went off in his hand.
+-      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag.dynamite > 0 ? 'draw' : 'empty');
++      if (!lit && (L.now === 'burn' || L.now === 'light')) L.play(w.mag[id] > 0 ? 'draw' : 'empty');
+       else if (loops(L.now) && L.now !== hold(g)) L.play(L.now === 'empty' ? 'draw' : 'empty', { fade: FADE });
+@@ -140,3 +143,3 @@ export function makeDynamite(root, clips) {
+         m.rotation.z = n * 2.4 + i;
+-        m.scale.setScalar((0.75 + 0.5 * Math.abs(Math.sin(n * 12.9 + i * 4.1))) * (1 + 0.5 * clamp(w.lit / P.fuse, 0, 1)));
++        m.scale.setScalar((0.75 + 0.5 * Math.abs(Math.sin(n * 12.9 + i * 4.1))) * (1 + 0.5 * clamp(w.lit / burns, 0, 1)));
+       });
+diff --git a/src/view/view.js b/src/view/view.js
+index 557533b..8e82623 100644
+--- a/src/view/view.js
++++ b/src/view/view.js
+@@ -382,3 +382,3 @@ export function createView(canvas, opts = {}) {
+   const knives = makeKnives(scene, glowTex);
+-  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle());
++  const bossView = makeBossView(scene, fx, figures, () => vm.stick(), () => muzzleNow(), () => vm.bottle(), () => vm.rocket());
+   const rope = makeRope(scene);
+diff --git a/src/view/viewmodel.js b/src/view/viewmodel.js
+index 2eb6ef6..f08eaf5 100644
+--- a/src/view/viewmodel.js
++++ b/src/view/viewmodel.js
+@@ -267,3 +267,3 @@ export function makeViewmodel() {
+   Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), oil: buildOil(M, kit), harpoon: buildHarpoon(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
+-  // The nine of 2026-12-30 (src/view/borrowed.js): until the file they borrow is in.
++  // The nine of 2026-12-30: until their files are in.
+   for (const id of ['quick', 'marshal', 'nine']) guns[id] = buildHeavy(M, kit);
+@@ -769,2 +769,4 @@ export function makeViewmodel() {
+     bottle: () => guns.oil.loose ?? null,
++    /** And his rocket. */
++    rocket: () => guns.rocket.loose ?? null,
+     /** The sights narrow the picture: 1 at the hip down to the gun's zoom. */
+diff --git a/tools/cards-page.js b/tools/cards-page.js
+index 8564c23..f1176d7 100644
+--- a/tools/cards-page.js
++++ b/tools/cards-page.js
+@@ -9,4 +9,55 @@ import { WEAPON_ORDER } from '../src/data/weapons.js';
+ const [W, H] = [320, 120];
++/** The weapons drawn from the full model in the hand, its hands left out; the rest from the shape that lies in the world. */
++const HELD = import.meta.glob('../assets/models/{six-shooter,quick,marshal,nine,heavy,derringer,rifle,thirty,longrifle,shotgun,sawnoff,harpoon,knife,axe,broom,hayfork,hook,anchor,rocket}/*.glb', { query: '?url', import: 'default', eager: true });
++const SAME = { revolver: 'six-shooter' };
++const HIDDEN = /^(case|round|shell|burning|spark|flash|smoke|loose)/;
++
++/** The weapon alone out of its file, in the gun's own space: what hangs on the node `gun`, as it is held. */
++async function held(id) {
++  const name = SAME[id] ?? id;
++  const url = HELD[`../assets/models/${name}/${name}.glb`];
++  if (!url) return null;
++  const { scene } = await new GLTFLoader().loadAsync(url);
++  scene.updateMatrixWorld(true);
++  const gun = scene.getObjectByName('gun');
++  const home = gun.matrixWorld.clone().invert();
++  const mine = (b) => {
++    for (let o = b; o; o = o.parent) {
++      if (HIDDEN.test(o.name)) return false;
++      if (o === gun) return true;
++    }
++    return false;
++  };
++  const group = new THREE.Group();
++  scene.traverse((o) => {
++    if (!o.isSkinnedMesh || /skin-(skin|cuff|sleeve)/.test(o.name)) return;
++    const g = o.geometry;
++    const P = g.attributes.position;
++    const to = o.skeleton.bones.map((b, i) => (mine(b) ? home.clone().multiply(b.matrixWorld).multiply(o.skeleton.boneInverses[i]) : null));
++    const v = new THREE.Vector3();
++    const [pos, nor, uv, col] = [[], [], [], []];
++    const at = (i) => g.attributes.skinIndex.getX(i);
++    for (let t = 0; t < g.index.count; t += 3) {
++      if (!to[at(g.index.getX(t))]) continue;
++      for (let k = 0; k < 3; k++) {
++        const i = g.index.getX(t + k);
++        const m = to[at(i)] ?? to[at(g.index.getX(t))];
++        pos.push(...v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix).applyMatrix4(m).toArray());
++        nor.push(...v.fromBufferAttribute(g.attributes.normal, i).transformDirection(m).toArray());
++        uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i));
++        if (g.attributes.color) col.push(g.attributes.color.getX(i), g.attributes.color.getY(i), g.attributes.color.getZ(i));
++      }
++    }
++    if (!pos.length) return;
++    const n = new THREE.BufferGeometry();
++    n.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
++    n.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
++    n.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
++    if (col.length) n.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
++    group.add(new THREE.Mesh(n, new THREE.MeshLambertMaterial({ map: o.material.map, color: o.material.color, vertexColors: col.length > 0 })));
++  });
++  return group;
++}
+ /** How each is turned before it is looked at from the side (x, y, z), when it does not lie as a gun does. */
+-const POSE = { axe: [0, 0, 0], broom: [0, 0, 1.25], hayfork: [0, 0, 1.0], anchor: [0, 0, 1.15], lasso: [0, 0.9, 0], dynamite: [0, 0.7, 0], oil: [0, 0.6, 0], pair: [0, 0, 0] };
++const POSE = { axe: [0, 0, 3.14], broom: [0, 0, 0.5], hayfork: [0, 0, 1.0], hook: [0, 0, 1.3], anchor: [0, 0, 1.15], rocket: [0, 1.57, 0, 1.5], lasso: [0, 0.9, 0], dynamite: [0, 0.7, 0], oil: [0, 0.6, 0], pair: [0, 0, 0] };
+ const TILT = { knife: -0.12, hook: 0, broom: -0.08, hayfork: -0.08, axe: -0.08, anchor: 0, rocket: -0.1 };
+@@ -34,3 +85,4 @@ export async function draw() {
+     const geometry = his[`weapon-${id}`] ?? his[id];
+-    const shape = arsenal.has(id) ? arsenal.lay(id) : new THREE.Mesh(id === 'revolver' && !geometry ? his['weapon-heavy'] : geometry, paint);
++    const full = await held(id);
++    const shape = full ? full : geometry ? new THREE.Mesh(geometry, paint) : arsenal.has(id) ? arsenal.lay(id) : new THREE.Mesh(his['weapon-heavy'], paint);
+     const [px, py, pz, lie = 0] = POSE[id] ?? [0, 0, 0];
