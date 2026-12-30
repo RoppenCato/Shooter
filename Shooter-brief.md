@@ -307,6 +307,8 @@ A line each, newest at the bottom: the date, the decision, Robin's words.
 - 2026-12-30: "The church needs more details on the inside, like living candles, religious figures, velvet, benches etc."
 - 2026-12-30: "The blood effects needs improving. The blood should shoot out from the body where it was hit. If it was a headshot it should be more like a "fountain shot" from the head."
 - 2026-12-30: the outlaws speak: "Create some speech lines for the enemies to say. Like "I've been shot", "He's around here somehere", "I see you" and so on", by the computer's own voice (question 11). Which lines: mine.
+- 2026-12-30, of Low Water: "at the end you needed to find something with a winch. It worked but there was bad visual cues for it so i couldnt tell if there was something to loot, i just looted it." So what can be taken or
+  used must be seen (how: mine).
 
 ## Open questions
 

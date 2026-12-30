@@ -489,6 +489,8 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
     finish,
     mine,
     skin: [...[...hill.near.children, ...hill.within.children.filter((o) => o.geometry.attributes.still && !o.isInstancedMesh)].map((mesh) => ({ mesh })), ...angels.map((_, n) => ({ mesh: angelMesh, n }))], // what a ball marks up there (struck.js)
+    /** A ball that flies through the church: the candles it touches go out, the others near it duck. */
+    shot: (from, to) => hill.shot(from, to),
     /** How far behind the rules' box a ball may find his paint: between two trunks of a pier a good hand, and under the church's roof, which is open to its beams, as far as the ridge. */
     behind: (x, y, z) => (y > C.top - 0.1 && z < C.front ? 12 : 0.42),
     /** How far under the ground the eye is, 0 to 1: how much of the sky's light, the mist and the haze is gone. */
@@ -507,7 +509,7 @@ export function buildSouls(level, mats, batch, probe, drawTrim, bare, dress, pai
       eye.x = camera.position.x;
       eye.y = camera.position.y;
       eye.z = camera.position.z;
-      hill.update(t);
+      hill.update(t, eye, g);
       above.visible = up = seesUp(eye.x, eye.y, eye.z, camera);
       if (g) great = !!g.doors[greatDoors]?.open;
       const alone = hill.show(eye.x, eye.y, eye.z, great, eye.y < 21.5 && byStair(eye.x, eye.z) ? (eye.z < level.land.face - 0.5 || eye.y < 15.5 ? 2 : 1) : 0); // in the church with its doors shut one sees nothing of the hill

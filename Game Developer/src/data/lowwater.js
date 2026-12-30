@@ -223,6 +223,7 @@ const hotel = house('The hotel', {
     crateBy(t, [[8.0, -5.6], [7.0, -5.8], [8.0, -5.6, 'crate', 0.9], [8.2, -4.2, 'barrel']], FL);
     lantern(t, -1, 2.4, F1 - 0.9, 0.35);
     lantern(t, 5, 2.4, F1 - 0.9, 0.35);
+    lantern(t, -8.1, 0.5, RF - 0.95, 0.4); // in the sawyer's room, by the board with the winch's crank (Robin, 2026-12-30)
   },
   above: (t, r) => {
     [0, 1, 2, 3].forEach((i) => {

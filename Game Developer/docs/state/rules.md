@@ -37,7 +37,7 @@ and returns the events of that step. The screen and the sound read `g` and the e
 | `sim/nav.js` | a grid of where a man can walk, and the path through it (doors that are locked block it) |
 | `sim/level.js` | reads a level file, builds its boxes, and says in plain words what is wrong with it |
 | `sim/bot.js` | a player made of rules, for the tests: only presses what a player can press |
-| `sim/progress.js` | the save: version 3, levels cleared with best time and bounty, the weapons found and the belt; a broken save gives a new one. Every level can be picked from the start (Robin, 2026-12-27) |
+| `sim/progress.js` | the save: version 4, levels cleared with best time and bounty, the weapons found and the nine places he last took along; a broken save gives a new one. Every level can be picked from the start (Robin, 2026-12-27) |
 | `data/*.js` | the numbers: `player`, `weapons`, `enemies` (and the three difficulties), `pickups`, `props`, `things`, `skies` |
 | `data/levels/*.js` | the levels, as plain data; `index.js` is their order |
 
@@ -214,17 +214,44 @@ are these three is the studios' reading of his words; **every number and where t
   `knife` (one more, left lying when he has three).
 - On the beat test: the sawn-off 0.15 / 0.45 / 1.20, the scoped rifle 0.45 / 0.30 / 1.50, the knife 0.45 / 0.75.
 
-## The belt, five weapons more, and the rounds (Robin, 2026-12-27)
+## What he takes along, and nine weapons more (Robin, 2026-12-30)
+
+"I think we skip the loadout idea. Instead, when you pick a level, you should pick which weapons you want to bring ... a big bar at the bottom with numbers 1-9 ... It would remember what you used
+last time. Also it should have the normal pistol as base on 2, and knife on 1." and "We need more pistols and guns that handle a little different but similiar. Right now i end up just using the normal
+pistol as it feels most efficient." Which ones, every number and where they lie: mine.
+
+- **Nine places** (`CARRY`): `belt` in the save is nine ids or null, a place is its key; at first the knife on 1 and the six-shooter on 2. He may put anything he has found on any key, those two
+  as well. What he finds in a level goes on the next free key; the tenth, 0, is only for that. Older saves are read and brought up (version 4).
+- **The kinds** (`WEAPON_KINDS`, `WEAPON_ORDER`): hand to hand, pistols, rifles, shotguns, odd ones: the columns of the page, the order of `?guns=1`.
+- **The rounds**: 120 spare at most (96 before). The new pistols and the thirty-shot share them with the six-shooter; the nine-shooter's lower barrel takes the shotguns' shells.
+
+| | Mouse 1 | Mouse 2 | Holds, loads | Lies in |
+| --- | --- | --- | --- | --- |
+| Quick revolver | 24, one every 0.18 s while held | to the eye | 7, all in with one push, 1.3 s | Lantern Gulch |
+| Long revolver | 52, one every 0.55 s, full to 42 m | to the eye, dead on | 6, one by one (0.34 s) | the Canyon Queen |
+| Nine-shooter | 27, one every 0.30 s | a barrel of shot under it, a shell at a time, again after 1.9 s | 9, one by one (0.26 s) | Silver Stair |
+| Thirty-shot | 34, one every 0.30 s | to the eye | 30, three at a time (0.48 s) | the Noon Train |
+| Broom | 26, a wide sweep that shoves everybody back | at their legs: they lie for 2.6 s | | Bitter Wells |
+| Hayfork | 64, straight, 3 m | he runs at them with it: 110 | | Amber Lake |
+| Meat hook | 40, as quick as the knife | catches a man 3 m off and pulls him down before his feet | | All Souls |
+| Anchor | 170, all round him, slow; digs a drift | over his head and into the ground: everybody within 3.8 m lies | he walks slower with it | Low Water |
+| Fireworks | flies and bursts: 120 in the middle, 3.6 m | stood in the ground it goes up after 2 s: everybody hears that, not him | 3 at a level's start, 5 at most | the Paper Circus |
+
+Against a man of 60 (`node tools/guns.mjs`): at 5 m the quick revolver is a hair before the six-shooter, at 34 m the long one takes a third of its time; the six-shooter stays the all-round one.
+
+- **An outlaw loads** (mine, 2026-12-30; `loads` in `data/enemies.js`): after 6 shots (7 with a rifle, 2 with a shotgun) 1.6 seconds more go by (0.8), and he says so. Event `enemyLoad`.
+- `sim/rockets.js` has the fireworks; `blast` carries `kind: 'rocket'` and `up`. `slash` carries `extra` for each further man of one stroke.
+
+## The belt, five weapons more, and the rounds (Robin, 2026-12-27; what goes along was changed on 2026-12-30, above)
 
 Robin: "Do dynamite, lasso, six-shooters and a small pistol (like a lady would use). I also want a heavy revolver. Maybe instead, you would start with
 knife on 1, six shooter on 2. Then before each level you would choose a loadout. And 1-2 new weapons on each map." and "there needs to be different
 ammo, but also some sharing ammo so its not bothersome to use weapons." **Every number and rule below is mine.**
 
-- **The belt** is `w.slots`: the knife first, always; then up to four of his choice (`CARRY`) in the order he took them; then what he finds in the level, on
-  the next free key. The wheel goes through all of it.
-- **Found is his**: the moment he picks a weapon up it is kept in the save (`recordFound`), also if the try ends badly, and it goes into the belt for the
-  next level when there is room. A weapon he owns already gives its rounds.
-- **The rounds** (`AMMO`): `rounds` (96 spare at most) for the six-shooter, the pair, the lady's pistol and the repeater; `shells` (30) for both
+- **What he carries** is `w.slots`, one place a key. The wheel goes through all of it.
+- **Found is his**: the moment he picks a weapon up it is kept in the save (`recordFound`), also if the try ends badly, and it lies ready on the page before the
+  next level, on a key when one is free. A weapon he owns already gives its rounds.
+- **The rounds** (`AMMO`): `rounds` (120 spare at most) for the six-shooter, the pair, the lady's pistol and the repeater; `shells` (30) for both
   shotguns; `big` (24) for the scoped rifle and the heavy revolver. A box he has no gun for becomes rounds.
 - **Where they lie**: Bitter Wells repeater and coach gun; Lantern Gulch lasso and dynamite; the Noon Train sawn-off and lady's pistol; the Canyon Queen
   heavy revolver; Amber Lake scoped rifle; the Paper Circus the pair; All Souls the lamp oil; Low Water the harpoon gun. Every level can be done with the knife and the six-shooter alone (the bot, below).

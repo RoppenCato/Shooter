@@ -204,6 +204,9 @@ export const FLYING = {
   stick: { speed: 14, g: 13, most: 1.3, size: 0.13, fuse: 2.6, bounce: 0.3, r: 4.4, damage: 60, men: 150, things: 220, noise: 45, push: 4 },
   // Lamp oil (src/sim/oil.js): no fuse, it breaks on the first thing it meets.
   oil: { speed: 13, g: 13, most: 1.3, size: 0.13, fuse: Infinity, bounce: 0, r: 1.9, damage: 0, men: 0, things: 0, noise: 16, push: 0 },
+  // Fireworks (src/sim/rockets.js): nearly straight, and it bursts on what it meets or when it has burnt out. `noise`: every man
+  // that far off hears where it burst.
+  rocket: { speed: 30, g: 2.2, most: 1.3, size: 0.12, fuse: 1.15, bounce: 0, r: 3.6, damage: 34, men: 120, things: 120, noise: 60, push: 4 },
   cask: { speed: 13, g: 9, most: 1.4, size: 0.34, fuse: 5, bounce: 0, r: 1.5, damage: 24, men: 30, things: 60, noise: 14, push: 0 },
 };
 

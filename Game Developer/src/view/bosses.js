@@ -6,11 +6,12 @@ import * as THREE from 'three';
 import { stepLit } from './batch.js';
 import { ARMS } from '../data/arms.js';
 import { FLYING } from '../data/bosses.js';
+import { makeArsenal } from './arsenal.js';
 import { bottleOfOil } from './standins.js';
 import { makeRagFire } from '../../assets/models/oil/ragfire.js';
 import { plainThing, TIP } from '../../assets/models/outlaws/gang-things.js';
 
-const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask', oil: 'oil' }; // what flies, and which of his shapes it is: the player's own sticks are the same
+const SHAPE = { dynamite: 'dynamite', stick: 'dynamite', cask: 'cask', oil: 'oil', rocket: 'rocket' }; // what flies, and which of his shapes it is: the player's own sticks are the same
 
 const STICK = 1.5; // his own stick in the world is this much bigger than in his hand: a hand's length is lost on the ground (mine)
 const THROWN = 0.05; // and until one he throws is: before that it would fill the picture
@@ -26,7 +27,17 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
   const lam = (glow) => stepLit(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: glow }));
   const M = { dynamite: lam('#4a1408'), cask: lam('#000000') };
   // A handful of each, made once: nothing is built in the middle of a fight.
-  const pool = { dynamite: [], cask: [], stick: [], oil: [] };
+  const pool = { dynamite: [], cask: [], stick: [], oil: [], rocket: [] };
+  // The fireworks: along the way they fly, or upright in the ground (Wade, GD's shape until Virgil, AD's is in).
+  const arsenal = makeArsenal({ mat: (color) => stepLit(new THREE.MeshLambertMaterial({ color, flatShading: true, emissive: '#1c0d04' })), his: {}, paint: null });
+  const oneRocket = arsenal.make('rocket');
+  for (let i = 0; i < 6; i++) {
+    const m = i ? oneRocket.clone() : oneRocket;
+    m.visible = false;
+    pool.rocket.push(m);
+    group.add(m);
+  }
+  const TAIL = new THREE.Vector3(0, 0.05, 0.01); // where it burns
   for (let i = 0; i < 6; i++) {
     const m = bottleOfOil((o) => stepLit(new THREE.MeshLambertMaterial({ color: o.color, flatShading: true, emissive: '#1c0d04' })));
     m.scale.setScalar(1.35);
@@ -92,7 +103,7 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
     /** Everything in the air, and in the hands of the men who are about to throw. */
     sync(g, alpha, dt, t) {
       if (!g.flying.length) since.clear();
-      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0 };
+      const used = { dynamite: 0, cask: 0, stick: 0, oil: 0, rocket: 0 };
       alight.length = 0;
       if (g.flying.some((o) => o.kind === 'oil')) bottles();
       const show = (kind, x, y, z) => {
@@ -120,6 +131,23 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
         const shape = o.kind === 'stick' && sticks() ? 'stick' : SHAPE[o.kind];
         const m = show(shape, o.px + (o.x - o.px) * alpha, o.py + (o.y - o.py) * alpha, o.pz + (o.z - o.pz) * alpha);
         if (!m) continue;
+        if (o.kind === 'rocket') {
+          if (o.lies) {
+            // It stands in the ground a little askew, the nearer it is to going the harder it burns.
+            m.position.y += 0.05;
+            m.rotation.set(0.05, o.x * 3, 0.07);
+            spark(m, 0.8 + Math.min(1.6, o.t), TAIL);
+          } else {
+            m.quaternion.setFromUnitVectors(SKY, tip.set(o.vx, o.vy, o.vz).normalize());
+            if (o.t < 0.1 && !o.up) m.position.lerpVectors(hand(), tip.copy(m.position), o.t / 0.1);
+            if (dt > 0 && (o.up || o.t > 0.07)) {
+              m.updateMatrixWorld();
+              tip.copy(TAIL).applyMatrix4(m.matrixWorld);
+              fx.trail(tip.x, tip.y, tip.z, o.vx, o.vy, o.vz, dt);
+            }
+          }
+          continue;
+        }
         const turn = o.lies ? 0 : o.t * (o.kind === 'cask' ? 5 : 11);
         if (o.lies) m.rotation.set(o.kind === 'oil' ? 0 : Math.PI / 2, o.kind === 'oil' ? o.x * 7 : 0, o.kind === 'oil' ? 0 : o.x * 7);
         else m.rotation.set(turn, Math.atan2(o.vx, o.vz), 0, 'YXZ');
@@ -157,7 +185,7 @@ export function makeBossView(scene, fx, figures, stick = () => null, hand = null
           }
         }
       }
-      for (const kind of ['dynamite', 'cask', 'stick', 'oil']) for (let i = used[kind]; i < pool[kind].length; i++) pool[kind][i].visible = false;
+      for (const kind of Object.keys(pool)) for (let i = used[kind]; i < pool[kind].length; i++) pool[kind][i].visible = false;
       if (dt > 0) for (const c of g.clouds) fx.steam(c, dt);
       if (dt > 0) for (const f of g.fires) fx.burns(f, dt);
     },

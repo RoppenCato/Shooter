@@ -8,13 +8,14 @@ import { raycast, rayBox, moveBody, clearLine } from './collide.js';
 import { cloneNav } from './nav.js';
 import { makeRng, next } from './rand.js';
 import { makePlayer, stepPlayer, lookDir } from './player.js';
-import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife, ofUse, usable } from './weapons.js';
+import { makeWeapons, stepWeapons, giveAmmo, giveWeapon, giveKnife, held, ofUse, usable } from './weapons.js';
 import { stepRope, throwRope, dropRope } from './hands.js';
 import { bodyBox, headBox } from './shape.js';
 import { slash, throwKnife, stepKnives } from './knife.js';
 import { makeEnemy, stepEnemy, startCombat, startle, callTo, tripEnemy } from './enemies.js';
 import { fightHurt, flyingHit, burst, stepFlying, throwStick, layStick } from './bosses.js';
 import { throwOil, layOil } from './oil.js';
+import { shootRocket, standRocket } from './rockets.js';
 import { makeCards, stepCards, strikeCards } from './cards.js';
 import { begins, KEY_TURNS, springOpen, stepDoors } from './doors.js';
 import { makeLifts, stepLifts, pullAt, pullSeen, sit, castOff } from './lifts.js';
@@ -132,6 +133,7 @@ export function stepGame(g, input, dt = STEP) {
   const before = events.length;
   if (g.status === 'playing') stepLantern(g, input, dt, events);
   p.axe = g.weapons.current === 'axe' && !g.weapons.swap && !!input.alt; // it holds in ice: he climbs with it
+  p.weigh = (!g.weapons.swap && WEAPONS[g.weapons.current].heavy) || 0; // the anchor in his hands
   if (p.swing && p.alive) hangOn(g, g.status === 'playing' ? input : {}, dt, events);
   else stepPlayer(g.world, p, g.status === 'playing' ? input : {}, dt, events);
   for (let k = before; k < events.length; k++) if (events[k].type === 'land' && events[k].hurt > 0) hurtPlayer(g, events[k].hurt, p.x, p.z, events);
@@ -212,6 +214,10 @@ export function stepGame(g, input, dt = STEP) {
         const e = g.enemies.find((o) => o.id === id);
         if (e) tripEnemy(g, e, seconds, events, -shove);
       },
+      shootRocket: (origin, dir) => shootRocket(g, origin, dir, events),
+      standRocket: () => standRocket(g, events),
+      // He runs at them with the hayfork: the way he looks, on his feet.
+      rush: (speed, time) => p.onGround && !p.swim && !p.ladder && !p.seat && (p.rush = { t: time, speed, dx: -Math.sin(p.yaw), dz: -Math.cos(p.yaw) }),
     };
     stepWeapons(g.weapons, p, hands, dt, g.rng, (origin, dir, W, spec) => shoot(g, origin, dir, W, spec, events, api), events, g.step, blade);
     if (g.rope) stepRope(g, lookDir(p.yaw, p.pitch), dt, events, api);
@@ -294,7 +300,7 @@ function count(g, events) {
   for (const ev of events) {
     if (ev.type === 'shot') {
       for (const h of ev.hits) if (h.killed) down(ev.weapon, h.enemy);
-    } else if (ev.type === 'blast' && ev.mine) for (const id of ev.killed) down('dynamite', id);
+    } else if (ev.type === 'blast' && ev.mine) for (const id of ev.killed) down(ev.kind, id);
     else if (ev.type === 'burnt') down('oil', ev.enemy);
     else if (ev.type === 'slash' && ev.hit?.killed) down(ev.weapon, ev.hit.enemy);
     else if (ev.type === 'knifeHit' && ev.killed) down('knife', ev.enemy);
@@ -368,7 +374,7 @@ function shoot(g, origin, dir, W, spec, events, api, after = null) {
     who = null;
   }
   const point = [ox + dx * best, oy + dy * best, oz + dz * best];
-  const strength = spec.damage * falloff(W, flown + best) * power;
+  const strength = spec.damage * falloff(spec.falloff ? spec : W, flown + best) * power;
   // Glass, a bottle, a chair in the way: struck, and the ball flies on.
   shootSoft(g, ox, oy, oz, dx, dy, dz, best, strength, events, api, 'shot');
   if (g.cards.length) strikeCards(g, ox, oy, oz, dx, dy, dz, best, events, 'shot');
@@ -432,7 +438,7 @@ function hurtEnemy(g, e, damage, head, events, api, quiet = false, unseen = fals
   const rounds = `ammo-${T.weapon}`;
   if (PICKUPS[rounds]) drop(g, rounds, e.x + 0.5, e.y, e.z + 0.3, LEFT_BY_DEAD[rounds]);
   // A rifleman has a few heavy rounds too, for a player who carries a gun that takes them.
-  if (T.weapon === 'rifle' && g.weapons.slots.some((id) => WEAPONS[id].ammo === 'big')) drop(g, 'ammo-longrifle', e.x + 0.3, e.y, e.z - 0.4, 2);
+  if (T.weapon === 'rifle' && held(g.weapons).some((id) => WEAPONS[id].ammo === 'big')) drop(g, 'ammo-longrifle', e.x + 0.3, e.y, e.z - 0.4, 2);
   if (T.drop && T.drop !== rounds) drop(g, T.drop, e.x - 0.4, e.y, e.z + 0.4);
   events.push({ type: 'enemyDied', id: e.id, head, name: e.name, unseen: quiet && unseen, peaceful: !!T.peaceful });
   // The ones near him know now.

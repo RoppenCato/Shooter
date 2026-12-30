@@ -19,6 +19,7 @@ export const ENEMIES = {
     react: 1.0, // seconds of looking before he knows what he sees (0.7)
     aim: 0.85, // seconds he stands and aims before each shot: the player's warning (0.6)
     interval: [1.6, 2.6], // between his shots ([1.1, 1.8])
+    loads: [6, 1.6], // after so many shots he loads, and this many seconds more go by ("mine", Wade, GD, 2026-12-30): he says so, and it is the moment to go for him
     accuracy: 0.42, // the chance of a hit point-blank; it falls with distance
     range: 45,
     damage: 7,
@@ -39,6 +40,7 @@ export const ENEMIES = {
     react: 1.2, // (0.85)
     aim: 1.3, // (1.0)
     interval: [2.8, 3.8], // ([2.2, 3.0])
+    loads: [7, 1.6],
     accuracy: 0.5,
     range: 95,
     damage: 12,
@@ -59,6 +61,7 @@ export const ENEMIES = {
     react: 0.8, // (0.5)
     aim: 0.7, // (0.45)
     interval: [1.8, 2.6], // ([1.3, 1.9])
+    loads: [2, 0.8],
     accuracy: 0.85,
     range: 13,
     damage: 20,

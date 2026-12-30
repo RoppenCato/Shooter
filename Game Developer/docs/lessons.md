@@ -172,6 +172,9 @@ date. A number he has not judged is marked "pending".
 
 45. **A patch that says nothing may have done nothing.** `git apply` run from this folder passes over every path that is not named from the repo's root, and still answers that all is well. From the root, with `--directory="Game Developer"`, it works; then look at `git diff --stat` before going on.
     Rule: what two parts of the game both need is found out once, when the thing happens, and kept; and a sound is checked by the name of the file it started, for the player's shot and for an outlaw's.
+46. **A stand-in may be plain, never invisible.** The winch's handle in the hotel stood in the rules and in the words, and was drawn by nobody: "i couldnt tell if there was something to loot, i just looted it" (Robin, 2026-12-30).
+    Rule: when a thing is given to E, it gets a shape the same hour; and all that E answers to now shines.
+47. **A held button is held in the test too.** `dev.press('alt')` is one step long; the sights came up for nobody, and I was about to mend a gun that was right. Held is `dev.held.alt = true`.
 
 ## Harvested
 
@@ -195,3 +198,4 @@ date. A number he has not judged is marked "pending".
 - 2026-12-29: lesson 43, from the marks on brick (the template's mistake 141).
 - 2026-12-29: lesson 44, from the lit windows (the template's mistake 142).
 - 2026-12-29: lesson 45, from taking in the crooked church (only ours).
+- 2026-12-30: lesson 46, and two from the weapons and the start of a level (the template's `world-and-levels.md`, `screen-and-input.md`, `fighting-and-balance.md`).

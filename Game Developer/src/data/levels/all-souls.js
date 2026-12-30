@@ -174,7 +174,7 @@ export default {
   ],
   pickups: [
     { kind: 'weapon-oil', in: 'cottage', at: [-1.6, 0.6] },
-    { kind: 'ammo-shotgun', in: 'lodge', at: [-3.4, 2.2] },
+    { kind: 'weapon-hook', in: 'lodge', at: [-3.4, 2.2] },
     { kind: 'ammo-oil', at: [-42.4, -33.0], y: L },
     { kind: 'ammo-revolver', at: [-2.4, 79], y: G },
     { kind: 'ammo-shotgun', in: 'lodge', at: [3.0, -0.6] },

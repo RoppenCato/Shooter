@@ -33,6 +33,8 @@ import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { SKIES, TONE, LOOK_FINISH } from '../data/skies.js';
 import { DARK, headshots } from '../data/feel.js';
 import { makeThrownPaint } from '../../assets/effects/thrownpaint.js';
+import { makeBleed } from './bleed.js';
+import { buildWinch } from './winch.js';
 import EFFECTS from '../../assets/effects/effects.json';
 import paintFile from '../../assets/effects/paint.webp?url';
 import { makeHouses, shadowPass } from '../../assets/models/houses/houses.js';
@@ -282,6 +284,7 @@ export function createView(canvas, opts = {}) {
   let path = null;
   const low = makeLow({ file: lowSheet, data: LOW, plans: LOWWATER, dress: skyLit }); // the town under the dam: its boards, wallpaper, mud and weed (Virgil, AD)
   let lowTown = null;
+  let winch = null; // a crank, its winch, and plates with words (src/view/winch.js)
   const yard = makeYard({ skyLit, paint: houses.own }); // wagons, wells, tents and what else stands about, in every level (Virgil, AD)
   let yards = null;
   const lying = makeDead({ dress: skyLit }); // the skulls, the dead and the coffins (Virgil, AD)
@@ -319,6 +322,7 @@ export function createView(canvas, opts = {}) {
   fx.setDrawn((from, to, mat) => {
     // The paper, the panels, the stove and the beds he lays over the rooms of a house (assets/models/alpine/rooms.js).
     // And the boards he hangs before the stone of the crooked church (assets/models/souls/crooked.js).
+    world?.souls?.shot(from, to);
     const over = round?.skin ?? world?.souls?.skin;
     const skin = level && over && mat !== 'glass' && mat !== 'horse' ? struck(over, from, to, world?.souls ? world.souls.behind(...to) : 0.12) : null;
     if (skin) return { ...skin, made: stuff(skin.paint, mat) };
@@ -467,6 +471,8 @@ export function createView(canvas, opts = {}) {
       return [c.r * k, c.g * k, c.b * k];
     },
   });
+  // And the blood that goes on out of the wound itself (Robin, 2026-12-30).
+  const bleed = makeBleed(thrown, (id) => figures.bones(id), thrown.light, (x, y, z) => thrown.floorAt({ x, y, z }));
   const muzzle = new THREE.Vector3();
   const camRight = new THREE.Vector3();
   const camUp = new THREE.Vector3();
@@ -526,6 +532,7 @@ export function createView(canvas, opts = {}) {
       if (herd) herd.dispose();
       if (boards) boards.dispose();
       if (lowTown) { lowTown.dispose(); lowTown = null; }
+      if (winch) { winch.dispose(); winch = null; }
       if (yards) { scene.remove(yards.group); yards.dispose(); yards = null; }
       if (dead) { scene.remove(dead.group); dead.dispose(); dead = null; }
       if (small) { scene.remove(small.group); small.dispose(); } // its own dispose leaves its group in the scene
@@ -619,6 +626,8 @@ export function createView(canvas, opts = {}) {
     dead = lying.build(level, PLANS, { sky: probe }); // null where nobody lies
     if (dead) scene.add(dead.group);
     lowTown = low.build(level, { sky: probe }); // null in every level without its houses
+    winch = buildWinch(level, probe);
+    if (winch) scene.add(winch.group);
     if (lowTown) {
       lowTown.on = boards.on;
       scene.add(lowTown.group);
@@ -657,6 +666,7 @@ export function createView(canvas, opts = {}) {
     fx.setRock(level.snow ? 'snow' : level.sky);
     fx.setStacks(level.view.stacks);
     thrown.clear();
+    bleed.clear();
     thrown.setAir(def.haze.color, def.haze.density * (level.haze ?? 1), probe);
     falls.length = 0;
     loose.set(level, world.mats, probe, fx.light);
@@ -901,6 +911,7 @@ export function createView(canvas, opts = {}) {
       fx.setLight(def, world.lamps);
       frights.clear();
       thrown.clear();
+      bleed.clear();
       falls.length = 0;
       vm.reset();
       shots.length = 0;
@@ -995,8 +1006,9 @@ export function createView(canvas, opts = {}) {
       // What the paint says a hit is to feel like: the picture closes in and shakes, and a man struck on the head
       // stands as one dark shape for a blink (Robin, 2026-12-24: "an extra effect that you can really see and feel
       // the impact"). On the beat the game does not hold, so a man killed so begins his fall that much later.
-      const felt = (feel, hits) => {
+      const felt = (feel, hits, way) => {
         if (!feel) return;
+        for (const [id, m] of feel.men) bleed.open({ id, kind: m.kind, point: m.point, dir: way, hard: 1 + (m.n - 1) * 0.1 });
         hold = Math.max(hold, feel.hold);
         if (feel.punch >= cam.punch) {
           cam.punch = feel.punch;
@@ -1038,7 +1050,7 @@ export function createView(canvas, opts = {}) {
           cam.flash = 0;
           shots.push({ ev, mouth: vm.mouth() });
           fx.asks(ev);
-          felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits);
+          felt(thrown.struck(ev.hits, ev.dir, ev.origin), ev.hits, ev.dir);
           smallBy = 'shot';
           world.plants?.struck(ev.origin, ev.dir, ev.hits[0] ? Math.hypot(ev.hits[0].point[0] - ev.origin[0], ev.hits[0].point[1] - ev.origin[1], ev.hits[0].point[2] - ev.origin[2]) : 200);
           for (const h of ev.hits) shotAt(ev.origin, h.point);
@@ -1092,6 +1104,7 @@ export function createView(canvas, opts = {}) {
         else if (ev.type === 'thrown' || ev.type === 'stickLaid') {
           vm.onEvent(ev, g);
           if (ev.kind === 'stick') cam.kick -= 0.012;
+          else if (ev.kind === 'rocket' && ev.type === 'thrown' && !ev.up) cam.kick += 0.02;
         } else if (ev.type === 'rope') {
           // It has hold of something: he feels it in the arm.
           if (ev.what === 'man' || ev.what === 'load' || ev.what === 'thing') cam.kick += 0.018;
@@ -1103,17 +1116,18 @@ export function createView(canvas, opts = {}) {
           vm.onEvent(ev, g);
           fx.blade(ev.hit);
           if (ev.hit.point) shotAt(ev.origin, ev.hit.point);
-          felt(thrown.struck([ev.hit], ev.dir, ev.origin), [ev.hit]);
+          if (ev.weapon !== 'broom') felt(thrown.struck([ev.hit], ev.dir, ev.origin), [ev.hit], ev.dir); // (a broom draws no blood)
           // The blade meeting something is felt: a small tilt the way of the cut.
           if (ev.hit.kind !== 'none') cam.roll += (ev.back ? -1 : 1) * 0.014;
         } else if (ev.type === 'knifeThrown') cam.kick -= 0.008;
         else if (ev.type === 'knifeHit') {
           fx.blade(ev);
-          felt(thrown.struck([ev], ev.dir, camera.position), [ev]);
+          felt(thrown.struck([ev], ev.dir, camera.position), [ev], ev.dir);
         } else if (ev.type === 'knifeFell') fx.thump(ev.x, ev.y, ev.z, 0);
         else if (ev.type === 'blast') {
-          const near = Math.max(0, 1 - Math.hypot(ev.x - camera.position.x, ev.y - camera.position.y, ev.z - camera.position.z) / (ev.kind === 'dynamite' ? 22 : 7));
-          cam.shake = Math.max(cam.shake, near * (ev.kind === 'dynamite' ? 3.2 : 1.1));
+          const near = Math.max(0, 1 - Math.hypot(ev.x - camera.position.x, ev.y - camera.position.y, ev.z - camera.position.z) / (ev.kind === 'dynamite' ? 22 : ev.kind === 'rocket' ? 13 : 7));
+          cam.shake = Math.max(cam.shake, near * (ev.kind === 'dynamite' ? 3.2 : ev.kind === 'rocket' ? 1.7 : 1.1));
+          if (ev.kind === 'rocket') fx.stars(ev);
           if (ev.kind === 'dynamite') {
             fx.blast(ev);
             blastAt.set(ev.x, ev.y + 0.8, ev.z);
@@ -1220,6 +1234,7 @@ export function createView(canvas, opts = {}) {
       path?.update(camera.position, world.time.value, g);
       herd.update(g, dt, t, camera.position);
       boards.update(dt, t, camera.position);
+      winch?.update(g, dt);
       lowTown?.update(g, dt, t, camera.position);
       dead?.update(camera.position);
       paper?.update(g, alpha, dt, t, level.circus ? { camera, renderer, scene, high: renderer.domElement.height, flash: cam.flash < 0.06 ? muzzleLight.position : null, men: (house) => figures.mirrored(g, house, camera, dt), lamps: world.lamps } : undefined);
@@ -1294,6 +1309,7 @@ export function createView(canvas, opts = {}) {
       }
       fx.update(dt, t, camera, size.y);
       // The paint flies on in real time, also while the game holds still.
+      bleed.update(dt);
       thrown.update(dt, camera);
       sky.uniforms.uTime.value = t;
       finish.uniforms.uTime.value = t;

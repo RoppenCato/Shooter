@@ -92,6 +92,7 @@ export function makeEnemy(spec, i) {
     drag: 0, // seconds the rope still pulls him, dragV metres a second, until he is dragNear metres from the player
     dragV: 0,
     dragNear: 0,
+    shove: null, // a stroke sends him back on his feet: { t (seconds left), vx, vz } (src/sim/knife.js)
     dread: 0, // how long he has had a lit stick by him
     lies: spec.lies ?? null, // he lies among the dead until somebody comes this near (metres), or `wakes` has happened
     wakes: spec.wakes ?? null,
@@ -412,6 +413,14 @@ export function stepEnemy(g, e, dt, events, api) {
     moveBody(world, e, e.vx * dt, e.vy * dt, e.vz * dt, 0.4, e.onGround);
     if (e.onGround) e.vy = 0;
   }
+  if (e.shove) {
+    // Never over an edge: he stops at it.
+    const s = e.shove;
+    if (raycast(world, e.x + Math.sign(s.vx) * 0.3 + s.vx * dt, e.y + 0.4, e.z + Math.sign(s.vz) * 0.3 + s.vz * dt, 0, -1, 0, 1)) moveBody(world, e, s.vx * dt, 0, s.vz * dt, 0.4, true);
+    s.t -= dt;
+    e.cool = Math.max(e.cool, 0.35); // and his aim goes with it
+    if (s.t <= 0) e.shove = null;
+  }
   e.moving = Math.hypot(e.x - ox, e.z - oz) / dt;
   e.walk += e.moving * dt;
   if (speed > 0 && e.hitWall) {
@@ -650,7 +659,10 @@ function fire(g, e, T, dist, flat, dx, dz, events, api) {
   e.shotT = 0;
   e.aiming = false;
   e.cool = range(g.rng, T.interval[0], T.interval[1]);
+  const empty = T.loads && e.shots % T.loads[0] === 0;
+  if (empty) e.cool += T.loads[1];
   events.push({ type: 'enemyShot', id: e.id, weapon: shotOf(e)?.weapon ?? T.weapon, from, to, hit, damage, mat, normal, on });
+  if (empty) events.push({ type: 'enemyLoad', id: e.id });
   if (e.fight) fightFired(e, events);
   if (hit) api.hurtPlayer(damage, e.x, e.z);
 }

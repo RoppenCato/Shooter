@@ -14,6 +14,7 @@ import { riding, pullAt } from './lifts.js';
 import { placesIn } from './way.js';
 import { makeRng, next } from './rand.js';
 import { WEAPONS } from '../data/weapons.js';
+import { held } from './weapons.js';
 import { ENEMY_BODY as B } from '../data/enemies.js';
 import { PICKUPS } from '../data/pickups.js';
 import { FIGHTS } from '../data/bosses.js';
@@ -374,7 +375,7 @@ export function botInput(g, bot, dt) {
  * Only what he set out for, or one near by: he does not empty his gun at every star he sees over the roofs.
  */
 function starMark(g, bot, ex, ey, ez) {
-  if (!g.weapons.slots.some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && g.weapons.mag[id] + (g.weapons.reserve[WEAPONS[id].ammo] ?? 0) > 0)) return null;
+  if (!held(g.weapons).some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && g.weapons.mag[id] + (g.weapons.reserve[WEAPONS[id].ammo] ?? 0) > 0)) return null;
   const over = goalDown(g);
   for (const k of g.pickups) {
     if (k.kind !== 'star' || k.taken) continue;
@@ -586,14 +587,14 @@ function chooseGoal(g, bot) {
   let bestD = Infinity;
   const wanted = (k) => {
     const def = PICKUPS[k.kind];
-    return def.star || (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && def.ammo !== 'sticks' && (w.mag.revolver + w.reserve.rounds < 14 || w.slots.some((id) => WEAPONS[id].ammo === def.ammo && w.mag[id] + w.reserve[def.ammo] < 6)));
+    return def.star || (def.weapon && !w.owned[def.weapon]) || (def.key && !g.keys[def.key]) || (def.health && p.health < 55) || (def.ammo && def.ammo !== 'sticks' && (w.mag.revolver + w.reserve.rounds < 14 || held(w).some((id) => WEAPONS[id].ammo === def.ammo && w.mag[id] + w.reserve[def.ammo] < 6)));
   };
   // What he set out for he goes on wanting while it is worth having. A man who weighs two boxes anew at every
   // step can walk between them for good: at the veranda's steps one was nearer from the boards and the other
   // from the ground (2026-12-27).
   // With nothing left to shoot he goes for rounds however far they lie, as anybody would (he stood eleven minutes under
   // a man on a tower with an empty gun, with nine boxes on the floors below, 2026-12-27).
-  const dry = !w.slots.some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0);
+  const dry = !held(w).some((id) => WEAPONS[id].ammo && !WEAPONS[id].hand && !WEAPONS[id].melee && w.mag[id] + (w.reserve[WEAPONS[id].ammo] ?? 0) > 0);
   const kept = bot.wantId ? g.pickups.find((k) => k.id === bot.wantId) : null;
   if (kept && !kept.taken && !(kept.hidden && kept.how === 'with') && !(bot.avoid[kept.id] > g.t) && !(bot.later?.[kept.id] && !goalDown(g)) && wanted(kept)) return kept.hangs ? { ...kept, y: kept.to } : kept;
   for (const k of g.pickups) {

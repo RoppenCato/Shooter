@@ -41,13 +41,13 @@ describe('the ammunition', () => {
     expect(ofUse(game(place([]), { carry: ['knife', 'sawnoff'] }).weapons, 'rounds', 12)[0]).toBe('shells');
   });
 
-  it('one or two weapons lie on every map, each in one place only, and all of them can be found', () => {
+  it('one to three weapons lie on every map, each in one place only, and all of them can be found', () => {
     const all = LEVELS.map(weaponsIn);
     console.log(LEVELS.map((l, i) => `${l.name}: ${all[i].map((id) => WEAPONS[id].name).join(', ')}`).join('\n'));
-    for (const [i, list] of all.entries()) expect(list.length >= 1 && list.length <= 2, LEVELS[i].id).toBe(true);
+    for (const [i, list] of all.entries()) expect(list.length >= 1 && list.length <= 3, LEVELS[i].id).toBe(true);
     expect(all.flat().sort()).toEqual(Object.keys(WEAPONS).filter((id) => id !== 'knife' && id !== 'revolver').sort());
     expect(weaponsBefore(LEVELS[0].id)).toEqual([]);
-    expect(CARRY).toBe(4);
+    expect(CARRY).toBe(9);
   });
 });
 

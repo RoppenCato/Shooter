@@ -10,6 +10,7 @@
 // lampsOut { x, y, z, r }, slam { x, y, z, r }, thrown { id, kind, x, y, z }.
 
 import { meetsMan, spill, stepFires } from './oil.js';
+import { rocketMeets, stepStanding } from './rockets.js';
 import { raycast, clearLine, moveBody } from './collide.js';
 import { findPath } from './nav.js';
 import { range } from './rand.js';
@@ -811,9 +812,9 @@ export function burst(g, o, events, api, by = 'outlaw') {
   const K = FLYING[o.kind];
   const p = g.player;
   o.gone = true;
-  const mine = o.kind === 'stick';
+  const mine = o.kind === 'stick' || o.kind === 'rocket';
   if (mine) by = 'blast';
-  const told = { type: 'blast', kind: mine ? 'dynamite' : o.kind, id: o.id, mine, killed: [], x: o.x, y: o.y, z: o.z, r: K.r };
+  const told = { type: 'blast', kind: o.kind === 'stick' ? 'dynamite' : o.kind, id: o.id, mine, ...(o.up ? { up: true } : {}), killed: [], x: o.x, y: o.y, z: o.z, r: K.r };
   events.push(told);
   if (o.kind === 'cask') events.push({ type: 'smash', cask: true, id: o.id, kind: 'barrel', mat: 'wood', x: o.x, y: o.y - 0.4, z: o.z, w: 0.6, h: 0.8, d: 0.6, by });
   if (!g.noise || g.noise.step !== g.step || g.noise.r < K.noise) g.noise = { x: o.x, y: o.y, z: o.z, r: K.noise, step: g.step };
@@ -890,7 +891,7 @@ export function stepFlying(g, dt, events, api) {
           o.x += dx * go;
           o.y += dy * go;
           o.z += dz * go;
-          if (o.kind === 'cask' || o.kind === 'oil') {
+          if (o.kind === 'cask' || o.kind === 'oil' || o.kind === 'rocket') {
             burst(g, o, events, api);
             continue;
           }
@@ -901,7 +902,7 @@ export function stepFlying(g, dt, events, api) {
           if (-into > 1.5 && !o.laid) events.push({ type: 'boss', what: 'knock', id: o.by, x: o.x, y: o.y, z: o.z, text: null });
           if (h.ny > 0.7 && Math.hypot(o.vx, o.vy, o.vz) < 0.9) o.lies = true;
         }
-        if (o.kind === 'oil' && meetsMan(g, o)) {
+        if ((o.kind === 'oil' && meetsMan(g, o)) || (o.kind === 'rocket' && rocketMeets(g, o))) {
           burst(g, o, events, api);
           continue;
         }
@@ -911,6 +912,7 @@ export function stepFlying(g, dt, events, api) {
           continue;
         }
       }
+      if (o.stands !== undefined) stepStanding(g, o, events);
       if (o.t >= o.fuse) burst(g, o, events, api);
     }
     if (g.flying.some((o) => o.gone)) g.flying = g.flying.filter((o) => !o.gone);

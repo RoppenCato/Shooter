@@ -101,7 +101,7 @@ describe('the guns', () => {
       const all = load(true);
       const one = load(false);
       expect(all.mag, W.id).toBe(W.mag);
-      expect(one.mag, W.id).toBe(1);
+      expect(one.mag, W.id).toBe(W.reload.all ? W.mag : W.reload.by ?? 1); // (the quick one's ring puts in all seven, the thirty-shot takes three)
       expect(one.shut, W.id).toBeLessThanOrEqual(all.shut + 1e-9);
       if (W.reload.style === 'break') expect(all.shut, W.id).toBeCloseTo(W.reload.time, 1);
       const last = load(true, W.mag - 1); // only one is missing

@@ -249,8 +249,8 @@ export function makeFx(scene, quality) {
   const hard = dabTexture(0.45);
   const smoke = new Puffs(420, false, soft);
   const plume = new Puffs(300, false, soft); // a works' chimneys, in a pool of their own: a gunfight's smoke keeps its own
-  const bits = new Puffs(260, false, hard);
-  const glow = new Puffs(220, true, soft);
+  const bits = new Puffs(460, false, hard);
+  const glow = new Puffs(520, true, soft); // (fireworks want many at once)
   // What flies: Virgil, AD's shards, splinters and crumbs (nothing shows until his picture is in).
   const shardMap = new THREE.TextureLoader().load(shardsFile);
   shardMap.colorSpace = THREE.SRGBColorSpace;
@@ -754,6 +754,46 @@ export function makeFx(scene, quality) {
       }
     },
     /** A bottle of oil breaks: the fire leaps up, and bits of glass. */
+    /** The sparks and the smoke a rocket leaves behind it. */
+    trail(x, y, z, vx, vy, vz, dt) {
+      const n = Math.min(9, Math.round(dt * 420 * (0.6 + rnd() * 0.8)));
+      for (let i = 0; i < n; i++) {
+        const k = rnd() * dt;
+        const c = rnd();
+        glow.spawn(x - vx * k, y - vy * k, z - vz * k, -vx * 0.12 + r2(-1, 1), -vy * 0.12 + r2(-1, 1), -vz * 0.12 + r2(-1, 1), r2(0.18, 0.5), 0.09, 0.02, 1, 0.55 + 0.4 * c, 0.15 + 0.4 * c, 1, 2.5, 5);
+      }
+      if (rnd() < dt * 55) smoke.spawn(x, y, z, r2(-0.3, 0.3), r2(0, 0.4), r2(-0.3, 0.3), r2(0.7, 1.4), 0.12, 0.6, 0.86 * lit.r, 0.82 * lit.g, 0.76 * lit.b, 0.4, 2, -0.2);
+    },
+    /**
+     * Fireworks: a ball of stars in two colours that hang, fall and go out, a white heart, and smoke. `up`: high over the place
+     * it is as wide as a house; among men it is as wide as it hurts.
+     */
+    stars(ev) {
+      const COLOURS = [[1, 0.24, 0.12], [1, 0.72, 0.18], [0.35, 0.72, 1], [0.45, 1, 0.4], [1, 0.42, 0.75]];
+      const a = COLOURS[Math.floor(rnd() * COLOURS.length)];
+      let b = COLOURS[Math.floor(rnd() * COLOURS.length)];
+      if (b === a) b = [1, 0.95, 0.8];
+      const wide = ev.up ? 27 : 8.5;
+      const size = ev.up ? 0.62 : 0.17;
+      const y = ev.y + (ev.up ? 0 : 0.15);
+      glow.spawn(ev.x, y, ev.z, 0, 0, 0, 0.2, ev.up ? 3 : 1.8, ev.up ? 9 : 4.5, 1, 0.94, 0.8, 1, 0, 0);
+      const n = ev.up ? 110 : 84;
+      for (let i = 0; i < n; i++) {
+        // Spread evenly over a ball; an inner one of the other colour.
+        const h = 1 - (2 * (i + 0.5)) / n;
+        const r = Math.sqrt(1 - h * h);
+        const t = i * 2.39996;
+        const inner = i % 3 === 0;
+        const v = wide * (inner ? 0.5 : 1) * r2(0.88, 1.08);
+        const c = inner ? b : a;
+        const go = [Math.cos(t) * r * v, h * v + 0.8, Math.sin(t) * r * v];
+        const life = r2(0.9, 1.5) * (ev.up ? 1.5 : 1);
+        // Painted stars, so they keep their colour before a bright sky, each with its own light.
+        bits.spawn(ev.x, y, ev.z, ...go, life, size, size * 0.6, c[0], c[1], c[2], 1.6, 2.6, ev.up ? 2.2 : 3.4);
+        glow.spawn(ev.x, y, ev.z, ...go, life * 0.8, size * 1.7, size * 0.7, c[0] * 0.9, c[1] * 0.9, c[2] * 0.9, 1, 2.6, ev.up ? 2.2 : 3.4);
+      }
+      for (let i = 0; i < 14; i++) smoke.spawn(ev.x + r2(-0.4, 0.4), y + r2(-0.3, 0.5), ev.z + r2(-0.4, 0.4), r2(-2.4, 2.4), r2(-0.4, 2), r2(-2.4, 2.4), r2(1.2, 2.4), 0.5, ev.up ? 3 : 1.7, 0.8 * lit.r, 0.76 * lit.g, 0.72 * lit.b, 0.42, 2.4, -0.15);
+    },
     spill(ev) {
       if (!ev.r) return dust([ev.x, ev.y + 0.05, ev.z], [0, 0.6, 0], MAT_DUST.stone, 3, 1, 0.4);
       glow.spawn(ev.x, ev.y + 0.5, ev.z, 0, 0, 0, 0.14, ev.r, ev.r * 1.8, 3.4, 2, 0.8, 1, 0, 0);

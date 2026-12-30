@@ -15,7 +15,7 @@ import { HOUSES } from './data/houses.js';
 import { createGame, stepGame, goalDown, outlawsLeft, starsLeft, STEP } from './sim/game.js';
 import { hints } from './sim/stars.js';
 import { fromPlace, keepPlace } from './sim/parts.js';
-import { WEAPONS } from './data/weapons.js';
+import { WEAPONS, WEAPON_ORDER } from './data/weapons.js';
 import { DIFFICULTY } from './data/enemies.js';
 import { makeBot, botInput } from './sim/bot.js';
 import { makeWeapons } from './sim/weapons.js';
@@ -67,8 +67,8 @@ let ranch = null;
   if (r.ok) ranch = r.level;
   else report(`The ranch cannot be read:\n  ${r.errors.join('\n  ')}`);
 }
-/** `?guns=1`: every weapon there is, the new ones on the keys and the rest on the wheel. */
-const ALL_GUNS = ['knife', 'revolver', 'longrifle', 'rifle', 'shotgun', 'heavy', 'pair', 'dynamite', 'harpoon', 'oil', 'lasso', 'axe', 'derringer', 'sawnoff'];
+/** `?guns=1`: every weapon there is, the newest on the keys and the rest on the wheel. */
+const ALL_GUNS = [...new Set(['knife', 'revolver', 'quick', 'marshal', 'nine', 'thirty', 'hayfork', 'anchor', 'rocket', 'broom', 'hook', ...WEAPON_ORDER])];
 
 const settings = loadSettings();
 let save = loadSave();
@@ -88,7 +88,7 @@ const heard = params.get('drive') === '1' ? [] : null;
 // ?hold=0: a hit of the player's own ball sounds at once, as it did before Hank, SD's 0.15 s (to compare by ear).
 const sound = makeSound({ muted: params.get('mute') === '1', volume: params.has('vol') ? Number(params.get('vol')) || 0 : settings.volume, music: settings.music, place: settings.place, heard, hold: params.has('hold') ? Number(params.get('hold')) : undefined });
 
-let mode = 'menu'; // menu · playing · paused · over
+let mode = 'menu'; // menu · building (a level is being made) · playing · paused · over
 
 // The beat test (Robin, 2026-12-22: "yes build it as a switch so i can feel it"): 0 off, 1 in time, 2 locked.
 // The B key steps through them while playing; Settings has the same switch; ?beat=0|1|2 sets it for a test.
@@ -114,6 +114,7 @@ let heldAgo = 9; // seconds since such a hold began
 // game runs on without them rather than stand still for ever, and says so.
 let menIn = false;
 const cloth = document.getElementById('wait');
+const goOn = document.getElementById('go');
 view.ready.then(
   () => {
     menIn = true;
@@ -139,17 +140,17 @@ let place = null; // the game as it stood when the last part of a long level end
 let parked = null; // { level, place }: a level he left for the main menu, to go on with (kept while the page is open)
 let landedT = 0; // seconds after he got up in which the fall of men long dead is not heard
 let ending = null; // { kind, t, data }: the level is won or lost and its card is on the way
-let unlockedT = 0;
+let heldFor = 0; // seconds he has held the mouse since the game went on
 let lastInput = null;
 
 const dev = { paused: false, god: false, yaw: 0, pitch: 0, held: { fwd: 0, strafe: 0, crouch: false, sprint: false, fire: false, alt: false, reload: false }, once: {} };
 
 const input = makeInput(canvas, settings, {
   onLock(locked) {
-    if (!locked && mode === 'playing' && !ending && !free) pause();
-  },
-  onLockError() {
-    if (mode === 'playing' && !free) pause();
+    // Esc gives the mouse back: he wants to stop. (Not in the first moment, when going to the full screen can shake it loose.)
+    if (locked || mode !== 'playing' || ending || free) return;
+    if (heldFor > 1) pause();
+    else input.lock(false);
   },
 });
 
@@ -228,9 +229,27 @@ function home() {
   begin(ranch);
 }
 
-/** `from`: a place kept in this level, to go on from; without it the level begins at its start. */
+/**
+ * A level begins, and nothing stands between (Robin, 2026-12-30: "When you choose a level it should just start, it shouldnt go to a
+ * menu."). Until then the mouse was asked for after the place was built, seconds after his click; the browser had by then forgotten
+ * the click and refused, and the pause came up. Now it is asked for in the click itself, a dark cloth goes up, and then the place is
+ * built. `from`: a place kept in this level, to go on from; without it the level begins at its start.
+ */
 function begin(level, from = null) {
   sound.song(level.song, 'wait'); // the last place's song goes down, and this one's is fetched, while the place is built
+  sound.unlock();
+  if (free) return build(level, from); // a test drives on in the same breath
+  input.lock(settings.fullscreen);
+  mode = 'building';
+  menu.hide();
+  hud.show(false);
+  cloth.firstElementChild.textContent = level.circus ? 'Lighting the lamps' : 'Saddling up';
+  cloth.classList.add('on');
+  // Two frames, so the cloth is on the screen before the page is busy.
+  requestAnimationFrame(() => requestAnimationFrame(() => mode === 'building' && build(level, from)));
+}
+
+function build(level, from) {
   const seed = Number(params.get('seed')) || (Date.now() & 0x7fffffff);
   // The seed deals the gang too: other men each time a level starts, the same men with `?seed=`.
   if (view.level !== level) view.setLevel(level, seed);
@@ -245,7 +264,7 @@ function begin(level, from = null) {
   held = 0;
   heldAgo = 9;
   ending = null;
-  unlockedT = 0;
+  heldFor = 0;
   lastInput = null;
   const yaw = from ? g.player.yaw : level.spawn.yaw;
   dev.yaw = yaw;
@@ -258,9 +277,7 @@ function begin(level, from = null) {
   hud.show(true);
   menu.hide();
   mode = 'playing';
-  sound.unlock();
   sound.ambience(level.sky, level.train ?? level.air ?? level.water ?? level.yard);
-  if (!free) input.lock(settings.fullscreen);
 }
 
 function pause() {
@@ -283,7 +300,7 @@ function resume() {
   if (g.level === ranch && params.get('guns') !== '1') g.weapons = makeWeapons(carried(save));
   menu.hide();
   mode = 'playing';
-  unlockedT = 0;
+  heldFor = 0;
   input.lock(settings.fullscreen);
 }
 
@@ -384,6 +401,7 @@ function song(waiting) {
 function frame(real) {
   const dt = Math.min(0.1, Math.max(0, real));
   t += dt;
+  if (mode === 'building') return; // behind the cloth
 
   if (!g) {
     song();
@@ -391,7 +409,11 @@ function frame(real) {
     return;
   }
   const waiting = !menIn || view.waiting;
-  const running = (mode === 'playing' || mode === 'over') && !waiting;
+  // Without the mouse nothing moves: he clicks, and it goes on.
+  const loose = mode === 'playing' && !free && !ending && !input.locked;
+  heldFor = loose ? 0 : heldFor + dt;
+  const running = (mode === 'playing' || mode === 'over') && !waiting && !loose;
+  if (goOn.hidden === (loose && !waiting)) goOn.hidden = !(loose && !waiting);
   // What a level still fetches is not looked at half built: a dark cloth, its name and a word ("mine", Wade, GD).
   cloth.classList.toggle('on', waiting && mode === 'playing');
   if (running && !dev.paused) {
@@ -420,12 +442,6 @@ function frame(real) {
       menu.show(ending.kind, ending.data);
     }
   }
-  // A mouse that could not be taken (the browser refuses for a second after Esc) must not leave the game running.
-  if (mode === 'playing' && !free && !ending && !input.locked) {
-    unlockedT += dt;
-    if (unlockedT > 0.7) pause();
-  } else unlockedT = 0;
-
   const p = g.player;
   const mine = !bot && p.alive && g.status === 'playing';
   const look = !mine ? p : driving ? dev : input;
@@ -458,6 +474,15 @@ const hush = () => sound.setQuiet(settings.quiet && !free && (document.hidden ||
 window.addEventListener('blur', hush);
 window.addEventListener('focus', hush);
 document.addEventListener('visibilitychange', hush);
+
+// "Click to play": any click or key takes the mouse; Esc is the pause.
+for (const what of ['mousedown', 'keydown']) {
+  document.addEventListener(what, (e) => {
+    if (mode !== 'playing' || free || ending || input.locked) return;
+    if (e.code === 'Escape') pause();
+    else if (!e.ctrlKey && !e.altKey && !/^F\d+$/.test(e.code ?? '')) input.lock(settings.fullscreen);
+  });
+}
 
 // The first click or key anywhere wakes the sound, as the browser demands: the title's song begins with it.
 for (const what of ['pointerdown', 'keydown']) window.addEventListener(what, () => sound.unlock(), true);

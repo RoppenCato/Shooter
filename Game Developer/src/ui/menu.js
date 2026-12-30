@@ -8,11 +8,16 @@
 // "mine"): one main menu. Its first board plays, and says which level; the ranch is a place one can go to, by its own name, and no second
 // menu: there are its board and its rack, and Esc offers what it offers in any level. Every way out says where it goes.
 //
+// And (Robin, 2026-12-30: "I think the menus are still confusing. ... when you pick a level, you should pick which weapons you want to
+// bring. ... When you choose a level it should just start, it shouldnt go to a menu."): Play goes to the levels, a level to the weapons,
+// and Start starts it. Nothing else lies between.
+//
 // The keyboard works everywhere: the arrows go from one thing to the next, Enter presses it, Esc goes back.
 
-import { AMMO, CARRY, WEAPONS } from '../data/weapons.js';
+import { WEAPONS } from '../data/weapons.js';
 import { owned } from '../sim/progress.js';
 import { WORDS } from './weapon-words.js';
+import { makeWeaponPage } from './weapon-page.js';
 import { DIFFICULTY, ENEMIES } from '../data/enemies.js';
 import { ACTIONS, bind, keyless, keyName, keyOf, keysOf, mayBind, sameKey, startKeys } from '../game/keys.js';
 import { DEFAULTS, RANGE } from '../game/settings.js';
@@ -63,9 +68,8 @@ export function makeMenu(root, ctx) {
   let data = null; // what the last sheet (cleared, dead) was told
   let page = 'mouse';
   let picked = null; // which level is looked at in the list
-  let gun = null; // which weapon is looked at on the belt's page
-  let cameFrom = 'levels'; // the page the belt goes back to
-  let going = null; // the level he is on his way to: the belt's page rides out to it; null when he only looks at his rack
+  let cameFrom = 'levels'; // the page the weapons go back to
+  let going = null; // the level he is on his way to: Start on the weapons' page begins it; null when he only looks at his rack
   let waiting = null; // { id, place }: a key is about to be pressed for this
   let said = ''; // a line under the keys: what the last change took away
 
@@ -94,14 +98,13 @@ export function makeMenu(root, ctx) {
   const head = (text) => h('h2', { class: 'head' }, text);
   const word = (text, fn, cls = '') => h('button', { class: `word ${cls}`, onclick: press(fn) }, text);
   const stars = (n, of, cls = '') => h('span', { class: `stars ${cls}`, 'aria-label': `${n} of ${of} gold stars` }, Array.from({ length: of }, (_, i) => h('i', { class: `star${i < n ? ' on' : ''}` })));
-  /** Off to a level: by way of the belt, when there is something to choose. */
+  /** Off to a level: his weapons first, then it starts. */
   const ride = (i) => {
-    if (owned(ctx.save()).length < 2) return ctx.start(i);
     cameFrom = screen;
     going = i;
-    gun = null;
     show('belt');
   };
+  const arms = makeWeaponPage(root, ctx, { h, head, pick }, () => show('belt'));
   const boss = (level) => level.enemies.find((e) => e.id === level.goal.enemy) ?? null;
   const worth = (man) => man.bounty ?? ENEMIES[man.type].bounty;
   const next = () => Math.max(0, ctx.levels.findIndex((l) => !ctx.save().levels[l.id]?.cleared));
@@ -208,6 +211,7 @@ export function makeMenu(root, ctx) {
 
   const SCREENS = {
     title: () => {
+      const levels = () => ((picked = null), show('levels'));
       const left = ctx.parked();
       const i = next();
       const level = ctx.levels[i];
@@ -216,8 +220,8 @@ export function makeMenu(root, ctx) {
       return hang('front',
         h('h1', {}, h('img', { src: titleBoard, alt: ctx.title })),
         left ? pick('Go on', () => ctx.goOn(), 'first at', `${left.name}, where you left it`)
-          : allDone() ? pick('Play', () => show('levels'), 'first at', 'Every one of them is paid. Pick any') : pick('Play', () => ride(i), 'first at', to(level, man)),
-        pick('Levels', () => show('levels')),
+          : pick('Play', levels, 'first at', allDone() ? 'Every one of them is paid. Pick any' : `Next: ${to(level, man)}`),
+        left ? pick('Play another', levels) : null,
         ctx.hasHome ? pick('Your ranch', () => ctx.home()) : null,
         pick('Settings', () => show('settings', 'title')),
         pick('How to play', () => show('how', 'title')));
@@ -262,56 +266,13 @@ export function makeMenu(root, ctx) {
             entry('Best time', best.bestTime ? clock(best.bestTime) : 'none'),
             entry('Most money', best.bestBounty ? money(best.bestBounty) : 'none')) : null,
           h('div', { class: 'hard' }, h('div', { class: 'chips' }, how), easy)),
-        pick('Ride out', () => ride(picked), 'at held')));
+        pick('Choose your weapons', () => ride(picked), 'at held')));
     },
 
-    // What goes along (Robin, 2026-12-27: "before each level you would choose a loadout"). The knife is always on 1; a
-    // weapon he presses takes the next free number, and pressed again it stays at home.
+    // What goes along: src/ui/weapon-page.js.
     belt: () => {
-      const save = ctx.save();
-      const belt = save.belt;
-      const all = owned(save);
-      gun ??= belt[0] ?? all[0];
-      const cap = (n) => h('kbd', {}, keyOf(ctx.settings.keys, `slot${n}`));
-      const full = belt.length >= CARRY;
-      const rows = all.map((id) => {
-        const n = belt.indexOf(id);
-        const b = h('button', { class: `job gun${n >= 0 ? ' on' : ''}${n < 0 && full ? ' none' : ''}`, 'data-gun': id, 'aria-pressed': String(n >= 0), onclick: press(() => {
-          if (n < 0 && full) return;
-          ctx.setBelt(n >= 0 ? belt.filter((o) => o !== id) : [...belt, id]);
-          gun = id;
-          show('belt');
-          root.querySelector(`[data-gun="${id}"]`).focus({ preventScroll: true });
-        }) }, h('span', {}, WEAPONS[id].name), n >= 0 ? cap(n + 2) : null);
-        const look = () => {
-          if (gun === id) return;
-          gun = id;
-          root.querySelector('.told-gun').replaceWith(told());
-        };
-        b.addEventListener('mouseenter', look);
-        b.addEventListener('focus', look);
-        return b;
-      });
-      const told = () => {
-        const W = WEAPONS[gun];
-        const [what, one, two] = WORDS[gun];
-        const kind = AMMO[W.ammo];
-        const too = all.filter((id) => id !== gun && WEAPONS[id].ammo === W.ammo).map((id) => WEAPONS[id].name.toLowerCase());
-        return h('article', { class: 'card told-gun' },
-          h('h3', {}, W.name),
-          h('p', { class: 'what' }, what),
-          h('div', { class: 'ways' }, h('kbd', {}, keyOf(ctx.settings.keys, 'fire')), h('p', {}, one), h('kbd', {}, keyOf(ctx.settings.keys, 'alt')), h('p', {}, two)),
-          kind?.max ? h('p', { class: 'takes' }, h('b', {}, kind.name), too.length ? ` It shares them with the ${too.length > 1 ? `${too.slice(0, -1).join(', the ')} and the ${too[too.length - 1]}` : too[0]}.` : ' No other gun of yours takes them.') : null);
-      };
       const level = going === null ? null : ctx.levels[going];
-      return h('div', { class: 'pair' },
-        hang('belt', head('Your belt'),
-          h('div', { class: `guns${all.length > 5 ? ' two' : ''}` },
-            h('div', { class: 'job gun on fixed' }, h('span', {}, WEAPONS.knife.name), cap(1)),
-            rows),
-          h('p', { class: 'room' }, full ? `The knife and ${number(CARRY).toLowerCase()} more is all you can carry. Press one to leave it at home.` : `Room for ${number(CARRY - belt.length).toLowerCase()} more.`),
-          pick('Back', () => (level ? show(cameFrom) : ctx.resume()), 'small')),
-        hang('wanted', told(), level ? pick('Ride out', () => ctx.start(going), 'first at held', `To ${level.name.replace(/^The /, 'the ')}`) : pick('That will do', () => ctx.resume(), 'at held')));
+      return arms.page(level, () => (level ? show(cameFrom) : ctx.resume()), () => (level ? ctx.start(going) : ctx.resume()));
     },
 
     how: () => {
@@ -326,7 +287,7 @@ export function makeMenu(root, ctx) {
             h('p', {}, 'They hear you run, a sprint from further off, and they hear you shoot. They do not hear you crouched.'),
             h('p', {}, 'Boards and stone stop a ball. Canvas and paper do not. Push a cart and it goes with you.'),
             h('p', {}, 'Rounds lie about, and the men you bring down leave theirs. Walk over them. Guns that take the same rounds share them.'),
-            h('p', {}, 'A weapon you find is yours for good. Before each job you choose what goes along.')),
+            h('p', {}, 'A weapon you find is yours for good. Before each level you choose which ones you bring, and on which number.')),
           h('div', {},
             h('div', { class: 'told' }, h('div', {}, keys('fwd', 'left', 'back', 'right').filter((_, i) => i % 2 === 0)), h('p', {}, 'Walk')),
             said(['fire'], 'Shoot. With a thing in your arms: throw it'),
@@ -336,7 +297,7 @@ export function makeMenu(root, ctx) {
             said(['jump'], 'Jump'),
             said(['sprint'], 'Hold to sprint'),
             said(['crouch'], 'Crouch: low, steady, and not heard'),
-            said(['slot1', 'slot2', 'slot3', 'slot4', 'slot5'], 'What hangs in your belt. The knife is on the first. The wheel goes through them all'),
+            said(['slot1', 'slot2', 'slot3', 'slot4', 'slot5'], 'Your weapons, on the numbers you gave them. The wheel goes through them all'),
             said(['last'], 'The gun you had before, and back again'),
             h('div', { class: 'told' }, h('div', {}, h('kbd', {}, 'Esc')), h('p', {}, 'Stop a while. It also gives the mouse back')))),
         pick('Back', () => show(back), 'small at'));
@@ -471,6 +432,7 @@ export function makeMenu(root, ctx) {
       else if (screen === 'belt') going === null ? ctx.resume() : show(cameFrom);
       return;
     }
+    if (screen === 'belt' && arms.key(e)) return void e.preventDefault();
     const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.code];
     const on = document.activeElement;
     if (e.code === 'Enter' && !root.contains(on)) {
@@ -499,7 +461,7 @@ export function makeMenu(root, ctx) {
     rack: () => {
       const save = ctx.save();
       const mine = owned(save);
-      return Object.keys(WORDS).map((id) => ({ id, name: WEAPONS[id].name, have: id === 'knife' || mine.includes(id), belt: id !== 'knife' && save.belt.includes(id), where: ctx.levels.find((l) => l.pickups?.some((p) => p.kind === `weapon-${id}`))?.name ?? null }));
+      return Object.keys(WORDS).map((id) => ({ id, name: WEAPONS[id].name, have: mine.includes(id), belt: save.belt.includes(id), where: ctx.levels.find((l) => l.pickups?.some((p) => p.kind === `weapon-${id}`))?.name ?? null }));
     },
     get screen() {
       return root.hidden ? null : screen;
@@ -507,10 +469,7 @@ export function makeMenu(root, ctx) {
     show(name, d = null) {
       if (name !== 'levels') data = d ?? data;
       if (name === 'levels') picked = d;
-      if (name === 'belt') {
-        going = null;
-        gun = null;
-      }
+      if (name === 'belt') going = null;
       show(name);
     },
     hide() {

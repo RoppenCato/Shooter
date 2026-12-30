@@ -113,14 +113,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #ammo .pips.blades i { height: 2em; border-radius: 0; background: linear-gradient(#d9d6cf 0 62%, #6b4327 62%); box-shadow: none; clip-path: polygon(50% 0, 100% 24%, 100% 60%, 82% 64%, 82% 100%, 18% 100%, 18% 64%, 0 60%, 0 24%); }
 #ammo .pips.blades i.spent { background: rgba(20, 10, 6, 0.5); }
 #tip, #beat { font: 1.12em/1.3 var(--book); }
-/* His guns and their numbers, for a moment while he changes. */
-#guns { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5em; font: 1.4em/1 var(--thin); opacity: 0; transition: opacity 0.3s; }
-#guns.on { opacity: 1; transition: none; }
-#guns div { display: flex; align-items: center; }
-#guns b { margin: 0 0 0 0.6em; font-size: 0.8em; }
-#guns .up { color: var(--gold); }
-#guns .up b { background: var(--gold); }
-#guns .none { opacity: 0.45; }
+/* His weapons along the foot, a card each (src/ui/toolbar.js). */
+#belt { position: absolute; left: 50%; bottom: 1.5rem; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 0.32rem; }
+#belt[hidden] { display: none; }
+#belt div { position: relative; width: 6.6rem; height: 4.3rem; border-radius: 0.28rem; background: linear-gradient(#efe0ba, #dcc798); color: var(--ink); box-shadow: 0 0.14rem 0 rgba(14, 8, 5, 0.75), inset 0 0 0 0.08rem rgba(107, 67, 39, 0.55); text-shadow: none; opacity: 0.84; transition: transform 0.1s, opacity 0.1s; }
+#belt img { position: absolute; left: 0.5rem; right: 0.3rem; top: 0.35rem; width: 5.8rem; height: 2.3rem; object-fit: contain; }
+#belt kbd { position: absolute; left: 0.22rem; bottom: 0.22rem; min-width: 1.35rem; padding: 0.12rem 0.2rem; font: 1.05rem/1 var(--thin); text-align: center; background: var(--teal); color: var(--cream); border-radius: 0.14rem; box-shadow: none; }
+#belt kbd:empty { display: none; }
+#belt p { position: absolute; right: 0.4rem; bottom: 0.26rem; margin: 0; display: flex; align-items: baseline; gap: 0.32rem; font: 1rem/1 var(--slab); }
+#belt strong { font-weight: normal; font-size: 1.42rem; }
+#belt span { opacity: 0.72; }
+#belt .up { background: linear-gradient(#ffe9a9, #e9c36a); box-shadow: 0 0.14rem 0 rgba(14, 8, 5, 0.75), inset 0 0 0 0.16rem var(--gilt); opacity: 1; transform: translateY(-0.55rem) scale(1.09); transform-origin: 50% 100%; margin: 0 0.3rem; }
+#belt .dry strong, #belt .none strong { color: #b3261a; }
+#belt .none { opacity: 0.5; }
+#belt .none img { filter: grayscale(1) opacity(0.6); }
 #keys { font: 1.25em/1 var(--thin); color: var(--gold); display: flex; gap: 0.55em; margin-bottom: 0.25em; }
 #keys[hidden] { display: none; }
 .keysign svg { display: block; width: 1.8em; height: 3em; overflow: visible; filter: drop-shadow(0 0 0.06em #1d1009) drop-shadow(0 0.06em 0.1em rgba(20, 10, 6, 0.8)); }
@@ -156,6 +162,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 #intro .name { font: 5.1em/0.95 var(--show); margin: 0.08em 0 0.16em -0.02em; text-shadow: 0.03em 0.035em 0 #8a5a2c, 0.055em 0.065em 0 rgba(20, 10, 6, 0.85); }
 #intro .brief { margin: 0; font-size: 1.35em; line-height: 1.4; max-width: 33em; }
 #fps { position: absolute; right: 10px; top: 8px; font: 12px/1.3 Consolas, monospace; text-align: right; opacity: 0.85; white-space: pre; }
+/* The mouse is not held (the browser gives it back a moment late after Esc): the game stands still and says how to go on. */
+#go { position: absolute; left: 50%; top: 56%; transform: translateX(-50%); padding: 0.45em 1.1em 0.35em; border-radius: 0.2em; background: rgba(20, 10, 6, 0.78); color: var(--gold); font: 2.2em/1 var(--slab); white-space: nowrap; }
 #wait { position: fixed; inset: 0; background: #120b08; color: var(--cream); display: flex; align-items: flex-end; padding: 0 0 12vh 7vw; font: 3rem/1 var(--thin); opacity: 0; pointer-events: none; transition: opacity 0.7s; }
 #wait.on { opacity: 1; transition: none; }
 #wait span { opacity: 0; }
@@ -214,24 +222,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .jobs .job { height: 4.6rem; }
 .job .stars { font-size: 1.35rem; }
 .job:hover, .job:focus-visible, .job.on { color: var(--gold); }
-.belt { left: 6rem; padding-top: 5rem; gap: 1.3rem; }
-.guns { display: grid; gap: 0.95rem 1.2rem; }
-.guns.two { grid-template-rows: repeat(6, auto); grid-auto-flow: column; }
-.gun { width: 29.5rem; height: 4.5rem; padding: 0 2.4rem 0.35rem 3.6rem; font-size: 1.7rem; }
-.gun::before, .gun::after { border-width: 1.35rem 2.8rem 1.55rem; }
-.gun kbd { text-shadow: none; }
-.gun.on kbd { background: var(--gold); }
-.gun.none { color: var(--bone); }
-.gun.none:hover, .gun.none:focus-visible { color: var(--cream); }
-.fixed { color: var(--gold); }
-#menu .room { font-size: 1.3rem; text-shadow: 0 0.07em 0.2em rgba(18, 9, 6, 0.95), 0 0 0.6em rgba(18, 9, 6, 0.8); padding: 0.3em 0.75em; background: rgba(20, 10, 6, 0.6); border-radius: 0.2em; }
-#menu .what { margin: 1.1rem 0 1.3rem; font-size: 1.5rem; line-height: 1.3; text-align: center; }
-#menu .told-gun h3 { font-size: 4.4rem; }
-.ways { display: grid; grid-template-columns: auto 1fr; gap: 0.9rem 1.2rem; align-items: center; padding: 1.2rem 0; border: solid rgba(43, 26, 17, 0.35); border-width: 0.12rem 0; }
-#menu .ways p + p, #menu .ways p { margin: 0; }
-.ways kbd { background: var(--teal); color: var(--cream); box-shadow: none; }
-#menu .takes { margin-top: 1.1rem; }
-.takes b { font: 1.35rem/1 var(--slab); font-weight: normal; color: var(--ox); }
 .wanted { right: 6rem; padding-top: 5rem; }
 .wanted .card { width: 40rem; }
 .card h3 { font: 5.4rem/0.9 var(--show); text-align: center; color: var(--ox); text-shadow: 0.03em 0.035em 0 rgba(193, 143, 60, 0.75); }
@@ -255,6 +245,55 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .entry > i { flex: 1; border-bottom: 0.13rem dotted rgba(43, 26, 17, 0.5); transform: translateY(-0.2rem); }
 .entry b { font: 1.25rem/1 var(--slab); white-space: nowrap; }
 .entry.good b { color: var(--teal); }
+
+/* His weapons (src/ui/weapon-page.js): cards of paper on a wall of boards, in columns by their kind, and the bar with its nine places
+   at the foot. The page is as wide as the screen: 120 by 67.5 rem at the least height of the letters. */
+.arms { position: absolute; inset: 1.1rem 2rem 1.3rem; display: grid; grid-template-rows: auto 1fr auto auto; gap: 0.7rem; }
+.arms header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2rem; }
+.arms header .head { height: 5.6rem; font-size: 3rem; min-width: 40rem; }
+.arms header .pick { width: 14rem; }
+.arms header p { font-size: 1.25rem; line-height: 1.3; text-shadow: 0 0.07em 0.2em rgba(18, 9, 6, 0.95), 0 0 0.6em rgba(18, 9, 6, 0.8); }
+.arms header p b { display: block; font: 1.6rem/1.1 var(--slab); color: var(--gold); }
+.wall { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 1.3rem; padding: 1.55rem 2rem 1.4rem; min-height: 0; }
+.wall section { display: flex; flex-direction: column; gap: 0.38rem; min-width: 0; }
+#menu .wall h3 { font: 1.55rem/1 var(--slab); color: var(--gold); padding: 0.1rem 0 0.25rem; }
+#menu .wall .gcard + h3 { margin-top: 0.75rem; }
+.gcard { position: relative; display: grid; grid-template-columns: 10.6rem 1fr auto; align-items: center; gap: 0.7rem; width: 100%; height: 4.78rem; padding: 0.2rem 0.55rem 0.2rem 0.4rem; border-radius: 0.28rem; background: linear-gradient(#efe0ba, #dcc798); color: var(--ink); box-shadow: 0 0.16rem 0 rgba(14, 8, 5, 0.8), inset 0 0 0 0.09rem rgba(107, 67, 39, 0.55); outline: none; cursor: grab; touch-action: none; text-shadow: none; }
+.gcard img { display: block; width: 100%; height: 3.85rem; object-fit: contain; pointer-events: none; }
+.gcard b { display: block; font: 1.36rem/1 var(--slab); font-weight: normal; }
+.gcard span { display: block; font-size: 1.02rem; line-height: 1.18; margin-top: 0.25rem; }
+.gcard kbd { min-width: 2.1rem; font-size: 1.35rem; background: var(--teal); color: var(--cream); box-shadow: none; }
+.gcard.on { background: linear-gradient(#ffe9a9, #e9c36a); box-shadow: 0 0.16rem 0 rgba(14, 8, 5, 0.8), inset 0 0 0 0.16rem var(--gilt); }
+.gcard:not(.dark):hover, .gcard:focus-visible { box-shadow: 0 0.16rem 0 rgba(14, 8, 5, 0.8), 0 0 0 0.2rem var(--cream); }
+.gcard.dark { background: rgba(10, 6, 4, 0.42); color: var(--bone); box-shadow: inset 0 0 0 0.07rem rgba(240, 226, 189, 0.14); cursor: default; }
+.gcard.dark img { filter: brightness(0) opacity(0.55); }
+.gcard.dark b { opacity: 0.75; }
+.gcard.dark.here span { color: var(--gold); }
+.gone { opacity: 0.35; }
+.ghost { position: fixed; left: 0; top: 0; z-index: 5; width: 17rem; height: 7.4rem; grid-template-columns: 1fr; justify-items: center; gap: 0; pointer-events: none; box-shadow: 0 0.9rem 1.6rem rgba(8, 4, 2, 0.6), inset 0 0 0 0.16rem var(--gilt); }
+.dragging, .dragging * { cursor: grabbing !important; }
+
+.tells { display: grid; grid-template-columns: 16rem 1fr 1fr auto; gap: 0 1.6rem; align-items: center; min-height: 4rem; padding: 0.45rem 1.4rem; border-radius: 0.3rem; background: rgba(18, 9, 6, 0.86); }
+.tells .who b { display: block; font: 1.6rem/1 var(--slab); font-weight: normal; color: var(--gold); }
+.tells .who span { font-size: 1.05rem; line-height: 1.15; color: var(--bone); }
+.does { display: grid; grid-template-columns: auto 1fr; gap: 0.8rem; align-items: center; font-size: 1.15rem; line-height: 1.2; }
+.strong { display: grid; grid-template-columns: auto auto; gap: 0.12rem 0.7rem; align-items: center; font: 1.02rem/1.05 var(--thin); color: var(--bone); }
+.pips5 { display: flex; gap: 0.2rem; }
+.pips5 i { width: 1.25rem; height: 0.62rem; border-radius: 0.1rem; background: rgba(240, 226, 189, 0.16); }
+.pips5 i.on { background: var(--gold); }
+
+.arms footer { display: grid; grid-template-columns: 1fr auto; gap: 1.4rem; align-items: center; padding: 1.15rem 1.6rem 1.3rem; }
+.arms footer .pick { width: 19rem; height: 7.6rem; }
+.places { display: grid; grid-template-columns: repeat(9, 1fr); gap: 0.6rem; }
+.place { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 8.2rem; padding: 0 0.3rem 0.55rem; border-radius: 0.3rem; background: rgba(10, 6, 4, 0.5); box-shadow: inset 0 0 0 0.12rem rgba(240, 226, 189, 0.28); color: var(--ink); text-align: center; outline: none; touch-action: none; min-width: 0; }
+.place kbd { position: absolute; left: 0.35rem; top: 0.35rem; z-index: 1; min-width: 2.1rem; font-size: 1.45rem; padding: 0.35rem 0.4rem 0.25rem; box-shadow: none; opacity: 0.55; }
+.place img { display: block; width: 100%; height: 3.9rem; object-fit: contain; pointer-events: none; }
+.place b { display: flex; align-items: center; justify-content: center; min-height: 2.1rem; font: 1.05rem/1 var(--slab); font-weight: normal; }
+.place.full { background: linear-gradient(#ffe9a9, #e2bb63); box-shadow: 0 0.16rem 0 rgba(14, 8, 5, 0.8), inset 0 0 0 0.12rem var(--gilt); cursor: grab; }
+.place.full kbd { opacity: 1; background: var(--teal); color: var(--cream); }
+.place.full:hover, .place:focus-visible { box-shadow: 0 0 0 0.2rem var(--cream); }
+.dragging .place { box-shadow: inset 0 0 0 0.16rem var(--gold); }
+.place.over { box-shadow: 0 0 0 0.28rem var(--cream) !important; transform: translateY(-0.25rem); }
 
 .pause { left: 6rem; padding-top: 5rem; }
 .so-far { position: absolute; right: 6rem; bottom: 6rem; width: 29rem; }
@@ -339,4 +378,4 @@ input[type='range']:hover::-webkit-slider-thumb, input[type='range']:focus-visib
 .paid .face strong { position: absolute; left: 50%; top: 62%; transform: translate(-50%, -50%) rotate(-12deg); padding: 0.45rem 1.3rem 0.2rem; border: 0.35rem solid currentColor; font: 4rem/1 var(--slab); color: #a8361f; }
 
 #log { position: fixed; left: 8px; bottom: 8px; max-width: 60vw; max-height: 40vh; overflow: auto; padding: 8px 10px; background: rgba(0, 0, 0, 0.8); font: 12px/1.35 Consolas, monospace; color: #ffd7c8; white-space: pre-wrap; z-index: 9; }
-@media (max-aspect-ratio: 3/2) { .front, .jobs, .belt, .pause, .grave { left: 2.5rem; } .wanted, .so-far { right: 2.5rem; } }
+@media (max-aspect-ratio: 3/2) { .front, .jobs, .pause, .grave { left: 2.5rem; } .wanted, .so-far { right: 2.5rem; } }

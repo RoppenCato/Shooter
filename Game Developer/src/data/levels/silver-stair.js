@@ -473,7 +473,7 @@ export default {
   pickups: [
     { kind: 'weapon-axe', in: 'bunks', at: [3.6, 2.4] },
     { kind: 'ammo-revolver', at: [2.8, LOWER + 1.4], y: FOOT + 0.02 },
-    { kind: 'ammo-revolver', at: [3.8, -6.4], y: DECK },
+    { kind: 'weapon-nine', at: [3.8, -6.4], y: DECK },
     { kind: 'tonic', at: [-3.4, 1.2], y: DECK },
     { kind: 'canteen', at: [-29.6, -18], y: T },
     { kind: 'ammo-revolver', at: [9.4, -21.4], y: T }, // by the crates, out of the tower's sight

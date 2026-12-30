@@ -10,7 +10,7 @@ import { actionFor, sameKey } from './keys.js';
 
 const SENS = 0.0022; // radians a pixel at sensitivity 1
 /** What a gun key asks the rules for: the place in the belt, or 'last'. */
-const gunOf = (id) => (id === 'last' ? id : /^slot\d$/.test(id) ? Number(id.slice(4)) : null);
+const gunOf = (id) => (id === 'last' ? id : /^slot\d+$/.test(id) ? Number(id.slice(4)) : null);
 
 export function makeInput(canvas, settings, hooks = {}) {
   const keys = new Set(); // the keys and buttons down now
@@ -84,6 +84,23 @@ export function makeInput(canvas, settings, hooks = {}) {
     hooks.onLock?.(st.locked);
   };
 
+  let asked = 0; // when the mouse was last asked for; 0: it is not wanted
+  let again = 0;
+  /** Asks the browser for the mouse, and once more a little later when it says no. */
+  const take = () => {
+    clearTimeout(again);
+    if (!asked || st.locked) return;
+    const no = () => {
+      if (asked && performance.now() - asked < 4000) again = setTimeout(take, 350); // (after that the page says "Click to play")
+    };
+    try {
+      const wish = canvas.requestPointerLock({ unadjustedMovement: true });
+      if (wish?.catch) wish.catch(() => Promise.resolve(canvas.requestPointerLock()).catch(no));
+    } catch {
+      no();
+    }
+  };
+
   document.addEventListener('mousemove', onMove);
   document.addEventListener('mousedown', onDown);
   document.addEventListener('mouseup', onUp);
@@ -94,7 +111,6 @@ export function makeInput(canvas, settings, hooks = {}) {
   document.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', release);
   document.addEventListener('pointerlockchange', onLock);
-  document.addEventListener('pointerlockerror', () => hooks.onLockError?.());
 
   return {
     get locked() {
@@ -120,26 +136,26 @@ export function makeInput(canvas, settings, hooks = {}) {
     setZoom(z) {
       zoom = z;
     },
-    /** Takes the mouse (and, when asked, the whole screen and the keyboard). Must be called from a click or a key. */
+    /**
+     * Takes the mouse (and, when asked, the whole screen and the keyboard). Must be called from a click or a key. The mouse comes
+     * first: asking for the whole screen uses the click up. A browser refuses the mouse for a second after Esc gave it back, so it is
+     * asked again for a few seconds, as long as the click still counts.
+     */
     lock(fullscreen) {
+      asked = performance.now();
+      take();
       if (fullscreen && !document.fullscreenElement) {
         document.documentElement
           .requestFullscreen({ navigationUI: 'hide' })
-          .then(() => navigator.keyboard?.lock?.([...new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyN', 'Tab', ...Object.values(settings.keys).flat()])].filter((c) => c && !/^(Mouse|Shift|Control|Alt)/.test(c))))
+          .then(() => {
+            if (!st.locked && asked) take(); // in the whole screen no click is needed
+            return navigator.keyboard?.lock?.([...new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyT', 'KeyN', 'Tab', ...Object.values(settings.keys).flat()])].filter((c) => c && !/^(Mouse|Shift|Control|Alt)/.test(c)));
+          })
           .catch(() => {});
-      }
-      try {
-        const p = canvas.requestPointerLock({ unadjustedMovement: true });
-        if (p?.catch) p.catch(() => Promise.resolve(canvas.requestPointerLock()).catch(() => hooks.onLockError?.()));
-      } catch {
-        try {
-          canvas.requestPointerLock();
-        } catch {
-          hooks.onLockError?.();
-        }
       }
     },
     unlock() {
+      asked = 0;
       if (document.pointerLockElement) document.exitPointerLock();
     },
     /** What the player means for one step of the game. Presses are handed over once. */

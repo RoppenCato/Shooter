@@ -117,7 +117,7 @@ export default {
     { kind: 'ammo-shotgun', in: 'box2', at: [-1.2, 3.0], y: 1.2 },
     { kind: 'ammo-revolver', in: 'flat2', at: [-1.65, 3.3], y: 1.75 },
     { kind: 'canteen', in: 'coach2', at: [-1.5, 3.55], y: 1.67 },
-    { kind: 'ammo-rifle', in: 'coach2', at: [1.5, -3.25], y: 1.67 },
+    { kind: 'weapon-thirty', in: 'coach2', at: [1.5, -3.25], y: 1.67 }, // on a seat: the long cars are the place for it
     { kind: 'tonic', in: 'sleeper2', at: [-1.3, -1.8], y: 1.7 },
     { kind: 'ammo-revolver', in: 'sleeper2', at: [-0.5, 1.9], y: 1.2 },
     { kind: 'ammo-shotgun', in: 'sleeper2', at: [0, -3.0], y: 4.55 }, // on the roof

@@ -7,10 +7,12 @@ import { bottleOfOil } from './standins.js';
 import { PALETTE } from '../data/skies.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stepLit } from './batch.js';
+import { FLOAT, makeArsenal } from './arsenal.js';
 import FOUND from '../../assets/models/found/found.json';
 import foundFile from '../../assets/models/found/found.glb?url';
 import { makeStar } from '../../assets/models/star/star.js';
 import { makeGlints } from '../../assets/models/ways/glints.js';
+import { pullAt } from '../sim/lifts.js';
 import { AIR } from '../../assets/look/air.js';
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
@@ -242,6 +244,17 @@ export function makeThings(scene, glowTexture) {
     (err) => console.warn('What lies about to be found did not load; the stand-ins stay.', err),
   );
   const shapeOf = (kind) => FOUND.same[kind] ?? kind;
+  /** The nine of 2026-12-30, until his shapes of them are in (src/view/arsenal.js); a box of rounds before his file is here. */
+  let arsenal = null;
+  const mine = (kind) => {
+    const id = kind === 'ammo-rocket' ? 'rocket' : kind.startsWith('weapon-') ? kind.slice(7) : '';
+    if (!FLOAT[id] || !paint) return null;
+    arsenal ??= makeArsenal({ mat: (c) => lam(c), his, paint });
+    const g = arsenal.lay(id);
+    g.rotation.x = FLOAT[id][0];
+    g.scale.setScalar(FLOAT[id][1] * (kind === 'ammo-rocket' ? 0.75 : 1));
+    return g;
+  };
   let items = new Map();
   /** Takes the things away; `all`: the stars too. */
   function clear(all = true) {
@@ -331,8 +344,12 @@ export function makeThings(scene, glowTexture) {
           const spin = new THREE.Group();
           root.add(spin);
           const name = shapeOf(k.kind);
-          const real = !!his[name];
-          if (real) {
+          let real = !!his[name];
+          const own = real ? null : mine(k.kind);
+          if (own) {
+            real = true; // (nothing of it is made anew for the next one: it is not thrown away with it)
+            spin.add(own);
+          } else if (real) {
             const m = new THREE.Mesh(his[name], paint);
             const show = FOUND.models[name]?.show ?? { tilt: 0, scale: 1 };
             m.rotation.x = show.tilt;
@@ -362,6 +379,16 @@ export function makeThings(scene, glowTexture) {
         it.root.position.set(k.x, k.y + it.up + Math.sin(t * 2 + it.phase) * 0.045, k.z);
         it.spin.rotation.y = t * 1.2 + it.phase;
         glints.add(k.x, it.root.position.y, k.z, it.halo.size, it.halo.color, k.y);
+      }
+      // What E can be used on, now: the same gold behind it as behind a key, breathing (Robin, 2026-12-30, of a
+      // winch: "bad visual cues for it so i couldnt tell if there was something to loot").
+      for (const q of g.pulls) {
+        if ((q.done && !q.again) || q.fast || (q.needs && !g.pulls.find((o) => o.id === q.needs)?.done)) continue;
+        const [x, y, z] = pullAt(g, q);
+        const far = Math.hypot(x - g.player.x, y - g.player.y - 1, z - g.player.z);
+        if (far > 22) continue;
+        const k = (q.look ? 0.8 : 0.5) * (0.72 + 0.28 * Math.sin(t * 3.2)) * Math.min(1, (22 - far) / 6);
+        glints.add(x, y, z, q.look ? 1.15 : 0.7, [0.88 * k, 0.6875 * k, 0.275 * k]);
       }
       glints.end();
     },

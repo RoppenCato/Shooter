@@ -749,7 +749,7 @@ export function readLevel(data, plans = PLANS) {
     const o = local(q, `The pull number ${n + 1}`);
     const at = twoNumbers(o.at);
     if (!at || typeof q.text !== 'string' || (q.on && !liftAt(q.on)) || (q.fast && !liftAt(q.fast)) || (q.seat && !lifts.some((l) => l.id === q.seat && l.rail)) || (q.slide && !(data.slides ?? []).some((s) => s.id === q.slide))) say(`The pull number ${n + 1} needs "at", "text", and a "fast", an "on" or a "slide" the level has.`);
-    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, go: q.go ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null, look: q.look ?? null, face: num(q.face, 0), stand: fourNumbers(q.stand) });
+    else pulls.push({ id: q.id ?? `pull${n + 1}`, on: q.on ?? null, x: at[0], y: num(o.y, 1.2), z: at[1], text: q.text, fast: q.fast ?? null, seat: q.seat ?? null, go: q.go ?? null, slide: q.slide ?? null, opens: q.opens ?? [], stick: q.stick ?? null, needs: q.needs ?? null, without: q.without ?? 'Something is missing', again: !!q.again, sound: q.sound ?? null, look: q.look ?? null, face: num(q.face, 0), drum: q.drum ?? null, rope: q.rope ?? null, wall: q.wall ?? null, lines: q.lines ?? null, stand: fourNumbers(q.stand) });
     for (const id of q.opens ?? []) if (!doors.some((d) => d.id === id)) say(`The pull "${q.id}" opens the door "${id}", which the level does not have.`);
     if (q.go && !lifts.some((l) => l.id === q.go && l.moored)) say(`The pull "${q.id}" casts off "${q.go}", which is no lift that is "moored".`);
     if (q.needs && !(data.pulls ?? []).some((o) => o.id === q.needs)) say(`The pull "${q.id}" needs the pull "${q.needs}" first, which the level does not have.`);
@@ -1122,6 +1122,7 @@ export function readLevel(data, plans = PLANS) {
     snow: data.snow === true ? {} : data.snow ?? null, // the picture: snow on all that lies open, snow in the air (src/view/snow.js)
     horses,
     cards,
+    plates: data.plates ?? [], // painted plates with words on them (src/view/winch.js has the form)
     sets,
     view: { paper: { figures, screens, rounds, tents }, buildings, houses, horses, dressing, props, lights, roads: (data.roads ?? []).map((r) => ({ from: twoNumbers(r.from), to: twoNumbers(r.to), width: num(r.width, 8) })).filter((r) => r.from && r.to), scatter: data.scatter ?? {}, wheels: moving(data.wheels), stacks: moving(data.stacks), veil: data.veil ?? null },
   };

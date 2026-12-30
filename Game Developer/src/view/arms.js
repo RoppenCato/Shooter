@@ -9,9 +9,10 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ARMS, breakMoments } from '../data/arms.js';
+import { ARMS, BORROWED, breakMoments } from '../data/arms.js';
 import { landsOn } from '../sim/weapons.js';
 import { WEAPONS } from '../data/weapons.js';
+import { makeClub, recut, refit } from './borrowed.js';
 import { makeActs, makeLayer, takeOut } from './clips.js';
 import { dress } from './sixgun.js';
 import { makeAxe, makeDynamite, makeLasso, makeOil, makePair, ROPE_HOME } from './tricks.js';
@@ -35,6 +36,7 @@ const FILES = {
   heavy: heavyFile, pair: pairFile, derringer: derringerFile, dynamite: dynamiteFile, lasso: lassoFile, axe: axeFile, oil: oilFile,
   harpoon: harpoonFile,
 };
+for (const [id, from] of Object.entries(BORROWED)) FILES[id] ??= FILES[from]; // until a model of its own is in
 const HANDS = { pair: makePair, dynamite: makeDynamite, lasso: makeLasso, axe: makeAxe, oil: makeOil };
 const LOOSE = { dynamite: ['stick', 'burning', 'spark'], oil: ['bottle', 'char', 'spark'] }; // what leaves the hand and lies in the world: the part, and what of it stays behind
 const TICK = 1 / 60; // one step of the game (STEP in src/sim/game.js)
@@ -270,6 +272,8 @@ function weaponOf(id, gltf) {
   const A = ARMS[id];
   const model = gltf.scene;
   dress(model, A.paint ?? {}, A.light ?? {});
+  const clips = BORROWED[id] ? recut(id, gltf.animations) : gltf.animations;
+  const mouth = BORROWED[id] ? refit(id, model) : null;
   const loose = LOOSE[id] ? takeOut(model, LOOSE[id][0], LOOSE[id].slice(1)) : null; // the stick, the bottle, for the air and the ground
   // The model points at +z and the eye looks along -z.
   model.rotation.y = Math.PI;
@@ -278,7 +282,7 @@ function weaponOf(id, gltf) {
   group.add(model);
   const part = (name) => model.getObjectByName(name);
   // Where the fire leaves; of the dynamite, the oil and the lasso, where the fuse and the rag burn and the rope begins.
-  const muzzle = part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
+  const muzzle = mouth ?? part('muzzle') ?? part('muzzleR') ?? part('tip') ?? part('spark') ?? part('rope') ?? group;
   return {
     group,
     muzzle,
@@ -288,7 +292,7 @@ function weaponOf(id, gltf) {
     barrel: barrelOf(id, part, muzzle),
     reloadPos: [0, 0, 0],
     reloadRot: [0, 0, 0],
-    hands: (HANDS[id] ?? ((root, clips) => makeHands(id, root, clips, group)))(model, gltf.animations),
+    hands: (HANDS[id] ?? ((root, acts) => (BORROWED[id] === 'axe' ? makeClub : makeHands)(id, root, acts, group)))(model, clips),
     loose,
   };
 }

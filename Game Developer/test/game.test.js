@@ -105,26 +105,35 @@ describe('the save', () => {
     // A save from before 2026-12-27: what it knew is kept, and a cleared level had its three stars.
     expect(readSave({ version: 1, levels: { a: { cleared: true, bestTime: 90, bestBounty: 700 }, b: { cleared: false, bestTime: null, bestBounty: null } } }).levels).toEqual({ a: { cleared: true, bestTime: 90, bestBounty: 700, stars: 3, on: null }, b: { cleared: false, bestTime: null, bestBounty: null, stars: 0, on: null } });
   });
-  it('a weapon found is his for good, and the belt holds four beside the knife', () => {
+  it('a weapon found is his for good and takes the first free key; the bar has nine places and keeps the empty ones', () => {
     let s = newSave();
-    expect(owned(s)).toEqual(['revolver']);
-    expect(carried(s)).toEqual(['knife', 'revolver']);
+    const at = (...ids) => Array.from({ length: 9 }, (_, i) => ids[i] ?? null);
+    expect(owned(s)).toEqual(['knife', 'revolver']);
+    expect(carried(s)).toEqual(at('knife', 'revolver')); // Robin, 2026-12-30: "the normal pistol as base on 2, and knife on 1"
     for (const id of ['rifle', 'shotgun', 'lasso', 'heavy']) s = recordFound(s, id);
     expect(s.found).toEqual(['rifle', 'shotgun', 'lasso', 'heavy']);
-    expect(carried(s)).toEqual(['knife', 'revolver', 'rifle', 'shotgun', 'lasso']); // the fifth stays at home
+    expect(carried(s)).toEqual(at('knife', 'revolver', 'rifle', 'shotgun', 'lasso', 'heavy'));
     expect(recordFound(s, 'rifle')).toBe(s);
     expect(recordFound(s, 'knife')).toBe(s);
-    s = setBelt(s, ['heavy', 'heavy', 'pair', 'rifle']); // the pair is not his yet
-    expect(carried(s)).toEqual(['knife', 'heavy', 'rifle']);
-    expect(readSave(JSON.stringify(s))).toEqual(s);
-    expect(carried(setBelt(s, []))).toEqual(['knife']); // the knife alone, if he dares
-    expect(readSave({ ...s, found: ['rifle', 'nonsense', 7], belt: ['nonsense', 'rifle', 'pair'] })).toEqual({ ...s, found: ['rifle'], belt: ['rifle'] });
+    s = setBelt(s, ['heavy', 'heavy', 'pair', null, 'rifle']); // the pair is not his yet
+    expect(carried(s)).toEqual(at('heavy', null, null, null, 'rifle'));
+    expect(readSave(JSON.stringify(s))).toEqual(s); // the next time he opens the page it stands as he left it
+    expect(carried(recordFound(s, 'quick'))).toEqual(at('heavy', 'quick', null, null, 'rifle'));
+    expect(carried(setBelt(s, []))).toEqual(at('knife', 'revolver')); // nobody goes with empty hands
+    expect(readSave({ ...s, found: ['rifle', 'nonsense', 7], belt: ['nonsense', 'rifle', 'pair'] })).toEqual({ ...s, found: ['rifle'], belt: at(null, 'rifle') });
+    // A full bar stays as it is: what he finds then waits on the page.
+    const all = ['rifle', 'shotgun', 'lasso', 'heavy', 'quick', 'nine', 'marshal', 'broom'].reduce(recordFound, newSave());
+    expect(owned(all)).toHaveLength(10);
+    expect(carried(all)).toEqual(['knife', 'revolver', 'rifle', 'shotgun', 'lasso', 'heavy', 'quick', 'nine', 'marshal']);
   });
   it('a save from before the belt keeps the guns every level gave him then', () => {
     const old = readSave({ version: 2, levels: { a: { cleared: true, bestTime: 90, bestBounty: 700, stars: 3, on: 'easy' } } });
     expect(old.levels.a.on).toBe('easy');
-    expect(carried(old)).toEqual(['knife', 'revolver', 'rifle', 'shotgun', 'longrifle']);
+    expect(carried(old).filter(Boolean)).toEqual(['knife', 'revolver', 'rifle', 'shotgun', 'longrifle']);
     expect(owned(old)).toContain('sawnoff');
-    expect(carried(readSave({ version: 2, levels: {} }))).toEqual(['knife', 'revolver']);
+    expect(carried(readSave({ version: 2, levels: {} })).filter(Boolean)).toEqual(['knife', 'revolver']);
+    // One from before the bar: the knife on 1 and his belt after it.
+    const three = readSave({ version: 3, levels: {}, found: ['axe', 'heavy'], belt: ['heavy', 'revolver', 'axe'] });
+    expect(carried(three)).toEqual(['knife', 'heavy', 'revolver', 'axe', null, null, null, null, null]);
   });
 });

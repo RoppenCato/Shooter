@@ -296,6 +296,7 @@ more blood if its a headshot, and give an extra effect that you can really see a
   when a man was hit.
 - The outlaws' own shots are his paint too since 2026-12-24 (his sizes: six-shooter 0.85, rifle 1.1, scattergun
   1.3); my smoke and streak for them are gone.
+- **Changed in my copy** (2026-12-30): it also gives out `card`, `mark`, `floorAt` and `light`, and `struck` says which men; `src/view/bleed.js` draws with them and lowers `MUCH`. His next drop of this file needs the two lines again.
 - His second pass (commit b1f59f9): a head hit the man lives through has a smaller paint and feel (`headHit`),
   and the smoke stops growing past a size of 1.5, so both barrels do not hide the man.
 
@@ -861,6 +862,9 @@ marks; `hung`, `rays`, `mist`, `dark`, `shade` never do); how far behind a box a
 With it went the arch of the old church that stood across the way in the organ loft (Robin, 2026-12-30: "This wall is buggy, theres texture here so
 you cant see the path"). `work/across.js` then walked every way of all nine levels and found nothing else drawn across a doorway. Picture 286.
 Asked of him next: more in it, "living candles, religious figures, velvet, benches etc" (Robin, 2026-12-30).
+
+**The crooked church, richer** (`assets/models/souls/relics.js`, `flames.js`, `saints.js`, `saints.bin`, `retablo.webp`; Virgil, AD, 2026-12-30, from their commit 97cdc5b, `NOTES-relics.md`): 358 candles that live, duck and can be shot out, velvet, carved
+saints and angels, four shrines in the aisles, a painted altarpiece. 560 KB, fetched only with that level; a view inside is 250 000 to 390 000 triangles in 270 to 440 draws (measured here). No box moved.
 
 **Three locks and a shore** (Virgil, AD, 2026-12-29, commit 0479a04): the coach gun has a coyote after a hare on its lock, the sawn-off a scorpion, the harpoon gun a bronze plate with a heron (8 739 triangles). `shotgun.glb` and `sawnoff.glb` are packed as the newer guns now, 822 KB less together; shots and reloads looked at, as before. Amber
 Lake's shore (`assets/models/lake/water.js`) is shallows one sees into, with thin lines of light, where a broad pale band looked like ice; it takes no longer to draw (7 to 10 ms old and new, both in one page). The archers' line behind the Canyon Queen is lime on the grass.

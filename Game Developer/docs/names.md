@@ -48,6 +48,10 @@ on screen and in files; a change here is a change everywhere, so the Game Develo
 | `axe` | Ice axe | mine | 2026-12-27 |
 | `oil` | Lamp oil | mine | 2026-12-28 |
 | `harpoon` | Harpoon gun (its rounds: Harpoons) | mine | 2026-12-28 |
+| `broom`, `hook`, `anchor` | Broom, Meat hook, Anchor | from Robin's words ("knife, broom, haythingie, hook, anchor") | 2026-12-30 |
+| `hayfork` | Hayfork | mine, from Robin's "haythingie" | 2026-12-30 |
+| `quick`, `marshal`, `nine`, `thirty` | Quick revolver, Long revolver, Nine-shooter, Thirty-shot | mine | 2026-12-30 |
+| `rocket` | Fireworks | mine | 2026-12-30 |
 | `ammo-*` | Rounds (six-shooter, pair, lady's pistol, repeater), Shells (both shotguns), Heavy rounds (scoped rifle, heavy revolver), Dynamite | mine | 2026-12-27 |
 | `key-iron`, `key-brass` | Iron key, Brass key | mine | 2026-12-22 |
 | difficulties | Greenhorn, Gunslinger, Desperado | mine | 2026-12-22 |
@@ -81,7 +85,10 @@ picture: when the number changes, Virgil, AD paints the bill again.
 As written in `src/ui/menu.js`, `src/ui/settings-pages.js` and `src/ui/hud.js`. All mine, rewritten 2026-12-27 after Robin's "Right now it looka very
 "ai"". The voice: a man of 1880 who says it once. Short, plain, dry. No slogans, no exclamation but in a fight, no word a computer would use.
 
-- The ranch and the belt (2026-12-27): "The work hangs on the board by the gate" · "Read the board" · "Choose what goes along" · "Your belt" · "Ride out" · "That will do" · "Home to the ranch"
+- The ranch (2026-12-27): "The work hangs on the board by the gate" · "Read the board" · "Choose what goes along" · "Ride out" · "That will do" · "Home to the ranch"
+- What goes along (2026-12-30): "Choose your weapons" · "Hand to hand" · "Pistols" · "Rifles" · "Shotguns" · "Odd ones" · on a card not found: in which level it lies
+- What the outlaws say (2026-12-30): `assets/sound/wave-22-voices/NOTES.md`; Robin's three lines are in it for every man
+- In Low Water: "SAWYER of the saw mill" · "WINCH at the saw mill" · "WINCH for the bridge to the church. handle: hotel, sawyer's room" · "The Long Gone are not lost" (Virgil, AD's, on the altar in All Souls)
 - Title (2026-12-28): "Play", under it "<level>: <name>, $…" / "Go on", under it "<level>, where you left it" · "Levels" · "Your ranch" · "Settings" · "How to play"
 - At the ranch: "Your ranch" · "Stay here" · "Settings" · "How to play" · "Main menu"
 - The levels: "Levels" · the board: "Wanted" / "Paid" · the level and its hour · the story · how he fights · "Best time" · "Most money" · "Ride out"

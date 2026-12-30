@@ -7,7 +7,7 @@
 // Shift, Ctrl and Alt count the same on both sides of the keyboard.
 
 /** How many places the belt has a key for. */
-export const SLOTS = 9;
+export const SLOTS = 10; // the nine of the bar, and one more for the first thing he finds with a full bar
 
 /** [id, what it is called, the keys it starts with, the heading it stands under]. The order is the page's. */
 export const ACTIONS = [
@@ -26,7 +26,7 @@ export const ACTIONS = [
   ['last', 'The gun you had before', ['KeyQ', null], 'Guns'],
   // The numbers are the places in his belt (Robin, 2026-12-27: "start with knife on 1, six shooter on 2. Then before each
   // level you would choose a loadout"): what hangs in each is w.slots in src/sim/weapons.js.
-  ...Array.from({ length: SLOTS }, (_, i) => [`slot${i + 1}`, `Weapon ${i + 1} in your belt`, [`Digit${i + 1}`, null], 'Guns']),
+  ...Array.from({ length: SLOTS }, (_, i) => [`slot${i + 1}`, `Weapon ${i + 1} in your belt`, [`Digit${(i + 1) % 10}`, null], 'Guns']),
   ['beat', 'Guns on the beat (a test)', ['KeyB', null], 'Guns'],
 ];
 

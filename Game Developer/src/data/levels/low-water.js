@@ -63,8 +63,14 @@ export default {
   pulls: [
     { id: 'fuse', at: [26.75, -56.9], y: CREST + 0.6, text: 'Stamp out the fuse', sound: 'none' },
     { id: 'boat', on: 'scow', at: [0, 2.3], y: 0.8, text: 'Push the scow off', needs: 'fuse', without: 'A scow on dry land. There is no water under her', go: 'scow', sound: 'none' },
-    { id: 'handle', at: [-14.6, 45.55], y: UP + 1.3, text: 'Take the winch’s handle', sound: 'none' },
-    { id: 'winch', at: [24.4, 42.7], y: ROOF + 1.0, text: 'Turn the winch', needs: 'handle', without: 'The winch has no handle. The sawyer keeps it in his room in the hotel, the last door on the left upstairs', opens: ['flume'], sound: 'lever' },
+    { id: 'handle', at: [-14.6, 45.5], y: UP + 1.4, text: 'Take the winch’s handle', sound: 'none', look: 'crank', face: 180, wall: [-14.6, 45.72], lines: ['WINCH', 'at the saw mill'] },
+    { id: 'winch', at: [24.4, 42.7], y: ROOF + 1.0, text: 'Turn the winch', needs: 'handle', look: 'winch', drum: [24.4, ROOF + 0.8, 42.9, 0.8], rope: [[27.75, ROOF + 2.95, 43.85], [28 + MILL.gate, ROOF + 2.95, 43.85], [28 + MILL.gate, ROOF + 2.5, 43.9]], without: 'The winch has no handle. The sawyer keeps it in his room in the hotel, the last door on the left upstairs', opens: ['flume'], sound: 'lever' },
+  ],
+  // What tells where the winch and its handle are (Robin, 2026-12-30: "there was bad visual cues for it").
+  plates: [
+    { at: [-17.61, 44.86], y: UP + 1.6, face: 270, lines: ['SAWYER', 'of the saw mill'], size: [0.62, 0.34] },
+    { at: [-7.69, 43.62], y: UP + 1.6, face: 90, lines: ['SAWYER', 'of the saw mill'], size: [0.62, 0.34] },
+    { at: [24.4, 43.86], y: ROOF + 1.7, face: 180, lines: ['WINCH', 'for the bridge to the church', 'handle: hotel, sawyer’s room'], size: [1.9, 1.0] },
   ],
   lifts: [
     {
@@ -187,7 +193,7 @@ export default {
     { kind: 'ammo-revolver', at: [30.6, -40], y: UP }, { kind: 'tonic', at: [28.4, -47.2], y: UP }, { kind: 'ammo-shotgun', at: [34.4, -46.8], y: UP },
     // Dry.
     { kind: 'ammo-revolver', at: [-3.6, 75], y: G }, { kind: 'tonic', at: [4.9, 24.9], y: G }, { kind: 'canteen', at: [-2.0, 5.8], y: G }, { kind: 'ammo-revolver', in: 'church', at: [3.4, -7.4] }, { kind: 'tonic', in: 'church', at: [-3.4, -7.4] },
-    { kind: 'ammo-shotgun', in: 'smithy', at: [-3.6, 3.4] }, { kind: 'ammo-revolver', in: 'hotel', at: [-4.6, -4.8] }, { kind: 'tonic', in: 'hotel', at: [6.4, -4.4] },
+    { kind: 'weapon-anchor', in: 'smithy', at: [-3.6, 3.4] }, { kind: 'ammo-revolver', in: 'hotel', at: [-4.6, -4.8] }, { kind: 'tonic', in: 'hotel', at: [6.4, -4.4] },
     { kind: 'ammo-rifle', in: 'store', at: [-2.8, -2.4] }, { kind: 'ammo-shotgun', in: 'store', at: [3.6, 4.4] }, { kind: 'tonic', in: 'boarding', at: [-3.4, -1.4] },
     { kind: 'ammo-revolver', in: 'assay', at: [-3.6, -0.6] }, { kind: 'canteen', in: 'saloon', at: [-5.4, 5.0] }, { kind: 'ammo-revolver', in: 'saloon', at: [5.0, -1.6] },
     { kind: 'ammo-rifle', in: 'office', at: [4.8, 4.8] }, { kind: 'tonic', in: 'office', at: [-1.4, 3.6], y: F1 }, { kind: 'ammo-revolver', in: 'office', at: [4.4, 3.4], y: F1 },

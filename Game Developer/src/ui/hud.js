@@ -8,7 +8,7 @@ import { WEAPONS, scopeIn } from '../data/weapons.js';
 import { ENEMIES } from '../data/enemies.js';
 import { PLAYER } from '../data/player.js';
 import { SKIES } from '../data/skies.js';
-import { spreadNow, usable } from '../sim/weapons.js';
+import { spreadNow } from '../sim/weapons.js';
 import { ropeSees } from '../sim/hands.js';
 import { lookDir } from '../sim/player.js';
 import { goalDown, outlawsLeft, starsLeft } from '../sim/game.js';
@@ -16,10 +16,12 @@ import { hints } from '../sim/stars.js';
 import { partNow } from '../sim/parts.js';
 import { keyOf } from '../game/keys.js';
 import { keySign } from '../../assets/models/ways/keysigns.js';
+import { makeToolbar } from './toolbar.js';
 import scopePicture from '../../assets/models/longrifle/scope.png';
 
-const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the scope', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', stand: 'stands a bottle down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it' };
-const LIST_TIME = 2.6; // seconds the list of his guns and their numbers stands after one is asked for
+const ALT_HINT = { fan: 'fans the hammer', aim: 'brings up the sights', both: 'fires both barrels', throw: 'throws it', glass: 'looks through the scope', blow: 'strikes with the barrel', pair: 'fires the left one', hide: 'hides it behind your back', lay: 'lays a stick down', stand: 'stands a bottle down', climb: 'pulls you up to a roof', bite: 'held on ice, climbs it', under: 'fires the shot barrel', legs: 'sweeps their legs', charge: 'runs at them with it', drag: 'hooks a man and pulls him down', slam: 'strikes the ground', light: 'stands one in the ground' };
+/** The crank he carries, in the manner of the keys' signs. */
+const CRANK = '<svg viewBox="0 0 24 40" aria-hidden="true"><circle cx="8" cy="9" r="5" fill="none" stroke="#c9d0d0" stroke-width="3.4"/><path d="M6.200 13h3.600v18H6.200z" fill="#c9d0d0"/><path d="M8 28.500h13a2.500 2.500 0 0 1 0 6H8a3 3 0 0 1 0-6z" fill="#c23a20"/></svg>';
 const HINTS_TIME = 9; // seconds the stars' hints stand large, before they draw back into the corner
 const HINT_TIME = 7; // seconds a gun tells what its other way is, after it is drawn
 const NEW_TIME = 9; // seconds a new thing to do stands larger and gold
@@ -74,7 +76,6 @@ export function makeHud(root, settings) {
     reserve: $('#ammo .left'),
     gun: $('#ammo .gun'),
     pips: $('#ammo .pips'),
-    guns: $('#guns'),
     tip: $('#tip'),
     prompt: $('#prompt'),
     feed: $('#feed'),
@@ -82,9 +83,10 @@ export function makeHud(root, settings) {
     fps: $('#fps'),
     beat: $('#beat'),
   };
+  const toolbar = makeToolbar($('#belt'), settings);
   /** `{fire}` and its like in a line, as the keys stand now. */
   const keyed = (text) => text.replace(/\{(\w+)\}/g, (_, id) => keyOf(settings.keys, id));
-  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', listT: 0, listGun: '', hitT: 9, hurtA: 0, introT: 9, goalT: 99, saidT: 0, resting: false, lampT: null, last: {}, arcs: [], feed: [], bossId: null };
+  const st = { gap: 12, hintT: 0, hintsT: 99, hintGun: '', hitT: 9, hurtA: 0, introT: 9, goalT: 99, saidT: 0, resting: false, lampT: null, last: {}, arcs: [], feed: [], bossId: null };
 
   /** Writes a text only when it changed (the page is not touched sixty times a second for nothing). */
   const put = (key, node, text) => {
@@ -136,7 +138,6 @@ export function makeHud(root, settings) {
       st.hitT = 9;
       st.hurtA = 0;
       st.introT = g.stats.falls ? 9 : 0; // he who gets up again knows where he is
-      st.listGun = '';
       st.goalT = st.introT ? 0 : -4.5; // what is to be done comes up when the place's name has gone
       st.saidT = 0;
       st.resting = false;
@@ -184,7 +185,6 @@ export function makeHud(root, settings) {
         } else if (ev.type === 'pickup') {
           say(ev.text);
           // A weapon he did not have: the list of his belt shows which key it took.
-          if (ev.weapon) st.listT = LIST_TIME * 2;
         }
         else if (ev.type === 'secret') say(`You found ${ev.name.replace(/^The /, 'the ')}`, true);
         else if (ev.type === 'star') {
@@ -329,32 +329,7 @@ export function makeHud(root, settings) {
         el.tip.hidden = !tip;
         if (tip) keyLine(el.tip, dry ? 'reload' : 'alt', tip);
       }
-      // His guns, each by its number, while he changes: the one that is coming up in gold.
-      const coming = w.swap ? w.swap.to : w.current;
-      if (st.listGun !== coming) {
-        st.listT = st.listGun ? LIST_TIME : 5; // longer as the level begins
-        st.listGun = coming;
-      }
-      st.listT = Math.max(0, st.listT - dt);
-      const listed = settings.hints && p.alive && st.listT > 0;
-      if (st.last.listed !== listed) el.guns.classList.toggle('on', (st.last.listed = listed));
-      if (listed) {
-        const key = (id) => keyOf(settings.keys, `slot${w.slots.indexOf(id) + 1}`);
-        const has = w.slots;
-        const row = has.map((id) => `${id}${key(id)}${id === coming}${usable(w, id)}`).join();
-        if (st.last.guns !== row) {
-          st.last.guns = row;
-          el.guns.replaceChildren(...has.map((id) => {
-            const div = document.createElement('div');
-            div.className = id === coming ? 'up' : usable(w, id) ? '' : 'none';
-            const cap = document.createElement('b');
-            cap.textContent = key(id);
-            cap.style.visibility = w.slots.indexOf(id) < 9 ? '' : 'hidden'; // past the ninth: the wheel only
-            div.append(WEAPONS[id].name, cap);
-            return div;
-          }));
-        }
-      }
+      toolbar.update(g);
       const all = g.level.goal.stars ?? 0;
       const found = all - starsLeft(g);
       const row = `${found}/${all}`;
@@ -389,12 +364,15 @@ export function makeHud(root, settings) {
       const newGoal = st.goalT >= 0 && st.goalT < NEW_TIME && !!goal && g.level.goal.type !== 'home';
       if (st.last.goalNew !== newGoal) el.goal.classList.toggle('new', (st.last.goalNew = newGoal));
       put('left', el.left, g.status === 'cleared' || g.level.goal.type === 'home' ? '' : `${outlawsLeft(g)} ${outlawsLeft(g) === 1 ? 'outlaw' : 'outlaws'}`);
-      const keys = Object.keys(g.keys).join();
+      // The keys he has, and a crank he carries to its winch.
+      const crank = g.pulls.some((q) => q.look === 'crank' && q.done && !g.pulls.some((o) => o.needs === q.id && o.done));
+      const keys = Object.keys(g.keys).join() + (crank ? '+crank' : '');
       if (st.last.keys !== keys) {
         // Each as its own sign (Virgil, AD), its name under the pointer and for a reader aloud.
         st.last.keys = keys;
         el.keys.hidden = !keys;
         el.keys.replaceChildren(...Object.keys(g.keys).map((k) => Object.assign(document.createElement('span'), { className: 'keysign', innerHTML: keySign(k), title: `${k[0].toUpperCase()}${k.slice(1)} key` })));
+        if (crank) el.keys.append(Object.assign(document.createElement('span'), { className: 'keysign', innerHTML: CRANK, title: 'The winch’s handle' }));
         for (const s of el.keys.children) s.setAttribute('aria-label', s.title);
       }
 

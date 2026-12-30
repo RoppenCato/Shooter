@@ -1,17 +1,21 @@
 // What is kept between sessions: which levels are cleared, with the best time and bounty, the most gold stars found in
-// one go, and the hardest it was cleared on; the weapons found, which are his for good, and what hangs in his belt (Robin,
-// 2026-12-27: "before each level you would choose a loadout"). Pure: the browser's
+// one go, and the hardest it was cleared on; the weapons found, which are his for good, and what he put on his bar the last time
+// (Robin, 2026-12-30: "a big bar at the bottom with numbers 1-9 where you can add weapons ... It would remember what you used last
+// time"). `belt` is that bar: nine places, a weapon's id or null, the first one on key 1. Pure: the browser's
 // storage is src/game/storage.js. The save carries a version from day one, with a step from each version to the
 // next, and a save that cannot be read gives a new one, never a crash.
 
-import { WEAPONS, START_GUNS, CARRY } from '../data/weapons.js';
+import { WEAPONS, WEAPON_ORDER, START_GUNS, CARRY } from '../data/weapons.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 const HARD = ['easy', 'normal', 'hard'];
 
 export function newSave() {
-  return { version: SAVE_VERSION, levels: {}, found: [], belt: START_GUNS.slice(1) };
+  return { version: SAVE_VERSION, levels: {}, found: [], belt: bar(START_GUNS) };
 }
+
+/** Nine places from a list of any length. */
+const bar = (ids) => Array.from({ length: CARRY }, (_, i) => ids[i] ?? null);
 
 /** Steps an older save up to this version, one version at a time. A save from a newer game is left alone. */
 const MIGRATIONS = {
@@ -23,27 +27,30 @@ const MIGRATIONS = {
     const any = Object.values(s.levels ?? {}).some((v) => v?.cleared);
     return { ...s, version: 3, found: any ? ['rifle', 'shotgun', 'sawnoff', 'longrifle'] : [], belt: any ? ['revolver', 'rifle', 'shotgun', 'longrifle'] : ['revolver'] };
   },
+  // 4 (2026-12-30): a bar of nine places, the knife one of them, instead of the knife and a belt of four.
+  3: (s) => ({ ...s, version: 4, belt: bar(['knife', ...(Array.isArray(s.belt) ? s.belt : ['revolver'])]) }),
 };
 
-const isGun = (id) => typeof id === 'string' && !!WEAPONS[id] && !WEAPONS[id].melee;
+const isGun = (id) => typeof id === 'string' && !!WEAPONS[id];
 
-/** Every weapon he owns beside the knife, in the order the game lists them. */
-export const owned = (save) => Object.keys(WEAPONS).filter((id) => isGun(id) && (START_GUNS.includes(id) || save.found.includes(id)));
+/** Every weapon he owns, in the order the game lists them. */
+export const owned = (save) => WEAPON_ORDER.filter((id) => START_GUNS.includes(id) || save.found.includes(id));
 
-/** What he starts a level with, in the order of the keys: the knife, then his belt. */
-export const carried = (save) => ['knife', ...save.belt];
+/** What he starts a level with, in the order of the keys: null where a key has nothing. With an empty bar, what everybody has. */
+export const carried = (save) => (save.belt.some(Boolean) ? [...save.belt] : bar(START_GUNS));
 
-/** A new save with another belt; only what he owns, each once, and no more than he can carry. */
+/** A new save with another bar: each place as given, but only what he owns, and each weapon once. */
 export function setBelt(save, ids) {
   const mine = owned(save);
-  return { ...save, belt: [...new Set(ids)].filter((id) => mine.includes(id)).slice(0, CARRY) };
+  return { ...save, belt: bar(ids).map((id, i, all) => (mine.includes(id) && all.indexOf(id) === i ? id : null)) };
 }
 
-/** A weapon found: his for good, and in the belt when there is room. The same save when he had it. */
+/** A weapon found: his for good, and on the first free key when there is one. The same save when he had it. */
 export function recordFound(save, id) {
   if (!isGun(id) || owned(save).includes(id)) return save;
   const next = { ...save, found: [...save.found, id] };
-  return setBelt(next, [...save.belt, id]);
+  const free = save.belt.indexOf(null);
+  return free < 0 ? next : setBelt(next, save.belt.with(free, id));
 }
 
 /** Any value in, a good save out. */
@@ -71,7 +78,7 @@ export function readSave(value) {
   }
   const found = [...new Set(Array.isArray(s.found) ? s.found : [])].filter((id) => isGun(id) && !START_GUNS.includes(id));
   const good = { version: SAVE_VERSION, levels, found, belt: [] };
-  return setBelt(good, Array.isArray(s.belt) ? s.belt : START_GUNS.slice(1));
+  return setBelt(good, Array.isArray(s.belt) ? s.belt : START_GUNS);
 }
 
 const NONE = { cleared: false, bestTime: null, bestBounty: null, stars: 0, on: null };

@@ -265,6 +265,10 @@ export function makeViewmodel() {
   const guns = { revolver: buildRevolver(M), rifle: buildRifle(M), shotgun: buildShotgun(M), sawnoff: buildSawnoff(M), longrifle: buildLongrifle(M), knife: buildKnife(M) };
   const kit = { box, tube, hand, buildRevolver };
   Object.assign(guns, { heavy: buildHeavy(M, kit), pair: buildPair(M, kit), derringer: buildDerringer(M, kit), dynamite: buildDynamite(M, kit), oil: buildOil(M, kit), harpoon: buildHarpoon(M, kit), lasso: buildLasso(M, kit), axe: buildAxe(M, kit) });
+  // The nine of 2026-12-30 (src/view/borrowed.js): until the file they borrow is in.
+  for (const id of ['quick', 'marshal', 'nine']) guns[id] = buildHeavy(M, kit);
+  guns.thirty = buildRifle(M);
+  for (const id of ['broom', 'hayfork', 'hook', 'anchor', 'rocket']) guns[id] = buildAxe(M, kit);
   for (const g of Object.values(guns)) {
     g.group.visible = false;
     rig.add(g.group);
@@ -426,7 +430,7 @@ export function makeViewmodel() {
       else if (ev.type === 'swing' && ev.blow) st.blowT = 0;
       else if (ev.type === 'swing' && ev.weapon === 'lasso') st.handT = 0;
       else if (ev.type === 'thrown' || ev.type === 'stickLaid') {
-        if ((st.shown === 'dynamite' && (ev.kind ?? 'stick') === 'stick') || (st.shown === 'oil' && ev.kind === 'oil')) {
+        if ((st.shown === 'dynamite' && (ev.kind ?? 'stick') === 'stick') || (st.shown === 'oil' && ev.kind === 'oil') || (st.shown === 'rocket' && ev.kind === 'rocket' && !ev.up)) {
           held?.hands?.event(ev, g);
           st.handT = 0;
           st.handLow = ev.type === 'stickLaid';

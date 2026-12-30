@@ -17,6 +17,7 @@ import RANCH from '../data/ranch.js';
 import { landsOn } from '../sim/weapons.js';
 import { SAMPLES } from './samples.js';
 import { givesWay, makeMusic } from './music.js';
+import { makeVoices } from './voices.js';
 import { CAR, CARS, ENGINE } from '../data/cars.js';
 import { FIGHTS } from '../data/bosses.js';
 
@@ -46,6 +47,7 @@ const pickupSound = (kind = '') => (kind.startsWith('key-') ? 'pickup_key' : kin
 const GUN = {
   revolver: 'revolver', rifle: 'rifle', shotgun: 'shotgun', sawnoff: 'sawnoff', longrifle: 'sniper', knife: 'knife',
   heavy: 'heavy', pair: 'pair', derringer: 'derringer', dynamite: 'dynamite', lasso: 'lasso', axe: 'axe', oil: 'dynamite', harpoon: 'harpoon',
+  quick: 'quick', marshal: 'marshal', nine: 'nine', thirty: 'thirty', rocket: 'rocket', broom: 'broom', hayfork: 'hayfork', hook: 'hook', anchor: 'anchor', // (wave-23-weapons)
 };
 /**
  * The sounds that go with a weapon (wave-10-weapons), as the starts of their names: fetched when it is on his belt or lies
@@ -60,9 +62,27 @@ const WITH = {
   axe: ['wave-11-snow/axe_', 'wave-10-weapons/outlaw_'],
   harpoon: ['harpoon_', 'wave-11-snow/axe_stone'],
   oil: ['oil_', 'wave-10-weapons/dynamite_'], // (a name alone: whichever set it is in)
+  quick: ['quick_'],
+  marshal: ['marshal_'],
+  nine: ['nine_'],
+  thirty: ['thirty_'],
+  rocket: ['rocket_', 'wave-10-weapons/dynamite_fuse'],
+  broom: ['broom_', 'wave-10-weapons/outlaw_'],
+  hayfork: ['hayfork_', 'wave-10-weapons/outlaw_'],
+  hook: ['hook_', 'wave-10-weapons/heavy_stone', 'wave-10-weapons/outlaw_'],
+  anchor: ['anchor_', 'wave-10-weapons/outlaw_'],
 };
 /** A gun loaded round by round, its hammer the last thing heard. */
-const BY_ROUND = new Set(['revolver', 'heavy']);
+const BY_ROUND = new Set(['revolver', 'heavy', 'marshal', 'nine']);
+/** A rifle loaded through its side: its rounds are too many to count by ear, and at the end the hand comes home on the wood. */
+const TUBE = new Set(['rifle', 'thirty']);
+/** The clubs of 2026-12-30 (Hank, SD's wave-23-weapons): the stroke, the second stroke, and what it sounds like in what it meets; `reach` in metres. */
+const CLUB = {
+  broom: { one: 'broom_swing', two: 'broom_sweep', man: 'broom_hit', wood: 'broom_wall', stone: 'broom_wall', reach: 8 },
+  hayfork: { one: 'hayfork_stab', two: 'hayfork_charge', man: 'hayfork_hit', wood: 'hayfork_wood', stone: 'hayfork_stone', reach: 8 },
+  hook: { one: 'hook_swing', two: 'hook_swing', man: 'hook_hit', caught: 'hook_drag', wood: 'hook_wood', stone: 'heavy_stone', soft: 0.5, reach: 8 },
+  anchor: { one: 'anchor_swing', two: 'anchor_lift', man: 'anchor_hit', wood: 'anchor_slam', stone: 'anchor_stone', reach: 13 },
+};
 const RISE = 0.95; // a man off his feet is heard getting up this long before he stands (Hank, SD)
 /**
  * A gun that loads in one move (the coach gun, the sawn-off, the scoped rifle): the sounds of its reload. Where
@@ -153,13 +173,16 @@ export function makeSound(opts = {}) {
 
   // Hank, SD's files, fetched and unpacked once the sound may start. Until a file is in, its stand-in plays.
   const bank = {};
+  let seenG = null; // the game as it was last heard
   const lastPick = {};
   // A level's own sounds (its `sounds`: the names of his sets, or one sound of a set as "set/sound") are fetched
   // when that level starts: the first load stays under its budget (docs/platform.md) however many places the
   // game gets.
   const LATE = new Set([...LEVELS, RANCH].flatMap((l) => l.sounds ?? []));
   const GUNS_OWN = Object.values(WITH).flat();
-  const levelsOwn = (name, s) => !!s.place || LATE.has(s.set) || LATE.has(`${s.set}/${name}`) || s.set === 'wave-10-weapons' || GUNS_OWN.some((n) => `${s.set}/${name}`.startsWith(n));
+  const SPOKEN = 'wave-22-voices'; // what the outlaws say, and
+  const BLOOD = 'wave-24-blood'; // what a wound sounds like: with the first level, not with the first load
+  const levelsOwn = (name, s) => !!s.place || LATE.has(s.set) || LATE.has(`${s.set}/${name}`) || s.set === 'wave-10-weapons' || s.set === SPOKEN || s.set === BLOOD || GUNS_OWN.some((n) => `${s.set}/${name}`.startsWith(n));
   const fetched = new Set();
   const asked = new Set(); // every sound once, whoever asks for it first
   function fetchSound(name, s) {
@@ -193,6 +216,30 @@ export function makeSound(opts = {}) {
     opts.heard?.push(`set ${set}`);
     for (const [name, s] of Object.entries(SAMPLES)) if (s.set === set || `${s.set}/${name}` === set) fetchSound(name, s);
   }
+
+  // What the outlaws say (Robin, 2026-12-30; Hank, SD's voices): who and when is in src/audio/voices.js. A line is said from where the
+  // man stands and goes with him; what a man says to himself is heard close by only.
+  const REACH = 14; // metres
+  const voices = makeVoices({
+    count: (name) => bank[name]?.filter(Boolean).length ?? 0,
+    say(name, { index, at, e }) {
+      if (!ready() || !seenG) return null;
+      const w = place(seenG, e.x, e.z, REACH);
+      const src = sample(name, { index, at, gain: loudOf(w.d), pan: w.pan, via: true });
+      if (!src) return null;
+      src.p.pan.value = w.pan;
+      return {
+        length: src.buffer.duration,
+        src,
+        base: SAMPLES[name].gain,
+        stop() {
+          src.g.gain.setTargetAtTime(0, ctx.currentTime, 0.012);
+          src.stop(ctx.currentTime + 0.06);
+        },
+      };
+    },
+  });
+  const loudOf = (d) => 1 / (1 + (d / REACH) ** 2);
 
   function loadStart(start) {
     if (fetched.has(start)) return;
@@ -300,6 +347,7 @@ export function makeSound(opts = {}) {
   // The new weapons (Hank, SD's wave-10-weapons, 2026-12-27) and the men they take off their feet, once a frame: the wick
   // of the stick in his hand, a man dragged and getting up.
   let wick = null;
+  let spits = null; // the fuse of the rocket in his hand
   let ropeRun = null; // the rope running out
   const downs = new Map(); // who lies: has he been heard getting up
   let armed = '';
@@ -319,7 +367,7 @@ export function makeSound(opts = {}) {
       if (g.level.air?.stone || g.level.land?.caves?.length || g.world.boxes.some((b) => b.mat === 'stone')) loadStart('wave-20-stone');
     }
     // The wick: from a quarter of a second after the match until he lets go of it, or it goes off.
-    const burns = w.lit !== null && w.lit !== undefined && w.lit > 0.25 && w.current !== 'oil';
+    const burns = w.lit !== null && w.lit !== undefined && w.lit > 0.25 && w.current !== 'oil' && w.current !== 'rocket';
     if (burns && !wick) {
       wick = sample('dynamite_fuse');
       if (wick) wick.loop = true;
@@ -505,6 +553,18 @@ export function makeSound(opts = {}) {
     if (g.level.air) peaks(g, now);
     else if (peak) peakStop();
     if (g.level.sounds) for (const set of g.level.sounds) loadSet(set);
+    seenG = g;
+    if (g.level.goal.type !== 'home') {
+      loadSet(SPOKEN);
+      loadSet(BLOOD);
+    }
+    voices.update(g);
+    const who = voices.speaking();
+    if (who) {
+      const w = place(g, who.e.x, who.e.z, REACH);
+      who.line.src.p.pan.setTargetAtTime(w.pan, ctx.currentTime, 0.05);
+      who.line.src.g.gain.setTargetAtTime(who.line.base * loudOf(w.d), ctx.currentTime, 0.05);
+    }
     if (g.level.water && !g.level.ear?.graves && !g.level.flood) waters(g, now);
     else if (lake) lakeStop();
     if (g.level.ear?.carousel) fairground(g, now);
@@ -589,7 +649,7 @@ export function makeSound(opts = {}) {
     if (aimed > 0 && aimWas === 0 && !w.reload && WEAPONS[w.current].alt.mode === 'aim') sample(`${GUN[w.current]}_aim`);
     aimWas = aimed;
     const id = w.current;
-    const r = (BY_ROUND.has(id) || id === 'rifle') && !w.swap ? w.reload : null;
+    const r = (BY_ROUND.has(id) || TUBE.has(id)) && !w.swap ? w.reload : null;
     if (!r) {
       if (queued) unqueue(); // the gun was put away in the middle of a reload
       if (w.swap) unspin();
@@ -604,12 +664,12 @@ export function makeSound(opts = {}) {
       // The repeater's twelve are too many to count by ear: any of its four.
       const src = sample(`${id}_round`, { index: BY_ROUND.has(id) ? w.mag[id] : undefined, land: (peak) => Math.max(0, left - peak) });
       if (src) queued = { src };
-    } else if (r.phase === 'end' && !ending && id === 'rifle') {
+    } else if (r.phase === 'end' && !ending && TUBE.has(id)) {
       // The hand home on the wood (no lever: Virgil, AD's clip does not work it), as the rifle is ready.
-      const one = sample('rifle_end', { land: (peak) => Math.max(0, left - peak) });
+      const one = sample(`${id}_end`, { land: (peak) => Math.max(0, left - peak) });
       if (one) ending = [one];
     } else if (r.phase === 'end' && !ending) {
-      const gap = w.beat ? STEP : id === 'heavy' ? HEAVY.reloadEnd.cocked - HEAVY.reloadEnd.shut : SHUT;
+      const gap = w.beat ? STEP : id === 'heavy' ? HEAVY.reloadEnd.cocked - HEAVY.reloadEnd.shut : id === 'marshal' ? 0.15 : SHUT;
       const laid = [sample(`${id}_gate`, { land: (peak) => Math.max(0, left - gap - peak) }), sample(`${id}_cock`, { land: (peak) => Math.max(0, left - peak) })];
       if (laid[0] || laid[1]) ending = laid;
     }
@@ -673,6 +733,22 @@ export function makeSound(opts = {}) {
     if (w.d <= SMALL_NEAR) return 0.25 + 0.75 * w.k;
     return (0.625 * (end - w.d)) / (end - SMALL_NEAR);
   }
+  /**
+   * The blood that shoots out of him (Robin, 2026-12-30; Hank, SD's wave-24-blood): under the hit, near things only. From a body a wet
+   * push and then its drops; from a head a fountain of four beats, the picture's own (src/view/bleed.js).
+   */
+  let fountainAt = -9;
+  function bleeds(g, ev, at) {
+    const e = batch.cut.has(ev.id) && g.enemies.find((o) => o.id === ev.id);
+    if (!e || batch.head.has(ev.id)) return;
+    const w = place(g, e.x, e.z, 6);
+    if (w.d > 12) return;
+    const less = batch.cut.get(ev.id);
+    if (sample('blood_spurt', { at, gain: less * (0.3 + 0.7 * w.k), pan: w.pan }) && !batch.dripped) {
+      batch.dripped = true;
+      sample('blood_patter', { at: at + 0.35, gain: less * (0.2 + 0.8 * w.k), pan: w.pan });
+    }
+  }
   function headHit(g, w, head, lives = false, at = 0) {
     const near = 0.45 + 0.55 * w.k;
     // A ball to the head he lives through (a wanted man takes more than one) has its own smaller hit, as it has a
@@ -682,8 +758,16 @@ export function makeSound(opts = {}) {
       (lives && sample('outlaw_head_hurt', { at, gain: Math.max(0.5, near), pan: w.pan })) ||
       sample('outlaw_head_burst', { at, gain: Math.max(0.5, near) * less, pan: w.pan }) ||
       sample('outlaw_head', { at, gain: near, pan: w.pan });
+    // His blood goes up like a fountain; it has its own drops, so the rain is half as loud then (Hank, SD).
+    let rain = less;
+    if (!lives && bank.blood_fountain?.[0]) {
+      const again = ctx.currentTime - fountainAt < 1 ? 0.5 : 1;
+      fountainAt = ctx.currentTime;
+      const k = 1 / (1 + (w.d / 9) ** 2);
+      if (sample('blood_fountain', { at: at + 0.12, gain: again * (0.2 + 0.8 * k), pan: w.pan })) rain *= 0.5;
+    }
     // The rain keeps its own landing, counted from the hit's start.
-    sample('outlaw_head_rain', { land: (peak) => Math.max(0, at + (lives ? RAIN_LIVES : RAIN) - peak), gain: (0.3 + 0.7 * w.k) * less, pan: w.pan });
+    sample('outlaw_head_rain', { land: (peak) => Math.max(0, at + (lives ? RAIN_LIVES : RAIN) - peak), gain: (0.3 + 0.7 * w.k) * rain, pan: w.pan });
     if (head) {
       // The same question the paint asks (thrownpaint.js, `blood`): a standing wall, only of what never moves.
       const [x, y, z] = head.point;
@@ -894,7 +978,7 @@ export function makeSound(opts = {}) {
       opts.heard?.push(`horse_${h.what} stand-in`);
     }
   }
-  const batch = { worn: new Map(), wornAs: new Set(), dead: new Set(), hurt: new Set(), head: new Map(), died: false, struck: false, rang: false, shot: false, key: 1 };
+  const batch = { worn: new Map(), wornAs: new Set(), dead: new Set(), hurt: new Set(), head: new Map(), cut: new Map(), dripped: false, died: false, struck: false, rang: false, shot: false, key: 1 };
   // What the player's own ball causes: never sooner than the hold after his shot (HOLD, above).
   const hold = Number.isFinite(opts.hold) ? Math.max(0, opts.hold) : HOLD;
   const late = (d) => Math.max(hold, hitDelay(d));
@@ -2325,7 +2409,16 @@ export function makeSound(opts = {}) {
           if (!sample(ev.alt ? 'pair_left' : 'revolver_shot', { pan: ev.alt ? -0.25 : 0.25 })) gunshot('revolver', 1, ev.alt ? -0.25 : 0.25);
           return;
         }
+        if (ev.weapon === 'nine' && ev.alt) {
+          // The barrel of shot under it; then, while he shoots on, his thumb puts the next shell in, if he has one.
+          if (!sample('nine_under')) gunshot('sawnoff', 0.9);
+          unlay();
+          if (g.weapons.reserve.shells > 1 || g.weapons.free) laid = [sample('nine_shell', { at: WEAPONS.nine.alt.again - 0.45 })].filter(Boolean);
+          return;
+        }
         if (!((both && sample(`${name}_both`)) || sample(`${name}_shot`))) gunshot(ev.weapon, 1, 0, 0, both);
+        if (ev.weapon === 'marshal') cock((peak) => small(g, 4, Math.max(0, 0.39 - peak), peak), 'marshal_cock');
+        if (ev.weapon === 'thirty') sample('thirty_lever', { at: 0.07 }); // both ways in one file, home before the next shot
         // The heavy revolver's hammer, thumbed back as the clip shows it.
         if (ev.weapon === 'heavy') cock((peak) => small(g, 4, Math.max(0, HEAVY.fire.cocked - peak), peak), 'heavy_cock');
         if (ev.weapon === 'rifle') {
@@ -2392,6 +2485,7 @@ export function makeSound(opts = {}) {
     dry: (g, ev) => {
       if (ev.weapon === 'dynamite' || ev.weapon === 'lasso') return;
       if (ev.weapon === 'pair') return void (sample('revolver_dry') || click(0, 0.3, 2200));
+      if (ev.weapon === 'nine' && ev.alt && sample('nine_under_dry')) return;
       if (ev.weapon === 'revolver' && sample('revolver_dry')) {
         // In Virgil, AD's clip the gun is looked at and the hammer drawn back again 0.30 s after the empty click:
         // that click is the hammer's own (Hank, SD, 2026-12-23).
@@ -2419,7 +2513,7 @@ export function makeSound(opts = {}) {
       // k cases (Hank, SD, 2026-12-23). The rules say how many (`empties`); one always falls, the one that sticks,
       // as in the picture. The rounds, the gate shut and the hammer are laid from the game's clock (ahead, above).
       if (id === 'revolver' && sample('revolver_open', { index: Math.max(1, Math.min(6, ev.empties ?? 6)) - 1 })) return;
-      if (id === 'heavy' && sample('heavy_open')) return; // half cock, the gate, the empties out: its own 0.4 s
+      if ((id === 'heavy' || id === 'marshal' || id === 'nine') && sample(`${id}_open`)) return; // half cock, the gate, the empties out: its own 0.4 s
       if (id === 'pair' && SAMPLES.pair_reload) {
         // Both loaded in one move: one file for all of it, taken back if he puts them away.
         laid = [sample('pair_reload')].filter(Boolean);
@@ -2442,7 +2536,13 @@ export function makeSound(opts = {}) {
         return;
       }
       // The repeater rolled over in the hands; its rounds and its lever are laid from the game's clock (ahead).
-      if (id === 'rifle' && sample('rifle_start')) return;
+      if (TUBE.has(id) && sample(`${id}_start`)) return;
+      if (id === 'quick' && bank.quick_open?.[0]) {
+        // It breaks open and throws them all out; the ring puts seven in with one push; shut.
+        const all = WEAPONS.quick.reload.time;
+        laid = [sample('quick_open'), sample('quick_ring', { land: land(g, all * WEAPONS.quick.reload.in[0]) }), sample('quick_shut', { land: land(g, all - 0.15) })].filter(Boolean);
+        return;
+      }
       const B = BREAK[id];
       if (B && SAMPLES[B.open]) {
         // Open (file k for k empty cases), the shells or the round in, shut, the hammers: each on its moment.
@@ -2492,7 +2592,7 @@ export function makeSound(opts = {}) {
         if (close?.cock) put(sample(close.cock, { land: at(m.cocked) }));
         return;
       }
-      if (BY_ROUND.has(id) || id === 'rifle') {
+      if (BY_ROUND.has(id) || TUBE.has(id)) {
         // Laid a moment ago, to seat now. If it was not (its file came in late, a long frame), it plays from here.
         const was = !!queued;
         queued = null;
@@ -2519,7 +2619,7 @@ export function makeSound(opts = {}) {
       if (BY_ROUND.has(ev.weapon) && (was || sample(`${ev.weapon}_gate`, { land: (peak) => (ev.broken ? 0 : small(g, 0, 0, peak)) }))) return;
       // The repeater's hand coming home was laid ahead; a reload in one move was laid whole at its start and has
       // sounded.
-      if (ev.weapon === 'rifle' && (was || ev.broken || sample('rifle_end'))) return;
+      if (TUBE.has(ev.weapon) && (was || ev.broken || sample(`${ev.weapon}_end`))) return;
       if (laid.length) {
         laid = [];
         return;
@@ -2549,6 +2649,8 @@ export function makeSound(opts = {}) {
         return;
       }
       if (ev.weapon === 'axe' && sample('axe_swing')) return;
+      const C = CLUB[ev.weapon];
+      if (C && sample(ev.blow ? C.two : C.one)) return;
       if (ev.blow && sample('heavy_swing')) return;
       const K = WEAPONS.knife;
       if (sample(ev.throw ? 'knife_throw' : 'knife_slash', { land: (peak) => Math.max(0, (ev.throw ? K.alt.at : K.primary.at) - peak) })) return;
@@ -2562,6 +2664,28 @@ export function makeSound(opts = {}) {
       laid = [sample('knife_draw', { land: (peak) => Math.max(0, KNIFE_NEXT - peak) })].filter(Boolean);
     },
     slash: (g, ev) => {
+      const C = CLUB[ev.weapon];
+      if (C && bank[C.man]?.[0]) {
+        const p = g.player;
+        const down = ev.weapon === 'anchor' && ev.blow;
+        if (down && !ev.extra) {
+          // Over his head and into the ground before him, whoever stood there.
+          const w = place(g, p.x - Math.sin(p.yaw) * 1.6, p.z - Math.cos(p.yaw) * 1.6, 16);
+          sample('anchor_slam', { gain: w.k, pan: w.pan });
+        }
+        if (ev.hit.kind === 'none' || ev.hit.mat === 'edge' || !ev.hit.point) return;
+        const w = place(g, ev.hit.point[0], ev.hit.point[2], C.reach);
+        const at = { gain: 0.4 + 0.6 * w.k, pan: w.pan };
+        if (ev.hit.kind === 'enemy' || ev.hit.kind === 'head') {
+          if (ev.extra || down) at.gain *= 0.6;
+          return void sample((ev.blow && C.caught) || C.man, at);
+        }
+        if (down) return;
+        const into = KNIFE_SOFT.has(ev.hit.mat) ? 'thud_dirt' : KNIFE_WOOD.has(ev.hit.mat) ? C.wood : C.stone;
+        if (into === 'anchor_slam') at.gain *= 0.7;
+        if (into === 'heavy_stone') at.gain *= C.soft;
+        return void sample(into, at);
+      }
       if (ev.weapon === 'axe' && ev.hit.kind !== 'none' && ev.hit.mat !== 'edge' && ev.hit.point) {
         const w = place(g, ev.hit.point[0], ev.hit.point[2], 8);
         const man = ev.hit.kind === 'enemy' || ev.hit.kind === 'head';
@@ -2721,6 +2845,7 @@ export function makeSound(opts = {}) {
       const e = g.enemies.find((o) => o.id === ev.id);
       const w = e ? place(g, e.x, e.z, 30) : { d: 0, pan: 0, k: 0.5 };
       const at = batch.shot ? late(w.d) : hitDelay(w.d);
+      bleeds(g, ev, at);
       // A bullet into a man and his grunt, from where he stands (Hank, SD). Loud on purpose: it says "you hit him".
       if (!sample('outlaw_hurt', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan })) noise({ at, dur: 0.08, gain: 0.3 * w.k + 0.05, type: 'bandpass', from: 900, to: 300, q: 1, pan: w.pan });
       // A ball to the head: on top of the hurt, started with it at the same place, not lined up by their peaks
@@ -2734,6 +2859,7 @@ export function makeSound(opts = {}) {
       // ended before he noticed has no cry: a grunt stopped short and his breath going out.
       // The head's sounds start with the death's own (Hank, SD: its crack sits just after the slap).
       const at = batch.shot ? late(w.d) : hitDelay(w.d);
+      bleeds(g, ev, at);
       const quiet = ev.unseen && sample('outlaw_died_quiet', { gain: 0.45 + 0.55 * w.k, pan: w.pan });
       if (!quiet) sample('outlaw_died', { at, gain: 0.45 + 0.55 * w.k, pan: w.pan });
       if (batch.head.has(ev.id)) headHit(g, w, batch.head.get(ev.id), false, quiet ? 0 : at);
@@ -2742,6 +2868,7 @@ export function makeSound(opts = {}) {
     spotted: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
       const w = e ? place(g, e.x, e.z, 30) : { pan: 0, k: 0.5 };
+      if (e && voices.spotted(g, e)) return;
       // His shout, from where he stands.
       if (sample('outlaw_spotted', { gain: 0.4 + 0.6 * w.k, pan: w.pan })) return;
       tone({ dur: 0.09, gain: 0.16, from: 520, to: 560, type: 'sawtooth', pan: w.pan });
@@ -2750,6 +2877,7 @@ export function makeSound(opts = {}) {
     alert: (g, ev) => {
       const e = g.enemies.find((o) => o.id === ev.id);
       const w = e ? place(g, e.x, e.z, 30) : { pan: 0, k: 0.5 };
+      if (e && voices.alert(g, e)) return;
       // A short "huh", quiet, from where he stands.
       if (sample('outlaw_alert', { gain: 0.4 + 0.6 * w.k, pan: w.pan })) return;
       tone({ dur: 0.16, gain: 0.08, from: 420, to: 470, type: 'triangle', pan: w.pan });
@@ -2917,6 +3045,16 @@ export function makeSound(opts = {}) {
     },
     /** It leaves his hand: the fuse burns until it goes off. */
     thrown: (g, ev) => {
+      if (ev.kind === 'rocket') {
+        // Off with a hiss and a whistle going away, or up into the sky; it stops when it bursts.
+        breakOff(spits, 0.04);
+        spits = null;
+        const there = (now) => {
+          const o = now.flying.find((f) => f.id === ev.id);
+          return o ? [o.x, o.y, o.z] : null;
+        };
+        if (carry(g, ev.up ? 'rocket_rise' : 'rocket_go', ev.up ? 30 : 20, there)) return;
+      }
       if (ev.kind === 'oil' && sample('oil_throw')) return;
       const w = place(g, ev.x, ev.z, 16);
       // His own stick (`stick`) leaves his hand at the ear; a wanted man's from where he stands.
@@ -2929,7 +3067,8 @@ export function makeSound(opts = {}) {
       noise({ dur: 2.2, gain: 0.1 * (0.4 + 0.6 * w.k), type: 'highpass', from: 3600, pan: w.pan });
       for (let i = 0; i < 14; i++) click(rnd() * 2.2, (0.03 + rnd() * 0.05) * (0.4 + 0.6 * w.k), 3000 + rnd() * 4000, w.pan);
     },
-    lit: () => {
+    lit: (g, ev) => {
+      if (ev.weapon === 'rocket' && (spits = sample('rocket_lit'))) return;
       if (!sample('dynamite_match')) noise({ dur: 0.4, gain: 0.14, type: 'bandpass', from: 2600, to: 4200, q: 0.8, attack: 0.02 });
     },
     // Lamp oil (src/sim/oil.js): it breaks, burns where it lies, and goes out.
@@ -2942,7 +3081,16 @@ export function makeSound(opts = {}) {
       const w = placed(g, [ev.x, ev.y, ev.z], 10);
       sample('oil_out', { gain: w.k, pan: w.pan });
     },
-    stickLaid: () => {
+    stickLaid: (g, ev) => {
+      if (ev.kind === 'rocket' && sample('rocket_stand')) {
+        // Its stick in the ground, the fuse caught, and it burns till it goes up.
+        sample('rocket_lit', { at: 0.28 });
+        carry(g, 'dynamite_fuse', 12, (now) => {
+          const o = now.flying.find((f) => f.id === ev.id);
+          return o && !o.up ? [o.x, o.y, o.z] : null;
+        }, 0.7, 0.5);
+        return;
+      }
       if (!sample('dynamite_lay')) sample('putdown_wood', { gain: 0.6 });
     },
     // The rope of the lasso: let go, round a man, round a post, on nothing.
@@ -2978,6 +3126,10 @@ export function makeSound(opts = {}) {
       if (man) carry(g, 'outlaw_dragged', 8, () => (man.alive && man.drag > 0 ? [man.x, man.y + 0.3, man.z] : null));
     },
     blast: (g, ev) => {
+      if (ev.kind === 'rocket') {
+        const far = placed(g, [ev.x, ev.y, ev.z], ev.up ? 60 : 30);
+        if (sample(ev.up ? 'rocket_sky' : 'rocket_burst', { gain: 0.3 + 0.7 * far.k, pan: far.pan })) return;
+      }
       const w = place(g, ev.x, ev.z, ev.kind === 'cask' ? 14 : 25);
       const gain = 0.35 + 0.65 * w.k;
       if (ev.kind === 'cask') return void (sample('boss_cask', { gain, pan: w.pan }) || sample('smash_barrel', { gain, pan: w.pan }));
@@ -3280,6 +3432,8 @@ export function makeSound(opts = {}) {
       batch.struck = false;
       batch.rang = false;
       batch.shot = false;
+      batch.cut.clear();
+      batch.dripped = false;
       batch.key = 1;
       for (const ev of events) {
         if (ev.type === 'enemyDied') batch.dead.add(ev.id);
@@ -3291,10 +3445,14 @@ export function makeSound(opts = {}) {
         if (ev.type === 'shot') batch.shot = true; // the player's own gun went off: what it hit is held clear of it
         // Who took it in the head, counted as the paint counts it (src/data/feel.js).
         const hits = ev.type === 'shot' ? ev.hits : ev.type === 'slash' ? [ev.hit] : ev.type === 'knifeHit' ? [ev] : null;
+        // Who bleeds: not from a broom; from a blade a little less than from a ball.
+        if (hits && ev.weapon !== 'broom') for (const h of hits) if (h.enemy) batch.cut.set(h.enemy, ev.type === 'shot' ? 1 : 0.7);
         if (hits) for (const id of headshots(hits)) batch.head.set(id, { point: hits.find((h) => h.enemy === id && h.kind === 'head').point, dir: ev.dir });
         if (ev.type === 'died') batch.died = true;
       }
+      seenG = g;
       for (const ev of events) PLAY[ev.type]?.(g, ev);
+      voices.onEvents(g, events);
     },
     /**
      * The air of the place. Hank, SD's bed for the time of day where there is one (`street_golden`: one file,
@@ -3343,6 +3501,7 @@ export function makeSound(opts = {}) {
       wind = { src, lfo, g };
     },
     hush() {
+      voices.clear();
       air = null;
       wheels = null;
       carryStop();

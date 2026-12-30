@@ -498,6 +498,7 @@ export default {
     { kind: 'tonic', at: [-19.5, 41] },
     { kind: 'ammo-revolver', at: [-19.5, 35.5] },
     { kind: 'ammo-revolver', at: [4.4, 27.6] },
+    { kind: 'weapon-broom', at: [4.4, 26.4] },
     { kind: 'tonic', at: [-16, 18.6] },
     { kind: 'ammo-revolver', at: [-19.5, 25] },
     { kind: 'weapon-rifle', at: [13.4, 22.0], y: 0.12 }, // in the sheriff's office

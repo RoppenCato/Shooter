@@ -27,19 +27,20 @@ function noise(g, x, z, r) {
   if (!g.noise || g.noise.step !== g.step || g.noise.r < r) g.noise = { x, z, r, step: g.step };
 }
 
-/**
- * A cut. The man within reach who stands nearest the middle of the look is struck; with nobody there, the glass,
- * the bottle or the thing the blade meets. A cut is a cut: it does the same high or low (looking level he would
- * always cut at the head). api.strike(enemy, damage, head, quiet, unseen) → killed is the game's.
- * Returns a hit in the shape of a ball's: { kind: 'none' | 'world' | 'enemy' | 'head', point, ... }.
- */
-export function slash(g, origin, dir, W, spec, events, api) {
+/** A stroke with a broom or an anchor sends a man who stays on his feet a step back (src/sim/enemies.js moves him). */
+function push(e, x, z, speed) {
+  if (e.fight || e.peaceful) return;
+  const d = Math.hypot(e.x - x, e.z - z) || 1;
+  e.shove = { t: 0.22, vx: ((e.x - x) / d) * speed, vz: ((e.z - z) / d) * speed };
+}
+
+/** The men within reach of a stroke and within its arc, the one nearest the middle of the look first: [{ e, at }]. */
+function before(g, origin, dir, spec) {
   const [ox, oy, oz] = origin;
   const [dx, dy, dz] = dir;
   const level = Math.hypot(dx, dz) || 1e-6;
-  let who = null;
-  let best = Math.cos((spec.arc * Math.PI) / 180);
-  let at = null;
+  const least = Math.cos((spec.arc * Math.PI) / 180);
+  const men = [];
   for (const e of g.enemies) {
     if (!e.alive || e.hid) continue;
     const fx = e.x - ox;
@@ -52,21 +53,54 @@ export function slash(g, origin, dir, W, spec, events, api) {
     const d = Math.hypot(flat, fy) || 1e-6;
     if (d - B.bodyHalf > spec.reach) continue;
     const dot = (fx * dx + fy * dy + fz * dz) / d;
-    if (dot < best) continue;
+    if (dot < least) continue;
     if (!clearLine(g.world, ox, oy, oz, e.x, ty, e.z)) continue;
-    best = dot;
-    who = e;
     const k = Math.max(0, flat - B.bodyHalf) / (flat || 1);
-    at = [ox + fx * k, ty, oz + fz * k];
+    men.push({ e, dot, at: [ox + fx * k, ty, oz + fz * k] });
   }
-  if (who) {
+  return men.sort((a, b) => b.dot - a.dot);
+}
+
+/** The anchor comes down: everybody within its ring, on his floor and with no wall between, whichever way he looks. */
+function round(g, origin, spec) {
+  const [ox, , oz] = origin;
+  const p = g.player;
+  const men = [];
+  for (const e of g.enemies) {
+    if (!e.alive || e.hid || Math.abs(e.y - p.y) > 1.2) continue;
+    const d = Math.hypot(e.x - ox, e.z - oz);
+    if (d > spec.ring || !clearLine(g.world, ox, p.y + 0.6, oz, e.x, e.y + 0.6, e.z)) continue;
+    const k = Math.max(0, d - B.bodyHalf) / (d || 1);
+    men.push({ e, dot: -d, at: [ox + (e.x - ox) * k, e.y + 0.8, oz + (e.z - oz) * k] });
+  }
+  return men.sort((a, b) => b.dot - a.dot);
+}
+
+/**
+ * A cut, a stab, a sweep. The man within reach who stands nearest the middle of the look is struck, or all of them (`spec.all`,
+ * `spec.ring`: then the others are in `more`); with nobody there, the glass, the bottle or the thing the blade meets. A cut is a
+ * cut: it does the same high or low (looking level he would always cut at the head). What a man who lives does then: `down` seconds
+ * on the ground, drawn here (`drag`) or thrown back (`shove`). api.strike(enemy, damage, head, quiet, unseen) → killed is the game's.
+ * Returns a hit in the shape of a ball's: { kind: 'none' | 'world' | 'enemy' | 'head', point, ..., more: [hits] }.
+ */
+export function slash(g, origin, dir, W, spec, events, api) {
+  const [ox, oy, oz] = origin;
+  const [dx, dy, dz] = dir;
+  if (spec.noise) noise(g, ox, oz, spec.noise);
+  const men = spec.ring ? round(g, origin, spec) : before(g, origin, dir, spec);
+  const hits = (spec.all || spec.ring ? men : men.slice(0, 1)).map(({ e, at }) => {
     // A man on the ground is as easy as one who looks the other way.
-    const easy = who.wasUnaware || who.down > 0;
+    const easy = e.wasUnaware || e.down > 0;
     const damage = spec.damage * (easy ? spec.ambush : 1);
-    const killed = api.strike(who, damage, false, true, easy);
-    if (!killed && spec.down) api.trip(who, spec.down);
-    return { kind: 'enemy', point: at, enemy: who.id, killed, damage };
-  }
+    const killed = api.strike(e, damage, false, true, easy);
+    if (!killed && spec.down) api.trip(e, spec.down, spec.drag ?? (spec.shove ? -spec.shove : undefined), spec.near);
+    else if (!killed && spec.shove) push(e, ox, oz, spec.shove);
+    return { kind: 'enemy', point: at, enemy: e.id, killed, damage };
+  });
+  // A stroke that takes everybody before him goes on into the things among them.
+  if (hits.length && !spec.ring && !(spec.all && spec.things > 100)) return hits.length > 1 ? { ...hits[0], more: hits.slice(1) } : hits[0];
+  if (spec.ring || hits.length) for (const t of g.things) if (t.alive && !t.held && Math.abs(t.y - g.player.y) < 1.2 && Math.hypot(t.x - ox, t.z - oz) < (spec.ring ?? spec.reach) * 0.75 && (spec.ring || (t.x - ox) * dx + (t.z - oz) * dz > 0)) damageThing(g, t, spec.things, events, api, 'cut', [t.x, t.y + t.h / 2, t.z]);
+  if (hits.length) return hits.length > 1 ? { ...hits[0], more: hits.slice(1) } : hits[0];
   const wall = raycast(g.world, ox, oy, oz, dx, dy, dz, spec.reach);
   // A drift is struck as high as it once lay: half dug away, a blow over its top still goes into it.
   const deep = spec.digs ? driftBefore(g, ox, oy, oz, dx, dy, dz, wall && wall.box.fall !== 'snow' ? wall.t + 0.05 : spec.reach + 0.8) : null; // (its soft foot lies nearer than its middle)

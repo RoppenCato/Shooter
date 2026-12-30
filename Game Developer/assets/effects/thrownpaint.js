@@ -214,7 +214,7 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
     // one stray ball of a scattergun in the hat is no headshot: it is when half of them struck there, or when that ball killed him
     for (const m of men.values()) if (m.heads && (m.sure || m.heads * 2 >= m.n)) { m.kind = m.kind === 'kill' ? 'head' : 'headHit'; m.point = m.head; }
     for (const m of men.values()) { blood(m.kind, m.point, dir, eye, 1 + (m.n - 1) * 0.12); if (!top || RANK[m.kind] > RANK[top]) top = m.kind; }
-    return top ? { kind: top, ...FEEL[top] } : null;
+    return top ? { kind: top, men, ...FEEL[top] } : null; // men: who was struck, how and where (Wade, GD, 2026-12-30)
   }
 
   function dust(point, n = 5, size = 0.45) { const p = vec(point), l = light(p.x, p.y + 0.3, p.z); for (let i = 0; i < n; i++) { const w = size * r2(0.8, 1.2); card({ cell: 'smoke', p: p.clone().add(V(r2(-0.45, 0.45), 0.08, r2(-0.45, 0.45))), v: V(r2(-1.2, 1.2), r2(0.2, 0.9), r2(-1.2, 1.2)), drag: 3, w, h: w, roll: turn(), life: r2(1, 1.7), grow: swell(0.5, 2.3), alpha: (u) => 0.5 * clamp(u * 12) * (1 - u) ** 1.3, tint: [l[0] * 0.86, l[1] * 0.68, l[2] * 0.44], layer: 4 }); } }
@@ -243,6 +243,7 @@ export function makeThrownPaint(scene, { map, cells, ray, light = () => [1, 1, 1
   }
   return {
     shot, struck, blood, fell, dust, update,
+    card, mark, floorAt, light, // for the blood that goes on out of the wound (Wade, GD, 2026-12-30: src/view/bleed.js)
     /** The level's haze, for the paint in the air, and how much sky a spot sees, for the marks. */
     setAir(colour, density, sky = null) { uniforms.uFog.value.set(colour); uniforms.uDensity.value = density; probe = sky; },
     clear() { cards = []; growing = []; mPos.fill(0); mGeo.attributes.position.needsUpdate = true; geo.instanceCount = 0; mesh.visible = false; },

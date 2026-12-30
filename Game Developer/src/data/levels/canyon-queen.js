@@ -499,7 +499,7 @@ export default {
     { kind: 'ammo-revolver', at: [-5.4, 21.4] },
     { kind: 'tonic', at: [13.0, -20.6] }, // behind the barrels on the drive
     { kind: 'tonic', in: 'gate', at: [-2.4, 1.0], y: UNDER.floor },
-    { kind: 'ammo-revolver', in: 'gate', at: [-1.4, 2.2], y: UNDER.floor }, // the gatekeeper's own: whoever has got here has shot a good deal
+    { kind: 'weapon-marshal', in: 'gate', at: [-1.4, 2.2], y: UNDER.floor }, // the gatekeeper's own, and its rounds: whoever has got here has shot a good deal
     { kind: 'ammo-revolver', at: [15.4, -25.0] }, // at the veranda's foot
     { kind: 'ammo-revolver', at: [-12.5, -19.5] },
     { kind: 'ammo-shotgun', in: 'stable', at: [4.2, -3.4], y: UNDER.floor },

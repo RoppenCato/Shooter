@@ -19,6 +19,37 @@ import harpoon from '../../assets/models/harpoon/harpoon.json';
 
 export const ARMS = { rifle, shotgun, sawnoff, longrifle, knife, heavy, pair, derringer, dynamite, lasso, axe, oil, harpoon };
 
+/** The nine of 2026-12-30 wait for models of their own: whose hands each one borrows until then (src/view/borrowed.js; mine). */
+export const BORROWED = { quick: 'heavy', marshal: 'heavy', nine: 'heavy', thirty: 'rifle', broom: 'axe', hayfork: 'axe', hook: 'axe', anchor: 'axe', rocket: 'axe' };
+
+/** `cut`: { clip: how many times its length it is played in }; `hold`: held otherwise. The moments inside a clip follow it. */
+function borrow(id, { cut = {}, hold = null, joined = null } = {}) {
+  const A = ARMS[BORROWED[id]];
+  const B = { ...A, clips: { ...A.clips }, moments: { ...A.moments }, hold: hold ?? A.hold };
+  for (const [name, k] of Object.entries(cut)) {
+    B.clips[name] = { ...A.clips[name], seconds: A.clips[name].seconds * k };
+    B.moments[name] = Object.fromEntries(Object.entries(A.moments[name] ?? {}).map(([m, t]) => [m, t * k]));
+  }
+  if (joined) {
+    // A reload in one move out of three clips: the gate, the rounds in, and home.
+    const [a, b, c] = joined.map((n) => A.clips[n].seconds);
+    B.joined = joined;
+    B.clips.reload = { seconds: a + b + c, loops: false };
+    B.moments.reload = { open: A.moments.reloadStart.gate, in: a + A.moments.reloadLast.seat, shut: a + b + A.moments.reloadEnd.shut, cocked: a + b + A.moments.reloadEnd.cocked };
+  }
+  ARMS[id] = B;
+}
+const EYE = { at: [0, -0.09, -0.36], turn: [0.012, 0, 0] }; // a revolver at the eye
+borrow('quick', { cut: { fire: 0.4, dry: 0.6, draw: 0.7 }, hold: { ...heavy.hold, aim: EYE }, joined: ['reloadStart', 'reloadLast', 'reloadEnd'] });
+borrow('marshal', { cut: { fire: 0.8 }, hold: { ...heavy.hold, aim: EYE } });
+borrow('nine', { cut: { fire: 0.5 } });
+borrow('thirty', { cut: { fire: 0.5 } });
+borrow('broom', { hold: { at: [0.2, -0.22, -0.46], turn: [0.62, 0.3, 0.2] } });
+borrow('hayfork', { hold: { at: [0.2, -0.2, -0.4], turn: [0.16, 0.16, 0] } });
+borrow('hook', {});
+borrow('anchor', { hold: { at: [0.24, -0.23, -0.5], turn: [0.72, 0.22, 0] } });
+borrow('rocket', { hold: { at: [0.2, -0.24, -0.46], turn: [1.05, 0.1, 0.25] } });
+
 /**
  * A reload done in one move (the coach gun, the sawn-off, the scoped rifle, the lady's pistol): which clip plays when `missing`
  * rounds can go in, and when each thing in it happens, in seconds, when the whole reload takes `time`.

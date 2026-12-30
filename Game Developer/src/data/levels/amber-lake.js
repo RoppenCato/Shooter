@@ -471,6 +471,7 @@ export default {
     { kind: 'ammo-revolver', at: [-87.4, -45.2], y: L },
     { kind: 'ammo-revolver', in: 'home2', at: [-2.2, 1.6], y: 0.3 },
     { kind: 'ammo-revolver', at: [-87.6, -20.4], y: L },
+    { kind: 'weapon-hayfork', at: [-87.6, -19.0], y: L },
     { kind: 'ammo-revolver', in: 'home5', at: [2.4, -1.2], y: 0.3 },
     { kind: 'ammo-revolver', in: 'bakery', at: [1.6, 2.4], y: 0.3 },
     { kind: 'ammo-revolver', in: 'inn', at: [0.8, 0.4], y: 0.3 },

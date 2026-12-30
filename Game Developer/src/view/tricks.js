@@ -68,7 +68,7 @@ export function makePair(root, clips) {
 }
 
 /** The fire on the fuse, as in Virgil, AD's film: three stars one in the other, another shape 24 times a second. */
-function makeSpark() {
+export function makeSpark() {
   const g = new THREE.Group();
   for (const [colour, r] of [['#ff9a1f', 0.026], ['#ffd23c', 0.018], ['#fff6da', 0.0095]]) {
     const s = new THREE.Shape();

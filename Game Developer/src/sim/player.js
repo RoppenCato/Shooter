@@ -60,6 +60,8 @@ export function makePlayer(spawn) {
     over: null, // he climbs over an edge: { y (its height), dx, dz (which way), t }
     leap: false, // he let go of one and flies: he falls slower until his feet are down
     offSwing: 0, // seconds until he can take hold of one again
+    weigh: 0, // the part of his speed that what he has in his hands takes (the anchor)
+    rush: null, // he runs at somebody with the hayfork: { t (seconds left), speed, dx, dz }
     lantern: false, // the lantern on his belt burns (src/sim/night.js)
     gutter: 0, // seconds it is blown out
   };
@@ -145,7 +147,7 @@ export function stepPlayer(world, p, input, dt, events) {
   // he jumped with and cannot begin one.
   p.sprinting = !!input.sprint && f > 0.3 && !p.crouching && !p.swim && !p.burden && p.aimSlow < 0.05 && !(p.snared > 0) && (p.onGround || p.sprinting);
   let top = p.crouching ? P.crouchSpeed : p.sprinting ? P.sprintSpeed : P.runSpeed;
-  top *= (1 - p.aimSlow) * (1 - p.burden);
+  top *= (1 - p.aimSlow) * (1 - p.burden) * (1 - p.weigh);
   if (p.snared > 0) top = 0; // a trap holds his leg
   if (p.swim) top = Math.min(top, P.swimSpeed);
   else if (p.wet > 0.15) top *= 1 - P.wadeSlow * Math.min(1, p.wet / P.swimDepth);
@@ -163,6 +165,14 @@ export function stepPlayer(world, p, input, dt, events) {
   }
   p.vx += ax;
   p.vz += az;
+  if (p.rush) {
+    p.rush.t -= dt;
+    if (p.rush.t <= 0 || !p.onGround || p.swim || p.ladder || p.snared > 0) p.rush = null;
+    else {
+      p.vx = p.rush.dx * p.rush.speed;
+      p.vz = p.rush.dz * p.rush.speed;
+    }
+  }
 
   // Jumping: a press a moment before landing still counts, and so does one a moment after walking off an edge.
   p.jumpBuf = input.jump && !p.swim && !(p.snared > 0) ? P.jumpBuffer : Math.max(0, p.jumpBuf - dt);

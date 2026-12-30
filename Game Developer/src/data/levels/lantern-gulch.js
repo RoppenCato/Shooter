@@ -286,7 +286,7 @@ export default {
     { kind: 'weapon-lasso', at: [-5, 14] }, // left on the first rock: there are two men on the ledges ahead
     { kind: 'ammo-rifle', at: [-12.8, -14.4] },
     { kind: 'tonic', at: [8.6, 6] },
-    { kind: 'ammo-revolver', at: [-2, -6.6] },
+    { kind: 'weapon-quick', at: [-2, -6.6] }, // the first camp's, with its rounds
     { kind: 'ammo-shotgun', at: [11, -11] },
     { kind: 'tonic', at: [-8.5, -26.5] },
     { kind: 'weapon-dynamite', at: [4.4, -19] }, // by the camp's crates: Varn's

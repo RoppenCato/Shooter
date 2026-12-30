@@ -14,19 +14,23 @@
 
 /** What the guns are loaded with. `max`: the most spare ones he can carry of the kind. */
 export const AMMO = {
-  rounds: { name: 'Rounds', max: 96 }, // the six-shooter, the pair, the lady's pistol and the repeater: one round for all, as many carried it in 1880
+  rounds: { name: 'Rounds', max: 120 }, // every pistol but the heavy one, the repeater and the thirty-shot: one round for all, as many carried it in 1880 (96 until the thirty-shot came, 2026-12-30)
   shells: { name: 'Shells', max: 30 }, // both shotguns
   big: { name: 'Heavy rounds', max: 24 }, // the scoped rifle and the heavy revolver
   sticks: { name: 'Dynamite', max: 0 }, // each stick is in his hand or his belt: there are no spare ones beside `mag`
   oil: { name: 'Lamp oil', max: 0 }, // as the sticks: every bottle hangs on his belt
   harpoons: { name: 'Harpoons', max: 14 }, // the boatmen's gun
+  rockets: { name: 'Fireworks', max: 0 }, // as the sticks
   knife: { name: 'Bowie knife', max: 0 },
 };
 
-/** What everybody starts with, and always has: the knife on 1 and the six-shooter on 2 (Robin, 2026-12-27). */
+/** What everybody starts with, and always has: the knife on 1 and the six-shooter on 2 (Robin, 2026-12-27; "as base", 2026-12-30). */
 export const START_GUNS = ['knife', 'revolver'];
-/** How many he takes along from the ranch beside the knife ("mine"). What he finds in the level comes on top. */
-export const CARRY = 4;
+/**
+ * How many places his bar has: the keys 1 to 9 (Robin, 2026-12-30: "a big bar at the bottom with numbers 1-9 where you can add
+ * weapons"). He fills them as he likes before a level. What he finds there takes the first free one, or comes after the nine.
+ */
+export const CARRY = 9;
 
 export const WEAPONS = {
   revolver: {
@@ -330,6 +334,192 @@ export const WEAPONS = {
 };
 
 /**
+ * Nine more (Robin, 2026-12-30: "We need more pistols and guns that handle a little different but similiar. Right now i end up just
+ * using the normal pistol as it feels most efficient. ... different types of pistol that has more/less rounds but do more/less damage
+ * and feels a bit different. Rifle with more rounds. Outlaws has one with 30 rounds for example. Different melee weapon, knife, broom,
+ * haythingie, hook, anchor ... Cool with some unusual weapons."). Which they are, what they do and every number is "mine".
+ * The six-shooter stays good at everything; each of the pistols is better at one thing and worse at another:
+ *   the quick one    seven light balls as fast as the finger goes, and all seven loaded at once
+ *   the long one     one ball to a rifleman, two to anybody, and true at forty metres; slow
+ *   the nine-shooter nine rounds, and a barrel of shot under them for whoever comes close
+ */
+Object.assign(WEAPONS, {
+  quick: {
+    id: 'quick',
+    name: 'Quick revolver',
+    ammo: 'rounds',
+    mag: 7,
+    startReserve: 21,
+    primary: { interval: 0.18, pellets: 1, damage: 24, spread: 1.3, aimedSpread: 0.45, bloom: 0.7, kick: 1.4 },
+    alt: { mode: 'aim', time: 0.12, zoom: 0.74, moveFactor: 0.7 },
+    moveSpread: 0.9,
+    bloomRecover: 7,
+    // It breaks open, throws out what is in it, and a ring puts all seven in with one move (`all`: a tap fills it).
+    reload: { style: 'break', time: 1.3, in: [0.544, 0.544, 0.544, 0.544, 0.544, 0.544, 0.544], all: true },
+    head: 2.2,
+    falloff: [14, 40, 0.4],
+    range: 110,
+    noise: 38,
+    draw: 0.2,
+  },
+  marshal: {
+    id: 'marshal',
+    name: 'Long revolver',
+    ammo: 'rounds',
+    mag: 6,
+    startReserve: 18,
+    primary: { interval: 0.55, pellets: 1, damage: 52, spread: 1.1, aimedSpread: 0.12, bloom: 0.9, kick: 3.6 },
+    alt: { mode: 'aim', time: 0.16, zoom: 0.6, moveFactor: 0.6 },
+    moveSpread: 2,
+    bloomRecover: 5,
+    reload: { style: 'rounds', start: 0.45, round: 0.34, end: 0.44 },
+    head: 2.6,
+    falloff: [42, 100, 0.6],
+    range: 180,
+    noise: 52,
+    draw: 0.42,
+  },
+  nine: {
+    id: 'nine',
+    name: 'Nine-shooter',
+    ammo: 'rounds',
+    mag: 9,
+    startReserve: 18,
+    primary: { interval: 0.3, pellets: 1, damage: 27, spread: 1, bloom: 0.7, kick: 1.9 },
+    // Mouse 2: the barrel under the cylinder, loaded with shot. One shell of the shotguns' each time; his thumb puts the next one
+    // in while he shoots on (`again` seconds).
+    alt: { mode: 'under', ammo: 'shells', interval: 0.45, again: 1.9, pellets: 9, damage: 11, spread: 6, bloom: 1, kick: 6, falloff: [6, 20, 0.15], startReserve: 4 },
+    moveSpread: 1.4,
+    bloomRecover: 6,
+    reload: { style: 'rounds', start: 0.45, round: 0.26, end: 0.44 },
+    head: 2.4,
+    falloff: [20, 55, 0.5],
+    range: 130,
+    noise: 46,
+    draw: 0.36,
+  },
+  // The rifle for many: thirty rounds under the barrel. Each does less than the repeater's, and it takes an age to load.
+  thirty: {
+    id: 'thirty',
+    name: 'Thirty-shot',
+    ammo: 'rounds',
+    mag: 30,
+    startReserve: 30,
+    primary: { interval: 0.3, pellets: 1, damage: 34, spread: 2.1, aimedSpread: 0.35, bloom: 0.55, kick: 1.9 },
+    alt: { mode: 'aim', time: 0.2, zoom: 0.66, moveFactor: 0.45 },
+    moveSpread: 2.6,
+    bloomRecover: 4,
+    reload: { style: 'rounds', start: 0.55, round: 0.48, end: 0.34, by: 3 }, // three at a time
+    head: 2,
+    falloff: [45, 110, 0.5],
+    range: 200,
+    noise: 52,
+    draw: 0.52,
+  },
+  // Hand to hand (`hand: 'club'`; `arc`: how wide, in degrees to each side; `all`: everybody in it is struck).
+  broom: {
+    id: 'broom',
+    name: 'Broom',
+    ammo: null,
+    mag: 1,
+    startReserve: 0,
+    hand: 'club',
+    // A wide sweep: it hurts little and pushes back everybody before him.
+    primary: { interval: 0.5, at: 0.16, pellets: 1, damage: 26, reach: 2.4, arc: 72, all: true, shove: 4, ambush: 2.5, things: 40, spread: 0, bloom: 0, kick: 0 },
+    // Low, at their legs: whoever it meets lies there.
+    alt: { mode: 'legs', interval: 0.95, at: 0.22, damage: 8, reach: 2.4, arc: 60, all: true, ambush: 1, things: 30, down: 2.6, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1.2,
+    falloff: [2, 3, 1],
+    range: 2.4,
+    noise: 0,
+    draw: 0.32,
+  },
+  hayfork: {
+    id: 'hayfork',
+    name: 'Hayfork',
+    ammo: null,
+    mag: 1,
+    startReserve: 0,
+    hand: 'club',
+    primary: { interval: 0.62, at: 0.16, pellets: 1, damage: 64, reach: 3, arc: 15, ambush: 4, things: 70, spread: 0, bloom: 0, kick: 0 },
+    // He runs at them with it: `rush` metres a second for `time` seconds, and it lands on the way.
+    alt: { mode: 'charge', interval: 1.1, at: 0.3, damage: 110, reach: 3, arc: 26, ambush: 2, things: 140, down: 2, shove: 5, rush: 11.5, time: 0.34, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1.2,
+    falloff: [2, 3, 1],
+    range: 3,
+    noise: 0,
+    draw: 0.4,
+  },
+  hook: {
+    id: 'hook',
+    name: 'Meat hook',
+    ammo: null,
+    mag: 1,
+    startReserve: 0,
+    hand: 'club',
+    primary: { interval: 0.34, at: 0.1, pellets: 1, damage: 40, reach: 1.8, arc: 34, ambush: 4, things: 60, spread: 0, bloom: 0, kick: 0 },
+    // It catches a man a step away and pulls him down before his feet.
+    alt: { mode: 'drag', interval: 0.8, at: 0.18, damage: 20, reach: 3.3, arc: 24, ambush: 1.5, things: 30, down: 1.8, drag: 6, near: 1.1, spread: 0, bloom: 0, kick: 0 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1.5,
+    falloff: [2, 3, 1],
+    range: 1.8,
+    noise: 0,
+    draw: 0.26,
+  },
+  anchor: {
+    id: 'anchor',
+    name: 'Anchor',
+    ammo: null,
+    mag: 1,
+    startReserve: 0,
+    hand: 'club',
+    // All the way round with it: nobody gets up from it, and hardly a thing stands it.
+    primary: { interval: 1.25, at: 0.38, pellets: 1, damage: 170, reach: 2.6, arc: 52, all: true, ambush: 1.5, things: 400, digs: true, down: 2, shove: 7, spread: 0, bloom: 0, kick: 2 },
+    // Over his head and into the ground: everybody within `ring` metres is thrown off his feet. It is heard.
+    alt: { mode: 'slam', interval: 1.7, at: 0.55, damage: 60, reach: 2.4, arc: 40, ring: 3.8, ambush: 1, things: 300, digs: true, down: 2.8, shove: 4, noise: 22, spread: 0, bloom: 0, kick: 6 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1,
+    falloff: [2, 3, 1],
+    range: 2.6,
+    noise: 0,
+    draw: 0.6,
+    heavy: 0.16, // the part of his speed it takes while it is in his hand
+  },
+  // Fireworks, from the circus. Mouse 1 shoots one from the hand: it bursts on what it meets, or when it has burnt out. Mouse 2
+  // stands one in the ground: it goes up by itself, and the men go to see what that was.
+  rocket: {
+    id: 'rocket',
+    name: 'Fireworks',
+    ammo: 'rockets',
+    mag: 5,
+    start: 3,
+    startReserve: 0,
+    hand: 'rocket', // src/sim/rockets.js
+    primary: { interval: 0.8, pellets: 1, damage: 0, spread: 0, bloom: 0, kick: 1.5, at: 0.34, speed: 30 },
+    alt: { mode: 'light', interval: 0.7, damage: 0, spread: 0, bloom: 0, kick: 0, wait: 2 },
+    moveSpread: 0,
+    bloomRecover: 8,
+    reload: { style: 'none' },
+    head: 1,
+    falloff: [2, 3, 1],
+    range: 40,
+    noise: 0,
+    draw: 0.35,
+  },
+});
+
+/**
  * Oil that burns on the floor ("mine"): how wide, how long; what it costs a man it breaks on (`first`) and one who stands in it,
  * each `every` seconds; the player; the things. A gunman who stays in it is down in about a second and a half.
  */
@@ -401,6 +591,15 @@ export const BEAT = {
     axe: { primary: 0.6, alt: 0.75, draw: 0.45 },
     oil: { primary: 0.75, alt: 0.6, draw: 0.3 },
     harpoon: { primary: 0.45, alt: 0.75, draw: 0.45, reload: { time: 1.5 } },
+    quick: { primary: 0.15, aim: 0.15, draw: 0.15, reload: { time: 1.35 } },
+    marshal: { primary: 0.6, aim: 0.15, draw: 0.45, reload: { start: 0.45, round: 0.3, end: 0.45 } },
+    nine: { primary: 0.3, alt: 0.45, draw: 0.3, reload: { start: 0.45, round: 0.3, end: 0.45 } },
+    thirty: { primary: 0.3, aim: 0.15, draw: 0.45, reload: { start: 0.6, round: 0.45, end: 0.3 } },
+    broom: { primary: 0.45, alt: 0.9, draw: 0.3 },
+    hayfork: { primary: 0.6, alt: 1.05, draw: 0.45 },
+    hook: { primary: 0.3, alt: 0.75, draw: 0.3 },
+    anchor: { primary: 1.2, alt: 1.65, draw: 0.6 },
+    rocket: { primary: 0.75, alt: 0.75, draw: 0.3 },
   },
 };
 
@@ -409,8 +608,16 @@ export function isHeld(W) {
   return W.alt.mode === 'aim' || W.alt.mode === 'hide';
 }
 
-/** Every weapon, in the order the lists of the game show them. */
-export const WEAPON_ORDER = ['knife', 'revolver', 'pair', 'heavy', 'derringer', 'rifle', 'longrifle', 'shotgun', 'sawnoff', 'dynamite', 'oil', 'lasso', 'axe', 'harpoon'];
+/** Every weapon by its kind, as the page where he chooses them shows it (Robin, 2026-12-30: "sorted after type of weapon in columns"). */
+export const WEAPON_KINDS = [
+  { id: 'hands', name: 'Hand to hand', of: ['knife', 'hook', 'axe', 'broom', 'hayfork', 'anchor'] },
+  { id: 'pistols', name: 'Pistols', of: ['revolver', 'quick', 'nine', 'marshal', 'heavy', 'pair', 'derringer'] },
+  { id: 'rifles', name: 'Rifles', of: ['rifle', 'thirty', 'longrifle'] },
+  { id: 'shotguns', name: 'Shotguns', of: ['shotgun', 'sawnoff'] },
+  { id: 'odd', name: 'Odd ones', of: ['dynamite', 'oil', 'rocket', 'lasso', 'harpoon'] },
+];
+/** The same in one row. */
+export const WEAPON_ORDER = WEAPON_KINDS.flatMap((k) => k.of);
 
 /** The same guns with their times on the beat. Nothing but the times differs. */
 export const WEAPONS_BEAT = Object.fromEntries(

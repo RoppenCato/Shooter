@@ -20,6 +20,7 @@ const TRIES = 25;
 const WAYS = [
   ['knife', 'cut'], ['knife', 'alt'], ['axe', 'cut'], ['derringer', 'fire'], ['revolver', 'fire'], ['revolver', 'alt'], ['pair', 'fire'], ['pair', 'both'], ['heavy', 'fire'],
   ['rifle', 'fire'], ['rifle', 'aim'], ['longrifle', 'fire'], ['longrifle', 'aim'], ['shotgun', 'fire'], ['shotgun', 'alt'], ['sawnoff', 'fire'], ['sawnoff', 'alt'], ['harpoon', 'fire'],
+  ['quick', 'fire'], ['quick', 'aim'], ['nine', 'fire'], ['nine', 'alt'], ['marshal', 'fire'], ['marshal', 'aim'], ['thirty', 'fire'], ['thirty', 'aim'], ['broom', 'cut'], ['hayfork', 'cut'], ['hook', 'cut'], ['anchor', 'cut'],
 ];
 const data = (far) => ({ id: 'guns', name: 'guns', bounds: [-40, -80, 40, 20], spawn: { at: [0, 0], yaw: 0 }, goal: { type: 'all' }, enemies: [{ id: 'man', type: 'gunman', at: [0, -far], face: 0 }] });
 const levels = FAR.map((f) => {

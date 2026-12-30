@@ -166,9 +166,14 @@ the one the mouse or the arrow keys stand on turns blue and gold, and Enter pres
   streamline it."; how is mine). Every board says where it leads, and none leads to the ranch but the one that says so. **The title**: "Play" goes straight to the next level (under it its name and its wanted
   man), or "Go on" when he left a level halfway (it goes on from the last safe place; `parked` in `main.js`, while the page is open); "Levels"; "Your ranch"; "Settings"; "How to play".
   **At the ranch**: "Stay here", "Settings", "How to play", "Main menu". **In a level**: "Keep playing", "Start again", "Settings", "How to play", "Main menu". **After a level**: "Home to the ranch", "Next level",
-  "Main menu". **Fallen**: "Get up", "From the start", "Main menu". A picked level opens "Your belt" when he owns more than two weapons, its "Ride out" starts it and its "Back" goes to where he came from.
-  At the ranch E at the board opens the levels. The rack in his house opens the same page with "That will do". The page (`belt` in `menu.js`, the words in `weapon-words.js`): his weapons
-  as planks, the ones that go along with their key; beside them what the one under the mouse does and which guns it shares rounds with.
+  "Main menu". **Fallen**: "Get up", "From the start", "Main menu". A picked level opens "Choose your weapons" (below), and its "Ride out" starts it at once.
+  At the ranch E at the board opens the levels. The rack in his house opens the same page with "That will do".
+- **Choose your weapons** (`weapon-page.js`, `weapon-cards.js`, the words in `weapon-words.js`; Robin, 2026-12-30: "a big bar at the bottom with numbers 1-9 ... the weapons as cards above with descriptions ... Then you drag
+  the cards down to the bar ... sorted after type of weapon in columns"; the look is mine). Every weapon he has found is a card with its picture, its name, what it holds and what both buttons do, in a column for its kind;
+  what he has not found is a pale card that says in which level it lies. A card is dragged to a place in the bar, from place to place (they change), and off it; a click puts it on the next free place or takes it off; a number key puts the
+  card under the mouse there. It opens with what he took last. The pictures are `assets/menu/weapons/<id>.webp`, drawn from the game's own models by `tools/cards.mjs`.
+- **A level just starts** (Robin, 2026-12-30: "When you choose a level it should just start, it shouldnt go to a menu"): the cloth, "Saddling up", and he stands there. `input.lock` asks for the mouse first and then the whole
+  screen, and asks again for four seconds when the browser says no; only then "Click to play" stands there.
 - **The pages** (`menu.js`): the title, the place itself behind it (`front` in the level; the eye looks half a screen past the thing, so it stands
   beside the boards); the levels, with the picked one's wanted board; settings; how to play; the pause, with a board of how it stands; "Paid in
   full"; "Here lies a stranger".
@@ -179,8 +184,8 @@ to be done, the stars, how many outlaws. In a level with parts it says one part 
 The pause lists the hints too. After a fall in a level with parts, "Get up" goes on from the last kept place and "From the start" begins again (`main.js`, `kept`:
 in memory only, a closed page loses it). The two lower corners are one shape turned round: a big number, beside it its name over what is left
 (health and its bar, red from 30 down; the gun and its rounds one by one). "Crouched" stands in the word's place; the keys he carries
-stand over it. When he changes guns, and for five seconds as a level begins, **his guns stand in a list over the corner, each with its key**, the one
-coming up in gold, a knife he has thrown away pale; after 2.6 seconds it is gone (mine; the settings' "Tell the guns' keys and other ways" shuts it off). Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
+stand over it. **What he carries stands as small cards along the bottom** (`toolbar.js`, `#belt`; Robin, 2026-12-30: "You should see the different weapon "cards" in the bottom when playing like a toolbar, so you know what you an use. Also an indication of ammo"):
+each with its key, its picture and what is in it over what is left, a bar for how full it is; the one in his hand larger and gold; an empty one pale with a red 0. Over the gun for seven seconds what Mouse 2 does, or what loads it when it is empty. Upper middle the wanted man while he
 fights. Under the middle only what E would do.
 **What happened is told at the side** since 2026-12-28 (Robin: "a little too fast and uncomfortable to read. There should just be a notice like you get afterwards on the side of the screen"): a new part stands larger
 and gold in the upper left for nine seconds and then shrinks to its place; under it the other lines, each for as long as it takes to read (`readTime`: 4 s at the least, 0.07 s a letter). What the wanted man does stands
@@ -188,6 +193,18 @@ under his bar. A little dark lies behind these words, for on snow they were lost
 of the picture with an arrow when it is behind him; pale while somebody shoots, gone when he is there or aims; red, and on the wanted man, when that one has slipped away. The settings' "Show the way with a gold mark" shuts it off. The crosshair is as wide as the gun's
 spread. **Round it a ring** (mine, 2026-12-28): with a rope in his hand its left half is gold when Mouse 1 would catch something, its right half when Mouse 2 would hold; with a lit stick it is cream and runs down with the fuse, red at the end. A cream arc shows where a man saw you, and where the clown laughs; a red one where a hit came from. The place's name and story
 stand left of the middle for four seconds, and the gold mark waits for them. The keys in every line are the ones he has set.
+
+**The nine weapons of 2026-12-30** are stand-ins of mine until Virgil, AD's come: `src/view/arsenal.js` makes each once, for the hand, the ground, the rack and the card; `src/view/borrowed.js` puts them into the hands
+of a weapon that is there (the pistols into the heavy revolver's, the thirty-shot into the repeater's, what is swung into the ice axe's) with their clips cut to the new times (`BORROWED` in `src/data/arms.js`).
+His own model: its file into `FILES` in `src/view/arms.js`, its numbers into `src/data/arms.js`, and the `borrow` line goes.
+
+**The blood out of the wound** (`src/view/bleed.js`; Robin, 2026-12-30: "The blood should shoot out from the body where it was hit. If it was a headshot it should be more like a "fountain shot" from the head"): Virgil, AD's thrown paint is
+the moment of the hit, smaller than before; after it the blood spurts in beats out of the place the ball went in, on the man's own bone, so it goes with him as he staggers and falls: 0.8 s from one who lives, 1.7 from one who dies;
+out of a head straight up for 1.75 s, a beat every 0.35 s as Hank, SD's sound has it. What comes down leaves its mark. A broom draws none.
+
+**What E is for shines** (Robin, 2026-12-30, of the winch in Low Water: "bad visual cues for it so i couldnt tell if there was something to loot"): behind everything he can pull, take or turn now breathes the gold of a key (`things.js`).
+A crank that is carried hangs on a painted board with its own outline, the winch it belongs to has a sign, a rope and a drum that turns, and the crank stands by his keys while he has it (`src/view/winch.js`: a pull with `look: 'crank'` or
+`'winch'`; `plates` in a level are small painted boards with words).
 
 **The five new weapons in the hand** are Virgil, AD's with his clips (`src/view/arms.js`, `tricks.js`; `docs/state/art.md`). My block shapes (`src/view/standins.js`, their
 movements in `viewmodel.js`) show only until his files are in. The rope in the world is `src/view/rope.js`: a band that turns to the eye. A man off
@@ -197,7 +214,7 @@ his feet is tipped onto his face and up again (`lay` in `view.js`), also a stand
 
 - The gold star (`src/view/things.js`): five points, 0.6 m across, 0.85 m over the floor, turning, with a glow and a
   halo that is seen in the dark. A stand-in until Virgil, AD's.
-- Pictures: `docs/shots/120-long-gone.jpg`, `115` to `119`, `121-guns-and-numbers.jpg`, and of the ranch, the belt and the new weapons `122` to `126`. The paper he turned down: 109 to 113.
+- Pictures: `docs/shots/287-choose-your-weapons.jpg`, `288-weapon-cards-in-play.jpg`, `289-blood-from-the-wound.jpg`, `290-the-winch.jpg`; `120-long-gone.jpg`, `115` to `119`, `121-guns-and-numbers.jpg`, and of the ranch, the belt and the new weapons `122` to `126`. The paper he turned down: 109 to 113.
 
 ## The settings and the save (`src/game`)
 
@@ -215,8 +232,7 @@ how it was from the start. Five pages (`src/ui/settings-pages.js`), every row an
 - **Game**: how hard the outlaws are, whether the gold mark shows the way, the crosshair's kind and size, the mark when you hit, the size of the words, the gun's other way
   told or not, the beat test, and forgetting what is cleared (asks once more).
 
-`storage.js`: the save under `shooter.save` (what a save is: `src/sim/progress.js`, **version 3 since 2026-12-27**: the weapons he has found and his
-belt; version 2: the gold stars found also in a try that failed, and the hardest a level was cleared on. Older saves are read and brought up: one that has cleared
+`storage.js`: the save under `shooter.save` (what a save is: `src/sim/progress.js`, **version 4 since 2026-12-30**: the nine places he last took along; version 3: the weapons he has found; version 2: the gold stars found also in a try that failed, and the hardest a level was cleared on. Older saves are read and brought up: one that has cleared
 levels owns the weapons that lie on them).
 
 ## A train's picture (`assets/models/train/ride.js`, Virgil, AD, and `src/view/train.js`, Wade, GD; since 2026-12-27)

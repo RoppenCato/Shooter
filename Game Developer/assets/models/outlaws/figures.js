@@ -36,6 +36,7 @@ export function makeFigures(scene, flashTexture = null, { ground = null, seed = 
     struck(id, hold, colour, late) { const m = gang?.men.get(id), k = known.get(id); if (!m || !k) return; k.head = true; k.late = late ? hold : 0; m.struck({ dir: k.way, head: true, dark: hold, ink: colour }); },
     muzzle(id) { const m = gang?.men.get(id); return m && !m.dead ? m.muzzle().toArray() : null; },
     waist(id) { const m = gang?.men.get(id); if (!m || m.dead) return null; const w = m.waist(); return { at: w.at.toArray(), q: w.q.toArray() }; },
+    bones(id) { const m = gang?.men.get(id); return m ? (m.byName ??= Object.fromEntries(m.mesh.skeleton.bones.map((b) => [b.name, b]))) : null; }, // for the blood out of a wound (Wade, GD, 2026-12-30: src/view/bleed.js)
     held(id) { return gang?.men.get(id)?.held() ?? null; },
     tip(id) { return gang?.men.get(id)?.tip() ?? null; },
     /** For a house of mirrors ({ at, from }): himself (from behind his own eyes) and the men near it, as [{ root, x, z, y, yaw }]. */

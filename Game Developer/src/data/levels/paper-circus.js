@@ -418,7 +418,7 @@ export default {
     // The gate and the midway.
     { kind: 'ammo-revolver', at: [-8.6, 48.4] },
     { kind: 'canteen', in: 'booth', at: [-0.7, 0.4], y: 0.12 },
-    { kind: 'ammo-shotgun', in: 'sweets', at: [-1.5, -0.6], y: 0.1 },
+    { kind: 'weapon-rocket', in: 'sweets', at: [-1.5, -0.6], y: 0.1 },
     { kind: 'tonic', in: 'bottles', at: [-1.5, -0.6], y: 0.1 },
     { kind: 'ammo-revolver', in: 'masks', at: [-1.4, -0.4], y: 0.1 },
     // At the gallery's counter: a box for the one who plays.
@@ -457,12 +457,12 @@ export default {
     { kind: 'ammo-rifle', in: 'red', at: [1.8, 0.7], y: 0.8 },
     { kind: 'tonic', in: 'teal', at: [1.8, 0.7], y: 0.8 },
     { kind: 'ammo-longrifle', in: 'gold', at: [1.8, 0.7], y: 0.8 },
-    { kind: 'ammo-shotgun', in: 'gold', at: [-0.3, 0.2], y: 0.8 },
+    { kind: 'ammo-rocket', in: 'gold', at: [-0.3, 0.2], y: 0.8 },
     { kind: 'ammo-revolver', at: [-37.4, -45.4] },
     // The street of lamps, and the grounds beside it.
     { kind: 'ammo-revolver', at: [-6.4, -65.4] },
     { kind: 'tonic', in: 'sweets-grand', at: [-1.5, -0.6], y: 0.1 },
-    { kind: 'ammo-shotgun', in: 'masks-grand', at: [-1.4, -0.4], y: 0.1 },
+    { kind: 'ammo-rocket', in: 'masks-grand', at: [-1.4, -0.4], y: 0.1 },
     { kind: 'canteen', in: 'tickets-grand', at: [-0.7, 0.4], y: 0.12 },
     { kind: 'ammo-rifle', in: 'wine', at: [1.8, 0.7], y: 0.8 },
     { kind: 'tonic', in: 'sea', at: [1.8, 0.7], y: 0.8 },
