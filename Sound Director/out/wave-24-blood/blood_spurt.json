@@ -1,0 +1,23 @@
+{
+  "name": "blood_spurt",
+  "category": "wave-24-blood",
+  "gain": 0.263,
+  "use": "a ball into a body: the blood shoots out. With the hit (outlaw_hit, outlaw_hurt), at him, reach 6 m: near things only",
+  "variations": [
+    {
+      "file": "blood_spurt_1.wav",
+      "seconds": 0.241,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "blood_spurt_2.wav",
+      "seconds": 0.23,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "blood_spurt_3.wav",
+      "seconds": 0.253,
+      "peak_dbfs": -1
+    }
+  ]
+}

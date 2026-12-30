@@ -1,0 +1,5 @@
+{
+  "about": "Shots and bursts keep the whole range; the small iron, cloth and air are stored smaller.",
+  "single": [32000, "3"],
+  "own": {"quick_shot": [48000, "3"], "quick_open": [48000, "3"], "marshal_shot": [48000, "3"], "nine_shot": [48000, "3"], "nine_under": [48000, "3"], "thirty_shot": [48000, "3"], "anchor_stone": [48000, "3"], "rocket_go": [48000, "3"], "rocket_burst": [48000, "3"], "rocket_rise": [48000, "3"], "rocket_sky": [48000, "3"], "marshal_draw": [48000, "4"], "marshal_cock": [48000, "4"], "marshal_open": [48000, "4"], "nine_dry": [48000, "4"], "nine_shell": [48000, "4"], "nine_gate": [48000, "4"], "thirty_round": [48000, "4"], "broom_hit": [48000, "4"], "rocket_stand": [48000, "4"]}
+}

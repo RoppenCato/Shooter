@@ -1,0 +1,28 @@
+{
+  "name": "thirty_round",
+  "category": "wave-23-weapons",
+  "gain": 0.513,
+  "use": "three rounds up the tube (0.48 s): at 0.07, 0.20 and 0.34 s in, the last the firmest. At random",
+  "variations": [
+    {
+      "file": "thirty_round_1.wav",
+      "seconds": 0.357,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_round_2.wav",
+      "seconds": 0.357,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_round_3.wav",
+      "seconds": 0.358,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_round_4.wav",
+      "seconds": 0.356,
+      "peak_dbfs": -1
+    }
+  ]
+}

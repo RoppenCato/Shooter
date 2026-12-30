@@ -1,0 +1,13 @@
+{
+  "name": "anchor_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.227,
+  "use": "the anchor comes up (0.6 s): the chain, the iron off the ground at 0.2 s, his breath",
+  "variations": [
+    {
+      "file": "anchor_draw_1.wav",
+      "seconds": 0.565,
+      "peak_dbfs": -1
+    }
+  ]
+}

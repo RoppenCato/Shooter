@@ -1,0 +1,23 @@
+{
+  "name": "hook_hit",
+  "category": "wave-23-weapons",
+  "gain": 0.569,
+  "use": "in, and torn out sideways. At him, reach 8 m",
+  "variations": [
+    {
+      "file": "hook_hit_1.wav",
+      "seconds": 0.341,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hook_hit_2.wav",
+      "seconds": 0.334,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hook_hit_3.wav",
+      "seconds": 0.334,
+      "peak_dbfs": -1
+    }
+  ]
+}

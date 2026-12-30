@@ -1,0 +1,13 @@
+{
+  "name": "anchor_lift",
+  "category": "wave-23-weapons",
+  "gain": 0.254,
+  "use": "Mouse 2, from the press: up, and down with it at 0.5 s; it lands at 0.55",
+  "variations": [
+    {
+      "file": "anchor_lift_1.wav",
+      "seconds": 0.758,
+      "peak_dbfs": -1
+    }
+  ]
+}

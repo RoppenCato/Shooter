@@ -1,0 +1,23 @@
+{
+  "name": "blood_patter",
+  "category": "wave-24-blood",
+  "gain": 0.157,
+  "use": "the drops of a body's spurt on the floor, 0.35 s after it. At him, reach 5 m. One man at a time",
+  "variations": [
+    {
+      "file": "blood_patter_1.wav",
+      "seconds": 0.493,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "blood_patter_2.wav",
+      "seconds": 0.286,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "blood_patter_3.wav",
+      "seconds": 0.385,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "marshal_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.299,
+  "use": "the long revolver comes up (0.42 s): a long way out of the leather, the hammer at 0.32 s",
+  "variations": [
+    {
+      "file": "marshal_draw_1.wav",
+      "seconds": 0.397,
+      "peak_dbfs": -1
+    }
+  ]
+}

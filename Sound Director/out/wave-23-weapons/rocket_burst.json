@@ -1,0 +1,23 @@
+{
+  "name": "rocket_burst",
+  "category": "wave-23-weapons",
+  "gain": 1,
+  "use": "it bursts: a clap, and stars crackling for a second. Where it bursts, reach 30 m",
+  "variations": [
+    {
+      "file": "rocket_burst_1.wav",
+      "seconds": 0.975,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_burst_2.wav",
+      "seconds": 0.955,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_burst_3.wav",
+      "seconds": 0.992,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "marshal_round",
+  "category": "wave-23-weapons",
+  "gain": 0.313,
+  "use": "one round in (0.34 s each). Six files, IN ORDER, each a shade higher. It seats 0.10 s in: land that moment",
+  "variations": [
+    {
+      "file": "marshal_round_1.wav",
+      "seconds": 0.185,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_round_2.wav",
+      "seconds": 0.185,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_round_3.wav",
+      "seconds": 0.185,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_round_4.wav",
+      "seconds": 0.185,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_round_5.wav",
+      "seconds": 0.185,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_round_6.wav",
+      "seconds": 0.185,
+      "peak_dbfs": -1
+    }
+  ]
+}

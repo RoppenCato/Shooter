@@ -1,0 +1,13 @@
+{
+  "name": "thirty_end",
+  "category": "wave-23-weapons",
+  "gain": 0.347,
+  "use": "its reload ends (0.34 s): the lever once, the hand home on the wood at 0.22 s",
+  "variations": [
+    {
+      "file": "thirty_end_1.wav",
+      "seconds": 0.308,
+      "peak_dbfs": -1
+    }
+  ]
+}

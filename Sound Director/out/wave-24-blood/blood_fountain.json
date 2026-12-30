@@ -1,0 +1,23 @@
+{
+  "name": "blood_fountain",
+  "category": "wave-24-blood",
+  "gain": 0.299,
+  "use": "a ball to the head, if the fountain is drawn: started 0.12 s after outlaw_head_burst, at his head, reach 9 m. It has its own drops, so outlaw_head_rain then goes at half its gain or not at all",
+  "variations": [
+    {
+      "file": "blood_fountain_1.wav",
+      "seconds": 1.519,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "blood_fountain_2.wav",
+      "seconds": 1.455,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "blood_fountain_3.wav",
+      "seconds": 1.508,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "rocket_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.207,
+  "use": "a rocket comes up (0.35 s): paper, the stick",
+  "variations": [
+    {
+      "file": "rocket_draw_1.wav",
+      "seconds": 0.246,
+      "peak_dbfs": -1
+    }
+  ]
+}

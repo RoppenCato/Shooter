@@ -1,0 +1,13 @@
+{
+  "name": "thirty_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.257,
+  "use": "it comes up (0.52 s): the hand on the wood, the lever out at 0.26 s and home at 0.385 s",
+  "variations": [
+    {
+      "file": "thirty_draw_1.wav",
+      "seconds": 0.555,
+      "peak_dbfs": -1
+    }
+  ]
+}

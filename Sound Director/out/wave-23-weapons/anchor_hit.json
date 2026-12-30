@@ -1,0 +1,23 @@
+{
+  "name": "anchor_hit",
+  "category": "wave-23-weapons",
+  "gain": 0.617,
+  "use": "the anchor meets a man. At him, reach 12 m. For a further man (`extra`) at 0.6 of its gain",
+  "variations": [
+    {
+      "file": "anchor_hit_1.wav",
+      "seconds": 0.451,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "anchor_hit_2.wav",
+      "seconds": 0.429,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "anchor_hit_3.wav",
+      "seconds": 0.433,
+      "peak_dbfs": -1
+    }
+  ]
+}

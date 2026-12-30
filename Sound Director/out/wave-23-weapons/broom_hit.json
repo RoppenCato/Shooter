@@ -1,0 +1,23 @@
+{
+  "name": "broom_hit",
+  "category": "wave-23-weapons",
+  "gain": 0.61,
+  "use": "the broom meets a man: a dry whack. At him, reach 8 m",
+  "variations": [
+    {
+      "file": "broom_hit_1.wav",
+      "seconds": 0.097,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "broom_hit_2.wav",
+      "seconds": 0.099,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "broom_hit_3.wav",
+      "seconds": 0.103,
+      "peak_dbfs": -1
+    }
+  ]
+}

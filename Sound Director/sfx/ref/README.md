@@ -511,3 +511,19 @@ https://archive.org/details/SSE_Library_GLASS . Internet Archive (USC cinema sch
 | a big one (`smash_pane_big`) | `glass\ia_big_1` over `ia_window_1`, `ia_big_2` over `ia_window_3`, both slower; the rest as above |
 | the last piece (`pane_last`) | `glass\ia_tick_6`, `5`, `ia_hit_3` |
 | the church's air, since 2026-12-29 (`nave_air`) | `barn\bsb_0539.ogg` at a third of its speed, `water\tree_creak.flac`, `library\creak_b_1.wav` (the beams), `kenney\impactWood_medium_*`, `rubberduck\wood_hit_07.ogg` |
+
+## `arms\` and `wet\` (2026-12-30, waves 23 and 24)
+
+Real revolvers' iron and brass, a real Winchester's lever, a broom, a chain, iron, real rockets (`arms\`), and wet things (`wet\`), mono, 48 kHz, cut from twenty-eight recordings of the Internet Archive's "SSE Library" and "Red Library" (USC cinema school and the Sunset Editorial collection), **CC0**. Each recording's page: `DOWNLOADS-2026-12-30.md`.
+`colt_*` the .38 Colt · `lever_*` the Winchester · `cases_*` cases thrown out · `load_*` rounds into a rifle · `shot_dry_1`, `shot_big_*`, `shot_30_*` shots, only low under the recipe's · `straw_1`, `broom_2` · `chain_*` · `iron_floor_*`, `iron_hit_*` · `stab_*` swords · `rocket_go_*`, `whiz_*`, `pete_1`, `candle_1`, `bursts` fireworks · `suck_*`, `spray_1`, `drips_1`.
+
+| Sound (waves 23, 24) | Built from |
+| --- | --- |
+| the shots (`quick_`, `marshal_`, `nine_shot`, `nine_under`, `thirty_shot`) | the wave 1 recipe, shared since then as `sfx\_guns.js` (`bsb\bsb_2949`, `3180.flac`, `sonicpi\drum_tom_lo_hard.flac`, noise), and under it `arms\shot_dry_1`, `shot_big_1` to `3`, `shot_30_1` to `3.flac` (not in `nine_under`) |
+| their iron | `arms\colt_2`, `3`, `4`, `6`, `7`, `9`, `cases_1` to `5`, `lever_2` to `7`, `load_1`, `2`, `3`, `6.flac`, `bsb\bsb_1235`, `1236.ogg`, Kenney's metal, wood, leather and cloth, `rubberduck\hammer_*`, `metal_hit_*`, `misc_15.ogg` |
+| the broom | `arms\straw_1`, `broom_2.flac`, `library\swing_e_1.wav`, `flesh\slap_*`, `lowpunch_*`, `rubberduck\wood_hit_*.ogg` |
+| the hayfork, the hook | `library\sacrifice_stab_a_*`, `swish_seax_*`, `chop_a_*` (altered; the raw files stay out of the repository), `arms\stab_1`, `3`, `6.flac`, `flesh\splat_*`, `lowpunch_*`, `yell\3grunt3`, `5.flac`, `rubberduck\metal_hit_*`, `wood_cracking_*.ogg` |
+| the anchor | `arms\iron_hit_1` to `6`, `iron_floor_1`, `2`, `chain_1` to `3.flac`, `library\heavyhit_club_v_*`, `swing_f_1.wav`, `earth\ia_boom_*`, `ia_dirt_*`, `flesh\meat_*`, `lowpunch_*`, `woodcrack\crack01`, `07`, `10`, `stone\stone_*`, `yell\3grunt*.flac` |
+| fireworks | `arms\rocket_go_1`, `2`, `whiz_1`, `4`, `6`, `8`, `9`, `pete_1`, `candle_1`, `bursts.flac`, `bsb\bsb_2949`, `2950.flac`, `earth\ia_dirt_*`, `out\wave-10-weapons\dynamite_match_*` |
+| the blood | `wet\suck_2`, `3`, `spray_1`, `drips_1.flac`, `library\blood_drip_a_*`, `flesh\splat_1`, `3`, `6.flac` |
+| what the outlaws say (wave 22) | no recording: Kokoro 82M's voices (Apache 2.0), two mixed for each man, `sfx\wave-22-voices\speak.py` |

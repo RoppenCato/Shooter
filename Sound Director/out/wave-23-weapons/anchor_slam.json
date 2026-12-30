@@ -1,0 +1,18 @@
+{
+  "name": "anchor_slam",
+  "category": "wave-23-weapons",
+  "gain": 0.813,
+  "use": "Mouse 2 into the ground. Where it lands, reach 16 m. The six-shooter is the only thing near as loud",
+  "variations": [
+    {
+      "file": "anchor_slam_1.wav",
+      "seconds": 0.651,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "anchor_slam_2.wav",
+      "seconds": 0.682,
+      "peak_dbfs": -1
+    }
+  ]
+}

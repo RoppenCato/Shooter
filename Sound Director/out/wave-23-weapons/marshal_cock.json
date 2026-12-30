@@ -1,0 +1,23 @@
+{
+  "name": "marshal_cock",
+  "category": "wave-23-weapons",
+  "gain": 0.299,
+  "use": "its hammer back, 0.3 s after a shot, and at the end of the reload. Its loudest click is 0.09 s in",
+  "variations": [
+    {
+      "file": "marshal_cock_1.wav",
+      "seconds": 0.17,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_cock_2.wav",
+      "seconds": 0.17,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_cock_3.wav",
+      "seconds": 0.17,
+      "peak_dbfs": -1
+    }
+  ]
+}

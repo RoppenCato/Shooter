@@ -1,0 +1,18 @@
+{
+  "name": "hayfork_stab",
+  "category": "wave-23-weapons",
+  "gain": 0.207,
+  "use": "the thrust, from the press: loudest at 0.12 s, the tines thin after it",
+  "variations": [
+    {
+      "file": "hayfork_stab_1.wav",
+      "seconds": 0.328,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hayfork_stab_2.wav",
+      "seconds": 0.322,
+      "peak_dbfs": -1
+    }
+  ]
+}

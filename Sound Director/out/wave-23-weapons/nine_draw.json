@@ -1,0 +1,13 @@
+{
+  "name": "nine_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.502,
+  "use": "the nine-shooter comes up (0.36 s): the hammer at 0.28 s",
+  "variations": [
+    {
+      "file": "nine_draw_1.wav",
+      "seconds": 0.329,
+      "peak_dbfs": -1
+    }
+  ]
+}

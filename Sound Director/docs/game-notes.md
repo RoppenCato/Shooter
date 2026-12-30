@@ -770,3 +770,12 @@ The church's sounds are timber since then (`nave_air`, `organ_loft`, `organ_stop
 the scow moves, half as loud while Tarr is under. The bridge from the mill (the flume's last piece) falls for 2.2 s and lands 36 m from the winch; it borrowed `scow_bump` until `bridge_rope` and `bridge_land` came.
 
 **Steps on stone** (Wade, GD, 2026-12-28): the game asks for `step_stone` and `outlaw_step_stone` wherever `onStone(g, mat, x, y, z)` holds (a thing of stone, the rock of a cave or a dungeon, ground the level calls paved with `air.stone`) and plays the steps on earth till they are there. Which part of All Souls he is in: `ward(g)`, `hill`, `crypt`, `low` or `nave`; in other levels `caveAt(g)`, 1 a tunnel, 2 a hall. Sounds: `out\wave-20-stone\`, with a wet pair for `low` and the room's answer (`step_vault`, `step_nave`).
+
+## 2026-12-30: the outlaws speak, nine weapons more, the blood
+
+**Voices** (Wade, GD): four men, `voice_<a|b|c|d>_<name>_<n>.ogg` in one folder, the names `see hear seek hit down load near boom won idle`; 2.5 MB for all, fetched after the level has begun; one man speaks at a time, never the same line twice running, each with a rest; the grunts and yells stay for those who say nothing. As wired the same day (Wade, GD): 3 s of quiet after a line, 8 s for the same man, `boom` breaks in, a dying man stops in the middle of a word, `see` in place of `outlaw_spotted`, `hear` of `outlaw_alert`; an outlaw loads after 6 shots (7 with a rifle, 2 with a shotgun). Sounds: `out\wave-22-voices\`.
+
+**Nine weapons** (`src\data\weapons.js`, 2026-12-30): `quick` 7 rounds, one in 0.18 s, all seven loaded in one move (1.3 s, in at 0.577 of it); `marshal` 6, 0.55 s, a round 0.34 s; `nine` 9, 0.3 s, Mouse 2 its barrel of shot, the next shell in within 1.9 s; `thirty` 30, 0.3 s, three rounds in 0.48 s;
+clubs, `swing` at the press and `slash` when it lands: `broom` 0.16 s (legs 0.22), `hayfork` 0.16 (charge 0.24), `hook` 0.10 (drag 0.18), `anchor` 0.38 (into the ground 0.55); `rocket`: `lit`, 0.34 s later `thrown`, bursts at the latest after 1.15 s; stood in the ground (`stickLaid`) it goes up after 2 s (`thrown` with `up`). Wired the same day (Wade, GD): the seven rounds of `quick` land at 0.544 of its reload, the picture's moment. Sounds: `out\wave-23-weapons\`.
+
+**The blood**: a wound spurts, a headshot is a fountain for about 1.5 s. Sounds: `out\wave-24-blood\`.

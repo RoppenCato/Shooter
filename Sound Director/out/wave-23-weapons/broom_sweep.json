@@ -1,0 +1,18 @@
+{
+  "name": "broom_sweep",
+  "category": "wave-23-weapons",
+  "gain": 0.202,
+  "use": "Mouse 2, from the press: low over the ground, loudest at 0.18 s",
+  "variations": [
+    {
+      "file": "broom_sweep_1.wav",
+      "seconds": 0.429,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "broom_sweep_2.wav",
+      "seconds": 0.413,
+      "peak_dbfs": -1
+    }
+  ]
+}

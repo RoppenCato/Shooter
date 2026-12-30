@@ -1,0 +1,13 @@
+{
+  "name": "thirty_start",
+  "category": "wave-23-weapons",
+  "gain": 0.328,
+  "use": "its reload begins (0.55 s): rolled over on his arm, a handful of rounds out of the bag, settled at 0.46 s",
+  "variations": [
+    {
+      "file": "thirty_start_1.wav",
+      "seconds": 0.531,
+      "peak_dbfs": -1
+    }
+  ]
+}

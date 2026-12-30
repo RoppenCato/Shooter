@@ -1,0 +1,18 @@
+{
+  "name": "marshal_dry",
+  "category": "wave-23-weapons",
+  "gain": 0.328,
+  "use": "the long revolver, empty",
+  "variations": [
+    {
+      "file": "marshal_dry_1.wav",
+      "seconds": 0.082,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_dry_2.wav",
+      "seconds": 0.082,
+      "peak_dbfs": -1
+    }
+  ]
+}

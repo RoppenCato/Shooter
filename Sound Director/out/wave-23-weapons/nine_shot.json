@@ -1,0 +1,23 @@
+{
+  "name": "nine_shot",
+  "category": "wave-23-weapons",
+  "gain": 0.913,
+  "use": "the nine-shooter fired. At the ear. Never the same file twice running",
+  "variations": [
+    {
+      "file": "nine_shot_1.wav",
+      "seconds": 0.814,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "nine_shot_2.wav",
+      "seconds": 0.733,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "nine_shot_3.wav",
+      "seconds": 0.782,
+      "peak_dbfs": -1
+    }
+  ]
+}

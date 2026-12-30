@@ -1,0 +1,18 @@
+{
+  "name": "rocket_lit",
+  "category": "wave-23-weapons",
+  "gain": 0.292,
+  "use": "at `lit`: the fuse catches and spits faster, 0.34 s until it goes. rocket_go cuts it off",
+  "variations": [
+    {
+      "file": "rocket_lit_1.wav",
+      "seconds": 0.462,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_lit_2.wav",
+      "seconds": 0.466,
+      "peak_dbfs": -1
+    }
+  ]
+}

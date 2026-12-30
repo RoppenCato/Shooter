@@ -1,0 +1,18 @@
+{
+  "name": "rocket_rise",
+  "category": "wave-23-weapons",
+  "gain": 0.437,
+  "use": "`thrown` with `up`: up into the sky, whistling. Goes with it, reach 30 m; stop it in 0.04 s when it bursts",
+  "variations": [
+    {
+      "file": "rocket_rise_1.wav",
+      "seconds": 1.289,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_rise_2.wav",
+      "seconds": 1.267,
+      "peak_dbfs": -1
+    }
+  ]
+}

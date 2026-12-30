@@ -1,0 +1,23 @@
+{
+  "name": "thirty_lever",
+  "category": "wave-23-weapons",
+  "gain": 0.324,
+  "use": "its lever, both ways in one file: started 0.07 s after the shot, open at 0.06 s in, home at 0.17 s in",
+  "variations": [
+    {
+      "file": "thirty_lever_1.wav",
+      "seconds": 0.239,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_lever_2.wav",
+      "seconds": 0.21,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_lever_3.wav",
+      "seconds": 0.253,
+      "peak_dbfs": -1
+    }
+  ]
+}

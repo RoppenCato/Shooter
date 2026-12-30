@@ -1,0 +1,18 @@
+{
+  "name": "hook_drag",
+  "category": "wave-23-weapons",
+  "gain": 0.442,
+  "use": "Mouse 2 has caught a man: in, and he is pulled down before your feet. At him, reach 8 m; outlaw_fall 0.3 s after it",
+  "variations": [
+    {
+      "file": "hook_drag_1.wav",
+      "seconds": 0.338,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hook_drag_2.wav",
+      "seconds": 0.343,
+      "peak_dbfs": -1
+    }
+  ]
+}

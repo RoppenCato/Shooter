@@ -1,0 +1,23 @@
+{
+  "name": "hayfork_hit",
+  "category": "wave-23-weapons",
+  "gain": 0.502,
+  "use": "three tines into a man. At him, reach 8 m",
+  "variations": [
+    {
+      "file": "hayfork_hit_1.wav",
+      "seconds": 0.334,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hayfork_hit_2.wav",
+      "seconds": 0.341,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hayfork_hit_3.wav",
+      "seconds": 0.334,
+      "peak_dbfs": -1
+    }
+  ]
+}

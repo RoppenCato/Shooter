@@ -1,0 +1,18 @@
+{
+  "name": "anchor_swing",
+  "category": "wave-23-weapons",
+  "gain": 0.26,
+  "use": "the anchor, from the press: slow and deep, it passes at 0.30 to 0.38 s, the chain after it",
+  "variations": [
+    {
+      "file": "anchor_swing_1.wav",
+      "seconds": 0.631,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "anchor_swing_2.wav",
+      "seconds": 0.64,
+      "peak_dbfs": -1
+    }
+  ]
+}

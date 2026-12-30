@@ -1,0 +1,13 @@
+{
+  "name": "nine_open",
+  "category": "wave-23-weapons",
+  "gain": 0.385,
+  "use": "its reload begins (0.45 s): half cock, the gate, nine empties out",
+  "variations": [
+    {
+      "file": "nine_open_1.wav",
+      "seconds": 0.397,
+      "peak_dbfs": -1
+    }
+  ]
+}

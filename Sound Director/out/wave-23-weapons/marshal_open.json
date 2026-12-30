@@ -1,0 +1,13 @@
+{
+  "name": "marshal_open",
+  "category": "wave-23-weapons",
+  "gain": 0.266,
+  "use": "its reload begins (0.45 s): half cock, the gate at 0.11 s, six empties out one after the other",
+  "variations": [
+    {
+      "file": "marshal_open_1.wav",
+      "seconds": 0.4,
+      "peak_dbfs": -1
+    }
+  ]
+}

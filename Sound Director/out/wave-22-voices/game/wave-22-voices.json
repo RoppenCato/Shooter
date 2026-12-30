@@ -1,0 +1,1037 @@
+{
+  "about": "What the outlaws say (Hank, SD). One file a line, one man a letter: a man keeps his letter. Dry, one channel: the game puts it where he stands. One gain for all: how loud each line is lies in its file. \"words\" is what each file says, for whoever wants to write it on the screen. Stored at 24 kHz.",
+  "sounds": {
+    "voice_a_see": {
+      "files": [
+        "voice_a_see_1.ogg",
+        "voice_a_see_2.ogg",
+        "voice_a_see_3.ogg",
+        "voice_a_see_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.903,
+        1.04,
+        0.984,
+        0.862
+      ],
+      "peak_ms": [
+        93,
+        184,
+        348,
+        132
+      ],
+      "words": [
+        "I see you!",
+        "There he is!",
+        "He's over there!",
+        "That's him!"
+      ],
+      "event": "the old rasp: he has spotted you. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_hear": {
+      "files": [
+        "voice_a_hear_1.ogg",
+        "voice_a_hear_2.ogg",
+        "voice_a_hear_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.777,
+        0.951,
+        1.232
+      ],
+      "peak_ms": [
+        465,
+        440,
+        168
+      ],
+      "words": [
+        "Who's there?",
+        "You hear that?",
+        "Something's out there."
+      ],
+      "event": "the old rasp: he heard something. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_seek": {
+      "files": [
+        "voice_a_seek_1.ogg",
+        "voice_a_seek_2.ogg",
+        "voice_a_seek_3.ogg",
+        "voice_a_seek_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.446,
+        1.006,
+        0.916,
+        1.334
+      ],
+      "peak_ms": [
+        394,
+        642,
+        112,
+        256
+      ],
+      "words": [
+        "He's around here somewhere.",
+        "Where did he go?",
+        "Come on out!",
+        "He can't have gone far."
+      ],
+      "event": "the old rasp: he has lost you. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_hit": {
+      "files": [
+        "voice_a_hit_1.ogg",
+        "voice_a_hit_2.ogg",
+        "voice_a_hit_3.ogg",
+        "voice_a_hit_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.032,
+        0.729,
+        0.99,
+        1.032
+      ],
+      "peak_ms": [
+        49,
+        74,
+        209,
+        110
+      ],
+      "words": [
+        "I've been shot!",
+        "I'm hit!",
+        "He got my leg!",
+        "You'll pay for that!"
+      ],
+      "event": "the old rasp: a ball has met him and he lives. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_down": {
+      "files": [
+        "voice_a_down_1.ogg",
+        "voice_a_down_2.ogg",
+        "voice_a_down_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.153,
+        1.114,
+        0.88
+      ],
+      "peak_ms": [
+        316,
+        508,
+        423
+      ],
+      "words": [
+        "He got one of us!",
+        "He's killing us!",
+        "He's dead!"
+      ],
+      "event": "the old rasp: he sees a friend fall. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_load": {
+      "files": [
+        "voice_a_load_1.ogg",
+        "voice_a_load_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.264,
+        0.787
+      ],
+      "peak_ms": [
+        103,
+        87
+      ],
+      "words": [
+        "Cover me, I'm loading!",
+        "I'm out!"
+      ],
+      "event": "the old rasp: he loads: file 1 for a man with friends near, file 2 for any. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_near": {
+      "files": [
+        "voice_a_near_1.ogg",
+        "voice_a_near_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.209,
+        1.385
+      ],
+      "peak_ms": [
+        314,
+        214
+      ],
+      "words": [
+        "You missed me, son!",
+        "Is that all you got?"
+      ],
+      "event": "the old rasp: your ball went past him. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_boom": {
+      "files": [
+        "voice_a_boom_1.ogg",
+        "voice_a_boom_2.ogg",
+        "voice_a_boom_3.ogg",
+        "voice_a_boom_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.848,
+        0.605,
+        1.06,
+        0.82
+      ],
+      "peak_ms": [
+        154,
+        194,
+        124,
+        378
+      ],
+      "words": [
+        "Dynamite!",
+        "Run!",
+        "Fire! Fire!",
+        "Get down!"
+      ],
+      "event": "the old rasp: file 1 for a stick of dynamite, file 3 for a burning bottle, files 2 and 4 for anything that bursts near him, the rocket too. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_won": {
+      "files": [
+        "voice_a_won_1.ogg",
+        "voice_a_won_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.766,
+        0.963
+      ],
+      "peak_ms": [
+        288,
+        128
+      ],
+      "words": [
+        "Got him!",
+        "He's bleeding!"
+      ],
+      "event": "the old rasp: he has hit you hard. Placed at him",
+      "rate": 24000
+    },
+    "voice_a_idle": {
+      "files": [
+        "voice_a_idle_1.ogg",
+        "voice_a_idle_2.ogg",
+        "voice_a_idle_3.ogg",
+        "voice_a_idle_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.866,
+        1.388,
+        2.064,
+        1.107
+      ],
+      "peak_ms": [
+        488,
+        65,
+        182,
+        179
+      ],
+      "words": [
+        "Too quiet.",
+        "I could use a drink.",
+        "Boss says keep your eyes open.",
+        "My feet hurt."
+      ],
+      "event": "the old rasp: not disturbed, now and then, low. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_see": {
+      "files": [
+        "voice_b_see_1.ogg",
+        "voice_b_see_2.ogg",
+        "voice_b_see_3.ogg",
+        "voice_b_see_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.827,
+        1.081,
+        0.717,
+        1.022
+      ],
+      "peak_ms": [
+        35,
+        761,
+        372,
+        645
+      ],
+      "words": [
+        "I see you!",
+        "There he is! There!",
+        "Over there!",
+        "It's him! It's him!"
+      ],
+      "event": "the young nervous one: he has spotted you. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_hear": {
+      "files": [
+        "voice_b_hear_1.ogg",
+        "voice_b_hear_2.ogg",
+        "voice_b_hear_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.705,
+        0.878,
+        0.975
+      ],
+      "peak_ms": [
+        348,
+        430,
+        111
+      ],
+      "words": [
+        "Who's there?",
+        "Did you hear that?",
+        "Something moved."
+      ],
+      "event": "the young nervous one: he heard something. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_seek": {
+      "files": [
+        "voice_b_seek_1.ogg",
+        "voice_b_seek_2.ogg",
+        "voice_b_seek_3.ogg",
+        "voice_b_seek_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.228,
+        0.725,
+        0.716,
+        1.232
+      ],
+      "peak_ms": [
+        305,
+        353,
+        311,
+        247
+      ],
+      "words": [
+        "He's around here somewhere.",
+        "Where'd he go?",
+        "Come on out!",
+        "He can't have gone far."
+      ],
+      "event": "the young nervous one: he has lost you. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_hit": {
+      "files": [
+        "voice_b_hit_1.ogg",
+        "voice_b_hit_2.ogg",
+        "voice_b_hit_3.ogg",
+        "voice_b_hit_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.848,
+        0.959,
+        0.762,
+        0.835
+      ],
+      "peak_ms": [
+        542,
+        284,
+        468,
+        240
+      ],
+      "words": [
+        "I've been shot!",
+        "I'm hit! I'm hit!",
+        "Ow! My leg!",
+        "He shot me!"
+      ],
+      "event": "the young nervous one: a ball has met him and he lives. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_down": {
+      "files": [
+        "voice_b_down_1.ogg",
+        "voice_b_down_2.ogg",
+        "voice_b_down_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.907,
+        0.94,
+        0.718
+      ],
+      "peak_ms": [
+        219,
+        286,
+        345
+      ],
+      "words": [
+        "He got one of us!",
+        "He's killing us!",
+        "No! No!"
+      ],
+      "event": "the young nervous one: he sees a friend fall. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_load": {
+      "files": [
+        "voice_b_load_1.ogg",
+        "voice_b_load_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.048,
+        0.951
+      ],
+      "peak_ms": [
+        90,
+        154
+      ],
+      "words": [
+        "Cover me, I'm loading!",
+        "I'm out! I'm out!"
+      ],
+      "event": "the young nervous one: he loads: file 1 for a man with friends near, file 2 for any. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_near": {
+      "files": [
+        "voice_b_near_1.ogg",
+        "voice_b_near_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.835,
+        0.909
+      ],
+      "peak_ms": [
+        233,
+        56
+      ],
+      "words": [
+        "He missed me!",
+        "That was close!"
+      ],
+      "event": "the young nervous one: your ball went past him. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_boom": {
+      "files": [
+        "voice_b_boom_1.ogg",
+        "voice_b_boom_2.ogg",
+        "voice_b_boom_3.ogg",
+        "voice_b_boom_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.673,
+        0.699,
+        0.834,
+        0.696
+      ],
+      "peak_ms": [
+        252,
+        61,
+        44,
+        68
+      ],
+      "words": [
+        "Dynamite!",
+        "Run for it!",
+        "Fire! Fire!",
+        "Get down!"
+      ],
+      "event": "the young nervous one: file 1 for a stick of dynamite, file 3 for a burning bottle, files 2 and 4 for anything that bursts near him, the rocket too. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_won": {
+      "files": [
+        "voice_b_won_1.ogg",
+        "voice_b_won_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.724,
+        0.867
+      ],
+      "peak_ms": [
+        241,
+        532
+      ],
+      "words": [
+        "I got him!",
+        "He's bleeding!"
+      ],
+      "event": "the young nervous one: he has hit you hard. Placed at him",
+      "rate": 24000
+    },
+    "voice_b_idle": {
+      "files": [
+        "voice_b_idle_1.ogg",
+        "voice_b_idle_2.ogg",
+        "voice_b_idle_3.ogg",
+        "voice_b_idle_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.905,
+        1.113,
+        1.626,
+        1.164
+      ],
+      "peak_ms": [
+        544,
+        31,
+        135,
+        414
+      ],
+      "words": [
+        "It's too quiet.",
+        "I could use a drink.",
+        "The boss says keep your eyes open.",
+        "My feet are killing me."
+      ],
+      "event": "the young nervous one: not disturbed, now and then, low. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_see": {
+      "files": [
+        "voice_c_see_1.ogg",
+        "voice_c_see_2.ogg",
+        "voice_c_see_3.ogg",
+        "voice_c_see_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.026,
+        0.921,
+        0.868,
+        0.881
+      ],
+      "peak_ms": [
+        145,
+        190,
+        303,
+        247
+      ],
+      "words": [
+        "I see you.",
+        "There he is.",
+        "Over there!",
+        "That's him."
+      ],
+      "event": "the deep slow one: he has spotted you. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_hear": {
+      "files": [
+        "voice_c_hear_1.ogg",
+        "voice_c_hear_2.ogg",
+        "voice_c_hear_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.938,
+        1.01,
+        1.179
+      ],
+      "peak_ms": [
+        161,
+        410,
+        155
+      ],
+      "words": [
+        "Who's there?",
+        "You hear that?",
+        "Something moved."
+      ],
+      "event": "the deep slow one: he heard something. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_seek": {
+      "files": [
+        "voice_c_seek_1.ogg",
+        "voice_c_seek_2.ogg",
+        "voice_c_seek_3.ogg",
+        "voice_c_seek_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.771,
+        0.98,
+        0.839,
+        1.791
+      ],
+      "peak_ms": [
+        459,
+        164,
+        90,
+        337
+      ],
+      "words": [
+        "He's around here somewhere.",
+        "Where'd he go?",
+        "Come on out.",
+        "He can't have gone far."
+      ],
+      "event": "the deep slow one: he has lost you. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_hit": {
+      "files": [
+        "voice_c_hit_1.ogg",
+        "voice_c_hit_2.ogg",
+        "voice_c_hit_3.ogg",
+        "voice_c_hit_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.078,
+        0.729,
+        0.755,
+        1.228
+      ],
+      "peak_ms": [
+        124,
+        154,
+        218,
+        415
+      ],
+      "words": [
+        "I've been shot.",
+        "I'm hit!",
+        "My arm.",
+        "You'll pay for that."
+      ],
+      "event": "the deep slow one: a ball has met him and he lives. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_down": {
+      "files": [
+        "voice_c_down_1.ogg",
+        "voice_c_down_2.ogg",
+        "voice_c_down_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.289,
+        1.193,
+        0.576
+      ],
+      "peak_ms": [
+        261,
+        516,
+        156
+      ],
+      "words": [
+        "He got one of us!",
+        "He's killing us.",
+        "No!"
+      ],
+      "event": "the deep slow one: he sees a friend fall. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_load": {
+      "files": [
+        "voice_c_load_1.ogg",
+        "voice_c_load_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.583,
+        0.782
+      ],
+      "peak_ms": [
+        101,
+        177
+      ],
+      "words": [
+        "Cover me. I'm loading.",
+        "I'm out!"
+      ],
+      "event": "the deep slow one: he loads: file 1 for a man with friends near, file 2 for any. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_near": {
+      "files": [
+        "voice_c_near_1.ogg",
+        "voice_c_near_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.247,
+        1.34
+      ],
+      "peak_ms": [
+        236,
+        274
+      ],
+      "words": [
+        "Not even close.",
+        "Is that all you got?"
+      ],
+      "event": "the deep slow one: your ball went past him. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_boom": {
+      "files": [
+        "voice_c_boom_1.ogg",
+        "voice_c_boom_2.ogg",
+        "voice_c_boom_3.ogg",
+        "voice_c_boom_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.964,
+        0.58,
+        1.24,
+        0.863
+      ],
+      "peak_ms": [
+        125,
+        149,
+        118,
+        152
+      ],
+      "words": [
+        "Dynamite!",
+        "Run!",
+        "Fire! Fire!",
+        "Get down!"
+      ],
+      "event": "the deep slow one: file 1 for a stick of dynamite, file 3 for a burning bottle, files 2 and 4 for anything that bursts near him, the rocket too. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_won": {
+      "files": [
+        "voice_c_won_1.ogg",
+        "voice_c_won_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.046,
+        1.155
+      ],
+      "peak_ms": [
+        104,
+        429
+      ],
+      "words": [
+        "I got him.",
+        "He's hurt bad."
+      ],
+      "event": "the deep slow one: he has hit you hard. Placed at him",
+      "rate": 24000
+    },
+    "voice_c_idle": {
+      "files": [
+        "voice_c_idle_1.ogg",
+        "voice_c_idle_2.ogg",
+        "voice_c_idle_3.ogg",
+        "voice_c_idle_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.705,
+        1.484,
+        2.285,
+        1.248
+      ],
+      "peak_ms": [
+        506,
+        115,
+        518,
+        149
+      ],
+      "words": [
+        "It's quiet. Too quiet.",
+        "I could use a drink.",
+        "Boss says keep your eyes open.",
+        "My feet hurt."
+      ],
+      "event": "the deep slow one: not disturbed, now and then, low. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_see": {
+      "files": [
+        "voice_d_see_1.ogg",
+        "voice_d_see_2.ogg",
+        "voice_d_see_3.ogg",
+        "voice_d_see_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.791,
+        0.779,
+        0.71,
+        1.014
+      ],
+      "peak_ms": [
+        41,
+        85,
+        332,
+        629
+      ],
+      "words": [
+        "I see you!",
+        "There he is!",
+        "Over there!",
+        "That's him! Get him!"
+      ],
+      "event": "the hard one: he has spotted you. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_hear": {
+      "files": [
+        "voice_d_hear_1.ogg",
+        "voice_d_hear_2.ogg",
+        "voice_d_hear_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.685,
+        0.773,
+        0.919
+      ],
+      "peak_ms": [
+        306,
+        459,
+        101
+      ],
+      "words": [
+        "Who's there?",
+        "You hear that?",
+        "Something moved."
+      ],
+      "event": "the hard one: he heard something. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_seek": {
+      "files": [
+        "voice_d_seek_1.ogg",
+        "voice_d_seek_2.ogg",
+        "voice_d_seek_3.ogg",
+        "voice_d_seek_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.279,
+        0.76,
+        0.998,
+        1.203
+      ],
+      "peak_ms": [
+        300,
+        95,
+        114,
+        845
+      ],
+      "words": [
+        "He's around here somewhere!",
+        "Where'd he go?",
+        "Come out and die!",
+        "He can't have gone far!"
+      ],
+      "event": "the hard one: he has lost you. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_hit": {
+      "files": [
+        "voice_d_hit_1.ogg",
+        "voice_d_hit_2.ogg",
+        "voice_d_hit_3.ogg",
+        "voice_d_hit_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.858,
+        0.606,
+        0.944,
+        0.938
+      ],
+      "peak_ms": [
+        343,
+        86,
+        429,
+        622
+      ],
+      "words": [
+        "I've been shot!",
+        "I'm hit!",
+        "He got my arm!",
+        "You'll pay for that!"
+      ],
+      "event": "the hard one: a ball has met him and he lives. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_down": {
+      "files": [
+        "voice_d_down_1.ogg",
+        "voice_d_down_2.ogg",
+        "voice_d_down_3.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.933,
+        0.948,
+        0.497
+      ],
+      "peak_ms": [
+        201,
+        611,
+        108
+      ],
+      "words": [
+        "He got one of us!",
+        "He's killing us!",
+        "No!"
+      ],
+      "event": "the hard one: he sees a friend fall. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_load": {
+      "files": [
+        "voice_d_load_1.ogg",
+        "voice_d_load_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        1.191,
+        0.595
+      ],
+      "peak_ms": [
+        82,
+        204
+      ],
+      "words": [
+        "Cover me! I'm loading!",
+        "I'm out!"
+      ],
+      "event": "the hard one: he loads: file 1 for a man with friends near, file 2 for any. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_near": {
+      "files": [
+        "voice_d_near_1.ogg",
+        "voice_d_near_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.761,
+        1.077
+      ],
+      "peak_ms": [
+        208,
+        243
+      ],
+      "words": [
+        "You missed me!",
+        "Is that all you got?"
+      ],
+      "event": "the hard one: your ball went past him. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_boom": {
+      "files": [
+        "voice_d_boom_1.ogg",
+        "voice_d_boom_2.ogg",
+        "voice_d_boom_3.ogg",
+        "voice_d_boom_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.683,
+        0.858,
+        0.837,
+        0.701
+      ],
+      "peak_ms": [
+        72,
+        132,
+        424,
+        282
+      ],
+      "words": [
+        "Dynamite!",
+        "Get out of there!",
+        "Fire! Fire!",
+        "Get down!"
+      ],
+      "event": "the hard one: file 1 for a stick of dynamite, file 3 for a burning bottle, files 2 and 4 for anything that bursts near him, the rocket too. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_won": {
+      "files": [
+        "voice_d_won_1.ogg",
+        "voice_d_won_2.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.637,
+        1.272
+      ],
+      "peak_ms": [
+        174,
+        741
+      ],
+      "words": [
+        "Got him!",
+        "He's bleeding! Finish him!"
+      ],
+      "event": "the hard one: he has hit you hard. Placed at him",
+      "rate": 24000
+    },
+    "voice_d_idle": {
+      "files": [
+        "voice_d_idle_1.ogg",
+        "voice_d_idle_2.ogg",
+        "voice_d_idle_3.ogg",
+        "voice_d_idle_4.ogg"
+      ],
+      "gain": 0.6,
+      "seconds": [
+        0.74,
+        1.114,
+        1.693,
+        1.274
+      ],
+      "peak_ms": [
+        332,
+        42,
+        130,
+        492
+      ],
+      "words": [
+        "Too quiet.",
+        "I could use a drink.",
+        "The boss says keep your eyes open.",
+        "These boots are killing me."
+      ],
+      "event": "the hard one: not disturbed, now and then, low. Placed at him",
+      "rate": 24000
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "rocket_go",
+  "category": "wave-23-weapons",
+  "gain": 0.447,
+  "use": "at `thrown`: off with a hiss, and a whistle going away. Goes with the rocket, reach 20 m; stop it in 0.04 s when it bursts",
+  "variations": [
+    {
+      "file": "rocket_go_1.wav",
+      "seconds": 1.116,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_go_2.wav",
+      "seconds": 0.963,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_go_3.wav",
+      "seconds": 1.008,
+      "peak_dbfs": -1
+    }
+  ]
+}

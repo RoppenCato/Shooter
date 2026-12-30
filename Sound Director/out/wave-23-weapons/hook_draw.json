@@ -1,0 +1,13 @@
+{
+  "name": "hook_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.269,
+  "use": "the hook comes up (0.26 s)",
+  "variations": [
+    {
+      "file": "hook_draw_1.wav",
+      "seconds": 0.243,
+      "peak_dbfs": -1
+    }
+  ]
+}

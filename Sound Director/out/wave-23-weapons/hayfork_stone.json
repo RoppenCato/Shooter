@@ -1,0 +1,18 @@
+{
+  "name": "hayfork_stone",
+  "category": "wave-23-weapons",
+  "gain": 0.302,
+  "use": "three tines on stone or iron. Where it lands, reach 8 m",
+  "variations": [
+    {
+      "file": "hayfork_stone_1.wav",
+      "seconds": 0.112,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hayfork_stone_2.wav",
+      "seconds": 0.114,
+      "peak_dbfs": -1
+    }
+  ]
+}

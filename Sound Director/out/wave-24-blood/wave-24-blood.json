@@ -1,0 +1,63 @@
+{
+  "about": "The wave-24-blood sounds: 48 kHz 16-bit mono WAVs, every file's peak at -1 dBFS. Play a sound at its \"gain\" (multiply) so the set is levelled against itself and against the game's measure, the six-shooter's shot (gain 1.0). Pick one of the files at random each time. loud_db: the loudest 50 ms of the file before the gain, as the ear hears it; target_db: where it should sit against the six-shooter's shot.",
+  "sample_rate": 48000,
+  "channels": 1,
+  "peak_dbfs": -1,
+  "made": "2026-12-30T11:42:31.780Z",
+  "sounds": {
+    "blood_spurt": {
+      "files": [
+        "blood_spurt_1.wav",
+        "blood_spurt_2.wav",
+        "blood_spurt_3.wav"
+      ],
+      "seconds": [
+        0.241,
+        0.23,
+        0.253
+      ],
+      "loud_db": -15.1,
+      "target_db": -16,
+      "use": "a ball into a body: the blood shoots out. With the hit (outlaw_hit, outlaw_hurt), at him, reach 6 m: near things only",
+      "gain": 0.263,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -16 dB relative to it"
+    },
+    "blood_fountain": {
+      "files": [
+        "blood_fountain_1.wav",
+        "blood_fountain_2.wav",
+        "blood_fountain_3.wav"
+      ],
+      "seconds": [
+        1.519,
+        1.455,
+        1.508
+      ],
+      "loud_db": -12.2,
+      "target_db": -12,
+      "use": "a ball to the head, if the fountain is drawn: started 0.12 s after outlaw_head_burst, at his head, reach 9 m. It has its own drops, so outlaw_head_rain then goes at half its gain or not at all",
+      "gain": 0.299,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -12 dB relative to it"
+    },
+    "blood_patter": {
+      "files": [
+        "blood_patter_1.wav",
+        "blood_patter_2.wav",
+        "blood_patter_3.wav"
+      ],
+      "seconds": [
+        0.493,
+        0.286,
+        0.385
+      ],
+      "loud_db": -14.6,
+      "target_db": -20,
+      "use": "the drops of a body's spurt on the floor, 0.35 s after it. At him, reach 5 m. One man at a time",
+      "gain": 0.157,
+      "loudness": "weighted",
+      "anchor": "revolver_shot_1.wav at gain 1; target -20 dB relative to it"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "rocket_sky",
+  "category": "wave-23-weapons",
+  "gain": 1,
+  "use": "the big burst high over the place, and gold rain for two seconds. Reach 60 m, and never over the shots",
+  "variations": [
+    {
+      "file": "rocket_sky_1.wav",
+      "seconds": 2.9,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "rocket_sky_2.wav",
+      "seconds": 2.9,
+      "peak_dbfs": -1
+    }
+  ]
+}

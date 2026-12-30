@@ -1,0 +1,18 @@
+{
+  "name": "hayfork_charge",
+  "category": "wave-23-weapons",
+  "gain": 0.227,
+  "use": "Mouse 2, from the press: two boots, cloth, the thrust at 0.24 s",
+  "variations": [
+    {
+      "file": "hayfork_charge_1.wav",
+      "seconds": 0.343,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hayfork_charge_2.wav",
+      "seconds": 0.345,
+      "peak_dbfs": -1
+    }
+  ]
+}

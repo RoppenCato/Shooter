@@ -1,0 +1,23 @@
+{
+  "name": "broom_swing",
+  "category": "wave-23-weapons",
+  "gain": 0.219,
+  "use": "the broom, from the press: the twigs pass him at 0.10 to 0.16 s and hiss on",
+  "variations": [
+    {
+      "file": "broom_swing_1.wav",
+      "seconds": 0.325,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "broom_swing_2.wav",
+      "seconds": 0.337,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "broom_swing_3.wav",
+      "seconds": 0.31,
+      "peak_dbfs": -1
+    }
+  ]
+}

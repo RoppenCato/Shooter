@@ -1,0 +1,13 @@
+{
+  "name": "nine_under_dry",
+  "category": "wave-23-weapons",
+  "gain": 0.339,
+  "use": "the barrel of shot, empty (`dry` with `alt`)",
+  "variations": [
+    {
+      "file": "nine_under_dry_1.wav",
+      "seconds": 0.048,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "hook_swing",
+  "category": "wave-23-weapons",
+  "gain": 0.26,
+  "use": "the hook, from the press: the point passes at 0.10 s",
+  "variations": [
+    {
+      "file": "hook_swing_1.wav",
+      "seconds": 0.263,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hook_swing_2.wav",
+      "seconds": 0.248,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "hook_swing_3.wav",
+      "seconds": 0.261,
+      "peak_dbfs": -1
+    }
+  ]
+}

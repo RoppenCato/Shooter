@@ -1,0 +1,23 @@
+{
+  "name": "nine_under",
+  "category": "wave-23-weapons",
+  "gain": 0.902,
+  "use": "its barrel of shot fired (Mouse 2). At the ear. Never the same file twice running",
+  "variations": [
+    {
+      "file": "nine_under_1.wav",
+      "seconds": 0.714,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "nine_under_2.wav",
+      "seconds": 0.69,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "nine_under_3.wav",
+      "seconds": 0.725,
+      "peak_dbfs": -1
+    }
+  ]
+}

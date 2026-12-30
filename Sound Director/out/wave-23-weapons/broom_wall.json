@@ -1,0 +1,18 @@
+{
+  "name": "broom_wall",
+  "category": "wave-23-weapons",
+  "gain": 0.452,
+  "use": "the broom meets a wall, wood or stone. Where it lands, reach 8 m",
+  "variations": [
+    {
+      "file": "broom_wall_1.wav",
+      "seconds": 0.133,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "broom_wall_2.wav",
+      "seconds": 0.126,
+      "peak_dbfs": -1
+    }
+  ]
+}

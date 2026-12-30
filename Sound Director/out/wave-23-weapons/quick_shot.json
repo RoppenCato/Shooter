@@ -1,0 +1,23 @@
+{
+  "name": "quick_shot",
+  "category": "wave-23-weapons",
+  "gain": 0.804,
+  "use": "the quick revolver fired (0.18 s between shots). At the ear, on the shot. Never the same file twice running",
+  "variations": [
+    {
+      "file": "quick_shot_1.wav",
+      "seconds": 0.35,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "quick_shot_2.wav",
+      "seconds": 0.372,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "quick_shot_3.wav",
+      "seconds": 0.366,
+      "peak_dbfs": -1
+    }
+  ]
+}

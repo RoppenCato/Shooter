@@ -1,0 +1,23 @@
+{
+  "name": "thirty_shot",
+  "category": "wave-23-weapons",
+  "gain": 0.862,
+  "use": "the thirty-shot rifle fired. At the ear. Never the same file twice running",
+  "variations": [
+    {
+      "file": "thirty_shot_1.wav",
+      "seconds": 0.731,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_shot_2.wav",
+      "seconds": 0.708,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_shot_3.wav",
+      "seconds": 0.691,
+      "peak_dbfs": -1
+    }
+  ]
+}

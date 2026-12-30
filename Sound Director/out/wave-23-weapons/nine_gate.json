@@ -1,0 +1,13 @@
+{
+  "name": "nine_gate",
+  "category": "wave-23-weapons",
+  "gain": 0.376,
+  "use": "its reload ends: the gate shut",
+  "variations": [
+    {
+      "file": "nine_gate_1.wav",
+      "seconds": 0.062,
+      "peak_dbfs": -1
+    }
+  ]
+}

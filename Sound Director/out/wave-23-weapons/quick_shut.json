@@ -1,0 +1,13 @@
+{
+  "name": "quick_shut",
+  "category": "wave-23-weapons",
+  "gain": 0.417,
+  "use": "shut again. Loudest 0.03 s in: land that at about 1.15 s",
+  "variations": [
+    {
+      "file": "quick_shut_1.wav",
+      "seconds": 0.101,
+      "peak_dbfs": -1
+    }
+  ]
+}

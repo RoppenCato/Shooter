@@ -1,0 +1,13 @@
+{
+  "name": "nine_shell",
+  "category": "wave-23-weapons",
+  "gain": 0.432,
+  "use": "his thumb puts the next shell in while he shoots on: seated at 0.21 s, the lid at 0.33. Start it 0.45 s before the barrel is ready again",
+  "variations": [
+    {
+      "file": "nine_shell_1.wav",
+      "seconds": 0.369,
+      "peak_dbfs": -1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "hayfork_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.289,
+  "use": "the hayfork comes up (0.4 s)",
+  "variations": [
+    {
+      "file": "hayfork_draw_1.wav",
+      "seconds": 0.355,
+      "peak_dbfs": -1
+    }
+  ]
+}

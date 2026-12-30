@@ -1,0 +1,23 @@
+{
+  "name": "marshal_shot",
+  "category": "wave-23-weapons",
+  "gain": 0.902,
+  "use": "the long revolver fired. At the ear. Never the same file twice running",
+  "variations": [
+    {
+      "file": "marshal_shot_1.wav",
+      "seconds": 1.533,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_shot_2.wav",
+      "seconds": 1.484,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "marshal_shot_3.wav",
+      "seconds": 1.401,
+      "peak_dbfs": -1
+    }
+  ]
+}

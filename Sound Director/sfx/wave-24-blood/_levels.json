@@ -1,0 +1,5 @@
+{
+  "blood_spurt": {"target": -16, "max": 0.45, "even": true, "use": "a ball into a body: the blood shoots out. With the hit (outlaw_hit, outlaw_hurt), at him, reach 6 m: near things only"},
+  "blood_fountain": {"target": -12, "max": 1.8, "even": true, "use": "a ball to the head, if the fountain is drawn: started 0.12 s after outlaw_head_burst, at his head, reach 9 m. It has its own drops, so outlaw_head_rain then goes at half its gain or not at all"},
+  "blood_patter": {"target": -20, "max": 0.7, "even": true, "use": "the drops of a body's spurt on the floor, 0.35 s after it. At him, reach 5 m. One man at a time"}
+}

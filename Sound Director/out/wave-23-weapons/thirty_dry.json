@@ -1,0 +1,18 @@
+{
+  "name": "thirty_dry",
+  "category": "wave-23-weapons",
+  "gain": 0.437,
+  "use": "the thirty-shot rifle, empty",
+  "variations": [
+    {
+      "file": "thirty_dry_1.wav",
+      "seconds": 0.052,
+      "peak_dbfs": -1
+    },
+    {
+      "file": "thirty_dry_2.wav",
+      "seconds": 0.048,
+      "peak_dbfs": -1
+    }
+  ]
+}

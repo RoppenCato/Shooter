@@ -1,0 +1,13 @@
+{
+  "name": "rocket_stand",
+  "category": "wave-23-weapons",
+  "gain": 0.257,
+  "use": "Mouse 2: the stick pushed into the ground (`stickLaid`). rocket_lit at once after it, then dynamite_fuse for the 2 s",
+  "variations": [
+    {
+      "file": "rocket_stand_1.wav",
+      "seconds": 0.302,
+      "peak_dbfs": -1
+    }
+  ]
+}

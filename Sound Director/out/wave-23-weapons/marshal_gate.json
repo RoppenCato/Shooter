@@ -1,0 +1,13 @@
+{
+  "name": "marshal_gate",
+  "category": "wave-23-weapons",
+  "gain": 0.502,
+  "use": "its reload ends: the gate shut. marshal_cock 0.15 s after it",
+  "variations": [
+    {
+      "file": "marshal_gate_1.wav",
+      "seconds": 0.092,
+      "peak_dbfs": -1
+    }
+  ]
+}

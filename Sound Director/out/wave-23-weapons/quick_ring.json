@@ -1,0 +1,13 @@
+{
+  "name": "quick_ring",
+  "category": "wave-23-weapons",
+  "gain": 0.335,
+  "use": "all seven in with one push. Loudest 0.11 s in: land that on the moment the seven are in: 0.544 of the reload (the picture's, Wade, GD)",
+  "variations": [
+    {
+      "file": "quick_ring_1.wav",
+      "seconds": 0.192,
+      "peak_dbfs": -1
+    }
+  ]
+}

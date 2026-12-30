@@ -1,0 +1,13 @@
+{
+  "name": "broom_draw",
+  "category": "wave-23-weapons",
+  "gain": 0.182,
+  "use": "the broom comes up (0.32 s)",
+  "variations": [
+    {
+      "file": "broom_draw_1.wav",
+      "seconds": 0.253,
+      "peak_dbfs": -1
+    }
+  ]
+}
